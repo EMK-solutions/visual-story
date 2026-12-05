@@ -3,8 +3,10 @@
   "compilerOptions": {},
   "references": [
     { "path": "./apps/web" },
+    { "path": "./apps/story" },
     { "path": "./packages/shared" },
-    { "path": "./packages/db" }
+    { "path": "./packages/db" },
+    { "path": "./packages/story-core" }
   ],
   "files": []
 }

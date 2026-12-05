@@ -45,3 +45,8 @@ next-env.d.ts
 
 # turbo
 .turbo
+
+# story export
+apps/story/hyperframes/seek.js
+apps/story/hyperframes/output/
+apps/story/hyperframes/.hyperframes/

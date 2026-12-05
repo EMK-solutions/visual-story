@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #e7e5e4;
+  color: #1c1917;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.stage-frame {
+  width: min(100%, calc((100dvh - 11rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  background: #0b1220;
+  margin: 0 auto;
+}
+
+.stage-canvas {
+  width: 1920px;
+  height: 1080px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}

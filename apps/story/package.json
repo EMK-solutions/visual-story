@@ -1,0 +1,30 @@
+{
+  "name": "@visual-flow/story",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "echo \"no lint configured yet\"",
+    "typecheck": "tsc --noEmit",
+    "build:export": "esbuild hyperframes/seek.ts --bundle --format=iife --platform=browser --target=es2017 --outfile=hyperframes/seek.js",
+    "render": "pnpm build:export && node hyperframes/render.mjs"
+  },
+  "dependencies": {
+    "@visual-flow/story-core": "workspace:*",
+    "next": "16.1.6",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.25.0",
+    "hyperframes": "0.10.15",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

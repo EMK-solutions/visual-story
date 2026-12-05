@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Four cards</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0b1220;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0b1220;
+        font-family: "Segoe UI", sans-serif;
+      }
+      #caption {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        bottom: 36px;
+        z-index: 1000;
+        text-align: center;
+        color: #f8fafc;
+        font-size: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="four-cards"
+      data-start="0"
+      data-duration="15.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="caption"></div>
+    </div>
+    <!-- Built by `pnpm --filter @visual-flow/story build:export`. See README.md. -->
+    <script src="./seek.js"></script>
+  </body>
+</html>
