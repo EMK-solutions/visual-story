@@ -3,10 +3,11 @@
 > **Status:** `InProgress`
 > **MVP:** Yes
 
-The story player plays a narrative as a sequence of stills. A transition moves the same slots from one still to the next. The browser preview and the video export both sample the picture at a time, so a move is a function of progress, not a running clock.
+The story player plays a narrative as a sequence of stills. A transition moves the same slots from one still to the next. The browser preview and the video export both sample the picture at a time, so a move is a function of progress, not a running clock. The project, and how it sits beside the deck editor, is the [story model](./model.md).
 
 | Feature | What it covers | Status |
 |---------|----------------|--------|
+| [Story model](./model.md) | Project, scenes, beats, and snapshots, beside the deck editor | `Done` |
 | [Motion curves](./motion.md) | Settle, arrive, depart, and linear moves, plus an optional arc | `Done` |
 | [Frame layout](../../technical-architecture/story-frame-layout.md) | Grid and flex stills measured into boxes before playback | `Done` |
 | Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
