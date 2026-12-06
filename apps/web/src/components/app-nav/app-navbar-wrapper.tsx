@@ -76,7 +76,12 @@ export function AppNavbarWrapper() {
         {
           href: '/slide-editor',
           label: t('navigation.slideEditor'),
-          active: pathname.includes('/slide-editor')
+          active: /\/slide-editor$/.test(pathname),
+        },
+        {
+          href: '/slide-editor-old',
+          label: t('navigation.slideEditorOld'),
+          active: pathname.endsWith('/slide-editor-old'),
         },
         {
           href: '/slide-play',

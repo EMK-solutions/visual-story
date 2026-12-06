@@ -17,7 +17,7 @@ export function SlotFace({
   if (content.kind === 'plate') return null;
   if (content.kind === 'text') {
     return (
-      <span style={{ fontSize: 32, fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.2 }}>
+      <span style={{ fontSize: 'inherit', fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.15 }}>
         {content.text}
       </span>
     );
@@ -42,7 +42,20 @@ export function SlotFace({
     );
   }
   if (content.kind === 'icon') {
-    return <Badge accent={accent} icon={content.icon} size={160} />;
+    return (
+      <span
+        style={{
+          width: '100%',
+          height: '100%',
+          borderRadius: '50%',
+          background: accent,
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        <CardIcon name={content.icon} fit />
+      </span>
+    );
   }
   if (content.kind === 'chapter') {
     return (

@@ -5,6 +5,11 @@ import { DEMO_SLIDES, DEMO_SCRIPTS, DEMO_SECTIONS } from '@/config/demo-slides';
 import { SlideThumbnail } from './SlideThumbnail';
 import { SlideMainCanvas } from './SlideMainCanvas';
 import { BottomPanel } from './BottomPanel';
+import { StoryBeatList } from './story/StoryBeatList';
+import { StoryBottomStrip } from './story/StoryBottomStrip';
+import { StoryCanvas } from './story/StoryCanvas';
+import { storyDemo, type StoryDemoId } from './story/story-demos';
+import { useStoryPlayback } from './story/use-story-playback';
 import { useEditorStore } from '@/stores/editor-store';
 import { usePresentationStore } from '@/stores/presentation-store';
 import { useUndoRedoStore } from '@/stores/undo-redo-store';
@@ -53,7 +58,8 @@ function buildWidgetTitleMap(slide: Slide): Record<string, string> {
 /** Pair of slide and its index in the full slides array (for selection). */
 type SlideEntry = { slide: Slide; index: number };
 
-export function SlideEditorClient() {
+export function SlideEditorClient({ variant = 'story' }: { variant?: 'story' | 'legacy' }) {
+  const isStory = variant === 'story';
   // Presentation store — source of truth for slide data
   const slides = usePresentationStore((s) => s.slides);
   const updateItem = usePresentationStore((s) => s.updateItem);
@@ -71,6 +77,7 @@ export function SlideEditorClient() {
   // (handles HMR / code changes without requiring a hard refresh).
   const setPresentation = usePresentationStore((s) => s.setPresentation);
   useEffect(() => {
+    if (isStory) return;
     const currentSlides = usePresentationStore.getState().slides;
     const currentIds = new Set(currentSlides.map((s) => s.id));
     const hasMissing = DEMO_SLIDES.some((ds) => !currentIds.has(ds.id));
@@ -90,9 +97,11 @@ export function SlideEditorClient() {
         updatedAt: new Date(),
       });
     }
-  }, [setPresentation]);
+  }, [setPresentation, isStory]);
 
   const [scripts] = useState<SlideScript[]>(DEMO_SCRIPTS);
+  const [storyId, setStoryId] = useState<StoryDemoId | null>(isStory ? 'shrink-rail' : null);
+  const playback = useStoryPlayback(isStory ? storyId : null, setStoryId);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -153,12 +162,20 @@ export function SlideEditorClient() {
   // ---------------------------------------------------------------------------
 
   const handleSlideSelect = useCallback((index: number) => {
+    setStoryId(null);
     setCurrentSlideIndex(index);
     setCurrentSceneIndex(0);
     setCurrentStepIndex(0);
     setSelectedElementId(null);
     setEditingItemId(null);
   }, []);
+
+  const handleOpenStory = useCallback((id: StoryDemoId, snapshotId?: string) => {
+    playback.queueSnapshot(snapshotId ?? null);
+    setStoryId(id);
+    setSelectedElementId(null);
+    setEditingItemId(null);
+  }, [playback]);
 
   const handleSceneSelect = useCallback((sceneIndex: number) => {
     setCurrentSceneIndex(sceneIndex);
@@ -218,6 +235,7 @@ export function SlideEditorClient() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (storyId) return;
       // Escape navigates up the item tree (like Figma):
       //   editing → stop editing (keep child selected)
       //   child selected → select parent card/layout
@@ -264,7 +282,7 @@ export function SlideEditorClient() {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [editingItemId, selectedElementId, currentSlide, removeItem, undo, redo]);
+  }, [editingItemId, selectedElementId, currentSlide, removeItem, undo, redo, storyId]);
 
   // ---------------------------------------------------------------------------
   // Compute currentSubStep for canvas rendering
@@ -296,7 +314,7 @@ export function SlideEditorClient() {
   }, []);
 
   // Guard: wait for store initialisation
-  if (!currentSlide || slides.length === 0) {
+  if (!isStory && (!currentSlide || slides.length === 0)) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] text-muted-foreground">
         Loading slides...
@@ -309,12 +327,14 @@ export function SlideEditorClient() {
       {/* Top toolbar */}
       <div className="flex items-center justify-between px-4 py-2 border-b bg-muted/30">
         <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold">Slide Editor</h1>
+          <h1 className="text-lg font-semibold">{isStory ? 'Slide Editor' : 'Slide Editor (old)'}</h1>
           <span className="text-sm text-muted-foreground">
-            Demo Deck &mdash; {slides.length} slides
+            {isStory && storyId ? storyDemo(storyId).label : <>Demo Deck &mdash; {slides.length} slides</>}
           </span>
         </div>
         <div className="flex items-center gap-2">
+          {!isStory && (
+          <>
           {/* Undo / Redo buttons */}
           <button
             onClick={undo}
@@ -345,7 +365,13 @@ export function SlideEditorClient() {
           >
             {showProperties ? 'Properties ON' : 'Properties OFF'}
           </button>
+          </>
+          )}
           <span className="text-xs text-muted-foreground">
+            {isStory ? (
+              <>{playingLabel(playback.playing)} &middot; {playback.timeSeconds.toFixed(1)}s</>
+            ) : (
+            <>
             Slide {currentSlideIndex + 1}/{slides.length}
             {scenes.length > 1 && (
               <> &middot; Scene {currentSceneIndex + 1}/{scenes.length}</>
@@ -357,6 +383,8 @@ export function SlideEditorClient() {
                 : `Step ${hasEndStateStep ? currentStepIndex : currentStepIndex + 1}/${baseStepCount}`
               }
             </>
+            </>
+            )}
           </span>
         </div>
       </div>
@@ -366,8 +394,16 @@ export function SlideEditorClient() {
         {/* Left panel — sections and slide thumbnails with scene children */}
         <div className="w-48 lg:w-56 border-r bg-muted/20 overflow-y-auto shrink-0">
           <div className="p-2 space-y-2">
+            {isStory && (
+            <StoryBeatList
+              activeStoryId={storyId}
+              activeSnapshotId={playback.currentSnapshot?.id ?? null}
+              onOpenStory={handleOpenStory}
+              onSelectBeat={playback.selectSnapshot}
+            />
+            )}
             {/* Unsectioned slides at the top */}
-            {unsectionedEntries.length > 0 && (
+            {!isStory && unsectionedEntries.length > 0 && (
               <div className="space-y-2">
                 {unsectionedEntries.map(({ slide, index }) => (
                   <SlideThumbnail
@@ -387,7 +423,7 @@ export function SlideEditorClient() {
             )}
 
             {/* Section headers and their slides */}
-            {sectionEntries.map(({ sectionId, title, icon, entries }) => {
+            {!isStory && sectionEntries.map(({ sectionId, title, icon, entries }) => {
               const isCollapsed = collapsedSections[sectionId] === true;
               return (
                 <div key={sectionId} className="space-y-1">
@@ -429,6 +465,9 @@ export function SlideEditorClient() {
 
         {/* Center — main canvas */}
         <div className="flex-1 flex flex-col min-w-0">
+          {isStory ? (
+            <StoryCanvas playback={playback} />
+          ) : currentSlide ? (
           <div className="flex-1 min-h-0 flex items-center justify-center p-4 bg-muted/10 overflow-auto">
             <SlideMainCanvas
               slide={currentSlide}
@@ -446,10 +485,11 @@ export function SlideEditorClient() {
               onSceneSelect={handleSceneSelect}
             />
           </div>
+          ) : null}
         </div>
 
         {/* Right panel — item properties */}
-        {showProperties && (
+        {showProperties && !isStory && (
           <div className="w-64 lg:w-72 border-l bg-muted/20 overflow-y-auto shrink-0">
             <ItemPropertiesPanel
               item={selectedItem}
@@ -460,6 +500,9 @@ export function SlideEditorClient() {
       </div>
 
       {/* Unified bottom panel — animation steps + script */}
+      {isStory ? (
+        <StoryBottomStrip playback={playback} />
+      ) : (
       <BottomPanel
         showScenes
         currentScene={currentScene}
@@ -473,6 +516,11 @@ export function SlideEditorClient() {
         activeElementId={activeScriptElementId}
         onElementClick={(elementId) => setSelectedElementId(elementId)}
       />
+      )}
     </div>
   );
+}
+
+function playingLabel(playing: boolean): string {
+  return playing ? 'Playing' : 'Paused';
 }

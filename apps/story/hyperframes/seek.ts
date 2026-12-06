@@ -6,20 +6,20 @@
  *   pnpm --filter @visual-flow/story render
  *
  * That writes apps/story/hyperframes/output/four-cards.mp4 at 1920×1080.
- * The page calls stateAt on each seek and sets translate, scale, and opacity
- * from the resting card box. It does not run its own clock.
+ * The page calls stateAt on each seek and paints with placeElement.
+ * `scale` moves the resting HTML. `reflow` sets the box so the HTML lays out
+ * at that size. It does not run its own clock, and it does not scale a captured image.
  *
  * Requirements: Node.js >= 22.19, FFmpeg, and Chrome (Hyperframes can download Chrome).
  * If render fails, this page is still the composition Hyperframes seeks.
  */
 import {
-  cssTransform,
   FOUR_CARDS_DURATION_SECONDS,
   fourCardsStory,
   OVERVIEW_SNAPSHOT_ID,
+  placeElement,
   speechAt,
   stateAt,
-  transformFromRestingBox,
 } from '@visual-flow/story-core';
 
 const COMPOSITION_ID = 'four-cards';
@@ -64,10 +64,15 @@ function apply(timeSeconds: number): void {
   for (const box of frame.elements) {
     const node = document.getElementById(box.elementId);
     const rest = resting?.states[box.elementId];
+    const element = project.story.elements.find((item) => item.id === box.elementId);
     if (!node || !rest) continue;
-    const delta = transformFromRestingBox(box, rest);
-    node.style.transform = cssTransform(delta);
-    node.style.opacity = box.visible ? String(delta.opacity) : '0';
+    const placed = placeElement(box, rest, element?.fit);
+    node.style.left = `${placed.left}px`;
+    node.style.top = `${placed.top}px`;
+    node.style.width = `${placed.width}px`;
+    node.style.height = `${placed.height}px`;
+    node.style.transform = placed.transform;
+    node.style.opacity = box.visible ? String(placed.opacity) : '0';
     node.style.zIndex = String(Math.round(box.width));
   }
   if (caption) caption.textContent = speechAt(project, timeSeconds)?.text ?? '';

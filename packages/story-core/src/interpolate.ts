@@ -48,12 +48,14 @@ export function interpolateElementState(
   const sizeChanges = from.width !== to.width || from.height !== to.height;
   const scale = sizeChanges ? resize : travel;
   const place = placeOnPath(from, to, travel, motion.path ?? 'straight');
+  const selection = from.selection == null && to.selection == null ? undefined : lerp(from.selection ?? 0, to.selection ?? 0, travel);
   return {
     x: place.x,
     y: place.y,
     width: lerp(from.width, to.width, scale),
     height: lerp(from.height, to.height, scale),
     opacity: lerp(from.opacity, to.opacity, travel),
+    ...(selection != null && selection > 0.001 ? { selection } : {}),
   };
 }
 
@@ -82,6 +84,42 @@ export function transformFromRestingBox(
 
 export function cssTransform(delta: RestingTransform): string {
   return `translate(${delta.translateX}px, ${delta.translateY}px) scale(${delta.scaleX}, ${delta.scaleY})`;
+}
+
+/** CSS box for one element at the current sample. `reflow` is live HTML; `scale` is the resting picture. */
+export interface PlacedBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  transform: string;
+  opacity: number;
+}
+
+export function placeElement(
+  current: ElementState,
+  resting: ElementState,
+  fit: 'scale' | 'reflow' = 'scale',
+): PlacedBox {
+  if (fit === 'reflow') {
+    return {
+      left: current.x,
+      top: current.y,
+      width: current.width,
+      height: current.height,
+      transform: 'none',
+      opacity: current.opacity,
+    };
+  }
+  const delta = transformFromRestingBox(current, resting);
+  return {
+    left: resting.x,
+    top: resting.y,
+    width: resting.width,
+    height: resting.height,
+    transform: cssTransform(delta),
+    opacity: current.opacity,
+  };
 }
 
 function placeOnPath(

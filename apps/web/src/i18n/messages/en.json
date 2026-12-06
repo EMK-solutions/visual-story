@@ -33,6 +33,7 @@
     "voiceAssistant": "Voice Assistant Test",
     "demo": "Demo",
     "slideEditor": "Slide Editor",
+    "slideEditorOld": "Slide Editor (old)",
     "slidePlay": "Slide Play",
     "dataDev": "Data (dev)"
   },

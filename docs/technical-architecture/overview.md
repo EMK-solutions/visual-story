@@ -644,6 +644,7 @@ visual-flow/
 
 - [Architecture Decisions](./architecture-decisions.md)
 - [ADR-001: Scenes + Widget State Layers](./adr-001-scenes-widget-state-layers.md)
+- [Story frame layout](./story-frame-layout.md)
 - [Frontend Architecture](./frontend-architecture.md)
 - [Backend Services](./backend-services.md)
 - [Video Rendering Pipeline](./video-rendering-pipeline.md)
