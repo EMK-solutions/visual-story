@@ -23,11 +23,14 @@ export type {
   Timeline,
   TimelineSegment,
   Transition,
+  TransitionEase,
+  TransitionPath,
   TransitionSegment,
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
-export { cssTransform, interpolateElementState, transformFromRestingBox } from './interpolate';
+export { cssTransform, easeProgress, interpolateElementState, transformFromRestingBox } from './interpolate';
+export type { MotionSample } from './interpolate';
 export {
   applyLine,
   contentIcon,

@@ -20,6 +20,7 @@
 | [slide-player/](./slide-player/) | Interactive web-based presentation viewer with shareable URLs | Yes | `planned` |
 | [home-page/](./home-page/) | Landing page for new visitors — value proposition, demo showcase, CTA | Yes | `planned` |
 | [demo/](./demo/) | Interactive product demonstration and sample presentations | Yes | `planned` |
+| [story/](./story/) | Narrative playback — stills, transitions, and motion curves | Yes | `InProgress` |
 | [pricing/](./pricing/) | Plan comparison page with Free, Pro, Team, and Enterprise tiers | Yes | `planned` |
 | [user-profile/](./user-profile/) | Logged-in user dashboard — projects library, subscription & billing management | Yes | `planned` |
 | [auth/](./auth/) | Authentication flows — sign-up, login, password reset, OAuth | Yes | `planned` |

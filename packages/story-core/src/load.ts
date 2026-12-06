@@ -38,6 +38,11 @@ function assertStory(value: unknown): void {
   if (!Array.isArray(value.snapshots)) throw new Error('Story.snapshots must be an array');
   if (!Array.isArray(value.sceneIds)) throw new Error('Story.sceneIds must be an array');
   if (!Array.isArray(value.transitions)) throw new Error('Story.transitions must be an array');
+  for (const transition of value.transitions) {
+    if (!isRecord(transition)) throw new Error('Story.transitions must be objects');
+    assertEase(transition.ease, typeof transition.id === 'string' ? transition.id : 'transition');
+    assertPath(transition.path, typeof transition.id === 'string' ? transition.id : 'transition');
+  }
   if (!isRecord(value.scenes)) throw new Error('Story.scenes must be an object');
   for (const sceneId of value.sceneIds) {
     if (typeof sceneId !== 'string') throw new Error('Story.sceneIds must be strings');
@@ -57,6 +62,23 @@ function assertSpeech(value: unknown): void {
       throw new Error('Speech segment is missing an id');
     }
     assertFiniteNumber(segment.durationSeconds, `Speech segment "${segment.id}" duration`);
+  }
+}
+
+const TRANSITION_EASES = new Set(['linear', 'arrive', 'settle', 'depart']);
+const TRANSITION_PATHS = new Set(['straight', 'arc']);
+
+function assertEase(value: unknown, id: string): void {
+  if (value === undefined) return;
+  if (typeof value !== 'string' || !TRANSITION_EASES.has(value)) {
+    throw new Error(`Transition "${id}" has an unknown ease`);
+  }
+}
+
+function assertPath(value: unknown, id: string): void {
+  if (value === undefined) return;
+  if (typeof value !== 'string' || !TRANSITION_PATHS.has(value)) {
+    throw new Error(`Transition "${id}" has an unknown path`);
   }
 }
 

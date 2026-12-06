@@ -149,6 +149,7 @@ function buildTwoScenes(
           fromSnapshotId: TWO_SCENE_SNAPSHOTS.hidden,
           toSnapshotId: TWO_SCENE_SNAPSHOTS.overview,
           durationSeconds: TRANSITION_SECONDS,
+          ease: 'arrive',
         },
         {
           id: 'tx-overview-to-card-2',

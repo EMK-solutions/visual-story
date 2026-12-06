@@ -39,7 +39,13 @@ interface StoryParts {
   snapshots: Snapshot[];
   speech: { id: string; text: string; durationSeconds: number }[];
   beats: { id: string; snapshotId: string; speechSegmentId: string }[];
-  transitions: { id: string; fromSnapshotId: string; toSnapshotId: string }[];
+  transitions: {
+    id: string;
+    fromSnapshotId: string;
+    toSnapshotId: string;
+    ease?: 'linear' | 'arrive' | 'settle' | 'depart';
+    path?: 'straight' | 'arc';
+  }[];
   menu?: StoryMenu;
 }
 
@@ -144,8 +150,8 @@ function buildSlideOn(content: Record<SlideSlot, SlotContent>, say: (id: SlideLi
       { id: 'beat-slide-on', snapshotId: slid, speechSegmentId: 'seg-slide-on' },
     ],
     transitions: [
-      { id: 'tx-slide-appear', fromSnapshotId: hidden, toSnapshotId: rowId },
-      { id: 'tx-slide-on', fromSnapshotId: rowId, toSnapshotId: slid },
+      { id: 'tx-slide-appear', fromSnapshotId: hidden, toSnapshotId: rowId, ease: 'arrive' },
+      { id: 'tx-slide-on', fromSnapshotId: rowId, toSnapshotId: slid, ease: 'settle', path: 'arc' },
     ],
   });
 }
@@ -262,8 +268,8 @@ function buildShrinkRail(content: Record<RailSlot, SlotContent>, say: (id: RailL
       { id: 'beat-rail-detail', snapshotId: detailId, speechSegmentId: 'seg-rail-detail' },
     ],
     transitions: [
-      { id: 'tx-rail-appear', fromSnapshotId: hidden, toSnapshotId: topicsId },
-      { id: 'tx-rail-shrink', fromSnapshotId: topicsId, toSnapshotId: detailId },
+      { id: 'tx-rail-appear', fromSnapshotId: hidden, toSnapshotId: topicsId, ease: 'arrive' },
+      { id: 'tx-rail-shrink', fromSnapshotId: topicsId, toSnapshotId: detailId, ease: 'settle' },
     ],
     menu: railMenu(topics),
   });
@@ -394,9 +400,9 @@ function buildGather(content: Record<GatherSlot, SlotContent>, say: (id: GatherL
       { id: 'beat-gather-lead', snapshotId: lead, speechSegmentId: 'seg-gather-lead' },
     ],
     transitions: [
-      { id: 'tx-gather-appear', fromSnapshotId: hidden, toSnapshotId: apart },
-      { id: 'tx-gather-in', fromSnapshotId: apart, toSnapshotId: gathered },
-      { id: 'tx-gather-lead', fromSnapshotId: gathered, toSnapshotId: lead },
+      { id: 'tx-gather-appear', fromSnapshotId: hidden, toSnapshotId: apart, ease: 'arrive' },
+      { id: 'tx-gather-in', fromSnapshotId: apart, toSnapshotId: gathered, ease: 'settle', path: 'arc' },
+      { id: 'tx-gather-lead', fromSnapshotId: gathered, toSnapshotId: lead, ease: 'settle' },
     ],
   });
 }

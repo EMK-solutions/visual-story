@@ -114,6 +114,7 @@ function buildFourCards(
           fromSnapshotId: FOUR_CARDS_SNAPSHOTS.hidden,
           toSnapshotId: FOUR_CARDS_SNAPSHOTS.overview,
           durationSeconds: TRANSITION_SECONDS,
+          ease: 'arrive',
         },
         {
           id: 'tx-to-card-1',

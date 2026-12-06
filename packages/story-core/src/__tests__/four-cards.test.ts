@@ -88,7 +88,8 @@ describe('fourCardsStory', () => {
     expect(card1To.width).toBeGreaterThan(card1From.width);
     expect(card1To.height).toBeGreaterThan(card1From.height);
     expect(focus.states['card-2']?.opacity).toBeLessThan(1);
-    expect(mid['card-1']?.width).toBe((card1From.width + card1To.width) / 2);
+    const averageWidth = (card1From.width + card1To.width) / 2;
+    expect(mid['card-1']?.width).toBeLessThan(averageWidth);
   });
 
   it('round-trips through JSON', () => {

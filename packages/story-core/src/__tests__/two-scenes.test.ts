@@ -77,7 +77,11 @@ describe('twoSceneStory', () => {
     expect(mid['card-2']).toEqual(interpolateElementState(from, to, 0.5));
     expect(mid['card-2']?.x).toBeGreaterThan(Math.min(from.x, to.x));
     expect(mid['card-2']?.x).toBeLessThan(Math.max(from.x, to.x));
-    expect(mid['card-2']?.width).toBe((from.width + to.width) / 2);
+    const averageWidth = (from.width + to.width) / 2;
+    expect(mid['card-2']?.width).not.toBe(averageWidth);
+    expect(Math.abs((mid['card-2']?.width ?? averageWidth) - from.width)).toBeLessThan(
+      Math.abs(averageWidth - from.width),
+    );
   });
 
   it('holds the overview again under the return beat speech segment', () => {

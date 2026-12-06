@@ -159,8 +159,9 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     );
   }
 
-  const from = requireSnapshot(project.story, located.segment.fromSnapshotId);
-  const to = requireSnapshot(project.story, located.segment.toSnapshotId);
+  const segment = located.segment;
+  const from = requireSnapshot(project.story, segment.fromSnapshotId);
+  const to = requireSnapshot(project.story, segment.toSnapshotId);
   return project.story.elements.map((element) => {
     const fromState = from.states[element.id];
     const toState = to.states[element.id];
@@ -169,6 +170,7 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
       fromState ?? hiddenLike(toState),
       toState ?? hiddenLike(fromState),
       located.progress,
+      { ease: segment.ease, path: segment.path },
     );
     return frameFromState(element.id, interpolated);
   });
@@ -215,6 +217,8 @@ function transitionSegment(transition: Transition, startSeconds: number): Transi
     toSnapshotId: transition.toSnapshotId,
     startSeconds,
     durationSeconds: transition.durationSeconds,
+    ease: transition.ease ?? 'settle',
+    path: transition.path ?? 'straight',
   };
 }
 
