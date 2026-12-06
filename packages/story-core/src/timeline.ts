@@ -1,3 +1,4 @@
+import { assertFrameParents } from './frames';
 import { interpolateElementState } from './interpolate';
 import type {
   ElementFrameState,
@@ -36,7 +37,13 @@ const VISIBLE_OPACITY = 0.001;
  * already held. A later beat that references the snapshot again (after another
  * snapshot) emits a new transition and a new hold.
  */
+export interface FrameAt {
+  snapshot: Snapshot;
+  parent: Snapshot | null;
+}
+
 export function resolveTimeline(project: Project): Timeline {
+  assertFrameParents(project.story);
   const beats = orderedBeats(project);
   const segments: TimelineSegment[] = [];
   let time = 0;
@@ -79,12 +86,51 @@ export function projectDuration(project: Project): number {
   return resolveTimeline(project).durationSeconds;
 }
 
+/** Time just inside the first hold of a snapshot, for a paused jump to that still. */
+export function holdStart(project: Project, snapshotId: string): number | null {
+  const hold = resolveTimeline(project).segments.find(
+    (segment): segment is HoldSegment => segment.kind === 'hold' && segment.snapshotId === snapshotId,
+  );
+  if (!hold) return null;
+  return hold.startSeconds + Math.min(0.05, hold.durationSeconds / 2);
+}
+
 /** Every story element's box at `timeSeconds`. Elements missing from the still are hidden. */
 export function stateAt(project: Project, timeSeconds: number): FrameState {
   const timeline = resolveTimeline(project);
   const time = clampTime(timeSeconds, timeline.durationSeconds);
   const elements = boxesAt(project, timeline, time);
   return { timeSeconds: time, elements };
+}
+
+/**
+ * The still under the playhead. During a move, this is the frame being entered.
+ * `parent` is set when that still is a sub-frame.
+ */
+export function frameAt(project: Project, timeSeconds: number): FrameAt | null {
+  const timeline = resolveTimeline(project);
+  const located = locate(timeline, clampTime(timeSeconds, timeline.durationSeconds));
+  if (!located) return null;
+  const next = timeline.segments[located.index + 1];
+  const snapshotId =
+    located.segment.kind === 'hold'
+      ? located.segment.snapshotId
+      : next?.kind === 'hold'
+        ? next.snapshotId
+        : located.segment.toSnapshotId;
+  const snapshot = requireSnapshot(project.story, snapshotId);
+  const parent = snapshot.parentSnapshotId
+    ? requireSnapshot(project.story, snapshot.parentSnapshotId)
+    : null;
+  return { snapshot, parent };
+}
+
+/** Snapshot id while the playhead is holding a still. A move returns null. */
+export function heldSnapshotId(project: Project, timeSeconds: number): string | null {
+  const timeline = resolveTimeline(project);
+  const located = locate(timeline, clampTime(timeSeconds, timeline.durationSeconds));
+  if (!located || located.segment.kind !== 'hold') return null;
+  return located.segment.snapshotId;
 }
 
 /** Speech under the playhead. During a move, this is the sentence of the still being entered. */

@@ -2,18 +2,31 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  chaptersStory,
+  choiceForTrigger,
   fourCardsStory,
+  frameAt,
+  gatherStory,
+  heldSnapshotId,
+  pointsStory,
   projectDuration,
+  shrinkRailStory,
+  slideOnStory,
   speechAt,
   twoSceneStory,
   type Project,
 } from '@visual-flow/story-core';
 import { Stage } from './Stage';
 
-type FixtureId = 'four-cards' | 'two-scenes';
+type FixtureId = 'four-cards' | 'slide-on' | 'shrink-rail' | 'chapters' | 'points' | 'gather' | 'two-scenes';
 
 const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
   'four-cards': { label: 'Four cards', project: fourCardsStory() },
+  'slide-on': { label: 'Slide on', project: slideOnStory() },
+  'shrink-rail': { label: 'Shrink rail', project: shrinkRailStory() },
+  chapters: { label: 'Chapters', project: chaptersStory() },
+  points: { label: 'Points', project: pointsStory() },
+  gather: { label: 'Gather', project: gatherStory() },
   'two-scenes': { label: 'Two scenes', project: twoSceneStory() },
 };
 
@@ -21,9 +34,19 @@ export function Player() {
   const [fixtureId, setFixtureId] = useState<FixtureId>('four-cards');
   const [timeSeconds, setTimeSeconds] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [menuChoiceByStory, setMenuChoiceByStory] = useState<Record<string, string>>({});
   const project = FIXTURES[fixtureId].project;
   const duration = useMemo(() => projectDuration(project), [project]);
   const speech = speechAt(project, timeSeconds);
+  const frame = frameAt(project, timeSeconds);
+  const menu = project.story.menu;
+  const menuLive = !playing && !!menu && heldSnapshotId(project, timeSeconds) === menu.snapshotId;
+  const menuChoiceId = menu ? (menuChoiceByStory[project.story.id] ?? menu.defaultChoiceId) : undefined;
+  const frameLabel = frame
+    ? frame.parent
+      ? `Sub-frame of ${frame.parent.title}: ${frame.snapshot.title}`
+      : `Frame: ${frame.snapshot.title}`
+    : '';
 
   useEffect(() => {
     if (!playing) return;
@@ -42,6 +65,13 @@ export function Player() {
   useEffect(() => {
     if (playing && timeSeconds >= duration) setPlaying(false);
   }, [playing, timeSeconds, duration]);
+
+  function showElement(elementId: string) {
+    if (!menuLive || !menu) return;
+    const choice = choiceForTrigger(menu, elementId);
+    if (!choice) return;
+    setMenuChoiceByStory((current) => ({ ...current, [project.story.id]: choice.id }));
+  }
 
   function selectFixture(next: FixtureId) {
     setFixtureId(next);
@@ -68,7 +98,13 @@ export function Player() {
           ))}
         </div>
       </header>
-      <Stage project={project} timeSeconds={timeSeconds} />
+      <Stage
+        project={project}
+        timeSeconds={timeSeconds}
+        menu={menuLive ? menu : undefined}
+        menuChoiceId={menuLive ? menuChoiceId : undefined}
+        onSelect={showElement}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -84,6 +120,11 @@ export function Player() {
           type="button"
           className="rounded-md bg-white px-3 py-1.5 text-sm"
           onClick={() => {
+            setMenuChoiceByStory((current) => {
+              const next = { ...current };
+              delete next[project.story.id];
+              return next;
+            });
             setTimeSeconds(0);
             setPlaying(true);
           }}
@@ -107,9 +148,17 @@ export function Player() {
           {timeSeconds.toFixed(1)}s / {duration.toFixed(1)}s
         </span>
       </div>
+      <p data-testid="frame" className="text-sm text-slate-600">
+        {frameLabel}
+      </p>
       <p data-testid="speech" className="min-h-6 text-base">
         {speech?.text ?? ''}
       </p>
+      {menuLive ? (
+        <p data-testid="menu-hint" className="text-sm text-slate-500">
+          Paused on the last frame. Choose an item on the left. The picture stays, and the note on the right changes.
+        </p>
+      ) : null}
     </main>
   );
 }

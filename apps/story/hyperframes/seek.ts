@@ -134,15 +134,39 @@ function mountCards(host: HTMLElement): void {
     badge.style.background = ACCENTS[element.id] ?? '#334155';
     badge.style.display = 'grid';
     badge.style.placeItems = 'center';
-    badge.append(iconSvg(element.icon));
+    const face = element.content;
+    if (face.kind === 'plate' || face.kind === 'text' || face.kind === 'copy') {
+      if (face.kind === 'text') {
+        const label = document.createElement('div');
+        label.textContent = face.text;
+        card.append(label);
+      }
+      if (face.kind === 'copy') {
+        const label = document.createElement('div');
+        label.textContent = face.title;
+        card.append(label);
+      }
+      host.append(card);
+      continue;
+    }
+    badge.append(iconSvg(face.icon));
 
-    const label = document.createElement('div');
-    label.textContent = element.label;
-    label.style.fontSize = '48px';
-    label.style.fontWeight = '650';
-    label.style.color = '#0f172a';
-
-    card.append(badge, label);
+    card.append(badge);
+    if (face.kind === 'icon-label' || face.kind === 'detail') {
+      const label = document.createElement('div');
+      label.textContent = face.kind === 'icon-label' ? face.label : face.title;
+      label.style.fontSize = '48px';
+      label.style.fontWeight = '650';
+      label.style.color = '#0f172a';
+      card.append(label);
+    }
+    if (face.kind === 'detail') {
+      const body = document.createElement('div');
+      body.textContent = face.body;
+      body.style.fontSize = '32px';
+      body.style.color = '#334155';
+      card.append(body);
+    }
     host.append(card);
   }
 }

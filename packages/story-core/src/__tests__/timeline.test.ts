@@ -21,12 +21,12 @@ function twoSnapshotProject(): Project {
     story: {
       id: 'story',
       elements: [
-        { id: 'card', kind: 'card', icon: 'star', label: 'Star' },
-        { id: 'ghost', kind: 'card', icon: 'moon', label: 'Moon' },
+        { id: 'card', content: { kind: 'icon-label', icon: 'star', label: 'Star' } },
+        { id: 'ghost', content: { kind: 'icon', icon: 'moon' } },
       ],
       snapshots: [
-        { id: 'snap-a', states: { card: first, ghost } },
-        { id: 'snap-b', states: { card: second } },
+        { id: 'snap-a', title: 'A', states: { card: first, ghost } },
+        { id: 'snap-b', title: 'B', states: { card: second } },
       ],
       sceneIds: ['scene-1'],
       scenes: {

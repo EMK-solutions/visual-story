@@ -1,6 +1,9 @@
-import { DEMO_FRAME, SCHEMA_VERSION, type Project } from '../types';
+import { applyLine, contentTitle, elementsInSlotOrder, requireFills, type StoryPreset } from '../preset';
+import { DEMO_FRAME, SCHEMA_VERSION, type Project, type SlotContent } from '../types';
 import {
+  CARD_IDS,
   focusStates,
+  FOUR_CARD_CONTENT,
   hiddenState,
   HIDDEN_HOLD_SECONDS,
   HIDDEN_SNAPSHOT_ID,
@@ -8,28 +11,44 @@ import {
   overviewState,
   SPEECH_HOLD_SECONDS,
   statesFor,
-  storyElements,
   TRANSITION_SECONDS,
 } from './layout';
 
-export const FOUR_CARDS_SNAPSHOTS = {
-  hidden: HIDDEN_SNAPSHOT_ID,
-  overview: OVERVIEW_SNAPSHOT_ID,
-  card1: 'snap-card-1',
-  card2: 'snap-card-2',
-  card3: 'snap-card-3',
-  card4: 'snap-card-4',
-} as const;
+type FourCardSlot = (typeof CARD_IDS)[number];
+type FourCardLine = 'intro' | FourCardSlot;
 
-/**
- * Hidden hold, then five speech holds, then the appear and four handoffs.
- * 0.5 + 2 * 5 + 1 * 5 = 15.5. The export page uses this length.
- */
-export const FOUR_CARDS_DURATION_SECONDS =
-  HIDDEN_HOLD_SECONDS + SPEECH_HOLD_SECONDS * 5 + TRANSITION_SECONDS * 5;
+const FOUR_CARD_SLOTS = [
+  { id: 'card-1' as const, role: 'Zooms first' },
+  { id: 'card-2' as const, role: 'Zooms second' },
+  { id: 'card-3' as const, role: 'Zooms third' },
+  { id: 'card-4' as const, role: 'Zooms last' },
+];
 
-/** One scene. Four cards appear, hold as a row, then each spoken card zooms up. */
-export function fourCardsStory(): Project {
+const FOUR_CARD_LINES = [
+  { id: 'intro' as const, role: 'Opening still', text: 'Here are four parts.' },
+  { id: 'card-1' as const, role: 'While the first card is zoomed', text: 'Light comes first.' },
+  { id: 'card-2' as const, role: 'While the second card is zoomed', text: 'Growth follows.' },
+  { id: 'card-3' as const, role: 'While the third card is zoomed', text: 'Energy carries it.' },
+  { id: 'card-4' as const, role: 'While the fourth card is zoomed', text: 'Home is where it lands.' },
+];
+
+/** Four slots appear in a row, then each spoken slot zooms up as a sub-frame. */
+export const fourCardsPreset: StoryPreset<FourCardSlot, FourCardLine> = {
+  id: 'preset-four-cards',
+  title: 'Four cards',
+  summary: 'A row of four slots, then a zoom on each one.',
+  slots: FOUR_CARD_SLOTS,
+  lines: FOUR_CARD_LINES,
+  create(content, lines) {
+    return buildFourCards(requireFills(FOUR_CARD_SLOTS, content), lines);
+  },
+};
+
+function buildFourCards(
+  content: Record<FourCardSlot, SlotContent>,
+  lines?: Partial<Record<FourCardLine, string>>,
+): Project {
+  const say = (id: FourCardLine) => applyLine(FOUR_CARD_LINES, id, lines);
   const sceneId = 'scene-four-cards';
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -37,23 +56,43 @@ export function fourCardsStory(): Project {
     speech: {
       segments: [
         { id: 'seg-hidden', text: '', durationSeconds: HIDDEN_HOLD_SECONDS },
-        { id: 'seg-intro', text: 'Here are four parts.', durationSeconds: SPEECH_HOLD_SECONDS },
-        { id: 'seg-card-1', text: 'Light comes first.', durationSeconds: SPEECH_HOLD_SECONDS },
-        { id: 'seg-card-2', text: 'Growth follows.', durationSeconds: SPEECH_HOLD_SECONDS },
-        { id: 'seg-card-3', text: 'Energy carries it.', durationSeconds: SPEECH_HOLD_SECONDS },
-        { id: 'seg-card-4', text: 'Home is where it lands.', durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: 'seg-intro', text: say('intro'), durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: 'seg-card-1', text: say('card-1'), durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: 'seg-card-2', text: say('card-2'), durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: 'seg-card-3', text: say('card-3'), durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: 'seg-card-4', text: say('card-4'), durationSeconds: SPEECH_HOLD_SECONDS },
       ],
     },
     story: {
       id: 'story-four-cards',
-      elements: storyElements(),
+      elements: elementsInSlotOrder(FOUR_CARD_SLOTS, content),
       snapshots: [
-        { id: FOUR_CARDS_SNAPSHOTS.hidden, states: statesFor(hiddenState) },
-        { id: FOUR_CARDS_SNAPSHOTS.overview, states: statesFor(overviewState) },
-        { id: FOUR_CARDS_SNAPSHOTS.card1, states: focusStates(0) },
-        { id: FOUR_CARDS_SNAPSHOTS.card2, states: focusStates(1) },
-        { id: FOUR_CARDS_SNAPSHOTS.card3, states: focusStates(2) },
-        { id: FOUR_CARDS_SNAPSHOTS.card4, states: focusStates(3) },
+        { id: FOUR_CARDS_SNAPSHOTS.hidden, title: 'Start', states: statesFor(hiddenState) },
+        { id: FOUR_CARDS_SNAPSHOTS.overview, title: 'Four parts', states: statesFor(overviewState) },
+        {
+          id: FOUR_CARDS_SNAPSHOTS.card1,
+          title: contentTitle(content['card-1']),
+          parentSnapshotId: FOUR_CARDS_SNAPSHOTS.overview,
+          states: focusStates(0),
+        },
+        {
+          id: FOUR_CARDS_SNAPSHOTS.card2,
+          title: contentTitle(content['card-2']),
+          parentSnapshotId: FOUR_CARDS_SNAPSHOTS.overview,
+          states: focusStates(1),
+        },
+        {
+          id: FOUR_CARDS_SNAPSHOTS.card3,
+          title: contentTitle(content['card-3']),
+          parentSnapshotId: FOUR_CARDS_SNAPSHOTS.overview,
+          states: focusStates(2),
+        },
+        {
+          id: FOUR_CARDS_SNAPSHOTS.card4,
+          title: contentTitle(content['card-4']),
+          parentSnapshotId: FOUR_CARDS_SNAPSHOTS.overview,
+          states: focusStates(3),
+        },
       ],
       sceneIds: [sceneId],
       scenes: {
@@ -103,4 +142,25 @@ export function fourCardsStory(): Project {
       ],
     },
   };
+}
+
+export const FOUR_CARDS_SNAPSHOTS = {
+  hidden: HIDDEN_SNAPSHOT_ID,
+  overview: OVERVIEW_SNAPSHOT_ID,
+  card1: 'snap-card-1',
+  card2: 'snap-card-2',
+  card3: 'snap-card-3',
+  card4: 'snap-card-4',
+} as const;
+
+/**
+ * Hidden hold, then five speech holds, then the appear and four handoffs.
+ * 0.5 + 2 * 5 + 1 * 5 = 15.5. The export page uses this length.
+ */
+export const FOUR_CARDS_DURATION_SECONDS =
+  HIDDEN_HOLD_SECONDS + SPEECH_HOLD_SECONDS * 5 + TRANSITION_SECONDS * 5;
+
+/** Demo fill: icon and label on every card. */
+export function fourCardsStory(): Project {
+  return fourCardsPreset.create(FOUR_CARD_CONTENT);
 }

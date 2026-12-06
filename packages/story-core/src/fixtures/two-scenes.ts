@@ -1,6 +1,9 @@
-import { DEMO_FRAME, SCHEMA_VERSION, type Project } from '../types';
+import { applyLine, contentTitle, elementsInSlotOrder, requireFills, type StoryPreset } from '../preset';
+import { DEMO_FRAME, SCHEMA_VERSION, type Project, type SlotContent } from '../types';
 import {
+  CARD_IDS,
   focusStates,
+  FOUR_CARD_CONTENT,
   hiddenState,
   HIDDEN_HOLD_SECONDS,
   HIDDEN_SNAPSHOT_ID,
@@ -8,9 +11,25 @@ import {
   overviewState,
   SPEECH_HOLD_SECONDS,
   statesFor,
-  storyElements,
   TRANSITION_SECONDS,
 } from './layout';
+
+type FourCardSlot = (typeof CARD_IDS)[number];
+type TwoSceneLine = 'overview' | 'join' | 'focus' | 'return';
+
+const TWO_SCENE_SLOTS = [
+  { id: 'card-1' as const, role: 'Stays in the row' },
+  { id: 'card-2' as const, role: 'Zooms across the scene boundary' },
+  { id: 'card-3' as const, role: 'Stays in the row' },
+  { id: 'card-4' as const, role: 'Stays in the row' },
+];
+
+const TWO_SCENE_LINES = [
+  { id: 'overview' as const, role: 'Opening still, shared by both scenes', text: 'Here are four parts.' },
+  { id: 'join' as const, role: 'Spoken on the shared still, not replayed', text: 'The next chapter keeps this picture.' },
+  { id: 'focus' as const, role: 'While the second card is zoomed', text: 'Growth carries into the next scene.' },
+  { id: 'return' as const, role: 'Back on the opening still', text: 'We come back to the whole picture.' },
+];
 
 export const TWO_SCENE_SNAPSHOTS = {
   hidden: HIDDEN_SNAPSHOT_ID,
@@ -37,7 +56,28 @@ export const TWO_SCENE_SPEECH = {
 export const TWO_SCENE_DURATION_SECONDS =
   HIDDEN_HOLD_SECONDS + SPEECH_HOLD_SECONDS * 3 + TRANSITION_SECONDS * 3;
 
+/** The opening still is shared by two scenes. One slot zooms across that boundary. */
+export const twoScenePreset: StoryPreset<FourCardSlot, TwoSceneLine> = {
+  id: 'preset-two-scenes',
+  title: 'Two scenes',
+  summary: 'One still ends a scene and starts the next, then one slot zooms.',
+  slots: TWO_SCENE_SLOTS,
+  lines: TWO_SCENE_LINES,
+  create(content, lines) {
+    return buildTwoScenes(requireFills(TWO_SCENE_SLOTS, content), lines);
+  },
+};
+
+/** Demo fill: the same four icon-and-label cards as the four-card preset. */
 export function twoSceneStory(): Project {
+  return twoScenePreset.create(FOUR_CARD_CONTENT);
+}
+
+function buildTwoScenes(
+  content: Record<FourCardSlot, SlotContent>,
+  lines?: Partial<Record<TwoSceneLine, string>>,
+): Project {
+  const say = (id: TwoSceneLine) => applyLine(TWO_SCENE_LINES, id, lines);
   const sceneA = 'scene-a';
   const sceneB = 'scene-b';
   return {
@@ -46,35 +86,24 @@ export function twoSceneStory(): Project {
     speech: {
       segments: [
         { id: TWO_SCENE_SPEECH.hidden, text: '', durationSeconds: HIDDEN_HOLD_SECONDS },
-        {
-          id: TWO_SCENE_SPEECH.overview,
-          text: 'Here are four parts.',
-          durationSeconds: SPEECH_HOLD_SECONDS,
-        },
-        {
-          id: TWO_SCENE_SPEECH.join,
-          text: 'The next chapter keeps this picture.',
-          durationSeconds: SPEECH_HOLD_SECONDS,
-        },
-        {
-          id: TWO_SCENE_SPEECH.focus,
-          text: 'Growth carries into the next scene.',
-          durationSeconds: SPEECH_HOLD_SECONDS,
-        },
-        {
-          id: TWO_SCENE_SPEECH.return,
-          text: 'We come back to the whole picture.',
-          durationSeconds: SPEECH_HOLD_SECONDS,
-        },
+        { id: TWO_SCENE_SPEECH.overview, text: say('overview'), durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: TWO_SCENE_SPEECH.join, text: say('join'), durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: TWO_SCENE_SPEECH.focus, text: say('focus'), durationSeconds: SPEECH_HOLD_SECONDS },
+        { id: TWO_SCENE_SPEECH.return, text: say('return'), durationSeconds: SPEECH_HOLD_SECONDS },
       ],
     },
     story: {
       id: 'story-two-scenes',
-      elements: storyElements(),
+      elements: elementsInSlotOrder(TWO_SCENE_SLOTS, content),
       snapshots: [
-        { id: TWO_SCENE_SNAPSHOTS.hidden, states: statesFor(hiddenState) },
-        { id: TWO_SCENE_SNAPSHOTS.overview, states: statesFor(overviewState) },
-        { id: TWO_SCENE_SNAPSHOTS.card2, states: focusStates(1) },
+        { id: TWO_SCENE_SNAPSHOTS.hidden, title: 'Start', states: statesFor(hiddenState) },
+        { id: TWO_SCENE_SNAPSHOTS.overview, title: 'Four parts', states: statesFor(overviewState) },
+        {
+          id: TWO_SCENE_SNAPSHOTS.card2,
+          title: contentTitle(content['card-2']),
+          parentSnapshotId: TWO_SCENE_SNAPSHOTS.overview,
+          states: focusStates(1),
+        },
       ],
       sceneIds: [sceneA, sceneB],
       scenes: {

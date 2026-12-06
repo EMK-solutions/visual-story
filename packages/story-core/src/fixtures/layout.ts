@@ -1,4 +1,4 @@
-import type { Element, ElementState } from '../types';
+import type { ElementState, SlotContent } from '../types';
 
 export const CARD_IDS = ['card-1', 'card-2', 'card-3', 'card-4'] as const;
 
@@ -25,14 +25,13 @@ const SMALL_WIDTH = 200;
 const SMALL_HEIGHT = 256;
 const SMALL_OPACITY = 0.35;
 
-export function storyElements(): Element[] {
-  return [
-    { id: 'card-1', kind: 'card', icon: 'sun', label: 'Light' },
-    { id: 'card-2', kind: 'card', icon: 'leaf', label: 'Growth' },
-    { id: 'card-3', kind: 'card', icon: 'bolt', label: 'Energy' },
-    { id: 'card-4', kind: 'card', icon: 'home', label: 'Home' },
-  ];
-}
+/** Default faces for the four-card slots. Callers can replace any of them. */
+export const FOUR_CARD_CONTENT: Record<(typeof CARD_IDS)[number], SlotContent> = {
+  'card-1': { kind: 'icon-label', icon: 'sun', label: 'Light' },
+  'card-2': { kind: 'icon-label', icon: 'leaf', label: 'Growth' },
+  'card-3': { kind: 'icon-label', icon: 'bolt', label: 'Energy' },
+  'card-4': { kind: 'icon-label', icon: 'home', label: 'Home' },
+};
 
 export function overviewState(index: number): ElementState {
   return {
