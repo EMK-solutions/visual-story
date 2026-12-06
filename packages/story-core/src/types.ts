@@ -112,12 +112,29 @@ export interface Speech {
   segments: SpeechSegment[];
 }
 
+/**
+ * How fast a move spends its time. Omitted means `settle`.
+ *
+ * - `settle` — already on screen, slow to leave and slow to land.
+ * - `arrive` — enters or parks, fast then decelerates.
+ * - `depart` — accelerates away. Rare for narration.
+ * - `linear` — constant speed. Meters, locked groups, and very short blends.
+ */
+export type TransitionEase = 'linear' | 'arrive' | 'settle' | 'depart';
+
+/** Travel path. Omitted means a straight line. `arc` is for a long relocation. */
+export type TransitionPath = 'straight' | 'arc';
+
 /** Move shared elements from one snapshot to another, including across a scene boundary. */
 export interface Transition {
   id: string;
   fromSnapshotId: string;
   toSnapshotId: string;
   durationSeconds: number;
+  /** Defaults to `settle` when omitted. */
+  ease?: TransitionEase;
+  /** Defaults to `straight` when omitted. */
+  path?: TransitionPath;
 }
 
 export interface Story {
@@ -169,6 +186,8 @@ export interface TransitionSegment {
   toSnapshotId: string;
   startSeconds: number;
   durationSeconds: number;
+  ease: TransitionEase;
+  path: TransitionPath;
 }
 
 export type TimelineSegment = HoldSegment | TransitionSegment;

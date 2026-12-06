@@ -1,6 +1,6 @@
 # Four-card Hyperframes export
 
-Seekable composition for `fourCardsStory()`. On each seek the page calls `stateAt` and sets `translate` / `scale` / `opacity` from the resting card box. There is no playback clock on this page.
+Seekable composition for `fourCardsStory()`. On each seek the page calls `stateAt` and sets `translate` / `scale` / `opacity` from the resting card box. Motion curves live in that sample. There is no playback clock on this page.
 
 Duration is 15.5 seconds. Frame size is 1920×1080.
 

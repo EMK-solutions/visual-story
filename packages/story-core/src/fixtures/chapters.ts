@@ -166,14 +166,20 @@ function buildChapters(chapters: ChapterParts[], say: (id: ChapterLine) => strin
     { id: 'beat-settle-3', snapshotId: CHAPTER_SNAPSHOTS['settle-3'], speechSegmentId: 'seg-settle-3' },
     { id: 'beat-chapters-menu', snapshotId: CHAPTER_SNAPSHOTS.menu, speechSegmentId: 'seg-chapters-menu' },
   ];
-  const transitions: Array<{ id: string; from: string; to: string; durationSeconds: number }> = [
-    { id: 'tx-chapters-appear', from: CHAPTER_SNAPSHOTS.hidden, to: CHAPTER_SNAPSHOTS['chapter-1'], durationSeconds: MOVE },
-    { id: 'tx-chapter-1-park', from: CHAPTER_SNAPSHOTS['chapter-1'], to: CHAPTER_SNAPSHOTS['settle-1'], durationSeconds: MOVE },
-    { id: 'tx-chapter-1-label', from: CHAPTER_SNAPSHOTS['settle-1'], to: CHAPTER_SNAPSHOTS['chapter-2'], durationSeconds: LABEL },
-    { id: 'tx-chapter-2-park', from: CHAPTER_SNAPSHOTS['chapter-2'], to: CHAPTER_SNAPSHOTS['settle-2'], durationSeconds: MOVE },
-    { id: 'tx-chapter-2-label', from: CHAPTER_SNAPSHOTS['settle-2'], to: CHAPTER_SNAPSHOTS['chapter-3'], durationSeconds: LABEL },
-    { id: 'tx-chapter-3-park', from: CHAPTER_SNAPSHOTS['chapter-3'], to: CHAPTER_SNAPSHOTS['settle-3'], durationSeconds: MOVE },
-    { id: 'tx-chapter-3-label', from: CHAPTER_SNAPSHOTS['settle-3'], to: CHAPTER_SNAPSHOTS.menu, durationSeconds: LABEL },
+  const transitions: Array<{
+    id: string;
+    from: string;
+    to: string;
+    durationSeconds: number;
+    ease: 'arrive' | 'settle';
+  }> = [
+    { id: 'tx-chapters-appear', from: CHAPTER_SNAPSHOTS.hidden, to: CHAPTER_SNAPSHOTS['chapter-1'], durationSeconds: MOVE, ease: 'arrive' },
+    { id: 'tx-chapter-1-park', from: CHAPTER_SNAPSHOTS['chapter-1'], to: CHAPTER_SNAPSHOTS['settle-1'], durationSeconds: MOVE, ease: 'settle' },
+    { id: 'tx-chapter-1-label', from: CHAPTER_SNAPSHOTS['settle-1'], to: CHAPTER_SNAPSHOTS['chapter-2'], durationSeconds: LABEL, ease: 'arrive' },
+    { id: 'tx-chapter-2-park', from: CHAPTER_SNAPSHOTS['chapter-2'], to: CHAPTER_SNAPSHOTS['settle-2'], durationSeconds: MOVE, ease: 'settle' },
+    { id: 'tx-chapter-2-label', from: CHAPTER_SNAPSHOTS['settle-2'], to: CHAPTER_SNAPSHOTS['chapter-3'], durationSeconds: LABEL, ease: 'arrive' },
+    { id: 'tx-chapter-3-park', from: CHAPTER_SNAPSHOTS['chapter-3'], to: CHAPTER_SNAPSHOTS['settle-3'], durationSeconds: MOVE, ease: 'settle' },
+    { id: 'tx-chapter-3-label', from: CHAPTER_SNAPSHOTS['settle-3'], to: CHAPTER_SNAPSHOTS.menu, durationSeconds: LABEL, ease: 'arrive' },
   ];
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -190,6 +196,7 @@ function buildChapters(chapters: ChapterParts[], say: (id: ChapterLine) => strin
         fromSnapshotId: transition.from,
         toSnapshotId: transition.to,
         durationSeconds: transition.durationSeconds,
+        ease: transition.ease,
       })),
       menu: chaptersMenu(chapters),
     },

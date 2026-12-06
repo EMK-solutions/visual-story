@@ -119,6 +119,7 @@ function buildPoints(
     fromSnapshotId: frameIds[index] ?? POINT_SNAPSHOTS.hidden,
     toSnapshotId: to,
     durationSeconds: MOVE,
+    ease: 'arrive' as const,
   }));
   return {
     schemaVersion: SCHEMA_VERSION,

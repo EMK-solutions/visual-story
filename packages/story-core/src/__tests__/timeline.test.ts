@@ -63,7 +63,11 @@ describe('resolveTimeline and stateAt', () => {
       ...interpolateElementState(first, second, 0.5),
       visible: true,
     });
-    expect(cardAtMid).toMatchObject({ x: 110, y: 45, width: 200, height: 130, opacity: 0.75 });
+    expect(cardAtMid?.x).toBeCloseTo(110);
+    expect(cardAtMid?.y).toBeCloseTo(45);
+    expect(cardAtMid?.opacity).toBeCloseTo(0.75);
+    expect(cardAtMid?.width).toBeLessThan(200);
+    expect(cardAtMid?.height).toBeLessThan(130);
 
     const ending = stateAt(project, 4);
     const cardAtEnd = ending.elements.find((element) => element.elementId === 'card');
@@ -79,6 +83,28 @@ describe('resolveTimeline and stateAt', () => {
     const duringSecondHold = stateAt(project, 4);
     const ghostAtEnd = duringSecondHold.elements.find((element) => element.elementId === 'ghost');
     expect(ghostAtEnd).toMatchObject({ opacity: 0, visible: false });
+  });
+
+  it('eases position before the midpoint and keeps linear constant', () => {
+    const quarter = 0.25;
+    const settle = interpolateElementState(first, second, quarter, { ease: 'settle' });
+    const arrive = interpolateElementState(first, second, quarter, { ease: 'arrive' });
+    const depart = interpolateElementState(first, second, quarter, { ease: 'depart' });
+    const linear = interpolateElementState(first, second, quarter, { ease: 'linear' });
+
+    expect(linear.x).toBeCloseTo(60);
+    expect(settle.x).toBeCloseTo(22.5);
+    expect(arrive.x).toBeGreaterThan(linear.x);
+    expect(depart.x).toBeLessThan(settle.x);
+    expect(settle.x).toBeLessThan(linear.x);
+  });
+
+  it('bends an arc off the straight line and meets the ends', () => {
+    const mid = interpolateElementState(first, second, 0.5, { ease: 'linear', path: 'arc' });
+    expect(mid.x).toBeCloseTo(106);
+    expect(mid.y).toBeCloseTo(61);
+    const end = interpolateElementState(first, second, 1, { ease: 'settle', path: 'arc' });
+    expect(end).toMatchObject(second);
   });
 
   it('loads the same timeline from JSON', () => {

@@ -1,22 +1,59 @@
-import type { ElementState, RestingTransform } from './types';
+import type { ElementState, RestingTransform, TransitionEase, TransitionPath } from './types';
+
+/** Scale starts this far behind position on settle and arrive, then catches up. */
+const SCALE_LAG = 0.15;
+
+export interface MotionSample {
+  ease?: TransitionEase;
+  path?: TransitionPath;
+}
 
 function lerp(from: number, to: number, t: number): number {
   return from + (to - from) * t;
 }
 
-/** Box at progress `t` from 0 to 1. Values outside that range are clamped. */
+/** Progress 0..1 for a transition curve. `t` outside 0..1 is clamped. */
+export function easeProgress(ease: TransitionEase, t: number): number {
+  const progress = clampUnit(t);
+  switch (ease) {
+    case 'linear':
+      return progress;
+    case 'arrive':
+      return 1 - (1 - progress) ** 3;
+    case 'depart':
+      return progress ** 3;
+    case 'settle':
+      return progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+  }
+}
+
+/**
+ * Box at progress `t` from 0 to 1.
+ * Settle and arrive ease size later than position when the box actually resizes.
+ * An arc bends a long travel off the straight line and is zero at both ends.
+ */
 export function interpolateElementState(
   from: ElementState,
   to: ElementState,
   t: number,
+  motion: MotionSample = {},
 ): ElementState {
-  const progress = clampUnit(t);
+  const ease = motion.ease ?? 'settle';
+  const clock = clampUnit(t);
+  const travel = easeProgress(ease, clock);
+  const resize =
+    ease === 'settle' || ease === 'arrive'
+      ? easeProgress(ease, lagClock(clock))
+      : travel;
+  const sizeChanges = from.width !== to.width || from.height !== to.height;
+  const scale = sizeChanges ? resize : travel;
+  const place = placeOnPath(from, to, travel, motion.path ?? 'straight');
   return {
-    x: lerp(from.x, to.x, progress),
-    y: lerp(from.y, to.y, progress),
-    width: lerp(from.width, to.width, progress),
-    height: lerp(from.height, to.height, progress),
-    opacity: lerp(from.opacity, to.opacity, progress),
+    x: place.x,
+    y: place.y,
+    width: lerp(from.width, to.width, scale),
+    height: lerp(from.height, to.height, scale),
+    opacity: lerp(from.opacity, to.opacity, travel),
   };
 }
 
@@ -45,6 +82,31 @@ export function transformFromRestingBox(
 
 export function cssTransform(delta: RestingTransform): string {
   return `translate(${delta.translateX}px, ${delta.translateY}px) scale(${delta.scaleX}, ${delta.scaleY})`;
+}
+
+function placeOnPath(
+  from: ElementState,
+  to: ElementState,
+  travel: number,
+  path: TransitionPath,
+): { x: number; y: number } {
+  const x = lerp(from.x, to.x, travel);
+  const y = lerp(from.y, to.y, travel);
+  if (path !== 'arc') return { x, y };
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance === 0) return { x, y };
+  const bulge = Math.sin(Math.PI * travel) * distance * 0.08;
+  return {
+    x: x + (-dy / distance) * bulge,
+    y: y + (dx / distance) * bulge,
+  };
+}
+
+function lagClock(t: number): number {
+  if (t <= SCALE_LAG) return 0;
+  return (t - SCALE_LAG) / (1 - SCALE_LAG);
 }
 
 function clampUnit(t: number): number {
