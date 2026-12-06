@@ -24,7 +24,7 @@ export type SlotContent =
   | { kind: 'icon'; icon: string }
   | { kind: 'icon-label'; icon: string; label: string }
   | { kind: 'detail'; icon: string; title: string; body: string }
-  | { kind: 'text'; text: string }
+  | { kind: 'text'; text: string; tone?: 'dark' | 'light' }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
   | { kind: 'chapter'; icon: string; label: string; title: string; body: string };
@@ -34,12 +34,26 @@ export type SlotContent =
  * story, so a transition can carry the same slot across scenes.
  *
  * `focusSnapshotId` names a still this element belongs to. A last frame that
- * stays put and swaps a side panel is `Story.menu`.
+ * stays put and swaps a side panel is the scene menu (`Scene.menu`), or
+ * `Story.menu` when the scene does not set its own.
  */
+/**
+ * How the renderer paints a moving element.
+ *
+ * - `scale` keeps the HTML at its resting size and moves it with translate and scale.
+ *   The inside is a picture of that rest. Right for an icon that must stay a circle.
+ * - `reflow` sets the box itself on every frame, including a Hyperframes seek, and the
+ *   HTML lays out inside it. Right when the same component has to read at more than one size.
+ *
+ * Omitted means `scale`.
+ */
+export type ElementFit = 'scale' | 'reflow';
+
 export interface Element {
   id: string;
   content: SlotContent;
   focusSnapshotId?: string;
+  fit?: ElementFit;
 }
 
 /**
@@ -51,6 +65,16 @@ export interface MenuChoice {
   label: string;
   triggerIds: string[];
   panelIds: string[];
+  /**
+   * Still to show for this choice when the menu rearranges.
+   * Omitted for a panel swap, which keeps the menu snapshot and changes opacity.
+   */
+  snapshotId?: string;
+  /**
+   * Rearrange still keyed by the snapshot being left, when the destination
+   * depends on which card is already open. `snapshotId` is the fallback.
+   */
+  targets?: Record<string, string>;
 }
 
 /**
@@ -62,6 +86,19 @@ export interface StoryMenu {
   snapshotId: string;
   defaultChoiceId: string;
   choices: MenuChoice[];
+  /**
+   * `panels` keeps every trigger where the menu still left it and swaps panels.
+   * `rearrange` plays the transition between choice stills, forward or backward.
+   * Omitted means `panels`.
+   */
+  presentation?: 'panels' | 'rearrange';
+  /**
+   * How a rearrange blends the note. `direct` lerps the authored boxes.
+   * `return` slides the current note off to the right and the next note in
+   * from the right, clear of a rail on the left. Icons still follow their authored boxes.
+   * Omitted means `direct`.
+   */
+  motion?: 'direct' | 'return';
 }
 
 /** Box in the frame's coordinate space. The renderer turns a delta into translate and scale. */
@@ -71,6 +108,52 @@ export interface ElementState {
   width: number;
   height: number;
   opacity: number;
+  /** 0 to 1. A ring on this box, for the item that is open. Omitted means none. */
+  selection?: number;
+}
+
+/** A grid track: a fixed length in design pixels, or a share of the space left over. */
+export type LayoutTrack = number | { fr: number };
+
+/**
+ * How a child sits in its cell or on the flex cross axis.
+ * In a grid, `justify` is horizontal and `align` is vertical.
+ * In a flex frame, `justify` is the main axis and `align` is the cross axis.
+ */
+export type LayoutAlign = 'start' | 'center' | 'end' | 'stretch';
+
+/**
+ * One still described as nested grid and flex, the way the frame is edited
+ * and the way it reads when paused. Measurement turns it into element boxes.
+ * A frame that is placed by hand omits this and keeps only `states`.
+ */
+export interface FrameLayout {
+  display: 'grid' | 'flex';
+  /** Stage box for the root. Nested frames fill the box their parent assigned. */
+  box?: { x: number; y: number; width: number; height: number };
+  columns?: LayoutTrack[];
+  rows?: LayoutTrack[];
+  direction?: 'row' | 'column';
+  gap?: number;
+  padding?: number;
+  align?: LayoutAlign;
+  justify?: LayoutAlign | 'space-between';
+  children: LayoutChild[];
+}
+
+export interface LayoutChild {
+  /** Story element this child places. Omit when the child is only a nested frame. */
+  id?: string;
+  width?: number;
+  height?: number;
+  /** 1-based grid line. Omitted children fill the grid in order. */
+  column?: number;
+  row?: number;
+  columnSpan?: number;
+  rowSpan?: number;
+  align?: LayoutAlign;
+  justify?: LayoutAlign;
+  layout?: FrameLayout;
 }
 
 /**
@@ -87,19 +170,37 @@ export interface Snapshot {
   id: string;
   title: string;
   parentSnapshotId?: string;
+  /**
+   * Grid or flex description of this still. Present when the frame is laid
+   * out that way. `states` is the measured result used by playback.
+   */
+  layout?: FrameLayout;
   states: Record<string, ElementState>;
 }
+
+/**
+ * `key` is a story beat. `interim` is shown in the story line and is not a key frame.
+ * Omitted means `key`.
+ */
+export type BeatKind = 'key' | 'interim';
 
 /** The place a still is used: one snapshot and one speech segment. */
 export interface Beat {
   id: string;
   snapshotId: string;
   speechSegmentId: string;
+  kind?: BeatKind;
 }
 
 export interface Scene {
   id: string;
   beats: Beat[];
+  /**
+   * Optional static board for one still in this scene, usually the last beat.
+   * Triggers stay put and the panels swap. This is not a list of beats.
+   * When omitted, `Story.menu` is used if its snapshot is one of these beats.
+   */
+  menu?: StoryMenu;
 }
 
 export interface SpeechSegment {
@@ -125,16 +226,31 @@ export type TransitionEase = 'linear' | 'arrive' | 'settle' | 'depart';
 /** Travel path. Omitted means a straight line. `arc` is for a long relocation. */
 export type TransitionPath = 'straight' | 'arc';
 
+/** One layout a move passes through without holding it as a beat. */
+export interface TransitionVia {
+  snapshotId: string;
+  durationSeconds: number;
+}
+
 /** Move shared elements from one snapshot to another, including across a scene boundary. */
 export interface Transition {
   id: string;
   fromSnapshotId: string;
   toSnapshotId: string;
+  /**
+   * Duration of the last leg, after every `via`.
+   * A move with no `via` spends the whole duration on this one leg.
+   */
   durationSeconds: number;
   /** Defaults to `settle` when omitted. */
   ease?: TransitionEase;
   /** Defaults to `straight` when omitted. */
   path?: TransitionPath;
+  /**
+   * Snapshots between `fromSnapshotId` and `toSnapshotId`, in order.
+   * Playback crosses each one and does not hold it. The beat list does not show it.
+   */
+  via?: TransitionVia[];
 }
 
 export interface Story {
@@ -145,8 +261,8 @@ export interface Story {
   scenes: Record<string, Scene>;
   transitions: Transition[];
   /**
-   * When playback is paused on `snapshotId`, trigger elements stay in place
-   * and swap `panelIds`. Earlier stills keep their authored motion.
+   * Story-wide static board, used when the scene that holds `snapshotId`
+   * does not set `Scene.menu`. A scene-owned menu wins.
    */
   menu?: StoryMenu;
 }

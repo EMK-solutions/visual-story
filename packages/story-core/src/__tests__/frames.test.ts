@@ -4,6 +4,7 @@ import {
   GATHER_SNAPSHOTS,
   gatherStory,
   SHRINK_RAIL_SNAPSHOTS,
+  shrinkRailNextStory,
   shrinkRailStory,
   slideOnStory,
 } from '../fixtures/travel';
@@ -72,20 +73,79 @@ describe('travel stories', () => {
     expect(notes.width).toBe(before.width);
   });
 
-  it('shrinks topics into a rail and opens the first note beside them', () => {
-    const project = shrinkRailStory();
-    const before = boxAt(project, 'seg-rail-topics', 'topic-1');
-    const after = boxAt(project, 'seg-rail-detail', 'topic-1');
-    const note = boxAt(project, 'seg-rail-detail', 'topic-1-detail');
+  it('ends the intro on the topics and opens Cost on the next story', () => {
+    const intro = shrinkRailStory();
+    const detail = shrinkRailNextStory();
+    const titles = intro.story.sceneIds.flatMap((sceneId) => {
+      const scene = intro.story.scenes[sceneId];
+      if (!scene) return [];
+      return scene.beats.map((beat) => intro.story.snapshots.find((snapshot) => snapshot.id === beat.snapshotId)?.title);
+    });
+    expect(titles).toEqual(['Start', 'Topics']);
+    expect(intro.story.menu).toBeUndefined();
+    const before = boxAt(intro, 'seg-rail-topics', 'topic-1-card');
+    const brief = detail.story.snapshots.find((snapshot) => snapshot.id === 'snap-rail-next-1');
+    const after = brief?.states['topic-1-card'];
+    const beforeIcon = boxAt(intro, 'seg-rail-topics', 'topic-1-icon');
+    const afterIcon = brief?.states['topic-1-icon'];
+    const note = brief?.states['topic-1-detail'];
+    const stay = brief?.states['topic-1-stay-card'];
+    if (!after || !afterIcon || !note || !stay || !brief) throw new Error('Missing brief');
+    expect(brief.title).toBe('Cost');
     expect(after.width).toBeLessThan(before.width);
     expect(after.height).toBeLessThan(before.height);
+    expect(beforeIcon.width).toBe(beforeIcon.height);
+    expect(afterIcon.width).toBe(afterIcon.height);
+    expect(afterIcon.width / beforeIcon.width).not.toBeCloseTo(after.width / before.width);
+    expect(brief.states['topic-1-slide']?.opacity).toBe(0);
+    expect(stay.opacity).toBe(1);
+    expect(stay.selection).toBe(1);
+    expect(brief.states['topic-1-stay-icon']?.opacity).toBe(1);
+    expect(brief.states['topic-1-stay-label']?.opacity).toBe(1);
+    expect(stay.width).toBeLessThan(after.width);
+    expect(brief.states['topic-2-card']?.opacity).toBe(1);
+    expect(brief.states['topic-3-card']?.opacity).toBe(1);
     expect(note.width).toBeGreaterThan(after.width);
     expect(note.opacity).toBe(1);
-    expect(boxAt(project, 'seg-rail-detail', 'topic-2-detail').opacity).toBe(0);
-    expect(project.story.menu?.snapshotId).toBe(SHRINK_RAIL_SNAPSHOTS.detail);
-    expect(project.story.menu?.defaultChoiceId).toBe('topic-1');
-    const detail = project.story.snapshots.find((snapshot) => snapshot.id === SHRINK_RAIL_SNAPSHOTS.detail);
-    expect(detail?.parentSnapshotId).toBe(SHRINK_RAIL_SNAPSHOTS.topics);
+    expect(brief.states['topic-2-detail']?.opacity).toBe(0);
+    expect(detail.story.menu?.snapshotId).not.toBe(SHRINK_RAIL_SNAPSHOTS.detail);
+    const scene = detail.story.scenes[detail.story.sceneIds[0] ?? ''];
+    expect(scene?.beats.map((beat) => beat.kind ?? 'key')).toEqual(['interim', 'key', 'key', 'key']);
+    const column = detail.story.snapshots.find((snapshot) => snapshot.id === SHRINK_RAIL_SNAPSHOTS.column);
+    const costCard = brief.states['topic-1-card'];
+    const columnCost = column?.states['topic-1-card'];
+    const columnTime = column?.states['topic-2-card'];
+    const columnRisk = column?.states['topic-3-card'];
+    if (!column || !columnCost || !columnTime || !columnRisk || !costCard) throw new Error('Missing column');
+    expect(column.title).toBe('Topics column');
+    expect(column.states['rail-plate']?.opacity).toBe(0);
+    expect(column.states['topic-1-detail']?.opacity).toBe(0);
+    expect(column.states['topic-1-stay-card']?.opacity).toBe(0);
+    expect(columnCost.width).toBe(columnTime.width);
+    expect(columnCost.height).toBe(columnTime.height);
+    expect(columnCost.width).toBeLessThan(before.width);
+    expect(columnTime).toMatchObject({
+      x: brief.states['topic-2-card']?.x,
+      y: brief.states['topic-2-card']?.y,
+      width: brief.states['topic-2-card']?.width,
+      height: brief.states['topic-2-card']?.height,
+      opacity: 1,
+    });
+    expect(columnRisk).toMatchObject({
+      x: brief.states['topic-3-card']?.x,
+      y: brief.states['topic-3-card']?.y,
+      width: brief.states['topic-3-card']?.width,
+      height: brief.states['topic-3-card']?.height,
+    });
+    expect(costCard.width).toBeGreaterThan(columnCost.width);
+    expect(costCard.x).toBeGreaterThan(columnCost.x);
+    expect(brief.states['topic-1-stay-card']).toMatchObject({
+      x: columnCost.x,
+      y: columnCost.y,
+      width: columnCost.width,
+      height: columnCost.height,
+      opacity: 1,
+    });
   });
 
   it('travels corner tokens into a row, then grows North as a sub-frame', () => {

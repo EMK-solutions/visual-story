@@ -117,3 +117,24 @@
     @apply bg-background text-foreground;
   }
 }
+
+.story-editor-stage .stage-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  background: #0b1220;
+  margin: 0 auto;
+  border-radius: 0.75rem;
+  outline: 1px solid rgba(148, 163, 184, 0.95);
+  box-shadow: inset 0 0 0 2px rgba(248, 250, 252, 0.72);
+}
+
+.story-editor-stage .stage-canvas {
+  width: 1920px;
+  height: 1080px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}

@@ -8,5 +8,8 @@ The story player plays a narrative as a sequence of stills. A transition moves t
 | Feature | What it covers | Status |
 |---------|----------------|--------|
 | [Motion curves](./motion.md) | Settle, arrive, depart, and linear moves, plus an optional arc | `Done` |
+| [Frame layout](../../technical-architecture/story-frame-layout.md) | Grid and flex stills measured into boxes before playback | `Done` |
+| Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
+| Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |
 
-Playback of the demo stories is `http://localhost:3001` while `apps/story` is running.
+Playback of the demo stories is `http://localhost:3001` while `apps/story` is running. Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.

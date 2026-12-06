@@ -13,7 +13,10 @@ import type {
   Timeline,
   TimelineSegment,
   Transition,
+  TransitionEase,
+  TransitionPath,
   TransitionSegment,
+  TransitionVia,
 } from './types';
 
 interface OrderedBeat {
@@ -69,8 +72,11 @@ export function resolveTimeline(project: Project): Timeline {
 
     if (!sameSnapshot) {
       const transition = requireTransition(project.story, previous.snapshotId, current.snapshotId);
-      segments.push(transitionSegment(transition, time));
-      time += transition.durationSeconds;
+      for (const via of transition.via ?? []) requireSnapshot(project.story, via.snapshotId);
+      for (const leg of transitionLegs(transition)) {
+        segments.push(transitionSegment(leg, time));
+        time += leg.durationSeconds;
+      }
     }
 
     const durationSeconds = speechDuration(project.speech, current.speechSegmentId);
@@ -93,6 +99,99 @@ export function holdStart(project: Project, snapshotId: string): number | null {
   );
   if (!hold) return null;
   return hold.startSeconds + Math.min(0.05, hold.durationSeconds / 2);
+}
+
+const FALLBACK_MOVE = { durationSeconds: 1.2, ease: 'settle' as const, path: 'straight' as const };
+
+/**
+ * The stored move between two stills. When the story only has the opposite
+ * direction, `reverse` is set and the same curve is sampled backward.
+ */
+export function directedMove(
+  story: Story,
+  fromSnapshotId: string,
+  toSnapshotId: string,
+): { durationSeconds: number; ease: TransitionEase; path: TransitionPath; reverse: boolean } {
+  const forward = story.transitions.find(
+    (item) => item.fromSnapshotId === fromSnapshotId && item.toSnapshotId === toSnapshotId,
+  );
+  if (forward) {
+    return moveSample(forward, false);
+  }
+  const backward = story.transitions.find(
+    (item) => item.fromSnapshotId === toSnapshotId && item.toSnapshotId === fromSnapshotId,
+  );
+  if (backward) {
+    return moveSample(backward, true);
+  }
+  for (const transition of story.transitions) {
+    const stops = stopIds(transition);
+    const fromIndex = stops.indexOf(fromSnapshotId);
+    const toIndex = stops.indexOf(toSnapshotId);
+    if (fromIndex < 0 || toIndex < 0 || Math.abs(fromIndex - toIndex) !== 1) continue;
+    const legIndex = Math.min(fromIndex, toIndex);
+    const durationSeconds = legDurations(transition)[legIndex] ?? transition.durationSeconds;
+    return {
+      durationSeconds,
+      ease: transition.ease ?? 'settle',
+      path: transition.path ?? 'straight',
+      reverse: fromIndex > toIndex,
+    };
+  }
+  return { ...FALLBACK_MOVE, reverse: false };
+}
+
+const CONTENT_SLIDE = 1100;
+
+/**
+ * Picture while moving from one still to another. `progress` is 0 at `from` and 1 at `to`.
+ * `return` is the static-mode note: the note that is leaving slides off to the right,
+ * and the note that is entering comes in from the right as well, so the move stays
+ * clear of a rail on the left. Icons keep their authored path.
+ */
+export function blendSnapshots(
+  project: Project,
+  fromSnapshotId: string,
+  toSnapshotId: string,
+  progress: number,
+  motion: 'direct' | 'return' = 'direct',
+): FrameState {
+  const move = directedMove(project.story, fromSnapshotId, toSnapshotId);
+  const clock = clampTime(progress, 1);
+  const from = requireSnapshot(project.story, move.reverse ? toSnapshotId : fromSnapshotId);
+  const to = requireSnapshot(project.story, move.reverse ? fromSnapshotId : toSnapshotId);
+  const elements = project.story.elements.map((element) => {
+    const fromState = from.states[element.id];
+    const toState = to.states[element.id];
+    if (!fromState && !toState) return hiddenFrame(element.id);
+    const ends = motion === 'return' ? returnContent(element.content.kind, fromState, toState) : null;
+    const interpolated = interpolateElementState(
+      ends?.from ?? fromState ?? hiddenLike(toState),
+      ends?.to ?? toState ?? hiddenLike(fromState),
+      move.reverse ? 1 - clock : clock,
+      { ease: move.ease, path: move.path },
+    );
+    return frameFromState(element.id, interpolated);
+  });
+  return { timeSeconds: 0, elements };
+}
+
+function returnContent(
+  kind: string,
+  from: ElementState | undefined,
+  to: ElementState | undefined,
+): { from: ElementState; to: ElementState } | null {
+  if (!from || !to) return null;
+  if (kind !== 'plate' && kind !== 'copy') return null;
+  const fromVisible = from.opacity > 0.2;
+  const toVisible = to.opacity > 0.2;
+  if (fromVisible && !toVisible) {
+    return { from, to: { ...from, x: from.x + CONTENT_SLIDE, opacity: 0 } };
+  }
+  if (!fromVisible && toVisible) {
+    return { from: { ...to, x: to.x + CONTENT_SLIDE, opacity: 0 }, to };
+  }
+  return null;
 }
 
 /** Every story element's box at `timeSeconds`. Elements missing from the still are hidden. */
@@ -209,6 +308,36 @@ function holdSegment(beat: OrderedBeat, startSeconds: number, durationSeconds: n
   };
 }
 
+function transitionLegs(transition: Transition): Transition[] {
+  const stops = stopIds(transition);
+  const durations = legDurations(transition);
+  return stops.slice(0, -1).map((fromSnapshotId, index) => ({
+    id: index === stops.length - 2 ? transition.id : `${transition.id}__${stops[index + 1]}`,
+    fromSnapshotId,
+    toSnapshotId: stops[index + 1] ?? transition.toSnapshotId,
+    durationSeconds: durations[index] ?? transition.durationSeconds,
+    ease: transition.ease,
+    path: transition.path,
+  }));
+}
+
+function stopIds(transition: Transition): string[] {
+  return [transition.fromSnapshotId, ...(transition.via ?? []).map((via) => via.snapshotId), transition.toSnapshotId];
+}
+
+function legDurations(transition: Transition): number[] {
+  return [...(transition.via ?? []).map((via: TransitionVia) => via.durationSeconds), transition.durationSeconds];
+}
+
+function moveSample(transition: Transition, reverse: boolean) {
+  return {
+    durationSeconds: reverse ? transition.durationSeconds : legDurations(transition).reduce((sum, duration) => sum + duration, 0),
+    ease: transition.ease ?? 'settle',
+    path: transition.path ?? 'straight',
+    reverse,
+  };
+}
+
 function transitionSegment(transition: Transition, startSeconds: number): TransitionSegment {
   return {
     kind: 'transition',
@@ -236,7 +365,8 @@ function locate(timeline: Timeline, time: number): LocatedSegment | null {
     if (!segment) continue;
     const end = segment.startSeconds + segment.durationSeconds;
     const isLast = index === segments.length - 1;
-    if (time < end || (isLast && time <= end)) {
+    const zeroHold = segment.durationSeconds === 0 && time === segment.startSeconds;
+    if (time < end || zeroHold || (isLast && time <= end)) {
       const span = segment.durationSeconds;
       const raw = span === 0 ? 1 : (time - segment.startSeconds) / span;
       return { index, segment, progress: clampTime(raw, 1) };

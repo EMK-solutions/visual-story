@@ -4,11 +4,17 @@ export {
 } from './types';
 export type {
   Beat,
+  BeatKind,
   Element,
+  ElementFit,
   ElementFrameState,
   ElementState,
   Frame,
+  FrameLayout,
   FrameState,
+  LayoutAlign,
+  LayoutChild,
+  LayoutTrack,
   HoldSegment,
   Project,
   RestingTransform,
@@ -26,10 +32,13 @@ export type {
   TransitionEase,
   TransitionPath,
   TransitionSegment,
+  TransitionVia,
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
-export { cssTransform, easeProgress, interpolateElementState, transformFromRestingBox } from './interpolate';
+export { cssTransform, easeProgress, interpolateElementState, placeElement, transformFromRestingBox } from './interpolate';
+export type { PlacedBox } from './interpolate';
+export { measureLayout } from './layout';
 export type { MotionSample } from './interpolate';
 export {
   applyLine,
@@ -41,8 +50,8 @@ export {
 export type { PresetLine, PresetSlot, StoryPreset } from './preset';
 export { loadProject } from './load';
 export { assertFrameParents, subframesOf } from './frames';
-export { frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, speechAt, stateAt } from './timeline';
-export { choiceForTrigger, menuOpacity } from './menu';
+export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, speechAt, stateAt } from './timeline';
+export { blendedMenuOpacity, choiceForTrigger, choiceSnapshot, menuForSnapshot, menuOpacity, menuSwapMotion, sceneMenu } from './menu';
 export type { FrameAt } from './timeline';
 
 export { fourCardsPreset, fourCardsStory, FOUR_CARDS_DURATION_SECONDS, FOUR_CARDS_SNAPSHOTS } from './fixtures/four-cards';
@@ -52,7 +61,12 @@ export {
   gatherStory,
   GATHER_SNAPSHOTS,
   shrinkRailPreset,
+  shrinkRailDetailPreset,
+  shrinkRailProject,
   shrinkRailStory,
+  shrinkRailNextStory,
+  shrinkRailSwapNextStory,
+  shrinkRailSwapStory,
   SHRINK_RAIL_SNAPSHOTS,
   slideOnPreset,
   slideOnStory,
@@ -64,6 +78,9 @@ export {
   CHAPTERS_DURATION_SECONDS,
   chapterPieceId,
   chaptersPreset,
+  chaptersRailPreset,
+  chaptersProject,
+  chaptersRailStory,
   chaptersStory,
 } from './fixtures/chapters';
 export { POINT_SNAPSHOTS, pointsPreset, pointsStory } from './fixtures/points';

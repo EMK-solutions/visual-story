@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  blendSnapshots,
+  blendedMenuOpacity,
   choiceForTrigger,
-  cssTransform,
   menuOpacity,
+  placeElement,
   stateAt,
-  transformFromRestingBox,
   type ElementState,
   type Project,
   type StoryMenu,
+  type TransitionEase,
 } from '@visual-flow/story-core';
 import { SlotFace } from './SlotFace';
 
@@ -20,13 +22,37 @@ interface StageProps {
   timeSeconds: number;
   menu?: StoryMenu;
   menuChoiceId?: string;
+  /** When set with `menuBlend`, panel opacity eases from this choice to `menuChoiceId`. */
+  menuBlendFromChoiceId?: string;
+  /** 0 is the previous choice, 1 is `menuChoiceId`. */
+  menuBlend?: number;
+  menuEase?: TransitionEase;
+  /** When set, draw this move instead of the playhead. Progress 0 is `fromSnapshotId`. */
+  pose?: {
+    fromSnapshotId: string;
+    toSnapshotId: string;
+    progress: number;
+    motion?: 'direct' | 'return';
+  };
   onSelect?: (elementId: string) => void;
 }
 
-export function Stage({ project, timeSeconds, menu, menuChoiceId, onSelect }: StageProps) {
+export function Stage({
+  project,
+  timeSeconds,
+  menu,
+  menuChoiceId,
+  menuBlendFromChoiceId,
+  menuBlend,
+  menuEase,
+  pose,
+  onSelect,
+}: StageProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
-  const frame = stateAt(project, timeSeconds);
+  const frame = pose
+    ? blendSnapshots(project, pose.fromSnapshotId, pose.toSnapshotId, pose.progress, pose.motion)
+    : stateAt(project, timeSeconds);
   const resting = restingBoxes(project);
 
   useEffect(() => {
@@ -49,13 +75,17 @@ export function Stage({ project, timeSeconds, menu, menuChoiceId, onSelect }: St
           const box = frame.elements.find((item) => item.elementId === element.id);
           const rest = resting[element.id];
           if (!box || !rest) return null;
-          const delta = transformFromRestingBox(box, rest);
           const kind = element.content.kind;
           const bare = kind === 'icon' || kind === 'text' || kind === 'copy';
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
-          const canSelect = !!choice && box.opacity > 0.35;
-          const authored = box.visible ? delta.opacity : 0;
-          const opacity = menu && menuChoiceId ? menuOpacity(menu, menuChoiceId, element.id, authored) : authored;
+          const rearrange = menu?.presentation === 'rearrange';
+          const inRail = !rearrange || (box.width <= 280 && box.height <= 320);
+          const canSelect = !!choice && box.opacity > 0.35 && inRail;
+          const authored = box.visible ? box.opacity : 0;
+          const opacity = pose
+            ? authored
+            : panelOpacity(menu, menuChoiceId, menuBlendFromChoiceId, menuBlend, menuEase, element.id, authored);
+          const placed = placeElement({ ...box, opacity }, rest, element.fit);
           return (
             <article
               key={element.id}
@@ -76,17 +106,17 @@ export function Stage({ project, timeSeconds, menu, menuChoiceId, onSelect }: St
               }
               style={{
                 position: 'absolute',
-                left: rest.x,
-                top: rest.y,
-                width: rest.width,
-                height: rest.height,
+                left: placed.left,
+                top: placed.top,
+                width: placed.width,
+                height: placed.height,
                 opacity,
-                transform: cssTransform(delta),
+                transform: placed.transform,
                 transformOrigin: 'center center',
                 zIndex: stack(kind, box.width),
                 background: bare ? 'transparent' : '#f8fafc',
                 borderRadius: bare ? 0 : 28,
-                boxShadow: bare ? 'none' : '0 18px 50px rgba(0, 0, 0, 0.28)',
+                boxShadow: bare ? 'none' : cardShadow(box.selection ?? 0),
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -95,12 +125,13 @@ export function Stage({ project, timeSeconds, menu, menuChoiceId, onSelect }: St
                 gap: 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
+                fontSize: kind === 'text' ? (element.fit === 'reflow' ? box.height : rest.height) * 0.52 : undefined,
               }}
             >
               <SlotFace
                 content={element.content}
                 accent={accentFor(element.id, index)}
-                tone={kind === 'text' ? 'light' : 'dark'}
+                tone={kind === 'text' && element.content.kind === 'text' && element.content.tone !== 'dark' ? 'light' : 'dark'}
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
               />
             </article>
@@ -109,6 +140,28 @@ export function Stage({ project, timeSeconds, menu, menuChoiceId, onSelect }: St
       </div>
     </div>
   );
+}
+
+function panelOpacity(
+  menu: StoryMenu | undefined,
+  choiceId: string | undefined,
+  fromChoiceId: string | undefined,
+  blend: number | undefined,
+  ease: TransitionEase | undefined,
+  elementId: string,
+  authored: number,
+): number {
+  if (!menu || !choiceId) return authored;
+  if (fromChoiceId && blend !== undefined && ease && blend < 1) {
+    return blendedMenuOpacity(menu, fromChoiceId, choiceId, elementId, authored, blend, ease);
+  }
+  return menuOpacity(menu, choiceId, elementId, authored);
+}
+
+function cardShadow(selection: number): string {
+  const lift = '0 18px 50px rgba(0, 0, 0, 0.28)';
+  if (selection <= 0.001) return lift;
+  return `0 0 0 3px rgba(125, 211, 252, ${selection}), ${lift}`;
 }
 
 function stack(kind: string, width: number): number {
@@ -120,7 +173,9 @@ function stack(kind: string, width: number): number {
         : kind === 'copy' || kind === 'chapter' || kind === 'detail'
           ? 2
           : 1;
-  return rank * 10000 + Math.round(width);
+  // A wide plate is the backdrop. A smaller plate, such as a card, sits on top of it.
+  const within = kind === 'plate' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
+  return rank * 10000 + within;
 }
 
 function accentFor(id: string, index: number): string {

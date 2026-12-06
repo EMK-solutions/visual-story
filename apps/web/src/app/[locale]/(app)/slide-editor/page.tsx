@@ -9,5 +9,5 @@ export default async function SlideEditorPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <SlideEditorClient />;
+  return <SlideEditorClient variant="story" />;
 }
