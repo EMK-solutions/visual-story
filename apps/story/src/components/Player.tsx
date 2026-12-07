@@ -7,6 +7,7 @@ import {
   choiceForTrigger,
   choiceSnapshot,
   directedMove,
+  columnZoomStory,
   fourCardsStory,
   frameAt,
   gatherStory,
@@ -18,6 +19,7 @@ import {
   shrinkRailStory,
   shrinkRailSwapNextStory,
   shrinkRailSwapStory,
+  rowGrowthStory,
   slideOnStory,
   speechAt,
   twoSceneStory,
@@ -36,7 +38,9 @@ type FixtureId =
   | 'chapters-rail'
   | 'points'
   | 'gather'
-  | 'two-scenes';
+  | 'two-scenes'
+  | 'row-growth'
+  | 'column-zoom';
 
 const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
   'four-cards': { label: 'Four cards', project: fourCardsStory() },
@@ -50,6 +54,8 @@ const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
   points: { label: 'Points', project: pointsStory() },
   gather: { label: 'Gather', project: gatherStory() },
   'two-scenes': { label: 'Two scenes', project: twoSceneStory() },
+  'row-growth': { label: 'Row growth', project: rowGrowthStory() },
+  'column-zoom': { label: 'Column zoom', project: columnZoomStory() },
 };
 
 export function Player() {

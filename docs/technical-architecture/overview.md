@@ -646,6 +646,7 @@ visual-flow/
 - [ADR-001: Scenes + Widget State Layers](./adr-001-scenes-widget-state-layers.md)
 - [ADR-002: Story engine beside the deck](./adr-002-story-engine.md)
 - [Story frame layout](./story-frame-layout.md)
+- [Story authoring](./story-authoring.md)
 - [Frontend Architecture](./frontend-architecture.md)
 - [Backend Services](./backend-services.md)
 - [Video Rendering Pipeline](./video-rendering-pipeline.md)

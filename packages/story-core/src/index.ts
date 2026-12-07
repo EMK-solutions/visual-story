@@ -36,6 +36,8 @@ export type {
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
+export { compileSequence } from './sequence';
+export type { SequenceBox, SequenceRecipe, SequenceSlot } from './sequence';
 export { cssTransform, easeProgress, interpolateElementState, placeElement, transformFromRestingBox } from './interpolate';
 export type { PlacedBox } from './interpolate';
 export { measureLayout } from './layout';
@@ -84,4 +86,5 @@ export {
   chaptersStory,
 } from './fixtures/chapters';
 export { POINT_SNAPSHOTS, pointsPreset, pointsStory } from './fixtures/points';
+export { columnZoomStory, rowGrowthStory } from './fixtures/sequence-demos';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';

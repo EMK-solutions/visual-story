@@ -31,6 +31,8 @@ A move can also pass through a snapshot that is not a beat. `Transition.via` lis
 
 The icon, the label, and the card are separate elements. Each has the size it should have on that still. The card may change aspect. The icon stays square, so its scale stays uniform and it stays a circle. The label has its own width and height. It is not a scaled-down copy of the card.
 
+A group may move as one picture only when its aspect ratio stays the same. Scaling a wide card into a taller frame stretches the icon into an oval and stretches the type. When the ratio changes, which is the usual case for a zoom, each child has its own transition inside the group. The plate takes the new card shape and lays out again. The icon keeps a square box. The label takes its own box and lays out again, so the type size changes with that box.
+
 Text wrapping is not measured. A label's box is an explicit size.
 
 ## A slot that stays filled
@@ -61,3 +63,5 @@ Static mode, on the summary still, moves a copy of the icon. The chosen mini-car
 ## What stays hand-placed
 
 The gather, and the other stories whose positions are a path rather than a grid, keep authored boxes and no `layout`. The opening chapters card, before the rail exists, is also authored: it fills the frame, then draws into the grid.
+
+A sequence recipe measures each reveal still with this same flex layout, then patches opacity and offstage boxes onto `states`. How that recipe sits under a later agent is in [Story authoring](./story-authoring.md).
