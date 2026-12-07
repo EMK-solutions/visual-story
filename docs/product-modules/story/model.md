@@ -51,7 +51,7 @@ A separate reading layout, which would place the same still with CSS grid so a s
 
 | Place | Role |
 |-------|------|
-| `packages/story-core` | The project types and the pure functions (`resolveTimeline`, `interpolate`, `stateAt`). Plain TypeScript. No React, no Hyperframes, no deck types. No database. |
+| `packages/story-core` | The project types and the pure functions (`resolveTimeline`, `interpolate`, `stateAt`, `compileSequence`). Plain TypeScript. No React, no Hyperframes, no deck types. No database. |
 | `apps/story` | The browser preview and the Hyperframes render of a fixture. |
 | Slide editor, `/slide-editor` | The story list, beats, and Play / Pause. It calls the story package. |
 | `/slide-editor-old` | The previous deck editor. It remains runnable. |

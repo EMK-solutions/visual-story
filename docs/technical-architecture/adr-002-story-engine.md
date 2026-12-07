@@ -37,7 +37,7 @@ Start the story content model beside the deck.
 - A grid or flex description is measured once into boxes. Playback interpolates those boxes.
 - Local fixtures. The story engine has no database, auth, or billing requirement.
 
-The product description is in [Story model](../product-modules/story/model.md). How a measured still moves is in [Story frame layout](./story-frame-layout.md).
+The product description is in [Story model](../product-modules/story/model.md). How a measured still moves is in [Story frame layout](./story-frame-layout.md). How a later agent fills a sequence recipe, or writes each object's boxes, is in [Story authoring](./story-authoring.md).
 
 ## Consequences
 
@@ -47,3 +47,4 @@ The product description is in [Story model](../product-modules/story/model.md). 
 - `measureLayout` solves a grid or flex still into boxes before playback. A separate reading layout, which would reflow a held still for a static review, is not built. A still is not yet switched between preset-locked and freeform.
 - Icons and labels move by a transform from the resting box. A plate or a note that must stay readable uses `fit: 'reflow'` and lays out in the current box. The original plan avoided tweening layout properties because frame capture snaps them to whole pixels.
 - A card is several elements, so the plate, the icon, the label, and the note each keep their own size.
+- A sequence recipe compiles a row or a column, and an optional zoom, into an ordinary project. The recipe is not stored on the project. An agent that needs a different path writes the project's boxes directly. That split is recorded in [Story authoring](./story-authoring.md).

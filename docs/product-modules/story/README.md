@@ -10,6 +10,8 @@ The story player plays a narrative as a sequence of stills. A transition moves t
 | [Story model](./model.md) | Project, scenes, beats, and snapshots, beside the deck editor | `Done` |
 | [Motion curves](./motion.md) | Settle, arrive, depart, and linear moves, plus an optional arc | `Done` |
 | [Frame layout](../../technical-architecture/story-frame-layout.md) | Grid and flex stills measured into boxes before playback | `Done` |
+| [Sequence recipe](./sequence.md) | A row or column that grows, and an optional zoom, compiled into a story | `Done` |
+| [Story authoring](../../technical-architecture/story-authoring.md) | User intent, a later agent, the sequence recipe, and a project of free boxes | `InProgress` |
 | Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
 | Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |
 
