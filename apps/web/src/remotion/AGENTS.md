@@ -8,7 +8,7 @@ Remotion is strictly isolated from the main application bundle:
 
 - **Route:** `/slide-play-video` is the only route that uses Remotion.
 - **Lazy loading:** Always load via `next/dynamic({ ssr: false })` — Remotion cannot run server-side.
-- **Never import Remotion** in web player components (`slide-play/`), animation components, or any other part of the app.
+- **Never import Remotion** in web player components (`player/`), animation components, or any other part of the app.
 - **Never import motion.dev** in Remotion compositions — Remotion uses `interpolate()` for all animations.
 
 ## Data Bridge

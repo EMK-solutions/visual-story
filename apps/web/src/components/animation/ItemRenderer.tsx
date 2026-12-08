@@ -8,7 +8,7 @@
  * When an item has `position` set, it is absolutely positioned within its
  * parent container. Otherwise it participates in DOM flow (flex/grid).
  *
- * The optional `visibility` callback lets the parent (e.g. SlidePlayClient)
+ * The optional `visibility` callback lets the parent (e.g. SlideMainCanvas)
  * control which items are visible at the current animation step.
  *
  * Cards with `detailItems` can show a DetailPopup overlay when expanded.
