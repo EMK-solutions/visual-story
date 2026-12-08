@@ -49,6 +49,7 @@ export function interpolateElementState(
   const scale = sizeChanges ? resize : travel;
   const place = placeOnPath(from, to, travel, motion.path ?? 'straight');
   const selection = from.selection == null && to.selection == null ? undefined : lerp(from.selection ?? 0, to.selection ?? 0, travel);
+  const draw = from.draw == null && to.draw == null ? undefined : lerp(from.draw ?? 1, to.draw ?? 1, travel);
   return {
     x: place.x,
     y: place.y,
@@ -56,6 +57,7 @@ export function interpolateElementState(
     height: lerp(from.height, to.height, scale),
     opacity: lerp(from.opacity, to.opacity, travel),
     ...(selection != null && selection > 0.001 ? { selection } : {}),
+    ...(draw != null ? { draw } : {}),
   };
 }
 

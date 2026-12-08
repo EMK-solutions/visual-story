@@ -76,7 +76,11 @@ export function contentTitle(content: SlotContent): string {
       return content.title;
     case 'text':
       return content.text;
+    case 'lane':
+      return content.title;
     case 'plate':
+    case 'connector':
+    case 'path':
       return '';
   }
 }
@@ -91,6 +95,9 @@ export function contentIcon(content: SlotContent): string {
     case 'text':
     case 'copy':
     case 'plate':
+    case 'connector':
+    case 'path':
+    case 'lane':
       return '';
   }
 }

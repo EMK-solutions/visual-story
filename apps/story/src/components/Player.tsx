@@ -2,32 +2,46 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  branchStory,
   chaptersRailStory,
   chaptersStory,
   choiceForTrigger,
   choiceSnapshot,
-  directedMove,
   columnZoomStory,
+  directedMove,
+  drawLinkStory,
+  flowLinkStory,
+  followRouteStory,
   fourCardsStory,
   frameAt,
   gatherStory,
   heldSnapshotId,
+  lanesStory,
   menuForSnapshot,
+  panStripStory,
   pointsStory,
   projectDuration,
+  rowGrowthStory,
   shrinkRailNextStory,
   shrinkRailStory,
   shrinkRailSwapNextStory,
   shrinkRailSwapStory,
-  rowGrowthStory,
   slideOnStory,
   speechAt,
   twoSceneStory,
+  zoomViewStory,
   type Project,
 } from '@visual-flow/story-core';
 import { Stage } from './Stage';
 
 type FixtureId =
+  | 'pan-strip'
+  | 'zoom-view'
+  | 'follow-route'
+  | 'draw-link'
+  | 'flow-link'
+  | 'branch'
+  | 'lanes'
   | 'four-cards'
   | 'slide-on'
   | 'shrink-rail'
@@ -43,6 +57,13 @@ type FixtureId =
   | 'column-zoom';
 
 const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
+  'pan-strip': { label: 'Pan the strip', project: panStripStory() },
+  'zoom-view': { label: 'Zoom the view', project: zoomViewStory() },
+  'follow-route': { label: 'Follow the route', project: followRouteStory() },
+  'draw-link': { label: 'Draw the link', project: drawLinkStory() },
+  'flow-link': { label: 'Flow', project: flowLinkStory() },
+  branch: { label: 'Branch', project: branchStory() },
+  lanes: { label: 'Lanes', project: lanesStory() },
   'four-cards': { label: 'Four cards', project: fourCardsStory() },
   'slide-on': { label: 'Slide on', project: slideOnStory() },
   'shrink-rail': { label: 'Topics', project: shrinkRailStory() },
@@ -57,6 +78,29 @@ const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
   'row-growth': { label: 'Row growth', project: rowGrowthStory() },
   'column-zoom': { label: 'Column zoom', project: columnZoomStory() },
 };
+
+const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: FixtureId[] }> }> = [
+  {
+    title: 'Camera',
+    groups: [{ items: ['pan-strip', 'zoom-view', 'follow-route'] }],
+  },
+  {
+    title: 'Paths',
+    groups: [{ items: ['draw-link', 'flow-link', 'branch', 'lanes'] }],
+  },
+  {
+    title: 'Growth',
+    groups: [{ items: ['row-growth', 'column-zoom'] }],
+  },
+  {
+    title: 'Stories',
+    groups: [
+      { title: 'Cards', items: ['four-cards', 'slide-on', 'gather', 'two-scenes'] },
+      { title: 'Topics', items: ['shrink-rail', 'shrink-rail-next', 'shrink-rail-swap', 'shrink-rail-swap-next'] },
+      { title: 'Chapters', items: ['chapters', 'chapters-rail', 'points'] },
+    ],
+  },
+];
 
 export function Player() {
   const [fixtureId, setFixtureId] = useState<FixtureId>('four-cards');
@@ -142,23 +186,35 @@ export function Player() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-4 px-4 py-4">
-      <header className="flex flex-wrap items-center gap-3">
+    <main className="flex min-h-screen gap-4 px-4 py-4">
+      <nav aria-label="Demos" data-testid="demo-nav" className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto">
+        {SECTIONS.map((section) => (
+          <section key={section.title}>
+            <h2 className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{section.title}</h2>
+            {section.groups.map((group) => (
+              <div key={group.title ?? section.title} className="mb-2">
+                {group.title ? <h3 className="px-2 pt-1 text-xs text-slate-500">{group.title}</h3> : null}
+                {group.items.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-current={fixtureId === id ? 'true' : undefined}
+                    onClick={() => selectFixture(id)}
+                    className={`block w-full rounded-md px-2 py-1 text-left text-sm ${
+                      fixtureId === id ? 'bg-slate-900 text-white' : 'text-slate-800 hover:bg-white'
+                    }`}
+                  >
+                    {FIXTURES[id].label}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </section>
+        ))}
+      </nav>
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+      <header>
         <h1 className="text-lg font-semibold">Visual Story</h1>
-        <div className="flex gap-2">
-          {(Object.keys(FIXTURES) as FixtureId[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => selectFixture(id)}
-              className={`rounded-full px-3 py-1 text-sm ${
-                fixtureId === id ? 'bg-slate-900 text-white' : 'bg-white text-slate-800'
-              }`}
-            >
-              {FIXTURES[id].label}
-            </button>
-          ))}
-        </div>
       </header>
       <Stage
         project={project}
@@ -226,6 +282,7 @@ export function Player() {
             : 'Paused on the last frame. Choose an item on the left. The picture stays, and the note on the right changes.'}
         </p>
       ) : null}
+      </div>
     </main>
   );
 }

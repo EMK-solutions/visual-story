@@ -1,6 +1,10 @@
+import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
 import { interpolateElementState } from './interpolate';
+import { flowPhase } from './stroke';
 import type {
+  Camera,
+  Element,
   ElementFrameState,
   ElementState,
   FrameState,
@@ -171,9 +175,18 @@ export function blendSnapshots(
       move.reverse ? 1 - clock : clock,
       { ease: move.ease, path: move.path },
     );
-    return frameFromState(element.id, interpolated);
+    return sampleElement(element, interpolated, 0);
   });
-  return { timeSeconds: 0, elements };
+  return {
+    timeSeconds: 0,
+    elements,
+    camera: interpolateCamera(
+      cameraOrFrame(project.frame, from.camera),
+      cameraOrFrame(project.frame, to.camera),
+      move.reverse ? 1 - clock : clock,
+      move.ease,
+    ),
+  };
 }
 
 function returnContent(
@@ -199,7 +212,7 @@ export function stateAt(project: Project, timeSeconds: number): FrameState {
   const timeline = resolveTimeline(project);
   const time = clampTime(timeSeconds, timeline.durationSeconds);
   const elements = boxesAt(project, timeline, time);
-  return { timeSeconds: time, elements };
+  return { timeSeconds: time, elements, camera: cameraAt(project, timeline, time) };
 }
 
 /**
@@ -253,9 +266,7 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
 
   if (located.segment.kind === 'hold') {
     const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
-    return project.story.elements.map((element) =>
-      frameFromState(element.id, snapshot.states[element.id]),
-    );
+    return project.story.elements.map((element) => sampleElement(element, snapshot.states[element.id], time));
   }
 
   const segment = located.segment;
@@ -264,15 +275,32 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   return project.story.elements.map((element) => {
     const fromState = from.states[element.id];
     const toState = to.states[element.id];
-    if (!fromState && !toState) return hiddenFrame(element.id);
+    if (!fromState && !toState) return sampleElement(element, undefined, time);
     const interpolated = interpolateElementState(
       fromState ?? hiddenLike(toState),
       toState ?? hiddenLike(fromState),
       located.progress,
       { ease: segment.ease, path: segment.path },
     );
-    return frameFromState(element.id, interpolated);
+    return sampleElement(element, interpolated, time);
   });
+}
+
+function cameraAt(project: Project, timeline: Timeline, time: number): Camera {
+  const located = locate(timeline, time);
+  if (!located) return cameraOrFrame(project.frame, undefined);
+  if (located.segment.kind === 'hold') {
+    const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
+    return cameraOrFrame(project.frame, snapshot.camera);
+  }
+  const from = requireSnapshot(project.story, located.segment.fromSnapshotId);
+  const to = requireSnapshot(project.story, located.segment.toSnapshotId);
+  return interpolateCamera(
+    cameraOrFrame(project.frame, from.camera),
+    cameraOrFrame(project.frame, to.camera),
+    located.progress,
+    located.segment.ease,
+  );
 }
 
 function orderedBeats(project: Project): OrderedBeat[] {
@@ -378,12 +406,22 @@ function locate(timeline: Timeline, time: number): LocatedSegment | null {
   return { index: lastIndex, segment: last, progress: 1 };
 }
 
-function frameFromState(elementId: string, state: ElementState | undefined): ElementFrameState {
+function sampleElement(element: Element, state: ElementState | undefined, time: number): ElementFrameState {
+  const stroke = element.content.kind === 'connector' || element.content.kind === 'path';
+  const frame = frameFromState(element.id, state, stroke);
+  if (element.content.kind === 'connector' && element.content.flow === 'forward') {
+    return { ...frame, flowPhase: flowPhase(time) };
+  }
+  return frame;
+}
+
+function frameFromState(elementId: string, state: ElementState | undefined, stroke = false): ElementFrameState {
   if (!state) return hiddenFrame(elementId);
+  const drawn = (state.draw ?? 1) > 0.001;
   return {
     elementId,
     ...state,
-    visible: state.opacity > VISIBLE_OPACITY && state.width > 0 && state.height > 0,
+    visible: state.opacity > VISIBLE_OPACITY && (stroke ? drawn : state.width > 0 && state.height > 0),
   };
 }
 

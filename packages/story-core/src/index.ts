@@ -33,6 +33,7 @@ export type {
   TransitionPath,
   TransitionSegment,
   TransitionVia,
+  Camera,
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
@@ -87,4 +88,15 @@ export {
 } from './fixtures/chapters';
 export { POINT_SNAPSHOTS, pointsPreset, pointsStory } from './fixtures/points';
 export { columnZoomStory, rowGrowthStory } from './fixtures/sequence-demos';
+export {
+  branchStory,
+  drawLinkStory,
+  flowLinkStory,
+  followRouteStory,
+  lanesStory,
+  panStripStory,
+  zoomViewStory,
+} from './fixtures/camera-path';
+export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
+export { FLOW_PERIOD_SECONDS, boxCenter, connectorPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
