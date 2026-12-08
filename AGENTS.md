@@ -75,6 +75,7 @@ Start here to find a feature. Docs carry status and user stories; code columns a
 | Voice / narration | `docs/product-modules/slide-editor/narration-and-voice/` | `lib/tts/`, `services/sync/`, `components/slide-editor/ScriptPanel.tsx` | — |
 | AI assistant | `docs/product-modules/slide-editor/ai-assistant/` | `lib/ai/`, `app/api/ai/`, `components/ai/` | — |
 | Story engine | `docs/product-modules/story/`, ADR-002, `story-frame-layout.md`, `story-authoring.md` | `packages/story-core/src/` (`timeline.ts`, `outline.ts`, `speech.ts`, `validate.ts`, `layout.ts`, `camera.ts`, `stroke.ts`, `sequence.ts`, `fixtures/`) | `packages/story-core/src/__tests__/` |
+| Story motion verbs (story script) | `docs/product-modules/story/motion-verbs.md` | `packages/story-core/src/verbs/` (`script.ts`, `builder.ts`, `grow`, `reshape`, `drill`, `travel`), `fixtures/verb-demos.ts` | `packages/story-core/src/__tests__/verbs*.test.ts` |
 | Story in the slide editor | `docs/product-modules/story/README.md` (Editor frames, Story groups) | `apps/web/src/components/slide-editor/story/` | — |
 | Story web player | `docs/product-modules/story/storyline-playback.md`, `vocabulary-and-theme.md` | `apps/story/src/components/` (`Player`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`), `apps/story/hyperframes/` (parked) | — |
 | Story demo: Beyond slides | `docs/product-modules/story/beyond-slides-demo.md` | `packages/story-core/src/fixtures/projects/beyond-slides.json` | `packages/story-core/src/__tests__/beyond-slides.test.ts` |

@@ -16,7 +16,8 @@ The story engine is the product (see [Change 002](../../product-summary/key-prod
 | [Frame layout](../../technical-architecture/story-frame-layout.md) | Grid and flex stills measured into boxes before playback | `Done` |
 | [Sequence recipe](./sequence.md) | A row or column that grows, and an optional zoom, compiled into a story | `Done` |
 | [Camera and path strokes](./camera-and-paths.md) | A window that moves apart from the boxes, and strokes that draw or flow | `Done` |
-| [Story authoring](../../technical-architecture/story-authoring.md) | User intent, a later agent, the sequence recipe, and a project of free boxes | `InProgress` |
+| [Motion verbs](./motion-verbs.md) | `grow`, `reshape`, `drill`, `travel`: a story script with no coordinates, compiled into a project | `Done` |
+| [Story authoring](../../technical-architecture/story-authoring.md) | User intent, a later agent, the sequence recipe, motion verbs, and a project of free boxes | `InProgress` |
 | Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
 | Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |
 
@@ -31,4 +32,5 @@ Playback of the demo stories is `http://localhost:3001` while `apps/story` is ru
 | Editor frames and story groups | `apps/web/src/components/slide-editor/story/` (`StoryCanvas`, `StoryBeatList`, `StoryRuler`, `use-story-playback.ts`) |
 | Web player | `apps/story/src/components/` (`Player`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`) |
 | Demo project | `packages/story-core/src/fixtures/projects/beyond-slides.json` |
+| Motion verbs and story script | `packages/story-core/src/verbs/` |
 | Video export (parked, not in the MVP) | `apps/story/hyperframes/` (see its README) |
