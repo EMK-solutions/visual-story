@@ -1,0 +1,289 @@
+import { cameraOrFrame } from '../camera';
+import { validateProject } from '../validate';
+import {
+  DEMO_FRAME,
+  SCHEMA_VERSION,
+  type Camera,
+  type Element,
+  type ElementState,
+  type Frame,
+  type Project,
+  type ProjectAssets,
+  type Scene,
+  type Snapshot,
+  type SpeechSegment,
+  type Theme,
+  type Transition,
+  type TransitionEase,
+  type TransitionPath,
+} from '../types';
+
+/**
+ * An immutable story draft. Each verb reads the current still and returns a new
+ * draft with one more beat. `finishStory` turns the draft into a validated project.
+ */
+
+/** The picture playback holds after the last beat so far. */
+export interface Still {
+  snapshotId: string;
+  states: Record<string, ElementState>;
+  camera: Camera;
+}
+
+export interface StoryDraft {
+  id: string;
+  title: string;
+  frame: Frame;
+  elements: readonly Element[];
+  snapshots: readonly Snapshot[];
+  transitions: readonly Transition[];
+  segments: readonly SpeechSegment[];
+  sceneIds: readonly string[];
+  scenes: Readonly<Record<string, Scene>>;
+  theme?: Theme;
+  assets?: ProjectAssets;
+  current: Still | null;
+}
+
+/** How the move into a still spends its time. Every verb has its own defaults. */
+export interface Move {
+  seconds?: number;
+  ease?: TransitionEase;
+  path?: TransitionPath;
+}
+
+export interface StartStoryOptions {
+  id: string;
+  title?: string;
+  elements: Element[];
+  frame?: Frame;
+  theme?: Theme;
+  assets?: ProjectAssets;
+}
+
+export interface CommitOptions {
+  title: string;
+  line: string;
+  states: Record<string, ElementState>;
+  camera: Camera;
+  move: Required<Move>;
+  kind?: 'key' | 'interim';
+  parentSnapshotId?: string;
+  /** Boxes the previous still gains for elements it did not have, so they enter from there. */
+  park?: Record<string, ElementState>;
+  /** A still the move crosses without holding, such as the camera landing before detail appears. */
+  via?: { title: string; states: Record<string, ElementState>; camera: Camera; seconds: number };
+}
+
+const VISIBLE = 0.01;
+const LINK_HIDDEN: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 1, draw: 0 };
+const LINK_DRAWN: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 1, draw: 1 };
+
+export function startStory(options: StartStoryOptions): StoryDraft {
+  const ids = new Set<string>();
+  for (const element of options.elements) {
+    if (ids.has(element.id)) throw new Error(`Element id "${element.id}" is repeated`);
+    ids.add(element.id);
+  }
+  return {
+    id: options.id,
+    title: options.title ?? options.id,
+    frame: options.frame ?? DEMO_FRAME,
+    elements: options.elements,
+    snapshots: [],
+    transitions: [],
+    segments: [],
+    sceneIds: [],
+    scenes: {},
+    ...(options.theme ? { theme: options.theme } : {}),
+    ...(options.assets ? { assets: options.assets } : {}),
+    current: null,
+  };
+}
+
+/** Begin a part of the storyline. Following beats belong to it. */
+export function openScene(draft: StoryDraft, title: string): StoryDraft {
+  const id = `${draft.id}-scene-${draft.sceneIds.length + 1}`;
+  return {
+    ...draft,
+    sceneIds: [...draft.sceneIds, id],
+    scenes: { ...draft.scenes, [id]: { id, title, beats: [] } },
+  };
+}
+
+/** The window the audience sees now: the current still's camera, or the whole frame. */
+export function currentCamera(draft: StoryDraft): Camera {
+  return draft.current?.camera ?? cameraOrFrame(draft.frame, undefined);
+}
+
+export function requireElement(draft: StoryDraft, id: string): Element {
+  const element = draft.elements.find((item) => item.id === id);
+  if (!element) throw new Error(`Unknown element "${id}"`);
+  return element;
+}
+
+export function isVisible(still: Still | null, id: string): boolean {
+  const state = still?.states[id];
+  return state != null && state.opacity > VISIBLE;
+}
+
+export function requireStill(draft: StoryDraft, verb: string): Still {
+  if (!draft.current) throw new Error(`"${verb}" needs an opening still first`);
+  return draft.current;
+}
+
+/** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
+export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
+  const sceneId = lastSceneId(draft);
+  const states = withLinks(draft.elements, options.states);
+  let snapshots = parked(draft, states, options.park ?? {});
+  const via = draft.current && options.via ? viaSnapshot(draft, options.via, snapshots.length + 1) : null;
+  if (via) snapshots = [...snapshots, via];
+  const snapshotId = `${draft.id}-s${snapshots.length + 1}`;
+  const snapshot: Snapshot = {
+    id: snapshotId,
+    title: options.title,
+    ...(options.kind === 'interim' ? { kind: 'interim' as const } : {}),
+    ...(options.parentSnapshotId ? { parentSnapshotId: options.parentSnapshotId } : {}),
+    states,
+    camera: options.camera,
+  };
+  const transitions: Transition[] = draft.current
+    ? [
+        ...draft.transitions,
+        {
+          id: `${draft.id}-tx-${draft.transitions.length + 1}`,
+          fromSnapshotId: draft.current.snapshotId,
+          toSnapshotId: snapshotId,
+          durationSeconds: options.move.seconds,
+          ease: options.move.ease,
+          path: options.move.path,
+          ...(via && options.via ? { via: [{ snapshotId: via.id, durationSeconds: options.via.seconds }] } : {}),
+        },
+      ]
+    : [...draft.transitions];
+  const next = { ...draft, snapshots: [...snapshots, snapshot], transitions };
+  return { ...addBeat(next, sceneId, snapshotId, options.line), current: { snapshotId, states, camera: options.camera } };
+}
+
+/** A beat that goes back to an earlier still, reusing that snapshot rather than copying it. */
+export function returnTo(draft: StoryDraft, snapshotId: string, line: string, move: Required<Move>): StoryDraft {
+  const from = requireStill(draft, 'return');
+  const target = draft.snapshots.find((item) => item.id === snapshotId);
+  if (!target) throw new Error(`Unknown snapshot "${snapshotId}"`);
+  if (from.snapshotId === snapshotId) throw new Error(`Already on "${snapshotId}"`);
+  const exists = draft.transitions.some(
+    (item) => item.fromSnapshotId === from.snapshotId && item.toSnapshotId === snapshotId,
+  );
+  const transitions = exists
+    ? draft.transitions
+    : [
+        ...draft.transitions,
+        {
+          id: `${draft.id}-tx-${draft.transitions.length + 1}`,
+          fromSnapshotId: from.snapshotId,
+          toSnapshotId: snapshotId,
+          durationSeconds: move.seconds,
+          ease: move.ease,
+          path: move.path,
+        },
+      ];
+  return {
+    ...addBeat({ ...draft, transitions }, lastSceneId(draft), snapshotId, line),
+    current: { snapshotId, states: target.states, camera: cameraOrFrame(draft.frame, target.camera) },
+  };
+}
+
+/** The finished project. Throws with every issue when the draft would not play. */
+export function finishStory(draft: StoryDraft): Project {
+  const project: Project = {
+    schemaVersion: SCHEMA_VERSION,
+    frame: draft.frame,
+    speech: { segments: [...draft.segments] },
+    story: {
+      id: `story-${draft.id}`,
+      elements: [...draft.elements],
+      snapshots: [...draft.snapshots],
+      sceneIds: [...draft.sceneIds],
+      scenes: { ...draft.scenes },
+      transitions: [...draft.transitions],
+    },
+    ...(draft.theme ? { theme: draft.theme } : {}),
+    ...(draft.assets ? { assets: draft.assets } : {}),
+  };
+  const result = validateProject(project);
+  if (!result.ok) throw new Error(`Story "${draft.id}" is not valid:\n${result.issues.join('\n')}`);
+  return project;
+}
+
+function lastSceneId(draft: StoryDraft): string {
+  const sceneId = draft.sceneIds[draft.sceneIds.length - 1];
+  if (!sceneId) throw new Error('Open a scene before adding beats');
+  return sceneId;
+}
+
+function addBeat(draft: StoryDraft, sceneId: string, snapshotId: string, line: string): StoryDraft {
+  const scene = draft.scenes[sceneId];
+  if (!scene) throw new Error(`Unknown scene "${sceneId}"`);
+  const count = draft.segments.length + 1;
+  const segment: SpeechSegment = { id: `${draft.id}-seg-${count}`, text: line };
+  const beat = { id: `${draft.id}-beat-${count}`, snapshotId, speechSegmentId: segment.id };
+  return {
+    ...draft,
+    segments: [...draft.segments, segment],
+    scenes: { ...draft.scenes, [sceneId]: { ...scene, beats: [...scene.beats, beat] } },
+  };
+}
+
+/** The previous still gains entry boxes for elements it lacks. Earlier stills are never moved. */
+function parked(draft: StoryDraft, states: Record<string, ElementState>, park: Record<string, ElementState>): Snapshot[] {
+  const fromId = draft.current?.snapshotId;
+  if (!fromId) return [...draft.snapshots];
+  const links = linkEntries(draft.elements, states);
+  return draft.snapshots.map((snapshot) => {
+    if (snapshot.id !== fromId) return snapshot;
+    const added: Record<string, ElementState> = {};
+    for (const [id, box] of Object.entries({ ...park, ...links })) {
+      if (!snapshot.states[id]) added[id] = box;
+    }
+    return Object.keys(added).length === 0 ? snapshot : { ...snapshot, states: { ...snapshot.states, ...added } };
+  });
+}
+
+/** Connectors whose ends both show are drawn; one that is new draws on from its start. */
+function withLinks(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+  const next: Record<string, ElementState> = {};
+  for (const [id, box] of Object.entries(states)) {
+    if (elements.find((item) => item.id === id)?.content.kind !== 'connector') next[id] = box;
+  }
+  for (const element of elements) {
+    const content = element.content;
+    if (content.kind !== 'connector') continue;
+    if ((next[content.fromId]?.opacity ?? 0) > VISIBLE && (next[content.toId]?.opacity ?? 0) > VISIBLE) {
+      next[element.id] = LINK_DRAWN;
+    }
+  }
+  return next;
+}
+
+function linkEntries(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+  const entries: Record<string, ElementState> = {};
+  for (const element of elements) {
+    if (element.content.kind === 'connector' && states[element.id]) entries[element.id] = LINK_HIDDEN;
+  }
+  return entries;
+}
+
+function viaSnapshot(
+  draft: StoryDraft,
+  via: NonNullable<CommitOptions['via']>,
+  index: number,
+): Snapshot {
+  return {
+    id: `${draft.id}-s${index}`,
+    title: via.title,
+    kind: 'interim',
+    states: withLinks(draft.elements, via.states),
+    camera: via.camera,
+  };
+}

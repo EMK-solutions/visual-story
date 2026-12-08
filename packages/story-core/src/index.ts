@@ -113,3 +113,22 @@ export {
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
 export { FLOW_PERIOD_SECONDS, boxCenter, connectorPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
+
+export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
+export type { Arrangement, Box, Size } from './verbs/arrange';
+export { commitStill, currentCamera, finishStory, openScene, returnTo, startStory } from './verbs/builder';
+export type { CommitOptions, Move, StartStoryOptions, Still, StoryDraft } from './verbs/builder';
+export type { Area, Entrance } from './verbs/common';
+export { start } from './verbs/start';
+export type { StartStep } from './verbs/start';
+export { grow } from './verbs/grow';
+export type { GrowStep } from './verbs/grow';
+export { reshape } from './verbs/reshape';
+export type { ReshapeStep } from './verbs/reshape';
+export { drill, drillWindow } from './verbs/drill';
+export type { DrillStep } from './verbs/drill';
+export { nextRegion, travel } from './verbs/travel';
+export type { Direction, TravelStep } from './verbs/travel';
+export { ScriptError, applyVerb, compileScript, parseScript, storyScriptSchema } from './verbs/script';
+export type { ScriptScene, StoryScript, VerbStep } from './verbs/script';
+export { quarterlyReviewStory, verbsDemoStory } from './fixtures/verb-demos';

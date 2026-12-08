@@ -1,0 +1,111 @@
+import { MAX_ZOOM_PER_MOVE, arrangeInside, center, type Arrangement, type Box, type Size } from './arrange';
+import { commitStill, isVisible, requireElement, requireStill, returnTo, type Still, type StoryDraft } from './builder';
+import { assertDistinct, assertZoom, groupSizes, stillTitle } from './common';
+import type { Camera, ElementState, Frame } from '../types';
+
+/**
+ * The camera dives into one element. Detail can appear inside the view once the
+ * camera lands, and the audience can be brought back to the picture they left.
+ */
+export interface DrillStep {
+  into: string;
+  /** Detail shown inside the drilled view, below the element. */
+  reveal?: string[];
+  /** Omitted means `row`. */
+  arrange?: Exclude<Arrangement, 'cycle'>;
+  size?: Size;
+  line: string;
+  title?: string;
+  seconds?: number;
+  /** Go back to the still before the drill, with a new line. Reuses that snapshot. */
+  return?: { line: string; seconds?: number };
+}
+
+/** Room around a drilled element with no detail, as a share of its larger side. */
+const FOCUS_PADDING = 0.6;
+/** With detail, the view is this many element-widths wide and element-heights tall. */
+const DETAIL_WIDTH = 3;
+const DETAIL_HEIGHT = 3.4;
+const DETAIL_SECONDS = 0.7;
+
+export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
+  const still = requireStill(draft, 'drill');
+  requireElement(draft, step.into);
+  const target = still.states[step.into];
+  if (!target || !isVisible(still, step.into)) throw new Error(`"drill": "${step.into}" is not on screen`);
+  const reveal = step.reveal ?? [];
+  if (reveal.length > 0) assertDistinct(reveal, 'drill');
+  for (const id of reveal) {
+    requireElement(draft, id);
+    if (isVisible(still, id)) throw new Error(`"drill": "${id}" is already on screen`);
+  }
+  const window = assertZoom(still.camera, drillWindow(target, still.camera, draft.frame, reveal.length > 0), 'drill');
+  const title = stillTitle(draft, [step.into], draft.title, step.title);
+  const seconds = step.seconds ?? 1.4;
+  const overviewId = still.snapshotId;
+  let next: StoryDraft;
+  if (reveal.length === 0) {
+    next = commitStill(draft, {
+      title,
+      line: step.line,
+      states: still.states,
+      camera: window,
+      parentSnapshotId: overviewId,
+      move: { seconds, ease: 'settle', path: 'straight' },
+    });
+  } else {
+    const placed = arrangeInside(reveal, step.arrange ?? 'row', {
+      stage: detailStage(target, window),
+      sizes: groupSizes(draft, reveal, window, step.size),
+    });
+    next = commitStill(draft, {
+      title,
+      line: step.line,
+      states: { ...hideNeighbours(draft, still, step.into, window), ...placed },
+      camera: window,
+      parentSnapshotId: overviewId,
+      via: { title: `${title} · landing`, states: still.states, camera: window, seconds },
+      move: { seconds: DETAIL_SECONDS, ease: 'settle', path: 'straight' },
+    });
+  }
+  if (!step.return) return next;
+  return returnTo(next, overviewId, step.return.line, {
+    seconds: step.return.seconds ?? seconds,
+    ease: 'settle',
+    path: 'straight',
+  });
+}
+
+/**
+ * A 16:9 window on the element: padded around it, or tall enough for detail
+ * below it. Never more than 4× closer than the view it leaves.
+ */
+export function drillWindow(target: Box, from: Camera, frame: Frame, withDetail: boolean): Camera {
+  const aspect = frame.designWidth / frame.designHeight;
+  const pad = Math.max(target.width, target.height) * FOCUS_PADDING;
+  const needWidth = withDetail ? target.width * DETAIL_WIDTH : target.width + pad * 2;
+  const needHeight = withDetail ? target.height * DETAIL_HEIGHT : target.height + pad * 2;
+  const width = Math.max(needWidth, needHeight * aspect, from.width / MAX_ZOOM_PER_MOVE);
+  const height = width / aspect;
+  const middle = center(target);
+  const y = withDetail ? target.y - height * 0.1 : middle.y - height / 2;
+  return { x: middle.x - width / 2, y, width, height };
+}
+
+function detailStage(target: Box, window: Camera): Box {
+  const top = target.y + target.height * 1.25;
+  const marginX = window.width * 0.08;
+  const bottom = window.y + window.height * 0.92;
+  return { x: window.x + marginX, y: top, width: window.width - marginX * 2, height: Math.max(0, bottom - top) };
+}
+
+/** Other elements inside the drilled view fade out so the detail has the room. */
+function hideNeighbours(draft: StoryDraft, still: Still, keepId: string, window: Camera): Record<string, ElementState> {
+  const states: Record<string, ElementState> = {};
+  for (const [id, box] of Object.entries(still.states)) {
+    const kind = draft.elements.find((item) => item.id === id)?.content.kind;
+    const overlaps = box.x < window.x + window.width && box.x + box.width > window.x && box.y < window.y + window.height && box.y + box.height > window.y;
+    states[id] = id !== keepId && kind !== 'connector' && kind !== 'path' && overlaps ? { ...box, opacity: 0 } : box;
+  }
+  return states;
+}

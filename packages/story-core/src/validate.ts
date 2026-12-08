@@ -45,7 +45,7 @@ const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('lane'), title: z.string() }),
 ]);
 
-const element = z.object({
+export const elementSchema = z.object({
   id,
   content: slotContent,
   focusSnapshotId: id.optional(),
@@ -134,7 +134,7 @@ const transition = z.object({
 
 const story = z.object({
   id,
-  elements: z.array(element),
+  elements: z.array(elementSchema),
   snapshots: z.array(snapshot),
   sceneIds: z.array(id),
   scenes: z.record(z.string(), scene),
