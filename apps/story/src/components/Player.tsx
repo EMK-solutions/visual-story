@@ -24,6 +24,7 @@ import {
   pointsStory,
   previousStop,
   projectDuration,
+  quarterlyReviewStory,
   rowGrowthStory,
   shrinkRailNextStory,
   shrinkRailStory,
@@ -34,6 +35,7 @@ import {
   stopTime,
   storylineOutline,
   twoSceneStory,
+  verbsDemoStory,
   zoomViewStory,
   type OutlineBeat,
   type Project,
@@ -63,10 +65,14 @@ type FixtureId =
   | 'gather'
   | 'two-scenes'
   | 'row-growth'
-  | 'column-zoom';
+  | 'column-zoom'
+  | 'quarterly-review'
+  | 'verbs-demo';
 
 const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
   'beyond-slides': { label: 'Beyond slides', project: beyondSlidesStory() },
+  'quarterly-review': { label: 'Quarterly review (script)', project: quarterlyReviewStory() },
+  'verbs-demo': { label: 'Motion verbs', project: verbsDemoStory() },
   'pan-strip': { label: 'Pan the strip', project: panStripStory() },
   'zoom-view': { label: 'Zoom the view', project: zoomViewStory() },
   'follow-route': { label: 'Follow the route', project: followRouteStory() },
@@ -92,7 +98,7 @@ const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
 const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: FixtureId[] }> }> = [
   {
     title: 'Storylines',
-    groups: [{ items: ['beyond-slides'] }],
+    groups: [{ items: ['beyond-slides', 'quarterly-review', 'verbs-demo'] }],
   },
   {
     title: 'Camera',
