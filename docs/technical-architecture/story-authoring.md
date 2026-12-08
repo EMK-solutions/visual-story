@@ -23,7 +23,14 @@ flowchart TD
 
 Someone says what they want. "Add a review step to this process." "Stack three points, then zoom the second." A later agent reads that intention. This slice does not include the agent. The compiler only knows the form the agent would fill in.
 
-The agent has two outputs.
+Whatever path it takes, the agent's output is a **project document** (JSON) that passes `validateProject`. That is the contract. The [Beyond slides demo](../product-modules/story/beyond-slides-demo.md) is one such document, written by hand in exactly that form. Within it the agent picks:
+
+- **scenes** with titles (the parts of the storyline), and **beats** (one sentence each). A speech `durationSeconds` may be left out and is estimated from the words;
+- **snapshots**, marking each one `key` (a slide the audience sees in step mode) or `interim` (an in-between step);
+- **elements** from the [vocabulary](../product-modules/story/vocabulary-and-theme.md): shapes, `"<set>:<name>"` icons (Lucide, or a `custom:` SVG it draws into `assets.icons`), text, connectors and paths, coloured by tone roles, never hex values;
+- **transitions** with a curve and a path, following the camera rules in [competitive analysis §8](../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools).
+
+There are two ways to fill in the boxes.
 
 - **A sequence recipe**, when the intention is a row or a column that grows, with an optional zoom onto one slot. `compileSequence` measures the stills, the beats, the speech holds, and the transitions. The same slot id lasts for the whole story, so a step can slide into a new place instead of being replaced.
 - **A story project**, when each object needs its own placement. The agent writes each element's box on each still. The player interpolates those boxes. Gather already works this way: four tokens start in the corners and travel into a row. Each token's path is its own, because the arc is drawn between that token's start and that token's end.
@@ -59,4 +66,4 @@ Rows and columns are the limit of this recipe. They are not the limit of a story
 
 ## Later
 
-The agent, and an editor that edits the recipe and recompiles, come after this compiler. So does open-into-detail (a rail copy, a selection ring, and a second column), a camera, connectors, and content that changes on the same element from still to still. A system that invents a transition by diffing two stills waits until a verb, or an agent, is writing the transitions on purpose.
+The agent, and an editor that edits the recipe and recompiles, come after this compiler. Next recipes worth adding, as seen in the demo: *reshape* (row → cycle around a hub), *drill* (camera into one element and back), and *travel* (to a new region of the canvas). So does open-into-detail (a rail copy, a selection ring, and a second column), a camera, connectors, and content that changes on the same element from still to still. A system that invents a transition by diffing two stills waits until a verb, or an agent, is writing the transitions on purpose.

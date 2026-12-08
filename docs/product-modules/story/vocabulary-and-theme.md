@@ -1,0 +1,58 @@
+# Feature: Vocabulary and theme
+
+> **Module:** Story playback
+> **Status:** `Done`
+> **Priority:** `P1-high`
+> **MVP:** Yes
+
+## Overview
+
+The vocabulary is what a story is drawn with: shapes, icons, text, connectors and paths. A theme decides the colours. It is designed so that an agent can write it (names and roles, never pixel styling) and so that no single icon library is a limit.
+
+## Content kinds
+
+| Kind | Use |
+|------|-----|
+| `shape` | `rect`, `rounded`, `circle`, `pill`, `line`, with an optional `label`. Slides, plates, bars, bullets, the glowing "idea" dot. A wider shape stacks behind a smaller one. |
+| `icon` | A round badge with a glyph (see icon references below). |
+| `icon-label`, `detail`, `chapter`, `copy`, `plate`, `lane` | Card-like pieces from the earlier fixtures. |
+| `text` | A line of type scaled to its box. |
+| `connector` | A stroke between two elements' centres that follows them as they move. It can draw (`draw` 0 to 1) and flow. |
+| `path` | A fixed polyline, such as the route in a journey picture. |
+
+## Icon references
+
+`icon` is a string `"<set>:<name>"`:
+
+- `lucide:<name>` uses [Lucide](https://lucide.dev) (MIT), with kebab-case names such as `lucide:chart-column`. Language models know these names well.
+- `custom:<id>` points at `Project.assets.icons[id] = { viewBox, paths, strokeWidth? }`, a stroked SVG drawn for this story. An agent or an author uses it when no preset fits the meaning (the demo's `custom:slide-cut`).
+- A bare name (`sun`, `leaf`, …) is a legacy built-in glyph from the early fixtures.
+
+The renderer keeps an icon-set registry (`ICON_SETS` in `apps/story/src/components/IconGlyph.tsx`). Adding Iconify, Phosphor or a brand set means registering one entry. The project document doesn't change. An unknown icon draws a dashed placeholder instead of failing.
+
+## Tone roles and theme
+
+An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`, `positive`, `warning` or `negative`. `Project.theme.palette` maps the roles to colours, and a role it leaves out falls back to the player's default palette. A brand kit later only swaps the palette. Labels on a pale shape are set dark, and on a strong colour they're set light. Elements without a tone keep the early fixtures' colour-by-position.
+
+## Validation
+
+`validateProject(value)` is the contract for an agent-written project. A Zod schema (`projectSchema`) checks shapes and types, and reference checks then report:
+
+- repeated ids (elements, snapshots, beats, speech segments, transitions);
+- a beat whose snapshot or speech segment doesn't exist;
+- a transition or `via` that names an unknown snapshot;
+- a snapshot state for an unknown element, or an unknown parent;
+- a connector whose end isn't an element;
+- an icon that isn't `"<set>:<name>"`, or a `custom:` icon missing from `assets.icons`;
+- a timeline that can't be built, such as a missing move between two beats.
+
+`loadProject(json)` and `parseProject(value)` migrate schema 1, validate, and throw a `ProjectValidationError` that lists every issue.
+
+## Code
+
+| Kind | Path |
+|------|------|
+| Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`) |
+| Validation | `packages/story-core/src/validate.ts`, `load.ts` |
+| Renderer | `apps/story/src/components/IconGlyph.tsx`, `theme.ts`, `Stage.tsx`, `SlotFace.tsx` |
+| Tests | `packages/story-core/src/__tests__/validate.test.ts` |

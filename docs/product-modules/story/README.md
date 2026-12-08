@@ -3,11 +3,15 @@
 > **Status:** `InProgress`
 > **MVP:** Yes
 
-The story player plays a narrative as a sequence of stills. A transition moves the same slots from one still to the next. The browser preview and the video export both sample the picture at a time, so a move is a function of progress, not a running clock. The project, and how it sits beside the deck editor, is the [story model](./model.md).
+The story engine is the product (see [Change 002](../../product-summary/key-product-changes.md#change-002--animation-engine-not-slides)). The story player plays a narrative as a sequence of stills. A transition moves the same slots from one still to the next. The browser preview and the video export both sample the picture at a time, so a move is a function of progress, not a running clock. The project, and how it sits beside the deck editor, is the [story model](./model.md).
 
 | Feature | What it covers | Status |
 |---------|----------------|--------|
-| [Story model](./model.md) | Project, scenes, beats, and snapshots, beside the deck editor | `Done` |
+| [Story model](./model.md) | Project, scenes, beats, and snapshots; key and interim snapshots; schema 2 | `Done` |
+| [Storyline playback](./storyline-playback.md) | Storyline outline, estimated speech timing, auto-play and key-snapshot step mode | `Done` |
+| [Vocabulary and theme](./vocabulary-and-theme.md) | Shapes, icon references (Lucide, custom SVG), tone roles and project theme | `Done` |
+| [Project validation](./vocabulary-and-theme.md#validation) | Zod schema and reference checks for agent-written projects | `Done` |
+| [Beyond slides demo](./beyond-slides-demo.md) | First end-to-end storyline: VisualStory vs. slides, one canvas, four scenes | `Done` |
 | [Motion curves](./motion.md) | Settle, arrive, depart, and linear moves, plus an optional arc | `Done` |
 | [Frame layout](../../technical-architecture/story-frame-layout.md) | Grid and flex stills measured into boxes before playback | `Done` |
 | [Sequence recipe](./sequence.md) | A row or column that grows, and an optional zoom, compiled into a story | `Done` |
@@ -16,7 +20,7 @@ The story player plays a narrative as a sequence of stills. A transition moves t
 | Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
 | Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |
 
-Playback of the demo stories is `http://localhost:3001` while `apps/story` is running. Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.
+Playback of the demo stories is `http://localhost:3001` while `apps/story` is running; **Beyond slides** opens first. Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.
 
 ## Code
 
@@ -25,5 +29,6 @@ Playback of the demo stories is `http://localhost:3001` while `apps/story` is ru
 | Engine | `packages/story-core/src/` (rules: `packages/story-core/AGENTS.md`) |
 | Engine tests | `packages/story-core/src/__tests__/` |
 | Editor frames and story groups | `apps/web/src/components/slide-editor/story/` (`StoryCanvas`, `StoryBeatList`, `StoryRuler`, `use-story-playback.ts`) |
-| Preview app | `apps/story/src/components/` (`Player`, `Stage`, `Strokes`) |
-| Video export | `apps/story/hyperframes/` (see its README) |
+| Web player | `apps/story/src/components/` (`Player`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`) |
+| Demo project | `packages/story-core/src/fixtures/projects/beyond-slides.json` |
+| Video export (parked, not in the MVP) | `apps/story/hyperframes/` (see its README) |

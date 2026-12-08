@@ -213,3 +213,48 @@ Based on competitive analysis:
 5. **MVP should focus on**: Smart interactive widgets (card-expand, linked status, reusable templates) + automated in-slide animations (our moat)
 6. **Phase 2 moat**: Voice-over sync + data-linked widgets (Jira/Asana integration) create a defensible premium tier
 7. **Avoid competing on**: Stock footage (Pictory), avatars (HeyGen), basic AI slide generation (Gamma does it well at $10/month)
+
+## 8. Canvas and continuity tools
+
+> Added 2026-12 with [Change 002](./key-product-changes.md#change-002--animation-engine-not-slides). These are the products closest to "one animation, not slides". This section is about lessons, not market share. It is written from general product knowledge and should be checked against current versions before it is used in external material.
+
+### Prezi (zooming canvas)
+
+- **Take:** one canvas instead of pages; zoom into a part for detail and back out for context; an overview that shows the whole structure; a path through the canvas that the presenter controls.
+- **Avoid:**
+  - **Motion sickness and "Prezi fatigue".** Rotating, long, multi-level zooms became the product's reputation. Motion was decoration, not meaning.
+  - **Paths that lose the audience.** Free, non-linear navigation leaves viewers unsure where they are in the talk.
+  - **Hard to edit and reuse.** Content placed freely on a canvas is slow to restructure, and it doesn't survive a template or brand change.
+  - **Weak static output.** Printing, PDF and handouts are poor compared with a slide deck, and business users still need them.
+
+### PowerPoint Morph and Keynote Magic Move (object continuity)
+
+- **Take:** users already like the effect. The same object glides from one slide to the next, matched by identity (name or content). This proves demand for continuity inside a familiar slide workflow.
+- **Their limits are our edge:**
+  - Continuity only between **adjacent** slides. An object can't persist through a whole story, and it can't come back to an earlier picture.
+  - Matching is fragile (by name or duplicated object) and needs careful manual setup.
+  - There is no timeline tied to narration and no voice sync. The motion is fixed per slide transition.
+  - Everything else is still a page: no camera over a larger canvas, no flowing links, no drill-down that returns.
+  - There's no structured document that an agent can generate.
+
+### Gamma, Pitch, Beautiful.ai, Tome (AI and smart-layout slides)
+
+- **Take:** AI-first creation from a prompt or outline, automatic layout, brand themes, fast iteration on one section at a time.
+- **Gap:** no motion model. The output is still pages, and animation is at best a fade or a build. Our differentiation is AI-generated *motion structure*, not AI-generated pages.
+
+### Explainer-video tools (Vyond, Animaker, Doodly)
+
+- **Take:** character and icon libraries, scene templates, a narration-first workflow.
+- **Avoid:** keyframe timelines that demand animation skill, video-only output that can't be presented live or stepped through, and a cartoon look that doesn't fit business decks.
+
+### Design rules for the engine and its stories
+
+1. **Motion carries meaning.** Every move says something: grow, connect, reshape, zoom for detail, return for context. There's no motion for decoration.
+2. **A calm camera.** No rotation. Moves use `settle` and take about 1.6 s at most. A single move zooms at most 4×. Each beat goes down at most one level.
+3. **Always come back.** A drill-down returns to the overview (a snapshot *return*), and a story ends on a picture of the whole.
+4. **Every key snapshot reads as a still.** It works as a static slide, which is what step mode, and later a PDF or thumbnails, depend on.
+5. **Persistent identity.** An element keeps its id for the whole story, so nothing cuts that could move instead.
+6. **Linear by default.** Playback follows beats in order. Interactivity (menus, drill-in on click) is an opt-in on top of that, never the default navigation.
+7. **Structured and generatable.** Stories are validated data with tone roles, icon references and recipes, so an agent can write them and a theme can restyle them.
+
+The [Beyond slides demo](../product-modules/story/beyond-slides-demo.md) follows these rules.

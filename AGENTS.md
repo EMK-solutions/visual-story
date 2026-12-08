@@ -8,12 +8,12 @@
 
 VisualStory is a SaaS platform for animated, interactive presentations with synchronized voice-over. Users input a script, the system generates animated visuals, and exports to video or an interactive web player.
 
-The repository holds **two products side by side** ([ADR-002](docs/technical-architecture/adr-002-story-engine.md)):
+**The product is the story animation engine**, whose elements are not bound to slides ([Change 002](docs/product-summary/key-product-changes.md#change-002--animation-engine-not-slides)). The slide-based deck is **parked**: it stays runnable, gets no new work, and will probably be deleted.
 
 | Product | What it is | Where |
 |---------|-----------|-------|
-| **Deck** | Presentation → slides → `SlideItem` tree, Scenes + Widget State Layers, motion.dev web player, Remotion video | `apps/web` |
-| **Story** | Narrative on a fixed frame: elements move from snapshot to snapshot; `stateAt(t)` drives preview and Hyperframes export | `packages/story-core` (engine), `apps/story` (preview), `apps/web/src/components/slide-editor/story/` (editor integration) |
+| **Story** (active) | Project → Story (storyline) → Scenes → Beats → Snapshots. Elements move from snapshot to snapshot over a canvas larger than the frame; `stateAt(t)` drives the web player (auto-play and key-snapshot step mode) | `packages/story-core` (engine), `apps/story` (web player), `apps/web/src/components/slide-editor/story/` (editor integration) |
+| **Deck** (parked) | Presentation → slides → `SlideItem` tree, Scenes + Widget State Layers, motion.dev web player, Remotion video | `apps/web` |
 
 The story engine never imports the deck's slide, scene, or widget-layer types.
 
@@ -43,7 +43,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | Package | Path | Dev URL | Notes |
 |---------|------|---------|-------|
 | `@visual-flow/web` | `apps/web` | http://localhost:3000 | Deck app, editor (incl. story frames), player, marketing, API |
-| `@visual-flow/story` | `apps/story` | http://localhost:3001 | Story preview + `hyperframes/` video export |
+| `@visual-flow/story` | `apps/story` | http://localhost:3001 | Story web player; `hyperframes/` video export (parked, not in the MVP) |
 | `@visual-flow/story-core` | `packages/story-core` | — | Story engine: model, layout, timeline, camera, strokes, sequence recipe |
 | `@visual-flow/shared` | `packages/shared` | — | Empty scaffold |
 | `@visual-flow/db` | `packages/db` | — | Empty scaffold |
@@ -67,16 +67,18 @@ Start here to find a feature. Docs carry status and user stories; code columns a
 
 | Feature | Docs | Code entry points | Tests |
 |---------|------|-------------------|-------|
-| Slide editor (deck) | `docs/product-modules/slide-editor/` | `app/[locale]/(app)/slide-editor/`, `components/slide-editor/`, `components/editor/`, `stores/editor-store.ts`, `stores/undo-redo-store.ts` | `stores/__tests__/` |
-| Slide visuals (atoms, molecules, widgets, layouts) | `docs/product-modules/slide-visuals/` | `components/slide-ui/` (`atoms/`, `molecules/`, `widgets/`, `layouts/`), `config/widget-schemas.ts` | `components/slide-ui/**/__tests__/` |
-| Deck rendering + animation | `docs/technical-architecture/overview.md` §3.3, `smart-cards-and-menu-layouts.md` | `components/animation/` (`SlideFrame`, `ItemRenderer`, `AnimationLayer`), `services/animation/` | `components/animation/__tests__/` |
-| Web player / sharing | `docs/product-modules/slide-player/` | `app/[locale]/(app)/slide-play/`, `app/[locale]/play/`, `app/[locale]/embed/`, `components/slide-play/`, `components/player/`, `lib/sharing/` | — |
-| Video export (deck) | `docs/product-modules/slide-editor/preview-and-export/` | `app/[locale]/(app)/slide-play-video/`, `components/slide-play-video/`, `remotion/`, `services/export/`, `app/api/exports/` | — |
+| Slide editor (deck) — *parked* | `docs/product-modules/slide-editor/` | `app/[locale]/(app)/slide-editor/`, `components/slide-editor/`, `components/editor/`, `stores/editor-store.ts`, `stores/undo-redo-store.ts` | `stores/__tests__/` |
+| Slide visuals (atoms, molecules, widgets, layouts) — *parked* | `docs/product-modules/slide-visuals/` | `components/slide-ui/` (`atoms/`, `molecules/`, `widgets/`, `layouts/`), `config/widget-schemas.ts` | `components/slide-ui/**/__tests__/` |
+| Deck rendering + animation — *parked* | `docs/technical-architecture/overview.md` §3.3, `smart-cards-and-menu-layouts.md` | `components/animation/` (`SlideFrame`, `ItemRenderer`, `AnimationLayer`), `services/animation/` | `components/animation/__tests__/` |
+| Web player / sharing — *parked* (the `/slide-play` route was removed) | `docs/product-modules/slide-player/` | `app/[locale]/play/`, `app/[locale]/embed/`, `components/player/`, `lib/sharing/` | — |
+| Video export (deck) — *parked* | `docs/product-modules/slide-editor/preview-and-export/` | `app/[locale]/(app)/slide-play-video/`, `components/slide-play-video/`, `remotion/`, `services/export/`, `app/api/exports/` | — |
 | Voice / narration | `docs/product-modules/slide-editor/narration-and-voice/` | `lib/tts/`, `services/sync/`, `components/slide-editor/ScriptPanel.tsx` | — |
 | AI assistant | `docs/product-modules/slide-editor/ai-assistant/` | `lib/ai/`, `app/api/ai/`, `components/ai/` | — |
-| Story engine | `docs/product-modules/story/`, ADR-002, `story-frame-layout.md`, `story-authoring.md` | `packages/story-core/src/` (`timeline.ts`, `layout.ts`, `camera.ts`, `stroke.ts`, `sequence.ts`, `fixtures/`) | `packages/story-core/src/__tests__/` |
+| Story engine | `docs/product-modules/story/`, ADR-002, `story-frame-layout.md`, `story-authoring.md` | `packages/story-core/src/` (`timeline.ts`, `outline.ts`, `speech.ts`, `validate.ts`, `layout.ts`, `camera.ts`, `stroke.ts`, `sequence.ts`, `fixtures/`) | `packages/story-core/src/__tests__/` |
 | Story in the slide editor | `docs/product-modules/story/README.md` (Editor frames, Story groups) | `apps/web/src/components/slide-editor/story/` | — |
-| Story preview + export | `docs/product-modules/story/` | `apps/story/src/components/` (`Player`, `Stage`, `Strokes`), `apps/story/hyperframes/` | — |
+| Story web player | `docs/product-modules/story/storyline-playback.md`, `vocabulary-and-theme.md` | `apps/story/src/components/` (`Player`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`), `apps/story/hyperframes/` (parked) | — |
+| Story demo: Beyond slides | `docs/product-modules/story/beyond-slides-demo.md` | `packages/story-core/src/fixtures/projects/beyond-slides.json` | `packages/story-core/src/__tests__/beyond-slides.test.ts` |
+| Story data structures (dev page, `/en/data-structures`) | `docs/product-modules/story/beyond-slides-demo.md` | `app/[locale]/(app)/data-structures/`, `components/dev/` | `components/dev/__tests__/` |
 | Demos | `docs/product-modules/demo/` | `app/[locale]/(app)/demo/`, `transitions-demo/`, `components/demo/`, `components/transitions-demo/`, `config/demo-slides.ts` | `components/demo/__tests__/`, `components/transitions-demo/__tests__/` |
 | Projects / presentations library | `docs/product-modules/user-profile/` | `app/[locale]/(app)/dashboard/`, `presentations/`, `components/projects/`, `components/presentations/`, `services/projects/`, `services/presentations/`, `app/api/presentations/` | — |
 | Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `lib/stripe/`, `lib/usage/`, `components/billing/`, `app/api/billing/`, `app/api/webhooks/stripe/` | — |
@@ -89,11 +91,14 @@ Paths under `app/`, `components/`, `stores/`, `lib/`, `services/`, `config/`, `r
 
 The deck and the story reuse some words with **different meanings** — check which product you are in.
 
-| Term | Deck (`apps/web`, ADR-001) | Story (`story-core`, ADR-002) |
+| Term | Deck (`apps/web`, ADR-001, parked) | Story (`story-core`, ADR-002) |
 |------|----------------------------|-------------------------------|
-| Scene | Behaviour slice of one slide's widgets (`Slide.scenes`, `WidgetStateLayer`) | A chapter: ordered list of beats |
-| Snapshot | — | One still: a box per element |
-| Beat | — | Use of a snapshot with one speech segment |
+| Project | — | The presentation: one story, speech, theme, assets |
+| Story | — | The storyline: elements, snapshots, scenes, transitions |
+| Scene | Behaviour slice of one slide's widgets (`Slide.scenes`, `WidgetStateLayer`) | A part of the storyline (with a title): ordered list of beats |
+| Snapshot | — | One still (the picture): a box per element, optional camera. Belongs to no scene; reusable |
+| Key / interim snapshot | — | `Snapshot.kind`. Key = a "slide" the audience sees in step mode (default). Interim = an in-between step for the author; never a stop |
+| Beat | — | One use of a snapshot inside exactly one scene, with one speech segment. Join and return reuse a snapshot |
 | Element | Deprecated flat `SlideElement` | Stable id + content, persists across scenes |
 | Transition | Slide-to-slide effect | Interpolated move between snapshots |
 
@@ -149,7 +154,7 @@ Deck-only: **SlideItem** = `LayoutItem | CardItem | AtomItem` tree in `Slide.ite
 - `docs/product-modules/` — feature specs by module; templates in `_templates/`. Slide-editor docs are grouped by **task cluster** (deck-management, element-editing, animation-and-timing, narration-and-voice, theming, ai-assistant, preview-and-export, `_reference/`); `slide-editor/README.md` has the feature-to-UI-zone matrix.
 - `docs/technical-architecture/` — `overview.md`, ADRs (`architecture-decisions.md` index), story frame layout and authoring.
 
-Status values everywhere: `ToDo`, `InProgress`, `Done`. Feature tables carry a **Status** column; user stories carry it in the heading (e.g. `#### US-CVS-001: View Slide Preview — \`ToDo\``); parent READMEs show the aggregate.
+Status values everywhere: `ToDo`, `InProgress`, `Done`, and `Parked` (legacy deck docs: kept, not worked on). Feature tables carry a **Status** column; user stories carry it in the heading (e.g. `#### US-CVS-001: View Slide Preview — \`ToDo\``); parent READMEs show the aggregate.
 
 ## Scoped rules
 

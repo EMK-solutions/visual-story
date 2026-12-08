@@ -1,5 +1,7 @@
 # MVP - Minimum Viable Product
 
+> **Parked (2026-12).** This is the legacy slide-based deck. It stays runnable but gets no new work and will probably be removed later. The product is the story animation engine; see [Change 002](../product-summary/key-product-changes.md#change-002--animation-engine-not-slides).
+
 > **Historical baseline.** This spec predates the 2026-02 shift to business users ([product summary](./product-summary.md)) and the story engine ([ADR-002](../technical-architecture/adr-002-story-engine.md)). Its scope list still guides priorities, but versions and the video-first framing are out of date; the current stack is in [`AGENTS.md`](../../AGENTS.md).
 
 ## 1. MVP Vision Statement

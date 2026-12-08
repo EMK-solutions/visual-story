@@ -13,25 +13,34 @@ The deck editor is a separate product in the same repository. A deck is a presen
 
 ## The project
 
-A project has a schema version, a frame, one story, and the speech.
+A project is the presentation: a schema version (currently 2), a frame, one story, the speech, and optionally a theme and custom icon assets.
 
 | Piece | What it is |
 |-------|------------|
-| Frame | Aspect ratio and design size. The first stories are 16:9 at 1920×1080. A phone story would be a second fixed frame, 9:16, chosen for that story. It is a different frame, and the desktop story does not reflow into it. |
-| Story | The elements, the snapshots, and the ordered scenes. |
-| Element | A stable id and its content. The id lasts for the whole story, so a transition can carry that element into the next scene. A card is several elements — plate, icon, label, note — so each piece keeps its own size. |
-| Snapshot | One still: a box for each element (`x`, `y`, `width`, `height`, `opacity`). A snapshot has no scene. Several beats may point at it. |
-| Scene | A chapter: an ordered list of beats. |
-| Beat | The place a still is used. It points at one snapshot and one speech segment. The sentence belongs to the beat. |
-| Speech segment | The words and how long the still holds. |
+| Frame | Aspect ratio and design size. The first stories are 16:9 at 1920×1080. A phone story would be a second fixed frame, 9:16, chosen for that story. It is a different frame, and the desktop story does not reflow into it. The world can be larger than the frame: the camera chooses the window. |
+| Story | The storyline: the elements, the snapshots, the ordered scenes and the transitions. |
+| Element | A stable id and its content. The id lasts for the whole story, so a transition can carry that element into the next scene. A card is several elements — plate, icon, label, note — so each piece keeps its own size. An optional `tone` picks its colour role. |
+| Snapshot | One still: a box for each element (`x`, `y`, `width`, `height`, `opacity`) and an optional camera. A snapshot belongs to no scene. Several beats, in one scene or several, may point at it. `kind` is `key` (the default) or `interim`. |
+| Scene | A part of the storyline, with an optional `title`. An ordered list of beats. |
+| Beat | One use of a snapshot inside one scene. It points at one snapshot and one speech segment. A beat belongs to exactly one scene. The sentence belongs to the beat. |
+| Speech segment | The words, and how long the still holds. `durationSeconds` may be omitted, and is then estimated from the words (see [Storyline playback](./storyline-playback.md)). |
 | Transition | The move from one snapshot to the next, including across a scene boundary. It interpolates each shared element. |
+
+### Snapshot vs. beat
+
+The snapshot is **the picture**. The beat is **where the picture is used**. They are separate because a picture is reused:
+
+- **Join.** The last beat of one scene and the first beat of the next point at the same snapshot. Playback holds that picture once. The chapter changes, and the picture does not cut or play again. The joined beat has no hold of its own.
+- **Return.** A later beat points at that snapshot again, for example the overview after a drill-down. Playback moves into it from the beat before, holds it for the new sentence, and continues.
 
 Scenes store references. Editing a snapshot changes every beat that points at it.
 
-Two uses of one snapshot:
+### Key and interim snapshots
 
-- **Join.** The last beat of one scene and the first beat of the next point at the same snapshot. Playback holds that picture once. The chapter changes, and the picture does not cut or play again.
-- **Return.** A later beat points at that snapshot again. Playback moves into it from the beat before, holds it for the new sentence, and continues.
+- A **key snapshot** is what the author would show the audience as a static slide. Step mode stops on it, and the storyline strip draws it as a dot. A return to a key snapshot is a stop again. A join is one stop.
+- An **interim snapshot** helps the author see and shape an in-between step of the animation. It plays in auto-play, the strip draws it as a tick, and it is never a stop.
+
+The kind sits on the snapshot because it describes the picture, not its use. Schema 1 stored it on the beat. `loadProject` migrates a version 1 document by lifting `Beat.kind` onto its snapshot. The snapshot becomes interim only when every beat that used it was interim.
 
 ## Playback and export
 
@@ -51,9 +60,9 @@ A separate reading layout, which would place the same still with CSS grid so a s
 
 | Place | Role |
 |-------|------|
-| `packages/story-core` | The project types and the pure functions (`resolveTimeline`, `interpolate`, `stateAt`, `compileSequence`). Plain TypeScript. No React, no Hyperframes, no deck types. No database. |
-| `apps/story` | The browser preview and the Hyperframes render of a fixture. |
+| `packages/story-core` | The project types and the pure functions (`resolveTimeline`, `interpolate`, `stateAt`, `storylineOutline`, `validateProject`, `compileSequence`). Plain TypeScript. No React, no Hyperframes, no deck types. No database. |
+| `apps/story` | The web player (auto-play and step mode) and the parked Hyperframes render of a fixture. |
 | Slide editor, `/slide-editor` | The story list, beats, and Play / Pause. It calls the story package. |
-| `/slide-editor-old` | The previous deck editor. It remains runnable. |
+| `/slide-editor-old` | The previous deck editor. Parked; it remains runnable. |
 
 The decision and the boundary with the deck are recorded in [ADR-002](../../technical-architecture/adr-002-story-engine.md).

@@ -1,0 +1,42 @@
+# Feature: Storyline playback
+
+> **Module:** Story playback
+> **Status:** `Done`
+> **Priority:** `P0-critical`
+> **MVP:** Yes
+
+## Overview
+
+The web player shows a story the way an audience gets it: one continuous animation, with the key snapshots marked as the "slides" of the storyline. It plays in two modes.
+
+- **Auto-play** runs every beat, interim snapshots included, at the speech timing.
+- **Step mode** is the limited PowerPoint-like mode. **Next** (→, PageDown) plays the move into the next key snapshot and holds there. **←** (PageUp) goes back: from a held stop to the stop before it, and from partway through a move to the stop it left.
+
+Space plays or pauses. In step mode, Space or Play takes one step.
+
+## Storyline strip
+
+Under the stage, `StorylineStrip` draws:
+
+- one segment per scene, labelled with `Scene.title`;
+- a **dot per key snapshot stop**, which you can click to jump there (paused);
+- a tick per interim snapshot;
+- the playhead.
+
+The line below the strip reads "Key snapshot *n* of *N*: *title*". Captions (the current speech segment) are off by default, because the visuals come first; a checkbox turns them on.
+
+## Outline
+
+`storylineOutline(project)` returns the scenes, each beat with its snapshot kind, the time it is held, whether it is a join, and whether it is a stop. It also returns the ordered list of stops. `nextStop`, `previousStop` and `stopTime` drive step mode. A join (a scene that starts on the picture the last scene ended on) is not a second stop. A return to an earlier key snapshot is a stop again.
+
+## Estimated speech timing
+
+There is no audio yet. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. Real voice timing later fills `durationSeconds` from a recording's segments or from text-to-speech, and nothing else changes.
+
+## Code
+
+| Kind | Path |
+|------|------|
+| Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StorylineStrip.tsx`, `use-playhead.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts` |
