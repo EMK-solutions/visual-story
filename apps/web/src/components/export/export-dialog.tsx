@@ -29,6 +29,8 @@ import { Label } from '@/components/ui/label';
 interface ExportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The presentation to export. */
+  presentationId: string;
   /** User's current plan tier — determines available quality options. */
   planTier: 'free' | 'creator' | 'pro';
   /** Current usage quota for displaying export count. */
@@ -158,6 +160,7 @@ function ExportProgress({
 export function ExportDialog({
   open,
   onOpenChange,
+  presentationId,
   planTier,
   quota,
   onExport,
@@ -176,14 +179,14 @@ export function ExportDialog({
   const handleExport = useCallback(async () => {
     setIsStarting(true);
     try {
-      const id = await onExport({ projectId: '', quality, includeVoiceOver: includeVoiceover });
+      const id = await onExport({ presentationId, quality, includeVoiceOver: includeVoiceover });
       setExportId(id);
     } catch {
       // TODO: Show error toast
     } finally {
       setIsStarting(false);
     }
-  }, [quality, includeVoiceover, onExport]);
+  }, [presentationId, quality, includeVoiceover, onExport]);
 
   const handleCancel = useCallback(() => {
     // TODO: Call cancel export API endpoint

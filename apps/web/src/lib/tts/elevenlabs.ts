@@ -16,13 +16,13 @@ import type { TTSRequest, TTSResponse, WordTimestamp } from '@/types/voice';
  * Cost: ~$0.22 per average project (~1,500 characters) on Creator plan
  *
  * @param request - TTS request with text, voiceId, and optional modelId
- * @param projectId - Project ID for storage path
+ * @param presentationId - Presentation ID for storage path
  * @param slideId - Slide ID for storage path
  * @returns Generated audio URL, duration, and word timestamps
  */
 export async function generateSpeech(
   request: TTSRequest,
-  projectId: string,
+  presentationId: string,
   slideId: string
 ): Promise<TTSResponse> {
   const response = await fetch(

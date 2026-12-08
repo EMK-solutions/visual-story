@@ -73,9 +73,11 @@ export function PlayerControls({
   }, [isPlaying]);
 
   // Always visible when paused
-  useEffect(() => {
+  const [prevIsPlaying, setPrevIsPlaying] = useState(isPlaying);
+  if (prevIsPlaying !== isPlaying) {
+    setPrevIsPlaying(isPlaying);
     if (!isPlaying) setIsVisible(true);
-  }, [isPlaying]);
+  }
 
   // --- Progress bar click/drag to seek ---
   const handleProgressClick = useCallback(

@@ -23,11 +23,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Test
         run: pnpm test
-      # apps/web has pre-existing lint (45) and type (15) errors as of 2026-12-08.
-      # Remove continue-on-error from these two steps once the baseline is clean.
       - name: Typecheck
         run: pnpm typecheck
-        continue-on-error: true
       - name: Lint
         run: pnpm lint
-        continue-on-error: true

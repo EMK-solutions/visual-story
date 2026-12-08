@@ -410,10 +410,12 @@ export function EmptyCardSlot({
     [filterText],
   );
 
-  // Reset selected index when filter changes
-  useEffect(() => {
+  // Reset selected index when filter changes (adjusting state during render)
+  const [prevFilterText, setPrevFilterText] = useState(filterText);
+  if (prevFilterText !== filterText) {
+    setPrevFilterText(filterText);
     setSelectedIdx(0);
-  }, [filterText]);
+  }
 
   const handleSelectOption = useCallback(
     (option: SlashCommandOption) => {
@@ -623,9 +625,12 @@ export function AddBlockButton({ cardId, onAppendBlock }: AddBlockButtonProps) {
     [filterText],
   );
 
-  useEffect(() => {
+  // Reset selected index when filter changes (adjusting state during render)
+  const [prevFilterText, setPrevFilterText] = useState(filterText);
+  if (prevFilterText !== filterText) {
+    setPrevFilterText(filterText);
     setSelectedIdx(0);
-  }, [filterText]);
+  }
 
   const handleSelectOption = useCallback(
     (option: SlashCommandOption) => {

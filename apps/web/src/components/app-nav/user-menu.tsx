@@ -24,8 +24,12 @@ export interface UserMenuProps {
 
 export function UserMenu({ user: propUser, loading: propLoading = false }: UserMenuProps) {
   const t = useTranslations();
-  const [user, setUser] = useState<SupabaseUser | null>(propUser ?? null);
-  const [loading, setLoading] = useState(propLoading);
+  // Only used when no `user` prop is given and the menu fetches the user itself.
+  const [fetchedUser, setFetchedUser] = useState<SupabaseUser | null>(null);
+  const [fetchDone, setFetchDone] = useState(false);
+  const isControlled = propUser !== undefined;
+  const user = isControlled ? propUser : fetchedUser;
+  const loading = propLoading || (!isControlled && !fetchDone);
   const [avatarError, setAvatarError] = useState(false);
   const router = useRouter();
 
@@ -39,8 +43,8 @@ export function UserMenu({ user: propUser, loading: propLoading = false }: UserM
     const getUser = async () => {
       const supabase = createClient();
       const { data } = await supabase.auth.getUser();
-      setUser(data.user);
-      setLoading(false);
+      setFetchedUser(data.user);
+      setFetchDone(true);
     };
 
     getUser();
@@ -48,22 +52,12 @@ export function UserMenu({ user: propUser, loading: propLoading = false }: UserM
     // Listen for auth changes
     const supabase = createClient();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      setFetchedUser(session?.user ?? null);
       setAvatarError(false);
     });
 
     return () => subscription.unsubscribe();
   }, [propUser]);
-
-  // Sync prop changes to state
-  useEffect(() => {
-    if (propUser !== undefined) {
-      setUser(propUser);
-    }
-    if (propLoading !== undefined) {
-      setLoading(propLoading);
-    }
-  }, [propUser, propLoading]);
 
   const handleLogout = async () => {
     const supabase = createClient();

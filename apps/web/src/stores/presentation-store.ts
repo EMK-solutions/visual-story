@@ -108,9 +108,12 @@ export const usePresentationStore = create<PresentationState & PresentationActio
      * to the undo history before applying the state change.
      * Use for every action that mutates `slides`.
      */
-    const setWithUndo: typeof set = (...args) => {
+    type Store = PresentationState & PresentationActions;
+    const setWithUndo = (
+      partial: Partial<Store> | ((state: Store) => Partial<Store>),
+    ) => {
       useUndoRedoStore.getState().saveSnapshot(get().slides);
-      return set(...args);
+      set(partial);
     };
 
     return {

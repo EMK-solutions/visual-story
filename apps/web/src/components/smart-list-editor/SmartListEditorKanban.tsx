@@ -3,6 +3,7 @@
 import type { SmartListItem } from '@/types/smart-list';
 import type { IconSet } from '@/types/smart-list';
 import { cn } from '@/lib/utils';
+import { renderIcon } from '@/components/slide-ui/render-icon';
 
 interface SmartListEditorKanbanProps {
   listId: string;
@@ -66,9 +67,7 @@ export function SmartListEditorKanban({
                 typeof col.icon === 'string' ? (
                   <span className="text-base">{col.icon}</span>
                 ) : (
-                  (col.icon as React.ComponentType<{ className?: string }>)({
-                    className: 'h-4 w-4',
-                  })
+                  renderIcon(col.icon, { size: 16, className: 'h-4 w-4' })
                 )
               ) : (
                 <span className="text-muted-foreground">—</span>

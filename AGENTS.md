@@ -138,7 +138,7 @@ Deck-only: **SlideItem** = `LayoutItem | CardItem | AtomItem` tree in `Slide.ite
 
 ## Before you finish
 
-1. `pnpm check` passes (or the package-filtered equivalent for what you touched). Known baseline: `apps/web` has pre-existing lint and type errors (CI reports them without failing) — don't add new ones in files you touch, and fix them there when cheap.
+1. `pnpm check` passes (or the package-filtered equivalent for what you touched).
 2. Update the feature's doc in `docs/product-modules/` and its **Status** (`ToDo` / `InProgress` / `Done`), and roll status up to parent READMEs.
 3. If you added a feature, entry folder, or test location, update the [Feature map](#feature-map).
 4. Architecture changes → `docs/technical-architecture/` (new ADR if a decision was made).

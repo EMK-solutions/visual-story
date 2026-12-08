@@ -29,9 +29,9 @@ function SmoothFadeDemo({ themeMode }: ThemeProps) {
         </div>
         <div style={{ animation: 'vs-smooth-fade 0.8s ease-out 0.9s forwards', opacity: 0 }}>
           <div className="flex gap-2 mt-1">
-            {['Jan', 'Feb', 'Mar', 'Apr'].map((m) => (
+            {([['Jan', 34], ['Feb', 27], ['Mar', 45], ['Apr', 38]] as const).map(([m, height]) => (
               <div key={m} className="text-[0.625rem] text-white/30 text-center">
-                <div className="w-8 bg-blue-500/30 rounded-sm mb-1" style={{ height: `${20 + Math.random() * 30}px` }} />
+                <div className="w-8 bg-blue-500/30 rounded-sm mb-1" style={{ height: `${height}px` }} />
                 {m}
               </div>
             ))}

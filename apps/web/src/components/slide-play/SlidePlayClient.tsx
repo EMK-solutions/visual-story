@@ -103,9 +103,12 @@ export function SlidePlayClient() {
   const effectiveExpandedCard = isClickOnlyPopup ? expandedCardId : stepDrivenExpandedCardId;
 
   // Reset expanded card when slide/scene changes
-  useEffect(() => {
+  const sceneKey = `${currentSlideIndex}:${currentSceneIndex}`;
+  const [prevSceneKey, setPrevSceneKey] = useState(sceneKey);
+  if (prevSceneKey !== sceneKey) {
+    setPrevSceneKey(sceneKey);
     setExpandedCardId(null);
-  }, [currentSlideIndex, currentSceneIndex]);
+  }
 
   // Auto-play timer
   useEffect(() => {

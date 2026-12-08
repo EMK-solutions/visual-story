@@ -481,7 +481,7 @@ const slide3Scenes: Scene[] = SC_META.map((item, i) => ({
       widgetId: `s3-detail-${m.id}`,
       visible: m.id === item.id,
       isFocused: m.id === item.id,
-      displayMode: (m.id === item.id ? 'expanded' : 'hidden') as const,
+      displayMode: m.id === item.id ? ('expanded' as const) : ('hidden' as const),
     })),
     enterBehavior: {
       revealMode: 'all-at-once' as const,
@@ -536,7 +536,7 @@ const slide4Scenes: Scene[] = SC_META.map((item, i) => ({
       widgetId: `s4-panel-${m.id}`,
       visible: m.id === item.id,
       isFocused: m.id === item.id,
-      displayMode: (m.id === item.id ? 'expanded' : 'hidden') as const,
+      displayMode: m.id === item.id ? ('expanded' as const) : ('hidden' as const),
     })),
     enterBehavior: {
       revealMode: 'all-at-once' as const,

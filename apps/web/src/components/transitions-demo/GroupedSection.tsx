@@ -44,12 +44,14 @@ function useStepper(totalSteps: number, stepMs: number, triggerMode: TriggerMode
     return () => clearTimeout(t);
   }, [step, totalSteps, stepMs, runId, triggerMode]);
 
-  // Reset when trigger mode changes
-  useEffect(() => {
+  // Reset when trigger mode changes (adjusting state during render)
+  const [prevTriggerMode, setPrevTriggerMode] = useState(triggerMode);
+  if (prevTriggerMode !== triggerMode) {
+    setPrevTriggerMode(triggerMode);
     setStep(0);
     setFocusOverride(null);
     setRunId((r) => r + 1);
-  }, [triggerMode]);
+  }
 
   // ---------------------------------------------------------------------------
   // Navigation controls — keyboard-driven, always clear focusOverride
@@ -445,8 +447,12 @@ function CircularSatelliteDemo({ themeMode, triggerMode }: DemoProps) {
   const clickable = triggerMode === 'click';
   const [selectedChild, setSelectedChild] = useState<number | null>(null);
 
-  // Close popup on mode change
-  useEffect(() => { setSelectedChild(null); }, [triggerMode]);
+  // Close popup on mode change (adjusting state during render)
+  const [prevTriggerMode, setPrevTriggerMode] = useState(triggerMode);
+  if (prevTriggerMode !== triggerMode) {
+    setPrevTriggerMode(triggerMode);
+    setSelectedChild(null);
+  }
 
   const onKeyDown = clickable
     ? (e: React.KeyboardEvent) => {
@@ -760,8 +766,12 @@ function MolecularBondDemo({ themeMode, triggerMode }: DemoProps) {
   const clickable = triggerMode === 'click';
   const [selectedChild, setSelectedChild] = useState<number | null>(null);
 
-  // Close popup on mode change
-  useEffect(() => { setSelectedChild(null); }, [triggerMode]);
+  // Close popup on mode change (adjusting state during render)
+  const [prevTriggerMode, setPrevTriggerMode] = useState(triggerMode);
+  if (prevTriggerMode !== triggerMode) {
+    setPrevTriggerMode(triggerMode);
+    setSelectedChild(null);
+  }
 
   const onKeyDown = clickable
     ? (e: React.KeyboardEvent) => {
