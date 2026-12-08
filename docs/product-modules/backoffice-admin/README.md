@@ -1,6 +1,6 @@
 # Backoffice Admin
 
-> **Status:** `planned`
+> **Status:** `ToDo`
 > **MVP:** No (Phase 2)
 
 ## Overview
@@ -11,13 +11,13 @@ The backoffice admin panel provides internal tools for VisualFlow team members t
 
 | Feature | Status | Summary |
 |---------|--------|---------|
-| Customer list | `planned` | Browse, search, and filter all registered users/workspaces |
-| Customer detail | `planned` | View user profile, subscription tier, project count, usage metrics |
-| Subscription management | `planned` | Override plans, apply credits, extend trials, manage refunds |
-| Usage dashboard | `planned` | Platform-wide metrics: signups, active users, exports, revenue |
-| Content moderation | `planned` | Review flagged presentations, manage abuse reports |
-| Feature flags | `planned` | Toggle feature availability per user, workspace, or plan tier |
-| Support tools | `planned` | Impersonate user (read-only), view error logs, trigger re-exports |
+| Customer list | `ToDo` | Browse, search, and filter all registered users/workspaces |
+| Customer detail | `ToDo` | View user profile, subscription tier, project count, usage metrics |
+| Subscription management | `ToDo` | Override plans, apply credits, extend trials, manage refunds |
+| Usage dashboard | `ToDo` | Platform-wide metrics: signups, active users, exports, revenue |
+| Content moderation | `ToDo` | Review flagged presentations, manage abuse reports |
+| Feature flags | `ToDo` | Toggle feature availability per user, workspace, or plan tier |
+| Support tools | `ToDo` | Impersonate user (read-only), view error logs, trigger re-exports |
 
 ## Future Considerations
 

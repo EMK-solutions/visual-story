@@ -1,6 +1,6 @@
 # Slide Visuals
 
-> **Status:** `in-progress`
+> **Status:** `InProgress`
 > **MVP:** Yes
 
 ## Purpose
@@ -11,8 +11,8 @@ Slide Visuals contains the fundamental visual building blocks used across both t
 
 | Folder | Description | Status |
 |--------|-------------|--------|
-| [visual-items/](./visual-items/) | Five-tier component system: atoms, molecules, smart widgets, layout molecules, interactive layouts | `in-progress` |
-| [content-layouts/](./content-layouts/) | Slide layout templates -- columns, grids, cards, navigation patterns, slide header | `in-progress` |
+| [visual-items/](./visual-items/) | Five-tier component system: atoms, molecules, smart widgets, layout molecules, interactive layouts | `InProgress` |
+| [content-layouts/](./content-layouts/) | Slide layout templates -- columns, grids, cards, navigation patterns, slide header | `InProgress` |
 | [layouts-and-templates/](./layouts-and-templates/) | Layout template picker, slide backgrounds, alignment, grid/snap | `ToDo` |
 
 ## Relationship to Other Modules

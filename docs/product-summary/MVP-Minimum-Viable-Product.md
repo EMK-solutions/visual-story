@@ -1,5 +1,7 @@
 # MVP - Minimum Viable Product
 
+> **Historical baseline.** This spec predates the 2026-02 shift to business users ([product summary](./product-summary.md)) and the story engine ([ADR-002](../technical-architecture/adr-002-story-engine.md)). Its scope list still guides priorities, but versions and the video-first framing are out of date; the current stack is in [`AGENTS.md`](../../AGENTS.md).
+
 ## 1. MVP Vision Statement
 
 Deliver the **simplest product that proves the core value proposition**:

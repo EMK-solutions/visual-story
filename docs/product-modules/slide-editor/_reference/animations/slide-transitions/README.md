@@ -107,4 +107,4 @@ Click mode: Each → advances: elem1, elem2, elem3, [transition], elem1, elem2..
 - [Full Catalog](../catalog.md)
 - [Element Animations](../element-animations/) — what happens inside each slide
 - [Grouped Animations](../grouped-animations/) — multi-item sequences within slides
-- [Timeline View](../../story-editor/timeline-view.md) — where transitions are visualized
+- [Timeline View](../../../animation-and-timing/timeline-view.md) — where transitions are visualized

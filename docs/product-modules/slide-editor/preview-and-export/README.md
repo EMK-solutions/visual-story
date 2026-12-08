@@ -139,9 +139,9 @@ Preview and Export covers how users view the finished presentation and produce s
 
 ## Technical References
 
-- Previous module docs (absorbed into this cluster):
-  - `export/video-export.md`
-  - `export/embed-sharing.md`
+- Detailed specs:
+  - [Video export](./video-export.md) — MP4 render, quotas, quality
+  - [Embed and sharing](./embed-sharing.md) — embed codes and shareable URLs
 - [slide-player/](../../slide-player/) — Web player experience for shared links
 - Remotion Lambda — server-side video rendering
 

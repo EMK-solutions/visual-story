@@ -140,5 +140,5 @@ flowchart TB
 
 ## Related Features
 - [Text-to-Speech](./text-to-speech.md)
-- [Timeline View](../story-editor/timeline-view.md)
-- [Video Export](../export-publish/video-export.md)
+- [Timeline View](../animation-and-timing/timeline-view.md)
+- [Video Export](../preview-and-export/video-export.md)

@@ -1,6 +1,6 @@
 # Home Page
 
-> **Status:** `planned`
+> **Status:** `ToDo`
 > **MVP:** Yes
 
 ## Overview
@@ -11,11 +11,11 @@ The home page (landing page) is the first touchpoint for new visitors. It commun
 
 | Feature | Status | Summary |
 |---------|--------|---------|
-| Hero section | `planned` | Value proposition headline, subtitle, and primary CTA ("Try it free") |
-| Demo showcase | `planned` | Interactive or auto-playing example presentations embedded on the page |
-| Feature highlights | `planned` | Key capabilities (animations, voice sync, AI, interactive widgets) with visuals |
-| Social proof | `planned` | Testimonials, user count, or case study previews (post-launch) |
-| Footer & navigation | `planned` | Links to pricing, demo, docs, login/signup |
+| Hero section | `ToDo` | Value proposition headline, subtitle, and primary CTA ("Try it free") |
+| Demo showcase | `ToDo` | Interactive or auto-playing example presentations embedded on the page |
+| Feature highlights | `ToDo` | Key capabilities (animations, voice sync, AI, interactive widgets) with visuals |
+| Social proof | `ToDo` | Testimonials, user count, or case study previews (post-launch) |
+| Footer & navigation | `ToDo` | Links to pricing, demo, docs, login/signup |
 
 ## User Flow
 

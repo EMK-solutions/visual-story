@@ -364,9 +364,9 @@ interface AnimationThemePalette {
 
 ## Related Modules
 
-- [Story Editor — Element Properties](../story-editor/element-properties.md)
-- [Story Editor — Timeline View](../story-editor/timeline-view.md)
-- [Story Editor — Slide Canvas](../story-editor/slide-canvas.md)
-- [Voice Sync — Audio Timeline Sync](../voice-sync/audio-timeline-sync.md)
+- [Story Editor — Element Properties](../canvas/element-properties.md)
+- [Story Editor — Timeline View](../../animation-and-timing/timeline-view.md)
+- [Story Editor — Slide Canvas](../canvas/slide-canvas.md)
+- [Voice Sync — Audio Timeline Sync](../../narration-and-voice/audio-timeline-sync.md)
 - [Auto Animation](./auto-animation.md)
 - [Full Catalog](./catalog.md)

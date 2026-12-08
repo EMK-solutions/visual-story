@@ -194,5 +194,5 @@ flowchart LR
 - Cloudflare R2 for thumbnails
 
 ## Related Features
-- [Web Player](./web-player.md)
+- [Web Player](../../slide-player/web-player.md)
 - [Video Export](./video-export.md)

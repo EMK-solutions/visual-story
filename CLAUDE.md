@@ -1,31 +1,19 @@
-# VisualFlow — Claude Code Configuration
+# VisualStory — Claude Code Configuration
 
-See AGENTS.md for all project rules, architecture, and conventions.
+@AGENTS.md
 
-## Deep Context
+## Deep context (read on demand, not every session)
 
-For detailed understanding of specific areas, read these docs:
+| When you work on… | Read |
+|-------------------|------|
+| Architecture, stack, data model, flows | `docs/technical-architecture/overview.md` |
+| Deck scenes, widget state layers, step navigation | `docs/technical-architecture/adr-001-scenes-widget-state-layers.md` |
+| Story engine, snapshots, beats, export | `docs/technical-architecture/adr-002-story-engine.md`, then `docs/product-modules/story/` |
+| Product vision, ICP, priorities | `docs/product-summary/product-summary.md` |
+| MVP scope | `docs/product-summary/MVP-Minimum-Viable-Product.md` (pre-pivot; tech details historical) |
 
-- @docs/technical-architecture/overview.md — full technical architecture
-- @docs/technical-architecture/adr-001-scenes-widget-state-layers.md — Scenes + Widget State Layers
-- @docs/product-summary/product-summary.md — product vision and ICP
-- @docs/product-summary/MVP-Minimum-Viable-Product.md — MVP scope and features
+## Claude-specific
 
-## Claude-Specific Guidelines
-
-- Use Sonnet for most coding tasks. Switch to Opus for complex architecture, debugging, or deep reasoning.
-- Use `/compact` at logical task breakpoints (after research, after completing a milestone, after failed approach).
-- Use `/clear` between unrelated tasks.
-- Keep subagent tasks focused and small — prefer sequential subagents over broad parallel ones for this codebase size.
-
-## Package Manager
-
-This project uses pnpm. All dependency commands must use pnpm:
-
-```bash
-pnpm install
-pnpm --filter @visual-flow/web add <package>
-pnpm dev
-pnpm build
-pnpm test
-```
+- Skills in `.claude/skills/`: `feature-docs` (update module docs + status), `run-app` (start web/story and open the right URLs).
+- Use `/compact` at logical breakpoints and `/clear` between unrelated tasks.
+- Keep subagent tasks focused; for "where is X" questions, check the Feature map in AGENTS.md before searching.

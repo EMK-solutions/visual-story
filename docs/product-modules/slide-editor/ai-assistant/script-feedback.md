@@ -149,5 +149,5 @@ flowchart LR
 - State management for suggestions
 
 ## Related Features
-- [Script Input](../story-editor/script-input.md)
+- [Script Input](../narration-and-voice/script-input.md)
 - [Visual Suggestions](./visual-suggestions.md)

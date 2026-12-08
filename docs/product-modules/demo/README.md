@@ -1,6 +1,6 @@
 # Demo
 
-> **Status:** `planned`
+> **Status:** `ToDo`
 > **MVP:** Yes (minimal)
 
 ## Overview
@@ -11,9 +11,9 @@ The demo module provides an interactive product demonstration for prospective us
 
 | Feature | Status | Summary |
 |---------|--------|---------|
-| Guided demo | `planned` | Step-by-step walkthrough showing script → slides → animation → export flow |
-| Sample presentations | `planned` | Pre-built example presentations that visitors can view in the web player |
-| Try-it sandbox | `planned` | Limited editor experience with pre-loaded content (no account required) |
+| Guided demo | `ToDo` | Step-by-step walkthrough showing script → slides → animation → export flow |
+| Sample presentations | `ToDo` | Pre-built example presentations that visitors can view in the web player |
+| Try-it sandbox | `ToDo` | Limited editor experience with pre-loaded content (no account required) |
 
 ## User Flow
 

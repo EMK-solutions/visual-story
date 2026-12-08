@@ -261,6 +261,7 @@ The feature introduces a sentinel value (`currentSubStep === -1`) to signal "end
 
 ## Technical References
 
+- [Timeline view](./timeline-view.md) — horizontal slide strip with durations and reorder
 - [_reference/animations/](../_reference/animations/) — Full animation engine docs: element animations, grouped animations, slide transitions, trigger modes, interaction model
 - [_reference/animations/catalog.md](../_reference/animations/catalog.md) — Consolidated catalog of all animations
 

@@ -152,15 +152,17 @@ Narration and Voice covers everything related to the spoken dimension of a prese
 
 ## Technical References
 
-- Previous module docs (absorbed into this cluster):
-  - `voice-sync/` — TTS integration, multi-language, audio-timeline sync
-  - `script-input/` — Script text entry and section markers
+- Detailed specs:
+  - [Text-to-speech](./text-to-speech.md) — ElevenLabs integration, voice options
+  - [Audio-timeline sync](./audio-timeline-sync.md) — voice timing drives animation steps
+  - [Multi-language](./multi-language.md) — Phase 2
+  - [Script input](./script-input.md) — script text entry and section markers
 - ElevenLabs API — word-level timestamp sync
 
 ## Dependencies
 
 - Animation and timing (voice sync adjusts animation step durations)
 - Deck management (speaker notes are per-slide)
-- Zustand `project-store` (speaker notes data)
+- Zustand `presentation-store` (speaker notes data)
 - ElevenLabs API (TTS generation)
 - Cloudflare R2 (audio file storage)

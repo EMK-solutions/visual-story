@@ -159,10 +159,10 @@ With a minimum of 1200ms and maximum of 3000ms per step.
 - [Element Animation library](./element-animations/)
 - [Grouped Animation library](./grouped-animations/)
 - [Slide Transition library](./slide-transitions/)
-- [Voice Sync module](../voice-sync/audio-timeline-sync.md) (for timing)
+- [Voice Sync module](../../narration-and-voice/audio-timeline-sync.md) (for timing)
 
 ## Related Features
 - [Animation Engine Overview](./README.md)
 - [Full Catalog](./catalog.md)
-- [Script Feedback](../ai-assistant/script-feedback.md)
-- [Audio Timeline Sync](../voice-sync/audio-timeline-sync.md)
+- [Script Feedback](../../ai-assistant/script-feedback.md)
+- [Audio Timeline Sync](../../narration-and-voice/audio-timeline-sync.md)

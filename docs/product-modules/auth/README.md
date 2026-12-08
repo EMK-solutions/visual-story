@@ -1,6 +1,6 @@
 # Auth
 
-> **Status:** `planned`
+> **Status:** `ToDo`
 > **MVP:** Yes
 
 ## Overview

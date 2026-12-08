@@ -98,5 +98,5 @@ The timeline view provides a horizontal overview of all slides and their relativ
 - Slide Canvas for preview
 
 ## Related Features
-- [Slide Canvas](./slide-canvas.md)
-- [Audio Timeline Sync](../voice-sync/audio-timeline-sync.md)
+- [Slide Canvas](../_reference/canvas/slide-canvas.md)
+- [Audio Timeline Sync](../narration-and-voice/audio-timeline-sync.md)

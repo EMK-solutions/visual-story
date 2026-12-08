@@ -188,5 +188,5 @@ Subscription Billing handles the freemium model, plan management, and payment pr
 - Resend for transactional emails
 
 ## Related Features
-- [Authentication](./authentication.md)
-- [Video Export](../export-publish/video-export.md)
+- [Authentication](../auth/authentication.md)
+- [Video Export](../slide-editor/preview-and-export/video-export.md)

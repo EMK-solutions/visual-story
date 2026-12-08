@@ -143,5 +143,5 @@ The Presentations Library is the user's dashboard for managing all their VisualF
 - Cloudflare R2 for thumbnail storage
 
 ## Related Features
-- [Authentication](./authentication.md)
+- [Authentication](../auth/authentication.md)
 - [Subscription Billing](./subscription-billing.md)

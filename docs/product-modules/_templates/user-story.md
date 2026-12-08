@@ -2,7 +2,7 @@
 
 > **ID:** US-[MODULE]-[NNN]
 > **Feature:** [Parent feature name]
-> **Status:** `draft` | `ready` | `in-progress` | `done`
+> **Status:** `ToDo` | `InProgress` | `Done`
 > **Priority:** `P0-critical` | `P1-high` | `P2-medium` | `P3-low`
 
 ## Story

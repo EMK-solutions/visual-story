@@ -17,3 +17,13 @@ The story player plays a narrative as a sequence of stills. A transition moves t
 | Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |
 
 Playback of the demo stories is `http://localhost:3001` while `apps/story` is running. Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.
+
+## Code
+
+| Kind | Path |
+|------|------|
+| Engine | `packages/story-core/src/` (rules: `packages/story-core/AGENTS.md`) |
+| Engine tests | `packages/story-core/src/__tests__/` |
+| Editor frames and story groups | `apps/web/src/components/slide-editor/story/` (`StoryCanvas`, `StoryBeatList`, `StoryRuler`, `use-story-playback.ts`) |
+| Preview app | `apps/story/src/components/` (`Player`, `Stage`, `Strokes`) |
+| Video export | `apps/story/hyperframes/` (see its README) |

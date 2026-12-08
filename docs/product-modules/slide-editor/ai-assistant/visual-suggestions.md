@@ -119,4 +119,4 @@ In Phase 2, we plan to add AI image generation.
 ## Related Features
 - [Script Feedback](./script-feedback.md)
 - [Asset Generation](./asset-generation.md)
-- [Element Properties](../story-editor/element-properties.md)
+- [Element Properties](../_reference/canvas/element-properties.md)

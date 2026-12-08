@@ -126,5 +126,5 @@ The Web Player provides an interactive, shareable web-based presentation viewer.
 - Screenfull.js for fullscreen API
 
 ## Related Features
-- [Video Export](./video-export.md)
-- [Embed & Sharing](./embed-sharing.md)
+- [Video Export](../slide-editor/preview-and-export/video-export.md)
+- [Embed & Sharing](../slide-editor/preview-and-export/embed-sharing.md)

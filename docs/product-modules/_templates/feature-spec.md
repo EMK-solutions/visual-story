@@ -1,7 +1,7 @@
 # Feature: [Feature Name]
 
 > **Module:** [Parent module name]
-> **Status:** `planned` | `in-progress` | `shipped` | `deprecated`
+> **Status:** `ToDo` | `InProgress` | `Done`
 > **Priority:** `P0-critical` | `P1-high` | `P2-medium` | `P3-low`
 > **MVP:** Yes / No
 
@@ -34,6 +34,17 @@ _Describe the user flow step by step. Include wireframe references or mockup lin
 - **Performance:** _e.g., response time < 200ms_
 - **Accessibility:** _e.g., WCAG 2.1 AA compliance_
 - **Browser support:** _e.g., Chrome, Firefox, Safari, Edge (latest 2 versions)_
+
+## Code
+
+_Repo-relative entry points, so agents and developers can jump from this spec to the implementation. Keep the matching row in the root `AGENTS.md` Feature map in sync._
+
+| Kind | Path |
+|------|------|
+| Route / URL | _e.g. `apps/web/src/app/[locale]/(app)/slide-editor/` → `/en/slide-editor`_ |
+| Components / logic | _e.g. `apps/web/src/components/slide-editor/…`_ |
+| State / services | _e.g. `apps/web/src/stores/editor-store.ts`_ |
+| Tests | _e.g. `…/__tests__/…test.tsx`_ |
 
 ## Dependencies
 

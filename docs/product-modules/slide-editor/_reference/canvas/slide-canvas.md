@@ -75,6 +75,6 @@ The slide canvas is the main visual workspace where users view and edit individu
 
 ## Related Features
 - [Element Properties](./element-properties.md)
-- [Timeline View](./timeline-view.md)
-- [Animation Engine](../animation-engine/README.md)
-- [Animation Catalog](../animation-engine/catalog.md)
+- [Timeline View](../../animation-and-timing/timeline-view.md)
+- [Animation Engine](../animations/README.md)
+- [Animation Catalog](../animations/catalog.md)

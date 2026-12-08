@@ -9,22 +9,24 @@
 - **Feature specs** follow the template in [`_templates/feature-spec.md`](./_templates/feature-spec.md)
 - **User stories** follow the template in [`_templates/user-story.md`](./_templates/user-story.md)
 - Complex features get their own sub-folder with a `user-stories/` directory
+- **Status** is always `ToDo`, `InProgress` or `Done` (see root `AGENTS.md`)
+- Feature specs list their **Code** entry points; the root `AGENTS.md` Feature map indexes them all
 - Simple features are documented in a single `.md` file
 
 ## Module Index
 
 | Module | Description | MVP | Status |
 |--------|-------------|-----|--------|
-| [slide-editor/](./slide-editor/) | Core authoring experience — canvas, timeline, animations, voice sync, AI, and export | Yes | `in-progress` |
-| [slide-visuals/](./slide-visuals/) | Visual building blocks — atoms, molecules, smart widgets, content layouts, layout templates | Yes | `in-progress` |
-| [slide-player/](./slide-player/) | Interactive web-based presentation viewer with shareable URLs | Yes | `planned` |
-| [home-page/](./home-page/) | Landing page for new visitors — value proposition, demo showcase, CTA | Yes | `planned` |
-| [demo/](./demo/) | Interactive product demonstration and sample presentations | Yes | `planned` |
+| [slide-editor/](./slide-editor/) | Core authoring experience — canvas, timeline, animations, voice sync, AI, and export | Yes | `InProgress` |
+| [slide-visuals/](./slide-visuals/) | Visual building blocks — atoms, molecules, smart widgets, content layouts, layout templates | Yes | `InProgress` |
+| [slide-player/](./slide-player/) | Interactive web-based presentation viewer with shareable URLs | Yes | `ToDo` |
+| [home-page/](./home-page/) | Landing page for new visitors — value proposition, demo showcase, CTA | Yes | `ToDo` |
+| [demo/](./demo/) | Interactive product demonstration and sample presentations | Yes | `ToDo` |
 | [story/](./story/) | Narrative playback beside the deck — its own project, stills, and Hyperframes export | Yes | `InProgress` |
-| [pricing/](./pricing/) | Plan comparison page with Free, Pro, Team, and Enterprise tiers | Yes | `planned` |
-| [user-profile/](./user-profile/) | Logged-in user dashboard — projects library, subscription & billing management | Yes | `planned` |
-| [auth/](./auth/) | Authentication flows — sign-up, login, password reset, OAuth | Yes | `planned` |
-| [backoffice-admin/](./backoffice-admin/) | Internal admin panel for customer management and platform operations | No | `planned` |
+| [pricing/](./pricing/) | Plan comparison page with Free, Pro, Team, and Enterprise tiers | Yes | `ToDo` |
+| [user-profile/](./user-profile/) | Logged-in user dashboard — projects library, subscription & billing management | Yes | `ToDo` |
+| [auth/](./auth/) | Authentication flows — sign-up, login, password reset, OAuth | Yes | `ToDo` |
+| [backoffice-admin/](./backoffice-admin/) | Internal admin panel for customer management and platform operations | No | `ToDo` |
 
 ## Templates
 
@@ -41,17 +43,16 @@ product-modules/
 ├── _templates/
 │   ├── feature-spec.md
 │   └── user-story.md
-├── slide-editor/              ★ Most complex module
-│   ├── canvas/
-│   ├── timeline/
-│   ├── script-input/
-│   ├── animations/
-│   │   ├── element-animations/
-│   │   ├── grouped-animations/
-│   │   └── slide-transitions/
-│   ├── voice-sync/
+├── slide-editor/              ★ Deck editor, grouped by task cluster (see its README)
+│   ├── deck-management/
+│   ├── element-editing/
+│   ├── animation-and-timing/
+│   ├── narration-and-voice/
+│   ├── theming/
 │   ├── ai-assistant/
-│   └── export/
+│   ├── preview-and-export/
+│   └── _reference/            (animations catalog, canvas specs)
+├── story/                     ★ Story engine beside the deck (ADR-002)
 ├── slide-visuals/             ★ Visual building blocks (shared across editor & player)
 │   ├── visual-items/
 │   │   ├── atoms/

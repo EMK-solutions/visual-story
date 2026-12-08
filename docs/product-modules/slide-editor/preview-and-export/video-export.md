@@ -169,5 +169,5 @@ sequenceDiagram
 - Stripe for quota enforcement
 
 ## Related Features
-- [Web Player](./web-player.md)
-- [Subscription Billing](../user-management/subscription-billing.md)
+- [Web Player](../../slide-player/web-player.md)
+- [Subscription Billing](../../user-profile/subscription-billing.md)

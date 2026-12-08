@@ -1,6 +1,6 @@
 # Pricing
 
-> **Status:** `planned`
+> **Status:** `ToDo`
 > **MVP:** Yes
 
 ## Overview
@@ -11,11 +11,11 @@ The pricing page presents the freemium plan structure and drives conversion from
 
 | Feature | Status | Summary |
 |---------|--------|---------|
-| Plan comparison table | `planned` | Side-by-side comparison of Free, Pro, Team, and Enterprise tiers |
-| Feature gating indicators | `planned` | Clear visual markers for which features are included in each plan |
-| CTA buttons | `planned` | "Start Free", "Upgrade to Pro", "Contact Sales" per tier |
-| FAQ section | `planned` | Common pricing questions (billing cycle, cancellation, team seats, etc.) |
-| Annual vs monthly toggle | `planned` | Switch between billing frequencies with discount indicator |
+| Plan comparison table | `ToDo` | Side-by-side comparison of Free, Pro, Team, and Enterprise tiers |
+| Feature gating indicators | `ToDo` | Clear visual markers for which features are included in each plan |
+| CTA buttons | `ToDo` | "Start Free", "Upgrade to Pro", "Contact Sales" per tier |
+| FAQ section | `ToDo` | Common pricing questions (billing cycle, cancellation, team seats, etc.) |
+| Annual vs monthly toggle | `ToDo` | Switch between billing frequencies with discount indicator |
 
 ## Plan Tiers (from product-summary)
 

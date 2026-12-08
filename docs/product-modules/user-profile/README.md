@@ -1,6 +1,6 @@
 # User Profile
 
-> **Status:** `planned`
+> **Status:** `ToDo`
 > **MVP:** Yes
 
 ## Overview

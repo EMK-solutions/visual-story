@@ -1,7 +1,7 @@
 # Element Editing
 
 > **Parent module:** [Slide Editor](../README.md)
-> **Status:** `In Progress`
+> **Status:** `InProgress`
 > **MVP:** Yes
 
 ## Purpose

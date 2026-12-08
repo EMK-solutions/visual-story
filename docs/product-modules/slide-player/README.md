@@ -1,6 +1,6 @@
 # Slide Player
 
-> **Status:** `planned`
+> **Status:** `ToDo`
 > **MVP:** Yes
 
 ## Overview
@@ -22,4 +22,4 @@ The Slide Player is the interactive, web-based presentation viewer. Unlike video
 
 ## Related Modules
 
-- [slide-editor/export/](../slide-editor/export/) — Export workflow that generates player links and video files
+- [slide-editor/export/](../slide-editor/preview-and-export/README.md) — Export workflow that generates player links and video files

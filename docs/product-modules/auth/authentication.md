@@ -145,4 +145,4 @@ Authentication handles user sign-up, login, and session management. The system u
 
 ## Related Features
 - [Presentations Library](../user-profile/presentations-library.md)
-- [Subscription Billing](./subscription-billing.md)
+- [Subscription Billing](../user-profile/subscription-billing.md)

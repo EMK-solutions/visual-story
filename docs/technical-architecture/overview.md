@@ -552,90 +552,54 @@ pnpm dev:web
 
 ### 9.2. Project Structure
 
-The project uses a **Turborepo monorepo** with **pnpm workspaces**:
+The project is a **Turborepo monorepo** with **pnpm workspaces**. Two products live side by side: the deck (`apps/web`) and the story engine ([ADR-002](./adr-002-story-engine.md)). The feature → code map in the root [`AGENTS.md`](../../AGENTS.md#feature-map) is the maintained index; this tree is an overview.
 
 ```
-visual-flow/
+VisualStory/
 ├── apps/
-│   └── web/                           # Next.js frontend app
-│       ├── src/
-│       │   ├── app/                   # Next.js App Router
-│       │   │   ├── [locale]/(app)/    # Authenticated app routes (i18n)
-│       │   │   │   ├── dashboard/
-│       │   │   │   ├── editor/[projectId]/
-│       │   │   │   ├── slide-editor/
-│       │   │   │   ├── slide-play/         # Web player (no Remotion)
-│       │   │   │   ├── slide-play-video/   # Video player (Remotion, lazy)
-│       │   │   │   └── transitions-demo/
-│       │   │   ├── [locale]/(marketing)/   # Public marketing pages
-│       │   │   ├── [locale]/auth/          # Auth pages
-│       │   │   └── api/                    # API routes (stubs)
-│       │   │
-│       │   ├── components/            # React components
-│       │   │   ├── ui/               # Radix UI-based components
-│       │   │   ├── animation/        # Slide animation architecture
-│       │   │   │   ├── SlideFrame.tsx
-│       │   │   │   ├── AnimationLayer.tsx
-│       │   │   │   └── ItemRenderer.tsx
-│       │   │   ├── slide-editor/     # Editor components
-│       │   │   ├── slide-play/       # Web player components
-│       │   │   ├── slide-play-video/ # Video player (Remotion)
-│       │   │   └── slide-ui/         # Reusable slide UI library
-│       │   │       ├── atoms/        # Text, image, icon, etc.
-│       │   │       ├── molecules/    # Cards, lists, charts
-│       │   │       └── layouts/      # Bento, grid, timeline, etc.
-│       │   │
-│       │   ├── hooks/                # Custom React hooks
-│       │   ├── lib/                  # Utilities and integrations
-│       │   │   ├── ai/              # OpenAI helpers
-│       │   │   ├── supabase/        # Supabase client
-│       │   │   ├── stripe/          # Stripe helpers
-│       │   │   ├── storage/         # Cloudflare R2
-│       │   │   └── tts/             # ElevenLabs TTS
-│       │   ├── remotion/            # Video compositions (lazy-loaded)
-│       │   ├── services/            # Business logic services
-│       │   ├── stores/              # Zustand state stores
-│       │   ├── types/               # TypeScript type definitions
-│       │   ├── config/              # App configuration
-│       │   └── i18n/                # Internationalization messages
-│       │
-│       ├── next.config.ts
-│       ├── tsconfig.json              # Extends ../../tsconfig.base.json
-│       └── package.json               # @visual-flow/web
-│
+│   ├── web/                      # @visual-flow/web — Next.js deck app (:3000)
+│   │   └── src/
+│   │       ├── app/[locale]/
+│   │       │   ├── (app)/        # dashboard, editor/[projectId], presentations, slide-editor,
+│   │       │   │                 # slide-editor-old, slide-play, slide-play-video (Remotion, lazy),
+│   │       │   │                 # demo, transitions-demo, data-structures, ui-components, settings
+│   │       │   ├── (marketing)/  # home, pricing
+│   │       │   ├── (auth)/, auth/
+│   │       │   ├── play/[shareId], embed/[shareId]   # shared web player
+│   │       ├── app/api/          # ai, billing, exports, og, presentations, tenants, webhooks, dev
+│   │       ├── components/
+│   │       │   ├── animation/    # SlideFrame, ItemRenderer, AnimationLayer
+│   │       │   ├── slide-editor/ # editor shell; story/ = story frames inside the editor
+│   │       │   ├── editor/       # canvas, property panels, slash menu, timeline
+│   │       │   ├── slide-ui/     # atoms, molecules, widgets, layouts
+│   │       │   ├── slide-play/, player/, slide-play-video/
+│   │       │   ├── demo/, transitions-demo/, ai/, auth/, billing/, projects/, presentations/, ui/
+│   │       ├── stores/           # editor, player, presentation, undo-redo, smart-list-source
+│   │       ├── types/            # deck data model (slide, scene, animation, …)
+│   │       ├── lib/              # ai, auth, db, sharing, storage, stripe, supabase, tts, usage
+│   │       ├── services/         # animation, export, presentations, projects, smart-lists, sync, translation
+│   │       ├── remotion/         # video compositions (lazy-loaded)
+│   │       ├── config/           # demo data, widget schemas
+│   │       └── i18n/
+│   └── story/                    # @visual-flow/story — story preview (:3001) + hyperframes/ export
 ├── packages/
-│   ├── shared/                        # Shared types, constants, utils
-│   │   └── src/index.ts               # (scaffold — extract from web when needed)
-│   └── db/                            # Supabase client and query helpers
-│       └── src/index.ts               # (scaffold — extract from web when needed)
-│
-├── docs/                              # Project documentation
-├── supabase/                          # Supabase CLI config (migrations, etc.)
-├── turbo.json                         # Turborepo task pipelines
-├── pnpm-workspace.yaml                # Workspace: apps/* + packages/*
-├── tsconfig.base.json                 # Shared TypeScript config
-├── tsconfig.json                      # Root references
-├── package.json                       # Root: turbo scripts + pnpm config
-└── pnpm-lock.yaml
+│   ├── story-core/               # @visual-flow/story-core — story engine (model, timeline, layout,
+│   │                             # camera, strokes, sequence recipe) + tests
+│   ├── shared/                   # scaffold
+│   └── db/                       # scaffold
+├── docs/                         # product-summary, product-modules, technical-architecture
+├── supabase/
+├── turbo.json, pnpm-workspace.yaml, tsconfig.base.json
+└── AGENTS.md, CLAUDE.md          # agent rules; nested AGENTS.md files hold folder-scoped rules
 ```
-
-#### Workspace Packages
-
-| Package | Path | Purpose |
-|---------|------|---------|
-| `@visual-flow/web` | `apps/web` | Next.js frontend application |
-| `@visual-flow/shared` | `packages/shared` | Shared types and utilities (scaffold) |
-| `@visual-flow/db` | `packages/db` | Database client layer (scaffold) |
 
 #### Key Commands
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Start all apps in dev mode (via Turborepo) |
-| `pnpm dev:web` | Start only the Next.js app |
-| `pnpm build` | Build all packages (with caching) |
-| `pnpm test` | Run all tests across workspace |
-| `pnpm lint` | Lint all packages |
+| `pnpm dev:web` / `pnpm dev:story` | Start one app |
+| `pnpm check` | Lint + typecheck + test |
+| `pnpm build` | Build all packages (cached) |
 | `pnpm --filter @visual-flow/web add <pkg>` | Add a dependency to the web app |
 
 ---
@@ -647,7 +611,5 @@ visual-flow/
 - [ADR-002: Story engine beside the deck](./adr-002-story-engine.md)
 - [Story frame layout](./story-frame-layout.md)
 - [Story authoring](./story-authoring.md)
-- [Frontend Architecture](./frontend-architecture.md)
-- [Backend Services](./backend-services.md)
-- [Video Rendering Pipeline](./video-rendering-pipeline.md)
-- [AI Integration](./ai-integration.md)
+- [Smart cards and menu layouts](./smart-cards-and-menu-layouts.md)
+- [Responsive slide sizing](./responsive-slide-sizing.md)

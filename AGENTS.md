@@ -1,153 +1,167 @@
-# VisualFlow — Project Rules
+# VisualStory — Project Rules
 
-> Cross-tool AI rules consumed by Cursor, Claude Code, Codex, and Gemini CLI.
-> Tool-specific configuration lives in `.cursor/rules/` and `CLAUDE.md`.
+> Cross-tool AI rules consumed by Claude Code, Cursor, Codex, and Gemini CLI.
+> Folder-specific rules live in nested `AGENTS.md` files next to the code (see [Scoped rules](#scoped-rules)).
+> `CLAUDE.md` files only import these; `.cursor/rules/` only point at them.
 
 ## Product
 
-VisualFlow is a SaaS platform for creating animated interactive presentations with synchronized voice-over. Users input a script, the system generates slides with professional animations, and exports to video (Remotion) or interactive web player (motion.dev).
+VisualStory is a SaaS platform for animated, interactive presentations with synchronized voice-over. Users input a script, the system generates animated visuals, and exports to video or an interactive web player.
 
-- **Primary ICP:** Business users (project managers, team leads, analysts) at SMBs who create recurring presentations.
-- **Secondary ICP:** Individual content creators building audiences on YouTube, online courses, social media.
-- **Business model:** Freemium with Pro ($29-49/mo), Team ($99-199/mo), and Enterprise tiers.
+The repository holds **two products side by side** ([ADR-002](docs/technical-architecture/adr-002-story-engine.md)):
+
+| Product | What it is | Where |
+|---------|-----------|-------|
+| **Deck** | Presentation → slides → `SlideItem` tree, Scenes + Widget State Layers, motion.dev web player, Remotion video | `apps/web` |
+| **Story** | Narrative on a fixed frame: elements move from snapshot to snapshot; `stateAt(t)` drives preview and Hyperframes export | `packages/story-core` (engine), `apps/story` (preview), `apps/web/src/components/slide-editor/story/` (editor integration) |
+
+The story engine never imports the deck's slide, scene, or widget-layer types.
+
+- **Primary ICP:** business users (PMs, team leads, analysts) at SMBs who create recurring presentations.
+- **Secondary ICP:** individual content creators.
+- **Naming:** the product is **VisualStory**. Package names `visual-flow` / `@visual-flow/*` and older "VisualFlow" text are historical; don't rename packages casually.
 
 ## Technology Stack
 
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| Monorepo | Turborepo 2.x + pnpm 10.x | Workspaces: `apps/*`, `packages/*` |
-| Frontend | Next.js 16 (App Router) | Deployed on Vercel |
-| Language | TypeScript 5 (strict) | Throughout the entire codebase |
-| Styling | Tailwind CSS 4 | Utility-first, no custom CSS unless necessary |
-| UI Components | shadcn/ui (Radix UI + Tailwind) | Accessible, customisable primitives |
-| State | Zustand 5 | Lightweight stores by domain |
-| Web Animation | motion.dev 12 | DOM animations, layout transitions, flights |
-| Video Engine | Remotion 4 | React-based video rendering, lazy-loaded |
-| Database | PostgreSQL via Supabase | RLS for multi-tenant isolation |
-| Auth | Supabase Auth + `@supabase/ssr` | Email + Google OAuth |
-| AI / LLM | OpenAI (GPT-4o) | Script analysis, slide generation |
-| AI / TTS | ElevenLabs | Text-to-speech, word-level timestamps |
-| Storage | Cloudflare R2 | Zero-egress media storage |
-| Payments | Stripe | Subscriptions + webhook verification |
-| i18n | next-intl | URL-based locale routing `[locale]/...` |
-| Testing | Vitest + Testing Library | Unit + component tests |
+| Monorepo | Turborepo 2 + pnpm 10 | Workspaces: `apps/*`, `packages/*`. pnpm only — never npm/yarn/bun |
+| Frontend | Next.js 16 (App Router) | Vercel |
+| Language | TypeScript 5 (strict) | No `any` |
+| Styling / UI | Tailwind CSS 4, shadcn/ui (Radix) | |
+| State | Zustand 5 | Stores by domain |
+| Web animation | motion.dev 12 | Deck web player only |
+| Video | Remotion 4 (deck, lazy-loaded); Hyperframes (story) | |
+| Data / Auth | Supabase Postgres + RLS, Supabase Auth (`@supabase/ssr`) | |
+| AI | OpenAI (script analysis), ElevenLabs (TTS) | |
+| Storage / Payments | Cloudflare R2, Stripe | |
+| i18n | next-intl | `[locale]/...` routes |
+| Testing | Vitest + Testing Library | |
 
-## Monorepo Structure
+## Workspace
 
-```
-visual-flow/
-├── apps/
-│   └── web/                  # @visual-flow/web — Next.js frontend
-│       ├── src/
-│       │   ├── app/          # App Router (pages, layouts, API routes)
-│       │   ├── components/   # React components by feature
-│       │   ├── hooks/        # Custom React hooks
-│       │   ├── lib/          # Service integrations (supabase, ai, tts, stripe, storage)
-│       │   ├── remotion/     # Remotion video compositions (lazy-loaded)
-│       │   ├── services/     # Business logic services
-│       │   ├── stores/       # Zustand state stores
-│       │   ├── types/        # TypeScript type definitions
-│       │   ├── config/       # App configuration
-│       │   └── i18n/         # Internationalisation messages
-│       └── ...config files
-├── packages/
-│   ├── shared/               # @visual-flow/shared — shared types & utils (scaffold)
-│   └── db/                   # @visual-flow/db — database client layer (scaffold)
-├── docs/                     # Product & technical documentation (131+ files)
-└── ...root config
-```
+| Package | Path | Dev URL | Notes |
+|---------|------|---------|-------|
+| `@visual-flow/web` | `apps/web` | http://localhost:3000 | Deck app, editor (incl. story frames), player, marketing, API |
+| `@visual-flow/story` | `apps/story` | http://localhost:3001 | Story preview + `hyperframes/` video export |
+| `@visual-flow/story-core` | `packages/story-core` | — | Story engine: model, layout, timeline, camera, strokes, sequence recipe |
+| `@visual-flow/shared` | `packages/shared` | — | Empty scaffold |
+| `@visual-flow/db` | `packages/db` | — | Empty scaffold |
 
-## Key Commands
+`apps/web/src`: `app/` routes (`[locale]/(app)`, `(marketing)`, `(auth)`, `play/`, `embed/`, `api/`) · `components/` by feature · `stores/` Zustand · `types/` deck data model · `lib/` integrations (supabase, db, auth, ai, tts, stripe, storage, sharing, usage) · `services/` business logic · `remotion/` video compositions · `config/` demo data and widget schemas · `i18n/` messages.
+
+## Commands
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Start all apps via Turborepo |
-| `pnpm dev:web` | Start only the Next.js app |
-| `pnpm build` | Build all packages (cached) |
-| `pnpm test` | Run all tests |
-| `pnpm lint` | Lint all packages |
-| `pnpm --filter @visual-flow/web add <pkg>` | Add dependency to web app |
+| `pnpm dev:web` / `pnpm dev:story` | Start one app (ports above) |
+| `pnpm check` | Lint + typecheck + test across the workspace — run before finishing |
+| `pnpm typecheck` | `tsc --noEmit` in every package |
+| `pnpm test` / `pnpm lint` / `pnpm build` | Workspace-wide via Turborepo |
+| `pnpm --filter @visual-flow/<pkg> test` | One package (e.g. `story-core`) |
+| `pnpm --filter @visual-flow/web add <pkg>` | Add a dependency |
 
-**Package manager:** pnpm is enforced via `preinstall` script. Never use npm or yarn.
+## Feature map
 
-## Core Architecture Concepts
+Start here to find a feature. Docs carry status and user stories; code columns are entry points, not exhaustive.
 
-### SlideItem Tree
+| Feature | Docs | Code entry points | Tests |
+|---------|------|-------------------|-------|
+| Slide editor (deck) | `docs/product-modules/slide-editor/` | `app/[locale]/(app)/slide-editor/`, `components/slide-editor/`, `components/editor/`, `stores/editor-store.ts`, `stores/undo-redo-store.ts` | `stores/__tests__/` |
+| Slide visuals (atoms, molecules, widgets, layouts) | `docs/product-modules/slide-visuals/` | `components/slide-ui/` (`atoms/`, `molecules/`, `widgets/`, `layouts/`), `config/widget-schemas.ts` | `components/slide-ui/**/__tests__/` |
+| Deck rendering + animation | `docs/technical-architecture/overview.md` §3.3, `smart-cards-and-menu-layouts.md` | `components/animation/` (`SlideFrame`, `ItemRenderer`, `AnimationLayer`), `services/animation/` | `components/animation/__tests__/` |
+| Web player / sharing | `docs/product-modules/slide-player/` | `app/[locale]/(app)/slide-play/`, `app/[locale]/play/`, `app/[locale]/embed/`, `components/slide-play/`, `components/player/`, `lib/sharing/` | — |
+| Video export (deck) | `docs/product-modules/slide-editor/preview-and-export/` | `app/[locale]/(app)/slide-play-video/`, `components/slide-play-video/`, `remotion/`, `services/export/`, `app/api/exports/` | — |
+| Voice / narration | `docs/product-modules/slide-editor/narration-and-voice/` | `lib/tts/`, `services/sync/`, `components/slide-editor/ScriptPanel.tsx` | — |
+| AI assistant | `docs/product-modules/slide-editor/ai-assistant/` | `lib/ai/`, `app/api/ai/`, `components/ai/` | — |
+| Story engine | `docs/product-modules/story/`, ADR-002, `story-frame-layout.md`, `story-authoring.md` | `packages/story-core/src/` (`timeline.ts`, `layout.ts`, `camera.ts`, `stroke.ts`, `sequence.ts`, `fixtures/`) | `packages/story-core/src/__tests__/` |
+| Story in the slide editor | `docs/product-modules/story/README.md` (Editor frames, Story groups) | `apps/web/src/components/slide-editor/story/` | — |
+| Story preview + export | `docs/product-modules/story/` | `apps/story/src/components/` (`Player`, `Stage`, `Strokes`), `apps/story/hyperframes/` | — |
+| Demos | `docs/product-modules/demo/` | `app/[locale]/(app)/demo/`, `transitions-demo/`, `components/demo/`, `components/transitions-demo/`, `config/demo-slides.ts` | `components/demo/__tests__/`, `components/transitions-demo/__tests__/` |
+| Projects / presentations library | `docs/product-modules/user-profile/` | `app/[locale]/(app)/dashboard/`, `presentations/`, `components/projects/`, `components/presentations/`, `services/projects/`, `services/presentations/`, `app/api/presentations/` | — |
+| Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `lib/stripe/`, `lib/usage/`, `components/billing/`, `app/api/billing/`, `app/api/webhooks/stripe/` | — |
+| Auth / tenants | `docs/product-modules/auth/` | `app/[locale]/(auth)/`, `app/[locale]/auth/`, `lib/auth/`, `lib/supabase/`, `components/auth/`, `app/api/tenants/` | — |
+| Marketing / pricing pages | `docs/product-modules/home-page/`, `pricing/` | `app/[locale]/(marketing)/` | — |
 
-The slide content model uses a recursive discriminated union:
+Paths under `app/`, `components/`, `stores/`, `lib/`, `services/`, `config/`, `remotion/` are relative to `apps/web/src/`.
 
-```
-SlideItem = LayoutItem | CardItem | AtomItem
-```
+## Glossary
 
-- **LayoutItem** — container with `layoutType` (grid/flex/sidebar/split/stack) and `children: SlideItem[]`
-- **CardItem** — styled container with `children` and optional `detailItems` for expandable detail
-- **AtomItem** — leaf node with `atomType` (text/icon/shape/image) and `content`
+The deck and the story reuse some words with **different meanings** — check which product you are in.
 
-All consumers use the `SlideItem` tree via `Slide.items`. The legacy `Slide.elements` flat array is deprecated.
+| Term | Deck (`apps/web`, ADR-001) | Story (`story-core`, ADR-002) |
+|------|----------------------------|-------------------------------|
+| Scene | Behaviour slice of one slide's widgets (`Slide.scenes`, `WidgetStateLayer`) | A chapter: ordered list of beats |
+| Snapshot | — | One still: a box per element |
+| Beat | — | Use of a snapshot with one speech segment |
+| Element | Deprecated flat `SlideElement` | Stable id + content, persists across scenes |
+| Transition | Slide-to-slide effect | Interpolated move between snapshots |
 
-### Scenes + Widget State Layers (ADR-001)
+Deck-only: **SlideItem** = `LayoutItem | CardItem | AtomItem` tree in `Slide.items` (`Slide.elements` is deprecated); **WidgetStateLayer** = enter/exit/interaction behaviour per scene; **Section** = group of slides.
 
-Content and animation are separated:
-- **Scene** = a narrative content unit (what the presenter talks about)
-- **WidgetStateLayer** = animation/interaction behaviour config (how widgets appear and react)
+## Core deck architecture
 
-Changing animation mode only modifies the WidgetStateLayer — scene count, titles, and notes are preserved. Smart widget interactions (expand/collapse) are modelled as widget behaviour, not content units.
+- **SlideItem tree** — recursive discriminated union; see `apps/web/src/types/AGENTS.md`.
+- **Scenes + Widget State Layers (ADR-001)** — content (scene) is separate from behaviour (layer). Changing animation mode only edits the layer; scene count and notes survive. Expand/collapse is widget behaviour, not a scene.
+- **Three-layer web player** inside `SlideFrame`: Layout (z:0, `ItemRenderer`) → Animation (z:50, motion.dev flights) → HUD (z:100).
+- **Remotion isolation** — Remotion only under `/slide-play-video`, lazy via `next/dynamic({ ssr: false })`, fed by `flattenItemsAsElements()`. Never import Remotion in the web player or motion.dev in compositions.
 
-### Three-Layer Rendering (Web Player)
+## Coding standards (all code)
 
-Inside `SlideFrame`:
-1. **Layout Layer (z:0)** — DOM flex/grid via `ItemRenderer`, renders SlideItem tree recursively
-2. **Animation Layer (z:50)** — motion.dev `AnimatePresence`, cross-boundary flight clones
-3. **HUD Layer (z:100)** — controls, debug labels, badges
+- TypeScript strict; no `any` (use `unknown` + guards). `interface` for shapes, `type` for unions; discriminated unions for variants.
+- **Immutable updates only** — never mutate state in place (React, Zustand, undo/redo depend on it).
+- Imports: `@/` alias in `apps/web`; at most `../../`; named exports (default only for Next.js pages/layouts).
+- Files 200–400 lines typical, **800 max**; functions < 50 lines; one component per file; feature-based folders.
+- Naming: PascalCase components/types/component files; camelCase functions; kebab-case utility files; `UPPER_SNAKE` constants; booleans `is/has/should/can`.
+- Errors handled explicitly; API routes return `{ error }` with proper status. Validate external input with Zod at boundaries.
+- No `console.log`, commented-out code, magic values, or `// TODO` without an issue reference.
 
-### Remotion Isolation
+## Security
 
-Remotion lives at `/slide-play-video` and is lazy-loaded via `next/dynamic({ ssr: false })`. It uses `flattenItemsAsElements()` to convert the SlideItem tree to a flat array for frame-based rendering. Never import Remotion in the web player; never import motion.dev in Remotion compositions.
+- No secrets in code; env vars only (see `.env.example`); never commit `.env*`.
+- Protected API routes check `supabase.auth.getUser()` (401/403). Stripe webhooks verify signatures.
+- Every user-data table has RLS; app code also filters by tenant. Admin Supabase client only in webhooks/migrations/scripts.
+- Rate-limit mutations and expensive calls (AI, TTS, export). Signed, expiring R2 URLs. No internal details in error responses.
+
+## Testing
+
+- Vitest + Testing Library (`user-event` over `fireEvent`); Arrange-Act-Assert; mock external services, never call real APIs.
+- Co-locate tests in `__tests__/` next to the code. Test business logic, behaviour, validation, type guards — not styling or library internals.
+- Targets: 80%+ business logic (stores, lib, services, story-core), 60%+ components.
+- Pattern references: `apps/web/src/stores/__tests__/undo-redo.test.ts`, `apps/web/src/components/animation/__tests__/ItemRenderer.test.tsx`, `packages/story-core/src/__tests__/timeline.test.ts`.
+
+## Git
+
+- Conventional Commits: `type(scope): description` — types `feat fix refactor docs test chore perf ci style`; scopes e.g. `editor player animation remotion story auth billing api types stores i18n ui`.
+- Branches `type/short-description`; small focused commits; don't mix refactors with features.
+- PRs: summary + test plan; squash-merge.
+
+## Before you finish
+
+1. `pnpm check` passes (or the package-filtered equivalent for what you touched). Known baseline: `apps/web` has pre-existing lint and type errors (CI reports them without failing) — don't add new ones in files you touch, and fix them there when cheap.
+2. Update the feature's doc in `docs/product-modules/` and its **Status** (`ToDo` / `InProgress` / `Done`), and roll status up to parent READMEs.
+3. If you added a feature, entry folder, or test location, update the [Feature map](#feature-map).
+4. Architecture changes → `docs/technical-architecture/` (new ADR if a decision was made).
 
 ## Documentation
 
-Extensive product and technical documentation lives in `docs/`:
+- `docs/product-summary/` — vision, ICP, MVP scope (MVP doc predates the 2026-02 pivot and ADR-002; treat tech details there as historical).
+- `docs/product-modules/` — feature specs by module; templates in `_templates/`. Slide-editor docs are grouped by **task cluster** (deck-management, element-editing, animation-and-timing, narration-and-voice, theming, ai-assistant, preview-and-export, `_reference/`); `slide-editor/README.md` has the feature-to-UI-zone matrix.
+- `docs/technical-architecture/` — `overview.md`, ADRs (`architecture-decisions.md` index), story frame layout and authoring.
 
-- `docs/product-summary/` — product vision, MVP, competitive analysis
-- `docs/product-modules/` — feature specs by module (auth, editor, player, export, etc.)
-- `docs/technical-architecture/` — architecture overview, ADRs, data models
+Status values everywhere: `ToDo`, `InProgress`, `Done`. Feature tables carry a **Status** column; user stories carry it in the heading (e.g. `#### US-CVS-001: View Slide Preview — \`ToDo\``); parent READMEs show the aggregate.
 
-Read relevant docs before making significant architectural changes.
+## Scoped rules
 
-**Mandatory:** When a new feature is added or an existing feature is enhanced, update the corresponding module documentation in `docs/product-modules/` before considering the work complete. Use templates from `docs/product-modules/_templates/` for consistency.
+Read the nested file before editing code in that folder (Claude Code loads them automatically through the sibling `CLAUDE.md`):
 
-### Slide Editor Documentation Structure
-
-The slide editor module (`docs/product-modules/slide-editor/`) is organized by **functional task clusters** — each sub-folder represents a coherent user workflow, not a UI panel. A single user action (e.g., "edit an element") may span multiple UI zones (canvas, side panel, bottom panel), so features are grouped by what the user accomplishes, not where it happens on screen.
-
-| Task Cluster | What It Covers |
-|--------------|----------------|
-| `deck-management/` | Slides CRUD, scenes, reorder, navigate, presentation title, auto-save |
-| `element-editing/` | Select, create, edit, style, position elements, element animation assignment |
-| `layouts-and-templates/` | Layout templates, slide backgrounds, alignment, grid/snap *(moved to `slide-visuals/`)* |
-| `animation-and-timing/` | Animation step sequence, grouped animations, transitions, timing, preview |
-| `narration-and-voice/` | Speaker notes, TTS generation, voice selection, audio-animation sync |
-| `theming/` | Visual themes, colors, fonts, branding |
-| `ai-assistant/` | AI prompts, script feedback, visual suggestions, regeneration |
-| `preview-and-export/` | Full-screen preview, video export, web link, sharing |
-| `_reference/` | Data-model catalogs (animations, canvas specs); visual-items and content-layouts moved to `slide-visuals/` |
-
-The root `slide-editor/README.md` contains a **feature-to-UI-zone cross-reference matrix** mapping each cluster to the UI zones it touches.
-
-### Documentation Status Tracking
-
-Every README at each level of `docs/product-modules/` must track **status** per feature and per user story using these values:
-
-| Status | Meaning |
-|--------|---------|
-| `ToDo` | Not started — defined but no implementation work begun |
-| `InProgress` | Active development — implementation underway |
-| `Done` | Complete — implemented, tested, and working in the product |
-
-**Rules:**
-- Feature tables in each README must include a **Status** column with one of the three values above.
-- User stories must include the status inline in their heading (e.g., `#### US-CVS-001: View Slide Preview — `ToDo``).
-- When implementation of a feature or user story begins, update its status to `InProgress`.
-- When implementation is complete and verified, update its status to `Done`.
-- Parent folder READMEs must reflect the aggregate status of their sub-features (e.g., if 2 of 5 features are `Done`, the parent shows `InProgress`).
+| Area | File |
+|------|------|
+| React components, shadcn, Tailwind, next-intl | `apps/web/src/components/AGENTS.md` |
+| Deck data model (`SlideItem`, scenes, layouts) | `apps/web/src/types/AGENTS.md` |
+| Zustand stores | `apps/web/src/stores/AGENTS.md` |
+| Web animation layer | `apps/web/src/components/animation/AGENTS.md` |
+| Remotion video | `apps/web/src/remotion/AGENTS.md` |
+| API routes | `apps/web/src/app/api/AGENTS.md` |
+| Supabase / data access | `apps/web/src/lib/supabase/AGENTS.md` |
+| Story engine | `packages/story-core/AGENTS.md` |

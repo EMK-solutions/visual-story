@@ -79,4 +79,4 @@ The script input feature allows users to enter their narrative content that will
 
 ## Related Features
 - [AI Script Feedback](../ai-assistant/script-feedback.md)
-- [Slide Canvas](./slide-canvas.md)
+- [Slide Canvas](../_reference/canvas/slide-canvas.md)

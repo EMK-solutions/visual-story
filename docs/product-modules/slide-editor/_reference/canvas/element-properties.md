@@ -99,4 +99,4 @@ The element properties panel allows users to configure styling, position, and an
 
 ## Related Features
 - [Slide Canvas](./slide-canvas.md)
-- [Auto Animation](../animation-engine/auto-animation.md)
+- [Auto Animation](../animations/auto-animation.md)

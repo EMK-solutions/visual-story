@@ -130,5 +130,5 @@ Asset Generation covers AI-powered creation of visual assets for slides, includi
 
 ## Related Features
 - [Visual Suggestions](./visual-suggestions.md)
-- [Element Properties](../story-editor/element-properties.md)
-- [Slide Canvas](../story-editor/slide-canvas.md)
+- [Element Properties](../_reference/canvas/element-properties.md)
+- [Slide Canvas](../_reference/canvas/slide-canvas.md)

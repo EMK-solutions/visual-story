@@ -1,0 +1,36 @@
+# Story engine (`@visual-flow/story-core`)
+
+> Scoped rules for the story engine. Project-wide rules: root `AGENTS.md`. Decision record: `docs/technical-architecture/adr-002-story-engine.md`.
+
+## What lives here
+
+A framework-free TypeScript package (no React, no DOM, no Node APIs). Consumers: `apps/story` (preview + Hyperframes export) and `apps/web/src/components/slide-editor/story/` (story frames in the slide editor).
+
+| File | Responsibility | Product doc |
+|------|----------------|-------------|
+| `types.ts` | Project, Story, Element, Snapshot, Scene, Beat, Speech, Transition, Camera | `docs/product-modules/story/model.md` |
+| `load.ts` | `loadProject` — validates and normalises a project document | `story/model.md` |
+| `layout.ts` | `measureLayout` — grid/flex still → boxes, measured once | `docs/technical-architecture/story-frame-layout.md` |
+| `timeline.ts` | `resolveTimeline`, `stateAt`, `frameAt` — the picture at a time | `story/model.md`, `story/motion.md` |
+| `interpolate.ts` | Easing and per-element interpolation (settle, arrive, depart, linear, arc) | `story/motion.md` |
+| `camera.ts` | Camera window that moves apart from the boxes | `story/camera-and-paths.md` |
+| `stroke.ts` | Connector paths that draw or flow | `story/camera-and-paths.md` |
+| `sequence.ts` | `compileSequence` — a growing row/column recipe → story | `story/sequence.md`, `story-authoring.md` |
+| `menu.ts`, `frames.ts` | Static scene menu; parent frames and sub-frames | `story/README.md` (Editor frames) |
+| `preset.ts`, `catalog.ts` | Presets that fill slots with content; `STORY_PRESETS` | `story/README.md` |
+| `fixtures/` | Demo stories used by tests, `apps/story` and the slide editor | — |
+
+## Rules
+
+- **Never import deck types** (`apps/web` slide, scene, widget-layer) or deck libraries (motion.dev, Remotion). Words like *scene* and *transition* mean different things here — see the Glossary in the root `AGENTS.md`.
+- **Playback is a pure function of time.** `stateAt(project, t)` must be deterministic and side-effect free; preview and export both seek it. No clocks, `Date.now()`, or randomness in engine code.
+- **Snapshots are referenced, not copied.** Scenes and beats store ids; editing a snapshot changes every beat that uses it.
+- Element ids are stable for the whole story; transitions match elements by id.
+- Everything public goes through `src/index.ts`; consumers import `@visual-flow/story-core`, never deep paths.
+- A new fixture that a consumer shows must also be exported from `index.ts` and covered by a test.
+
+## Tests
+
+- Vitest, `environment: 'node'`, files in `src/__tests__/*.test.ts`. Pattern reference: `timeline.test.ts` (builds a small `Project` inline and asserts boxes at times).
+- Run: `pnpm --filter @visual-flow/story-core test` and `pnpm --filter @visual-flow/story-core typecheck`.
+- When behaviour changes, update the matching doc in `docs/product-modules/story/` and its status.
