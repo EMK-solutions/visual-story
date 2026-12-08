@@ -1,4 +1,5 @@
-export function CardIcon({ name, fit = false }: { name: string; fit?: boolean }) {
+/** Hand-drawn glyphs for bare legacy names (`sun`, `leaf`, …) used by the early fixtures. */
+export function LegacyIcon({ name, fit = false }: { name: string; fit?: boolean }) {
   const common = {
     width: fit ? '46%' : 72,
     height: fit ? '46%' : 72,

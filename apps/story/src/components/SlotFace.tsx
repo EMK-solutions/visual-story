@@ -1,5 +1,5 @@
 import type { SlotContent } from '@visual-flow/story-core';
-import { CardIcon } from './icons';
+import { IconGlyph } from './IconGlyph';
 
 export function SlotFace({
   content,
@@ -15,6 +15,14 @@ export function SlotFace({
   const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
   if (content.kind === 'plate' || content.kind === 'connector' || content.kind === 'path') return null;
+  if (content.kind === 'shape') {
+    if (!content.label) return null;
+    return (
+      <span style={{ fontSize: 'inherit', fontWeight: 650, color: tone === 'light' ? '#0f172a' : '#f8fafc', textAlign: 'center' }}>
+        {content.label}
+      </span>
+    );
+  }
   if (content.kind === 'lane') {
     return (
       <div style={{ width: '100%', height: '100%', padding: 36, boxSizing: 'border-box' }}>
@@ -60,7 +68,7 @@ export function SlotFace({
           placeItems: 'center',
         }}
       >
-        <CardIcon name={content.icon} fit />
+        <IconGlyph icon={content.icon} fit />
       </span>
     );
   }
@@ -135,7 +143,7 @@ function Badge({ accent, icon, size }: { accent: string; icon: string; size: num
         flex: '0 0 auto',
       }}
     >
-      <CardIcon name={icon} />
+      <IconGlyph icon={icon} />
     </span>
   );
 }

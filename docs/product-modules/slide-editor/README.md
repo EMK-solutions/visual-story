@@ -1,6 +1,8 @@
 # Slide Editor
 
-> **Status:** `InProgress`
+> **Parked (2026-12).** This is the legacy slide-based deck. It stays runnable but gets no new work and will probably be removed later. The product is the story animation engine; see [Change 002](../../product-summary/key-product-changes.md#change-002--animation-engine-not-slides).
+
+> **Status:** `Parked`
 > **MVP:** Yes
 
 ## Overview

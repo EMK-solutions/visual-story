@@ -25,7 +25,7 @@ Outside the desktop app, run `pnpm dev:web` or `pnpm dev:story` in the backgroun
 |---------|-------|------|
 | Slide editor, including story frames, Topics, Chapters and Launch review | web | http://localhost:3000/en/slide-editor |
 | Previous deck editor | web | http://localhost:3000/en/slide-editor-old |
-| Web player (deck) | web | http://localhost:3000/en/slide-play |
+| Data structures of the Beyond slides demo (project, story, scenes, beats, snapshots, JSON) | web | http://localhost:3000/en/data-structures |
 | Video player (Remotion, lazy) | web | http://localhost:3000/en/slide-play-video |
 | Widget and layout demos | web | http://localhost:3000/en/demo, `/en/transitions-demo`, `/en/ui-components` |
 | Story preview (demo stories from `story-core` fixtures) | story | http://localhost:3001 |

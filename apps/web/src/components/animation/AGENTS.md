@@ -1,6 +1,6 @@
 # Web Animation Architecture
 
-> Scoped rules for this folder (moved from `.cursor/rules/animation.md`). Project-wide rules: root `AGENTS.md`. Also applies to `apps/web/src/components/slide-play/`.
+> Scoped rules for this folder (moved from `.cursor/rules/animation.md`). Project-wide rules: root `AGENTS.md`.
 
 ## Three-Layer Rendering
 

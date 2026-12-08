@@ -1,6 +1,10 @@
 /** In-memory story document. Loadable from JSON. No database. */
 
-export const SCHEMA_VERSION = 1;
+/**
+ * 2: `kind` moved from the beat to the snapshot, speech durations may be estimated,
+ * and a project may carry a theme and custom icon assets. `loadProject` migrates 1.
+ */
+export const SCHEMA_VERSION = 2;
 
 export interface Frame {
   aspectRatio: string;
@@ -16,12 +20,36 @@ export const DEMO_FRAME: Frame = {
 };
 
 /**
+ * Colour role, resolved by the project's theme. Authors and agents pick a role,
+ * never a hex value, so a brand kit only swaps the palette.
+ */
+export type ToneRole = 'primary' | 'accent' | 'neutral' | 'surface' | 'ink' | 'positive' | 'warning' | 'negative';
+
+export const TONE_ROLES: readonly ToneRole[] = [
+  'primary',
+  'accent',
+  'neutral',
+  'surface',
+  'ink',
+  'positive',
+  'warning',
+  'negative',
+];
+
+export type ShapeKind = 'rect' | 'rounded' | 'circle' | 'pill' | 'line';
+
+/**
  * What a slot shows. The preset places and moves the slot; this is the
  * content poured in. A React component is a renderer for one of these kinds,
  * not a value stored in the story.
+ *
+ * `icon` is a reference `"<set>:<name>"`, for example `lucide:users` or
+ * `custom:slide-cut` (drawn in `Project.assets.icons`). A bare name is a legacy
+ * built-in glyph.
  */
 export type SlotContent =
   | { kind: 'icon'; icon: string }
+  | { kind: 'shape'; shape: ShapeKind; label?: string }
   | { kind: 'icon-label'; icon: string; label: string }
   | { kind: 'detail'; icon: string; title: string; body: string }
   | { kind: 'text'; text: string; tone?: 'dark' | 'light' }
@@ -65,6 +93,8 @@ export interface Element {
   content: SlotContent;
   focusSnapshotId?: string;
   fit?: ElementFit;
+  /** Colour role from `Project.theme`. Omitted means the renderer's default for the kind. */
+  tone?: ToneRole;
 }
 
 /**
@@ -193,6 +223,8 @@ export interface LayoutChild {
 export interface Snapshot {
   id: string;
   title: string;
+  /** Omitted means `key`. See `SnapshotKind`. */
+  kind?: SnapshotKind;
   parentSnapshotId?: string;
   /**
    * Grid or flex description of this still. Present when the frame is laid
@@ -205,21 +237,28 @@ export interface Snapshot {
 }
 
 /**
- * `key` is a story beat. `interim` is shown in the story line and is not a key frame.
- * Omitted means `key`.
+ * `key` is a still the author would show the audience as a static slide; step
+ * mode stops on it. `interim` helps the author see an in-between step of the
+ * animation: it plays, and it is never a stop.
  */
-export type BeatKind = 'key' | 'interim';
+export type SnapshotKind = 'key' | 'interim';
 
-/** The place a still is used: one snapshot and one speech segment. */
+/**
+ * One use of a snapshot inside one scene. A beat belongs to exactly one scene;
+ * the snapshot it points at may be used by other beats, in this scene or another.
+ * The sentence belongs to the beat.
+ */
 export interface Beat {
   id: string;
   snapshotId: string;
   speechSegmentId: string;
-  kind?: BeatKind;
 }
 
+/** A part of the storyline: an ordered list of beats. */
 export interface Scene {
   id: string;
+  /** Name of this part of the storyline. */
+  title?: string;
   beats: Beat[];
   /**
    * Optional static board for one still in this scene, usually the last beat.
@@ -232,7 +271,8 @@ export interface Scene {
 export interface SpeechSegment {
   id: string;
   text: string;
-  durationSeconds: number;
+  /** Omitted means estimated from `text` (see `estimateSpeechSeconds`). Real voice timing replaces it. */
+  durationSeconds?: number;
 }
 
 export interface Speech {
@@ -293,11 +333,31 @@ export interface Story {
   menu?: StoryMenu;
 }
 
+/** Colours for tone roles. Missing roles fall back to the renderer's defaults. */
+export interface Theme {
+  palette: Partial<Record<ToneRole, string>>;
+  font?: string;
+}
+
+/** A stroked SVG drawn for one story, referenced as `custom:<id>`. */
+export interface CustomIcon {
+  viewBox: string;
+  /** SVG path data, stroked with the element's colour. */
+  paths: string[];
+  strokeWidth?: number;
+}
+
+export interface ProjectAssets {
+  icons?: Record<string, CustomIcon>;
+}
+
 export interface Project {
   schemaVersion: number;
   frame: Frame;
   story: Story;
   speech: Speech;
+  theme?: Theme;
+  assets?: ProjectAssets;
 }
 
 export interface ElementFrameState extends ElementState {

@@ -34,7 +34,6 @@
     "demo": "Demo",
     "slideEditor": "Slide Editor",
     "slideEditorOld": "Slide Editor (old)",
-    "slidePlay": "Slide Play",
     "dataDev": "Data (dev)"
   },
   "actions": {
@@ -66,5 +65,79 @@
   },
   "warnings": {
     "contentNotYetTranslated": "This content is not yet translated."
+  },
+  "dataStructures": {
+    "title": "Data structures: Beyond slides",
+    "dev": "DEV",
+    "valid": "Valid project",
+    "invalid": "{count} validation issues",
+    "intro": "The demo story as data. A project holds one story (the storyline); the story has scenes, a scene has beats, and each beat uses a snapshot (one picture). Elements live across the whole story, and transitions move them from snapshot to snapshot. Click a box to open its records.",
+    "fullFrame": "full frame",
+    "estimated": "~{seconds} (estimated)",
+    "tabs": {
+      "storyline": "Storyline",
+      "snapshots": "Snapshots",
+      "elements": "Elements",
+      "transitions": "Transitions",
+      "speech": "Speech",
+      "json": "JSON"
+    },
+    "map": {
+      "project": "Project",
+      "projectCount": "schema {schema} · {width}×{height}",
+      "projectNote": "The presentation: one story, the speech, a theme and assets.",
+      "story": "Story",
+      "storyNote": "The storyline: elements, snapshots, scenes and transitions.",
+      "scenes": "Scenes",
+      "scenesNote": "Parts of the storyline, in order, each with a title.",
+      "beats": "Beats",
+      "beatsNote": "One use of a snapshot inside one scene, with one sentence.",
+      "snapshots": "Snapshots",
+      "snapshotsCount": "{total} ({key} key, {interim} interim)",
+      "snapshotsNote": "Pictures: a box per element and a camera. Key snapshots are the slides of step mode.",
+      "elements": "Elements",
+      "elementsNote": "Shapes, icons, text, connectors and paths with stable ids.",
+      "transitions": "Transitions",
+      "transitionsNote": "Moves between two snapshots: duration, curve and path.",
+      "speech": "Speech",
+      "speechCount": "{segments} segments · {seconds} s",
+      "speechNote": "One sentence per beat. Missing durations are estimated from the words.",
+      "theme": "Theme",
+      "themeCount": "{roles} tone roles",
+      "assets": "Assets",
+      "assetsCount": "{icons} custom icons",
+      "assetsNote": "SVG icons drawn for this story, used as custom:ID."
+    },
+    "storyline": {
+      "intro": "Playback walks the beats in this order. A join holds the previous scene's last picture once; a return comes back to an earlier snapshot.",
+      "scene": "{number}. {title}",
+      "key": "key",
+      "interim": "interim",
+      "join": "join",
+      "noStop": "not a stop"
+    },
+    "columns": {
+      "id": "Id",
+      "title": "Title",
+      "kind": "Kind",
+      "parent": "Parent",
+      "camera": "Camera",
+      "shownElements": "Visible elements",
+      "usedBy": "Used by beats",
+      "content": "Content",
+      "tone": "Tone",
+      "shownIn": "Visible in snapshots",
+      "route": "Route",
+      "seconds": "Seconds",
+      "ease": "Ease",
+      "path": "Path",
+      "text": "Text"
+    },
+    "json": {
+      "intro": "The whole project document ({file}), as an authoring agent would write it.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download .json"
+    }
   }
 }

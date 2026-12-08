@@ -3,7 +3,7 @@
  *
  * This route is separate from the main slide-play page so that Remotion's
  * heavy bundle (~200KB+) is only loaded when the user explicitly wants
- * video preview. The main web player at /slide-play never imports Remotion.
+ * video preview. Nothing outside this route imports Remotion.
  */
 
 import { setRequestLocale } from 'next-intl/server';

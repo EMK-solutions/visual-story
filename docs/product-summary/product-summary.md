@@ -18,12 +18,12 @@ Startup to create SaaS platform that makes it simple for users to
 
 # 2. Product Purpose & Vision
 
-> **Key change (2026-02):** Vision shifted from "motion designer for video content" to "smart interactive slides for business users." See [key-product-changes.md](./key-product-changes.md) for full rationale.
+> **Key change (2026-12):** VisualStory is an **animation engine where elements are not bound to slides**. The slide-based deck from the 2026-02 vision is parked. See [Change 002](./key-product-changes.md#change-002--animation-engine-not-slides). The 2026-02 widget ideas (click-to-expand, status legends, data links) remain needs, but are now later work on top of the engine.
 
-    Create smart interactive presentations with automated animations and interactive widgets that go beyond static slides
-    Transform static business slides into engaging dynamic content where users can (a) click to drill into details via animated card expansions, (b) use reusable widget templates with linked status indicators, and (c) connect widgets to data sources (Phase 2+)
-    The system should feel like "a presentation designer + interactivity engine embedded in the product"
-
+    Tell a business story as one continuous animation instead of a stack of pages.
+    The elements of the story (icons, shapes, labels, links) live for the whole storyline: they move, regroup, grow and connect from one picture to the next, and the camera travels over a canvas larger than the screen to zoom into detail and back out to context.
+    Some pictures are "key snapshots": what the audience would see as slides. They structure the storyline, anchor the animation between them, and power a step-through mode for live presenting.
+    The whole presentation is a configurable document (JSON) that an AI agent can generate from a script and the user can refine.
 
 # 3. User needs (problem statement)
 ## 3.1. Manual animation is too complex and time consuming
@@ -152,13 +152,16 @@ See detailed MVP specification in [MVP-Minimum-Viable-Product.md](./MVP-Minimum-
 
 ## 7.1. User experience
 
-    1. User provides the story script he wants to develop as visual story, including the overall intent and key messages / sections. SaaS helps user with feedback to improve the story (hook, structure, call to action, closing message, etc.)
-    2. Based on internal library of animations (group of elements, slide transitions, etc.) the SaaS generatates slides and sub-slides to represent the story in animated way
-    3. User can change adjust given slide (or set of slides) with a prompt - SaaS generates new version (ideally sevreal alternatives) with possibility to roll back. Icons+text only (images as placeholders at this stage)
-    4. Once the overall slide structure and animation is Ok for user, images can be generated if needed (per slide element or-and background)
-    5. Publish content, or export to video
+    1. The user provides the story: a script or notes with the intent and the key messages (later: a voice recording or video). VisualStory helps improve it (hook, structure, call to action, closing).
+    2. The story is split into scenes (parts of the storyline) and beats (one sentence each). An agent proposes key snapshots, the pictures the audience should see as "slides", and the animation between them, from a library of motion patterns (grow a row, reshape into a cycle, zoom into a part, travel to the next region). Output: a validated project document.
+    3. The user adjusts a scene or a snapshot with a prompt or by hand. The agent regenerates that part, ideally with alternatives and a way to roll back. Icons, shapes and text only at this stage.
+    4. Timing comes from estimated speech now; later from the user's recording (voice segments extracted) or from text-to-speech with a chosen voice and speed.
+    5. Present in the web player: auto-play, or step mode between key snapshots. Video export comes later.
 
 # 8. UX Requirements: Scenes & Animation
+
+> The deck-era UX requirements below are parked. For the story engine's vocabulary, see [Change 002](./key-product-changes.md#change-002--animation-engine-not-slides) and [the story module](../product-modules/story/README.md).
+
 
 See detailed UX requirements for the Scenes + Widget State Layers architecture in [ux-requirements-scenes.md](./ux-requirements-scenes.md)
 

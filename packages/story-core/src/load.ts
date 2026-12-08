@@ -1,6 +1,20 @@
 import { SCHEMA_VERSION, type Project } from './types';
+import { validateProject } from './validate';
 
-/** Parse a project document from a JSON string. */
+/** A project document that failed validation. `issues` lists every problem found. */
+export class ProjectValidationError extends Error {
+  readonly issues: string[];
+
+  constructor(issues: string[]) {
+    const shown = issues.slice(0, 5).join('; ');
+    const more = issues.length > 5 ? ` (+${issues.length - 5} more)` : '';
+    super(`Project is not valid: ${shown}${more}`);
+    this.name = 'ProjectValidationError';
+    this.issues = issues;
+  }
+}
+
+/** Parse, migrate and validate a project document from a JSON string. */
 export function loadProject(json: string): Project {
   let parsed: unknown;
   try {
@@ -8,84 +22,50 @@ export function loadProject(json: string): Project {
   } catch {
     throw new Error('Project JSON is not valid JSON');
   }
-  assertProject(parsed);
-  return parsed;
+  return parseProject(parsed);
 }
 
-function assertProject(value: unknown): asserts value is Project {
-  if (!isRecord(value)) throw new Error('Project must be an object');
-  if (value.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error(`Unsupported schema version: ${String(value.schemaVersion)}`);
-  }
-  assertFrame(value.frame);
-  assertStory(value.story);
-  assertSpeech(value.speech);
+/** Migrate and validate an already parsed project document. */
+export function parseProject(value: unknown): Project {
+  const result = validateProject(migrateProject(value));
+  if (!result.ok) throw new ProjectValidationError(result.issues);
+  return result.project;
 }
 
-function assertFrame(value: unknown): void {
-  if (!isRecord(value)) throw new Error('Project.frame must be an object');
-  if (typeof value.aspectRatio !== 'string' || value.aspectRatio.length === 0) {
-    throw new Error('Frame.aspectRatio must be a string');
+/**
+ * Bring an older document to the current schema. Version 1 stored `kind` on the
+ * beat; version 2 stores it on the snapshot. A snapshot becomes interim only when
+ * every beat that uses it was interim.
+ */
+export function migrateProject(value: unknown): unknown {
+  if (!isRecord(value) || value.schemaVersion !== 1) return value;
+  const story = isRecord(value.story) ? value.story : null;
+  if (!story || !isRecord(story.scenes) || !Array.isArray(story.snapshots)) {
+    return { ...value, schemaVersion: SCHEMA_VERSION };
   }
-  assertFiniteNumber(value.designWidth, 'Frame.designWidth');
-  assertFiniteNumber(value.designHeight, 'Frame.designHeight');
-}
-
-function assertStory(value: unknown): void {
-  if (!isRecord(value)) throw new Error('Project.story must be an object');
-  if (typeof value.id !== 'string') throw new Error('Story.id must be a string');
-  if (!Array.isArray(value.elements)) throw new Error('Story.elements must be an array');
-  if (!Array.isArray(value.snapshots)) throw new Error('Story.snapshots must be an array');
-  if (!Array.isArray(value.sceneIds)) throw new Error('Story.sceneIds must be an array');
-  if (!Array.isArray(value.transitions)) throw new Error('Story.transitions must be an array');
-  for (const transition of value.transitions) {
-    if (!isRecord(transition)) throw new Error('Story.transitions must be objects');
-    assertEase(transition.ease, typeof transition.id === 'string' ? transition.id : 'transition');
-    assertPath(transition.path, typeof transition.id === 'string' ? transition.id : 'transition');
-  }
-  if (!isRecord(value.scenes)) throw new Error('Story.scenes must be an object');
-  for (const sceneId of value.sceneIds) {
-    if (typeof sceneId !== 'string') throw new Error('Story.sceneIds must be strings');
-    const scene = value.scenes[sceneId];
+  const uses = new Map<string, boolean[]>();
+  const scenes: Record<string, unknown> = {};
+  for (const [sceneId, scene] of Object.entries(story.scenes)) {
     if (!isRecord(scene) || !Array.isArray(scene.beats)) {
-      throw new Error(`Story is missing scene "${sceneId}"`);
+      scenes[sceneId] = scene;
+      continue;
     }
+    const beats = scene.beats.map((beat: unknown) => {
+      if (!isRecord(beat)) return beat;
+      const { kind, ...rest } = beat;
+      if (typeof rest.snapshotId === 'string') {
+        uses.set(rest.snapshotId, [...(uses.get(rest.snapshotId) ?? []), kind === 'interim']);
+      }
+      return rest;
+    });
+    scenes[sceneId] = { ...scene, beats };
   }
-}
-
-function assertSpeech(value: unknown): void {
-  if (!isRecord(value) || !Array.isArray(value.segments)) {
-    throw new Error('Project.speech.segments must be an array');
-  }
-  for (const segment of value.segments) {
-    if (!isRecord(segment) || typeof segment.id !== 'string') {
-      throw new Error('Speech segment is missing an id');
-    }
-    assertFiniteNumber(segment.durationSeconds, `Speech segment "${segment.id}" duration`);
-  }
-}
-
-const TRANSITION_EASES = new Set(['linear', 'arrive', 'settle', 'depart']);
-const TRANSITION_PATHS = new Set(['straight', 'arc']);
-
-function assertEase(value: unknown, id: string): void {
-  if (value === undefined) return;
-  if (typeof value !== 'string' || !TRANSITION_EASES.has(value)) {
-    throw new Error(`Transition "${id}" has an unknown ease`);
-  }
-}
-
-function assertPath(value: unknown, id: string): void {
-  if (value === undefined) return;
-  if (typeof value !== 'string' || !TRANSITION_PATHS.has(value)) {
-    throw new Error(`Transition "${id}" has an unknown path`);
-  }
-}
-
-function assertFiniteNumber(value: unknown, label: string): void {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new Error(`${label} must be a finite number`);
-  }
+  const snapshots = story.snapshots.map((snapshot: unknown) => {
+    if (!isRecord(snapshot) || typeof snapshot.id !== 'string') return snapshot;
+    const interim = uses.get(snapshot.id);
+    return interim && interim.length > 0 && interim.every(Boolean) ? { ...snapshot, kind: 'interim' } : snapshot;
+  });
+  return { ...value, schemaVersion: SCHEMA_VERSION, story: { ...story, scenes, snapshots } };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

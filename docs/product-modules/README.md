@@ -9,7 +9,7 @@
 - **Feature specs** follow the template in [`_templates/feature-spec.md`](./_templates/feature-spec.md)
 - **User stories** follow the template in [`_templates/user-story.md`](./_templates/user-story.md)
 - Complex features get their own sub-folder with a `user-stories/` directory
-- **Status** is always `ToDo`, `InProgress` or `Done` (see root `AGENTS.md`)
+- **Status** is always `ToDo`, `InProgress`, `Done` or `Parked` (see root `AGENTS.md`)
 - Feature specs list their **Code** entry points; the root `AGENTS.md` Feature map indexes them all
 - Simple features are documented in a single `.md` file
 
@@ -17,12 +17,12 @@
 
 | Module | Description | MVP | Status |
 |--------|-------------|-----|--------|
-| [slide-editor/](./slide-editor/) | Core authoring experience — canvas, timeline, animations, voice sync, AI, and export | Yes | `InProgress` |
-| [slide-visuals/](./slide-visuals/) | Visual building blocks — atoms, molecules, smart widgets, content layouts, layout templates | Yes | `InProgress` |
-| [slide-player/](./slide-player/) | Interactive web-based presentation viewer with shareable URLs | Yes | `ToDo` |
+| [story/](./story/) | **The product.** Animation engine: one story of scenes, beats and snapshots on a canvas larger than the frame; web player with auto-play and key-snapshot step mode | Yes | `InProgress` |
+| [slide-editor/](./slide-editor/) | Legacy deck authoring (slides, widgets). Parked | No | `Parked` |
+| [slide-visuals/](./slide-visuals/) | Legacy deck building blocks — atoms, molecules, widgets, layouts. Parked | No | `Parked` |
+| [slide-player/](./slide-player/) | Legacy deck web player. Parked; the story web player replaces it | No | `Parked` |
 | [home-page/](./home-page/) | Landing page for new visitors — value proposition, demo showcase, CTA | Yes | `ToDo` |
 | [demo/](./demo/) | Interactive product demonstration and sample presentations | Yes | `ToDo` |
-| [story/](./story/) | Narrative playback beside the deck — its own project, stills, and Hyperframes export | Yes | `InProgress` |
 | [pricing/](./pricing/) | Plan comparison page with Free, Pro, Team, and Enterprise tiers | Yes | `ToDo` |
 | [user-profile/](./user-profile/) | Logged-in user dashboard — projects library, subscription & billing management | Yes | `ToDo` |
 | [auth/](./auth/) | Authentication flows — sign-up, login, password reset, OAuth | Yes | `ToDo` |

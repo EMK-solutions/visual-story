@@ -1,6 +1,10 @@
 # Slide Player
 
-> **Status:** `ToDo`
+> **Parked (2026-12).** This is the legacy slide-based deck. It stays runnable but gets no new work and will probably be removed later. The product is the story animation engine; see [Change 002](../../product-summary/key-product-changes.md#change-002--animation-engine-not-slides).
+
+> The `/slide-play` route and `SlidePlayClient` were removed on 2026-12-08. The story web player at `http://localhost:3001` replaces them.
+
+> **Status:** `Parked`
 > **MVP:** Yes
 
 ## Overview

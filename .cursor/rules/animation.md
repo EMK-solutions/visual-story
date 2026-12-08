@@ -1,6 +1,6 @@
 ---
 description: "Web animation layer: three-layer SlideFrame architecture, motion.dev patterns, ItemRenderer, AnimationLayer"
-globs: ["**/animation/**", "**/slide-play/**"]
+globs: ["**/animation/**"]
 alwaysApply: false
 ---
 

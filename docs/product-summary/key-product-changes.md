@@ -120,3 +120,67 @@ The shift from content creators to business users is driven by three factors:
 3. **Product-market fit**: Smart interactive widgets (the product's strongest differentiator) solve real, frequent problems for business users who present status updates, roadmaps, and project overviews weekly
 
 The risk of competing with entrenched players (Gamma, PowerPoint) is mitigated by offering capabilities none of them have: in-slide interactivity, automated card-expand animations, reusable widget templates, and (Phase 2) data-linked widgets.
+
+---
+
+## Change 002 — Animation engine, not slides
+
+**Date:** 2026-12-08
+**Status:** Approved
+**Severity:** Major. It changes what the product is, its core model, and the MVP output.
+
+### 1. What changed
+
+The product is an **animation engine whose elements are not bound to slides**. The slide-based deck (slides, item trees, widget state layers, [ADR-001](../technical-architecture/adr-001-scenes-widget-state-layers.md)) was the first prototype, and it is **not** the solution being built. It is **parked**: kept runnable, given no new work, and likely to be deleted later. Its docs carry a `Parked` banner and status.
+
+The story engine ([ADR-002](../technical-architecture/adr-002-story-engine.md)) is the product line.
+
+### 2. The structure of a presentation
+
+| User's word | Model | What it is |
+|-------------|-------|------------|
+| Presentation | `Project` | One full story from the user's point of view. Later, one video. |
+| Storyline | `Story` | The whole narrative: its elements, snapshots, scenes and moves. |
+| Story part | `Scene` | One part of the storyline, with a title. An ordered list of beats. |
+| Beat | `Beat` | One use of a snapshot inside one scene, with the sentence spoken there. A beat belongs to exactly one scene. |
+| Picture | `Snapshot` | One still: a box per element, optional camera. It belongs to no scene. Several beats, in one scene or several, can use it. |
+| Slide | **Key snapshot** (`Snapshot.kind: 'key'`, the default) | A still the author would show the audience as a static slide. The storyline strip shows it as a dot, and step mode stops on it. |
+| In-between step | **Interim snapshot** (`kind: 'interim'`) | Helps the author see and shape the animation between two key snapshots. It plays in auto-play and is never a stop. |
+
+Elements live across the whole story. Moving between key snapshots is animation, not a page change. Two kinds of reuse are why a snapshot and a beat are separate:
+- **Join:** a scene starts on the picture the previous scene ended on, and the picture is held once.
+- **Return:** a later beat goes back to an earlier picture, for example the overview after a drill-down, with a new sentence.
+
+### 3. Output
+
+The **web player comes first**. It has two modes: auto-play, and a limited PowerPoint-like **step mode** that plays the move into the next key snapshot and holds there. **Video export is not in the MVP.** The Hyperframes path stays where it is and is not extended.
+
+### 4. Voice and timing
+
+For now there is no audio. Each speech segment's duration is **estimated from its text** (150 words a minute, at least 1.5 s), unless the author sets one. Voice comes later in two forms:
+1. **The user brings a recording or a video.** The engine extracts voice segments (for example with Whisper) and proposes the animation around them.
+2. **The user writes the story as text** (with AI help if they want). A voice and a speed are chosen, with defaults, and the segment timings come from the synthesized audio.
+
+Both forms replace the estimated `durationSeconds` and leave the schema unchanged.
+
+### 5. Visual vocabulary
+
+Elements are shapes, icons, text, connectors and paths, coloured by **tone roles** (`primary`, `accent`, `neutral`, `surface`, `ink`, `positive`, `warning`, `negative`) that a project theme maps to colours. Icons are references (`"<set>:<name>"`). The first set is Lucide. A story can also draw its own SVG icon (`custom:<id>` in `Project.assets.icons`) when no preset fits its meaning. More icon sets can be registered later. See [vocabulary and theme](../product-modules/story/vocabulary-and-theme.md).
+
+### 6. Impact
+
+| Area | Before | Now |
+|------|--------|-----|
+| Core model | Slides with item trees and widget layers | One story of scenes, beats and snapshots on a canvas larger than the frame |
+| "Slide" | A page | A key snapshot: a still the camera rests on |
+| MVP output | Interactive deck player, then video | Story web player (auto-play and step mode). No video in the MVP |
+| Voice | Phase 2 | Estimated timing now; recording-driven or text-to-speech timing later |
+| Phase | — | Early experimentation: prove the visuals before authoring UI and AI generation |
+
+### 7. Risks
+
+| Risk | Mitigation |
+|------|------------|
+| Free camera motion causes motion sickness (the main lesson from Prezi) | Design rules in [competitive analysis §8](./competitive-analysis.md#8-canvas-and-continuity-tools): no rotation, short settle moves, at most one zoom level per beat, return to an overview |
+| Audiences expect slides they can step through and print | Key snapshots are slides: step mode now, a static export later |
+| Hand-writing boxes is slow, and AI output may be invalid | A validated JSON contract (`validateProject`). Recipes such as `compileSequence` for common shapes |

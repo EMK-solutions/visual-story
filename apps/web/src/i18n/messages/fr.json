@@ -18,7 +18,6 @@
     "demo": "Démo",
     "slideEditor": "Éditeur de diapositives",
     "slideEditorOld": "Éditeur (ancien)",
-    "slidePlay": "Lecture de diapositives",
     "dataDev": "Data (dev)"
   },
   "actions": {
@@ -50,5 +49,79 @@
   },
   "warnings": {
     "contentNotYetTranslated": "Ce contenu n'est pas encore traduit. Seule la version anglaise est disponible."
+  },
+  "dataStructures": {
+    "title": "Structures de données : Beyond slides",
+    "dev": "DEV",
+    "valid": "Projet valide",
+    "invalid": "{count} problèmes de validation",
+    "intro": "L’histoire de démonstration sous forme de données. Un projet contient une histoire (le fil narratif) ; l’histoire a des scènes, une scène a des temps, et chaque temps utilise un instantané (une image). Les éléments vivent pendant toute l’histoire, et les transitions les déplacent d’un instantané à l’autre. Cliquez sur une case pour ouvrir ses enregistrements.",
+    "fullFrame": "cadre entier",
+    "estimated": "~{seconds} (estimé)",
+    "tabs": {
+      "storyline": "Fil narratif",
+      "snapshots": "Instantanés",
+      "elements": "Éléments",
+      "transitions": "Transitions",
+      "speech": "Texte parlé",
+      "json": "JSON"
+    },
+    "map": {
+      "project": "Projet",
+      "projectCount": "schéma {schema} · {width}×{height}",
+      "projectNote": "La présentation : une histoire, le texte parlé, un thème et des ressources.",
+      "story": "Histoire",
+      "storyNote": "Le fil narratif : éléments, instantanés, scènes et transitions.",
+      "scenes": "Scènes",
+      "scenesNote": "Les parties du fil narratif, dans l’ordre, chacune avec un titre.",
+      "beats": "Temps",
+      "beatsNote": "Une utilisation d’un instantané dans une scène, avec une phrase.",
+      "snapshots": "Instantanés",
+      "snapshotsCount": "{total} ({key} clés, {interim} intermédiaires)",
+      "snapshotsNote": "Les images : une boîte par élément et une caméra. Les instantanés clés sont les diapositives du mode pas à pas.",
+      "elements": "Éléments",
+      "elementsNote": "Formes, icônes, texte, liens et chemins avec des identifiants stables.",
+      "transitions": "Transitions",
+      "transitionsNote": "Mouvements entre deux instantanés : durée, courbe et trajectoire.",
+      "speech": "Texte parlé",
+      "speechCount": "{segments} segments · {seconds} s",
+      "speechNote": "Une phrase par temps. Les durées manquantes sont estimées à partir des mots.",
+      "theme": "Thème",
+      "themeCount": "{roles} rôles de couleur",
+      "assets": "Ressources",
+      "assetsCount": "{icons} icônes personnalisées",
+      "assetsNote": "Icônes SVG dessinées pour cette histoire, utilisées comme custom:ID."
+    },
+    "storyline": {
+      "intro": "La lecture suit les temps dans cet ordre. Une jonction garde une seule fois la dernière image de la scène précédente ; un retour revient à un instantané antérieur.",
+      "scene": "{number}. {title}",
+      "key": "clé",
+      "interim": "intermédiaire",
+      "join": "jonction",
+      "noStop": "pas un arrêt"
+    },
+    "columns": {
+      "id": "Id",
+      "title": "Titre",
+      "kind": "Type",
+      "parent": "Parent",
+      "camera": "Caméra",
+      "shownElements": "Éléments visibles",
+      "usedBy": "Utilisé par les temps",
+      "content": "Contenu",
+      "tone": "Couleur",
+      "shownIn": "Visible dans les instantanés",
+      "route": "Trajet",
+      "seconds": "Secondes",
+      "ease": "Courbe",
+      "path": "Trajectoire",
+      "text": "Texte"
+    },
+    "json": {
+      "intro": "Le document complet du projet ({file}), tel qu’un agent de création l’écrirait.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "download": "Télécharger .json"
+    }
   }
 }

@@ -1,0 +1,262 @@
+import { z } from 'zod';
+import { resolveTimeline } from './timeline';
+import { SCHEMA_VERSION, TONE_ROLES, type Project, type SlotContent } from './types';
+
+/**
+ * Schema and reference checks for a project document. This is the contract an
+ * authoring agent must satisfy: a project that passes plays without throwing.
+ */
+
+const finite = z.number().refine(Number.isFinite, 'must be a finite number');
+const nonNegative = finite.refine((value) => value >= 0, 'must not be negative');
+const id = z.string().min(1);
+const tone = z.enum(TONE_ROLES as [string, ...string[]]);
+const box = z.object({ x: finite, y: finite, width: nonNegative, height: nonNegative });
+
+const elementState = box.extend({
+  opacity: finite.refine((value) => value >= 0 && value <= 1, 'opacity must be between 0 and 1'),
+  selection: finite.optional(),
+  draw: finite.optional(),
+});
+
+const point = z.object({ x: finite, y: finite });
+
+const slotContent = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('icon'), icon: id }),
+  z.object({
+    kind: z.literal('shape'),
+    shape: z.enum(['rect', 'rounded', 'circle', 'pill', 'line']),
+    label: z.string().optional(),
+  }),
+  z.object({ kind: z.literal('icon-label'), icon: id, label: z.string() }),
+  z.object({ kind: z.literal('detail'), icon: id, title: z.string(), body: z.string() }),
+  z.object({ kind: z.literal('text'), text: z.string(), tone: z.enum(['dark', 'light']).optional() }),
+  z.object({ kind: z.literal('copy'), title: z.string(), body: z.string() }),
+  z.object({ kind: z.literal('plate') }),
+  z.object({ kind: z.literal('chapter'), icon: id, label: z.string(), title: z.string(), body: z.string() }),
+  z.object({
+    kind: z.literal('connector'),
+    fromId: id,
+    toId: id,
+    arrow: z.enum(['end', 'none']).optional(),
+    flow: z.literal('forward').optional(),
+  }),
+  z.object({ kind: z.literal('path'), points: z.array(point).min(2) }),
+  z.object({ kind: z.literal('lane'), title: z.string() }),
+]);
+
+const element = z.object({
+  id,
+  content: slotContent,
+  focusSnapshotId: id.optional(),
+  fit: z.enum(['scale', 'reflow']).optional(),
+  tone: tone.optional(),
+});
+
+const align = z.enum(['start', 'center', 'end', 'stretch']);
+const track = z.union([finite, z.object({ fr: finite })]);
+
+interface LayoutShape {
+  display: 'grid' | 'flex';
+  children: unknown[];
+}
+
+const frameLayout: z.ZodType<LayoutShape> = z.lazy(() =>
+  z.object({
+    display: z.enum(['grid', 'flex']),
+    box: box.optional(),
+    columns: z.array(track).optional(),
+    rows: z.array(track).optional(),
+    direction: z.enum(['row', 'column']).optional(),
+    gap: finite.optional(),
+    padding: finite.optional(),
+    align: align.optional(),
+    justify: z.union([align, z.literal('space-between')]).optional(),
+    children: z.array(
+      z.object({
+        id: id.optional(),
+        width: finite.optional(),
+        height: finite.optional(),
+        column: finite.optional(),
+        row: finite.optional(),
+        columnSpan: finite.optional(),
+        rowSpan: finite.optional(),
+        align: align.optional(),
+        justify: align.optional(),
+        layout: frameLayout.optional(),
+      }),
+    ),
+  }),
+);
+
+const snapshot = z.object({
+  id,
+  title: z.string(),
+  kind: z.enum(['key', 'interim']).optional(),
+  parentSnapshotId: id.optional(),
+  layout: frameLayout.optional(),
+  states: z.record(z.string(), elementState),
+  camera: box.optional(),
+});
+
+const menuChoice = z.object({
+  id,
+  label: z.string(),
+  triggerIds: z.array(id),
+  panelIds: z.array(id),
+  snapshotId: id.optional(),
+  targets: z.record(z.string(), id).optional(),
+});
+
+const storyMenu = z.object({
+  snapshotId: id,
+  defaultChoiceId: id,
+  choices: z.array(menuChoice),
+  presentation: z.enum(['panels', 'rearrange']).optional(),
+  motion: z.enum(['direct', 'return']).optional(),
+});
+
+const beat = z.object({ id, snapshotId: id, speechSegmentId: id });
+
+const scene = z.object({ id, title: z.string().optional(), beats: z.array(beat), menu: storyMenu.optional() });
+
+const ease = z.enum(['linear', 'arrive', 'settle', 'depart']);
+
+const transition = z.object({
+  id,
+  fromSnapshotId: id,
+  toSnapshotId: id,
+  durationSeconds: nonNegative,
+  ease: ease.optional(),
+  path: z.enum(['straight', 'arc']).optional(),
+  via: z.array(z.object({ snapshotId: id, durationSeconds: nonNegative })).optional(),
+});
+
+const story = z.object({
+  id,
+  elements: z.array(element),
+  snapshots: z.array(snapshot),
+  sceneIds: z.array(id),
+  scenes: z.record(z.string(), scene),
+  transitions: z.array(transition),
+  menu: storyMenu.optional(),
+});
+
+const customIcon = z.object({
+  viewBox: z.string().regex(/^-?[\d.]+ -?[\d.]+ [\d.]+ [\d.]+$/, 'viewBox must be four numbers'),
+  paths: z.array(z.string().min(1)).min(1),
+  strokeWidth: finite.optional(),
+});
+
+export const projectSchema = z.object({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  frame: z.object({ aspectRatio: z.string().min(1), designWidth: finite, designHeight: finite }),
+  story,
+  speech: z.object({
+    segments: z.array(z.object({ id, text: z.string(), durationSeconds: nonNegative.optional() })),
+  }),
+  theme: z
+    .object({ palette: z.partialRecord(tone, z.string().min(1)), font: z.string().optional() })
+    .optional(),
+  assets: z.object({ icons: z.record(z.string(), customIcon).optional() }).optional(),
+});
+
+export type ValidationResult = { ok: true; project: Project } | { ok: false; issues: string[] };
+
+/** Check a parsed document. Issues name the path or the id that is wrong. */
+export function validateProject(value: unknown): ValidationResult {
+  const parsed = projectSchema.safeParse(value);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      issues: parsed.error.issues.map((issue) => `${issue.path.join('.') || 'project'}: ${issue.message}`),
+    };
+  }
+  // The schema mirrors `Project`; the cast only bridges zod's structural output type.
+  const project = parsed.data as Project;
+  const issues = referenceIssues(project);
+  if (issues.length === 0) {
+    try {
+      resolveTimeline(project);
+    } catch (error) {
+      issues.push(`timeline: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return issues.length === 0 ? { ok: true, project } : { ok: false, issues };
+}
+
+const ICON_REF = /^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*$/;
+const LEGACY_ICON = /^[a-z][a-z0-9-]*$/;
+
+function referenceIssues(project: Project): string[] {
+  const issues: string[] = [];
+  const { story } = project;
+  const elementIds = idSet(story.elements, 'element', issues);
+  const snapshotIds = idSet(story.snapshots, 'snapshot', issues);
+  const segmentIds = idSet(project.speech.segments, 'speech segment', issues);
+  idSet(story.transitions, 'transition', issues);
+  const scenes = story.sceneIds.map((sceneId) => {
+    const found = story.scenes[sceneId];
+    if (!found) issues.push(`sceneIds: unknown scene "${sceneId}"`);
+    else if (found.id !== sceneId) issues.push(`scenes.${sceneId}: id is "${found.id}"`);
+    return found;
+  });
+  idSet(scenes.flatMap((item) => item?.beats ?? []), 'beat', issues);
+  const customIcons = project.assets?.icons ?? {};
+
+  for (const item of story.elements) {
+    const content: SlotContent = item.content;
+    if (content.kind === 'connector') {
+      for (const end of [content.fromId, content.toId]) {
+        if (!elementIds.has(end)) issues.push(`element "${item.id}": connector end "${end}" is not an element`);
+      }
+    }
+    if ('icon' in content) iconIssue(item.id, content.icon, customIcons, issues);
+    if (item.focusSnapshotId && !snapshotIds.has(item.focusSnapshotId)) {
+      issues.push(`element "${item.id}": unknown focus snapshot "${item.focusSnapshotId}"`);
+    }
+  }
+  for (const still of story.snapshots) {
+    for (const key of Object.keys(still.states)) {
+      if (!elementIds.has(key)) issues.push(`snapshot "${still.id}": state for unknown element "${key}"`);
+    }
+    if (still.parentSnapshotId && !snapshotIds.has(still.parentSnapshotId)) {
+      issues.push(`snapshot "${still.id}": unknown parent "${still.parentSnapshotId}"`);
+    }
+  }
+  for (const item of scenes) {
+    for (const use of item?.beats ?? []) {
+      if (!snapshotIds.has(use.snapshotId)) issues.push(`beat "${use.id}": unknown snapshot "${use.snapshotId}"`);
+      if (!segmentIds.has(use.speechSegmentId)) {
+        issues.push(`beat "${use.id}": unknown speech segment "${use.speechSegmentId}"`);
+      }
+    }
+  }
+  for (const move of story.transitions) {
+    const stops = [move.fromSnapshotId, ...(move.via ?? []).map((via) => via.snapshotId), move.toSnapshotId];
+    for (const stop of stops) {
+      if (!snapshotIds.has(stop)) issues.push(`transition "${move.id}": unknown snapshot "${stop}"`);
+    }
+  }
+  return issues;
+}
+
+function iconIssue(elementId: string, icon: string, custom: Record<string, unknown>, issues: string[]): void {
+  if (ICON_REF.test(icon)) {
+    const [set, name] = icon.split(':');
+    if (set === 'custom' && name && !(name in custom)) {
+      issues.push(`element "${elementId}": custom icon "${name}" is not in assets.icons`);
+    }
+    return;
+  }
+  if (!LEGACY_ICON.test(icon)) issues.push(`element "${elementId}": icon "${icon}" is not "<set>:<name>"`);
+}
+
+function idSet(items: ReadonlyArray<{ id: string }>, label: string, issues: string[]): Set<string> {
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (seen.has(item.id)) issues.push(`${label} id "${item.id}" is repeated`);
+    seen.add(item.id);
+  }
+  return seen;
+}
