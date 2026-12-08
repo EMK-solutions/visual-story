@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest';
+import * as core from '../index';
+import { loadProject, migrateProject, parseProject, ProjectValidationError } from '../load';
+import { DEMO_FRAME, SCHEMA_VERSION, type Project } from '../types';
+import { validateProject } from '../validate';
+
+function project(overrides: Partial<Project['story']> = {}, extra: Partial<Project> = {}): Project {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    frame: DEMO_FRAME,
+    speech: {
+      segments: [
+        { id: 'seg-a', text: 'First.' },
+        { id: 'seg-b', text: 'Second.', durationSeconds: 2 },
+      ],
+    },
+    story: {
+      id: 'tiny',
+      elements: [
+        { id: 'dot', content: { kind: 'shape', shape: 'circle' }, tone: 'accent' },
+        { id: 'logo', content: { kind: 'icon', icon: 'lucide:users' } },
+      ],
+      snapshots: [
+        { id: 'a', title: 'A', states: { dot: { x: 0, y: 0, width: 10, height: 10, opacity: 1 } } },
+        { id: 'b', title: 'B', kind: 'interim', states: { dot: { x: 50, y: 0, width: 10, height: 10, opacity: 1 } } },
+      ],
+      sceneIds: ['s1'],
+      scenes: {
+        s1: {
+          id: 's1',
+          title: 'Only',
+          beats: [
+            { id: 'b1', snapshotId: 'a', speechSegmentId: 'seg-a' },
+            { id: 'b2', snapshotId: 'b', speechSegmentId: 'seg-b' },
+          ],
+        },
+      },
+      transitions: [{ id: 't1', fromSnapshotId: 'a', toSnapshotId: 'b', durationSeconds: 1 }],
+      ...overrides,
+    },
+    ...extra,
+  };
+}
+
+function issuesOf(value: unknown): string[] {
+  const result = validateProject(value);
+  return result.ok ? [] : result.issues;
+}
+
+describe('validateProject', () => {
+  it('accepts a small v2 project with a shape, a tone and a Lucide icon', () => {
+    expect(issuesOf(project())).toEqual([]);
+  });
+
+  it('accepts every demo fixture the package exports', () => {
+    const fixtures = Object.entries(core).filter(
+      ([name, value]) => typeof value === 'function' && /Story$/.test(name) && value.length === 0,
+    );
+    expect(fixtures.length).toBeGreaterThan(10);
+    for (const [name, create] of fixtures) {
+      const result = validateProject((create as () => Project)());
+      expect(result.ok ? [] : [name, ...result.issues]).toEqual([]);
+    }
+  });
+
+  it('names dangling references and repeated ids', () => {
+    const issues = issuesOf(
+      project({
+        elements: [
+          { id: 'dot', content: { kind: 'shape', shape: 'circle' } },
+          { id: 'dot', content: { kind: 'connector', fromId: 'dot', toId: 'ghost' } },
+        ],
+        scenes: { s1: { id: 's1', beats: [{ id: 'b1', snapshotId: 'nope', speechSegmentId: 'seg-x' }] } },
+      }),
+    );
+    expect(issues).toEqual(
+      expect.arrayContaining([
+        'element id "dot" is repeated',
+        'element "dot": connector end "ghost" is not an element',
+        'beat "b1": unknown snapshot "nope"',
+        'beat "b1": unknown speech segment "seg-x"',
+      ]),
+    );
+  });
+
+  it('requires a custom icon to be drawn in assets', () => {
+    const missing = project({
+      elements: [
+        { id: 'dot', content: { kind: 'shape', shape: 'circle' } },
+        { id: 'x', content: { kind: 'icon', icon: 'custom:slide-cut' } },
+      ],
+    });
+    expect(issuesOf(missing)).toEqual(['element "x": custom icon "slide-cut" is not in assets.icons']);
+    const drawn = { ...missing, assets: { icons: { 'slide-cut': { viewBox: '0 0 24 24', paths: ['M4 4h16'] } } } };
+    expect(issuesOf(drawn)).toEqual([]);
+  });
+
+  it('reports a missing move between two beats', () => {
+    expect(issuesOf(project({ transitions: [] }))).toEqual(['timeline: No transition from "a" to "b"']);
+  });
+
+  it('rejects an unknown tone and a negative duration', () => {
+    const bad = project({ elements: [{ id: 'dot', content: { kind: 'plate' }, tone: 'pink' as never }] });
+    bad.speech.segments[1] = { id: 'seg-b', text: '', durationSeconds: -1 };
+    const issues = issuesOf(bad);
+    expect(issues.some((issue) => issue.startsWith('story.elements.0.tone'))).toBe(true);
+    expect(issues.some((issue) => issue.startsWith('speech.segments.1.durationSeconds'))).toBe(true);
+  });
+});
+
+describe('loadProject', () => {
+  it('round-trips a v2 project', () => {
+    const value = project();
+    expect(loadProject(JSON.stringify(value))).toEqual(value);
+  });
+
+  it('throws every issue at once', () => {
+    expect(() => parseProject(project({ transitions: [] }))).toThrow(ProjectValidationError);
+  });
+
+  it('migrates v1 by lifting an interim beat onto its snapshot', () => {
+    const v1 = {
+      ...project(),
+      schemaVersion: 1,
+      story: {
+        ...project().story,
+        snapshots: project().story.snapshots.map(({ kind: _kind, ...rest }) => rest),
+        scenes: {
+          s1: {
+            id: 's1',
+            beats: [
+              { id: 'b1', snapshotId: 'a', speechSegmentId: 'seg-a' },
+              { id: 'b2', snapshotId: 'b', speechSegmentId: 'seg-b', kind: 'interim' },
+            ],
+          },
+        },
+      },
+    };
+    const loaded = parseProject(v1);
+    expect(loaded.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(loaded.story.snapshots.map((snapshot) => snapshot.kind ?? 'key')).toEqual(['key', 'interim']);
+    expect(JSON.stringify(loaded.story.scenes)).not.toContain('"kind"');
+  });
+
+  it('leaves a snapshot key when one of its beats was key', () => {
+    const v1 = {
+      schemaVersion: 1,
+      story: {
+        snapshots: [{ id: 'a' }],
+        scenes: { s: { beats: [{ snapshotId: 'a', kind: 'interim' }, { snapshotId: 'a' }] } },
+      },
+    };
+    const migrated = migrateProject(v1) as { story: { snapshots: Array<{ kind?: string }> } };
+    expect(migrated.story.snapshots[0]?.kind).toBeUndefined();
+  });
+});

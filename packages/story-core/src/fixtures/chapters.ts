@@ -215,6 +215,7 @@ export function chaptersProject(
     {
       id: beatSnapshotId(chapters[0]?.id ?? 'chapter-1'),
       title: chapters[0]?.title ?? 'Chapter',
+      kind: 'interim',
       layout: heroLayout(chapters, measured, 0),
       states: statesFor(chapters, measured, roles(chapters.length, 'hero', 0)),
     },
@@ -228,14 +229,13 @@ export function chaptersProject(
       durationSeconds: INTERIM_HOLD,
     },
   ];
-  const beats: Array<{ id: string; snapshotId: string; speechSegmentId: string; kind?: 'interim' }> = [
+  const beats: Array<{ id: string; snapshotId: string; speechSegmentId: string }> = [
     { id: 'beat-chapters-hidden', snapshotId: CHAPTER_SNAPSHOTS.hidden, speechSegmentId: 'seg-chapters-hidden' },
     { id: 'beat-chapters-full', snapshotId: CHAPTER_SNAPSHOTS.full, speechSegmentId: 'seg-chapters-full' },
     {
       id: `beat-${chapters[0]?.id ?? 'chapter-1'}`,
       snapshotId: beatSnapshotId(chapters[0]?.id ?? 'chapter-1'),
       speechSegmentId: speechId(chapters[0]?.id ?? 'chapter-1'),
-      kind: 'interim',
     },
   ];
   const transitions: Array<{ id: string; from: string; to: string; ease: 'arrive' | 'settle'; durationSeconds?: number }> = [

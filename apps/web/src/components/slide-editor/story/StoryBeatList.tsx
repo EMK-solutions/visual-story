@@ -191,7 +191,7 @@ function StoryBlock({
                 key={beat.beatId}
                 type="button"
                 data-testid="story-beat"
-                data-kind={beat.kind ?? 'key'}
+                data-kind={beat.kind}
                 data-active={selected}
                 onClick={() => {
                   if (active) onSelectBeat(beat.snapshotId);
@@ -219,7 +219,7 @@ function beatsOf(id: StoryDemoId) {
     let key = 0;
     return scene.beats.map((beat) => {
       const snapshot = project.story.snapshots.find((item) => item.id === beat.snapshotId);
-      const kind = beat.kind ?? 'key';
+      const kind = snapshot?.kind ?? 'key';
       if (kind === 'key') key += 1;
       return {
         beatId: beat.id,

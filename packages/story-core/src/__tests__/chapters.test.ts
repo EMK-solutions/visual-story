@@ -41,7 +41,9 @@ describe('chapters preset', () => {
       'Each step has a name',
       'Summary',
     ]);
-    const kinds = project.story.scenes[project.story.sceneIds[0] ?? '']?.beats.map((beat) => beat.kind ?? 'key');
+    const kinds = project.story.scenes[project.story.sceneIds[0] ?? '']?.beats.map(
+      (beat) => project.story.snapshots.find((snapshot) => snapshot.id === beat.snapshotId)?.kind ?? 'key',
+    );
     expect(kinds).toEqual(['key', 'key', 'interim', 'key', 'key', 'key']);
     expect(projectDuration(project)).toBeCloseTo(CHAPTERS_DURATION_SECONDS);
   });

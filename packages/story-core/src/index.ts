@@ -1,10 +1,11 @@
 export {
   SCHEMA_VERSION,
   DEMO_FRAME,
+  TONE_ROLES,
 } from './types';
 export type {
   Beat,
-  BeatKind,
+  CustomIcon,
   Element,
   ElementFit,
   ElementFrameState,
@@ -17,15 +18,20 @@ export type {
   LayoutTrack,
   HoldSegment,
   Project,
+  ProjectAssets,
   RestingTransform,
   Scene,
+  ShapeKind,
   Snapshot,
+  SnapshotKind,
   SlotContent,
   Speech,
   SpeechSegment,
   MenuChoice,
   Story,
   StoryMenu,
+  Theme,
+  ToneRole,
   Timeline,
   TimelineSegment,
   Transition,
@@ -51,7 +57,13 @@ export {
   requireFills,
 } from './preset';
 export type { PresetLine, PresetSlot, StoryPreset } from './preset';
-export { loadProject } from './load';
+export { loadProject, migrateProject, parseProject, ProjectValidationError } from './load';
+export { projectSchema, validateProject } from './validate';
+export type { ValidationResult } from './validate';
+export { DEFAULT_WORDS_PER_MINUTE, MIN_SPEECH_SECONDS, estimateSpeechSeconds, segmentSeconds } from './speech';
+export type { SpeechEstimateOptions } from './speech';
+export { nextStop, previousStop, stopTime, storylineOutline } from './outline';
+export type { OutlineBeat, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
 export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, speechAt, stateAt } from './timeline';
 export { blendedMenuOpacity, choiceForTrigger, choiceSnapshot, menuForSnapshot, menuOpacity, menuSwapMotion, sceneMenu } from './menu';
@@ -87,6 +99,7 @@ export {
   chaptersStory,
 } from './fixtures/chapters';
 export { POINT_SNAPSHOTS, pointsPreset, pointsStory } from './fixtures/points';
+export { beyondSlidesStory } from './fixtures/beyond-slides';
 export { columnZoomStory, rowGrowthStory } from './fixtures/sequence-demos';
 export {
   branchStory,

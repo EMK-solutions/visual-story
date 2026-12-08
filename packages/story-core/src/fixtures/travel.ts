@@ -53,7 +53,7 @@ interface StoryParts {
   elements: Element[];
   snapshots: Snapshot[];
   speech: { id: string; text: string; durationSeconds: number }[];
-  beats: { id: string; snapshotId: string; speechSegmentId: string; kind?: 'key' | 'interim' }[];
+  beats: { id: string; snapshotId: string; speechSegmentId: string }[];
   transitions: {
     id: string;
     fromSnapshotId: string;
@@ -367,7 +367,7 @@ function buildShrinkRailDetail(
     id: 'story-shrink-rail-next',
     elements: railElements(topics),
     snapshots: [
-      still(columnId, 'Topics column', railColumnBoard(topics), undefined, railColumnLayout(topics)),
+      { ...still(columnId, 'Topics column', railColumnBoard(topics), undefined, railColumnLayout(topics)), kind: 'interim' },
       still(openId(0), topics[0]?.label ?? 'Cost', railOpenBoard(topics, 0), undefined, railLayout(topics, 0)),
       still(openId(1), topics[1]?.label ?? 'Time', railOpenBoard(topics, 1), undefined, railLayout(topics, 1)),
       still(openId(2), topics[2]?.label ?? 'Risk', railOpenBoard(topics, 2), undefined, railLayout(topics, 2)),
@@ -383,7 +383,6 @@ function buildShrinkRailDetail(
         id: 'beat-rail-next-column',
         snapshotId: columnId,
         speechSegmentId: 'seg-rail-next-column',
-        kind: 'interim',
       },
       { id: 'beat-rail-next-1', snapshotId: openId(0), speechSegmentId: 'seg-rail-next-1' },
       { id: 'beat-rail-next-2', snapshotId: openId(1), speechSegmentId: 'seg-rail-next-2' },

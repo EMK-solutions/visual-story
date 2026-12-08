@@ -110,7 +110,9 @@ describe('travel stories', () => {
     expect(brief.states['topic-2-detail']?.opacity).toBe(0);
     expect(detail.story.menu?.snapshotId).not.toBe(SHRINK_RAIL_SNAPSHOTS.detail);
     const scene = detail.story.scenes[detail.story.sceneIds[0] ?? ''];
-    expect(scene?.beats.map((beat) => beat.kind ?? 'key')).toEqual(['interim', 'key', 'key', 'key']);
+    expect(
+      scene?.beats.map((beat) => detail.story.snapshots.find((snapshot) => snapshot.id === beat.snapshotId)?.kind ?? 'key'),
+    ).toEqual(['interim', 'key', 'key', 'key']);
     const column = detail.story.snapshots.find((snapshot) => snapshot.id === SHRINK_RAIL_SNAPSHOTS.column);
     const costCard = brief.states['topic-1-card'];
     const columnCost = column?.states['topic-1-card'];

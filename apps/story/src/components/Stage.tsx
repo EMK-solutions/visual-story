@@ -9,15 +9,16 @@ import {
   placeElement,
   cameraView,
   stateAt,
+  type Element,
   type ElementState,
   type Project,
   type StoryMenu,
   type TransitionEase,
 } from '@visual-flow/story-core';
+import { CustomIconsProvider } from './IconGlyph';
 import { SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-
-const PALETTE = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#0f766e', '#be123c'];
+import { elementColor, isLightColor } from './theme';
 
 interface StageProps {
   project: Project;
@@ -72,6 +73,7 @@ export function Stage({
   }, [project.frame.designWidth]);
 
   return (
+    <CustomIconsProvider icons={project.assets?.icons}>
     <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined}>
       <div className="stage-canvas" style={{ transform: `scale(${scale})` }}>
         <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
@@ -83,6 +85,8 @@ export function Stage({
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
           const bare = kind === 'icon' || kind === 'text' || kind === 'copy';
+          const color = elementColor(project, element, index);
+          const shape = shapeLook(element, color);
           const lane = kind === 'lane';
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
@@ -121,9 +125,9 @@ export function Stage({
                 transform: placed.transform,
                 transformOrigin: 'center center',
                 zIndex: stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
-                background: lane ? 'rgba(148, 163, 184, 0.16)' : bare ? 'transparent' : '#f8fafc',
-                borderRadius: bare ? 0 : 28,
-                boxShadow: lane || bare ? 'none' : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
+                background: shape ? shape.background : lane ? 'rgba(148, 163, 184, 0.16)' : bare ? 'transparent' : '#f8fafc',
+                borderRadius: shape ? shape.radius : bare ? 0 : 28,
+                boxShadow: shape ? shape.shadow : lane || bare ? 'none' : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -132,13 +136,26 @@ export function Stage({
                 gap: 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
-                fontSize: kind === 'text' ? (element.fit === 'reflow' ? box.height : rest.height) * 0.52 : undefined,
+                fontSize:
+                  kind === 'text'
+                    ? (element.fit === 'reflow' ? box.height : rest.height) * 0.52
+                    : kind === 'shape'
+                      ? Math.min(rest.height * 0.36, 56)
+                      : undefined,
               }}
             >
               <SlotFace
                 content={element.content}
-                accent={accentFor(element.id, index)}
-                tone={kind === 'text' && element.content.kind === 'text' && element.content.tone !== 'dark' ? 'light' : 'dark'}
+                accent={color}
+                tone={
+                  shape
+                    ? isLightColor(color)
+                      ? 'light'
+                      : 'dark'
+                    : kind === 'text' && element.content.kind === 'text' && element.content.tone !== 'dark'
+                      ? 'light'
+                      : 'dark'
+                }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
               />
             </article>
@@ -147,6 +164,7 @@ export function Stage({
         </div>
       </div>
     </div>
+    </CustomIconsProvider>
   );
 }
 
@@ -176,6 +194,8 @@ function stack(kind: string, width: number): number {
   const rank =
     kind === 'lane'
       ? 0
+      : kind === 'shape'
+        ? 1
       : kind === 'icon' || kind === 'text'
         ? 4
         : kind === 'icon-label'
@@ -183,15 +203,24 @@ function stack(kind: string, width: number): number {
           : kind === 'copy' || kind === 'chapter' || kind === 'detail'
             ? 2
             : 1;
-  // A wide plate is the backdrop. A smaller plate, such as a card, sits on top of it.
-  const within = kind === 'plate' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
+  // A wide plate or shape is the backdrop. A smaller one, such as a card or a bar, sits on top of it.
+  const within = kind === 'plate' || kind === 'shape' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
   return rank * 10000 + within;
 }
 
-function accentFor(id: string, index: number): string {
-  const match = /(?:chapter|topic)-(\d+)/.exec(id);
-  const paletteIndex = match ? Number(match[1]) - 1 : index;
-  return PALETTE[paletteIndex % PALETTE.length] ?? '#334155';
+const SHAPE_RADIUS = { rect: 10, rounded: 28, circle: '50%', pill: 9999, line: 9999 } as const;
+
+/** Fill, corners and shadow for a `shape` element. Null for every other kind. */
+function shapeLook(element: Element, color: string): { background: string; radius: number | string; shadow: string } | null {
+  if (element.content.kind !== 'shape') return null;
+  const { shape } = element.content;
+  const shadow =
+    shape === 'circle'
+      ? `0 0 48px ${color}99, 0 0 12px ${color}`
+      : shape === 'line' || shape === 'pill'
+        ? 'none'
+        : '0 18px 50px rgba(0, 0, 0, 0.28)';
+  return { background: color, radius: SHAPE_RADIUS[shape], shadow };
 }
 
 function restingBoxes(project: Project): Record<string, ElementState> {

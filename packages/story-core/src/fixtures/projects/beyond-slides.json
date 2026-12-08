@@ -1,0 +1,1751 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "theme": {
+    "palette": {
+      "primary": "#3b82f6",
+      "accent": "#fbbf24",
+      "neutral": "#64748b",
+      "surface": "#f1f5f9",
+      "ink": "#0f172a",
+      "positive": "#10b981",
+      "warning": "#f97316",
+      "negative": "#f43f5e"
+    }
+  },
+  "assets": {
+    "icons": {
+      "slide-cut": {
+        "viewBox": "0 0 24 24",
+        "paths": [
+          "M7 3h12a2 2 0 0 1 2 2v9",
+          "M3 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+          "M2 22L22 2"
+        ]
+      }
+    }
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "say-deck",
+        "text": "Slides chop a story into separate pages."
+      },
+      {
+        "id": "say-cut",
+        "text": "Click. A new page.",
+        "durationSeconds": 1.0
+      },
+      {
+        "id": "say-jump",
+        "text": "Click. Things jump and vanish.",
+        "durationSeconds": 1.0
+      },
+      {
+        "id": "say-free",
+        "text": "VisualStory drops the page. The idea stays on stage."
+      },
+      {
+        "id": "say-row",
+        "text": "The same idea grows into a diagram, and the links keep flowing."
+      },
+      {
+        "id": "say-cycle",
+        "text": "No new slide. The same elements reshape into a cycle."
+      },
+      {
+        "id": "say-inside",
+        "text": "Zoom into one part for the detail, right where it lives."
+      },
+      {
+        "id": "say-back",
+        "text": "Then step back. The context never left."
+      },
+      {
+        "id": "say-pipeline",
+        "text": "You write the message. An agent turns it into a story config, and the engine plays it."
+      },
+      {
+        "id": "say-journey",
+        "text": "One canvas, one continuous story, from first idea to final picture."
+      }
+    ]
+  },
+  "story": {
+    "id": "beyond-slides",
+    "elements": [
+      {
+        "id": "idea",
+        "content": {
+          "kind": "shape",
+          "shape": "circle"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "slide",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "surface"
+      },
+      {
+        "id": "slide-title",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "bullet-1",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "bullet-2",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "bullet-3",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "slide-bar-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "slide-bar-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "slide-bar-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "deck-badge",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:slide-cut"
+        },
+        "tone": "negative"
+      },
+      {
+        "id": "people",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "chart",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:chart-column"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "goal",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:flag"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "link-idea-people",
+        "content": {
+          "kind": "connector",
+          "fromId": "idea",
+          "toId": "people",
+          "flow": "forward"
+        }
+      },
+      {
+        "id": "link-people-chart",
+        "content": {
+          "kind": "connector",
+          "fromId": "people",
+          "toId": "chart",
+          "flow": "forward"
+        }
+      },
+      {
+        "id": "link-chart-goal",
+        "content": {
+          "kind": "connector",
+          "fromId": "chart",
+          "toId": "goal",
+          "flow": "forward"
+        }
+      },
+      {
+        "id": "link-goal-people",
+        "content": {
+          "kind": "connector",
+          "fromId": "goal",
+          "toId": "people",
+          "flow": "forward"
+        }
+      },
+      {
+        "id": "chart-panel",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "surface"
+      },
+      {
+        "id": "detail-bar-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "detail-bar-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "detail-bar-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "detail-bar-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "detail-trend",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:trending-up"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "script",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-text"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "agent",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:sparkles"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "config",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:braces"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "motion",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:play"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "link-script-agent",
+        "content": {
+          "kind": "connector",
+          "fromId": "script",
+          "toId": "agent",
+          "flow": "forward"
+        }
+      },
+      {
+        "id": "link-agent-config",
+        "content": {
+          "kind": "connector",
+          "fromId": "agent",
+          "toId": "config",
+          "flow": "forward"
+        }
+      },
+      {
+        "id": "link-config-motion",
+        "content": {
+          "kind": "connector",
+          "fromId": "config",
+          "toId": "motion",
+          "flow": "forward"
+        }
+      },
+      {
+        "id": "route",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 960,
+              "y": 540
+            },
+            {
+              "x": 3260,
+              "y": 1840
+            },
+            {
+              "x": 5560,
+              "y": 540
+            }
+          ]
+        }
+      },
+      {
+        "id": "label-slides",
+        "content": {
+          "kind": "text",
+          "text": "1 · Slides cut"
+        }
+      },
+      {
+        "id": "label-diagram",
+        "content": {
+          "kind": "text",
+          "text": "2–3 · Persist, then zoom in"
+        }
+      },
+      {
+        "id": "label-motion",
+        "content": {
+          "kind": "text",
+          "text": "4 · Message → motion"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "deck",
+        "title": "A deck of slides",
+        "kind": "key",
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "states": {
+          "slide": {
+            "x": 360,
+            "y": 160,
+            "width": 1200,
+            "height": 675,
+            "opacity": 1.0
+          },
+          "slide-title": {
+            "x": 440,
+            "y": 220,
+            "width": 560,
+            "height": 44,
+            "opacity": 1.0
+          },
+          "bullet-1": {
+            "x": 520,
+            "y": 340,
+            "width": 600,
+            "height": 28,
+            "opacity": 1.0
+          },
+          "bullet-2": {
+            "x": 520,
+            "y": 420,
+            "width": 520,
+            "height": 28,
+            "opacity": 1.0
+          },
+          "bullet-3": {
+            "x": 520,
+            "y": 500,
+            "width": 440,
+            "height": 28,
+            "opacity": 1.0
+          },
+          "idea": {
+            "x": 460.0,
+            "y": 334.0,
+            "width": 40,
+            "height": 40,
+            "opacity": 1.0
+          },
+          "deck-badge": {
+            "x": 1440,
+            "y": 700,
+            "width": 90,
+            "height": 90,
+            "opacity": 1.0
+          },
+          "slide-bar-1": {
+            "x": 560,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          },
+          "slide-bar-2": {
+            "x": 740,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          },
+          "slide-bar-3": {
+            "x": 920,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          }
+        }
+      },
+      {
+        "id": "deck-cut",
+        "title": "Click: a new page",
+        "kind": "interim",
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "states": {
+          "slide": {
+            "x": 360,
+            "y": 160,
+            "width": 1200,
+            "height": 675,
+            "opacity": 1.0
+          },
+          "slide-title": {
+            "x": 440,
+            "y": 220,
+            "width": 560,
+            "height": 44,
+            "opacity": 1.0
+          },
+          "bullet-1": {
+            "x": 520,
+            "y": 340,
+            "width": 600,
+            "height": 28,
+            "opacity": 0
+          },
+          "bullet-2": {
+            "x": 520,
+            "y": 420,
+            "width": 520,
+            "height": 28,
+            "opacity": 0
+          },
+          "bullet-3": {
+            "x": 520,
+            "y": 500,
+            "width": 440,
+            "height": 28,
+            "opacity": 0
+          },
+          "idea": {
+            "x": 460.0,
+            "y": 334.0,
+            "width": 40,
+            "height": 40,
+            "opacity": 0
+          },
+          "deck-badge": {
+            "x": 1440,
+            "y": 700,
+            "width": 90,
+            "height": 90,
+            "opacity": 1.0
+          },
+          "slide-bar-1": {
+            "x": 560,
+            "y": 580,
+            "width": 120,
+            "height": 180,
+            "opacity": 1
+          },
+          "slide-bar-2": {
+            "x": 740,
+            "y": 500,
+            "width": 120,
+            "height": 260,
+            "opacity": 1
+          },
+          "slide-bar-3": {
+            "x": 920,
+            "y": 420,
+            "width": 120,
+            "height": 340,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "deck-jump",
+        "title": "Click: the idea jumps",
+        "kind": "interim",
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "states": {
+          "slide": {
+            "x": 360,
+            "y": 160,
+            "width": 1200,
+            "height": 675,
+            "opacity": 1.0
+          },
+          "slide-title": {
+            "x": 440,
+            "y": 220,
+            "width": 380,
+            "height": 44,
+            "opacity": 1.0
+          },
+          "bullet-1": {
+            "x": 880,
+            "y": 520,
+            "width": 560,
+            "height": 28,
+            "opacity": 1.0
+          },
+          "bullet-2": {
+            "x": 880,
+            "y": 600,
+            "width": 480,
+            "height": 28,
+            "opacity": 1.0
+          },
+          "bullet-3": {
+            "x": 880,
+            "y": 680,
+            "width": 380,
+            "height": 28,
+            "opacity": 1.0
+          },
+          "idea": {
+            "x": 800.0,
+            "y": 514.0,
+            "width": 40,
+            "height": 40,
+            "opacity": 1.0
+          },
+          "deck-badge": {
+            "x": 1440,
+            "y": 700,
+            "width": 90,
+            "height": 90,
+            "opacity": 1.0
+          },
+          "slide-bar-1": {
+            "x": 560,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          },
+          "slide-bar-2": {
+            "x": 740,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          },
+          "slide-bar-3": {
+            "x": 920,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          }
+        }
+      },
+      {
+        "id": "idea-free",
+        "title": "The page dissolves",
+        "kind": "key",
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "states": {
+          "slide": {
+            "x": 260,
+            "y": 104,
+            "width": 1400,
+            "height": 788,
+            "opacity": 0
+          },
+          "slide-title": {
+            "x": 440,
+            "y": 220,
+            "width": 560,
+            "height": 44,
+            "opacity": 0
+          },
+          "bullet-1": {
+            "x": 520,
+            "y": 340,
+            "width": 600,
+            "height": 28,
+            "opacity": 0
+          },
+          "bullet-2": {
+            "x": 520,
+            "y": 420,
+            "width": 520,
+            "height": 28,
+            "opacity": 0
+          },
+          "bullet-3": {
+            "x": 520,
+            "y": 500,
+            "width": 440,
+            "height": 28,
+            "opacity": 0
+          },
+          "slide-bar-1": {
+            "x": 560,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          },
+          "slide-bar-2": {
+            "x": 740,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          },
+          "slide-bar-3": {
+            "x": 920,
+            "y": 760,
+            "width": 120,
+            "height": 0,
+            "opacity": 0
+          },
+          "deck-badge": {
+            "x": 1440,
+            "y": 700,
+            "width": 90,
+            "height": 90,
+            "opacity": 0
+          },
+          "idea": {
+            "x": 920.0,
+            "y": 500.0,
+            "width": 80,
+            "height": 80,
+            "opacity": 1.0
+          },
+          "people": {
+            "x": 2975.0,
+            "y": 2615.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "chart": {
+            "x": 3375.0,
+            "y": 2675.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "goal": {
+            "x": 3775.0,
+            "y": 2615.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "link-idea-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-people-chart": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-chart-goal": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-goal-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          }
+        }
+      },
+      {
+        "id": "flow-row",
+        "title": "The idea connects",
+        "kind": "key",
+        "camera": {
+          "x": 2300,
+          "y": 1300,
+          "width": 1920,
+          "height": 1080
+        },
+        "states": {
+          "idea": {
+            "x": 2605.0,
+            "y": 1785.0,
+            "width": 110,
+            "height": 110,
+            "opacity": 1.0
+          },
+          "people": {
+            "x": 2975.0,
+            "y": 1755.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "chart": {
+            "x": 3375.0,
+            "y": 1755.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "goal": {
+            "x": 3775.0,
+            "y": 1755.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "link-idea-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-people-chart": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-chart-goal": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-goal-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          }
+        }
+      },
+      {
+        "id": "cycle",
+        "title": "Same elements, new shape",
+        "kind": "key",
+        "camera": {
+          "x": 2300,
+          "y": 1300,
+          "width": 1920,
+          "height": 1080
+        },
+        "states": {
+          "idea": {
+            "x": 3210.0,
+            "y": 1830.0,
+            "width": 100,
+            "height": 100,
+            "opacity": 1.0
+          },
+          "people": {
+            "x": 3175.0,
+            "y": 1515.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "chart": {
+            "x": 3435.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "goal": {
+            "x": 2915.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "link-idea-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-people-chart": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-chart-goal": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-goal-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "chart-panel": {
+            "x": 3435.0,
+            "y": 1992.4,
+            "width": 170,
+            "height": 95.2,
+            "opacity": 0
+          },
+          "detail-bar-1": {
+            "x": 3290,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-2": {
+            "x": 3380,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-3": {
+            "x": 3470,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-4": {
+            "x": 3560,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-trend": {
+            "x": 3670.0,
+            "y": 1915.0,
+            "width": 80,
+            "height": 80,
+            "opacity": 0
+          },
+          "script": {
+            "x": 4875.0,
+            "y": -45.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "agent": {
+            "x": 5275.0,
+            "y": -45.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "config": {
+            "x": 5675.0,
+            "y": -45.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "motion": {
+            "x": 6075.0,
+            "y": -45.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "link-script-agent": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-agent-config": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-config-motion": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          }
+        }
+      },
+      {
+        "id": "inside-chart",
+        "title": "Inside the chart",
+        "kind": "key",
+        "parentSnapshotId": "cycle",
+        "camera": {
+          "x": 3200,
+          "y": 1860,
+          "width": 640,
+          "height": 360
+        },
+        "states": {
+          "idea": {
+            "x": 3238.0,
+            "y": 1858.0,
+            "width": 44,
+            "height": 44,
+            "opacity": 1.0
+          },
+          "people": {
+            "x": 3175.0,
+            "y": 1515.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "chart": {
+            "x": 3435.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 0
+          },
+          "goal": {
+            "x": 2915.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "link-idea-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-people-chart": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-chart-goal": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-goal-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "chart-panel": {
+            "x": 3240.0,
+            "y": 1882.5,
+            "width": 560,
+            "height": 315,
+            "opacity": 1.0
+          },
+          "detail-bar-1": {
+            "x": 3290,
+            "y": 2080,
+            "width": 60,
+            "height": 70,
+            "opacity": 1.0
+          },
+          "detail-bar-2": {
+            "x": 3380,
+            "y": 2040,
+            "width": 60,
+            "height": 110,
+            "opacity": 1.0
+          },
+          "detail-bar-3": {
+            "x": 3470,
+            "y": 2000,
+            "width": 60,
+            "height": 150,
+            "opacity": 1.0
+          },
+          "detail-bar-4": {
+            "x": 3560,
+            "y": 1950,
+            "width": 60,
+            "height": 200,
+            "opacity": 1.0
+          },
+          "detail-trend": {
+            "x": 3670.0,
+            "y": 1915.0,
+            "width": 80,
+            "height": 80,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "pipeline",
+        "title": "Message in, motion out",
+        "kind": "key",
+        "camera": {
+          "x": 4600,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "states": {
+          "people": {
+            "x": 3175.0,
+            "y": 1515.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "chart": {
+            "x": 3435.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "goal": {
+            "x": 2915.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "link-idea-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-people-chart": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-chart-goal": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-goal-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "chart-panel": {
+            "x": 3435.0,
+            "y": 1992.4,
+            "width": 170,
+            "height": 95.2,
+            "opacity": 0
+          },
+          "detail-bar-1": {
+            "x": 3290,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-2": {
+            "x": 3380,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-3": {
+            "x": 3470,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-4": {
+            "x": 3560,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-trend": {
+            "x": 3670.0,
+            "y": 1915.0,
+            "width": 80,
+            "height": 80,
+            "opacity": 0
+          },
+          "script": {
+            "x": 4875.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "agent": {
+            "x": 5275.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "config": {
+            "x": 5675.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "motion": {
+            "x": 6075.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "link-script-agent": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-agent-config": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-config-motion": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "idea": {
+            "x": 4732.0,
+            "y": 512.0,
+            "width": 56,
+            "height": 56,
+            "opacity": 1.0
+          },
+          "route": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0.6,
+            "draw": 0
+          },
+          "slide": {
+            "x": 360,
+            "y": 160,
+            "width": 1200,
+            "height": 675,
+            "opacity": 0
+          },
+          "slide-title": {
+            "x": 440,
+            "y": 220,
+            "width": 560,
+            "height": 44,
+            "opacity": 0
+          },
+          "bullet-1": {
+            "x": 520,
+            "y": 340,
+            "width": 600,
+            "height": 28,
+            "opacity": 0
+          },
+          "bullet-2": {
+            "x": 520,
+            "y": 420,
+            "width": 520,
+            "height": 28,
+            "opacity": 0
+          },
+          "bullet-3": {
+            "x": 520,
+            "y": 500,
+            "width": 440,
+            "height": 28,
+            "opacity": 0
+          },
+          "deck-badge": {
+            "x": 1440,
+            "y": 700,
+            "width": 90,
+            "height": 90,
+            "opacity": 0
+          },
+          "label-slides": {
+            "x": 160,
+            "y": 900,
+            "width": 1600,
+            "height": 220,
+            "opacity": 0
+          },
+          "label-diagram": {
+            "x": 2300,
+            "y": 2260,
+            "width": 1920,
+            "height": 220,
+            "opacity": 0
+          },
+          "label-motion": {
+            "x": 4560,
+            "y": 740,
+            "width": 1900,
+            "height": 220,
+            "opacity": 0
+          }
+        }
+      },
+      {
+        "id": "journey",
+        "title": "The whole journey",
+        "kind": "key",
+        "camera": {
+          "x": -190,
+          "y": -760,
+          "width": 6900,
+          "height": 3881.25
+        },
+        "states": {
+          "people": {
+            "x": 3175.0,
+            "y": 1515.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "chart": {
+            "x": 3435.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "goal": {
+            "x": 2915.0,
+            "y": 1955.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1.0
+          },
+          "link-idea-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 0
+          },
+          "link-people-chart": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-chart-goal": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-goal-people": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "chart-panel": {
+            "x": 3435.0,
+            "y": 1992.4,
+            "width": 170,
+            "height": 95.2,
+            "opacity": 0
+          },
+          "detail-bar-1": {
+            "x": 3290,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-2": {
+            "x": 3380,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-3": {
+            "x": 3470,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-bar-4": {
+            "x": 3560,
+            "y": 2150,
+            "width": 60,
+            "height": 0,
+            "opacity": 0
+          },
+          "detail-trend": {
+            "x": 3670.0,
+            "y": 1915.0,
+            "width": 80,
+            "height": 80,
+            "opacity": 0
+          },
+          "script": {
+            "x": 4875.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "agent": {
+            "x": 5275.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "config": {
+            "x": 5675.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "motion": {
+            "x": 6075.0,
+            "y": 455.0,
+            "width": 170,
+            "height": 170,
+            "opacity": 1
+          },
+          "link-script-agent": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-agent-config": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "link-config-motion": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1.0,
+            "draw": 1
+          },
+          "idea": {
+            "x": 6345.0,
+            "y": 485.0,
+            "width": 110,
+            "height": 110,
+            "opacity": 1.0
+          },
+          "slide": {
+            "x": 360,
+            "y": 160,
+            "width": 1200,
+            "height": 675,
+            "opacity": 0.35
+          },
+          "slide-title": {
+            "x": 440,
+            "y": 220,
+            "width": 560,
+            "height": 44,
+            "opacity": 0.35
+          },
+          "bullet-1": {
+            "x": 520,
+            "y": 340,
+            "width": 600,
+            "height": 28,
+            "opacity": 0.35
+          },
+          "bullet-2": {
+            "x": 520,
+            "y": 420,
+            "width": 520,
+            "height": 28,
+            "opacity": 0.35
+          },
+          "bullet-3": {
+            "x": 520,
+            "y": 500,
+            "width": 440,
+            "height": 28,
+            "opacity": 0.35
+          },
+          "deck-badge": {
+            "x": 1440,
+            "y": 700,
+            "width": 90,
+            "height": 90,
+            "opacity": 1.0
+          },
+          "route": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 0.6,
+            "draw": 1
+          },
+          "label-slides": {
+            "x": 160,
+            "y": 900,
+            "width": 1600,
+            "height": 220,
+            "opacity": 1.0
+          },
+          "label-diagram": {
+            "x": 2300,
+            "y": 2260,
+            "width": 1920,
+            "height": 220,
+            "opacity": 1.0
+          },
+          "label-motion": {
+            "x": 4560,
+            "y": 740,
+            "width": 1900,
+            "height": 220,
+            "opacity": 1.0
+          }
+        }
+      }
+    ],
+    "sceneIds": [
+      "scene-slides",
+      "scene-persist",
+      "scene-depth",
+      "scene-motion"
+    ],
+    "scenes": {
+      "scene-slides": {
+        "id": "scene-slides",
+        "title": "Slides cut",
+        "beats": [
+          {
+            "id": "beat-deck",
+            "snapshotId": "deck",
+            "speechSegmentId": "say-deck"
+          },
+          {
+            "id": "beat-cut",
+            "snapshotId": "deck-cut",
+            "speechSegmentId": "say-cut"
+          },
+          {
+            "id": "beat-jump",
+            "snapshotId": "deck-jump",
+            "speechSegmentId": "say-jump"
+          },
+          {
+            "id": "beat-free",
+            "snapshotId": "idea-free",
+            "speechSegmentId": "say-free"
+          }
+        ]
+      },
+      "scene-persist": {
+        "id": "scene-persist",
+        "title": "Elements persist",
+        "beats": [
+          {
+            "id": "beat-row",
+            "snapshotId": "flow-row",
+            "speechSegmentId": "say-row"
+          },
+          {
+            "id": "beat-cycle",
+            "snapshotId": "cycle",
+            "speechSegmentId": "say-cycle"
+          }
+        ]
+      },
+      "scene-depth": {
+        "id": "scene-depth",
+        "title": "Zoom for depth",
+        "beats": [
+          {
+            "id": "beat-cycle-join",
+            "snapshotId": "cycle",
+            "speechSegmentId": "say-cycle"
+          },
+          {
+            "id": "beat-inside",
+            "snapshotId": "inside-chart",
+            "speechSegmentId": "say-inside"
+          },
+          {
+            "id": "beat-back",
+            "snapshotId": "cycle",
+            "speechSegmentId": "say-back"
+          }
+        ]
+      },
+      "scene-motion": {
+        "id": "scene-motion",
+        "title": "Message → motion",
+        "beats": [
+          {
+            "id": "beat-pipeline",
+            "snapshotId": "pipeline",
+            "speechSegmentId": "say-pipeline"
+          },
+          {
+            "id": "beat-journey",
+            "snapshotId": "journey",
+            "speechSegmentId": "say-journey"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "cut-1",
+        "fromSnapshotId": "deck",
+        "toSnapshotId": "deck-cut",
+        "durationSeconds": 0.12,
+        "ease": "linear",
+        "path": "straight"
+      },
+      {
+        "id": "cut-2",
+        "fromSnapshotId": "deck-cut",
+        "toSnapshotId": "deck-jump",
+        "durationSeconds": 0.12,
+        "ease": "linear",
+        "path": "straight"
+      },
+      {
+        "id": "dissolve",
+        "fromSnapshotId": "deck-jump",
+        "toSnapshotId": "idea-free",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "travel-to-diagram",
+        "fromSnapshotId": "idea-free",
+        "toSnapshotId": "flow-row",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "arc"
+      },
+      {
+        "id": "reshape",
+        "fromSnapshotId": "flow-row",
+        "toSnapshotId": "cycle",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "arc"
+      },
+      {
+        "id": "dive",
+        "fromSnapshotId": "cycle",
+        "toSnapshotId": "inside-chart",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "surface",
+        "fromSnapshotId": "inside-chart",
+        "toSnapshotId": "cycle",
+        "durationSeconds": 1.0,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "travel-to-motion",
+        "fromSnapshotId": "cycle",
+        "toSnapshotId": "pipeline",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "arc"
+      },
+      {
+        "id": "zoom-out",
+        "fromSnapshotId": "pipeline",
+        "toSnapshotId": "journey",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  }
+}

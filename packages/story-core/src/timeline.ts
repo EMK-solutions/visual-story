@@ -1,6 +1,7 @@
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
 import { interpolateElementState } from './interpolate';
+import { segmentSeconds } from './speech';
 import { flowPhase } from './stroke';
 import type {
   Camera,
@@ -453,10 +454,11 @@ function requireTransition(story: Story, fromSnapshotId: string, toSnapshotId: s
 function speechDuration(speech: Speech, segmentId: string): number {
   const segment = findSpeech(speech, segmentId);
   if (!segment) throw new Error(`Unknown speech segment "${segmentId}"`);
-  if (!Number.isFinite(segment.durationSeconds) || segment.durationSeconds < 0) {
+  const seconds = segmentSeconds(segment);
+  if (!Number.isFinite(seconds) || seconds < 0) {
     throw new Error(`Speech segment "${segmentId}" has an invalid duration`);
   }
-  return segment.durationSeconds;
+  return seconds;
 }
 
 function findSpeech(speech: Speech, segmentId: string): SpeechSegment | null {
