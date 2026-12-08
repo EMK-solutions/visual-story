@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { STORY_DEMOS, STORY_GROUPS, storyDemo, storyGroup, type StoryDemoId, type StoryGroup } from './story-demos';
 import { storyListConfig } from './story-list-config';
 
@@ -19,13 +19,16 @@ export function StoryBeatList({ activeStoryId, activeSnapshotId, onOpenStory, on
     return group ? [group.id] : [];
   });
 
-  useEffect(() => {
-    if (!activeStoryId || storyListConfig.accordion) return;
-    setExpanded((current) => (current.includes(activeStoryId) ? current : [...current, activeStoryId]));
-    const group = storyGroup(activeStoryId);
-    if (!group) return;
-    setOpenGroups((current) => (current.includes(group.id) ? current : [...current, group.id]));
-  }, [activeStoryId]);
+  // Open the active story's section when it changes (adjusting state during render).
+  const [prevActiveStoryId, setPrevActiveStoryId] = useState(activeStoryId);
+  if (prevActiveStoryId !== activeStoryId) {
+    setPrevActiveStoryId(activeStoryId);
+    if (activeStoryId && !storyListConfig.accordion) {
+      setExpanded((current) => (current.includes(activeStoryId) ? current : [...current, activeStoryId]));
+      const group = storyGroup(activeStoryId);
+      if (group) setOpenGroups((current) => (current.includes(group.id) ? current : [...current, group.id]));
+    }
+  }
 
   function onHeader(id: StoryDemoId) {
     if (storyListConfig.accordion) {

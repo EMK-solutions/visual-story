@@ -17,7 +17,7 @@
 
 'use client';
 
-import { type CSSProperties, type ReactNode, useRef, useCallback } from 'react';
+import { type CSSProperties, type ReactNode, useRef, useCallback, useLayoutEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import type {
   SlideItem,
@@ -768,7 +768,19 @@ export function ItemRenderer({
   // Find expanded card and its metadata
   const expandedCard = expandedCardId ? findCardById(items, expandedCardId) : null;
   const expandedMeta = expandedCard ? extractCardMeta(expandedCard) : null;
-  const originRect = expandedCardId ? getOriginRect(expandedCardId) : undefined;
+  // Measure the card's rect after layout (refs can't be read during render).
+  // The popup waits for this measurement so it can grow from the card on mount.
+  const [measuredOrigin, setMeasuredOrigin] = useState<{
+    cardId: string;
+    rect: PopupOriginRect | undefined;
+  } | null>(null);
+  useLayoutEffect(() => {
+    if (!expandedCardId) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- measuring the DOM before paint is the intended useLayoutEffect + setState pattern
+    setMeasuredOrigin({ cardId: expandedCardId, rect: getOriginRect(expandedCardId) });
+  }, [expandedCardId, getOriginRect]);
+  const originMeasured = measuredOrigin !== null && measuredOrigin.cardId === expandedCardId;
+  const originRect = originMeasured ? measuredOrigin.rect : undefined;
 
   // Render detail items as simple content inside the popup
   const renderDetailItems = (card: CardItem) => {
@@ -805,7 +817,7 @@ export function ItemRenderer({
       ))}
 
       {/* Detail popup overlay for expanded cards */}
-      {expandedCard && expandedMeta && (
+      {expandedCard && expandedMeta && originMeasured && (
         <DetailPopup
           open={true}
           icon={expandedMeta.icon}

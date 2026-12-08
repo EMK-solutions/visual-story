@@ -54,11 +54,10 @@ export function BottomPanel({
   const [mode, setMode] = useState<BottomPanelMode>('steps');
 
   // When scenes are turned off or no scene is available, fall back to script
-  useEffect(() => {
-    if (mode === 'steps' && (!showScenes || !currentScene)) {
-      setMode('script');
-    }
-  }, [showScenes, currentScene, mode]);
+  // (adjusting state during render; converges after one extra render)
+  if (mode === 'steps' && (!showScenes || !currentScene)) {
+    setMode('script');
+  }
 
   const stepsAvailable = showScenes && !!currentScene;
 

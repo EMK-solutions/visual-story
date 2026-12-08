@@ -426,7 +426,7 @@ describe('usePresentationStore - undo/redo integration', () => {
     ];
     initStore([slideWithItem]);
 
-    usePresentationStore.getState().updateItem('item-slide', 'text-1', { content: 'Modified' } as any);
+    usePresentationStore.getState().updateItem('item-slide', 'text-1', { content: 'Modified' });
     const updated = usePresentationStore.getState().slides[0].items[0];
     expect(updated.type === 'atom' && updated.content).toBe('Modified');
 

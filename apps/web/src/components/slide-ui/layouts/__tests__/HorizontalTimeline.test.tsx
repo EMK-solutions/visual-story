@@ -7,14 +7,14 @@ import { FileText, Eye, Cloud, Zap, Send } from 'lucide-react';
 vi.mock('motion/react', () => ({
   motion: new Proxy({}, {
     get: (_target, prop: string) => {
-      return ({ children, ...props }: any) => {
+      return ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => {
         const { initial, animate, exit, transition, variants, whileHover, whileTap, ...htmlProps } = props;
-        const Tag = prop as any;
+        const Tag = prop as React.ElementType;
         return <Tag {...htmlProps}>{children}</Tag>;
       };
     },
   }),
-  AnimatePresence: ({ children }: any) => children,
+  AnimatePresence: ({ children }: { children?: React.ReactNode }) => children,
 }));
 
 describe('HorizontalTimeline', () => {

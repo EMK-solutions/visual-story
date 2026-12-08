@@ -12,7 +12,7 @@ vi.mock('motion/react', () => ({
     {},
     {
       get: (_target, prop: string) => {
-        return ({ children, ...props }: any) => {
+        return ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => {
           const {
             initial,
             animate,
@@ -23,18 +23,18 @@ vi.mock('motion/react', () => ({
             whileTap,
             ...htmlProps
           } = props;
-          const Tag = prop as any;
+          const Tag = prop as React.ElementType;
           return <Tag data-testid={htmlProps['data-testid']} {...htmlProps}>{children}</Tag>;
         };
       },
     },
   ),
-  AnimatePresence: ({ children }: any) => children,
+  AnimatePresence: ({ children }: { children?: React.ReactNode }) => children,
 }));
 
 // Mock @dnd-kit — render children without DnD context
 vi.mock('@dnd-kit/core', () => ({
-  DndContext: ({ children }: any) => <div data-testid="dnd-context">{children}</div>,
+  DndContext: ({ children }: { children?: React.ReactNode }) => <div data-testid="dnd-context">{children}</div>,
   closestCenter: vi.fn(),
   PointerSensor: vi.fn(),
   KeyboardSensor: vi.fn(),
@@ -42,7 +42,7 @@ vi.mock('@dnd-kit/core', () => ({
   useSensors: vi.fn(() => []),
 }));
 vi.mock('@dnd-kit/sortable', () => ({
-  SortableContext: ({ children }: any) => <div data-testid="sortable-context">{children}</div>,
+  SortableContext: ({ children }: { children?: React.ReactNode }) => <div data-testid="sortable-context">{children}</div>,
   verticalListSortingStrategy: {},
   useSortable: () => ({
     attributes: {},

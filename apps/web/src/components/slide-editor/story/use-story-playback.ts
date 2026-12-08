@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   choiceForTrigger,
   choiceSnapshot,
@@ -65,8 +65,11 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
   const suppressEnd = useRef(false);
   const onStoryChangeRef = useRef(onStoryChange);
   const bridgeRef = useRef(bridge);
-  onStoryChangeRef.current = onStoryChange;
-  bridgeRef.current = bridge;
+  // Keep the latest values for callbacks without re-subscribing them.
+  useLayoutEffect(() => {
+    onStoryChangeRef.current = onStoryChange;
+    bridgeRef.current = bridge;
+  });
 
   const queueSnapshot = useCallback((snapshotId: string | null) => {
     queuedSnapshot.current = snapshotId;
@@ -80,6 +83,7 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
     queuedTime.current = null;
     queuedBridge.current = null;
     suppressEnd.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets playback for a newly opened story using intent queued in refs by the caller; that intent is not readable during render
     setBlend(null);
     setBridge(null);
     setArrangementByStory({});
@@ -131,6 +135,7 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
     if (!playing || bridging || !project || !storyId || duration <= 0 || timeSeconds < duration) return;
     const next = nextStory(scope, storyId);
     if (!next) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- end-of-story detection depends on the suppressEnd ref, which is only safe to read in an effect
       setPlaying(false);
       return;
     }
@@ -180,9 +185,8 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
       ? { fromSnapshotId: fromSnap, toSnapshotId: toSnap, progress: blend?.progress ?? 1, motion: menu.motion }
       : undefined;
 
-  useEffect(() => {
-    if (!menu) setBlend(null);
-  }, [menu]);
+  // Drop any in-flight blend once no menu is held (adjusting state during render).
+  if (!menu && blend) setBlend(null);
 
   useEffect(() => {
     if (!blendToken || swapDuration <= 0) return;

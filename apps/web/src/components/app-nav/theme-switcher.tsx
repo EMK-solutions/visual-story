@@ -11,31 +11,26 @@ import {
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+const subscribeNever = () => () => {};
 
 const ThemeSwitcher = () => {
-  const [mounted, setMounted] = useState(false);
-  const [resolvedTheme, setResolvedTheme] = useState<string>("light");
+  // false during SSR and hydration, true on the client afterwards
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
   const { theme, setTheme, resolvedTheme: systemResolvedTheme } = useTheme();
   const t = useTranslations();
 
-  // useEffect only runs on the client, so now we can safely show the UI
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // If theme is "system" or undefined, use the system preference
+  const followsSystem = !theme || theme === "system";
+  const resolvedTheme = followsSystem ? systemResolvedTheme || "light" : theme;
 
   useEffect(() => {
-    if (mounted) {
-      // If theme is "system" or undefined, use the system preference
-      if (!theme || theme === "system") {
-        setResolvedTheme(systemResolvedTheme || "light");
-        // Set the theme to the actual system value
-        setTheme(systemResolvedTheme || "light");
-      } else {
-        setResolvedTheme(theme);
-      }
+    // Set the theme to the actual system value
+    if (mounted && followsSystem) {
+      setTheme(systemResolvedTheme || "light");
     }
-  }, [mounted, theme, systemResolvedTheme, setTheme]);
+  }, [mounted, followsSystem, systemResolvedTheme, setTheme]);
 
   if (!mounted) {
     return null;

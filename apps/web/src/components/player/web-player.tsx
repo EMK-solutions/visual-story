@@ -4,7 +4,7 @@
  */
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
 import type { Presentation } from '@/types/presentation';
 import type { Slide } from '@/types/slide';
 import type { VoiceConfig, SlideSync } from '@/types/voice';
@@ -42,16 +42,20 @@ function getSlideIndexAtTime(slides: Slide[], timeMs: number): number {
 }
 
 /** Detect mobile viewport. */
+const MOBILE_QUERY = '(max-width: 768px)';
+
+function subscribeToMobileQuery(onChange: () => void): () => void {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
+
 function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)');
-    setIsMobile(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-  return isMobile;
+  return useSyncExternalStore(
+    subscribeToMobileQuery,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false,
+  );
 }
 
 // ---------------------------------------------------------------------------

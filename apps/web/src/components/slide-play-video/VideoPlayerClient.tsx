@@ -12,7 +12,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Presentation, type PresentationProps } from '@/remotion/compositions/Presentation';
+import { Presentation as PresentationComposition, type PresentationProps } from '@/remotion/compositions/Presentation';
 import { DEMO_SLIDES } from '@/config/demo-slides';
 import type { Presentation } from '@/types/presentation';
 import type { VoiceConfig } from '@/types/voice';
@@ -89,7 +89,7 @@ export function VideoPlayerClient() {
         <div className="w-full max-w-5xl mx-8">
           {PlayerComponent ? (
             <PlayerComponent
-              component={Presentation}
+              component={PresentationComposition}
               inputProps={inputProps}
               durationInFrames={durationFrames}
               fps={FPS}

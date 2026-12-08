@@ -114,11 +114,11 @@ const MESSAGES: Record<
       </svg>
     ),
   },
-  more_projects: {
-    title: 'Project Limit Reached',
+  more_presentations: {
+    title: 'Presentation Limit Reached',
     description:
-      "You've reached your project limit. Upgrade to create unlimited projects.",
-    cta: 'Upgrade for More Projects',
+      "You've reached your presentation limit. Upgrade to create unlimited presentations.",
+    cta: 'Upgrade for More Presentations',
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"

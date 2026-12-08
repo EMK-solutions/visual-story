@@ -12,13 +12,11 @@ export function AppNavbarWrapper() {
   const t = useTranslations();
   const pathname = usePathname();
   const [user, setUser] = useState<SupabaseUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Without Supabase env vars there is no user to load.
+  const [loading, setLoading] = useState(Boolean(hasEnvVars));
 
   useEffect(() => {
-    if (!hasEnvVars) {
-      setLoading(false);
-      return;
-    }
+    if (!hasEnvVars) return;
 
     const getUser = async () => {
       try {

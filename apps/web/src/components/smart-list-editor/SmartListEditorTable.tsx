@@ -8,6 +8,7 @@ import { getIconSet, resolveIconRef } from '@/config/icon-sets';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { renderIcon } from '@/components/slide-ui/render-icon';
 import { GripVertical, Plus } from 'lucide-react';
 
 interface SmartListEditorTableProps {
@@ -120,9 +121,7 @@ function TableRow({ item, depth, iconSet, iconSetId, onUpdate }: TableRowProps) 
     typeof displayIcon === 'string' ? (
       <span>{displayIcon}</span>
     ) : displayIcon ? (
-      (displayIcon as React.ComponentType<{ className?: string }>)({
-        className: 'h-4 w-4',
-      })
+      renderIcon(displayIcon, { size: 16, className: 'h-4 w-4' })
     ) : (
       <span className="text-muted-foreground">—</span>
     );
@@ -280,9 +279,7 @@ function IconPicker({
           typeof current.icon === 'string' ? (
             <span>{current.icon}</span>
           ) : (
-            (current.icon as React.ComponentType<{ className?: string }>)({
-              className: 'h-4 w-4',
-            })
+            renderIcon(current.icon, { size: 16, className: 'h-4 w-4' })
           )
         ) : (
           <span className="text-muted-foreground">—</span>
@@ -301,9 +298,7 @@ function IconPicker({
                 typeof entry.icon === 'string' ? (
                   <span>{entry.icon}</span>
                 ) : (
-                  (entry.icon as React.ComponentType<{ className?: string }>)({
-                    className: 'h-4 w-4',
-                  })
+                  renderIcon(entry.icon, { size: 16, className: 'h-4 w-4' })
                 );
               return (
                 <button
