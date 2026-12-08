@@ -14,7 +14,14 @@ export function SlotFace({
 }) {
   const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
-  if (content.kind === 'plate') return null;
+  if (content.kind === 'plate' || content.kind === 'connector' || content.kind === 'path') return null;
+  if (content.kind === 'lane') {
+    return (
+      <div style={{ width: '100%', height: '100%', padding: 36, boxSizing: 'border-box' }}>
+        <span style={{ fontSize: 40, fontWeight: 650, color: '#e2e8f0' }}>{content.title}</span>
+      </div>
+    );
+  }
   if (content.kind === 'text') {
     return (
       <span style={{ fontSize: 'inherit', fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.15 }}>

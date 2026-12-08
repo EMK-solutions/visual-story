@@ -35,6 +35,23 @@ A group may move as one picture only when its aspect ratio stays the same. Scali
 
 Text wrapping is not measured. A label's box is an explicit size.
 
+## The window, beside the boxes
+
+A camera is the rectangle of the design surface that fills the frame. It is optional on a still. Omitted means the whole frame, 1920×1080. `stateAt` still returns each element in design coordinates. It also returns the camera. During a move, that rectangle is interpolated with the same curve as the transition.
+
+The stage, and the Hyperframes composition root, map the window onto the frame with one scale: frame width divided by camera width, then a translation. An icon's own box does not change, so closing the window does not stretch it. A zoom that grows a card still changes that card's box. The two pictures stay distinct. Elements that are not in the shot stay where they are, and the frame clips them.
+
+## A stroke along a route
+
+`Transition.path: 'arc'` is the small bulge on a relocation. A drawn route is `ElementState.draw`, from 0 to 1 along the stroke. Omitted means fully drawn. Playback interpolates `draw` the way it interpolates opacity.
+
+- A connector names `fromId` and `toId`. Each sample the stroke runs from one box's center to the other's, so it follows cards that move. `arrow: 'end'` puts a head on the stroke once it is drawn. The connector's own box is unused.
+- `flow: 'forward'` runs dashes from the source toward the target. The phase is the playhead modulo 1.2 seconds, so seeking backward moves the dashes backward. There is no second clock. `draw` still limits how much of the line exists, and the dashes travel only on that part. Omitted flow means the stroke sits still.
+- A path is a polyline in design coordinates, fixed for the story, for a route that is the picture rather than a link between two cards.
+- A lane is a labeled band. It is a box with `fit: 'reflow'`. It does not stroke. A swimlane is a stack of bands plus the nodes inside them.
+
+The stage paints connectors and paths in design space, inside the camera transform, so a pan carries the route with the board.
+
 ## A slot that stays filled
 
 One element cannot sit in the rail and in the large content at the same time. When the open card should also remain visible in its slot, the still carries a second copy: the same plate, icon, and label, with their own ids.

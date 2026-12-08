@@ -17,6 +17,7 @@ import {
   FOUR_CARDS_DURATION_SECONDS,
   fourCardsStory,
   OVERVIEW_SNAPSHOT_ID,
+  cameraView,
   placeElement,
   speechAt,
   stateAt,
@@ -60,6 +61,12 @@ let paused = true;
 function apply(timeSeconds: number): void {
   playhead = timeSeconds;
   const frame = stateAt(project, timeSeconds);
+  const world = document.getElementById('camera-world');
+  if (world) {
+    const view = cameraView(frame.camera, project.frame);
+    world.style.transform = view.transform;
+    world.style.transformOrigin = '0 0';
+  }
   const resting = project.story.snapshots.find((snapshot) => snapshot.id === OVERVIEW_SNAPSHOT_ID);
   for (const box of frame.elements) {
     const node = document.getElementById(box.elementId);
@@ -110,6 +117,12 @@ window.addEventListener('hf-seek', (event) => {
 apply(0);
 
 function mountCards(host: HTMLElement): void {
+  const world = document.createElement('div');
+  world.id = 'camera-world';
+  world.style.position = 'absolute';
+  world.style.inset = '0';
+  world.style.transformOrigin = '0 0';
+  host.append(world);
   const resting = project.story.snapshots.find((snapshot) => snapshot.id === OVERVIEW_SNAPSHOT_ID);
   for (const element of project.story.elements) {
     const rest = resting?.states[element.id];
@@ -140,6 +153,7 @@ function mountCards(host: HTMLElement): void {
     badge.style.display = 'grid';
     badge.style.placeItems = 'center';
     const face = element.content;
+    if (face.kind === 'connector' || face.kind === 'path' || face.kind === 'lane') continue;
     if (face.kind === 'plate' || face.kind === 'text' || face.kind === 'copy') {
       if (face.kind === 'text') {
         const label = document.createElement('div');
@@ -151,7 +165,7 @@ function mountCards(host: HTMLElement): void {
         label.textContent = face.title;
         card.append(label);
       }
-      host.append(card);
+      world.append(card);
       continue;
     }
     badge.append(iconSvg(face.icon));
@@ -172,7 +186,7 @@ function mountCards(host: HTMLElement): void {
       body.style.color = '#334155';
       card.append(body);
     }
-    host.append(card);
+    world.append(card);
   }
 }
 

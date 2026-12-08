@@ -27,7 +27,18 @@ export type SlotContent =
   | { kind: 'text'; text: string; tone?: 'dark' | 'light' }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
-  | { kind: 'chapter'; icon: string; label: string; title: string; body: string };
+  | { kind: 'chapter'; icon: string; label: string; title: string; body: string }
+  | {
+      kind: 'connector';
+      fromId: string;
+      toId: string;
+      /** Omitted means no arrow. */
+      arrow?: 'end' | 'none';
+      /** Dashes travel from `fromId` toward `toId`. Omitted means the stroke sits still. */
+      flow?: 'forward';
+    }
+  | { kind: 'path'; points: Array<{ x: number; y: number }> }
+  | { kind: 'lane'; title: string };
 
 /**
  * A story element, also a filled preset slot. Identity lasts for the whole
@@ -110,6 +121,19 @@ export interface ElementState {
   opacity: number;
   /** 0 to 1. A ring on this box, for the item that is open. Omitted means none. */
   selection?: number;
+  /**
+   * How much of a connector or path is painted, along its length.
+   * Omitted means fully drawn.
+   */
+  draw?: number;
+}
+
+/** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */
+export interface Camera {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 /** A grid track: a fixed length in design pixels, or a share of the space left over. */
@@ -176,6 +200,8 @@ export interface Snapshot {
    */
   layout?: FrameLayout;
   states: Record<string, ElementState>;
+  /** Window onto this still. Omitted means the whole frame. */
+  camera?: Camera;
 }
 
 /**
@@ -277,12 +303,15 @@ export interface Project {
 export interface ElementFrameState extends ElementState {
   elementId: string;
   visible: boolean;
+  /** 0 to 1. Present when this connector's dashes travel with the playhead. */
+  flowPhase?: number;
 }
 
 /** Every story element's box at one instant. Absent elements are hidden. */
 export interface FrameState {
   timeSeconds: number;
   elements: ElementFrameState[];
+  camera: Camera;
 }
 
 export interface HoldSegment {

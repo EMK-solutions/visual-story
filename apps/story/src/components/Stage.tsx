@@ -7,6 +7,7 @@ import {
   choiceForTrigger,
   menuOpacity,
   placeElement,
+  cameraView,
   stateAt,
   type ElementState,
   type Project,
@@ -14,6 +15,7 @@ import {
   type TransitionEase,
 } from '@visual-flow/story-core';
 import { SlotFace } from './SlotFace';
+import { Strokes } from './Strokes';
 
 const PALETTE = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#0f766e', '#be123c'];
 
@@ -54,6 +56,7 @@ export function Stage({
     ? blendSnapshots(project, pose.fromSnapshotId, pose.toSnapshotId, pose.progress, pose.motion)
     : stateAt(project, timeSeconds);
   const resting = restingBoxes(project);
+  const view = cameraView(frame.camera, project.frame);
 
   useEffect(() => {
     const element = frameRef.current;
@@ -71,12 +74,16 @@ export function Stage({
   return (
     <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined}>
       <div className="stage-canvas" style={{ transform: `scale(${scale})` }}>
+        <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
+        <Strokes project={project} frame={frame} />
         {project.story.elements.map((element, index) => {
           const box = frame.elements.find((item) => item.elementId === element.id);
           const rest = resting[element.id];
           if (!box || !rest) return null;
           const kind = element.content.kind;
+          if (kind === 'connector' || kind === 'path') return null;
           const bare = kind === 'icon' || kind === 'text' || kind === 'copy';
+          const lane = kind === 'lane';
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
           const inRail = !rearrange || (box.width <= 280 && box.height <= 320);
@@ -114,14 +121,14 @@ export function Stage({
                 transform: placed.transform,
                 transformOrigin: 'center center',
                 zIndex: stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
-                background: bare ? 'transparent' : '#f8fafc',
+                background: lane ? 'rgba(148, 163, 184, 0.16)' : bare ? 'transparent' : '#f8fafc',
                 borderRadius: bare ? 0 : 28,
-                boxShadow: bare ? 'none' : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
+                boxShadow: lane || bare ? 'none' : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-                alignItems: kind === 'detail' || kind === 'copy' || kind === 'chapter' ? 'stretch' : 'center',
-                justifyContent: 'center',
+                alignItems: kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' ? 'stretch' : 'center',
+                justifyContent: kind === 'lane' ? 'flex-start' : 'center',
                 gap: 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
@@ -137,6 +144,7 @@ export function Stage({
             </article>
           );
         })}
+        </div>
       </div>
     </div>
   );
@@ -166,13 +174,15 @@ function cardShadow(selection: number): string {
 
 function stack(kind: string, width: number): number {
   const rank =
-    kind === 'icon' || kind === 'text'
-      ? 4
-      : kind === 'icon-label'
-        ? 3
-        : kind === 'copy' || kind === 'chapter' || kind === 'detail'
-          ? 2
-          : 1;
+    kind === 'lane'
+      ? 0
+      : kind === 'icon' || kind === 'text'
+        ? 4
+        : kind === 'icon-label'
+          ? 3
+          : kind === 'copy' || kind === 'chapter' || kind === 'detail'
+            ? 2
+            : 1;
   // A wide plate is the backdrop. A smaller plate, such as a card, sits on top of it.
   const within = kind === 'plate' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
   return rank * 10000 + within;
