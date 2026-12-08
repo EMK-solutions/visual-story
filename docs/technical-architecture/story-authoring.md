@@ -10,6 +10,8 @@ flowchart TD
   agent["AI agent"]
   recipe["Sequence recipe"]
   compile["compileSequence"]
+  script["Story script (motion verbs)"]
+  compileScript["compileScript"]
   project["Story project"]
   play["Player and export sample stateAt"]
 
@@ -17,6 +19,9 @@ flowchart TD
   agent -->|"Grow a row or a column, then zoom"| recipe
   recipe --> compile
   compile --> project
+  agent -->|"Grow, reshape, drill, travel"| script
+  script --> compileScript
+  compileScript --> project
   agent -->|"Each object has its own boxes"| project
   project --> play
 ```
@@ -30,8 +35,9 @@ Whatever path it takes, the agent's output is a **project document** (JSON) that
 - **elements** from the [vocabulary](../product-modules/story/vocabulary-and-theme.md): shapes, `"<set>:<name>"` icons (Lucide, or a `custom:` SVG it draws into `assets.icons`), text, connectors and paths, coloured by tone roles, never hex values;
 - **transitions** with a curve and a path, following the camera rules in [competitive analysis §8](../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools).
 
-There are two ways to fill in the boxes.
+There are three ways to fill in the boxes.
 
+- **A story script of [motion verbs](../product-modules/story/motion-verbs.md)**, the default for an agent. The script names elements, shapes (`row`, `column`, `grid`, `cycle`) and directions, one verb step per sentence: `grow`, `reshape`, `drill` and `travel`. `compileScript` computes every box and camera window under the §8 camera rules, and names the step that cannot apply.
 - **A sequence recipe**, when the intention is a row or a column that grows, with an optional zoom onto one slot. `compileSequence` measures the stills, the beats, the speech holds, and the transitions. The same slot id lasts for the whole story, so a step can slide into a new place instead of being replaced.
 - **A story project**, when each object needs its own placement. The agent writes each element's box on each still. The player interpolates those boxes. Gather already works this way: four tokens start in the corners and travel into a row. Each token's path is its own, because the arc is drawn between that token's start and that token's end.
 
@@ -59,6 +65,8 @@ Rows and columns are the limit of this recipe. They are not the limit of a story
 |-------|------|
 | [sequence.ts](../../packages/story-core/src/sequence.ts) | `SequenceRecipe` and `compileSequence` |
 | [sequence-demos.ts](../../packages/story-core/src/fixtures/sequence-demos.ts) | Row growth, and a column that then zooms |
+| [verbs/](../../packages/story-core/src/verbs/) | Story builder, the motion verbs, `StoryScript` and `compileScript` |
+| [verb-demos.ts](../../packages/story-core/src/fixtures/verb-demos.ts) | Quarterly review (a script) and Motion verbs (the builder API) |
 | `apps/story` player | Plays those two demos beside the hand-authored stories |
 | [Sequence recipe](../product-modules/story/sequence.md) | The feature as a user-facing capability |
 
@@ -66,4 +74,4 @@ Rows and columns are the limit of this recipe. They are not the limit of a story
 
 ## Later
 
-The agent, and an editor that edits the recipe and recompiles, come after this compiler. Next recipes worth adding, as seen in the demo: *reshape* (row → cycle around a hub), *drill* (camera into one element and back), and *travel* (to a new region of the canvas). So does open-into-detail (a rail copy, a selection ring, and a second column), a camera, connectors, and content that changes on the same element from still to still. A system that invents a transition by diffing two stills waits until a verb, or an agent, is writing the transitions on purpose.
+The agent, and an editor that edits a script and recompiles, come after the verbs. Next in the engine: per-element stagger and per-object curves inside one move, open-into-detail (a rail copy, a selection ring, and a second column), and content that changes on the same element from still to still. A system that invents a transition by diffing two stills waits until a verb, or an agent, is writing the transitions on purpose.
