@@ -1,0 +1,41 @@
+{
+  "id": "claude-q4-priorities",
+  "title": "Q4 priorities",
+  "intent": "Three priorities for Q4, then zoom into the first one",
+  "elements": [
+    { "id": "heading", "content": { "kind": "text", "text": "Q4 priorities" } },
+    { "id": "retention", "content": { "kind": "icon-label", "icon": "lucide:repeat", "label": "Retention" }, "tone": "accent" },
+    { "id": "launch", "content": { "kind": "icon-label", "icon": "lucide:rocket", "label": "EU launch" }, "tone": "primary" },
+    { "id": "hiring", "content": { "kind": "icon-label", "icon": "lucide:users", "label": "Hiring" }, "tone": "primary" },
+    { "id": "churn", "content": { "kind": "detail", "icon": "lucide:trending-down", "title": "Churn to 3%", "body": "Down from 5%, by fixing onboarding in the first week." }, "tone": "positive" },
+    { "id": "health", "content": { "kind": "detail", "icon": "lucide:shield-check", "title": "Health score", "body": "Every account scored weekly, at-risk ones called within a day." }, "tone": "warning" }
+  ],
+  "start": { "show": ["heading"], "area": "top", "line": "Q4 comes down to three priorities." },
+  "scenes": [
+    {
+      "title": "The three",
+      "steps": [
+        {
+          "verb": "grow",
+          "group": ["retention", "launch", "hiring"],
+          "arrange": "column",
+          "lines": ["First, keep the customers we have.", "Second, launch in the EU.", "Third, hire the team to support both."],
+          "why": "A ranked list reads top to bottom, one at a time."
+        }
+      ]
+    },
+    {
+      "title": "Retention first",
+      "steps": [
+        {
+          "verb": "drill",
+          "into": "retention",
+          "reveal": ["churn", "health"],
+          "line": "Retention means two things: churn down to three percent, and a health score on every account.",
+          "return": { "line": "Get that right, and the other two get easier." },
+          "why": "The detail belongs to the first priority, and the story ends back on the list."
+        }
+      ]
+    }
+  ]
+}
