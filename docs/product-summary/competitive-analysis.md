@@ -255,6 +255,7 @@ Based on competitive analysis:
 4. **Every key snapshot reads as a still.** It works as a static slide, which is what step mode, and later a PDF or thumbnails, depend on.
 5. **Persistent identity.** An element keeps its id for the whole story, so nothing cuts that could move instead.
 6. **Linear by default.** Playback follows beats in order. Interactivity (menus, drill-in on click) is an opt-in on top of that, never the default navigation.
+7. **No line leads off screen.** A still never shows a connector from an element in view to one outside the frame: the audience can't see what it points to. The script builder doesn't draw such a line (it retracts when its far end leaves the view and comes back with it), and `offFrameConnectors` reports any hand-made still that breaks the rule. When the relationship matters, keep both ends in view (`travel` with `keep`) or show it again in the new place.
 7. **Structured and generatable.** Stories are validated data with tone roles, icon references and recipes, so an agent can write them and a theme can restyle them.
 
 The [Beyond slides demo](../product-modules/story/beyond-slides-demo.md) follows these rules.

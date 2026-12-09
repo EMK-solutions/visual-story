@@ -68,7 +68,9 @@ A `group` kind: a box with an optional title and border that holds cards, boxes 
 - **The title is a child element**, not a text field: usually a `text` element with `parentId` set to the group, named by the group's `titleId`. It sits in a header band at the top of the group and keeps its own styling, so it can later be decomposed into a header like any other part.
 - The other children fill the body below the title, in a `column` (default), `row` or `grid`.
 - The group itself draws only its frame: a tinted background and border in its tone.
+- Its size comes from all its children, so a group can open empty (only its title) at the size it will have when full: name its parts in a later `grow` and they wait hidden in their place, then appear one per beat. Two groups with the same number of parts open at the same size.
 - Demo: lab script `uc-struct-005` (UC-STRUCT-005).
+
 
 ### Card
 
@@ -79,6 +81,19 @@ A `card` kind whose parts are children: an icon (`icon` element), a title and a 
 ```
 
 becomes `eu` (the card frame) with children `eu-icon` and `eu-title`. Variants: `icon-left` (440×140, the default with an icon), `icon-top` (320 wide), `icon-title-body` (960×460, the default with a body), `title-only`. A title that has left its card turns light on the dark stage.
+
+- **Text alignment:** an `icon-top` card centres its title and body under the icon; every other variant aligns them left. The card's `align` (`left`, `center`, `right`) overrides that for both parts, and a `text` part's own `align` overrides its card (`textAlignOf`).
+- **Icon shape:** the icon's backdrop is the card's `iconShape`, or an `icon` element's own `shape` (`iconShapeOf`):
+
+| `iconShape` | Look |
+|---|---|
+| `circle` (default) | A filled disc in the tone colour, white glyph |
+| `rounded` | A filled square with rounded corners |
+| `square` | A filled square with sharp corners |
+| `outline` | A ring in the tone colour, glyph in the tone colour, no fill |
+| `plain` | The glyph alone, larger, in the tone colour |
+
+- Demo: lab script `card-styles`.
 
 ### Decompose and recompose
 
@@ -98,6 +113,10 @@ A one-row card that its parent widens (a list row) lays its parts out at that wi
 ### Chip and status
 
 A `chip` is a pill-shaped tag in its tone colour. A card's `flagId` names a chip child at its right end. In scripts, `status` (`done`, `in-progress`, `todo`, `blocked`) picks a card's icon and tone from one vocabulary (`STATUS_LOOK`).
+
+### Connectors: when they draw
+
+A connector draws on as soon as both its ends show, unless a `connect` step names it: then it waits for that beat, so a story can show its parts first and link them afterwards. A connector never draws while one end is outside the camera window ([design rule 7](../../product-summary/competitive-analysis.md#design-rules-for-the-engine-and-its-stories)).
 
 ### Elbow connectors
 

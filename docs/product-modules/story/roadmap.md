@@ -26,6 +26,7 @@ M2 ships in three parts, each with its own lab demo:
 | M2a | Kind registry (`kinds.ts`); `Element.parentId` with child states relative to the parent, resolved to world boxes by the timeline; `detached` children that move in world space; `group` kind with a title child; children laid out inside their composite by the builder; a composite's size comes from its children (never squeezed, may be wider than the frame); lines between any two elements except an element and its own ancestor | `uc-struct-005`, `nested-focus` | `Done` |
 | M2b | Composite `card` (variants `icon-left`, `icon-top`, `icon-title-body`, `title-only`; written inline in a script, its parts become children); `text` styles `title` and `body`; `decompose` / `recompose`; every verb accepts nested ids (the element leaves its composite) | `uc-struct-006`, `nested-focus` | `Done` |
 | M2c | `stat` with `ElementState.value` and `count`; `list` (rows as children) and `chip`; elbow connectors; `icon-label` and `detail` in scripts compile to cards; card `status` and `flag` | `uc-data-001`, `uc-data-002`, `uc-list-003`, `uc-struct-004` | `Done` |
+| M2d | Card `align` (icon-top centres its text) and `iconShape` (`circle`, `rounded`, `square`, `outline`, `plain`); `connect` verb (lines in their own beat); `reshape` `area`; no line drawn to an end outside the view (design rule 7, `offFrameConnectors`); UC-STRUCT-005 demo reworked | `card-styles`, `uc-struct-005` | `Done` |
 
 ## Use cases per milestone
 

@@ -124,9 +124,11 @@ What something is made of: a product and its modules, a team and its roles, a st
 | Complexity | `S` |
 | Milestone | `M2` |
 | Labels | `nested`, `layout` |
-| Verbs | `start`, `reshape`, `travel` |
+| Verbs | `start`, `grow`, `connect`, `reshape` |
 | Elements | `group`, `text`, `icon-label`, `connector` |
 | Demo | `script:uc-struct-005` |
+
+Flow of the demo: Frontend and Backend open as empty titled boxes of one size; their parts appear one per sentence (Frontend first); a `connect` beat draws the lines between them; `reshape` with `area: top` lifts both boxes to free the bottom; Operations appears empty there, then its two parts appear side by side (`layout: row`).
 
 ### UC-STRUCT-006: A card's icon becomes the header
 

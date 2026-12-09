@@ -40,9 +40,9 @@ Each element has a stable `id` (kebab-case, unique) and a `content`. You may add
 | `shape` | `shape` (`rect`, `rounded`, `circle`, `pill`), optional `label` | A bar, a token, a dot |
 | `text` | `text` | A heading or a statement |
 | `detail` | `icon`, `title`, `body` | A card with a sentence of explanation. Drawn as a `card` with a body |
-| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"`, optional `route: "elbow"` (horizontal and vertical segments, like an org chart) | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves. Do not put connectors in any verb. `explain` draws its own lines from the main item to each child, so do not declare those |
+| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"`, optional `route: "elbow"` (horizontal and vertical segments, like an org chart) | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves or goes out of view. Do not put connectors in any verb except `connect`, which delays a line to its own beat. `explain` draws its own lines from the main item to each child, so do not declare those |
 | `group` | optional `titleId`, optional `layout` (`column`, `row`, `grid`) | A titled box that holds other elements, such as "Frontend" holding its apps. See below |
-| `card` | `title`, optional `icon`, optional `body`, optional `variant` (`icon-left`, `icon-top`, `icon-title-body`, `title-only`) | A card whose icon and title can later leave it (`decompose`). Its parts get the ids `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`. `status` (`done`, `in-progress`, `todo`, `blocked`) picks the icon and tone; `flag` (`"Risk"` or `{ "text", "icon", "tone" }`) adds a small tag at its right end |
+| `card` | `title`, optional `icon`, optional `body`, optional `variant` (`icon-left`, `icon-top`, `icon-title-body`, `title-only`) | A card whose icon and title can later leave it (`decompose`). Its parts get the ids `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`. `status` (`done`, `in-progress`, `todo`, `blocked`) picks the icon and tone; `flag` (`"Risk"` or `{ "text", "icon", "tone" }`) adds a small tag at its right end. `icon-top` centres its text; `align` (`left`, `center`, `right`) overrides. `iconShape` sets the icon's backdrop: `circle` (default), `rounded`, `square`, `outline`, `plain` |
 | `stat` | `value`, `label`, optional `prefix`, `suffix`, `decimals` | A big number. Give the value it shows first (often `0`), then `count` it to the real value |
 | `list` | `items` (text, or `{ "title", "icon", "status", "flag" }`), optional `title`, optional `marker` (`bullet`, `number`, `none`) | A list on one card. Its rows get the ids `<id>-1`, `<id>-2`, …. Show the list, then `grow` its rows to build it one row per sentence |
 | `chip` | `text`, optional `icon` | A short tag, such as "+38%" |
@@ -100,6 +100,7 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `group` | yes | Ids already placed |
 | `into` | yes | `row`, `column`, `grid`, `cycle` |
 | `around` | no | For `cycle` only: an id on screen, not in `group`, that the cycle surrounds and that stays put |
+| `area` | no | `top`, `bottom`, `left`, `right`, `full`: re-form in that part of the view, e.g. `top` to free the bottom for what comes next |
 | `line` | yes | |
 
 ### `explain`: a main item and its parts
@@ -168,7 +169,15 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `values` | yes | `{ "<stat id>": <new value> }` |
 | `line` | yes | Say the number at the end of the sentence: the count ends when the move ends |
 
-**Lists.** `grow` with a list's row ids (`"group": ["status-1", "status-2"]`) reveals those rows in place, one per line; the list must be on screen. Rows are already laid out, so `arrange` and `area` do not apply.
+### `connect`: draw lines between elements on screen
+"Both apps call the API." The named connectors draw on together; nothing moves. A connector named in a `connect` step waits for it; any other connector draws as soon as both its ends are on screen.
+
+| Field | Required | Values |
+|---|---|---|
+| `links` | yes | Connector ids whose two ends are on screen |
+| `line` | yes | |
+
+**Lists and groups.** `grow` with a list's row ids (`"group": ["status-1", "status-2"]`) reveals those rows in place, one per line; the list must be on screen. Rows are already laid out, so `arrange` and `area` do not apply. A group's parts work the same way: show the group (it opens with only its title, already at its full size), then `grow` its parts to fill it.
 
 ### `travel`: move to new canvas
 "Now, the team." The camera pans to empty space next to the current view, and new elements rise in there. Elements already placed stay where they were.
@@ -206,7 +215,7 @@ Use them for meaning: parts of something emerge **from** it; inputs slide in fro
    - a quick look at detail of one item, then back → `zoom` with `reveal` and `return`;
    - moving on to talk about one of the parts → `focus` on it (as `header` or `rail`), then `explain` its own parts;
    - a new topic → `travel`, with `keep` for what connects it to the previous topic and `drop` for what is finished.
-6. Use connectors for relationships that matter (feeds, depends on, leads to). Two or three are enough.
+6. Use connectors for relationships that matter (feeds, depends on, leads to). Two or three are enough. To show the parts first and link them afterwards, draw the lines with `connect`. A line is never drawn while one of its ends is outside the view, so keep both ends on screen (`travel` with `keep`) when the link matters.
 7. Never write coordinates, sizes or colours as numbers or hex values.
 
 ## If the engine reports errors
