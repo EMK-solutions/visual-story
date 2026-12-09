@@ -42,8 +42,9 @@ Each element has a stable `id` (kebab-case, unique) and a `content`. You may add
 | `detail` | `icon`, `title`, `body` | A card with a sentence of explanation |
 | `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"` | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves. Do not put connectors in any verb. `explain` draws its own lines from the main item to each child, so do not declare those |
 | `group` | optional `titleId`, optional `layout` (`column`, `row`, `grid`) | A titled box that holds other elements, such as "Frontend" holding its apps. See below |
+| `card` | `title`, optional `icon`, optional `body`, optional `variant` (`icon-left`, `icon-top`, `icon-title-body`, `title-only`) | A card whose icon and title can later leave it (`decompose`). Its parts get the ids `<id>-icon`, `<id>-title`, `<id>-body` |
 
-**Groups.** Put elements inside a group by giving them `"parentId": "<group id>"`. The group's title is one of those children, usually a `text` element, named by the group's `titleId`. Verbs name only the group: its children appear, move and leave with it, laid out inside it. Never name a child in a verb, and never connect a line to a child.
+**Groups.** Put elements inside a group by giving them `"parentId": "<group id>"` (cards too). The group's title is one of those children, usually a `text` element, named by the group's `titleId`. Name the group in `start`, `grow` or `travel`: its children appear, move and leave with it, laid out inside it, and the group grows to fit them. A line may join any two elements, inside groups or not, except an element and the group it is in. Naming a child in `focus`, `explain`, `zoom` or `reshape` takes it out of its group for the rest of the story (until `recompose`).
 
 ```json
 { "id": "frontend", "content": { "kind": "group", "titleId": "frontend-title", "layout": "column" }, "tone": "primary" },
@@ -135,6 +136,25 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `arrange` | no | How `reveal` is laid out: `row` (default), `column`, `grid` |
 | `line` | yes | |
 | `return` | no | `{ "line": "..." }`: zoom back out to the picture before the zoom, with this sentence (one more beat) |
+
+### `decompose`: parts leave a card and become the header
+"Let's open the EU launch." The kept parts of a card (or group) fly out and grow into the **header** (or **rail**, or **center**), keeping their arrangement; the rest of the card and everything else on screen leaves. Then show its detail below with `grow` (`area: bottom`) or `explain`.
+
+| Field | Required | Values |
+|---|---|---|
+| `from` | yes | A card or group on screen |
+| `keep` | yes | Parts by role, `icon`, `title`, `body`, or by child id |
+| `into` | no | `header` (default), `rail`, `center` |
+| `exitTo`, `exitStyle` | no | How the rest leaves |
+| `line` | yes | |
+
+### `recompose`: put the card back together
+"Back to all three." The parts fly back into their card, and the picture where the card last stood returns; what was added since leaves.
+
+| Field | Required | Values |
+|---|---|---|
+| `into` | yes | The card or group that was decomposed |
+| `line` | yes | |
 
 ### `travel`: move to new canvas
 "Now, the team." The camera pans to empty space next to the current view, and new elements rise in there. Elements already placed stay where they were.

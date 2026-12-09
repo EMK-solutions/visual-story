@@ -134,9 +134,11 @@ What something is made of: a product and its modules, a team and its roles, a st
 | Summary | Moving into one card, its icon and title fly out and grow into the header while the rest of the card goes away |
 | Proposed | AI, 2026-12-09 |
 | Stage | `Confirmed (PM, 2026-12-09)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
-| Complexity | `M` |
+| Complexity | `S` |
 | Milestone | `M2` |
-| Elements | `planned:card` |
-| Gaps | `decompose` / `recompose` verbs on composite cards (M2) |
+| Labels | `nested`, `icon` |
+| Verbs | `decompose`, `recompose`, `grow` |
+| Elements | `card` |
+| Demo | `script:uc-struct-006` |

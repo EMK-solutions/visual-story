@@ -16,10 +16,11 @@ The vocabulary is what a story is drawn with: shapes, icons, text, connectors an
 | `shape` | `rect`, `rounded`, `circle`, `pill`, `line`, with an optional `label`. Slides, plates, bars, bullets, the glowing "idea" dot. A wider shape stacks behind a smaller one. |
 | `icon` | A round badge with a glyph (see icon references below). |
 | `icon-label`, `detail`, `chapter`, `copy`, `plate`, `lane` | Card-like pieces from the earlier fixtures. |
-| `text` | A line of type scaled to its box. |
+| `text` | A line of type scaled to its box. `style: 'title'` is left-aligned (a card's title); `style: 'body'` is running text at a fixed size. |
 | `connector` | A stroke between two elements' centres that follows them as they move. It can draw (`draw` 0 to 1) and flow. |
 | `path` | A fixed polyline, such as the route in a journey picture. |
-| `group` | A titled box that holds other elements (`parentId`) and moves with them as one. Its title is a child element named by `titleId`. See [element library](./element-library.md#titled-group-box). |
+| `group` | A titled box that holds other elements (`parentId`) and moves with them as one. Its title is a child element named by `titleId`; its size comes from its children. See [element library](./element-library.md#titled-group-box). |
+| `card` | A card whose icon, title and body are child elements, so they can leave it (`decompose`). See [element library](./element-library.md#card). |
 
 ## Icon references
 

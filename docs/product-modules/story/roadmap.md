@@ -23,9 +23,9 @@ M2 ships in three parts, each with its own lab demo:
 
 | Part | Delivers | Demo | Status |
 |------|----------|------|--------|
-| M2a | Kind registry (`kinds.ts`); `Element.parentId` with child states relative to the parent, resolved to world boxes by the timeline; `detached` children that move in world space; `group` kind with a title child; children laid out inside their composite by the builder | `uc-struct-005` | `Done` |
-| M2b | Composite `card` (`icon-label` and `detail` become aliases); `decompose` / `recompose`; `focus` and `explain` on nested ids | `uc-struct-006` | `ToDo` |
-| M2c | `stat` with `ElementState.value` and `count`; `list` (rows as children) and `chip`; elbow connectors | `uc-data-001`, `uc-list-003` | `ToDo` |
+| M2a | Kind registry (`kinds.ts`); `Element.parentId` with child states relative to the parent, resolved to world boxes by the timeline; `detached` children that move in world space; `group` kind with a title child; children laid out inside their composite by the builder; a composite's size comes from its children (never squeezed, may be wider than the frame); lines between any two elements except an element and its own ancestor | `uc-struct-005`, `nested-focus` | `Done` |
+| M2b | Composite `card` (variants `icon-left`, `icon-top`, `icon-title-body`, `title-only`; written inline in a script, its parts become children); `text` styles `title` and `body`; `decompose` / `recompose`; every verb accepts nested ids (the element leaves its composite) | `uc-struct-006`, `nested-focus` | `Done` |
+| M2c | `stat` with `ElementState.value` and `count`; `list` (rows as children) and `chip`; elbow connectors; `icon-label` and `detail` drawn as `card` aliases (kept as single elements in M2b so existing demos do not change) | `uc-data-001`, `uc-list-003` | `ToDo` |
 
 ## Use cases per milestone
 
