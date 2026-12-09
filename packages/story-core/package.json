@@ -12,9 +12,11 @@
   "scripts": {
     "lint": "echo 'no lint configured yet'",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "compile-script": "tsx scripts/compile-script.ts"
   },
   "devDependencies": {
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^4.0.18"
   },

@@ -14,11 +14,19 @@ import { travel, type TravelStep } from './travel';
  * into a project; the script itself is not stored on the project.
  */
 
+/**
+ * Authoring trace: why the agent chose this step. Playback ignores it; it is kept
+ * so variants can be compared and a step can be regenerated with its reason.
+ */
+export interface StepTrace {
+  why?: string;
+}
+
 export type VerbStep =
-  | ({ verb: 'grow' } & GrowStep)
-  | ({ verb: 'reshape' } & ReshapeStep)
-  | ({ verb: 'drill' } & DrillStep)
-  | ({ verb: 'travel' } & TravelStep);
+  | ({ verb: 'grow' } & GrowStep & StepTrace)
+  | ({ verb: 'reshape' } & ReshapeStep & StepTrace)
+  | ({ verb: 'drill' } & DrillStep & StepTrace)
+  | ({ verb: 'travel' } & TravelStep & StepTrace);
 
 export interface ScriptScene {
   title: string;
@@ -28,6 +36,8 @@ export interface ScriptScene {
 export interface StoryScript {
   id: string;
   title?: string;
+  /** The request the script was written for, in the user's words. Playback ignores it. */
+  intent?: string;
   elements: Element[];
   start: StartStep;
   scenes: ScriptScene[];
@@ -44,9 +54,11 @@ const area = z.enum(['full', 'top', 'bottom', 'left', 'right']);
 const flat = z.enum(['row', 'column', 'grid']);
 const ease = z.enum(['linear', 'arrive', 'settle', 'depart']);
 const entrance = z.enum(['fade', 'rise']);
+const why = z.string().max(500).optional();
 
 const growStep = z.object({
   verb: z.literal('grow'),
+  why,
   group: ids,
   lines: z.array(line).min(1),
   titles: z.array(z.string().min(1)).optional(),
@@ -60,6 +72,7 @@ const growStep = z.object({
 
 const reshapeStep = z.object({
   verb: z.literal('reshape'),
+  why,
   group: ids,
   into: z.enum(['row', 'column', 'grid', 'cycle']),
   around: id.optional(),
@@ -72,6 +85,7 @@ const reshapeStep = z.object({
 
 const drillStep = z.object({
   verb: z.literal('drill'),
+  why,
   into: id,
   reveal: ids.optional(),
   arrange: flat.optional(),
@@ -84,6 +98,7 @@ const drillStep = z.object({
 
 const travelStep = z.object({
   verb: z.literal('travel'),
+  why,
   to: z.enum(['right', 'left', 'below', 'above']),
   enter: ids.optional(),
   arrange: flat.optional(),
@@ -109,6 +124,7 @@ const startStep = z.object({
 export const storyScriptSchema = z.object({
   id,
   title: z.string().optional(),
+  intent: z.string().max(2000).optional(),
   elements: z.array(elementSchema).min(1),
   start: startStep,
   scenes: z
@@ -122,6 +138,31 @@ export const storyScriptSchema = z.object({
   theme: projectSchema.shape.theme,
   assets: projectSchema.shape.assets,
 });
+
+/**
+ * The narrower form an authoring model is asked for: the element kinds that need
+ * no coordinates (no paths, lanes or plates), and no theme or assets.
+ * Every script it accepts is also a `StoryScript`.
+ */
+const tone = z.enum(['primary', 'accent', 'neutral', 'surface', 'ink', 'positive', 'warning', 'negative']);
+const icon = z.string().regex(/^lucide:[a-z0-9-]+$/);
+const agentContent = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('icon'), icon }),
+  z.object({ kind: z.literal('icon-label'), icon, label: z.string().min(1) }),
+  z.object({ kind: z.literal('shape'), shape: z.enum(['rect', 'rounded', 'circle', 'pill']), label: z.string().optional() }),
+  z.object({ kind: z.literal('text'), text: z.string().min(1) }),
+  z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
+  z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
+]);
+
+export const agentScriptSchema = storyScriptSchema
+  .omit({ theme: true, assets: true })
+  .extend({ elements: z.array(z.object({ id, content: agentContent, tone: tone.optional() })).min(1) });
+
+/** JSON Schema of `agentScriptSchema`, for a model API that constrains its output to a schema. */
+export function agentScriptJsonSchema(): Record<string, unknown> {
+  return z.toJSONSchema(agentScriptSchema, { unrepresentable: 'any' }) as Record<string, unknown>;
+}
 
 export class ScriptError extends Error {
   readonly issues: string[];
