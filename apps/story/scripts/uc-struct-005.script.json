@@ -1,0 +1,54 @@
+{
+  "id": "uc-struct-005",
+  "title": "Titled containers",
+  "intent": "Show our system as two titled boxes, Frontend and Backend, each holding its parts, and move the boxes as one",
+  "elements": [
+    { "id": "frontend", "content": { "kind": "group", "titleId": "frontend-title", "layout": "column" }, "tone": "primary" },
+    { "id": "frontend-title", "parentId": "frontend", "content": { "kind": "text", "text": "Frontend" } },
+    { "id": "web", "parentId": "frontend", "content": { "kind": "icon-label", "icon": "lucide:globe", "label": "Web app" }, "tone": "primary" },
+    { "id": "mobile", "parentId": "frontend", "content": { "kind": "icon-label", "icon": "lucide:smartphone", "label": "Mobile app" }, "tone": "primary" },
+    { "id": "backend", "content": { "kind": "group", "titleId": "backend-title", "layout": "column" }, "tone": "accent" },
+    { "id": "backend-title", "parentId": "backend", "content": { "kind": "text", "text": "Backend" } },
+    { "id": "api", "parentId": "backend", "content": { "kind": "icon-label", "icon": "lucide:server", "label": "API" }, "tone": "accent" },
+    { "id": "db", "parentId": "backend", "content": { "kind": "icon-label", "icon": "lucide:database", "label": "Database" }, "tone": "accent" },
+    { "id": "queue", "parentId": "backend", "content": { "kind": "icon-label", "icon": "lucide:list-ordered", "label": "Job queue" }, "tone": "accent" },
+    { "id": "calls", "content": { "kind": "connector", "fromId": "frontend", "toId": "backend", "arrow": "end" } }
+  ],
+  "start": {
+    "show": ["frontend"],
+    "line": "Our product has two halves. First, the frontend: the web app and the mobile app.",
+    "title": "Frontend"
+  },
+  "scenes": [
+    {
+      "title": "Two halves",
+      "steps": [
+        {
+          "verb": "grow",
+          "group": ["backend"],
+          "arrange": "row",
+          "lines": ["Behind it, the backend: an API, a database and a job queue."],
+          "titles": ["Backend"]
+        },
+        {
+          "verb": "reshape",
+          "group": ["frontend", "backend"],
+          "into": "column",
+          "line": "Stacked up, the frontend sits on top of the backend and calls it.",
+          "title": "Stacked"
+        }
+      ]
+    },
+    {
+      "title": "Into the backend",
+      "steps": [
+        {
+          "verb": "zoom",
+          "into": "backend",
+          "line": "Zoom into the backend: the box and everything in it come along as one.",
+          "title": "Backend up close"
+        }
+      ]
+    }
+  ]
+}

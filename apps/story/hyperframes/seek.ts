@@ -154,7 +154,7 @@ function mountCards(host: HTMLElement): void {
     badge.style.placeItems = 'center';
     const face = element.content;
     // Video export is not in the MVP; shapes are not painted here.
-    if (face.kind === 'connector' || face.kind === 'path' || face.kind === 'lane' || face.kind === 'shape') continue;
+    if (face.kind === 'connector' || face.kind === 'path' || face.kind === 'lane' || face.kind === 'shape' || face.kind === 'group') continue;
     if (face.kind === 'plate' || face.kind === 'text' || face.kind === 'copy') {
       if (face.kind === 'text') {
         const label = document.createElement('div');

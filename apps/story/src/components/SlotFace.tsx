@@ -14,7 +14,8 @@ export function SlotFace({
 }) {
   const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
-  if (content.kind === 'plate' || content.kind === 'connector' || content.kind === 'path') return null;
+  // A group draws only its frame (Stage); its title and parts are child elements.
+  if (content.kind === 'plate' || content.kind === 'group' || content.kind === 'connector' || content.kind === 'path') return null;
   if (content.kind === 'shape') {
     if (!content.label) return null;
     return (

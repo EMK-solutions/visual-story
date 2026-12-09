@@ -211,11 +211,12 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('text'), text: z.string().min(1) }),
   z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
+  z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
 ]);
 
 export const agentScriptSchema = storyScriptSchema
   .omit({ theme: true, assets: true })
-  .extend({ elements: z.array(z.object({ id, content: agentContent, tone: tone.optional() })).min(1) });
+  .extend({ elements: z.array(z.object({ id, content: agentContent, tone: tone.optional(), parentId: id.optional() })).min(1) });
 
 /** JSON Schema of `agentScriptSchema`, for a model API that constrains its output to a schema. */
 export function agentScriptJsonSchema(): Record<string, unknown> {

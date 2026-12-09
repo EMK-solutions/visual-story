@@ -1,5 +1,6 @@
 import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
+import { assertTopLevel, topLevel, withChildren } from './children';
 import {
   DEMO_FRAME,
   SCHEMA_VERSION,
@@ -24,7 +25,7 @@ import {
  * draft with one more beat. `finishStory` turns the draft into a validated project.
  */
 
-/** The picture playback holds after the last beat so far. */
+/** The picture playback holds after the last beat so far. `states` holds top-level elements only; children follow their parent. */
 export interface Still {
   snapshotId: string;
   states: Record<string, ElementState>;
@@ -141,6 +142,7 @@ export function requireStill(draft: StoryDraft, verb: string): Still {
 /** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
 export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
   const sceneId = lastSceneId(draft);
+  assertTopLevel(draft.elements, options.states);
   const states = retracting(draft, withLinks(draft.elements, options.states));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
   let snapshots = parked(draft, states, options.park ?? {});
@@ -152,7 +154,7 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
     title: options.title,
     ...(options.kind === 'interim' ? { kind: 'interim' as const } : {}),
     ...(options.parentSnapshotId ? { parentSnapshotId: options.parentSnapshotId } : {}),
-    states,
+    states: withChildren(draft.elements, states),
     camera: options.camera,
   };
   const transitions: Transition[] = draft.current
@@ -198,7 +200,7 @@ export function returnTo(draft: StoryDraft, snapshotId: string, line: string, mo
       ];
   return {
     ...addBeat({ ...draft, transitions }, lastSceneId(draft), snapshotId, line),
-    current: { snapshotId, states: target.states, camera: cameraOrFrame(draft.frame, target.camera) },
+    current: { snapshotId, states: topLevel(draft.elements, target.states), camera: cameraOrFrame(draft.frame, target.camera) },
   };
 }
 
@@ -254,7 +256,9 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     for (const [id, box] of Object.entries({ ...park, ...links })) {
       if (!snapshot.states[id]) added[id] = box;
     }
-    return Object.keys(added).length === 0 ? snapshot : { ...snapshot, states: { ...snapshot.states, ...added } };
+    return Object.keys(added).length === 0
+      ? snapshot
+      : { ...snapshot, states: withChildren(draft.elements, { ...snapshot.states, ...added }) };
   });
 }
 
@@ -317,7 +321,7 @@ function viaSnapshot(
     id: `${draft.id}-s${index}`,
     title: via.title,
     kind: 'interim',
-    states: withLinks(draft.elements, via.states),
+    states: withChildren(draft.elements, withLinks(draft.elements, via.states)),
     camera: via.camera,
   };
 }

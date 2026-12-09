@@ -79,6 +79,8 @@ export function contentDetail(content: SlotContent): string {
       return `${content.points.length} points`;
     case 'plate':
       return '';
+    case 'group':
+      return content.titleId ? `title ${content.titleId}` : '';
   }
 }
 

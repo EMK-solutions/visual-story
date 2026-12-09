@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import groupDemo from '../../../../apps/story/scripts/uc-struct-005.script.json';
+import { resolveWorldStates } from '../nesting';
+import { projectDuration, stateAt } from '../timeline';
+import type { ElementState } from '../types';
+import { childLayout } from '../verbs/children';
+import { compileScript, parseScript } from '../verbs/script';
+
+const CHILDREN: Record<string, string[]> = {
+  frontend: ['frontend-title', 'web', 'mobile'],
+  backend: ['backend-title', 'api', 'db', 'queue'],
+};
+
+function inside(child: ElementState, parent: ElementState): boolean {
+  const slack = 0.5;
+  return (
+    child.x >= parent.x - slack &&
+    child.y >= parent.y - slack &&
+    child.x + child.width <= parent.x + parent.width + slack &&
+    child.y + child.height <= parent.y + parent.height + slack
+  );
+}
+
+describe('group kind in a script', () => {
+  const project = compileScript(parseScript(groupDemo));
+
+  it('lays the title in a header band and the other children below it', () => {
+    const elements = project.story.elements;
+    const backend = elements.find((item) => item.id === 'backend');
+    if (!backend) throw new Error('no backend');
+    const layout = childLayout(backend, elements.filter((item) => item.parentId === 'backend'));
+    const title = layout['backend-title'];
+    const api = layout.api;
+    expect(title && api && title.y + title.height <= api.y).toBe(true);
+    expect(Object.values(layout).every((box) => box.x >= 0 && box.x + box.width <= 1 && box.y >= 0 && box.y + box.height <= 1)).toBe(true);
+  });
+
+  it('gives every child of a placed group a relative state in every still', () => {
+    for (const still of project.story.snapshots) {
+      for (const [parent, children] of Object.entries(CHILDREN)) {
+        if (!still.states[parent]) continue;
+        for (const child of children) expect(still.states[child], `${still.id} ${child}`).toBeDefined();
+      }
+      const world = resolveWorldStates(project.story.elements, still.states);
+      for (const [parent, children] of Object.entries(CHILDREN)) {
+        const box = world[parent];
+        if (!box) continue;
+        for (const child of children) expect(inside(world[child] as ElementState, box), `${still.id} ${child}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps the children inside their group at every moment of playback', () => {
+    const duration = projectDuration(project);
+    for (let time = 0; time <= duration; time += 0.25) {
+      const frame = stateAt(project, time);
+      const byId = new Map(frame.elements.map((item) => [item.elementId, item]));
+      for (const [parent, children] of Object.entries(CHILDREN)) {
+        const box = byId.get(parent);
+        if (!box?.visible) continue;
+        for (const child of children) expect(inside(byId.get(child) as ElementState, box), `${time}s ${child}`).toBe(true);
+      }
+    }
+  });
+
+  it('refuses a step that places a child on its own', () => {
+    const script = { ...groupDemo, start: { ...groupDemo.start, show: ['web'] } };
+    expect(() => compileScript(parseScript(script))).toThrow(/"web" is inside "frontend"/);
+  });
+});
