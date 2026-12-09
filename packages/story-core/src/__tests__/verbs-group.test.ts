@@ -9,6 +9,7 @@ import { compileScript, parseScript } from '../verbs/script';
 const CHILDREN: Record<string, string[]> = {
   frontend: ['frontend-title', 'web', 'mobile'],
   backend: ['backend-title', 'api', 'db', 'queue'],
+  ops: ['ops-title', 'monitoring', 'oncall'],
 };
 
 function inside(child: ElementState, parent: ElementState): boolean {

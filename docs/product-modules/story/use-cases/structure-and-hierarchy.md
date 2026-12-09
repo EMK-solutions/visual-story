@@ -118,12 +118,14 @@ What something is made of: a product and its modules, a team and its roles, a st
 | Summary | Boxes with a title ("Frontend", "Backend") that hold their cards and move as one |
 | Proposed | AI, 2026-12-09 |
 | Stage | `Confirmed (PM, 2026-12-09)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
-| Complexity | `M` |
+| Complexity | `S` |
 | Milestone | `M2` |
-| Elements | `planned:group` |
-| Gaps | Titled group box and nested elements (M2) |
+| Labels | `nested`, `layout` |
+| Verbs | `start`, `reshape`, `travel` |
+| Elements | `group`, `text`, `icon-label`, `connector` |
+| Demo | `script:uc-struct-005` |
 
 ### UC-STRUCT-006: A card's icon becomes the header
 

@@ -11,6 +11,8 @@ A framework-free TypeScript package (no React, no DOM, no Node APIs). Consumers:
 | `types.ts` | Project, Story, Element, Snapshot, Scene, Beat, Speech, Transition, Camera | `docs/product-modules/story/model.md` |
 | `load.ts`, `validate.ts` | `loadProject` / `parseProject` — migrate schema 1, Zod schema + reference checks (`validateProject`) | `story/vocabulary-and-theme.md` |
 | `outline.ts`, `speech.ts` | `storylineOutline`, step-mode stops; estimated speech timing | `story/storyline-playback.md` |
+| `kinds.ts` | `KIND_REGISTRY`: per content kind base size, card / stroke flags, may hold children, title and icon | `story/element-library.md` |
+| `nesting.ts` | Nested elements: `parentOrder`, relative ↔ world boxes, `resolveWorldStates`, `blendNested` (used by the timeline) | `story/element-library.md` |
 | `layout.ts` | `measureLayout` — grid/flex still → boxes, measured once | `docs/technical-architecture/story-frame-layout.md` |
 | `timeline.ts` | `resolveTimeline`, `stateAt`, `frameAt` — the picture at a time; per-element timing windows (`Transition.timing`) | `story/model.md`, `story/motion.md` |
 | `interpolate.ts` | Easing and per-element interpolation (settle, arrive, depart, linear, arc) | `story/motion.md` |

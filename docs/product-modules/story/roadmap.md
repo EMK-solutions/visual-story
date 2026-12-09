@@ -9,13 +9,23 @@ This is the master plan from the motion engine to a product a business user can 
 |---|------|----------|--------------|--------|
 | M0 | Concept and roadmap | [Authoring experience](./authoring-experience.md), this roadmap, [element library](./element-library.md), the verb vocabulary plan in [motion verbs](./motion-verbs.md#vocabulary-roadmap) | review | `Done` |
 | M1 | Motion verbs v2 | timing windows (stagger); entrances and exits from a frame side, the centre or an element; lines that meet box edges and retract; `explain`; `focus`; `drill` renamed `zoom` (alias kept); `travel.drop` | lab scripts `focus-child`, `explain-layouts`; engine tests | `Done` |
-| M2 | Element library v1 and nesting | nested elements: composites that move as one and can decompose; titled group box; kind registry and renderer registry; card family; `stat` with count-up; elbow connectors; verbs `decompose`, `recompose`, `count` | a lab script per element | `ToDo` |
+| M2 | Element library v1 and nesting | nested elements: composites that move as one and can decompose; titled group box; kind registry and renderer registry; card family; `stat` with count-up; elbow connectors; verbs `decompose`, `recompose`, `count` | a lab script per element | `InProgress` |
 | M3 | Outline → storyboard | outline guide and example in the lab; agent: outline → script; storyboard tab (static key frames per section, approve per section); static or print export of key frames | `/lab` | `ToDo` |
 | M4 | Animate per section, review mode | motion pass per section; approve and lock; regenerate one section with alternatives; rollback (script versions); D1 presenter notes; D1r fixed-hold review | `/lab` | `ToDo` |
 | M5 | Editor prototype | projects and scripts stored in **localStorage** (Supabase with RLS later); opened in the editor; a step-list editor instead of raw JSON; content edits on the frame, such as a status list kept current in two clicks ([UC-LIST-010](./use-cases/lists-and-bullets.md#uc-list-010-edit-a-status-list-in-place)) | editor | `ToDo` |
 | M6 | Voice | D2 TTS with captions; then D3 recorded voice or video with alignment; D3.1 rehearse → record | player | `ToDo` |
 | M7 | Multi-topic projects | several storylines in one project (schema 3, `Project.stories[]`); topic menu; bridges between topics; replaces the hard-coded story groups | player, editor | `ToDo` |
 | Later | Import and AI input | source text → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
+
+## M2 increments
+
+M2 ships in three parts, each with its own lab demo:
+
+| Part | Delivers | Demo | Status |
+|------|----------|------|--------|
+| M2a | Kind registry (`kinds.ts`); `Element.parentId` with child states relative to the parent, resolved to world boxes by the timeline; `detached` children that move in world space; `group` kind with a title child; children laid out inside their composite by the builder | `uc-struct-005` | `Done` |
+| M2b | Composite `card` (`icon-label` and `detail` become aliases); `decompose` / `recompose`; `focus` and `explain` on nested ids | `uc-struct-006` | `ToDo` |
+| M2c | `stat` with `ElementState.value` and `count`; `list` (rows as children) and `chip`; elbow connectors | `uc-data-001`, `uc-list-003` | `ToDo` |
 
 ## Use cases per milestone
 

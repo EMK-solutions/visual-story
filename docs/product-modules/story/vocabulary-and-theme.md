@@ -19,6 +19,7 @@ The vocabulary is what a story is drawn with: shapes, icons, text, connectors an
 | `text` | A line of type scaled to its box. |
 | `connector` | A stroke between two elements' centres that follows them as they move. It can draw (`draw` 0 to 1) and flow. |
 | `path` | A fixed polyline, such as the route in a journey picture. |
+| `group` | A titled box that holds other elements (`parentId`) and moves with them as one. Its title is a child element named by `titleId`. See [element library](./element-library.md#titled-group-box). |
 
 ## Icon references
 

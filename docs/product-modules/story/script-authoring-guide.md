@@ -41,6 +41,15 @@ Each element has a stable `id` (kebab-case, unique) and a `content`. You may add
 | `text` | `text` | A heading or a statement |
 | `detail` | `icon`, `title`, `body` | A card with a sentence of explanation |
 | `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"` | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves. Do not put connectors in any verb. `explain` draws its own lines from the main item to each child, so do not declare those |
+| `group` | optional `titleId`, optional `layout` (`column`, `row`, `grid`) | A titled box that holds other elements, such as "Frontend" holding its apps. See below |
+
+**Groups.** Put elements inside a group by giving them `"parentId": "<group id>"`. The group's title is one of those children, usually a `text` element, named by the group's `titleId`. Verbs name only the group: its children appear, move and leave with it, laid out inside it. Never name a child in a verb, and never connect a line to a child.
+
+```json
+{ "id": "frontend", "content": { "kind": "group", "titleId": "frontend-title", "layout": "column" }, "tone": "primary" },
+{ "id": "frontend-title", "parentId": "frontend", "content": { "kind": "text", "text": "Frontend" } },
+{ "id": "web", "parentId": "frontend", "content": { "kind": "icon-label", "icon": "lucide:globe", "label": "Web app" } }
+```
 
 **Tone roles:** `primary`, `accent`, `positive`, `warning`, `negative`, `neutral`, `ink`, `surface`. Use them for meaning: `positive` for growth or done, `warning` for risk, `negative` for a problem, `accent` for the one thing that matters most.
 
@@ -153,7 +162,7 @@ Use them for meaning: parts of something emerge **from** it; inputs slide in fro
 ## Rules
 
 1. **Placed or not.** `start`, `grow`, `travel`, `explain`'s `children` and `zoom`'s `reveal` bring elements in. `reshape`, `zoom`, `focus` and `explain`'s `main` act on elements that are already on screen. After a `zoom` without `return`, the elements around the zoomed one are faded; a later `reshape` that names them brings them back. After `focus` or `travel` with `drop`, the elements that left may be brought in again later.
-2. Every id used in `start` and the steps must be declared in `elements`, and every declared element should be used. A connector's `fromId` and `toId` must be element ids.
+2. Every id used in `start` and the steps must be declared in `elements`, and every declared element should be used (a group's children are used through their group). A connector's `fromId` and `toId` must be element ids.
 3. **Size:** 3 to 8 beats in total, at most about 8 elements on screen at once, one or two scenes.
 4. One sentence per `line`, said the way a presenter would say it. Lines carry the message; the motion shows it.
 5. **Pick the motion that matches the meaning:**
