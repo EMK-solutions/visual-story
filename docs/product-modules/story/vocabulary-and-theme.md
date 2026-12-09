@@ -17,10 +17,13 @@ The vocabulary is what a story is drawn with: shapes, icons, text, connectors an
 | `icon` | A round badge with a glyph (see icon references below). |
 | `icon-label`, `detail`, `chapter`, `copy`, `plate`, `lane` | Card-like pieces from the earlier fixtures. |
 | `text` | A line of type scaled to its box. `style: 'title'` is left-aligned (a card's title); `style: 'body'` is running text at a fixed size. |
-| `connector` | A stroke between two elements' centres that follows them as they move. It can draw (`draw` 0 to 1) and flow. |
+| `connector` | A stroke between two elements that follows them as they move. It can draw (`draw` 0 to 1) and flow; `route: 'elbow'` runs it in horizontal and vertical segments. |
 | `path` | A fixed polyline, such as the route in a journey picture. |
 | `group` | A titled box that holds other elements (`parentId`) and moves with them as one. Its title is a child element named by `titleId`; its size comes from its children. See [element library](./element-library.md#titled-group-box). |
-| `card` | A card whose icon, title and body are child elements, so they can leave it (`decompose`). See [element library](./element-library.md#card). |
+| `card` | A card whose icon, title, body and flag are child elements, so they can leave it (`decompose`). See [element library](./element-library.md#card). |
+| `stat` | A big number and its label. The number shown is tweened between stills (`count`). |
+| `list` | One card whose rows are child elements, revealed one by one with `grow`. |
+| `chip` | A short pill-shaped tag in its tone colour, e.g. a card's flag. |
 
 ## Icon references
 

@@ -85,14 +85,36 @@ becomes `eu` (the card frame) with children `eu-icon` and `eu-title`. Variants: 
 - `decompose { from, keep, into }`: the kept parts (by role `icon`, `title`, `body`, or child id) fly out and are scaled together into the header, rail or centre of the view, keeping their arrangement; the rest of the composite and everything else on screen leaves. Demo: `uc-struct-006`.
 - `recompose { into }`: the parts fly back (world-space interpolation into their attached boxes) and the last picture in which the composite stood returns; elements added since leave.
 
-## Built-ins to add (M2)
+### Stat and count
+
+A `stat` shows `ElementState.value`, or its content's `value` when no still sets one. The builder writes the current value into every still that shows a stat, so the timeline tweens the number between stills like a box (count-up or count-down). The `count` verb sets new values and holds the boxes. Demos: `uc-data-001`, `uc-data-002`.
+
+### List
+
+A `list` is one card whose rows are its children, stacked under an optional title child, all as wide as the widest row (`listLayout`). A text row gets a marker (`bullet`, `number`, `none`); a card row (an inline item with `status`, `icon` or `flag`) sits flat on the list. Rows a script `grow`s are held: they wait hidden a little below their place until that `grow` reveals them, one per beat, while the list stays put. Demo: `uc-list-003`.
+
+A one-row card that its parent widens (a list row) lays its parts out at that width: the title takes the room, the icon stays round, the flag stays at the right end.
+
+### Chip and status
+
+A `chip` is a pill-shaped tag in its tone colour. A card's `flagId` names a chip child at its right end. In scripts, `status` (`done`, `in-progress`, `todo`, `blocked`) picks a card's icon and tone from one vocabulary (`STATUS_LOOK`).
+
+### Elbow connectors
+
+`connector.route: 'elbow'` runs a line in horizontal and vertical segments: out of the side that faces the other box, to halfway, across, and in. Boxes stacked with space between them run vertically first (an org chart); side by side, horizontally. `explain` takes `route: 'elbow'` for its lines. Demo: `uc-struct-004`.
+
+### Card aliases
+
+In a script, `icon-label` and `detail` elements compile to cards (`icon-left`, and `icon-title-body` with a body), so their parts can leave them. Hand-built projects and fixtures keep the single-element kinds.
+
+## Built-ins to add
 
 | Kind | What | Notes |
 |------|------|-------|
-| `card` | Variants `icon-top`, `icon-left`, `icon-title-body`, `title-only` | `Done` (M2b). `icon-label` and `detail` as aliases: M2c |
-| `stat` | A number and a label | The value is tweened between snapshots (count-up) |
-| `list` | A title and bullet rows | Rows are children, so they can be `grow`n one by one |
-| `chip` / `badge` | A short tag | |
+| `card` | Variants `icon-top`, `icon-left`, `icon-title-body`, `title-only` | `Done` (M2b; aliases, status and flag M2c) |
+| `stat` | A number and a label | `Done` (M2c) |
+| `list` | A title and bullet rows | `Done` (M2c). Sub-bullets that open under a row: Later |
+| `chip` / `badge` | A short tag | `Done` (M2c) |
 | `image` | A picture from the project's assets | |
 | `avatar` | A person | |
 | `quote` | A quotation with attribution | |

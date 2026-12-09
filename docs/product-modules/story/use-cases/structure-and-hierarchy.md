@@ -105,9 +105,10 @@ What something is made of: a product and its modules, a team and its roles, a st
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `Later` |
-| Verbs | `explain` |
-| Elements | `icon-label`, `connector` |
-| Gaps | One level works with `explain` below; a multi-level tree layout and elbow connectors (M2) do not exist yet |
+| Demo | `script:uc-struct-004` |
+| Verbs | `explain`, `focus` |
+| Elements | `card`, `connector` |
+| Gaps | Elbow lines exist (M2c); a multi-level tree in one picture needs a tree layout (today the second level comes after `focus`) |
 
 ## Containers and composites
 

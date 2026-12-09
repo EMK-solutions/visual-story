@@ -32,6 +32,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `focus` | "Now let's go into payments" | One element becomes the **header** (top band), **rail** (left column) or **center** of a fresh picture; everything else leaves (scatters outward by default) and lines retract first. `mode: travel` does it in a new view next to this one | 1 |
 | `zoom` | "Zoom into the chart, show the numbers, then come back" | The camera zooms into one element. Nothing is re-laid. Neighbours fade, detail fades in below it once the camera lands, and an optional return goes back to the picture the audience left. Formerly `drill`, which scripts may still use | 1, or 2 with `return` |
 | `decompose` | "Let's open the EU launch" | The kept parts of a card or group (its icon and title, say) fly out and grow into the header, rail or centre, keeping their arrangement; the rest of the card and everything else leaves | 1 |
+| `count` | "We reached 2.4 million users" | A big number counts from the value it shows to the new one; nothing moves | 1 |
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit | 1 |
 
@@ -138,7 +139,7 @@ See the [roadmap](./roadmap.md) for milestones. The [use-case catalogue](./use-c
 | When | Verbs and options |
 |---|---|
 | M1 (`Done`) | `explain`, `focus`, `zoom` (`drill` kept as an alias), `enterFrom`/`enterStyle`, `exitTo`/`exitStyle`, timing windows, `travel.drop`, line retract and edge anchoring |
-| M2 | `decompose` / `recompose` (`Done`, M2b: a card's icon or title leaves the card and becomes a header, then returns; needs [nested elements](./element-library.md)); every verb accepts nested ids (`Done`, M2b); `count` (tween a stat's value, M2c) |
+| M2 | `decompose` / `recompose` (`Done`, M2b: a card's icon or title leaves the card and becomes a header, then returns; needs [nested elements](./element-library.md)); every verb accepts nested ids (`Done`, M2b); `count` (`Done`, M2c: tween a stat's value) |
 | Later | `clear` (remove a set with an exit), `emphasize` (dim others / highlight), `swap` (replace in the same box), `connect` (explicit line draw as a beat), `compare` (two columns), `timeline` (items along a path), `back` (return to any earlier key frame); `reshape` with `mainAt` placement; elbow connectors |
 
 ## Not in this feature
@@ -164,7 +165,7 @@ The guide is one source of truth for both agents, so the same intent can be comp
 
 | Kind | Path |
 |------|------|
-| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `script`, `generate`) |
+| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `script`, `generate`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
 | Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`), `apps/story/src/lib/server/`, `apps/story/scripts/` |
 | Compile command | `packages/story-core/scripts/compile-script.ts` |

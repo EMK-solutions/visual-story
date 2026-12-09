@@ -35,14 +35,17 @@ Each element has a stable `id` (kebab-case, unique) and a `content`. You may add
 
 | `content.kind` | Fields | Use for |
 |---|---|---|
-| `icon-label` | `icon`, `label` | The default for a named thing: a team, a step, a priority |
+| `icon-label` | `icon`, `label` | The default for a named thing: a team, a step, a priority. Drawn as a `card` (`<id>-icon`, `<id>-title`) |
 | `icon` | `icon` | A symbol with no words |
 | `shape` | `shape` (`rect`, `rounded`, `circle`, `pill`), optional `label` | A bar, a token, a dot |
 | `text` | `text` | A heading or a statement |
-| `detail` | `icon`, `title`, `body` | A card with a sentence of explanation |
-| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"` | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves. Do not put connectors in any verb. `explain` draws its own lines from the main item to each child, so do not declare those |
+| `detail` | `icon`, `title`, `body` | A card with a sentence of explanation. Drawn as a `card` with a body |
+| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"`, optional `route: "elbow"` (horizontal and vertical segments, like an org chart) | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves. Do not put connectors in any verb. `explain` draws its own lines from the main item to each child, so do not declare those |
 | `group` | optional `titleId`, optional `layout` (`column`, `row`, `grid`) | A titled box that holds other elements, such as "Frontend" holding its apps. See below |
-| `card` | `title`, optional `icon`, optional `body`, optional `variant` (`icon-left`, `icon-top`, `icon-title-body`, `title-only`) | A card whose icon and title can later leave it (`decompose`). Its parts get the ids `<id>-icon`, `<id>-title`, `<id>-body` |
+| `card` | `title`, optional `icon`, optional `body`, optional `variant` (`icon-left`, `icon-top`, `icon-title-body`, `title-only`) | A card whose icon and title can later leave it (`decompose`). Its parts get the ids `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`. `status` (`done`, `in-progress`, `todo`, `blocked`) picks the icon and tone; `flag` (`"Risk"` or `{ "text", "icon", "tone" }`) adds a small tag at its right end |
+| `stat` | `value`, `label`, optional `prefix`, `suffix`, `decimals` | A big number. Give the value it shows first (often `0`), then `count` it to the real value |
+| `list` | `items` (text, or `{ "title", "icon", "status", "flag" }`), optional `title`, optional `marker` (`bullet`, `number`, `none`) | A list on one card. Its rows get the ids `<id>-1`, `<id>-2`, …. Show the list, then `grow` its rows to build it one row per sentence |
+| `chip` | `text`, optional `icon` | A short tag, such as "+38%" |
 
 **Groups.** Put elements inside a group by giving them `"parentId": "<group id>"` (cards too). The group's title is one of those children, usually a `text` element, named by the group's `titleId`. Name the group in `start`, `grow` or `travel`: its children appear, move and leave with it, laid out inside it, and the group grows to fit them. A line may join any two elements, inside groups or not, except an element and the group it is in. Naming a child in `focus`, `explain`, `zoom` or `reshape` takes it out of its group for the rest of the story (until `recompose`).
 
@@ -111,6 +114,7 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `lines` | yes, unless `together` | One sentence per child, same order |
 | `together` | no | `true`: all children in one beat, one after another, with one `line` |
 | `connect` | no | `false` for no lines (e.g. detail cards) |
+| `route` | no | `elbow` for org-chart lines (use with `layout: below`) |
 | `enterFrom`, `enterStyle` | no | Default: emerge from `main` with `pop` |
 
 ### `focus`: move on to one element
@@ -155,6 +159,16 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 |---|---|---|
 | `into` | yes | The card or group that was decomposed |
 | `line` | yes | |
+
+### `count`: numbers change in place
+"We reached 2.4 million." Each named `stat` counts from the number it shows to its new value, together. Nothing moves.
+
+| Field | Required | Values |
+|---|---|---|
+| `values` | yes | `{ "<stat id>": <new value> }` |
+| `line` | yes | Say the number at the end of the sentence: the count ends when the move ends |
+
+**Lists.** `grow` with a list's row ids (`"group": ["status-1", "status-2"]`) reveals those rows in place, one per line; the list must be on screen. Rows are already laid out, so `arrange` and `area` do not apply.
 
 ### `travel`: move to new canvas
 "Now, the team." The camera pans to empty space next to the current view, and new elements rise in there. Elements already placed stay where they were.
