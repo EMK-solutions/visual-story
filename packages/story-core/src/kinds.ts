@@ -120,6 +120,14 @@ export const KIND_REGISTRY: Registry = {
     title: (content) => content.title,
     icon: none,
   },
+  group: {
+    baseSize: { width: 900, height: 520 },
+    isCard: true,
+    isStroke: false,
+    canHaveChildren: true,
+    title: none,
+    icon: none,
+  },
 };
 
 export function kindSpec<K extends ContentKind>(kind: K): KindSpec<K> {

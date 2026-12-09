@@ -66,7 +66,20 @@ export type SlotContent =
       flow?: 'forward';
     }
   | { kind: 'path'; points: Array<{ x: number; y: number }> }
-  | { kind: 'lane'; title: string };
+  | { kind: 'lane'; title: string }
+  | {
+      /**
+       * A box that holds other elements (their `parentId` is this group) and moves
+       * with them as one. `titleId` names the child shown as its title, in a header
+       * band; the other children are laid out below it by `layout` (omitted: column).
+       */
+      kind: 'group';
+      titleId?: string;
+      layout?: GroupLayout;
+    };
+
+/** How a group lays out its children below the title. */
+export type GroupLayout = 'column' | 'row' | 'grid';
 
 /**
  * A story element, also a filled preset slot. Identity lasts for the whole
@@ -95,6 +108,12 @@ export interface Element {
   fit?: ElementFit;
   /** Colour role from `Project.theme`. Omitted means the renderer's default for the kind. */
   tone?: ToneRole;
+  /**
+   * The composite this element is part of, such as a `group`. An attached child's
+   * state is stored as fractions (0–1) of the parent's box, so it moves with the
+   * parent. Its parent's kind must allow children (`KindSpec.canHaveChildren`).
+   */
+  parentId?: string;
 }
 
 /**
@@ -156,6 +175,12 @@ export interface ElementState {
    * Omitted means fully drawn.
    */
   draw?: number;
+  /**
+   * Only for a child (`Element.parentId`): the box is in world coordinates instead of
+   * fractions of the parent's box, so the child has left its composite. A move
+   * between an attached and a detached state interpolates in world space.
+   */
+  detached?: boolean;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */

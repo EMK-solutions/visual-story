@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { resolveTimeline } from './timeline';
-import { SCHEMA_VERSION, TONE_ROLES, type Project, type SlotContent } from './types';
+import { canHaveChildren, isStrokeContent } from './kinds';
+import { parentOrder } from './nesting';
+import { SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
 
 /**
  * Schema and reference checks for a project document. This is the contract an
@@ -17,6 +19,7 @@ const elementState = box.extend({
   opacity: finite.refine((value) => value >= 0 && value <= 1, 'opacity must be between 0 and 1'),
   selection: finite.optional(),
   draw: finite.optional(),
+  detached: z.boolean().optional(),
 });
 
 const point = z.object({ x: finite, y: finite });
@@ -43,6 +46,7 @@ const slotContent = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('path'), points: z.array(point).min(2) }),
   z.object({ kind: z.literal('lane'), title: z.string() }),
+  z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
 ]);
 
 export const elementSchema = z.object({
@@ -51,6 +55,7 @@ export const elementSchema = z.object({
   focusSnapshotId: id.optional(),
   fit: z.enum(['scale', 'reflow']).optional(),
   tone: tone.optional(),
+  parentId: id.optional(),
 });
 
 const align = z.enum(['start', 'center', 'end', 'stretch']);
@@ -224,6 +229,7 @@ function referenceIssues(project: Project): string[] {
       issues.push(`element "${item.id}": unknown focus snapshot "${item.focusSnapshotId}"`);
     }
   }
+  issues.push(...nestingIssues(story.elements, story.snapshots));
   for (const still of story.snapshots) {
     for (const key of Object.keys(still.states)) {
       if (!elementIds.has(key)) issues.push(`snapshot "${still.id}": state for unknown element "${key}"`);
@@ -247,6 +253,52 @@ function referenceIssues(project: Project): string[] {
     }
     for (const elementId of Object.keys(move.timing ?? {})) {
       if (!elementIds.has(elementId)) issues.push(`transition "${move.id}": timing for unknown element "${elementId}"`);
+    }
+  }
+  return issues;
+}
+
+function nestingIssues(elements: readonly Element[], snapshots: readonly Snapshot[]): string[] {
+  const issues: string[] = [];
+  const byId = new Map(elements.map((element) => [element.id, element]));
+  for (const element of elements) {
+    if (element.parentId == null) continue;
+    const parent = byId.get(element.parentId);
+    if (!parent) {
+      issues.push(`element "${element.id}": unknown parent "${element.parentId}"`);
+      continue;
+    }
+    if (!canHaveChildren(parent.content)) {
+      issues.push(`element "${element.id}": parent "${parent.id}" is a "${parent.content.kind}", which cannot hold children`);
+    }
+    if (isStrokeContent(element.content)) {
+      issues.push(`element "${element.id}": a ${element.content.kind} cannot be a child`);
+    }
+  }
+  if (issues.length > 0) return issues;
+  try {
+    parentOrder(elements);
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
+  for (const element of elements) {
+    if (element.content.kind === 'group' && element.content.titleId != null) {
+      const title = byId.get(element.content.titleId);
+      if (title?.parentId !== element.id) {
+        issues.push(`element "${element.id}": title "${element.content.titleId}" is not a child of this group`);
+      }
+    }
+  }
+  for (const still of snapshots) {
+    for (const [id, state] of Object.entries(still.states)) {
+      const element = byId.get(id);
+      if (!element?.parentId) {
+        if (state.detached) issues.push(`snapshot "${still.id}": "${id}" is detached but has no parent`);
+        continue;
+      }
+      if (!state.detached && !still.states[element.parentId]) {
+        issues.push(`snapshot "${still.id}": child "${id}" is attached but its parent "${element.parentId}" has no state`);
+      }
     }
   }
   return issues;

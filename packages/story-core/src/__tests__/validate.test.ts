@@ -154,3 +154,59 @@ describe('loadProject', () => {
     expect(migrated.story.snapshots[0]?.kind).toBeUndefined();
   });
 });
+
+describe('validateProject: nested elements', () => {
+  const box = { x: 0, y: 0, width: 10, height: 10, opacity: 1 };
+  const issuesOf = (overrides: Partial<Project['story']>): string[] => {
+    const result = validateProject(project(overrides));
+    return result.ok ? [] : result.issues;
+  };
+  const snapshots = (states: Project['story']['snapshots'][number]['states']): Project['story']['snapshots'] => [
+    { id: 'a', title: 'A', states },
+    { id: 'b', title: 'B', states },
+  ];
+
+  it('accepts a group with a title child and an attached child', () => {
+    const elements: Project['story']['elements'] = [
+      { id: 'box', content: { kind: 'group', titleId: 'name', layout: 'row' } },
+      { id: 'name', parentId: 'box', content: { kind: 'text', text: 'Frontend' } },
+      { id: 'dot', parentId: 'box', content: { kind: 'shape', shape: 'circle' } },
+    ];
+    expect(issuesOf({ elements, snapshots: snapshots({ box, name: box, dot: box }) })).toEqual([]);
+  });
+
+  it('reports a missing parent, a parent that cannot hold children, and a stroke child', () => {
+    expect(issuesOf({ elements: [{ id: 'dot', parentId: 'nope', content: { kind: 'shape', shape: 'circle' } }] })).toContain(
+      'element "dot": unknown parent "nope"',
+    );
+    const elements: Project['story']['elements'] = [
+      { id: 'logo', content: { kind: 'icon', icon: 'lucide:users' } },
+      { id: 'dot', parentId: 'logo', content: { kind: 'shape', shape: 'circle' } },
+      { id: 'box', content: { kind: 'group' } },
+      { id: 'line', parentId: 'box', content: { kind: 'connector', fromId: 'logo', toId: 'dot' } },
+    ];
+    const issues = issuesOf({ elements });
+    expect(issues).toContain('element "dot": parent "logo" is a "icon", which cannot hold children');
+    expect(issues).toContain('element "line": a connector cannot be a child');
+  });
+
+  it('reports a cycle', () => {
+    const elements: Project['story']['elements'] = [
+      { id: 'dot', content: { kind: 'shape', shape: 'circle' } },
+      { id: 'one', parentId: 'two', content: { kind: 'group' } },
+      { id: 'two', parentId: 'one', content: { kind: 'group' } },
+    ];
+    expect(issuesOf({ elements }).join('\n')).toMatch(/cycle/);
+  });
+
+  it('reports an attached child with no parent state and a title that is not a child', () => {
+    const elements: Project['story']['elements'] = [
+      { id: 'box', content: { kind: 'group', titleId: 'logo' } },
+      { id: 'logo', content: { kind: 'icon', icon: 'lucide:users' } },
+      { id: 'dot', parentId: 'box', content: { kind: 'shape', shape: 'circle' } },
+    ];
+    const issues = issuesOf({ elements, snapshots: snapshots({ dot: box }) });
+    expect(issues).toContain('element "box": title "logo" is not a child of this group');
+    expect(issues).toContain('snapshot "a": child "dot" is attached but its parent "box" has no state');
+  });
+});

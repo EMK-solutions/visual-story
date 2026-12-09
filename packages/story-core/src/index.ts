@@ -13,6 +13,7 @@ export type {
   Frame,
   FrameLayout,
   FrameState,
+  GroupLayout,
   LayoutAlign,
   LayoutChild,
   LayoutTrack,
@@ -142,3 +143,5 @@ export { check as checkScriptReply, generateScript } from './verbs/generate';
 export type { ChatFn, ChatMessage, GenerateOptions, GenerateResult } from './verbs/generate';
 export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIcon, kindSpec, kindTitle } from './kinds';
 export type { ContentKind, ContentOf, KindSpec } from './kinds';
+export { blendNested, childrenOf, isAttached, nestingDepths, parentOrder, resolveWorldStates, toRelative, toWorld } from './nesting';
+export type { NestedMove } from './nesting';

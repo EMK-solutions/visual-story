@@ -18,7 +18,7 @@ describe('kind registry', () => {
       .filter(([, spec]) => spec.isCard)
       .map(([kind]) => kind)
       .sort();
-    expect(cards).toEqual(['chapter', 'copy', 'detail', 'icon-label', 'lane', 'plate']);
+    expect(cards).toEqual(['chapter', 'copy', 'detail', 'group', 'icon-label', 'lane', 'plate']);
     expect(isCard({ id: 'i', content: { kind: 'icon', icon: 'lucide:x' } })).toBe(false);
   });
 
