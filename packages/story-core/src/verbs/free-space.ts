@@ -1,0 +1,82 @@
+import type { Camera, ElementState } from '../types';
+import { bounds, type Box } from './arrange';
+import { requireElement, type Still, type StoryDraft } from './builder';
+import { stageIn } from './common';
+
+/**
+ * Where a group goes when the author names no `area`: the largest free band of
+ * the view beside what is already on screen, so a new group never lands on a heading.
+ */
+
+export type Side = 'below' | 'above' | 'right' | 'left';
+
+export interface FreeStage {
+  stage: Box;
+  /** The band's edge next to the existing content. A group too big for the band starts there. */
+  side: Side | null;
+}
+
+/** Bands are compared by area; below and right win near-ties, so reading order stays natural. */
+const PREFERENCE: readonly Side[] = ['below', 'right', 'above', 'left'];
+const TIE = 0.75;
+/** Space kept between existing content and the band, as a share of the view height. */
+const BAND_GAP = 0.05;
+
+export function freeStage(draft: StoryDraft, still: Still, exclude: readonly string[]): FreeStage {
+  const full = stageIn(still.camera);
+  const occupied = bounds(othersInView(draft, still, exclude));
+  if (!occupied) return { stage: full, side: null };
+  const bands = bandsAround(full, occupied, still.camera.height * BAND_GAP);
+  const largest = Math.max(...PREFERENCE.map((side) => area(bands[side])));
+  if (largest <= 0) return { stage: full, side: null };
+  const side = PREFERENCE.find((item) => area(bands[item]) >= largest * TIE) ?? 'below';
+  return { stage: bands[side], side };
+}
+
+/** Move a group that overflows its band so it starts at the band's edge next to the content. */
+export function anchorToSide(placed: Record<string, ElementState>, free: FreeStage): Record<string, ElementState> {
+  const block = bounds(Object.values(placed));
+  if (!block || !free.side) return placed;
+  const { stage } = free;
+  let dx = 0;
+  let dy = 0;
+  if (free.side === 'below' && block.y < stage.y) dy = stage.y - block.y;
+  if (free.side === 'above' && block.y + block.height > stage.y + stage.height) dy = stage.y + stage.height - (block.y + block.height);
+  if (free.side === 'right' && block.x < stage.x) dx = stage.x - block.x;
+  if (free.side === 'left' && block.x + block.width > stage.x + stage.width) dx = stage.x + stage.width - (block.x + block.width);
+  if (dx === 0 && dy === 0) return placed;
+  const moved: Record<string, ElementState> = {};
+  for (const [id, box] of Object.entries(placed)) moved[id] = { ...box, x: box.x + dx, y: box.y + dy };
+  return moved;
+}
+
+function othersInView(draft: StoryDraft, still: Still, exclude: readonly string[]): Box[] {
+  const skip = new Set(exclude);
+  const boxes: Box[] = [];
+  for (const [id, box] of Object.entries(still.states)) {
+    if (skip.has(id) || box.opacity <= 0.01 || box.width <= 0) continue;
+    const kind = requireElement(draft, id).content.kind;
+    if (kind === 'connector' || kind === 'path') continue;
+    if (overlaps(box, still.camera)) boxes.push(box);
+  }
+  return boxes;
+}
+
+function bandsAround(stage: Box, taken: Box, gap: number): Record<Side, Box> {
+  const right = stage.x + stage.width;
+  const bottom = stage.y + stage.height;
+  return {
+    below: { x: stage.x, y: taken.y + taken.height + gap, width: stage.width, height: bottom - (taken.y + taken.height + gap) },
+    above: { x: stage.x, y: stage.y, width: stage.width, height: taken.y - gap - stage.y },
+    right: { x: taken.x + taken.width + gap, y: stage.y, width: right - (taken.x + taken.width + gap), height: stage.height },
+    left: { x: stage.x, y: stage.y, width: taken.x - gap - stage.x, height: stage.height },
+  };
+}
+
+function area(box: Box): number {
+  return box.width > 0 && box.height > 0 ? box.width * box.height : 0;
+}
+
+function overlaps(box: Box, camera: Camera): boolean {
+  return box.x < camera.x + camera.width && box.x + box.width > camera.x && box.y < camera.y + camera.height && box.y + box.height > camera.y;
+}

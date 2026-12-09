@@ -1,7 +1,7 @@
 import type { Arrangement, Size } from './arrange';
 import { arrangeInside } from './arrange';
 import { commitStill, currentCamera, requireElement, type StoryDraft } from './builder';
-import { assertDistinct, groupSizes, stageIn, stillTitle, type Area } from './common';
+import { assertDistinct, canShrink, fitCamera, groupSizes, stageIn, stillTitle, type Area } from './common';
 
 /** The opening still: the first elements the audience sees, laid out in the frame. */
 export interface StartStep {
@@ -23,12 +23,13 @@ export function start(draft: StoryDraft, step: StartStep): StoryDraft {
   const states = arrangeInside(step.show, step.arrange ?? 'row', {
     stage: stageIn(camera, step.area),
     sizes: groupSizes(draft, step.show, camera, step.size),
+    shrink: canShrink(draft, step.show),
   });
   return commitStill(draft, {
     title: stillTitle(draft, step.show, draft.title, step.title),
     line: step.line,
     states,
-    camera,
+    camera: fitCamera(camera, Object.values(states), draft.frame, 'start'),
     move: { seconds: 1, ease: 'settle', path: 'straight' },
   });
 }

@@ -1,8 +1,9 @@
 import type { Arrangement, Size } from './arrange';
 import { arrangeInside } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
-import { assertDistinct, entryBoxes, groupSizes, stageIn, stillTitle, type Area, type Entrance } from './common';
+import { assertDistinct, canShrink, entryBoxes, fitCamera, groupSizes, stageIn, stillTitle, type Area, type Entrance } from './common';
 import type { TransitionEase } from '../types';
+import { anchorToSide, freeStage, type FreeStage } from './free-space';
 
 /**
  * Members of a group join one per beat. Earlier members slide over to keep the
@@ -34,21 +35,22 @@ export function grow(draft: StoryDraft, step: GrowStep): StoryDraft {
     requireElement(draft, id);
     if (isVisible(still, id)) throw new Error(`"grow": "${id}" is already on screen; use "reshape" to move it`);
   }
-  const stage = stageIn(still.camera, step.area);
+  const free: FreeStage = step.area ? { stage: stageIn(still.camera, step.area), side: null } : freeStage(draft, still, step.group);
   let next = draft;
   step.group.forEach((id, index) => {
     const current = requireStill(next, 'grow');
     const members = step.group.slice(0, index + 1);
-    const placed = arrangeInside(members, step.arrange ?? 'row', {
-      stage,
-      sizes: groupSizes(next, members, current.camera, step.size),
-    });
+    const placed = anchorToSide(arrangeInside(members, step.arrange ?? 'row', {
+      stage: free.stage,
+      sizes: groupSizes(next, members, still.camera, step.size),
+      shrink: canShrink(next, members),
+    }), free);
     const states = { ...current.states, ...placed };
     next = commitStill(next, {
       title: stillTitle(next, [id], next.title, step.titles?.[index]),
       line: step.lines[index] ?? '',
       states,
-      camera: current.camera,
+      camera: fitCamera(current.camera, Object.values(placed), next.frame, 'grow'),
       park: entryBoxes([id], states, step.entrance ?? 'rise'),
       move: { seconds: step.seconds ?? 1, ease: step.ease ?? 'settle', path: 'straight' },
     });

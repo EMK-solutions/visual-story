@@ -7,9 +7,11 @@ import type { Element, Project } from '../types';
 import { validateProject } from '../validate';
 import { finishStory, openScene, startStory, type StoryDraft } from '../verbs/builder';
 import { reshape } from '../verbs/reshape';
+import { drill } from '../verbs/drill';
 import { ScriptError, compileScript } from '../verbs/script';
 import { start } from '../verbs/start';
 import { travel } from '../verbs/travel';
+import { grow } from '../verbs/grow';
 import { zoomBetween } from '../verbs/arrange';
 import { cameraOrFrame } from '../camera';
 
@@ -48,10 +50,45 @@ describe('reshape', () => {
     expect(mid!.opacity).toBe(1);
   });
 
-  it('refuses an element that is not on screen', () => {
+  it('refuses an element that was never placed', () => {
     const draft = openScene(startStory({ id: 't', elements: ELEMENTS }), 'One');
     const shown = start(draft, { show: ['hub'], line: 'Only the hub.' });
-    expect(() => reshape(shown, { group: ['a'], into: 'row', line: 'x' })).toThrow(/not on screen/);
+    expect(() => reshape(shown, { group: ['a'], into: 'row', line: 'x' })).toThrow(/has not been placed yet/);
+  });
+
+  it('brings back elements a drill faded, as they move', () => {
+    const draft = openScene(startStory({ id: 't', elements: ELEMENTS }), 'One');
+    const shown = start(draft, { show: ['hub', 'a', 'b'], line: 'Three things.' });
+    const drilled = drill(shown, { into: 'a', reveal: ['c'], line: 'Inside a.' });
+    const faded = drilled.current!.states;
+    expect(['hub', 'b'].some((id) => faded[id]!.opacity === 0)).toBe(true);
+    const after = finishStory(reshape(drilled, { group: ['a', 'b', 'c'], into: 'cycle', around: 'hub', line: 'All together.' }));
+    const last = after.story.snapshots[after.story.snapshots.length - 1]!;
+    for (const id of ['hub', 'a', 'b', 'c']) expect(last.states[id]!.opacity).toBe(1);
+  });
+});
+
+describe('grow', () => {
+  it('lays a group out beside a heading instead of on top of it', () => {
+    const elements: Element[] = [
+      { id: 'heading', content: { kind: 'text', text: 'Q4 priorities' } },
+      { id: 'p1', content: { kind: 'icon-label', icon: 'lucide:rocket', label: 'Launch' } },
+      { id: 'p2', content: { kind: 'icon-label', icon: 'lucide:users', label: 'Hire' } },
+      { id: 'p3', content: { kind: 'icon-label', icon: 'lucide:trending-up', label: 'Sell' } },
+    ];
+    const opened = start(openScene(startStory({ id: 'g', elements }), 'One'), { show: ['heading'], line: 'Three priorities.' });
+    const project = finishStory(
+      grow(opened, { group: ['p1', 'p2', 'p3'], arrange: 'column', lines: ['One.', 'Two.', 'Three.'] }),
+    );
+    const last = project.story.snapshots[project.story.snapshots.length - 1]!;
+    const heading = last.states.heading!;
+    for (const id of ['p1', 'p2', 'p3']) {
+      const card = last.states[id]!;
+      expect(card.width).toBe(440);
+      expect(card.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+    }
+    const camera = last.camera!;
+    expect(last.states.p3!.y + last.states.p3!.height).toBeLessThanOrEqual(camera.y + camera.height);
   });
 });
 

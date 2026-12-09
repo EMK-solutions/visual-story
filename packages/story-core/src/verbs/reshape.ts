@@ -1,11 +1,12 @@
 import { arrangeInside, bounds, center, type Arrangement } from './arrange';
-import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
-import { assertDistinct, fitCamera, groupSizes, stageIn, stillTitle } from './common';
+import { commitStill, requireElement, requireStill, type StoryDraft } from './builder';
+import { assertDistinct, canShrink, fitCamera, groupSizes, stageIn, stillTitle } from './common';
 import type { ElementState, TransitionEase, TransitionPath } from '../types';
 
 /**
- * The same elements travel into a new shape. Nothing enters or leaves, so the
- * audience sees one diagram change instead of a new picture.
+ * The same elements travel into a new shape. Nothing new enters, so the audience
+ * sees one diagram change instead of a new picture. An element a drill faded out
+ * comes back as it moves.
  */
 export interface ReshapeStep {
   group: string[];
@@ -25,7 +26,7 @@ export function reshape(draft: StoryDraft, step: ReshapeStep): StoryDraft {
   assertDistinct(step.group, 'reshape');
   for (const id of step.group) {
     requireElement(draft, id);
-    if (!isVisible(still, id)) throw new Error(`"reshape": "${id}" is not on screen; bring it in with "grow" or "travel"`);
+    if (!isPlaced(still.states[id])) throw new Error(`"reshape": "${id}" has not been placed yet; bring it in with "grow" or "travel" first`);
   }
   const hub = hubBox(draft, step);
   const groupBox = bounds(step.group.map((id) => still.states[id]).filter((box): box is ElementState => box != null));
@@ -39,13 +40,14 @@ export function reshape(draft: StoryDraft, step: ReshapeStep): StoryDraft {
   const placed = arrangeInside(step.group, step.into, {
     stage: stageIn(around),
     sizes: groupSizes(draft, step.group, still.camera),
+    shrink: canShrink(draft, step.group),
     ...(hub ? { hub } : {}),
   });
   const needed = [...Object.values(placed), ...(hub ? [hub] : [])];
   return commitStill(draft, {
     title: stillTitle(draft, step.around ? [step.around] : step.group, draft.title, step.title),
     line: step.line,
-    states: { ...still.states, ...placed },
+    states: { ...still.states, ...placed, ...(hub && step.around ? { [step.around]: { ...hub, opacity: 1 } } : {}) },
     camera: fitCamera(still.camera, needed, draft.frame, 'reshape'),
     move: { seconds: step.seconds ?? 1.4, ease: step.ease ?? 'settle', path: step.path ?? 'arc' },
   });
@@ -57,6 +59,11 @@ function hubBox(draft: StoryDraft, step: ReshapeStep): ElementState | undefined 
   if (step.group.includes(step.around)) throw new Error(`"reshape": the hub "${step.around}" cannot be in the group`);
   requireElement(draft, step.around);
   const box = draft.current?.states[step.around];
-  if (!box || box.opacity <= 0.01) throw new Error(`"reshape": the hub "${step.around}" is not on screen`);
+  if (!box || !isPlaced(box)) throw new Error(`"reshape": the hub "${step.around}" has not been placed yet`);
   return box;
+}
+
+/** Placed at some point: it has a box, even if a drill has faded it for now. */
+function isPlaced(box: ElementState | undefined): box is ElementState {
+  return box != null && box.width > 0 && box.height > 0;
 }

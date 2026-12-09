@@ -1,6 +1,6 @@
 import { arrangeInside, type Arrangement, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
-import { assertDistinct, assertZoom, entryBoxes, fitCamera, groupSizes, stageIn, stillTitle, type Area, type Entrance } from './common';
+import { assertDistinct, assertZoom, canShrink, entryBoxes, fitCamera, groupSizes, stageIn, stillTitle, type Area, type Entrance } from './common';
 import type { Camera, ElementState, TransitionEase } from '../types';
 
 export type Direction = 'right' | 'left' | 'below' | 'above';
@@ -41,9 +41,10 @@ export function travel(draft: StoryDraft, step: TravelStep): StoryDraft {
   const placed = arrangeInside(enter, step.arrange ?? 'row', {
     stage: stageIn(region, step.area),
     sizes: groupSizes(draft, enter, region, step.size),
+    shrink: canShrink(draft, enter),
   });
   const kept = (step.keep ?? []).map((id) => keptBox(draft, id));
-  const camera = kept.length === 0 ? region : fitCamera(region, [region, ...kept], draft.frame, 'travel');
+  const camera = fitCamera(region, [...Object.values(placed), ...kept], draft.frame, 'travel');
   assertZoom(still.camera, camera, 'travel');
   const states = { ...still.states, ...placed };
   return commitStill(draft, {
