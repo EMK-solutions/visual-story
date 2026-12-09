@@ -1,0 +1,100 @@
+{
+  "id": "q4-priorities",
+  "elements": [
+    {
+      "id": "goal-q4",
+      "content": {
+        "kind": "text",
+        "text": "Q4 Goals"
+      },
+      "tone": "ink"
+    },
+    {
+      "id": "p1",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:rocket",
+        "label": "Launch MVP"
+      },
+      "tone": "accent"
+    },
+    {
+      "id": "p2",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:users",
+        "label": "Grow Team"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "p3",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:shield-check",
+        "label": "Secure Data"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "detail-mvp",
+      "content": {
+        "kind": "detail",
+        "icon": "lucide:rocket",
+        "title": "MVP Launch",
+        "body": "Release version 1.0 by December."
+      }
+    },
+    {
+      "id": "link-p1-detail",
+      "content": {
+        "kind": "connector",
+        "fromId": "p1",
+        "toId": "detail-mvp",
+        "flow": "forward"
+      }
+    }
+  ],
+  "start": {
+    "show": [
+      "goal-q4"
+    ],
+    "line": "Here are the three priorities for Q4."
+  },
+  "scenes": [
+    {
+      "title": "The Priorities",
+      "steps": [
+        {
+          "verb": "grow",
+          "group": [
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "lines": [
+            "First, launch the MVP.",
+            "Second, grow the team.",
+            "Third, secure our data."
+          ],
+          "arrange": "row",
+          "area": "bottom"
+        }
+      ]
+    },
+    {
+      "title": "Deep Dive",
+      "steps": [
+        {
+          "verb": "drill",
+          "into": "p1",
+          "line": "Let's look at the MVP launch.",
+          "reveal": [
+            "detail-mvp"
+          ],
+          "arrange": "column"
+        }
+      ]
+    }
+  ]
+}

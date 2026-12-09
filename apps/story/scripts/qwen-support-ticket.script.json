@@ -1,0 +1,37 @@
+{
+  "id": "support-ticket-flow",
+  "intent": "How our support team handles a ticket, and what happens when it escalates to engineering",
+  "elements": [
+    { "id": "ticket", "content": { "kind": "icon-label", "icon": "lucide:message-square", "label": "New Ticket" }, "tone": "primary" },
+    { "id": "triage", "content": { "kind": "icon-label", "icon": "lucide:clipboard-list", "label": "Triage" }, "tone": "neutral" },
+    { "id": "resolve", "content": { "kind": "icon-label", "icon": "lucide:circle-check", "label": "Resolved" }, "tone": "positive" },
+    { "id": "escalate", "content": { "kind": "icon-label", "icon": "lucide:arrow-up-right", "label": "Escalate" }, "tone": "warning" },
+    { "id": "eng", "content": { "kind": "icon-label", "icon": "lucide:code", "label": "Engineering" }, "tone": "accent" }
+  ],
+  "start": { "show": ["ticket"], "line": "A new support ticket lands on our desk." },
+  "scenes": [
+    {
+      "title": "Initial Handling",
+      "steps": [
+        {
+          "verb": "grow",
+          "group": ["triage", "resolve", "escalate"],
+          "lines": ["We triage the issue immediately.", "If simple, we resolve it right here.", "If complex, we escalate it."],
+          "arrange": "row"
+        }
+      ]
+    },
+    {
+      "title": "The Escalation Path",
+      "steps": [
+        { "verb": "drill", "into": "escalate", "line": "When we hit a wall, the ticket goes up to Engineering.", "reveal": ["eng"], "arrange": "column" },
+        {
+          "verb": "reshape",
+          "group": ["ticket", "triage", "resolve", "escalate", "eng"],
+          "into": "cycle",
+          "line": "This loop shows how support and engineering work together to close the ticket."
+        }
+      ]
+    }
+  ]
+}

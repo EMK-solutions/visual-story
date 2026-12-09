@@ -179,17 +179,18 @@ function centreBox(stage: Box): Box {
 }
 
 /**
- * `arrangeBoxes`, shrunk uniformly when the shape would spill out of `stage`.
+ * `arrangeBoxes`, shrunk uniformly when the shape would spill out of `stage`,
+ * unless `shrink` is false (the caller widens the camera instead).
  * A cycle is fitted around its hub, which keeps its own size.
  */
 export function arrangeInside(
   ids: readonly string[],
   shape: Arrangement,
-  options: ArrangeOptions,
+  options: ArrangeOptions & { shrink?: boolean },
 ): Record<string, ElementState> {
   const placed = arrangeBoxes(ids, shape, options);
   const used = bounds(Object.values(placed));
-  if (!used || contains(options.stage, used)) return placed;
+  if (options.shrink === false || !used || contains(options.stage, used)) return placed;
   const scale = Math.min(options.stage.width / used.width, options.stage.height / used.height, 1);
   if (scale >= 1) return placed;
   const sizes: Record<string, Size> = {};

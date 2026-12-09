@@ -1,0 +1,139 @@
+{
+  "id": "order-flow",
+  "title": "From order to door",
+  "intent": "Explain how an order gets to the customer, and what happens in shipping.",
+  "elements": [
+    {
+      "id": "heading",
+      "content": {
+        "kind": "text",
+        "text": "From order to door"
+      }
+    },
+    {
+      "id": "placed",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:shopping-cart",
+        "label": "Placed"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "packed",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:package",
+        "label": "Packed"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "shipped",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:truck",
+        "label": "Shipped"
+      },
+      "tone": "accent"
+    },
+    {
+      "id": "delivered",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:house",
+        "label": "Delivered"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "carrier",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:handshake",
+        "label": "Carrier"
+      }
+    },
+    {
+      "id": "tracking",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:map-pin",
+        "label": "Tracking"
+      }
+    },
+    {
+      "id": "link-placed-packed",
+      "content": {
+        "kind": "connector",
+        "fromId": "placed",
+        "toId": "packed",
+        "arrow": "end"
+      }
+    },
+    {
+      "id": "link-packed-shipped",
+      "content": {
+        "kind": "connector",
+        "fromId": "packed",
+        "toId": "shipped",
+        "arrow": "end"
+      }
+    },
+    {
+      "id": "link-shipped-delivered",
+      "content": {
+        "kind": "connector",
+        "fromId": "shipped",
+        "toId": "delivered",
+        "arrow": "end"
+      }
+    }
+  ],
+  "start": {
+    "show": [
+      "heading"
+    ],
+    "area": "top",
+    "line": "Every order takes the same four steps."
+  },
+  "scenes": [
+    {
+      "title": "The flow",
+      "steps": [
+        {
+          "verb": "grow",
+          "group": [
+            "placed",
+            "packed",
+            "shipped",
+            "delivered"
+          ],
+          "area": "bottom",
+          "lines": [
+            "The customer places it.",
+            "The warehouse packs it.",
+            "A carrier ships it.",
+            "And it arrives at the door."
+          ],
+          "why": "Steps in time read left to right, one at a time."
+        }
+      ]
+    },
+    {
+      "title": "Inside shipping",
+      "steps": [
+        {
+          "verb": "drill",
+          "into": "shipped",
+          "reveal": [
+            "carrier",
+            "tracking"
+          ],
+          "line": "Shipping is a handover to a carrier, with tracking the customer can see.",
+          "why": "The detail belongs to one step."
+        }
+      ]
+    }
+  ]
+}

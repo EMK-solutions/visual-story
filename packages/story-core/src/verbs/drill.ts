@@ -1,6 +1,6 @@
-import { MAX_ZOOM_PER_MOVE, arrangeInside, center, type Arrangement, type Box, type Size } from './arrange';
+import { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, bounds, center, type Arrangement, type Box, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, returnTo, type Still, type StoryDraft } from './builder';
-import { assertDistinct, assertZoom, groupSizes, stillTitle } from './common';
+import { assertDistinct, assertZoom, canShrink, groupSizes, stillTitle } from './common';
 import type { Camera, ElementState, Frame } from '../types';
 
 /**
@@ -27,6 +27,12 @@ const FOCUS_PADDING = 0.6;
 const DETAIL_WIDTH = 3;
 const DETAIL_HEIGHT = 3.4;
 const DETAIL_SECONDS = 0.7;
+/** Space above the element, below the detail, and at the sides, as shares of the view. */
+const DETAIL_MARGIN_TOP = 0.1;
+const DETAIL_MARGIN_BOTTOM = 0.08;
+const DETAIL_MARGIN_X = 0.08;
+/** Detail starts this many element-heights below the element's top. */
+const DETAIL_GAP = 1.25;
 
 export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
   const still = requireStill(draft, 'drill');
@@ -39,7 +45,10 @@ export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
     requireElement(draft, id);
     if (isVisible(still, id)) throw new Error(`"drill": "${id}" is already on screen`);
   }
-  const window = assertZoom(still.camera, drillWindow(target, still.camera, draft.frame, reveal.length > 0), 'drill');
+  const close = drillWindow(target, still.camera, draft.frame, reveal.length > 0);
+  const sizes = groupSizes(draft, reveal, close, step.size);
+  const block = reveal.length > 0 ? bounds(Object.values(arrangeBoxes(reveal, step.arrange ?? 'row', { stage: close, sizes }))) : null;
+  const window = assertZoom(still.camera, drillWindow(target, still.camera, draft.frame, reveal.length > 0, block ?? undefined), 'drill');
   const title = stillTitle(draft, [step.into], draft.title, step.title);
   const seconds = step.seconds ?? 1.4;
   const overviewId = still.snapshotId;
@@ -56,7 +65,8 @@ export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
   } else {
     const placed = arrangeInside(reveal, step.arrange ?? 'row', {
       stage: detailStage(target, window),
-      sizes: groupSizes(draft, reveal, window, step.size),
+      sizes,
+      shrink: canShrink(draft, reveal),
     });
     next = commitStill(draft, {
       title,
@@ -77,25 +87,27 @@ export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
 }
 
 /**
- * A 16:9 window on the element: padded around it, or tall enough for detail
- * below it. Never more than 4× closer than the view it leaves.
+ * A 16:9 window on the element: padded around it, or tall and wide enough for
+ * the `detail` block below it. Never more than 4× closer than the view it leaves.
  */
-export function drillWindow(target: Box, from: Camera, frame: Frame, withDetail: boolean): Camera {
+export function drillWindow(target: Box, from: Camera, frame: Frame, withDetail: boolean, detail?: Size): Camera {
   const aspect = frame.designWidth / frame.designHeight;
   const pad = Math.max(target.width, target.height) * FOCUS_PADDING;
-  const needWidth = withDetail ? target.width * DETAIL_WIDTH : target.width + pad * 2;
-  const needHeight = withDetail ? target.height * DETAIL_HEIGHT : target.height + pad * 2;
+  const detailWidth = detail ? detail.width / (1 - DETAIL_MARGIN_X * 2) : 0;
+  const detailHeight = detail ? (detail.height + target.height * DETAIL_GAP) / (1 - DETAIL_MARGIN_TOP - DETAIL_MARGIN_BOTTOM) : 0;
+  const needWidth = withDetail ? Math.max(target.width * DETAIL_WIDTH, detailWidth) : target.width + pad * 2;
+  const needHeight = withDetail ? Math.max(target.height * DETAIL_HEIGHT, detailHeight) : target.height + pad * 2;
   const width = Math.max(needWidth, needHeight * aspect, from.width / MAX_ZOOM_PER_MOVE);
   const height = width / aspect;
   const middle = center(target);
-  const y = withDetail ? target.y - height * 0.1 : middle.y - height / 2;
+  const y = withDetail ? target.y - height * DETAIL_MARGIN_TOP : middle.y - height / 2;
   return { x: middle.x - width / 2, y, width, height };
 }
 
 function detailStage(target: Box, window: Camera): Box {
-  const top = target.y + target.height * 1.25;
-  const marginX = window.width * 0.08;
-  const bottom = window.y + window.height * 0.92;
+  const top = target.y + target.height * DETAIL_GAP;
+  const marginX = window.width * DETAIL_MARGIN_X;
+  const bottom = window.y + window.height * (1 - DETAIL_MARGIN_BOTTOM);
   return { x: window.x + marginX, y: top, width: window.width - marginX * 2, height: Math.max(0, bottom - top) };
 }
 

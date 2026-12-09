@@ -1,6 +1,7 @@
 {
   "id": "q-review",
   "title": "Quarterly review",
+  "intent": "Quarterly review: our goal, the three teams that feed it, and the numbers behind sales.",
   "elements": [
     { "id": "goal", "content": { "kind": "icon-label", "icon": "lucide:target", "label": "Q3 goal" }, "tone": "accent" },
     { "id": "eng", "content": { "kind": "icon-label", "icon": "lucide:code", "label": "Engineering" }, "tone": "primary" },
@@ -20,6 +21,7 @@
       "steps": [
         {
           "verb": "travel",
+          "why": "The teams are a new topic, so the camera moves to new canvas, keeping the goal in view.",
           "to": "right",
           "enter": ["eng", "sales", "ops"],
           "keep": ["goal"],
@@ -27,6 +29,7 @@
         },
         {
           "verb": "reshape",
+          "why": "A cycle around the goal says the teams feed it together.",
           "group": ["eng", "sales", "ops"],
           "into": "cycle",
           "around": "goal",
@@ -39,6 +42,7 @@
       "steps": [
         {
           "verb": "drill",
+          "why": "The numbers are detail of Sales, so they appear inside it, then the view returns.",
           "into": "sales",
           "reveal": ["jul", "aug", "sep"],
           "line": "Sales more than doubled from July to September.",

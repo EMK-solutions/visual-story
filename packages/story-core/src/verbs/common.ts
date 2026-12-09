@@ -21,7 +21,7 @@ const BASE_SIZES: Record<Element['content']['kind'], Size> = {
   icon: { width: 200, height: 200 },
   shape: { width: 200, height: 200 },
   'icon-label': { width: 440, height: 140 },
-  detail: { width: 520, height: 300 },
+  detail: { width: 960, height: 460 },
   text: { width: 720, height: 110 },
   copy: { width: 520, height: 300 },
   plate: { width: 480, height: 320 },
@@ -32,13 +32,30 @@ const BASE_SIZES: Record<Element['content']['kind'], Size> = {
 };
 
 /**
+ * Cards lay their HTML out at their box size with fixed type and icon sizes, so a
+ * card smaller than its base size clips its text. Icons, shapes and text scale freely.
+ */
+const CARD_KINDS: ReadonlySet<Element['content']['kind']> = new Set(['icon-label', 'detail', 'copy', 'plate', 'chapter', 'lane']);
+
+export function isCard(element: Element): boolean {
+  return CARD_KINDS.has(element.content.kind);
+}
+
+/** True when every member may be shrunk to fit its stage. */
+export function canShrink(draft: StoryDraft, ids: readonly string[]): boolean {
+  return ids.every((id) => !isCard(requireElement(draft, id)));
+}
+
+/**
  * Size an element gets when a verb first places it: the kind's base size, scaled
- * with the window so it reads the same at any zoom. `override` wins.
+ * with the window so it reads the same at any zoom. A card is never smaller than
+ * its base size. `override` wins.
  */
 export function entrySize(element: Element, camera: Camera, frame: Frame, override?: Size): Size {
   if (override) return override;
   const base = BASE_SIZES[element.content.kind];
-  const scale = camera.width / frame.designWidth;
+  const zoom = camera.width / frame.designWidth;
+  const scale = isCard(element) ? Math.max(zoom, 1) : zoom;
   return { width: base.width * scale, height: base.height * scale };
 }
 

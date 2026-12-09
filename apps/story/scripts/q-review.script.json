@@ -1,0 +1,155 @@
+{
+  "id": "q-review",
+  "title": "Quarterly review",
+  "intent": "Quarterly review: our goal, the three teams that feed it, and the numbers behind sales.",
+  "elements": [
+    {
+      "id": "goal",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:target",
+        "label": "Q3 goal"
+      },
+      "tone": "accent"
+    },
+    {
+      "id": "eng",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:code",
+        "label": "Engineering"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "sales",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:chart-column",
+        "label": "Sales"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "ops",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:settings",
+        "label": "Ops"
+      },
+      "tone": "neutral"
+    },
+    {
+      "id": "jul",
+      "content": {
+        "kind": "shape",
+        "shape": "rect",
+        "label": "Jul"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "aug",
+      "content": {
+        "kind": "shape",
+        "shape": "rect",
+        "label": "Aug"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "sep",
+      "content": {
+        "kind": "shape",
+        "shape": "rect",
+        "label": "Sep"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "link-eng-goal",
+      "content": {
+        "kind": "connector",
+        "fromId": "eng",
+        "toId": "goal",
+        "flow": "forward"
+      }
+    },
+    {
+      "id": "link-sales-goal",
+      "content": {
+        "kind": "connector",
+        "fromId": "sales",
+        "toId": "goal",
+        "flow": "forward"
+      }
+    },
+    {
+      "id": "link-ops-goal",
+      "content": {
+        "kind": "connector",
+        "fromId": "ops",
+        "toId": "goal",
+        "flow": "forward"
+      }
+    }
+  ],
+  "start": {
+    "show": [
+      "goal"
+    ],
+    "line": "This quarter has one goal."
+  },
+  "scenes": [
+    {
+      "title": "Who feeds the goal",
+      "steps": [
+        {
+          "verb": "travel",
+          "to": "right",
+          "enter": [
+            "eng",
+            "sales",
+            "ops"
+          ],
+          "keep": [
+            "goal"
+          ],
+          "line": "Three teams carry it.",
+          "why": "A new topic, with the goal kept in view."
+        },
+        {
+          "verb": "reshape",
+          "group": [
+            "eng",
+            "sales",
+            "ops"
+          ],
+          "into": "cycle",
+          "around": "goal",
+          "line": "And they work as one loop around it.",
+          "why": "A cycle says the teams feed the goal together."
+        }
+      ]
+    },
+    {
+      "title": "The numbers",
+      "steps": [
+        {
+          "verb": "drill",
+          "into": "sales",
+          "reveal": [
+            "jul",
+            "aug",
+            "sep"
+          ],
+          "line": "Sales more than doubled from July to September.",
+          "return": {
+            "line": "That growth is what closes the loop."
+          },
+          "why": "The numbers are detail of Sales."
+        }
+      ]
+    }
+  ]
+}
