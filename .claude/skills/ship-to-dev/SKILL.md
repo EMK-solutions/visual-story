@@ -35,7 +35,7 @@ Stop and report, without merging, when any of these happens:
    - **Summary**: what changed, grouped by area;
    - **Test plan**: a checklist of what was actually run (`pnpm check`, pages checked in the browser), ticked only when done;
    - the attribution line the session gives for PR descriptions.
-3. Report the PR link, using the repository from `gh pr view --json url`. The remote may still say `EvgenyEMK/visual-story`; the repo now lives at `EMK-solutions/visual-story`.
+3. Report the PR link, using the repository from `gh pr view --json url` (`EMK-solutions/visual-story`).
 
 ## 4. Wait for CI, then squash-merge
 
@@ -46,7 +46,7 @@ Stop and report, without merging, when any of these happens:
 
 ## 5. Delete the branch everywhere
 
-`gh pr merge --delete-branch` doesn't always delete the remote branch (seen with the redirected repo URL). Always check:
+`gh pr merge --delete-branch` doesn't always delete the remote branch (seen while the remote still used the old, redirected repo URL). Always check:
 
 1. `git ls-remote --heads origin <branch>`. If it prints a line, run `git push origin --delete <branch>`.
 2. `git branch -D <branch>` if the local branch still exists. It's safe after a confirmed merge: the squash commit is on `dev`.
