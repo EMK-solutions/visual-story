@@ -6,11 +6,17 @@ export function SlotFace({
   accent,
   tone = 'dark',
   layout = 'stack',
+  value,
+  marker,
 }: {
   content: SlotContent;
   accent: string;
   tone?: 'dark' | 'light';
   layout?: 'stack' | 'row';
+  /** The number a stat shows on this frame (tweened between stills). */
+  value?: number;
+  /** The marker before a list row: a bullet or its number. */
+  marker?: string;
 }) {
   const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
@@ -19,6 +25,7 @@ export function SlotFace({
     content.kind === 'plate' ||
     content.kind === 'group' ||
     content.kind === 'card' ||
+    content.kind === 'list' ||
     content.kind === 'connector' ||
     content.kind === 'path'
   ) {
@@ -39,6 +46,30 @@ export function SlotFace({
       </div>
     );
   }
+  if (content.kind === 'stat') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, width: '100%', padding: '0 44px', boxSizing: 'border-box' }}>
+        <span style={{ fontSize: 112, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+          {formatStat(content, value ?? content.value)}
+        </span>
+        <span style={{ fontSize: 34, fontWeight: 600, color: muted }}>{content.label}</span>
+      </div>
+    );
+  }
+  // A chip sits on its tone colour: `tone` says whether that colour is light.
+  const chipInk = tone === 'light' ? '#0f172a' : '#f8fafc';
+  if (content.kind === 'chip') {
+    return (
+      <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 26, fontWeight: 700, color: chipInk, whiteSpace: 'nowrap' }}>
+        {content.icon ? (
+          <span style={{ width: 28, height: 28, display: 'grid', placeItems: 'center' }}>
+            <IconGlyph icon={content.icon} fit color={chipInk} />
+          </span>
+        ) : null}
+        {content.text}
+      </span>
+    );
+  }
   if (content.kind === 'text' && content.style === 'title') {
     return (
       <span
@@ -54,6 +85,7 @@ export function SlotFace({
           textOverflow: 'ellipsis',
         }}
       >
+        {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
         {content.text}
       </span>
     );
@@ -159,6 +191,13 @@ export function SlotFace({
       <span style={{ fontSize: 48, fontWeight: 650, color: ink }}>{content.label}</span>
     </>
   );
+}
+
+/** A stat's number with its prefix, suffix, decimals and thousands separators. */
+function formatStat(content: { prefix?: string; suffix?: string; decimals?: number }, value: number): string {
+  const decimals = content.decimals ?? 0;
+  const number = value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return `${content.prefix ?? ''}${number}${content.suffix ?? ''}`;
 }
 
 function Badge({ accent, icon, size }: { accent: string; icon: string; size: number }) {

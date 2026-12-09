@@ -129,6 +129,31 @@ export const KIND_REGISTRY: Registry = {
     title: none,
     icon: none,
   },
+  stat: {
+    baseSize: { width: 420, height: 260 },
+    isCard: true,
+    isStroke: false,
+    canHaveChildren: false,
+    title: (content) => content.label,
+    icon: none,
+  },
+  list: {
+    // Used only while a list has no rows; otherwise its rows set the size (`compositeLayout`).
+    baseSize: { width: 560, height: 200 },
+    isCard: true,
+    isStroke: false,
+    canHaveChildren: true,
+    title: none,
+    icon: none,
+  },
+  chip: {
+    baseSize: { width: 200, height: 56 },
+    isCard: true,
+    isStroke: false,
+    canHaveChildren: false,
+    title: (content) => content.text,
+    icon: (content) => content.icon ?? '',
+  },
   card: {
     // Used only while a card has no parts; otherwise its variant sets the size (`compositeLayout`).
     baseSize: { width: 440, height: 140 },

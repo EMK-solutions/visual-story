@@ -1,7 +1,7 @@
 import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
-import { detachPlaced, verbStates, withChildren } from './children';
+import { detachPlaced, verbStates, withChildren, withValues } from './children';
 import {
   DEMO_FRAME,
   SCHEMA_VERSION,
@@ -46,6 +46,10 @@ export interface StoryDraft {
   theme?: Theme;
   assets?: ProjectAssets;
   current: Still | null;
+  /** Children of a composite that wait, hidden in their place, until `grow` reveals them. */
+  held: ReadonlySet<string>;
+  /** The number each counted `stat` shows now (set by `count`). */
+  values: Readonly<Record<string, number>>;
 }
 
 /** How the move into a still spends its time. Every verb has its own defaults. */
@@ -57,6 +61,8 @@ export interface Move {
 
 export interface StartStoryOptions {
   id: string;
+  /** Children of composites that stay hidden in their place until `grow` reveals them, e.g. list rows built one at a time. */
+  revealLater?: readonly string[];
   title?: string;
   elements: Element[];
   frame?: Frame;
@@ -106,6 +112,8 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     ...(options.theme ? { theme: options.theme } : {}),
     ...(options.assets ? { assets: options.assets } : {}),
     current: null,
+    held: new Set(options.revealLater ?? []),
+    values: {},
   };
 }
 
@@ -172,7 +180,11 @@ export function fullStates(draft: StoryDraft): Record<string, ElementState> {
 /** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
 export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
   const sceneId = lastSceneId(draft);
-  const placed = withChildren(draft.elements, detachPlaced(draft.elements, options.states));
+  const placed = withValues(
+    draft.elements,
+    withChildren(draft.elements, detachPlaced(draft.elements, options.states), draft.held),
+    draft.values,
+  );
   const states = retracting(draft, withLinks(draft.elements, placed));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
   let snapshots = parked(draft, states, options.park ?? {});
@@ -291,7 +303,14 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     }
     return Object.keys(added).length === 0
       ? snapshot
-      : { ...snapshot, states: withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }) };
+      : {
+          ...snapshot,
+          states: withValues(
+            draft.elements,
+            withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held),
+            draft.values,
+          ),
+        };
   });
 }
 
@@ -365,7 +384,10 @@ function viaSnapshot(
     id: `${draft.id}-s${index}`,
     title: via.title,
     kind: 'interim',
-    states: withLinks(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states))),
+    states: withLinks(
+      draft.elements,
+      withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held), draft.values),
+    ),
     camera: via.camera,
   };
 }

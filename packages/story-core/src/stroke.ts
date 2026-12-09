@@ -55,6 +55,48 @@ export function connectorPoints(
   return [boxEdgePoint(from, toCenter), boxEdgePoint(to, fromCenter)];
 }
 
+/**
+ * An elbow route between two boxes: out of the side of `from` that faces `to`,
+ * along the main axis to halfway, across, and into the facing side of `to`.
+ * Boxes with clear space between them vertically (an org chart) run vertically
+ * first; side by side, horizontally. Boxes that line up get a straight segment.
+ */
+export function elbowPoints(from: ElementState, to: ElementState): StrokePoint[] {
+  const a = boxCenter(from);
+  const b = boxCenter(to);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const gapY = Math.max(to.y - (from.y + from.height), from.y - (to.y + to.height));
+  const gapX = Math.max(to.x - (from.x + from.width), from.x - (to.x + to.width));
+  const horizontal = gapY > 0 ? false : gapX > 0 ? true : Math.abs(dx) >= Math.abs(dy);
+  if (horizontal) {
+    const start = { x: dx >= 0 ? from.x + from.width : from.x, y: a.y };
+    const end = { x: dx >= 0 ? to.x : to.x + to.width, y: b.y };
+    if (Math.abs(start.y - end.y) < 1) return [start, end];
+    const middle = (start.x + end.x) / 2;
+    return [start, { x: middle, y: start.y }, { x: middle, y: end.y }, end];
+  }
+  const start = { x: a.x, y: dy >= 0 ? from.y + from.height : from.y };
+  const end = { x: b.x, y: dy >= 0 ? to.y : to.y + to.height };
+  if (Math.abs(start.x - end.x) < 1) return [start, end];
+  const middle = (start.y + end.y) / 2;
+  return [start, { x: start.x, y: middle }, { x: end.x, y: middle }, end];
+}
+
+/** A connector's points on this sample: straight between the facing edges, or an elbow. */
+export function connectorRoute(
+  elements: readonly (ElementState & { elementId: string })[],
+  fromId: string,
+  toId: string,
+  route: 'straight' | 'elbow' = 'straight',
+): StrokePoint[] | null {
+  if (route === 'straight') return connectorPoints(elements, fromId, toId);
+  const from = elements.find((element) => element.elementId === fromId);
+  const to = elements.find((element) => element.elementId === toId);
+  if (!from || !to) return null;
+  return elbowPoints(from, to);
+}
+
 export function polylineLength(points: readonly StrokePoint[]): number {
   let length = 0;
   for (let index = 1; index < points.length; index += 1) {

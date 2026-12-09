@@ -1,31 +1,75 @@
 import { z } from 'zod';
-import type { CardVariant, Element, ElementFit, ToneRole } from '../types';
+import type { CardVariant, Element, ElementFit, ListMarker, ToneRole } from '../types';
 
 /**
- * Script shorthand for a card: its parts written inline. `expandCards` turns it
- * into a `card` element and one child element per part (`<id>-icon`,
- * `<id>-title`, `<id>-body`), so the parts can later move on their own.
+ * Script shorthands for composites: a card or a list with its parts written
+ * inline. `expandCards` turns each into the composite element and one child
+ * element per part, so the parts can later move on their own.
+ *
+ * - A card's parts: `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`.
+ * - A list's parts: `<id>-title`, and one row per item, `<id>-1`, `<id>-2`, …
  */
+
+/** A status from the shared vocabulary: it picks the card's icon and tone. */
+export type CardStatus = 'done' | 'in-progress' | 'todo' | 'blocked';
+
+export const STATUS_LOOK: Readonly<Record<CardStatus, { icon: string; tone: ToneRole }>> = {
+  done: { icon: 'lucide:circle-check', tone: 'positive' },
+  'in-progress': { icon: 'lucide:circle-dot', tone: 'warning' },
+  todo: { icon: 'lucide:circle', tone: 'neutral' },
+  blocked: { icon: 'lucide:octagon-x', tone: 'negative' },
+};
+
+export interface InlineFlag {
+  text: string;
+  icon?: string;
+  tone?: ToneRole;
+}
+
 export interface InlineCardContent {
   kind: 'card';
   icon?: string;
   title: string;
   body?: string;
   variant?: CardVariant;
+  /** Sets the icon and tone from the status vocabulary, unless they are given. */
+  status?: CardStatus;
+  /** A small tag at the card's right end. A string is its text, in the `warning` tone. */
+  flag?: string | InlineFlag;
 }
 
-export interface InlineCardElement {
+/** A list item: plain text, or a one-row card (icon, status, flag). */
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant'>;
+
+export interface InlineListContent {
+  kind: 'list';
+  title?: string;
+  items: InlineListItem[];
+  marker?: ListMarker;
+}
+
+interface InlineBase {
   id: string;
-  content: InlineCardContent;
   tone?: ToneRole;
   fit?: ElementFit;
   parentId?: string;
 }
 
-/** An element as a script may declare it. */
-export type ScriptElement = Element | InlineCardElement;
+export interface InlineCardElement extends InlineBase {
+  content: InlineCardContent;
+}
 
+export interface InlineListElement extends InlineBase {
+  content: InlineListContent;
+}
+
+/** An element as a script may declare it. */
+export type ScriptElement = Element | InlineCardElement | InlineListElement;
+
+const tone = z.enum(['primary', 'accent', 'neutral', 'surface', 'ink', 'positive', 'warning', 'negative']);
 export const cardVariant = z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only']);
+const status = z.enum(['done', 'in-progress', 'todo', 'blocked']);
+const flag = z.union([z.string().min(1), z.object({ text: z.string().min(1), icon: z.string().min(1).optional(), tone: tone.optional() })]);
 
 export const inlineCardContent = z.object({
   kind: z.literal('card'),
@@ -33,23 +77,70 @@ export const inlineCardContent = z.object({
   title: z.string().min(1),
   body: z.string().min(1).optional(),
   variant: cardVariant.optional(),
+  status: status.optional(),
+  flag: flag.optional(),
+});
+
+const listItem = z.union([
+  z.string().min(1),
+  z.object({ icon: z.string().min(1).optional(), title: z.string().min(1), status: status.optional(), flag: flag.optional() }),
+]);
+
+export const inlineListContent = z.object({
+  kind: z.literal('list'),
+  title: z.string().min(1).optional(),
+  items: z.array(listItem).min(1),
+  marker: z.enum(['bullet', 'number', 'none']).optional(),
 });
 
 export function isInlineCard(element: ScriptElement): element is InlineCardElement {
   return element.content.kind === 'card' && 'title' in element.content;
 }
 
-/** Script elements → project elements: every inline card becomes a card and its parts. */
+export function isInlineList(element: ScriptElement): element is InlineListElement {
+  return element.content.kind === 'list' && 'items' in element.content;
+}
+
+/**
+ * Script elements → project elements. Inline cards and lists become composites
+ * and their parts. In a script, `icon-label` and `detail` are written as cards too
+ * (`icon-left` and `icon-title-body`), so their icon and title can leave them.
+ */
 export function expandCards(elements: readonly ScriptElement[]): Element[] {
-  return elements.flatMap((element) => (isInlineCard(element) ? cardElements(element) : [element]));
+  return elements.flatMap((element) => {
+    if (isInlineCard(element)) return cardElements(element);
+    if (isInlineList(element)) return listElements(element);
+    const aliased = cardAlias(element);
+    return aliased ? cardElements(aliased) : [element];
+  });
+}
+
+function cardAlias(element: Element): InlineCardElement | null {
+  const { content } = element;
+  const base = {
+    id: element.id,
+    ...(element.tone ? { tone: element.tone } : {}),
+    ...(element.fit ? { fit: element.fit } : {}),
+    ...(element.parentId ? { parentId: element.parentId } : {}),
+  };
+  if (content.kind === 'icon-label') return { ...base, content: { kind: 'card', icon: content.icon, title: content.label } };
+  if (content.kind === 'detail') {
+    return { ...base, content: { kind: 'card', icon: content.icon, title: content.title, body: content.body } };
+  }
+  return null;
 }
 
 /** A card element and its part elements. The icon takes the card's tone. */
 export function cardElements(card: InlineCardElement): Element[] {
   const { content } = card;
-  const iconId = content.icon ? `${card.id}-icon` : undefined;
+  const look = content.status ? STATUS_LOOK[content.status] : undefined;
+  const icon = content.icon ?? look?.icon;
+  const cardTone = card.tone ?? look?.tone;
+  const flagContent = typeof content.flag === 'string' ? { text: content.flag } : content.flag;
+  const iconId = icon ? `${card.id}-icon` : undefined;
   const titleId = `${card.id}-title`;
   const bodyId = content.body ? `${card.id}-body` : undefined;
+  const flagId = flagContent ? `${card.id}-flag` : undefined;
   const frame: Element = {
     id: card.id,
     content: {
@@ -58,18 +149,48 @@ export function cardElements(card: InlineCardElement): Element[] {
       ...(iconId ? { iconId } : {}),
       titleId,
       ...(bodyId ? { bodyId } : {}),
+      ...(flagId ? { flagId } : {}),
     },
-    ...(card.tone ? { tone: card.tone } : {}),
+    ...(cardTone ? { tone: cardTone } : {}),
     ...(card.fit ? { fit: card.fit } : {}),
     ...(card.parentId ? { parentId: card.parentId } : {}),
   };
   const parts: Element[] = [];
-  if (iconId && content.icon) {
-    parts.push({ id: iconId, parentId: card.id, content: { kind: 'icon', icon: content.icon }, ...(card.tone ? { tone: card.tone } : {}) });
-  }
+  if (iconId && icon) parts.push({ id: iconId, parentId: card.id, content: { kind: 'icon', icon }, ...(cardTone ? { tone: cardTone } : {}) });
   parts.push({ id: titleId, parentId: card.id, content: { kind: 'text', text: content.title, tone: 'dark', style: 'title' } });
   if (bodyId && content.body) {
     parts.push({ id: bodyId, parentId: card.id, content: { kind: 'text', text: content.body, tone: 'dark', style: 'body' } });
   }
+  if (flagId && flagContent) {
+    parts.push({
+      id: flagId,
+      parentId: card.id,
+      content: { kind: 'chip', text: flagContent.text, ...(flagContent.icon ? { icon: flagContent.icon } : {}) },
+      tone: flagContent.tone ?? 'warning',
+    });
+  }
+  return [frame, ...parts];
+}
+
+/** A list element, its title and one row per item. A text item is a styled `text`; an item with an icon or status is a card. */
+export function listElements(list: InlineListElement): Element[] {
+  const { content } = list;
+  const titleId = content.title ? `${list.id}-title` : undefined;
+  const frame: Element = {
+    id: list.id,
+    content: { kind: 'list', ...(titleId ? { titleId } : {}), ...(content.marker ? { marker: content.marker } : {}) },
+    ...(list.tone ? { tone: list.tone } : {}),
+    ...(list.parentId ? { parentId: list.parentId } : {}),
+  };
+  const parts: Element[] = [];
+  if (titleId && content.title) parts.push({ id: titleId, parentId: list.id, content: { kind: 'text', text: content.title, tone: 'dark', style: 'title' } });
+  content.items.forEach((item, index) => {
+    const id = `${list.id}-${index + 1}`;
+    if (typeof item === 'string') {
+      parts.push({ id, parentId: list.id, content: { kind: 'text', text: item, tone: 'dark', style: 'title' } });
+      return;
+    }
+    parts.push(...cardElements({ id, parentId: list.id, content: { kind: 'card', ...item } }));
+  });
   return [frame, ...parts];
 }

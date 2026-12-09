@@ -20,6 +20,7 @@ const elementState = box.extend({
   selection: finite.optional(),
   draw: finite.optional(),
   detached: z.boolean().optional(),
+  value: finite.optional(),
 });
 
 const point = z.object({ x: finite, y: finite });
@@ -48,6 +49,7 @@ const slotContent = z.discriminatedUnion('kind', [
     toId: id,
     arrow: z.enum(['end', 'none']).optional(),
     flow: z.literal('forward').optional(),
+    route: z.enum(['straight', 'elbow']).optional(),
   }),
   z.object({ kind: z.literal('path'), points: z.array(point).min(2) }),
   z.object({ kind: z.literal('lane'), title: z.string() }),
@@ -58,7 +60,18 @@ const slotContent = z.discriminatedUnion('kind', [
     iconId: id.optional(),
     titleId: id.optional(),
     bodyId: id.optional(),
+    flagId: id.optional(),
   }),
+  z.object({
+    kind: z.literal('stat'),
+    value: finite,
+    label: z.string(),
+    prefix: z.string().optional(),
+    suffix: z.string().optional(),
+    decimals: z.number().int().min(0).max(6).optional(),
+  }),
+  z.object({ kind: z.literal('list'), titleId: id.optional(), marker: z.enum(['bullet', 'number', 'none']).optional() }),
+  z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional() }),
 ]);
 
 export const elementSchema = z.object({
@@ -236,7 +249,7 @@ function referenceIssues(project: Project): string[] {
         if (!elementIds.has(end)) issues.push(`element "${item.id}": connector end "${end}" is not an element`);
       }
     }
-    if ('icon' in content) iconIssue(item.id, content.icon, customIcons, issues);
+    if ('icon' in content && content.icon != null) iconIssue(item.id, content.icon, customIcons, issues);
     if (item.focusSnapshotId && !snapshotIds.has(item.focusSnapshotId)) {
       issues.push(`element "${item.id}": unknown focus snapshot "${item.focusSnapshotId}"`);
     }
@@ -325,11 +338,12 @@ function nestingIssues(elements: readonly Element[], snapshots: readonly Snapsho
 function partIds(element: Element): Record<string, string> {
   const { content } = element;
   const parts: Record<string, string> = {};
-  if (content.kind === 'group' && content.titleId) parts.title = content.titleId;
+  if ((content.kind === 'group' || content.kind === 'list') && content.titleId) parts.title = content.titleId;
   if (content.kind === 'card') {
     if (content.iconId) parts.icon = content.iconId;
     if (content.titleId) parts.title = content.titleId;
     if (content.bodyId) parts.body = content.bodyId;
+    if (content.flagId) parts.flag = content.flagId;
   }
   return parts;
 }

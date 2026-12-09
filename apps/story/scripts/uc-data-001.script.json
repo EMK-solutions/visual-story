@@ -1,0 +1,19 @@
+{
+  "id": "uc-data-001",
+  "title": "A big number counts up",
+  "intent": "Open with the headline number: it counts from zero to 2.4 million active users, then a growth badge appears",
+  "elements": [
+    { "id": "users", "content": { "kind": "stat", "value": 0, "label": "active users", "suffix": "M", "decimals": 1 }, "tone": "primary" },
+    { "id": "growth", "content": { "kind": "chip", "text": "+38% year on year", "icon": "lucide:trending-up" }, "tone": "positive" }
+  ],
+  "start": { "show": ["users"], "size": { "width": 640, "height": 300 }, "line": "This year we reached...", "title": "Headline" },
+  "scenes": [
+    {
+      "title": "The number",
+      "steps": [
+        { "verb": "count", "values": { "users": 2.4 }, "line": "two point four million active users.", "title": "2.4M users" },
+        { "verb": "grow", "group": ["growth"], "from": "users", "area": "bottom", "lines": ["That is thirty-eight percent more than last year."], "titles": ["Growth"] }
+      ]
+    }
+  ]
+}

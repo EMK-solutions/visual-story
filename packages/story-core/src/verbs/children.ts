@@ -11,6 +11,17 @@ const GROUP_GAP = 20;
 const TITLE_BAND = 72;
 /** A group is never narrower than this, so its title has room. */
 const GROUP_MIN_WIDTH = 360;
+const LIST_MIN_WIDTH = 520;
+const LIST_GAP = 14;
+const FLAG_SIZE = { width: 140, height: 52 };
+/** Natural sizes of styled text, as a card part or a list row. */
+const TEXT_STYLE_SIZES: Record<'title' | 'body', Size> = {
+  title: { width: 560, height: 64 },
+  body: { width: 560, height: 120 },
+};
+const NONE_HELD: ReadonlySet<string> = new Set();
+/** How far below its place a held child waits, as a share of its own height. */
+const HELD_DROP = 0.35;
 
 interface Box {
   x: number;
@@ -31,15 +42,18 @@ export interface CompositeLayout {
  * it grows with its children, so cards inside it are never squeezed.
  */
 export function naturalSize(element: Element, elements: readonly Element[]): Size {
+  const { content } = element;
+  if (content.kind === 'text' && content.style) return TEXT_STYLE_SIZES[content.style];
   const children = childrenOf(elements, element.id);
   if (!canHaveChildren(element.content) || children.length === 0) return kindSpec(element.content.kind).baseSize;
   return compositeLayout(element, elements).size;
 }
 
 /** A composite's natural size and the boxes of its children inside it. */
-export function compositeLayout(parent: Element, elements: readonly Element[]): CompositeLayout {
+export function compositeLayout(parent: Element, elements: readonly Element[], width?: number): CompositeLayout {
   const children = childrenOf(elements, parent.id);
-  if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children);
+  if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children, width);
+  if (parent.content.kind === 'list') return listLayout(children, parent.content.titleId, elements);
   const titleId = parent.content.kind === 'group' ? parent.content.titleId : undefined;
   const layout = parent.content.kind === 'group' ? (parent.content.layout ?? 'column') : 'column';
   return groupLayout(children, titleId, layout, elements);
@@ -81,36 +95,74 @@ function groupLayout(
   return { size, boxes };
 }
 
+/** A list: the title band, then each row at its natural height, all as wide as the widest. */
+function listLayout(children: readonly Element[], titleId: string | undefined, elements: readonly Element[]): CompositeLayout {
+  const title = children.find((child) => child.id === titleId);
+  const rows = children.filter((child) => child !== title);
+  const sizes = rows.map((row) => naturalSize(row, elements));
+  const innerWidth = Math.max(LIST_MIN_WIDTH - GROUP_PADDING * 2, ...sizes.map((size) => size.width));
+  const boxes: Record<string, Box> = {};
+  let y = GROUP_PADDING;
+  if (title) {
+    boxes[title.id] = { x: GROUP_PADDING, y, width: innerWidth, height: TITLE_BAND };
+    y += TITLE_BAND + LIST_GAP;
+  }
+  rows.forEach((row, index) => {
+    const height = sizes[index]?.height ?? 0;
+    boxes[row.id] = { x: GROUP_PADDING, y, width: innerWidth, height };
+    y += height + LIST_GAP;
+  });
+  const height = (rows.length > 0 || title ? y - LIST_GAP : y) + GROUP_PADDING;
+  return { size: { width: innerWidth + GROUP_PADDING * 2, height }, boxes };
+}
+
 /** Natural card sizes and part boxes per variant, in design pixels. */
-function cardLayout(variant: CardVariant | undefined, card: Element, children: readonly Element[]): CompositeLayout {
+/**
+ * A one-row card (`icon-left`, `title-only`) given more `width` than it needs (a
+ * row of a list as wide as its widest row) keeps its icon round: the title takes
+ * the extra width and the flag stays at the right end.
+ */
+function cardLayout(variant: CardVariant | undefined, card: Element, children: readonly Element[], width?: number): CompositeLayout {
   const content = card.content.kind === 'card' ? card.content : null;
   const present = (id: string | undefined): string | undefined => (id && children.some((child) => child.id === id) ? id : undefined);
   const iconId = present(content?.iconId);
   const titleId = present(content?.titleId);
   const bodyId = present(content?.bodyId);
+  const flagId = present(content?.flagId);
+  /** A flag sits at the right end of a one-row card and widens it. */
+  const flagRoom = flagId ? FLAG_SIZE.width + 20 : 0;
   const chosen = variant ?? (bodyId ? 'icon-title-body' : iconId ? 'icon-left' : 'title-only');
   const boxes: Record<string, Box> = {};
   const put = (id: string | undefined, box: Box): void => {
     if (id) boxes[id] = box;
   };
   switch (chosen) {
-    case 'icon-left':
+    case 'icon-left': {
+      const whole = Math.max(440 + flagRoom, width ?? 0);
+      const titleX = iconId ? 144 : 32;
       put(iconId, { x: 20, y: 20, width: 100, height: 100 });
-      put(titleId, { x: iconId ? 144 : 32, y: 38, width: iconId ? 272 : 376, height: 64 });
-      return { size: { width: 440, height: 140 }, boxes };
+      put(titleId, { x: titleX, y: 38, width: whole - titleX - 24 - flagRoom, height: 64 });
+      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: 70 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
+      return { size: { width: whole, height: 140 }, boxes };
+    }
     case 'icon-top':
       put(iconId, { x: 100, y: 28, width: 120, height: 120 });
       put(titleId, { x: 24, y: 176, width: 272, height: 64 });
       put(bodyId, { x: 24, y: 248, width: 272, height: 120 });
+      put(flagId, { x: 196, y: 20, ...FLAG_SIZE });
       return { size: { width: 320, height: bodyId ? 392 : 268 }, boxes };
     case 'icon-title-body':
       put(iconId, { x: 40, y: 40, width: 110, height: 110 });
       put(titleId, { x: iconId ? 180 : 40, y: 58, width: iconId ? 740 : 880, height: 76 });
       put(bodyId, { x: 40, y: 190, width: 880, height: 230 });
+      put(flagId, { x: 960 - 40 - FLAG_SIZE.width, y: 40, ...FLAG_SIZE });
       return { size: { width: 960, height: 460 }, boxes };
-    case 'title-only':
-      put(titleId, { x: 32, y: 28, width: 376, height: 64 });
-      return { size: { width: 440, height: 120 }, boxes };
+    case 'title-only': {
+      const whole = Math.max(440 + flagRoom, width ?? 0);
+      put(titleId, { x: 32, y: 28, width: whole - 56 - flagRoom, height: 64 });
+      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: 60 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
+      return { size: { width: whole, height: 120 }, boxes };
+    }
   }
 }
 
@@ -119,7 +171,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
  * natural size, so it looks the same in every still and at every size.
  */
 export function childLayout(parent: Element, elements: readonly Element[]): Record<string, ElementState> {
-  const { size, boxes } = compositeLayout(parent, elements);
+  const { size, boxes } = compositeLayout(parent, elements, assignedWidth(parent, elements));
   const whole = { x: 0, y: 0, width: size.width, height: size.height };
   const relative: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(boxes)) relative[id] = toRelative({ ...box, opacity: 1 }, whole);
@@ -127,19 +179,61 @@ export function childLayout(parent: Element, elements: readonly Element[]): Reco
 }
 
 /**
+ * The width a nested composite is drawn at, scaled to its natural height: the
+ * box its own parent gives it (a list stretches its rows to one width).
+ */
+function assignedWidth(element: Element, elements: readonly Element[]): number | undefined {
+  const parent = element.parentId ? elements.find((item) => item.id === element.parentId) : undefined;
+  if (!parent) return undefined;
+  const box = compositeLayout(parent, elements).boxes[element.id];
+  if (!box || box.height <= 0) return undefined;
+  return (box.width * naturalSize(element, elements).height) / box.height;
+}
+
+/**
  * A still's states with every child of a placed composite added: verbs place
  * top-level (and detached) elements, and attached children follow their parent.
  * A child state already present wins.
  */
-export function withChildren(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+export function withChildren(
+  elements: readonly Element[],
+  states: Record<string, ElementState>,
+  held: ReadonlySet<string> = NONE_HELD,
+): Record<string, ElementState> {
   if (!elements.some((element) => element.parentId != null)) return states;
   const next = { ...states };
   for (const parent of parentOrder(elements)) {
     if (!next[parent.id] || childrenOf(elements, parent.id).length === 0) continue;
     const layout = childLayout(parent, elements);
-    for (const [id, box] of Object.entries(layout)) if (!next[id]) next[id] = box;
+    for (const [id, box] of Object.entries(layout)) {
+      // A held row waits a little below its place, so revealing it rises in.
+      if (!next[id]) next[id] = held.has(id) ? { ...box, y: box.y + box.height * HELD_DROP, opacity: 0 } : box;
+    }
   }
   return next;
+}
+
+/**
+ * Every `stat` in the still carries the number it shows: the last value a `count`
+ * set (`values`), else its content's value. Then a move between two stills tweens
+ * the number, and a stat that is not counted keeps its number.
+ */
+export function withValues(
+  elements: readonly Element[],
+  states: Record<string, ElementState>,
+  values: Readonly<Record<string, number>>,
+): Record<string, ElementState> {
+  let next: Record<string, ElementState> | null = null;
+  for (const element of elements) {
+    if (element.content.kind !== 'stat') continue;
+    const state = states[element.id];
+    if (!state) continue;
+    const value = values[element.id] ?? element.content.value;
+    if (state.value === value) continue;
+    next ??= { ...states };
+    next[element.id] = { ...state, value };
+  }
+  return next ?? states;
 }
 
 /**
@@ -173,8 +267,8 @@ export function partId(elements: readonly Element[], composite: Element, part: s
   const { content } = composite;
   const roles: Record<string, string | undefined> =
     content.kind === 'card'
-      ? { icon: content.iconId, title: content.titleId, body: content.bodyId }
-      : content.kind === 'group'
+      ? { icon: content.iconId, title: content.titleId, body: content.bodyId, flag: content.flagId }
+      : content.kind === 'group' || content.kind === 'list'
         ? { title: content.titleId }
         : {};
   const named = roles[part];

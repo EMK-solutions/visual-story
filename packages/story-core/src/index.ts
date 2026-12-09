@@ -14,6 +14,8 @@ export type {
   FrameLayout,
   FrameState,
   CardVariant,
+  ConnectorRoute,
+  ListMarker,
   GroupLayout,
   TextStyle,
   LayoutAlign,
@@ -115,7 +117,7 @@ export {
   zoomViewStory,
 } from './fixtures/camera-path';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
-export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
+export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 
 export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
@@ -124,7 +126,10 @@ export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, l
 export { childLayout, compositeLayout, naturalSize, partId } from './verbs/children';
 export type { CompositeLayout } from './verbs/children';
 export { cardElements, expandCards } from './verbs/cards';
-export type { InlineCardContent, InlineCardElement, ScriptElement } from './verbs/cards';
+export { listElements, STATUS_LOOK } from './verbs/cards';
+export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';
+export { count } from './verbs/count';
+export type { CountStep } from './verbs/count';
 export { decompose, recompose } from './verbs/decompose';
 export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
 export type { CommitOptions, Move, StartStoryOptions, Still, StoryDraft } from './verbs/builder';

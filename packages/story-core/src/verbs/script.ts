@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { elementSchema, projectSchema } from '../validate';
-import type { Project, ProjectAssets, Theme } from '../types';
+import type { Element, Project, ProjectAssets, Theme } from '../types';
 import { liftNested, openScene, startStory, finishStory, type StoryDraft } from './builder';
-import { expandCards, inlineCardContent, type ScriptElement } from './cards';
+import { expandCards, inlineCardContent, inlineListContent, type ScriptElement } from './cards';
+import { count, type CountStep } from './count';
 import { decompose, recompose, type DecomposeStep, type RecomposeStep } from './decompose';
 import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
@@ -36,7 +37,8 @@ export type VerbStep =
   | ({ verb: 'explain' } & ExplainStep & StepTrace)
   | ({ verb: 'focus' } & FocusStep & StepTrace)
   | ({ verb: 'decompose' } & DecomposeStep & StepTrace)
-  | ({ verb: 'recompose' } & RecomposeStep & StepTrace);
+  | ({ verb: 'recompose' } & RecomposeStep & StepTrace)
+  | ({ verb: 'count' } & CountStep & StepTrace);
 
 export interface ScriptScene {
   title: string;
@@ -134,6 +136,7 @@ const explainStep = z.object({
   line: line.optional(),
   together: z.boolean().optional(),
   connect: z.boolean().optional(),
+  route: z.enum(['straight', 'elbow']).optional(),
   titles: z.array(z.string().min(1)).optional(),
   title: z.string().optional(),
   size: size.optional(),
@@ -198,6 +201,23 @@ const recomposeStep = z.object({
   ease: ease.optional(),
 });
 
+const countStep = z.object({
+  verb: z.literal('count'),
+  why,
+  values: z.record(id, z.number().finite()),
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
+const inlineListElement = z.object({
+  id,
+  content: inlineListContent,
+  tone: elementSchema.shape.tone,
+  parentId: id.optional(),
+});
+
 const inlineCardElement = z.object({
   id,
   content: inlineCardContent,
@@ -219,14 +239,14 @@ export const storyScriptSchema = z.object({
   id,
   title: z.string().optional(),
   intent: z.string().max(2000).optional(),
-  elements: z.array(z.union([inlineCardElement, elementSchema])).min(1),
+  elements: z.array(z.union([inlineCardElement, inlineListElement, elementSchema])).min(1),
   start: startStep,
   scenes: z
     .array(
       z.object({
         title: z.string().min(1),
         steps: z.array(
-          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, recomposeStep]),
+          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, recomposeStep, countStep]),
         ),
       }),
     )
@@ -251,6 +271,16 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
   inlineCardContent.extend({ icon: icon.optional() }),
+  inlineListContent,
+  z.object({
+    kind: z.literal('stat'),
+    value: z.number().finite(),
+    label: z.string().min(1),
+    prefix: z.string().optional(),
+    suffix: z.string().optional(),
+    decimals: z.number().int().min(0).max(6).optional(),
+  }),
+  z.object({ kind: z.literal('chip'), text: z.string().min(1), icon: icon.optional() }),
 ]);
 
 export const agentScriptSchema = storyScriptSchema
@@ -307,6 +337,7 @@ function actedOn(step: VerbStep): string[] {
     case 'grow':
     case 'decompose':
     case 'recompose':
+    case 'count':
       return [];
   }
 }
@@ -331,6 +362,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return decompose(draft, step);
     case 'recompose':
       return recompose(draft, step);
+    case 'count':
+      return count(draft, step);
   }
 }
 
@@ -340,9 +373,11 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
  */
 export function compileScript(value: unknown): Project {
   const script = parseScript(value);
+  const elements = expandCards(script.elements);
   let draft = startStory({
     id: script.id,
-    elements: expandCards(script.elements),
+    elements,
+    revealLater: revealedByGrow(script, elements),
     ...(script.title ? { title: script.title } : {}),
     ...(script.theme ? { theme: script.theme } : {}),
     ...(script.assets ? { assets: script.assets } : {}),
@@ -355,6 +390,17 @@ export function compileScript(value: unknown): Project {
     });
   });
   return finishStory(draft);
+}
+
+/**
+ * Children of a composite that a `grow` step names wait hidden in their place
+ * until that step reveals them (a list built one row at a time).
+ */
+function revealedByGrow(script: StoryScript, elements: readonly Element[]): string[] {
+  const nested = new Set(elements.filter((element) => element.parentId != null).map((element) => element.id));
+  return script.scenes.flatMap((scene) =>
+    scene.steps.flatMap((step) => (step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : [])),
+  );
 }
 
 function located(run: () => StoryDraft, where: string): StoryDraft {

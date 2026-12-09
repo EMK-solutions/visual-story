@@ -92,6 +92,10 @@ export function Stage({
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
           const group = kind === 'group';
+          const chip = kind === 'chip';
+          const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
+          // A card that is a row of a list sits flat on the list's paper.
+          const listRow = parent?.content.kind === 'list';
           const textStyle = element.content.kind === 'text' ? element.content.style : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
@@ -136,13 +140,21 @@ export function Stage({
                     ? 'rgba(148, 163, 184, 0.16)'
                     : group
                       ? `color-mix(in srgb, ${color} 14%, transparent)`
-                      : bare
-                        ? 'transparent'
-                        : '#f8fafc',
+                      : chip
+                        ? color
+                        : bare
+                          ? 'transparent'
+                          : listRow
+                            ? '#eef2f7'
+                            : '#f8fafc',
                 border: group ? `3px solid color-mix(in srgb, ${color} 55%, transparent)` : undefined,
                 boxSizing: group ? 'border-box' : undefined,
-                borderRadius: shape ? shape.radius : bare ? 0 : group ? 36 : 28,
-                boxShadow: shape ? shape.shadow : lane || bare || group ? 'none' : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
+                borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : listRow ? 20 : 28,
+                boxShadow: shape
+                  ? shape.shadow
+                  : lane || bare || group || chip || listRow
+                    ? 'none'
+                    : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -168,7 +180,7 @@ export function Stage({
                 content={element.content}
                 accent={color}
                 tone={
-                  shape
+                  shape || chip
                     ? isLightColor(color)
                       ? 'light'
                       : 'dark'
@@ -177,6 +189,8 @@ export function Stage({
                       : 'dark'
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
+                {...(box.value != null ? { value: box.value } : {})}
+                {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
             </article>
           );
@@ -214,6 +228,17 @@ function onPaper(project: Project, boxes: readonly { elementId: string; opacity:
   if (!parent || parent.content.kind === 'group') return true;
   const box = boxes.find((item) => item.elementId === parent.id);
   return (box?.opacity ?? 0) >= 0.5;
+}
+
+/** The marker before a text row of a list: a bullet, its number, or none. Card rows carry their own icon. */
+function listMarker(project: Project, list: Element, row: Element): string | undefined {
+  if (list.content.kind !== 'list' || row.content.kind !== 'text') return undefined;
+  const marker = list.content.marker ?? 'bullet';
+  if (marker === 'none' || row.id === list.content.titleId) return undefined;
+  if (marker === 'bullet') return '•';
+  const titleId = list.content.titleId;
+  const rows = project.story.elements.filter((item) => item.parentId === list.id && item.id !== titleId);
+  return `${rows.indexOf(row) + 1}.`;
 }
 
 /** z-index step per nesting level, above any kind rank and the selection lift, so a child sits on its parent. */

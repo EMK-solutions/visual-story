@@ -1,5 +1,5 @@
 import {
-  connectorPoints,
+  connectorRoute,
   pointsToPath,
   polylineLength,
   strokePaint,
@@ -22,7 +22,7 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
     if (draw <= 0.001) return [];
     const points =
       element.content.kind === 'connector'
-        ? connectorPoints(frame.elements, element.content.fromId, element.content.toId)
+        ? connectorRoute(frame.elements, element.content.fromId, element.content.toId, element.content.route)
         : element.content.kind === 'path' && element.content.points.length >= 2
           ? element.content.points
           : null;

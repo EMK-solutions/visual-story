@@ -73,6 +73,8 @@ export type SlotContent =
       arrow?: 'end' | 'none';
       /** Dashes travel from `fromId` toward `toId`. Omitted means the stroke sits still. */
       flow?: 'forward';
+      /** `elbow` runs in horizontal and vertical segments, like an org chart. Omitted means `straight`. */
+      route?: ConnectorRoute;
     }
   | { kind: 'path'; points: Array<{ x: number; y: number }> }
   | { kind: 'lane'; title: string }
@@ -98,7 +100,35 @@ export type SlotContent =
       iconId?: string;
       titleId?: string;
       bodyId?: string;
-    };
+      /** A small tag at the card's right end (a `chip` child), e.g. a warning flag. */
+      flagId?: string;
+    }
+  | {
+      /**
+       * A number with a label. The number shown is `ElementState.value` when a still
+       * sets it (the `count` verb), else `value`; between stills it is tweened.
+       */
+      kind: 'stat';
+      value: number;
+      label: string;
+      prefix?: string;
+      suffix?: string;
+      /** Digits after the decimal point. Omitted means 0. */
+      decimals?: number;
+    }
+  | {
+      /**
+       * A list whose rows are its children, stacked in story order below the title
+       * child (`titleId`). `marker` is drawn before text rows. Omitted: `bullet`.
+       */
+      kind: 'list';
+      titleId?: string;
+      marker?: ListMarker;
+    }
+  | { kind: 'chip'; text: string; icon?: string };
+
+export type ConnectorRoute = 'straight' | 'elbow';
+export type ListMarker = 'bullet' | 'number' | 'none';
 
 export type TextStyle = 'title' | 'body';
 
@@ -208,6 +238,8 @@ export interface ElementState {
    * between an attached and a detached state interpolates in world space.
    */
   detached?: boolean;
+  /** The number a `stat` shows. Interpolated like a box, so a stat counts between stills. */
+  value?: number;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */

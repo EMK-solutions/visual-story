@@ -1,0 +1,21 @@
+{
+  "id": "uc-data-002",
+  "title": "A row of KPIs",
+  "intent": "Three key figures in a row; each counts up when it is named",
+  "elements": [
+    { "id": "revenue", "content": { "kind": "stat", "value": 0, "label": "revenue", "prefix": "$", "suffix": "M", "decimals": 1 }, "tone": "primary" },
+    { "id": "customers", "content": { "kind": "stat", "value": 0, "label": "customers" }, "tone": "accent" },
+    { "id": "nps", "content": { "kind": "stat", "value": 0, "label": "NPS" }, "tone": "positive" }
+  ],
+  "start": { "show": ["revenue", "customers", "nps"], "arrange": "row", "line": "Three numbers sum up the quarter.", "title": "Quarter in numbers" },
+  "scenes": [
+    {
+      "title": "The figures",
+      "steps": [
+        { "verb": "count", "values": { "revenue": 12.8 }, "line": "Revenue reached twelve point eight million dollars,", "title": "Revenue" },
+        { "verb": "count", "values": { "customers": 4310 }, "line": "from four thousand three hundred customers,", "title": "Customers" },
+        { "verb": "count", "values": { "nps": 62 }, "line": "and our NPS climbed to sixty-two.", "title": "NPS" }
+      ]
+    }
+  ]
+}
