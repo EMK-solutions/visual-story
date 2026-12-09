@@ -23,7 +23,25 @@ export function boxCenter(box: ElementState): StrokePoint {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** The stroke runs from the center of `fromId` to the center of `toId` on this sample. */
+/**
+ * Where the line from the box's centre toward `toward` crosses the box's edge.
+ * A point inside the box (overlapping ends) keeps the centre.
+ */
+export function boxEdgePoint(box: ElementState, toward: StrokePoint): StrokePoint {
+  const middle = boxCenter(box);
+  const dx = toward.x - middle.x;
+  const dy = toward.y - middle.y;
+  const scaleX = dx === 0 ? Number.POSITIVE_INFINITY : box.width / 2 / Math.abs(dx);
+  const scaleY = dy === 0 ? Number.POSITIVE_INFINITY : box.height / 2 / Math.abs(dy);
+  const scale = Math.min(scaleX, scaleY);
+  if (!Number.isFinite(scale) || scale >= 1) return middle;
+  return { x: middle.x + dx * scale, y: middle.y + dy * scale };
+}
+
+/**
+ * The stroke runs between the edges of `fromId` and `toId` on this sample, on
+ * the line through their centres, so it starts and ends where the boxes do.
+ */
 export function connectorPoints(
   elements: readonly (ElementState & { elementId: string })[],
   fromId: string,
@@ -32,7 +50,9 @@ export function connectorPoints(
   const from = elements.find((element) => element.elementId === fromId);
   const to = elements.find((element) => element.elementId === toId);
   if (!from || !to) return null;
-  return [boxCenter(from), boxCenter(to)];
+  const fromCenter = boxCenter(from);
+  const toCenter = boxCenter(to);
+  return [boxEdgePoint(from, toCenter), boxEdgePoint(to, fromCenter)];
 }
 
 export function polylineLength(points: readonly StrokePoint[]): number {

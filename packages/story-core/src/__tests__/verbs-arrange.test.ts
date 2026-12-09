@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_FRAME } from '../types';
 import { arrangeBoxes, arrangeInside, center, frameWindow } from '../verbs/arrange';
-import { drillWindow } from '../verbs/drill';
+import { drillWindow } from '../verbs/zoom';
 import { nextRegion } from '../verbs/travel';
 
 const square = { width: 100, height: 100 };

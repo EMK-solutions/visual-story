@@ -1,4 +1,4 @@
-import type { ElementState, RestingTransform, TransitionEase, TransitionPath } from './types';
+import type { ElementState, RestingTransform, TimingWindow, TransitionEase, TransitionPath } from './types';
 
 /** Scale starts this far behind position on settle and arrive, then catches up. */
 const SCALE_LAG = 0.15;
@@ -10,6 +10,18 @@ export interface MotionSample {
 
 function lerp(from: number, to: number, t: number): number {
   return from + (to - from) * t;
+}
+
+/**
+ * Progress of one element inside a move that has reached `t`. With a window,
+ * the element waits before `start` and is done after `end`.
+ */
+export function windowProgress(t: number, window?: TimingWindow): number {
+  const clock = clampUnit(t);
+  if (!window) return clock;
+  const span = window.end - window.start;
+  if (span <= 0) return clock >= window.end ? 1 : 0;
+  return clampUnit((clock - window.start) / span);
 }
 
 /** Progress 0..1 for a transition curve. `t` outside 0..1 is clamped. */

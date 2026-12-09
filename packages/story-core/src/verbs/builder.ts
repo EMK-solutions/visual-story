@@ -13,6 +13,7 @@ import {
   type Snapshot,
   type SpeechSegment,
   type Theme,
+  type TimingWindow,
   type Transition,
   type TransitionEase,
   type TransitionPath,
@@ -73,11 +74,16 @@ export interface CommitOptions {
   park?: Record<string, ElementState>;
   /** A still the move crosses without holding, such as the camera landing before detail appears. */
   via?: { title: string; states: Record<string, ElementState>; camera: Camera; seconds: number };
+  /** Per-element windows inside the move. Lines that retract or draw get defaults; these win. */
+  timing?: Record<string, TimingWindow>;
 }
 
 const VISIBLE = 0.01;
 const LINK_HIDDEN: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 1, draw: 0 };
 const LINK_DRAWN: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 1, draw: 1 };
+/** A line that loses an end retracts early in the move; a new line draws once its ends have landed. */
+export const RETRACT_WINDOW: TimingWindow = { start: 0, end: 0.35 };
+export const DRAW_WINDOW: TimingWindow = { start: 0.6, end: 1 };
 
 export function startStory(options: StartStoryOptions): StoryDraft {
   const ids = new Set<string>();
@@ -135,7 +141,8 @@ export function requireStill(draft: StoryDraft, verb: string): Still {
 /** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
 export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
   const sceneId = lastSceneId(draft);
-  const states = withLinks(draft.elements, options.states);
+  const states = retracting(draft, withLinks(draft.elements, options.states));
+  const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
   let snapshots = parked(draft, states, options.park ?? {});
   const via = draft.current && options.via ? viaSnapshot(draft, options.via, snapshots.length + 1) : null;
   if (via) snapshots = [...snapshots, via];
@@ -159,6 +166,7 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
           ease: options.move.ease,
           path: options.move.path,
           ...(via && options.via ? { via: [{ snapshotId: via.id, durationSeconds: options.via.seconds }] } : {}),
+          ...(Object.keys(timing).length > 0 ? { timing } : {}),
         },
       ]
     : [...draft.transitions];
@@ -264,6 +272,32 @@ function withLinks(elements: readonly Element[], states: Record<string, ElementS
     }
   }
   return next;
+}
+
+/** A line drawn on the current still whose end is now hidden retracts instead of fading. */
+function retracting(draft: StoryDraft, states: Record<string, ElementState>): Record<string, ElementState> {
+  const before = draft.current?.states;
+  if (!before) return states;
+  const next = { ...states };
+  for (const element of draft.elements) {
+    if (element.content.kind !== 'connector' || next[element.id]) continue;
+    if ((before[element.id]?.draw ?? 0) > VISIBLE) next[element.id] = LINK_HIDDEN;
+  }
+  return next;
+}
+
+function linkTiming(draft: StoryDraft, states: Record<string, ElementState>): Record<string, TimingWindow> {
+  const before = draft.current?.states;
+  if (!before) return {};
+  const timing: Record<string, TimingWindow> = {};
+  for (const element of draft.elements) {
+    if (element.content.kind !== 'connector') continue;
+    const was = (before[element.id]?.draw ?? 0) > VISIBLE;
+    const is = (states[element.id]?.draw ?? 0) > VISIBLE;
+    if (was && !is) timing[element.id] = RETRACT_WINDOW;
+    if (!was && is) timing[element.id] = DRAW_WINDOW;
+  }
+  return timing;
 }
 
 function linkEntries(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {

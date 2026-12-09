@@ -1,6 +1,6 @@
 import type { Element, Project } from '../types';
 import { finishStory, openScene, startStory } from '../verbs/builder';
-import { drill } from '../verbs/drill';
+import { drill } from '../verbs/zoom';
 import { grow } from '../verbs/grow';
 import { reshape } from '../verbs/reshape';
 import { compileScript } from '../verbs/script';

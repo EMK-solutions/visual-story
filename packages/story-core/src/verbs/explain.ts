@@ -1,0 +1,239 @@
+import { arrangeBoxes, arrangeInside, bounds, center, type Box, type Size } from './arrange';
+import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import {
+  assertDistinct,
+  assertOrigin,
+  canShrink,
+  entryBoxes,
+  fitCamera,
+  groupSizes,
+  resolveEnter,
+  stageIn,
+  staggerWindows,
+  stillTitle,
+  type EnterFields,
+} from './common';
+import type { Camera, Element, ElementState, TimingWindow, TransitionEase } from '../types';
+
+/**
+ * Where the children of an explained item go, relative to it.
+ * - `around`: a ring around the main item.
+ * - `right` / `left`: a column beside it. `below` / `above`: a row under or over it.
+ * - `sides`: split between a left and a right column. `ends`: split above and below.
+ */
+export type ExplainLayout = 'around' | 'right' | 'left' | 'below' | 'above' | 'sides' | 'ends';
+
+/** Where the main item moves first, inside the view. Omitted: it stays where it is. */
+export type MainPlace = 'center' | 'left' | 'right' | 'top' | 'bottom';
+
+/**
+ * A main item is explained by its parts: the children appear next to it in a
+ * layout, by default emerging from it, with a line from it to each child.
+ */
+export interface ExplainStep extends EnterFields {
+  main: string;
+  children: string[];
+  layout: ExplainLayout;
+  mainAt?: MainPlace;
+  /** One line per child; each child gets its own beat. */
+  lines?: string[];
+  /** With `together`: one line for one beat where the children appear one after another. */
+  line?: string;
+  together?: boolean;
+  /** Draw a line from the main item to each child. Omitted means true. */
+  connect?: boolean;
+  titles?: string[];
+  title?: string;
+  size?: Size;
+  seconds?: number;
+  ease?: TransitionEase;
+}
+
+/** Space between the main item and its children, as a share of the view's width. */
+const LAYOUT_GAP = 0.06;
+/** In one beat, the main item moves first, then the children follow inside this span. */
+const MAIN_WINDOW: TimingWindow = { start: 0, end: 0.45 };
+const CHILDREN_SPAN = { from: 0.3, to: 0.85, overlap: 0.5 };
+/** How far into a child's window its line starts drawing. */
+const LINK_DELAY = 0.6;
+
+export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
+  const still = requireStill(draft, 'explain');
+  requireElement(draft, step.main);
+  const mainNow = still.states[step.main];
+  if (!mainNow || !isVisible(still, step.main)) throw new Error(`"explain": "${step.main}" is not on screen`);
+  assertDistinct(step.children, 'explain');
+  for (const id of step.children) {
+    requireElement(draft, id);
+    if (id === step.main) throw new Error(`"explain": "${id}" cannot explain itself`);
+    if (isVisible(still, id)) throw new Error(`"explain": "${id}" is already on screen`);
+  }
+  assertLines(step);
+  const enter = resolveEnter(step, { from: step.main, style: 'pop' });
+  assertOrigin(still.states, enter.from, 'explain');
+
+  const main = step.mainAt ? placeMain(mainNow, still.camera, step.mainAt) : mainNow;
+  const cells = layoutChildren(draft, still.camera, main, step);
+  const withLinks = step.connect === false ? draft : addLinks(draft, step.main, step.children);
+  const mainMoves = main.x !== mainNow.x || main.y !== mainNow.y;
+  const move = { seconds: step.seconds ?? 1.2, ease: step.ease ?? 'settle', path: 'straight' as const };
+
+  if (step.together) {
+    const windows = staggerWindows(step.children, CHILDREN_SPAN);
+    const states = { ...still.states, [step.main]: main, ...cells };
+    return commitStill(withLinks, {
+      title: stillTitle(withLinks, [step.main], withLinks.title, step.title),
+      line: step.line ?? '',
+      states,
+      camera: fitCamera(still.camera, [main, ...Object.values(cells)], withLinks.frame, 'explain'),
+      park: entryBoxes(step.children, states, enter, { camera: still.camera, boxOf: originBox(still.states, step.main, main) }),
+      timing: { ...(mainMoves ? { [step.main]: MAIN_WINDOW } : {}), ...windows, ...linkWindows(step, windows) },
+      move: { ...move, seconds: step.seconds ?? 1.8 },
+    });
+  }
+
+  let next = withLinks;
+  step.children.forEach((id, index) => {
+    const current = requireStill(next, 'explain');
+    const shown = step.children.slice(0, index + 1);
+    const placed: Record<string, ElementState> = {};
+    for (const child of shown) {
+      const cell = cells[child];
+      if (cell) placed[child] = cell;
+    }
+    const states = { ...current.states, [step.main]: main, ...placed };
+    const first = index === 0 && mainMoves;
+    const windows: Record<string, TimingWindow> = first ? { [step.main]: MAIN_WINDOW, [id]: { start: 0.3, end: 1 } } : {};
+    next = commitStill(next, {
+      title: stillTitle(next, [id], next.title, step.titles?.[index]),
+      line: step.lines?.[index] ?? '',
+      states,
+      camera: fitCamera(current.camera, [main, ...Object.values(placed)], next.frame, 'explain'),
+      park: entryBoxes([id], states, enter, { camera: current.camera, boxOf: originBox(current.states, step.main, main) }),
+      timing: windows,
+      move,
+    });
+  });
+  return next;
+}
+
+/** Connector ids `explain` adds, one per child. */
+export function linkId(mainId: string, childId: string): string {
+  return `${mainId}--${childId}`;
+}
+
+function assertLines(step: ExplainStep): void {
+  if (step.together) {
+    if (!step.line) throw new Error('"explain" with "together" needs one "line"');
+    return;
+  }
+  const lines = step.lines ?? [];
+  if (lines.length !== step.children.length) {
+    throw new Error(`"explain" has ${step.children.length} children and ${lines.length} lines; give one line per child, or use "together" with one "line"`);
+  }
+}
+
+/** The main item's box in the new still is where children emerge from. */
+function originBox(states: Record<string, ElementState>, mainId: string, main: ElementState) {
+  return (id: string): ElementState | undefined => (id === mainId ? main : states[id]);
+}
+
+function placeMain(box: ElementState, camera: Camera, place: MainPlace): ElementState {
+  const stage = stageIn(camera);
+  const middle = center(stage);
+  const centred = { x: middle.x - box.width / 2, y: middle.y - box.height / 2 };
+  switch (place) {
+    case 'center':
+      return { ...box, ...centred };
+    case 'left':
+      return { ...box, x: stage.x, y: centred.y };
+    case 'right':
+      return { ...box, x: stage.x + stage.width - box.width, y: centred.y };
+    case 'top':
+      return { ...box, x: centred.x, y: stage.y };
+    case 'bottom':
+      return { ...box, x: centred.x, y: stage.y + stage.height - box.height };
+  }
+}
+
+function layoutChildren(draft: StoryDraft, camera: Camera, main: ElementState, step: ExplainStep): Record<string, ElementState> {
+  const sizes = groupSizes(draft, step.children, camera, step.size);
+  const shrink = canShrink(draft, step.children);
+  const gap = camera.width * LAYOUT_GAP;
+  const stage = stageIn(camera);
+  const cell = largest(sizes);
+  if (step.layout === 'around') return arrangeBoxes(step.children, 'cycle', { stage, sizes, hub: main });
+  const half = Math.ceil(step.children.length / 2);
+  const first = step.children.slice(0, half);
+  const second = step.children.slice(half);
+  switch (step.layout) {
+    case 'right':
+    case 'left':
+      return arrangeInside(step.children, 'column', { stage: band(step.layout, main, stage, gap, cell), sizes, shrink });
+    case 'below':
+    case 'above':
+      return arrangeInside(step.children, 'row', { stage: band(step.layout, main, stage, gap, cell), sizes, shrink });
+    case 'sides':
+      return {
+        ...arrangeInside(first, 'column', { stage: band('left', main, stage, gap, cell), sizes, shrink }),
+        ...arrangeInside(second, 'column', { stage: band('right', main, stage, gap, cell), sizes, shrink }),
+      };
+    case 'ends':
+      return {
+        ...arrangeInside(first, 'row', { stage: band('above', main, stage, gap, cell), sizes, shrink }),
+        ...arrangeInside(second, 'row', { stage: band('below', main, stage, gap, cell), sizes, shrink }),
+      };
+  }
+}
+
+/**
+ * The band on one side of the main item, centred on it across, running to the
+ * stage's edge. It is never thinner than one child, so a main item near the edge
+ * pushes the children past it and the camera widens.
+ */
+function band(side: 'right' | 'left' | 'below' | 'above', main: Box, stage: Box, gap: number, cell: Size): Box {
+  const middle = center(main);
+  if (side === 'right' || side === 'left') {
+    const y = middle.y - stage.height / 2;
+    if (side === 'right') {
+      const x = main.x + main.width + gap;
+      return { x, y, width: Math.max(stage.x + stage.width - x, cell.width), height: stage.height };
+    }
+    const right = main.x - gap;
+    const width = Math.max(right - stage.x, cell.width);
+    return { x: right - width, y, width, height: stage.height };
+  }
+  const x = middle.x - stage.width / 2;
+  if (side === 'below') {
+    const y = main.y + main.height + gap;
+    return { x, y, width: stage.width, height: Math.max(stage.y + stage.height - y, cell.height) };
+  }
+  const bottom = main.y - gap;
+  const height = Math.max(bottom - stage.y, cell.height);
+  return { x, y: bottom - height, width: stage.width, height };
+}
+
+function largest(sizes: Record<string, Size>): Size {
+  const block = bounds(Object.values(sizes).map((size) => ({ x: 0, y: 0, ...size })));
+  return block ? { width: block.width, height: block.height } : { width: 0, height: 0 };
+}
+
+function addLinks(draft: StoryDraft, mainId: string, children: readonly string[]): StoryDraft {
+  const known = new Set(draft.elements.map((element) => element.id));
+  const links: Element[] = children
+    .filter((child) => !known.has(linkId(mainId, child)))
+    .map((child) => ({ id: linkId(mainId, child), content: { kind: 'connector', fromId: mainId, toId: child, arrow: 'end' } }));
+  return links.length === 0 ? draft : { ...draft, elements: [...draft.elements, ...links] };
+}
+
+function linkWindows(step: ExplainStep, windows: Record<string, TimingWindow>): Record<string, TimingWindow> {
+  if (step.connect === false) return {};
+  const links: Record<string, TimingWindow> = {};
+  for (const child of step.children) {
+    const window = windows[child];
+    if (!window) continue;
+    const start = window.start + (window.end - window.start) * LINK_DELAY;
+    links[linkId(step.main, child)] = { start, end: Math.min(1, Math.max(start + 0.15, window.end + 0.15)) };
+  }
+  return links;
+}

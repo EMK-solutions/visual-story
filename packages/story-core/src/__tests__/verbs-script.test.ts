@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import quarterlyReview from '../fixtures/projects/quarterly-review.script.json';
 import { agentScriptJsonSchema, agentScriptSchema, compileScript } from '../verbs/script';
 import guide from '../../../../docs/product-modules/story/script-authoring-guide.md?raw';
+import explainLayouts from '../../../../apps/story/scripts/explain-layouts.script.json';
+import focusChild from '../../../../apps/story/scripts/focus-child.script.json';
+import claudeQ4 from '../../../../apps/story/scripts/claude-q4-priorities.script.json';
 
 function guideExamples(): unknown[] {
   return [...guide.matchAll(/```json\r?\n([\s\S]*?)\r?\n```/g)]
@@ -41,5 +44,18 @@ describe('story script authoring', () => {
     const schema = agentScriptJsonSchema();
     expect(schema.type).toBe('object');
     expect(JSON.stringify(schema)).toContain('"cycle"');
+  });
+
+  it('compiles the explain and focus demo scripts in the agent form', () => {
+    for (const script of [explainLayouts, focusChild]) {
+      expect(agentScriptSchema.safeParse(script).success).toBe(true);
+      expect(() => compileScript(script)).not.toThrow();
+    }
+  });
+
+  it('reads the legacy drill verb as zoom', () => {
+    const asZoom = JSON.parse(JSON.stringify(claudeQ4).replace('"verb":"drill"', '"verb":"zoom"')) as unknown;
+    expect(JSON.stringify(asZoom)).toContain('"verb":"zoom"');
+    expect(compileScript(claudeQ4)).toEqual(compileScript(asZoom));
   });
 });

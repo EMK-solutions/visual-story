@@ -1,0 +1,224 @@
+{
+  "id": "explain-layouts",
+  "title": "Explain layouts",
+  "intent": "Show how one item is explained by its parts: emerging around it, in a column beside it, and split to both sides",
+  "elements": [
+    {
+      "id": "product",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:box",
+        "label": "Product"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "design",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:pen-tool",
+        "label": "Design"
+      },
+      "tone": "accent"
+    },
+    {
+      "id": "build",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:hammer",
+        "label": "Build"
+      },
+      "tone": "accent"
+    },
+    {
+      "id": "ship",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:rocket",
+        "label": "Ship"
+      },
+      "tone": "accent"
+    },
+    {
+      "id": "team",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:users",
+        "label": "Team"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "pm",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:compass",
+        "label": "Product manager"
+      }
+    },
+    {
+      "id": "eng",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:code",
+        "label": "Engineers"
+      }
+    },
+    {
+      "id": "qa",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:check-circle",
+        "label": "Quality"
+      }
+    },
+    {
+      "id": "inputs",
+      "content": {
+        "kind": "text",
+        "text": "Inputs"
+      }
+    },
+    {
+      "id": "goal",
+      "content": {
+        "kind": "icon",
+        "icon": "lucide:target"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "users",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:user",
+        "label": "User needs"
+      }
+    },
+    {
+      "id": "data",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:bar-chart-3",
+        "label": "Usage data"
+      }
+    },
+    {
+      "id": "market",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:globe",
+        "label": "Market"
+      }
+    },
+    {
+      "id": "budget",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:wallet",
+        "label": "Budget"
+      }
+    }
+  ],
+  "start": {
+    "show": [
+      "product"
+    ],
+    "line": "Every product is three kinds of work."
+  },
+  "scenes": [
+    {
+      "title": "Around the main item",
+      "steps": [
+        {
+          "verb": "explain",
+          "main": "product",
+          "children": [
+            "design",
+            "build",
+            "ship"
+          ],
+          "layout": "around",
+          "lines": [
+            "Design decides what to make.",
+            "Build makes it.",
+            "Ship puts it in people's hands."
+          ],
+          "why": "Parts of a whole, with no order: a ring around the hub, each part emerging from it."
+        }
+      ]
+    },
+    {
+      "title": "Main left, parts right",
+      "steps": [
+        {
+          "verb": "travel",
+          "to": "below",
+          "enter": [
+            "team"
+          ],
+          "drop": [
+            "product",
+            "design",
+            "build",
+            "ship"
+          ],
+          "exitStyle": "shrink",
+          "line": "And three roles do that work.",
+          "why": "A new topic in a fresh view; the ring shrinks away behind us."
+        },
+        {
+          "verb": "explain",
+          "main": "team",
+          "children": [
+            "pm",
+            "eng",
+            "qa"
+          ],
+          "layout": "right",
+          "mainAt": "left",
+          "together": true,
+          "line": "A product manager, the engineers, and quality.",
+          "why": "Main item in the left column, its parts stacked in the right column, in one beat."
+        }
+      ]
+    },
+    {
+      "title": "Split to both sides",
+      "steps": [
+        {
+          "verb": "travel",
+          "to": "right",
+          "enter": [
+            "goal"
+          ],
+          "drop": [
+            "team",
+            "pm",
+            "eng",
+            "qa"
+          ],
+          "enterStyle": "pop",
+          "line": "Their goal is one thing.",
+          "why": "Fresh view for the next idea; the roles fade behind us."
+        },
+        {
+          "verb": "explain",
+          "main": "goal",
+          "children": [
+            "users",
+            "data",
+            "market",
+            "budget"
+          ],
+          "layout": "sides",
+          "enterFrom": "left",
+          "together": true,
+          "connect": false,
+          "line": "And four inputs shape it: user needs, usage data, the market and the budget.",
+          "why": "Main item in the middle column, inputs slide in from the frame edge into both side columns."
+        }
+      ]
+    }
+  ]
+}
