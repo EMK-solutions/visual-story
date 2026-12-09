@@ -10,10 +10,11 @@
     }
   },
   "scripts": {
-    "lint": "echo 'no lint configured yet'",
+    "lint": "tsx scripts/check-use-cases.ts --compile",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "compile-script": "tsx scripts/compile-script.ts"
+    "compile-script": "tsx scripts/compile-script.ts",
+    "check-use-cases": "tsx scripts/check-use-cases.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

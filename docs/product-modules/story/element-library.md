@@ -12,7 +12,7 @@ Elements are the visual assets a story moves: icons, cards, text, lines. This pa
 - what to add as built-ins;
 - how custom elements work, both those made of animatable parts and those drawn by an opaque renderer.
 
-Delivered in [roadmap](./roadmap.md) M2. The current vocabulary is in [vocabulary and theme](./vocabulary-and-theme.md).
+Delivered in [roadmap](./roadmap.md) M2. The [use-case catalogue](./use-cases/README.md) names the cases each planned element unlocks (`planned:<kind>` in their `Elements` field). The current vocabulary is in [vocabulary and theme](./vocabulary-and-theme.md).
 
 ## Built in today
 
