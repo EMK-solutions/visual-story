@@ -121,7 +121,17 @@ export const KIND_REGISTRY: Registry = {
     icon: none,
   },
   group: {
-    baseSize: { width: 900, height: 520 },
+    // Used only while a group has no children; otherwise its size comes from them (`compositeLayout`).
+    baseSize: { width: 480, height: 240 },
+    isCard: true,
+    isStroke: false,
+    canHaveChildren: true,
+    title: none,
+    icon: none,
+  },
+  card: {
+    // Used only while a card has no parts; otherwise its variant sets the size (`compositeLayout`).
+    baseSize: { width: 440, height: 140 },
     isCard: true,
     isStroke: false,
     canHaveChildren: true,

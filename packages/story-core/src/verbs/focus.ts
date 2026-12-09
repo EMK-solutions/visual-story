@@ -55,7 +55,7 @@ export function focus(draft: StoryDraft, step: FocusStep): StoryDraft {
   const mode = step.mode ?? 'zoom';
   const region = mode === 'travel' ? nextRegion(still.camera, step.to ?? 'right') : still.camera;
   const role = step.as ?? 'header';
-  const box = roleBox(element, role, region, draft.frame);
+  const box = roleBox(element, role, region, draft.frame, draft.elements);
   const leaving = leavers(draft, still.states, step.on, keep);
   const exit = resolveExit(step, { to: 'place', style: mode === 'zoom' ? 'scatter' : 'fade' });
   const gone = exitStates(leaving, still.states, exit, {
@@ -85,8 +85,14 @@ export function focus(draft: StoryDraft, step: FocusStep): StoryDraft {
  * - `center`: its base size in the middle.
  * A card is never smaller than its base size.
  */
-export function roleBox(element: Element, role: FocusRole, view: Camera, frame: Frame): ElementState {
-  const base = entrySize(element, view, frame);
+export function roleBox(
+  element: Element,
+  role: FocusRole,
+  view: Camera,
+  frame: Frame,
+  elements: readonly Element[] = [element],
+): ElementState {
+  const base = entrySize(element, view, frame, undefined, elements);
   const aspect = base.height > 0 ? base.width / base.height : 1;
   let height = role === 'center' ? base.height : Math.max(view.height * ROLE_HEIGHT, isCard(element) ? base.height : 0);
   let width = height * aspect;

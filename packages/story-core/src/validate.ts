@@ -33,7 +33,12 @@ const slotContent = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('icon-label'), icon: id, label: z.string() }),
   z.object({ kind: z.literal('detail'), icon: id, title: z.string(), body: z.string() }),
-  z.object({ kind: z.literal('text'), text: z.string(), tone: z.enum(['dark', 'light']).optional() }),
+  z.object({
+    kind: z.literal('text'),
+    text: z.string(),
+    tone: z.enum(['dark', 'light']).optional(),
+    style: z.enum(['title', 'body']).optional(),
+  }),
   z.object({ kind: z.literal('copy'), title: z.string(), body: z.string() }),
   z.object({ kind: z.literal('plate') }),
   z.object({ kind: z.literal('chapter'), icon: id, label: z.string(), title: z.string(), body: z.string() }),
@@ -47,6 +52,13 @@ const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('path'), points: z.array(point).min(2) }),
   z.object({ kind: z.literal('lane'), title: z.string() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
+  z.object({
+    kind: z.literal('card'),
+    variant: z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only']).optional(),
+    iconId: id.optional(),
+    titleId: id.optional(),
+    bodyId: id.optional(),
+  }),
 ]);
 
 export const elementSchema = z.object({
@@ -282,10 +294,15 @@ function nestingIssues(elements: readonly Element[], snapshots: readonly Snapsho
     return [error instanceof Error ? error.message : String(error)];
   }
   for (const element of elements) {
-    if (element.content.kind === 'group' && element.content.titleId != null) {
-      const title = byId.get(element.content.titleId);
-      if (title?.parentId !== element.id) {
-        issues.push(`element "${element.id}": title "${element.content.titleId}" is not a child of this group`);
+    for (const [role, partId] of Object.entries(partIds(element))) {
+      if (byId.get(partId)?.parentId !== element.id) {
+        issues.push(`element "${element.id}": ${role} "${partId}" is not a child of this ${element.content.kind}`);
+      }
+    }
+    if (element.content.kind === 'connector') {
+      const { fromId, toId } = element.content;
+      if (isAncestor(byId, fromId, toId) || isAncestor(byId, toId, fromId)) {
+        issues.push(`element "${element.id}": a connector cannot join "${fromId}" and "${toId}", one is inside the other`);
       }
     }
   }
@@ -302,6 +319,29 @@ function nestingIssues(elements: readonly Element[], snapshots: readonly Snapsho
     }
   }
   return issues;
+}
+
+/** The parts a composite names by id: a group's title, a card's icon, title and body. */
+function partIds(element: Element): Record<string, string> {
+  const { content } = element;
+  const parts: Record<string, string> = {};
+  if (content.kind === 'group' && content.titleId) parts.title = content.titleId;
+  if (content.kind === 'card') {
+    if (content.iconId) parts.icon = content.iconId;
+    if (content.titleId) parts.title = content.titleId;
+    if (content.bodyId) parts.body = content.bodyId;
+  }
+  return parts;
+}
+
+/** True when `ancestorId` contains `id`, at any depth. */
+function isAncestor(byId: ReadonlyMap<string, Element>, ancestorId: string, id: string): boolean {
+  let current = byId.get(id)?.parentId;
+  for (let depth = 0; current != null && depth < byId.size; depth += 1) {
+    if (current === ancestorId) return true;
+    current = byId.get(current)?.parentId;
+  }
+  return false;
 }
 
 function iconIssue(elementId: string, icon: string, custom: Record<string, unknown>, issues: string[]): void {

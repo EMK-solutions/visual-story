@@ -1,7 +1,7 @@
 {
   "id": "uc-struct-005",
   "title": "Titled containers",
-  "intent": "Show our system as two titled boxes, Frontend and Backend, each holding its parts, and move the boxes as one",
+  "intent": "Show our system as titled boxes, Frontend and Backend, each holding its parts, move the boxes as one, and draw lines between parts in different boxes",
   "elements": [
     {
       "id": "frontend",
@@ -93,6 +93,25 @@
         "kind": "connector",
         "fromId": "frontend",
         "toId": "backend",
+        "arrow": "end"
+      }
+    },
+    {
+      "id": "web-calls-api",
+      "content": {
+        "kind": "connector",
+        "fromId": "web",
+        "toId": "api",
+        "arrow": "end",
+        "flow": "forward"
+      }
+    },
+    {
+      "id": "oncall-watches-queue",
+      "content": {
+        "kind": "connector",
+        "fromId": "oncall",
+        "toId": "queue",
         "arrow": "end"
       }
     },

@@ -1,8 +1,8 @@
-import { isCardContent, kindSpec } from '../kinds';
-import { contentTitle } from '../preset';
+import { isCardContent } from '../kinds';
 import type { Camera, Element, ElementState, Frame, TimingWindow } from '../types';
 import { MAX_ZOOM_PER_MOVE, bounds, center, contains, frameWindow, inset, resizeWindow, zoomBetween, type Box, type Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
+import { elementTitle, naturalSize } from './children';
 
 /** Part of the window a group is laid out in. `full` is the whole window. */
 export type Area = 'full' | 'top' | 'bottom' | 'left' | 'right';
@@ -72,13 +72,14 @@ export function canShrink(draft: StoryDraft, ids: readonly string[]): boolean {
 }
 
 /**
- * Size an element gets when a verb first places it: the kind's base size, scaled
- * with the window so it reads the same at any zoom. A card is never smaller than
- * its base size. `override` wins.
+ * Size an element gets when a verb first places it: its natural size (the kind's
+ * base size, or what a composite's children need, given `elements`), scaled with
+ * the window so it reads the same at any zoom. A card is never smaller than its
+ * natural size. `override` wins.
  */
-export function entrySize(element: Element, camera: Camera, frame: Frame, override?: Size): Size {
+export function entrySize(element: Element, camera: Camera, frame: Frame, override?: Size, elements: readonly Element[] = [element]): Size {
   if (override) return override;
-  const base = kindSpec(element.content.kind).baseSize;
+  const base = naturalSize(element, elements);
   const zoom = camera.width / frame.designWidth;
   const scale = isCard(element) ? Math.max(zoom, 1) : zoom;
   return { width: base.width * scale, height: base.height * scale };
@@ -97,7 +98,7 @@ export function groupSizes(
     sizes[id] =
       state && state.opacity > 0.01
         ? { width: state.width, height: state.height }
-        : entrySize(requireElement(draft, id), camera, draft.frame, override);
+        : entrySize(requireElement(draft, id), camera, draft.frame, override, draft.elements);
   }
   return sizes;
 }
@@ -316,7 +317,7 @@ function scattered(box: ElementState, context: MotionContext): ElementState {
 export function stillTitle(draft: StoryDraft, ids: readonly string[], fallback: string, title?: string): string {
   if (title) return title;
   for (const id of ids) {
-    const name = contentTitle(requireElement(draft, id).content);
+    const name = elementTitle(draft.elements, requireElement(draft, id));
     if (name && !name.includes(':')) return name;
   }
   return fallback;

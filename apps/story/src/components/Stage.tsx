@@ -92,6 +92,7 @@ export function Stage({
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
           const group = kind === 'group';
+          const textStyle = element.content.kind === 'text' ? element.content.style : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
           const inRail = !rearrange || (box.width <= 280 && box.height <= 320);
@@ -145,13 +146,18 @@ export function Stage({
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-                alignItems: kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' ? 'stretch' : 'center',
-                justifyContent: kind === 'lane' ? 'flex-start' : 'center',
+                alignItems:
+                  kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' || textStyle === 'body'
+                    ? 'stretch'
+                    : textStyle === 'title'
+                      ? 'flex-start'
+                      : 'center',
+                justifyContent: kind === 'lane' || textStyle === 'body' ? 'flex-start' : 'center',
                 gap: 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
                 fontSize:
-                  kind === 'text'
+                  kind === 'text' && textStyle !== 'body'
                     ? (element.fit === 'reflow' ? box.height : rest.height) * 0.52
                     : kind === 'shape'
                       ? Math.min(rest.height * 0.36, 56)
@@ -166,7 +172,7 @@ export function Stage({
                     ? isLightColor(color)
                       ? 'light'
                       : 'dark'
-                    : kind === 'text' && element.content.kind === 'text' && element.content.tone !== 'dark'
+                    : kind === 'text' && element.content.kind === 'text' && (element.content.tone !== 'dark' || !onPaper(project, frame.elements, element))
                       ? 'light'
                       : 'dark'
                 }
@@ -198,6 +204,18 @@ function panelOpacity(
   return menuOpacity(menu, choiceId, elementId, authored);
 }
 
+/**
+ * Dark text is written for a light card. Once its card has faded (the text left
+ * it, or the card is leaving), the text sits on the dark stage and turns light.
+ */
+function onPaper(project: Project, boxes: readonly { elementId: string; opacity: number }[], element: Element): boolean {
+  if (element.parentId == null) return true;
+  const parent = project.story.elements.find((item) => item.id === element.parentId);
+  if (!parent || parent.content.kind === 'group') return true;
+  const box = boxes.find((item) => item.elementId === parent.id);
+  return (box?.opacity ?? 0) >= 0.5;
+}
+
 /** z-index step per nesting level, above any kind rank and the selection lift, so a child sits on its parent. */
 const NEST_LAYER = 200000;
 
@@ -209,7 +227,7 @@ function cardShadow(selection: number): string {
 
 function stack(kind: string, width: number): number {
   const rank =
-    kind === 'lane'
+    kind === 'lane' || kind === 'group'
       ? 0
       : kind === 'shape'
         ? 1

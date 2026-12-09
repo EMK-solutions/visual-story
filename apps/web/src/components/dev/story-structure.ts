@@ -81,6 +81,8 @@ export function contentDetail(content: SlotContent): string {
       return '';
     case 'group':
       return content.titleId ? `title ${content.titleId}` : '';
+    case 'card':
+      return [content.variant, content.titleId].filter(Boolean).join(' · ');
   }
 }
 

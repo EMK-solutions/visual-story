@@ -29,7 +29,7 @@ describe('group kind in a script', () => {
     const elements = project.story.elements;
     const backend = elements.find((item) => item.id === 'backend');
     if (!backend) throw new Error('no backend');
-    const layout = childLayout(backend, elements.filter((item) => item.parentId === 'backend'));
+    const layout = childLayout(backend, elements);
     const title = layout['backend-title'];
     const api = layout.api;
     expect(title && api && title.y + title.height <= api.y).toBe(true);
@@ -64,8 +64,17 @@ describe('group kind in a script', () => {
     }
   });
 
-  it('refuses a step that places a child on its own', () => {
-    const script = { ...groupDemo, start: { ...groupDemo.start, show: ['web'] } };
-    expect(() => compileScript(parseScript(script))).toThrow(/"web" is inside "frontend"/);
+  it('detaches a child that a step places on its own', () => {
+    const script = { ...groupDemo, start: { ...groupDemo.start, show: ['web'] }, scenes: [{ title: 'Alone', steps: [] }] };
+    const alone = compileScript(parseScript(script));
+    expect(alone.story.snapshots[0]?.states.web?.detached).toBe(true);
+  });
+
+  it('draws lines between parts of different groups', () => {
+    const stacked = project.story.snapshots.find((still) => still.title === 'Stacked');
+    expect(stacked?.states['web-calls-api']?.draw).toBe(1);
+    expect(stacked?.states.calls?.draw).toBe(1);
+    const ops = project.story.snapshots.find((still) => still.title === 'Operations');
+    expect(ops?.states['oncall-watches-queue']).toBeDefined();
   });
 });

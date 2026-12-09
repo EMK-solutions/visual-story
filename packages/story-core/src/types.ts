@@ -52,7 +52,16 @@ export type SlotContent =
   | { kind: 'shape'; shape: ShapeKind; label?: string }
   | { kind: 'icon-label'; icon: string; label: string }
   | { kind: 'detail'; icon: string; title: string; body: string }
-  | { kind: 'text'; text: string; tone?: 'dark' | 'light' }
+  | {
+      kind: 'text';
+      text: string;
+      tone?: 'dark' | 'light';
+      /**
+       * Omitted: a centred statement scaled to its box. `title`: left-aligned, scaled to
+       * its box (a card's title). `body`: left-aligned running text at a fixed size.
+       */
+      style?: TextStyle;
+    }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
   | { kind: 'chapter'; icon: string; label: string; title: string; body: string }
@@ -76,7 +85,25 @@ export type SlotContent =
       kind: 'group';
       titleId?: string;
       layout?: GroupLayout;
+    }
+  | {
+      /**
+       * A card made of parts that are its children: an icon, a title and a body,
+       * named by id. It moves as one, and `decompose` can take parts out of it.
+       * Omitted `variant`: `icon-title-body` with a body, `icon-left` with an icon,
+       * else `title-only`.
+       */
+      kind: 'card';
+      variant?: CardVariant;
+      iconId?: string;
+      titleId?: string;
+      bodyId?: string;
     };
+
+export type TextStyle = 'title' | 'body';
+
+/** How a card arranges its parts. */
+export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only';
 
 /** How a group lays out its children below the title. */
 export type GroupLayout = 'column' | 'row' | 'grid';

@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { elementSchema, projectSchema } from '../validate';
-import type { Element, Project, ProjectAssets, Theme } from '../types';
-import { openScene, startStory, finishStory, type StoryDraft } from './builder';
+import type { Project, ProjectAssets, Theme } from '../types';
+import { liftNested, openScene, startStory, finishStory, type StoryDraft } from './builder';
+import { expandCards, inlineCardContent, type ScriptElement } from './cards';
+import { decompose, recompose, type DecomposeStep, type RecomposeStep } from './decompose';
 import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
@@ -32,7 +34,9 @@ export type VerbStep =
   | ({ verb: 'drill' } & ZoomStep & StepTrace)
   | ({ verb: 'travel' } & TravelStep & StepTrace)
   | ({ verb: 'explain' } & ExplainStep & StepTrace)
-  | ({ verb: 'focus' } & FocusStep & StepTrace);
+  | ({ verb: 'focus' } & FocusStep & StepTrace)
+  | ({ verb: 'decompose' } & DecomposeStep & StepTrace)
+  | ({ verb: 'recompose' } & RecomposeStep & StepTrace);
 
 export interface ScriptScene {
   title: string;
@@ -44,7 +48,8 @@ export interface StoryScript {
   title?: string;
   /** The request the script was written for, in the user's words. Playback ignores it. */
   intent?: string;
-  elements: Element[];
+  /** Elements; a card may be written with its parts inline (`InlineCardElement`). */
+  elements: ScriptElement[];
   start: StartStep;
   scenes: ScriptScene[];
   theme?: Theme;
@@ -170,6 +175,37 @@ const travelStep = z.object({
   ease: ease.optional(),
 });
 
+const decomposeStep = z.object({
+  verb: z.literal('decompose'),
+  why,
+  from: id,
+  keep: ids,
+  into: z.enum(['header', 'rail', 'center']).optional(),
+  ...exitFields,
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
+const recomposeStep = z.object({
+  verb: z.literal('recompose'),
+  why,
+  into: id,
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
+const inlineCardElement = z.object({
+  id,
+  content: inlineCardContent,
+  tone: elementSchema.shape.tone,
+  fit: elementSchema.shape.fit,
+  parentId: id.optional(),
+});
+
 const startStep = z.object({
   show: ids,
   arrange: flat.optional(),
@@ -183,13 +219,15 @@ export const storyScriptSchema = z.object({
   id,
   title: z.string().optional(),
   intent: z.string().max(2000).optional(),
-  elements: z.array(elementSchema).min(1),
+  elements: z.array(z.union([inlineCardElement, elementSchema])).min(1),
   start: startStep,
   scenes: z
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep])),
+        steps: z.array(
+          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, recomposeStep]),
+        ),
       }),
     )
     .min(1),
@@ -212,6 +250,7 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
+  inlineCardContent.extend({ icon: icon.optional() }),
 ]);
 
 export const agentScriptSchema = storyScriptSchema
@@ -243,8 +282,36 @@ export function parseScript(value: unknown): StoryScript {
   return parsed.data as StoryScript;
 }
 
-/** Run one verb step on a draft. */
+/**
+ * Run one verb step on a draft. Elements the step acts on that sit inside a
+ * composite are lifted out of it first, so every verb accepts nested ids.
+ */
 export function applyVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
+  return runVerb(liftNested(draft, actedOn(step)), step);
+}
+
+/** Ids a step moves or keeps that may already be on screen inside a composite. */
+function actedOn(step: VerbStep): string[] {
+  switch (step.verb) {
+    case 'focus':
+      return [step.on, ...(step.keep ?? [])];
+    case 'explain':
+      return [step.main];
+    case 'zoom':
+    case 'drill':
+      return [step.into];
+    case 'reshape':
+      return [...step.group, ...(step.around ? [step.around] : [])];
+    case 'travel':
+      return [...(step.keep ?? []), ...(step.drop ?? [])];
+    case 'grow':
+    case 'decompose':
+    case 'recompose':
+      return [];
+  }
+}
+
+function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
   switch (step.verb) {
     case 'grow':
       return grow(draft, step);
@@ -260,6 +327,10 @@ export function applyVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return explain(draft, step);
     case 'focus':
       return focus(draft, step);
+    case 'decompose':
+      return decompose(draft, step);
+    case 'recompose':
+      return recompose(draft, step);
   }
 }
 
@@ -271,7 +342,7 @@ export function compileScript(value: unknown): Project {
   const script = parseScript(value);
   let draft = startStory({
     id: script.id,
-    elements: script.elements,
+    elements: expandCards(script.elements),
     ...(script.title ? { title: script.title } : {}),
     ...(script.theme ? { theme: script.theme } : {}),
     ...(script.assets ? { assets: script.assets } : {}),

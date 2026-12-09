@@ -13,7 +13,9 @@ export type {
   Frame,
   FrameLayout,
   FrameState,
+  CardVariant,
   GroupLayout,
+  TextStyle,
   LayoutAlign,
   LayoutChild,
   LayoutTrack,
@@ -118,7 +120,13 @@ export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 
 export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
-export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, openScene, returnTo, startStory } from './verbs/builder';
+export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
+export { childLayout, compositeLayout, naturalSize, partId } from './verbs/children';
+export type { CompositeLayout } from './verbs/children';
+export { cardElements, expandCards } from './verbs/cards';
+export type { InlineCardContent, InlineCardElement, ScriptElement } from './verbs/cards';
+export { decompose, recompose } from './verbs/decompose';
+export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
 export type { CommitOptions, Move, StartStoryOptions, Still, StoryDraft } from './verbs/builder';
 export { entryBox, exitBox, staggerWindows } from './verbs/common';
 export type { Area, Enter, EnterStyle, Entrance, Exit, ExitStyle, MotionContext, Origin } from './verbs/common';

@@ -80,7 +80,7 @@ export function check(reply: string, isKnownIcon?: (icon: string) => boolean): O
   }
   const iconIssues = isKnownIcon
     ? shape.data.elements.flatMap((element) =>
-        'icon' in element.content && !isKnownIcon(element.content.icon)
+        'icon' in element.content && element.content.icon != null && !isKnownIcon(element.content.icon)
           ? [`elements "${element.id}": icon "${element.content.icon}" does not exist; pick one from the list in the guide`]
           : [],
       )

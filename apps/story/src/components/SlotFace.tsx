@@ -15,7 +15,15 @@ export function SlotFace({
   const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
   // A group draws only its frame (Stage); its title and parts are child elements.
-  if (content.kind === 'plate' || content.kind === 'group' || content.kind === 'connector' || content.kind === 'path') return null;
+  if (
+    content.kind === 'plate' ||
+    content.kind === 'group' ||
+    content.kind === 'card' ||
+    content.kind === 'connector' ||
+    content.kind === 'path'
+  ) {
+    return null;
+  }
   if (content.kind === 'shape') {
     if (!content.label) return null;
     return (
@@ -30,6 +38,28 @@ export function SlotFace({
         <span style={{ fontSize: 40, fontWeight: 650, color: '#e2e8f0' }}>{content.title}</span>
       </div>
     );
+  }
+  if (content.kind === 'text' && content.style === 'title') {
+    return (
+      <span
+        style={{
+          width: '100%',
+          fontSize: 'inherit',
+          fontWeight: 700,
+          color: ink,
+          textAlign: 'left',
+          lineHeight: 1.15,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {content.text}
+      </span>
+    );
+  }
+  if (content.kind === 'text' && content.style === 'body') {
+    return <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: 'left' }}>{content.text}</span>;
   }
   if (content.kind === 'text') {
     return (
