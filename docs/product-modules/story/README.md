@@ -17,6 +17,7 @@ The story engine is the product (see [Change 002](../../product-summary/key-prod
 | [Sequence recipe](./sequence.md) | A row or column that grows, and an optional zoom, compiled into a story | `Done` |
 | [Camera and path strokes](./camera-and-paths.md) | A window that moves apart from the boxes, and strokes that draw or flow | `Done` |
 | [Motion verbs](./motion-verbs.md) | `grow`, `reshape`, `drill`, `travel`: a story script with no coordinates, compiled into a project | `Done` |
+| [Script lab](./motion-verbs.md#script-lab) | Intent → local model or Claude Code → story script, played in `/lab`; the [authoring guide](./script-authoring-guide.md) is the agents' instructions | `Done` |
 | [Story authoring](../../technical-architecture/story-authoring.md) | User intent, a later agent, the sequence recipe, motion verbs, and a project of free boxes | `InProgress` |
 | Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
 | Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |
@@ -30,7 +31,8 @@ Playback of the demo stories is `http://localhost:3001` while `apps/story` is ru
 | Engine | `packages/story-core/src/` (rules: `packages/story-core/AGENTS.md`) |
 | Engine tests | `packages/story-core/src/__tests__/` |
 | Editor frames and story groups | `apps/web/src/components/slide-editor/story/` (`StoryCanvas`, `StoryBeatList`, `StoryRuler`, `use-story-playback.ts`) |
-| Web player | `apps/story/src/components/` (`Player`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`) |
+| Web player | `apps/story/src/components/` (`Player`, `StoryViewer`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`) |
 | Demo project | `packages/story-core/src/fixtures/projects/beyond-slides.json` |
 | Motion verbs and story script | `packages/story-core/src/verbs/` |
+| Script lab and agent routes | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/`, `apps/story/scripts/` |
 | Video export (parked, not in the MVP) | `apps/story/hyperframes/` (see its README) |
