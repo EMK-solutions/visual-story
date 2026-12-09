@@ -12,12 +12,12 @@ A framework-free TypeScript package (no React, no DOM, no Node APIs). Consumers:
 | `load.ts`, `validate.ts` | `loadProject` / `parseProject` — migrate schema 1, Zod schema + reference checks (`validateProject`) | `story/vocabulary-and-theme.md` |
 | `outline.ts`, `speech.ts` | `storylineOutline`, step-mode stops; estimated speech timing | `story/storyline-playback.md` |
 | `layout.ts` | `measureLayout` — grid/flex still → boxes, measured once | `docs/technical-architecture/story-frame-layout.md` |
-| `timeline.ts` | `resolveTimeline`, `stateAt`, `frameAt` — the picture at a time | `story/model.md`, `story/motion.md` |
+| `timeline.ts` | `resolveTimeline`, `stateAt`, `frameAt` — the picture at a time; per-element timing windows (`Transition.timing`) | `story/model.md`, `story/motion.md` |
 | `interpolate.ts` | Easing and per-element interpolation (settle, arrive, depart, linear, arc) | `story/motion.md` |
 | `camera.ts` | Camera window that moves apart from the boxes | `story/camera-and-paths.md` |
 | `stroke.ts` | Connector paths that draw or flow | `story/camera-and-paths.md` |
 | `sequence.ts` | `compileSequence` — a growing row/column recipe → story | `story/sequence.md`, `story-authoring.md` |
-| `verbs/` | Motion verbs (`start`, `grow`, `reshape`, `drill`, `travel`) on an immutable `StoryDraft`; `StoryScript` + `compileScript`; `arrange` geometry; `free-space` placement; `agentScriptSchema`; `generateScript` (model-agnostic generate → check → retry loop) | `story/motion-verbs.md` |
+| `verbs/` | Motion verbs (`start`, `grow`, `reshape`, `zoom` (alias `drill`), `travel`, `explain`, `focus`) on an immutable `StoryDraft`; entrances, exits and stagger windows (`common.ts`); `StoryScript` + `compileScript`; `arrange` geometry; `free-space` placement; `agentScriptSchema`; `generateScript` (model-agnostic generate → check → retry loop) | `story/motion-verbs.md` |
 | `menu.ts`, `frames.ts` | Static scene menu; parent frames and sub-frames | `story/README.md` (Editor frames) |
 | `preset.ts`, `catalog.ts` | Presets that fill slots with content; `STORY_PRESETS` | `story/README.md` |
 | `fixtures/` | Demo stories used by tests, `apps/story` and the slide editor. `fixtures/projects/*.json` are plain project documents (the agent output form) | `story/beyond-slides-demo.md` |

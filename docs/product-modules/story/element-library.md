@@ -1,0 +1,79 @@
+# Feature: Element library
+
+> **Module:** Story playback
+> **Status:** `ToDo`
+> **Priority:** `P1-high`
+> **MVP:** Yes
+
+## Overview
+
+Elements are the visual assets a story moves: icons, cards, text, lines. This page covers:
+- what is built in today;
+- what to add as built-ins;
+- how custom elements work, both those made of animatable parts and those drawn by an opaque renderer.
+
+Delivered in [roadmap](./roadmap.md) M2. The current vocabulary is in [vocabulary and theme](./vocabulary-and-theme.md).
+
+## Built in today
+
+`content.kind` is a closed union in `packages/story-core/src/types.ts`. Each kind is drawn by an if-chain in `apps/story/src/components/SlotFace.tsx`.
+
+| Kind | Fields | Notes |
+|------|--------|-------|
+| `icon` | `icon` | Round badge; scales freely |
+| `shape` | `rect`, `rounded`, `circle`, `pill`, `line`, optional `label` | Scales freely |
+| `icon-label` | `icon`, `label` | Card; switches to a row face when wide |
+| `detail` | `icon`, `title`, `body` | Card |
+| `text` | `text` | Heading or statement |
+| `copy` | `title`, `body` | Card |
+| `chapter` | `icon`, `label`, `title`, `body` | Card |
+| `plate` | — | Background card |
+| `lane` | `title` | Titled band |
+| `connector` | `fromId`, `toId`, `arrow`, `flow` | Line between two elements' edges |
+| `path` | `points` | Fixed polyline |
+
+`lane` and `plate` only *look* like containers. They are independent elements: nothing inside them moves with them. Card kinds never shrink below their base size (`verbs/common.ts`).
+
+## Nesting: composites that move as one and decompose
+
+This is the core requirement. A card is made of parts (icon, title, body, and a body may hold its own parts). For a simple move, the card travels as **one moving part**. For other transitions it **decomposes**: for example its icon (or icon + title) moves and grows into a header elsewhere, while the other parts disappear or move to another place.
+
+- **Model:** `Element.parentId?`.
+  - The children are real elements with stable ids, of any kind, and may have children of their own.
+  - A composite is drawn by its parent (a frame: background, border, optional title) plus its children.
+- **Attached children:** a child's state is stored **relative to its parent's box**. A move that changes only the parent's state moves the whole card.
+- **Detached children:** a snapshot may mark a child detached, with its state in world coordinates.
+  - The timeline resolves both ends of a move to world boxes and interpolates in world space, so a child flies out of its card smoothly and can resize.
+  - Re-attaching is the same move backward.
+- **Layout inside:** a composite lays its children out with a local [frame layout](../../technical-architecture/story-frame-layout.md) grid or flex (reuses `measureLayout`), so a card can hold a grid of components.
+- **Verbs:**
+  - `decompose { from, keep: [icon], into: header | rail | center | <cell>, exitStyle }`;
+  - `recompose`;
+  - `focus` and `explain` accept nested ids;
+  - see [motion verbs](./motion-verbs.md#vocabulary-roadmap).
+
+### Titled group box
+
+A `group` kind: a box with an optional title and border that holds cards, boxes or icons. It uses the same parent mechanism, so the group moves as one, and a verb can still bring one member out of it.
+
+## Built-ins to add (M2)
+
+| Kind | What | Notes |
+|------|------|-------|
+| `card` | Variants `icon-top`, `icon-left`, `icon-title-body`, `title-only` | Built as a composite, so its icon and title can decompose. `icon-label` and `detail` become aliases |
+| `stat` | A number and a label | The value is tweened between snapshots (count-up) |
+| `list` | A title and bullet rows | Rows are children, so they can be `grow`n one by one |
+| `chip` / `badge` | A short tag | |
+| `image` | A picture from the project's assets | |
+| `avatar` | A person | |
+| `quote` | A quotation with attribution | |
+
+## Custom widgets
+
+For visuals that are drawn as a whole (a chart, a gauge, "a growing number of items", a grid of dots), use `content: { kind: 'widget', type, props }`:
+
+- A **kind registry** in `story-core` holds each kind's base size, whether it is a card (never shrinks), and a Zod schema for its props. It replaces the hard-coded `BASE_SIZES` and `CARD_KINDS` in `verbs/common.ts`, so built-ins and widgets follow one path.
+- A **renderer registry** in `apps/story` maps a type to a React component, with a placeholder for an unknown type.
+- **Animated values:** `ElementState.value` (a number) is interpolated by the timeline like a box. A widget draws from it: a counter counts up, a dot grid shows `value` dots, a bar fills. The picture stays a pure function of time, so preview and export match.
+
+Prefer a composite when the parts must move independently. Use a widget when the visual is one thing that changes inside its box.

@@ -7,7 +7,7 @@
 
 ## Overview
 
-Motion verbs are the vocabulary an authoring agent uses to write a story without coordinates. A verb is one thing the audience **sees happen while one sentence is spoken**: a list grows, a diagram reshapes, the camera dives into a part, or the camera travels to new canvas. The agent names elements, shapes and directions. The engine computes every box and camera window, following the camera rules in [competitive analysis §8](../../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools): 16:9, no rotation, and at most 4× zoom per move.
+Motion verbs are the vocabulary an authoring agent uses to write a story without coordinates. A verb is one thing the audience **sees happen while one sentence is spoken**: a list grows, an item is explained by its parts, a diagram reshapes, the camera zooms into a part, the story moves on to one child, or the camera travels to new canvas. The agent names elements, shapes and directions. The engine computes every box and camera window, following the camera rules in [competitive analysis §8](../../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools): 16:9, no rotation, and at most 4× zoom per move.
 
 The agent writes a **story script**. `compileScript` turns it into an ordinary project that passes `validateProject`, and the player plays that project the same way as a hand-written one. The script is authoring input and is not stored on the project. The schema does not change.
 
@@ -19,31 +19,69 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 
 | Target kind | Meaning | Verbs |
 |---|---|---|
-| Group (a list of element ids) | Arranged together as one shape: `row`, `column`, `grid`, or `cycle` | `grow`, `reshape`, the `enter` group of `travel`, the `reveal` group of `drill` |
-| One element | The focus of the step | `drill` (`into`), the `around` hub of a `reshape` cycle |
-| The view | Where the audience looks: the camera, not elements | `travel`, `drill` |
+| Group (a list of element ids) | Arranged together as one shape: `row`, `column`, `grid`, or `cycle` | `grow`, `reshape`, the `enter` group of `travel`, the `reveal` group of `zoom`, the `children` of `explain` |
+| One element | The focus of the step | `zoom` (`into`), `focus` (`on`), `explain` (`main`), the `around` hub of a `reshape` cycle |
+| The view | Where the audience looks: the camera, not elements | `travel`, `zoom`, `focus` with `mode: travel` |
 
 | Verb | The user would say | What the audience sees | Beats |
 |---|---|---|---|
 | `start` | "Open on our goal" | The first elements, laid out in the frame | 1 |
 | `grow` | "List three risks, one at a time" | Members join a row, column or grid. Earlier members slide over so the shape stays centred | 1 per member |
 | `reshape` | "Show that these form a loop around the goal" | The same elements travel, on arcs, into a new shape. The hub stays put | 1 |
-| `drill` | "Zoom into the chart, show the numbers, then come back" | The camera dives into one element. Its neighbours fade, detail fades in below it once the camera lands, and an optional return goes back to the picture the audience left | 1, or 2 with `return` |
-| `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible | 1 |
+| `explain` | "Show what the platform is made of" | Children appear next to a main item, by default emerging from it with a line from it to each one: on a ring `around` it, in a column `right`/`left`, a row `below`/`above`, split to both `sides` or both `ends`. `mainAt` first moves the main item to the centre or an edge of the view (main in the left column, children on the right, and so on) | 1 per child, or 1 with `together` |
+| `focus` | "Now let's go into payments" | One element becomes the **header** (top band), **rail** (left column) or **center** of a fresh picture; everything else leaves (scatters outward by default) and lines retract first. `mode: travel` does it in a new view next to this one | 1 |
+| `zoom` | "Zoom into the chart, show the numbers, then come back" | The camera zooms into one element. Nothing is re-laid. Neighbours fade, detail fades in below it once the camera lands, and an optional return goes back to the picture the audience left. Formerly `drill`, which scripts may still use | 1, or 2 with `return` |
+| `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit | 1 |
+
+**`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
+
+### Entrances and exits
+
+Every verb that brings elements in takes `enterFrom` and `enterStyle`; `focus` and `travel` (`drop`) take `exitTo` and `exitStyle` for elements that leave.
+
+| Origin (`enterFrom` / `exitTo`) | Enter | Exit |
+|---|---|---|
+| `place` (default) | on its own cell | from its own cell |
+| `left` `right` `top` `bottom` | slides in from past that edge of the view, keeping its row or column | slides out past that edge |
+| `center` | grows out of the middle of the view | shrinks into the middle |
+| an element id on screen | emerges from that element (default for `explain` children) | collapses into that element |
+
+| Style | Enter (`enterStyle`) | Exit (`exitStyle`) |
+|---|---|---|
+| `fade` | appears | disappears |
+| `rise` | comes up from below (default for `grow`, `travel`) | — |
+| `pop` | grows from smaller (default for `explain`) | — |
+| `slide` | moves in from its origin (default with a side) | moves out to its target (default with a side) |
+| `shrink` | — | gets smaller |
+| `scatter` | — | pushed away from the focus (default for `focus`) |
+
+`entrance: rise | fade` is the older name of `enterStyle` and still works. `grow` also takes `from: <id>` as shorthand for `enterFrom`.
+
+### Timing inside a move
+
+A move has one clock, but each element can use only part of it: `Transition.timing` maps an element id to a `{ start, end }` window (fractions of the move). Verbs fill it so things happen in a readable order:
+
+- a line whose end leaves **retracts** in `0–0.35` instead of fading; a new line **draws** in `0.6–1`, after its ends land;
+- `explain` with `together` staggers the children and draws each line after its child;
+- `focus` sends the others away in `0–0.45` and lands the focused element in `0.15–1`;
+- `explain` with `mainAt` moves the main item in `0–0.45` before the children come out.
+
+Lines run between the **edges** of the two boxes, on the line through their centres.
 
 **What each verb writes.** Every beat holds a key snapshot.
 
-- `drill` also writes an interim *landing* still, crossed with `via`, so the detail appears after the camera has landed. Its snapshot is a sub-frame (`parentSnapshotId`) of the still it drills from. Its `return` reuses that earlier snapshot rather than copying it.
-- Entering elements get an entry box on the previous still: below their cell for `rise`, on the cell for `fade`.
-- A connector is drawn automatically once both of its ends are on screen, and it draws on from its start.
+- `zoom` also writes an interim *landing* still, crossed with `via`, so the detail appears after the camera has landed. Its snapshot is a sub-frame (`parentSnapshotId`) of the still it zooms from. Its `return` reuses that earlier snapshot rather than copying it.
+- Entering elements get an entry box on the previous still (see [Entrances and exits](#entrances-and-exits)); leaving elements get an exit box on the new one, at opacity 0.
+- A connector is drawn automatically once both of its ends are on screen, and it draws on from its start. When an end leaves, it retracts. `explain` adds its own connectors (`<main>--<child>`) unless `connect: false`.
 
 **When a verb refuses.** It throws with the scene and step that caused it, for example `scenes.0.steps.1 (reshape): Unknown element "nobody"`, so an agent can fix that step. A verb refuses:
 
 - an unknown id;
-- `grow`/`travel` on an element already on screen (`reshape` moves those);
-- `drill` on an element not on screen;
-- `reshape` on an element that has never been placed. An element a drill faded counts as placed: `reshape` moves it and fades it back in;
-- a move that would zoom more than 4×. A drill clamps its own zoom to 4×.
+- `grow`/`travel`/`explain` on an element already on screen (`reshape` moves those);
+- `zoom`, `focus`, or an `explain` main item that is not on screen; an element origin (`enterFrom: <id>`) that is not on screen;
+- `explain` without one line per child (or `together` with one `line`);
+- `reshape` on an element that has never been placed. An element a zoom faded counts as placed: `reshape` moves it and fades it back in;
+- a move that would zoom more than 4×. A zoom clamps its own zoom to 4×.
 
 ## Layout rules
 
@@ -51,13 +89,20 @@ The script chooses only discrete options: the shape (`row`, `column`, `grid`, `c
 
 - **Cards never shrink.** Card kinds (`icon-label`, `detail`, `copy`, `plate`, `chapter`, `lane`) render text at fixed font sizes, so they are never laid out smaller than their base size (`detail` is 960×460, `icon-label` 440×140). When a group does not fit, the camera widens instead (`fitCamera`, still within the 4× zoom rule). Icons and shapes may shrink to fit.
 - **A `grow` with no `area`** uses the largest free band beside what is already on screen (below, right, above, then left; `verbs/free-space.ts`), so a new group does not overlap a heading.
-- **A drill window** is 3× the element's width, enlarged until the revealed detail fits below the element.
+- **A zoom window** is 3× the element's width, enlarged until the revealed detail fits below the element.
+- **`explain` bands** run from the main item to the view's edge (gap 6% of the view), centred on the main item across; a band is never thinner than one child, so a main item near the edge widens the camera instead of squeezing.
+- **`focus` roles:** header = 60% × 16% of the view, 7% from the top, centred; rail = 24% wide, 5% from the left, full height inside an 8% margin; centre = the element's base size. Icons and shapes stay square. Cards never get smaller than their base size.
 
 ## Example
 
 [`quarterly-review.script.json`](../../../packages/story-core/src/fixtures/projects/quarterly-review.script.json) is the script an agent would write for *"Quarterly review: our goal, the three teams that feed it, and the numbers behind sales"*:
 
-`start` (goal) → `travel` right with three teams, keeping the goal → `reshape` into a cycle around the goal → `drill` into Sales, revealing Jul/Aug/Sep, then `return`.
+`start` (goal) → `travel` right with three teams, keeping the goal → `reshape` into a cycle around the goal → `drill` (now `zoom`) into Sales, revealing Jul/Aug/Sep, then `return`.
+
+Two lab scripts show the newer verbs (`http://localhost:3001/lab?script=<id>`):
+
+- [`focus-child`](../../../apps/story/scripts/focus-child.script.json): platform → three pillars emerge below it with lines (`explain`, `mainAt: top`) → `focus` on Payments as the header (the rest scatter, lines retract) → its parts `explain`ed below → `focus` on Fraud as a rail in a new view → detail cards beside it.
+- [`explain-layouts`](../../../apps/story/scripts/explain-layouts.script.json): `explain` around, main-left/children-right with `together`, and `sides` with inputs sliding in from the frame's left edge.
 
 It compiles into:
 
@@ -76,15 +121,27 @@ draft = start(draft, { show: ['idea'], line: 'It starts with one idea.' });
 draft = travel(draft, { to: 'right', keep: ['idea'], line: '…' });
 draft = grow(draft, { group: ['people', 'chart', 'goal'], lines: ['…', '…', '…'], area: 'right' });
 draft = reshape(draft, { group: ['people', 'chart', 'goal'], into: 'cycle', around: 'idea', line: '…' });
-draft = drill(draft, { into: 'chart', reveal: ['bar-1', 'bar-2'], line: '…', return: { line: '…' } });
+draft = zoom(draft, { into: 'chart', reveal: ['bar-1', 'bar-2'], line: '…', return: { line: '…' } });
+draft = explain(draft, { main: 'idea', children: ['a', 'b', 'c'], layout: 'below', together: true, line: '…' });
+draft = focus(draft, { on: 'b', as: 'header', line: '…' });
 const project = finishStory(draft); // validated
 ```
 
 Drafts are immutable. `commitStill` and `returnTo` are the low-level steps a new verb builds on.
 
+## Vocabulary roadmap
+
+See the [roadmap](./roadmap.md) for milestones.
+
+| When | Verbs and options |
+|---|---|
+| M1 (`Done`) | `explain`, `focus`, `zoom` (`drill` kept as an alias), `enterFrom`/`enterStyle`, `exitTo`/`exitStyle`, timing windows, `travel.drop`, line retract and edge anchoring |
+| M2 | `decompose` / `recompose` (a card's icon or title leaves the card and becomes a header, then returns; needs [nested elements](./element-library.md)), `count` (tween a stat's value); `focus` and `explain` on nested ids |
+| Later | `clear` (remove a set with an exit), `emphasize` (dim others / highlight), `swap` (replace in the same box), `connect` (explicit line draw as a beat), `compare` (two columns), `timeline` (items along a path), `back` (return to any earlier key frame); `reshape` with `mainAt` placement; elbow connectors |
+
 ## Not in this feature
 
-- Per-element stagger, and a different curve per object. One transition still has one clock.
+- A different curve per object (windows give per-element timing; the curve is shared).
 - Content that changes on the same element.
 - An editor that edits a script visually. The [Script lab](#script-lab) edits the JSON.
 
@@ -105,10 +162,10 @@ The guide is one source of truth for both agents, so the same intent can be comp
 
 | Kind | Path |
 |------|------|
-| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common`, `free-space`, `start`, `grow`, `reshape`, `drill`, `travel`, `script`, `generate`) |
+| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `script`, `generate`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
 | Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`), `apps/story/src/lib/server/`, `apps/story/scripts/` |
 | Compile command | `packages/story-core/scripts/compile-script.ts` |
-| Demos | `packages/story-core/src/fixtures/verb-demos.ts`, `fixtures/projects/quarterly-review.script.json` |
-| Tests | `packages/story-core/src/__tests__/verbs.test.ts`, `verbs-arrange.test.ts`, `verbs-script.test.ts`, `verbs-generate.test.ts` |
+| Demos | `packages/story-core/src/fixtures/verb-demos.ts`, `fixtures/projects/quarterly-review.script.json`, `apps/story/scripts/focus-child.script.json`, `explain-layouts.script.json` |
+| Tests | `packages/story-core/src/__tests__/verbs.test.ts`, `verbs-arrange.test.ts`, `verbs-script.test.ts`, `verbs-generate.test.ts`, `verbs-explain.test.ts`, `verbs-focus.test.ts`, `verbs-enter-exit.test.ts`, `timeline-stagger.test.ts` |
 | Player | `http://localhost:3001`, Storylines: **Quarterly review (script)** and **Motion verbs** |

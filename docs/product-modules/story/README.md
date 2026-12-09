@@ -16,8 +16,14 @@ The story engine is the product (see [Change 002](../../product-summary/key-prod
 | [Frame layout](../../technical-architecture/story-frame-layout.md) | Grid and flex stills measured into boxes before playback | `Done` |
 | [Sequence recipe](./sequence.md) | A row or column that grows, and an optional zoom, compiled into a story | `Done` |
 | [Camera and path strokes](./camera-and-paths.md) | A window that moves apart from the boxes, and strokes that draw or flow | `Done` |
-| [Motion verbs](./motion-verbs.md) | `grow`, `reshape`, `drill`, `travel`: a story script with no coordinates, compiled into a project | `Done` |
+| [Motion verbs](./motion-verbs.md) | `grow`, `reshape`, `zoom` (was `drill`), `travel`: a story script with no coordinates, compiled into a project | `Done` |
+| [Motion verbs v2](./motion-verbs.md#entrances-and-exits) | `explain` (a main item and its parts), `focus` (a child becomes header or rail), entrances and exits from a frame side, the centre or an element, timing windows, lines that retract and meet box edges | `Done` |
 | [Script lab](./motion-verbs.md#script-lab) | Intent → local model or Claude Code → story script, played in `/lab`; the [authoring guide](./script-authoring-guide.md) is the agents' instructions | `Done` |
+| [Authoring experience](./authoring-experience.md) | The user journey: objective → outline → storyboard → visual vocabulary → animate → delivery mode → present; validation per section; delivery modes (presenter, review, narrated, recorded) | `InProgress` |
+| [Roadmap](./roadmap.md) | Milestones M0–M7 from motion verbs to multi-topic projects | `InProgress` |
+| [Element library](./element-library.md) | Built-in elements, nested elements that move as one and decompose, titled group boxes, custom widgets | `ToDo` |
+| Delivery modes | Presenter notes, fixed-hold review, TTS, recorded voice ([authoring experience](./authoring-experience.md)) | `ToDo` |
+| Multi-topic projects | Several storylines in one project, with a topic menu ([roadmap](./roadmap.md) M7) | `ToDo` |
 | [Story authoring](../../technical-architecture/story-authoring.md) | User intent, a later agent, the sequence recipe, motion verbs, and a project of free boxes | `InProgress` |
 | Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
 | Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |

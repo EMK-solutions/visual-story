@@ -8,8 +8,8 @@ The camera is the window the viewer looks through. Element boxes stay in design 
 
 A drawn route is separate from the arc a relocation can take.
 
-- A **connector** runs from the center of one element to the center of another on every sample, so it follows cards that move. `arrow: 'end'` finishes the stroke with a head. `flow: 'forward'` sends dashes from the source toward the target. The dash phase is the playhead modulo 1.2 seconds. Seeking backward seeks the dashes backward.
-- `draw`, from 0 to 1, is how much of a connector or a path is painted. Omitted means fully drawn. The dashes travel only along the drawn part.
+- A **connector** runs between the edges of two elements, on the line through their centres, on every sample, so it follows cards that move. When the boxes overlap, it falls back to the centres. `arrow: 'end'` finishes the stroke with a head. `flow: 'forward'` sends dashes from the source toward the target. The dash phase is the playhead modulo 1.2 seconds. Seeking backward seeks the dashes backward.
+- `draw`, from 0 to 1, is how much of a connector or a path is painted. Omitted means fully drawn. The dashes travel only along the drawn part. Motion verbs draw a new line after its ends land, and **retract** a line (draw back to 0) when one of its ends leaves, instead of fading it ([timing windows](./motion.md#timing-windows)).
 - A **path** is a fixed polyline, for a route that is the picture.
 - A **lane** is a labeled band with `fit: 'reflow'`. It does not stroke.
 
