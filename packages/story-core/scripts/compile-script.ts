@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ScriptError, compileScript, resolveTimeline, storylineOutline } from '../src/index';
+import { ScriptError, compileScript, offFrameConnectors, resolveTimeline, storylineOutline } from '../src/index';
 
 function main(): number {
   const file = process.argv[2];
@@ -26,6 +26,8 @@ function main(): number {
     const beats = outline.scenes.reduce((sum, scene) => sum + scene.beats.length, 0);
     const seconds = resolveTimeline(project).durationSeconds;
     process.stdout.write(`OK: ${outline.scenes.length} scenes, ${beats} beats, ${outline.stops.length} stops, ${seconds.toFixed(1)} s\n`);
+    const warnings = offFrameConnectors(project);
+    if (warnings.length > 0) process.stdout.write(`WARNING (design rules):\n${warnings.map((issue) => `- ${issue}`).join('\n')}\n`);
     return 0;
   } catch (error) {
     const issues = error instanceof ScriptError ? error.issues : [error instanceof Error ? error.message : String(error)];

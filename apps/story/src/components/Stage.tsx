@@ -6,13 +6,18 @@ import {
   blendedMenuOpacity,
   choiceForTrigger,
   menuOpacity,
+  nestingDepths,
   placeElement,
+  resolveWorldStates,
+  iconShapeOf,
+  textAlignOf,
   cameraView,
   stateAt,
   type Element,
   type ElementState,
   type Project,
   type StoryMenu,
+  type TextAlign,
   type TransitionEase,
 } from '@visual-flow/story-core';
 import { CustomIconsProvider } from './IconGlyph';
@@ -57,6 +62,7 @@ export function Stage({
     ? blendSnapshots(project, pose.fromSnapshotId, pose.toSnapshotId, pose.progress, pose.motion)
     : stateAt(project, timeSeconds);
   const resting = restingBoxes(project);
+  const depths = nestingDepths(project.story.elements);
   const view = cameraView(frame.camera, project.frame);
 
   useEffect(() => {
@@ -88,6 +94,13 @@ export function Stage({
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
+          const group = kind === 'group';
+          const chip = kind === 'chip';
+          const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
+          // A card that is a row of a list sits flat on the list's paper.
+          const listRow = parent?.content.kind === 'list';
+          const textStyle = element.content.kind === 'text' ? element.content.style : undefined;
+          const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
           const inRail = !rearrange || (box.width <= 280 && box.height <= 320);
@@ -124,20 +137,43 @@ export function Stage({
                 opacity,
                 transform: placed.transform,
                 transformOrigin: 'center center',
-                zIndex: stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
-                background: shape ? shape.background : lane ? 'rgba(148, 163, 184, 0.16)' : bare ? 'transparent' : '#f8fafc',
-                borderRadius: shape ? shape.radius : bare ? 0 : 28,
-                boxShadow: shape ? shape.shadow : lane || bare ? 'none' : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
+                zIndex: (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
+                background: shape
+                  ? shape.background
+                  : lane
+                    ? 'rgba(148, 163, 184, 0.16)'
+                    : group
+                      ? `color-mix(in srgb, ${color} 14%, transparent)`
+                      : chip
+                        ? color
+                        : bare
+                          ? 'transparent'
+                          : listRow
+                            ? '#eef2f7'
+                            : '#f8fafc',
+                border: group ? `3px solid color-mix(in srgb, ${color} 55%, transparent)` : undefined,
+                boxSizing: group ? 'border-box' : undefined,
+                borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : listRow ? 20 : 28,
+                boxShadow: shape
+                  ? shape.shadow
+                  : lane || bare || group || chip || listRow
+                    ? 'none'
+                    : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-                alignItems: kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' ? 'stretch' : 'center',
-                justifyContent: kind === 'lane' ? 'flex-start' : 'center',
+                alignItems:
+                  kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' || textStyle === 'body'
+                    ? 'stretch'
+                    : textStyle === 'title'
+                      ? FLEX_ALIGN[textAlign ?? 'left']
+                      : 'center',
+                justifyContent: kind === 'lane' || textStyle === 'body' ? 'flex-start' : 'center',
                 gap: 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
                 fontSize:
-                  kind === 'text'
+                  kind === 'text' && textStyle !== 'body'
                     ? (element.fit === 'reflow' ? box.height : rest.height) * 0.52
                     : kind === 'shape'
                       ? Math.min(rest.height * 0.36, 56)
@@ -148,15 +184,19 @@ export function Stage({
                 content={element.content}
                 accent={color}
                 tone={
-                  shape
+                  shape || chip
                     ? isLightColor(color)
                       ? 'light'
                       : 'dark'
-                    : kind === 'text' && element.content.kind === 'text' && element.content.tone !== 'dark'
+                    : kind === 'text' && element.content.kind === 'text' && (element.content.tone !== 'dark' || !onPaper(project, frame.elements, element))
                       ? 'light'
                       : 'dark'
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
+                {...(box.value != null ? { value: box.value } : {})}
+                {...(textAlign ? { align: textAlign } : {})}
+                {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
+                {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
             </article>
           );
@@ -184,6 +224,34 @@ function panelOpacity(
   return menuOpacity(menu, choiceId, elementId, authored);
 }
 
+/**
+ * Dark text is written for a light card. Once its card has faded (the text left
+ * it, or the card is leaving), the text sits on the dark stage and turns light.
+ */
+function onPaper(project: Project, boxes: readonly { elementId: string; opacity: number }[], element: Element): boolean {
+  if (element.parentId == null) return true;
+  const parent = project.story.elements.find((item) => item.id === element.parentId);
+  if (!parent || parent.content.kind === 'group') return true;
+  const box = boxes.find((item) => item.elementId === parent.id);
+  return (box?.opacity ?? 0) >= 0.5;
+}
+
+/** The marker before a text row of a list: a bullet, its number, or none. Card rows carry their own icon. */
+function listMarker(project: Project, list: Element, row: Element): string | undefined {
+  if (list.content.kind !== 'list' || row.content.kind !== 'text') return undefined;
+  const marker = list.content.marker ?? 'bullet';
+  if (marker === 'none' || row.id === list.content.titleId) return undefined;
+  if (marker === 'bullet') return '•';
+  const titleId = list.content.titleId;
+  const rows = project.story.elements.filter((item) => item.parentId === list.id && item.id !== titleId);
+  return `${rows.indexOf(row) + 1}.`;
+}
+
+const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { left: 'flex-start', center: 'center', right: 'flex-end' };
+
+/** z-index step per nesting level, above any kind rank and the selection lift, so a child sits on its parent. */
+const NEST_LAYER = 200000;
+
 function cardShadow(selection: number): string {
   const lift = '0 18px 50px rgba(0, 0, 0, 0.28)';
   if (selection <= 0.001) return lift;
@@ -192,7 +260,7 @@ function cardShadow(selection: number): string {
 
 function stack(kind: string, width: number): number {
   const rank =
-    kind === 'lane'
+    kind === 'lane' || kind === 'group'
       ? 0
       : kind === 'shape'
         ? 1
@@ -223,12 +291,23 @@ function shapeLook(element: Element, color: string): { background: string; radiu
   return { background: color, radius: SHAPE_RADIUS[shape], shadow };
 }
 
+/** World boxes per snapshot; a nested child's stored state is relative to its parent. */
+const worldCache = new WeakMap<object, Record<string, ElementState>>();
+
+function worldStatesOf(project: Project, snapshot: Project['story']['snapshots'][number]): Record<string, ElementState> {
+  const cached = worldCache.get(snapshot);
+  if (cached) return cached;
+  const world = resolveWorldStates(project.story.elements, snapshot.states);
+  worldCache.set(snapshot, world);
+  return world;
+}
+
 function restingBoxes(project: Project): Record<string, ElementState> {
   const result: Record<string, ElementState> = {};
   for (const element of project.story.elements) {
     let sized: ElementState | undefined;
     for (const snapshot of project.story.snapshots) {
-      const state = snapshot.states[element.id];
+      const state = worldStatesOf(project, snapshot)[element.id];
       if (!state || state.width <= 0 || state.height <= 0) continue;
       if (!sized) sized = state;
       if (state.opacity > 0.001) {

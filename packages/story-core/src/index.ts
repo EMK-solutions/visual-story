@@ -13,6 +13,13 @@ export type {
   Frame,
   FrameLayout,
   FrameState,
+  CardVariant,
+  ConnectorRoute,
+  ListMarker,
+  GroupLayout,
+  TextStyle,
+  TextAlign,
+  IconShape,
   LayoutAlign,
   LayoutChild,
   LayoutTrack,
@@ -112,12 +119,23 @@ export {
   zoomViewStory,
 } from './fixtures/camera-path';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
-export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
+export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 
 export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
-export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, openScene, returnTo, startStory } from './verbs/builder';
+export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
+export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf } from './verbs/children';
+export type { CompositeLayout } from './verbs/children';
+export { cardElements, expandCards } from './verbs/cards';
+export { listElements, STATUS_LOOK } from './verbs/cards';
+export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';
+export { count } from './verbs/count';
+export type { CountStep } from './verbs/count';
+export { connect } from './verbs/connect';
+export type { ConnectStep } from './verbs/connect';
+export { decompose, recompose } from './verbs/decompose';
+export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
 export type { CommitOptions, Move, StartStoryOptions, Still, StoryDraft } from './verbs/builder';
 export { entryBox, exitBox, staggerWindows } from './verbs/common';
 export type { Area, Enter, EnterStyle, Entrance, Exit, ExitStyle, MotionContext, Origin } from './verbs/common';
@@ -140,3 +158,8 @@ export type { ScriptScene, StepTrace, StoryScript, VerbStep } from './verbs/scri
 export { quarterlyReviewStory, verbsDemoStory } from './fixtures/verb-demos';
 export { check as checkScriptReply, generateScript } from './verbs/generate';
 export type { ChatFn, ChatMessage, GenerateOptions, GenerateResult } from './verbs/generate';
+export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIcon, kindSpec, kindTitle } from './kinds';
+export type { ContentKind, ContentOf, KindSpec } from './kinds';
+export { blendNested, childrenOf, isAttached, nestingDepths, parentOrder, resolveWorldStates, toRelative, toWorld } from './nesting';
+export type { NestedMove } from './nesting';
+export { offFrameConnectors } from './lint';

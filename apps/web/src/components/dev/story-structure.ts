@@ -79,6 +79,16 @@ export function contentDetail(content: SlotContent): string {
       return `${content.points.length} points`;
     case 'plate':
       return '';
+    case 'group':
+      return content.titleId ? `title ${content.titleId}` : '';
+    case 'card':
+      return [content.variant, content.titleId].filter(Boolean).join(' · ');
+    case 'stat':
+      return `${content.prefix ?? ''}${content.value}${content.suffix ?? ''} · ${content.label}`;
+    case 'list':
+      return [content.marker, content.titleId].filter(Boolean).join(' · ');
+    case 'chip':
+      return content.text;
   }
 }
 

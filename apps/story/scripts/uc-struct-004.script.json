@@ -1,0 +1,54 @@
+{
+  "id": "uc-struct-004",
+  "title": "Tree with elbow lines",
+  "intent": "An org chart: the CEO, three departments below with elbow lines, then the engineering teams below engineering",
+  "elements": [
+    { "id": "ceo", "content": { "kind": "card", "icon": "lucide:crown", "title": "CEO" }, "tone": "primary" },
+    { "id": "eng", "content": { "kind": "card", "icon": "lucide:code", "title": "Engineering" }, "tone": "accent" },
+    { "id": "sales", "content": { "kind": "card", "icon": "lucide:briefcase", "title": "Sales" }, "tone": "accent" },
+    { "id": "ops", "content": { "kind": "card", "icon": "lucide:settings", "title": "Operations" }, "tone": "accent" },
+    { "id": "web", "content": { "kind": "card", "icon": "lucide:globe", "title": "Web" }, "tone": "neutral" },
+    { "id": "mobile", "content": { "kind": "card", "icon": "lucide:smartphone", "title": "Mobile" }, "tone": "neutral" }
+  ],
+  "start": { "show": ["ceo"], "line": "Here is how the company is organised.", "title": "Organisation" },
+  "scenes": [
+    {
+      "title": "Departments",
+      "steps": [
+        {
+          "verb": "explain",
+          "main": "ceo",
+          "children": ["eng", "sales", "ops"],
+          "layout": "below",
+          "mainAt": "top",
+          "route": "elbow",
+          "together": true,
+          "line": "Three departments report to the CEO.",
+          "title": "Departments"
+        }
+      ]
+    },
+    {
+      "title": "Engineering",
+      "steps": [
+        {
+          "verb": "focus",
+          "on": "eng",
+          "as": "header",
+          "line": "Engineering has two teams.",
+          "title": "Engineering"
+        },
+        {
+          "verb": "explain",
+          "main": "eng",
+          "children": ["web", "mobile"],
+          "layout": "below",
+          "route": "elbow",
+          "together": true,
+          "line": "Web and mobile.",
+          "title": "Teams"
+        }
+      ]
+    }
+  ]
+}

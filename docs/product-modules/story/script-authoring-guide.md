@@ -35,12 +35,25 @@ Each element has a stable `id` (kebab-case, unique) and a `content`. You may add
 
 | `content.kind` | Fields | Use for |
 |---|---|---|
-| `icon-label` | `icon`, `label` | The default for a named thing: a team, a step, a priority |
+| `icon-label` | `icon`, `label` | The default for a named thing: a team, a step, a priority. Drawn as a `card` (`<id>-icon`, `<id>-title`) |
 | `icon` | `icon` | A symbol with no words |
 | `shape` | `shape` (`rect`, `rounded`, `circle`, `pill`), optional `label` | A bar, a token, a dot |
 | `text` | `text` | A heading or a statement |
-| `detail` | `icon`, `title`, `body` | A card with a sentence of explanation |
-| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"` | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves. Do not put connectors in any verb. `explain` draws its own lines from the main item to each child, so do not declare those |
+| `detail` | `icon`, `title`, `body` | A card with a sentence of explanation. Drawn as a `card` with a body |
+| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"`, optional `route: "elbow"` (horizontal and vertical segments, like an org chart) | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves or goes out of view. Do not put connectors in any verb except `connect`, which delays a line to its own beat. `explain` draws its own lines from the main item to each child, so do not declare those |
+| `group` | optional `titleId`, optional `layout` (`column`, `row`, `grid`) | A titled box that holds other elements, such as "Frontend" holding its apps. See below |
+| `card` | `title`, optional `icon`, optional `body`, optional `variant` (`icon-left`, `icon-top`, `icon-title-body`, `title-only`) | A card whose icon and title can later leave it (`decompose`). Its parts get the ids `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`. `status` (`done`, `in-progress`, `todo`, `blocked`) picks the icon and tone; `flag` (`"Risk"` or `{ "text", "icon", "tone" }`) adds a small tag at its right end. `icon-top` centres its text; `align` (`left`, `center`, `right`) overrides. `iconShape` sets the icon's backdrop: `circle` (default), `rounded`, `square`, `outline`, `plain` |
+| `stat` | `value`, `label`, optional `prefix`, `suffix`, `decimals` | A big number. Give the value it shows first (often `0`), then `count` it to the real value |
+| `list` | `items` (text, or `{ "title", "icon", "status", "flag" }`), optional `title`, optional `marker` (`bullet`, `number`, `none`) | A list on one card. Its rows get the ids `<id>-1`, `<id>-2`, …. Show the list, then `grow` its rows to build it one row per sentence |
+| `chip` | `text`, optional `icon` | A short tag, such as "+38%" |
+
+**Groups.** Put elements inside a group by giving them `"parentId": "<group id>"` (cards too). The group's title is one of those children, usually a `text` element, named by the group's `titleId`. Name the group in `start`, `grow` or `travel`: its children appear, move and leave with it, laid out inside it, and the group grows to fit them. A line may join any two elements, inside groups or not, except an element and the group it is in. Naming a child in `focus`, `explain`, `zoom` or `reshape` takes it out of its group for the rest of the story (until `recompose`).
+
+```json
+{ "id": "frontend", "content": { "kind": "group", "titleId": "frontend-title", "layout": "column" }, "tone": "primary" },
+{ "id": "frontend-title", "parentId": "frontend", "content": { "kind": "text", "text": "Frontend" } },
+{ "id": "web", "parentId": "frontend", "content": { "kind": "icon-label", "icon": "lucide:globe", "label": "Web app" } }
+```
 
 **Tone roles:** `primary`, `accent`, `positive`, `warning`, `negative`, `neutral`, `ink`, `surface`. Use them for meaning: `positive` for growth or done, `warning` for risk, `negative` for a problem, `accent` for the one thing that matters most.
 
@@ -87,6 +100,7 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `group` | yes | Ids already placed |
 | `into` | yes | `row`, `column`, `grid`, `cycle` |
 | `around` | no | For `cycle` only: an id on screen, not in `group`, that the cycle surrounds and that stays put |
+| `area` | no | `top`, `bottom`, `left`, `right`, `full`: re-form in that part of the view, e.g. `top` to free the bottom for what comes next |
 | `line` | yes | |
 
 ### `explain`: a main item and its parts
@@ -101,6 +115,7 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `lines` | yes, unless `together` | One sentence per child, same order |
 | `together` | no | `true`: all children in one beat, one after another, with one `line` |
 | `connect` | no | `false` for no lines (e.g. detail cards) |
+| `route` | no | `elbow` for org-chart lines (use with `layout: below`) |
 | `enterFrom`, `enterStyle` | no | Default: emerge from `main` with `pop` |
 
 ### `focus`: move on to one element
@@ -126,6 +141,43 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `arrange` | no | How `reveal` is laid out: `row` (default), `column`, `grid` |
 | `line` | yes | |
 | `return` | no | `{ "line": "..." }`: zoom back out to the picture before the zoom, with this sentence (one more beat) |
+
+### `decompose`: parts leave a card and become the header
+"Let's open the EU launch." The kept parts of a card (or group) fly out and grow into the **header** (or **rail**, or **center**), keeping their arrangement; the rest of the card and everything else on screen leaves. Then show its detail below with `grow` (`area: bottom`) or `explain`.
+
+| Field | Required | Values |
+|---|---|---|
+| `from` | yes | A card or group on screen |
+| `keep` | yes | Parts by role, `icon`, `title`, `body`, or by child id |
+| `into` | no | `header` (default), `rail`, `center` |
+| `exitTo`, `exitStyle` | no | How the rest leaves |
+| `line` | yes | |
+
+### `recompose`: put the card back together
+"Back to all three." The parts fly back into their card, and the picture where the card last stood returns; what was added since leaves.
+
+| Field | Required | Values |
+|---|---|---|
+| `into` | yes | The card or group that was decomposed |
+| `line` | yes | |
+
+### `count`: numbers change in place
+"We reached 2.4 million." Each named `stat` counts from the number it shows to its new value, together. Nothing moves.
+
+| Field | Required | Values |
+|---|---|---|
+| `values` | yes | `{ "<stat id>": <new value> }` |
+| `line` | yes | Say the number at the end of the sentence: the count ends when the move ends |
+
+### `connect`: draw lines between elements on screen
+"Both apps call the API." The named connectors draw on together; nothing moves. A connector named in a `connect` step waits for it; any other connector draws as soon as both its ends are on screen.
+
+| Field | Required | Values |
+|---|---|---|
+| `links` | yes | Connector ids whose two ends are on screen |
+| `line` | yes | |
+
+**Lists and groups.** `grow` with a list's row ids (`"group": ["status-1", "status-2"]`) reveals those rows in place, one per line; the list must be on screen. Rows are already laid out, so `arrange` and `area` do not apply. A group's parts work the same way: show the group (it opens with only its title, already at its full size), then `grow` its parts to fill it.
 
 ### `travel`: move to new canvas
 "Now, the team." The camera pans to empty space next to the current view, and new elements rise in there. Elements already placed stay where they were.
@@ -153,7 +205,7 @@ Use them for meaning: parts of something emerge **from** it; inputs slide in fro
 ## Rules
 
 1. **Placed or not.** `start`, `grow`, `travel`, `explain`'s `children` and `zoom`'s `reveal` bring elements in. `reshape`, `zoom`, `focus` and `explain`'s `main` act on elements that are already on screen. After a `zoom` without `return`, the elements around the zoomed one are faded; a later `reshape` that names them brings them back. After `focus` or `travel` with `drop`, the elements that left may be brought in again later.
-2. Every id used in `start` and the steps must be declared in `elements`, and every declared element should be used. A connector's `fromId` and `toId` must be element ids.
+2. Every id used in `start` and the steps must be declared in `elements`, and every declared element should be used (a group's children are used through their group). A connector's `fromId` and `toId` must be element ids.
 3. **Size:** 3 to 8 beats in total, at most about 8 elements on screen at once, one or two scenes.
 4. One sentence per `line`, said the way a presenter would say it. Lines carry the message; the motion shows it.
 5. **Pick the motion that matches the meaning:**
@@ -163,7 +215,7 @@ Use them for meaning: parts of something emerge **from** it; inputs slide in fro
    - a quick look at detail of one item, then back → `zoom` with `reveal` and `return`;
    - moving on to talk about one of the parts → `focus` on it (as `header` or `rail`), then `explain` its own parts;
    - a new topic → `travel`, with `keep` for what connects it to the previous topic and `drop` for what is finished.
-6. Use connectors for relationships that matter (feeds, depends on, leads to). Two or three are enough.
+6. Use connectors for relationships that matter (feeds, depends on, leads to). Two or three are enough. To show the parts first and link them afterwards, draw the lines with `connect`. A line is never drawn while one of its ends is outside the view, so keep both ends on screen (`travel` with `keep`) when the link matters.
 7. Never write coordinates, sizes or colours as numbers or hex values.
 
 ## If the engine reports errors

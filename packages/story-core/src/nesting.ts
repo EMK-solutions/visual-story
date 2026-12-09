@@ -1,0 +1,169 @@
+import { interpolateElementState, type MotionSample } from './interpolate';
+import type { Element, ElementState } from './types';
+
+/**
+ * Nested elements. A child (`Element.parentId`) that is attached stores its box
+ * as fractions (0–1) of its parent's box, so a move that changes only the parent
+ * carries the whole composite. A detached child (`ElementState.detached`) stores
+ * a world box. Playback resolves every state to world boxes here, before anything
+ * downstream (connectors, renderers) reads them.
+ */
+
+interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const HIDDEN: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 0 };
+
+/** Elements with every parent before its children. Throws on an unknown parent or a cycle. */
+export function parentOrder(elements: readonly Element[]): Element[] {
+  const byId = new Map(elements.map((element) => [element.id, element]));
+  const placed = new Set<string>();
+  const ordered: Element[] = [];
+  const visit = (element: Element, trail: readonly string[]): void => {
+    if (placed.has(element.id)) return;
+    if (trail.includes(element.id)) {
+      throw new Error(`Elements nest in a cycle: ${[...trail, element.id].join(' → ')}`);
+    }
+    if (element.parentId != null) {
+      const parent = byId.get(element.parentId);
+      if (!parent) throw new Error(`Element "${element.id}": unknown parent "${element.parentId}"`);
+      visit(parent, [...trail, element.id]);
+    }
+    placed.add(element.id);
+    ordered.push(element);
+  };
+  for (const element of elements) visit(element, []);
+  return ordered;
+}
+
+/** How deep each element sits: 0 for a top-level element, 1 for its child, and so on. */
+export function nestingDepths(elements: readonly Element[]): Record<string, number> {
+  const depths: Record<string, number> = {};
+  for (const element of parentOrder(elements)) {
+    depths[element.id] = element.parentId != null ? (depths[element.parentId] ?? 0) + 1 : 0;
+  }
+  return depths;
+}
+
+/** Children of `parentId`, in story order. */
+export function childrenOf(elements: readonly Element[], parentId: string): Element[] {
+  return elements.filter((element) => element.parentId === parentId);
+}
+
+/** True when `state` is stored relative to the element's parent. */
+export function isAttached(element: Element, state: ElementState | undefined): boolean {
+  return element.parentId != null && state != null && state.detached !== true;
+}
+
+/** A box stored as fractions of `parent`, in world coordinates. Opacity multiplies. */
+export function toWorld(relative: ElementState, parent: Rect & { opacity?: number }): ElementState {
+  const { detached: _detached, ...rest } = relative;
+  return {
+    ...rest,
+    x: parent.x + relative.x * parent.width,
+    y: parent.y + relative.y * parent.height,
+    width: relative.width * parent.width,
+    height: relative.height * parent.height,
+    opacity: relative.opacity * (parent.opacity ?? 1),
+  };
+}
+
+/** A world box as fractions of `parent`. A parent with no width or height gives 0. */
+export function toRelative(world: ElementState, parent: Rect): ElementState {
+  const share = (value: number, length: number): number => (length === 0 ? 0 : value / length);
+  return {
+    ...world,
+    x: share(world.x - parent.x, parent.width),
+    y: share(world.y - parent.y, parent.height),
+    width: share(world.width, parent.width),
+    height: share(world.height, parent.height),
+  };
+}
+
+/**
+ * World boxes for one still. An attached child whose parent has no box in the
+ * still has none either.
+ */
+export function resolveWorldStates(
+  elements: readonly Element[],
+  states: Readonly<Record<string, ElementState>>,
+): Record<string, ElementState> {
+  const world: Record<string, ElementState> = {};
+  for (const element of parentOrder(elements)) {
+    const state = states[element.id];
+    if (!state) continue;
+    if (!isAttached(element, state)) {
+      world[element.id] = stripDetached(state);
+      continue;
+    }
+    const parent = world[element.parentId as string];
+    if (parent) world[element.id] = toWorld(state, parent);
+  }
+  return world;
+}
+
+export interface NestedMove {
+  from: Readonly<Record<string, ElementState>>;
+  to: Readonly<Record<string, ElementState>>;
+  /** Progress of one element inside the move, 0 to 1 (its timing window already applied). */
+  progressOf: (element: Element) => number;
+  motion: MotionSample;
+  /** Replaces a top-level element's two ends, such as the `return` note slide. */
+  endsOf?: (element: Element, from: ElementState | undefined, to: ElementState | undefined) => { from: ElementState; to: ElementState } | null;
+}
+
+/**
+ * World boxes part-way through a move.
+ * - A top-level element interpolates its own two ends.
+ * - A child attached at both ends interpolates its relative box, then rides its
+ *   parent's interpolated box, so it never drifts out of the composite.
+ * - A child detached at either end interpolates between its two world boxes, so it
+ *   flies out of (or back into) its parent smoothly and may resize.
+ */
+export function blendNested(elements: readonly Element[], move: NestedMove): Record<string, ElementState> {
+  const world: Record<string, ElementState> = {};
+  let ends: { from: Record<string, ElementState>; to: Record<string, ElementState> } | null = null;
+  const worldEnds = (): { from: Record<string, ElementState>; to: Record<string, ElementState> } => {
+    ends ??= { from: resolveWorldStates(elements, move.from), to: resolveWorldStates(elements, move.to) };
+    return ends;
+  };
+  for (const element of parentOrder(elements)) {
+    const from = move.from[element.id];
+    const to = move.to[element.id];
+    if (!from && !to) continue;
+    const t = move.progressOf(element);
+    if (element.parentId == null) {
+      const custom = move.endsOf?.(element, from, to) ?? null;
+      world[element.id] = stripDetached(between(custom?.from ?? from, custom?.to ?? to, t, move.motion));
+      continue;
+    }
+    if (from?.detached !== true && to?.detached !== true) {
+      const parent = world[element.parentId];
+      if (parent) world[element.id] = toWorld(between(from, to, t, move.motion), parent);
+      continue;
+    }
+    const both = worldEnds();
+    const start = both.from[element.id];
+    const end = both.to[element.id];
+    if (start || end) world[element.id] = between(start, end, t, move.motion);
+  }
+  return world;
+}
+
+function between(from: ElementState | undefined, to: ElementState | undefined, t: number, motion: MotionSample): ElementState {
+  return interpolateElementState(from ?? hiddenLike(to), to ?? hiddenLike(from), t, motion);
+}
+
+function hiddenLike(state: ElementState | undefined): ElementState {
+  return state ? { ...state, opacity: 0 } : HIDDEN;
+}
+
+function stripDetached(state: ElementState): ElementState {
+  if (state.detached == null) return state;
+  const { detached: _detached, ...rest } = state;
+  return rest;
+}

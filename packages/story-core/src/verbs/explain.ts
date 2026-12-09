@@ -13,7 +13,7 @@ import {
   stillTitle,
   type EnterFields,
 } from './common';
-import type { Camera, Element, ElementState, TimingWindow, TransitionEase } from '../types';
+import type { Camera, ConnectorRoute, Element, ElementState, TimingWindow, TransitionEase } from '../types';
 
 /**
  * Where the children of an explained item go, relative to it.
@@ -42,6 +42,8 @@ export interface ExplainStep extends EnterFields {
   together?: boolean;
   /** Draw a line from the main item to each child. Omitted means true. */
   connect?: boolean;
+  /** How the lines run: `elbow` (horizontal and vertical segments, like an org chart) or `straight` (default). */
+  route?: ConnectorRoute;
   titles?: string[];
   title?: string;
   size?: Size;
@@ -74,7 +76,7 @@ export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
 
   const main = step.mainAt ? placeMain(mainNow, still.camera, step.mainAt) : mainNow;
   const cells = layoutChildren(draft, still.camera, main, step);
-  const withLinks = step.connect === false ? draft : addLinks(draft, step.main, step.children);
+  const withLinks = step.connect === false ? draft : addLinks(draft, step.main, step.children, step.route);
   const mainMoves = main.x !== mainNow.x || main.y !== mainNow.y;
   const move = { seconds: step.seconds ?? 1.2, ease: step.ease ?? 'settle', path: 'straight' as const };
 
@@ -218,11 +220,11 @@ function largest(sizes: Record<string, Size>): Size {
   return block ? { width: block.width, height: block.height } : { width: 0, height: 0 };
 }
 
-function addLinks(draft: StoryDraft, mainId: string, children: readonly string[]): StoryDraft {
+function addLinks(draft: StoryDraft, mainId: string, children: readonly string[], route?: ConnectorRoute): StoryDraft {
   const known = new Set(draft.elements.map((element) => element.id));
   const links: Element[] = children
     .filter((child) => !known.has(linkId(mainId, child)))
-    .map((child) => ({ id: linkId(mainId, child), content: { kind: 'connector', fromId: mainId, toId: child, arrow: 'end' } }));
+    .map((child) => ({ id: linkId(mainId, child), content: { kind: 'connector', fromId: mainId, toId: child, arrow: 'end', ...(route === 'elbow' ? { route } : {}) } }));
   return links.length === 0 ? draft : { ...draft, elements: [...draft.elements, ...links] };
 }
 

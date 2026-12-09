@@ -1,7 +1,7 @@
 # Feature: Element library
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
@@ -16,7 +16,7 @@ Delivered in [roadmap](./roadmap.md) M2. The [use-case catalogue](./use-cases/RE
 
 ## Built in today
 
-`content.kind` is a closed union in `packages/story-core/src/types.ts`. Each kind is drawn by an if-chain in `apps/story/src/components/SlotFace.tsx`.
+`content.kind` is a closed union in `packages/story-core/src/types.ts`. The **kind registry** (`packages/story-core/src/kinds.ts`, `KIND_REGISTRY`) holds what the engine knows about each kind: base size, whether it is a card (never shrinks), whether it is a stroke, whether it may hold children, and its title and icon. Each kind is drawn by an if-chain in `apps/story/src/components/SlotFace.tsx`.
 
 | Kind | Fields | Notes |
 |------|--------|-------|
@@ -31,21 +31,30 @@ Delivered in [roadmap](./roadmap.md) M2. The [use-case catalogue](./use-cases/RE
 | `lane` | `title` | Titled band |
 | `connector` | `fromId`, `toId`, `arrow`, `flow` | Line between two elements' edges |
 | `path` | `points` | Fixed polyline |
+| `group` | optional `titleId`, `layout` (`column`, `row`, `grid`) | A titled box that holds its children and moves with them (M2a) |
+| `card` | `variant`, `iconId`, `titleId`, `bodyId` | A card whose parts are children (M2b). Scripts write it inline (`icon`, `title`, `body`) |
 
 `lane` and `plate` only *look* like containers. They are independent elements: nothing inside them moves with them. Card kinds never shrink below their base size (`verbs/common.ts`).
 
 ## Nesting: composites that move as one and decompose
 
+> **M2a and M2b (`Done`):** the model, the timeline, the `group` and `card` kinds, `decompose` / `recompose`, and nested ids in every verb are built.
+
 This is the core requirement. A card is made of parts (icon, title, body, and a body may hold its own parts). For a simple move, the card travels as **one moving part**. For other transitions it **decomposes**: for example its icon (or icon + title) moves and grows into a header elsewhere, while the other parts disappear or move to another place.
 
-- **Model:** `Element.parentId?`.
+- **Model:** `Element.parentId?`. Only a kind whose registry entry has `canHaveChildren` (today `group`) may be a parent; connectors and paths cannot be children. Validation rejects unknown parents and cycles.
   - The children are real elements with stable ids, of any kind, and may have children of their own.
   - A composite is drawn by its parent (a frame: background, border, optional title) plus its children.
-- **Attached children:** a child's state is stored **relative to its parent's box**. A move that changes only the parent's state moves the whole card.
-- **Detached children:** a snapshot may mark a child detached, with its state in world coordinates.
+- **Attached children:** a child's state is stored **relative to its parent's box**, as fractions from 0 to 1 of the parent's width and height. A move that changes only the parent's state moves the whole card. During a move the child interpolates its relative box and rides its parent's interpolated box, so it never drifts out; its opacity is multiplied by the parent's.
+- **World boxes:** `resolveWorldStates` (`nesting.ts`) turns a still's states into world boxes. Playback (`stateAt`, `blendSnapshots`) does this before connectors and renderers read the boxes, so they only ever see world coordinates.
+- **Detached children:** a snapshot may mark a child detached (`ElementState.detached: true`), with its state in world coordinates.
   - The timeline resolves both ends of a move to world boxes and interpolates in world space, so a child flies out of its card smoothly and can resize.
   - Re-attaching is the same move backward.
-- **Layout inside:** a composite lays its children out with a local [frame layout](../../technical-architecture/story-frame-layout.md) grid or flex (reuses `measureLayout`), so a card can hold a grid of components.
+- **Layout inside:** a composite lays its children out with a local [frame layout](../../technical-architecture/story-frame-layout.md) grid (reuses `measureLayout`), so a card can hold a grid of components. The builder does this (`verbs/children.ts`): every still that places a composite gets its children's relative boxes.
+- **Size comes from the children:** a composite has no fixed size. Its natural size is computed bottom-up (`naturalSize`, `compositeLayout`): each child keeps its own natural size (a card's base size, or a nested group's natural size), and the group adds its title band, padding and gaps. Five cards in a column make a tall group; ten in a row make a group wider than the frame, and the camera widens (or travels) to show it. Cards are never squeezed.
+- **Lines:** a connector may join any two elements, nested or not (a part of group A to a part of group B, group A to a part of group B), except an element and its own ancestor. Lines draw above group frames and below cards.
+- **Verbs on nested ids:** `focus`, `explain`, `zoom` and `reshape` accept a nested id. The element leaves its composite (it becomes detached at its current box) and moves like any top-level element; its own parts go with it. It stays out until `recompose`. A verb that places a child that is not on screen places it on its own, detached.
+- **Drawing order:** the player stacks a child above its ancestors (one z-layer per nesting level).
 - **Verbs:**
   - `decompose { from, keep: [icon], into: header | rail | center | <cell>, exitStyle }`;
   - `recompose`;
@@ -54,16 +63,77 @@ This is the core requirement. A card is made of parts (icon, title, body, and a 
 
 ### Titled group box
 
-A `group` kind: a box with an optional title and border that holds cards, boxes or icons. It uses the same parent mechanism, so the group moves as one, and a verb can still bring one member out of it.
+A `group` kind: a box with an optional title and border that holds cards, boxes or icons. It uses the same parent mechanism, so the group moves as one, and a verb can still bring one member out of it (M2b).
 
-## Built-ins to add (M2)
+- **The title is a child element**, not a text field: usually a `text` element with `parentId` set to the group, named by the group's `titleId`. It sits in a header band at the top of the group and keeps its own styling, so it can later be decomposed into a header like any other part.
+- The other children fill the body below the title, in a `column` (default), `row` or `grid`.
+- The group itself draws only its frame: a tinted background and border in its tone.
+- Its size comes from all its children, so a group can open empty (only its title) at the size it will have when full: name its parts in a later `grow` and they wait hidden in their place, then appear one per beat. Two groups with the same number of parts open at the same size.
+- Demo: lab script `uc-struct-005` (UC-STRUCT-005).
+
+
+### Card
+
+A `card` kind whose parts are children: an icon (`icon` element), a title and a body (`text` elements with `style: 'title'` and `style: 'body'`), named by `iconId`, `titleId`, `bodyId`. A script writes it inline and the compiler adds the parts:
+
+```json
+{ "id": "eu", "content": { "kind": "card", "icon": "lucide:globe", "title": "EU launch" }, "tone": "warning" }
+```
+
+becomes `eu` (the card frame) with children `eu-icon` and `eu-title`. Variants: `icon-left` (440×140, the default with an icon), `icon-top` (320 wide), `icon-title-body` (960×460, the default with a body), `title-only`. A title that has left its card turns light on the dark stage.
+
+- **Text alignment:** an `icon-top` card centres its title and body under the icon; every other variant aligns them left. The card's `align` (`left`, `center`, `right`) overrides that for both parts, and a `text` part's own `align` overrides its card (`textAlignOf`).
+- **Icon shape:** the icon's backdrop is the card's `iconShape`, or an `icon` element's own `shape` (`iconShapeOf`):
+
+| `iconShape` | Look |
+|---|---|
+| `circle` (default) | A filled disc in the tone colour, white glyph |
+| `rounded` | A filled square with rounded corners |
+| `square` | A filled square with sharp corners |
+| `outline` | A ring in the tone colour, glyph in the tone colour, no fill |
+| `plain` | The glyph alone, larger, in the tone colour |
+
+- Demo: lab script `card-styles`.
+
+### Decompose and recompose
+
+- `decompose { from, keep, into }`: the kept parts (by role `icon`, `title`, `body`, or child id) fly out and are scaled together into the header, rail or centre of the view, keeping their arrangement; the rest of the composite and everything else on screen leaves. Demo: `uc-struct-006`.
+- `recompose { into }`: the parts fly back (world-space interpolation into their attached boxes) and the last picture in which the composite stood returns; elements added since leave.
+
+### Stat and count
+
+A `stat` shows `ElementState.value`, or its content's `value` when no still sets one. The builder writes the current value into every still that shows a stat, so the timeline tweens the number between stills like a box (count-up or count-down). The `count` verb sets new values and holds the boxes. Demos: `uc-data-001`, `uc-data-002`.
+
+### List
+
+A `list` is one card whose rows are its children, stacked under an optional title child, all as wide as the widest row (`listLayout`). A text row gets a marker (`bullet`, `number`, `none`); a card row (an inline item with `status`, `icon` or `flag`) sits flat on the list. Rows a script `grow`s are held: they wait hidden a little below their place until that `grow` reveals them, one per beat, while the list stays put. Demo: `uc-list-003`.
+
+A one-row card that its parent widens (a list row) lays its parts out at that width: the title takes the room, the icon stays round, the flag stays at the right end.
+
+### Chip and status
+
+A `chip` is a pill-shaped tag in its tone colour. A card's `flagId` names a chip child at its right end. In scripts, `status` (`done`, `in-progress`, `todo`, `blocked`) picks a card's icon and tone from one vocabulary (`STATUS_LOOK`).
+
+### Connectors: when they draw
+
+A connector draws on as soon as both its ends show, unless a `connect` step names it: then it waits for that beat, so a story can show its parts first and link them afterwards. A connector never draws while one end is outside the camera window ([design rule 7](../../product-summary/competitive-analysis.md#design-rules-for-the-engine-and-its-stories)).
+
+### Elbow connectors
+
+`connector.route: 'elbow'` runs a line in horizontal and vertical segments: out of the side that faces the other box, to halfway, across, and in. Boxes stacked with space between them run vertically first (an org chart); side by side, horizontally. `explain` takes `route: 'elbow'` for its lines. Demo: `uc-struct-004`.
+
+### Card aliases
+
+In a script, `icon-label` and `detail` elements compile to cards (`icon-left`, and `icon-title-body` with a body), so their parts can leave them. Hand-built projects and fixtures keep the single-element kinds.
+
+## Built-ins to add
 
 | Kind | What | Notes |
 |------|------|-------|
-| `card` | Variants `icon-top`, `icon-left`, `icon-title-body`, `title-only` | Built as a composite, so its icon and title can decompose. `icon-label` and `detail` become aliases |
-| `stat` | A number and a label | The value is tweened between snapshots (count-up) |
-| `list` | A title and bullet rows | Rows are children, so they can be `grow`n one by one |
-| `chip` / `badge` | A short tag | |
+| `card` | Variants `icon-top`, `icon-left`, `icon-title-body`, `title-only` | `Done` (M2b; aliases, status and flag M2c) |
+| `stat` | A number and a label | `Done` (M2c) |
+| `list` | A title and bullet rows | `Done` (M2c). Sub-bullets that open under a row: Later |
+| `chip` / `badge` | A short tag | `Done` (M2c) |
 | `image` | A picture from the project's assets | |
 | `avatar` | A person | |
 | `quote` | A quotation with attribution | |

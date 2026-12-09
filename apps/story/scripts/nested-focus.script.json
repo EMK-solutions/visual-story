@@ -1,0 +1,44 @@
+{
+  "id": "nested-focus",
+  "title": "Focus on a part inside a box",
+  "intent": "A wide row of services in one titled box; move on to one service inside the box and explain its parts",
+  "elements": [
+    { "id": "services", "content": { "kind": "group", "titleId": "services-title", "layout": "row" }, "tone": "primary" },
+    { "id": "services-title", "parentId": "services", "content": { "kind": "text", "text": "Platform services" } },
+    { "id": "auth", "parentId": "services", "content": { "kind": "card", "icon": "lucide:lock", "title": "Auth" }, "tone": "primary" },
+    { "id": "orders", "parentId": "services", "content": { "kind": "card", "icon": "lucide:shopping-cart", "title": "Orders" }, "tone": "primary" },
+    { "id": "billing", "parentId": "services", "content": { "kind": "card", "icon": "lucide:wallet", "title": "Billing" }, "tone": "accent" },
+    { "id": "search", "parentId": "services", "content": { "kind": "card", "icon": "lucide:search", "title": "Search" }, "tone": "primary" },
+    { "id": "notify", "parentId": "services", "content": { "kind": "card", "icon": "lucide:bell", "title": "Notifications" }, "tone": "primary" },
+    { "id": "invoices", "content": { "kind": "icon-label", "icon": "lucide:file-text", "label": "Invoices" }, "tone": "accent" },
+    { "id": "tax", "content": { "kind": "icon-label", "icon": "lucide:clipboard-list", "label": "Tax rules" }, "tone": "accent" },
+    { "id": "payouts", "content": { "kind": "icon-label", "icon": "lucide:dollar-sign", "label": "Payouts" }, "tone": "accent" }
+  ],
+  "start": {
+    "show": ["services"],
+    "line": "Our platform runs five services, side by side.",
+    "title": "Platform"
+  },
+  "scenes": [
+    {
+      "title": "Billing",
+      "steps": [
+        {
+          "verb": "focus",
+          "on": "billing",
+          "as": "header",
+          "line": "Today we look at billing.",
+          "title": "Billing"
+        },
+        {
+          "verb": "explain",
+          "main": "billing",
+          "children": ["invoices", "tax", "payouts"],
+          "layout": "below",
+          "together": true,
+          "line": "It covers invoices, tax rules and payouts."
+        }
+      ]
+    }
+  ]
+}

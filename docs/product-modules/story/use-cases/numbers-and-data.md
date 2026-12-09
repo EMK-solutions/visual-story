@@ -15,13 +15,13 @@ Business presentations run on numbers: revenue, growth, conversion, headcount. A
 | Labels | `data` |
 | Proposed | AI, 2026-12-09 |
 | Stage | `Proposed` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
 | Complexity | `M` |
 | Milestone | `M2` |
-| Elements | `planned:stat` |
-| Demo | — |
-| Gaps | `stat` element and `count` verb (tween `ElementState.value`, M2) |
+| Verbs | `count`, `grow` |
+| Elements | `stat`, `chip` |
+| Demo | `script:uc-data-001` |
 
 **Audience sees:** An empty centre; "This year we reached" ... the number counts from 0 to 2.4M in about a second and settles, "active users" fades in under it. The count ends exactly when the speaker says the number.
 
@@ -40,13 +40,13 @@ Business presentations run on numbers: revenue, growth, conversion, headcount. A
 | Summary | Three or four key figures appear in a row, each counting up when it is named |
 | Proposed | AI, 2026-12-09 |
 | Stage | `Proposed` |
-| Engine | `Partial` |
+| Engine | `Supported` |
 | Frequency | `High` |
 | Complexity | `M` |
 | Milestone | `M2` |
-| Verbs | `grow` |
-| Elements | `icon-label`, `planned:stat` |
-| Gaps | The figures are labels today; `stat` and `count` (M2) |
+| Demo | `script:uc-data-002` |
+| Verbs | `count` |
+| Elements | `stat` |
 
 ### UC-DATA-005: Progress toward a target
 
@@ -105,4 +105,4 @@ Business presentations run on numbers: revenue, growth, conversion, headcount. A
 | Milestone | `M2` |
 | Verbs | `explain` |
 | Elements | `icon-label`, `planned:stat` |
-| Gaps | `stat` values (M2); parts sized by share need a widget |
+| Gaps | Parts sized by their share need a widget (`stat` values exist since M2c) |

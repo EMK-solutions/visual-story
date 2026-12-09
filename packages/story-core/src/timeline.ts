@@ -1,6 +1,8 @@
+import { isStrokeContent } from './kinds';
+import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
-import { interpolateElementState, windowProgress } from './interpolate';
+import { windowProgress } from './interpolate';
 import { segmentSeconds } from './speech';
 import { flowPhase } from './stroke';
 import type {
@@ -172,19 +174,18 @@ export function blendSnapshots(
   const clock = clampTime(progress, 1);
   const from = requireSnapshot(project.story, move.reverse ? toSnapshotId : fromSnapshotId);
   const to = requireSnapshot(project.story, move.reverse ? fromSnapshotId : toSnapshotId);
+  const world = blendNested(project.story.elements, {
+    from: from.states,
+    to: to.states,
+    progressOf: (element) => windowProgress(move.reverse ? 1 - clock : clock, move.timing?.[element.id]),
+    motion: { ease: move.ease, path: move.path },
+    ...(motion === 'return'
+      ? { endsOf: (element: Element, fromState?: ElementState, toState?: ElementState) => returnContent(element.content.kind, fromState, toState) }
+      : {}),
+  });
   const elements = project.story.elements.map((element) => {
-    const fromState = from.states[element.id];
-    const toState = to.states[element.id];
-    if (!fromState && !toState) return hiddenFrame(element.id);
-    const ends = motion === 'return' ? returnContent(element.content.kind, fromState, toState) : null;
-    const window = move.timing?.[element.id];
-    const interpolated = interpolateElementState(
-      ends?.from ?? fromState ?? hiddenLike(toState),
-      ends?.to ?? toState ?? hiddenLike(fromState),
-      windowProgress(move.reverse ? 1 - clock : clock, window),
-      { ease: move.ease, path: move.path },
-    );
-    return sampleElement(element, interpolated, 0);
+    const state = world[element.id];
+    return state ? sampleElement(element, state, 0) : hiddenFrame(element.id);
   });
   return {
     timeSeconds: 0,
@@ -275,24 +276,20 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
 
   if (located.segment.kind === 'hold') {
     const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
-    return project.story.elements.map((element) => sampleElement(element, snapshot.states[element.id], time));
+    const world = resolveWorldStates(project.story.elements, snapshot.states);
+    return project.story.elements.map((element) => sampleElement(element, world[element.id], time));
   }
 
   const segment = located.segment;
   const from = requireSnapshot(project.story, segment.fromSnapshotId);
   const to = requireSnapshot(project.story, segment.toSnapshotId);
-  return project.story.elements.map((element) => {
-    const fromState = from.states[element.id];
-    const toState = to.states[element.id];
-    if (!fromState && !toState) return sampleElement(element, undefined, time);
-    const interpolated = interpolateElementState(
-      fromState ?? hiddenLike(toState),
-      toState ?? hiddenLike(fromState),
-      windowProgress(located.progress, segment.timing?.[element.id]),
-      { ease: segment.ease, path: segment.path },
-    );
-    return sampleElement(element, interpolated, time);
+  const world = blendNested(project.story.elements, {
+    from: from.states,
+    to: to.states,
+    progressOf: (element) => windowProgress(located.progress, segment.timing?.[element.id]),
+    motion: { ease: segment.ease, path: segment.path },
   });
+  return project.story.elements.map((element) => sampleElement(element, world[element.id], time));
 }
 
 function cameraAt(project: Project, timeline: Timeline, time: number): Camera {
@@ -420,7 +417,7 @@ function locate(timeline: Timeline, time: number): LocatedSegment | null {
 }
 
 function sampleElement(element: Element, state: ElementState | undefined, time: number): ElementFrameState {
-  const stroke = element.content.kind === 'connector' || element.content.kind === 'path';
+  const stroke = isStrokeContent(element.content);
   const frame = frameFromState(element.id, state, stroke);
   if (element.content.kind === 'connector' && element.content.flow === 'forward') {
     return { ...frame, flowPhase: flowPhase(time) };
@@ -440,11 +437,6 @@ function frameFromState(elementId: string, state: ElementState | undefined, stro
 
 function hiddenFrame(elementId: string): ElementFrameState {
   return { elementId, ...HIDDEN_BOX, visible: false };
-}
-
-function hiddenLike(state: ElementState | undefined): ElementState {
-  if (!state) return HIDDEN_BOX;
-  return { ...state, opacity: 0 };
 }
 
 function requireSnapshot(story: Story, snapshotId: string): Snapshot {

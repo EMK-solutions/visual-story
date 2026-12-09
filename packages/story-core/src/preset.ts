@@ -1,3 +1,4 @@
+import { kindIcon, kindTitle } from './kinds';
 import type { Element, Project, SlotContent } from './types';
 
 /** A hole in a preset. Motion refers to this id; content is supplied later. */
@@ -64,43 +65,9 @@ export function applyLine<LineId extends string>(
 
 /** Short name for a frame title when the frame is about one slot. */
 export function contentTitle(content: SlotContent): string {
-  switch (content.kind) {
-    case 'icon-label':
-      return content.label;
-    case 'detail':
-      return content.title;
-    case 'icon':
-      return content.icon;
-    case 'chapter':
-    case 'copy':
-      return content.title;
-    case 'text':
-      return content.text;
-    case 'lane':
-      return content.title;
-    case 'shape':
-      return content.label ?? '';
-    case 'plate':
-    case 'connector':
-    case 'path':
-      return '';
-  }
+  return kindTitle(content);
 }
 
 export function contentIcon(content: SlotContent): string {
-  switch (content.kind) {
-    case 'icon':
-    case 'icon-label':
-    case 'detail':
-    case 'chapter':
-      return content.icon;
-    case 'text':
-    case 'copy':
-    case 'plate':
-    case 'connector':
-    case 'path':
-    case 'lane':
-    case 'shape':
-      return '';
-  }
+  return kindIcon(content);
 }

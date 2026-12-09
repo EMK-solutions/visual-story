@@ -1,0 +1,52 @@
+{
+  "id": "uc-struct-006",
+  "title": "A card's icon becomes the header",
+  "intent": "Three workstreams as cards; open the EU launch: its icon and title fly up into the header while the rest goes away, show its three risks, then put the card back",
+  "elements": [
+    { "id": "billing", "content": { "kind": "card", "icon": "lucide:wallet", "title": "Billing migration" }, "tone": "positive" },
+    { "id": "eu", "content": { "kind": "card", "icon": "lucide:globe", "title": "EU launch" }, "tone": "warning" },
+    { "id": "partner", "content": { "kind": "card", "icon": "lucide:handshake", "title": "Partner API" }, "tone": "neutral" },
+    { "id": "residency", "content": { "kind": "card", "icon": "lucide:shield", "title": "Data residency", "body": "Customer data must stay in EU regions from day one.", "variant": "icon-top" }, "tone": "warning" },
+    { "id": "translations", "content": { "kind": "card", "icon": "lucide:book-open", "title": "Translations", "body": "Five languages, reviewed by native speakers.", "variant": "icon-top" }, "tone": "warning" },
+    { "id": "payments", "content": { "kind": "card", "icon": "lucide:dollar-sign", "title": "Local payments", "body": "SEPA and iDEAL before the first invoice.", "variant": "icon-top" }, "tone": "warning" }
+  ],
+  "start": {
+    "show": ["billing", "eu", "partner"],
+    "arrange": "column",
+    "line": "We run three workstreams this quarter.",
+    "title": "Workstreams"
+  },
+  "scenes": [
+    {
+      "title": "Open the EU launch",
+      "steps": [
+        {
+          "verb": "decompose",
+          "from": "eu",
+          "keep": ["icon", "title"],
+          "into": "header",
+          "line": "Let's open the EU launch.",
+          "title": "EU launch"
+        },
+        {
+          "verb": "grow",
+          "group": ["residency", "translations", "payments"],
+          "arrange": "row",
+          "area": "bottom",
+          "lines": ["First risk: data residency.", "Second: translations.", "Third: local payments."]
+        }
+      ]
+    },
+    {
+      "title": "Back to the overview",
+      "steps": [
+        {
+          "verb": "recompose",
+          "into": "eu",
+          "line": "Back to all three workstreams.",
+          "title": "Workstreams"
+        }
+      ]
+    }
+  ]
+}

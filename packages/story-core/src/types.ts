@@ -48,11 +48,27 @@ export type ShapeKind = 'rect' | 'rounded' | 'circle' | 'pill' | 'line';
  * built-in glyph.
  */
 export type SlotContent =
-  | { kind: 'icon'; icon: string }
+  | {
+      kind: 'icon';
+      icon: string;
+      /** The backdrop behind the glyph. Omitted: its card's `iconShape`, else `circle`. */
+      shape?: IconShape;
+    }
   | { kind: 'shape'; shape: ShapeKind; label?: string }
   | { kind: 'icon-label'; icon: string; label: string }
   | { kind: 'detail'; icon: string; title: string; body: string }
-  | { kind: 'text'; text: string; tone?: 'dark' | 'light' }
+  | {
+      kind: 'text';
+      text: string;
+      tone?: 'dark' | 'light';
+      /**
+       * Omitted: a centred statement scaled to its box. `title`: left-aligned, scaled to
+       * its box (a card's title). `body`: left-aligned running text at a fixed size.
+       */
+      style?: TextStyle;
+      /** Alignment of a `title` or `body` text. Omitted: its card's `align`, else by the card's variant. */
+      align?: TextAlign;
+    }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
   | { kind: 'chapter'; icon: string; label: string; title: string; body: string }
@@ -64,9 +80,82 @@ export type SlotContent =
       arrow?: 'end' | 'none';
       /** Dashes travel from `fromId` toward `toId`. Omitted means the stroke sits still. */
       flow?: 'forward';
+      /** `elbow` runs in horizontal and vertical segments, like an org chart. Omitted means `straight`. */
+      route?: ConnectorRoute;
     }
   | { kind: 'path'; points: Array<{ x: number; y: number }> }
-  | { kind: 'lane'; title: string };
+  | { kind: 'lane'; title: string }
+  | {
+      /**
+       * A box that holds other elements (their `parentId` is this group) and moves
+       * with them as one. `titleId` names the child shown as its title, in a header
+       * band; the other children are laid out below it by `layout` (omitted: column).
+       */
+      kind: 'group';
+      titleId?: string;
+      layout?: GroupLayout;
+    }
+  | {
+      /**
+       * A card made of parts that are its children: an icon, a title and a body,
+       * named by id. It moves as one, and `decompose` can take parts out of it.
+       * Omitted `variant`: `icon-title-body` with a body, `icon-left` with an icon,
+       * else `title-only`.
+       */
+      kind: 'card';
+      variant?: CardVariant;
+      iconId?: string;
+      titleId?: string;
+      bodyId?: string;
+      /** A small tag at the card's right end (a `chip` child), e.g. a warning flag. */
+      flagId?: string;
+      /** Alignment of the title and body. Omitted: `center` for `icon-top`, else `left`. */
+      align?: TextAlign;
+      /** The icon's backdrop. Omitted: `circle`. */
+      iconShape?: IconShape;
+    }
+  | {
+      /**
+       * A number with a label. The number shown is `ElementState.value` when a still
+       * sets it (the `count` verb), else `value`; between stills it is tweened.
+       */
+      kind: 'stat';
+      value: number;
+      label: string;
+      prefix?: string;
+      suffix?: string;
+      /** Digits after the decimal point. Omitted means 0. */
+      decimals?: number;
+    }
+  | {
+      /**
+       * A list whose rows are its children, stacked in story order below the title
+       * child (`titleId`). `marker` is drawn before text rows. Omitted: `bullet`.
+       */
+      kind: 'list';
+      titleId?: string;
+      marker?: ListMarker;
+    }
+  | { kind: 'chip'; text: string; icon?: string };
+
+export type ConnectorRoute = 'straight' | 'elbow';
+export type ListMarker = 'bullet' | 'number' | 'none';
+
+export type TextStyle = 'title' | 'body';
+export type TextAlign = 'left' | 'center' | 'right';
+/**
+ * The backdrop behind an icon: `circle` (filled disc), `rounded` (filled square
+ * with rounded corners), `square` (filled, sharp corners), `outline` (a ring in
+ * the tone colour, glyph in the tone colour) or `plain` (the glyph alone, in the
+ * tone colour).
+ */
+export type IconShape = 'circle' | 'rounded' | 'square' | 'outline' | 'plain';
+
+/** How a card arranges its parts. */
+export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only';
+
+/** How a group lays out its children below the title. */
+export type GroupLayout = 'column' | 'row' | 'grid';
 
 /**
  * A story element, also a filled preset slot. Identity lasts for the whole
@@ -95,6 +184,12 @@ export interface Element {
   fit?: ElementFit;
   /** Colour role from `Project.theme`. Omitted means the renderer's default for the kind. */
   tone?: ToneRole;
+  /**
+   * The composite this element is part of, such as a `group`. An attached child's
+   * state is stored as fractions (0–1) of the parent's box, so it moves with the
+   * parent. Its parent's kind must allow children (`KindSpec.canHaveChildren`).
+   */
+  parentId?: string;
 }
 
 /**
@@ -156,6 +251,14 @@ export interface ElementState {
    * Omitted means fully drawn.
    */
   draw?: number;
+  /**
+   * Only for a child (`Element.parentId`): the box is in world coordinates instead of
+   * fractions of the parent's box, so the child has left its composite. A move
+   * between an attached and a detached state interpolates in world space.
+   */
+  detached?: boolean;
+  /** The number a `stat` shows. Interpolated like a box, so a stat counts between stills. */
+  value?: number;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */

@@ -102,13 +102,14 @@ The most common thing in a business presentation is a list: priorities, risks, f
 | Labels | `progressive`, `icon`, `status` |
 | Proposed | AI, 2026-12-09 |
 | Stage | `Confirmed (PM, 2026-12-09)` |
-| Engine | `NotYet` |
+| Engine | `Partial` |
 | Frequency | `High` |
 | Complexity | `M` |
 | Milestone | `M2` |
-| Elements | `icon-label`, `planned:card`, `planned:chip` |
-| Demo | — |
-| Gaps | A card variant with a state slot and a flag slot (`card` + `chip`/`badge`, M2); a status vocabulary in the theme (tones for done, in progress, blocked); a legend element built from that vocabulary |
+| Verbs | `grow` |
+| Elements | `list`, `card`, `chip` |
+| Demo | `script:uc-list-003` |
+| Gaps | The legend element built from the status vocabulary; the status vocabulary in the theme (today `STATUS_LOOK` in the engine) |
 
 **Audience sees:** A project status list builds row by row: a green tick and "Billing migration", an amber half-circle and "EU launch" with a small red warning flag, a grey circle and "Partner API". The state icons line up in one column and the flags in another, so the audience scans status at a glance. A small legend in a corner of the frame explains each state and flag icon; it appears with the first status row, or with the first row that uses a flag.
 
@@ -146,8 +147,8 @@ The most common thing in a business presentation is a list: priorities, risks, f
 | Frequency | `High` |
 | Complexity | `M` |
 | Milestone | `M5` |
-| Elements | `planned:card`, `planned:list` |
-| Gaps | Status cards and a status vocabulary (UC-LIST-003, M2); editing on the frame in the editor (M5): click the state icon to pick a state from the vocabulary (two clicks), inline text edit, add and remove rows, with the animation beats updated to match. Static use of a story frame without playing it |
+| Elements | `card`, `list` |
+| Gaps | Status cards and the status vocabulary exist (M2c); editing on the frame in the editor (M5): click the state icon to pick a state (two clicks), inline text edit, add and remove rows, with the animation beats updated to match. Static use of a story frame without playing it |
 
 **Variants:** The same edits on any status list (UC-LIST-003), including one whose status changes during the story (UC-LIST-005); the legend updates when a state is used for the first time or no longer used.
 
@@ -168,9 +169,9 @@ The most common thing in a business presentation is a list: priorities, risks, f
 | Milestone | `M2` |
 | Verbs | `grow`, `explain` |
 | Options | `layout: right`, `layout: below` |
-| Elements | `icon-label`, `text`, `planned:list` |
+| Elements | `list`, `text` |
 | Demo | — |
-| Gaps | A `list` element whose rows are children, so sub-bullets insert under their parent and the rows below slide down (M2 nesting); collapse back (`clear` or `recompose`, Later) |
+| Gaps | A `list` whose rows are children exists (M2c); sub-bullets that open under a row while the rows below slide down, and fold back (`clear` or `recompose`), are Later |
 
 **Audience sees:** Three bullets are on screen. When the speaker reaches the second one, the third slides down and two indented sub-bullets appear under the second, one per sentence. When the speaker moves on, the sub-bullets fold back into their parent and the third bullet slides back up.
 

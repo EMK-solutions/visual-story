@@ -1,4 +1,4 @@
-import type { SlotContent } from '@visual-flow/story-core';
+import type { IconShape, SlotContent, TextAlign } from '@visual-flow/story-core';
 import { IconGlyph } from './IconGlyph';
 
 export function SlotFace({
@@ -6,15 +6,37 @@ export function SlotFace({
   accent,
   tone = 'dark',
   layout = 'stack',
+  value,
+  marker,
+  align = 'left',
+  iconShape = 'circle',
 }: {
   content: SlotContent;
   accent: string;
   tone?: 'dark' | 'light';
   layout?: 'stack' | 'row';
+  /** The number a stat shows on this frame (tweened between stills). */
+  value?: number;
+  /** The marker before a list row: a bullet or its number. */
+  marker?: string;
+  /** How a card's title or body lines up. */
+  align?: TextAlign;
+  /** The backdrop behind an icon. */
+  iconShape?: IconShape;
 }) {
   const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
-  if (content.kind === 'plate' || content.kind === 'connector' || content.kind === 'path') return null;
+  // A group draws only its frame (Stage); its title and parts are child elements.
+  if (
+    content.kind === 'plate' ||
+    content.kind === 'group' ||
+    content.kind === 'card' ||
+    content.kind === 'list' ||
+    content.kind === 'connector' ||
+    content.kind === 'path'
+  ) {
+    return null;
+  }
   if (content.kind === 'shape') {
     if (!content.label) return null;
     return (
@@ -29,6 +51,53 @@ export function SlotFace({
         <span style={{ fontSize: 40, fontWeight: 650, color: '#e2e8f0' }}>{content.title}</span>
       </div>
     );
+  }
+  if (content.kind === 'stat') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, width: '100%', padding: '0 44px', boxSizing: 'border-box' }}>
+        <span style={{ fontSize: 112, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+          {formatStat(content, value ?? content.value)}
+        </span>
+        <span style={{ fontSize: 34, fontWeight: 600, color: muted }}>{content.label}</span>
+      </div>
+    );
+  }
+  // A chip sits on its tone colour: `tone` says whether that colour is light.
+  const chipInk = tone === 'light' ? '#0f172a' : '#f8fafc';
+  if (content.kind === 'chip') {
+    return (
+      <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 26, fontWeight: 700, color: chipInk, whiteSpace: 'nowrap' }}>
+        {content.icon ? (
+          <span style={{ width: 28, height: 28, display: 'grid', placeItems: 'center' }}>
+            <IconGlyph icon={content.icon} fit color={chipInk} />
+          </span>
+        ) : null}
+        {content.text}
+      </span>
+    );
+  }
+  if (content.kind === 'text' && content.style === 'title') {
+    return (
+      <span
+        style={{
+          width: '100%',
+          fontSize: 'inherit',
+          fontWeight: 700,
+          color: ink,
+          textAlign: align,
+          lineHeight: 1.15,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
+        {content.text}
+      </span>
+    );
+  }
+  if (content.kind === 'text' && content.style === 'body') {
+    return <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: align }}>{content.text}</span>;
   }
   if (content.kind === 'text') {
     return (
@@ -57,20 +126,7 @@ export function SlotFace({
     );
   }
   if (content.kind === 'icon') {
-    return (
-      <span
-        style={{
-          width: '100%',
-          height: '100%',
-          borderRadius: '50%',
-          background: accent,
-          display: 'grid',
-          placeItems: 'center',
-        }}
-      >
-        <IconGlyph icon={content.icon} fit />
-      </span>
-    );
+    return <IconFace icon={content.icon} accent={accent} shape={iconShape} />;
   }
   if (content.kind === 'chapter') {
     return (
@@ -130,6 +186,13 @@ export function SlotFace({
   );
 }
 
+/** A stat's number with its prefix, suffix, decimals and thousands separators. */
+function formatStat(content: { prefix?: string; suffix?: string; decimals?: number }, value: number): string {
+  const decimals = content.decimals ?? 0;
+  const number = value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return `${content.prefix ?? ''}${number}${content.suffix ?? ''}`;
+}
+
 function Badge({ accent, icon, size }: { accent: string; icon: string; size: number }) {
   return (
     <span
@@ -144,6 +207,45 @@ function Badge({ accent, icon, size }: { accent: string; icon: string; size: num
       }}
     >
       <IconGlyph icon={icon} />
+    </span>
+  );
+}
+
+/** A glyph with no backdrop fills more of its box: this is its scale over a framed glyph. */
+const PLAIN_SCALE = 1.8;
+const ICON_RADIUS: Record<IconShape, string> = { circle: '50%', rounded: '24%', square: '6%', outline: '50%', plain: '0' };
+
+/**
+ * An icon on its backdrop. Filled shapes put a white glyph on the tone colour;
+ * `outline` and `plain` draw the glyph in the tone colour (a plain glyph fills
+ * more of its box, since no backdrop frames it).
+ */
+function IconFace({ icon, accent, shape }: { icon: string; accent: string; shape: IconShape }) {
+  const filled = shape === 'circle' || shape === 'rounded' || shape === 'square';
+  return (
+    <span
+      style={{
+        width: '100%',
+        height: '100%',
+        borderRadius: ICON_RADIUS[shape],
+        background: filled ? accent : 'transparent',
+        border: shape === 'outline' ? `6px solid ${accent}` : undefined,
+        boxSizing: 'border-box',
+        display: 'grid',
+        placeItems: 'center',
+      }}
+    >
+      <span
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'grid',
+          placeItems: 'center',
+          transform: shape === 'plain' ? `scale(${PLAIN_SCALE})` : undefined,
+        }}
+      >
+        <IconGlyph icon={icon} fit {...(filled ? {} : { color: accent })} />
+      </span>
     </span>
   );
 }

@@ -1,6 +1,6 @@
 import { arrangeInside, bounds, center, type Arrangement } from './arrange';
 import { commitStill, requireElement, requireStill, type StoryDraft } from './builder';
-import { assertDistinct, canShrink, fitCamera, groupSizes, stageIn, stillTitle } from './common';
+import { assertDistinct, canShrink, fitCamera, groupSizes, stageIn, stillTitle, type Area } from './common';
 import type { ElementState, TransitionEase, TransitionPath } from '../types';
 
 /**
@@ -13,6 +13,8 @@ export interface ReshapeStep {
   into: Arrangement;
   /** Element the cycle goes around. It stays where it is. Only for `cycle`. */
   around?: string;
+  /** Re-form inside this part of the current view, such as `top` to free the bottom. Omitted: around where the group is now. */
+  area?: Area;
   line: string;
   title?: string;
   seconds?: number;
@@ -38,7 +40,7 @@ export function reshape(draft: StoryDraft, step: ReshapeStep): StoryDraft {
     height: still.camera.height,
   };
   const placed = arrangeInside(step.group, step.into, {
-    stage: stageIn(around),
+    stage: step.area ? stageIn(still.camera, step.area) : stageIn(around),
     sizes: groupSizes(draft, step.group, still.camera),
     shrink: canShrink(draft, step.group),
     ...(hub ? { hub } : {}),

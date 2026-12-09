@@ -1,5 +1,7 @@
 import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
+import { resolveWorldStates } from '../nesting';
+import { detachPlaced, verbStates, withChildren, withValues } from './children';
 import {
   DEMO_FRAME,
   SCHEMA_VERSION,
@@ -24,7 +26,7 @@ import {
  * draft with one more beat. `finishStory` turns the draft into a validated project.
  */
 
-/** The picture playback holds after the last beat so far. */
+/** The picture playback holds after the last beat so far. `states` holds top-level elements only; children follow their parent. */
 export interface Still {
   snapshotId: string;
   states: Record<string, ElementState>;
@@ -44,6 +46,10 @@ export interface StoryDraft {
   theme?: Theme;
   assets?: ProjectAssets;
   current: Still | null;
+  /** Children of a composite that wait, hidden in their place, until `grow` reveals them. */
+  held: ReadonlySet<string>;
+  /** The number each counted `stat` shows now (set by `count`). */
+  values: Readonly<Record<string, number>>;
 }
 
 /** How the move into a still spends its time. Every verb has its own defaults. */
@@ -55,6 +61,8 @@ export interface Move {
 
 export interface StartStoryOptions {
   id: string;
+  /** Children of composites that stay hidden in their place until `grow` reveals them, e.g. list rows built one at a time. */
+  revealLater?: readonly string[];
   title?: string;
   elements: Element[];
   frame?: Frame;
@@ -104,6 +112,8 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     ...(options.theme ? { theme: options.theme } : {}),
     ...(options.assets ? { assets: options.assets } : {}),
     current: null,
+    held: new Set(options.revealLater ?? []),
+    values: {},
   };
 }
 
@@ -138,10 +148,44 @@ export function requireStill(draft: StoryDraft, verb: string): Still {
   return draft.current;
 }
 
+/**
+ * Lets a verb act on elements inside a composite. Each named child that is on
+ * screen inside its parent joins the current still as a detached element at its
+ * world box, so the verb can move it like any top-level element. From then on it
+ * no longer follows its parent (until `recompose`).
+ */
+export function liftNested(draft: StoryDraft, ids: readonly string[]): StoryDraft {
+  const current = draft.current;
+  if (!current) return draft;
+  const snapshot = draft.snapshots.find((item) => item.id === current.snapshotId);
+  if (!snapshot) return draft;
+  let world: Record<string, ElementState> | null = null;
+  const lifted: Record<string, ElementState> = {};
+  for (const id of ids) {
+    const element = draft.elements.find((item) => item.id === id);
+    if (element?.parentId == null || current.states[id]) continue;
+    world ??= resolveWorldStates(draft.elements, snapshot.states);
+    const box = world[id];
+    if (box && box.opacity > VISIBLE) lifted[id] = { ...box, detached: true };
+  }
+  if (Object.keys(lifted).length === 0) return draft;
+  return { ...draft, current: { ...current, states: { ...current.states, ...lifted } } };
+}
+
+/** Every state of the current still, attached children included. */
+export function fullStates(draft: StoryDraft): Record<string, ElementState> {
+  return previousStates(draft) ?? {};
+}
+
 /** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
 export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
   const sceneId = lastSceneId(draft);
-  const states = retracting(draft, withLinks(draft.elements, options.states));
+  const placed = withValues(
+    draft.elements,
+    withChildren(draft.elements, detachPlaced(draft.elements, options.states), draft.held),
+    draft.values,
+  );
+  const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
   let snapshots = parked(draft, states, options.park ?? {});
   const via = draft.current && options.via ? viaSnapshot(draft, options.via, snapshots.length + 1) : null;
@@ -171,7 +215,10 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
       ]
     : [...draft.transitions];
   const next = { ...draft, snapshots: [...snapshots, snapshot], transitions };
-  return { ...addBeat(next, sceneId, snapshotId, options.line), current: { snapshotId, states, camera: options.camera } };
+  return {
+    ...addBeat(next, sceneId, snapshotId, options.line),
+    current: { snapshotId, states: verbStates(draft.elements, states), camera: options.camera },
+  };
 }
 
 /** A beat that goes back to an earlier still, reusing that snapshot rather than copying it. */
@@ -198,7 +245,7 @@ export function returnTo(draft: StoryDraft, snapshotId: string, line: string, mo
       ];
   return {
     ...addBeat({ ...draft, transitions }, lastSceneId(draft), snapshotId, line),
-    current: { snapshotId, states: target.states, camera: cameraOrFrame(draft.frame, target.camera) },
+    current: { snapshotId, states: verbStates(draft.elements, target.states), camera: cameraOrFrame(draft.frame, target.camera) },
   };
 }
 
@@ -254,29 +301,57 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     for (const [id, box] of Object.entries({ ...park, ...links })) {
       if (!snapshot.states[id]) added[id] = box;
     }
-    return Object.keys(added).length === 0 ? snapshot : { ...snapshot, states: { ...snapshot.states, ...added } };
+    return Object.keys(added).length === 0
+      ? snapshot
+      : {
+          ...snapshot,
+          states: withValues(
+            draft.elements,
+            withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held),
+            draft.values,
+          ),
+        };
   });
 }
 
-/** Connectors whose ends both show are drawn; one that is new draws on from its start. */
-function withLinks(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+/**
+ * Connectors whose ends both show are drawn; one that is new draws on from its start.
+ * An end may be a nested element: it shows when its world box does.
+ */
+function withLinks(
+  elements: readonly Element[],
+  states: Record<string, ElementState>,
+  held: ReadonlySet<string>,
+  camera: Camera,
+): Record<string, ElementState> {
   const next: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(states)) {
     if (elements.find((item) => item.id === id)?.content.kind !== 'connector') next[id] = box;
   }
+  const world = resolveWorldStates(elements, next);
   for (const element of elements) {
     const content = element.content;
-    if (content.kind !== 'connector') continue;
-    if ((next[content.fromId]?.opacity ?? 0) > VISIBLE && (next[content.toId]?.opacity ?? 0) > VISIBLE) {
-      next[element.id] = LINK_DRAWN;
-    }
+    if (content.kind !== 'connector' || held.has(element.id)) continue;
+    const from = world[content.fromId];
+    const to = world[content.toId];
+    if (!from || !to || from.opacity <= VISIBLE || to.opacity <= VISIBLE) continue;
+    // Design rule: a still never shows a line that leads off screen.
+    if (inWindow(from, camera) !== inWindow(to, camera)) continue;
+    next[element.id] = LINK_DRAWN;
   }
   return next;
 }
 
+/** An end counts as on screen when its centre is inside the camera window. */
+function inWindow(box: ElementState, camera: Camera): boolean {
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  return x >= camera.x && x <= camera.x + camera.width && y >= camera.y && y <= camera.y + camera.height;
+}
+
 /** A line drawn on the current still whose end is now hidden retracts instead of fading. */
 function retracting(draft: StoryDraft, states: Record<string, ElementState>): Record<string, ElementState> {
-  const before = draft.current?.states;
+  const before = previousStates(draft);
   if (!before) return states;
   const next = { ...states };
   for (const element of draft.elements) {
@@ -287,7 +362,7 @@ function retracting(draft: StoryDraft, states: Record<string, ElementState>): Re
 }
 
 function linkTiming(draft: StoryDraft, states: Record<string, ElementState>): Record<string, TimingWindow> {
-  const before = draft.current?.states;
+  const before = previousStates(draft);
   if (!before) return {};
   const timing: Record<string, TimingWindow> = {};
   for (const element of draft.elements) {
@@ -298,6 +373,13 @@ function linkTiming(draft: StoryDraft, states: Record<string, ElementState>): Re
     if (!was && is) timing[element.id] = DRAW_WINDOW;
   }
   return timing;
+}
+
+/** Every state of the still being left, children included. */
+function previousStates(draft: StoryDraft): Record<string, ElementState> | undefined {
+  const id = draft.current?.snapshotId;
+  if (!id) return undefined;
+  return draft.snapshots.find((snapshot) => snapshot.id === id)?.states ?? draft.current?.states;
 }
 
 function linkEntries(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
@@ -317,7 +399,12 @@ function viaSnapshot(
     id: `${draft.id}-s${index}`,
     title: via.title,
     kind: 'interim',
-    states: withLinks(draft.elements, via.states),
+    states: withLinks(
+      draft.elements,
+      withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held), draft.values),
+      draft.held,
+      via.camera,
+    ),
     camera: via.camera,
   };
 }

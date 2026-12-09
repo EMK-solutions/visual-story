@@ -1,6 +1,7 @@
 import type { Arrangement, Size } from './arrange';
 import { arrangeInside } from './arrange';
-import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import { resolveWorldStates } from '../nesting';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { assertDistinct, assertOrigin, canShrink, entryBoxes, fitCamera, groupSizes, resolveEnter, stageIn, stillTitle, type Area, type EnterFields } from './common';
 import type { TransitionEase } from '../types';
 import { anchorToSide, freeStage, type FreeStage } from './free-space';
@@ -31,6 +32,11 @@ export function grow(draft: StoryDraft, step: GrowStep): StoryDraft {
   if (step.lines.length !== step.group.length) {
     throw new Error(`"grow" has ${step.group.length} members and ${step.lines.length} lines; give one line per member`);
   }
+  const held = step.group.filter((id) => draft.held.has(id));
+  if (held.length > 0) {
+    if (held.length !== step.group.length) throw new Error('"grow": reveal rows of a list or group in their own step, apart from other elements');
+    return revealRows(draft, step);
+  }
   for (const id of step.group) {
     requireElement(draft, id);
     if (isVisible(still, id)) throw new Error(`"grow": "${id}" is already on screen; use "reshape" to move it`);
@@ -57,6 +63,36 @@ export function grow(draft: StoryDraft, step: GrowStep): StoryDraft {
       park: entryBoxes([id], states, enter, { camera, boxOf: (origin) => current.states[origin] }),
       move: { seconds: step.seconds ?? 1, ease: step.ease ?? 'settle', path: 'straight' },
     });
+  });
+  return next;
+}
+
+/**
+ * Children that wait hidden in their composite (a list's rows) appear in their
+ * place, one per beat. The composite must be on screen.
+ */
+function revealRows(draft: StoryDraft, step: GrowStep): StoryDraft {
+  const world = resolveWorldStates(draft.elements, fullStates(draft));
+  let next = draft;
+  step.group.forEach((id, index) => {
+    const parentId = requireElement(next, id).parentId;
+    const parent = parentId ? world[parentId] : undefined;
+    if (!parentId || !parent || parent.opacity <= 0.01) {
+      throw new Error(`"grow": "${id}" is a row of "${parentId ?? '?'}"; show "${parentId ?? '?'}" first`);
+    }
+    const held = new Set(next.held);
+    held.delete(id);
+    const current = requireStill(next, 'grow');
+    next = commitStill(
+      { ...next, held },
+      {
+        title: stillTitle(next, [id], next.title, step.titles?.[index]),
+        line: step.lines[index] ?? '',
+        states: current.states,
+        camera: current.camera,
+        move: { seconds: step.seconds ?? 0.8, ease: step.ease ?? 'settle', path: 'straight' },
+      },
+    );
   });
   return next;
 }

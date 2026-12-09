@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { resolveTimeline } from './timeline';
-import { SCHEMA_VERSION, TONE_ROLES, type Project, type SlotContent } from './types';
+import { canHaveChildren, isStrokeContent } from './kinds';
+import { parentOrder } from './nesting';
+import { SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
 
 /**
  * Schema and reference checks for a project document. This is the contract an
@@ -17,12 +19,16 @@ const elementState = box.extend({
   opacity: finite.refine((value) => value >= 0 && value <= 1, 'opacity must be between 0 and 1'),
   selection: finite.optional(),
   draw: finite.optional(),
+  detached: z.boolean().optional(),
+  value: finite.optional(),
 });
 
 const point = z.object({ x: finite, y: finite });
+const textAlign = z.enum(['left', 'center', 'right']);
+const iconShape = z.enum(['circle', 'rounded', 'square', 'outline', 'plain']);
 
 const slotContent = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('icon'), icon: id }),
+  z.object({ kind: z.literal('icon'), icon: id, shape: iconShape.optional() }),
   z.object({
     kind: z.literal('shape'),
     shape: z.enum(['rect', 'rounded', 'circle', 'pill', 'line']),
@@ -30,7 +36,13 @@ const slotContent = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('icon-label'), icon: id, label: z.string() }),
   z.object({ kind: z.literal('detail'), icon: id, title: z.string(), body: z.string() }),
-  z.object({ kind: z.literal('text'), text: z.string(), tone: z.enum(['dark', 'light']).optional() }),
+  z.object({
+    kind: z.literal('text'),
+    text: z.string(),
+    tone: z.enum(['dark', 'light']).optional(),
+    style: z.enum(['title', 'body']).optional(),
+    align: textAlign.optional(),
+  }),
   z.object({ kind: z.literal('copy'), title: z.string(), body: z.string() }),
   z.object({ kind: z.literal('plate') }),
   z.object({ kind: z.literal('chapter'), icon: id, label: z.string(), title: z.string(), body: z.string() }),
@@ -40,9 +52,31 @@ const slotContent = z.discriminatedUnion('kind', [
     toId: id,
     arrow: z.enum(['end', 'none']).optional(),
     flow: z.literal('forward').optional(),
+    route: z.enum(['straight', 'elbow']).optional(),
   }),
   z.object({ kind: z.literal('path'), points: z.array(point).min(2) }),
   z.object({ kind: z.literal('lane'), title: z.string() }),
+  z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
+  z.object({
+    kind: z.literal('card'),
+    variant: z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only']).optional(),
+    iconId: id.optional(),
+    titleId: id.optional(),
+    bodyId: id.optional(),
+    flagId: id.optional(),
+    align: textAlign.optional(),
+    iconShape: iconShape.optional(),
+  }),
+  z.object({
+    kind: z.literal('stat'),
+    value: finite,
+    label: z.string(),
+    prefix: z.string().optional(),
+    suffix: z.string().optional(),
+    decimals: z.number().int().min(0).max(6).optional(),
+  }),
+  z.object({ kind: z.literal('list'), titleId: id.optional(), marker: z.enum(['bullet', 'number', 'none']).optional() }),
+  z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional() }),
 ]);
 
 export const elementSchema = z.object({
@@ -51,6 +85,7 @@ export const elementSchema = z.object({
   focusSnapshotId: id.optional(),
   fit: z.enum(['scale', 'reflow']).optional(),
   tone: tone.optional(),
+  parentId: id.optional(),
 });
 
 const align = z.enum(['start', 'center', 'end', 'stretch']);
@@ -219,11 +254,12 @@ function referenceIssues(project: Project): string[] {
         if (!elementIds.has(end)) issues.push(`element "${item.id}": connector end "${end}" is not an element`);
       }
     }
-    if ('icon' in content) iconIssue(item.id, content.icon, customIcons, issues);
+    if ('icon' in content && content.icon != null) iconIssue(item.id, content.icon, customIcons, issues);
     if (item.focusSnapshotId && !snapshotIds.has(item.focusSnapshotId)) {
       issues.push(`element "${item.id}": unknown focus snapshot "${item.focusSnapshotId}"`);
     }
   }
+  issues.push(...nestingIssues(story.elements, story.snapshots));
   for (const still of story.snapshots) {
     for (const key of Object.keys(still.states)) {
       if (!elementIds.has(key)) issues.push(`snapshot "${still.id}": state for unknown element "${key}"`);
@@ -250,6 +286,81 @@ function referenceIssues(project: Project): string[] {
     }
   }
   return issues;
+}
+
+function nestingIssues(elements: readonly Element[], snapshots: readonly Snapshot[]): string[] {
+  const issues: string[] = [];
+  const byId = new Map(elements.map((element) => [element.id, element]));
+  for (const element of elements) {
+    if (element.parentId == null) continue;
+    const parent = byId.get(element.parentId);
+    if (!parent) {
+      issues.push(`element "${element.id}": unknown parent "${element.parentId}"`);
+      continue;
+    }
+    if (!canHaveChildren(parent.content)) {
+      issues.push(`element "${element.id}": parent "${parent.id}" is a "${parent.content.kind}", which cannot hold children`);
+    }
+    if (isStrokeContent(element.content)) {
+      issues.push(`element "${element.id}": a ${element.content.kind} cannot be a child`);
+    }
+  }
+  if (issues.length > 0) return issues;
+  try {
+    parentOrder(elements);
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
+  for (const element of elements) {
+    for (const [role, partId] of Object.entries(partIds(element))) {
+      if (byId.get(partId)?.parentId !== element.id) {
+        issues.push(`element "${element.id}": ${role} "${partId}" is not a child of this ${element.content.kind}`);
+      }
+    }
+    if (element.content.kind === 'connector') {
+      const { fromId, toId } = element.content;
+      if (isAncestor(byId, fromId, toId) || isAncestor(byId, toId, fromId)) {
+        issues.push(`element "${element.id}": a connector cannot join "${fromId}" and "${toId}", one is inside the other`);
+      }
+    }
+  }
+  for (const still of snapshots) {
+    for (const [id, state] of Object.entries(still.states)) {
+      const element = byId.get(id);
+      if (!element?.parentId) {
+        if (state.detached) issues.push(`snapshot "${still.id}": "${id}" is detached but has no parent`);
+        continue;
+      }
+      if (!state.detached && !still.states[element.parentId]) {
+        issues.push(`snapshot "${still.id}": child "${id}" is attached but its parent "${element.parentId}" has no state`);
+      }
+    }
+  }
+  return issues;
+}
+
+/** The parts a composite names by id: a group's title, a card's icon, title and body. */
+function partIds(element: Element): Record<string, string> {
+  const { content } = element;
+  const parts: Record<string, string> = {};
+  if ((content.kind === 'group' || content.kind === 'list') && content.titleId) parts.title = content.titleId;
+  if (content.kind === 'card') {
+    if (content.iconId) parts.icon = content.iconId;
+    if (content.titleId) parts.title = content.titleId;
+    if (content.bodyId) parts.body = content.bodyId;
+    if (content.flagId) parts.flag = content.flagId;
+  }
+  return parts;
+}
+
+/** True when `ancestorId` contains `id`, at any depth. */
+function isAncestor(byId: ReadonlyMap<string, Element>, ancestorId: string, id: string): boolean {
+  let current = byId.get(id)?.parentId;
+  for (let depth = 0; current != null && depth < byId.size; depth += 1) {
+    if (current === ancestorId) return true;
+    current = byId.get(current)?.parentId;
+  }
+  return false;
 }
 
 function iconIssue(elementId: string, icon: string, custom: Record<string, unknown>, issues: string[]): void {

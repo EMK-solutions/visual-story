@@ -1,5 +1,5 @@
 import {
-  connectorPoints,
+  connectorRoute,
   pointsToPath,
   polylineLength,
   strokePaint,
@@ -10,6 +10,9 @@ import {
 const INK = '#7dd3fc';
 const WIDTH = 10;
 
+/** Above backdrops (lanes, top-level group frames, z below 10000), below every card, so a line can run across a group to a part inside it. */
+const STROKE_LAYER = 9999;
+
 export function Strokes({ project, frame }: { project: Project; frame: FrameState }) {
   const storyId = project.story.id;
   const painted = project.story.elements.flatMap((element) => {
@@ -19,7 +22,7 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
     if (draw <= 0.001) return [];
     const points =
       element.content.kind === 'connector'
-        ? connectorPoints(frame.elements, element.content.fromId, element.content.toId)
+        ? connectorRoute(frame.elements, element.content.fromId, element.content.toId, element.content.route)
         : element.content.kind === 'path' && element.content.points.length >= 2
           ? element.content.points
           : null;
@@ -44,7 +47,7 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
       data-testid="strokes"
       width={project.frame.designWidth}
       height={project.frame.designHeight}
-      style={{ position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none', zIndex: 20 }}
+      style={{ position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none', zIndex: STROKE_LAYER }}
     >
       <defs>
         {painted

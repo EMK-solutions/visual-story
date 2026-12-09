@@ -27,10 +27,14 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 |---|---|---|---|
 | `start` | "Open on our goal" | The first elements, laid out in the frame | 1 |
 | `grow` | "List three risks, one at a time" | Members join a row, column or grid. Earlier members slide over so the shape stays centred | 1 per member |
-| `reshape` | "Show that these form a loop around the goal" | The same elements travel, on arcs, into a new shape. The hub stays put | 1 |
+| `reshape` | "Show that these form a loop around the goal" | The same elements travel, on arcs, into a new shape. The hub stays put. `area` re-forms them in one part of the view (`top` frees the bottom for what comes next) | 1 |
 | `explain` | "Show what the platform is made of" | Children appear next to a main item, by default emerging from it with a line from it to each one: on a ring `around` it, in a column `right`/`left`, a row `below`/`above`, split to both `sides` or both `ends`. `mainAt` first moves the main item to the centre or an edge of the view (main in the left column, children on the right, and so on) | 1 per child, or 1 with `together` |
 | `focus` | "Now let's go into payments" | One element becomes the **header** (top band), **rail** (left column) or **center** of a fresh picture; everything else leaves (scatters outward by default) and lines retract first. `mode: travel` does it in a new view next to this one | 1 |
 | `zoom` | "Zoom into the chart, show the numbers, then come back" | The camera zooms into one element. Nothing is re-laid. Neighbours fade, detail fades in below it once the camera lands, and an optional return goes back to the picture the audience left. Formerly `drill`, which scripts may still use | 1, or 2 with `return` |
+| `decompose` | "Let's open the EU launch" | The kept parts of a card or group (its icon and title, say) fly out and grow into the header, rail or centre, keeping their arrangement; the rest of the card and everything else leaves | 1 |
+| `count` | "We reached 2.4 million users" | A big number counts from the value it shows to the new one; nothing moves | 1 |
+| `connect` | "Both apps call the API" | Lines draw on between elements already on screen; nothing moves. A connector named here waits for this beat instead of drawing as soon as both ends show | 1 |
+| `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit | 1 |
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
@@ -136,7 +140,7 @@ See the [roadmap](./roadmap.md) for milestones. The [use-case catalogue](./use-c
 | When | Verbs and options |
 |---|---|
 | M1 (`Done`) | `explain`, `focus`, `zoom` (`drill` kept as an alias), `enterFrom`/`enterStyle`, `exitTo`/`exitStyle`, timing windows, `travel.drop`, line retract and edge anchoring |
-| M2 | `decompose` / `recompose` (a card's icon or title leaves the card and becomes a header, then returns; needs [nested elements](./element-library.md)), `count` (tween a stat's value); `focus` and `explain` on nested ids |
+| M2 | `decompose` / `recompose` (`Done`, M2b: a card's icon or title leaves the card and becomes a header, then returns; needs [nested elements](./element-library.md)); every verb accepts nested ids (`Done`, M2b); `count` (`Done`, M2c: tween a stat's value) |
 | Later | `clear` (remove a set with an exit), `emphasize` (dim others / highlight), `swap` (replace in the same box), `connect` (explicit line draw as a beat), `compare` (two columns), `timeline` (items along a path), `back` (return to any earlier key frame); `reshape` with `mainAt` placement; elbow connectors |
 
 ## Not in this feature
@@ -162,7 +166,7 @@ The guide is one source of truth for both agents, so the same intent can be comp
 
 | Kind | Path |
 |------|------|
-| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `script`, `generate`) |
+| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `script`, `generate`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
 | Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`), `apps/story/src/lib/server/`, `apps/story/scripts/` |
 | Compile command | `packages/story-core/scripts/compile-script.ts` |

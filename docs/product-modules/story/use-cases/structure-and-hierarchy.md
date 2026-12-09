@@ -105,9 +105,10 @@ What something is made of: a product and its modules, a team and its roles, a st
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `Later` |
-| Verbs | `explain` |
-| Elements | `icon-label`, `connector` |
-| Gaps | One level works with `explain` below; a multi-level tree layout and elbow connectors (M2) do not exist yet |
+| Demo | `script:uc-struct-004` |
+| Verbs | `explain`, `focus` |
+| Elements | `card`, `connector` |
+| Gaps | Elbow lines exist (M2c); a multi-level tree in one picture needs a tree layout (today the second level comes after `focus`) |
 
 ## Containers and composites
 
@@ -118,12 +119,16 @@ What something is made of: a product and its modules, a team and its roles, a st
 | Summary | Boxes with a title ("Frontend", "Backend") that hold their cards and move as one |
 | Proposed | AI, 2026-12-09 |
 | Stage | `Confirmed (PM, 2026-12-09)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
-| Complexity | `M` |
+| Complexity | `S` |
 | Milestone | `M2` |
-| Elements | `planned:group` |
-| Gaps | Titled group box and nested elements (M2) |
+| Labels | `nested`, `layout` |
+| Verbs | `start`, `grow`, `connect`, `reshape` |
+| Elements | `group`, `text`, `icon-label`, `connector` |
+| Demo | `script:uc-struct-005` |
+
+Flow of the demo: Frontend and Backend open as empty titled boxes of one size; their parts appear one per sentence (Frontend first); a `connect` beat draws the lines between them; `reshape` with `area: top` lifts both boxes to free the bottom; Operations appears empty there, then its two parts appear side by side (`layout: row`).
 
 ### UC-STRUCT-006: A card's icon becomes the header
 
@@ -132,9 +137,11 @@ What something is made of: a product and its modules, a team and its roles, a st
 | Summary | Moving into one card, its icon and title fly out and grow into the header while the rest of the card goes away |
 | Proposed | AI, 2026-12-09 |
 | Stage | `Confirmed (PM, 2026-12-09)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
-| Complexity | `M` |
+| Complexity | `S` |
 | Milestone | `M2` |
-| Elements | `planned:card` |
-| Gaps | `decompose` / `recompose` verbs on composite cards (M2) |
+| Labels | `nested`, `icon` |
+| Verbs | `decompose`, `recompose`, `grow` |
+| Elements | `card` |
+| Demo | `script:uc-struct-006` |

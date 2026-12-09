@@ -1,0 +1,38 @@
+{
+  "id": "uc-list-003",
+  "title": "Status bullets",
+  "intent": "Status of four workstreams: two done, one in progress with a risk, one not started; the list builds row by row",
+  "elements": [
+    {
+      "id": "status",
+      "content": {
+        "kind": "list",
+        "title": "Workstreams",
+        "items": [
+          { "title": "Billing migration", "status": "done" },
+          { "title": "Single sign-on", "status": "done" },
+          { "title": "EU launch", "status": "in-progress", "flag": { "text": "Risk", "icon": "lucide:triangle-alert", "tone": "negative" } },
+          { "title": "Partner API", "status": "todo" }
+        ]
+      }
+    }
+  ],
+  "start": { "show": ["status"], "line": "Here is where our four workstreams stand.", "title": "Status" },
+  "scenes": [
+    {
+      "title": "Row by row",
+      "steps": [
+        {
+          "verb": "grow",
+          "group": ["status-1", "status-2", "status-3", "status-4"],
+          "lines": [
+            "Billing migration is done.",
+            "Single sign-on is done too.",
+            "The EU launch is in progress, with a risk on data residency.",
+            "And the partner API has not started yet."
+          ]
+        }
+      ]
+    }
+  ]
+}
