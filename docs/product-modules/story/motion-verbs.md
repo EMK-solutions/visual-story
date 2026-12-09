@@ -131,7 +131,7 @@ Drafts are immutable. `commitStill` and `returnTo` are the low-level steps a new
 
 ## Vocabulary roadmap
 
-See the [roadmap](./roadmap.md) for milestones.
+See the [roadmap](./roadmap.md) for milestones. The [use-case catalogue](./use-cases/README.md) records which presentation situations each planned verb unlocks (its `Gaps` fields).
 
 | When | Verbs and options |
 |---|---|

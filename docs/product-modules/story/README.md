@@ -21,6 +21,7 @@ The story engine is the product (see [Change 002](../../product-summary/key-prod
 | [Script lab](./motion-verbs.md#script-lab) | Intent → local model or Claude Code → story script, played in `/lab`; the [authoring guide](./script-authoring-guide.md) is the agents' instructions | `Done` |
 | [Authoring experience](./authoring-experience.md) | The user journey: objective → outline → storyboard → visual vocabulary → animate → delivery mode → present; validation per section; delivery modes (presenter, review, narrated, recorded) | `InProgress` |
 | [Roadmap](./roadmap.md) | Milestones M0–M7 from motion verbs to multi-topic projects | `InProgress` |
+| [Use-case catalogue](./use-cases/README.md) | Presentation situations by category (lists, overview and details, structure, flow, timelines, comparison, data, relationships, emphasis, navigation), with review, engine support, demos and a checker | `InProgress` |
 | [Element library](./element-library.md) | Built-in elements, nested elements that move as one and decompose, titled group boxes, custom widgets | `ToDo` |
 | Delivery modes | Presenter notes, fixed-hold review, TTS, recorded voice ([authoring experience](./authoring-experience.md)) | `ToDo` |
 | Multi-topic projects | Several storylines in one project, with a topic menu ([roadmap](./roadmap.md) M7) | `ToDo` |
