@@ -1,3 +1,4 @@
+import { isStrokeContent } from './kinds';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
 import { interpolateElementState, windowProgress } from './interpolate';
@@ -420,7 +421,7 @@ function locate(timeline: Timeline, time: number): LocatedSegment | null {
 }
 
 function sampleElement(element: Element, state: ElementState | undefined, time: number): ElementFrameState {
-  const stroke = element.content.kind === 'connector' || element.content.kind === 'path';
+  const stroke = isStrokeContent(element.content);
   const frame = frameFromState(element.id, state, stroke);
   if (element.content.kind === 'connector' && element.content.flow === 'forward') {
     return { ...frame, flowPhase: flowPhase(time) };

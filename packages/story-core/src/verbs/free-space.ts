@@ -1,3 +1,4 @@
+import { isStrokeContent } from '../kinds';
 import type { Camera, ElementState } from '../types';
 import { bounds, type Box } from './arrange';
 import { requireElement, type Still, type StoryDraft } from './builder';
@@ -55,8 +56,7 @@ function othersInView(draft: StoryDraft, still: Still, exclude: readonly string[
   const boxes: Box[] = [];
   for (const [id, box] of Object.entries(still.states)) {
     if (skip.has(id) || box.opacity <= 0.01 || box.width <= 0) continue;
-    const kind = requireElement(draft, id).content.kind;
-    if (kind === 'connector' || kind === 'path') continue;
+    if (isStrokeContent(requireElement(draft, id).content)) continue;
     if (overlaps(box, still.camera)) boxes.push(box);
   }
   return boxes;

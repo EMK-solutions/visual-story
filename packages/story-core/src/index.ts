@@ -140,3 +140,5 @@ export type { ScriptScene, StepTrace, StoryScript, VerbStep } from './verbs/scri
 export { quarterlyReviewStory, verbsDemoStory } from './fixtures/verb-demos';
 export { check as checkScriptReply, generateScript } from './verbs/generate';
 export type { ChatFn, ChatMessage, GenerateOptions, GenerateResult } from './verbs/generate';
+export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIcon, kindSpec, kindTitle } from './kinds';
+export type { ContentKind, ContentOf, KindSpec } from './kinds';

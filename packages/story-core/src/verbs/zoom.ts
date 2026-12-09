@@ -1,3 +1,4 @@
+import { isStrokeContent } from '../kinds';
 import { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, bounds, center, type Arrangement, type Box, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, returnTo, type Still, type StoryDraft } from './builder';
 import { assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
@@ -134,9 +135,10 @@ export const drillWindow = zoomWindow;
 function hideNeighbours(draft: StoryDraft, still: Still, keepId: string, window: Camera): Record<string, ElementState> {
   const states: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(still.states)) {
-    const kind = draft.elements.find((item) => item.id === id)?.content.kind;
+    const content = draft.elements.find((item) => item.id === id)?.content;
+    const stroke = content ? isStrokeContent(content) : false;
     const overlaps = box.x < window.x + window.width && box.x + box.width > window.x && box.y < window.y + window.height && box.y + box.height > window.y;
-    states[id] = id !== keepId && kind !== 'connector' && kind !== 'path' && overlaps ? { ...box, opacity: 0 } : box;
+    states[id] = id !== keepId && !stroke && overlaps ? { ...box, opacity: 0 } : box;
   }
   return states;
 }

@@ -1,3 +1,4 @@
+import { isCardContent, kindSpec } from '../kinds';
 import { contentTitle } from '../preset';
 import type { Camera, Element, ElementState, Frame, TimingWindow } from '../types';
 import { MAX_ZOOM_PER_MOVE, bounds, center, contains, frameWindow, inset, resizeWindow, zoomBetween, type Box, type Size } from './arrange';
@@ -60,29 +61,9 @@ const FIT_PADDING = 0.12;
 /** How far below its box an element starts when it rises in, as a share of its height. */
 const RISE_OFFSET = 0.6;
 
-/** Resting size of an element at full-frame zoom, by kind. Text is wide; icons are square. */
-const BASE_SIZES: Record<Element['content']['kind'], Size> = {
-  icon: { width: 200, height: 200 },
-  shape: { width: 200, height: 200 },
-  'icon-label': { width: 440, height: 140 },
-  detail: { width: 960, height: 460 },
-  text: { width: 720, height: 110 },
-  copy: { width: 520, height: 300 },
-  plate: { width: 480, height: 320 },
-  chapter: { width: 560, height: 320 },
-  connector: { width: 0, height: 0 },
-  path: { width: 0, height: 0 },
-  lane: { width: 900, height: 200 },
-};
-
-/**
- * Cards lay their HTML out at their box size with fixed type and icon sizes, so a
- * card smaller than its base size clips its text. Icons, shapes and text scale freely.
- */
-const CARD_KINDS: ReadonlySet<Element['content']['kind']> = new Set(['icon-label', 'detail', 'copy', 'plate', 'chapter', 'lane']);
-
+/** A card is never shrunk below its base size; see `KindSpec.isCard`. */
 export function isCard(element: Element): boolean {
-  return CARD_KINDS.has(element.content.kind);
+  return isCardContent(element.content);
 }
 
 /** True when every member may be shrunk to fit its stage. */
@@ -97,7 +78,7 @@ export function canShrink(draft: StoryDraft, ids: readonly string[]): boolean {
  */
 export function entrySize(element: Element, camera: Camera, frame: Frame, override?: Size): Size {
   if (override) return override;
-  const base = BASE_SIZES[element.content.kind];
+  const base = kindSpec(element.content.kind).baseSize;
   const zoom = camera.width / frame.designWidth;
   const scale = isCard(element) ? Math.max(zoom, 1) : zoom;
   return { width: base.width * scale, height: base.height * scale };

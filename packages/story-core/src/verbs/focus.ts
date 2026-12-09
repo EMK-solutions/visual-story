@@ -1,3 +1,4 @@
+import { isStrokeContent } from '../kinds';
 import { center, type Box } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { assertZoom, entrySize, exitStates, fitCamera, isCard, resolveExit, stillTitle, type ExitFields } from './common';
@@ -108,8 +109,7 @@ function leavers(draft: StoryDraft, states: Record<string, ElementState>, focusI
   return Object.entries(states)
     .filter(([id, box]) => {
       if (id === focusId || keep.has(id) || box.opacity <= 0.01) return false;
-      const kind = requireElement(draft, id).content.kind;
-      return kind !== 'connector' && kind !== 'path';
+      return !isStrokeContent(requireElement(draft, id).content);
     })
     .map(([id]) => id);
 }
