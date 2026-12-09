@@ -1,180 +1,50 @@
 {
   "id": "uc-struct-005",
   "title": "Titled containers",
-  "intent": "Show our system as titled boxes, Frontend and Backend, each holding its parts, move the boxes as one, and draw lines between parts in different boxes",
+  "intent": "Show our system as titled boxes: Frontend and Backend appear empty, fill with their parts one at a time, get linked, then make room for Operations below, which fills the same way",
   "elements": [
-    {
-      "id": "frontend",
-      "content": {
-        "kind": "group",
-        "titleId": "frontend-title",
-        "layout": "column"
-      },
-      "tone": "primary"
-    },
-    {
-      "id": "frontend-title",
-      "parentId": "frontend",
-      "content": {
-        "kind": "text",
-        "text": "Frontend"
-      }
-    },
-    {
-      "id": "web",
-      "parentId": "frontend",
-      "content": {
-        "kind": "icon-label",
-        "icon": "lucide:globe",
-        "label": "Web app"
-      },
-      "tone": "primary"
-    },
-    {
-      "id": "mobile",
-      "parentId": "frontend",
-      "content": {
-        "kind": "icon-label",
-        "icon": "lucide:smartphone",
-        "label": "Mobile app"
-      },
-      "tone": "primary"
-    },
-    {
-      "id": "backend",
-      "content": {
-        "kind": "group",
-        "titleId": "backend-title",
-        "layout": "column"
-      },
-      "tone": "accent"
-    },
-    {
-      "id": "backend-title",
-      "parentId": "backend",
-      "content": {
-        "kind": "text",
-        "text": "Backend"
-      }
-    },
-    {
-      "id": "api",
-      "parentId": "backend",
-      "content": {
-        "kind": "icon-label",
-        "icon": "lucide:server",
-        "label": "API"
-      },
-      "tone": "accent"
-    },
-    {
-      "id": "db",
-      "parentId": "backend",
-      "content": {
-        "kind": "icon-label",
-        "icon": "lucide:database",
-        "label": "Database"
-      },
-      "tone": "accent"
-    },
-    {
-      "id": "queue",
-      "parentId": "backend",
-      "content": {
-        "kind": "icon-label",
-        "icon": "lucide:list-ordered",
-        "label": "Job queue"
-      },
-      "tone": "accent"
-    },
-    {
-      "id": "calls",
-      "content": {
-        "kind": "connector",
-        "fromId": "frontend",
-        "toId": "backend",
-        "arrow": "end"
-      }
-    },
-    {
-      "id": "web-calls-api",
-      "content": {
-        "kind": "connector",
-        "fromId": "web",
-        "toId": "api",
-        "arrow": "end",
-        "flow": "forward"
-      }
-    },
-    {
-      "id": "oncall-watches-queue",
-      "content": {
-        "kind": "connector",
-        "fromId": "oncall",
-        "toId": "queue",
-        "arrow": "end"
-      }
-    },
-    {
-      "id": "ops",
-      "content": {
-        "kind": "group",
-        "titleId": "ops-title",
-        "layout": "column"
-      },
-      "tone": "positive"
-    },
-    {
-      "id": "ops-title",
-      "parentId": "ops",
-      "content": {
-        "kind": "text",
-        "text": "Operations"
-      }
-    },
-    {
-      "id": "monitoring",
-      "parentId": "ops",
-      "content": {
-        "kind": "icon-label",
-        "icon": "lucide:activity",
-        "label": "Monitoring"
-      },
-      "tone": "positive"
-    },
-    {
-      "id": "oncall",
-      "parentId": "ops",
-      "content": {
-        "kind": "icon-label",
-        "icon": "lucide:siren",
-        "label": "On-call"
-      },
-      "tone": "positive"
-    }
+    { "id": "frontend", "content": { "kind": "group", "titleId": "frontend-title", "layout": "column" }, "tone": "primary" },
+    { "id": "frontend-title", "parentId": "frontend", "content": { "kind": "text", "text": "Frontend" } },
+    { "id": "web", "parentId": "frontend", "content": { "kind": "icon-label", "icon": "lucide:globe", "label": "Web app" }, "tone": "primary" },
+    { "id": "mobile", "parentId": "frontend", "content": { "kind": "icon-label", "icon": "lucide:smartphone", "label": "Mobile app" }, "tone": "primary" },
+    { "id": "backend", "content": { "kind": "group", "titleId": "backend-title", "layout": "column" }, "tone": "accent" },
+    { "id": "backend-title", "parentId": "backend", "content": { "kind": "text", "text": "Backend" } },
+    { "id": "api", "parentId": "backend", "content": { "kind": "icon-label", "icon": "lucide:server", "label": "API" }, "tone": "accent" },
+    { "id": "db", "parentId": "backend", "content": { "kind": "icon-label", "icon": "lucide:database", "label": "Database" }, "tone": "accent" },
+    { "id": "web-calls-api", "content": { "kind": "connector", "fromId": "web", "toId": "api", "arrow": "end", "flow": "forward" } },
+    { "id": "mobile-calls-api", "content": { "kind": "connector", "fromId": "mobile", "toId": "api", "arrow": "end", "flow": "forward" } },
+    { "id": "ops", "content": { "kind": "group", "titleId": "ops-title", "layout": "row" }, "tone": "positive" },
+    { "id": "ops-title", "parentId": "ops", "content": { "kind": "text", "text": "Operations" } },
+    { "id": "monitoring", "parentId": "ops", "content": { "kind": "icon-label", "icon": "lucide:activity", "label": "Monitoring" }, "tone": "positive" },
+    { "id": "oncall", "parentId": "ops", "content": { "kind": "icon-label", "icon": "lucide:siren", "label": "On-call" }, "tone": "positive" }
   ],
   "start": {
-    "show": [
-      "frontend",
-      "backend"
-    ],
+    "show": ["frontend", "backend"],
     "arrange": "row",
-    "line": "Our product has two halves: the frontend, with the web and mobile apps, and the backend, with an API, a database and a job queue.",
+    "line": "Our product has two halves: the frontend and the backend.",
     "title": "Two halves"
   },
   "scenes": [
     {
-      "title": "How they fit",
+      "title": "The two halves",
       "steps": [
         {
-          "verb": "reshape",
-          "group": [
-            "frontend",
-            "backend"
-          ],
-          "into": "column",
-          "line": "Stacked up, the frontend sits on top of the backend and calls it. Each box moves with everything in it.",
-          "title": "Stacked"
+          "verb": "grow",
+          "group": ["web", "mobile"],
+          "lines": ["The frontend is the web app our customers use every day,", "and the mobile app they take with them."],
+          "titles": ["Web app", "Mobile app"]
+        },
+        {
+          "verb": "grow",
+          "group": ["api", "db"],
+          "lines": ["The backend is one API that serves both,", "with the database behind it."],
+          "titles": ["API", "Database"]
+        },
+        {
+          "verb": "connect",
+          "links": ["web-calls-api", "mobile-calls-api"],
+          "line": "Both apps talk to the backend only through that API.",
+          "title": "Calls"
         }
       ]
     },
@@ -182,13 +52,25 @@
       "title": "Keeping it running",
       "steps": [
         {
-          "verb": "travel",
-          "to": "right",
-          "enter": [
-            "ops"
-          ],
-          "line": "Next door, operations keeps both halves running: monitoring and on-call.",
-          "title": "Operations"
+          "verb": "reshape",
+          "group": ["frontend", "backend"],
+          "into": "row",
+          "area": "top",
+          "line": "Two halves are not the whole picture.",
+          "title": "Making room"
+        },
+        {
+          "verb": "grow",
+          "group": ["ops"],
+          "area": "bottom",
+          "lines": ["Operations keeps both of them running."],
+          "titles": ["Operations"]
+        },
+        {
+          "verb": "grow",
+          "group": ["monitoring", "oncall"],
+          "lines": ["Monitoring watches every request,", "and on-call answers when something breaks."],
+          "titles": ["Monitoring", "On-call"]
         }
       ]
     }

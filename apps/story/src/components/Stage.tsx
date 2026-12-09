@@ -9,12 +9,15 @@ import {
   nestingDepths,
   placeElement,
   resolveWorldStates,
+  iconShapeOf,
+  textAlignOf,
   cameraView,
   stateAt,
   type Element,
   type ElementState,
   type Project,
   type StoryMenu,
+  type TextAlign,
   type TransitionEase,
 } from '@visual-flow/story-core';
 import { CustomIconsProvider } from './IconGlyph';
@@ -97,6 +100,7 @@ export function Stage({
           // A card that is a row of a list sits flat on the list's paper.
           const listRow = parent?.content.kind === 'list';
           const textStyle = element.content.kind === 'text' ? element.content.style : undefined;
+          const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
           const inRail = !rearrange || (box.width <= 280 && box.height <= 320);
@@ -162,7 +166,7 @@ export function Stage({
                   kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' || textStyle === 'body'
                     ? 'stretch'
                     : textStyle === 'title'
-                      ? 'flex-start'
+                      ? FLEX_ALIGN[textAlign ?? 'left']
                       : 'center',
                 justifyContent: kind === 'lane' || textStyle === 'body' ? 'flex-start' : 'center',
                 gap: 28,
@@ -190,6 +194,8 @@ export function Stage({
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
                 {...(box.value != null ? { value: box.value } : {})}
+                {...(textAlign ? { align: textAlign } : {})}
+                {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
             </article>
@@ -240,6 +246,8 @@ function listMarker(project: Project, list: Element, row: Element): string | und
   const rows = project.story.elements.filter((item) => item.parentId === list.id && item.id !== titleId);
   return `${rows.indexOf(row) + 1}.`;
 }
+
+const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { left: 'flex-start', center: 'center', right: 'flex-end' };
 
 /** z-index step per nesting level, above any kind rank and the selection lift, so a child sits on its parent. */
 const NEST_LAYER = 200000;

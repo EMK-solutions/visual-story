@@ -185,7 +185,7 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
     withChildren(draft.elements, detachPlaced(draft.elements, options.states), draft.held),
     draft.values,
   );
-  const states = retracting(draft, withLinks(draft.elements, placed));
+  const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
   let snapshots = parked(draft, states, options.park ?? {});
   const via = draft.current && options.via ? viaSnapshot(draft, options.via, snapshots.length + 1) : null;
@@ -318,7 +318,12 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
  * Connectors whose ends both show are drawn; one that is new draws on from its start.
  * An end may be a nested element: it shows when its world box does.
  */
-function withLinks(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+function withLinks(
+  elements: readonly Element[],
+  states: Record<string, ElementState>,
+  held: ReadonlySet<string>,
+  camera: Camera,
+): Record<string, ElementState> {
   const next: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(states)) {
     if (elements.find((item) => item.id === id)?.content.kind !== 'connector') next[id] = box;
@@ -326,12 +331,22 @@ function withLinks(elements: readonly Element[], states: Record<string, ElementS
   const world = resolveWorldStates(elements, next);
   for (const element of elements) {
     const content = element.content;
-    if (content.kind !== 'connector') continue;
-    if ((world[content.fromId]?.opacity ?? 0) > VISIBLE && (world[content.toId]?.opacity ?? 0) > VISIBLE) {
-      next[element.id] = LINK_DRAWN;
-    }
+    if (content.kind !== 'connector' || held.has(element.id)) continue;
+    const from = world[content.fromId];
+    const to = world[content.toId];
+    if (!from || !to || from.opacity <= VISIBLE || to.opacity <= VISIBLE) continue;
+    // Design rule: a still never shows a line that leads off screen.
+    if (inWindow(from, camera) !== inWindow(to, camera)) continue;
+    next[element.id] = LINK_DRAWN;
   }
   return next;
+}
+
+/** An end counts as on screen when its centre is inside the camera window. */
+function inWindow(box: ElementState, camera: Camera): boolean {
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  return x >= camera.x && x <= camera.x + camera.width && y >= camera.y && y <= camera.y + camera.height;
 }
 
 /** A line drawn on the current still whose end is now hidden retracts instead of fading. */
@@ -387,6 +402,8 @@ function viaSnapshot(
     states: withLinks(
       draft.elements,
       withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held), draft.values),
+      draft.held,
+      via.camera,
     ),
     camera: via.camera,
   };

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CardVariant, Element, ElementFit, ListMarker, ToneRole } from '../types';
+import type { CardVariant, Element, ElementFit, IconShape, ListMarker, TextAlign, ToneRole } from '../types';
 
 /**
  * Script shorthands for composites: a card or a list with its parts written
@@ -36,10 +36,14 @@ export interface InlineCardContent {
   status?: CardStatus;
   /** A small tag at the card's right end. A string is its text, in the `warning` tone. */
   flag?: string | InlineFlag;
+  /** Title and body alignment. Omitted: `center` for `icon-top`, else `left`. */
+  align?: TextAlign;
+  /** The icon's backdrop. Omitted: `circle`. */
+  iconShape?: IconShape;
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
-export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant'>;
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align'>;
 
 export interface InlineListContent {
   kind: 'list';
@@ -68,6 +72,7 @@ export type ScriptElement = Element | InlineCardElement | InlineListElement;
 
 const tone = z.enum(['primary', 'accent', 'neutral', 'surface', 'ink', 'positive', 'warning', 'negative']);
 export const cardVariant = z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only']);
+const iconShape = z.enum(['circle', 'rounded', 'square', 'outline', 'plain']);
 const status = z.enum(['done', 'in-progress', 'todo', 'blocked']);
 const flag = z.union([z.string().min(1), z.object({ text: z.string().min(1), icon: z.string().min(1).optional(), tone: tone.optional() })]);
 
@@ -79,11 +84,19 @@ export const inlineCardContent = z.object({
   variant: cardVariant.optional(),
   status: status.optional(),
   flag: flag.optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  iconShape: iconShape.optional(),
 });
 
 const listItem = z.union([
   z.string().min(1),
-  z.object({ icon: z.string().min(1).optional(), title: z.string().min(1), status: status.optional(), flag: flag.optional() }),
+  z.object({
+    icon: z.string().min(1).optional(),
+    title: z.string().min(1),
+    status: status.optional(),
+    flag: flag.optional(),
+    iconShape: iconShape.optional(),
+  }),
 ]);
 
 export const inlineListContent = z.object({
@@ -150,6 +163,8 @@ export function cardElements(card: InlineCardElement): Element[] {
       titleId,
       ...(bodyId ? { bodyId } : {}),
       ...(flagId ? { flagId } : {}),
+      ...(content.align ? { align: content.align } : {}),
+      ...(content.iconShape ? { iconShape: content.iconShape } : {}),
     },
     ...(cardTone ? { tone: cardTone } : {}),
     ...(card.fit ? { fit: card.fit } : {}),

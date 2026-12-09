@@ -1,0 +1,35 @@
+{
+  "id": "card-styles",
+  "title": "Card styles",
+  "intent": "Show icon-top cards with centred text and each icon shape, then a card that overrides the alignment",
+  "elements": [
+    { "id": "circle", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:target", "title": "Circle", "body": "The default backdrop." }, "tone": "primary" },
+    { "id": "rounded", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:rocket", "title": "Rounded", "body": "A square with soft corners.", "iconShape": "rounded" }, "tone": "accent" },
+    { "id": "square", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:layers", "title": "Square", "body": "Sharp corners.", "iconShape": "square" }, "tone": "neutral" },
+    { "id": "outline", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:shield-check", "title": "Outline", "body": "A ring, no fill.", "iconShape": "outline" }, "tone": "positive" },
+    { "id": "plain", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:lightbulb", "title": "Plain", "body": "The glyph alone.", "iconShape": "plain" }, "tone": "warning" },
+    { "id": "left", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:file-text", "title": "Left aligned", "body": "Set with align.", "align": "left", "iconShape": "rounded" }, "tone": "primary" },
+    { "id": "row-card", "content": { "kind": "card", "icon": "lucide:package", "title": "Rounded, one row", "iconShape": "rounded" }, "tone": "accent" }
+  ],
+  "start": {
+    "show": ["circle", "rounded", "square", "outline", "plain"],
+    "arrange": "row",
+    "line": "Icon-top cards centre their title and body under the icon, and the icon can sit on five backdrops.",
+    "title": "Icon shapes"
+  },
+  "scenes": [
+    {
+      "title": "Overrides",
+      "steps": [
+        {
+          "verb": "travel",
+          "to": "right",
+          "enter": ["left", "row-card"],
+          "arrange": "row",
+          "line": "A card can set its own alignment, and any card can pick its icon shape.",
+          "title": "Overrides"
+        }
+      ]
+    }
+  ]
+}

@@ -24,9 +24,11 @@ const elementState = box.extend({
 });
 
 const point = z.object({ x: finite, y: finite });
+const textAlign = z.enum(['left', 'center', 'right']);
+const iconShape = z.enum(['circle', 'rounded', 'square', 'outline', 'plain']);
 
 const slotContent = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('icon'), icon: id }),
+  z.object({ kind: z.literal('icon'), icon: id, shape: iconShape.optional() }),
   z.object({
     kind: z.literal('shape'),
     shape: z.enum(['rect', 'rounded', 'circle', 'pill', 'line']),
@@ -39,6 +41,7 @@ const slotContent = z.discriminatedUnion('kind', [
     text: z.string(),
     tone: z.enum(['dark', 'light']).optional(),
     style: z.enum(['title', 'body']).optional(),
+    align: textAlign.optional(),
   }),
   z.object({ kind: z.literal('copy'), title: z.string(), body: z.string() }),
   z.object({ kind: z.literal('plate') }),
@@ -61,6 +64,8 @@ const slotContent = z.discriminatedUnion('kind', [
     titleId: id.optional(),
     bodyId: id.optional(),
     flagId: id.optional(),
+    align: textAlign.optional(),
+    iconShape: iconShape.optional(),
   }),
   z.object({
     kind: z.literal('stat'),

@@ -18,6 +18,8 @@ export type {
   ListMarker,
   GroupLayout,
   TextStyle,
+  TextAlign,
+  IconShape,
   LayoutAlign,
   LayoutChild,
   LayoutTrack,
@@ -123,13 +125,15 @@ export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
-export { childLayout, compositeLayout, naturalSize, partId } from './verbs/children';
+export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf } from './verbs/children';
 export type { CompositeLayout } from './verbs/children';
 export { cardElements, expandCards } from './verbs/cards';
 export { listElements, STATUS_LOOK } from './verbs/cards';
 export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';
 export { count } from './verbs/count';
 export type { CountStep } from './verbs/count';
+export { connect } from './verbs/connect';
+export type { ConnectStep } from './verbs/connect';
 export { decompose, recompose } from './verbs/decompose';
 export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
 export type { CommitOptions, Move, StartStoryOptions, Still, StoryDraft } from './verbs/builder';
@@ -158,3 +162,4 @@ export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIco
 export type { ContentKind, ContentOf, KindSpec } from './kinds';
 export { blendNested, childrenOf, isAttached, nestingDepths, parentOrder, resolveWorldStates, toRelative, toWorld } from './nesting';
 export type { NestedMove } from './nesting';
+export { offFrameConnectors } from './lint';

@@ -1,4 +1,4 @@
-import type { SlotContent } from '@visual-flow/story-core';
+import type { IconShape, SlotContent, TextAlign } from '@visual-flow/story-core';
 import { IconGlyph } from './IconGlyph';
 
 export function SlotFace({
@@ -8,6 +8,8 @@ export function SlotFace({
   layout = 'stack',
   value,
   marker,
+  align = 'left',
+  iconShape = 'circle',
 }: {
   content: SlotContent;
   accent: string;
@@ -17,6 +19,10 @@ export function SlotFace({
   value?: number;
   /** The marker before a list row: a bullet or its number. */
   marker?: string;
+  /** How a card's title or body lines up. */
+  align?: TextAlign;
+  /** The backdrop behind an icon. */
+  iconShape?: IconShape;
 }) {
   const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
@@ -78,7 +84,7 @@ export function SlotFace({
           fontSize: 'inherit',
           fontWeight: 700,
           color: ink,
-          textAlign: 'left',
+          textAlign: align,
           lineHeight: 1.15,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
@@ -91,7 +97,7 @@ export function SlotFace({
     );
   }
   if (content.kind === 'text' && content.style === 'body') {
-    return <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: 'left' }}>{content.text}</span>;
+    return <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: align }}>{content.text}</span>;
   }
   if (content.kind === 'text') {
     return (
@@ -120,20 +126,7 @@ export function SlotFace({
     );
   }
   if (content.kind === 'icon') {
-    return (
-      <span
-        style={{
-          width: '100%',
-          height: '100%',
-          borderRadius: '50%',
-          background: accent,
-          display: 'grid',
-          placeItems: 'center',
-        }}
-      >
-        <IconGlyph icon={content.icon} fit />
-      </span>
-    );
+    return <IconFace icon={content.icon} accent={accent} shape={iconShape} />;
   }
   if (content.kind === 'chapter') {
     return (
@@ -214,6 +207,45 @@ function Badge({ accent, icon, size }: { accent: string; icon: string; size: num
       }}
     >
       <IconGlyph icon={icon} />
+    </span>
+  );
+}
+
+/** A glyph with no backdrop fills more of its box: this is its scale over a framed glyph. */
+const PLAIN_SCALE = 1.8;
+const ICON_RADIUS: Record<IconShape, string> = { circle: '50%', rounded: '24%', square: '6%', outline: '50%', plain: '0' };
+
+/**
+ * An icon on its backdrop. Filled shapes put a white glyph on the tone colour;
+ * `outline` and `plain` draw the glyph in the tone colour (a plain glyph fills
+ * more of its box, since no backdrop frames it).
+ */
+function IconFace({ icon, accent, shape }: { icon: string; accent: string; shape: IconShape }) {
+  const filled = shape === 'circle' || shape === 'rounded' || shape === 'square';
+  return (
+    <span
+      style={{
+        width: '100%',
+        height: '100%',
+        borderRadius: ICON_RADIUS[shape],
+        background: filled ? accent : 'transparent',
+        border: shape === 'outline' ? `6px solid ${accent}` : undefined,
+        boxSizing: 'border-box',
+        display: 'grid',
+        placeItems: 'center',
+      }}
+    >
+      <span
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'grid',
+          placeItems: 'center',
+          transform: shape === 'plain' ? `scale(${PLAIN_SCALE})` : undefined,
+        }}
+      >
+        <IconGlyph icon={icon} fit {...(filled ? {} : { color: accent })} />
+      </span>
     </span>
   );
 }

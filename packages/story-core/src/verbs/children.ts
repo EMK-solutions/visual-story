@@ -1,7 +1,7 @@
 import { canHaveChildren, kindSpec, kindTitle } from '../kinds';
 import { measureLayout } from '../layout';
 import { childrenOf, parentOrder, toRelative } from '../nesting';
-import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout } from '../types';
+import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, IconShape, TextAlign } from '../types';
 import type { Size } from './arrange';
 
 /** Room around a group's children and between them, in design pixels at natural size. */
@@ -283,4 +283,27 @@ export function elementTitle(elements: readonly Element[], element: Element): st
   const titleId = partId(elements, element, 'title');
   const title = titleId ? elements.find((item) => item.id === titleId) : undefined;
   return title ? kindTitle(title.content) : '';
+}
+
+function cardOf(elements: readonly Element[], element: Element): Element | undefined {
+  const parent = element.parentId ? elements.find((item) => item.id === element.parentId) : undefined;
+  return parent?.content.kind === 'card' ? parent : undefined;
+}
+
+/**
+ * How a `title` or `body` text lines up: its own `align`, else its card's, else
+ * `center` under an `icon-top` card's icon and `left` everywhere else.
+ */
+export function textAlignOf(elements: readonly Element[], element: Element): TextAlign {
+  if (element.content.kind === 'text' && element.content.align) return element.content.align;
+  const card = cardOf(elements, element);
+  if (card?.content.kind !== 'card') return 'left';
+  return card.content.align ?? (card.content.variant === 'icon-top' ? 'center' : 'left');
+}
+
+/** An icon's backdrop: its own `shape`, else its card's `iconShape`, else `circle`. */
+export function iconShapeOf(elements: readonly Element[], element: Element): IconShape {
+  if (element.content.kind === 'icon' && element.content.shape) return element.content.shape;
+  const card = cardOf(elements, element);
+  return (card?.content.kind === 'card' ? card.content.iconShape : undefined) ?? 'circle';
 }

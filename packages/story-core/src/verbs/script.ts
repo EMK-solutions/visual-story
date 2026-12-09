@@ -3,6 +3,7 @@ import { elementSchema, projectSchema } from '../validate';
 import type { Element, Project, ProjectAssets, Theme } from '../types';
 import { liftNested, openScene, startStory, finishStory, type StoryDraft } from './builder';
 import { expandCards, inlineCardContent, inlineListContent, type ScriptElement } from './cards';
+import { connect, type ConnectStep } from './connect';
 import { count, type CountStep } from './count';
 import { decompose, recompose, type DecomposeStep, type RecomposeStep } from './decompose';
 import { explain, type ExplainStep } from './explain';
@@ -38,7 +39,8 @@ export type VerbStep =
   | ({ verb: 'focus' } & FocusStep & StepTrace)
   | ({ verb: 'decompose' } & DecomposeStep & StepTrace)
   | ({ verb: 'recompose' } & RecomposeStep & StepTrace)
-  | ({ verb: 'count' } & CountStep & StepTrace);
+  | ({ verb: 'count' } & CountStep & StepTrace)
+  | ({ verb: 'connect' } & ConnectStep & StepTrace);
 
 export interface ScriptScene {
   title: string;
@@ -103,6 +105,7 @@ const reshapeStep = z.object({
   group: ids,
   into: z.enum(['row', 'column', 'grid', 'cycle']),
   around: id.optional(),
+  area: area.optional(),
   line,
   title: z.string().optional(),
   seconds: seconds.optional(),
@@ -211,6 +214,16 @@ const countStep = z.object({
   ease: ease.optional(),
 });
 
+const connectStep = z.object({
+  verb: z.literal('connect'),
+  why,
+  links: ids,
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
 const inlineListElement = z.object({
   id,
   content: inlineListContent,
@@ -246,7 +259,7 @@ export const storyScriptSchema = z.object({
       z.object({
         title: z.string().min(1),
         steps: z.array(
-          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, recomposeStep, countStep]),
+          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, recomposeStep, countStep, connectStep]),
         ),
       }),
     )
@@ -338,6 +351,7 @@ function actedOn(step: VerbStep): string[] {
     case 'decompose':
     case 'recompose':
     case 'count':
+    case 'connect':
       return [];
   }
 }
@@ -364,6 +378,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return recompose(draft, step);
     case 'count':
       return count(draft, step);
+    case 'connect':
+      return connect(draft, step);
   }
 }
 
@@ -377,7 +393,7 @@ export function compileScript(value: unknown): Project {
   let draft = startStory({
     id: script.id,
     elements,
-    revealLater: revealedByGrow(script, elements),
+    revealLater: [...revealedByGrow(script, elements), ...drawnByConnect(script)],
     ...(script.title ? { title: script.title } : {}),
     ...(script.theme ? { theme: script.theme } : {}),
     ...(script.assets ? { assets: script.assets } : {}),
@@ -401,6 +417,11 @@ function revealedByGrow(script: StoryScript, elements: readonly Element[]): stri
   return script.scenes.flatMap((scene) =>
     scene.steps.flatMap((step) => (step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : [])),
   );
+}
+
+/** Connectors a `connect` step draws wait for that step. */
+function drawnByConnect(script: StoryScript): string[] {
+  return script.scenes.flatMap((scene) => scene.steps.flatMap((step) => (step.verb === 'connect' ? step.links : [])));
 }
 
 function located(run: () => StoryDraft, where: string): StoryDraft {

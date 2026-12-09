@@ -48,7 +48,12 @@ export type ShapeKind = 'rect' | 'rounded' | 'circle' | 'pill' | 'line';
  * built-in glyph.
  */
 export type SlotContent =
-  | { kind: 'icon'; icon: string }
+  | {
+      kind: 'icon';
+      icon: string;
+      /** The backdrop behind the glyph. Omitted: its card's `iconShape`, else `circle`. */
+      shape?: IconShape;
+    }
   | { kind: 'shape'; shape: ShapeKind; label?: string }
   | { kind: 'icon-label'; icon: string; label: string }
   | { kind: 'detail'; icon: string; title: string; body: string }
@@ -61,6 +66,8 @@ export type SlotContent =
        * its box (a card's title). `body`: left-aligned running text at a fixed size.
        */
       style?: TextStyle;
+      /** Alignment of a `title` or `body` text. Omitted: its card's `align`, else by the card's variant. */
+      align?: TextAlign;
     }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
@@ -102,6 +109,10 @@ export type SlotContent =
       bodyId?: string;
       /** A small tag at the card's right end (a `chip` child), e.g. a warning flag. */
       flagId?: string;
+      /** Alignment of the title and body. Omitted: `center` for `icon-top`, else `left`. */
+      align?: TextAlign;
+      /** The icon's backdrop. Omitted: `circle`. */
+      iconShape?: IconShape;
     }
   | {
       /**
@@ -131,6 +142,14 @@ export type ConnectorRoute = 'straight' | 'elbow';
 export type ListMarker = 'bullet' | 'number' | 'none';
 
 export type TextStyle = 'title' | 'body';
+export type TextAlign = 'left' | 'center' | 'right';
+/**
+ * The backdrop behind an icon: `circle` (filled disc), `rounded` (filled square
+ * with rounded corners), `square` (filled, sharp corners), `outline` (a ring in
+ * the tone colour, glyph in the tone colour) or `plain` (the glyph alone, in the
+ * tone colour).
+ */
+export type IconShape = 'circle' | 'rounded' | 'square' | 'outline' | 'plain';
 
 /** How a card arranges its parts. */
 export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only';
