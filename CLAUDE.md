@@ -14,6 +14,6 @@
 
 ## Claude-specific
 
-- Skills in `.claude/skills/`: `feature-docs` (update module docs + status), `run-app` (start web/story and open the right URLs).
+- Skills in `.claude/skills/`: `feature-docs` (update module docs + status), `run-app` (start web/story and open the right URLs), `ship-to-dev` (user-invoked only: branch → commits → PR into dev → CI → squash-merge → delete branch → sync dev).
 - Use `/compact` at logical breakpoints and `/clear` between unrelated tasks.
 - Keep subagent tasks focused; for "where is X" questions, check the Feature map in AGENTS.md before searching.
