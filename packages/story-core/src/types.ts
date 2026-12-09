@@ -298,6 +298,16 @@ export interface TransitionVia {
   durationSeconds: number;
 }
 
+/**
+ * When one element moves inside a move, as fractions of it (0..1). Outside the
+ * window the element waits at its start or end. Used for stagger and ordering,
+ * e.g. lines retract first and draw last.
+ */
+export interface TimingWindow {
+  start: number;
+  end: number;
+}
+
 /** Move shared elements from one snapshot to another, including across a scene boundary. */
 export interface Transition {
   id: string;
@@ -317,6 +327,11 @@ export interface Transition {
    * Playback crosses each one and does not hold it. The beat list does not show it.
    */
   via?: TransitionVia[];
+  /**
+   * Per-element windows inside the move (the last leg when `via` exists).
+   * Elements not listed use the whole move.
+   */
+  timing?: Record<string, TimingWindow>;
 }
 
 export interface Story {
@@ -393,6 +408,7 @@ export interface TransitionSegment {
   durationSeconds: number;
   ease: TransitionEase;
   path: TransitionPath;
+  timing?: Record<string, TimingWindow>;
 }
 
 export type TimelineSegment = HoldSegment | TransitionSegment;

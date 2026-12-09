@@ -22,6 +22,12 @@ On `settle` and `arrive`, when the slot also changes size, the size eases slight
 
 `path` is `straight` unless the move is a long relocation. `arc` bends that travel and meets the authored box at both ends. A zoom in place stays straight.
 
+## Timing windows
+
+One move has one clock and one curve, but an element can use only part of it. `Transition.timing` maps an element id to a `{ start, end }` window, as fractions of the move (of the last leg when the move has `via` stills). Before `start` the element waits on its first box; after `end` it rests on its last box; inside, the move's curve runs over the window. A move played backward reuses the windows on the stored progress, so a line that draws last going forward retracts first going back. Elements without a window use the whole move.
+
+Motion verbs fill the windows for stagger and order (see [Motion verbs](./motion-verbs.md#timing-inside-a-move)). `validateProject` checks `0 ≤ start < end ≤ 1` and that each id is an element.
+
 ## Demo stories
 
 | Story | Entrance | Later moves |
@@ -73,4 +79,5 @@ Topics ends on the three large cards. Topic details starts on an interim column 
 ## Out of scope
 
 - Overshoot and bounce.
+- A different curve per element inside one move (windows only shift and stretch the shared curve).
 - A second animation clock in the browser. Export seeks the same function.

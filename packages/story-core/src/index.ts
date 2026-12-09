@@ -39,13 +39,14 @@ export type {
   TransitionPath,
   TransitionSegment,
   TransitionVia,
+  TimingWindow,
   Camera,
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
 export { compileSequence } from './sequence';
 export type { SequenceBox, SequenceRecipe, SequenceSlot } from './sequence';
-export { cssTransform, easeProgress, interpolateElementState, placeElement, transformFromRestingBox } from './interpolate';
+export { cssTransform, easeProgress, interpolateElementState, placeElement, transformFromRestingBox, windowProgress } from './interpolate';
 export type { PlacedBox } from './interpolate';
 export { measureLayout } from './layout';
 export type { MotionSample } from './interpolate';
@@ -111,22 +112,27 @@ export {
   zoomViewStory,
 } from './fixtures/camera-path';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
-export { FLOW_PERIOD_SECONDS, boxCenter, connectorPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
+export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 
 export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
-export { commitStill, currentCamera, finishStory, openScene, returnTo, startStory } from './verbs/builder';
+export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, openScene, returnTo, startStory } from './verbs/builder';
 export type { CommitOptions, Move, StartStoryOptions, Still, StoryDraft } from './verbs/builder';
-export type { Area, Entrance } from './verbs/common';
+export { entryBox, exitBox, staggerWindows } from './verbs/common';
+export type { Area, Enter, EnterStyle, Entrance, Exit, ExitStyle, MotionContext, Origin } from './verbs/common';
 export { start } from './verbs/start';
 export type { StartStep } from './verbs/start';
 export { grow } from './verbs/grow';
 export type { GrowStep } from './verbs/grow';
 export { reshape } from './verbs/reshape';
 export type { ReshapeStep } from './verbs/reshape';
-export { drill, drillWindow } from './verbs/drill';
-export type { DrillStep } from './verbs/drill';
+export { drill, drillWindow, zoom, zoomWindow } from './verbs/zoom';
+export type { DrillStep, ZoomStep } from './verbs/zoom';
+export { explain, linkId } from './verbs/explain';
+export type { ExplainLayout, ExplainStep, MainPlace } from './verbs/explain';
+export { focus, roleBox } from './verbs/focus';
+export type { FocusRole, FocusStep } from './verbs/focus';
 export { nextRegion, travel } from './verbs/travel';
 export type { Direction, TravelStep } from './verbs/travel';
 export { ScriptError, agentScriptJsonSchema, agentScriptSchema, applyVerb, compileScript, parseScript, storyScriptSchema } from './verbs/script';

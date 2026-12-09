@@ -130,6 +130,14 @@ const transition = z.object({
   ease: ease.optional(),
   path: z.enum(['straight', 'arc']).optional(),
   via: z.array(z.object({ snapshotId: id, durationSeconds: nonNegative })).optional(),
+  timing: z
+    .record(
+      z.string(),
+      z
+        .object({ start: z.number().min(0).max(1), end: z.number().min(0).max(1) })
+        .refine((window) => window.start < window.end, { message: 'timing start must be before end' }),
+    )
+    .optional(),
 });
 
 const story = z.object({
@@ -236,6 +244,9 @@ function referenceIssues(project: Project): string[] {
     const stops = [move.fromSnapshotId, ...(move.via ?? []).map((via) => via.snapshotId), move.toSnapshotId];
     for (const stop of stops) {
       if (!snapshotIds.has(stop)) issues.push(`transition "${move.id}": unknown snapshot "${stop}"`);
+    }
+    for (const elementId of Object.keys(move.timing ?? {})) {
+      if (!elementIds.has(elementId)) issues.push(`transition "${move.id}": timing for unknown element "${elementId}"`);
     }
   }
   return issues;

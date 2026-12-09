@@ -10,7 +10,7 @@ import {
   zoomViewStory,
 } from '../fixtures/camera-path';
 import { rowGrowthStory } from '../fixtures/sequence-demos';
-import { FLOW_PERIOD_SECONDS, boxCenter, connectorPoints, flowPhase, strokePaint } from '../stroke';
+import { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, flowPhase, strokePaint } from '../stroke';
 import { projectDuration, resolveTimeline, stateAt } from '../timeline';
 import { DEMO_FRAME, SCHEMA_VERSION, type ElementState, type Project, type TimelineSegment } from '../types';
 
@@ -85,7 +85,7 @@ describe('strokes', () => {
     expect(mid.flowPhase).toBeUndefined();
   });
 
-  it('follows the centers of the cards a connector joins, including while those cards move', () => {
+  it('follows the edges of the cards a connector joins, including while those cards move', () => {
     const project = movingLink();
     const mid = stateAt(project, midTime(project));
     const from = mid.elements.find((item) => item.elementId === 'from-card');
@@ -95,7 +95,24 @@ describe('strokes', () => {
     if (!from || !to) throw new Error('missing cards');
     expect(from.x).toBeGreaterThan(start.x);
     expect(from.x).toBeLessThan(end.x);
-    expect(connectorPoints(mid.elements, 'from-card', 'to-card')).toEqual([boxCenter(from), boxCenter(to)]);
+    expect(connectorPoints(mid.elements, 'from-card', 'to-card')).toEqual([
+      boxEdgePoint(from, boxCenter(to)),
+      boxEdgePoint(to, boxCenter(from)),
+    ]);
+  });
+
+  it('anchors a connector on the facing edges of two boxes side by side', () => {
+    const left = { elementId: 'a', x: 0, y: 0, width: 100, height: 50, opacity: 1 };
+    const right = { elementId: 'b', x: 300, y: 0, width: 100, height: 50, opacity: 1 };
+    expect(connectorPoints([left, right], 'a', 'b')).toEqual([
+      { x: 100, y: 25 },
+      { x: 300, y: 25 },
+    ]);
+  });
+
+  it('keeps the centres when the boxes overlap', () => {
+    const box = { x: 0, y: 0, width: 100, height: 100, opacity: 1 };
+    expect(boxEdgePoint(box, { x: 60, y: 50 })).toEqual({ x: 50, y: 50 });
   });
 
   it('runs a connector current with the playhead and seeks it backward', () => {

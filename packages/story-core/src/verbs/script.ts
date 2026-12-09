@@ -2,11 +2,13 @@ import { z } from 'zod';
 import { elementSchema, projectSchema } from '../validate';
 import type { Element, Project, ProjectAssets, Theme } from '../types';
 import { openScene, startStory, finishStory, type StoryDraft } from './builder';
-import { drill, type DrillStep } from './drill';
+import { explain, type ExplainStep } from './explain';
+import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
 import { reshape, type ReshapeStep } from './reshape';
 import { start, type StartStep } from './start';
 import { travel, type TravelStep } from './travel';
+import { drill, zoom, type ZoomStep } from './zoom';
 
 /**
  * A story script is what an authoring agent writes: elements, an opening still,
@@ -25,8 +27,12 @@ export interface StepTrace {
 export type VerbStep =
   | ({ verb: 'grow' } & GrowStep & StepTrace)
   | ({ verb: 'reshape' } & ReshapeStep & StepTrace)
-  | ({ verb: 'drill' } & DrillStep & StepTrace)
-  | ({ verb: 'travel' } & TravelStep & StepTrace);
+  | ({ verb: 'zoom' } & ZoomStep & StepTrace)
+  /** Legacy name of `zoom`. */
+  | ({ verb: 'drill' } & ZoomStep & StepTrace)
+  | ({ verb: 'travel' } & TravelStep & StepTrace)
+  | ({ verb: 'explain' } & ExplainStep & StepTrace)
+  | ({ verb: 'focus' } & FocusStep & StepTrace);
 
 export interface ScriptScene {
   title: string;
@@ -55,6 +61,19 @@ const flat = z.enum(['row', 'column', 'grid']);
 const ease = z.enum(['linear', 'arrive', 'settle', 'depart']);
 const entrance = z.enum(['fade', 'rise']);
 const why = z.string().max(500).optional();
+/** `place`, a side of the view (`left` `right` `top` `bottom`), `center`, or the id of an element on screen. */
+const origin = z.string().min(1);
+const enterFields = {
+  enterFrom: origin.optional(),
+  enterStyle: z.enum(['fade', 'rise', 'pop', 'slide']).optional(),
+  /** Legacy name of `enterStyle`. */
+  entrance: entrance.optional(),
+};
+const exitFields = {
+  exitTo: origin.optional(),
+  exitStyle: z.enum(['fade', 'shrink', 'slide', 'scatter']).optional(),
+};
+const direction = z.enum(['right', 'left', 'below', 'above']);
 
 const growStep = z.object({
   verb: z.literal('grow'),
@@ -65,7 +84,8 @@ const growStep = z.object({
   arrange: flat.optional(),
   area: area.optional(),
   size: size.optional(),
-  entrance: entrance.optional(),
+  from: id.optional(),
+  ...enterFields,
   seconds: seconds.optional(),
   ease: ease.optional(),
 });
@@ -83,29 +103,67 @@ const reshapeStep = z.object({
   path: z.enum(['straight', 'arc']).optional(),
 });
 
-const drillStep = z.object({
-  verb: z.literal('drill'),
+const zoomFields = {
   why,
   into: id,
   reveal: ids.optional(),
   arrange: flat.optional(),
   size: size.optional(),
+  ...enterFields,
   line,
   title: z.string().optional(),
   seconds: seconds.optional(),
   return: z.object({ line, seconds: seconds.optional() }).optional(),
+};
+const zoomStep = z.object({ verb: z.literal('zoom'), ...zoomFields });
+const drillStep = z.object({ verb: z.literal('drill'), ...zoomFields });
+
+const explainStep = z.object({
+  verb: z.literal('explain'),
+  why,
+  main: id,
+  children: ids,
+  layout: z.enum(['around', 'right', 'left', 'below', 'above', 'sides', 'ends']),
+  mainAt: z.enum(['center', 'left', 'right', 'top', 'bottom']).optional(),
+  lines: z.array(line).min(1).optional(),
+  line: line.optional(),
+  together: z.boolean().optional(),
+  connect: z.boolean().optional(),
+  titles: z.array(z.string().min(1)).optional(),
+  title: z.string().optional(),
+  size: size.optional(),
+  ...enterFields,
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
+const focusStep = z.object({
+  verb: z.literal('focus'),
+  why,
+  on: id,
+  as: z.enum(['header', 'rail', 'center']).optional(),
+  mode: z.enum(['zoom', 'travel']).optional(),
+  to: direction.optional(),
+  keep: ids.optional(),
+  ...exitFields,
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
 });
 
 const travelStep = z.object({
   verb: z.literal('travel'),
   why,
-  to: z.enum(['right', 'left', 'below', 'above']),
+  to: direction,
   enter: ids.optional(),
   arrange: flat.optional(),
   area: area.optional(),
   size: size.optional(),
   keep: ids.optional(),
-  entrance: entrance.optional(),
+  drop: ids.optional(),
+  ...enterFields,
+  ...exitFields,
   line,
   title: z.string().optional(),
   seconds: seconds.optional(),
@@ -131,7 +189,7 @@ export const storyScriptSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [growStep, reshapeStep, drillStep, travelStep])),
+        steps: z.array(z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep])),
       }),
     )
     .min(1),
@@ -191,10 +249,16 @@ export function applyVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return grow(draft, step);
     case 'reshape':
       return reshape(draft, step);
+    case 'zoom':
+      return zoom(draft, step);
     case 'drill':
       return drill(draft, step);
     case 'travel':
       return travel(draft, step);
+    case 'explain':
+      return explain(draft, step);
+    case 'focus':
+      return focus(draft, step);
   }
 }
 

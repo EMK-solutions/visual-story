@@ -1,6 +1,22 @@
 import { arrangeInside, type Arrangement, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
-import { assertDistinct, assertZoom, canShrink, entryBoxes, fitCamera, groupSizes, stageIn, stillTitle, type Area, type Entrance } from './common';
+import {
+  assertDistinct,
+  assertOrigin,
+  assertZoom,
+  canShrink,
+  entryBoxes,
+  exitStates,
+  fitCamera,
+  groupSizes,
+  resolveEnter,
+  resolveExit,
+  stageIn,
+  stillTitle,
+  type Area,
+  type EnterFields,
+  type ExitFields,
+} from './common';
 import type { Camera, ElementState, TransitionEase } from '../types';
 
 export type Direction = 'right' | 'left' | 'below' | 'above';
@@ -9,7 +25,7 @@ export type Direction = 'right' | 'left' | 'below' | 'above';
  * The camera moves to empty canvas next to the current view, and a new group
  * enters there. Everything already placed stays where it is.
  */
-export interface TravelStep {
+export interface TravelStep extends EnterFields, ExitFields {
   to: Direction;
   enter?: string[];
   /** Omitted means `row`. */
@@ -18,8 +34,8 @@ export interface TravelStep {
   size?: Size;
   /** Elements that must stay in view; the window widens to hold them. */
   keep?: string[];
-  /** Omitted means `rise`. */
-  entrance?: Entrance;
+  /** Elements left behind that leave the canvas with `exitTo` / `exitStyle` (default: fade). */
+  drop?: string[];
   line: string;
   title?: string;
   seconds?: number;
@@ -46,13 +62,22 @@ export function travel(draft: StoryDraft, step: TravelStep): StoryDraft {
   const kept = (step.keep ?? []).map((id) => keptBox(draft, id));
   const camera = fitCamera(region, [...Object.values(placed), ...kept], draft.frame, 'travel');
   assertZoom(still.camera, camera, 'travel');
-  const states = { ...still.states, ...placed };
+  const entering = resolveEnter(step, { from: 'place', style: 'rise' });
+  assertOrigin(still.states, entering.from, 'travel');
+  const drop = step.drop ?? [];
+  for (const id of drop) {
+    requireElement(draft, id);
+    if (!isVisible(still, id)) throw new Error(`"travel": "${id}" in "drop" is not on screen`);
+  }
+  const context = { camera: still.camera, boxOf: (id: string) => still.states[id] };
+  const dropped = exitStates(drop, still.states, resolveExit(step, { to: 'place', style: 'fade' }), context);
+  const states = { ...still.states, ...placed, ...dropped };
   return commitStill(draft, {
     title: stillTitle(draft, enter, draft.title, step.title),
     line: step.line,
     states,
     camera,
-    park: entryBoxes(enter, states, step.entrance ?? 'rise'),
+    park: entryBoxes(enter, states, entering, { camera, boxOf: (id) => still.states[id] }),
     move: { seconds: step.seconds ?? 1.6, ease: step.ease ?? 'settle', path: 'straight' },
   });
 }

@@ -1,0 +1,76 @@
+{
+  "id": "focus-child",
+  "title": "Platform pillars",
+  "intent": "A platform has three pillars; move on to the payments pillar and explain its parts, then move on to fraud",
+  "elements": [
+    { "id": "platform", "content": { "kind": "icon-label", "icon": "lucide:layers", "label": "Platform" }, "tone": "primary" },
+    { "id": "payments", "content": { "kind": "icon-label", "icon": "lucide:credit-card", "label": "Payments" }, "tone": "accent" },
+    { "id": "search", "content": { "kind": "icon-label", "icon": "lucide:search", "label": "Search" }, "tone": "accent" },
+    { "id": "mobile", "content": { "kind": "icon-label", "icon": "lucide:smartphone", "label": "Mobile" }, "tone": "accent" },
+    { "id": "checkout", "content": { "kind": "icon-label", "icon": "lucide:shopping-cart", "label": "Checkout" } },
+    { "id": "refunds", "content": { "kind": "icon-label", "icon": "lucide:undo-2", "label": "Refunds" } },
+    { "id": "fraud", "content": { "kind": "icon-label", "icon": "lucide:shield-alert", "label": "Fraud" }, "tone": "warning" },
+    { "id": "rules", "content": { "kind": "detail", "icon": "lucide:list-checks", "title": "Rules", "body": "Block the obvious cases before a payment is taken." } },
+    { "id": "scoring", "content": { "kind": "detail", "icon": "lucide:gauge", "title": "Risk score", "body": "Every payment scored in under 50 ms." } }
+  ],
+  "start": { "show": ["platform"], "line": "Our platform rests on three pillars." },
+  "scenes": [
+    {
+      "title": "Three pillars",
+      "steps": [
+        {
+          "verb": "explain",
+          "main": "platform",
+          "children": ["payments", "search", "mobile"],
+          "layout": "below",
+          "mainAt": "top",
+          "lines": ["Payments.", "Search.", "And mobile."],
+          "why": "A whole and its parts: the parts emerge from the platform, joined by lines."
+        }
+      ]
+    },
+    {
+      "title": "Payments in depth",
+      "steps": [
+        {
+          "verb": "focus",
+          "on": "payments",
+          "as": "header",
+          "line": "Payments come first this quarter.",
+          "why": "Move on to one pillar: it becomes the header while the rest scatter and the lines retract."
+        },
+        {
+          "verb": "explain",
+          "main": "payments",
+          "children": ["checkout", "refunds", "fraud"],
+          "layout": "below",
+          "lines": ["Checkout.", "Refunds.", "And fraud, the one that costs us most."],
+          "why": "The header's parts fill the free space below it."
+        }
+      ]
+    },
+    {
+      "title": "Fraud",
+      "steps": [
+        {
+          "verb": "focus",
+          "on": "fraud",
+          "as": "rail",
+          "mode": "travel",
+          "line": "Let's look at fraud.",
+          "why": "Next topic in a fresh view: fraud becomes the left rail."
+        },
+        {
+          "verb": "explain",
+          "main": "fraud",
+          "children": ["rules", "scoring"],
+          "layout": "right",
+          "together": true,
+          "connect": false,
+          "line": "Rules stop the obvious cases; a risk score catches the rest.",
+          "why": "Detail cards beside the rail, in one beat."
+        }
+      ]
+    }
+  ]
+}

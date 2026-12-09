@@ -1,6 +1,6 @@
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
-import { interpolateElementState } from './interpolate';
+import { interpolateElementState, windowProgress } from './interpolate';
 import { segmentSeconds } from './speech';
 import { flowPhase } from './stroke';
 import type {
@@ -17,6 +17,7 @@ import type {
   Story,
   Timeline,
   TimelineSegment,
+  TimingWindow,
   Transition,
   TransitionEase,
   TransitionPath,
@@ -116,7 +117,13 @@ export function directedMove(
   story: Story,
   fromSnapshotId: string,
   toSnapshotId: string,
-): { durationSeconds: number; ease: TransitionEase; path: TransitionPath; reverse: boolean } {
+): {
+  durationSeconds: number;
+  ease: TransitionEase;
+  path: TransitionPath;
+  reverse: boolean;
+  timing?: Record<string, TimingWindow>;
+} {
   const forward = story.transitions.find(
     (item) => item.fromSnapshotId === fromSnapshotId && item.toSnapshotId === toSnapshotId,
   );
@@ -170,10 +177,11 @@ export function blendSnapshots(
     const toState = to.states[element.id];
     if (!fromState && !toState) return hiddenFrame(element.id);
     const ends = motion === 'return' ? returnContent(element.content.kind, fromState, toState) : null;
+    const window = move.timing?.[element.id];
     const interpolated = interpolateElementState(
       ends?.from ?? fromState ?? hiddenLike(toState),
       ends?.to ?? toState ?? hiddenLike(fromState),
-      move.reverse ? 1 - clock : clock,
+      windowProgress(move.reverse ? 1 - clock : clock, window),
       { ease: move.ease, path: move.path },
     );
     return sampleElement(element, interpolated, 0);
@@ -280,7 +288,7 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     const interpolated = interpolateElementState(
       fromState ?? hiddenLike(toState),
       toState ?? hiddenLike(fromState),
-      located.progress,
+      windowProgress(located.progress, segment.timing?.[element.id]),
       { ease: segment.ease, path: segment.path },
     );
     return sampleElement(element, interpolated, time);
@@ -347,6 +355,7 @@ function transitionLegs(transition: Transition): Transition[] {
     durationSeconds: durations[index] ?? transition.durationSeconds,
     ease: transition.ease,
     path: transition.path,
+    ...(transition.timing && index === stops.length - 2 ? { timing: transition.timing } : {}),
   }));
 }
 
@@ -364,6 +373,8 @@ function moveSample(transition: Transition, reverse: boolean) {
     ease: transition.ease ?? 'settle',
     path: transition.path ?? 'straight',
     reverse,
+    // The window is on the stored direction's progress, so a reversed move reuses it as is.
+    ...(transition.timing ? { timing: transition.timing } : {}),
   };
 }
 
@@ -377,6 +388,7 @@ function transitionSegment(transition: Transition, startSeconds: number): Transi
     durationSeconds: transition.durationSeconds,
     ease: transition.ease ?? 'settle',
     path: transition.path ?? 'straight',
+    ...(transition.timing ? { timing: transition.timing } : {}),
   };
 }
 

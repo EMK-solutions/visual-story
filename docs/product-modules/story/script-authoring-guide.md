@@ -24,7 +24,7 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Its s
 ## How a story works
 
 - A story is a sequence of **beats**. Each beat holds one picture while one sentence (`line`) is spoken. Between beats the same elements **move**; they do not cut.
-- `start` makes the first beat. Every verb step adds one beat, except `grow` (one beat per member) and `drill` with `return` (two beats).
+- `start` makes the first beat. Every verb step adds one beat, except `grow` and `explain` (one beat per member or child, unless `explain` has `together`) and `zoom` with `return` (two beats).
 - Each verb names what it acts on. Every element a step does not name **stays exactly where it is**.
 - `line` is narration only. It sets how long a beat lasts (about 150 words a minute) and is shown as a caption. It does not change the motion.
 - Optional `why` on a step: one short sentence on why you chose this motion. It does not change the motion.
@@ -40,7 +40,7 @@ Each element has a stable `id` (kebab-case, unique) and a `content`. You may add
 | `shape` | `shape` (`rect`, `rounded`, `circle`, `pill`), optional `label` | A bar, a token, a dot |
 | `text` | `text` | A heading or a statement |
 | `detail` | `icon`, `title`, `body` | A card with a sentence of explanation |
-| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"` | A line between two elements. It is drawn automatically once both ends are on screen. Do not put connectors in any verb |
+| `connector` | `fromId`, `toId`, optional `arrow: "end"`, optional `flow: "forward"` | A line between two elements. It is drawn automatically once both ends are on screen, and retracts when one leaves. Do not put connectors in any verb. `explain` draws its own lines from the main item to each child, so do not declare those |
 
 **Tone roles:** `primary`, `accent`, `positive`, `warning`, `negative`, `neutral`, `ink`, `surface`. Use them for meaning: `positive` for growth or done, `warning` for risk, `negative` for a problem, `accent` for the one thing that matters most.
 
@@ -64,7 +64,7 @@ target, flag, trophy, rocket, lightbulb, sparkles, star, heart, users, user, use
 
 ## Verbs
 
-Every step has `"verb"` and a `line`, except `grow`, which has one `line` per member in `lines`.
+Every step has `"verb"` and a `line`, except `grow` and `explain`, which have one `line` per member or child in `lines` (`explain` with `"together": true` has one `line`).
 
 ### `grow`: members join one at a time
 "List three risks, one by one." Members join a row, column or grid one per beat, and earlier members slide over to keep the shape centred.
@@ -76,7 +76,8 @@ Every step has `"verb"` and a `line`, except `grow`, which has one `line` per me
 | `arrange` | no | `row` (default), `column`, `grid` |
 | `area` | no | `full`, `top`, `bottom`, `left`, `right` |
 | `titles` | no | One picture name per member |
-| `entrance` | no | `rise` (default) or `fade` |
+| `from` | no | An id on screen the members emerge from |
+| `enterFrom`, `enterStyle` | no | See [Entrances and exits](#entrances-and-exits) |
 
 ### `reshape`: the same elements form a new shape
 "Show that these form a loop." Elements **already placed** travel into a new shape. Nothing new appears; elements a drill faded come back.
@@ -88,8 +89,35 @@ Every step has `"verb"` and a `line`, except `grow`, which has one `line` per me
 | `around` | no | For `cycle` only: an id on screen, not in `group`, that the cycle surrounds and that stays put |
 | `line` | yes | |
 
-### `drill`: zoom into one element, optionally show detail, optionally come back
-"Zoom into sales to show the numbers." The camera dives into one element that is on screen. Other elements near it fade. `reveal` elements appear below it once the camera has landed.
+### `explain`: a main item and its parts
+"Show what the platform is made of." Children appear next to a main item that is on screen, by default growing out of it, with a line from it to each child.
+
+| Field | Required | Values |
+|---|---|---|
+| `main` | yes | One id on screen |
+| `children` | yes | Ids **not yet on screen**, in order |
+| `layout` | yes | `around` (a ring around it), `right` or `left` (a column beside it), `below` or `above` (a row), `sides` (split between left and right columns), `ends` (split above and below) |
+| `mainAt` | no | Move the main item first: `center`, `left`, `right`, `top`, `bottom`. Use `left` with `layout: right` for "main on the left, parts on the right", `top` with `below` for a tree |
+| `lines` | yes, unless `together` | One sentence per child, same order |
+| `together` | no | `true`: all children in one beat, one after another, with one `line` |
+| `connect` | no | `false` for no lines (e.g. detail cards) |
+| `enterFrom`, `enterStyle` | no | Default: emerge from `main` with `pop` |
+
+### `focus`: move on to one element
+"Now let's go into payments." One element on screen becomes the **header** (top of the screen), the **rail** (left column) or the **center** of a fresh picture. Everything else leaves and lines retract. Then explain it in the free space below the header or right of the rail.
+
+| Field | Required | Values |
+|---|---|---|
+| `on` | yes | One id on screen |
+| `as` | no | `header` (default), `rail`, `center` |
+| `mode` | no | `zoom` (default: same view, the rest scatters outward, like zooming past it) or `travel` (a new view next to this one) |
+| `to` | no | With `travel`: `right` (default), `left`, `below`, `above` |
+| `keep` | no | Ids on screen that stay, such as a title |
+| `exitTo`, `exitStyle` | no | How the rest leaves. See [Entrances and exits](#entrances-and-exits) |
+| `line` | yes | |
+
+### `zoom`: zoom into one element, optionally show detail, optionally come back
+"Zoom into sales to show the numbers." The camera zooms into one element that is on screen; nothing moves. Other elements near it fade. `reveal` elements appear below it once the camera has landed. (`drill` is the old name and still works.)
 
 | Field | Required | Values |
 |---|---|---|
@@ -97,7 +125,7 @@ Every step has `"verb"` and a `line`, except `grow`, which has one `line` per me
 | `reveal` | no | Ids **not yet on screen**, shown inside the zoomed view |
 | `arrange` | no | How `reveal` is laid out: `row` (default), `column`, `grid` |
 | `line` | yes | |
-| `return` | no | `{ "line": "..." }`: zoom back out to the picture before the drill, with this sentence (one more beat) |
+| `return` | no | `{ "line": "..." }`: zoom back out to the picture before the zoom, with this sentence (one more beat) |
 
 ### `travel`: move to new canvas
 "Now, the team." The camera pans to empty space next to the current view, and new elements rise in there. Elements already placed stay where they were.
@@ -108,21 +136,33 @@ Every step has `"verb"` and a `line`, except `grow`, which has one `line` per me
 | `enter` | no | Ids **not yet on screen**, laid out in the new place |
 | `arrange` | no | `row` (default), `column`, `grid` |
 | `keep` | no | Ids on screen that must stay visible. The camera widens to hold them. Use it when the new part relates to something already shown |
+| `drop` | no | Ids on screen that leave as the camera moves (with `exitTo` / `exitStyle`) |
+| `enterFrom`, `enterStyle` | no | How `enter` comes in |
 | `line` | yes | |
+
+### Entrances and exits
+
+`enterFrom` / `exitTo`: `place` (its own spot, default), `left`, `right`, `top`, `bottom` (from or past that edge of the screen), `center` (from or into the middle), or the id of an element on screen (grow out of it, or collapse into it).
+
+`enterStyle`: `fade`, `rise`, `pop` (grow from smaller), `slide`. `exitStyle`: `fade`, `shrink`, `slide`, `scatter` (pushed away from the focus).
+
+Use them for meaning: parts of something emerge **from** it; inputs slide in from the side they come from; a finished topic shrinks or slides away. Omit them when the default reads fine.
 
 **Common fields on any verb:** `title` (picture name; `grow` uses `titles`), `why`, and `seconds` (move duration, 0.6–3; omit for the default).
 
 ## Rules
 
-1. **Placed or not.** `start`, `grow`, `travel` and `drill`'s `reveal` bring elements in; each id is brought in at most once. `reshape` and `drill` act on elements that are already placed. After a `drill` without `return`, the elements around the drilled one are faded; a later `reshape` that names them brings them back.
+1. **Placed or not.** `start`, `grow`, `travel`, `explain`'s `children` and `zoom`'s `reveal` bring elements in. `reshape`, `zoom`, `focus` and `explain`'s `main` act on elements that are already on screen. After a `zoom` without `return`, the elements around the zoomed one are faded; a later `reshape` that names them brings them back. After `focus` or `travel` with `drop`, the elements that left may be brought in again later.
 2. Every id used in `start` and the steps must be declared in `elements`, and every declared element should be used. A connector's `fromId` and `toId` must be element ids.
 3. **Size:** 3 to 8 beats in total, at most about 8 elements on screen at once, one or two scenes.
 4. One sentence per `line`, said the way a presenter would say it. Lines carry the message; the motion shows it.
 5. **Pick the motion that matches the meaning:**
    - a list or a sequence → `grow` (`row` for steps in time, `column` for a ranked list);
+   - a whole and its parts, or a thing and what it is made of → `explain` (`around` for equal parts, `below` with `mainAt: top` for a tree, `right` with `mainAt: left` for a main item and its list);
    - parts working together, or a loop → `reshape` into `cycle` `around` the hub;
-   - detail of one item → `drill` with `reveal`, and `return` if the story continues at the overview;
-   - a new topic → `travel`, with `keep` for what connects it to the previous topic.
+   - a quick look at detail of one item, then back → `zoom` with `reveal` and `return`;
+   - moving on to talk about one of the parts → `focus` on it (as `header` or `rail`), then `explain` its own parts;
+   - a new topic → `travel`, with `keep` for what connects it to the previous topic and `drop` for what is finished.
 6. Use connectors for relationships that matter (feeds, depends on, leads to). Two or three are enough.
 7. Never write coordinates, sizes or colours as numbers or hex values.
 
@@ -169,7 +209,7 @@ Request: *"Quarterly review: our goal, the three teams that feed it, and the num
     {
       "title": "The numbers",
       "steps": [
-        { "verb": "drill", "into": "sales", "reveal": ["jul", "aug", "sep"], "line": "Sales more than doubled from July to September.", "return": { "line": "That growth is what closes the loop." }, "why": "The numbers are detail of Sales." }
+        { "verb": "zoom", "into": "sales", "reveal": ["jul", "aug", "sep"], "line": "Sales more than doubled from July to September.", "return": { "line": "That growth is what closes the loop." }, "why": "The numbers are detail of Sales." }
       ]
     }
   ]
@@ -214,7 +254,44 @@ Request: *"Explain how an order gets to the customer, and what happens in shippi
     {
       "title": "Inside shipping",
       "steps": [
-        { "verb": "drill", "into": "shipped", "reveal": ["carrier", "tracking"], "line": "Shipping is a handover to a carrier, with tracking the customer can see.", "why": "The detail belongs to one step." }
+        { "verb": "zoom", "into": "shipped", "reveal": ["carrier", "tracking"], "line": "Shipping is a handover to a carrier, with tracking the customer can see.", "why": "The detail belongs to one step." }
+      ]
+    }
+  ]
+}
+```
+
+## Example 3
+
+Request: *"Our platform has three pillars. Then go into payments and what it covers."*
+
+```json
+{
+  "id": "platform-pillars",
+  "title": "Platform pillars",
+  "intent": "Our platform has three pillars. Then go into payments and what it covers.",
+  "elements": [
+    { "id": "platform", "content": { "kind": "icon-label", "icon": "lucide:layers", "label": "Platform" }, "tone": "primary" },
+    { "id": "payments", "content": { "kind": "icon-label", "icon": "lucide:wallet", "label": "Payments" }, "tone": "accent" },
+    { "id": "search", "content": { "kind": "icon-label", "icon": "lucide:search", "label": "Search" }, "tone": "accent" },
+    { "id": "mobile", "content": { "kind": "icon-label", "icon": "lucide:phone", "label": "Mobile" }, "tone": "accent" },
+    { "id": "checkout", "content": { "kind": "icon-label", "icon": "lucide:shopping-cart", "label": "Checkout" } },
+    { "id": "refunds", "content": { "kind": "icon-label", "icon": "lucide:refresh-cw", "label": "Refunds" } },
+    { "id": "fraud", "content": { "kind": "icon-label", "icon": "lucide:shield", "label": "Fraud" }, "tone": "warning" }
+  ],
+  "start": { "show": ["platform"], "line": "Our platform rests on three pillars." },
+  "scenes": [
+    {
+      "title": "Three pillars",
+      "steps": [
+        { "verb": "explain", "main": "platform", "children": ["payments", "search", "mobile"], "layout": "below", "mainAt": "top", "lines": ["Payments.", "Search.", "And mobile."], "why": "A whole and its parts, growing out of it as a tree." }
+      ]
+    },
+    {
+      "title": "Payments",
+      "steps": [
+        { "verb": "focus", "on": "payments", "as": "header", "line": "Payments come first this quarter.", "why": "Moving on to one pillar: it becomes the header and the rest clears." },
+        { "verb": "explain", "main": "payments", "children": ["checkout", "refunds", "fraud"], "layout": "below", "together": true, "line": "It covers checkout, refunds and fraud.", "why": "Its parts fill the space under the header in one beat." }
       ]
     }
   ]

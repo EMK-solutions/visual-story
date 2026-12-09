@@ -7,7 +7,7 @@ import type { Element, Project } from '../types';
 import { validateProject } from '../validate';
 import { finishStory, openScene, startStory, type StoryDraft } from '../verbs/builder';
 import { reshape } from '../verbs/reshape';
-import { drill } from '../verbs/drill';
+import { drill } from '../verbs/zoom';
 import { ScriptError, compileScript } from '../verbs/script';
 import { start } from '../verbs/start';
 import { travel } from '../verbs/travel';

@@ -1,15 +1,19 @@
 import { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, bounds, center, type Arrangement, type Box, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, returnTo, type Still, type StoryDraft } from './builder';
-import { assertDistinct, assertZoom, canShrink, groupSizes, stillTitle } from './common';
+import { assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
 import type { Camera, ElementState, Frame } from '../types';
 
 /**
- * The camera dives into one element. Detail can appear inside the view once the
- * camera lands, and the audience can be brought back to the picture they left.
+ * The camera zooms into one element. Nothing is re-laid: the element keeps its
+ * box. Detail can appear inside the view once the camera lands, and the audience
+ * can be brought back to the picture they left. Formerly named `drill`.
+ *
+ * Compare `focus`, which moves the element itself (to a header or rail) and
+ * clears the rest, to start the next topic.
  */
-export interface DrillStep {
+export interface ZoomStep extends EnterFields {
   into: string;
-  /** Detail shown inside the drilled view, below the element. */
+  /** Detail shown inside the zoomed view, below the element. Enters with `enterFrom` / `enterStyle` (default: fade in place). */
   reveal?: string[];
   /** Omitted means `row`. */
   arrange?: Exclude<Arrangement, 'cycle'>;
@@ -34,21 +38,23 @@ const DETAIL_MARGIN_X = 0.08;
 /** Detail starts this many element-heights below the element's top. */
 const DETAIL_GAP = 1.25;
 
-export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
-  const still = requireStill(draft, 'drill');
+export function zoom(draft: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDraft {
+  const still = requireStill(draft, verb);
   requireElement(draft, step.into);
   const target = still.states[step.into];
-  if (!target || !isVisible(still, step.into)) throw new Error(`"drill": "${step.into}" is not on screen`);
+  if (!target || !isVisible(still, step.into)) throw new Error(`"${verb}": "${step.into}" is not on screen`);
   const reveal = step.reveal ?? [];
-  if (reveal.length > 0) assertDistinct(reveal, 'drill');
+  if (reveal.length > 0) assertDistinct(reveal, verb);
   for (const id of reveal) {
     requireElement(draft, id);
-    if (isVisible(still, id)) throw new Error(`"drill": "${id}" is already on screen`);
+    if (isVisible(still, id)) throw new Error(`"${verb}": "${id}" is already on screen`);
   }
-  const close = drillWindow(target, still.camera, draft.frame, reveal.length > 0);
+  const enter = resolveEnter(step, { from: 'place', style: 'fade' });
+  assertOrigin(still.states, enter.from, verb);
+  const close = zoomWindow(target, still.camera, draft.frame, reveal.length > 0);
   const sizes = groupSizes(draft, reveal, close, step.size);
   const block = reveal.length > 0 ? bounds(Object.values(arrangeBoxes(reveal, step.arrange ?? 'row', { stage: close, sizes }))) : null;
-  const window = assertZoom(still.camera, drillWindow(target, still.camera, draft.frame, reveal.length > 0, block ?? undefined), 'drill');
+  const window = assertZoom(still.camera, zoomWindow(target, still.camera, draft.frame, reveal.length > 0, block ?? undefined), verb);
   const title = stillTitle(draft, [step.into], draft.title, step.title);
   const seconds = step.seconds ?? 1.4;
   const overviewId = still.snapshotId;
@@ -68,13 +74,16 @@ export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
       sizes,
       shrink: canShrink(draft, reveal),
     });
+    // Entry boxes go on the landing still: the detail starts there once the camera has arrived.
+    const named = step.enterFrom != null || step.enterStyle != null || step.entrance != null;
+    const park = named ? entryBoxes(reveal, placed, enter, { camera: window, boxOf: (id) => still.states[id] }) : {};
     next = commitStill(draft, {
       title,
       line: step.line,
       states: { ...hideNeighbours(draft, still, step.into, window), ...placed },
       camera: window,
       parentSnapshotId: overviewId,
-      via: { title: `${title} · landing`, states: still.states, camera: window, seconds },
+      via: { title: `${title} · landing`, states: { ...still.states, ...park }, camera: window, seconds },
       move: { seconds: DETAIL_SECONDS, ease: 'settle', path: 'straight' },
     });
   }
@@ -86,11 +95,18 @@ export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
   });
 }
 
+/** Legacy name of `zoom`. Scripts may still say `drill`. */
+export type DrillStep = ZoomStep;
+
+export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
+  return zoom(draft, step, 'drill');
+}
+
 /**
  * A 16:9 window on the element: padded around it, or tall and wide enough for
  * the `detail` block below it. Never more than 4× closer than the view it leaves.
  */
-export function drillWindow(target: Box, from: Camera, frame: Frame, withDetail: boolean, detail?: Size): Camera {
+export function zoomWindow(target: Box, from: Camera, frame: Frame, withDetail: boolean, detail?: Size): Camera {
   const aspect = frame.designWidth / frame.designHeight;
   const pad = Math.max(target.width, target.height) * FOCUS_PADDING;
   const detailWidth = detail ? detail.width / (1 - DETAIL_MARGIN_X * 2) : 0;
@@ -111,7 +127,10 @@ function detailStage(target: Box, window: Camera): Box {
   return { x: window.x + marginX, y: top, width: window.width - marginX * 2, height: Math.max(0, bottom - top) };
 }
 
-/** Other elements inside the drilled view fade out so the detail has the room. */
+/** Legacy name of `zoomWindow`. */
+export const drillWindow = zoomWindow;
+
+/** Other elements inside the zoomed view fade out so the detail has the room. */
 function hideNeighbours(draft: StoryDraft, still: Still, keepId: string, window: Camera): Record<string, ElementState> {
   const states: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(still.states)) {
