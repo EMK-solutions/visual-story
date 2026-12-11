@@ -52,7 +52,7 @@ export interface PictureIssue {
 const TOLERATED_SHARE = 0.05;
 const VISIBLE = 0.01;
 /** Kinds made to lie behind others. */
-const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape']);
+export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape']);
 
 /**
  * Elements of a still that overlap or are cut off by the view, judged by their boxes.

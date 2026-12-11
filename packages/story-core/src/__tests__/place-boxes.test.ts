@@ -141,3 +141,26 @@ describe('place: containers it refuses', () => {
     expect(() => compile(ELEMENTS, [place({ body: { layout: 'row', items: ['a'], inside: fill('a') } }, 1)])).toThrow('"place" brings in 3 new body items (those inside a box count) and has 1 line; give one line per new item');
   });
 });
+
+describe('place: what a box shows as it enters', () => {
+  it('has its title at its final size', () => {
+    const story = compile(ELEMENTS, [place({ title: { items: ['title'] } }, 1), place({ title: { items: ['title'] }, body: { layout: 'center', items: ['a'] }, as: { a: 'box' } }, 1), place({ body: { layout: 'center', items: ['a'], inside: fill('a') } }, 2)]);
+    const [before, box] = story.snapshots;
+    expect(box!.states['a1']?.opacity ?? 0).toBe(0);
+    expect(boxOf(before!.states['a-title'])).toEqual(boxOf(box!.states['a-title']));
+    expect(before!.states['a-title']).toBeDefined();
+  });
+
+  it('types the texts inside it in their beat only', () => {
+    const notes: ScriptElement[] = [
+      { id: 'n', content: { kind: 'group', titleId: 'n-title' } },
+      { id: 'n-title', parentId: 'n', content: { kind: 'text', text: 'Notes', style: 'title' } },
+      ...['n1', 'n2'].map((id): ScriptElement => ({ id, parentId: 'n', content: { kind: 'text', text: `A note ${id}` } })),
+    ];
+    const story = compile(notes, [place({ body: { layout: 'center', items: ['n'], inside: { n: ['n1', 'n2'] } } }, 3, { typing: true })]);
+    const typed = (id: string) => story.snapshots.map(({ states }) => states[id]?.typing === true);
+    expect(typed('n1')).toEqual([false, true, false]);
+    expect(typed('n2')).toEqual([false, false, true]);
+    expect(typed('n-title')).toEqual([false, false, false]);
+  });
+});

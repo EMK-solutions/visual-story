@@ -124,17 +124,19 @@ Demo: `apps/story/scripts/place-layouts.script.json` (lab: `/lab?script=place-la
 | `sidebar` | `main`, `items` | `main` large in a left track of 25%, the items as a column in the right one; lines only with `connect: true` |
 | `ring` | `main`, `items` | `main` is the hub, the items on a ring around it with a line each (`connect: false` leaves them out) |
 
-Every layout also reads `scale` (the largest item scale, default 1) and `inside`. All items of a region share one scale, so peers are equal, except across tracks of unequal `widths`/`heights`: each track then gets its own. A title keeps its box exactly from picture to picture: an item already on screen starts from its current size, a new one from its natural size times `title.scale`, and all shrink together only as far as the band needs.
+Every layout also reads `scale` (the largest item scale, default 1) and `inside`. All items of a region share one scale, so peers are equal, except across tracks of unequal `widths`/`heights`: each track then gets its own (tracks within 1 point of each other count as equal, so 33, 33, 34 are thirds). `main` always has its own. A title keeps its box exactly from picture to picture: an item already on screen starts from its current size, a new one from its natural size times `title.scale`, and all shrink together only as far as the band needs.
 
-**Others.** An element that is on screen and in view but not listed is "another". `leave` (default): it exits (fade in place unless the step sets `exitTo` or `exitStyle`). `keep`: it stays put at full opacity. `dim`: it stays put at opacity 0.3, and so do its lines. With `keep` and `dim`, each region uses the largest free band beside the elements that stay; if there is none, the step is refused. A dimmed element that a later picture lists comes back to opacity 1. Elements outside the camera window are never touched. Lines drawn by the engine (`ring`, a connected `sidebar`) retract in the next picture that does not want them.
+**On screen** means visible and inside the current view. A listed element that is still on the canvas but outside the view counts as new: it vanishes there in a silent still, enters at its place and needs its own line.
+
+**Others.** An element that is on screen and in view but not listed is "another". `leave` (default): it exits (fade in place unless the step sets `exitTo` or `exitStyle`). `keep`: it stays put at full opacity. `dim`: it stays put at opacity 0.3, and so do its lines. With `keep` and `dim`, each region uses the largest free band beside the elements that stay (a `plate`, `lane` or `shape` is a backdrop and takes no room); if there is none, the step is refused. A dimmed element that a later picture lists comes back to opacity 1. Elements outside the camera window are never touched. Lines drawn by the engine (`ring`, a connected `sidebar`) retract in the next picture that does not want them, unless both their ends stay or both stand outside the view; a later `explain` can draw them again.
 
 **Beats and stills.** A **unit** is a new body item, or a child in `inside` that is not showing yet. One by one, each unit gets a beat and a line; with `reveal: 'together'`, or when nothing is new, the step has one beat and one line. The count must match, or the step is refused, naming both numbers. Every box is computed once for the complete picture and each still shows a subset, so nothing already shown moves during the reveal. In order:
 
 1. A **fade** still (interim, silent, 0.6 s) when a kept element goes from whole to a part: its other parts fade in place and the kept part detaches.
-2. A **settle** still (interim, silent, 1.2 s, or 0.6 s when nothing moves) when there are units and something leaves, moves, resizes or changes look: leaving elements go first, kept ones take their final places, a new title and a new `main` enter.
+2. A **settle** still (interim, silent, 1.2 s, or 0.6 s when nothing moves) when there are units and something leaves, moves, resizes or changes look, or when a listed element stands outside the view: leaving elements go first, kept ones take their final places, a new title and a new `main` enter.
 3. The **beats**, 1 s each (1.8 s for `together`). Only the last beat is a key snapshot unless `keys` says otherwise. Without a settle, the first beat carries the title and `main`, which enter in its first half.
 
-With no units (only kept elements), one 1.6 s still does it all. Entrances are `rise` in place by default; the items of a `ring` and of a connected `sidebar` pop out of `main`. `typing` types the new body texts in their beat, never the title and never a child inside a box.
+With no units (only kept elements), one 1.6 s still does it all. Entrances are `rise` in place by default; the items of a `ring` and of a connected `sidebar` pop out of `main`. `typing` types the new body texts in their beat, texts that appear inside a box included, never the title.
 
 **Forms (`as`).** An element on screen keeps its look; a new one enters `whole`. Element content never changes during a story, so a form only shows more or less of one composite.
 
@@ -154,7 +156,7 @@ With no units (only kept elements), one 1.6 s still does it all. Entrances are `
 
 **What `place` refuses** (each message starts with `"place"` and `compileScript` adds the scene and step):
 
-- the picture has neither `title` nor `body`; an id is unknown, listed twice or a line (stroke);
+- the picture has neither `title` nor `body`; an id is unknown, listed twice, a line (stroke) or part of another listed element (the items of a box go in `inside`);
 - the body names a field its layout does not read, lacks or adds a `main`, has no items, mixes `items` and `rows`, has other than one item in `center` or one item in `ring`, `widths`/`heights` that do not match the tracks, do not sum to 100 (± 1) or have a value under 10, or `at` with an unlisted item, two items in one cell, too many items or `gridColumns`/`rows`;
 - the picture does not fit: the final scale would be below the smallest readable one. The message names the item, its percentage, and the layout's advice (a grid, columns, fewer items, icons only, a shorter text). Fixed-type kinds (`stat`, `chip`, `detail`, `copy`, `chapter`, `lane`, a raw `icon-label`, a body text) cannot shrink;
 - `keep` or `dim` leave no room beside the elements that stay (`no room beside "logo"; list it in the picture, or let the others leave`);

@@ -173,7 +173,7 @@ describe('place: forms it refuses', () => {
     ['an icon the element does not have', show({ body: { layout: 'row', items: ['stat'] }, as: { stat: 'icon' } }), '"place": "stat" has no icon to show'],
     ['an icon that turns into a title', show({ body: { layout: 'row', items: ['i1'] }, as: { i1: 'title' } }), '"place": "i1" shows as its icon and cannot turn into its title in one picture; show it "whole" in a picture between them'],
     ['a form for an element that is not listed', show({ body: { layout: 'row', items: ['i1'] }, as: { i2: 'icon' } }), '"place": "i2" in "as" is not in the picture; list it in the title or the body'],
-    ['an element and the icon it shows as', show({ title: { items: ['i1-icon'] }, body: { layout: 'row', items: ['i1'] } }), '"place" names "i1-icon" twice'],
+    ['an element and the icon it shows as', show({ title: { items: ['i1-icon'] }, body: { layout: 'row', items: ['i1'] } }), '"i1-icon" is part of "i1", and the picture lists both'],
   ])('%s', (_name, step, message) => {
     expect(() => compile(ELEMENTS, [show({ body: { layout: 'row', items: ['i1'] }, as: { i1: 'icon' } }), step])).toThrow(message);
   });

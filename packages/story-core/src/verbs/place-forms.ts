@@ -2,8 +2,9 @@ import { isStrokeContent } from '../kinds';
 import { resolveWorldStates } from '../nesting';
 import type { ElementState } from '../types';
 import { center } from './arrange';
-import { fullStates, isVisible, requireElement, type StoryDraft } from './builder';
+import { currentCamera, fullStates, requireElement, type StoryDraft } from './builder';
 import { compositeLayout, partId, roomElements, type BoxRoom } from './children';
+import { isOnScreen, overlaps } from './free-space';
 import type { PlaceForm, PlacePicture } from './place-types';
 import { descendants } from './regroup';
 
@@ -26,9 +27,9 @@ export interface FormChange {
 
 const isPart = (form: PlaceForm | null): boolean => form === 'icon' || form === 'title';
 
-/** The form an element shows in on the current still, or null when it is not on screen. */
+/** The form an element shows in on the current still, or null when it is not on screen: hidden, or outside the view. */
 export function formOf(draft: StoryDraft, id: string): PlaceForm | null {
-  if (isVisible(draft.current, id)) {
+  if (isOnScreen(draft, id)) {
     const room = draft.rooms[id];
     return room === 'all' ? 'container' : room === 'shown' ? 'box' : 'whole';
   }
@@ -36,7 +37,7 @@ export function formOf(draft: StoryDraft, id: string): PlaceForm | null {
   return (
     PART_FORMS.find((form) => {
       const part = partId(draft.elements, element, form);
-      return part !== undefined && isVisible(draft.current, part);
+      return part !== undefined && isOnScreen(draft, part);
     }) ?? null
   );
 }
@@ -93,6 +94,8 @@ export function pictureRooms(draft: StoryDraft, forms: Readonly<Record<string, F
 /** The children the picture brings in, by the element they appear in. Throws when one cannot. */
 export function insideChildren(draft: StoryDraft, inside: Readonly<Record<string, string[]>>, body: readonly string[]): Record<string, string[]> {
   const world = resolveWorldStates(draft.elements, fullStates(draft));
+  const camera = currentCamera(draft);
+  const isShowing = (box: ElementState | undefined): boolean => box !== undefined && box.opacity > VISIBLE && overlaps(box, camera);
   for (const [id, children] of Object.entries(inside)) {
     if (!body.includes(id)) throw new Error(`"place": "${id}" in "inside" is not in the body; list it there too`);
     const parent = requireElement(draft, id);
@@ -101,7 +104,7 @@ export function insideChildren(draft: StoryDraft, inside: Readonly<Record<string
     for (const child of children) {
       if (requireElement(draft, child).parentId !== id) throw new Error(`"place": "${child}" is not a child of "${id}"`);
       if (partId(draft.elements, parent, 'title') === child) throw new Error(`"place": "${child}" is the title of "${id}" and shows with it; leave it out of "inside"`);
-      if ((world[child]?.opacity ?? 0) > VISIBLE) throw new Error(`"place": "${child}" is already on screen; list only the children that appear in this picture in "inside"`);
+      if (isShowing(world[child])) throw new Error(`"place": "${child}" is already on screen; list only the children that appear in this picture in "inside"`);
     }
   }
   return inside;

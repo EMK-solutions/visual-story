@@ -121,6 +121,8 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 - at least 1 line in total;
 - `via: back` takes exactly 1 line.
 
+An element is **on screen** only if it is visible and inside the current view. A listed element that is still on the canvas but outside the view (the camera has moved on) counts as new: it enters at its place and needs its own line. Example: `a, b`, the camera moves right, then `a, c`: two lines.
+
 Kept elements move in the first beat.
 
 **Opening.** The first key snapshot may use any layout (KS6 item 9). An opening `center` with one item at `hero` size is today's intro. The checker changes in KL2.

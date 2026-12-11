@@ -7,7 +7,8 @@ import { addLinks, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
-import { withTyping } from './typing';
+import { descendants } from './regroup';
+import { typedInside, withTyping } from './typing';
 
 /**
  * `place` describes a whole picture: a title region and a body region. It computes
@@ -30,6 +31,8 @@ const REARRANGE_WINDOWS: MoveWindows = { leaving: { start: 0, end: 0.4 }, kept: 
 const OPENING_WINDOW: TimingWindow = { start: 0, end: 0.5 };
 const AFTER_OPENING: TimingWindow = { start: 0.35, end: 1 };
 const WHOLE_MOVE: TimingWindow = { start: 0, end: 1 };
+/** Over before anyone sees it. */
+const AT_ONCE: TimingWindow = { start: 0, end: 0.001 };
 
 interface MoveWindows {
   leaving: TimingWindow;
@@ -62,17 +65,19 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   const isFaded = fadesOthers(step, plan);
   const ready = withPicture(plan.fading.length > 0 ? fadeParts(draft, step, plan) : draft, plan);
   const groups = beatGroups(step, plan);
+  // The title and `main` enter in the settle still, or else in the first beat, before its items.
+  const opening = isSettled ? plan.entering.filter((id) => plan.outside.includes(id)) : plan.entering;
   return groups.reduce(
     (next, units, index) =>
       commitPicture(next, step, plan, {
         title: stillTitle(draft, beatSubject(plan, units), draft.title, step.titles?.[index]),
         line: step.lines[index] ?? '',
         waiting: new Set(groups.slice(index + 1).flat()),
-        arriving: index === 0 && !isSettled ? [...plan.entering, ...units] : units,
+        arriving: index === 0 ? [...opening, ...units] : units,
         typed: units,
         isLeaving: index === 0 && !isSettled && !isFaded,
-        timing: beatTiming(plan, units, index === 0 && !isSettled),
-        seconds: step.seconds ?? beatSeconds(step, plan),
+        timing: beatTiming(plan, units, index === 0 ? opening : [], isSettled),
+        seconds: step.seconds ?? beatSeconds(step, plan, isSettled),
         kind: revealKind(step.keys, index, groups.length),
       }),
     isSettled ? settle(ready, step, plan) : ready,
@@ -130,8 +135,12 @@ function fadeParts(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): Story
   return fadeFirst(draft, fading, pictureTitle(draft, step, plan), plan.detaching);
 }
 
-/** New body items wait for a short silent still when anything before them has to leave, move or fade. */
+/**
+ * New body items wait for a short silent still when anything before them has to leave,
+ * move or fade. What still stands outside the view vanishes there in that still too.
+ */
 function needsSettle(plan: PicturePlan): boolean {
+  if (plan.behind.length > 0) return true;
   return plan.units.length > 0 && plan.leaving.length + plan.moved.length + plan.faded.length > 0;
 }
 
@@ -140,11 +149,11 @@ function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDra
   return commitPicture(draft, step, plan, {
     title: `${pictureTitle(draft, step, plan)} · settle`,
     line: '',
-    waiting: new Set(plan.units),
-    arriving: plan.entering,
+    waiting: new Set([...plan.units, ...plan.outside]),
+    arriving: plan.entering.filter((id) => !plan.outside.includes(id)),
     typed: [],
     isLeaving: !fadesOthers(step, plan),
-    timing: moveTiming(plan, SETTLE_WINDOWS),
+    timing: { ...moveTiming(plan, SETTLE_WINDOWS), ...vanishTiming(draft, plan) },
     seconds: plan.moved.length > 0 ? SETTLE_SECONDS : SETTLE_STILL_SECONDS,
     hold: FADE_FIRST_HOLD_SECONDS,
     kind: 'interim',
@@ -162,18 +171,18 @@ function pictureTitle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): st
   return stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.at(-1));
 }
 
-function beatSeconds(step: PlaceStep, plan: PicturePlan): number {
-  if (plan.units.length === 0) return REARRANGE_SECONDS;
+function beatSeconds(step: PlaceStep, plan: PicturePlan, isSettled: boolean): number {
+  if (plan.units.length === 0) return isSettled ? BEAT_SECONDS : REARRANGE_SECONDS;
   return step.reveal === 'together' ? TOGETHER_SECONDS : BEAT_SECONDS;
 }
 
-/** `carriesAll`: there was no settle still, so this beat also brings in the title and `main`, before its items. */
-function beatTiming(plan: PicturePlan, units: readonly string[], carriesAll: boolean): Record<string, TimingWindow> {
-  if (plan.units.length === 0) return moveTiming(plan, REARRANGE_WINDOWS);
-  const follows = carriesAll && plan.entering.length > 0;
+/** `opening`: the title items and `main` this beat also brings in, before its items. */
+function beatTiming(plan: PicturePlan, units: readonly string[], opening: readonly string[], isSettled: boolean): Record<string, TimingWindow> {
+  if (plan.units.length === 0) return isSettled ? {} : moveTiming(plan, REARRANGE_WINDOWS);
+  const follows = opening.length > 0;
   const span = follows ? AFTER_OPENING : WHOLE_MOVE;
   const windows = units.length > 1 ? staggerWindows(units, { from: span.start, to: span.end }) : follows ? windowsFor(units, span) : {};
-  return { ...(follows ? windowsFor(plan.entering, OPENING_WINDOW) : {}), ...windows };
+  return { ...(follows ? windowsFor(opening, OPENING_WINDOW) : {}), ...windows };
 }
 
 function moveTiming(plan: PicturePlan, windows: MoveWindows): Record<string, TimingWindow> {
@@ -184,6 +193,17 @@ function moveTiming(plan: PicturePlan, windows: MoveWindows): Record<string, Tim
   };
 }
 
+/** What vanishes outside the view, and the lines that ended there, must not be seen crossing it. */
+function vanishTiming(draft: StoryDraft, plan: PicturePlan): Record<string, TimingWindow> {
+  const ids = [...new Set([...plan.behind, ...plan.outside])];
+  const moved = new Set([...ids, ...descendants(draft, ids)]);
+  const states = fullStates(draft);
+  const lines = draft.elements.flatMap(({ id, content }) =>
+    content.kind === 'connector' && states[id] && (moved.has(content.fromId) || moved.has(content.toId)) ? [id] : [],
+  );
+  return windowsFor([...ids, ...lines], AT_ONCE);
+}
+
 const windowsFor = (ids: readonly string[], window: TimingWindow): Record<string, TimingWindow> => Object.fromEntries(ids.map((id) => [id, window]));
 
 function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, still: PictureStill): StoryDraft {
@@ -192,17 +212,20 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
   const context: MotionContext = { camera: plan.camera, boxOf: (id) => placed[id] };
   const shown = Object.fromEntries(Object.entries(plan.boxes).filter(([id]) => !still.waiting.has(id)));
   const gone = still.isLeaving ? exitStates(plan.leaving, before, resolveExit(step, { to: 'place', style: 'fade' }), context) : {};
-  const next = commitStill({ ...draft, held: heldIn(draft, plan, still.waiting) }, {
+  const hidden = entries(step, plan, plan.outside.filter((id) => still.waiting.has(id)), context);
+  const committed = commitStill({ ...draft, held: heldIn(draft, plan, still.waiting) }, {
     title: still.title,
     line: still.line,
     ...(still.hold != null ? { hold: still.hold } : {}),
     ...(still.kind ? { kind: still.kind } : {}),
-    states: { ...carried(draft, [...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
+    states: { ...carried(draft, [...plan.behind, ...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...hidden, ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
     camera: plan.camera,
+    isParkedInRoom: true,
     park: { ...plan.growing, ...entries(step, plan, still.arriving, context) },
     timing: still.timing,
     move: { seconds: still.seconds, ease: step.ease ?? 'settle', path: 'straight' },
   });
+  const next = typedInside(committed, still.typed, step.typing);
   assertReadablePicture(next, plan);
   return next;
 }

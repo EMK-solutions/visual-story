@@ -88,9 +88,9 @@ All numbers are for the 1920×1080 frame; multiply by `unit = camera.width / fra
 
 **Smallest readable scale** (`smallestScale`): the largest of these over the element and its parts, using the part boxes of `compositeLayout`: a text needs `MIN_TEXT / (0.52 × its box height)`; an icon needs `MIN_ICON / its box width`; `shape`, `plate` and empty composites 0.3. Kinds whose HTML has fixed type cannot shrink, because the player keeps their font size: `stat`, `chip`, `detail`, `copy`, `chapter`, `lane`, `icon-label` (the raw kind, not the card), and text `style: 'body'`. They need `1 / min(unit, 1)`. An icon-label card comes out at about 0.6.
 
-**Scale per item.** For each item, `fit` is the largest scale at which it fits its cell (all its neighbours in a stack included, with `ITEM_GAP_MIN`). Every body item gets the same scale, `min(scale ?? 1, smallest fit)`, so peers are equal. Exception: when `widths` (or `heights`) has unequal values, each column (or row) track gets its own scale, so a narrow column does not shrink a wide one. `main` has its own scale. A kept body item takes the region's scale like its peers.
+**Scale per item.** For each item, `fit` is the largest scale at which it fits its cell (all its neighbours in a stack included, with `ITEM_GAP_MIN`). Every body item gets the same scale, `min(scale ?? 1, smallest fit)`, so peers are equal. Exception: when `widths` (or `heights`) has unequal values, each column (or row) track gets its own scale, so a narrow column does not shrink a wide one. Tracks within 1 point of each other count as equal and share a scale (33, 33, 34; review round 1, P2). `main` always has its own scale. A kept body item takes the region's scale like its peers.
 
-**Title size.** An item already on screen in the same form starts from its current box size; a new one from natural size × `title.scale ?? 1`. One factor of at most 1 shrinks them together to fit the band. So a title keeps its box exactly from picture to picture.
+**Title size.** An item already on screen in the same form starts from its current box size; a new one from natural size × `title.scale ?? 1`. One factor of at most 1 shrinks them together to fit the band. So a title keeps its box exactly from picture to picture. Only when a wider view made it unreadable does it grow, to the smallest readable size.
 
 **When it does not fit** (final scale below `smallestScale`, or no area left): throw. Message shape: `"place": 7 items do not fit in a column: "Billing" would be 58% of its size, the smallest readable is 60%. Use a grid or columns, or fewer items`. The advice per layout: row → "a grid or a column"; column → "a grid or columns"; columns, grid → "fewer items, wider columns or icons only"; ring, sidebar → "fewer items or icons only"; center, title → "a shorter text". `compileScript` adds the scene and step.
 
@@ -130,15 +130,17 @@ Geometry functions work on item ids. For forms `icon` and `title`, `place-plan.t
 
 ### The diff (`place-plan.ts`)
 
-- **Listed** = title items, `main`, body items. They must be distinct, known, and not strokes.
-- **Kept** = listed and on screen in the current still (opacity over 0.01), whole or as a detached part. **New** = the other listed ones. `applyVerb` lifts listed children out of their composite first (`actedOn`).
+- **Listed** = title items, `main`, body items. They must be distinct, known, not strokes, and none may be part of another: a box's items go in `inside`.
+- **On screen** = it shows (opacity over 0.01) **and** its box reaches into the current view (review round 1, P1). One helper, `isOnScreen`, decides it for listed and unlisted elements.
+- **Kept** = listed and on screen, whole or as a detached part. **New** = the other listed ones. `applyVerb` lifts listed children out of their composite first (`actedOn`).
 - **Others** = not listed, not a part or descendant of a listed element, top-level or detached, not a stroke, on screen and overlapping the camera window. Elements outside the view are never touched.
+- A listed element that stands outside the view is **new**: it vanishes there in the settle still (which is made for it if need be), enters at its place and has its own line. So row [a, b], travel right, row [a, c] takes two lines.
 - `leave`: they exit (`resolveExit`, default fade in place). `keep`: they stay put at opacity 1 (a dimmed element is restored). `dim`: they stay put at `DIM_OPACITY`. With `keep` and `dim`, each region uses `freeArea`: the largest band beside the others that intersect it, gap 5% of the view height. No band (null): throw `"place": no room beside "logo"; list it in the picture, or let the others leave`.
 - A dimmed element that a later picture lists is kept and goes back to opacity 1.
 
 `DIM_OPACITY` works in the player as it is: `Stage` and `Strokes` draw `opacity` directly, and an attached child multiplies its parent's. One builder change: in `withLinks`, a line takes the lower opacity of its two ends when that is under 1. Today's stills only use 0 and 1, so they do not change.
 
-**Lines.** Links are elements `linkId(from, to)`; reuse `addLinks` (export it from `explain.ts`). `commitStill` draws any connector whose two ends show. So each `place` step puts every engine-made link (its id equals `linkId(fromId, toId)`) that this picture does not want into `draft.held`, and takes the wanted ones out. A held line retracts. Connectors the script declares itself keep today's behaviour.
+**Lines.** Links are elements `linkId(from, to)`; reuse `addLinks` (export it from `explain.ts`). `commitStill` draws any connector whose two ends show. So each `place` step puts every engine-made link (its id equals `linkId(fromId, toId)`) that this picture does not want into `draft.held`, and takes the wanted ones out. Two kinds it leaves alone: lines between two elements that stay, and lines whose two ends both stand outside the view. A held line retracts. `explain` may draw a retracted line again, and a recalled still (`returnTo`) releases the lines it shows. Connectors the script declares itself keep today's behaviour.
 
 ### Beats and stills
 
@@ -151,12 +153,12 @@ All boxes are computed once, for the complete picture. Each still shows a subset
 | Still | When | What | Time |
 |---|---|---|---|
 | **fade**, interim, silent | a kept element goes from whole to a part | `fadeFirst` (0.6 s): its other parts fade in place, its kept part detaches; the others that leave fade too, unless the step sets an exit | `fade-first.ts` |
-| **settle**, interim, silent | there are units, and something leaves, moves, resizes or changes form | leaving 0–0.4 · kept 0.2–1 · new title and new `main` 0.5–1 | 1.2 s, or 0.6 s when nothing moves; hold `FADE_FIRST_HOLD_SECONDS` |
+| **settle**, interim, silent | there are units, and something leaves, moves, resizes or changes form; or a listed element stands outside the view | leaving 0–0.4 · kept 0.2–1 · new title and new `main` 0.5–1 | 1.2 s, or 0.6 s when nothing moves; hold `FADE_FIRST_HOLD_SECONDS` |
 | **beats** | always | one unit each, or all units with `staggerWindows`. `revealKind(keys)` | 1 s; together 1.8 s |
 
 Without a settle still, the first beat carries it all. With units: new title and `main` 0–0.5, the first unit (or the staggered units) 0.35–1. Without units (only kept elements): leaving 0–0.4, kept 0.15–0.85, new title and `main` 0.55–1, 1.6 s. `step.seconds` sets the beats only. Lines keep the default draw and retract windows.
 
-Entrance: `resolveEnter`, default rise in place; for `ring` and connected `sidebar`, pop from `main` (its final box). `typing` applies to new body texts in their beat (`withTyping`), not to the title.
+Entrance: `resolveEnter`, default rise in place; for `ring` and connected `sidebar`, pop from `main` (its final box). `typing` applies to new body texts in their beat (`withTyping`), texts inside a box included (`typedInside`), not to the title.
 
 **Carrying states forward.** Each new still starts from the current one without the elements that have already left: drop a state with opacity ≤ 0.01 when it is top-level or its parent is not showing, and drop every element that exited in an earlier still of this step. Then an element that comes back enters normally (`parked` only fills missing states).
 
@@ -348,3 +350,5 @@ All accepted on 2026-12-11 (user: "continue with auto-accepted mode of your reco
 | 8 | nit | `typing` skips texts inside a box | support it |
 | P1 | plan | "On screen" meant two things | an element outside the view counts as new: it enters and has its own say line (lead, auto-accept) |
 | P2 | plan | Thirds written as 33, 33, 34 counted as uneven | tracks within 1 point of each other are equal (lead, auto-accept) |
+
+All ten are fixed in `fix(story): place review fixes (KL1.fix)`. Finding 5 changed the JSON of old `boxes` scripts, so only `place` uses it (`CommitOptions.isParkedInRoom`).

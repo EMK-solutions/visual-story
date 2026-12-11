@@ -306,12 +306,20 @@ function largest(sizes: Record<string, Size>): Size {
 }
 
 /** The draft with a line from the main element to each child that has none yet. */
-export function addLinks(draft: StoryDraft, mainId: string, children: readonly string[], route?: ConnectorRoute): StoryDraft {
+export function addLinks(before: StoryDraft, mainId: string, children: readonly string[], route?: ConnectorRoute): StoryDraft {
+  const draft = releaseDrawn(before, children.map((child) => linkId(mainId, child)));
   const known = new Set(draft.elements.map((element) => element.id));
   const links: Element[] = children
     .filter((child) => !known.has(linkId(mainId, child)))
     .map((child) => ({ id: linkId(mainId, child), content: { kind: 'connector', fromId: mainId, toId: child, arrow: 'end', ...(route === 'elbow' ? { route } : {}) } }));
   return links.length === 0 ? draft : { ...draft, elements: [...draft.elements, ...links] };
+}
+
+/** Lines among `ids` that `place` took away may draw again. One that never drew waits for its `connect` step. */
+function releaseDrawn(draft: StoryDraft, ids: readonly string[]): StoryDraft {
+  const wasDrawn = (id: string): boolean => draft.snapshots.some(({ states }) => (states[id]?.draw ?? 0) > 0);
+  const released = new Set(ids.filter((id) => draft.held.has(id) && wasDrawn(id)));
+  return released.size === 0 ? draft : { ...draft, held: new Set([...draft.held].filter((id) => !released.has(id))) };
 }
 
 function linkWindows(step: ExplainStep, windows: Record<string, TimingWindow>): Record<string, TimingWindow> {

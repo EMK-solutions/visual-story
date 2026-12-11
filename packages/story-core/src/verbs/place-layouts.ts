@@ -135,7 +135,11 @@ interface TrackPlan {
 }
 
 const equal = (count: number): number[] => Array.from({ length: count }, () => 1);
-const uneven = (tracks: readonly number[]): boolean => tracks.some((track) => track !== tracks[0]);
+/** Tracks this close count as equal, in percentage points: thirds are written 33, 33, 34. */
+const SAME_TRACK = 1;
+/** The first track as wide (or high) as this one. */
+const trackGroup = (tracks: readonly number[], index: number): number =>
+  tracks.findIndex((track) => Math.abs(track - (tracks[index] ?? 0)) <= SAME_TRACK + EPSILON);
 
 function trackPlan(body: PlaceBody): TrackPlan {
   const { main, items } = bodyIds(body);
@@ -250,20 +254,21 @@ function stackGap(plan: TrackPlan, sizes: Readonly<Record<string, Size>>, height
 
 /**
  * The scale of every element. Items share one, the largest at which the tightest
- * cell still fits; uneven tracks get one each, so a narrow column does not shrink
- * a wide one. `main` has its own.
+ * cell still fits; tracks of another size get their own, so a narrow column does
+ * not shrink a wide one. `main` always has its own.
  */
 function trackScales(body: PlaceBody, plan: TrackPlan, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number): Record<string, number> {
   const widths = trackSizes(plan.columns, area.width, TRACK_GAP * unit);
   const heights = trackSizes(plan.rows, area.height, TRACK_GAP * unit);
-  const groupOf = (slot: Slot): string => `${uneven(plan.columns) ? slot.column : ''}/${uneven(plan.rows) ? slot.row : ''}`;
+  const holdsMain = (ids: readonly string[]): boolean => body.main !== undefined && ids.includes(body.main);
+  const groupOf = (slot: Slot): string =>
+    holdsMain(slot.ids) ? 'main' : `${trackGroup(plan.columns, slot.column)}/${trackGroup(plan.rows, slot.row)}`;
   const groups = new Map<string, Slot[]>();
   for (const slot of plan.slots) groups.set(groupOf(slot), [...(groups.get(groupOf(slot)) ?? []), slot]);
   const scales: Record<string, number> = {};
   for (const slots of groups.values()) {
     const ids = slots.flatMap((slot) => slot.ids);
-    const isMain = body.main !== undefined && ids.includes(body.main);
-    const most = isMain ? largestScale(body.mainScale, ids, specs, SIDEBAR_MAIN_SCALE) : largestScale(body.scale, ids, specs, 1);
+    const most = holdsMain(ids) ? largestScale(body.mainScale, ids, specs, SIDEBAR_MAIN_SCALE) : largestScale(body.scale, ids, specs, 1);
     const fits = slots.map((slot) => fitScale(slot.ids, { width: widths[slot.column] ?? 0, height: heights[slot.row] ?? 0 }, specs, unit));
     for (const id of ids) scales[id] = Math.min(most, ...fits);
   }

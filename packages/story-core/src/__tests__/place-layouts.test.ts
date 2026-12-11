@@ -271,6 +271,36 @@ describe('assertBody', () => {
   });
 });
 
+describe('tracks of one size', () => {
+  it('scales the items of an even sidebar apart from its main', () => {
+    const sidebar = (widths: number[]) => place({ layout: 'sidebar', main: 'i1', items: ['i2', 'i3'], widths, scale: 0.7 });
+    const even = sidebar([50, 50]);
+    expect(even['i2']!.width).toBeCloseTo(440 * 0.7);
+    expect(even['i3']!.width).toBeCloseTo(440 * 0.7);
+    expect(even['i1']!.width).toBeCloseTo(sidebar([49, 51])['i1']!.width, -2);
+    expect(even['i1']!.width).toBeGreaterThan(440 * 0.7);
+  });
+
+  const widthsOf = (widths: number[]): number[] => {
+    const boxes = place({ layout: 'row', items: names(widths.length), widths });
+    return names(widths.length).map((id) => boxes[id]!.width);
+  };
+
+  it('counts tracks within one point of each other as equal', () => {
+    // Five cards a row are tight, so their track decides their size.
+    const fifths = widthsOf([20, 20, 19, 20, 21]);
+    for (const width of fifths.slice(1)) expect(width).toBeCloseTo(fifths[0]!);
+    const thirds = widthsOf([33, 33, 34]);
+    for (const width of thirds.slice(1)) expect(width).toBeCloseTo(thirds[0]!);
+  });
+
+  it('gives a track of another size its own scale, next to equal ones', () => {
+    const [first, second, third] = widthsOf([18, 19, 63]);
+    expect(first).toBeCloseTo(second!);
+    expect(third).toBeGreaterThan(first!);
+  });
+});
+
 describe('every layout with one to eight cards', () => {
   const body = (layout: PlaceBody['layout'], items: string[]): PlaceBody => {
     if (layout === 'columns') return { layout, columns: [items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))].filter((column) => column.length > 0) };

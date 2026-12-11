@@ -1,7 +1,7 @@
 import { isStrokeContent } from '../kinds';
 import type { ElementState } from '../types';
 import { bounds, type Box } from './arrange';
-import { requireElement, type Still, type StoryDraft } from './builder';
+import { currentCamera, isVisible, requireElement, type Still, type StoryDraft } from './builder';
 import { stageIn } from './common';
 
 /**
@@ -84,4 +84,10 @@ function area(box: Box): number {
 
 export function overlaps(box: Box, camera: Box): boolean {
   return box.x < camera.x + camera.width && box.x + box.width > camera.x && box.y < camera.y + camera.height && box.y + box.height > camera.y;
+}
+
+/** On screen: it shows, and it reaches into the view. An element the camera has left behind is not. */
+export function isOnScreen(draft: StoryDraft, id: string): boolean {
+  const box = draft.current?.states[id];
+  return box !== undefined && isVisible(draft.current, id) && overlaps(box, currentCamera(draft));
 }
