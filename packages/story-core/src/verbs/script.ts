@@ -135,9 +135,11 @@ const explainStep = z.object({
   children: ids,
   layout: z.enum(['around', 'right', 'left', 'below', 'above', 'sides', 'ends']),
   mainAt: z.enum(['center', 'left', 'right', 'top', 'bottom']).optional(),
-  lines: z.array(line).min(1).optional(),
-  line: line.optional(),
+  // `together` comes before the lines: a model whose decoding follows this
+  // schema writes keys in this order, so it must choose before it writes them.
   together: z.boolean().optional(),
+  line: line.optional(),
+  lines: z.array(line).min(1).optional(),
   connect: z.boolean().optional(),
   route: z.enum(['straight', 'elbow']).optional(),
   titles: z.array(z.string().min(1)).optional(),

@@ -1,0 +1,30 @@
+{
+  "id": "platform-pillars",
+  "title": "Platform pillars",
+  "intent": "Our platform has three pillars. Then go into payments and what it covers.",
+  "elements": [
+    { "id": "platform", "content": { "kind": "icon-label", "icon": "lucide:layers", "label": "Platform" }, "tone": "primary" },
+    { "id": "payments", "content": { "kind": "icon-label", "icon": "lucide:wallet", "label": "Payments" }, "tone": "accent" },
+    { "id": "search", "content": { "kind": "icon-label", "icon": "lucide:search", "label": "Search" }, "tone": "accent" },
+    { "id": "mobile", "content": { "kind": "icon-label", "icon": "lucide:phone", "label": "Mobile" }, "tone": "accent" },
+    { "id": "checkout", "content": { "kind": "icon-label", "icon": "lucide:shopping-cart", "label": "Checkout" } },
+    { "id": "refunds", "content": { "kind": "icon-label", "icon": "lucide:refresh-cw", "label": "Refunds" } },
+    { "id": "fraud", "content": { "kind": "icon-label", "icon": "lucide:shield", "label": "Fraud" }, "tone": "warning" }
+  ],
+  "start": { "show": ["platform"], "line": "Our platform rests on three pillars." },
+  "scenes": [
+    {
+      "title": "Three pillars",
+      "steps": [
+        { "verb": "explain", "main": "platform", "children": ["payments", "search", "mobile"], "layout": "below", "mainAt": "top", "lines": ["Payments.", "Search.", "And mobile."] }
+      ]
+    },
+    {
+      "title": "Payments in depth",
+      "steps": [
+        { "verb": "focus", "on": "payments", "as": "header", "line": "Payments come first this quarter." },
+        { "verb": "explain", "main": "payments", "children": ["checkout", "refunds", "fraud"], "layout": "below", "together": true, "line": "It covers checkout, refunds and fraud." }
+      ]
+    }
+  ]
+}

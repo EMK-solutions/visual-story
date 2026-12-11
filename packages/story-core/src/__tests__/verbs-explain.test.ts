@@ -79,6 +79,16 @@ describe('explain', () => {
     expect(timing[linkId('main', 'a')]!.start).toBeGreaterThan(timing.a!.start);
   });
 
+  it('reads "lines" with one sentence as the line of a together beat, and refuses more', () => {
+    const draft = explain(opened(), { main: 'main', children: ['a', 'b', 'c'], layout: 'below', together: true, lines: ['Three parts.'] });
+    const project = finishStory(draft);
+    expect(project.speech.segments.at(-1)?.text).toBe('Three parts.');
+    expect(() =>
+      explain(opened(), { main: 'main', children: ['a', 'b'], layout: 'below', together: true, lines: ['A.', 'B.'] }),
+    ).toThrow(/replace "lines" \(2 sentences\) with one "line"/);
+    expect(() => explain(opened(), { main: 'main', children: ['a'], layout: 'below', together: true })).toThrow(/add "line"/);
+  });
+
   it('enters from a frame edge when asked, and skips lines when connect is false', () => {
     const draft = run({ layout: 'sides', enterFrom: 'left', connect: false });
     const project = finishStory(draft);

@@ -85,7 +85,7 @@ export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
     const states = { ...still.states, [step.main]: main, ...cells };
     return commitStill(withLinks, {
       title: stillTitle(withLinks, [step.main], withLinks.title, step.title),
-      line: step.line ?? '',
+      line: togetherLine(step),
       states,
       camera: fitCamera(still.camera, [main, ...Object.values(cells)], withLinks.frame, 'explain'),
       park: entryBoxes(step.children, states, enter, { camera: still.camera, boxOf: originBox(still.states, step.main, main) }),
@@ -124,10 +124,20 @@ export function linkId(mainId: string, childId: string): string {
   return `${mainId}--${childId}`;
 }
 
+/** With `together`, one line; `lines` holding exactly one sentence means the same. */
+function togetherLine(step: ExplainStep): string {
+  return step.line ?? (step.lines?.length === 1 ? step.lines[0] : undefined) ?? '';
+}
+
 function assertLines(step: ExplainStep): void {
   if (step.together) {
-    if (!step.line) throw new Error('"explain" with "together" needs one "line"');
-    return;
+    if (togetherLine(step)) return;
+    const count = step.lines?.length ?? 0;
+    throw new Error(
+      count > 1
+        ? `"explain" with "together" is one beat: replace "lines" (${count} sentences) with one "line" string, or remove "together" and give one line per child`
+        : '"explain" with "together" needs one "line": add "line": "<one sentence>" to this step',
+    );
   }
   const lines = step.lines ?? [];
   if (lines.length !== step.children.length) {
