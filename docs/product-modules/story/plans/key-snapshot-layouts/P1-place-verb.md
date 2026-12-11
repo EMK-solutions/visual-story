@@ -291,7 +291,7 @@ Every step: `pnpm check` green. Regression guard for steps that touch `builder.t
 - Docs: none yet. Acceptance: run `compile-script` on every file in `apps/story/scripts/`: all exit 0. List the warnings in the commit body; do not fix those scripts.
 - Commit: `feat(story): overlap and cut-off lint for placed pictures (KL1.6)`. Parallel: no.
 
-### [ ] KL1.7 Demo script and docs
+### [x] KL1.7 Demo script and docs
 
 - Model: sonnet
 - Files: new `apps/story/scripts/place-layouts.script.json` (no `start`), one scene per group:

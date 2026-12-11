@@ -15,7 +15,7 @@ A script may carry an **authoring trace** that playback ignores: `intent` (the u
 
 ## The vocabulary
 
-A step names its target. Any element a step does not name **holds** its box. That is the continuity rule: nothing cuts unless a verb says so.
+A step names its target. Any element a step does not name **holds** its box. That is the continuity rule: nothing cuts unless a verb says so. The exception is `place`, which describes the whole picture: an element it does not list leaves, unless `others` says `keep` or `dim`.
 
 | Target kind | Meaning | Verbs |
 |---|---|---|
@@ -37,6 +37,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `count` | "We reached 2.4 million users" | A big number counts from the value it shows to the new one; nothing moves | 1 |
 | `connect` | "Both apps call the API" | Lines draw on between elements already on screen; nothing moves. A connector named here waits for this beat instead of drawing as soon as both ends show | 1 |
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
+| `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit | 1 |
 
 **Fade first.** `zoom`, `focus`, `decompose` and `regroup` take `fadeFirst: true`: the elements that will leave fade out where they stand, as a silent interim snapshot (0.6 s fade, 0.4 s hold), and only then does the main move start. The audience sees what stays, alone, before it moves. The spec patterns `zoom-into`, `rail-detail` and `regroup-circle` set it; scripts leave it off unless they ask (`verbs/fade-first.ts`).
@@ -92,6 +93,75 @@ Lines run between the **edges** of the two boxes, on the line through their cent
 - `explain` without one line per child (or `together` with one `line`);
 - `reshape` on an element that has never been placed. An element a zoom faded counts as placed: `reshape` moves it and fades it back in;
 - a move that would zoom more than 4×. A zoom clamps its own zoom to 4×.
+
+## `place`: the whole picture
+
+`place` does not name one thing to move. It describes the **picture** the audience should see (a title and a body) and works out the motion by comparing it with the current still. KL2 compiles the storyboard spec v2 to it. It is not part of what a script-writing model may use (`agentScriptSchema` refuses it); a hand-written script may. The first step of a story may be a `place`: then the script has no `start`.
+
+```json
+{ "verb": "place",
+  "picture": {
+    "title": { "items": ["hero"] },
+    "body": { "layout": "columns", "columns": [["sales"], ["support", "billing"]], "widths": [30, 70] },
+    "as": { "sales": "icon" } },
+  "others": "leave", "reveal": "one-by-one",
+  "lines": ["Sales.", "Support.", "And billing."] }
+```
+
+Demo: `apps/story/scripts/place-layouts.script.json` (lab: `/lab?script=place-layouts`).
+
+**Regions.** All numbers are for the 1920×1080 frame and scale with the camera window (`unit = camera.width / designWidth`). The side margin is 5% of the width. With a title, the title band runs from 7% to 23% of the height and the body from 27% to 93%; without one the body runs from 7% to 93%. Items in a title or in a track are 40 apart; items stacked in a column get a gap between 24 and 64. A text is never set below 20 px and an icon never below 48 px; a dimmed element has opacity 0.3.
+
+**Layouts** (the body). Each region is its own grid or flex layout, measured once.
+
+| Layout | Fields it reads | What it does |
+|---|---|---|
+| `center` | `items` (exactly one) | One item in the middle of the body |
+| `row` | `items`, `widths` | One row, equal or `widths` percent tracks |
+| `column` | `items`, `heights` | A stack; the block is centred, `heights` makes percent tracks |
+| `columns` | `columns` (1 to 4), `widths` | Each column a stack, all starting at the same top; the tallest is centred |
+| `grid` | `items` or `rows`, `gridColumns`, `at` | Equal cells; by item count by default (1, 2, 3, then 2 columns for 4, 3 for 5 to 6, 4 for 7 or more); `at` names cells (`top-left` and so on: only corners means 2×2, anything else 3×3) |
+| `sidebar` | `main`, `items` | `main` large in a left track of 25%, the items as a column in the right one; lines only with `connect: true` |
+| `ring` | `main`, `items` | `main` is the hub, the items on a ring around it with a line each (`connect: false` leaves them out) |
+
+Every layout also reads `scale` (the largest item scale, default 1) and `inside`. All items of a region share one scale, so peers are equal, except across tracks of unequal `widths`/`heights`: each track then gets its own. A title keeps its box exactly from picture to picture: an item already on screen starts from its current size, a new one from its natural size times `title.scale`, and all shrink together only as far as the band needs.
+
+**Others.** An element that is on screen and in view but not listed is "another". `leave` (default): it exits (fade in place unless the step sets `exitTo` or `exitStyle`). `keep`: it stays put at full opacity. `dim`: it stays put at opacity 0.3, and so do its lines. With `keep` and `dim`, each region uses the largest free band beside the elements that stay; if there is none, the step is refused. A dimmed element that a later picture lists comes back to opacity 1. Elements outside the camera window are never touched. Lines drawn by the engine (`ring`, a connected `sidebar`) retract in the next picture that does not want them.
+
+**Beats and stills.** A **unit** is a new body item, or a child in `inside` that is not showing yet. One by one, each unit gets a beat and a line; with `reveal: 'together'`, or when nothing is new, the step has one beat and one line. The count must match, or the step is refused, naming both numbers. Every box is computed once for the complete picture and each still shows a subset, so nothing already shown moves during the reveal. In order:
+
+1. A **fade** still (interim, silent, 0.6 s) when a kept element goes from whole to a part: its other parts fade in place and the kept part detaches.
+2. A **settle** still (interim, silent, 1.2 s, or 0.6 s when nothing moves) when there are units and something leaves, moves, resizes or changes look: leaving elements go first, kept ones take their final places, a new title and a new `main` enter.
+3. The **beats**, 1 s each (1.8 s for `together`). Only the last beat is a key snapshot unless `keys` says otherwise. Without a settle, the first beat carries the title and `main`, which enter in its first half.
+
+With no units (only kept elements), one 1.6 s still does it all. Entrances are `rise` in place by default; the items of a `ring` and of a connected `sidebar` pop out of `main`. `typing` types the new body texts in their beat, never the title and never a child inside a box.
+
+**Forms (`as`).** An element on screen keeps its look; a new one enters `whole`. Element content never changes during a story, so a form only shows more or less of one composite.
+
+| `as` | Means | Works for |
+|---|---|---|
+| `whole` | the full element | anything; a part that was kept re-attaches and its card grows out of it |
+| `icon` | only the icon part | a card with an icon: the other parts fade first, the icon detaches and moves to its cell |
+| `title` | only the title part | a card or group with a title part; a group's title text then reads as a text box |
+| `box` | a group with room for the children shown so far | a group; with no children shown it reads as a titled box |
+| `container` | a group with room for all its children | a group; its children wait hidden in their place until their beat |
+
+`icon` ↔ `title` directly is refused; go through `whole`. A different icon backdrop, `icon-label` ↔ `icon-top`, or a plain text turning into a box would need a content change and is not possible.
+
+**Containers.** `inside` maps a group (or a `list`) to the children that appear in this picture. A group with `inside` children has room for all of them from its first still, so its size never changes while it fills; each child appears in its beat. A new box whose `inside` children are not showing yet enters with its children waiting; with `reveal: 'together'` they enter with it. A child not named in any `inside` shows with its box. A filled container is too tall for the title band, so do not use it as a title item.
+
+**Lint.** Every still `place` makes (except the fade still) is checked with `pictureIssues` (`lint.ts`): two elements that share more than 5% of the smaller box, or a box more than 5% outside the camera window, are refused with a message such as `"place": "Sales" and "Manager" overlap by 34%`. Strokes, `plate`, `lane` and `shape` (backdrops), an element and its own parts, and a box covering the whole window are exempt. Only listed elements and those that stay are checked, and an element that stays may reach out of the view. Other verbs are not checked here; `compile-script` prints the warnings of `crowdedSnapshots`, the same check over every key snapshot of the project, and still exits 0.
+
+**What `place` refuses** (each message starts with `"place"` and `compileScript` adds the scene and step):
+
+- the picture has neither `title` nor `body`; an id is unknown, listed twice or a line (stroke);
+- the body names a field its layout does not read, lacks or adds a `main`, has no items, mixes `items` and `rows`, has other than one item in `center` or one item in `ring`, `widths`/`heights` that do not match the tracks, do not sum to 100 (± 1) or have a value under 10, or `at` with an unlisted item, two items in one cell, too many items or `gridColumns`/`rows`;
+- the picture does not fit: the final scale would be below the smallest readable one. The message names the item, its percentage, and the layout's advice (a grid, columns, fewer items, icons only, a shorter text). Fixed-type kinds (`stat`, `chip`, `detail`, `copy`, `chapter`, `lane`, a raw `icon-label`, a body text) cannot shrink;
+- `keep` or `dim` leave no room beside the elements that stay (`no room beside "logo"; list it in the picture, or let the others leave`);
+- the line count does not match the beats;
+- a bad form: `icon` or `title` on an element without that part, `icon` ↔ `title`, `box` or `container` on something that is not a group, `inside` on something that is not a group or list, an `inside` child of another parent, a group's title, or already on screen;
+- two elements overlap, or a listed one is cut off (see Lint);
+- a story that neither has `start` nor opens with `place`: `start: the story opens with "start", or with a "place" step first`.
 
 ## Layout rules
 
@@ -204,12 +274,12 @@ The guide is one source of truth for both agents, so the same intent can be comp
 
 | Kind | Path |
 |------|------|
-| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `script`, `generate`) |
+| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `script`, `generate`, `place` with `place-types`, `place-size`, `place-layouts`, `place-regions`, `place-plan`, `place-forms`) and `packages/story-core/src/lint.ts` (`pictureIssues`, `crowdedSnapshots`, `offFrameConnectors`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
 | Outline authoring guide (agent instructions) | `docs/product-modules/story/outline-authoring-guide.md` |
 | Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`, `outline-agent`, `test-runs`), `apps/story/src/lib/server/`, `apps/story/scripts/` |
-| Compile command | `packages/story-core/scripts/compile-script.ts` |
+| Compile command | `packages/story-core/scripts/compile-script.ts`: prints `OK` and, as warnings (exit code 0), the lines of `offFrameConnectors` and `crowdedSnapshots` |
 | Outline | `packages/story-core/src/authoring-outline.ts` (`parseOutline`, `formatOutline`, `outlineToPrompt`), `verbs/generate-outline.ts` (`generateOutline`), `fixtures/outlines.ts` (`Q4_PLATFORM_OUTLINE`) |
-| Demos | `packages/story-core/src/fixtures/verb-demos.ts`, `fixtures/projects/quarterly-review.script.json`, `fixtures/projects/platform-pillars.script.json`, `apps/story/scripts/focus-child.script.json`, `explain-layouts.script.json`, `q4-platform.outline.md` + `q4-platform.script.json` |
-| Tests | `packages/story-core/src/__tests__/verbs.test.ts`, `verbs-arrange.test.ts`, `verbs-script.test.ts`, `verbs-generate.test.ts`, `authoring-outline.test.ts`, `verbs-explain.test.ts`, `verbs-focus.test.ts`, `verbs-enter-exit.test.ts`, `timeline-stagger.test.ts` |
+| Demos | `packages/story-core/src/fixtures/verb-demos.ts`, `fixtures/projects/quarterly-review.script.json`, `fixtures/projects/platform-pillars.script.json`, `apps/story/scripts/focus-child.script.json`, `explain-layouts.script.json`, `q4-platform.outline.md` + `q4-platform.script.json`, `place-layouts.script.json` (the `place` verb: every layout, forms, `keep` and `dim`, containers) |
+| Tests | `packages/story-core/src/__tests__/verbs.test.ts`, `verbs-arrange.test.ts`, `verbs-script.test.ts`, `verbs-generate.test.ts`, `authoring-outline.test.ts`, `verbs-explain.test.ts`, `verbs-focus.test.ts`, `verbs-enter-exit.test.ts`, `timeline-stagger.test.ts`, `place-layouts.test.ts`, `place.test.ts`, `place-reveal.test.ts`, `place-forms.test.ts`, `place-boxes.test.ts`, `picture-lint.test.ts`, `place-demo.test.ts` |
 | Player | `http://localhost:3001`, Storylines: **Quarterly review (script)** and **Motion verbs** |
