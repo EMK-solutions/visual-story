@@ -95,6 +95,7 @@ becomes `eu` (the card frame) with children `eu-icon` and `eu-title`. Variants: 
 | `plain` | The glyph alone, larger, in the tone colour |
 
 - **Surface:** a card's `surface: 'none'` drops its fill and shadow, so only the icon and title show, in light ink on the stage. The regroup-circle hub uses it with `icon-top` (the spec's internal `emblem` look). Omitted: `card`.
+- **Width:** a one-row card (`icon-left`, `title-only`) is 440 wide and an `icon-top` card 320, which cuts a title of more than about 15 letters. The card's `width` (design pixels at natural size) replaces that: the title takes the extra room, the icon stays round, and an `icon-top` icon stays centred. Scripts may set it; a script-writing model is not offered it.
 - **Statement width:** an unstyled `text` element (a statement) has a box wide enough for its words on one line (`statementSize`), because its font follows the box height. A size token in a spec never makes a box wider than 1760 px.
 - Demo: lab script `card-styles`.
 

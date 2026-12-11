@@ -264,7 +264,7 @@ KL3: `via` replaces the two enum values and `layouts/zoom-patterns.ts`; `back` p
 
 Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so fixtures, the lab and the API work after every commit. Read the `place*` code as it is after KL1.fix (`4ec9f09`).
 
-### [ ] KL2.1 Engine: size tokens, corner cell, card width
+### [x] KL2.1 Engine: size tokens, corner cell, card width
 - Model: opus
 - Files: `verbs/place-types.ts` (`PlaceSize`, `PlaceBody.size`); `verbs/place-layouts.ts` (`SIZE_RULES`, `trackScales`, `placeRing`, `slotChild` alignment, `assertBody`: not both `size` and `scale`); `verbs/script.ts` (schema); `types.ts` and `validate.ts` (`width?: number` on `card`, positive: natural width of a one-row or icon-top card); `verbs/cards.ts` (inline field, passed on; not offered in `agentScriptSchema`); `verbs/children.ts` `cardLayout`: `icon-left` and `title-only` use `content.width` instead of 440, `icon-top` centres its icon and widens its title; `index.ts` (`PlaceSize`).
 - Tests: `place-layouts.test.ts`: every row of the size table in a roomy and a tight picture; 2 cards in a row reach 1.5; unequal widths give each track its own size; peers stay equal; 8 items with `large` still fit; `size` with `scale` refused; no `size` gives the same boxes as before; one item at each of the 9 cells touches the area's edges it names; two items with `at` stay centred. `card-look.test.ts`: a card of width 600 keeps a round icon and has a 432-wide title; icon-top of 440 centres its icon; no `width` is unchanged.

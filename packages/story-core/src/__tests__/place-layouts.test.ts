@@ -3,7 +3,7 @@ import { regionAreas } from '../index';
 import { assertBody, placeBody } from '../verbs/place-layouts';
 import { freeArea, placeTitle } from '../verbs/place-regions';
 import { itemSpec, type ItemSpec } from '../verbs/place-size';
-import type { PlaceBody } from '../verbs/place-types';
+import type { GridCell, PlaceBody, PlaceSize } from '../verbs/place-types';
 import { cards, draftOf, insideArea, midX, midY, names, noOverlap, specsOf } from './place-helpers';
 
 const FRAME = { x: 0, y: 0, width: 1920, height: 1080 };
@@ -246,6 +246,7 @@ describe('assertBody', () => {
     ['an extra main', { layout: 'row', main: 'm', items: ['a'] }, /does not read "main"/],
     ['no items', { layout: 'row', items: [] }, /needs at least one item/],
     ['no columns', { layout: 'columns', columns: [] }, /needs at least one item/],
+    ['size and scale', { layout: 'row', items: ['a'], size: 'large', scale: 1 }, /"size" or "scale", not both/],
     ['items and rows', { layout: 'grid', items: ['a'], rows: [['b']] }, /not both/],
     ['two items in the center', { layout: 'center', items: ['a', 'b'] }, /exactly one item, not 2/],
     ['a ring of one', { layout: 'ring', main: 'm', items: ['a'] }, /at least two items/],
@@ -301,6 +302,98 @@ describe('tracks of one size', () => {
     const [first, second, third] = widthsOf([18, 19, 63]);
     expect(first).toBeCloseTo(second!);
     expect(third).toBeGreaterThan(first!);
+  });
+});
+
+describe('size', () => {
+  const NATURAL = 440;
+  const scaleOf = (body: PlaceBody, id = 'i1', area = BODY): number => place(body, area)[id]!.width / NATURAL;
+
+  // The largest scale that fits: 3.93 in the center, 1.25 in a row of three, 0.91 in a row of four.
+  it.each<[PlaceSize, number, number, number]>([
+    ['small', 0.9, 0.7, 0.7],
+    ['normal', 1.5, 1.061, 0.914],
+    ['large', 1.75, 1.186, 0.914],
+    ['hero', 2, 1.061, 0.914],
+  ])('%s takes its share of the room, within its limits', (size, roomy, between, tight) => {
+    expect(scaleOf({ layout: 'center', items: ['i1'], size })).toBeCloseTo(roomy, 2);
+    expect(scaleOf({ layout: 'row', items: names(3), size })).toBeCloseTo(between, 2);
+    expect(scaleOf({ layout: 'row', items: names(4), size })).toBeCloseTo(tight, 2);
+  });
+
+  it('grows two cards in a row to one and a half times their size', () => {
+    const boxes = place({ layout: 'row', items: names(2), size: 'normal' });
+    expect(boxes.i1!.width).toBeCloseTo(NATURAL * 1.5);
+    expect(boxes.i2!.width).toBeCloseTo(boxes.i1!.width);
+  });
+
+  it('gives each track of another width its own size, and peers one', () => {
+    const boxes = place({ layout: 'columns', columns: [['i1'], ['i2', 'i3']], widths: [30, 70], size: 'normal' });
+    expect(boxes.i1!.width).toBeCloseTo(NATURAL);
+    expect(boxes.i2!.width).toBeCloseTo(NATURAL * 1.5);
+    expect(boxes.i3!.width).toBeCloseTo(boxes.i2!.width);
+  });
+
+  it('keeps eight large items apart inside the body', () => {
+    const boxes = place({ layout: 'grid', items: names(8), size: 'large' });
+    insideArea(boxes, BODY);
+    noOverlap(boxes);
+    expect(new Set(Object.values(boxes).map((box) => Math.round(box.width))).size).toBe(1);
+  });
+
+  it('makes the main element of a sidebar large whatever the size, unless mainScale says otherwise', () => {
+    const specs = { ...specsOf(cards(names(3)), 'icon'), ...specsOf(cards(['i2', 'i3'])) };
+    const main = (extra: Partial<PlaceBody>) => place({ layout: 'sidebar', main: 'i1', items: ['i2', 'i3'], ...extra }, BODY, specs).i1!.width;
+    expect(main({ size: 'small' })).toBeCloseTo(350);
+    expect(main({ size: 'small', mainScale: 1.1 })).toBeCloseTo(220);
+    expect(main({})).toBeCloseTo(250);
+  });
+
+  it('starts the hub and the items of a ring at the same scale, at most 1.25', () => {
+    const specs = specsOf(cards(['hub', ...names(3)]), 'icon');
+    const ring = (size: PlaceSize) => place({ layout: 'ring', main: 'hub', items: names(3), size }, { x: 0, y: 0, width: 3000, height: 2000 }, specs);
+    expect(ring('small').hub!.width).toBeCloseTo(180);
+    expect(ring('normal').hub!.width).toBeCloseTo(250);
+    expect(ring('hero').i1!.width).toBeCloseTo(250);
+    const tight = placeBody({ layout: 'ring', main: 'hub', items: names(7), size: 'large' }, BODY, specsOf(cards(['hub', ...names(7)])), 1).boxes;
+    insideArea(tight, BODY);
+    noOverlap(tight);
+  });
+
+  it('never asks for less than a fixed-type element can show', () => {
+    const draft = draftOf([{ id: 'stat', content: { kind: 'stat', value: 4, label: 'Teams' } }]);
+    const close = { x: 0, y: 0, width: 864, height: 464 };
+    const { stat } = placeBody({ layout: 'center', items: ['stat'], size: 'small' }, close, { stat: itemSpec(draft, 'stat', 'whole', 0.5) }, 0.5).boxes;
+    expect(stat).toMatchObject({ width: 420, height: 260 });
+  });
+});
+
+describe('one item in a named cell', () => {
+  const edges: Record<GridCell, [string, string]> = {
+    'top-left': ['start', 'start'],
+    top: ['center', 'start'],
+    'top-right': ['end', 'start'],
+    left: ['start', 'center'],
+    center: ['center', 'center'],
+    right: ['end', 'center'],
+    'bottom-left': ['start', 'end'],
+    bottom: ['center', 'end'],
+    'bottom-right': ['end', 'end'],
+  };
+  const along = (start: number, room: number, size: number, edge: string) => (edge === 'start' ? start : edge === 'end' ? start + room - size : start + (room - size) / 2);
+
+  it.each(Object.keys(edges) as GridCell[])('touches the edges that %s names', (cell) => {
+    const { i1 } = place({ layout: 'grid', items: ['i1'], at: { i1: cell }, size: 'small' });
+    const [x, y] = edges[cell];
+    expect(i1!.x).toBeCloseTo(along(BODY.x, BODY.width, i1!.width, x));
+    expect(i1!.y).toBeCloseTo(along(BODY.y, BODY.height, i1!.height, y));
+  });
+
+  it('centres each of two items in its cell', () => {
+    const boxes = place({ layout: 'grid', items: names(2), at: { i1: 'top-left', i2: 'bottom-right' } });
+    expect(midX(boxes.i1)).toBeCloseTo(96 + 422);
+    expect(midX(boxes.i2)).toBeCloseTo(1920 - 96 - 422);
+    expect(boxes.i1!.y).toBeGreaterThan(BODY.y + 1);
   });
 });
 

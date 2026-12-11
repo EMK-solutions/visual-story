@@ -313,6 +313,7 @@ const placeBody = z.strictObject({
   gridColumns: z.number().int().min(1).max(4).optional(),
   at: z.record(id, gridCell).optional(),
   connect: z.boolean().optional(),
+  size: z.enum(['small', 'normal', 'large', 'hero']).optional(),
   scale: itemScale.optional(),
   mainScale: itemScale.optional(),
   inside: z.record(id, ids).optional(),
@@ -401,7 +402,7 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
-  inlineCardContent.extend({ icon: icon.optional() }),
+  inlineCardContent.omit({ width: true }).extend({ icon: icon.optional() }),
   inlineListContent,
   z.object({
     kind: z.literal('stat'),

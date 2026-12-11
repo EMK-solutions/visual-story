@@ -42,10 +42,12 @@ export interface InlineCardContent {
   iconShape?: IconShape;
   /** `none`: no fill or shadow behind the parts. Omitted: `card`. */
   surface?: CardSurface;
+  /** Natural width of a one-row or `icon-top` card, in design pixels, for a long title. Omitted: 440, or 320 for `icon-top`. */
+  width?: number;
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
-export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align'>;
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width'>;
 
 export interface InlineListContent {
   kind: 'list';
@@ -89,6 +91,7 @@ export const inlineCardContent = z.object({
   align: z.enum(['left', 'center', 'right']).optional(),
   iconShape: iconShape.optional(),
   surface: z.enum(['card', 'none']).optional(),
+  width: z.number().positive().optional(),
 });
 
 const listItem = z.union([
@@ -169,6 +172,7 @@ export function cardElements(card: InlineCardElement): Element[] {
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
       ...(content.surface ? { surface: content.surface } : {}),
+      ...(content.width !== undefined ? { width: content.width } : {}),
     },
     ...(cardTone ? { tone: cardTone } : {}),
     ...(card.fit ? { fit: card.fit } : {}),

@@ -22,6 +22,9 @@ export type OthersRule = 'leave' | 'keep' | 'dim';
 
 export type PlaceReveal = 'one-by-one' | 'together';
 
+/** How large the body items are: a share of the room they have, within limits (`SIZE_RULES`). */
+export type PlaceSize = 'small' | 'normal' | 'large' | 'hero';
+
 export interface PlaceTitle {
   items: string[];
   /** Omitted means `row`. */
@@ -51,9 +54,11 @@ export interface PlaceBody {
   at?: Record<string, GridCell>;
   /** Lines from `main` to each item. Omitted: true for `ring`, false for `sidebar`. */
   connect?: boolean;
-  /** Largest item scale, of natural size. Omitted: 1. */
+  /** Grows or shrinks the items with the room they have, instead of `scale`. Omitted: never above natural size. */
+  size?: PlaceSize;
+  /** Largest item scale, of natural size. Omitted: 1. Not together with `size`. */
   scale?: number;
-  /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, 1 for `ring`. */
+  /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, 1 for `ring`; with `size`, `large` for `sidebar`, like the items for `ring`. */
   mainScale?: number;
   /** Group or list id → its children that appear in this picture. */
   inside?: Record<string, string[]>;

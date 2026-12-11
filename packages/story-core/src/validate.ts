@@ -68,6 +68,7 @@ const slotContent = z.discriminatedUnion('kind', [
     align: textAlign.optional(),
     iconShape: iconShape.optional(),
     surface: z.enum(['card', 'none']).optional(),
+    width: z.number().positive().optional(),
   }),
   z.object({
     kind: z.literal('stat'),

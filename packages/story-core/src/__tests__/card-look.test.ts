@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { offFrameConnectors } from '../lint';
 import type { Project } from '../types';
-import { iconShapeOf, textAlignOf } from '../verbs/children';
-import { compileScript, parseScript } from '../verbs/script';
+import { compositeLayout, iconShapeOf, textAlignOf } from '../verbs/children';
+import { agentScriptJsonSchema, compileScript, parseScript } from '../verbs/script';
 
 function cards(extra: Record<string, unknown>) {
   return compileScript(
@@ -44,6 +44,44 @@ describe('card text alignment and icon shape', () => {
 
   it('rejects an unknown icon shape', () => {
     expect(() => cards({ iconShape: 'star' })).toThrow();
+  });
+});
+
+describe('card width', () => {
+  const layoutOf = (extra: Record<string, unknown>) => {
+    const elements = cards({ body: undefined, ...extra });
+    return compositeLayout(elements.find((item) => item.id === 'a')!, elements);
+  };
+
+  it('gives the extra width of a one-row card to its title and keeps the icon round', () => {
+    const { size, boxes } = layoutOf({ width: 600 });
+    expect(size).toEqual({ width: 600, height: 140 });
+    expect(boxes['a-icon']).toMatchObject({ width: 100, height: 100 });
+    expect(boxes['a-title']!.width).toBe(432);
+  });
+
+  it('widens a card without an icon, and leaves room for a flag', () => {
+    expect(layoutOf({ icon: undefined, width: 600 }).boxes['a-title']!.width).toBe(544);
+    expect(layoutOf({ width: 600, flag: 'Late' }).size.width).toBe(760);
+  });
+
+  it('centres the icon of a wider icon-top card over its title', () => {
+    const { size, boxes } = layoutOf({ variant: 'icon-top', width: 440 });
+    expect(size).toEqual({ width: 440, height: 268 });
+    expect(boxes['a-icon']).toMatchObject({ x: 160, width: 120, height: 120 });
+    expect(boxes['a-title']).toMatchObject({ x: 24, width: 392 });
+  });
+
+  it('keeps the default widths without one', () => {
+    expect(layoutOf({}).size.width).toBe(440);
+    expect(layoutOf({ variant: 'icon-top' })).toMatchObject({ size: { width: 320 }, boxes: { 'a-icon': { x: 100 }, 'a-title': { width: 272 } } });
+  });
+
+  it('is refused when it is not positive, and is not offered to a script-writing model', () => {
+    expect(() => cards({ width: 0 })).toThrow();
+    const [, card = ''] = /"const":"card"(.*?)"required"/.exec(JSON.stringify(agentScriptJsonSchema())) ?? [];
+    expect(card).toContain('"surface"');
+    expect(card).not.toContain('"width"');
   });
 });
 

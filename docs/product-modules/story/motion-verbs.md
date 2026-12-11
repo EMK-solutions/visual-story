@@ -120,11 +120,24 @@ Demo: `apps/story/scripts/place-layouts.script.json` (lab: `/lab?script=place-la
 | `row` | `items`, `widths` | One row, equal or `widths` percent tracks |
 | `column` | `items`, `heights` | A stack; the block is centred, `heights` makes percent tracks |
 | `columns` | `columns` (1 to 4), `widths` | Each column a stack, all starting at the same top; the tallest is centred |
-| `grid` | `items` or `rows`, `gridColumns`, `at` | Equal cells; by item count by default (1, 2, 3, then 2 columns for 4, 3 for 5 to 6, 4 for 7 or more); `at` names cells (`top-left` and so on: only corners means 2×2, anything else 3×3) |
+| `grid` | `items` or `rows`, `gridColumns`, `at` | Equal cells; by item count by default (1, 2, 3, then 2 columns for 4, 3 for 5 to 6, 4 for 7 or more); `at` names cells (`top-left` and so on: only corners means 2×2, anything else 3×3), where a single item stands at the edges its cell names |
 | `sidebar` | `main`, `items` | `main` large in a left track of 25%, the items as a column in the right one; lines only with `connect: true` |
 | `ring` | `main`, `items` | `main` is the hub, the items on a ring around it with a line each (`connect: false` leaves them out) |
 
-Every layout also reads `scale` (the largest item scale, default 1) and `inside`. All items of a region share one scale, so peers are equal, except across tracks of unequal `widths`/`heights`: each track then gets its own (tracks within 1 point of each other count as equal, so 33, 33, 34 are thirds). `main` always has its own. A title keeps its box exactly from picture to picture: an item already on screen starts from its current size, a new one from its natural size times `title.scale`, and all shrink together only as far as the band needs.
+Every layout also reads `size` or `scale` (the largest item scale, default 1) and `inside`. All items of a region share one scale, so peers are equal, except across tracks of unequal `widths`/`heights`: each track then gets its own (tracks within 1 point of each other count as equal, so 33, 33, 34 are thirds). `main` always has its own. A title keeps its box exactly from picture to picture: an item already on screen starts from its current size, a new one from its natural size times `title.scale`, and all shrink together only as far as the band needs.
+
+**Size.** Without `size`, nothing grows over its natural size. With it, the items take a share of the largest scale that fits, within limits. The room always decides when it is tight, and `size` and `scale` do not go together.
+
+| `size` | Share of the largest that fits | Smallest | Largest |
+|---|---|---|---|
+| `small` | 0.5 | 0.7 | 0.9 |
+| `normal` | 0.85 | 1 | 1.5 |
+| `large` | 0.95 | 1 | 1.75 |
+| `hero` | 0.85 | 1 | 2 |
+
+With a `size`, the `main` of a `sidebar` is always `large`; a `ring` starts its hub and items at the largest value, at most 1.25, and shrinks them together until they fit. `mainScale` still wins. The title does not read `size`.
+
+**Corner.** A `grid` with `at` and exactly one item puts it against the edges of the body that its cell names (`top-left`: the top and the left edge; `top`: the top edge, centred). With more items each is centred in its cell.
 
 **On screen** means visible and inside the current view. A listed element that is still on the canvas but outside the view counts as new: it vanishes there in a silent still, enters at its place and needs its own line.
 

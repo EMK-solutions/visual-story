@@ -13,6 +13,9 @@ const TITLE_BAND = 72;
 const GROUP_MIN_WIDTH = 360;
 const LIST_MIN_WIDTH = 520;
 const LIST_GAP = 14;
+/** Natural widths of a one-row card (`icon-left`, `title-only`) and of an `icon-top` card without a `width` of their own. */
+const ONE_ROW_WIDTH = 440;
+const ICON_TOP_WIDTH = 320;
 const FLAG_SIZE = { width: 140, height: 52 };
 /** Natural sizes of styled text, as a card part or a list row. */
 const TEXT_STYLE_SIZES: Record<'title' | 'body', Size> = {
@@ -137,8 +140,10 @@ function listLayout(children: readonly Element[], titleId: string | undefined, e
   return { size: { width: innerWidth + GROUP_PADDING * 2, height }, boxes };
 }
 
-/** Natural card sizes and part boxes per variant, in design pixels. */
 /**
+ * Natural card sizes and part boxes per variant, in design pixels. The content's
+ * own `width` replaces the default of a one-row or `icon-top` card.
+ *
  * A one-row card (`icon-left`, `title-only`) given more `width` than it needs (a
  * row of a list as wide as its widest row) keeps its icon round: the title takes
  * the extra width and the flag stays at the right end.
@@ -159,19 +164,21 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
   };
   switch (chosen) {
     case 'icon-left': {
-      const whole = Math.max(440 + flagRoom, width ?? 0);
+      const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom, width ?? 0);
       const titleX = iconId ? 144 : 32;
       put(iconId, { x: 20, y: 20, width: 100, height: 100 });
       put(titleId, { x: titleX, y: 38, width: whole - titleX - 24 - flagRoom, height: 64 });
       put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: 70 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
       return { size: { width: whole, height: 140 }, boxes };
     }
-    case 'icon-top':
-      put(iconId, { x: 100, y: 28, width: 120, height: 120 });
-      put(titleId, { x: 24, y: 176, width: 272, height: 64 });
-      put(bodyId, { x: 24, y: 248, width: 272, height: 120 });
-      put(flagId, { x: 196, y: 20, ...FLAG_SIZE });
-      return { size: { width: 320, height: bodyId ? 392 : 268 }, boxes };
+    case 'icon-top': {
+      const whole = content?.width ?? ICON_TOP_WIDTH;
+      put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
+      put(titleId, { x: 24, y: 176, width: whole - 48, height: 64 });
+      put(bodyId, { x: 24, y: 248, width: whole - 48, height: 120 });
+      put(flagId, { x: whole + 16 - FLAG_SIZE.width, y: 20, ...FLAG_SIZE });
+      return { size: { width: whole, height: bodyId ? 392 : 268 }, boxes };
+    }
     case 'icon-title-body':
       put(iconId, { x: 40, y: 40, width: 110, height: 110 });
       put(titleId, { x: iconId ? 180 : 40, y: 58, width: iconId ? 740 : 880, height: 76 });
@@ -179,7 +186,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       put(flagId, { x: 960 - 40 - FLAG_SIZE.width, y: 40, ...FLAG_SIZE });
       return { size: { width: 960, height: 460 }, boxes };
     case 'title-only': {
-      const whole = Math.max(440 + flagRoom, width ?? 0);
+      const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom, width ?? 0);
       put(titleId, { x: 32, y: 28, width: whole - 56 - flagRoom, height: 64 });
       put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: 60 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
       return { size: { width: whole, height: 120 }, boxes };

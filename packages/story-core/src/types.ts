@@ -115,6 +115,8 @@ export type SlotContent =
       iconShape?: IconShape;
       /** `none`: no fill or shadow, only the icon and title show. Omitted: `card`. */
       surface?: CardSurface;
+      /** Natural width of a one-row or `icon-top` card, in design pixels, for a long title. Omitted: 440, or 320 for `icon-top`. */
+      width?: number;
     }
   | {
       /**
