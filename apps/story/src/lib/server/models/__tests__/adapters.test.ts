@@ -1,0 +1,133 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ChatMessage } from '@visual-flow/story-core';
+import { emptyUsage, ModelError } from '../types';
+
+const anthropicCreate = vi.fn();
+const openAiCreate = vi.fn();
+const geminiGenerate = vi.fn();
+
+vi.mock('@anthropic-ai/sdk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@anthropic-ai/sdk')>();
+  class FakeAnthropic {
+    beta = { messages: { create: anthropicCreate } };
+  }
+  return { default: Object.assign(FakeAnthropic, actual.default) };
+});
+
+vi.mock('openai', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('openai')>();
+  class FakeOpenAI {
+    chat = { completions: { create: openAiCreate } };
+  }
+  return { default: Object.assign(FakeOpenAI, actual.default) };
+});
+
+vi.mock('@google/genai', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@google/genai')>();
+  class FakeGoogleGenAI {
+    models = { generateContent: geminiGenerate };
+  }
+  return { ...actual, GoogleGenAI: FakeGoogleGenAI };
+});
+
+const { anthropicChat } = await import('../anthropic');
+const { openAiChat } = await import('../openai');
+const { googleChat } = await import('../google');
+
+const schema = {
+  type: 'object',
+  properties: { title: { type: 'string', minLength: 1 }, note: { type: 'string' } },
+  required: ['title'],
+};
+const record = { type: 'object', additionalProperties: { type: 'number' } };
+const messages: ChatMessage[] = [
+  { role: 'system', content: 'Guide text' },
+  { role: 'user', content: 'Brief' },
+];
+
+beforeEach(() => {
+  anthropicCreate.mockReset();
+  openAiCreate.mockReset();
+  geminiGenerate.mockReset();
+});
+
+describe('anthropicChat', () => {
+  const reply = {
+    stop_reason: 'end_turn',
+    content: [{ type: 'text', text: '{"title":"A"}' }],
+    usage: { input_tokens: 100, output_tokens: 20, cache_creation_input_tokens: 50, cache_read_input_tokens: 400 },
+  };
+
+  it('sends the guide as cached system text and the schema as a structured output format', async () => {
+    anthropicCreate.mockResolvedValue(reply);
+    const usage = emptyUsage();
+    const text = await anthropicChat({ model: 'claude-opus-5-5', schema, usage })(messages);
+    expect(text).toBe('{"title":"A"}');
+    const request = anthropicCreate.mock.calls[0][0];
+    expect(request.system[0]).toMatchObject({ text: 'Guide text', cache_control: { type: 'ephemeral' } });
+    expect(request.messages).toEqual([{ role: 'user', content: 'Brief' }]);
+    expect(request.output_config.format.schema.additionalProperties).toBe(false);
+    expect(request.fallbacks).toBe('default');
+    expect(usage).toEqual({ calls: 1, inputTokens: 150, outputTokens: 20, cachedInputTokens: 400 });
+  });
+
+  it('asks for JSON in words when the schema has a record', async () => {
+    anthropicCreate.mockResolvedValue(reply);
+    await anthropicChat({ model: 'claude-opus-5-5', schema: record, usage: emptyUsage() })(messages);
+    const request = anthropicCreate.mock.calls[0][0];
+    expect(request.output_config.format).toBeUndefined();
+    expect(request.system[0].text).toContain('JSON object only');
+  });
+
+  it('reports a refusal as a ModelError', async () => {
+    anthropicCreate.mockResolvedValue({ ...reply, stop_reason: 'refusal', content: [] });
+    await expect(anthropicChat({ model: 'm', schema, usage: emptyUsage() })(messages)).rejects.toMatchObject({
+      kind: 'refused',
+    });
+  });
+});
+
+describe('openAiChat', () => {
+  it('uses a strict JSON schema and drops the nulls the strict schema adds', async () => {
+    openAiCreate.mockResolvedValue({
+      choices: [{ message: { content: '{"title":"A","note":null}', refusal: null } }],
+      usage: { prompt_tokens: 80, completion_tokens: 10, prompt_tokens_details: { cached_tokens: 30 } },
+    });
+    const usage = emptyUsage();
+    const text = await openAiChat({ model: 'gpt-x', schema, usage })(messages);
+    expect(JSON.parse(text)).toEqual({ title: 'A' });
+    const request = openAiCreate.mock.calls[0][0];
+    expect(request.response_format.json_schema.strict).toBe(true);
+    expect(request.response_format.json_schema.schema.required).toEqual(['title', 'note']);
+    expect(usage).toMatchObject({ inputTokens: 80, outputTokens: 10, cachedInputTokens: 30 });
+  });
+
+  it('falls back to JSON mode for a schema with a record', async () => {
+    openAiCreate.mockResolvedValue({ choices: [{ message: { content: '{"a":1}', refusal: null } }] });
+    await openAiChat({ model: 'gpt-x', schema: record, usage: emptyUsage() })(messages);
+    expect(openAiCreate.mock.calls[0][0].response_format).toEqual({ type: 'json_object' });
+  });
+
+  it('reports a refusal as a ModelError', async () => {
+    openAiCreate.mockResolvedValue({ choices: [{ message: { content: null, refusal: 'No' } }] });
+    await expect(openAiChat({ model: 'gpt-x', schema, usage: emptyUsage() })(messages)).rejects.toBeInstanceOf(ModelError);
+  });
+});
+
+describe('googleChat', () => {
+  it('sends the guide as system instruction and asks for JSON with a reduced schema', async () => {
+    geminiGenerate.mockResolvedValue({
+      text: '{"title":"A"}',
+      usageMetadata: { promptTokenCount: 60, candidatesTokenCount: 8, thoughtsTokenCount: 4 },
+    });
+    const usage = emptyUsage();
+    const text = await googleChat({ model: 'gemini-x', schema, usage })([...messages, { role: 'assistant', content: '{}' }]);
+    expect(text).toBe('{"title":"A"}');
+    const request = geminiGenerate.mock.calls[0][0];
+    expect(request.config.systemInstruction).toBe('Guide text');
+    expect(request.config.responseMimeType).toBe('application/json');
+    expect(JSON.stringify(request.config.responseJsonSchema)).not.toContain('minLength');
+    expect(request.contents.map((turn: { role: string }) => turn.role)).toEqual(['user', 'model']);
+    expect(usage).toMatchObject({ inputTokens: 60, outputTokens: 12 });
+  });
+});

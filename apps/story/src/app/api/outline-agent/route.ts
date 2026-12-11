@@ -4,9 +4,10 @@ import { generateOutline, outlineDraftJsonSchema } from '@visual-flow/story-core
 import { devOnly } from '@/lib/server/dev-only';
 import { guideVersion, loadOutlineGuide } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
-import { modelConfig, ollamaChat } from '@/lib/server/ollama';
+import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
+import { createChat } from '@/lib/server/models';
 
-const body = z.object({ brief: z.string().trim().min(10).max(6000) });
+const body = z.object({ brief: z.string().trim().min(10).max(6000), model: modelField });
 
 /**
  * POST `{ brief }`: ask the configured model to draft an outline from the
@@ -20,14 +21,16 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: 'Describe the story in 10 to 6000 characters' }, { status: 400 });
   }
-  const config = modelConfig();
+  const choice = chooseModel(parsed.data.model);
+  if (choice instanceof NextResponse) return choice;
   const started = Date.now();
   const guide = await loadOutlineGuide();
   try {
+    const { chat, usage } = createChat(choice, outlineDraftJsonSchema());
     const result = await generateOutline({
       brief: parsed.data.brief,
       guide,
-      chat: ollamaChat(config, outlineDraftJsonSchema()),
+      chat,
       isKnownIcon,
     });
     return NextResponse.json({
@@ -35,14 +38,10 @@ export async function POST(request: NextRequest) {
       attempts: result.attempts,
       issues: result.issues,
       outline: result.text,
-      model: config.model,
       guideVersion: guideVersion(guide),
-      seconds: Math.round((Date.now() - started) / 100) / 10,
+      ...modelReport(choice, usage, started),
     });
-  } catch {
-    return NextResponse.json(
-      { error: `Could not reach the model "${config.model}". Is Ollama running at ${config.baseUrl}?` },
-      { status: 502 },
-    );
+  } catch (error) {
+    return modelErrorResponse(error, choice);
   }
 }
