@@ -3,16 +3,14 @@ Style: informal · Length: 40 s
 
 ## The answer
 ### Key snapshot: question
-- pattern: intro
-- main: Where do all your media files live?
-- look: text
-- size: large
-- reveal: typing
+- layout: center
+- items: Where do all your media files live?
+- look: text · size: large · reveal: typing
 - say: Where do all your media files actually live?
 
 ### Key snapshot: capabilities
-- pattern: title-and-columns
-- main: Where do all your media files live?
+- layout: columns
+- title: Where do all your media files live?
 - columns: Upload (upload), Tag (tag), Search (search) | Share (share-2), Archive (archive)
 - say:
   - You upload them once.
@@ -22,8 +20,9 @@ Style: informal · Length: 40 s
   - And old ones are archived, not lost.
 
 ### Key snapshot: one library
-- pattern: regroup-circle
+- layout: ring
+- title: Where do all your media files live?
 - main: Media library (library)
 - items: Upload, Tag, Search, Share, Archive
-- size: large
+- look: icon · size: large · reveal: together · lines: no
 - say: Together, that is one media library.

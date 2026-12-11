@@ -4,7 +4,7 @@ import { separatorsIn } from './spec-items';
 import type { ToneRole } from './types';
 import type { GridCell, PlaceLayout, TitleLayout } from './verbs/place-types';
 
-export { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES } from './spec-fields';
+export { SPEC_LOOKS, SPEC_SIZES } from './spec-fields';
 export { formatSpecItem } from './spec-items';
 
 /**
@@ -34,7 +34,7 @@ export { formatSpecItem } from './spec-items';
  * the steps before the last are interim snapshots, derived by code.
  *
  * The fields live in `spec-fields.ts`, the item syntax in `spec-items.ts`.
- * Until spec v2 is switched on, `pattern` (from `PATTERNS`) stands in for `layout`.
+ * The layouts are described in `layouts/catalogue.ts`.
  */
 
 export interface SpecItem {
@@ -69,7 +69,6 @@ export type SpecPattern = 'zoom-into' | 'rail-detail';
 export type SpecLook =
   | 'icon'
   | 'icon-label'
-  | 'icon-label-left'
   | 'icon-top'
   | 'icon-top-circle'
   | 'icon-top-outline'
@@ -80,7 +79,6 @@ export type SpecLook =
 export type SpecSize = 'hero' | 'large' | 'normal' | 'small';
 /** `typing`: a centred text that is typed in, letter by letter, while its line is spoken. */
 export type SpecReveal = 'together' | 'one-by-one' | 'typing';
-export type SpecArrange = 'row' | 'column' | 'grid';
 /** What happens to the elements on screen that a key snapshot does not list. */
 export type SpecOthers = 'leave' | 'keep';
 
@@ -89,7 +87,7 @@ export interface SpecKeySnapshot {
   name?: string;
   /** Omitted: `layoutOf` picks it from the content. */
   layout?: SpecLayout;
-  /** Instead of `layout`: a pattern from the catalogue (`PATTERNS`). */
+  /** Instead of `layout`: a `SpecPattern`. The text may hold another name, which the checker answers. */
   pattern?: string;
   /** The title region. Omitted: none. */
   title?: SpecItem[];
@@ -118,8 +116,6 @@ export interface SpecKeySnapshot {
   reveal?: SpecReveal;
   /** Draw lines from the main element to the items; each layout has its own default. */
   lines?: boolean;
-  /** Read by the patterns only. */
-  arrange?: SpecArrange;
   /** One sentence per beat: one, or one per new item when items appear one by one. */
   say: string[];
 }
@@ -297,11 +293,6 @@ function formatSnapshot(snapshot: SpecKeySnapshot): string[] {
     ...(shared.length > 0 ? [`- ${shared.join(' · ')}`] : []),
     ...(snapshot.say.length === 1 ? [`- say: ${snapshot.say[0] ?? ''}`] : ['- say:', ...snapshot.say.map((line) => `  - ${line}`)]),
   ];
-}
-
-/** Every item a key snapshot names: main, items and column items, in that order. */
-export function snapshotItems(snapshot: SpecKeySnapshot): SpecItem[] {
-  return [...(snapshot.main ? [snapshot.main] : []), ...snapshot.items, ...(snapshot.columns ?? []).flat()];
 }
 
 /** `1.2`: scene and key snapshot number, as the storyboard labels it. */

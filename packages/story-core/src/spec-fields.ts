@@ -1,5 +1,5 @@
 import { formatLabel, formatSpecItem, parseSpecItem, parseSpecItems, splitOutside, unclosedIssue, type ItemsResult } from './spec-items';
-import type { SpecArrange, SpecCell, SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecOthers, SpecReveal, SpecSize } from './storyboard-spec';
+import type { SpecCell, SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecOthers, SpecReveal, SpecSize } from './storyboard-spec';
 import type { GridCell, TitleLayout } from './verbs/place-types';
 
 /**
@@ -9,11 +9,10 @@ import type { GridCell, TitleLayout } from './verbs/place-types';
 
 export const SPEC_LAYOUT_NAMES: readonly SpecLayout[] = ['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring'];
 export const SPEC_TITLE_LAYOUTS: readonly TitleLayout[] = ['row', 'columns', 'grid'];
-export const SPEC_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-label-left', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare', 'text', 'box', 'container'];
+export const SPEC_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare', 'text', 'box', 'container'];
 export const SPEC_SIZES: readonly SpecSize[] = ['hero', 'large', 'normal', 'small'];
 export const SPEC_REVEALS: readonly SpecReveal[] = ['one-by-one', 'together', 'typing'];
 export const SPEC_OTHERS: readonly SpecOthers[] = ['leave', 'keep'];
-export const SPEC_ARRANGES: readonly SpecArrange[] = ['row', 'column', 'grid'];
 export const SPEC_CELLS: readonly GridCell[] = ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'];
 export const MIN_GRID_COLUMNS = 2;
 export const MAX_GRID_COLUMNS = 4;
@@ -73,7 +72,6 @@ export const SPEC_FIELDS: readonly SpecField[] = [
   field('size', 'size', SHARED_LINE, (value) => oneOf(value, SPEC_SIZES), same),
   field('reveal', 'reveal', SHARED_LINE, (value) => oneOf(value, SPEC_REVEALS), words),
   field('lines', 'lines', SHARED_LINE, readYesNo, (isOn) => (isOn ? 'yes' : 'no')),
-  field('arrange', 'arrange', SHARED_LINE, (value) => oneOf(value, SPEC_ARRANGES), same),
 ];
 
 /** A field by its text name or its JSON name, in any case. */

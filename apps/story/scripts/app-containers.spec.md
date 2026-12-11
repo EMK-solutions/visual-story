@@ -3,33 +3,39 @@ Style: informal · Length: 40 s
 
 ## The halves
 ### Key snapshot: title
-- pattern: intro
-- main: Every app has two halves
+- layout: center
+- items: Every app has two halves
 - look: text
 - say: Every app has two halves.
 
 ### Key snapshot: the words
-- pattern: text-boxes
+- layout: row
+- title: Every app has two halves
 - items: Frontend, Backend
+- look: box · size: large · reveal: together
 - say: The frontend and the backend.
 
 ### Key snapshot: containers
-- pattern: text-to-containers
+- layout: row
+- title: Every app has two halves
 - items: Frontend, Backend
+- look: container
 - say: Each one holds its own parts.
 
 ### Key snapshot: frontend parts
-- pattern: boxes-side-by-side
-- main: Frontend
-- items: Web app (globe), Mobile app (smartphone)
+- layout: row
+- title: Every app has two halves
+- items: Frontend [Web app (globe), Mobile app (smartphone)], Backend
+- look: container
 - say:
   - The frontend is the web app.
   - And the mobile app.
 
 ### Key snapshot: backend parts
-- pattern: boxes-side-by-side
-- main: Backend
-- items: API (server), Database (database)
+- layout: row
+- title: Every app has two halves
+- items: Frontend, Backend [API (server), Database (database)]
+- look: container
 - say:
   - The backend is the API.
   - And the database behind it.

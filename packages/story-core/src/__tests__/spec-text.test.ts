@@ -178,7 +178,6 @@ describe('fields', () => {
       size: 'hero',
       reveal: 'typing',
       lines: false,
-      arrange: 'column',
       say: ['First · with a dot.', '- Second.'],
     };
     expect(Object.keys(every).sort()).toEqual([...SPEC_FIELDS.map((field) => field.key), 'name', 'say'].sort());

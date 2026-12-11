@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseStoryboardSpec } from '../storyboard-spec';
-import { compileStoryboardSpec } from '../verbs/spec-compiler';
+import { compileStoryboardSpec } from '../verbs/from-spec';
 
 /** Each string is one key snapshot: its fields, one per line. `say` is the number of its say lines. */
 function issuesOf(...snapshots: Array<[fields: string, say: number] | string>): string[] {

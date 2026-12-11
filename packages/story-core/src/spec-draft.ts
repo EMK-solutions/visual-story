@@ -68,8 +68,6 @@ export interface SpecDraft {
 type Optionality = <T extends z.ZodType>(schema: T) => z.ZodType<z.output<T> | null | undefined>;
 
 const oneOf = <Value extends string>(values: readonly Value[]) => z.enum(values as readonly [Value, ...Value[]]);
-/** `icon-label-left` was never drawn. */
-const DRAFT_LOOKS = SPEC_LOOKS.filter((look) => look !== 'icon-label-left');
 
 function snapshotSchema(optional: Optionality) {
   const label = z.string().min(1).max(MAX_LABEL);
@@ -83,7 +81,7 @@ function snapshotSchema(optional: Optionality) {
     title: z.array(item).max(MAX_TITLE_ITEMS),
     titleLayout: optional(oneOf(SPEC_TITLE_LAYOUTS)),
     main: optional(item),
-    mainLook: optional(oneOf(DRAFT_LOOKS)),
+    mainLook: optional(oneOf(SPEC_LOOKS)),
     items: bodyItems,
     columns: groups,
     rows: groups,
@@ -92,7 +90,7 @@ function snapshotSchema(optional: Optionality) {
     heights: percents,
     at: optional(z.array(z.object({ label, cell: oneOf(SPEC_CELLS) })).max(MAX_ITEMS)),
     others: optional(oneOf(SPEC_OTHERS)),
-    look: optional(oneOf(DRAFT_LOOKS)),
+    look: optional(oneOf(SPEC_LOOKS)),
     size: optional(oneOf(SPEC_SIZES)),
     reveal: optional(oneOf(SPEC_REVEALS)),
     lines: optional(z.boolean()),

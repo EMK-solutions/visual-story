@@ -1,8 +1,5 @@
-import { z } from 'zod';
-import { PATTERNS } from '../patterns/catalogue';
-import { notAppliedSchema } from '../spec-draft';
-import { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, formatStoryboardSpec, parseStoryboardSpec, type SpecItem, type SpecKeySnapshot, type SpecLook, type StoryboardSpec } from '../storyboard-spec';
-import { TONE_ROLES } from '../types';
+import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
+import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 
@@ -11,62 +8,6 @@ import { stripFence, type ChatFn, type ChatMessage } from './generate';
  * text syntax right; the accepted draft is shown as spec text. A draft is
  * accepted only when it compiles: the check runs the same compiler the lab does.
  */
-
-const MAX_SCENES = 3;
-const MAX_SNAPSHOTS_PER_SCENE = 6;
-const MAX_ITEMS = 8;
-/** Looks the patterns can't draw. */
-const NOT_IN_PATTERNS: readonly SpecLook[] = ['icon-label-left', 'box', 'container'];
-/** Characters the spec text uses as syntax, so labels must not hold them. */
-const SYNTAX_CHARS = /[(),|·#]/;
-
-type Optionality = <T extends z.ZodType>(schema: T) => z.ZodType<z.output<T> | null | undefined>;
-
-function draftSchema(optional: Optionality) {
-  const names = PATTERNS.filter((pattern) => pattern.supported).map((pattern) => pattern.name) as [string, ...string[]];
-  const item = z.object({
-    label: z.string().min(1).max(40),
-    icon: optional(z.string().max(40)),
-    tone: optional(z.enum(TONE_ROLES as [string, ...string[]])),
-  });
-  const snapshot = z.object({
-    name: z.string().min(1).max(40),
-    pattern: z.enum(names),
-    main: optional(item),
-    items: z.array(item).max(MAX_ITEMS),
-    columns: optional(z.array(z.array(item).max(MAX_ITEMS)).max(2)),
-    look: optional(z.enum(SPEC_LOOKS.filter((look) => !NOT_IN_PATTERNS.includes(look)) as [string, ...string[]])),
-    size: optional(z.enum(SPEC_SIZES as [string, ...string[]])),
-    reveal: optional(z.enum(['together', 'one-by-one', 'typing'])),
-    lines: optional(z.boolean()),
-    arrange: optional(z.enum(SPEC_ARRANGES as [string, ...string[]])),
-    say: z.array(z.string().min(1).max(240)).min(1).max(MAX_ITEMS + 1),
-  });
-  return z.object({
-    title: z.string().min(1).max(80),
-    style: optional(z.string().max(60)),
-    lengthSeconds: optional(z.number().int().min(10).max(600)),
-    scenes: z
-      .array(z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshot).min(1).max(MAX_SNAPSHOTS_PER_SCENE) }))
-      .min(1)
-      .max(MAX_SCENES),
-  });
-}
-
-export const specDraftSchema = draftSchema((schema) => schema.nullish());
-
-/** The draft's JSON Schema for models that constrain output to one. Every field is required; null means "none". */
-export function specDraftJsonSchema(): Record<string, unknown> {
-  return z.toJSONSchema(
-    draftSchema((schema) => schema.nullable()),
-    { unrepresentable: 'any' },
-  ) as Record<string, unknown>;
-}
-
-/** The revision reply: a whole draft, plus the notes (by key snapshot, `1.2`) it could not carry out and why. */
-export function revisionDraftJsonSchema(): Record<string, unknown> {
-  return z.toJSONSchema(draftSchema((schema) => schema.nullable()).extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
-}
 
 export interface GenerateSpecOptions {
   brief: string;
@@ -120,9 +61,9 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   }
   const shape = specDraftSchema.safeParse(json);
   if (!shape.success) {
-    return { ok: false, text: null, issues: shape.error.issues.map((issue) => `${issue.path.join('.') || 'spec'}: ${issue.message}`) };
+    return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
-  const spec = normalise(shape.data);
+  const spec = toSpec(shape.data);
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
@@ -132,63 +73,31 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   return compiled.ok ? { ok: true, spec: reread.spec, text, issues: [] } : { ok: false, text, issues: compiled.issues };
 }
 
-type Draft = z.infer<typeof specDraftSchema>;
-type DraftSnapshot = Draft['scenes'][number]['snapshots'][number];
-type DraftItem = DraftSnapshot['items'][number];
-
-function normalise(draft: Draft): StoryboardSpec {
-  return {
-    title: draft.title.trim(),
-    ...(draft.style?.trim() ? { style: draft.style.trim() } : {}),
-    ...(draft.lengthSeconds != null ? { lengthSeconds: draft.lengthSeconds } : {}),
-    scenes: draft.scenes.map((scene) => ({ title: scene.title.trim(), snapshots: scene.snapshots.map(toSnapshot) })),
-  };
-}
-
-function toSnapshot(draft: DraftSnapshot): SpecKeySnapshot {
-  const columns = draft.columns?.filter((column) => column.length > 0).map((column) => column.map(toItem));
-  const look = SPEC_LOOKS.find((item) => item === draft.look);
-  const size = SPEC_SIZES.find((item) => item === draft.size);
-  const arrange = SPEC_ARRANGES.find((item) => item === draft.arrange);
-  return {
-    name: draft.name.trim(),
-    pattern: draft.pattern,
-    ...(draft.main ? { main: toItem(draft.main) } : {}),
-    items: columns && columns.length > 0 ? [] : draft.items.map(toItem),
-    ...(columns && columns.length > 0 ? { columns } : {}),
-    ...(look ? { look } : {}),
-    ...(size ? { size } : {}),
-    ...(draft.reveal ? { reveal: draft.reveal } : {}),
-    ...(draft.lines != null ? { lines: draft.lines } : {}),
-    ...(arrange ? { arrange } : {}),
-    say: draft.say.map((line) => line.trim()).filter((line) => line !== ''),
-  };
-}
-
-function toItem(item: DraftItem): SpecItem {
-  const icon = item.icon?.trim().toLowerCase();
-  const tone = TONE_ROLES.find((role) => role === item.tone);
-  return { label: item.label.trim(), ...(icon ? { icon: icon.includes(':') ? icon : `lucide:${icon}` } : {}), ...(tone ? { tone } : {}) };
-}
-
+/** What the spec text cannot hold: a line break anywhere, and a double quote in a label. */
 function syntaxIssues(spec: StoryboardSpec): string[] {
-  const issues: string[] = [];
-  const check = (path: string, value: string) => {
-    if (/[\r\n]/.test(value)) issues.push(`${path}: "${value.replace(/\s+/g, ' ')}" has a line break; it must be one line (the spec has no second line of text)`);
-    else if (SYNTAX_CHARS.test(value)) issues.push(`${path}: "${value}" may not contain ( ) , | · or #; reword it`);
-  };
-  check('title', spec.title);
-  spec.scenes.forEach((scene, sceneIndex) => {
-    check(`scenes.${sceneIndex}.title`, scene.title);
-    scene.snapshots.forEach((snapshot, index) => {
-      const at = `scenes.${sceneIndex}.snapshots.${index}`;
-      check(`${at}.name`, snapshot.name ?? '');
-      if (snapshot.main) check(`${at}.main.label`, snapshot.main.label);
-      [...snapshot.items, ...(snapshot.columns ?? []).flat()].forEach((item) => check(`${at} item`, item.label));
-      snapshot.say.forEach((line, lineIndex) => {
-        if (/[\r\n]/.test(line)) issues.push(`${at}.say.${lineIndex}: a say line must be one line, with no line break`);
-      });
-    });
-  });
-  return issues;
+  return [
+    ...nameIssues('title', spec.title),
+    ...spec.scenes.flatMap((scene, sceneIndex) => [
+      ...nameIssues(`scene ${sceneIndex + 1} title`, scene.title),
+      ...scene.snapshots.flatMap((snapshot, index) => snapshotIssues(specLabel(sceneIndex, index), snapshot)),
+    ]),
+  ];
+}
+
+function snapshotIssues(label: string, snapshot: SpecKeySnapshot): string[] {
+  const body = [...bodyItems(snapshot), ...snapshot.items];
+  const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
+  return [
+    ...nameIssues(`${label} name`, snapshot.name ?? ''),
+    ...[...new Set(items.map((item) => item.label))].flatMap((each) => nameIssues(label, each)),
+    ...snapshot.say.flatMap((line, index) => (LINE_BREAK.test(line) ? [`${label}: say line ${index + 1} has a line break; write it as one line`] : [])),
+  ];
+}
+
+const LINE_BREAK = /[\r\n]/;
+
+function nameIssues(where: string, value: string): string[] {
+  const shown = value.replace(/\s+/g, ' ');
+  if (LINE_BREAK.test(value)) return [`${where}: "${shown}" has a line break; write it as one line (an element has no second line of text)`];
+  return value.includes('"') ? [`${where}: ${shown} has a double quote; leave it out`] : [];
 }

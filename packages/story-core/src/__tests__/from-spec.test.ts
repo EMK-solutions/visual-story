@@ -6,7 +6,7 @@ import { keySnapshotGroups, storylineOutline } from '../outline';
 import { SPEC_LAYOUT_NAMES, SPEC_LOOKS } from '../spec-fields';
 import { formatStoryboardSpec, parseStoryboardSpec } from '../storyboard-spec';
 import type { ElementState, Project, Snapshot } from '../types';
-import { compileStoryboardSpec } from '../verbs/spec-compiler';
+import { compileStoryboardSpec } from '../verbs/from-spec';
 import { BRIEF_NOTES, BRIEF_SPECS } from './brief-specs';
 
 const lines = (count: number): string => ['- say:', ...Array.from({ length: count }, (_, index) => `  - Line ${index + 1}.`)].join('\n');
@@ -170,8 +170,7 @@ describe('zoom patterns between layouts', () => {
 
 /** The layouts, one to nine items, with and without a title, in every look: it compiles or says why, and never throws. */
 describe('every combination', () => {
-  const LOOKS = SPEC_LOOKS.filter((look) => look !== 'icon-label-left');
-  const cases = SPEC_LAYOUT_NAMES.flatMap((layout) => [false, true].flatMap((hasTitle) => LOOKS.map((look) => ({ layout, hasTitle, look }))));
+  const cases = SPEC_LAYOUT_NAMES.flatMap((layout) => [false, true].flatMap((hasTitle) => SPEC_LOOKS.map((look) => ({ layout, hasTitle, look }))));
 
   it.each(cases)('$layout, title $hasTitle, look $look', ({ layout, hasTitle, look }) => {
     for (let count = 1; count <= 9; count += 1) {

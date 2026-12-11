@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MEDIA_LIBRARY_SPEC } from '../fixtures/specs';
+import { toDraft, type SpecDraft } from '../spec-draft';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
 import type { ChatMessage } from '../verbs/generate';
-import { reviseStoryboardSpec, specToDraft, unchangedKeySnapshots } from '../verbs/revise-spec';
+import { reviseStoryboardSpec, unchangedKeySnapshots } from '../verbs/revise-spec';
 
 function spec(text: string): StoryboardSpec {
   const parsed = parseStoryboardSpec(text);
@@ -10,10 +11,10 @@ function spec(text: string): StoryboardSpec {
   return parsed.spec;
 }
 
-type Draft = ReturnType<typeof specToDraft> & { scenes: { title: string; snapshots: Record<string, unknown>[] }[] };
+type Draft = SpecDraft & { notApplied?: unknown };
 
 const original = spec(MEDIA_LIBRARY_SPEC);
-const draft = () => JSON.parse(JSON.stringify(specToDraft(original))) as Draft;
+const draft = () => JSON.parse(JSON.stringify(toDraft(original))) as Draft;
 
 /** A chat that answers with each reply in turn and keeps what it was sent. */
 function scripted(...replies: Draft[]) {
@@ -39,7 +40,7 @@ describe('reviseStoryboardSpec', () => {
 
   it('sends back an unchanged spec that gives no reason', async () => {
     const changed = draft();
-    changed.scenes[0]!.snapshots[1] = { ...changed.scenes[0]!.snapshots[1], lines: true };
+    changed.scenes[0]!.snapshots[1]!.size = 'normal';
     const { chat, sent } = scripted({ ...draft(), notApplied: [] } as Draft, changed);
     const result = await reviseStoryboardSpec({ spec: original, notes: [NOTE], guide: 'GUIDE', chat });
     expect(result).toMatchObject({ ok: true, attempts: 2, unchanged: false, notApplied: [] });
@@ -48,7 +49,7 @@ describe('reviseStoryboardSpec', () => {
 
   it('sends the notes, what to keep and the spec as JSON, and accepts a revision that keeps them', async () => {
     const revised = draft();
-    revised.scenes[0]!.snapshots[1] = { ...revised.scenes[0]!.snapshots[1], reveal: 'together', say: ['It spots faces, finds assets, analyses them and pulls out data.'] };
+    Object.assign(revised.scenes[0]!.snapshots[1]!, { reveal: 'together', say: ['It spots faces, finds assets, analyses them and pulls out data.'] });
     const { chat, sent } = scripted(revised);
     const result = await reviseStoryboardSpec({ spec: original, notes: [NOTE], approved: [{ scene: 1, snapshot: 1 }], guide: 'GUIDE', chat });
     expect(result).toMatchObject({ ok: true, attempts: 1 });
@@ -57,17 +58,17 @@ describe('reviseStoryboardSpec', () => {
     expect(request).toContain('- 1.2 (line: "It spots faces in photos and videos."): Show the capabilities all at once');
     expect(request).toContain('approved key snapshots: 1.1;');
     expect(request).toContain('scenes without notes: 2.');
-    expect(request).toContain('"pattern":"rail-detail"');
+    expect(request).toContain('"layout":"rail-detail"');
   });
 
   it('sends back a revision that changes an approved key snapshot or a scene without notes', async () => {
     const wrong = draft();
-    wrong.scenes[0]!.snapshots[0] = { ...wrong.scenes[0]!.snapshots[0], size: 'large' };
+    wrong.scenes[0]!.snapshots[0]!.size = 'large';
     wrong.scenes[1]!.title = 'Faces';
     const right = draft();
-    right.scenes[0]!.snapshots[1] = { ...right.scenes[0]!.snapshots[1], lines: true };
-    // Writing out a pattern default (an intro is hero-sized) is not a change.
-    right.scenes[0]!.snapshots[0] = { ...right.scenes[0]!.snapshots[0], size: 'hero' };
+    right.scenes[0]!.snapshots[1]!.size = 'normal';
+    // Writing out a default (the one item of a center is hero-sized, nothing has lines) is not a change.
+    Object.assign(right.scenes[0]!.snapshots[0]!, { size: 'hero', others: 'leave', lines: false });
     const { chat, sent } = scripted(wrong, right);
     const result = await reviseStoryboardSpec({ spec: original, notes: [NOTE], approved: [{ scene: 1, snapshot: 1 }], guide: 'GUIDE', chat });
     expect(result).toMatchObject({ ok: true, attempts: 2 });

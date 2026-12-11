@@ -310,7 +310,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: as the tests. By hand: compile the example of vocabulary §1 (without its `via` scene) and open the script in `/lab`; the title, two columns and four cards fill the frame.
 - Commit: `feat(story): compile spec v2 to place, with plain messages (KL2.5)`. Parallel: no.
 
-### [ ] KL2.6 The switch: v2 everywhere, old patterns gone
+### [x] KL2.6 The switch: v2 everywhere, old patterns gone
 - Model: opus
 - Files:
   - delete `patterns/` and the old `verbs/from-spec.ts`; `git mv verbs/spec-compiler.ts verbs/from-spec.ts`; `arrange` and `icon-label-left` go. The parser keeps an unknown `pattern` value as text, so the checker can name its replacement. `index.ts`: drop `PATTERNS`, `findPattern`, `patternCatalogueText`, `Pattern*`, `SPEC_ARRANGES`, `SpecArrange`, `specBeatCounts`, `snapshotItems`; add `SPEC_LAYOUTS`, `layoutCatalogueText`, `layoutEntry` and the new types.

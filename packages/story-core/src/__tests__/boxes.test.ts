@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { APP_BOXES_SPEC, APP_CONTAINERS_SPEC } from '../fixtures/specs';
 import { resolveWorldStates } from '../nesting';
 import { parseStoryboardSpec } from '../storyboard-spec';
 import type { ElementState, Project, Snapshot } from '../types';
 import { compileStoryboardSpec } from '../verbs/from-spec';
 import { compileScript } from '../verbs/script';
-
-function compiled(text: string): Project {
-  const parsed = parseStoryboardSpec(text);
-  if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
-  const result = compileStoryboardSpec(parsed.spec);
-  if (!result.ok) throw new Error(result.issues.join('\n'));
-  return result.project;
-}
+import { APP_BOXES_SCRIPT, APP_CONTAINERS_SCRIPT } from './verb-scripts';
 
 const keys = (project: Project) => project.story.snapshots.filter((snapshot) => snapshot.kind !== 'interim');
 const world = (project: Project, snapshot: Snapshot) => resolveWorldStates(project.story.elements, snapshot.states);
@@ -24,8 +16,8 @@ function inside(child: ElementState, parent: ElementState): boolean {
     && child.x + child.width <= parent.x + parent.width + slack && child.y + child.height <= parent.y + parent.height + slack;
 }
 
-describe('boxes-side-by-side (example 3)', () => {
-  const project = compiled(APP_BOXES_SPEC);
+describe('boxes that grow side by side (example 3)', () => {
+  const project = compileScript(APP_BOXES_SCRIPT);
   const [question, frontend, parts, backend, zoomed] = keys(project).map((snapshot) => world(project, snapshot));
 
   it('compiles to five key snapshots', () => {
@@ -65,8 +57,8 @@ describe('boxes-side-by-side (example 3)', () => {
   });
 });
 
-describe('text-boxes and text-to-containers (example 4)', () => {
-  const project = compiled(APP_CONTAINERS_SPEC);
+describe('words that become containers (example 4)', () => {
+  const project = compileScript(APP_CONTAINERS_SCRIPT);
   const [, words, containers, frontendParts, backendParts] = keys(project).map((snapshot) => world(project, snapshot));
 
   it('shows the words as large boxes, centred in the free space', () => {
@@ -134,14 +126,13 @@ describe('a box with more items than one column holds', () => {
     '',
     '## Plans',
     '### Key snapshot: intro',
-    '- pattern: intro',
-    '- main: Plans (package)',
+    '- layout: center',
+    '- items: Plans (package)',
     '- say: Three plans.',
     '### Key snapshot: pro',
-    '- pattern: boxes-side-by-side',
-    '- main: Pro (star)',
-    '- items: Ten users (users), Unlimited projects (layers), Priority support (zap), Most popular (star)',
+    '- items: Pro [Ten users (users), Unlimited projects (layers), Priority support (zap), Most popular (star)]',
     '- say:',
+    '  - This is Pro.',
     '  - Ten users.',
     '  - Unlimited projects.',
     '  - Priority support.',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentScriptJsonSchema, outlineDraftJsonSchema, revisionV2JsonSchema, specDraftV2JsonSchema } from '@visual-flow/story-core';
+import { agentScriptJsonSchema, outlineDraftJsonSchema, revisionDraftJsonSchema, specDraftJsonSchema } from '@visual-flow/story-core';
 import { dropNulls, isClosed, toAnthropicSchema, toGeminiSchema, toOpenAiSchema, withoutNulls } from '../schema';
 
 const sample = {
@@ -80,8 +80,8 @@ describe('toOpenAiSchema', () => {
   });
 
   it.each([
-    ['spec draft', specDraftV2JsonSchema],
-    ['revision', revisionV2JsonSchema],
+    ['spec draft', specDraftJsonSchema],
+    ['revision', revisionDraftJsonSchema],
   ])('converts the %s schema and leaves its null fields as they are', (_name, schema) => {
     const result = toOpenAiSchema(schema());
     expect(result).not.toBeNull();

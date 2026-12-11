@@ -14,7 +14,7 @@ import type { PlaceForm } from './place-types';
  * other looks have (the side of a sidebar). `named`: whole, with the label next to
  * the icon (an icon that becomes a title).
  */
-export type CastLook = Exclude<SpecLook, 'icon-label-left'> | 'icon-only' | 'named';
+export type CastLook = SpecLook | 'icon-only' | 'named';
 
 /** One picture that shows the element in a look. */
 export interface LookUse {

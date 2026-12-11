@@ -217,8 +217,8 @@ function subItemIssues({ snapshot }: CastPicture): string[] {
 }
 
 function iconIssues({ snapshot, main, items }: CastPicture): string[] {
-  const missing = (mentions: readonly CastMention[], look: CastLook | 'icon-label-left' | undefined): string[] =>
-    look !== undefined && NEEDS_ICON.has(look as CastLook) ? mentions.filter(({ item }) => !item.icon).map(({ item }) => `"${item.label}" has look ${look} but no icon`) : [];
+  const missing = (mentions: readonly CastMention[], look: CastLook | undefined): string[] =>
+    look !== undefined && NEEDS_ICON.has(look) ? mentions.filter(({ item }) => !item.icon).map(({ item }) => `"${item.label}" has look ${look} but no icon`) : [];
   return [...missing(main ? [main] : [], snapshot.mainLook), ...missing(items, snapshot.look)];
 }
 

@@ -1,6 +1,6 @@
-import { findPattern } from '../patterns/catalogue';
-import { notAppliedSchema } from '../spec-draft';
-import { formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { layoutEntry } from '../layouts/catalogue';
+import { notAppliedSchema, toDraft } from '../spec-draft';
+import { formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
 
@@ -110,12 +110,13 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'Keep exactly as they are, word for word:',
     `- approved key snapshots: ${approved.length > 0 ? approved.join(', ') : 'none'};`,
     `- scenes without notes: ${untouched.length > 0 ? untouched.join(', ') : 'none'}.`,
-    'A note may change a key snapshot\'s pattern, items, look, size, reveal, lines or say lines, add a key snapshot next to it or remove it. Keep the names of key snapshots you keep.',
-    'Change only what a note names: keep the pattern, main, items and say lines unless the note asks about them. A note about how things look (size, icons, labels) never changes the pattern.',
-    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a position, a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2) and a short reason the person can act on. Use [] when every note was carried out.',
+    'A note may change the fields of its key snapshot, add a key snapshot next to it or remove it. Keep the names of the key snapshots you keep.',
+    'Change only the fields a note names: the guide says which field a note is about. A note about how things look (size, icons, labels) never changes the layout.',
+    'Keep the say lines word for word, unless their item is added, removed, renamed or moved: the line goes with its item.',
+    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2) and a short reason the person can act on. Use [] when every note was carried out.',
     '',
     'The current spec, as JSON in the shape you answer in:',
-    JSON.stringify(specToDraft(spec)),
+    JSON.stringify(toDraft(spec)),
     '',
     'Return the whole revised spec as JSON.',
   ].join('\n');
@@ -140,7 +141,7 @@ function splitReply(reply: string): { draft: string; notApplied: NotApplied[] } 
   return { draft: JSON.stringify(rest), notApplied: parsed.success ? parsed.data : [] };
 }
 
-/** Same title, style, length and scenes, ignoring restated pattern defaults. */
+/** Same title, style, length and scenes, ignoring restated defaults. */
 function sameSpec(before: StoryboardSpec, after: StoryboardSpec): boolean {
   const plain = (spec: StoryboardSpec) => canonical({ ...spec, scenes: spec.scenes.map(sceneSansDefaults) });
   return plain(before) === plain(after);
@@ -212,7 +213,7 @@ function roundTrip(spec: StoryboardSpec): StoryboardSpec {
   return parsed.ok ? parsed.spec : spec;
 }
 
-/** The fields of a key snapshot that differ, ignoring a field set to its pattern's default on one side and left out on the other. */
+/** The fields of a key snapshot that differ, ignoring one that only writes out its layout's default. */
 function changedFields(before: SpecKeySnapshot, after: SpecKeySnapshot): string[] {
   const a = sansDefaults(before) as unknown as Record<string, unknown>;
   const b = sansDefaults(after) as unknown as Record<string, unknown>;
@@ -220,15 +221,13 @@ function changedFields(before: SpecKeySnapshot, after: SpecKeySnapshot): string[
   return keys.filter((key) => canonical(a[key]) !== canonical(b[key]));
 }
 
-/** A key snapshot without the fields that only restate its pattern's defaults. */
+/** A key snapshot with its layout named, and without the fields that only restate a default. */
 function sansDefaults(snapshot: SpecKeySnapshot): SpecKeySnapshot {
-  const defaults = findPattern(snapshot.pattern)?.defaults ?? {};
-  const copy: SpecKeySnapshot = { ...snapshot };
-  if (copy.size !== undefined && copy.size === defaults.size) delete copy.size;
-  if (copy.reveal !== undefined && copy.reveal === defaults.reveal) delete copy.reveal;
-  if (copy.lines !== undefined && copy.lines === defaults.lines) delete copy.lines;
-  if (copy.look !== undefined && copy.look === defaults.look) delete copy.look;
-  return copy;
+  const defaults: Partial<SpecKeySnapshot> = { others: 'leave', titleLayout: 'row', lines: false, ...layoutEntry(snapshot)?.defaults };
+  const given = Object.entries(snapshot).filter(([key, value]) => value !== defaults[key as keyof SpecKeySnapshot]);
+  const layout = layoutOf(snapshot);
+  // The entries are the snapshot's own; `items` and `say` are lists, so they always stay.
+  return { ...(layout ? { layout } : {}), ...(Object.fromEntries(given) as unknown as SpecKeySnapshot) };
 }
 
 function sceneSansDefaults(scene: StoryboardSpec['scenes'][number]) {
@@ -242,33 +241,4 @@ function canonical(value: unknown): string {
       ? Object.fromEntries(Object.entries(inner as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
       : inner,
   );
-}
-
-/** The spec in the draft JSON shape: every field present, null for none. */
-export function specToDraft(spec: StoryboardSpec): Record<string, unknown> {
-  return {
-    title: spec.title,
-    style: spec.style ?? null,
-    lengthSeconds: spec.lengthSeconds ?? null,
-    scenes: spec.scenes.map((scene) => ({
-      title: scene.title,
-      snapshots: scene.snapshots.map((snapshot) => ({
-        name: snapshot.name ?? '',
-        pattern: snapshot.pattern,
-        main: snapshot.main ? draftItem(snapshot.main) : null,
-        items: snapshot.items.map(draftItem),
-        columns: snapshot.columns ? snapshot.columns.map((column) => column.map(draftItem)) : null,
-        look: snapshot.look ?? null,
-        size: snapshot.size ?? null,
-        reveal: snapshot.reveal ?? null,
-        lines: snapshot.lines ?? null,
-        arrange: snapshot.arrange ?? null,
-        say: snapshot.say,
-      })),
-    })),
-  };
-}
-
-function draftItem(item: SpecItem): Record<string, unknown> {
-  return { label: item.label, icon: item.icon ? item.icon.replace(/^lucide:/, '') : null, tone: item.tone ?? null };
 }

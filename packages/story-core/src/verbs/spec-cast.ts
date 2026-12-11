@@ -227,9 +227,8 @@ function keptLook({ item, region, snapshot }: Ask, before: CastLook): CastLook {
 
 function askedLook(item: SpecItem, region: Region, snapshot: SpecKeySnapshot): CastLook | undefined {
   if (region === 'title') return undefined;
-  const look = region === 'main' ? snapshot.mainLook : snapshot.look;
-  if (region === 'body' && item.subItems?.length) return 'container';
-  return look === 'icon-label-left' ? 'icon-label' : look;
+  if (region === 'main') return snapshot.mainLook;
+  return item.subItems?.length ? 'container' : snapshot.look;
 }
 
 /** The stay with one more look, or what is wrong with asking for it while the element is on screen. */
