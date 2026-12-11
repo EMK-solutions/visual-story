@@ -367,7 +367,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: the lead reads it once against the goal.
 - Commit: `docs(story): spec guide for layouts, titles and revisions (KL2.9)`. Parallel: yes (with KL2.8).
 
-### [ ] KL2.10 Docs
+### [x] KL2.10 Docs
 - Model: sonnet
 - Files: `vocabulary.md` (status of the KL2 rows; quotes in labels; the size table and corner rule in §9; default looks in §3; values under 10% are refused, not clamped; `partly`); `key-snapshot-storyboard-plan.md` KS3 and KS5: patterns replaced, link here; `test-plans/storyboard-briefs.md`: the "Pattern" check becomes "Layout", the expected patterns of c01 to c12 in v2 words; `authoring-experience.md`; `motion-verbs.md` ("KL2 compiles" → present tense); `roadmap.md`; `packages/story-core/AGENTS.md`; root `AGENTS.md` Feature map row (new files and tests).
 - Tests: none. Acceptance: every link resolves; no doc outside the KS history and `tests/` tells a reader to write an old pattern.
