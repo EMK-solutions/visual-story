@@ -88,4 +88,15 @@ describe('generateStoryboardSpec', () => {
     expect(result.attempts).toBe(2);
     expect(seen[1]?.at(-1)?.content).toContain('1.2 (columns): 1 say line for 2 new items; write one each, in this order: "Faces", "Search"');
   });
+
+  it('keeps the issues of each failed attempt', async () => {
+    const replies = ['no JSON', JSON.stringify(draft(['Only one line.'])), JSON.stringify(draft(['It spots faces.', 'It finds anything.']))];
+    const answer = (list: string[]) => async () => list.shift() ?? '';
+    const result = await generateStoryboardSpec({ brief: 'b', guide: 'g', chat: answer([...replies]) });
+    expect(result).toMatchObject({ ok: true, attempts: 3, issues: [] });
+    expect(result.attemptIssues).toEqual([[expect.stringContaining('not valid JSON')], [expect.stringContaining('1 say line for 2 new items')]]);
+    const failed = await generateStoryboardSpec({ brief: 'b', guide: 'g', chat: answer(replies.slice(0, 2)), maxAttempts: 2 });
+    expect(failed.attemptIssues).toHaveLength(2);
+    expect(failed.attemptIssues[1]).toEqual(failed.issues);
+  });
 });

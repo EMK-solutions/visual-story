@@ -19,7 +19,7 @@ const base: RevisedSpecResponse = {
 
 describe('revisionStatus', () => {
   it('lists each note the model could not carry out under the summary', () => {
-    const status = revisionStatus({ ...base, notApplied: [{ where: '1.2', reason: 'No field for a label below the icon.' }] }, '1 attempt');
+    const status = revisionStatus({ ...base, notApplied: [{ where: '1.2', partly: false, reason: 'No field for a label below the icon.' }] }, '1 attempt');
     expect(status.split('\n')).toEqual([
       'gpt-6-luna: revised in 1 attempt, 4.2 s. Changed key snapshots are back to "not reviewed".',
       'Not applied, 1.2: No field for a label below the icon.',

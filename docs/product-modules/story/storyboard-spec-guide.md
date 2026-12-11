@@ -124,7 +124,7 @@ When you are given a spec and review notes instead of a brief:
 - Change only the fields a note names: the heading is `title`, a width is `widths`, a place is `at` or `rows`, what stays is `others`, how big is `size`, how it looks is `look`. A note about how things look (size, icons, labels) never changes the layout.
 - Keep the say lines word for word, unless their item is added, removed, renamed or moved.
 - Never make a different change in place of the one asked.
-- When a note, or part of it, cannot be done with the spec's fields, or is already so, leave that part unchanged and list it in `notApplied`: `{ "where": "1.2", "reason": "…" }`, with a short reason the person can act on. Use `[]` when every note was carried out.
+- When a note, or part of it, cannot be done with the spec's fields, or is already so, leave that part unchanged and list it in `notApplied`: `{ "where": "1.2", "partly": false, "reason": "…" }`, with a short reason the person can act on. When you carried out the rest of the note, set `partly` to `true` and name the part that is missing. A note is either carried out or in `notApplied`, never both. Use `[]` when every note was carried out.
 
 ## If the checker reports issues
 

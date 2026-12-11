@@ -108,9 +108,14 @@ function draftSchema(optional: Optionality) {
   });
 }
 
-/** The notes of a revision it could not carry out, by key snapshot (`1.2`), and why. */
-export const notAppliedSchema = z
-  .array(z.object({ where: z.string().min(1).max(12), reason: z.string().min(1).max(300) }))
+const notAppliedEntry = z.object({ where: z.string().min(1).max(12), partly: z.boolean(), reason: z.string().min(1).max(300) });
+
+/** The notes of a revision it could not carry out, by key snapshot (`1.2`), and why. `partly`: the rest of the note was carried out. */
+export const notAppliedSchema = z.array(notAppliedEntry).max(60);
+
+/** The same, read from a reply: a provider that drops fields may leave `partly` out. */
+export const notAppliedReplySchema = z
+  .array(notAppliedEntry.extend({ partly: z.boolean().nullish() }).transform((entry) => ({ ...entry, partly: entry.partly ?? false })))
   .max(60);
 
 export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish());

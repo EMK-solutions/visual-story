@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MEDIA_LIBRARY_SPEC } from '../fixtures/specs';
-import { toDraft, type SpecDraft } from '../spec-draft';
+import { toDraft, type DraftSnapshot, type SpecDraft } from '../spec-draft';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
 import type { ChatMessage } from '../verbs/generate';
-import { reviseStoryboardSpec, unchangedKeySnapshots } from '../verbs/revise-spec';
+import { reviseStoryboardSpec, unchangedKeySnapshots, type RevisionNote } from '../verbs/revise-spec';
 
 function spec(text: string): StoryboardSpec {
   const parsed = parseStoryboardSpec(text);
@@ -30,11 +30,11 @@ const NOTE = { scene: 1, snapshot: 2, line: 'It spots faces in photos and videos
 
 describe('reviseStoryboardSpec', () => {
   it('reports the notes the model could not carry out, and accepts an unchanged spec that says why', async () => {
-    const reply = { ...draft(), notApplied: [{ where: '1.2', reason: 'The spec has no field for a label below the icon.' }] };
+    const reply = { ...draft(), notApplied: [{ where: '1.2', partly: false, reason: 'The spec has no field for a label below the icon.' }] };
     const { chat, sent } = scripted(reply);
     const result = await reviseStoryboardSpec({ spec: original, notes: [NOTE], guide: 'GUIDE', chat });
     expect(result).toMatchObject({ ok: true, attempts: 1, unchanged: true });
-    expect(result.notApplied).toEqual([{ where: '1.2', reason: 'The spec has no field for a label below the icon.' }]);
+    expect(result.notApplied).toEqual([{ where: '1.2', partly: false, reason: 'The spec has no field for a label below the icon.' }]);
     expect(sent[0]![1]!.content).toContain('list it in notApplied');
   });
 
@@ -83,6 +83,108 @@ describe('reviseStoryboardSpec', () => {
     expect(result).toMatchObject({ ok: false, attempts: 0 });
     expect(result.issues).toEqual(['Key snapshot 3.1 is not in the spec']);
     expect(sent).toHaveLength(0);
+  });
+});
+
+describe('notes and notApplied', () => {
+  const refused = { where: '1.2', partly: false, reason: 'No field for it.' };
+  const partly = { ...refused, partly: true };
+  const run = async (notes: RevisionNote[], ...replies: Draft[]) => reviseStoryboardSpec({ spec: original, notes, guide: 'G', chat: scripted(...replies).chat, maxAttempts: replies.length });
+  const reply = (notApplied: unknown[], change: Partial<DraftSnapshot> = {}): Draft => {
+    const next = draft();
+    Object.assign(next.scenes[0]!.snapshots[1]!, change);
+    return { ...next, notApplied };
+  };
+
+  it('sends back a key snapshot that changed although its note is refused, and keeps the issues of each attempt', async () => {
+    const message = '1.2 changed, but its note is in notApplied. Undo the change, or remove the entry, or set partly to true and name the part that is missing';
+    const result = await run([NOTE], reply([refused], { size: 'normal' }), reply([partly], { size: 'normal' }));
+    expect(result).toMatchObject({ ok: true, attempts: 2, attemptIssues: [[message]], notApplied: [partly] });
+    expect(await run([NOTE], reply([refused], { size: 'normal' }))).toMatchObject({ ok: false, issues: [message], attemptIssues: [[message]] });
+  });
+
+  it('takes partly with a change, and refuses it without one', async () => {
+    expect(await run([NOTE], reply([partly], { size: 'normal' }))).toMatchObject({ ok: true, attemptIssues: [] });
+    expect((await run([NOTE], reply([partly]))).issues).toEqual(['1.2 did not change, but its note is in notApplied with partly true. Carry out the part that can be done, or set partly to false']);
+  });
+
+  it('passes one note carried out and one refused on the same key snapshot', async () => {
+    const other = { ...NOTE, step: 2, note: 'Make it blink' };
+    expect(await run([NOTE, other], reply([{ ...refused, where: '1.2b' }], { size: 'normal' }))).toMatchObject({ ok: true });
+    expect(await run([NOTE, other], reply([refused, { ...refused, where: '1.2b' }], { size: 'normal' }))).toMatchObject({ ok: false });
+  });
+
+  it('reads an entry without partly as refused', async () => {
+    expect((await run([NOTE], reply([{ where: '1.2', reason: 'No field for it.' }]))).notApplied).toEqual([refused]);
+  });
+});
+
+describe('a revision by one field', () => {
+  const four = spec(`# T
+## S
+### Key snapshot: teams
+- layout: columns
+- title: Our teams
+- columns: Sales (coins) | Support (headphones) | Product (box), Alerts (bell)
+- say:
+  - Sales sells.
+  - Support helps.
+  - Product builds.
+  - Alerts warn.
+`);
+  const revise = (change: Partial<DraftSnapshot>, from = four) => {
+    const next = toDraft(from);
+    Object.assign(next.scenes[0]!.snapshots[0]!, change);
+    return reviseStoryboardSpec({ spec: from, notes: [{ scene: 1, snapshot: 1, note: 'x' }], guide: 'G', chat: scripted({ ...next, notApplied: [] }).chat, maxAttempts: 1 });
+  };
+  const [sales, support, product, alerts] = ['Sales', 'Support', 'Product', 'Alerts'].map((label) => ({ label, icon: 'star' }));
+  const grid = spec(`# T
+## S
+### Key snapshot: teams
+- layout: grid
+- items: Sales (star), Support (star), Product (star), Alerts (star)
+- at: Sales top-left, Support top-right, Product bottom-left, Alerts bottom-right
+- say:
+  - Sales sells.
+  - Support helps.
+  - Product builds.
+  - Alerts warn.
+`);
+  const lines = four.scenes[0]!.snapshots[0]!.say;
+
+  it('sends back items in a new order with the old lines, and takes them with moved lines', async () => {
+    const items = [alerts!, sales!, support!, product!];
+    expect((await revise({ items, at: null }, grid)).issues).toEqual(['1.1: the items changed order but the say lines did not; line 1 is spoken when "Alerts" appears']);
+    expect(await revise({ items, at: null, say: [lines[3]!, ...lines.slice(0, 3)] }, grid)).toMatchObject({ ok: true });
+    expect(await revise({ items, at: null, reveal: 'together', say: ['All of them.'] }, grid)).toMatchObject({ ok: true });
+  });
+
+  it('takes new cells without a new order', async () => {
+    const at = [{ label: 'Sales', cell: 'bottom-right' as const }, { label: 'Support', cell: 'top-right' as const }, { label: 'Product', cell: 'bottom-left' as const }, { label: 'Alerts', cell: 'top-left' as const }];
+    const result = await revise({ at }, grid);
+    expect(result).toMatchObject({ ok: true, attempts: 1 });
+    expect(result.spec?.scenes[0]?.snapshots[0]).toMatchObject({ at, say: lines });
+  });
+
+  it('keeps the say lines when three columns become two', async () => {
+    const result = await revise({ columns: [[sales!, support!], [product!, alerts!]] });
+    expect(result).toMatchObject({ ok: true, unchanged: false });
+    expect(result.spec?.scenes[0]?.snapshots[0]?.say).toEqual(lines);
+  });
+
+  it.each<[string, Partial<DraftSnapshot>, StoryboardSpec]>([
+    ['title', { title: [] }, four],
+    ['widths', { widths: [25, 25, 50] }, four],
+    ['rows', { layout: 'grid', title: [], items: [], at: null, rows: [[sales!, support!], [product!, alerts!]] }, grid],
+    ['others', { others: 'keep' }, four],
+  ])('carries out a note on %s', async (field, change, from) => {
+    const result = await revise(change, from);
+    expect(result.issues).toEqual([]);
+    expect(result).toMatchObject({ ok: true, unchanged: false });
+    const changed = result.spec!.scenes[0]!.snapshots[0]!;
+    if (field === 'title') expect(changed.title).toBeUndefined();
+    else expect(changed[field as 'widths']).toBeDefined();
+    expect(changed.say).toEqual(lines);
   });
 });
 

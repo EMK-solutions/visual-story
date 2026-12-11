@@ -322,7 +322,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: a search in `packages` and `apps` for the 8 old pattern names finds only the replacement messages and their tests. By hand: the five example specs in `/lab`, a screenshot of each key snapshot: nothing cut, no label with an ellipsis.
 - Commit: `feat(story): drop the spec patterns, rewrite specs to v2 (KL2.6)`. Parallel: no.
 
-### [ ] KL2.7 Revision rules and attempt issues
+### [x] KL2.7 Revision rules and attempt issues
 - Model: opus
 - Files: `verbs/generate-spec.ts` (`attemptIssues`), `verbs/revise-spec.ts` (`partly`, `bothIssues`, `staleLineIssues`, prompt), `spec-draft.ts` (`notAppliedSchema`).
 - Tests: `revise-spec.test.ts`: changed and not applied is sent back; `partly` accepted with a change, refused without; two notes on one key snapshot, one applied and one not, pass; reordered items with old lines are sent back, with moved lines pass; `at` changed without a new order passes; "three columns instead of four" keeps the say lines and passes; notes on title, widths, rows, cells and `others` each change one field. `generate-spec.test.ts`: two failed attempts then a good one give 2 entries.

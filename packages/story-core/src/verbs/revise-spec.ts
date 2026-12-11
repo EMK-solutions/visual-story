@@ -1,8 +1,9 @@
 import { layoutEntry } from '../layouts/catalogue';
-import { notAppliedSchema, toDraft } from '../spec-draft';
+import { notAppliedReplySchema, toDraft } from '../spec-draft';
 import { formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
+import { castSpec, type CastPicture } from './spec-cast';
 
 /**
  * Storyboard spec + review notes → revised spec (KS5). The model gets the spec as
@@ -46,9 +47,11 @@ export interface ReviseSpecOptions {
   isKnownIcon?: (icon: string) => boolean;
 }
 
-/** A note the revision did not carry out: where (`1.2`, `1.2b`) and why. */
+/** A note, or a part of one, the revision did not carry out: where (`1.2`, `1.2b`) and why. */
 export interface NotApplied {
   where: string;
+  /** The rest of the note was carried out; the reason names what was not. */
+  partly: boolean;
   reason: string;
 }
 
@@ -67,22 +70,25 @@ const NOTHING_CHANGED =
 export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<ReviseSpecResult> {
   const before = roundTrip(options.spec);
   const issues = requestIssues(before, options);
-  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues, notApplied: [], unchanged: true };
+  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues, attemptIssues: [], notApplied: [], unchanged: true };
   const maxAttempts = Math.max(1, options.maxAttempts ?? DEFAULT_ATTEMPTS);
   const messages: ChatMessage[] = [
     { role: 'system', content: options.guide },
     { role: 'user', content: revisionRequest(before, options) },
   ];
-  let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], notApplied: [], unchanged: true };
+  let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [], notApplied: [], unchanged: true };
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const { draft, notApplied } = splitReply(reply);
     const checked = checkSpecDraft(draft, options.isKnownIcon);
     const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
-    const kept = checked.spec ? keptIssues(before, checked.spec, options) : [];
-    const silent = checked.ok && unchanged && notApplied.length === 0 ? [NOTHING_CHANGED] : [];
-    const found = [...checked.issues, ...kept, ...silent];
-    last = { ...checked, ok: checked.ok && found.length === 0, issues: found, attempts: attempt, notApplied, unchanged };
+    const found = [
+      ...checked.issues,
+      ...(checked.spec ? revisionIssues(before, checked.spec, options, notApplied) : []),
+      ...(checked.ok && unchanged && notApplied.length === 0 ? [NOTHING_CHANGED] : []),
+    ];
+    const ok = checked.ok && found.length === 0;
+    last = { ...checked, ok, issues: found, attemptIssues: ok ? last.attemptIssues : [...last.attemptIssues, found], attempts: attempt, notApplied, unchanged };
     if (last.ok) return last;
     messages.push(
       { role: 'assistant', content: stripFence(reply) },
@@ -113,7 +119,8 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'A note may change the fields of its key snapshot, add a key snapshot next to it or remove it. Keep the names of the key snapshots you keep.',
     'Change only the fields a note names: the guide says which field a note is about. A note about how things look (size, icons, labels) never changes the layout.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved: the line goes with its item.',
-    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2) and a short reason the person can act on. Use [] when every note was carried out.',
+    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
+    'Each note is either carried out or in notApplied, never both. When you carried out only a part of it, set partly to true and name the part that is missing; otherwise partly is false. Use [] when every note was carried out.',
     '',
     'The current spec, as JSON in the shape you answer in:',
     JSON.stringify(toDraft(spec)),
@@ -137,7 +144,7 @@ function splitReply(reply: string): { draft: string; notApplied: NotApplied[] } 
   }
   if (!json || typeof json !== 'object' || Array.isArray(json) || !('notApplied' in json)) return { draft: reply, notApplied: [] };
   const { notApplied, ...rest } = json as Record<string, unknown>;
-  const parsed = notAppliedSchema.safeParse(notApplied ?? []);
+  const parsed = notAppliedReplySchema.safeParse(notApplied ?? []);
   return { draft: JSON.stringify(rest), notApplied: parsed.success ? parsed.data : [] };
 }
 
@@ -183,6 +190,58 @@ export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, option
     }
   }
   return issues;
+}
+
+/** What a revision got wrong against the notes, beyond what a fresh draft is checked for. */
+function revisionIssues(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved'>, notApplied: readonly NotApplied[]): string[] {
+  return [...keptIssues(before, after, options), ...bothIssues(before, after, options.notes, notApplied), ...staleLineIssues(before, after)];
+}
+
+/** A key snapshot whose notes are all refused must be unchanged, and one whose note is partly done must not be. */
+export function bothIssues(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[]): string[] {
+  const refs = new Map(notes.map((note) => [specLabel(note.scene - 1, note.snapshot - 1), note]));
+  return [...refs].flatMap(([label, ref]) => {
+    const old = snapshotAt(before, ref);
+    if (!old) return [];
+    const entries = notApplied.filter((entry) => entry.where.match(/\d+\.\d+/)?.[0] === label);
+    const asked = notes.filter((note) => note.scene === ref.scene && note.snapshot === ref.snapshot).length;
+    const scene = after.scenes[ref.scene - 1]?.snapshots ?? [];
+    const isSameCount = scene.length === before.scenes[ref.scene - 1]?.snapshots.length;
+    const revised = scene.find((snapshot) => snapshot.name === old.name) ?? (isSameCount ? scene[ref.snapshot - 1] : undefined);
+    const isChanged = !revised || changedFields(old, revised).length > 0;
+    if (isChanged && entries.filter((entry) => !entry.partly).length >= asked) {
+      return [`${label} changed, but its note is in notApplied. Undo the change, or remove the entry, or set partly to true and name the part that is missing`];
+    }
+    // A note may also be carried out by a key snapshot added next to this one, or one removed.
+    if (!isChanged && isSameCount && entries.some((entry) => entry.partly)) {
+      return [`${label} did not change, but its note is in notApplied with partly true. Carry out the part that can be done, or set partly to false`];
+    }
+    return [];
+  });
+}
+
+/** One by one, each line is spoken as its item appears: when the items move, their lines move with them. */
+export function staleLineIssues(before: StoryboardSpec, after: StoryboardSpec): string[] {
+  const old = castSpec(before).pictures;
+  return castSpec(after).pictures.flatMap((scene, sceneIndex) =>
+    scene.flatMap((picture) => {
+      const match = old[sceneIndex]?.find((each) => each.snapshot.name === picture.snapshot.name);
+      const line = match ? staleLine(match, picture) : -1;
+      if (line < 0) return [];
+      // `rail-detail` speaks one line before its items.
+      const offset = picture.snapshot.say.length - picture.unitLabels.length;
+      return [`${picture.label}: the items changed order but the say lines did not; line ${line + offset + 1} is spoken when "${picture.unitLabels[line]}" appears`];
+    }),
+  );
+}
+
+/** The first item that now appears with another one's line, or -1. */
+function staleLine(before: CastPicture, after: CastPicture): number {
+  const isTogether = [before, after].some((picture) => picture.snapshot.reveal === 'together');
+  const hasSameLines = canonical(before.snapshot.say) === canonical(after.snapshot.say);
+  const hasSameItems = canonical([...before.unitLabels].sort()) === canonical([...after.unitLabels].sort());
+  if (isTogether || !hasSameLines || !hasSameItems || after.snapshot.say.length < after.unitLabels.length) return -1;
+  return after.unitLabels.findIndex((label, index) => label !== before.unitLabels[index]);
 }
 
 /** For each key snapshot of `after`, the key snapshot of `before` it equals, if any (same scene, same name, same content). */

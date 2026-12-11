@@ -182,7 +182,7 @@ export { compileStoryboardSpec } from './verbs/from-spec';
 export type { CompileSpecOptions, SpecCompileResult } from './verbs/from-spec';
 export { checkSpecDraft, generateStoryboardSpec } from './verbs/generate-spec';
 export type { GenerateSpecOptions, GenerateSpecResult } from './verbs/generate-spec';
-export { keptIssues, reviseStoryboardSpec, revisionRequest, unchangedKeySnapshots } from './verbs/revise-spec';
+export { bothIssues, keptIssues, reviseStoryboardSpec, revisionRequest, staleLineIssues, unchangedKeySnapshots } from './verbs/revise-spec';
 export type { KeySnapshotRef, NotApplied, ReviseSpecOptions, ReviseSpecResult, RevisionNote } from './verbs/revise-spec';
 export { checkOutlineDraft, generateOutline, outlineDraftJsonSchema, outlineDraftSchema } from './verbs/generate-outline';
 export type { GenerateOutlineOptions, GenerateOutlineResult } from './verbs/generate-outline';

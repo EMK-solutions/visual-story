@@ -25,6 +25,8 @@ export interface GenerateSpecResult {
   /** The last draft as spec text, when it had the right shape; null otherwise. */
   text: string | null;
   issues: string[];
+  /** The issues of each failed attempt, in order. */
+  attemptIssues: string[][];
 }
 
 const DEFAULT_ATTEMPTS = 3;
@@ -35,10 +37,11 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
     { role: 'system', content: options.guide },
     { role: 'user', content: `Brief:\n${options.brief.trim()}` },
   ];
-  let last: GenerateSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'] };
+  let last: GenerateSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [] };
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
-    last = { ...checkSpecDraft(reply, options.isKnownIcon), attempts: attempt };
+    const checked = checkSpecDraft(reply, options.isKnownIcon);
+    last = { ...checked, attempts: attempt, attemptIssues: checked.ok ? last.attemptIssues : [...last.attemptIssues, checked.issues] };
     if (last.ok) return last;
     messages.push(
       { role: 'assistant', content: reply },
@@ -52,7 +55,7 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
 }
 
 /** Parse the reply, check its shape, render it as spec text, and compile it. */
-export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean): Omit<GenerateSpecResult, 'attempts'> {
+export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
   let json: unknown;
   try {
     json = JSON.parse(stripFence(reply));
