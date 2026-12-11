@@ -128,7 +128,7 @@ A presentation often covers several topics. Today a project holds **one** storyl
 | FR-001 | An outline format with a guide and example that a user can write by hand | Must | `Done` (`parseOutline`; lab *Outline* panel) |
 | FR-002 | Outline → story script by an agent following the [authoring guide](./script-authoring-guide.md) | Must | `Done` (`generateScript({ outline })` improving the `outlineToScript` baseline, falling back to it; `/story-agent <file.outline.md>`) |
 | FR-003 | Static storyboard of key frames per section, approve or request a change per key frame | Must | `Done` (lab *Storyboard* tab, `<name>.review.json`, print view) |
-| FR-009 | Send a story's frame change requests to the agent, which revises only the sections they name | Should | `ToDo` |
+| FR-009 | Send a story's frame change requests to the agent, which revises only the sections they name | Should | `Done` (KS5: *Revise with notes*) |
 | FR-004 | Motion per section: play, approve, regenerate one section | Must | `ToDo` |
 | FR-005 | Delivery modes D1 and D1r | Should | `ToDo` |
 | FR-006 | D2 narrated (TTS), then D3 / D3.1 recorded | Should | `ToDo` |

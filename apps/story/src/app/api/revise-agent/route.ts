@@ -1,0 +1,63 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
+import { parseStoryboardSpec, reviseStoryboardSpec, specDraftJsonSchema } from '@visual-flow/story-core';
+import { devOnly } from '@/lib/server/dev-only';
+import { guideVersion, loadSpecGuide } from '@/lib/server/guide';
+import { isKnownIcon } from '@/lib/server/icons';
+import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
+import { createChat } from '@/lib/server/models';
+
+const place = { scene: z.number().int().min(1).max(20), snapshot: z.number().int().min(1).max(50) };
+const body = z.object({
+  spec: z.string().trim().min(10).max(20000),
+  notes: z
+    .array(z.object({ ...place, step: z.number().int().min(1).max(50).optional(), line: z.string().max(400).optional(), note: z.string().trim().min(1).max(1000) }))
+    .min(1)
+    .max(60),
+  approved: z.array(z.object(place)).max(200).default([]),
+  feedback: z.string().max(4000).optional(),
+  model: modelField,
+});
+
+/**
+ * POST `{ spec, notes, approved, feedback? }`: ask the configured model to revise
+ * a storyboard spec from the review notes, retrying until the revision compiles
+ * and keeps the approved key snapshots and the scenes without notes. Answers with
+ * the revised spec as text.
+ */
+export async function POST(request: NextRequest) {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+  const parsed = body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Send the spec, at least one note, and the approved key snapshots' }, { status: 400 });
+  }
+  const spec = parseStoryboardSpec(parsed.data.spec);
+  if (!spec.ok) return NextResponse.json({ error: 'The spec has issues; fix them before revising' }, { status: 400 });
+  const choice = chooseModel(parsed.data.model);
+  if (choice instanceof NextResponse) return choice;
+  const started = Date.now();
+  const guide = await loadSpecGuide();
+  try {
+    const { chat, usage } = createChat(choice, specDraftJsonSchema());
+    const result = await reviseStoryboardSpec({
+      spec: spec.spec,
+      notes: parsed.data.notes,
+      approved: parsed.data.approved,
+      ...(parsed.data.feedback?.trim() ? { feedback: parsed.data.feedback } : {}),
+      guide,
+      chat,
+      isKnownIcon,
+    });
+    return NextResponse.json({
+      ok: result.ok,
+      attempts: result.attempts,
+      issues: result.issues,
+      spec: result.text,
+      guideVersion: guideVersion(guide),
+      ...modelReport(choice, usage, started),
+    });
+  } catch (error) {
+    return modelErrorResponse(error, choice);
+  }
+}

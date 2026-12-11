@@ -1,19 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { outlineBeatCounts, parseOutline, type StoryScript } from '@visual-flow/story-core';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { outlineBeatCounts, parseOutline, parseStoryboardSpec, type StoryScript } from '@visual-flow/story-core';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
 import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type DraftKind, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
-import { outlineAttempt, runKind, scriptAttempt, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
+import { outlineAttempt, revisionAttempt, runKind, scriptAttempt, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
 import { SpecPanel, checkSpecText, specMeta } from './SpecPanel';
 import { TestRunsPanel } from './TestRunsPanel';
 import { useModelChoice } from './use-model-choice';
 import { useOutlineDraft } from './use-outline-draft';
 import { useScriptGeneration } from './use-script-generation';
 import { useTestRuns } from './use-test-runs';
-import { EMPTY_REVIEW, parseReview, type StoryReview } from './review';
+import { EMPTY_REVIEW, parseReview, sectionHashes, type StoryReview } from './review';
+import { carriedReview, revisionRequest } from './revision';
+import { useSpecRevision } from './use-spec-revision';
 import { PanelSection } from './PanelSection';
 import { Storyboard } from './Storyboard';
 import { useCompiled } from './use-compiled';
@@ -48,6 +50,9 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const generation = useScriptGeneration();
   const draft = useOutlineDraft();
   const models = useModelChoice();
+  const revision = useSpecRevision();
+  const parsedSpec = useMemo(() => parseStoryboardSpec(spec), [spec]);
+  const revisionNotes = parsedSpec.ok ? revisionRequest(review, parsedSpec.spec).notes.length : 0;
 
   function showScript(result: GenerateResponse | Error, suggested: string) {
     if (result instanceof Error || result.script == null) return;
@@ -77,6 +82,31 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     if (run && runKind(run) === 'spec') {
       const attempt = specAttempt(new Date(), specText, run.outline.text, script);
       runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], review: EMPTY_REVIEW }));
+    }
+  }
+
+  /** Send the storyboard's notes to the model; show the revised spec with the approvals it kept, and log it on the run. */
+  async function reviseWithNotes() {
+    if (!parsedSpec.ok) return;
+    const before = parsedSpec.spec;
+    const run = runs.active;
+    const request = { spec, ...revisionRequest(review, before), ...(run?.feedback.trim() ? { feedback: run.feedback } : {}) };
+    const result = await revision.run(request, run?.model ?? models.choice);
+    const revised = result instanceof Error || !result.ok || !result.outline ? null : result.outline;
+    const check = revised ? checkSpecText(revised) : null;
+    const after = revised ? parseStoryboardSpec(revised) : null;
+    const script = check?.ok === true && after?.ok ? check.script : null;
+    const carried = script && after?.ok ? carriedReview(review, before, after.spec, sectionHashes(script)) : null;
+    if (revised && script && carried) {
+      setSpec(revised);
+      setText(JSON.stringify(script, null, 2));
+      setName(null);
+      setReview(carried);
+      setTab('storyboard');
+    }
+    if (run) {
+      const attempt = revisionAttempt(new Date(), request, result, script);
+      runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], ...(carried ? { review: carried } : {}) }));
     }
   }
 
@@ -211,7 +241,12 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
           />
         </PanelSection>
         <PanelSection title="2 · Storyboard spec" meta={specMeta(spec)} open={open.spec} onOpenChange={(next) => setSectionOpen('spec', next)}>
-          <SpecPanel spec={spec} onSpecChange={setSpec} onCompile={(script) => showSpecScript(script, spec, runs.active)} />
+          <SpecPanel
+            spec={spec}
+            onSpecChange={setSpec}
+            onCompile={(script) => showSpecScript(script, spec, runs.active)}
+            revise={{ notes: revisionNotes, busy: revision.busy || draft.busy, status: revision.status, onRevise: () => void reviseWithNotes() }}
+          />
         </PanelSection>
         <GeneratePanel
           outline={outline}

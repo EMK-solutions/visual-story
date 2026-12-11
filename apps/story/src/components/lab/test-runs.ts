@@ -1,4 +1,5 @@
-import type { DraftKind, DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId } from './lab-api';
+import type { KeySnapshotRef, RevisionNote } from '@visual-flow/story-core';
+import type { DraftKind, DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId, ReviseSpecRequest } from './lab-api';
 import { reviewFrom, type StoryReview } from './review';
 
 /**
@@ -27,8 +28,8 @@ export interface OutlineAttempt {
 
 export interface ScriptAttempt {
   at: string;
-  /** `auto` right after the draft; `manual` from *Generate script*; `compile` from a storyboard spec, in code. */
-  trigger: 'auto' | 'manual' | 'compile';
+  /** `auto` right after the draft; `manual` from *Generate script*; `compile` from a storyboard spec, in code; `revision` from *Revise with notes* (KS5). */
+  trigger: 'auto' | 'manual' | 'compile' | 'revision';
   /** The outline or spec text the script was made from. */
   outline: string;
   /** The tester changed the drafted outline before generating. */
@@ -46,6 +47,8 @@ export interface ScriptAttempt {
   guideVersion?: string;
   script: unknown;
   error?: string;
+  /** For a revision: the spec it revised, and the notes and approvals it was sent. */
+  revision?: { from: string; notes: RevisionNote[]; approved: KeySnapshotRef[] };
 }
 
 export type RunRating = 'good' | 'ok' | 'bad';
@@ -141,6 +144,33 @@ export function specAttempt(at: Date, spec: string, drafted: string | null, scri
     ok: true,
     fallback: null,
     issues: [],
+    script,
+  };
+}
+
+/** A spec revised from review notes by a model; its script compiles in code (null when the revision did not compile). */
+export function revisionAttempt(
+  at: Date,
+  request: ReviseSpecRequest,
+  result: DraftOutlineResponse | Error,
+  script: unknown,
+): ScriptAttempt {
+  const base = {
+    at: at.toISOString(),
+    trigger: 'revision' as const,
+    outlineEdited: false,
+    fallback: null,
+    revision: { from: request.spec, notes: request.notes, approved: request.approved },
+  };
+  if (result instanceof Error) return { ...base, outline: request.spec, ok: false, issues: [], script: null, error: result.message };
+  return {
+    ...base,
+    outline: result.outline ?? request.spec,
+    ok: result.ok && script != null,
+    issues: result.issues,
+    attempts: result.attempts,
+    ...modelFields(result),
+    guideVersion: result.guideVersion,
     script,
   };
 }
