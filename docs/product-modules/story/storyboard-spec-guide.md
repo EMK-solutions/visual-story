@@ -88,7 +88,7 @@ Right (one key snapshot):
 1. **Scenes.** 1 to 3 scenes, following the brief's order. A brief that says "Scene 1:", "Scene 2:" gives the scenes. A scene has 1 to 6 key snapshots.
 2. **The story opens with an `intro`**: one element, usually the subject, at `hero` size. A new subject in a later scene may open with an `intro` too.
 3. **Pick the pattern by its rules**, not by habit. Use lines (`hub-and-spoke`, `rail-detail`) only where the relation matters. Use `title-and-columns` for plain lists.
-4. **Main elements must be on screen.** Every pattern except `intro` and `grid-catalogue` builds on a `main` that an earlier key snapshot showed. Write that label word for word.
+4. **Main elements must be on screen**, unless the pattern brings its main in: `intro`, `regroup-circle` (a new hub) and `boxes-side-by-side` (a new box, or one already in the row). `grid-catalogue` and `text-boxes` take no main. Write the label of an element shown before word for word.
 5. **Items.** At most 8 per key snapshot. A label is 1 to 3 words. Labels are unique across the story, except a `main` that names an element already shown. The two columns of `title-and-columns` hold the same number of items.
 6. **Icons.** Give each item an icon: a Lucide name without a prefix. Prefer these names:
 

@@ -187,8 +187,9 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
  * Children's boxes as fractions of their composite. Measured at the composite's
  * natural size, so it looks the same in every still and at every size.
  */
-export function childLayout(parent: Element, elements: readonly Element[]): Record<string, ElementState> {
-  const { size, boxes } = compositeLayout(parent, elements, assignedWidth(parent, elements));
+export function childLayout(parent: Element, elements: readonly Element[], held?: ReadonlySet<string>): Record<string, ElementState> {
+  const laid = held ? withoutHeld(parent, elements, held) : elements;
+  const { size, boxes } = compositeLayout(parent, laid, assignedWidth(parent, elements));
   const whole = { x: 0, y: 0, width: size.width, height: size.height };
   const relative: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(boxes)) relative[id] = toRelative({ ...box, opacity: 1 }, whole);
@@ -216,18 +217,35 @@ export function withChildren(
   elements: readonly Element[],
   states: Record<string, ElementState>,
   held: ReadonlySet<string> = NONE_HELD,
+  rooms: Readonly<Record<string, BoxRoom>> = {},
 ): Record<string, ElementState> {
   if (!elements.some((element) => element.parentId != null)) return states;
   const next = { ...states };
   for (const parent of parentOrder(elements)) {
     if (!next[parent.id] || childrenOf(elements, parent.id).length === 0) continue;
-    const layout = childLayout(parent, elements);
+    const room = rooms[parent.id];
+    const layout = childLayout(parent, elements, room === 'shown' ? held : undefined);
     for (const [id, box] of Object.entries(layout)) {
+      const own = next[id];
+      // A box's children follow its room in every new still, unless a verb took one out of it.
+      if (own && !(room && !own.detached)) continue;
       // A held row waits a little below its place, so revealing it rises in.
-      if (!next[id]) next[id] = held.has(id) ? { ...box, y: box.y + box.height * HELD_DROP, opacity: 0 } : box;
+      next[id] = held.has(id) ? { ...box, y: box.y + box.height * HELD_DROP, opacity: 0 } : box;
     }
   }
   return next;
+}
+
+/**
+ * How much room a box (a group placed by `boxes`) takes. `shown`: its title and
+ * the children shown so far, so it grows as they arrive (with none, it reads as
+ * a text box). `all`: every child's place is kept, shown or not (a container).
+ */
+export type BoxRoom = 'shown' | 'all';
+
+/** Elements without the held children of `parent`, so its layout covers only those shown. */
+export function withoutHeld(parent: Element, elements: readonly Element[], held: ReadonlySet<string>): readonly Element[] {
+  return elements.filter((element) => element.parentId !== parent.id || !held.has(element.id));
 }
 
 /**

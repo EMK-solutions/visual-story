@@ -94,7 +94,7 @@ This goes on the roadmap (KS7).
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
-| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `InProgress` (4a, 4b and 4d built; examples 1 and 2 approved) |
+| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `InProgress` (4a–4d built; examples 1 and 2 approved, 3 and 4 wait for review) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
@@ -247,7 +247,7 @@ Style: informal · Length: 45 s
 - `storyboard-spec.ts` parses and formats the spec text (scenes `##`, key snapshots `### Key snapshot: name`, fields `pattern`, `main`, `items`, `columns: a, b | c, d`, `look`, `size`, `reveal`, `lines`, `arrange`, `say`; several fields may share a line with ` · `).
 - `patterns/catalogue.ts` holds the catalogue:
   - Supported: `intro`, `title-and-columns`, `grid-catalogue`, `hub-and-spoke`, `zoom-into`, `rail-detail`.
-  - Listed but not supported: `regroup-circle`, `boxes-side-by-side` and `text-to-containers` are named for KS4; the checker says so and suggests the closest supported pattern.
+  - Listed but not supported (at the time): `regroup-circle`, `boxes-side-by-side` and `text-to-containers` were named for KS4; the checker said so and suggested the closest supported pattern. All three are supported since KS4b and KS4c.
   - `patternCatalogueText()` fills `{{PATTERNS}}` in the [spec guide](./storyboard-spec-guide.md).
 - `compileStoryboardSpec` (`verbs/from-spec.ts`) compiles a spec to a script:
   - Every issue is named by key snapshot (`1.2 (title-and-columns): …`), including verb errors, mapped back to the key snapshot behind them.
@@ -299,6 +299,12 @@ Each increment includes:
 - Example 2's spec: `MEDIA_QUESTION_SPEC`, and `apps/story/scripts/media-question.spec.md`. The question appears whole: word by word is 4e.
 - After review: a statement's box fits its words on one line (it wrapped and was clipped before), and the hub shows as its icon above its label with no card (`surface: 'none'`).
 - Second review: **fade first**. The labels and cards fade in place as an interim snapshot, then the icons gather (labels used to drift to the top-left: their card-relative boxes were read as frame positions). The same step is on `zoom`, `focus` and `decompose`, and on by default in `zoom-into` and `rail-detail`. The circle's icons and hub are larger (`size: large`, hub icon 1.3 times a ring icon). In Play, interim snapshot ticks on the storyline are clickable.
+
+**Built in 4c** (status `Done`; examples 3 and 4 wait for the author's review):
+- **New verb `boxes`.** A row of titled boxes (groups) side by side in the free space, sharing one scale. New boxes enter; one box gains its children, one per beat. Each box has a **room** kept on the draft (`StoryDraft.rooms`): `shown` sizes it to its title and the children shown so far, so it grows as they arrive (with none it reads as a text box); `all` keeps room for every child (a container). Its children are laid out by its room in every new still (`withChildren`), so later verbs keep them in place. When a box grows or another joins, the row shrinks to fit instead of the camera pulling back. `header` moves the snapshot's title to the top first.
+- **Patterns:** `boxes-side-by-side` (a box enters, or fills; one say line per item, or one when it has none; a box entering with items first shows alone in a silent interim snapshot), `text-boxes` (two to four words as large boxes, centred) and `text-to-containers` (those boxes become containers, title at the top, room kept for their items). Items of `boxes-side-by-side` are children of its main box.
+- `zoom` into a large element (a box) uses tight padding, so the camera never pulls back.
+- Examples 3 and 4: `APP_BOXES_SPEC` and `APP_CONTAINERS_SPEC`, and `apps/story/scripts/app-boxes.spec.md`, `app-containers.spec.md`. In example 3 the two boxes fit side by side at full size, so the first box does not need to shrink; the row shrinks when it runs out of room (a third box, or taller ones).
 
 **Acceptance.** [Examples](#examples) 1–4, each as a spec plus an approved storyboard:
 1. media library → face-detection detail;

@@ -27,8 +27,13 @@ export type SpecCompileResult =
 
 const DEFAULT_ICON = 'lucide:circle';
 
-/** How an element looks: a spec look, or `emblem` (icon above its label, no card), which a pattern picks for its main element. */
-type ElementLook = SpecLook | 'emblem';
+/**
+ * How an element looks: a spec look, or one a pattern picks: `emblem` (icon above
+ * its label, no card) or `box` (a titled group the `boxes` verb lays out).
+ */
+type ElementLook = SpecLook | 'emblem' | 'box';
+/** A box with more children than this lays them out in a grid instead of a column. */
+const BOX_COLUMN_MAX = 3;
 
 /** An element's natural size, the base for size tokens. */
 function specBaseSize(element: ScriptElement): Size {
@@ -37,12 +42,22 @@ function specBaseSize(element: ScriptElement): Size {
   return own ? naturalSize(own, expanded) : { width: 440, height: 140 };
 }
 
+/** The pattern context, which the compiler updates key snapshot by key snapshot. */
+type SpecContext = { -readonly [Key in keyof PatternContext]: PatternContext[Key] } & { shown: Set<string> };
+
 export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
   const issues = shapeIssues(spec);
   const elements = buildElements(spec, options, issues);
   const idOf = (label: string) => elements.ids.get(label.toLowerCase()) ?? label;
   const sizes = new Map(elements.list.map((element) => [element.id, specBaseSize(element)]));
-  const context = { idOf, started: false, opensScene: false, shown: new Set<string>(), baseSize: (id: string): Size => sizes.get(id) ?? { width: 440, height: 140 } };
+  const context: SpecContext = {
+    idOf,
+    started: false,
+    opensScene: false,
+    shown: new Set<string>(),
+    baseSize: (id: string): Size => sizes.get(id) ?? { width: 440, height: 140 },
+    boxRow: [],
+  };
   /** Where each item label first appeared, for "already shown" issues. */
   const firstShown = new Map<string, string>();
   let start: StartStep | null = null;
@@ -51,6 +66,8 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
   const scenes: ScriptScene[] = spec.scenes.map((scene, sceneIndex) => {
     const steps: VerbStep[] = [];
     const sceneOrigins: string[] = [];
+    context.boxRow = [];
+    delete context.header;
     scene.snapshots.forEach((snapshot, snapshotIndex) => {
       const label = specLabel(sceneIndex, snapshotIndex);
       if (!findPattern(snapshot.pattern)?.reusesItems) issues.push(...repeatedItems(snapshot, label, firstShown));
@@ -59,6 +76,8 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
       steps.push(...output.steps);
       sceneOrigins.push(...output.steps.map(() => `${label} (${snapshot.pattern})`));
       context.started = context.started || output.start !== undefined;
+      if (output.boxRow) context.boxRow = output.boxRow;
+      if (snapshot.pattern === 'intro' && snapshot.main) context.header = idOf(snapshot.main.label);
       for (const item of snapshotItems(snapshot)) context.shown.add(idOf(item.label));
     });
     origins.push(sceneOrigins);
@@ -142,13 +161,13 @@ function buildElements(spec: StoryboardSpec, options: CompileSpecOptions, issues
       const label = specLabel(sceneIndex, snapshotIndex);
       const look = snapshot.look ?? findPattern(snapshot.pattern)?.defaults.look ?? 'icon-label';
       if (look === 'icon-label-left') issues.push(`${label}: look "icon-label-left" is not supported yet (it arrives with KS4); use icon-label`);
-      const mainLook = findPattern(snapshot.pattern)?.mainLook;
       for (const item of snapshotItems(snapshot)) {
         const key = item.label.toLowerCase();
         if (ids.has(key)) continue;
         const id = uniqueId(item.label, taken);
         ids.set(key, id);
-        list.push(element(id, item, item === snapshot.main && mainLook ? mainLook : look));
+        const parentId = parentOf(snapshot, item, ids);
+        list.push(...element(id, item, lookOf(snapshot, item, look), taken, parentId));
         if (item.icon && options.isKnownIcon && !options.isKnownIcon(item.icon)) {
           issues.push(`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`);
         }
@@ -156,7 +175,30 @@ function buildElements(spec: StoryboardSpec, options: CompileSpecOptions, issues
       }
     }),
   );
-  return { list, ids };
+  return { list: withBoxLayouts(list), ids };
+}
+
+/** A pattern may pick the look of its main element or its items. */
+function lookOf(snapshot: SpecKeySnapshot, item: SpecItem, look: SpecLook): ElementLook {
+  const pattern = findPattern(snapshot.pattern);
+  if (item === snapshot.main) return pattern?.mainLook ?? look;
+  return pattern?.itemLook ?? look;
+}
+
+/** Items of a pattern that fills its main box are that box's children. */
+function parentOf(snapshot: SpecKeySnapshot, item: SpecItem, ids: Map<string, string>): string | undefined {
+  if (!findPattern(snapshot.pattern)?.itemsInside || !snapshot.main || item === snapshot.main) return undefined;
+  return ids.get(snapshot.main.label.toLowerCase());
+}
+
+/** A box lays out a few children in a column, more in a grid. */
+function withBoxLayouts(list: ScriptElement[]): ScriptElement[] {
+  return list.map((item) => {
+    const { content } = item;
+    if (content.kind !== 'group') return item;
+    const count = list.filter((child) => child.parentId === item.id && child.id !== content.titleId).length;
+    return count > BOX_COLUMN_MAX ? { ...item, content: { ...content, layout: 'grid' as const } } : item;
+  });
 }
 
 function uniqueId(label: string, taken: Set<string>): string {
@@ -167,14 +209,21 @@ function uniqueId(label: string, taken: Set<string>): string {
   return id;
 }
 
-function element(id: string, item: SpecItem, look: ElementLook): ScriptElement {
-  const tone = item.tone ? { tone: item.tone } : {};
-  if (look === 'emblem') {
-    return { id, content: { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none' }, ...tone };
+function element(id: string, item: SpecItem, look: ElementLook, taken: Set<string>, parentId?: string): ScriptElement[] {
+  const shared = { ...(item.tone ? { tone: item.tone } : {}), ...(parentId ? { parentId } : {}) };
+  if (look === 'box') {
+    const titleId = uniqueId(`${id}-title`, taken);
+    return [
+      { id, content: { kind: 'group', titleId, layout: 'column' }, ...shared },
+      { id: titleId, parentId: id, content: { kind: 'text', text: item.label } },
+    ];
   }
-  if (look === 'text') return { id, content: { kind: 'text', text: item.label }, ...tone };
-  if (look === 'icon') return { id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON }, ...tone };
-  return { id, content: { kind: 'icon-label', icon: item.icon ?? DEFAULT_ICON, label: item.label }, ...tone };
+  if (look === 'emblem') {
+    return [{ id, content: { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none' }, ...shared }];
+  }
+  if (look === 'text') return [{ id, content: { kind: 'text', text: item.label }, ...shared }];
+  if (look === 'icon') return [{ id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON }, ...shared }];
+  return [{ id, content: { kind: 'icon-label', icon: item.icon ?? DEFAULT_ICON, label: item.label }, ...shared }];
 }
 
 /** Compiles the script, naming the key snapshot behind any verb error, and checks one key snapshot per spec key snapshot. */

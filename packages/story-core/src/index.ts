@@ -138,6 +138,9 @@ export { decompose, recompose } from './verbs/decompose';
 export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
 export { regroup } from './verbs/regroup';
 export type { RegroupStep } from './verbs/regroup';
+export { boxes } from './verbs/boxes';
+export type { BoxesStep } from './verbs/boxes';
+export type { BoxRoom } from './verbs/children';
 export type { CommitOptions, Move, StartStoryOptions, Still, StoryDraft } from './verbs/builder';
 export { entryBox, exitBox, staggerWindows } from './verbs/common';
 export type { Area, Enter, EnterStyle, Entrance, Exit, ExitStyle, MotionContext, Origin, RevealKeys } from './verbs/common';
@@ -164,7 +167,7 @@ export { MAX_BEATS_PER_SECTION, checkOutline, formatOutline, outlineBeatCounts, 
 export type { AuthoringOutline, OutlineHint, OutlineItem, OutlineParseResult, OutlineSection, ParseOutlineOptions } from './authoring-outline';
 export { Q4_PLATFORM_OUTLINE } from './fixtures/outlines';
 export { outlineToScript } from './verbs/from-outline';
-export { MEDIA_LIBRARY_SPEC, MEDIA_QUESTION_SPEC, PLATFORM_SPEC } from './fixtures/specs';
+export { APP_BOXES_SPEC, APP_CONTAINERS_SPEC, MEDIA_LIBRARY_SPEC, MEDIA_QUESTION_SPEC, PLATFORM_SPEC } from './fixtures/specs';
 export { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, formatStoryboardSpec, parseStoryboardSpec, snapshotItems, specLabel } from './storyboard-spec';
 export type { SpecArrange, SpecItem, SpecKeySnapshot, SpecLook, SpecParseResult, SpecReveal, SpecScene, SpecSize, StoryboardSpec } from './storyboard-spec';
 export { PATTERNS, findPattern, patternCatalogueText } from './patterns/catalogue';
