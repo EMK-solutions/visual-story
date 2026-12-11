@@ -40,7 +40,7 @@ interface MoveWindows {
 interface PictureStill {
   title: string;
   line: string;
-  /** Body items that still wait. */
+  /** Body items, and children of body items, that still wait. */
   waiting: ReadonlySet<string>;
   arriving: readonly string[];
   /** Arriving texts that are typed in, when the step asks for it. */
@@ -57,10 +57,9 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   const plan = planPicture(draft, step);
   assertLines(step, plan);
   assertOrigins(draft, step, plan);
-  const ready = withPictureLinks(draft, plan);
   const isSettled = needsSettle(plan);
   const isFaded = fadesOthers(step, plan);
-  const faded = plan.fading.length > 0 ? fadeParts(ready, step, plan) : ready;
+  const ready = withPicture(plan.fading.length > 0 ? fadeParts(draft, step, plan) : draft, plan);
   const groups = beatGroups(step, plan);
   return groups.reduce(
     (next, units, index) =>
@@ -75,7 +74,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
         seconds: step.seconds ?? beatSeconds(step, plan),
         kind: revealKind(step.keys, index, groups.length),
       }),
-    isSettled ? settle(faded, step, plan) : faded,
+    isSettled ? settle(ready, step, plan) : ready,
   );
 }
 
@@ -90,7 +89,7 @@ function assertLines(step: PlaceStep, plan: PicturePlan): void {
   const beats = beatGroups(step, plan).length;
   if (step.lines.length === beats) return;
   const advice = together ? 'with "together" it is one beat; give one line' : units > 1 ? 'give one line per new item' : 'give one line';
-  throw new Error(`"place" brings in ${units} new body item${units === 1 ? '' : 's'} and has ${step.lines.length} line${step.lines.length === 1 ? '' : 's'}; ${advice}`);
+  throw new Error(`"place" brings in ${units} new body item${units === 1 ? '' : 's'}${plan.children.length > 0 ? ' (those inside a box count)' : ''} and has ${step.lines.length} line${step.lines.length === 1 ? '' : 's'}; ${advice}`);
 }
 
 function assertOrigins(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): void {
@@ -105,12 +104,15 @@ function originStates(draft: StoryDraft, plan: PicturePlan): Record<string, Elem
   return { ...draft.current?.states, ...Object.fromEntries(listed), ...plan.boxes };
 }
 
-/** The engine's lines this picture wants are free to draw; the others are held back, so they retract. */
-function withPictureLinks(draft: StoryDraft, plan: PicturePlan): StoryDraft {
+/**
+ * The draft the stills are made from: groups take their new rooms, and the engine's
+ * lines this picture wants are free to draw; the others are held back, so they retract.
+ */
+function withPicture(draft: StoryDraft, plan: PicturePlan): StoryDraft {
   const linked = plan.links.reduce((next, [from, to]) => addLinks(next, from, [to]), draft);
   const held = new Set([...draft.held, ...unwantedLinks(linked, plan)]);
   for (const [from, to] of plan.links) held.delete(linkId(from, to));
-  return { ...linked, held };
+  return { ...linked, held, rooms: plan.rooms };
 }
 
 /** With a fade still, the others fade in it too, unless the step sends them off its own way. */
@@ -120,14 +122,11 @@ function fadesOthers(step: PlaceStep, plan: PicturePlan): boolean {
 
 /**
  * A silent still before anything moves: of every element that only keeps one part,
- * the rest fades where it stands. New lines wait for the still after it.
+ * the rest fades where it stands.
  */
 function fadeParts(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDraft {
-  const before = fullStates(draft);
-  const undrawn = plan.links.map(([from, to]) => linkId(from, to)).filter((id) => (before[id]?.draw ?? 0) <= VISIBLE);
-  const waiting: StoryDraft = { ...draft, held: new Set([...draft.held, ...undrawn]) };
   const fading = [...plan.fading, ...(fadesOthers(step, plan) ? plan.leaving : [])];
-  return { ...fadeFirst(waiting, fading, pictureTitle(draft, step, plan), plan.detaching), held: draft.held };
+  return fadeFirst(draft, fading, pictureTitle(draft, step, plan), plan.detaching);
 }
 
 /** New body items wait for a short silent still when anything before them has to leave, move or fade. */
@@ -192,7 +191,7 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
   const context: MotionContext = { camera: plan.camera, boxOf: (id) => placed[id] };
   const shown = Object.fromEntries(Object.entries(plan.boxes).filter(([id]) => !still.waiting.has(id)));
   const gone = still.isLeaving ? exitStates(plan.leaving, before, resolveExit(step, { to: 'place', style: 'fade' }), context) : {};
-  return commitStill(draft, {
+  return commitStill({ ...draft, held: heldIn(draft, plan, still.waiting) }, {
     title: still.title,
     line: still.line,
     ...(still.hold != null ? { hold: still.hold } : {}),
@@ -203,6 +202,12 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
     timing: still.timing,
     move: { seconds: still.seconds, ease: step.ease ?? 'settle', path: 'straight' },
   });
+}
+
+/** What is held back in a still: what the draft holds, with the picture's children held only until their beat. */
+function heldIn(draft: StoryDraft, plan: PicturePlan, waiting: ReadonlySet<string>): ReadonlySet<string> {
+  const arrived = new Set(plan.children.filter((id) => !waiting.has(id)));
+  return new Set([...draft.held, ...plan.children].filter((id) => !arrived.has(id)));
 }
 
 /** Where arriving elements come from: a connected body item pops out of `main`, everything else rises in place. */

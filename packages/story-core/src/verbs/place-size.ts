@@ -3,7 +3,8 @@ import { childrenOf } from '../nesting';
 import type { Element } from '../types';
 import type { Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
-import { STATEMENT_FONT, compositeLayout, elementTitle, naturalSize, textWidth } from './children';
+import { roomSize } from './boxes';
+import { STATEMENT_FONT, compositeLayout, elementTitle, naturalSize, roomElements, textWidth } from './children';
 import { shownId } from './place-forms';
 import type { PlaceForm } from './place-types';
 
@@ -30,16 +31,16 @@ export interface ItemSpec {
 }
 
 /**
- * The natural size of an element in a form, scaled with the camera window (`unit`
+ * The natural size of an element in a form (a group: for the room it has in `draft`), scaled with the camera window (`unit`
  * is the window's width over the frame's), and the smallest scale that can be read.
  */
 export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: number): ItemSpec {
   const element = requireElement(draft, id);
   const shown = shownElement(draft, element, form);
-  const natural = placedSize(shown, draft.elements);
+  const natural = draft.rooms[shown.id] ? roomSize(draft, shown.id) : placedSize(shown, draft.elements);
   return {
     size: { width: natural.width * unit, height: natural.height * unit },
-    min: smallestScale(shown, draft.elements, natural, unit),
+    min: smallestScale(shown, roomElements(draft, shown), natural, unit),
     name: nameOf(draft, id),
   };
 }
@@ -52,7 +53,6 @@ export function nameOf(draft: StoryDraft, id: string): string {
 
 /** The element itself, or the part of it that the form shows. */
 function shownElement(draft: StoryDraft, element: Element, form: PlaceForm): Element {
-  if (form === 'box' || form === 'container') throw new Error(`the form "${form}" of "${element.id}" is not supported yet`);
   return requireElement(draft, shownId(draft, element.id, form));
 }
 

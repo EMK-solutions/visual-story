@@ -6,7 +6,7 @@ import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft }
 import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, overlaps } from './free-space';
-import { boxAroundPart, fadingParts, isComingApart, isGrowingBack, pictureForms, shownId, type FormChange } from './place-forms';
+import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, placeTitle, regionAreas } from './place-regions';
 import { itemSpec, nameOf, type ItemSpec } from './place-size';
@@ -34,8 +34,12 @@ export interface PicturePlan {
   kept: string[];
   /** Title items and `main` that are not on screen yet. They enter without a line of their own. */
   entering: string[];
-  /** New body items in reveal order: each is worth a beat. */
+  /** What is worth a beat, in reveal order: each new body item, and each child that appears in a body item, right after it. */
   units: string[];
+  /** The children among `units`. They wait, hidden in their place, until their beat. */
+  children: string[];
+  /** The room of every group from this picture on. */
+  rooms: StoryDraft['rooms'];
   /** Unlisted elements that leave. */
   leaving: string[];
   /** Unlisted elements that stay put, at the opacity `others` gives them. */
@@ -58,23 +62,28 @@ export interface PicturePlan {
 
 export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const { title, body } = step.picture;
-  assertPicture(draft, step.picture);
+  assertPicture(step.picture);
   const { main, items } = body ? bodyIds(body) : { main: undefined, items: [] };
   const first = [...(title?.items ?? []), ...(main ? [main] : [])];
   const listed = [...first, ...items];
-  assertListed(draft, listed);
+  const inside = insideChildren(draft, body?.inside ?? {}, main ? [main, ...items] : items);
+  const children = Object.values(inside).flat();
+  assertListed(draft, [...listed, ...children]);
   const forms = pictureForms(draft, step.picture, listed);
   // An element that shows as its icon and that icon, both listed, are one thing on screen.
   assertDistinct(Object.values(forms).map((change) => change.shown), 'place');
+  const rooms = pictureRooms(draft, forms);
+  // Sizes are those of the finished picture: groups in their new rooms, their new children still waiting.
+  const target: StoryDraft = { ...draft, rooms, held: new Set([...draft.held, ...children]) };
   const camera = currentCamera(draft);
   const others = othersInView(draft, camera, listed);
   const rule = step.others ?? 'leave';
   const staying = rule === 'leave' ? {} : stayingStates(draft, others, rule);
-  const placed = placeRegions(draft, step.picture, forms, camera, staying);
+  const placed = placeRegions(target, step.picture, forms, camera, staying);
   const isNew = (id: string): boolean => forms[id]?.from === null;
   const shown = (id: string): string => forms[id]?.shown ?? id;
-  const units = items.filter(isNew);
-  const parts = partChanges(draft, forms, units);
+  const arriving = items.filter(isNew);
+  const parts = partChanges(draft, forms, arriving);
   return {
     camera,
     boxes: placed.boxes,
@@ -84,10 +93,12 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     items: items.map(shown),
     kept: listed.filter((id) => !isNew(id)).map(shown),
     entering: first.filter(isNew).map(shown),
-    units: units.map(shown),
+    units: [...(main ? (inside[main] ?? []) : []), ...items.flatMap((id) => [...(isNew(id) ? [shown(id)] : []), ...(inside[id] ?? [])])],
+    children,
+    rooms,
     leaving: [...(rule === 'leave' ? others : []), ...parts.leaving],
     staying,
-    ...keptChanges(draft, forms, placed.boxes, staying, parts.returning),
+    ...keptChanges(target, forms, placed.boxes, staying, parts.returning),
     fading: parts.fading,
     detaching: parts.detaching,
     returning: parts.returning,
@@ -145,10 +156,9 @@ function keptChanges(
   };
 }
 
-/** Pictures with nothing in them, and what the verb does not do yet. */
-function assertPicture(draft: StoryDraft, picture: PlacePicture): void {
+/** Refuses a picture with nothing in it, or a body its layout cannot read. */
+function assertPicture(picture: PlacePicture): void {
   if (!picture.title && !picture.body) throw new Error('"place" needs a "title" or a "body" in its "picture"');
-  if (picture.body?.inside && Object.keys(picture.body.inside).length > 0) throw new Error('"place": "inside" is not supported yet');
   if (picture.body) assertBody(picture.body);
 }
 

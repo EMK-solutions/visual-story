@@ -551,14 +551,14 @@ export function compileScript(value: unknown): Project {
 }
 
 /**
- * Children of a composite that a `grow` step names wait hidden in their place
+ * Children of a composite that a `grow` step (or `boxes`, or the `inside` of `place`) names wait hidden in their place
  * until that step reveals them (a list built one row at a time).
  */
 function revealedByGrow(script: StoryScript, elements: readonly Element[]): string[] {
   const nested = new Set(elements.filter((element) => element.parentId != null).map((element) => element.id));
   return script.scenes.flatMap((scene) =>
     scene.steps.flatMap((step) =>
-      step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : step.verb === 'boxes' ? (step.add ?? []) : [],
+      step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : step.verb === 'boxes' ? (step.add ?? []) : step.verb === 'place' ? Object.values(step.picture.body?.inside ?? {}).flat() : [],
     ),
   );
 }

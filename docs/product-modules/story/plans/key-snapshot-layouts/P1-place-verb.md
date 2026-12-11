@@ -265,7 +265,7 @@ Every step: `pnpm check` green. Regression guard for steps that touch `builder.t
 - Docs: none yet. Acceptance: `stateAt` sampled at 10 points of each move gives finite boxes and no size jump between neighbouring samples over 40%.
 - Commit: `feat(story): place changes the look of kept elements (KL1.4)`. Parallel: no.
 
-### [ ] KL1.5 Containers as body items
+### [x] KL1.5 Containers as body items
 
 - Files: `boxes.ts`: export `roomSize` (no behaviour change). `place-size.ts`, `place-plan.ts`, `place.ts`: `inside`, forms `box` and `container`, children as units, `draft.rooms` and `draft.held`. `script.ts`: `revealedByGrow` also returns the children in every `place` step's `inside`.
 - Tests: `__tests__/place-boxes.test.ts`:

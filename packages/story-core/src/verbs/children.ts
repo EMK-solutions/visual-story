@@ -247,6 +247,11 @@ export function withChildren(
  */
 export type BoxRoom = 'shown' | 'all';
 
+/** The elements a box is laid out with: without its held children when its room is `shown`. */
+export function roomElements(draft: { elements: readonly Element[]; held: ReadonlySet<string>; rooms: Readonly<Record<string, BoxRoom>> }, parent: Element): readonly Element[] {
+  return draft.rooms[parent.id] === 'shown' ? withoutHeld(parent, draft.elements, draft.held) : draft.elements;
+}
+
 /** Elements without the held children of `parent`, so its layout covers only those shown. */
 export function withoutHeld(parent: Element, elements: readonly Element[], held: ReadonlySet<string>): readonly Element[] {
   return elements.filter((element) => element.parentId !== parent.id || !held.has(element.id));
