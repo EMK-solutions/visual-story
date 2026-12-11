@@ -101,6 +101,7 @@ const growStep = z.object({
   size: size.optional(),
   from: id.optional(),
   keys: revealKeys.optional(),
+  clear: z.boolean().optional(),
   ...enterFields,
   seconds: seconds.optional(),
   ease: ease.optional(),

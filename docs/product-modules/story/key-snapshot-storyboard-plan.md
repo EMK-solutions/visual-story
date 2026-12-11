@@ -94,7 +94,7 @@ This goes on the roadmap (KS7).
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
-| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `ToDo` |
+| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `InProgress` (4a and 4d built; example 1 waits for review) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
@@ -287,6 +287,11 @@ Each increment includes:
 | 4c | Boxes: a titled box gains children one by one; it shrinks and moves to make room for a sibling box; text boxes transform into titled containers | `group`, `reshape area` (only shrinkable groups today), a new text → container transform |
 | 4d | Focus → detail: zoom in while the others leave; then a big icon without its label in the left rail, with lines added on the right | combine `focus as:'rail'` or `decompose into:'rail'` with `explain layout:'right' connect:false` |
 | 4e | Text revealed word by word | new, and last (may be postponed) |
+
+**Built in 4a and 4d** (status `Done`; example 1 waits for the author's review):
+- **No zoom-out to make room.** A ring around a hub is an ellipse sized by width and height separately, so wide cards around a wide main fit a 16:9 view. `explain` shrinks entering children (down to 60 %) before the camera has to widen. The hero hub-and-spoke of the platform spec now stays at frame scale.
+- **Scene openers start clear.** `grow` takes `clear: true`: in its first beat everything else in view fades and the view returns to frame scale, so the group gets the whole stage. `grid-catalogue` sets it when it opens a later scene.
+- **Rail detail.** `rail-detail` now decomposes the main card: its icon flies to the left rail and grows, the label and the rest leave; items come in on the right, with no lines by default. Items with `look: text` read as lines of text. Example 1's spec (`MEDIA_LIBRARY_SPEC`, and `apps/story/scripts/media-library.spec.md`) uses it.
 
 **Acceptance.** [Examples](#examples) 1–4, each as a spec plus an approved storyboard:
 1. media library → face-detection detail;

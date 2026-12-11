@@ -18,6 +18,8 @@ export interface PatternContext {
   started: boolean;
   /** Element ids shown so far. */
   shown: ReadonlySet<string>;
+  /** This key snapshot is the first of a scene after the first. */
+  opensScene: boolean;
   /** Base size of an element, by id, for size tokens. */
   baseSize: (id: string) => Size;
 }
@@ -177,7 +179,8 @@ const gridCatalogue: Pattern = {
     if (revealOf(snapshot, gridDefaults) === 'together') {
       return { steps: [{ verb: 'travel', to: 'right', enter: group, arrange, ...size, line: snapshot.say[0] ?? '', why: why(snapshot, 'grid-catalogue') }], issues };
     }
-    return { steps: [{ verb: 'grow', group, lines: snapshot.say, arrange, ...size, why: why(snapshot, 'grid-catalogue') }], issues };
+    const grow: VerbStep = { verb: 'grow', group, lines: snapshot.say, arrange, ...size, ...(context.opensScene ? { clear: true } : {}), why: why(snapshot, 'grid-catalogue') };
+    return { steps: [grow], issues };
   },
 };
 
@@ -238,13 +241,16 @@ const zoomInto: Pattern = {
   },
 };
 
-const railDefaults: PatternDefaults = { reveal: 'one-by-one', lines: true };
+/** Id of the icon part of an icon-label card (see `expandCards`). */
+const iconPartId = (id: string) => `${id}-icon`;
+
+const railDefaults: PatternDefaults = { reveal: 'one-by-one', lines: false };
 const railDetail: Pattern = {
   name: 'rail-detail',
-  purpose: 'Focus on one element: it moves to a rail on the left and the rest leaves; its detail items appear on the right.',
+  purpose: 'Focus on one element: its icon moves to a rail on the left and grows, its label and the rest leave; its detail items appear on the right.',
   useWhen: 'The story moves on to one part and stays with it: its features, steps or facts.',
   avoidWhen: 'A brief look before going back (use zoom-into).',
-  fields: 'main (required, on screen) · items (required) · reveal (default one by one) · lines (default yes) · size',
+  fields: 'main (required, on screen) · items (required; look text for lines of text) · reveal (default one by one) · lines (connectors, default no) · size',
   defaults: railDefaults,
   example: '- pattern: rail-detail\n- main: Face detection\n- items: Finds faces (scan-face), Groups people (users)\n- say:\n  - Let us look at face detection.\n  - (then one line per item)',
   supported: true,
@@ -256,13 +262,14 @@ const railDetail: Pattern = {
     const main = context.idOf(snapshot.main.label);
     const children = itemIds(snapshot, context);
     const steps: VerbStep[] = [
-      { verb: 'focus', on: main, as: 'rail', line: snapshot.say[0] ?? '', interim: true, why: why(snapshot, 'rail-detail') },
+      // The icon flies to the rail and grows; the label and everything else leave.
+      { verb: 'decompose', from: main, keep: ['icon'], into: 'rail', line: snapshot.say[0] ?? '', interim: true, why: why(snapshot, 'rail-detail') },
       {
         verb: 'explain',
-        main,
+        main: iconPartId(main),
         children,
         layout: 'right',
-        connect: snapshot.lines ?? true,
+        connect: snapshot.lines ?? false,
         ...revealLines(snapshot, revealOf(snapshot, railDefaults), 1),
         ...sizeFor(snapshot.size, children, context),
         why: why(snapshot, 'rail-detail'),

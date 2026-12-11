@@ -26,7 +26,8 @@ Style: informal · Length: 45 s
 ### Key snapshot: face detection
 - pattern: rail-detail
 - main: Face detection
-- items: Finds faces (user-round), Groups people (users), Names them (tag)
+- items: Finds every face, Groups the same person, Puts a name on each
+- look: text
 - say:
   - Let's look at face detection.
   - It finds every face.
