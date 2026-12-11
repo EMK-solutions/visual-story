@@ -1,5 +1,6 @@
 import { arrangeBoxes, arrangeInside, bounds, center, contains, inset, type Box, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import { FADE_FIRST_HOLD_SECONDS } from './fade-first';
 import {
   assertDistinct,
   assertOrigin,
@@ -41,6 +42,11 @@ export interface ExplainStep extends EnterFields {
   /** With `columns` or `sides`: how many children go in the first column. Omitted: half, rounded up. */
   split?: number;
   mainAt?: MainPlace;
+  /**
+   * When `mainAt` moves the main item, it first moves there alone, in a short
+   * silent interim snapshot; the children come after it has settled.
+   */
+  settleFirst?: boolean;
   /** One line per child; each child gets its own beat. */
   lines?: string[];
   /** With `together`: one line for one beat where the children appear one after another. */
@@ -84,9 +90,11 @@ export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
 
   const main = step.mainAt ? placeMain(mainNow, still.camera, step.mainAt) : mainNow;
   const cells = layoutChildren(draft, still.camera, main, step);
-  const withLinks = step.connect === false ? draft : addLinks(draft, step.main, step.children, step.route);
-  const mainMoves = main.x !== mainNow.x || main.y !== mainNow.y;
+  const moved = main.x !== mainNow.x || main.y !== mainNow.y;
   const move = { seconds: step.seconds ?? 1.2, ease: step.ease ?? 'settle', path: 'straight' as const };
+  const settled = step.settleFirst && moved ? settleMain(draft, step.main, main, move) : draft;
+  const mainMoves = moved && settled === draft;
+  const withLinks = step.connect === false ? settled : addLinks(settled, step.main, step.children, step.route);
 
   if (step.together) {
     const windows = staggerWindows(step.children, CHILDREN_SPAN);
@@ -126,6 +134,20 @@ export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
     });
   });
   return next;
+}
+
+/** The main item moves to its place alone, in a silent interim snapshot. */
+function settleMain(draft: StoryDraft, mainId: string, main: ElementState, move: { seconds: number; ease: TransitionEase; path: 'straight' }): StoryDraft {
+  const still = requireStill(draft, 'explain');
+  return commitStill(draft, {
+    title: `${stillTitle(draft, [mainId], draft.title)} · settle`,
+    line: '',
+    hold: FADE_FIRST_HOLD_SECONDS,
+    kind: 'interim',
+    states: { ...still.states, [mainId]: main },
+    camera: still.camera,
+    move,
+  });
 }
 
 /** Connector ids `explain` adds, one per child. */

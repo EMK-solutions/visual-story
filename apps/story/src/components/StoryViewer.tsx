@@ -137,6 +137,7 @@ export function StoryViewer({ project }: { project: Project }) {
         menuChoiceId={menuLive ? menuChoiceId : undefined}
         pose={stagePose}
         onSelect={showElement}
+        wholeText={!playing && outline.stops.some((stop) => Math.abs(stopTime(stop) - timeSeconds) < 1e-6)}
       />
       <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={jumpTo} />
       <div className="flex flex-wrap items-center gap-3">

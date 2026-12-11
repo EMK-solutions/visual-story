@@ -109,7 +109,7 @@ export function StoryboardSection({ project, index, scene, lines, hash, review, 
                 ) : null
               }
             >
-              <Stage project={project} timeSeconds={stopTime(group.key)} />
+              <Stage project={project} timeSeconds={stopTime(group.key)} wholeText />
             </StoryboardFrame>
           );
         })}

@@ -16,6 +16,7 @@ This is the master plan from the motion engine to a product a business user can 
 | M5 | Editor prototype | projects and scripts stored in **localStorage** (Supabase with RLS later); opened in the editor; a step-list editor instead of raw JSON; content edits on the frame, such as a status list kept current in two clicks ([UC-LIST-010](./use-cases/lists-and-bullets.md#uc-list-010-edit-a-status-list-in-place)) | editor | `ToDo` |
 | M6 | Voice | D2 TTS with captions; then D3 recorded voice or video with alignment; D3.1 rehearse → record | player | `ToDo` |
 | M7 | Multi-topic projects | several storylines in one project (schema 3, `Project.stories[]`); topic menu; bridges between topics; replaces the hard-coded story groups | player, editor | `ToDo` |
+| TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
 
 ## M2 increments
@@ -51,6 +52,24 @@ The [use-case catalogue](./use-cases/README.md) lists the presentation situation
 | W2 | M2 | Status bullets, sub-bullets, numbered steps, big number, KPI row, titled containers, card → header |
 | W3 | Later (verbs) | Highlight one, status change in place, before and after, two columns, timeline, return to overview, agenda revisited |
 | W4 | Later (widgets) | Bars, progress, funnel, org chart, swimlanes, roadmap lanes |
+
+## Text effects
+
+Text that moves *during* a line, rather than between stills. Built on the hold sampling that typing uses since KS4e (`ElementState.typing`, sampled by `stateAt` while the still's line is spoken). A word-by-word reveal was tried in KS4e and dropped for a whole sentence: it did not feel smooth. Its better use is below (key words).
+
+| Effect | What the audience sees | When to use it | Notes |
+|---|---|---|---|
+| **Typing** (built, KS4e) | A text typed in letter by letter while its line is spoken, complete just before the line ends | A question or a statement that opens a scene | `reveal: typing` on an intro with `look: text` |
+| **Key-word flash** | Key words or a short message pop up on screen at the moment they are spoken; each either fades again or stays and builds a short summary | Stressing two or three key words in a long line; a takeaway that builds up word by word | Needs word timing: estimated from the line first, from TTS or recorded-voice alignment in M6. The spec names the words (`flash: faster, cheaper`) |
+| **Fade or rise in by line** | Each line of a multi-line text fades or rises in, one after the other | Body text, quotes, short lists without bullets | Line breaks measured by the renderer; the engine only gives the share shown |
+| **Highlight / underline** | A marker sweeps under or behind one phrase of a text already on screen | Pointing at one phrase while the speaker explains it | A text range plus a colour; draws like a connector (`draw` 0 → 1) |
+| **Emphasis pulse** | One word briefly scales up or changes colour, then settles | A single stressed word | Short, so it reads as stress and not as motion |
+| **Replace / morph** | One word or number changes into another in place (old out, new in) | Before → after, "from weeks to days" | The text keeps its box; only the changed span animates |
+| **Strike-through** | A line crosses out a word, often followed by its replacement | Myths, "not this, but that" | Pairs with replace |
+| **Scramble / decode** | Letters cycle before they settle on the text | A reveal moment, product names; use rarely | Deterministic (seeded by the element id), since playback is a pure function of time |
+| **Count-up in text** | A number inside a sentence counts up | Numbers in a sentence rather than a `stat` card | Reuses `ElementState.value` |
+
+Rules for all of them: the effect never changes the text's box (no reflow, no layout jump); it finishes before the line ends; a still in step mode and the storyboard show the finished text.
 
 ## Notes on order
 

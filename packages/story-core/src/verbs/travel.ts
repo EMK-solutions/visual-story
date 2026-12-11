@@ -1,6 +1,6 @@
 import { arrangeInside, type Arrangement, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
-import { EMPTY_HOLD_SECONDS, textIds, typeWords, withoutWords, type WordByWordFields } from './words';
+import { withTyping, type TypingFields } from './typing';
 import {
   assertDistinct,
   assertOrigin,
@@ -26,7 +26,7 @@ export type Direction = 'right' | 'left' | 'below' | 'above';
  * The camera moves to empty canvas next to the current view, and a new group
  * enters there. Everything already placed stays where it is.
  */
-export interface TravelStep extends EnterFields, ExitFields, WordByWordFields {
+export interface TravelStep extends EnterFields, ExitFields, TypingFields {
   to: Direction;
   enter?: string[];
   /** Omitted means `row`. */
@@ -73,18 +73,14 @@ export function travel(draft: StoryDraft, step: TravelStep): StoryDraft {
   const context = { camera: still.camera, boxOf: (id: string) => still.states[id] };
   const dropped = exitStates(drop, still.states, resolveExit(step, { to: 'place', style: 'fade' }), context);
   const states = { ...still.states, ...placed, ...dropped };
-  const title = stillTitle(draft, enter, draft.title, step.title);
-  const typed = step.wordByWord ? textIds(draft, enter) : [];
-  const moved = commitStill(draft, {
-    title,
-    line: typed.length > 0 ? '' : step.line,
-    states: withoutWords(states, typed),
+  return commitStill(draft, {
+    title: stillTitle(draft, enter, draft.title, step.title),
+    line: step.line,
+    states: withTyping(draft, states, enter, step.typing),
     camera,
     park: entryBoxes(enter, states, entering, { camera, boxOf: (id) => still.states[id] }),
     move: { seconds: step.seconds ?? 1.6, ease: step.ease ?? 'settle', path: 'straight' },
-    ...(typed.length > 0 ? { kind: 'interim' as const, hold: EMPTY_HOLD_SECONDS } : {}),
   });
-  return typed.length > 0 ? typeWords(moved, typed, step.line, title) : moved;
 }
 
 /** A window the same size as `camera`, one step away in `direction`. */

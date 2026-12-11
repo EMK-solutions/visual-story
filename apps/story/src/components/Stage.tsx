@@ -28,6 +28,8 @@ import { elementColor, isLightColor } from './theme';
 interface StageProps {
   project: Project;
   timeSeconds: number;
+  /** Show typed texts whole: a still at rest (a storyboard frame, a paused stop), not the playhead. */
+  wholeText?: boolean;
   menu?: StoryMenu;
   menuChoiceId?: string;
   /** When set with `menuBlend`, panel opacity eases from this choice to `menuChoiceId`. */
@@ -55,6 +57,7 @@ export function Stage({
   menuEase,
   pose,
   onSelect,
+  wholeText = false,
 }: StageProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
@@ -194,7 +197,7 @@ export function Stage({
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
                 {...(box.value != null ? { value: box.value } : {})}
-                {...(box.words != null ? { words: box.words } : {})}
+                {...(box.letters != null && !wholeText ? { letters: box.letters } : {})}
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}

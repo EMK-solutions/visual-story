@@ -152,6 +152,7 @@ const explainStep = z.object({
   layout: z.enum(['around', 'right', 'left', 'below', 'above', 'sides', 'ends', 'columns']),
   split: z.number().int().min(0).optional(),
   mainAt: z.enum(['center', 'left', 'right', 'top', 'bottom']).optional(),
+  settleFirst: z.boolean().optional(),
   // `together` comes before the lines: a model whose decoding follows this
   // schema writes keys in this order, so it must choose before it writes them.
   together: z.boolean().optional(),
@@ -190,7 +191,7 @@ const travelStep = z.object({
   why,
   interim,
   to: direction,
-  wordByWord: z.boolean().optional(),
+  typing: z.boolean().optional(),
   enter: ids.optional(),
   arrange: flat.optional(),
   area: area.optional(),
@@ -308,7 +309,7 @@ const inlineCardElement = z.object({
 
 const startStep = z.object({
   show: ids,
-  wordByWord: z.boolean().optional(),
+  typing: z.boolean().optional(),
   arrange: flat.optional(),
   area: area.optional(),
   size: size.optional(),

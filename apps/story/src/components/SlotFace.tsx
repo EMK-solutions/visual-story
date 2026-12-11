@@ -7,7 +7,7 @@ export function SlotFace({
   tone = 'dark',
   layout = 'stack',
   value,
-  words,
+  letters,
   marker,
   align = 'left',
   iconShape = 'circle',
@@ -18,8 +18,8 @@ export function SlotFace({
   layout?: 'stack' | 'row';
   /** The number a stat shows on this frame (tweened between stills). */
   value?: number;
-  /** Share of a text's words shown, in reading order; omitted means all. */
-  words?: number;
+  /** Share of a typed text's letters shown; omitted means all. */
+  letters?: number;
   /** The marker before a list row: a bullet or its number. */
   marker?: string;
   /** How a card's title or body lines up. */
@@ -95,21 +95,21 @@ export function SlotFace({
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
-        <TypedText text={content.text} words={words} />
+        <TypedText text={content.text} letters={letters} />
       </span>
     );
   }
   if (content.kind === 'text' && content.style === 'body') {
     return (
       <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: align }}>
-        <TypedText text={content.text} words={words} />
+        <TypedText text={content.text} letters={letters} />
       </span>
     );
   }
   if (content.kind === 'text') {
     return (
       <span style={{ fontSize: 'inherit', fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.15 }}>
-        <TypedText text={content.text} words={words} />
+        <TypedText text={content.text} letters={letters} />
       </span>
     );
   }
@@ -258,26 +258,18 @@ function IconFace({ icon, accent, shape }: { icon: string; accent: string; shape
 }
 
 /**
- * Text whose words appear in reading order. Hidden words keep their place,
- * so the line never reflows while it is typed in.
+ * Text typed in letter by letter. The letters still to come keep their place
+ * (hidden), so the line never reflows; the newest letter fades in.
  */
-function TypedText({ text, words }: { text: string; words: number | undefined }) {
-  if (words == null || words >= 1) return <>{text}</>;
-  const parts = text.split(/(\s+)/);
-  const total = parts.filter((part) => part.trim() !== '').length;
-  const shown = Math.floor(words * total + 1e-6);
-  let seen = 0;
+function TypedText({ text, letters }: { text: string; letters: number | undefined }) {
+  if (letters == null || letters >= 1) return <>{text}</>;
+  const exact = letters * text.length;
+  const shown = Math.floor(exact);
   return (
     <>
-      {parts.map((part, index) => {
-        if (part.trim() === '') return part;
-        seen += 1;
-        return (
-          <span key={index} style={{ opacity: seen <= shown ? 1 : 0 }}>
-            {part}
-          </span>
-        );
-      })}
+      {text.slice(0, shown)}
+      <span style={{ opacity: exact - shown }}>{text.slice(shown, shown + 1)}</span>
+      <span style={{ opacity: 0 }}>{text.slice(shown + 1)}</span>
     </>
   );
 }

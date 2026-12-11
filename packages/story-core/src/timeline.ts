@@ -277,7 +277,10 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   if (located.segment.kind === 'hold') {
     const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
     const world = resolveWorldStates(project.story.elements, snapshot.states);
-    return project.story.elements.map((element) => sampleElement(element, world[element.id], time));
+    const letters = Math.min(1, located.progress / TYPING_SHARE);
+    return project.story.elements.map((element) =>
+      typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters),
+    );
   }
 
   const segment = located.segment;
@@ -289,7 +292,17 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     progressOf: (element) => windowProgress(located.progress, segment.timing?.[element.id]),
     motion: { ease: segment.ease, path: segment.path },
   });
-  return project.story.elements.map((element) => sampleElement(element, world[element.id], time));
+  return project.story.elements.map((element) => {
+    const entering = to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
+    return typed(sampleElement(element, world[element.id], time), entering, 0);
+  });
+}
+
+/** A typed text is complete at this share of its still's hold, before the line ends. */
+const TYPING_SHARE = 0.85;
+
+function typed(frame: ElementFrameState, isTyping: boolean, letters: number): ElementFrameState {
+  return isTyping && letters < 1 ? { ...frame, letters } : frame;
 }
 
 function cameraAt(project: Project, timeline: Timeline, time: number): Camera {
