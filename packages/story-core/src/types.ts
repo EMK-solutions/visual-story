@@ -264,6 +264,11 @@ export interface ElementState {
   detached?: boolean;
   /** The number a `stat` shows. Interpolated like a box, so a stat counts between stills. */
   value?: number;
+  /**
+   * Share of a `text` element's words shown, 0 to 1, in reading order. Omitted means
+   * all. Interpolated at an even pace, so a move from 0 to 1 types the words in.
+   */
+  words?: number;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */

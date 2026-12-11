@@ -94,7 +94,7 @@ This goes on the roadmap (KS7).
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
-| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `InProgress` (4a–4d built; examples 1 and 2 approved, 3 and 4 wait for review) |
+| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `Done` (4a–4e built; examples 1–4 approved; 4e's typed question waits for review) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
@@ -286,7 +286,7 @@ Each increment includes:
 | 4b | Look changes: labels fade on many elements at once while icons stay; regroup into a circle; a hub enters the centre | `decompose` (one composite today, needs many), `reshape` `cycle`, a hub entrance |
 | 4c | Boxes: a titled box gains children one by one; it shrinks and moves to make room for a sibling box; text boxes transform into titled containers | `group`, `reshape area` (only shrinkable groups today), a new text → container transform |
 | 4d | Focus → detail: zoom in while the others leave; then a big icon without its label in the left rail, with lines added on the right | combine `focus as:'rail'` or `decompose into:'rail'` with `explain layout:'right' connect:false` |
-| 4e | Text revealed word by word | new, and last (may be postponed) |
+| 4e | Text revealed word by word | `ElementState.words`, `wordByWord` on `start` and `travel`, player |
 
 **Built in 4a and 4d** (status `Done`; example 1 waits for the author's review):
 - **No zoom-out to make room.** A ring around a hub is an ellipse sized by width and height separately, so wide cards around a wide main fit a 16:9 view. `explain` shrinks entering children (down to 60 %) before the camera has to widen. The hero hub-and-spoke of the platform spec now stays at frame scale.
@@ -296,7 +296,7 @@ Each increment includes:
 **Built in 4b** (status `Done`; example 2 approved):
 - **New verb `regroup`.** Many cards at once keep one part (the icon, by default); the rest of each card fades, and the kept parts gather into a shape, a ring by default, with an optional `hub` that enters the centre. Other elements stay (the question on top); `drop` sends some away. The ring and its hub fit the free space: the icons shrink (to 45 % at most) rather than the camera zooming out.
 - **Pattern `regroup-circle`** (supported): items must be shown before, the main element is the new hub, one say line. The repeated-items check skips it.
-- Example 2's spec: `MEDIA_QUESTION_SPEC`, and `apps/story/scripts/media-question.spec.md`. The question appears whole: word by word is 4e.
+- Example 2's spec: `MEDIA_QUESTION_SPEC`, and `apps/story/scripts/media-question.spec.md`. The question appears whole; since 4e it is typed in word by word.
 - After review: a statement's box fits its words on one line (it wrapped and was clipped before), and the hub shows as its icon above its label with no card (`surface: 'none'`).
 - Second review: **fade first**. The labels and cards fade in place as an interim snapshot, then the icons gather (labels used to drift to the top-left: their card-relative boxes were read as frame positions). The same step is on `zoom`, `focus` and `decompose`, and on by default in `zoom-into` and `rail-detail`. The circle's icons and hub are larger (`size: large`, hub icon 1.3 times a ring icon). In Play, interim snapshot ticks on the storyline are clickable.
 
@@ -305,6 +305,11 @@ Each increment includes:
 - **Patterns:** `boxes-side-by-side` (a box enters, or fills; one say line per item, or one when it has none; a box entering with items first shows alone in a silent interim snapshot), `text-boxes` (two to four words as large boxes, centred) and `text-to-containers` (those boxes become containers, title at the top, room kept for their items). Items of `boxes-side-by-side` are children of its main box.
 - `zoom` into a large element (a box) uses tight padding, so the camera never pulls back.
 - Examples 3 and 4: `APP_BOXES_SPEC` and `APP_CONTAINERS_SPEC`, and `apps/story/scripts/app-boxes.spec.md`, `app-containers.spec.md`. In example 3 the two boxes fit side by side at full size, so the first box does not need to shrink; the row shrinks when it runs out of room (a third box, or taller ones).
+
+**Built in 4e** (status `Done`; waits for the author's review):
+- New `ElementState.words`: the share of a `text` element's words shown, 0 to 1, in reading order. It is interpolated at an even pace whatever the move's ease, and dropped once all words show. The player keeps hidden words in place (opacity 0), so the line never reflows while it is typed.
+- `wordByWord` on `start` and `travel`: the text first shows with no words in a short silent interim snapshot, then a linear move types it in (about 0.28 s a word, 0.6–4 s) and the key snapshot holds while the line is spoken.
+- Spec: `reveal: word by word` on an `intro` with `look: text`. Example 2's question uses it (`MEDIA_QUESTION_SPEC`, `apps/story/scripts/media-question.spec.md`).
 
 **Acceptance.** [Examples](#examples) 1–4, each as a spec plus an approved storyboard:
 1. media library → face-detection detail;

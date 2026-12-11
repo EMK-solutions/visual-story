@@ -194,6 +194,7 @@ export function Stage({
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
                 {...(box.value != null ? { value: box.value } : {})}
+                {...(box.words != null ? { words: box.words } : {})}
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}

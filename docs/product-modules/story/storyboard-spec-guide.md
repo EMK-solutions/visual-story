@@ -33,7 +33,7 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Write
           "columns": [[ /* left items */ ], [ /* right items */ ]],                 // or null
           "look": null,                // "icon-label" (default), "icon" or "text"
           "size": null,                // "hero", "large", "normal" or "small"
-          "reveal": null,              // "one-by-one" or "together"; null: the pattern's default
+          "reveal": null,              // "one-by-one" or "together"; "word-by-word" for an intro with look text; null: the pattern's default
           "lines": null,               // true or false; null: the pattern's default
           "arrange": null,             // "grid", "row" or "column", for grid-catalogue
           "say": [ "One sentence per beat." ]

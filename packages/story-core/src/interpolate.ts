@@ -63,6 +63,8 @@ export function interpolateElementState(
   const selection = from.selection == null && to.selection == null ? undefined : lerp(from.selection ?? 0, to.selection ?? 0, travel);
   const draw = from.draw == null && to.draw == null ? undefined : lerp(from.draw ?? 1, to.draw ?? 1, travel);
   const value = from.value == null && to.value == null ? undefined : lerp(from.value ?? to.value ?? 0, to.value ?? from.value ?? 0, travel);
+  // Words come in at an even pace, whatever the ease of the move.
+  const words = from.words == null && to.words == null ? undefined : lerp(from.words ?? 1, to.words ?? 1, clock);
   return {
     x: place.x,
     y: place.y,
@@ -72,6 +74,7 @@ export function interpolateElementState(
     ...(selection != null && selection > 0.001 ? { selection } : {}),
     ...(draw != null ? { draw } : {}),
     ...(value != null ? { value } : {}),
+    ...(words != null && words < 1 ? { words } : {}),
   };
 }
 

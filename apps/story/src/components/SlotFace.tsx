@@ -7,6 +7,7 @@ export function SlotFace({
   tone = 'dark',
   layout = 'stack',
   value,
+  words,
   marker,
   align = 'left',
   iconShape = 'circle',
@@ -17,6 +18,8 @@ export function SlotFace({
   layout?: 'stack' | 'row';
   /** The number a stat shows on this frame (tweened between stills). */
   value?: number;
+  /** Share of a text's words shown, in reading order; omitted means all. */
+  words?: number;
   /** The marker before a list row: a bullet or its number. */
   marker?: string;
   /** How a card's title or body lines up. */
@@ -92,17 +95,21 @@ export function SlotFace({
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
-        {content.text}
+        <TypedText text={content.text} words={words} />
       </span>
     );
   }
   if (content.kind === 'text' && content.style === 'body') {
-    return <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: align }}>{content.text}</span>;
+    return (
+      <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: align }}>
+        <TypedText text={content.text} words={words} />
+      </span>
+    );
   }
   if (content.kind === 'text') {
     return (
       <span style={{ fontSize: 'inherit', fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.15 }}>
-        {content.text}
+        <TypedText text={content.text} words={words} />
       </span>
     );
   }
@@ -247,5 +254,30 @@ function IconFace({ icon, accent, shape }: { icon: string; accent: string; shape
         <IconGlyph icon={icon} fit {...(filled ? {} : { color: accent })} />
       </span>
     </span>
+  );
+}
+
+/**
+ * Text whose words appear in reading order. Hidden words keep their place,
+ * so the line never reflows while it is typed in.
+ */
+function TypedText({ text, words }: { text: string; words: number | undefined }) {
+  if (words == null || words >= 1) return <>{text}</>;
+  const parts = text.split(/(\s+)/);
+  const total = parts.filter((part) => part.trim() !== '').length;
+  const shown = Math.floor(words * total + 1e-6);
+  let seen = 0;
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.trim() === '') return part;
+        seen += 1;
+        return (
+          <span key={index} style={{ opacity: seen <= shown ? 1 : 0 }}>
+            {part}
+          </span>
+        );
+      })}
+    </>
   );
 }
