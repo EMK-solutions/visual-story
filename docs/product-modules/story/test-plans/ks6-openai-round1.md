@@ -1,6 +1,6 @@
 # KS6 round 1: storyboard briefs on OpenAI `gpt-6-luna`
 
-> **Status:** `Done` (round 1). Test plan: [storyboard-briefs.md](./storyboard-briefs.md). Part of [KS6](../key-snapshot-storyboard-plan.md). Date: 2026-12-11.
+> **Status:** `Done` (round 1; fixes 1–5 done, 6–13 `ToDo`). Test plan: [storyboard-briefs.md](./storyboard-briefs.md). Part of [KS6](../key-snapshot-storyboard-plan.md). Date: 2026-12-11.
 
 ## What was run
 
@@ -105,6 +105,32 @@ The compiler already has that element: `emblem`, a card with `variant: 'icon-top
 | 13 | Pacing ("slower") | vocabulary | — | later; rare in the briefs |
 
 **Suggested order.** 1 to 5 together as one small fix round (bugs, the revision loop, and the looks you asked for). Then 6 to 9. Then the new patterns (10), one at a time, each with its brief from this set as acceptance.
+
+## After fixes 1–5 (set `set-ks6-openai-r1b`)
+
+Items 1 to 5 of the table above are done:
+- the 4+ item box crash is fixed, and a layout error is now reported as an issue instead of a 502;
+- revisions return `notApplied`, and the lab lists each one under the status line ("Not applied, 1.2: …");
+- an unchanged spec with no reason is sent back to the model;
+- the guide has "What a spec cannot express" and "Revising from notes";
+- looks `icon-top` and `icon-bare` are added;
+- the checker refuses fields a pattern ignores, and line breaks in labels and say lines.
+
+Seven cases were redrafted and given the notes that failed in round 1:
+
+| Note | Round 1 | After the fixes |
+|------|---------|-----------------|
+| c01 "big icons, label below, no card" | pattern swapped, look lost | drafted directly with `look: icon-top` |
+| c01 "label below the rail icon", "title larger" | silent | 1 attempt; both listed in notApplied with the reason |
+| c03 "arrows between steps" | `lines: yes`, no effect | 1 attempt; "the spec has no field for arrows" |
+| c05 "numbers bigger than the words" | 2 failures (line breaks) | 1 attempt; listed as not possible |
+| c06 "Most popular badge" | crash (502), 6 times | 1 attempt; "no field for a badge" |
+| c08 "quarter above, one line" | half-applied, then a no-op | 1 attempt; listed with the reason |
+| c10 "role as a second line" | no-op after 3 attempts, 29 s | 1 attempt, 2.4 s; listed |
+
+Notes the spec can express still go through in 1 attempt: a star icon on Pro, `size: normal` on c01, a row instead of a grid on c10. The c02 draft used `icon-bare` for the four departments, unprompted.
+
+**Still open:** items 6 to 13. Leftovers overlap the next picture (c02), and there is no caption, stat or title size, no quadrants, and no process, timeline, org chart or funnel patterns.
 
 ## Next round
 

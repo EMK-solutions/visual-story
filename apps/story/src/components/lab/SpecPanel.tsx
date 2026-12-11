@@ -85,7 +85,7 @@ export function SpecPanel({ spec, onSpecChange, onCompile, revise }: SpecPanelPr
           >
             {revise.busy ? 'Revising…' : `Revise with notes (${revise.notes})`}
           </button>
-          {revise.status ? <p className="text-xs text-slate-600">{revise.status}</p> : null}
+          {revise.status ? <p className="whitespace-pre-line text-xs text-slate-600">{revise.status}</p> : null}
         </div>
       ) : null}
     </>

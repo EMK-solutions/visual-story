@@ -174,10 +174,10 @@ export { PATTERNS, findPattern, patternCatalogueText } from './patterns/catalogu
 export type { Pattern, PatternContext, PatternDefaults, PatternOutput } from './patterns/catalogue';
 export { compileStoryboardSpec, specBeatCounts } from './verbs/from-spec';
 export type { CompileSpecOptions, SpecCompileResult } from './verbs/from-spec';
-export { checkSpecDraft, generateStoryboardSpec, specDraftJsonSchema, specDraftSchema } from './verbs/generate-spec';
+export { checkSpecDraft, generateStoryboardSpec, revisionDraftJsonSchema, specDraftJsonSchema, specDraftSchema } from './verbs/generate-spec';
 export type { GenerateSpecOptions, GenerateSpecResult } from './verbs/generate-spec';
 export { keptIssues, reviseStoryboardSpec, revisionRequest, specToDraft, unchangedKeySnapshots } from './verbs/revise-spec';
-export type { KeySnapshotRef, ReviseSpecOptions, RevisionNote } from './verbs/revise-spec';
+export type { KeySnapshotRef, NotApplied, ReviseSpecOptions, ReviseSpecResult, RevisionNote } from './verbs/revise-spec';
 export { checkOutlineDraft, generateOutline, outlineDraftJsonSchema, outlineDraftSchema } from './verbs/generate-outline';
 export type { GenerateOutlineOptions, GenerateOutlineResult } from './verbs/generate-outline';
 export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIcon, kindSpec, kindTitle } from './kinds';

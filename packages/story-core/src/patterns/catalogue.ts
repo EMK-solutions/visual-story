@@ -44,6 +44,9 @@ export interface PatternDefaults {
   look?: SpecLook;
 }
 
+/** Optional key snapshot fields a pattern may act on. */
+export type PatternField = 'size' | 'reveal' | 'lines' | 'arrange';
+
 export interface Pattern {
   name: string;
   purpose: string;
@@ -65,6 +68,8 @@ export interface Pattern {
   itemsInside?: boolean;
   /** Its items are elements shown earlier (it rearranges them), not new ones. */
   reusesItems?: boolean;
+  /** The optional fields it acts on; the checker refuses the others, so a revision cannot look applied and do nothing. */
+  reads: readonly PatternField[];
   /** Say lines the key snapshot needs. */
   beats: (snapshot: SpecKeySnapshot) => number;
   /** How the say lines are counted, for the checker's message. */
@@ -119,6 +124,7 @@ const why = (snapshot: SpecKeySnapshot, pattern: string) => `pattern ${pattern}$
 
 const intro: Pattern = {
   name: 'intro',
+  reads: ['size', 'reveal'],
   purpose: 'One element alone and large: the subject of the story or of a new scene.',
   useWhen: 'Opening the story (the first key snapshot is always an intro) or opening a new subject.',
   avoidWhen: 'The element is already on screen; build on it with another pattern instead.',
@@ -147,6 +153,7 @@ const intro: Pattern = {
 const titleAndColumnsDefaults: PatternDefaults = { reveal: 'one-by-one', lines: false };
 const titleAndColumns: Pattern = {
   name: 'title-and-columns',
+  reads: ['size', 'reveal', 'lines'],
   purpose: 'The main element moves to the top and stays there as a title; items appear under it in one or two columns.',
   useWhen: 'Listing the capabilities, parts or points of one subject, without showing relations between them.',
   avoidWhen: 'The items relate to the main element in different ways (use hub-and-spoke), or there is no subject.',
@@ -183,6 +190,7 @@ const titleAndColumns: Pattern = {
 const gridDefaults: PatternDefaults = { reveal: 'one-by-one' };
 const gridCatalogue: Pattern = {
   name: 'grid-catalogue',
+  reads: ['size', 'reveal', 'arrange'],
   purpose: 'Items of equal weight in a grid, row or column, with no main element.',
   useWhen: 'A set of peers: products, features, risks, team members.',
   avoidWhen: 'The items belong to a subject on screen (use title-and-columns or hub-and-spoke).',
@@ -211,6 +219,7 @@ const gridCatalogue: Pattern = {
 const hubDefaults: PatternDefaults = { reveal: 'one-by-one', lines: true };
 const hubAndSpoke: Pattern = {
   name: 'hub-and-spoke',
+  reads: ['size', 'reveal', 'lines'],
   purpose: 'The main element in the centre with its items on a ring around it, a line from it to each.',
   useWhen: 'Showing how parts relate to, serve or depend on one central thing.',
   avoidWhen: 'A plain list of points (use title-and-columns): the lines would claim relations that are not there.',
@@ -241,6 +250,7 @@ const hubAndSpoke: Pattern = {
 
 const zoomInto: Pattern = {
   name: 'zoom-into',
+  reads: ['size'],
   purpose: 'The camera moves into one element on screen; its detail (items) appears inside the zoomed view.',
   useWhen: 'A quick closer look at one part, before moving on.',
   avoidWhen: 'The story continues about that part for several key snapshots (use rail-detail).',
@@ -273,6 +283,7 @@ const iconPartId = (id: string) => `${id}-icon`;
 const railDefaults: PatternDefaults = { reveal: 'one-by-one', lines: false };
 const railDetail: Pattern = {
   name: 'rail-detail',
+  reads: ['size', 'reveal', 'lines'],
   purpose: 'Focus on one element: its icon moves to a rail on the left and grows, its label and the rest leave; its detail items appear on the right.',
   useWhen: 'The story moves on to one part and stays with it: its features, steps or facts.',
   avoidWhen: 'A brief look before going back (use zoom-into).',
@@ -307,6 +318,7 @@ const railDetail: Pattern = {
 
 const regroupCircle: Pattern = {
   name: 'regroup-circle',
+  reads: ['size'],
   purpose: 'Items already on screen drop their labels; their icons gather on a circle and the main element enters its centre, as its icon above its label with no card.',
   useWhen: 'After listing separate capabilities, showing that they form one whole (the product, the team, the platform).',
   avoidWhen: 'The items are new (use hub-and-spoke), or they have no icons.',
@@ -342,6 +354,7 @@ const regroupCircle: Pattern = {
 /** The box patterns: titled boxes (groups) laid out by the `boxes` verb. */
 const boxesSideBySide: Pattern = {
   name: 'boxes-side-by-side',
+  reads: [],
   purpose: 'Titled boxes side by side. The main box appears (if new) and gains its items, one by one; the row shrinks to make room as boxes grow or join.',
   useWhen: 'Two or three parts that each contain things (frontend and backend, teams, plans), built up box by box.',
   avoidWhen: 'The items are not inside anything (use title-and-columns), or they relate to one centre (use hub-and-spoke).',
@@ -377,6 +390,7 @@ const boxesSideBySide: Pattern = {
 
 const textBoxes: Pattern = {
   name: 'text-boxes',
+  reads: ['size'],
   purpose: 'Two to four words in large boxes side by side, centred: the parts before their contents. text-to-containers turns them into containers next.',
   useWhen: 'Naming the parts first (Frontend, Backend), before showing what each holds.',
   avoidWhen: 'The parts can show their contents straight away (use boxes-side-by-side).',
@@ -405,6 +419,7 @@ const textBoxes: Pattern = {
 
 const textToContainers: Pattern = {
   name: 'text-to-containers',
+  reads: [],
   purpose: 'Text boxes on screen grow into titled containers in columns: the word becomes the title at the top, with room kept for the items to come.',
   useWhen: 'After text-boxes, before boxes-side-by-side fills each container.',
   avoidWhen: 'The boxes were not shown as text-boxes.',

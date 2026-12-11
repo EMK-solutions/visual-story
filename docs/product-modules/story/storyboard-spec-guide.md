@@ -31,7 +31,7 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Write
           "main": { "label": "AI Media Library", "icon": "layers", "tone": null },   // or null
           "items": [],                 // items, when the pattern takes items
           "columns": [[ /* left items */ ], [ /* right items */ ]],                 // or null
-          "look": null,                // "icon-label" (default), "icon" or "text"
+          "look": null,                // "icon-label" (default: a card, icon left of the label), "icon-top" (big icon, label below, no card or fill), "icon" (icon in a coloured circle), "icon-bare" (icon alone, no fill) or "text"
           "size": null,                // "hero", "large", "normal" or "small"
           "reveal": null,              // "one-by-one" or "together"; "typing" for an intro with look text; null: the pattern's default
           "lines": null,               // true or false; null: the pattern's default
@@ -99,6 +99,24 @@ Right (one key snapshot):
 9. **Stay with the brief.** Use only content the brief gives or clearly implies.
 10. **Only supported patterns.** Patterns marked "not supported yet" cannot be used. Pick the closest supported one.
 11. **No placeholders.** A key snapshot shows something new. Never use an `intro` only to name the next step.
+
+## What a spec cannot express
+
+A spec has no field for these:
+- a position on the frame (top-left, a header row, quadrants);
+- a size per item, or a title kept larger than its items;
+- arrows, or a line between items that have no main element;
+- a second line of text on an item (a role under a name, a caption under a number), or a badge;
+- the speed of the animation.
+
+When a brief asks for one, keep the brief's content and order and use the closest pattern. Never fake it: no line breaks inside a label, and no extra key snapshots to stand in for a position.
+
+## Revising from notes
+
+When you are given a spec and review notes instead of a brief:
+- Change only what a note names. Keep each key snapshot's pattern, main, items and say lines unless the note asks about them. A note about how things look (size, icons, labels) never changes the pattern.
+- Never make a different change in place of the one asked.
+- When a note, or part of it, cannot be done with the spec's fields, or is already so, leave that part unchanged and list it in `notApplied`: `{ "where": "1.2", "reason": "…" }`, with a short reason the person can act on. Use `[]` when every note was carried out.
 
 ## If the checker reports issues
 

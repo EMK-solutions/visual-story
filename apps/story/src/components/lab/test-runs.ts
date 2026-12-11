@@ -1,5 +1,5 @@
-import type { KeySnapshotRef, RevisionNote } from '@visual-flow/story-core';
-import type { DraftKind, DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId, ReviseSpecRequest } from './lab-api';
+import type { KeySnapshotRef, NotApplied, RevisionNote } from '@visual-flow/story-core';
+import type { DraftKind, DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId, ReviseSpecRequest, RevisedSpecResponse } from './lab-api';
 import { reviewFrom, type StoryReview } from './review';
 
 /**
@@ -47,8 +47,8 @@ export interface ScriptAttempt {
   guideVersion?: string;
   script: unknown;
   error?: string;
-  /** For a revision: the spec it revised, and the notes and approvals it was sent. */
-  revision?: { from: string; notes: RevisionNote[]; approved: KeySnapshotRef[] };
+  /** For a revision: the spec it revised, the notes and approvals it was sent, and the notes the model could not carry out. */
+  revision?: { from: string; notes: RevisionNote[]; approved: KeySnapshotRef[]; notApplied?: NotApplied[]; unchanged?: boolean };
 }
 
 export type RunRating = 'good' | 'ok' | 'bad';
@@ -152,7 +152,7 @@ export function specAttempt(at: Date, spec: string, drafted: string | null, scri
 export function revisionAttempt(
   at: Date,
   request: ReviseSpecRequest,
-  result: DraftOutlineResponse | Error,
+  result: RevisedSpecResponse | Error,
   script: unknown,
 ): ScriptAttempt {
   const base = {
@@ -172,6 +172,7 @@ export function revisionAttempt(
     ...modelFields(result),
     guideVersion: result.guideVersion,
     script,
+    revision: { ...base.revision, notApplied: result.notApplied, unchanged: result.unchanged },
   };
 }
 

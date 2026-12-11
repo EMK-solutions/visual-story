@@ -17,8 +17,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileStoryboardSpec, parseStoryboardSpec, type KeySnapshotRef, type RevisionNote } from '@visual-flow/story-core';
-import type { DraftOutlineResponse, ProviderId } from '../src/components/lab/lab-api';
+import { compileStoryboardSpec, parseStoryboardSpec, type KeySnapshotRef, type NotApplied, type RevisionNote } from '@visual-flow/story-core';
+import type { ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
 import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -47,6 +47,8 @@ interface Step {
   specBefore?: string;
   spec: string | null;
   noChange: boolean;
+  /** For a revision: notes the model said it could not carry out, with why. */
+  notApplied?: NotApplied[];
 }
 
 interface CaseResult {
@@ -110,15 +112,16 @@ function errorText(data: unknown, status: number): string {
   return `Request failed (${status})`;
 }
 
-async function agent(options: Options, path: string, body: Record<string, unknown>): Promise<DraftOutlineResponse | Error> {
+/** The agent's answer, in the revision shape (a draft has no notApplied). */
+async function agent(options: Options, path: string, body: Record<string, unknown>): Promise<RevisedSpecResponse | Error> {
   try {
     const { status, data } = await callJson(options.host, 'POST', path, { ...body, model: { provider: options.provider, model: options.model } });
     if (status < 200 || status >= 300) {
       const issues = data && typeof data === 'object' && 'issues' in data && Array.isArray(data.issues) ? (data.issues as string[]) : [];
       return new Error([errorText(data, status), ...issues].join('\n'));
     }
-    const { spec, ...rest } = data as Omit<DraftOutlineResponse, 'outline'> & { spec: string | null };
-    return { ...rest, outline: spec };
+    const { spec, ...rest } = data as Omit<RevisedSpecResponse, 'outline'> & { spec: string | null };
+    return { ...rest, notApplied: rest.notApplied ?? [], unchanged: rest.unchanged ?? false, outline: spec };
   } catch (error) {
     return error instanceof Error ? error : new Error(String(error));
   }
@@ -169,7 +172,7 @@ async function setIndex(options: Options, id: string, runId: string): Promise<vo
   await writeJson(file, { ...index, [id]: runId });
 }
 
-function stepFrom(kind: Step['kind'], at: Date, result: DraftOutlineResponse | Error, extra: Partial<Step>): Step {
+function stepFrom(kind: Step['kind'], at: Date, result: RevisedSpecResponse | Error, extra: Partial<Step>): Step {
   if (result instanceof Error) {
     return { kind, at: at.toISOString(), ok: false, attempts: null, issues: [result.message], seconds: null, costUsd: null, inputTokens: null, outputTokens: null, spec: null, noChange: false, ...extra };
   }
@@ -185,6 +188,7 @@ function stepFrom(kind: Step['kind'], at: Date, result: DraftOutlineResponse | E
     outputTokens: result.usage.outputTokens,
     spec: result.outline,
     noChange: false,
+    ...(result.notApplied.length > 0 ? { notApplied: result.notApplied } : {}),
     ...extra,
   };
 }
@@ -192,6 +196,7 @@ function stepFrom(kind: Step['kind'], at: Date, result: DraftOutlineResponse | E
 function printStep(id: string, step: Step): void {
   console.log(`\n=== ${id} · ${step.kind} · ok=${step.ok} · attempts=${step.attempts ?? '-'} · ${step.seconds ?? '-'} s · $${step.costUsd ?? '-'} · tokens in/out ${step.inputTokens ?? '-'}/${step.outputTokens ?? '-'} · noChange=${step.noChange}`);
   if (step.issues.length > 0) console.log(`issues:\n  - ${step.issues.join('\n  - ')}`);
+  for (const item of step.notApplied ?? []) console.log(`not applied, ${item.where}: ${item.reason}`);
   console.log(step.spec ?? '(no spec)');
 }
 

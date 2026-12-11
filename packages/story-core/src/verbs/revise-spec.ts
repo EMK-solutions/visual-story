@@ -1,14 +1,16 @@
 import { findPattern } from '../patterns/catalogue';
 import { formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
-import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
+import { checkSpecDraft, notAppliedSchema, type GenerateSpecResult } from './generate-spec';
 
 /**
  * Storyboard spec + review notes → revised spec (KS5). The model gets the spec as
  * JSON (the shape it answers in), the notes named by key snapshot, and the key
  * snapshots that are approved. A revision is accepted only when it compiles,
  * every scene without a note is unchanged, and every approved key snapshot is
- * unchanged; otherwise the issues go back to the model.
+ * unchanged; otherwise the issues go back to the model. A note the spec cannot
+ * express comes back in `notApplied` with the reason, so the person is told
+ * instead of getting a different change or none.
  */
 
 /** A change request on one key snapshot, or on an interim step leading to it. */
@@ -43,23 +45,43 @@ export interface ReviseSpecOptions {
   isKnownIcon?: (icon: string) => boolean;
 }
 
+/** A note the revision did not carry out: where (`1.2`, `1.2b`) and why. */
+export interface NotApplied {
+  where: string;
+  reason: string;
+}
+
+export interface ReviseSpecResult extends GenerateSpecResult {
+  /** Notes, or parts of notes, the model could not carry out, with the reason. */
+  notApplied: NotApplied[];
+  /** The revised spec equals the one it revised. */
+  unchanged: boolean;
+}
+
 const DEFAULT_ATTEMPTS = 3;
 
-export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<GenerateSpecResult> {
+const NOTHING_CHANGED =
+  'Nothing changed. Apply each note, or list it in notApplied with the reason (for example: it is already so, or the spec has no field for it).';
+
+export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<ReviseSpecResult> {
   const before = roundTrip(options.spec);
   const issues = requestIssues(before, options);
-  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues };
+  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues, notApplied: [], unchanged: true };
   const maxAttempts = Math.max(1, options.maxAttempts ?? DEFAULT_ATTEMPTS);
   const messages: ChatMessage[] = [
     { role: 'system', content: options.guide },
     { role: 'user', content: revisionRequest(before, options) },
   ];
-  let last: GenerateSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'] };
+  let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], notApplied: [], unchanged: true };
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
-    const checked = checkSpecDraft(reply, options.isKnownIcon);
+    const { draft, notApplied } = splitReply(reply);
+    const checked = checkSpecDraft(draft, options.isKnownIcon);
+    const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
     const kept = checked.spec ? keptIssues(before, checked.spec, options) : [];
-    last = { ...checked, ok: checked.ok && kept.length === 0, issues: [...checked.issues, ...kept], attempts: attempt };
+    const silent = checked.ok && unchanged && notApplied.length === 0 ? [NOTHING_CHANGED] : [];
+    const found = [...checked.issues, ...kept, ...silent];
+    last = { ...checked, ok: checked.ok && found.length === 0, issues: found, attempts: attempt, notApplied, unchanged };
     if (last.ok) return last;
     messages.push(
       { role: 'assistant', content: stripFence(reply) },
@@ -88,6 +110,8 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     `- approved key snapshots: ${approved.length > 0 ? approved.join(', ') : 'none'};`,
     `- scenes without notes: ${untouched.length > 0 ? untouched.join(', ') : 'none'}.`,
     'A note may change a key snapshot\'s pattern, items, look, size, reveal, lines or say lines, add a key snapshot next to it or remove it. Keep the names of key snapshots you keep.',
+    'Change only what a note names: keep the pattern, main, items and say lines unless the note asks about them. A note about how things look (size, icons, labels) never changes the pattern.',
+    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a position, a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2) and a short reason the person can act on. Use [] when every note was carried out.',
     '',
     'The current spec, as JSON in the shape you answer in:',
     JSON.stringify(specToDraft(spec)),
@@ -99,6 +123,26 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
 function noteLine(note: RevisionNote): string {
   const where = `${specLabel(note.scene - 1, note.snapshot - 1)}${note.step ? String.fromCharCode(96 + note.step) : ''}`;
   return `- ${where}${note.line ? ` (line: "${note.line}")` : ''}: ${note.note.trim()}`;
+}
+
+/** The reply's `notApplied` list, and the rest of the reply as the draft to check. */
+function splitReply(reply: string): { draft: string; notApplied: NotApplied[] } {
+  let json: unknown;
+  try {
+    json = JSON.parse(stripFence(reply));
+  } catch {
+    return { draft: reply, notApplied: [] };
+  }
+  if (!json || typeof json !== 'object' || Array.isArray(json) || !('notApplied' in json)) return { draft: reply, notApplied: [] };
+  const { notApplied, ...rest } = json as Record<string, unknown>;
+  const parsed = notAppliedSchema.safeParse(notApplied ?? []);
+  return { draft: JSON.stringify(rest), notApplied: parsed.success ? parsed.data : [] };
+}
+
+/** Same title, style, length and scenes, ignoring restated pattern defaults. */
+function sameSpec(before: StoryboardSpec, after: StoryboardSpec): boolean {
+  const plain = (spec: StoryboardSpec) => canonical({ ...spec, scenes: spec.scenes.map(sceneSansDefaults) });
+  return plain(before) === plain(after);
 }
 
 /** Notes and approvals must name key snapshots the spec has. */

@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import type { RevisedSpecResponse } from '../lab-api';
+import { revisionStatus } from '../use-spec-revision';
+
+const base: RevisedSpecResponse = {
+  ok: true,
+  attempts: 1,
+  issues: [],
+  outline: '# Spec',
+  guideVersion: 'abc',
+  notApplied: [],
+  unchanged: false,
+  provider: 'openai',
+  model: 'gpt-6-luna',
+  seconds: 4.2,
+  usage: { calls: 1, inputTokens: 1, outputTokens: 1, cachedInputTokens: 0 },
+  costUsd: null,
+};
+
+describe('revisionStatus', () => {
+  it('lists each note the model could not carry out under the summary', () => {
+    const status = revisionStatus({ ...base, notApplied: [{ where: '1.2', reason: 'No field for a label below the icon.' }] }, '1 attempt');
+    expect(status.split('\n')).toEqual([
+      'gpt-6-luna: revised in 1 attempt, 4.2 s. Changed key snapshots are back to "not reviewed".',
+      'Not applied, 1.2: No field for a label below the icon.',
+    ]);
+  });
+
+  it('says nothing changed instead of "revised" when the spec came back the same', () => {
+    expect(revisionStatus({ ...base, unchanged: true }, '1 attempt')).toBe('gpt-6-luna: nothing changed (1 attempt, 4.2 s).');
+  });
+});

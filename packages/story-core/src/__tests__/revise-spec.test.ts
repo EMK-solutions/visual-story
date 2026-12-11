@@ -28,6 +28,24 @@ function scripted(...replies: Draft[]) {
 const NOTE = { scene: 1, snapshot: 2, line: 'It spots faces in photos and videos.', note: 'Show the capabilities all at once' };
 
 describe('reviseStoryboardSpec', () => {
+  it('reports the notes the model could not carry out, and accepts an unchanged spec that says why', async () => {
+    const reply = { ...draft(), notApplied: [{ where: '1.2', reason: 'The spec has no field for a label below the icon.' }] };
+    const { chat, sent } = scripted(reply);
+    const result = await reviseStoryboardSpec({ spec: original, notes: [NOTE], guide: 'GUIDE', chat });
+    expect(result).toMatchObject({ ok: true, attempts: 1, unchanged: true });
+    expect(result.notApplied).toEqual([{ where: '1.2', reason: 'The spec has no field for a label below the icon.' }]);
+    expect(sent[0]![1]!.content).toContain('list it in notApplied');
+  });
+
+  it('sends back an unchanged spec that gives no reason', async () => {
+    const changed = draft();
+    changed.scenes[0]!.snapshots[1] = { ...changed.scenes[0]!.snapshots[1], lines: true };
+    const { chat, sent } = scripted({ ...draft(), notApplied: [] } as Draft, changed);
+    const result = await reviseStoryboardSpec({ spec: original, notes: [NOTE], guide: 'GUIDE', chat });
+    expect(result).toMatchObject({ ok: true, attempts: 2, unchanged: false, notApplied: [] });
+    expect(sent[1]!.at(-1)!.content).toContain('Nothing changed. Apply each note, or list it in notApplied');
+  });
+
   it('sends the notes, what to keep and the spec as JSON, and accepts a revision that keeps them', async () => {
     const revised = draft();
     revised.scenes[0]!.snapshots[1] = { ...revised.scenes[0]!.snapshots[1], reveal: 'together', say: ['It spots faces, finds assets, analyses them and pulls out data.'] };

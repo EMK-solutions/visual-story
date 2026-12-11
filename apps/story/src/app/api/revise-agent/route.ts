@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { parseStoryboardSpec, reviseStoryboardSpec, specDraftJsonSchema } from '@visual-flow/story-core';
+import { parseStoryboardSpec, reviseStoryboardSpec, revisionDraftJsonSchema } from '@visual-flow/story-core';
 import { devOnly } from '@/lib/server/dev-only';
 import { guideVersion, loadSpecGuide } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
@@ -23,7 +23,7 @@ const body = z.object({
  * POST `{ spec, notes, approved, feedback? }`: ask the configured model to revise
  * a storyboard spec from the review notes, retrying until the revision compiles
  * and keeps the approved key snapshots and the scenes without notes. Answers with
- * the revised spec as text.
+ * the revised spec as text, and the notes the model could not carry out (with why).
  */
 export async function POST(request: NextRequest) {
   const blocked = devOnly();
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
   const started = Date.now();
   const guide = await loadSpecGuide();
   try {
-    const { chat, usage } = createChat(choice, specDraftJsonSchema());
+    const { chat, usage } = createChat(choice, revisionDraftJsonSchema());
     const result = await reviseStoryboardSpec({
       spec: spec.spec,
       notes: parsed.data.notes,
@@ -54,6 +54,8 @@ export async function POST(request: NextRequest) {
       attempts: result.attempts,
       issues: result.issues,
       spec: result.text,
+      notApplied: result.notApplied,
+      unchanged: result.unchanged,
       guideVersion: guideVersion(guide),
       ...modelReport(choice, usage, started),
     });

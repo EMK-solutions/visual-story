@@ -44,6 +44,24 @@ describe('checkSpecDraft', () => {
     expect(checkSpecDraft(JSON.stringify(bad)).issues.join()).toMatch(/title: "Library, v2" may not contain/);
   });
 
+  it('refuses a label or say line with a line break', () => {
+    const bad = draft(['One.', 'Two.']);
+    bad.scenes[0]!.snapshots[1]!.columns = [[item('24%\nRevenue', 'trending-up')], [item('Search', 'search')]];
+    bad.scenes[0]!.snapshots[1]!.say = ['One.\nAnd more.', 'Two.'];
+    const issues = checkSpecDraft(JSON.stringify(bad)).issues.join(' / ');
+    expect(issues).toMatch(/"24% Revenue" has a line break/);
+    expect(issues).toMatch(/say\.0: a say line must be one line/);
+  });
+
+  it('refuses a field the pattern does not act on, but lets "lines: no" pass', () => {
+    const withLines = draft(['One.', 'Two.']);
+    withLines.scenes[0]!.snapshots[1] = { ...withLines.scenes[0]!.snapshots[1]!, pattern: 'grid-catalogue', main: null, columns: null, items: [item('Faces', 'scan-face'), item('Search', 'search')], lines: true } as never;
+    expect(checkSpecDraft(JSON.stringify(withLines)).issues).toEqual(['1.2 (grid-catalogue): "lines" does nothing in grid-catalogue; leave it out (the spec cannot express that here)']);
+    const noLines = draft(['One.', 'Two.']);
+    noLines.scenes[0]!.snapshots[1] = { ...noLines.scenes[0]!.snapshots[1]!, pattern: 'grid-catalogue', main: null, columns: null, items: [item('Faces', 'scan-face'), item('Search', 'search')], lines: false } as never;
+    expect(checkSpecDraft(JSON.stringify(noLines)).issues).toEqual([]);
+  });
+
   it('has a JSON Schema with every field required', () => {
     const schema = specDraftJsonSchema() as { required?: string[] };
     expect(schema.required).toEqual(['title', 'style', 'lengthSeconds', 'scenes']);
