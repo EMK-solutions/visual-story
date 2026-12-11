@@ -21,6 +21,7 @@ const elementState = box.extend({
   draw: finite.optional(),
   detached: z.boolean().optional(),
   value: finite.optional(),
+  words: z.number().min(0).max(1).optional(),
 });
 
 const point = z.object({ x: finite, y: finite });

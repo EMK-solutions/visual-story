@@ -67,6 +67,7 @@ Style: informal · Length: 40 s
 - main: Where do all your media files live?
 - look: text
 - size: large
+- reveal: word by word
 - say: Where do all your media files actually live?
 
 ### Key snapshot: capabilities

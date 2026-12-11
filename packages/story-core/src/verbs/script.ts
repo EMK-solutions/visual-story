@@ -190,6 +190,7 @@ const travelStep = z.object({
   why,
   interim,
   to: direction,
+  wordByWord: z.boolean().optional(),
   enter: ids.optional(),
   arrange: flat.optional(),
   area: area.optional(),
@@ -307,6 +308,7 @@ const inlineCardElement = z.object({
 
 const startStep = z.object({
   show: ids,
+  wordByWord: z.boolean().optional(),
   arrange: flat.optional(),
   area: area.optional(),
   size: size.optional(),

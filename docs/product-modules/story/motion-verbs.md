@@ -25,7 +25,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 
 | Verb | The user would say | What the audience sees | Beats |
 |---|---|---|---|
-| `start` | "Open on our goal" | The first elements, laid out in the frame | 1 |
+| `start` | "Open on our goal" | The first elements, laid out in the frame. `wordByWord` (also on `travel`): a text first shows empty in a short silent interim snapshot, then its words are typed in | 1 |
 | `grow` | "List three risks, one at a time" | Members join a row, column or grid. Earlier members slide over so the shape stays centred. Only the last beat is a key snapshot unless `keys: 'each'`. `clear: true` starts on a clear view: the rest fades and the view returns to frame scale (a list that opens a scene) | 1 per member |
 | `reshape` | "Show that these form a loop around the goal" | The same elements travel, on arcs, into a new shape. The hub stays put. `area` re-forms them in one part of the view (`top` frees the bottom for what comes next) | 1 |
 | `explain` | "Show what the platform is made of" | Children appear next to a main item, by default emerging from it with a line from it to each one: on a ring `around` it, in a column `right`/`left`, a row `below`/`above`, split to both `sides` or both `ends`, or in `columns` under it (`split` children in the first column). `mainAt` first moves the main item to the centre or an edge of the view (main in the left column, children on the right, and so on). The ring is an ellipse that fits the view; entering children shrink a little rather than the camera zooming out. Only the last beat is a key snapshot unless `keys: 'each'` | 1 per child, or 1 with `together` |
