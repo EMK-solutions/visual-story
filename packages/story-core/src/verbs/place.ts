@@ -1,17 +1,19 @@
 import { resolveWorldStates } from '../nesting';
 import type { ElementState, TimingWindow } from '../types';
 import { commitStill, fullStates, requireElement, type StoryDraft } from './builder';
-import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
+import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLinks, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS } from './fade-first';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
+import { withTyping } from './typing';
 
 /**
  * `place` describes a whole picture: a title region and a body region. It computes
  * every box once, compares the picture with what is on screen, and derives the
  * motion: listed elements move to their place or enter, the others leave, stay or
- * dim. It never moves the camera, and refuses a picture that would not be readable.
+ * dim. New body items appear one per beat, each in its final place, so nothing
+ * shifts during the reveal. It never moves the camera, and refuses a picture that would not be readable.
  */
 
 const VISIBLE = 0.01;
@@ -26,6 +28,7 @@ const REARRANGE_WINDOWS: MoveWindows = { leaving: { start: 0, end: 0.4 }, kept: 
 /** Without a settle still, the title and `main` enter in the first half of the first beat, the item after them. */
 const OPENING_WINDOW: TimingWindow = { start: 0, end: 0.5 };
 const AFTER_OPENING: TimingWindow = { start: 0.35, end: 1 };
+const WHOLE_MOVE: TimingWindow = { start: 0, end: 1 };
 
 interface MoveWindows {
   leaving: TimingWindow;
@@ -40,6 +43,8 @@ interface PictureStill {
   /** Body items that still wait. */
   waiting: ReadonlySet<string>;
   arriving: readonly string[];
+  /** Arriving texts that are typed in, when the step asks for it. */
+  typed: readonly string[];
   /** The first still of the step, where the others leave. Later stills have them gone. */
   isFirst: boolean;
   timing: Record<string, TimingWindow>;
@@ -51,26 +56,36 @@ interface PictureStill {
 export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   const plan = planPicture(draft, step);
   assertLines(step, plan);
-  if (step.reveal !== 'together' && plan.units.length > 1) throw new Error('"place": revealing several items one by one is not supported yet');
   assertOrigins(draft, step, plan);
   const ready = withPictureLinks(draft, plan);
   const isSettled = needsSettle(plan);
-  const settled = isSettled ? settle(ready, step, plan) : ready;
-  return commitPicture(settled, step, plan, {
-    title: stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.[0]),
-    line: step.lines[0] ?? '',
-    waiting: new Set(),
-    arriving: isSettled ? plan.units : [...plan.entering, ...plan.units],
-    isFirst: !isSettled,
-    timing: beatTiming(plan, isSettled),
-    seconds: step.seconds ?? beatSeconds(step, plan),
-  });
+  const groups = beatGroups(step, plan);
+  return groups.reduce(
+    (next, units, index) =>
+      commitPicture(next, step, plan, {
+        title: stillTitle(draft, beatSubject(plan, units), draft.title, step.titles?.[index]),
+        line: step.lines[index] ?? '',
+        waiting: new Set(groups.slice(index + 1).flat()),
+        arriving: index === 0 && !isSettled ? [...plan.entering, ...units] : units,
+        typed: units,
+        isFirst: index === 0 && !isSettled,
+        timing: beatTiming(plan, units, index === 0 && !isSettled),
+        seconds: step.seconds ?? beatSeconds(step, plan),
+        kind: revealKind(step.keys, index, groups.length),
+      }),
+    isSettled ? settle(ready, step, plan) : ready,
+  );
+}
+
+/** The new body items each beat brings in: one each, or all in one. One empty group when nothing is new. */
+function beatGroups(step: PlaceStep, plan: PicturePlan): string[][] {
+  return step.reveal === 'together' || plan.units.length === 0 ? [plan.units] : plan.units.map((id) => [id]);
 }
 
 function assertLines(step: PlaceStep, plan: PicturePlan): void {
   const units = plan.units.length;
   const together = step.reveal === 'together';
-  const beats = together ? 1 : Math.max(1, units);
+  const beats = beatGroups(step, plan).length;
   if (step.lines.length === beats) return;
   const advice = together ? 'with "together" it is one beat; give one line' : units > 1 ? 'give one line per new item' : 'give one line';
   throw new Error(`"place" brings in ${units} new body item${units === 1 ? '' : 's'} and has ${step.lines.length} line${step.lines.length === 1 ? '' : 's'}; ${advice}`);
@@ -98,10 +113,11 @@ function needsSettle(plan: PicturePlan): boolean {
 /** The picture without its new body items: the others leave, the kept elements take their final places, the title and `main` enter. */
 function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDraft {
   return commitPicture(draft, step, plan, {
-    title: `${stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.[0])} · settle`,
+    title: `${stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.at(-1))} · settle`,
     line: '',
     waiting: new Set(plan.units),
     arriving: plan.entering,
+    typed: [],
     isFirst: true,
     timing: moveTiming(plan, SETTLE_WINDOWS),
     seconds: plan.moved.length > 0 ? SETTLE_SECONDS : SETTLE_STILL_SECONDS,
@@ -121,12 +137,13 @@ function beatSeconds(step: PlaceStep, plan: PicturePlan): number {
   return step.reveal === 'together' ? TOGETHER_SECONDS : BEAT_SECONDS;
 }
 
-function beatTiming(plan: PicturePlan, isSettled: boolean): Record<string, TimingWindow> {
+/** `carriesAll`: there was no settle still, so this beat also brings in the title and `main`, before its items. */
+function beatTiming(plan: PicturePlan, units: readonly string[], carriesAll: boolean): Record<string, TimingWindow> {
   if (plan.units.length === 0) return moveTiming(plan, REARRANGE_WINDOWS);
-  const follows = !isSettled && plan.entering.length > 0;
-  const span = follows ? AFTER_OPENING : { start: 0, end: 1 };
-  const units = plan.units.length > 1 ? staggerWindows(plan.units, { from: span.start, to: span.end }) : follows ? windowsFor(plan.units, span) : {};
-  return { ...(follows ? windowsFor(plan.entering, OPENING_WINDOW) : {}), ...units };
+  const follows = carriesAll && plan.entering.length > 0;
+  const span = follows ? AFTER_OPENING : WHOLE_MOVE;
+  const windows = units.length > 1 ? staggerWindows(units, { from: span.start, to: span.end }) : follows ? windowsFor(units, span) : {};
+  return { ...(follows ? windowsFor(plan.entering, OPENING_WINDOW) : {}), ...windows };
 }
 
 function moveTiming(plan: PicturePlan, windows: MoveWindows): Record<string, TimingWindow> {
@@ -149,7 +166,7 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
     line: still.line,
     ...(still.hold != null ? { hold: still.hold } : {}),
     ...(still.kind ? { kind: still.kind } : {}),
-    states: { ...carried(draft, still.isFirst ? [] : plan.leaving), ...plan.staying, ...gone, ...shown },
+    states: { ...carried(draft, still.isFirst ? [] : plan.leaving), ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
     camera: plan.camera,
     park: entries(step, plan, still.arriving, context),
     timing: still.timing,

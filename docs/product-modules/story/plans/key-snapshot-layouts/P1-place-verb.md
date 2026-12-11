@@ -237,7 +237,7 @@ Every step: `pnpm check` green. Regression guard for steps that touch `builder.t
 - Docs: none yet. Acceptance: regression guard identical; check by hand that the lab still opens every existing script.
 - Commit: `feat(story): place verb, derived moves, entrances and exits (KL1.2)`. Parallel: no.
 
-### [ ] KL1.3 Reveal one by one, typing
+### [x] KL1.3 Reveal one by one, typing
 
 - Files: `place.ts` (beats loop, `keys`, `titles`, typing). Move the still builders to `place-stills.ts` if `place.ts` passes 400 lines.
 - Tests: `__tests__/place-reveal.test.ts`:
