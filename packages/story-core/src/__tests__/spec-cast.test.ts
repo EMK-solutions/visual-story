@@ -21,7 +21,7 @@ const content = (result: Cast, id: string) => result.elements.find((element) => 
 describe('castSpec: identity', () => {
   it('keeps an opening text as the same element when it becomes the title', () => {
     const result = cast('layout: center\nitems: Week one', 'title: week one\nlayout: column\nitems: Laptop, Buddy');
-    expect(picture(result, 1).title).toEqual([{ id: 'week-one', item: { label: 'Week one' }, isNew: false }]);
+    expect(picture(result, 1).title).toEqual([{ id: 'week-one', item: { label: 'Week one' }, isNew: false, shows: 'whole' }]);
     expect(result.issues).toEqual([]);
   });
 
@@ -36,7 +36,7 @@ describe('castSpec: identity', () => {
   it('gives a label that comes back its element, or a new one when the look does not fit', () => {
     const away = 'layout: row\nitems: Other (star), Another (star)';
     const same = cast('layout: row\nitems: Search (search), Sort (filter)', away, 'layout: center\nitems: Search\nlook: icon');
-    expect(picture(same, 2).items).toEqual([{ id: 'search', item: { label: 'Search', icon: 'lucide:search' }, isNew: true, form: 'icon', newChildren: [] }]);
+    expect(picture(same, 2).items).toEqual([{ id: 'search', item: { label: 'Search', icon: 'lucide:search' }, isNew: true, shows: 'icon', form: 'icon', newChildren: [] }]);
     const other = cast('layout: row\nitems: Search (search), Sort (filter)', away, 'layout: row\nitems: Search (search), Sort (filter)\nlook: icon-top');
     expect(ids(picture(other, 2).items)).toEqual(['search-2', 'sort-2']);
     expect(other.issues).toEqual([]);
@@ -106,7 +106,7 @@ describe('castSpec: say lines and the screen', () => {
     const rail = cast(open, 'pattern: rail-detail\nmain: A\nitems: X (star), Y (star)', 'layout: sidebar\nmain: A\nitems: X, Z (star)');
     expect(picture(rail, 2).units).toEqual(['z']);
     // It shows as its icon already, so nothing has to be asked for.
-    expect(picture(rail, 2).main).toEqual({ id: 'a', item: { label: 'A', icon: 'lucide:star' }, isNew: false });
+    expect(picture(rail, 2).main).toEqual({ id: 'a', item: { label: 'A', icon: 'lucide:star' }, isNew: false, shows: 'icon' });
     expect(rail.issues).toEqual([]);
   });
 

@@ -107,11 +107,22 @@ describe('grid', () => {
     expect(columnsOf({ layout: 'grid', items: names(6), gridColumns: 2 })).toBe(2);
   });
 
-  it('takes uneven rows', () => {
-    const boxes = place({ layout: 'grid', rows: [['i1', 'i2'], ['i3']] });
-    expect(midX(boxes.i3)).toBeCloseTo(midX(boxes.i1));
+  it('centres every row of an uneven grid, and gives a short one larger items', () => {
+    const boxes = place({ layout: 'grid', rows: [['i1', 'i2'], ['i3', 'i4', 'i5', 'i6']], size: 'normal' });
+    const mid = 960;
+    expect((midX(boxes.i1) + midX(boxes.i2)) / 2).toBeCloseTo(mid);
+    expect((midX(boxes.i3) + midX(boxes.i6)) / 2).toBeCloseTo(mid);
     expect(midY(boxes.i1)).toBeCloseTo(midY(boxes.i2));
-    expect(boxes.i3!.y).toBeGreaterThan(boxes.i1!.y);
+    expect(boxes.i1!.width).toBeGreaterThan(boxes.i3!.width * 1.3);
+    expect(midX(place({ layout: 'grid', rows: [['i1', 'i2'], ['i3']] }).i3)).toBeCloseTo(mid);
+  });
+
+  it('shares the columns between uneven rows when they are given', () => {
+    for (const shared of [{ gridColumns: 2 }, { widths: [50, 50] }]) {
+      const boxes = place({ layout: 'grid', rows: [['i1', 'i2'], ['i3']], ...shared });
+      expect(midX(boxes.i3)).toBeCloseTo(midX(boxes.i1));
+      expect(boxes.i3!.width).toBeCloseTo(boxes.i1!.width);
+    }
   });
 
   it('puts four corners in four quadrants', () => {

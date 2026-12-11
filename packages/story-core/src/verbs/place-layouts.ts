@@ -140,6 +140,8 @@ interface Slot {
   ids: readonly string[];
   column: number;
   row: number;
+  /** The columns of its own row, when the rows do not share theirs. */
+  own?: readonly number[];
 }
 
 interface TrackPlan {
@@ -188,8 +190,10 @@ function gridPlan(body: PlaceBody, items: readonly string[]): TrackPlan {
   if (body.at) return cellPlan(body, body.at, items);
   const given = body.rows ?? [];
   const count = body.gridColumns ?? (body.rows ? Math.max(1, ...given.map((row) => row.length)) : columnsFor(items.length));
+  // Rows of different lengths each share out the whole width, so a short one is centred and has room for larger items.
+  const isUneven = !body.widths && body.gridColumns === undefined && given.some((row) => row.length !== given[0]?.length);
   const slots = body.rows
-    ? given.flatMap((row, index) => row.map((id, column) => ({ ids: [id], column, row: index })))
+    ? given.flatMap((row, index) => row.map((id, column) => ({ ids: [id], column, row: index, ...(isUneven ? { own: equal(row.length) } : {}) })))
     : items.map((id, index) => ({ ids: [id], column: index % count, row: Math.floor(index / count) }));
   const rows = body.rows ? given.length : Math.ceil(items.length / count);
   return { columns: body.widths ?? equal(count), rows: body.heights ?? equal(rows), slots };
@@ -226,14 +230,16 @@ function placeTracks(body: PlaceBody, area: Box, specs: Readonly<Record<string, 
   assertReadable(body.layout, bodyIds(body).items.length, scales, specs);
   const sizes = Object.fromEntries(Object.entries(scales).map(([id, scale]) => [id, grown(specOf(specs, id).size, scale)]));
   const gap = stackGap(plan, sizes, area.height, unit);
-  const heights = plan.slots.map((slot) => stackHeight(slot.ids, sizes, gap));
-  const layout: FrameLayout = {
-    display: 'grid',
-    gap: TRACK_GAP * unit,
-    columns: plan.columns.map(share),
-    rows: plan.rows.map(share),
-    children: plan.slots.flatMap((slot) => (slot.ids.length === 0 ? [] : [slotChild(body, plan, slot, sizes, gap, Math.max(...heights))])),
+  const tallest = Math.max(...plan.slots.map((slot) => stackHeight(slot.ids, sizes, gap)));
+  const children = plan.slots.filter((slot) => slot.ids.length > 0).map((slot) => ({ slot, child: slotChild(body, plan, slot, sizes, gap, tallest) }));
+  const grid = { display: 'grid' as const, gap: TRACK_GAP * unit };
+  const rowLayout = (row: number): FrameLayout => {
+    const own = children.filter(({ slot }) => slot.row === row);
+    return { ...grid, columns: own.map(() => share(1)), children: own.map(({ child }) => ({ ...child, row: 1 })) };
   };
+  const layout: FrameLayout = plan.slots.some((slot) => slot.own)
+    ? { ...grid, rows: plan.rows.map(share), children: plan.rows.map((_height, row) => ({ column: 1, row: row + 1, layout: rowLayout(row) })) }
+    : { ...grid, columns: plan.columns.map(share), rows: plan.rows.map(share), children: children.map(({ child }) => child) };
   return measureLayout(layout, area);
 }
 
@@ -279,17 +285,17 @@ function stackGap(plan: TrackPlan, sizes: Readonly<Record<string, Size>>, height
  * not shrink a wide one. `main` always has its own.
  */
 function trackScales(body: PlaceBody, plan: TrackPlan, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number): Record<string, number> {
-  const widths = trackSizes(plan.columns, area.width, TRACK_GAP * unit);
+  const widthOf = ({ own, column }: Slot): number => trackSizes(own ?? plan.columns, area.width, TRACK_GAP * unit)[column] ?? 0;
   const heights = trackSizes(plan.rows, area.height, TRACK_GAP * unit);
   const holdsMain = (ids: readonly string[]): boolean => body.main !== undefined && ids.includes(body.main);
   const groupOf = (slot: Slot): string =>
-    holdsMain(slot.ids) ? 'main' : `${trackGroup(plan.columns, slot.column)}/${trackGroup(plan.rows, slot.row)}`;
+    holdsMain(slot.ids) ? 'main' : `${slot.own ? `${slot.own.length} in a row` : trackGroup(plan.columns, slot.column)}/${trackGroup(plan.rows, slot.row)}`;
   const groups = new Map<string, Slot[]>();
   for (const slot of plan.slots) groups.set(groupOf(slot), [...(groups.get(groupOf(slot)) ?? []), slot]);
   const scales: Record<string, number> = {};
   for (const slots of groups.values()) {
     const ids = slots.flatMap((slot) => slot.ids);
-    const fits = slots.map((slot) => fitScale(slot.ids, { width: widths[slot.column] ?? 0, height: heights[slot.row] ?? 0 }, specs, unit));
+    const fits = slots.map((slot) => fitScale(slot.ids, { width: widthOf(slot), height: heights[slot.row] ?? 0 }, specs, unit));
     const scale = groupScale(body, ids, holdsMain(ids), Math.min(...fits), specs);
     for (const id of ids) scales[id] = scale;
   }

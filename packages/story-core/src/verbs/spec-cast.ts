@@ -19,7 +19,9 @@ export interface CastMention {
   /** The item with the icon and tone the element has in the whole story. */
   item: SpecItem;
   isNew: boolean;
-  /** The form it must be asked to show in. Omitted: it already does, or it enters whole. */
+  /** The form it shows in. */
+  shows: PlaceForm;
+  /** The same form, when it must be asked for. Omitted: it shows so already, or it enters whole. */
   form?: PlaceForm;
 }
 
@@ -37,6 +39,8 @@ export interface CastPicture {
   items: CastBodyItem[];
   /** The ids that take a say line, in order: each new item, and each new sub-item right after it. */
   units: string[];
+  /** Their labels. */
+  unitLabels: string[];
 }
 
 export interface Cast {
@@ -307,16 +311,18 @@ function castPicture(picture: Picture, elements: readonly CastElement[]): CastPi
     const { id, item, formOf } = elements[stay] as CastElement;
     const form = formOf(look);
     const now = before === undefined ? 'whole' : formOf(before);
-    return { id, item, isNew: before === undefined, ...(form === now ? {} : { form }) };
+    return { id, item, isNew: before === undefined, shows: form, ...(form === now ? {} : { form }) };
   };
   const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map((child) => (elements[child] as CastElement).id) }));
+  const added = picture.items.flatMap((item) => [...(item.before === undefined ? [item.stay] : []), ...item.newChildren]).map((stay) => elements[stay] as CastElement);
   return {
     label: picture.label,
     snapshot: picture.snapshot,
     title: picture.title.map(mention),
     ...(picture.main ? { main: mention(picture.main) } : {}),
     items,
-    units: items.flatMap((item) => [...(item.isNew ? [item.id] : []), ...item.newChildren]),
+    units: added.map(({ id }) => id),
+    unitLabels: added.map(({ item }) => item.label),
   };
 }
 

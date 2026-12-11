@@ -1,0 +1,196 @@
+import { layoutEntry } from '../layouts/catalogue';
+import { zoomSteps } from '../layouts/zoom-patterns';
+import { keySnapshotGroups, storylineOutline } from '../outline';
+import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import type { Project } from '../types';
+import type { GridCell, PlaceBody, PlaceForm, PlaceStep } from './place-types';
+import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
+import { castSpec, type Cast, type CastMention, type CastPicture } from './spec-cast';
+import { checkPictures, oldPatternIssues, originOf } from './spec-check';
+
+/**
+ * Compiles a storyboard spec into a story script, deterministically. Each key
+ * snapshot is a whole picture and becomes one `place` step, which computes every box
+ * and derives the motion; the steps that lead to it are interim snapshots. So each
+ * key snapshot of the spec is exactly one key snapshot of the story.
+ */
+
+export interface CompileSpecOptions {
+  id?: string;
+  /** Receives `lucide:<name>`. */
+  isKnownIcon?: (icon: string) => boolean;
+}
+
+export type SpecCompileResult =
+  | { ok: true; script: StoryScript; project: Project; issues: [] }
+  | { ok: false; script: StoryScript | null; issues: string[] };
+
+export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
+  const early = [...shapeIssues(spec), ...eachSnapshot(spec, oldPatternIssues)];
+  if (early.length > 0) return failed(early);
+  const cast = castSpec(spec);
+  const issues = [...cast.issues, ...unknownIcons(spec, options), ...checkPictures(cast.pictures)];
+  if (issues.length > 0) return failed(issues);
+  const steps = cast.pictures.map((scene) => scene.map((picture) => stepsOf(picture, cast)));
+  const script: StoryScript = {
+    id: options.id ?? 'from-spec',
+    title: spec.title,
+    intent: `Storyboard spec: ${spec.title}`,
+    elements: cast.elements,
+    scenes: spec.scenes.map((scene, index): ScriptScene => ({ title: scene.title, steps: (steps[index] ?? []).flat() })),
+  };
+  const origins = cast.pictures.map((scene, sceneIndex) => scene.flatMap((picture, index) => (steps[sceneIndex]?.[index] ?? []).map(() => picture)));
+  return compiled(spec, script, cast, origins);
+}
+
+/** Every issue once, in order. */
+const failed = (issues: readonly string[], script: StoryScript | null = null): SpecCompileResult => ({ ok: false, script, issues: [...new Set(issues)] });
+
+const eachSnapshot = (spec: StoryboardSpec, check: (label: string, snapshot: SpecKeySnapshot) => string[]): string[] =>
+  spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => check(specLabel(sceneIndex, index), snapshot)));
+
+function shapeIssues(spec: StoryboardSpec): string[] {
+  return [
+    ...(spec.title ? [] : ['The spec needs a "# title" line']),
+    ...(spec.scenes.length > 0 ? [] : ['The spec needs at least one "## scene"']),
+    ...spec.scenes.flatMap((scene, index) => (scene.snapshots.length > 0 ? [] : [`scene ${index + 1} "${scene.title}": add at least one "### Key snapshot"`])),
+  ];
+}
+
+function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions): string[] {
+  if (!isKnownIcon) return [];
+  return eachSnapshot(spec, (label, snapshot) => {
+    const items = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...bodyItems(snapshot).flatMap((item) => [item, ...(item.subItems ?? [])])];
+    return items.flatMap((item) => (item.icon && !isKnownIcon(item.icon) ? [`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`] : []));
+  });
+}
+
+function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
+  return picture.snapshot.pattern ? zoomSteps(picture, cast.elements) : [{ verb: 'place', ...placeStep(picture) }];
+}
+
+/** A layout key snapshot as the `place` step that shows it. */
+function placeStep(picture: CastPicture): PlaceStep & { why: string } {
+  const { snapshot, title, items } = picture;
+  const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
+  const as = formsOf(picture, (mention) => mention.form);
+  const body = items.length > 0 ? bodyOf(picture) : undefined;
+  return {
+    picture: {
+      ...(title.length > 0 ? { title: { items: title.map(({ id }) => id), ...(snapshot.titleLayout ? { layout: snapshot.titleLayout } : {}) } } : {}),
+      ...(body ? { body: { ...body, ...(Object.keys(inside).length > 0 ? { inside } : {}) } } : {}),
+      ...(Object.keys(as).length > 0 ? { as } : {}),
+    },
+    others: snapshot.others ?? 'leave',
+    reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
+    lines: snapshot.say,
+    ...(snapshot.reveal === 'typing' ? { typing: true } : {}),
+    why: `layout ${layoutOf(snapshot) ?? 'title'}${snapshot.name ? ` (${snapshot.name})` : ''}`,
+  };
+}
+
+function formsOf({ title, main, items }: CastPicture, formOf: (mention: CastMention) => PlaceForm | undefined): Record<string, PlaceForm> {
+  return Object.fromEntries(
+    [...title, ...(main ? [main] : []), ...items].flatMap((mention) => {
+      const form = formOf(mention);
+      return form ? [[mention.id, form] as const] : [];
+    }),
+  );
+}
+
+function bodyOf({ snapshot, main, items }: CastPicture): PlaceBody {
+  const layout = layoutOf(snapshot) ?? 'row';
+  const ids = items.map(({ id }) => id);
+  return {
+    layout,
+    ...listOf(snapshot, layout, ids),
+    ...(main ? { main: main.id } : {}),
+    ...(snapshot.widths ? { widths: snapshot.widths } : {}),
+    ...(snapshot.heights ? { heights: snapshot.heights } : {}),
+    ...(snapshot.gridColumns ? { gridColumns: snapshot.gridColumns } : {}),
+    ...(snapshot.at ? { at: cellsOf(snapshot, ids) } : {}),
+    ...(main && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
+    size: snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal',
+  };
+}
+
+/** The ids in the list the layout reads: one per column, one per row, or a single one. */
+function listOf(snapshot: SpecKeySnapshot, layout: PlaceBody['layout'], ids: readonly string[]): Pick<PlaceBody, 'items' | 'columns' | 'rows'> {
+  if (layout === 'columns') return { columns: grouped(snapshot.columns ?? [snapshot.items], ids) };
+  return snapshot.rows ? { rows: grouped(snapshot.rows, ids) } : { items: [...ids] };
+}
+
+/** The ids, split like the lists they come from. */
+function grouped(lists: ReadonlyArray<readonly unknown[]>, ids: readonly string[]): string[][] {
+  return lists.map((list, index) => {
+    const start = lists.slice(0, index).reduce((sum, each) => sum + each.length, 0);
+    return ids.slice(start, start + list.length);
+  });
+}
+
+function cellsOf(snapshot: SpecKeySnapshot, ids: readonly string[]): Record<string, GridCell> {
+  const labels = bodyItems(snapshot).map((item) => item.label.toLowerCase());
+  return Object.fromEntries((snapshot.at ?? []).map(({ label, cell }) => [ids[labels.indexOf(label.toLowerCase())] ?? label, cell]));
+}
+
+/** Compiles the script and checks one key snapshot per key snapshot of the spec. */
+function compiled(spec: StoryboardSpec, script: StoryScript, cast: Cast, origins: readonly CastPicture[][]): SpecCompileResult {
+  const result = tryCompile(script);
+  if ('issues' in result) {
+    const broken = result.issues.map((issue) => ({ issue, picture: pictureAt(issue, origins) }));
+    const known = new Set(broken.map(({ picture }) => picture));
+    const others = cast.pictures.flat().filter((picture) => !known.has(picture) && !picture.snapshot.pattern);
+    const alone = others.flatMap((picture) => aloneIssues(picture, script).map((issue) => ({ issue, picture })));
+    const all = [...broken, ...alone].sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
+    return failed(all.map(({ issue, picture }) => specMessage(issue, cast, picture)), script);
+  }
+  const issues = storylineOutline(result.project).scenes.flatMap((scene, index) => {
+    const keys = keySnapshotGroups(scene).length;
+    const wanted = spec.scenes[index]?.snapshots.length ?? 0;
+    return keys === wanted ? [] : [`scene ${index + 1}: compiled to ${keys} key snapshots instead of ${wanted}`];
+  });
+  return issues.length > 0 ? failed(issues, script) : { ok: true, script, project: result.project, issues: [] };
+}
+
+const order = (picture: CastPicture | undefined, cast: Cast): number => (picture ? cast.pictures.flat().indexOf(picture) : -1);
+
+function tryCompile(script: StoryScript): { project: Project } | { issues: string[] } {
+  try {
+    return { project: compileScript(script) };
+  } catch (error) {
+    if (error instanceof ScriptError) return { issues: error.issues };
+    // A layout bug must not take the whole request down: report it like any other issue.
+    const message = error instanceof Error ? (error.message.split('\n')[0] ?? error.message) : String(error);
+    return { issues: [`the storyboard could not be laid out (${message})`] };
+  }
+}
+
+/** What is wrong with a picture by itself: the script stops at its first problem, so the pictures after it are tried alone. */
+function aloneIssues(picture: CastPicture, script: StoryScript): string[] {
+  const { picture: shown, ...step } = placeStep(picture);
+  const { inside: _inside, ...body } = shown.body ?? {};
+  const alone: VerbStep = {
+    ...step,
+    verb: 'place',
+    picture: { ...shown, ...(shown.body ? { body: body as PlaceBody } : {}), as: formsOf(picture, (mention) => mention.shows) },
+    others: 'leave',
+    reveal: 'together',
+    lines: [picture.label],
+  };
+  const result = tryCompile({ ...script, scenes: [{ title: picture.label, steps: [alone] }] });
+  return 'issues' in result ? result.issues : [];
+}
+
+const STEP_ISSUE = /^scenes\.(\d+)\.steps\.(\d+) \([a-z]+\): ([\s\S]*)$/;
+
+function pictureAt(issue: string, origins: readonly CastPicture[][]): CastPicture | undefined {
+  const match = STEP_ISSUE.exec(issue);
+  return match ? origins[Number(match[1])]?.[Number(match[2])] : undefined;
+}
+
+/** An issue of the engine in the words of the spec: the key snapshot instead of the step, labels instead of ids. */
+function specMessage(issue: string, cast: Cast, picture: CastPicture | undefined): string {
+  const text = (STEP_ISSUE.exec(issue)?.[3] ?? issue).replace(/^"(?:place|zoom|explain|decompose)":?\s*/, '');
+  const named = text.replace(/"([^"]+)"/g, (whole, id: string) => (cast.labelOf.has(id) ? `"${cast.labelOf.get(id)}"` : whole));
+  return picture ? `${originOf(picture)}: ${named}` : named;
+}

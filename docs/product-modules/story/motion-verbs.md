@@ -120,7 +120,7 @@ Demo: `apps/story/scripts/place-layouts.script.json` (lab: `/lab?script=place-la
 | `row` | `items`, `widths` | One row, equal or `widths` percent tracks |
 | `column` | `items`, `heights` | A stack; the block is centred, `heights` makes percent tracks |
 | `columns` | `columns` (1 to 4), `widths` | Each column a stack, all starting at the same top; the tallest is centred |
-| `grid` | `items` or `rows`, `gridColumns`, `at` | Equal cells; by item count by default (1, 2, 3, then 2 columns for 4, 3 for 5 to 6, 4 for 7 or more); `at` names cells (`top-left` and so on: only corners means 2×2, anything else 3×3), where a single item stands at the edges its cell names |
+| `grid` | `items` or `rows`, `gridColumns`, `at` | Equal cells; by item count by default (1, 2, 3, then 2 columns for 4, 3 for 5 to 6, 4 for 7 or more); `at` names cells (`top-left` and so on: only corners means 2×2, anything else 3×3), where a single item stands at the edges its cell names. `rows` of different lengths, without `widths` or `gridColumns`, each share out the whole width: a short row is centred, and its items have a scale of their own, so two items above four are larger |
 | `sidebar` | `main`, `items` | `main` large in a left track of 25%, the items as a column in the right one; lines only with `connect: true` |
 | `ring` | `main`, `items` | `main` is the hub, the items on a ring around it with a line each (`connect: false` leaves them out) |
 

@@ -209,6 +209,8 @@ With few items the cards look small today, because nothing grows over natural si
 
 **Corner.** A `grid` with `at` that holds exactly one item puts it against the edges its cell names (top-left: the top and left edge of the body area; `top`: the top edge, centred). With more items they stay centred in their cells.
 
+**Uneven rows** (KL2.5). `rows` of different lengths, without `widths` or `gridColumns`, do not share columns: each row shares out the whole width and has its own scale. So "two big topics above a row of four" is centred, with the two larger.
+
 ### Compiler (`verbs/from-spec.ts`)
 
 `compileStoryboardSpec(spec, options)` keeps its signature. Order: shape issues → `castSpec` → `checkSnapshot` per key snapshot → steps → `compileScript` → one key snapshot per spec key snapshot (today's check). It stops before the steps when there are issues, and returns all of them without duplicates.
@@ -298,7 +300,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: the module decides from the spec alone; it imports no layout or geometry code.
 - Commit: `feat(story): spec cast, element identity and look-ahead (KL2.4)`. Parallel: no.
 
-### [ ] KL2.5 Compiler and checker
+### [x] KL2.5 Compiler and checker
 - Model: opus
 - Files: new `verbs/spec-check.ts`, `verbs/spec-compiler.ts` (becomes `from-spec.ts` in KL2.6), `layouts/zoom-patterns.ts` (the two compile functions, on cast ids).
 - Tests:

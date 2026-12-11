@@ -86,7 +86,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `items` / `items` | body items, in reveal order | all but columns, compare, sides | KL2 |
 | `columns` / `columns` | items per column, columns split by `\|`; 1–4 columns | columns, compare (2), sides (inputs \| outputs) | KL2 |
 | `headers` / `headers` | one label per column | columns, compare | KL4 |
-| `rows` / `rows` | items per grid row, rows split by `\|` (uneven allowed; columns = the longest row) | grid | KL2 |
+| `rows` / `rows` | items per grid row, rows split by `\|` (uneven allowed: each row is centred and shares out the whole width, so a short row has larger items; with `grid` or `widths` the rows share their columns) | grid | KL2 |
 | `grid` / `gridColumns` | `N columns`, N 2–4 [by item count: 2→2, 3→3, 4→2, 5–6→3, 7–8→4] | grid | KL2 |
 | `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row); sidebar 2 values [25%, 75%] | row, columns, grid, sidebar, compare | KL2 |
 | `heights` / `heights` | percentages, one per grid row or `column` item | grid, column | KL2 |
@@ -256,7 +256,7 @@ Phase: KL2.
 - The values sum to 100, ±1.
 - Each value is at least 10%. The checker clamps a smaller value to 10% and reports it.
 
-**`grid: N columns`** sets the column count, N from 2 to 4. Without it, the count follows the item count: 2 items → 2, 3 → 3, 4 → 2, 5–6 → 3, 7–8 → 4. `rows` sets the rows directly; the column count is then the longest row.
+**`grid: N columns`** sets the column count, N from 2 to 4. Without it, the count follows the item count: 2 items → 2, 3 → 3, 4 → 2, 5–6 → 3, 7–8 → 4. `rows` sets the rows directly. Rows of one length share their columns; rows of different lengths each share out the whole width.
 
 **`at`** places items in named cells: `Label cell, …`. The cell is the last token of each entry:
 
