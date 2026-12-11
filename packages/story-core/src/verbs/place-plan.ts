@@ -1,10 +1,12 @@
 import { isStrokeContent } from '../kinds';
+import { resolveWorldStates } from '../nesting';
 import type { Camera, ElementState } from '../types';
 import type { Box } from './arrange';
-import { currentCamera, isVisible, requireElement, type StoryDraft } from './builder';
+import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
 import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, overlaps } from './free-space';
+import { boxAroundPart, fadingParts, isComingApart, isGrowingBack, pictureForms, shownId, type FormChange } from './place-forms';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, placeTitle, regionAreas } from './place-regions';
 import { itemSpec, nameOf, type ItemSpec } from './place-size';
@@ -15,11 +17,16 @@ export const DIM_OPACITY = 0.3;
 /** Boxes closer than this are the same box, in design pixels. */
 const SAME_BOX = 0.01;
 
-/** The whole picture computed, and how it differs from what is on screen now. */
+/**
+ * The whole picture computed, and how it differs from what is on screen now. The ids
+ * are those that show: an element listed as its icon appears here as that icon.
+ */
 export interface PicturePlan {
   camera: Camera;
-  /** The final box of every listed element. */
+  /** The final box of everything the picture lists. */
   boxes: Record<string, ElementState>;
+  /** The id that shows a listed element → the element. */
+  elementOf: Readonly<Record<string, string>>;
   title: string[];
   main: string | undefined;
   items: string[];
@@ -33,6 +40,14 @@ export interface PicturePlan {
   leaving: string[];
   /** Unlisted elements that stay put, at the opacity `others` gives them. */
   staying: Record<string, ElementState>;
+  /** Parts that fade in a still of their own before anything moves, because only one part of their element is kept. */
+  fading: string[];
+  /** The parts kept from those elements. They leave their element in that still. */
+  detaching: string[];
+  /** Parts that go back into their element, which shows whole again. */
+  returning: string[];
+  /** Where the elements that show whole again start: hidden, around the part that showed. */
+  growing: Record<string, ElementState>;
   /** Kept elements whose box changes. */
   moved: string[];
   /** Elements that only get dimmer or brighter. */
@@ -45,38 +60,94 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const { title, body } = step.picture;
   assertPicture(draft, step.picture);
   const { main, items } = body ? bodyIds(body) : { main: undefined, items: [] };
-  const titleIds = title?.items ?? [];
-  const listed = [...titleIds, ...(main ? [main] : []), ...items];
+  const first = [...(title?.items ?? []), ...(main ? [main] : [])];
+  const listed = [...first, ...items];
   assertListed(draft, listed);
+  const forms = pictureForms(draft, step.picture, listed);
+  // An element that shows as its icon and that icon, both listed, are one thing on screen.
+  assertDistinct(Object.values(forms).map((change) => change.shown), 'place');
   const camera = currentCamera(draft);
   const others = othersInView(draft, camera, listed);
   const rule = step.others ?? 'leave';
   const staying = rule === 'leave' ? {} : stayingStates(draft, others, rule);
-  const placed = placeRegions(draft, step.picture, camera, staying);
-  const kept = listed.filter((id) => isVisible(draft.current, id));
-  const isNew = (id: string): boolean => !kept.includes(id);
-  const now = draft.current?.states ?? {};
+  const placed = placeRegions(draft, step.picture, forms, camera, staying);
+  const isNew = (id: string): boolean => forms[id]?.from === null;
+  const shown = (id: string): string => forms[id]?.shown ?? id;
+  const units = items.filter(isNew);
+  const parts = partChanges(draft, forms, units);
   return {
     camera,
     boxes: placed.boxes,
-    title: titleIds,
-    main,
-    items,
-    kept,
-    entering: [...titleIds, ...(main ? [main] : [])].filter(isNew),
-    units: items.filter(isNew),
-    leaving: rule === 'leave' ? others : [],
+    elementOf: Object.fromEntries(listed.map((id) => [shown(id), id])),
+    title: (title?.items ?? []).map(shown),
+    main: main && shown(main),
+    items: items.map(shown),
+    kept: listed.filter((id) => !isNew(id)).map(shown),
+    entering: first.filter(isNew).map(shown),
+    units: units.map(shown),
+    leaving: [...(rule === 'leave' ? others : []), ...parts.leaving],
     staying,
-    moved: kept.filter((id) => !sameBox(now[id], placed.boxes[id])),
-    faded: [...kept, ...Object.keys(staying)].filter((id) => now[id]?.opacity !== (placed.boxes[id] ?? staying[id])?.opacity),
+    ...keptChanges(draft, forms, placed.boxes, staying, parts.returning),
+    fading: parts.fading,
+    detaching: parts.detaching,
+    returning: parts.returning,
     links: placed.links,
   };
 }
 
-/** What the verb does not do yet, and pictures with nothing in them. */
+type Forms = Readonly<Record<string, FormChange>>;
+type PartChanges = Pick<PicturePlan, 'fading' | 'detaching' | 'returning' | 'leaving'>;
+
+/** What happens to the parts of the listed elements that the picture does not list themselves. */
+function partChanges(draft: StoryDraft, forms: Forms, units: readonly string[]): PartChanges {
+  const entries = Object.entries(forms);
+  const ownerOf = (id: string): string | undefined => lineage(draft, id).find((ancestor) => forms[ancestor]);
+  const isOwnedBy = (owner: string) => (id: string): boolean => ownerOf(id) === owner;
+  const apart = entries.filter(([, change]) => isComingApart(change));
+  // Parts a verb took out of their element: they are in the still on their own.
+  const loose = Object.keys(draft.current?.states ?? {}).flatMap((id) => {
+    const owner = ownerOf(id);
+    const change = owner === undefined || owner === id ? undefined : forms[owner];
+    return owner !== undefined && change && !isComingApart(change) ? [{ id, owner, change }] : [];
+  });
+  const isExtra = ({ id, owner, change }: (typeof loose)[number]): boolean =>
+    change.shown === owner ? units.includes(owner) : !lineage(draft, id).includes(change.shown);
+  return {
+    fading: apart.flatMap(([id, change]) => fadingParts(draft, id, change.shown).filter(isOwnedBy(id))),
+    detaching: apart.map(([, change]) => change.shown),
+    leaving: loose.filter(isExtra).map(({ id }) => id).filter((id) => isVisible(draft.current, id)),
+    returning: loose.filter((part) => part.change.shown === part.owner && !isExtra(part)).map(({ id }) => id),
+  };
+}
+
+/** The kept elements and parts that move, grow or change opacity. */
+function keptChanges(
+  draft: StoryDraft,
+  forms: Forms,
+  boxes: Readonly<Record<string, ElementState>>,
+  staying: Readonly<Record<string, ElementState>>,
+  returning: readonly string[],
+): Pick<PicturePlan, 'moved' | 'faded' | 'growing'> {
+  const world = resolveWorldStates(draft.elements, fullStates(draft));
+  const growing = Object.fromEntries(
+    Object.entries(forms).flatMap(([id, change]) => {
+      const part = isGrowingBack(change) && change.from ? shownId(draft, id, change.from) : undefined;
+      const box = part ? world[part] : undefined;
+      return part && box ? [[id, boxAroundPart(draft, id, part, box)]] : [];
+    }),
+  );
+  const shown = Object.values(forms).filter((change) => change.from !== null).map((change) => change.shown);
+  const back = returning.filter((id) => isVisible(draft.current, id));
+  return {
+    growing,
+    moved: [...shown.filter((id) => growing[id] !== undefined || !sameBox(world[id], boxes[id])), ...back],
+    faded: [...shown, ...Object.keys(staying)].filter((id) => !growing[id] && world[id]?.opacity !== (boxes[id] ?? staying[id])?.opacity),
+  };
+}
+
+/** Pictures with nothing in them, and what the verb does not do yet. */
 function assertPicture(draft: StoryDraft, picture: PlacePicture): void {
   if (!picture.title && !picture.body) throw new Error('"place" needs a "title" or a "body" in its "picture"');
-  if (picture.as && Object.keys(picture.as).length > 0) throw new Error('"place": "as" is not supported yet');
   if (picture.body?.inside && Object.keys(picture.body.inside).length > 0) throw new Error('"place": "inside" is not supported yet');
   if (picture.body) assertBody(picture.body);
 }
@@ -109,15 +180,18 @@ function stayingStates(draft: StoryDraft, ids: readonly string[], rule: Exclude<
   return Object.fromEntries(ids.map((id) => [id, { ...(draft.current?.states[id] as ElementState), opacity }]));
 }
 
-/** Boxes of the title and the body, each in its area or in the room left beside the elements that stay. */
-function placeRegions(draft: StoryDraft, picture: PlacePicture, camera: Camera, staying: Readonly<Record<string, ElementState>>): PlacedBody {
+/** Boxes of the title and the body, by the id that shows, each in its area or in the room left beside the elements that stay. */
+function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, camera: Camera, staying: Readonly<Record<string, ElementState>>): PlacedBody {
   const { title, body } = picture;
   const unit = camera.width / draft.frame.designWidth;
   const areas = regionAreas(camera, title !== undefined);
-  const titleBoxes = title ? placeTitle(title, areaBeside(draft, areas.title, camera, staying), titleSpecs(draft, title, unit), unit) : {};
-  if (!body) return { boxes: titleBoxes, links: [] };
-  const placed = placeBody(body, areaBeside(draft, areas.body, camera, staying), bodySpecs(draft, body, unit), unit);
-  return { boxes: { ...titleBoxes, ...placed.boxes }, links: placed.links };
+  const titleBoxes = title ? placeTitle(title, areaBeside(draft, areas.title, camera, staying), titleSpecs(draft, title, forms, unit), unit) : {};
+  const placed = body ? placeBody(body, areaBeside(draft, areas.body, camera, staying), bodySpecs(draft, body, forms, unit), unit) : { boxes: {}, links: [] };
+  const shown = (id: string): string => forms[id]?.shown ?? id;
+  return {
+    boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes }).map(([id, box]) => [shown(id), box])),
+    links: placed.links.map(([from, to]) => [shown(from), shown(to)]),
+  };
 }
 
 function areaBeside(draft: StoryDraft, area: Box, camera: Camera, staying: Readonly<Record<string, ElementState>>): Box {
@@ -127,17 +201,18 @@ function areaBeside(draft: StoryDraft, area: Box, camera: Camera, staying: Reado
   throw new Error(`"place": no room beside "${nameOf(draft, inTheWay)}"; list it in the picture, or let the others leave`);
 }
 
-function bodySpecs(draft: StoryDraft, body: PlaceBody, unit: number): Record<string, ItemSpec> {
+function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number): Record<string, ItemSpec> {
   const { main, items } = bodyIds(body);
-  return Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, 'whole', unit)]));
+  return Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
 }
 
-/** A title item on screen starts from its box now, so it looks the same from picture to picture. A new one starts from its natural size. */
-function titleSpecs(draft: StoryDraft, title: PlaceTitle, unit: number): Record<string, ItemSpec> {
+/** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture. A new one starts from its natural size. */
+function titleSpecs(draft: StoryDraft, title: PlaceTitle, forms: Forms, unit: number): Record<string, ItemSpec> {
   return Object.fromEntries(
     title.items.map((id) => {
-      const spec = itemSpec(draft, id, 'whole', unit);
-      const now = isVisible(draft.current, id) ? draft.current?.states[id] : undefined;
+      const { from, to, shown } = forms[id] as FormChange;
+      const spec = itemSpec(draft, id, to, unit);
+      const now = from === to ? draft.current?.states[shown] : undefined;
       const by = title.scale ?? Math.max(1, spec.min);
       const size = now ? { width: now.width, height: now.height } : { width: spec.size.width * by, height: spec.size.height * by };
       return [id, { ...spec, size, min: (spec.min * spec.size.height) / size.height }];

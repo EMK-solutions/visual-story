@@ -3,7 +3,7 @@ import type { ElementState, TimingWindow } from '../types';
 import { commitStill, fullStates, requireElement, type StoryDraft } from './builder';
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLinks, linkId } from './explain';
-import { FADE_FIRST_HOLD_SECONDS } from './fade-first';
+import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { withTyping } from './typing';
@@ -45,8 +45,8 @@ interface PictureStill {
   arriving: readonly string[];
   /** Arriving texts that are typed in, when the step asks for it. */
   typed: readonly string[];
-  /** The first still of the step, where the others leave. Later stills have them gone. */
-  isFirst: boolean;
+  /** The others leave in this still. Otherwise they are gone already. */
+  isLeaving: boolean;
   timing: Record<string, TimingWindow>;
   seconds: number;
   hold?: number;
@@ -59,6 +59,8 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   assertOrigins(draft, step, plan);
   const ready = withPictureLinks(draft, plan);
   const isSettled = needsSettle(plan);
+  const isFaded = fadesOthers(step, plan);
+  const faded = plan.fading.length > 0 ? fadeParts(ready, step, plan) : ready;
   const groups = beatGroups(step, plan);
   return groups.reduce(
     (next, units, index) =>
@@ -68,12 +70,12 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
         waiting: new Set(groups.slice(index + 1).flat()),
         arriving: index === 0 && !isSettled ? [...plan.entering, ...units] : units,
         typed: units,
-        isFirst: index === 0 && !isSettled,
+        isLeaving: index === 0 && !isSettled && !isFaded,
         timing: beatTiming(plan, units, index === 0 && !isSettled),
         seconds: step.seconds ?? beatSeconds(step, plan),
         kind: revealKind(step.keys, index, groups.length),
       }),
-    isSettled ? settle(ready, step, plan) : ready,
+    isSettled ? settle(faded, step, plan) : faded,
   );
 }
 
@@ -92,9 +94,15 @@ function assertLines(step: PlaceStep, plan: PicturePlan): void {
 }
 
 function assertOrigins(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): void {
-  const shown = { ...draft.current?.states, ...plan.boxes };
-  assertOrigin(shown, step.enterFrom, 'place');
-  assertOrigin(shown, step.exitTo, 'place');
+  const states = originStates(draft, plan);
+  assertOrigin(states, step.enterFrom, 'place');
+  assertOrigin(states, step.exitTo, 'place');
+}
+
+/** The box of anything elements may come from or go to: its place in this picture, else where it is now. */
+function originStates(draft: StoryDraft, plan: PicturePlan): Record<string, ElementState> {
+  const listed = Object.entries(plan.elementOf).map(([shown, id]) => [id, plan.boxes[shown] as ElementState] as const);
+  return { ...draft.current?.states, ...Object.fromEntries(listed), ...plan.boxes };
 }
 
 /** The engine's lines this picture wants are free to draw; the others are held back, so they retract. */
@@ -105,6 +113,23 @@ function withPictureLinks(draft: StoryDraft, plan: PicturePlan): StoryDraft {
   return { ...linked, held };
 }
 
+/** With a fade still, the others fade in it too, unless the step sends them off its own way. */
+function fadesOthers(step: PlaceStep, plan: PicturePlan): boolean {
+  return plan.fading.length > 0 && step.exitTo == null && step.exitStyle == null;
+}
+
+/**
+ * A silent still before anything moves: of every element that only keeps one part,
+ * the rest fades where it stands. New lines wait for the still after it.
+ */
+function fadeParts(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDraft {
+  const before = fullStates(draft);
+  const undrawn = plan.links.map(([from, to]) => linkId(from, to)).filter((id) => (before[id]?.draw ?? 0) <= VISIBLE);
+  const waiting: StoryDraft = { ...draft, held: new Set([...draft.held, ...undrawn]) };
+  const fading = [...plan.fading, ...(fadesOthers(step, plan) ? plan.leaving : [])];
+  return { ...fadeFirst(waiting, fading, pictureTitle(draft, step, plan), plan.detaching), held: draft.held };
+}
+
 /** New body items wait for a short silent still when anything before them has to leave, move or fade. */
 function needsSettle(plan: PicturePlan): boolean {
   return plan.units.length > 0 && plan.leaving.length + plan.moved.length + plan.faded.length > 0;
@@ -113,12 +138,12 @@ function needsSettle(plan: PicturePlan): boolean {
 /** The picture without its new body items: the others leave, the kept elements take their final places, the title and `main` enter. */
 function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDraft {
   return commitPicture(draft, step, plan, {
-    title: `${stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.at(-1))} · settle`,
+    title: `${pictureTitle(draft, step, plan)} · settle`,
     line: '',
     waiting: new Set(plan.units),
     arriving: plan.entering,
     typed: [],
-    isFirst: true,
+    isLeaving: !fadesOthers(step, plan),
     timing: moveTiming(plan, SETTLE_WINDOWS),
     seconds: plan.moved.length > 0 ? SETTLE_SECONDS : SETTLE_STILL_SECONDS,
     hold: FADE_FIRST_HOLD_SECONDS,
@@ -129,7 +154,12 @@ function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDra
 /** What a still is about, for its title: the item that arrives, else the picture's title, hub or first item. */
 function beatSubject(plan: PicturePlan, arriving: readonly string[]): string[] {
   const picture = [...plan.title, ...(plan.main ? [plan.main] : []), ...plan.items];
-  return arriving.length === 1 ? [...arriving, ...picture] : picture;
+  return (arriving.length === 1 ? [...arriving, ...picture] : picture).map((id) => plan.elementOf[id] ?? id);
+}
+
+/** The name of the finished picture, for the stills that lead to it. */
+function pictureTitle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): string {
+  return stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.at(-1));
 }
 
 function beatSeconds(step: PlaceStep, plan: PicturePlan): number {
@@ -158,17 +188,18 @@ const windowsFor = (ids: readonly string[], window: TimingWindow): Record<string
 
 function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, still: PictureStill): StoryDraft {
   const before = draft.current?.states ?? {};
-  const context: MotionContext = { camera: plan.camera, boxOf: (id) => plan.boxes[id] ?? before[id] };
+  const placed = originStates(draft, plan);
+  const context: MotionContext = { camera: plan.camera, boxOf: (id) => placed[id] };
   const shown = Object.fromEntries(Object.entries(plan.boxes).filter(([id]) => !still.waiting.has(id)));
-  const gone = still.isFirst ? exitStates(plan.leaving, before, resolveExit(step, { to: 'place', style: 'fade' }), context) : {};
+  const gone = still.isLeaving ? exitStates(plan.leaving, before, resolveExit(step, { to: 'place', style: 'fade' }), context) : {};
   return commitStill(draft, {
     title: still.title,
     line: still.line,
     ...(still.hold != null ? { hold: still.hold } : {}),
     ...(still.kind ? { kind: still.kind } : {}),
-    states: { ...carried(draft, still.isFirst ? [] : plan.leaving), ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
+    states: { ...carried(draft, [...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
     camera: plan.camera,
-    park: entries(step, plan, still.arriving, context),
+    park: { ...plan.growing, ...entries(step, plan, still.arriving, context) },
     timing: still.timing,
     move: { seconds: still.seconds, ease: step.ease ?? 'settle', path: 'straight' },
   });
@@ -187,7 +218,7 @@ function entries(step: PlaceStep, plan: PicturePlan, arriving: readonly string[]
 
 /**
  * The current states without the elements that have left: hidden ones, and those
- * that went out earlier in this step. With no state left behind, an element that
+ * in `gone`, which went out earlier in this step or go back into their element. With no state left behind, an element that
  * comes back enters like a new one instead of flying in from where it last stood.
  */
 function carried(draft: StoryDraft, gone: readonly string[]): Record<string, ElementState> {

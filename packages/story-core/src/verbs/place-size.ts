@@ -3,7 +3,8 @@ import { childrenOf } from '../nesting';
 import type { Element } from '../types';
 import type { Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
-import { STATEMENT_FONT, compositeLayout, elementTitle, naturalSize, partId, textWidth } from './children';
+import { STATEMENT_FONT, compositeLayout, elementTitle, naturalSize, textWidth } from './children';
+import { shownId } from './place-forms';
 import type { PlaceForm } from './place-types';
 
 /** Smallest font on the frame, in design pixels. */
@@ -51,11 +52,8 @@ export function nameOf(draft: StoryDraft, id: string): string {
 
 /** The element itself, or the part of it that the form shows. */
 function shownElement(draft: StoryDraft, element: Element, form: PlaceForm): Element {
-  if (form === 'whole') return element;
   if (form === 'box' || form === 'container') throw new Error(`the form "${form}" of "${element.id}" is not supported yet`);
-  const part = partId(draft.elements, element, form);
-  if (!part) throw new Error(`"${element.id}" has no ${form} to show`);
-  return requireElement(draft, part);
+  return requireElement(draft, shownId(draft, element.id, form));
 }
 
 /** Natural size in design pixels. A statement or a title is as wide as its words, with no minimum, so it can be centred and aligned by them. */

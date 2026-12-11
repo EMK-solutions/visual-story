@@ -157,7 +157,7 @@ function keptPart(draft: StoryDraft, world: Record<string, ElementState>, id: st
 }
 
 /** Every element nested (at any depth) in `ids`. */
-function descendants(draft: StoryDraft, ids: readonly string[]): string[] {
+export function descendants(draft: StoryDraft, ids: readonly string[]): string[] {
   const parents = new Set(ids);
   const found: string[] = [];
   let grew = true;

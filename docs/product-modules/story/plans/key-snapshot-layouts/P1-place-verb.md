@@ -251,7 +251,7 @@ Every step: `pnpm check` green. Regression guard for steps that touch `builder.t
 - Docs: none yet. Acceptance: no still between the first and last beat changes the box of an element that is already showing.
 - Commit: `feat(story): place reveals items one by one in fixed cells (KL1.3)`. Parallel: no.
 
-### [ ] KL1.4 Look change of kept elements
+### [x] KL1.4 Look change of kept elements
 
 - Files: new `place-forms.ts`: `formOf(draft: StoryDraft, id: string): PlaceForm | null` (null: not on screen), `shownId(draft, id, form): string` (the element's id or its part's, by `partId`), `fadingParts(draft, id, keep): string[]`, `boxAroundPart(draft, id, partId, part: ElementState): ElementState` (the composite at natural shape, scaled so the part's height matches, centres aligned, opacity 0). `place-plan.ts` and `place.ts` use them for the fade still, parking and dropped states. `regroup.ts`: export `descendants`.
 - Tests: `__tests__/place-forms.test.ts`:
