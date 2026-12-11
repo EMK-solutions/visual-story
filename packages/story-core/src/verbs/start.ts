@@ -13,6 +13,8 @@ export interface StartStep {
   size?: Size;
   line: string;
   title?: string;
+  /** The opening snapshot is an interim snapshot. */
+  interim?: boolean;
 }
 
 export function start(draft: StoryDraft, step: StartStep): StoryDraft {

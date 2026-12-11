@@ -26,6 +26,8 @@ import { drill, zoom, type ZoomStep } from './zoom';
  */
 export interface StepTrace {
   why?: string;
+  /** Every snapshot this step makes is an interim snapshot, so it is never a stop in step mode. */
+  interim?: boolean;
 }
 
 export type VerbStep =
@@ -63,6 +65,8 @@ export interface StoryScript {
 const id = z.string().min(1);
 const ids = z.array(id).min(1);
 const line = z.string().min(1);
+/** Every snapshot the step makes is an interim snapshot (the storyboard spec marks the steps leading to a key snapshot). */
+const interim = z.boolean().optional();
 const revealKeys = z.enum(['last', 'each']);
 const seconds = z.number().positive().max(10);
 const size = z.object({ width: z.number().positive(), height: z.number().positive() });
@@ -88,6 +92,7 @@ const direction = z.enum(['right', 'left', 'below', 'above']);
 const growStep = z.object({
   verb: z.literal('grow'),
   why,
+  interim,
   group: ids,
   lines: z.array(line).min(1),
   titles: z.array(z.string().min(1)).optional(),
@@ -104,6 +109,7 @@ const growStep = z.object({
 const reshapeStep = z.object({
   verb: z.literal('reshape'),
   why,
+  interim,
   group: ids,
   into: z.enum(['row', 'column', 'grid', 'cycle']),
   around: id.optional(),
@@ -117,6 +123,7 @@ const reshapeStep = z.object({
 
 const zoomFields = {
   why,
+  interim,
   into: id,
   reveal: ids.optional(),
   arrange: flat.optional(),
@@ -133,6 +140,7 @@ const drillStep = z.object({ verb: z.literal('drill'), ...zoomFields });
 const explainStep = z.object({
   verb: z.literal('explain'),
   why,
+  interim,
   main: id,
   children: ids,
   layout: z.enum(['around', 'right', 'left', 'below', 'above', 'sides', 'ends']),
@@ -156,6 +164,7 @@ const explainStep = z.object({
 const focusStep = z.object({
   verb: z.literal('focus'),
   why,
+  interim,
   on: id,
   as: z.enum(['header', 'rail', 'center']).optional(),
   mode: z.enum(['zoom', 'travel']).optional(),
@@ -171,6 +180,7 @@ const focusStep = z.object({
 const travelStep = z.object({
   verb: z.literal('travel'),
   why,
+  interim,
   to: direction,
   enter: ids.optional(),
   arrange: flat.optional(),
@@ -189,6 +199,7 @@ const travelStep = z.object({
 const decomposeStep = z.object({
   verb: z.literal('decompose'),
   why,
+  interim,
   from: id,
   keep: ids,
   into: z.enum(['header', 'rail', 'center']).optional(),
@@ -202,6 +213,7 @@ const decomposeStep = z.object({
 const recomposeStep = z.object({
   verb: z.literal('recompose'),
   why,
+  interim,
   into: id,
   line,
   title: z.string().optional(),
@@ -212,6 +224,7 @@ const recomposeStep = z.object({
 const countStep = z.object({
   verb: z.literal('count'),
   why,
+  interim,
   values: z.record(id, z.number().finite()),
   line,
   title: z.string().optional(),
@@ -222,6 +235,7 @@ const countStep = z.object({
 const connectStep = z.object({
   verb: z.literal('connect'),
   why,
+  interim,
   links: ids,
   line,
   title: z.string().optional(),
@@ -251,6 +265,7 @@ const startStep = z.object({
   size: size.optional(),
   line,
   title: z.string().optional(),
+  interim,
 });
 
 export const storyScriptSchema = z.object({
@@ -405,9 +420,9 @@ export function compileScript(value: unknown): Project {
   });
   script.scenes.forEach((scene, sceneIndex) => {
     draft = openScene(draft, scene.title);
-    if (sceneIndex === 0) draft = located(() => start(draft, script.start), 'start');
+    if (sceneIndex === 0) draft = asInterim(draft, located(() => start(draft, script.start), 'start'), script.start.interim);
     scene.steps.forEach((step, stepIndex) => {
-      draft = located(() => applyVerb(draft, step), `scenes.${sceneIndex}.steps.${stepIndex} (${step.verb})`);
+      draft = asInterim(draft, located(() => applyVerb(draft, step), `scenes.${sceneIndex}.steps.${stepIndex} (${step.verb})`), step.interim);
     });
   });
   return finishStory(draft);
@@ -427,6 +442,16 @@ function revealedByGrow(script: StoryScript, elements: readonly Element[]): stri
 /** Connectors a `connect` step draws wait for that step. */
 function drawnByConnect(script: StoryScript): string[] {
   return script.scenes.flatMap((scene) => scene.steps.flatMap((step) => (step.verb === 'connect' ? step.links : [])));
+}
+
+/** With `interim`, the snapshots a step added become interim snapshots. */
+function asInterim(before: StoryDraft, after: StoryDraft, interim: boolean | undefined): StoryDraft {
+  if (!interim) return after;
+  const known = new Set(before.snapshots.map((snapshot) => snapshot.id));
+  return {
+    ...after,
+    snapshots: after.snapshots.map((snapshot) => (known.has(snapshot.id) ? snapshot : { ...snapshot, kind: 'interim' as const })),
+  };
 }
 
 function located(run: () => StoryDraft, where: string): StoryDraft {
