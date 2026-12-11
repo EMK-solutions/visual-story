@@ -1,0 +1,136 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchRuns, newRunId, newSetName, saveRun, type OutlineAttempt, type TestRun } from './test-runs';
+import { EMPTY_REVIEW } from './review';
+
+const SET_KEY = 'story-lab:test-set';
+const SAVE_DELAY_MS = 600;
+
+export interface TestRunsState {
+  set: string | null;
+  runs: TestRun[];
+  active: TestRun | null;
+  error: string | null;
+  /** Start a run for a brief and its outline attempt; it becomes the active run. */
+  start: (brief: string, outline: OutlineAttempt) => TestRun | null;
+  /**
+   * Change a run; saved at once, or after a short pause with `debounce` (typing).
+   * A debounced change is also written when the page is hidden or closed.
+   */
+  update: (id: string, change: (run: TestRun) => TestRun, options?: { debounce?: boolean }) => void;
+  select: (id: string | null) => void;
+  /** A fresh set; earlier sets stay on disk. */
+  newSet: () => void;
+  /** Write a run's pending change now (on leaving the feedback box). */
+  flush: (id: string) => void;
+}
+
+/** The test log of the current set, remembered across reloads by its name in localStorage. */
+export function useTestRuns(): TestRunsState {
+  const [set, setSet] = useState<string | null>(null);
+  const [runs, setRuns] = useState<TestRun[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  /** Runs changed but not yet written, by id: sent with a beacon if the page goes away first. */
+  const pending = useRef(new Map<string, TestRun>());
+
+  useEffect(() => {
+    const flush = () => {
+      for (const run of pending.current.values()) {
+        navigator.sendBeacon('/api/test-runs', new Blob([JSON.stringify({ set: run.set, run })], { type: 'application/json' }));
+      }
+      pending.current.clear();
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(SET_KEY);
+    const name = stored ?? newSetName(new Date());
+    if (!stored) window.localStorage.setItem(SET_KEY, name);
+    setSet(name);
+  }, []);
+
+  useEffect(() => {
+    if (!set) return;
+    fetchRuns(set)
+      .then((loaded) => {
+        setRuns(loaded);
+        setError(null);
+      })
+      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason)));
+  }, [set]);
+
+  const persist = useCallback((run: TestRun, debounce: boolean) => {
+    const timer = timers.current.get(run.id);
+    if (timer) clearTimeout(timer);
+    pending.current.set(run.id, run);
+    const write = () => {
+      timers.current.delete(run.id);
+      pending.current.delete(run.id);
+      saveRun(run)
+        .then(() => setError(null))
+        .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason)));
+    };
+    if (debounce) timers.current.set(run.id, setTimeout(write, SAVE_DELAY_MS));
+    else write();
+  }, []);
+
+  const start = useCallback(
+    (brief: string, outline: OutlineAttempt): TestRun | null => {
+      if (!set) return null;
+      const now = new Date();
+      const run: TestRun = {
+        id: newRunId(now, Math.random().toString(36).slice(2, 5)),
+        set,
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+        brief,
+        outline,
+        scripts: [],
+        review: EMPTY_REVIEW,
+        feedback: '',
+      };
+      setRuns((list) => [...list, run]);
+      setActiveId(run.id);
+      persist(run, false);
+      return run;
+    },
+    [set, persist],
+  );
+
+  const update = useCallback(
+    (id: string, change: (run: TestRun) => TestRun, options: { debounce?: boolean } = {}) => {
+      setRuns((list) =>
+        list.map((run) => {
+          if (run.id !== id) return run;
+          const next = { ...change(run), updatedAt: new Date().toISOString() };
+          persist(next, options.debounce ?? false);
+          return next;
+        }),
+      );
+    },
+    [persist],
+  );
+
+  const newSet = useCallback(() => {
+    const name = newSetName(new Date());
+    window.localStorage.setItem(SET_KEY, name);
+    setSet(name);
+    setRuns([]);
+    setActiveId(null);
+  }, []);
+
+  const flush = useCallback(
+    (id: string) => {
+      const run = pending.current.get(id);
+      if (run) persist(run, false);
+    },
+    [persist],
+  );
+
+  return { flush, set, runs, active: runs.find((run) => run.id === activeId) ?? null, error, start, update, select: setActiveId, newSet };
+}

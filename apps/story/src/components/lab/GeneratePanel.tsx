@@ -1,57 +1,71 @@
 'use client';
 
 import { useState } from 'react';
-import { generate, type GenerateResponse } from './lab-api';
+import type { GenerateRequest } from './lab-api';
+import { OutlineEditor } from './OutlineEditor';
+import { OutlineSupport } from './OutlineSupport';
+import { PanelSection } from './PanelSection';
+import type { GenerateSource, ScriptGeneration } from './use-script-generation';
 
-/** Intent in, script out: the local model writes the script from the authoring guide. */
-export function GeneratePanel({ onScript }: { onScript: (text: string, intent: string) => void }) {
+export type GenerateSectionKey = GenerateSource;
+
+interface GeneratePanelProps {
+  outline: string;
+  onOutlineChange: (text: string) => void;
+  generation: Pick<ScriptGeneration, 'busy' | 'status'>;
+  /** Generate a script; `name` is a suggested file name. */
+  onGenerate: (request: GenerateRequest, name: string) => void;
+  open: Record<GenerateSectionKey, boolean>;
+  onOpenChange: (key: GenerateSectionKey, open: boolean) => void;
+  /** Shown next to the outline section's title. */
+  outlineMeta?: string;
+}
+
+/**
+ * The local model writes a script from the authoring guide, given an outline
+ * (authoring step 2) or, as a shortcut, a one-line intent.
+ */
+export function GeneratePanel({ outline, onOutlineChange, generation, onGenerate, open, onOpenChange, outlineMeta }: GeneratePanelProps) {
   const [intent, setIntent] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+  const { busy, status } = generation;
 
-  async function run() {
-    setBusy(true);
-    setStatus('Generating… a local model can take a minute.');
-    try {
-      const result: GenerateResponse = await generate(intent);
-      const tries = `${result.attempts} attempt${result.attempts === 1 ? '' : 's'}`;
-      setStatus(
-        result.ok
-          ? `${result.model}: playable script in ${tries}, ${result.seconds} s.`
-          : `${result.model}: no playable script after ${tries}. The last one is in the editor with its issues.`,
-      );
-      if (result.script != null) onScript(JSON.stringify(result.script, null, 2), intent);
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const statusFor = (key: GenerateSectionKey) =>
+    status?.from === key ? (
+      <p role="status" className="whitespace-pre-line text-xs text-slate-600">
+        {status.text}
+      </p>
+    ) : null;
 
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Intent</h2>
-      <textarea
-        aria-label="Intent"
-        value={intent}
-        onChange={(event) => setIntent(event.target.value)}
-        rows={3}
-        placeholder="Three priorities for Q4, then zoom into the first one"
-        className="rounded-md border border-slate-300 bg-white p-2 text-sm"
-      />
-      <button
-        type="button"
-        disabled={busy || intent.trim().length < 3}
-        onClick={run}
-        className="self-start rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40"
-      >
-        {busy ? 'Generating…' : 'Generate'}
-      </button>
-      {status ? (
-        <p role="status" className="text-xs text-slate-600">
-          {status}
-        </p>
-      ) : null}
-    </section>
+    <>
+      <PanelSection title="2 · Outline" meta={outlineMeta} open={open.outline} onOpenChange={(next) => onOpenChange('outline', next)}>
+        <OutlineEditor text={outline} onChange={onOutlineChange} busy={busy} onGenerate={(title) => onGenerate({ outline }, slug(title))} />
+        {statusFor('outline')}
+        <OutlineSupport />
+      </PanelSection>
+      <PanelSection title="Quick script from one line" open={open.intent} onOpenChange={(next) => onOpenChange('intent', next)}>
+        <textarea
+          aria-label="Intent"
+          value={intent}
+          onChange={(event) => setIntent(event.target.value)}
+          rows={3}
+          placeholder="Three priorities for Q4, then zoom into the first one"
+          className="rounded-md border border-slate-300 bg-white p-2 text-sm"
+        />
+        <button
+          type="button"
+          disabled={busy || intent.trim().length < 3}
+          onClick={() => onGenerate({ intent }, slug(intent))}
+          className="self-start rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+        >
+          {busy ? 'Generating…' : 'Generate'}
+        </button>
+        {statusFor('intent')}
+      </PanelSection>
+    </>
   );
+}
+
+export function slug(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'generated';
 }
