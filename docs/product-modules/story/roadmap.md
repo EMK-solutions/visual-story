@@ -10,12 +10,13 @@ This is the master plan from the motion engine to a product a business user can 
 | M0 | Concept and roadmap | [Authoring experience](./authoring-experience.md), this roadmap, [element library](./element-library.md), the verb vocabulary plan in [motion verbs](./motion-verbs.md#vocabulary-roadmap) | review | `Done` |
 | M1 | Motion verbs v2 | timing windows (stagger); entrances and exits from a frame side, the centre or an element; lines that meet box edges and retract; `explain`; `focus`; `drill` renamed `zoom` (alias kept); `travel.drop` | lab scripts `focus-child`, `explain-layouts`; engine tests | `Done` |
 | M2 | Element library v1 and nesting | nested elements: composites that move as one and can decompose; titled group box; kind registry and renderer registry; card family; `stat` with count-up; elbow connectors; verbs `decompose`, `recompose`, `count` | a lab script per element | `Done` |
-| M3 | Outline → storyboard | outline guide and example in the lab; agent: outline → script; storyboard tab (static key frames per section, approve per section); static or print export of key frames | `/lab` | `ToDo` |
+| M3 | Outline → storyboard | outline guide and example in the lab; agent: outline → script; storyboard tab (static key frames per section, approve per section); static or print export of key frames | `/lab` (`q4-platform`), `/lab/storyboard` | `Done` |
+| KS | Key-snapshot storyboard | [master plan](./key-snapshot-storyboard-plan.md): model providers (Anthropic, OpenAI, Google, Ollama) and a model comparison report, interim snapshots under each key snapshot, storyboard spec with a pattern catalogue compiled by code, engine capabilities for four example briefs, revision loop from notes | `/lab` | `InProgress` |
 | M4 | Animate per section, review mode | motion pass per section; approve and lock; regenerate one section with alternatives; rollback (script versions); D1 presenter notes; D1r fixed-hold review | `/lab` | `ToDo` |
 | M5 | Editor prototype | projects and scripts stored in **localStorage** (Supabase with RLS later); opened in the editor; a step-list editor instead of raw JSON; content edits on the frame, such as a status list kept current in two clicks ([UC-LIST-010](./use-cases/lists-and-bullets.md#uc-list-010-edit-a-status-list-in-place)) | editor | `ToDo` |
 | M6 | Voice | D2 TTS with captions; then D3 recorded voice or video with alignment; D3.1 rehearse → record | player | `ToDo` |
 | M7 | Multi-topic projects | several storylines in one project (schema 3, `Project.stories[]`); topic menu; bridges between topics; replaces the hard-coded story groups | player, editor | `ToDo` |
-| Later | Import and AI input | source text → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
+| Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
 
 ## M2 increments
 
@@ -27,6 +28,18 @@ M2 ships in three parts, each with its own lab demo:
 | M2b | Composite `card` (variants `icon-left`, `icon-top`, `icon-title-body`, `title-only`; written inline in a script, its parts become children); `text` styles `title` and `body`; `decompose` / `recompose`; every verb accepts nested ids (the element leaves its composite) | `uc-struct-006`, `nested-focus` | `Done` |
 | M2c | `stat` with `ElementState.value` and `count`; `list` (rows as children) and `chip`; elbow connectors; `icon-label` and `detail` in scripts compile to cards; card `status` and `flag` | `uc-data-001`, `uc-data-002`, `uc-list-003`, `uc-struct-004` | `Done` |
 | M2d | Card `align` (icon-top centres its text) and `iconShape` (`circle`, `rounded`, `square`, `outline`, `plain`); `connect` verb (lines in their own beat); `reshape` `area`; no line drawn to an end outside the view (design rule 7, `offFrameConnectors`); UC-STRUCT-005 demo reworked | `card-styles`, `uc-struct-005` | `Done` |
+
+## M3 increments
+
+| Part | Delivers | Demo | Status |
+|------|----------|------|--------|
+| M3a | Outline format and parser (`authoring-outline.ts`: `parseOutline` with line-numbered issues, icon and focus checks, at most 8 beats per section; `outlineToPrompt`); the doc's example as `Q4_PLATFORM_OUTLINE` | `authoring-outline.test.ts` | `Done` |
+| M3b | Outline → script: `generateScript({ outline })` keeps one scene per section and one beat per `say` line (`outlineShapeIssues`, sent back to the model like engine issues); `/api/story-agent` takes `{ outline }`; `compile-script --outline`; `/story-agent <file.outline.md>`; the guide's "Writing from an outline" section and rule 3 per scene; the lab's *Outline* panel | `q4-platform` | `Done` |
+| M3d | Brief → outline: the lab's *Describe* step drafts an outline from free text (`generateOutline`: JSON draft checked by `checkOutlineDraft`, issues sent back, up to 3 attempts; `formatOutline` renders the outline text); [outline authoring guide](./outline-authoring-guide.md); `POST /api/outline-agent`; the lab's side panel as collapsible steps (Describe, Outline, Quick script, Script) with *What an outline can show* | `generate-outline.test.ts` | `Done` |
+| M3e | Outline → script always plays: `outlineToScript` builds a baseline script from the outline (no model); the agent receives it and improves it, and gets it back as a fallback when none of its scripts plays | `from-outline.test.ts` | `Done` |
+| M3f | Lab test log: each *Draft outline* is a run (brief, outline, auto-generated script, manual regenerations, storyboard review, rating, feedback, guide versions) in `apps/story/test-runs/<set>/`; *Test runs* panel with *New test set* | `/lab` | `Done` |
+| M3g | Storyboard review per key frame (*Approve* / note / *Needs changes* per frame, *Approve the rest*); entries carry section, frame, line and note for a later agent revision; the storyboard scrolls apart from the side panel; feedback saves on blur and page hide | `/lab` | `Done` |
+| M3c | Lab *Storyboard* tab: key frames per section with their lines; *Approve* / *Needs changes* with a note, saved in `<name>.review.json`; *Changed since review* when a section's script changes; *Print view* (`/lab/storyboard`, A4 landscape) | `q4-platform` | `Done` |
 
 ## Use cases per milestone
 

@@ -1,18 +1,42 @@
 /**
  * Compile a story script file and report the result, for an agent that writes
- * scripts by hand. Usage: pnpm --filter @visual-flow/story-core compile-script <file>
+ * scripts by hand. With `--outline <file.outline.md>`, also check that the
+ * script keeps the outline's sections and beats.
+ * Usage: pnpm --filter @visual-flow/story-core compile-script <file> [--outline <outline>]
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ScriptError, compileScript, offFrameConnectors, resolveTimeline, storylineOutline } from '../src/index';
+import {
+  ScriptError,
+  compileScript,
+  offFrameConnectors,
+  outlineShapeIssues,
+  parseOutline,
+  resolveTimeline,
+  storylineOutline,
+  type Project,
+} from '../src/index';
+
+const base = process.env.INIT_CWD ?? process.cwd();
+
+function list(issues: string[]): string {
+  return issues.map((issue) => `- ${issue}`).join('\n');
+}
+
+/** Issues from the outline check, or null when no outline was given. */
+function outlineIssues(file: string | undefined, project: Project): string[] | null {
+  if (!file) return null;
+  const parsed = parseOutline(readFileSync(resolve(base, file), 'utf8'));
+  return parsed.ok ? outlineShapeIssues(parsed.outline, project) : parsed.issues.map((issue) => `outline: ${issue}`);
+}
 
 function main(): number {
-  const file = process.argv[2];
-  if (!file) {
-    process.stderr.write('Usage: compile-script <file.script.json>\n');
+  const [file, flag, outlineFile] = process.argv.slice(2);
+  if (!file || (flag !== undefined && (flag !== '--outline' || !outlineFile))) {
+    process.stderr.write('Usage: compile-script <file.script.json> [--outline <file.outline.md>]\n');
     return 2;
   }
-  const path = resolve(process.env.INIT_CWD ?? process.cwd(), file);
+  const path = resolve(base, file);
   let value: unknown;
   try {
     value = JSON.parse(readFileSync(path, 'utf8'));
@@ -22,16 +46,22 @@ function main(): number {
   }
   try {
     const project = compileScript(value);
+    const shape = outlineIssues(outlineFile, project);
+    if (shape && shape.length > 0) {
+      process.stdout.write(`ERROR (outline):\n${list(shape)}\n`);
+      return 1;
+    }
     const outline = storylineOutline(project);
     const beats = outline.scenes.reduce((sum, scene) => sum + scene.beats.length, 0);
     const seconds = resolveTimeline(project).durationSeconds;
-    process.stdout.write(`OK: ${outline.scenes.length} scenes, ${beats} beats, ${outline.stops.length} stops, ${seconds.toFixed(1)} s\n`);
+    const kept = shape ? ', matches the outline' : '';
+    process.stdout.write(`OK: ${outline.scenes.length} scenes, ${beats} beats, ${outline.stops.length} stops, ${seconds.toFixed(1)} s${kept}\n`);
     const warnings = offFrameConnectors(project);
-    if (warnings.length > 0) process.stdout.write(`WARNING (design rules):\n${warnings.map((issue) => `- ${issue}`).join('\n')}\n`);
+    if (warnings.length > 0) process.stdout.write(`WARNING (design rules):\n${list(warnings)}\n`);
     return 0;
   } catch (error) {
     const issues = error instanceof ScriptError ? error.issues : [error instanceof Error ? error.message : String(error)];
-    process.stdout.write(`ERROR:\n${issues.map((issue) => `- ${issue}`).join('\n')}\n`);
+    process.stdout.write(`ERROR:\n${list(issues)}\n`);
     return 1;
   }
 }

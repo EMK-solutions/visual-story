@@ -155,10 +155,27 @@ See the [roadmap](./roadmap.md) for milestones. The [use-case catalogue](./use-c
 
 A dev-only page at `http://localhost:3001/lab` for trying the vocabulary from a prompt:
 
-- **Generate:** type an intent; `POST /api/story-agent` sends the [authoring guide](./script-authoring-guide.md) and the intent to a local Ollama model (`qwen3.5:9b` by default; `STORY_AGENT_BASE_URL`, `STORY_AGENT_MODEL`, `STORY_AGENT_NUM_CTX`). Ollama constrains decoding to `agentScriptJsonSchema()`. `generateScript` compiles the reply and sends the issues back, up to 3 attempts.
-- **Edit and play:** the JSON recompiles as you type; issues list their step, and a playable script plays in the same viewer as the player (auto and step mode).
-- **Files:** scripts load from and save to `apps/story/scripts/*.script.json` (`/api/scripts`). Both API routes return 404 outside development.
-- **Claude Code as the agent:** `/story-agent <intent>` follows the same guide, writes a file there and compiles it with `pnpm --silent --filter @visual-flow/story-core compile-script <file>`.
+The side panel holds the steps as collapsible sections: *Test runs*, *1 · Describe*, *2 · Outline*, *Quick script from one line*, and *3 · Script* (the file picker, the JSON and *Save*, folded by default).
+
+- **Describe:** type the story in plain words (the brief) and press *Draft outline*. `POST /api/outline-agent` sends the [outline authoring guide](./outline-authoring-guide.md) and the brief to the same local model, constrained to `outlineDraftJsonSchema()`. `generateOutline` checks the JSON draft (shape, syntax characters in labels, a main item with items, unique labels, focus on an earlier item, known icons) and sends the issues back, up to 3 attempts. The draft fills the outline editor as text (`formatOutline`).
+- **Test runs (test log):** every *Draft outline* starts a run. The script is then generated automatically from a successful draft. The run records:
+  - the brief;
+  - the outline attempt (text or issues, attempts, seconds, model, `guideVersion`, a short hash of the guide used);
+  - every script attempt (`auto` or `manual`, the outline it used and whether it was edited after drafting, ok, `fallback`, issues, the script);
+  - the storyboard approvals and notes;
+  - a rating (*Good* / *OK* / *Bad*) and free-text *Feedback*. The rating saves on click. *Feedback* saves 600 ms after the last keystroke, at once when the box loses focus, and through a beacon if the page is closed or reloaded first.
+
+  Runs are saved as `apps/story/test-runs/<set>/<run id>.json` (git-ignored) through `GET/POST /api/test-runs`. localStorage only remembers the current set's name. *New test set* starts a new folder; earlier sets stay on disk. Clicking a run reloads its brief, outline, latest script and review. *Generate script* while a run is active adds a `manual` attempt to it. An agent analyses a set by reading its folder, grouping by `guideVersion` to compare guide changes.
+- **Outline:** write or paste an [outline](./authoring-experience.md#step-2-the-outline) (or press *Use example*). It is parsed on every edit (`parseOutline`), and its issues are listed with line numbers. *Generate script* sends it to the agent, which must keep one scene per section and one beat per `say` line (`outlineShapeIssues`). The request also carries a **baseline script** built from the outline in code (`outlineToScript`): the first line of each section opens it (`start`, `travel` to new space, or `focus`), and the rest go to `explain` or `grow`. Lines left over become a zoom into a child and back, or a `reshape`. The model improves the baseline. If none of its scripts plays after 3 attempts, the lab gets the baseline instead (`fallback` in the response, shown in the status line), so an outline always yields a playable script.
+- **Generate:** type an intent (or send the outline); `POST /api/story-agent` sends the [authoring guide](./script-authoring-guide.md) and the request to a local Ollama model (`qwen3.5:9b` by default; `STORY_AGENT_BASE_URL`, `STORY_AGENT_MODEL`, `STORY_AGENT_NUM_CTX`). Ollama constrains decoding to `agentScriptJsonSchema()`. `generateScript` compiles the reply and sends the issues back, up to 3 attempts.
+- **Storyboard** (default tab): every section's key frames as full-size stills, one under another. The storyboard scrolls on its own, apart from the side panel.
+  - Each **key frame** has its line and its own *Approve*, a note (*What should change in this frame?*; Enter sends it) and *Needs changes*.
+  - *Approve the rest* approves a section's unreviewed frames and leaves the ones sent back alone.
+  - A frame whose section was edited after its review shows *Changed since review*.
+  - Each entry is stored as `{ section, frame, line, verdict, note, hash }` under `frames` in `<name>.review.json` and in the active test run. Every change request then carries what an agent needs to act on it (`changeRequests` in `review.ts`). Older section-level verdicts are still read, and a section's old note is shown in its header. *Print view* opens `/lab/storyboard?script=<name>`, a read-only board laid out for A4 landscape (browser Print → Save as PDF).
+- **Play:** the JSON recompiles as you type; issues list their step, and a playable script plays in the same viewer as the player (auto and step mode).
+- **Files:** one name per story in `apps/story/scripts/`: `<name>.script.json`, `<name>.outline.md` and `<name>.review.json` (the approvals, kept out of the script). `/api/scripts?kind=script|outline|review` loads and saves them. Both API routes return 404 outside development.
+- **Claude Code as the agent:** `/story-agent <intent>` or `/story-agent apps/story/scripts/<name>.outline.md` follows the same guide, writes the script there and compiles it with `pnpm --silent --filter @visual-flow/story-core compile-script <file> [--outline <outline>]`.
 
 The guide is one source of truth for both agents, so the same intent can be compared across models.
 
@@ -168,8 +185,10 @@ The guide is one source of truth for both agents, so the same intent can be comp
 |------|------|
 | Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `script`, `generate`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
-| Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`), `apps/story/src/lib/server/`, `apps/story/scripts/` |
+| Outline authoring guide (agent instructions) | `docs/product-modules/story/outline-authoring-guide.md` |
+| Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`, `outline-agent`, `test-runs`), `apps/story/src/lib/server/`, `apps/story/scripts/` |
 | Compile command | `packages/story-core/scripts/compile-script.ts` |
-| Demos | `packages/story-core/src/fixtures/verb-demos.ts`, `fixtures/projects/quarterly-review.script.json`, `apps/story/scripts/focus-child.script.json`, `explain-layouts.script.json` |
-| Tests | `packages/story-core/src/__tests__/verbs.test.ts`, `verbs-arrange.test.ts`, `verbs-script.test.ts`, `verbs-generate.test.ts`, `verbs-explain.test.ts`, `verbs-focus.test.ts`, `verbs-enter-exit.test.ts`, `timeline-stagger.test.ts` |
+| Outline | `packages/story-core/src/authoring-outline.ts` (`parseOutline`, `formatOutline`, `outlineToPrompt`), `verbs/generate-outline.ts` (`generateOutline`), `fixtures/outlines.ts` (`Q4_PLATFORM_OUTLINE`) |
+| Demos | `packages/story-core/src/fixtures/verb-demos.ts`, `fixtures/projects/quarterly-review.script.json`, `fixtures/projects/platform-pillars.script.json`, `apps/story/scripts/focus-child.script.json`, `explain-layouts.script.json`, `q4-platform.outline.md` + `q4-platform.script.json` |
+| Tests | `packages/story-core/src/__tests__/verbs.test.ts`, `verbs-arrange.test.ts`, `verbs-script.test.ts`, `verbs-generate.test.ts`, `authoring-outline.test.ts`, `verbs-explain.test.ts`, `verbs-focus.test.ts`, `verbs-enter-exit.test.ts`, `timeline-stagger.test.ts` |
 | Player | `http://localhost:3001`, Storylines: **Quarterly review (script)** and **Motion verbs** |

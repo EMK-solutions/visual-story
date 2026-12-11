@@ -50,3 +50,6 @@ next-env.d.ts
 apps/story/hyperframes/seek.js
 apps/story/hyperframes/output/
 apps/story/hyperframes/.hyperframes/
+
+# Script lab test log (apps/story/test-runs/<set>/<run>.json)
+apps/story/test-runs/

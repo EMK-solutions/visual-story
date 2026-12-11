@@ -1,0 +1,381 @@
+# Key-snapshot storyboard — master plan
+
+> **Module:** Story authoring
+> **Status:** `InProgress`
+> **Milestone:** KS (see [roadmap](./roadmap.md))
+
+This is a trial: practical use during implementation tunes the details, while the direction below stays. Update the **Status** column of [Phases](#phases) in the same commit as each step.
+
+## Context
+
+Trials in `/lab` (runs in `apps/story/test-runs/`) show the current chain is too coarse:
+
+- **One beat per line.** Today one `say` line = one beat = one key snapshot in the storyboard. The user reviews 6 snapshots for what is really "start → end state".
+- **No way to state layout.** The outline (`main / items / focus / hint / say`) cannot say how things are laid out. "Two columns: left A,B / right C,D", "main moves to the top and stays", "same card size throughout" and "no lines" are all lost.
+- **Review notes keep hitting engine behaviour:**
+  - the main item moved down;
+  - zooming out made the cards tiny and pushed them left;
+  - connector lines appear by default;
+  - card sizes change between snapshots.
+- **One local model.** Only the 9B model is wired in, and its limits shape the design.
+
+**Goal:**
+- The user describes 1–3 scenes and reviews **key snapshots** (start and end states, which carry the layout).
+- The **interim snapshots** that animate between them are generated too, but they are secondary.
+- Notes on key snapshots go back to the AI, which regenerates the storyboard.
+- The engine covers the visual vocabulary of the [four examples](#examples).
+- The model is pluggable: Anthropic, OpenAI, Google and Ollama behind one interface. Keys can be added one at a time, and the same brief can be compared across models.
+
+**Terms (engine names, used throughout):**
+
+| Term | Meaning |
+|---|---|
+| Key snapshot | `Snapshot.kind: 'key'`. A still the audience stops on in step mode. |
+| Interim snapshot | `kind: 'interim'`. An in-between still that plays but is never a stop. |
+| Beat | One use of a snapshot together with one speech segment. |
+| Transition | The move from one snapshot to the next. |
+| Scene | One section of the storyline. |
+| Storyboard spec | New in this plan. The author-facing description of a scene's key snapshots, which replaces the outline. |
+
+## Direction
+
+1. **Model decides content and structure; code decides geometry and motion.** This is the intended end state, not a stopgap.
+   - The model writes the storyboard spec. Per key snapshot, it covers:
+     - the pattern and its parameters;
+     - the elements, their looks and their wording;
+     - icons, emphasis and reveal order;
+     - the say lines.
+   - Code compiles the spec into a script with the existing verbs, using deterministic layout, sizes, timing and consistency checks. No model computes coordinates.
+   - The model-written script (today's story agent) stays as an escape hatch for anything the spec can't express yet. Each one is a signal for a new pattern.
+2. **Patterns, not global defaults.** There is no "one size fits all", so this plan does not change engine defaults. It adds a **pattern catalogue** between the spec and the verbs (see KS3):
+   - Each pattern is a named arrangement plus motion, for example `title-and-columns`, `hub-and-spoke`, `grid-catalogue`, `rail-detail`, `boxes-side-by-side` and `regroup-circle`.
+   - Each pattern has a *when to use / when not* rule, parameters and its own defaults. For example, `hub-and-spoke` draws lines because the lines show relationships, while `title-and-columns` has none.
+   - The model picks a pattern from those rules, and the spec can override any parameter.
+   - The review notes become the patterns' defaults: elements keep their size once shown, the main item settles once, room is made by move/resize rather than zoom-out, and the layout stays centred.
+3. **Key and interim snapshots use `Snapshot.kind`.**
+   - The model defines key snapshots plus a reveal mode (`together`, or `one by one` with one say line per step).
+   - Code derives the interim snapshots from the pair of key snapshots and that reveal mode, so the model never designs interim snapshots.
+   - Everything is drafted in one call, so the interim snapshots are ready, but the review is ordered: key snapshots first.
+   - Changing a key snapshot regenerates its interim snapshots in code.
+   - Splitting this into two model calls (key snapshots, then say lines) happens only if KS6 trials show quality needs it.
+4. **Audience and Takeaway become optional.** `Style` and `Length` stay, because they shape the say lines and pacing. The takeaway is used only for a closing snapshot.
+5. **One Describe covers 1–3 scenes.** `Scene N:` markers in the brief map to scenes. Breaking a brief into scenes is on the roadmap (KS7).
+
+## Motion during a spoken line
+
+**Not today, but the architecture doesn't block it.**
+
+`resolveTimeline` (`packages/story-core/src/timeline.ts`) lays the time out strictly in sequence:
+
+1. the transition (motion);
+2. then a *hold* while the beat's speech segment plays.
+
+So elements are still while a line is spoken. During a transition, the caption shows the next line.
+
+There are two ways to get motion during speech:
+- **Today:** split a line into several beats over interim snapshots.
+- **Later:** add a small, contained engine change:
+  - an optional overlap on the transition (start the move at some point in the speech, for example 40% in, or at a word cue once real voice timing exists in M6);
+  - `resolveTimeline` would emit overlapping move and speech instead of a strict sequence.
+
+  The data model stays the same, and `stateAt` remains a pure function of time.
+
+This goes on the roadmap (KS7).
+
+## Phases
+
+- Each step is one commit (Conventional Commits, scope `story`).
+- Each phase is one PR into `dev`.
+- Status is tracked in the table below.
+
+| Step | What | Done when | Status |
+|---|---|---|---|
+| **KS0** | Commit the M3 work (outline drafting, baseline/fallback, test runs, per-snapshot review) and open its PR; add this plan and link it from the roadmap | `pnpm check` green, PR open | `InProgress` |
+| **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `ToDo` |
+| **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `ToDo` |
+| **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `ToDo` |
+| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `ToDo` |
+| **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
+| **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
+| **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
+
+### KS1 — Model providers
+
+**Shape.** One adapter per provider in `apps/story/src/lib/server/models/`:
+- `ollama.ts`, moved from `lib/server/ollama.ts`;
+- `anthropic.ts`, `openai.ts`, `google.ts`.
+
+Each adapter returns the same `ChatFn` (`(messages) → text`) that the story-core loops already take (`generateOutline`, `generateScript`, and later the spec and revise loops). Nothing in story-core changes. An adapter's job:
+- turn the shared JSON schema into what its provider accepts (each provider supports a different subset);
+- ask for JSON-only output;
+- map errors to one `ModelError` (no key, rate limit, refused, unreachable).
+
+**SDKs** (official ones only, added to `apps/story`):
+
+| Provider | SDK | Structured output | Notes |
+|---|---|---|---|
+| Anthropic | `@anthropic-ai/sdk` | `output_config.format` (JSON schema) | Adaptive thinking; refusal fallback `"default"`; prompt caching on the guide and catalogue |
+| OpenAI | `openai` | JSON schema output, strict mode | Strict mode wants every field required plus `additionalProperties: false`, so the adapter rewrites optional fields as nullable (the same trick as for Ollama today) |
+| Google | `@google/genai` | `responseMimeType: application/json` plus a response schema | Gemini accepts a subset of JSON Schema; the adapter drops what it can't take, and story-core's own checker still validates every reply |
+| Ollama | none (HTTP, as today) | `format` (JSON schema) | Qwen-only workarounds stay in this adapter |
+
+**Keys and config** (`apps/story/.env.local`, never committed; placeholders in `.env.example`):
+
+```
+ANTHROPIC_API_KEY=        # or `ant auth login`
+OPENAI_API_KEY=
+GEMINI_API_KEY=           # Google AI Studio key
+OLLAMA_URL=http://localhost:11434
+STORY_MODEL_PROVIDER=     # optional default: anthropic | openai | google | ollama
+STORY_MODEL=              # optional default model id for that provider
+```
+
+- **Keys can arrive one at a time.** A provider with no key shows as "no key" in the lab and is never called. Nothing fails because a key is missing.
+- **Default provider:** `STORY_MODEL_PROVIDER` if set. Otherwise the first provider with a key, in this order: Anthropic, OpenAI, Google, then Ollama.
+- **Model ids per provider** come from a small table in `models/catalog.ts` (id, label, and price tier for the cost estimate), not hard-coded in routes. New ids are a one-line change.
+- **Keys stay on the server.** They are read only in API routes, never sent to the browser or written into run files, and the routes stay `devOnly()`.
+
+**Lab:**
+- A model picker in the Test runs panel lists the providers that have a key, with their models.
+- The choice is used by every agent call in that run: draft, script, and later spec and revise.
+- Each attempt in the run file records `provider`, `model`, duration, and token usage where the provider reports it. That makes cost and speed comparable.
+- **"Rerun on…"** replays a saved run's brief on another model into the same test set, so results can be compared side by side on the same input.
+
+**Commits:**
+- `refactor(story): model adapters behind one ChatFn`
+- `feat(story): anthropic, openai and google model adapters`
+- `feat(story): lab model picker, per-attempt model and usage log`
+
+**Tests:**
+- a schema adapter test per provider (input JSON schema → provider schema);
+- the provider-selection rules (which default is picked with which keys set);
+- error mapping.
+
+All of these use mocked SDK clients; no real API calls in tests.
+
+### KS2 — Interim snapshots in the storyboard
+
+**Engine.** Reveal verbs mark each step's snapshot interim, except the last:
+- `explain` (one child per beat);
+- `grow`;
+- list rows.
+
+The helpers are `commitStill(kind)` (`verbs/builder.ts`), `explain.ts` and `grow.ts`. A verb option keeps today's every-step-key behaviour.
+
+**Storyboard:**
+- Each key snapshot card has a collapsible **"Interim snapshots (N)"** section below it.
+- That section is indented with a left rule and labels such as `1.2a` and `1.2b` with each line.
+- Interim snapshots render at the same size as the key snapshot for now; slightly smaller is acceptable later. No thumbnail strip.
+- Collapsed by default. A global toggle expands all.
+
+**Review:**
+- Review stays per key snapshot.
+- Key-snapshot numbering counts key beats only; reviews saved under the old numbering show as "changed".
+- Interim snapshots can take a note too (optional), which is useful once the key snapshots are agreed.
+
+**Tests:**
+- snapshot kinds per beat in `verbs-explain.test.ts`;
+- grouping beats under key snapshots as a pure helper with a unit test.
+
+### KS3 — Storyboard spec and pattern catalogue
+
+**Pattern catalogue** (`packages/story-core/src/patterns/`, data plus compile functions). Each entry has:
+- `name`, `purpose`, `useWhen`, `avoidWhen`;
+- parameters with defaults;
+- a compile function onto the existing verbs;
+- a tiny example.
+
+The guide's catalogue section is **generated from this registry**, so the prompt and the engine can't drift apart.
+
+First patterns, taken from the [examples](#examples):
+
+| Pattern | What it does |
+|---|---|
+| `intro` | One element centred: icon, icon-label or text, at `hero` size |
+| `title-and-columns` | The main element moves to the top and stays; items appear in named columns, without lines |
+| `grid-catalogue` | Items in a grid or row, one by one |
+| `hub-and-spoke` | Main element in the centre with children around it, with lines (today's `explain around`) |
+| `regroup-circle` | Labels fade, icons regroup in a circle, a hub enters the centre |
+| `boxes-side-by-side` | Titled boxes; children are added one by one; a box shrinks or moves to make room |
+| `text-to-containers` | Text boxes become titled containers |
+| `rail-detail` | Focus on one element: it moves to the left rail without its label, and lines are added on the right |
+| `zoom-into` | Zoom into one element; the others leave |
+
+**Spec format.** Readable text that the AI drafts and the user can edit. Parser, formatter and checker go in `packages/story-core/src/storyboard-spec.ts`. Sketch:
+
+```
+# AI Media Library
+Style: informal · Length: 45 s
+
+## Scene 1 — Library overview
+### Key snapshot: intro
+- pattern: intro · AI Media Library (layers) · icon-label · hero
+- say: Meet the AI Media Library.
+### Key snapshot: capabilities
+- pattern: title-and-columns · main: AI Media Library
+- columns: left: Face detection, Search | right: Analysis, Data extraction
+- look: icon-label below · large
+- reveal: one by one
+- say:
+  - It spots faces in photos and videos.
+  - … (one line per interim step)
+```
+
+**Shared vocabulary for the looks:**
+
+| Kind | Values |
+|---|---|
+| Looks | `icon` (plain or with a filled shape), `icon-label` (label below or to the left), `text` (title or body), `box` (a title and children of those looks) |
+| Sizes | `hero`, `large`, `normal`, `small` |
+| Places | `centre`, `top`, `left rail`, `right` |
+
+**Pipeline:**
+- `compileStoryboardSpec(spec) → StoryScript` is deterministic.
+  - A pattern or parameter that isn't supported yet is a check issue, never a silent drop.
+  - Code derives the interim snapshots from the reveal mode.
+- `generateStoryboardSpec` (brief → spec) uses the same generate → check → retry loop as `verbs/generate-outline.ts`, with a new guide, `docs/product-modules/story/storyboard-spec-guide.md`.
+- In the lab, "2 · Outline" becomes "2 · Storyboard spec": an editor with live issues and a direct compile. "Polish with AI" (the script agent) is optional.
+- v1 outlines convert to specs, so old runs still open.
+
+### KS4 — Engine capabilities (one increment per example)
+
+Each increment includes:
+- the engine change and its tests;
+- a lab script in `apps/story/scripts/`;
+- the pattern it unlocks.
+
+| # | Capability | Engine work |
+|---|---|---|
+| 4a | Stable layout regions: named columns and grid membership; size tokens; size and position kept once shown; balanced, centred placement; make room by move/resize rather than camera zoom-out (a per-pattern choice) | `explain.ts` (`sides` splits by order today), `arrange.ts`, `free-space.ts`, camera |
+| 4b | Look changes: labels fade on many elements at once while icons stay; regroup into a circle; a hub enters the centre | `decompose` (one composite today, needs many), `reshape` `cycle`, a hub entrance |
+| 4c | Boxes: a titled box gains children one by one; it shrinks and moves to make room for a sibling box; text boxes transform into titled containers | `group`, `reshape area` (only shrinkable groups today), a new text → container transform |
+| 4d | Focus → detail: zoom in while the others leave; then a big icon without its label in the left rail, with lines added on the right | combine `focus as:'rail'` or `decompose into:'rail'` with `explain layout:'right' connect:false` |
+| 4e | Text revealed word by word | new, and last (may be postponed) |
+
+**Acceptance.** [Examples](#examples) 1–4, each as a spec plus an approved storyboard:
+1. media library → face-detection detail;
+2. question → capabilities → circle;
+3. two boxes growing;
+4. text boxes → containers.
+
+### KS5 — Revision loop
+
+**Input to the model:**
+- the current spec;
+- `changeRequests(review)` (`apps/story/src/components/lab/review.ts`: scene, key snapshot, line, note);
+- the run's general feedback.
+
+**Output and checks:**
+- The model returns a revised spec.
+- Code checks that scenes without requests are unchanged and that approved key snapshots keep their pattern and parameters. If a check fails, it retries with the issue.
+
+**Lab:**
+- a "Revise with notes (N)" button;
+- each revision is logged as a new attempt (`trigger: 'revision'`);
+- changed key snapshots return to "needs review", and approved ones stay approved.
+
+### KS6 — Test batch and tuning
+
+- Run the four example briefs plus 5–10 new ones on every provider that has a key, with notes.
+- Analyse the runs and tune the pattern rules, defaults and guide. Fix guide wording that only one model gets right: the goal is behaviour that holds across models.
+- Commit a small replay set (brief plus expected checks) so guide edits can't silently regress. "Rerun on…" makes it cheap to replay the set on each model.
+
+**Model advice (deliverable of KS6).** A short report, `docs/product-modules/story/model-comparison.md`, that recommends which model to use for each agent task, balancing quality, cost and speed. It is built from the run logs, not from vendor claims. Per model:
+
+| Measure | Where it comes from |
+|---|---|
+| Valid first try (%) | Attempts in the run files |
+| Fallbacks and retries | Attempts in the run files |
+| Approved key snapshots without notes (%) | Storyboard reviews |
+| Revision success: did one round fix the note? | KS5 attempts |
+| Seconds per draft | Attempt duration |
+| Cost per draft | Token usage × the price table in `models/catalog.ts` |
+
+The report gives a recommendation per task (brief → spec, revision, script polish), because a small, cheap model may be enough for one task and not another. Expected shape, to be confirmed by the numbers:
+- the top tier of each vendor for the spec and revisions, where layout judgement matters;
+- a fast, cheap tier for checks or bulk replays;
+- Ollama for free offline iteration on guide wording.
+
+Model ids and prices change often, so the report records the date and the model versions tested, and the price table is updated at test time rather than written from memory.
+
+### KS7 — Roadmap entries (no code now)
+
+- **Alternatives instead of typing:**
+  - the model proposes 2–3 patterns or parameter sets for one key snapshot;
+  - code renders each one, which is cheap because compiling is deterministic;
+  - the user picks one, and the pick is logged as feedback.
+- **Multi-scene Describe:** a Plan step turns the brief into a scene list with a description for each. The user edits the list; each scene is then drafted and revised on its own.
+- **Element-level comments:**
+  - click an element in a snapshot;
+  - the note carries its `elementId`;
+  - the left panel becomes a comments list;
+  - the comments feed KS5.
+- **Promote an interim snapshot to key** by flipping `kind`.
+- **Motion during speech:** a transition that overlaps its hold (see the answer above).
+- **Catalogue as a tool:**
+  - Start with the whole catalogue in one cached prompt; that scales to a few dozen patterns.
+  - When the patterns or their examples outgrow it, move to a `get_pattern(name)` tool or retrieval. This is mechanical, because the prompt is already generated from the registry.
+- **Motion review per scene.** Today only stills are reviewed.
+
+## Critical files
+
+- **Engine:**
+  - `packages/story-core/src/verbs/`: `explain.ts`, `grow.ts`, `reshape.ts`, `focus.ts`, `decompose.ts`, `arrange.ts`, `free-space.ts`, `builder.ts`, `from-outline.ts` (reused by the v1 conversion), `generate-outline.ts` (loop pattern);
+  - new: `storyboard-spec.ts`, `patterns/`, `verbs/generate-storyboard-spec.ts`;
+  - `timeline.ts`, only for the later speech overlap;
+  - `src/index.ts`.
+- **Lab:**
+  - `apps/story/src/components/lab/`: `ScriptLab.tsx`, `Storyboard.tsx`, `StoryboardSection.tsx`, `StoryboardFrame.tsx`, `review.ts`, `test-runs.ts`, `GeneratePanel.tsx`;
+  - `apps/story/src/lib/server/models/` (new): `ollama.ts` (moved), `anthropic.ts`, `openai.ts`, `google.ts`, `catalog.ts`;
+  - `apps/story/.env.example`;
+  - `apps/story/src/app/api/`: `outline-agent`, `story-agent`, and a new `revise-agent`.
+- **Docs:**
+  - the plan doc and `storyboard-spec-guide.md` (both new);
+  - `authoring-experience.md`, `motion-verbs.md`, `roadmap.md`;
+  - the AGENTS.md Feature map.
+
+## Verification (every step)
+
+- `pnpm check` passes. Story-core has tests for each engine change and no Node or DOM APIs.
+- Each pattern and capability has a lab script, checked in the browser pane with screenshots.
+- For the AI steps: live drafts on each provider that has a key, for the four example briefs, saved as a test set.
+
+## Notes
+
+- **API keys, added one at a time.** Put each key in `apps/story/.env.local` and restart the story app; the provider then shows up in the lab's model picker.
+  - **Claude:** a Claude Code subscription does not include API usage. The API needs a Claude Console account, billed separately. Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`.
+  - **OpenAI:** `OPENAI_API_KEY` from the OpenAI platform (API billing is separate from a ChatGPT subscription).
+  - **Google:** `GEMINI_API_KEY` from Google AI Studio.
+  - With no key at all, the lab uses Ollama.
+- **Pacing:**
+  - Each phase ends with a short trial by the user before the next one starts.
+  - The plan doc's status table is updated in each step's commit.
+
+## Examples
+
+The acceptance cases for KS3–KS4, taken from the author's briefs (broad audience, informal style).
+
+1. **AI Media Library, two scenes (about 45 s).**
+   - Scene 1:
+     - The icon-label "AI Media Library" appears in the centre, larger than the later items.
+     - It moves to the top middle and keeps its size for the rest of the scene.
+     - Large icons with the label below appear one by one in two named columns: left Face detection and Search, right Analysis and Data extraction.
+     - Items keep their size once shown. No lines.
+   - Scene 2:
+     - Zoom into Face detection until it is centred, while the others leave.
+     - Its icon moves to the left, grows and drops its label.
+     - Three text lines are added on the right, one by one.
+2. **Question → capabilities → circle (30–60 s).**
+   - A big question appears word by word in one or two lines, then moves to the top.
+   - Five icon-labels appear one by one in columns or a grid.
+   - The labels fade, the icons regroup in a circle, and a "Media library" hub appears in the centre.
+3. **Two boxes growing.**
+   - Start: a snapshot title and a first box with only its title.
+   - The first box gains its children one by one, then shrinks to make room.
+   - A second box appears beside it and gains its children one by one.
+   - Elements appear inside each box, showing its structure.
+   - Zoom into one box; everything else leaves.
+4. **Text boxes → containers.**
+   - Start: a snapshot title and two big text boxes in the middle (for example Frontend and Backend).
+   - The boxes grow into two columns, and their text becomes each box's title at the top.
+   - The first box's children appear one by one, then the second box's.

@@ -27,3 +27,42 @@ body {
   transform-origin: top left;
   overflow: hidden;
 }
+
+/* Storyboard: each still is as large as the player's stage, one under another. */
+.storyboard-still .stage-frame {
+  margin: 0;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none;
+  }
+  .storyboard-print {
+    max-width: none;
+    padding: 0;
+  }
+  .storyboard-section {
+    padding: 0;
+  }
+  .storyboard-frames {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .storyboard-frame {
+    break-inside: avoid;
+  }
+  .storyboard-still .stage-frame {
+    width: 100%;
+  }
+  .storyboard-still {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

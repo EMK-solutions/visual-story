@@ -11,6 +11,7 @@ A framework-free TypeScript package (no React, no DOM, no Node APIs). Consumers:
 | `types.ts` | Project, Story, Element, Snapshot, Scene, Beat, Speech, Transition, Camera | `docs/product-modules/story/model.md` |
 | `load.ts`, `validate.ts` | `loadProject` / `parseProject` — migrate schema 1, Zod schema + reference checks (`validateProject`) | `story/vocabulary-and-theme.md` |
 | `outline.ts`, `speech.ts` | `storylineOutline`, step-mode stops; estimated speech timing | `story/storyline-playback.md` |
+| `authoring-outline.ts` | The author's plain-text outline (authoring step 2): `parseOutline`, `formatOutline`, `outlineToPrompt`, `outlineBeatCounts`. `verbs/generate-outline.ts` drafts one from a brief (`generateOutline`); `verbs/from-outline.ts` builds its baseline script (`outlineToScript`). Not the same as `storylineOutline` | `story/authoring-experience.md` |
 | `kinds.ts` | `KIND_REGISTRY`: per content kind base size, card / stroke flags, may hold children, title and icon | `story/element-library.md` |
 | `nesting.ts` | Nested elements: `parentOrder`, relative ↔ world boxes, `resolveWorldStates`, `blendNested` (used by the timeline) | `story/element-library.md` |
 | `lint.ts` | `offFrameConnectors`: design-rule check that no still draws a line to an end outside the camera window | `docs/product-summary/competitive-analysis.md` §8 |

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { ScriptError, compileScript, storylineOutline, type Project } from '@visual-flow/story-core';
 
 export type Compiled =
-  | { ok: true; project: Project; key: string; summary: string }
+  | { ok: true; project: Project; script: unknown; key: string; summary: string }
   | { ok: false; issues: string[] };
 
 /** Compile the editor's text on every change. `key` changes with the text, so playback restarts. */
@@ -24,6 +24,7 @@ export function useCompiled(text: string): Compiled {
       return {
         ok: true,
         project,
+        script: value,
         key: hash(text),
         summary: `${outline.scenes.length} scenes · ${beats} beats · ${outline.durationSeconds.toFixed(1)} s`,
       };
