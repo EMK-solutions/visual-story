@@ -1,10 +1,13 @@
 import { expect } from 'vitest';
-import type { ElementState } from '../types';
+import { resolveWorldStates } from '../nesting';
+import type { ElementState, Project, Snapshot, SpeechSegment, Transition } from '../types';
 import type { Box } from '../verbs/arrange';
 import { startStory, type StoryDraft } from '../verbs/builder';
 import { expandCards, type ScriptElement } from '../verbs/cards';
 import { itemSpec, type ItemSpec } from '../verbs/place-size';
 import type { PlaceForm } from '../verbs/place-types';
+import { compileScript, type VerbStep } from '../verbs/script';
+import type { StartStep } from '../verbs/start';
 
 /** One icon-label card per id, labelled with the id. */
 export function cards(ids: readonly string[]): ScriptElement[] {
@@ -45,3 +48,33 @@ export function insideArea(boxes: Readonly<Record<string, Box>>, area: Box): voi
 
 export const midX = (box: ElementState | undefined): number => (box ? box.x + box.width / 2 : Number.NaN);
 export const midY = (box: ElementState | undefined): number => (box ? box.y + box.height / 2 : Number.NaN);
+
+export interface Compiled {
+  project: Project;
+  snapshots: Snapshot[];
+  /** The move into each snapshot but the first. */
+  transitions: Transition[];
+  segments: SpeechSegment[];
+  /** World boxes of one snapshot: -1 is the last. */
+  world: (index: number) => Record<string, ElementState>;
+  /** Ids that show in one snapshot. */
+  visible: (index: number) => string[];
+}
+
+/** One scene of steps, compiled. Without `start`, the first step opens the story. */
+export function compile(elements: readonly ScriptElement[], steps: readonly VerbStep[], start?: StartStep): Compiled {
+  const project = compileScript({ id: 'test', elements, ...(start ? { start } : {}), scenes: [{ title: 'Scene', steps }] });
+  const { snapshots, transitions } = project.story;
+  const world = (index: number) => resolveWorldStates(project.story.elements, snapshots.at(index)!.states);
+  return {
+    project,
+    snapshots,
+    transitions,
+    segments: project.speech.segments,
+    world,
+    visible: (index) => Object.entries(world(index)).filter(([, box]) => box.opacity > 0.01).map(([id]) => id),
+  };
+}
+
+/** The four numbers of a box. */
+export const boxOf = (state: ElementState | undefined) => state && { x: state.x, y: state.y, width: state.width, height: state.height };

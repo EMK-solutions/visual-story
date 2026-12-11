@@ -216,7 +216,7 @@ Every step: `pnpm check` green. Regression guard for steps that touch `builder.t
 - Docs: none. Acceptance: regression guard identical.
 - Commit: `feat(story): place geometry, title and body regions (KL1.1)`. Parallel: no.
 
-### [ ] KL1.2 The verb: one beat, others, opening
+### [x] KL1.2 The verb: one beat, others, opening
 
 - Files: new `place-plan.ts` (`planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan`, with final boxes, kept, new, units, leaving, staying, links, moved ids) and `place.ts` (`place(draft: StoryDraft, step: PlaceStep): StoryDraft`). This step does `reveal: 'together'` and steps with at most one unit, with the settle still, timing, exits, `keep`, `dim`, carrying states forward and links for `ring` and `sidebar`. More units one by one: throw `not supported yet` (KL1.3 removes it). `as` and `inside` throw the same until KL1.4 and KL1.5.
   - `builder.ts` `withLinks`: a line's opacity is the lower of its ends when under 1. `explain.ts`: export `addLinks`.

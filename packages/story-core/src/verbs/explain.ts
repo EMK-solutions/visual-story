@@ -305,7 +305,8 @@ function largest(sizes: Record<string, Size>): Size {
   return block ? { width: block.width, height: block.height } : { width: 0, height: 0 };
 }
 
-function addLinks(draft: StoryDraft, mainId: string, children: readonly string[], route?: ConnectorRoute): StoryDraft {
+/** The draft with a line from the main element to each child that has none yet. */
+export function addLinks(draft: StoryDraft, mainId: string, children: readonly string[], route?: ConnectorRoute): StoryDraft {
   const known = new Set(draft.elements.map((element) => element.id));
   const links: Element[] = children
     .filter((child) => !known.has(linkId(mainId, child)))

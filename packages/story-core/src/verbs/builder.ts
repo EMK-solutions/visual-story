@@ -354,7 +354,9 @@ function withLinks(
     if (!from || !to || from.opacity <= VISIBLE || to.opacity <= VISIBLE) continue;
     // Design rule: a still never shows a line that leads off screen.
     if (inWindow(from, camera) !== inWindow(to, camera)) continue;
-    next[element.id] = LINK_DRAWN;
+    // A line is as dim as its dimmer end.
+    const opacity = Math.min(from.opacity, to.opacity);
+    next[element.id] = opacity < 1 ? { ...LINK_DRAWN, opacity } : LINK_DRAWN;
   }
   return next;
 }

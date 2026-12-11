@@ -39,8 +39,14 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
   return {
     size: { width: natural.width * unit, height: natural.height * unit },
     min: smallestScale(shown, draft.elements, natural, unit),
-    name: elementTitle(draft.elements, element) || id,
+    name: nameOf(draft, id),
   };
+}
+
+/** How messages name an element: its title, or its id when it has none (an icon's title is its reference). */
+export function nameOf(draft: StoryDraft, id: string): string {
+  const title = elementTitle(draft.elements, requireElement(draft, id));
+  return title && !title.includes(':') ? title : id;
 }
 
 /** The element itself, or the part of it that the form shows. */
