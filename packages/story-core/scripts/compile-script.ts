@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import {
   ScriptError,
   compileScript,
+  crowdedSnapshots,
   offFrameConnectors,
   outlineShapeIssues,
   parseOutline,
@@ -56,7 +57,7 @@ function main(): number {
     const seconds = resolveTimeline(project).durationSeconds;
     const kept = shape ? ', matches the outline' : '';
     process.stdout.write(`OK: ${outline.scenes.length} scenes, ${beats} beats, ${outline.stops.length} stops, ${seconds.toFixed(1)} s${kept}\n`);
-    const warnings = offFrameConnectors(project);
+    const warnings = [...offFrameConnectors(project), ...crowdedSnapshots(project)];
     if (warnings.length > 0) process.stdout.write(`WARNING (design rules):\n${list(warnings)}\n`);
     return 0;
   } catch (error) {

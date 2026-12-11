@@ -329,6 +329,18 @@ export function elementTitle(elements: readonly Element[], element: Element): st
   return title ? kindTitle(title.content) : '';
 }
 
+/**
+ * How messages name an element: its title, else (a card's icon, say) the name of
+ * what it is part of, else its id. An icon's own title is its reference, not a name.
+ */
+export function displayName(elements: readonly Element[], id: string): string {
+  const element = elements.find((item) => item.id === id);
+  if (!element) return id;
+  const title = elementTitle(elements, element);
+  if (title && !title.includes(':')) return title;
+  return element.parentId != null ? displayName(elements, element.parentId) : id;
+}
+
 function cardOf(elements: readonly Element[], element: Element): Element | undefined {
   const parent = element.parentId ? elements.find((item) => item.id === element.parentId) : undefined;
   return parent?.content.kind === 'card' ? parent : undefined;

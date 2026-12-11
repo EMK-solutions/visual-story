@@ -187,4 +187,5 @@ export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIco
 export type { ContentKind, ContentOf, KindSpec } from './kinds';
 export { blendNested, childrenOf, isAttached, nestingDepths, parentOrder, resolveWorldStates, toRelative, toWorld } from './nesting';
 export type { NestedMove } from './nesting';
-export { offFrameConnectors } from './lint';
+export { crowdedSnapshots, offFrameConnectors, pictureIssues } from './lint';
+export type { PictureIssue } from './lint';

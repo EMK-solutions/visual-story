@@ -1,3 +1,4 @@
+import { describeIssue, pictureIssues } from '../lint';
 import { resolveWorldStates } from '../nesting';
 import type { ElementState, TimingWindow } from '../types';
 import { commitStill, fullStates, requireElement, type StoryDraft } from './builder';
@@ -191,7 +192,7 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
   const context: MotionContext = { camera: plan.camera, boxOf: (id) => placed[id] };
   const shown = Object.fromEntries(Object.entries(plan.boxes).filter(([id]) => !still.waiting.has(id)));
   const gone = still.isLeaving ? exitStates(plan.leaving, before, resolveExit(step, { to: 'place', style: 'fade' }), context) : {};
-  return commitStill({ ...draft, held: heldIn(draft, plan, still.waiting) }, {
+  const next = commitStill({ ...draft, held: heldIn(draft, plan, still.waiting) }, {
     title: still.title,
     line: still.line,
     ...(still.hold != null ? { hold: still.hold } : {}),
@@ -202,6 +203,23 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
     timing: still.timing,
     move: { seconds: still.seconds, ease: step.ease ?? 'settle', path: 'straight' },
   });
+  assertReadablePicture(next, plan);
+  return next;
+}
+
+/**
+ * Refuses a still in which two elements overlap or a listed one is cut off. An
+ * element that only stays may reach out of the view: a zoom leaves neighbours so.
+ */
+function assertReadablePicture(draft: StoryDraft, plan: PicturePlan): void {
+  const still = draft.snapshots.at(-1);
+  if (!still) return;
+  const isStaying = (id: string): boolean => plan.staying[id] !== undefined;
+  const concerned = new Set([...Object.keys(plan.boxes), ...Object.keys(plan.staying)]);
+  const issue = pictureIssues(draft.elements, still, draft.frame, concerned).find(({ kind, ids }) => kind === 'overlap' || !ids.every(isStaying));
+  if (!issue) return;
+  const advice = issue.ids.every(isStaying) ? ' and both stay on screen; list one of them in the picture, or let the others leave' : '';
+  throw new Error(`"place": ${describeIssue(draft.elements, issue)}${advice}`);
 }
 
 /** What is held back in a still: what the draft holds, with the picture's children held only until their beat. */

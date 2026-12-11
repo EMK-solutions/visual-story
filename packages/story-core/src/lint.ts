@@ -1,6 +1,8 @@
 import { cameraOrFrame } from './camera';
-import { resolveWorldStates } from './nesting';
-import type { Camera, ElementState, Project } from './types';
+import { isStrokeContent } from './kinds';
+import { isAttached, resolveWorldStates } from './nesting';
+import type { Camera, Element, ElementState, Frame, Project, Snapshot } from './types';
+import { displayName } from './verbs/children';
 
 /** An end counts as on screen when its centre is inside the camera window. */
 function centreInside(box: ElementState, camera: Camera): boolean {
@@ -36,4 +38,99 @@ export function offFrameConnectors(project: Project): string[] {
     }
   }
   return issues;
+}
+
+/** What is wrong with a still as a picture: two elements on top of each other, or one that sticks out of the view. */
+export interface PictureIssue {
+  kind: 'overlap' | 'cut-off';
+  ids: string[];
+  /** 0 to 1: how much of the smaller box is covered, or of the box lies outside the view. */
+  share: number;
+}
+
+/** Sharing up to this much of a box is not an issue. */
+const TOLERATED_SHARE = 0.05;
+const VISIBLE = 0.01;
+/** Kinds made to lie behind others. */
+const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape']);
+
+/**
+ * Elements of a still that overlap or are cut off by the view, judged by their boxes.
+ * Lines and backdrops are fine anywhere, and so are an element and its own parts,
+ * and one that covers the whole view (the camera zoomed into it).
+ * `only`: report an issue only when it involves one of these ids.
+ */
+export function pictureIssues(
+  elements: readonly Element[],
+  still: Pick<Snapshot, 'states' | 'camera'>,
+  frame: Frame,
+  only?: ReadonlySet<string>,
+): PictureIssue[] {
+  const camera = cameraOrFrame(frame, still.camera);
+  const placed = placedBoxes(elements, still.states, camera);
+  const ancestors = new Map(placed.map(({ id }) => [id, ancestorsOf(elements, id)]));
+  const isRelated = (a: string, b: string): boolean => Boolean(ancestors.get(a)?.has(b) || ancestors.get(b)?.has(a));
+  const overlaps = placed.flatMap((first, index) =>
+    placed.slice(index + 1).flatMap((second): PictureIssue[] => {
+      const share = sharedArea(first.box, second.box, camera) / Math.min(areaOf(first.box), areaOf(second.box));
+      return share > TOLERATED_SHARE && !isRelated(first.id, second.id) ? [{ kind: 'overlap', ids: [first.id, second.id], share }] : [];
+    }),
+  );
+  const cut = placed.flatMap(({ id, box }): PictureIssue[] => {
+    const share = 1 - sharedArea(box, box, camera) / areaOf(box);
+    return share > TOLERATED_SHARE ? [{ kind: 'cut-off', ids: [id], share }] : [];
+  });
+  return [...overlaps, ...cut].filter((issue) => !only || issue.ids.some((id) => only.has(id)));
+}
+
+/** An issue in words, with the elements' names. */
+export function describeIssue(elements: readonly Element[], issue: PictureIssue): string {
+  const names = issue.ids.map((id) => `"${displayName(elements, id)}"`);
+  const share = `${Math.round(issue.share * 100)}%`;
+  return issue.kind === 'overlap' ? `${names.join(' and ')} overlap by ${share}` : `${names[0] ?? ''} is ${share} outside the view`;
+}
+
+/**
+ * Warnings for a whole project: the issues of its key snapshots. A box with less
+ * than half of it in view is a neighbour left behind by a zoom or a travel, so it
+ * does not count as cut off.
+ */
+export function crowdedSnapshots(project: Project): string[] {
+  const { elements, snapshots } = project.story;
+  return snapshots
+    .filter((snapshot) => snapshot.kind !== 'interim')
+    .flatMap((snapshot) =>
+      pictureIssues(elements, snapshot, project.frame)
+        .filter((issue) => issue.kind === 'overlap' || issue.share <= 0.5)
+        .map((issue) => `snapshot "${snapshot.id}" (${snapshot.title}): ${describeIssue(elements, issue)}`),
+    );
+}
+
+/** World boxes of what stands on its own in the view: top-level elements and parts out of their composite. */
+function placedBoxes(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, camera: Camera): Array<{ id: string; box: ElementState }> {
+  const world = resolveWorldStates(elements, states);
+  return elements.flatMap((element) => {
+    const box = world[element.id];
+    const isFree = !isAttached(element, states[element.id]);
+    if (!box || !isFree || isStrokeContent(element.content) || BACKDROPS.has(element.content.kind)) return [];
+    const inView = sharedArea(box, box, camera);
+    const coversView = inView >= areaOf(camera) * (1 - 1e-6);
+    return box.opacity > VISIBLE && inView > 0 && !coversView ? [{ id: element.id, box }] : [];
+  });
+}
+
+function ancestorsOf(elements: readonly Element[], id: string): ReadonlySet<string> {
+  const parent = elements.find((element) => element.id === id)?.parentId;
+  return parent == null ? new Set() : new Set([parent, ...ancestorsOf(elements, parent)]);
+}
+
+type Rect = Pick<ElementState, 'x' | 'y' | 'width' | 'height'>;
+
+const areaOf = (box: Rect): number => box.width * box.height;
+
+/** The area two boxes share inside the view. */
+function sharedArea(a: Rect, b: Rect, view: Rect): number {
+  const across = Math.min(a.x + a.width, b.x + b.width, view.x + view.width) - Math.max(a.x, b.x, view.x);
+  const down = Math.min(a.y + a.height, b.y + b.height, view.y + view.height) - Math.max(a.y, b.y, view.y);
+  return across > 0 && down > 0 ? across * down : 0;
 }

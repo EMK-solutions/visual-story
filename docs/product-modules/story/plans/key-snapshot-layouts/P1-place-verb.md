@@ -191,7 +191,7 @@ export function crowdedSnapshots(project: Project): string[]
 
 - Works on world boxes of top-level and detached elements with opacity over 0.01 that overlap the camera window. Overlap = shared area inside the window over **5%** of the smaller box. Cut-off = over **5%** of a box outside the window.
 - Exempt: strokes; `plate`, `lane` and `shape` (backdrops); an element and its own ancestor or descendant; a box that covers the whole window (zoomed into). `crowdedSnapshots` also skips cut-off for boxes less than half inside: neighbours left behind by a zoom or travel.
-- `place` runs `pictureIssues` on the stills it made, except the fade still, with `only` = the listed elements on screen, and throws. So it is in every generate → check loop through `compileScript`. Other verbs are **not** checked; `compile-script` prints `crowdedSnapshots` as warnings, exit code 0. No committed script, fixture or spec can start failing.
+- `place` runs `pictureIssues` on the stills it made, except the fade still, with `only` = the listed elements on screen and those that stay (`keep`, `dim`; lead, after KL1.3), and throws. A staying element that only reaches out of the view is fine: a zoom leaves neighbours so. So it is in every generate → check loop through `compileScript`. Other verbs are **not** checked; `compile-script` prints `crowdedSnapshots` as warnings, exit code 0. No committed script, fixture or spec can start failing.
 
 ## Steps
 
@@ -278,7 +278,7 @@ Every step: `pnpm check` green. Regression guard for steps that touch `builder.t
 - Docs: none yet. Acceptance: `boxes.test.ts` unchanged and green; regression guard identical.
 - Commit: `feat(story): place lays out and fills containers (KL1.5)`. Parallel: no.
 
-### [ ] KL1.6 Overlap and cut-off lint
+### [x] KL1.6 Overlap and cut-off lint
 
 - Files: `lint.ts` as designed; `place.ts` calls it and throws, for example `"place": "Sales" and "Manager" overlap by 34%`; `index.ts` exports; `scripts/compile-script.ts` adds `crowdedSnapshots` to its warnings.
 - Tests: `__tests__/picture-lint.test.ts`:
@@ -286,7 +286,7 @@ Every step: `pnpm check` green. Regression guard for steps that touch `builder.t
   - exempt: child and parent, connector, plate, lane, shape, opacity 0, a box that covers the window, elements outside the view.
   - a detached part over another card fails. `only` hides a pair of two unlisted elements.
   - `crowdedSnapshots`: a hand-made project with the c02 overlap gives one message naming both; interims are skipped; a neighbour cut by a zoom is skipped.
-  - `place` with `others: keep` and two old elements that already overlap each other compiles.
+  - `place` with `others: keep` or `dim` and two old elements that already overlap each other is refused, naming both. A picture that does not fit because of elements that stay names them.
   - all committed scripts and specs still compile.
 - Docs: none yet. Acceptance: run `compile-script` on every file in `apps/story/scripts/`: all exit 0. List the warnings in the commit body; do not fix those scripts.
 - Commit: `feat(story): overlap and cut-off lint for placed pictures (KL1.6)`. Parallel: no.

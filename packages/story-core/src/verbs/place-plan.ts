@@ -3,13 +3,14 @@ import { resolveWorldStates } from '../nesting';
 import type { Camera, ElementState } from '../types';
 import type { Box } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
+import { displayName } from './children';
 import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, overlaps } from './free-space';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, placeTitle, regionAreas } from './place-regions';
-import { itemSpec, nameOf, type ItemSpec } from './place-size';
+import { itemSpec, type ItemSpec } from './place-size';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
 
 /** Opacity of the elements a picture keeps in the background. */
@@ -195,8 +196,9 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   const { title, body } = picture;
   const unit = camera.width / draft.frame.designWidth;
   const areas = regionAreas(camera, title !== undefined);
-  const titleBoxes = title ? placeTitle(title, areaBeside(draft, areas.title, camera, staying), titleSpecs(draft, title, forms, unit), unit) : {};
-  const placed = body ? placeBody(body, areaBeside(draft, areas.body, camera, staying), bodySpecs(draft, body, forms, unit), unit) : { boxes: {}, links: [] };
+  const beside = <Placed>(area: Box, lay: (room: Box) => Placed): Placed => placeBeside(draft, area, camera, staying, lay);
+  const titleBoxes = title ? beside(areas.title, (room) => placeTitle(title, room, titleSpecs(draft, title, forms, unit), unit)) : {};
+  const placed = body ? beside(areas.body, (room) => placeBody(body, room, bodySpecs(draft, body, forms, unit), unit)) : { boxes: {}, links: [] };
   const shown = (id: string): string => forms[id]?.shown ?? id;
   return {
     boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes }).map(([id, box]) => [shown(id), box])),
@@ -204,11 +206,43 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   };
 }
 
-function areaBeside(draft: StoryDraft, area: Box, camera: Camera, staying: Readonly<Record<string, ElementState>>): Box {
-  const free = freeArea(area, Object.values(staying), camera.height * BAND_GAP);
-  if (free) return free;
-  const [inTheWay = ''] = Object.keys(staying).filter((id) => overlaps(staying[id] as ElementState, area));
-  throw new Error(`"place": no room beside "${nameOf(draft, inTheWay)}"; list it in the picture, or let the others leave`);
+/**
+ * Lays a region out in the room left beside the elements that stay. When it would
+ * fit without them, the refusal names them: they are the cause, not the items.
+ */
+function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, staying: Readonly<Record<string, ElementState>>, lay: (room: Box) => Placed): Placed {
+  const inTheWay = Object.keys(staying).filter((id) => overlaps(staying[id] as ElementState, area));
+  if (inTheWay.length === 0) return lay(area);
+  const isOne = inTheWay.length === 1;
+  const names = listNames(draft, inTheWay);
+  const advice = `list ${isOne ? 'it' : 'them'} in the picture, or let the others leave`;
+  const room = freeArea(area, Object.values(staying), camera.height * BAND_GAP);
+  if (!room) throw new Error(`"place": no room beside ${names}; ${advice}`);
+  try {
+    return lay(room);
+  } catch (error) {
+    if (!fits(() => lay(area))) throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`${reason}. ${names} ${isOne ? 'stays' : 'stay'} on screen and ${isOne ? 'leaves' : 'leave'} too little room: ${advice}`);
+  }
+}
+
+function fits(lay: () => unknown): boolean {
+  try {
+    lay();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const MAX_NAMES = 3;
+
+/** `"A", "B" and "C"`, or the first few and how many more. */
+function listNames(draft: StoryDraft, ids: readonly string[]): string {
+  const names = ids.slice(0, MAX_NAMES).map((id) => `"${displayName(draft.elements, id)}"`);
+  const last = ids.length > MAX_NAMES ? `${ids.length - MAX_NAMES} more` : names.pop();
+  return names.length > 0 ? `${names.join(', ')} and ${last}` : `${last}`;
 }
 
 function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number): Record<string, ItemSpec> {

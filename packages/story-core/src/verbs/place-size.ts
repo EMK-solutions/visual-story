@@ -4,7 +4,7 @@ import type { Element } from '../types';
 import type { Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
 import { roomSize } from './boxes';
-import { STATEMENT_FONT, compositeLayout, elementTitle, naturalSize, roomElements, textWidth } from './children';
+import { STATEMENT_FONT, compositeLayout, displayName, naturalSize, roomElements, textWidth } from './children';
 import { shownId } from './place-forms';
 import type { PlaceForm } from './place-types';
 
@@ -41,14 +41,8 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
   return {
     size: { width: natural.width * unit, height: natural.height * unit },
     min: smallestScale(shown, roomElements(draft, shown), natural, unit),
-    name: nameOf(draft, id),
+    name: displayName(draft.elements, id),
   };
-}
-
-/** How messages name an element: its title, or its id when it has none (an icon's title is its reference). */
-export function nameOf(draft: StoryDraft, id: string): string {
-  const title = elementTitle(draft.elements, requireElement(draft, id));
-  return title && !title.includes(':') ? title : id;
 }
 
 /** The element itself, or the part of it that the form shows. */
