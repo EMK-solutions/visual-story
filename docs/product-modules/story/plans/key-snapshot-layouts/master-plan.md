@@ -134,7 +134,7 @@ Steps:
 
 ### KL1: Engine: `place` verb (picture → motion)
 
-- Status: in review
+- Status: done
 - Phase file: `P1-place-verb.md`
 - Delivery: branch `feat/story-ks-layouts-p1`, PR "feat(story): place verb, regions and derived motion (KL1)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -153,7 +153,7 @@ Steps:
 
 ### KL2: Spec v2: title region and universal layouts
 
-- Status: todo
+- Status: in progress
 - Phase file: `P2-spec-v2.md`
 - Delivery: branch `feat/story-ks-layouts-p2`, PR "feat(story): spec v2 with title region and atomic layouts (KL2)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -267,3 +267,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-11 · KL1.1–KL1.7 committed (994e4c4 … 2e6d5ae); review round 1: 2 blocking, 6 nits, 2 plan questions (decided by the lead); fixing
 - 2026-12-11 · KL1 review findings fixed (4ec9f09); KL2 phase file written, deviations 1–11 accepted (auto-accept); `headers` moved from KL5 to KL4
 - 2026-12-12 · KL1 review round 2: 1 blocking finding from a fix, fixed by the lead with the reviewer's tested change; all 20 committed scripts and specs compile as on `dev`
+- 2026-12-12 · KL1 done: PR #27 merged (9a0b8d7); KL2 in progress on `feat/story-ks-layouts-p2`
