@@ -95,7 +95,7 @@ This goes on the roadmap (KS7).
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `Done` (4a–4e built; examples 1–4 approved; 4e's typed question waits for review) |
-| **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
+| **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `InProgress` (built; waits for a trial) |
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
 
@@ -333,6 +333,12 @@ Each increment includes:
 - a "Revise with notes (N)" button;
 - each revision is logged as a new attempt (`trigger: 'revision'`);
 - changed key snapshots return to "needs review", and approved ones stay approved.
+
+**Built (KS5):**
+- `reviseStoryboardSpec` (`verbs/revise-spec.ts`): the model gets the spec guide, the current spec as JSON (the shape it answers in), the notes named by key snapshot (`1.2`, `1.2b` for an interim step, with the line spoken), the run's general feedback, and what to keep: the approved key snapshots and the scenes without notes. A reply is accepted only when it compiles, every scene without a note is unchanged, and every approved key snapshot is unchanged (found by its name in its scene, so it may move when a key snapshot is added before it); otherwise the issues go back to the model, naming the fields that changed, up to 3 attempts. A field that only restates its pattern's default (an intro written out as `size: hero`) is not a change. Notes that name a key snapshot the spec does not have are refused before any call.
+- First trial (local `qwen3.5:9b`, example 1, 1.1 and 2.1 approved): "size normal instead of large" on 1.2 was revised in 1 attempt and kept both approvals. "Show all four together" failed after 3 attempts: the model set `reveal: together` but kept 4 say lines. KS6 measures this per model.
+- `POST /api/revise-agent` (`devOnly`, the run's model).
+- Lab: *Revise with notes (N)* in *2 · Storyboard spec* (`revision.ts`, `use-spec-revision.ts`). N counts the notes sent back on key and interim snapshots. On success the revised spec replaces the old one and its storyboard shows. Approvals of unchanged key snapshots carry over (at their new number); changed ones, and every note, return to "not reviewed". A failed revision leaves the spec as it was. Each revision is logged on the run as an attempt with `trigger: 'revision'`, the spec it revised, its notes and approvals.
 
 ### KS6 — Test batch and tuning
 

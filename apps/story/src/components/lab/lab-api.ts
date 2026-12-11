@@ -1,3 +1,4 @@
+import type { KeySnapshotRef, RevisionNote } from '@visual-flow/story-core';
 /** Browser calls to the lab's dev-only routes. Each throws with the route's `error` text. */
 
 export type ProviderId = 'anthropic' | 'openai' | 'google' | 'ollama';
@@ -115,6 +116,26 @@ export async function draftSpec(brief: string, model: ModelChoice | null): Promi
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(model ? { brief, model } : { brief }),
+  });
+  const result = await json<Omit<DraftOutlineResponse, 'outline'> & { spec: string | null }>(response);
+  const { spec, ...rest } = result;
+  return { ...rest, outline: spec };
+}
+
+/** What a revision sends: the spec text, its notes and approved key snapshots, and the run's feedback. */
+export interface ReviseSpecRequest {
+  spec: string;
+  notes: RevisionNote[];
+  approved: KeySnapshotRef[];
+  feedback?: string;
+}
+
+/** Spec + review notes → revised spec, in the outline's response shape (the spec text in `outline`). */
+export async function reviseSpec(request: ReviseSpecRequest, model: ModelChoice | null): Promise<DraftOutlineResponse> {
+  const response = await fetch('/api/revise-agent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(model ? { ...request, model } : request),
   });
   const result = await json<Omit<DraftOutlineResponse, 'outline'> & { spec: string | null }>(response);
   const { spec, ...rest } = result;

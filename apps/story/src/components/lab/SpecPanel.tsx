@@ -22,13 +22,15 @@ interface SpecPanelProps {
   onSpecChange: (text: string) => void;
   /** Show the compiled storyboard (and log it on the active run). */
   onCompile: (script: StoryScript) => void;
+  /** *Revise with notes*: the storyboard's notes go to the model, which revises the spec (KS5). */
+  revise?: { notes: number; busy: boolean; status: string | null; onRevise: () => void };
 }
 
 /**
  * Authoring step 2: the storyboard spec, edited as text. It compiles in code as
  * it is typed: issues show at once, named by key snapshot (`1.2`).
  */
-export function SpecPanel({ spec, onSpecChange, onCompile }: SpecPanelProps) {
+export function SpecPanel({ spec, onSpecChange, onCompile, revise }: SpecPanelProps) {
   const check = useMemo(() => checkSpecText(spec), [spec]);
   return (
     <>
@@ -72,6 +74,20 @@ export function SpecPanel({ spec, onSpecChange, onCompile }: SpecPanelProps) {
         </button>
         {check.ok === true ? <span className="text-xs text-emerald-800">Compiles · {check.summary}</span> : null}
       </div>
+      {revise ? (
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            disabled={check.ok !== true || revise.notes === 0 || revise.busy}
+            onClick={revise.onRevise}
+            title="Send the storyboard's notes to the model. Approved key snapshots and scenes without notes stay as they are."
+            className="self-start rounded-md bg-amber-600 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+          >
+            {revise.busy ? 'Revising…' : `Revise with notes (${revise.notes})`}
+          </button>
+          {revise.status ? <p className="text-xs text-slate-600">{revise.status}</p> : null}
+        </div>
+      ) : null}
     </>
   );
 }
