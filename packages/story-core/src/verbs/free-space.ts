@@ -1,5 +1,5 @@
 import { isStrokeContent } from '../kinds';
-import type { Camera, ElementState } from '../types';
+import type { ElementState } from '../types';
 import { bounds, type Box } from './arrange';
 import { requireElement, type Still, type StoryDraft } from './builder';
 import { stageIn } from './common';
@@ -21,15 +21,20 @@ export interface FreeStage {
 const PREFERENCE: readonly Side[] = ['below', 'right', 'above', 'left'];
 const TIE = 0.75;
 /** Space kept between existing content and the band, as a share of the view height. */
-const BAND_GAP = 0.05;
+export const BAND_GAP = 0.05;
 
 export function freeStage(draft: StoryDraft, still: Still, exclude: readonly string[]): FreeStage {
   const full = stageIn(still.camera);
   const occupied = bounds(othersInView(draft, still, exclude));
   if (!occupied) return { stage: full, side: null };
-  const bands = bandsAround(full, occupied, still.camera.height * BAND_GAP);
+  return largestBand(full, occupied, still.camera.height * BAND_GAP) ?? { stage: full, side: null };
+}
+
+/** The largest band of `stage` beside `taken`, `gap` away from it, and its side. Null when nothing is left. */
+export function largestBand(stage: Box, taken: Box, gap: number): { stage: Box; side: Side } | null {
+  const bands = bandsAround(stage, taken, gap);
   const largest = Math.max(...PREFERENCE.map((side) => area(bands[side])));
-  if (largest <= 0) return { stage: full, side: null };
+  if (largest <= 0) return null;
   const side = PREFERENCE.find((item) => area(bands[item]) >= largest * TIE) ?? 'below';
   return { stage: bands[side], side };
 }
@@ -77,6 +82,6 @@ function area(box: Box): number {
   return box.width > 0 && box.height > 0 ? box.width * box.height : 0;
 }
 
-function overlaps(box: Box, camera: Camera): boolean {
+export function overlaps(box: Box, camera: Box): boolean {
   return box.x < camera.x + camera.width && box.x + box.width > camera.x && box.y < camera.y + camera.height && box.y + box.height > camera.y;
 }

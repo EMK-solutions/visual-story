@@ -125,7 +125,7 @@ function regroupTiming(faded: string[], drop: string[], kept: string[], hub: str
 }
 
 /** The shape and its hub, shrunk together (around the hub's centre) until they fit `stage`. */
-function fitShape(
+export function fitShape(
   ids: readonly string[],
   shape: Arrangement,
   stage: Box,

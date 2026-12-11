@@ -130,6 +130,8 @@ export type { CompositeLayout } from './verbs/children';
 export { cardElements, expandCards } from './verbs/cards';
 export { listElements, STATUS_LOOK } from './verbs/cards';
 export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';
+export { regionAreas } from './verbs/place-regions';
+export type { GridCell, OthersRule, PlaceBody, PlaceForm, PlaceLayout, PlacePicture, PlaceReveal, PlaceStep, PlaceTitle, TitleLayout } from './verbs/place-types';
 export { count } from './verbs/count';
 export type { CountStep } from './verbs/count';
 export { connect } from './verbs/connect';

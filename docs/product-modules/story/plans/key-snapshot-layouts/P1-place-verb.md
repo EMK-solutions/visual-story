@@ -197,7 +197,7 @@ export function crowdedSnapshots(project: Project): string[]
 
 Every step: `pnpm check` green. Regression guard for steps that touch `builder.ts`, `free-space.ts`, `children.ts`, `boxes.ts`, `regroup.ts` or `explain.ts`: compile every `apps/story/scripts/*.script.json` and every spec in `fixtures/specs.ts` before and after the change with a throwaway script; the project JSON must be identical.
 
-### [ ] KL1.1 Types and region geometry
+### [x] KL1.1 Types and region geometry
 
 - Files: new `place-types.ts`, `place-size.ts`, `place-layouts.ts`, `place-regions.ts` as designed, without forms (`itemSpec` supports `whole`, `icon`, `title`; rooms come in KL1.5). `children.ts`: `textWidth(text: string, height: number): number`, used by `statementSize`. `free-space.ts`: extract `largestBand(stage: Box, taken: Box, gap: number): { stage: Box; side: Side } | null`, used by `freeStage` and `freeArea`. `regroup.ts`: export `fitShape`. `index.ts`: export the types and `regionAreas`. No verb yet.
 - Tests: `__tests__/place-layouts.test.ts` with a helper `__tests__/place-helpers.ts` (`cards(ids)` → icon-label script elements, `specsOf`, `noOverlap`, `insideArea`). Cases:
