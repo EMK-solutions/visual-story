@@ -122,7 +122,7 @@ Spec header, `## scene` and `### Key snapshot: <name>` stay as today. Fields go 
 - Acceptance: the counts above; every brief id appears once in its md file with Tests/Expect/Today/Checks; one Note per item; a grep for `pattern|snapshot|spec|reveal|via |layout` (case-insensitive) in the brief texts finds nothing; each item has a brief that asks for a position or size.
 - Commit: `test(story): plain-language briefs for KL2-KL5 (KL0.3)`. Parallel: no (needs KL0.2).
 
-### [ ] KL0.4 Baseline run on today's spec
+### [x] KL0.4 Baseline run on today's spec
 - Setup (Haiku): from `C:\EMK-Dev\VisualStory-ks-layouts`: `pnpm install`; confirm `apps/story/.env.local` exists (else copy it from `C:\EMK-Dev\VisualStory\apps\story\.env.local`); start the worktree's story app on its own port so it never hits the main checkout's server: `pnpm --filter @visual-flow/story exec next dev -p 3011 --webpack` (Bash `run_in_background`); wait until `curl -s http://localhost:3011/api/test-runs` returns `{"sets":…}`. Runs land in the worktree's `apps/story/test-runs/<set>/` (the store uses the server's cwd); after the first draft check that folder exists.
 - Drafts (paths after `--cases` and notes paths resolve against `apps/story`, because `pnpm --filter` runs the script there):
   - `pnpm --filter @visual-flow/story run-briefs draft all --cases scripts/briefs/kl2.json --set kl2-baseline --provider openai --model gpt-6-luna --host http://localhost:3011`, then the same for `kl3`, `kl4`, `kl5`;

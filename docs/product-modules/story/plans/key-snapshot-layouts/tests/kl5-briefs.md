@@ -188,11 +188,11 @@ Briefs: [`apps/story/scripts/briefs/kl5.json`](../../../../../../apps/story/scri
 ## Cycle
 
 ### kl5-16-cycle-feedback — Customer feedback loop
-- **Tests:** cycle with 5 items, last back to first.
-- **Expect (v2):** 1 scene; 1 key snapshot; `layout: cycle`, 5 items in order starting at the top, arrows between neighbours and from the last to the first, one by one; 5 say lines.
+- **Tests:** cycle with 4 items, last back to first.
+- **Expect (v2):** 1 scene; 1 key snapshot; `layout: cycle`, 4 items in order starting at the top, arrows between neighbours and from the last to the first, one by one; 4 say lines (+1 for a closing line).
 - **Today:** `grid-catalogue` or `hub-and-spoke`; Placement fails, type `vocabulary` (no cycle).
 - **Checks:**
-  - five steps on a circle;
+  - four steps on a circle, none added;
   - arrows between neighbours;
   - closing arrow from Tell customers back to Listen;
   - starting at the top;

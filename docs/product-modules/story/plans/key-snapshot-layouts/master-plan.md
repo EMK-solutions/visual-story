@@ -119,7 +119,7 @@ apps/story/test-runs/kl<n>-*/           run files (lab Test runs panel)
 
 ### KL0: Vocabulary decision and baseline
 
-- Status: in progress
+- Status: in review
 - Phase file: `P0-vocabulary.md` (written when the phase starts)
 - Delivery: branch `feat/story-ks-layouts`, plan worktree, PR "docs(story): key-snapshot layout vocabulary and baseline (KL0)" into `dev`, one commit per step
 - Detail: needed · Review: verify-only · Implementer: opus (KL0.1–0.2), sonnet/haiku (KL0.3–0.5)
@@ -164,6 +164,7 @@ Steps:
 - KL2.3 Compiler (`verbs/from-spec.ts`) emits `place` steps; the checker gets plain messages per field
 - KL2.4 Catalogue text with brief words; guide rewrite (`storyboard-spec-guide.md`: layouts, title, widths, "cannot express")
 - KL2.5 Revision loop: notes on title, columns, widths and cells (`revise-spec.ts`, guide section)
+- Baseline findings to fix on the way ([report](./tests/baseline-report.md#findings-that-new-layouts-alone-dont-fix)): the opening rule, repeated labels, commas in labels, checker messages, revision rules, stored attempt issues
 - KL2.6 Run `kl2` briefs + KS6 regression on OpenAI; `tests/kl2-report.md`; fix step if needed; user trial in `/lab`
 
 ### KL3: Transitions as atoms (`via`)
@@ -251,3 +252,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-11 · KL0 in progress (phase-planner)
 - 2026-12-11 · KL0 phase file written; blocked on 5 deviations (user approval)
 - 2026-12-11 · KL0 deviations 1–5 approved by the user (sides and cycle layouts, 4 zoom briefs, KS6 baseline, fuller v2 grammar, KS6 report line); KL0 in progress
+- 2026-12-11 · KL0.1–KL0.5 done (98c9580, a6c420b, 6068618, e508a6e, baseline commit); baseline: 67 of 70 drafts valid, 9 with overlapping or cut-off elements; in review (verify-only)
