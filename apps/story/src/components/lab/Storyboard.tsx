@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
-import { storylineOutline, type Project } from '@visual-flow/story-core';
-import { frameKey, frameStatus, sectionHashes, withFrame, type FrameReview, type StoryReview } from './review';
+import { useMemo, useState } from 'react';
+import { keySnapshotGroups, storylineOutline, type Project } from '@visual-flow/story-core';
+import { frameKey, frameStatus, sectionHashes, withFrame, type FrameRef, type FrameReview, type StoryReview } from './review';
 import { StoryboardSection } from './StoryboardSection';
 
 interface StoryboardProps {
@@ -15,8 +15,9 @@ interface StoryboardProps {
 }
 
 /**
- * Authoring step 3: the key frames of each section as stills, with the line
- * under each, and an approval or change request per key frame. No motion.
+ * Authoring step 3: the key snapshots of each section as stills, with the line
+ * over each and an approval or change request per key snapshot. The interim
+ * snapshots leading to a key snapshot fold under it. No motion.
  */
 export function Storyboard({ project, script, review, onReview }: StoryboardProps) {
   const outline = useMemo(() => storylineOutline(project), [project]);
@@ -27,25 +28,36 @@ export function Storyboard({ project, script, review, onReview }: StoryboardProp
     let approved = 0;
     let changes = 0;
     outline.scenes.forEach((scene, index) => {
-      scene.beats
-        .filter((beat) => beat.kind === 'key')
-        .forEach((_, frameIndex) => {
+      keySnapshotGroups(scene).forEach((_, frameIndex) => {
           total += 1;
           const status = frameStatus(review.frames[frameKey(scene.title, frameIndex + 1)], hashes[index]);
           if (status === 'approved') approved += 1;
           if (status === 'changes') changes += 1;
-        });
+      });
     });
     return { total, approved, changes };
   }, [outline, review, hashes]);
-  const apply = (changes: { key: { section: string; frame: number }; entry: FrameReview | null }[]) =>
-    onReview?.(changes.reduce((next, change) => withFrame(next, change.key.section, change.key.frame, change.entry), review));
+  const [showInterim, setShowInterim] = useState(false);
+  const interimCount = useMemo(
+    () => outline.scenes.reduce((sum, scene) => sum + scene.beats.filter((beat) => beat.kind === 'interim').length, 0),
+    [outline],
+  );
+  const apply = (changes: { key: FrameRef; entry: FrameReview | null }[]) =>
+    onReview?.(changes.reduce((next, change) => withFrame(next, change.key, change.entry), review));
 
   return (
     <div data-testid="storyboard" className="storyboard flex flex-col gap-6">
-      <p className="storyboard-summary text-sm text-slate-600">
-        {counts.approved} of {counts.total} key frames approved{counts.changes > 0 ? ` · ${counts.changes} need changes` : ''}
-      </p>
+      <div className="storyboard-summary flex flex-wrap items-center gap-3 text-sm text-slate-600">
+        <p>
+          {counts.approved} of {counts.total} key snapshots approved{counts.changes > 0 ? ` · ${counts.changes} need changes` : ''}
+        </p>
+        {interimCount > 0 ? (
+          <label className="no-print ml-auto flex items-center gap-1 text-xs">
+            <input type="checkbox" checked={showInterim} onChange={(event) => setShowInterim(event.target.checked)} />
+            Expand all interim snapshots ({interimCount})
+          </label>
+        ) : null}
+      </div>
       {outline.scenes.map((scene, index) => (
         <StoryboardSection
           key={scene.sceneId}
@@ -55,6 +67,7 @@ export function Storyboard({ project, script, review, onReview }: StoryboardProp
           lines={lines}
           hash={hashes[index]}
           review={review}
+          showInterim={showInterim}
           {...(onReview ? { onReview: apply } : {})}
         />
       ))}

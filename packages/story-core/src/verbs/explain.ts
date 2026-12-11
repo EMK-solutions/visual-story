@@ -5,6 +5,7 @@ import {
   assertOrigin,
   canShrink,
   entryBoxes,
+  revealKind,
   fitCamera,
   groupSizes,
   resolveEnter,
@@ -12,6 +13,7 @@ import {
   staggerWindows,
   stillTitle,
   type EnterFields,
+  type RevealKeys,
 } from './common';
 import type { Camera, ConnectorRoute, Element, ElementState, TimingWindow, TransitionEase } from '../types';
 
@@ -40,6 +42,8 @@ export interface ExplainStep extends EnterFields {
   /** With `together`: one line for one beat where the children appear one after another. */
   line?: string;
   together?: boolean;
+  /** One child per beat: which beats are key snapshots. Omitted means `last`. */
+  keys?: RevealKeys;
   /** Draw a line from the main item to each child. Omitted means true. */
   connect?: boolean;
   /** How the lines run: `elbow` (horizontal and vertical segments, like an org chart) or `straight` (default). */
@@ -114,6 +118,7 @@ export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
       park: entryBoxes([id], states, enter, { camera: current.camera, boxOf: originBox(current.states, step.main, main) }),
       timing: windows,
       move,
+      kind: revealKind(step.keys, index, step.children.length),
     });
   });
   return next;

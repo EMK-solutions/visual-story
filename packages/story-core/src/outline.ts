@@ -86,6 +86,33 @@ export function storylineOutline(project: Project): StorylineOutline {
   };
 }
 
+/** A key beat and the interim beats that lead up to it, as the storyboard shows them. */
+export interface KeySnapshotGroup {
+  key: OutlineBeat;
+  /** Interim beats before the key beat, in order; interim beats after a scene's last key beat join that last group. */
+  interim: OutlineBeat[];
+}
+
+/**
+ * Groups a scene's beats by key snapshot: each key beat with the interim beats
+ * that animate towards it. A scene with no key beat gives no groups.
+ */
+export function keySnapshotGroups(scene: OutlineScene): KeySnapshotGroup[] {
+  const groups: KeySnapshotGroup[] = [];
+  let pending: OutlineBeat[] = [];
+  for (const beat of scene.beats) {
+    if (beat.kind === 'key') {
+      groups.push({ key: beat, interim: pending });
+      pending = [];
+    } else {
+      pending.push(beat);
+    }
+  }
+  const last = groups.at(-1);
+  if (last && pending.length > 0) groups[groups.length - 1] = { ...last, interim: [...last.interim, ...pending] };
+  return groups;
+}
+
 /** Small step inside a hold, so a paused jump lands on the still rather than the move before it. */
 const INSIDE_HOLD = 0.05;
 

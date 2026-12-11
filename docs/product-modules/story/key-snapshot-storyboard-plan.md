@@ -92,7 +92,7 @@ This goes on the roadmap (KS7).
 |---|---|---|---|
 | **KS0** | Commit the M3 work (outline drafting, baseline/fallback, test runs, per-snapshot review) and open its PR; add this plan and link it from the roadmap | `pnpm check` green, PR open | `Done` (#12) |
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
-| **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `ToDo` |
+| **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `ToDo` |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `ToDo` |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
@@ -172,6 +172,12 @@ The helpers are `commitStill(kind)` (`verbs/builder.ts`), `explain.ts` and `grow
 - Review stays per key snapshot.
 - Key-snapshot numbering counts key beats only; reviews saved under the old numbering show as "changed".
 - Interim snapshots can take a note too (optional), which is useful once the key snapshots are agreed.
+
+**Built (KS2):**
+- `explain` (one child per beat), `grow` and list rows take `keys: 'last' | 'each'`. Omitted means `last`: the steps before the end state are interim snapshots. `each` keeps every step a key snapshot.
+- `keySnapshotGroups(scene)` (`outline.ts`) groups each key beat with the interim beats leading to it; trailing interim beats join the scene's last key beat.
+- Storyboard: `InterimSnapshots.tsx` under each key snapshot (`1.2a`, `1.2b`), collapsed by default, with "Expand all interim snapshots (N)". A note on an interim snapshot is stored as `{section, frame, step}` (key `Section#2.1`) with verdict `changes`, so it joins `changeRequests`.
+- The section hash gained a numbering prefix, so reviews saved before KS2 show as "changed since review" instead of pointing at another snapshot.
 
 **Tests:**
 - snapshot kinds per beat in `verbs-explain.test.ts`;

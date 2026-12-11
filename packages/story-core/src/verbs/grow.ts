@@ -2,7 +2,7 @@ import type { Arrangement, Size } from './arrange';
 import { arrangeInside } from './arrange';
 import { resolveWorldStates } from '../nesting';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
-import { assertDistinct, assertOrigin, canShrink, entryBoxes, fitCamera, groupSizes, resolveEnter, stageIn, stillTitle, type Area, type EnterFields } from './common';
+import { assertDistinct, assertOrigin, canShrink, entryBoxes, fitCamera, groupSizes, resolveEnter, revealKind, stageIn, stillTitle, type Area, type EnterFields, type RevealKeys } from './common';
 import type { TransitionEase } from '../types';
 import { anchorToSide, freeStage, type FreeStage } from './free-space';
 
@@ -22,6 +22,8 @@ export interface GrowStep extends EnterFields {
   size?: Size;
   /** An element on screen the members emerge from. Shorthand for `enterFrom`. */
   from?: string;
+  /** Which beats are key snapshots. Omitted means `last`: only the full group is key. */
+  keys?: RevealKeys;
   seconds?: number;
   ease?: TransitionEase;
 }
@@ -62,6 +64,7 @@ export function grow(draft: StoryDraft, step: GrowStep): StoryDraft {
       camera,
       park: entryBoxes([id], states, enter, { camera, boxOf: (origin) => current.states[origin] }),
       move: { seconds: step.seconds ?? 1, ease: step.ease ?? 'settle', path: 'straight' },
+      kind: revealKind(step.keys, index, step.group.length),
     });
   });
   return next;
@@ -91,6 +94,7 @@ function revealRows(draft: StoryDraft, step: GrowStep): StoryDraft {
         states: current.states,
         camera: current.camera,
         move: { seconds: step.seconds ?? 0.8, ease: step.ease ?? 'settle', path: 'straight' },
+        kind: revealKind(step.keys, index, step.group.length),
       },
     );
   });

@@ -105,3 +105,26 @@ describe('explain', () => {
     expect(() => explain(opened(), { main: 'main', children: ['a', 'b'], layout: 'right', lines: ['a'] })).toThrow(/one line per child/);
   });
 });
+
+describe('explain reveal keys', () => {
+  const kinds = (draft: StoryDraft) => draft.snapshots.map((snapshot) => snapshot.kind ?? 'key');
+
+  it('makes only the end state a key snapshot; the steps before it are interim', () => {
+    expect(kinds(run({ layout: 'below', children: ['a', 'b', 'c'] }))).toEqual(['key', 'interim', 'interim', 'key']);
+  });
+
+  it('keeps every step a key snapshot with keys: each', () => {
+    expect(kinds(run({ layout: 'below', children: ['a', 'b', 'c'], keys: 'each' }))).toEqual(['key', 'key', 'key', 'key']);
+  });
+
+  it('keeps a single child, or children together, as one key snapshot', () => {
+    expect(kinds(run({ layout: 'below', children: ['a'] }))).toEqual(['key', 'key']);
+    expect(kinds(run({ layout: 'below', children: ['a', 'b'], together: true, lines: ['Both.'] }))).toEqual(['key', 'key']);
+  });
+
+  it('plays as before: one beat per line, and the story stays valid', () => {
+    const project = finishStory(run({ layout: 'below', children: ['a', 'b', 'c'] }));
+    const beats = Object.values(project.story.scenes).flatMap((scene) => scene.beats);
+    expect(beats).toHaveLength(4);
+  });
+});

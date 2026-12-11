@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextStop, previousStop, stopTime, storylineOutline } from '../outline';
+import { keySnapshotGroups, nextStop, previousStop, stopTime, storylineOutline, type OutlineBeat, type OutlineScene } from '../outline';
 import { estimateSpeechSeconds } from '../speech';
 import { projectDuration } from '../timeline';
 import { DEMO_FRAME, SCHEMA_VERSION, type ElementState, type Project } from '../types';
@@ -98,5 +98,42 @@ describe('storylineOutline', () => {
     expect(previousStop(outline, 9)?.beatId).toBe('b-detail');
     expect(previousStop(outline, 0)?.beatId).toBe('b-over');
     expect(nextStop(outline, 14)).toBeNull();
+  });
+});
+
+describe('keySnapshotGroups', () => {
+  const beat = (beatId: string, kind: 'key' | 'interim'): OutlineBeat => ({
+    beatId,
+    sceneId: 'sc',
+    snapshotId: beatId,
+    title: beatId,
+    kind,
+    startSeconds: 0,
+    durationSeconds: 1,
+    joined: false,
+    isStop: kind === 'key',
+  });
+  const scene = (...beats: OutlineBeat[]): OutlineScene => ({ sceneId: 'sc', title: 'S', startSeconds: 0, endSeconds: 1, beats });
+  const ids = (scene: OutlineScene) =>
+    keySnapshotGroups(scene).map((group) => [group.key.beatId, group.interim.map((item) => item.beatId)]);
+
+  it('puts interim beats under the key beat they lead to', () => {
+    expect(ids(scene(beat('k1', 'key'), beat('i1', 'interim'), beat('i2', 'interim'), beat('k2', 'key')))).toEqual([
+      ['k1', []],
+      ['k2', ['i1', 'i2']],
+    ]);
+  });
+
+  it('adds trailing interim beats to the last key beat', () => {
+    expect(ids(scene(beat('k1', 'key'), beat('i1', 'interim')))).toEqual([['k1', ['i1']]]);
+  });
+
+  it('gives no groups for a scene without a key beat', () => {
+    expect(ids(scene(beat('i1', 'interim')))).toEqual([]);
+  });
+
+  it('groups the storyline fixture by its key beats', () => {
+    const groups = storylineOutline(storyline()).scenes.map((item) => keySnapshotGroups(item).length);
+    expect(groups.every((count) => count >= 1)).toBe(true);
   });
 });
