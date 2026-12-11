@@ -162,6 +162,15 @@ export { MAX_BEATS_PER_SECTION, checkOutline, formatOutline, outlineBeatCounts, 
 export type { AuthoringOutline, OutlineHint, OutlineItem, OutlineParseResult, OutlineSection, ParseOutlineOptions } from './authoring-outline';
 export { Q4_PLATFORM_OUTLINE } from './fixtures/outlines';
 export { outlineToScript } from './verbs/from-outline';
+export { MEDIA_LIBRARY_SPEC, PLATFORM_SPEC } from './fixtures/specs';
+export { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, formatStoryboardSpec, parseStoryboardSpec, snapshotItems, specLabel } from './storyboard-spec';
+export type { SpecArrange, SpecItem, SpecKeySnapshot, SpecLook, SpecParseResult, SpecReveal, SpecScene, SpecSize, StoryboardSpec } from './storyboard-spec';
+export { PATTERNS, findPattern, patternCatalogueText } from './patterns/catalogue';
+export type { Pattern, PatternContext, PatternDefaults, PatternOutput } from './patterns/catalogue';
+export { compileStoryboardSpec, specBeatCounts } from './verbs/from-spec';
+export type { CompileSpecOptions, SpecCompileResult } from './verbs/from-spec';
+export { checkSpecDraft, generateStoryboardSpec, specDraftJsonSchema, specDraftSchema } from './verbs/generate-spec';
+export type { GenerateSpecOptions, GenerateSpecResult } from './verbs/generate-spec';
 export { checkOutlineDraft, generateOutline, outlineDraftJsonSchema, outlineDraftSchema } from './verbs/generate-outline';
 export type { GenerateOutlineOptions, GenerateOutlineResult } from './verbs/generate-outline';
 export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIcon, kindSpec, kindTitle } from './kinds';
