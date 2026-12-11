@@ -272,7 +272,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: the KL1 regression guard (all scripts and spec fixtures compile to identical JSON).
 - Commit: `feat(story): place size tokens, corner cells and card width (KL2.1)`. Parallel: no.
 
-### [ ] KL2.2 Spec text: types, items, fields, round trip
+### [x] KL2.2 Spec text: types, items, fields, round trip
 - Model: opus
 - Files: new `spec-items.ts` (`splitOutside(value, separator)`, `parseSpecItem`, `formatSpecItem`) and `spec-fields.ts`; `storyboard-spec.ts` as designed. In this step `pattern` stays a free string and `arrange` and `icon-label-left` stay, so the old compiler works. `index.ts`: new types, `layoutOf`, `bodyItems`.
 - Tests: `__tests__/spec-text.test.ts`: the example blocks of vocabulary §1, §8 and §9 parse to the expected objects (without later fields); round trip of each, and of a spec using every field; quotes; `10,000 visitors`; `1,2` splits; `"Faster, cheaper" (zap)`; a quoted label in `at`; sub-items with icons; uneven `rows`; `title: none`; camelCase and kebab keys; ` · ` inside a say line and inside quotes; issues with line numbers for a bad cell, a bad percentage, an unclosed quote or bracket, an unknown field, a later field (`via`).

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PATTERNS } from '../patterns/catalogue';
-import { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, formatStoryboardSpec, parseStoryboardSpec, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, formatStoryboardSpec, parseStoryboardSpec, type SpecItem, type SpecKeySnapshot, type SpecLook, type StoryboardSpec } from '../storyboard-spec';
 import { TONE_ROLES } from '../types';
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
@@ -14,6 +14,8 @@ import { stripFence, type ChatFn, type ChatMessage } from './generate';
 const MAX_SCENES = 3;
 const MAX_SNAPSHOTS_PER_SCENE = 6;
 const MAX_ITEMS = 8;
+/** Looks the patterns can't draw. */
+const NOT_IN_PATTERNS: readonly SpecLook[] = ['icon-label-left', 'box', 'container'];
 /** Characters the spec text uses as syntax, so labels must not hold them. */
 const SYNTAX_CHARS = /[(),|·#]/;
 
@@ -32,7 +34,7 @@ function draftSchema(optional: Optionality) {
     main: optional(item),
     items: z.array(item).max(MAX_ITEMS),
     columns: optional(z.array(z.array(item).max(MAX_ITEMS)).max(2)),
-    look: optional(z.enum(SPEC_LOOKS.filter((look) => look !== 'icon-label-left') as [string, ...string[]])),
+    look: optional(z.enum(SPEC_LOOKS.filter((look) => !NOT_IN_PATTERNS.includes(look)) as [string, ...string[]])),
     size: optional(z.enum(SPEC_SIZES as [string, ...string[]])),
     reveal: optional(z.enum(['together', 'one-by-one', 'typing'])),
     lines: optional(z.boolean()),

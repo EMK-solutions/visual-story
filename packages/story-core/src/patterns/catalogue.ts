@@ -462,7 +462,7 @@ export const PATTERNS: readonly Pattern[] = [
   textToContainers,
 ];
 
-export function findPattern(name: string): Pattern | undefined {
+export function findPattern(name: string | undefined): Pattern | undefined {
   return PATTERNS.find((pattern) => pattern.name === name);
 }
 

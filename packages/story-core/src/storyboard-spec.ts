@@ -1,9 +1,16 @@
-import { parseItem, parseLength, type OutlineItem } from './authoring-outline';
+import { parseLength } from './authoring-outline';
+import { SPEC_FIELDS, findField, laterField } from './spec-fields';
+import { separatorsIn } from './spec-items';
+import type { ToneRole } from './types';
+import type { GridCell, PlaceLayout, TitleLayout } from './verbs/place-types';
+
+export { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES } from './spec-fields';
+export { formatSpecItem } from './spec-items';
 
 /**
  * The storyboard spec: the author-facing description of a story's key
  * snapshots (authoring step 2, replacing the outline). The model decides content
- * and structure (scenes, key snapshots, the pattern of each, its elements, looks
+ * and structure (scenes, key snapshots, the layout of each, its elements, looks
  * and lines); `compileStoryboardSpec` decides geometry and motion.
  *
  * ```
@@ -11,61 +18,132 @@ import { parseItem, parseLength, type OutlineItem } from './authoring-outline';
  * Style: informal · Length: 45 s
  *
  * ## Library overview
- * ### Key snapshot: intro
- * - pattern: intro
- * - main: AI Media Library (layers)
- * - size: hero
- * - say: Meet the AI Media Library.
  * ### Key snapshot: capabilities
- * - pattern: title-and-columns
- * - main: AI Media Library
+ * - layout: columns
+ * - title: AI Media Library
  * - columns: Face detection (scan-face), Search (search) | Analysis (chart-bar), Data extraction (database)
- * - reveal: one by one
+ * - widths: 50%, 50%
+ * - others: leave · size: large · reveal: one by one
  * - say:
  *   - It spots faces in photos and videos.
- *   - …one line per item
+ *   - …one line per new item
  * ```
  *
- * A key snapshot whose items appear one by one has one `say` line per item:
+ * A key snapshot is the whole picture: a title region and a body laid out by
+ * `layout`. One whose items appear one by one has one `say` line per new item:
  * the steps before the last are interim snapshots, derived by code.
+ *
+ * The fields live in `spec-fields.ts`, the item syntax in `spec-items.ts`.
+ * Until spec v2 is switched on, `pattern` (from `PATTERNS`) stands in for `layout`.
  */
 
-export type SpecItem = OutlineItem;
+export interface SpecItem {
+  label: string;
+  /** `lucide:<name>`; a bare name in the text gets the prefix. */
+  icon?: string;
+  tone?: ToneRole;
+  /** What a `box` or `container` holds. One level deep. */
+  subItems?: SpecItem[];
+}
+
+/** An item's named cell in a grid. */
+export interface SpecCell {
+  label: string;
+  cell: GridCell;
+}
+
+/** How the body is laid out. */
+export type SpecLayout = PlaceLayout;
+/** Key snapshots that move the camera; they stand in for `via` until it arrives. */
+export type SpecPattern = 'zoom-into' | 'rail-detail';
+
 /**
  * How an item is drawn. `icon-label`: a card, icon left of the label (default).
  * `icon`: the icon in a coloured circle. `icon-top`: a big icon with the label
  * below, no card and no fill. `icon-top-circle`: the same with the icon in a
  * coloured circle. `icon-top-outline`: the same with a coloured ring round the
- * icon. `icon-bare`: the icon alone, no fill. `text`: the label as text.
+ * icon. `icon-bare`: the icon alone, no fill. `text`: the label as text. `box`:
+ * the label centred in a box. `container`: the label as the title of a box, with
+ * its sub-items below.
  */
-export type SpecLook = 'icon' | 'icon-label' | 'icon-label-left' | 'icon-top' | 'icon-top-circle' | 'icon-top-outline' | 'icon-bare' | 'text';
+export type SpecLook =
+  | 'icon'
+  | 'icon-label'
+  | 'icon-label-left'
+  | 'icon-top'
+  | 'icon-top-circle'
+  | 'icon-top-outline'
+  | 'icon-bare'
+  | 'text'
+  | 'box'
+  | 'container';
 export type SpecSize = 'hero' | 'large' | 'normal' | 'small';
-/** `typing`: an intro whose text is typed in, letter by letter, while its line is spoken. */
+/** `typing`: a centred text that is typed in, letter by letter, while its line is spoken. */
 export type SpecReveal = 'together' | 'one-by-one' | 'typing';
 export type SpecArrange = 'row' | 'column' | 'grid';
-
-export const SPEC_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-label-left', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare', 'text'];
-export const SPEC_SIZES: readonly SpecSize[] = ['hero', 'large', 'normal', 'small'];
-export const SPEC_ARRANGES: readonly SpecArrange[] = ['row', 'column', 'grid'];
+/** What happens to the elements on screen that a key snapshot does not list. */
+export type SpecOthers = 'leave' | 'keep';
 
 export interface SpecKeySnapshot {
   /** Short name of the key snapshot, for the author. */
   name?: string;
-  /** A pattern from the catalogue (`PATTERNS`). */
-  pattern: string;
+  /** Omitted: `layoutOf` picks it from the content. */
+  layout?: SpecLayout;
+  /** Instead of `layout`: a pattern from the catalogue (`PATTERNS`). */
+  pattern?: string;
+  /** The title region. Omitted: none. */
+  title?: SpecItem[];
+  /** How a title with two or more items is laid out. Omitted: `row`. */
+  titleLayout?: TitleLayout;
+  /** The rail of a sidebar, the hub of a ring. */
   main?: SpecItem;
+  mainLook?: SpecLook;
+  /** The body items in reveal order. Empty when `columns` or `rows` hold them. */
   items: SpecItem[];
-  /** For patterns that place items in columns; `items` is then empty. */
+  /** The items of each column. */
   columns?: SpecItem[][];
-  /** Look of the elements this snapshot introduces. */
+  /** The items of each grid row. */
+  rows?: SpecItem[][];
+  gridColumns?: number;
+  /** Percentages, one per column track (a row: per item). */
+  widths?: number[];
+  /** Percentages, one per row track (a column: per item). */
+  heights?: number[];
+  at?: SpecCell[];
+  /** Omitted: `leave`. */
+  others?: SpecOthers;
+  /** Look of the body items. */
   look?: SpecLook;
   size?: SpecSize;
   reveal?: SpecReveal;
-  /** Draw lines from the main element to the items; each pattern has its own default. */
+  /** Draw lines from the main element to the items; each layout has its own default. */
   lines?: boolean;
+  /** Read by the patterns only. */
   arrange?: SpecArrange;
-  /** One sentence per beat: one, or one per item when items appear one by one. */
+  /** One sentence per beat: one, or one per new item when items appear one by one. */
   say: string[];
+}
+
+/** From this many items on, a body without a `layout` is a grid instead of a row. */
+const GRID_FROM = 5;
+
+/**
+ * The layout of a key snapshot: the one it names, else the one its content asks
+ * for. Undefined when the content does not say: a `main` could be the rail of a
+ * sidebar or the hub of a ring, and a zoom pattern has no layout.
+ */
+export function layoutOf(snapshot: SpecKeySnapshot): SpecLayout | undefined {
+  if (snapshot.layout || snapshot.pattern) return snapshot.layout;
+  if (snapshot.columns) return 'columns';
+  if (snapshot.rows || snapshot.gridColumns || snapshot.at) return 'grid';
+  if (snapshot.main || snapshot.items.length === 0) return undefined;
+  if (snapshot.items.length === 1) return 'center';
+  return snapshot.items.length < GRID_FROM ? 'row' : 'grid';
+}
+
+/** The body items in reveal order, without `main`. */
+export function bodyItems(snapshot: SpecKeySnapshot): SpecItem[] {
+  return (snapshot.columns ?? snapshot.rows)?.flat() ?? snapshot.items;
 }
 
 export interface SpecScene {
@@ -131,7 +209,16 @@ function parseLine(draft: Draft, line: string, lineNo: number): void {
     draft.issues.push(`line ${lineNo}: expected a "- field: value" line`);
     return;
   }
-  for (const part of body.split(/\s+·\s+/)) parseField(draft, draft.snapshot, part, lineNo);
+  for (const part of fieldParts(body)) parseField(draft, draft.snapshot, part, lineNo);
+}
+
+/** The fields of one line, split at ` · ` outside quotes. A `say` field takes the rest of the line as it is. */
+function fieldParts(body: string): string[] {
+  const cuts = [...separatorsIn(body, '·'), body.length];
+  const starts = [0, ...cuts.slice(0, -1).map((cut) => cut + 1)];
+  const say = starts.findIndex((start) => /^\s*say\s*:/i.test(body.slice(start)));
+  const parts = starts.map((start, index) => body.slice(start, cuts[index]));
+  return say < 0 ? parts : [...parts.slice(0, say), body.slice(starts[say])];
 }
 
 function openSnapshot(draft: Draft, heading: string, lineNo: number): void {
@@ -140,7 +227,7 @@ function openSnapshot(draft: Draft, heading: string, lineNo: number): void {
     return;
   }
   const name = heading.replace(/^key snapshot\s*:?\s*/i, '').trim();
-  draft.snapshot = { pattern: '', items: [], say: [], ...(name ? { name } : {}) };
+  draft.snapshot = { items: [], say: [], ...(name ? { name } : {}) };
   draft.scene.snapshots.push(draft.snapshot);
   draft.inSay = false;
 }
@@ -163,77 +250,25 @@ function parseHeader(draft: Draft, line: string, lineNo: number): void {
 }
 
 function parseField(draft: Draft, snapshot: SpecKeySnapshot, part: string, lineNo: number): void {
-  const match = /^([a-z]+)\s*:\s*(.*)$/i.exec(part.trim());
-  const key = match?.[1]?.toLowerCase() ?? '';
+  const match = /^([a-z][a-z-]*)\s*:\s*(.*)$/i.exec(part.trim());
+  const name = match?.[1] ?? '';
   const value = (match?.[2] ?? '').trim();
-  const bad = (allowed: readonly string[]) => draft.issues.push(`line ${lineNo}: ${key} "${value}" is not one of ${allowed.join(', ')}`);
-  switch (key) {
-    case 'pattern':
-      snapshot.pattern = value.toLowerCase();
-      return;
-    case 'main':
-      snapshot.main = parseItem(value);
-      return;
-    case 'items':
-      snapshot.items.push(...splitItems(value).map(parseItem));
-      return;
-    case 'columns':
-      snapshot.columns = value.split('|').map((column) => splitItems(column).map(parseItem));
-      return;
-    case 'look': {
-      const look = SPEC_LOOKS.find((item) => item === value.toLowerCase().replace(/\s+/g, '-'));
-      if (look) snapshot.look = look;
-      else bad(SPEC_LOOKS);
-      return;
-    }
-    case 'size': {
-      const size = SPEC_SIZES.find((item) => item === value.toLowerCase());
-      if (size) snapshot.size = size;
-      else bad(SPEC_SIZES);
-      return;
-    }
-    case 'reveal': {
-      const reveal = value.toLowerCase().replace(/\s+/g, '-');
-      if (reveal === 'together' || reveal === 'one-by-one' || reveal === 'typing') snapshot.reveal = reveal;
-      else bad(['together', 'one by one']);
-      return;
-    }
-    case 'lines': {
-      const yes = /^(yes|true|on)$/i.test(value);
-      if (yes || /^(no|none|false|off)$/i.test(value)) snapshot.lines = yes;
-      else bad(['yes', 'no']);
-      return;
-    }
-    case 'arrange': {
-      const arrange = SPEC_ARRANGES.find((item) => item === value.toLowerCase());
-      if (arrange) snapshot.arrange = arrange;
-      else bad(SPEC_ARRANGES);
-      return;
-    }
-    case 'say':
-      draft.inSay = true;
-      if (value) snapshot.say.push(value);
-      return;
-    default:
-      draft.issues.push(`line ${lineNo}: unknown field "${key}"`);
+  if (name.toLowerCase() === 'say') {
+    draft.inSay = true;
+    if (value) snapshot.say.push(value);
+    return;
   }
-}
-
-/** Split on commas that are outside parentheses. */
-function splitItems(value: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let current = '';
-  for (const char of value) {
-    if (char === '(') depth += 1;
-    if (char === ')') depth = Math.max(0, depth - 1);
-    if (char === ',' && depth === 0) {
-      parts.push(current);
-      current = '';
-    } else current += char;
+  const field = findField(name);
+  if (!field) {
+    const later = laterField(name);
+    draft.issues.push(`line ${lineNo}: ${later ? `"${name}" arrives in ${later}` : `unknown field "${name || part.trim()}"`}`);
+    return;
   }
-  parts.push(current);
-  return parts.map((part) => part.trim()).filter((part) => part !== '');
+  const result = field.read(value);
+  if ('issue' in result) draft.issues.push(`line ${lineNo}: ${field.text} ${result.issue}`);
+  // Items on several lines add up; any other field counts as it was last given.
+  else if (field.key === 'items') snapshot.items.push(...(result.value as SpecItem[]));
+  else if (result.value !== undefined) Object.assign(snapshot, { [field.key]: result.value });
 }
 
 /** The spec as the text `parseStoryboardSpec` reads. `parseStoryboardSpec(formatStoryboardSpec(s))` gives back `s`. */
@@ -249,32 +284,19 @@ export function formatStoryboardSpec(spec: StoryboardSpec): string {
 }
 
 function formatSnapshot(snapshot: SpecKeySnapshot): string[] {
-  const options = [
-    ...(snapshot.look ? [`look: ${snapshot.look}`] : []),
-    ...(snapshot.size ? [`size: ${snapshot.size}`] : []),
-    ...(snapshot.reveal ? [`reveal: ${snapshot.reveal.replace(/-/g, ' ')}`] : []),
-    ...(snapshot.lines !== undefined ? [`lines: ${snapshot.lines ? 'yes' : 'no'}`] : []),
-    ...(snapshot.arrange ? [`arrange: ${snapshot.arrange}`] : []),
-  ];
+  const given = SPEC_FIELDS.filter(({ key }) => {
+    const value = snapshot[key];
+    return value !== undefined && !(Array.isArray(value) && value.length === 0);
+  });
+  const written = (ownLine: boolean): string[] =>
+    given.filter((field) => field.ownLine === ownLine).map((field) => `${field.text}: ${field.write(snapshot[field.key])}`);
+  const shared = written(false);
   return [
     `### Key snapshot${snapshot.name ? `: ${snapshot.name}` : ''}`,
-    `- pattern: ${snapshot.pattern}`,
-    ...(snapshot.main ? [`- main: ${formatItem(snapshot.main)}`] : []),
-    ...(snapshot.items.length > 0 ? [`- items: ${snapshot.items.map(formatItem).join(', ')}`] : []),
-    ...(snapshot.columns ? [`- columns: ${snapshot.columns.map((column) => column.map(formatItem).join(', ')).join(' | ')}`] : []),
-    ...(options.length > 0 ? [`- ${options.join(' · ')}`] : []),
+    ...written(true).map((line) => `- ${line}`),
+    ...(shared.length > 0 ? [`- ${shared.join(' · ')}`] : []),
     ...(snapshot.say.length === 1 ? [`- say: ${snapshot.say[0] ?? ''}`] : ['- say:', ...snapshot.say.map((line) => `  - ${line}`)]),
   ];
-}
-
-export function formatSpecItem(item: SpecItem): string {
-  return formatItem(item);
-}
-
-function formatItem(item: SpecItem): string {
-  const icon = item.icon?.startsWith('lucide:') ? item.icon.slice('lucide:'.length) : item.icon;
-  const extras = [icon, item.tone].filter(Boolean);
-  return extras.length > 0 ? `${item.label} (${extras.join(', ')})` : item.label;
 }
 
 /** Every item a key snapshot names: main, items and column items, in that order. */

@@ -171,8 +171,8 @@ export type { AuthoringOutline, OutlineHint, OutlineItem, OutlineParseResult, Ou
 export { Q4_PLATFORM_OUTLINE } from './fixtures/outlines';
 export { outlineToScript } from './verbs/from-outline';
 export { APP_BOXES_SPEC, APP_CONTAINERS_SPEC, MEDIA_LIBRARY_SPEC, MEDIA_QUESTION_SPEC, PLATFORM_SPEC } from './fixtures/specs';
-export { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, formatStoryboardSpec, parseStoryboardSpec, snapshotItems, specLabel } from './storyboard-spec';
-export type { SpecArrange, SpecItem, SpecKeySnapshot, SpecLook, SpecParseResult, SpecReveal, SpecScene, SpecSize, StoryboardSpec } from './storyboard-spec';
+export { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, snapshotItems, specLabel } from './storyboard-spec';
+export type { SpecArrange, SpecCell, SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecOthers, SpecParseResult, SpecPattern, SpecReveal, SpecScene, SpecSize, StoryboardSpec } from './storyboard-spec';
 export { PATTERNS, findPattern, patternCatalogueText } from './patterns/catalogue';
 export type { Pattern, PatternContext, PatternDefaults, PatternOutput } from './patterns/catalogue';
 export { compileStoryboardSpec, specBeatCounts } from './verbs/from-spec';

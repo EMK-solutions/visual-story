@@ -174,6 +174,7 @@ function buildElements(spec: StoryboardSpec, options: CompileSpecOptions, issues
     scene.snapshots.forEach((snapshot, snapshotIndex) => {
       const label = specLabel(sceneIndex, snapshotIndex);
       const look = snapshot.look ?? findPattern(snapshot.pattern)?.defaults.look ?? 'icon-label';
+      if (look === 'box' || look === 'container') issues.push(`${label}: look "${look}" does nothing in a pattern; use text-boxes or text-to-containers`);
       if (look === 'icon-label-left') issues.push(`${label}: look "icon-label-left" is not supported yet (it arrives with KS4); use icon-label`);
       for (const item of snapshotItems(snapshot)) {
         const key = item.label.toLowerCase();
