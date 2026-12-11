@@ -4,7 +4,7 @@ import type { Element } from '../types';
 import type { Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
 import { roomSize } from './boxes';
-import { STATEMENT_FONT, compositeLayout, displayName, naturalSize, roomElements, textWidth } from './children';
+import { STATEMENT_FONT, compositeLayout, displayName, naturalSize, partId, roomElements, textWidth } from './children';
 import { shownId } from './place-forms';
 import type { PlaceForm } from './place-types';
 
@@ -28,6 +28,10 @@ export interface ItemSpec {
   min: number;
   /** How messages name the item. */
   name: string;
+  /** Width of its icon at `size`, when it shows one. */
+  icon?: number;
+  /** A whole card whose label stands beside its icon, so cards like it compare by scale. */
+  isRowCard?: boolean;
 }
 
 /**
@@ -42,7 +46,17 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
     size: { width: natural.width * unit, height: natural.height * unit },
     min: smallestScale(shown, roomElements(draft, shown), natural, unit),
     name: displayName(draft.elements, id),
+    ...iconWidth(shown, draft.elements, unit),
+    ...(shown.content.kind === 'card' && shown.content.variant !== 'icon-top' ? { isRowCard: true } : {}),
   };
+}
+
+/** Width of the icon the element is or shows, at its natural size. */
+function iconWidth(element: Element, elements: readonly Element[], unit: number): Pick<ItemSpec, 'icon'> {
+  if (element.content.kind === 'icon') return { icon: naturalSize(element, elements).width * unit };
+  const part = partId(elements, element, 'icon');
+  const box = part ? compositeLayout(element, elements).boxes[part] : undefined;
+  return box ? { icon: box.width * unit } : {};
 }
 
 /** The element itself, or the part of it that the form shows. */

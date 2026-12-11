@@ -360,15 +360,14 @@ describe('size', () => {
     expect(main({})).toBeCloseTo(250);
   });
 
-  it('starts the hub and the items of a ring at the same scale, at most 1.25', () => {
-    const specs = specsOf(cards(['hub', ...names(3)]), 'icon');
-    const ring = (size: PlaceSize) => place({ layout: 'ring', main: 'hub', items: names(3), size }, { x: 0, y: 0, width: 3000, height: 2000 }, specs);
-    expect(ring('small').hub!.width).toBeCloseTo(180);
-    expect(ring('normal').hub!.width).toBeCloseTo(250);
-    expect(ring('hero').i1!.width).toBeCloseTo(250);
-    const tight = placeBody({ layout: 'ring', main: 'hub', items: names(7), size: 'large' }, BODY, specsOf(cards(['hub', ...names(7)])), 1).boxes;
-    insideArea(tight, BODY);
-    noOverlap(tight);
+  it('grows cards no larger than the card in the title, and never under their natural size for it', () => {
+    const specs = specsOf(cards(names(2)));
+    const width = (size: PlaceSize, limit?: number) => placeBody({ layout: 'row', items: names(2), size }, BODY, specs, 1, limit).boxes.i1!.width / specs.i1!.size.width;
+    expect(width('large')).toBeGreaterThan(1.5);
+    expect(width('large', 1.2)).toBeCloseTo(1.2);
+    expect(width('normal', 0.8)).toBeCloseTo(1);
+    const icons = specsOf(cards(names(2)), 'icon');
+    expect(placeBody({ layout: 'row', items: names(2), size: 'large' }, BODY, icons, 1, 1.2).boxes.i1!.width / icons.i1!.size.width).toBeGreaterThan(1.5);
   });
 
   it('never asks for less than a fixed-type element can show', () => {

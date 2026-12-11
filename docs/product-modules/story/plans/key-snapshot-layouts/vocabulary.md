@@ -136,7 +136,7 @@ Fixed by KL1 (`place`, see [motion verbs](../../motion-verbs.md#place-the-whole-
 - With a title: the title band runs from 7% to 23% of the height, the body from 27% to 93%.
 - Without a title: the body runs from 7% to 93%.
 - The body layout is the same with or without a title. Only its area changes.
-- Each region becomes one `FrameLayout`, measured by `measureLayout` (`ring` uses `fitShape`).
+- Each region becomes one `FrameLayout`, measured by `measureLayout` (`ring` has its own ellipse in `verbs/place-ring.ts`, with a larger hub).
 
 | Constant | Value |
 |---|---|
@@ -160,7 +160,7 @@ Tier 1 layouts arrive in KL2 and KL4. Tier 2 layouts arrive in KL5.
 | `columns` | grid 1×N tracks (`widths`); each a nested flex column, top-aligned; an optional header first | "two/three columns", "left side … right side", "split into", "now, next, later" | KL2 (`headers` KL4) |
 | `grid` | C×R tracks (`grid` or `rows`, `widths`, `heights`); `at` cells | "grid", "2 by 2", "quadrants", "tiles", "top-left", "corners" | KL2 |
 | `sidebar` | grid of 2 tracks [25/75]: `main` centred on the left, large; items as a column on the right | "X on the left, details on the right", "keep X at the side", "rail" | KL2 |
-| `ring` | `main` at the centre, items on a circle (`explain around`), lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 |
+| `ring` | `main` at the centre, items on an ellipse that follows the frame, the hub 1.3 times their scale, lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 |
 | `sequence` | a row (or a column with `direction: down`), arrows between neighbours, optional numbers | "steps", "process", "then", "arrows", "pipeline", "numbered" | KL4 |
 | `timeline` | a horizontal line across the middle of the body; items evenly spaced, caption above, label below | "timeline", "roadmap", "milestones", "quarters", "dates" | arrives in KL5 |
 | `tree` | `main` top centre, items in a row below, elbow lines (`explain below`, `route: elbow`); one level | "org chart", "reports to", "hierarchy", "breaks down into" | arrives in KL5 |

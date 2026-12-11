@@ -58,7 +58,7 @@ export interface PlaceBody {
   size?: PlaceSize;
   /** Largest item scale, of natural size. Omitted: 1. Not together with `size`. */
   scale?: number;
-  /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, 1 for `ring`; with `size`, `large` for `sidebar`, like the items for `ring`. */
+  /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, or `large` with `size`; for `ring` 1.3 times the items, with an icon no smaller than theirs. */
   mainScale?: number;
   /** Group or list id → its children that appear in this picture. */
   inside?: Record<string, string[]>;

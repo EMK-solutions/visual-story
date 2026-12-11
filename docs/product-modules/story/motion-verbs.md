@@ -135,7 +135,9 @@ Every layout also reads `size` or `scale` (the largest item scale, default 1) an
 | `large` | 0.95 | 1 | 1.75 |
 | `hero` | 0.85 | 1 | 2 |
 
-With a `size`, the `main` of a `sidebar` is always `large`; a `ring` starts its hub and items at the largest value, at most 1.25, and shrinks them together until they fit. `mainScale` still wins. The title does not read `size`.
+With a `size`, the `main` of a `sidebar` is always `large`; `mainScale` still wins. The title does not read `size`, but one-row cards below a card in the title grow no larger than it.
+
+**A ring** is an ellipse as wide and as high as the body area allows, with at least 64 px between the hub and each item. The hub is 1.3 times the items' scale (less in a crowded ring), and its icon is never smaller than theirs. The first item stands at the top; when a ring turned by half a step has room for clearly larger items, it is turned (four items in the corners).
 
 **Corner.** A `grid` with `at` and exactly one item puts it against the edges of the body that its cell names (`top-left`: the top and the left edge; `top`: the top edge, centred). With more items each is centred in its cell.
 

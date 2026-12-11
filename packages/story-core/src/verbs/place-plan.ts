@@ -215,12 +215,21 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   const areas = regionAreas(camera, title !== undefined);
   const beside = <Placed>(area: Box, lay: (room: Box) => Placed): Placed => placeBeside(draft, area, camera, staying, lay);
   const titleBoxes = title ? beside(areas.title, (room) => placeTitle(title, room, titleSpecs(draft, title, forms, unit), unit)) : {};
-  const placed = body ? beside(areas.body, (room) => placeBody(body, room, bodySpecs(draft, body, forms, unit), unit)) : { boxes: {}, links: [] };
+  const placed = body ? beside(areas.body, (room) => placeBody(body, room, bodySpecs(draft, body, forms, unit), unit, titleCardScale(draft, titleBoxes, forms, unit))) : { boxes: {}, links: [] };
   const shown = (id: string): string => forms[id]?.shown ?? id;
   return {
     boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes }).map(([id, box]) => [shown(id), box])),
     links: placed.links.map(([from, to]) => [shown(from), shown(to)]),
   };
+}
+
+/** The scale of the smallest card in the title, so the cards below do not outgrow it. */
+function titleCardScale(draft: StoryDraft, boxes: Readonly<Record<string, ElementState>>, forms: Forms, unit: number): number {
+  const scales = Object.entries(boxes).flatMap(([id, box]) => {
+    const spec = itemSpec(draft, id, forms[id]?.to ?? 'whole', unit);
+    return spec.isRowCard ? [box.height / spec.size.height] : [];
+  });
+  return Math.min(Infinity, ...scales);
 }
 
 /**

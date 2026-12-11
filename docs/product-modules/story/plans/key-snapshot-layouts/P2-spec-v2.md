@@ -205,7 +205,7 @@ With few items the cards look small today, because nothing grows over natural si
 | large | 0.95 | 1 | 1.75 |
 | hero (default of `center`) | 0.85 | 1 | 2 |
 
-`main`: with `size` set, a sidebar `main` follows the `large` row whatever the size. A ring starts hub and items at `min(max, 1.25)` and shrinks them together as today. `mainScale` still wins. The title does not read `size`. Where `fit` is under 1 it decides, as today.
+`main`: with `size` set, a sidebar `main` follows the `large` row whatever the size. A ring takes the size table for its items; its hub follows them (KL2.5b). `mainScale` still wins. The title does not read `size`. Where `fit` is under 1 it decides, as today.
 
 **Corner.** A `grid` with `at` that holds exactly one item puts it against the edges its cell names (top-left: the top and left edge of the body area; `top`: the top edge, centred). With more items they stay centred in their cells.
 
@@ -309,6 +309,13 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
   - A generated sweep: each layout × 1 to 9 items × with and without a title × each look either compiles or gives an issue that starts with `1.1`; it never throws.
 - Acceptance: as the tests. By hand: compile the example of vocabulary §1 (without its `via` scene) and open the script in `/lab`; the title, two columns and four cards fill the frame.
 - Commit: `feat(story): compile spec v2 to place, with plain messages (KL2.5)`. Parallel: no.
+
+### [x] KL2.5b Rings with a bigger hub that use the frame
+- Added after KL2.7, from the look at the rewritten specs: the hub of a ring read smaller than its items, card rings left the height unused, and a card that became the title ended up smaller than the cards below it.
+- Files: new `verbs/place-ring.ts` (the ring of `place`; the old verbs keep `fitShape`); `verbs/place-layouts.ts`, `place-plan.ts`, `place-size.ts` (`ItemSpec.icon`, `isRowCard`); `motion-verbs.md`, `vocabulary.md`.
+- Rules: the hub is 1.3 times the items' scale, stepping down to 1.15 and 1 only when the items would not be readable; its icon is never smaller than theirs; the radii follow the area; hub gap 64 to 360 px, item gap 32 px; a ring turned by half a step when its items get 10% larger; `size` uses the same table as the other layouts. With a `size`, one-row cards grow no larger than a card in the title, but never under natural size for it.
+- Tests: `__tests__/place-ring.test.ts`: 2 to 9 items with and without a title (ratio, gaps, no overlap, icons), spread, turned ring, sizes; `place-layouts.test.ts`: the title card limit.
+- Commit: `fix(story): rings with a bigger hub that use the frame (KL2.5b)`.
 
 ### [x] KL2.6 The switch: v2 everywhere, old patterns gone
 - Model: opus

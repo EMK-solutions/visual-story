@@ -127,7 +127,7 @@ describe('place: keep and dim', () => {
 
   it('keeps the lines of a ring that stays', () => {
     const elements = [logo, ...cards(['a', 'b', 'c'])];
-    const ring: PlacePicture = { body: { layout: 'ring', main: 'a', items: ['b', 'c'], scale: 0.7, mainScale: 0.7 } };
+    const ring: PlacePicture = { title: { items: ['logo'] }, body: { layout: 'ring', main: 'a', items: ['b', 'c'] } };
     expect(compile(elements, [together(ring), together({ title: { items: ['logo'] } }, { others: 'dim' })]).snapshots.at(-1)!.states[linkId('a', 'b')]).toMatchObject({ draw: 1, opacity: 0.3 });
   });
 
