@@ -55,7 +55,6 @@ export function originOf({ label, snapshot }: CastPicture): string {
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(', ');
 const labels = (mentions: readonly CastMention[]): string => quoted(mentions.map(({ item }) => item.label));
 const orList = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : (names[0] ?? ''));
-const fieldName = (key: SpecFieldKey): string => SPEC_FIELDS.find((field) => field.key === key)?.text ?? key;
 const isZoom = (snapshot: SpecKeySnapshot): boolean => snapshot.pattern !== undefined;
 
 function patternIssues({ snapshot }: CastPicture): string[] {
@@ -103,7 +102,7 @@ function unreadFields({ snapshot }: CastPicture): string[] {
     .filter((key) => !entry.reads.includes(key) && !isIdle(key));
   return unread.map((key) => {
     const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key) && !SPEC_PATTERNS.some((name) => name === each.name)).map((each) => each.name);
-    return `"${fieldName(key)}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
+    return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
 }
 
@@ -155,7 +154,7 @@ function trackIssues({ snapshot }: CastPicture): string[] {
   const count = snapshot.columns?.length ?? 0;
   return [
     ...(count > MAX_COLUMNS ? [`${count} columns are too many; use at most ${MAX_COLUMNS}`] : []),
-    ...(snapshot.gridColumns !== undefined && longest > snapshot.gridColumns ? [`a row of ${longest} items does not fit grid: ${snapshot.gridColumns} columns; leave out grid`] : []),
+    ...(snapshot.gridColumns !== undefined && longest > snapshot.gridColumns ? [`a row of ${longest} items does not fit gridColumns ${snapshot.gridColumns}; leave out gridColumns`] : []),
     ...percentIssues('widths', snapshot.widths, columns),
     ...percentIssues('heights', snapshot.heights, rows),
   ];
@@ -180,7 +179,7 @@ function cellIssues({ snapshot }: CastPicture): string[] {
   const items = bodyItems(snapshot).map((item) => item.label);
   const key = (label: string): string => label.toLowerCase();
   const isListed = (label: string): boolean => items.some((item) => key(item) === key(label));
-  const other = snapshot.rows ? 'rows' : snapshot.gridColumns ? 'grid' : undefined;
+  const other = snapshot.rows ? 'rows' : snapshot.gridColumns ? 'gridColumns' : undefined;
   const cells = at.every(({ cell }) => CORNERS.includes(cell)) ? CORNERS.length : 9;
   return [
     ...(other ? [`at places the items itself; leave out ${other}`] : []),
@@ -198,7 +197,7 @@ function cellIssues({ snapshot }: CastPicture): string[] {
 function titleIssues({ snapshot }: CastPicture): string[] {
   const count = snapshot.title?.length ?? 0;
   if (!snapshot.titleLayout || snapshot.titleLayout === 'row' || count > 1) return [];
-  return [`title-layout needs a title of two or more items, not ${count}; leave it out`];
+  return [`titleLayout needs a title of two or more items, not ${count}; leave it out`];
 }
 
 /** Only one text, alone, can be typed while its line is spoken. */

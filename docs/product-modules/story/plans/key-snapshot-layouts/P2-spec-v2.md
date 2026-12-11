@@ -347,7 +347,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: `/lab/storyboard?set=kl2-baseline` shows the 18 baseline drafts with a clean browser console; `measure all --set kl2-baseline` reports the overlapping cases the baseline report names.
 - Commit: `feat(story): test set contact sheet and issues per attempt in the lab (KL2.8)`. Parallel: yes (with KL2.9).
 
-### [ ] KL2.9 Guide rewrite
+### [x] KL2.9 Guide rewrite
 - Model: opus
 - Files: `docs/product-modules/story/storyboard-spec-guide.md`; new `apps/story/src/lib/server/__tests__/guide.test.ts`.
 - Content, in this order, in short sentences, each rule with one example:
