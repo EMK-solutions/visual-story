@@ -1,12 +1,19 @@
 'use client';
 
-import { runStatus, type RunRating, type TestRun } from './test-runs';
+import { ModelPicker } from './ModelPicker';
+import { runCost, runModel, runStatus, type RunRating, type TestRun } from './test-runs';
+import { choiceLabel, type ModelChoiceState } from './use-model-choice';
 import type { TestRunsState } from './use-test-runs';
 
 interface TestRunsPanelProps {
   runs: TestRunsState;
+  models: ModelChoiceState;
+  /** A draft or script request is running. */
+  busy: boolean;
   /** Load a run's outline, script and review into the lab. */
   onOpen: (run: TestRun) => void;
+  /** Draft the run's brief again with the picked model, as a new run in the same set. */
+  onRerun: (run: TestRun) => void;
 }
 
 const RATINGS: { value: RunRating; label: string }[] = [
@@ -22,7 +29,7 @@ const STATUS_TONE: Record<string, string> = {
 };
 
 /** The current test set: its runs, and the active run's rating and feedback. */
-export function TestRunsPanel({ runs, onOpen }: TestRunsPanelProps) {
+export function TestRunsPanel({ runs, models, busy, onOpen, onRerun }: TestRunsPanelProps) {
   const { set, active, error } = runs;
   const latestFirst = [...runs.runs].reverse();
 
@@ -41,7 +48,12 @@ export function TestRunsPanel({ runs, onOpen }: TestRunsPanelProps) {
           New test set
         </button>
       </div>
-      {active ? <ActiveRun run={active} runs={runs} /> : <p className="text-xs text-slate-500">Draft an outline to start a run, or pick one below.</p>}
+      <ModelPicker models={models} />
+      {active ? (
+        <ActiveRun run={active} runs={runs} rerun={{ label: choiceLabel(models.choice), disabled: busy || !models.choice, onRerun }} />
+      ) : (
+        <p className="text-xs text-slate-500">Draft an outline to start a run, or pick one below.</p>
+      )}
       {latestFirst.length > 0 ? (
         <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto">
           {latestFirst.map((run) => (
@@ -54,6 +66,9 @@ export function TestRunsPanel({ runs, onOpen }: TestRunsPanelProps) {
               >
                 <span className="shrink-0 font-mono opacity-70">{run.createdAt.slice(11, 16)}</span>
                 <span className="min-w-0 flex-1 truncate">{run.brief}</span>
+                <span className="max-w-24 shrink-0 truncate font-mono opacity-70" title={runModel(run)}>
+                  {runModel(run)}
+                </span>
                 {run.rating ? <span className="shrink-0 uppercase opacity-80">{run.rating}</span> : null}
                 {run.feedback.trim() ? <span title="Has feedback">✎</span> : null}
                 <span className={`shrink-0 rounded px-1 ${STATUS_TONE[runStatus(run)] ?? 'bg-red-100 text-red-800'}`}>{runStatus(run)}</span>
@@ -67,8 +82,15 @@ export function TestRunsPanel({ runs, onOpen }: TestRunsPanelProps) {
   );
 }
 
-function ActiveRun({ run, runs }: { run: TestRun; runs: TestRunsState }) {
+interface RerunControl {
+  label: string;
+  disabled: boolean;
+  onRerun: (run: TestRun) => void;
+}
+
+function ActiveRun({ run, runs, rerun }: { run: TestRun; runs: TestRunsState; rerun: RerunControl }) {
   const last = run.scripts.at(-1);
+  const cost = runCost(run);
   const verdicts = Object.values(run.review.frames);
   const approved = verdicts.filter((entry) => entry.verdict === 'approved').length;
   const changes = verdicts.length - approved;
@@ -81,6 +103,22 @@ function ActiveRun({ run, runs }: { run: TestRun; runs: TestRunsState }) {
         {run.scripts.length} script{run.scripts.length === 1 ? '' : 's'}
         {last ? ` (last: ${runStatus(run)})` : ''}
         {verdicts.length > 0 ? ` · frames: ${approved} approved, ${changes} to change` : ''}
+      </p>
+      <p className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 truncate font-mono" title="The run's model">
+          {runModel(run) || 'model not recorded'}
+          {cost != null ? ` · ~$${cost}` : ''}
+          {run.rerunOf ? ' · rerun' : ''}
+        </span>
+        <button
+          type="button"
+          disabled={rerun.disabled}
+          onClick={() => rerun.onRerun(run)}
+          title="Draft this brief again with the picked model, as a new run in this set"
+          className="shrink-0 rounded-md bg-slate-100 px-2 py-1 disabled:opacity-40"
+        >
+          Rerun on {rerun.label}
+        </button>
       </p>
       <div role="radiogroup" aria-label="Rating" className="flex gap-1">
         {RATINGS.map(({ value, label }) => (

@@ -7,13 +7,16 @@ import { EMPTY_REVIEW } from './review';
 const SET_KEY = 'story-lab:test-set';
 const SAVE_DELAY_MS = 600;
 
+/** The model picked for a new run, and the run it replays, if any. */
+export type RunOrigin = Pick<TestRun, 'model' | 'rerunOf'>;
+
 export interface TestRunsState {
   set: string | null;
   runs: TestRun[];
   active: TestRun | null;
   error: string | null;
   /** Start a run for a brief and its outline attempt; it becomes the active run. */
-  start: (brief: string, outline: OutlineAttempt) => TestRun | null;
+  start: (brief: string, outline: OutlineAttempt, origin?: RunOrigin) => TestRun | null;
   /**
    * Change a run; saved at once, or after a short pause with `debounce` (typing).
    * A debounced change is also written when the page is hidden or closed.
@@ -80,7 +83,7 @@ export function useTestRuns(): TestRunsState {
   }, []);
 
   const start = useCallback(
-    (brief: string, outline: OutlineAttempt): TestRun | null => {
+    (brief: string, outline: OutlineAttempt, origin: RunOrigin = {}): TestRun | null => {
       if (!set) return null;
       const now = new Date();
       const run: TestRun = {
@@ -89,6 +92,7 @@ export function useTestRuns(): TestRunsState {
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
         brief,
+        ...origin,
         outline,
         scripts: [],
         review: EMPTY_REVIEW,

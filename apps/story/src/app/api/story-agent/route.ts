@@ -4,11 +4,12 @@ import { agentScriptJsonSchema, generateScript, parseOutline, type GenerateInput
 import { devOnly } from '@/lib/server/dev-only';
 import { guideVersion, loadGuide } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
-import { modelConfig, ollamaChat } from '@/lib/server/ollama';
+import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
+import { createChat } from '@/lib/server/models';
 
 const body = z.union([
-  z.object({ outline: z.string().trim().min(10).max(20_000), intent: z.string().trim().max(1000).optional() }),
-  z.object({ intent: z.string().trim().min(3).max(1000) }),
+  z.object({ outline: z.string().trim().min(10).max(20_000), intent: z.string().trim().max(1000).optional(), model: modelField }),
+  z.object({ intent: z.string().trim().min(3).max(1000), model: modelField }),
 ]);
 
 type Body = z.infer<typeof body>;
@@ -34,14 +35,16 @@ export async function POST(request: NextRequest) {
   }
   const input = toInput(parsed.data);
   if ('issues' in input) return NextResponse.json({ error: 'The outline has issues', issues: input.issues }, { status: 400 });
-  const config = modelConfig();
+  const choice = chooseModel(parsed.data.model);
+  if (choice instanceof NextResponse) return choice;
   const started = Date.now();
   const guide = await loadGuide();
   try {
+    const { chat, usage } = createChat(choice, agentScriptJsonSchema());
     const result = await generateScript({
       ...input,
       guide,
-      chat: ollamaChat(config, agentScriptJsonSchema()),
+      chat,
       isKnownIcon,
     });
     return NextResponse.json({
@@ -50,14 +53,10 @@ export async function POST(request: NextRequest) {
       issues: result.issues,
       script: result.script,
       fallback: result.fallback ?? null,
-      model: config.model,
       guideVersion: guideVersion(guide),
-      seconds: Math.round((Date.now() - started) / 100) / 10,
+      ...modelReport(choice, usage, started),
     });
-  } catch {
-    return NextResponse.json(
-      { error: `Could not reach the model "${config.model}". Is Ollama running at ${config.baseUrl}?` },
-      { status: 502 },
-    );
+  } catch (error) {
+    return modelErrorResponse(error, choice);
   }
 }

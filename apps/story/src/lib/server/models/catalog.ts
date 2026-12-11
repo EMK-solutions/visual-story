@@ -1,0 +1,119 @@
+import { isProviderId, PROVIDERS, type ModelChoice, type ProviderId } from './types';
+
+/** US dollars per million tokens. */
+export interface ModelPrice {
+  input: number;
+  output: number;
+  /** Where and when the price was read. Prices change: update them when a comparison is run. */
+  source: string;
+}
+
+export interface CatalogModel {
+  id: string;
+  label: string;
+  tier: 'top' | 'mid' | 'fast' | 'local';
+  price: ModelPrice | null;
+}
+
+export interface ProviderEntry {
+  id: ProviderId;
+  label: string;
+  /** Env vars any one of which makes the provider usable. Ollama needs none. */
+  keyEnv: readonly string[];
+  /** Env var that overrides the provider's default model. */
+  modelEnv: string;
+  models: readonly CatalogModel[];
+}
+
+const ANTHROPIC_PRICES = 'Anthropic pricing, read 2026-11-03';
+
+/**
+ * Known models per provider. The first is the default. OpenAI and Google list
+ * their live models too (see `listModels`), so a newer id can be picked
+ * without editing this table; set `OPENAI_MODEL` / `GEMINI_MODEL` to change the default.
+ */
+export const CATALOG: Record<ProviderId, ProviderEntry> = {
+  anthropic: {
+    id: 'anthropic',
+    label: 'Anthropic',
+    keyEnv: ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_PROFILE'],
+    modelEnv: 'ANTHROPIC_MODEL',
+    models: [
+      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', tier: 'top', price: { input: 4, output: 20, source: ANTHROPIC_PRICES } },
+      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', tier: 'mid', price: { input: 2, output: 10, source: ANTHROPIC_PRICES } },
+      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', tier: 'fast', price: { input: 0.1, output: 0.5, source: ANTHROPIC_PRICES } },
+    ],
+  },
+  openai: {
+    id: 'openai',
+    label: 'OpenAI',
+    keyEnv: ['OPENAI_API_KEY'],
+    modelEnv: 'OPENAI_MODEL',
+    models: [
+      { id: 'gpt-5', label: 'GPT-5', tier: 'top', price: null },
+      { id: 'gpt-5-mini', label: 'GPT-5 mini', tier: 'fast', price: null },
+    ],
+  },
+  google: {
+    id: 'google',
+    label: 'Google',
+    keyEnv: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
+    modelEnv: 'GEMINI_MODEL',
+    models: [
+      { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', tier: 'top', price: null },
+      { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', tier: 'fast', price: null },
+    ],
+  },
+  ollama: {
+    id: 'ollama',
+    label: 'Ollama (local)',
+    keyEnv: [],
+    modelEnv: 'STORY_AGENT_MODEL',
+    models: [{ id: 'qwen3.5:9b', label: 'Qwen 3.5 9B', tier: 'local', price: { input: 0, output: 0, source: 'local' } }],
+  },
+};
+
+type Env = Record<string, string | undefined>;
+
+function has(env: Env, name: string): boolean {
+  return (env[name] ?? '').trim() !== '';
+}
+
+/**
+ * A provider is usable when one of its keys is set. Ollama is always offered; a stopped server fails at call time.
+ * Anthropic is also usable when chosen with `STORY_MODEL_PROVIDER`, for a sign-in with `ant auth login`, which sets no env var.
+ */
+export function isConfigured(provider: ProviderId, env: Env): boolean {
+  const keys = CATALOG[provider].keyEnv;
+  if (keys.length === 0) return true;
+  if (provider === 'anthropic' && env.STORY_MODEL_PROVIDER === 'anthropic') return true;
+  return keys.some((name) => has(env, name));
+}
+
+export function defaultModel(provider: ProviderId, env: Env): string {
+  const entry = CATALOG[provider];
+  const fromEnv = env[entry.modelEnv]?.trim();
+  const story = env.STORY_MODEL_PROVIDER === provider ? env.STORY_MODEL?.trim() : undefined;
+  return story || fromEnv || entry.models[0].id;
+}
+
+/** `STORY_MODEL_PROVIDER` when set, else the first provider with a key: Anthropic, OpenAI, Google, then Ollama. */
+export function defaultChoice(env: Env): ModelChoice {
+  const preferred = env.STORY_MODEL_PROVIDER;
+  const provider: ProviderId =
+    isProviderId(preferred) && isConfigured(preferred, env)
+      ? preferred
+      : (PROVIDERS.find((id) => isConfigured(id, env)) ?? 'ollama');
+  return { provider, model: defaultModel(provider, env) };
+}
+
+/** The requested model when its provider is usable, the default otherwise; null when the request names a provider with no key. */
+export function resolveChoice(requested: Partial<ModelChoice> | undefined, env: Env): ModelChoice | null {
+  if (!requested?.provider) return defaultChoice(env);
+  if (!isConfigured(requested.provider, env)) return null;
+  return { provider: requested.provider, model: requested.model?.trim() || defaultModel(requested.provider, env) };
+}
+
+export function priceOf(choice: ModelChoice): ModelPrice | null {
+  return CATALOG[choice.provider].models.find((model) => model.id === choice.model)?.price ?? null;
+}

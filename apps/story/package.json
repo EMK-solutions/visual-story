@@ -9,12 +9,16 @@
     "lint": "echo \"no lint configured yet\"",
     "typecheck": "tsc --noEmit",
     "build:export": "esbuild hyperframes/seek.ts --bundle --format=iife --platform=browser --target=es2017 --outfile=hyperframes/seek.js",
-    "render": "pnpm build:export && node hyperframes/render.mjs"
+    "render": "pnpm build:export && node hyperframes/render.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@google/genai": "^3.9.0",
     "@visual-flow/story-core": "workspace:*",
     "lucide-react": "^0.563.0",
     "next": "16.1.6",
+    "openai": "^6.22.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "zod": "^4.6.7"
@@ -27,6 +31,7 @@
     "esbuild": "^0.25.0",
     "hyperframes": "0.10.15",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.0.18"
   }
 }

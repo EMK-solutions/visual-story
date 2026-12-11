@@ -1,16 +1,52 @@
 /** Browser calls to the lab's dev-only routes. Each throws with the route's `error` text. */
 
-export interface GenerateResponse {
+export type ProviderId = 'anthropic' | 'openai' | 'google' | 'ollama';
+
+/** Which model answers an agent request. */
+export interface ModelChoice {
+  provider: ProviderId;
+  model: string;
+}
+
+/** Token counts summed over one agent request's calls, retries included. */
+export interface ModelUsage {
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  cachedInputTokens: number;
+}
+
+/** What every agent response reports about the model call. */
+export interface ModelReport {
+  provider: ProviderId;
+  model: string;
+  usage: ModelUsage;
+  /** Estimate from the catalog's price table; null when the model has no price. */
+  costUsd: number | null;
+  seconds: number;
+}
+
+export interface ProviderStatus {
+  id: ProviderId;
+  label: string;
+  hasKey: boolean;
+  defaultModel: string;
+  models: { id: string; label: string }[];
+}
+
+export async function fetchProviders(): Promise<{ providers: ProviderStatus[]; defaultChoice: ModelChoice }> {
+  return json(await fetch('/api/models', { cache: 'no-store' }));
+}
+
+export interface GenerateResponse extends ModelReport {
   ok: boolean;
   attempts: number;
   issues: string[];
   script: unknown;
   /** Set when the model's scripts did not play and the outline's baseline script came back instead. */
   fallback: { issues: string[] } | null;
-  model: string;
   /** Short hash of the guide the model was given. */
   guideVersion: string;
-  seconds: number;
 }
 
 async function json<T>(response: Response): Promise<T> {
@@ -49,35 +85,33 @@ export async function saveScript(name: string, text: string, kind: LabFileKind =
 
 export type GenerateRequest = { intent: string } | { outline: string };
 
-export async function generate(request: GenerateRequest): Promise<GenerateResponse> {
+export async function generate(request: GenerateRequest, model: ModelChoice | null): Promise<GenerateResponse> {
   const response = await fetch('/api/story-agent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
+    body: JSON.stringify(model ? { ...request, model } : request),
   });
   const data = (await response.json().catch(() => ({}))) as GenerateResponse & { error?: string; issues?: string[] };
   if (!response.ok) throw new Error([data.error ?? `Request failed (${response.status})`, ...(data.issues ?? [])].join('\n'));
   return data;
 }
 
-export interface DraftOutlineResponse {
+export interface DraftOutlineResponse extends ModelReport {
   ok: boolean;
   attempts: number;
   issues: string[];
   /** The last draft as outline text, or null when no draft had the right shape. */
   outline: string | null;
-  model: string;
   /** Short hash of the guide the model was given. */
   guideVersion: string;
-  seconds: number;
 }
 
 /** Brief → outline: the model drafts an outline from the person's own words. */
-export async function draftOutline(brief: string): Promise<DraftOutlineResponse> {
+export async function draftOutline(brief: string, model: ModelChoice | null): Promise<DraftOutlineResponse> {
   const response = await fetch('/api/outline-agent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ brief }),
+    body: JSON.stringify(model ? { brief, model } : { brief }),
   });
   return json<DraftOutlineResponse>(response);
 }
