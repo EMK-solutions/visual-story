@@ -1,0 +1,311 @@
+/**
+ * Drive the running story dev server (http://localhost:3001) over a batch of
+ * briefs: draft a storyboard spec, revise it from notes, show it. Every case is
+ * one lab test run in the set `set-ks6-openai-r1` (open it in the lab's Test
+ * runs panel) and one compact result file in `test-runs/<set>/results/`.
+ *
+ * Usage (from the repo root):
+ *   pnpm --filter @visual-flow/story run-briefs draft <caseId|all> [options]
+ *   pnpm --filter @visual-flow/story run-briefs revise <caseId> <notes.json> [options]
+ *   pnpm --filter @visual-flow/story run-briefs show <caseId> [options]
+ * Options: --model <name> (default gpt-6-luna)  --provider <id> (default openai)
+ *          --set <name>  --cases <file>  --host <url>
+ * notes.json: { "notes": [{ "scene": 1, "snapshot": 2, "line"?: "…", "note": "…" }],
+ *               "approved": [{ "scene": 1, "snapshot": 1 }], "feedback"?: "…" }
+ */
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { request } from 'node:http';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compileStoryboardSpec, parseStoryboardSpec, type KeySnapshotRef, type RevisionNote } from '@visual-flow/story-core';
+import type { DraftOutlineResponse, ProviderId } from '../src/components/lab/lab-api';
+import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const STORY_DIR = join(HERE, '..');
+const DEFAULT_SET = 'set-ks6-openai-r1';
+const EMPTY_REVIEW = { frames: {}, sections: {} };
+
+interface BriefCase {
+  id: string;
+  title: string;
+  brief: string;
+}
+
+interface Step {
+  kind: 'draft' | 'revision';
+  at: string;
+  ok: boolean;
+  attempts: number | null;
+  issues: string[];
+  seconds: number | null;
+  costUsd: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  notes?: RevisionNote[];
+  approved?: KeySnapshotRef[];
+  specBefore?: string;
+  spec: string | null;
+  noChange: boolean;
+}
+
+interface CaseResult {
+  id: string;
+  title: string;
+  brief: string;
+  runId: string;
+  steps: Step[];
+}
+
+interface NotesFile {
+  notes: RevisionNote[];
+  approved?: KeySnapshotRef[];
+  feedback?: string;
+}
+
+interface Options {
+  provider: ProviderId;
+  model: string;
+  set: string;
+  casesFile: string;
+  host: URL;
+}
+
+/** POST or GET JSON with node:http, so a slow model is not cut off by fetch's header timeout. */
+function callJson(host: URL, method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
+  return new Promise((resolve, reject) => {
+    const payload = body === undefined ? null : JSON.stringify(body);
+    const req = request(
+      {
+        hostname: host.hostname,
+        port: host.port,
+        path,
+        method,
+        headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {},
+        timeout: 0,
+      },
+      (response) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          let data: unknown = null;
+          try {
+            data = JSON.parse(text);
+          } catch {
+            data = { error: text.slice(0, 300) };
+          }
+          resolve({ status: response.statusCode ?? 0, data });
+        });
+      },
+    );
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+function errorText(data: unknown, status: number): string {
+  if (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string') return data.error;
+  return `Request failed (${status})`;
+}
+
+async function agent(options: Options, path: string, body: Record<string, unknown>): Promise<DraftOutlineResponse | Error> {
+  try {
+    const { status, data } = await callJson(options.host, 'POST', path, { ...body, model: { provider: options.provider, model: options.model } });
+    if (status < 200 || status >= 300) {
+      const issues = data && typeof data === 'object' && 'issues' in data && Array.isArray(data.issues) ? (data.issues as string[]) : [];
+      return new Error([errorText(data, status), ...issues].join('\n'));
+    }
+    const { spec, ...rest } = data as Omit<DraftOutlineResponse, 'outline'> & { spec: string | null };
+    return { ...rest, outline: spec };
+  } catch (error) {
+    return error instanceof Error ? error : new Error(String(error));
+  }
+}
+
+async function saveRun(options: Options, run: TestRun): Promise<void> {
+  const { status, data } = await callJson(options.host, 'POST', '/api/test-runs', { set: run.set, run });
+  if (status !== 200) throw new Error(`Could not save the run: ${errorText(data, status)}`);
+}
+
+async function loadRun(options: Options, id: string): Promise<TestRun> {
+  const { status, data } = await callJson(options.host, 'GET', `/api/test-runs?set=${encodeURIComponent(options.set)}`);
+  if (status !== 200) throw new Error(`Could not read the runs: ${errorText(data, status)}`);
+  const runs = (data as { runs: TestRun[] }).runs;
+  const run = runs.find((candidate) => candidate.id === id);
+  if (!run) throw new Error(`Run ${id} is not in ${options.set}`);
+  return run;
+}
+
+/** The compiled script of a spec text, or null when it does not parse and compile. */
+function compileSpec(text: string): unknown {
+  const parsed = parseStoryboardSpec(text);
+  if (!parsed.ok) return null;
+  const compiled = compileStoryboardSpec(parsed.spec, { id: 'spec' });
+  return compiled.ok ? compiled.script : null;
+}
+
+const normalise = (text: string) => text.replace(/\r\n/g, '\n').trim();
+const resultsDir = (options: Options) => join(STORY_DIR, 'test-runs', options.set, 'results');
+const resultFile = (options: Options, id: string) => join(resultsDir(options), `${id}.json`);
+
+async function readJson<T>(file: string): Promise<T | null> {
+  try {
+    return JSON.parse(await readFile(file, 'utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function writeJson(file: string, value: unknown): Promise<void> {
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+}
+
+async function setIndex(options: Options, id: string, runId: string): Promise<void> {
+  const file = join(resultsDir(options), 'index.json');
+  const index = (await readJson<Record<string, string>>(file)) ?? {};
+  await writeJson(file, { ...index, [id]: runId });
+}
+
+function stepFrom(kind: Step['kind'], at: Date, result: DraftOutlineResponse | Error, extra: Partial<Step>): Step {
+  if (result instanceof Error) {
+    return { kind, at: at.toISOString(), ok: false, attempts: null, issues: [result.message], seconds: null, costUsd: null, inputTokens: null, outputTokens: null, spec: null, noChange: false, ...extra };
+  }
+  return {
+    kind,
+    at: at.toISOString(),
+    ok: result.ok && result.outline !== null,
+    attempts: result.attempts,
+    issues: result.issues,
+    seconds: result.seconds,
+    costUsd: result.costUsd,
+    inputTokens: result.usage.inputTokens,
+    outputTokens: result.usage.outputTokens,
+    spec: result.outline,
+    noChange: false,
+    ...extra,
+  };
+}
+
+function printStep(id: string, step: Step): void {
+  console.log(`\n=== ${id} · ${step.kind} · ok=${step.ok} · attempts=${step.attempts ?? '-'} · ${step.seconds ?? '-'} s · $${step.costUsd ?? '-'} · tokens in/out ${step.inputTokens ?? '-'}/${step.outputTokens ?? '-'} · noChange=${step.noChange}`);
+  if (step.issues.length > 0) console.log(`issues:\n  - ${step.issues.join('\n  - ')}`);
+  console.log(step.spec ?? '(no spec)');
+}
+
+/** The latest successful spec of a case's result, or null. */
+function currentSpec(result: CaseResult): string | null {
+  for (const step of [...result.steps].reverse()) if (step.ok && step.spec) return step.spec;
+  return null;
+}
+
+async function draft(options: Options, item: BriefCase): Promise<void> {
+  const now = new Date();
+  const result = await agent(options, '/api/spec-agent', { brief: item.brief });
+  const run: TestRun = {
+    id: newRunId(now, item.id.replace(/[^a-z0-9]/g, '').slice(0, 3) || 'run'),
+    set: options.set,
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+    brief: item.brief,
+    model: { provider: options.provider, model: options.model },
+    kind: 'spec',
+    outline: outlineAttempt(now, result),
+    scripts: [],
+    review: EMPTY_REVIEW,
+    feedback: '',
+  };
+  if (!(result instanceof Error) && result.outline) {
+    const script = compileSpec(result.outline);
+    if (script) run.scripts.push(specAttempt(new Date(), result.outline, run.outline.text, script));
+  }
+  await saveRun(options, run);
+  const step = stepFrom('draft', now, result, {});
+  const saved: CaseResult = { id: item.id, title: item.title, brief: item.brief, runId: run.id, steps: [step] };
+  await writeJson(resultFile(options, item.id), saved);
+  await setIndex(options, item.id, run.id);
+  printStep(item.id, step);
+}
+
+async function revise(options: Options, item: BriefCase, notesPath: string): Promise<void> {
+  const saved = await readJson<CaseResult>(resultFile(options, item.id));
+  if (!saved) throw new Error(`No draft for ${item.id} yet; run draft first`);
+  const before = currentSpec(saved);
+  if (!before) throw new Error(`${item.id} has no successful spec to revise`);
+  const file = await readJson<NotesFile>(notesPath);
+  if (!file || !Array.isArray(file.notes)) throw new Error(`Cannot read notes from ${notesPath}`);
+  const approved = file.approved ?? [];
+  const body = { spec: before, notes: file.notes, approved, ...(file.feedback?.trim() ? { feedback: file.feedback } : {}) };
+  const now = new Date();
+  const result = await agent(options, '/api/revise-agent', body);
+  const revised = result instanceof Error || !result.ok ? null : result.outline;
+  const script = revised ? compileSpec(revised) : null;
+  const run = await loadRun(options, saved.runId);
+  const attempt = revisionAttempt(now, { spec: before, notes: file.notes, approved }, result, script);
+  await saveRun(options, { ...run, scripts: [...run.scripts, attempt], updatedAt: new Date().toISOString() });
+  const step = stepFrom('revision', now, result, {
+    notes: file.notes,
+    approved,
+    specBefore: before,
+    noChange: revised !== null && normalise(revised) === normalise(before),
+  });
+  await writeJson(resultFile(options, item.id), { ...saved, steps: [...saved.steps, step] });
+  printStep(item.id, step);
+}
+
+async function show(options: Options, id: string): Promise<void> {
+  const saved = await readJson<CaseResult>(resultFile(options, id));
+  if (!saved) throw new Error(`No result for ${id}`);
+  console.log(`${saved.id} · ${saved.title} · run ${saved.runId}`);
+  saved.steps.forEach((step, index) => {
+    const line = `  #${index + 1} ${step.kind} ok=${step.ok} attempts=${step.attempts ?? '-'} ${step.seconds ?? '-'} s $${step.costUsd ?? '-'} noChange=${step.noChange}`;
+    console.log(step.issues.length > 0 ? `${line} issues: ${step.issues.join(' | ')}` : line);
+  });
+  console.log(`\nCurrent spec:\n${currentSpec(saved) ?? '(none)'}`);
+}
+
+function parseArgs(argv: string[]): { positional: string[]; options: Options } {
+  const positional: string[] = [];
+  const flags = new Map<string, string>();
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index] ?? '';
+    if (arg.startsWith('--')) {
+      flags.set(arg.slice(2), argv[index + 1] ?? '');
+      index += 1;
+    } else positional.push(arg);
+  }
+  const options: Options = {
+    provider: (flags.get('provider') ?? 'openai') as ProviderId,
+    model: flags.get('model') ?? 'gpt-6-luna',
+    set: flags.get('set') ?? DEFAULT_SET,
+    casesFile: flags.get('cases') ?? join(HERE, 'briefs', 'cases.json'),
+    host: new URL(flags.get('host') ?? 'http://localhost:3001'),
+  };
+  return { positional, options };
+}
+
+async function main(): Promise<void> {
+  const { positional, options } = parseArgs(process.argv.slice(2));
+  const [command, target, notesPath] = positional;
+  const cases = await readJson<BriefCase[]>(options.casesFile);
+  if (!cases) throw new Error(`Cannot read the cases from ${options.casesFile}`);
+  if (!command || !target || !['draft', 'revise', 'show'].includes(command)) {
+    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId>');
+  }
+  const chosen = target === 'all' ? cases : cases.filter((item) => item.id === target);
+  if (chosen.length === 0) throw new Error(`No case "${target}" in ${options.casesFile}`);
+  for (const item of chosen) {
+    if (command === 'draft') await draft(options, item);
+    else if (command === 'revise') {
+      if (!notesPath) throw new Error('revise needs a notes.json path');
+      await revise(options, item, notesPath);
+    } else await show(options, item.id);
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});

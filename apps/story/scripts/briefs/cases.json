@@ -1,0 +1,62 @@
+[
+  {
+    "id": "c01-media-library",
+    "title": "AI Media Library (manual run lg6)",
+    "brief": "For broad audience, informal style, about 45 seconds.\nScene 1:\n- Start: icon with label \"AI Media Library\" appears in the centre of the frame\n-. The text \"AI Media Library\" moves from centre to the top (middle). It stays there without changing its size throughout the scene 1 animation.\n- Big icons with label below icon appear one by one representing the library capabilities. The items are arranged in two columns :\n  - left: Face detection, Search\n  - right: Analysis, Data extraction\n- Note: make \"AI Media Library\" bigger than other items. The shown items should not change in size once shown. Do not use line connectors.\nScene 2:\n- Zoom into \"Face detection\", so it shown in the frame centre and make other elements disappear at the end of the transition\n- Then move the icon of \"Face detection\" to the left of the frame and make it big and without label. In the right frame side add one by one:\n  - Detect faces in images and videos\n  - Tag faces of known people\n  - Automatically recognize the faces in images\n"
+  },
+  {
+    "id": "c02-departments-org",
+    "title": "Departments and marketing org chart (manual run 97v)",
+    "brief": "Informal, about 45sec.\nScene 1:\n- show big icons (without text and background) one by one:\n- Marketing (show in top-left, say Marketing)\n- Sales (show in the bottom-left, say Sales)\n- Operations (show in top right)\n- Finance (bottom-right)\nScene 2:\n- Move the Marketing icon to the header row (top left). Add text \"Marketing\" next to it, so it becomes  the screen title\n- Then show org chart: Manager with 3 reports roles - Public relations, Market research, Marketing campaigns"
+  },
+  {
+    "id": "c03-onboarding-steps",
+    "title": "Customer onboarding in 4 steps",
+    "brief": "About 30 seconds, friendly tone. I want to explain how new customers get started with us. There are four steps: sign up, connect your data, invite your team, and see your first report. Show the steps from left to right with arrows between them, one after the other as I talk about each."
+  },
+  {
+    "id": "c04-before-after",
+    "title": "Before and after our tool",
+    "brief": "Short comparison for our sales deck, 40 seconds, professional. Left side: 'Before' — manual spreadsheets, emails back and forth, reports take a week. Right side: 'After' — one shared workspace, real-time updates, reports in minutes. Show the before list first, then the after list. Make the 'after' side stand out (green or positive)."
+  },
+  {
+    "id": "c05-quarterly-kpis",
+    "title": "Quarterly results: 3 KPIs",
+    "brief": "Q3 results for the all-hands, 30 seconds. Three big numbers side by side: revenue up 24%, 1,200 new customers, churn down to 3%. Each number should pop up as I mention it. Finish with a short thank-you to the team."
+  },
+  {
+    "id": "c06-pricing-tiers",
+    "title": "Pricing: Basic / Pro / Enterprise",
+    "brief": "Explain our three plans in about 45 seconds. Three columns, one per plan. Basic: 1 user, 5 projects, email support. Pro: 10 users, unlimited projects, priority support. Enterprise: unlimited users, SSO, dedicated manager. Show each plan as a box with its features listed inside, plan by plan. Highlight Pro as the most popular."
+  },
+  {
+    "id": "c07-web-architecture",
+    "title": "Web app architecture",
+    "brief": "For new developers, 60 seconds, informal. First just show three words: Frontend, Backend, Database. Then turn them into boxes and fill each one: Frontend has the web app and the mobile app; Backend has the API, authentication and background jobs; Database has Postgres and a cache. Talk through each part as it appears."
+  },
+  {
+    "id": "c08-roadmap",
+    "title": "Product roadmap Q1–Q4",
+    "brief": "Next year's roadmap in 40 seconds. A timeline across the screen: Q1 mobile app, Q2 integrations marketplace, Q3 AI assistant, Q4 enterprise features. Reveal one quarter at a time, left to right, with a line connecting them."
+  },
+  {
+    "id": "c09-problem-solution",
+    "title": "Problem, solution, benefits",
+    "brief": "Pitch for investors, about 50 seconds, confident tone. Scene 1: the problem — small shops lose 20% of their sales because their stock is out of date. Show a big warning icon with the problem in a few words. Scene 2: our solution, StockSync, which keeps stock in sync across every channel. Scene 3: three benefits appearing one by one: fewer lost sales, less manual work, happier customers."
+  },
+  {
+    "id": "c10-meet-the-team",
+    "title": "Meet the team",
+    "brief": "Short team intro for our website video, 35 seconds, warm. Five people in a grid with a person icon and their name and role under it: Anna (CEO), Ben (CTO), Chloe (Design), David (Sales), Eva (Support). Show them one by one, and say one sentence about each."
+  },
+  {
+    "id": "c11-platform-ecosystem",
+    "title": "Platform ecosystem",
+    "brief": "Our platform sits in the middle and connects to everything. 40 seconds. Put the platform in the centre and around it five integrations connected with lines: Slack, Salesforce, Google Drive, Stripe, and Zapier. Add them one at a time. End by saying it all works together."
+  },
+  {
+    "id": "c12-sales-funnel",
+    "title": "Sales funnel",
+    "brief": "Explain our sales funnel to the team in 30 seconds. Top to bottom, getting narrower: 10,000 visitors, 1,000 leads, 200 qualified, 50 deals. Show each stage below the previous one as I talk about it. The last one, deals, should be highlighted."
+  }
+]
