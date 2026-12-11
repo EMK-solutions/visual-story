@@ -99,7 +99,7 @@ Spec header, `## scene` and `### Key snapshot: <name>` stay as today. Fields go 
 - Acceptance: every relative link in both files resolves (check each target with `test -e` from the file's folder); `git status` shows only these files.
 - Commit: `docs(story): ADR-003 key snapshot as a picture (KL0.1)`. Parallel: yes (with KL0.2).
 
-### [ ] KL0.2 `vocabulary.md`
+### [x] KL0.2 `vocabulary.md`
 - Files: `docs/product-modules/story/plans/key-snapshot-layouts/vocabulary.md` (create).
 - Content: header `> Status: InProgress — each section names the phase that delivers it` and links (ADR-003, master plan, spec guide). Sections, from the Design above, in this order: 1 Spec v2 at a glance (the master plan's example rewritten with these field names, plus one example per title form: none, text, element on screen, 3 items with `title-layout: row`); 2 Items; 3 Fields (table); 4 Say lines and opening; 5 Regions and geometry; 6 Layouts (table, tier 2 rows marked "arrives in KL5"); 7 `via` (with the four after-zoom variants, each as a 4–6 line spec example); 8 `others`; 9 Sizes (`widths`, `heights` → `fr`, clamping below 10%), `grid`, `at` (example: the c02 quadrants); 10 Presets (table); 11 Roadmap (KL7 list); 12 What each phase delivers (KL1 place verb, regions, derived motion, look change, overlap lint; KL2 parser/registry/compiler/guide/revisions for tier 1 layouts; KL3 `via`; KL4 stat, caption, status, sequence, numbers, dim, takeaway; KL5 timeline, tree, compare, sides, cycle, sub-bullets, headers).
 - Tests: none. Docs: this file is the reference later phases cite.
