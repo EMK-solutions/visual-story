@@ -60,6 +60,15 @@ export function specDraftJsonSchema(): Record<string, unknown> {
   ) as Record<string, unknown>;
 }
 
+/** The revision reply: a whole draft, plus the notes (by key snapshot, `1.2`) it could not carry out and why. */
+export function revisionDraftJsonSchema(): Record<string, unknown> {
+  return z.toJSONSchema(draftSchema((schema) => schema.nullable()).extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
+}
+
+export const notAppliedSchema = z
+  .array(z.object({ where: z.string().min(1).max(12), reason: z.string().min(1).max(300) }))
+  .max(60);
+
 export interface GenerateSpecOptions {
   brief: string;
   /** The storyboard spec guide, sent as the system prompt. */
@@ -166,7 +175,8 @@ function toItem(item: DraftItem): SpecItem {
 function syntaxIssues(spec: StoryboardSpec): string[] {
   const issues: string[] = [];
   const check = (path: string, value: string) => {
-    if (SYNTAX_CHARS.test(value)) issues.push(`${path}: "${value}" may not contain ( ) , | · or #; reword it`);
+    if (/[\r\n]/.test(value)) issues.push(`${path}: "${value.replace(/\s+/g, ' ')}" has a line break; it must be one line (the spec has no second line of text)`);
+    else if (SYNTAX_CHARS.test(value)) issues.push(`${path}: "${value}" may not contain ( ) , | · or #; reword it`);
   };
   check('title', spec.title);
   spec.scenes.forEach((scene, sceneIndex) => {
@@ -176,6 +186,9 @@ function syntaxIssues(spec: StoryboardSpec): string[] {
       check(`${at}.name`, snapshot.name ?? '');
       if (snapshot.main) check(`${at}.main.label`, snapshot.main.label);
       [...snapshot.items, ...(snapshot.columns ?? []).flat()].forEach((item) => check(`${at} item`, item.label));
+      snapshot.say.forEach((line, lineIndex) => {
+        if (/[\r\n]/.test(line)) issues.push(`${at}.say.${lineIndex}: a say line must be one line, with no line break`);
+      });
     });
   });
   return issues;

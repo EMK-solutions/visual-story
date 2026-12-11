@@ -342,7 +342,7 @@ Each increment includes:
 
 ### KS6 — Test batch and tuning
 
-**Round 1 (done):** 12 everyday briefs ([test plan](./test-plans/storyboard-briefs.md)) on OpenAI `gpt-6-luna`, run with `apps/story/scripts/run-briefs.ts` and judged per case. All drafts compiled; most revision failures come from requests the spec can't express, which the loop never reports. Two engine bugs (a box with 4+ items crashes; leftovers overlap new layouts). Ranked adjustments: [round 1 report](./test-plans/ks6-openai-round1.md#recommended-adjustments-ranked).
+**Round 1 (done):** 12 everyday briefs ([test plan](./test-plans/storyboard-briefs.md)) on OpenAI `gpt-6-luna`, run with `apps/story/scripts/run-briefs.ts` and judged per case. All drafts compiled; most revision failures come from requests the spec can't express, which the loop never reports. Two engine bugs (a box with 4+ items crashes; leftovers overlap new layouts). Ranked adjustments: [round 1 report](./test-plans/ks6-openai-round1.md#recommended-adjustments-ranked). Fixes 1–5 are done: the box crash, `notApplied` in revisions, revision rules and limits in the guide, looks `icon-top` and `icon-bare`, and the checker refusing ignored fields and line breaks.
 
 - Run the four example briefs plus 5–10 new ones on every provider that has a key, with notes.
 - Analyse the runs and tune the pattern rules, defaults and guide. Fix guide wording that only one model gets right: the goal is behaviour that holds across models.

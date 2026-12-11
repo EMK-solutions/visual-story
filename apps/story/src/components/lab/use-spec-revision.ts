@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { reviseSpec, type DraftOutlineResponse, type ModelChoice, type ReviseSpecRequest } from './lab-api';
+import { reviseSpec, type ModelChoice, type ReviseSpecRequest, type RevisedSpecResponse } from './lab-api';
 
 export interface SpecRevision {
   busy: boolean;
   status: string | null;
   /** Ask the model to revise the spec from the notes; resolves with its response (the spec text in `outline`), or the error. Never throws. */
-  run: (request: ReviseSpecRequest, model: ModelChoice | null) => Promise<DraftOutlineResponse | Error>;
+  run: (request: ReviseSpecRequest, model: ModelChoice | null) => Promise<RevisedSpecResponse | Error>;
 }
 
 /** *Revise with notes*: spec + review notes → revised spec. */
@@ -21,11 +21,7 @@ export function useSpecRevision(): SpecRevision {
     try {
       const result = await reviseSpec(request, model);
       const tries = `${result.attempts} attempt${result.attempts === 1 ? '' : 's'}`;
-      setStatus(
-        result.ok
-          ? `${result.model}: revised in ${tries}, ${result.seconds} s. Changed key snapshots are back to "not reviewed".`
-          : `${result.model}: the revision still has issues after ${tries}; the spec is unchanged: ${result.issues.join(' · ')}`,
-      );
+      setStatus(revisionStatus(result, tries));
       return result;
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
@@ -37,4 +33,15 @@ export function useSpecRevision(): SpecRevision {
   }, []);
 
   return { busy, status, run };
+}
+
+/** The status line: what happened, then one line per note the model could not carry out. */
+export function revisionStatus(result: RevisedSpecResponse, tries: string): string {
+  const head = !result.ok
+    ? `${result.model}: the revision still has issues after ${tries}; the spec is unchanged: ${result.issues.join(' · ')}`
+    : result.unchanged
+      ? `${result.model}: nothing changed (${tries}, ${result.seconds} s).`
+      : `${result.model}: revised in ${tries}, ${result.seconds} s. Changed key snapshots are back to "not reviewed".`;
+  const skipped = result.notApplied.map((item) => `Not applied, ${item.where}: ${item.reason}`);
+  return [head, ...skipped].join('\n');
 }

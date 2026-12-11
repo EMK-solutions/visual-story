@@ -127,3 +127,35 @@ describe('boxes verb', () => {
     expect(() => compileScript(script([{ verb: 'boxes', boxes: ['a'], add: ['b-0'], lines: ['1'] }]))).toThrow(/"b-0" is not a child of "a"/);
   });
 });
+
+describe('a box with more items than one column holds', () => {
+  const spec = [
+    '# Plans',
+    '',
+    '## Plans',
+    '### Key snapshot: intro',
+    '- pattern: intro',
+    '- main: Plans (package)',
+    '- say: Three plans.',
+    '### Key snapshot: pro',
+    '- pattern: boxes-side-by-side',
+    '- main: Pro (star)',
+    '- items: Ten users (users), Unlimited projects (layers), Priority support (zap), Most popular (star)',
+    '- say:',
+    '  - Ten users.',
+    '  - Unlimited projects.',
+    '  - Priority support.',
+    '  - Our most popular plan.',
+  ].join('\n');
+
+  it('lays its items out in a grid, starting from the empty box', () => {
+    const parsed = parseStoryboardSpec(spec);
+    if (!parsed.ok) throw new Error(parsed.issues.join('; '));
+    const result = compileStoryboardSpec(parsed.spec);
+    expect(result.issues).toEqual([]);
+    if (!result.ok) return;
+    const boxes = result.project.story.snapshots.flatMap((snapshot) => Object.values(snapshot.states));
+    expect(boxes.length).toBeGreaterThan(0);
+    expect(boxes.every((box) => Number.isFinite(box.x) && Number.isFinite(box.width) && Number.isFinite(box.height))).toBe(true);
+  });
+});

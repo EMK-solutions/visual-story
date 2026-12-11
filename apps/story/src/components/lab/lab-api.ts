@@ -1,4 +1,4 @@
-import type { KeySnapshotRef, RevisionNote } from '@visual-flow/story-core';
+import type { KeySnapshotRef, NotApplied, RevisionNote } from '@visual-flow/story-core';
 /** Browser calls to the lab's dev-only routes. Each throws with the route's `error` text. */
 
 export type ProviderId = 'anthropic' | 'openai' | 'google' | 'ollama';
@@ -130,16 +130,23 @@ export interface ReviseSpecRequest {
   feedback?: string;
 }
 
-/** Spec + review notes → revised spec, in the outline's response shape (the spec text in `outline`). */
-export async function reviseSpec(request: ReviseSpecRequest, model: ModelChoice | null): Promise<DraftOutlineResponse> {
+/** A revision's answer: the outline's shape (the spec text in `outline`), plus the notes not carried out. */
+export interface RevisedSpecResponse extends DraftOutlineResponse {
+  notApplied: NotApplied[];
+  /** The revised spec equals the one sent. */
+  unchanged: boolean;
+}
+
+/** Spec + review notes → revised spec. */
+export async function reviseSpec(request: ReviseSpecRequest, model: ModelChoice | null): Promise<RevisedSpecResponse> {
   const response = await fetch('/api/revise-agent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(model ? { ...request, model } : request),
   });
-  const result = await json<Omit<DraftOutlineResponse, 'outline'> & { spec: string | null }>(response);
+  const result = await json<Omit<RevisedSpecResponse, 'outline'> & { spec: string | null }>(response);
   const { spec, ...rest } = result;
-  return { ...rest, outline: spec };
+  return { ...rest, notApplied: rest.notApplied ?? [], unchanged: rest.unchanged ?? false, outline: spec };
 }
 
 /** Brief → outline: the model drafts an outline from the person's own words. */

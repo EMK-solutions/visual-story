@@ -85,7 +85,7 @@ function groupLayout(
   const title = children.find((child) => child.id === titleId);
   const body = children.filter((child) => child !== title);
   const sizes = body.map((child) => naturalSize(child, elements));
-  const columns = layout === 'column' ? 1 : layout === 'row' ? Math.max(body.length, 1) : Math.ceil(Math.sqrt(body.length));
+  const columns = layout === 'column' ? 1 : layout === 'row' ? Math.max(body.length, 1) : Math.max(Math.ceil(Math.sqrt(body.length)), 1);
   const rows = Math.max(Math.ceil(body.length / columns), body.length > 0 ? 1 : 0);
   const cellWidth = Math.max(0, ...sizes.map((size) => size.width));
   const cellHeight = Math.max(0, ...sizes.map((size) => size.height));

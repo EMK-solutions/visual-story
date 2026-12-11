@@ -1,5 +1,5 @@
 import { keySnapshotGroups, storylineOutline } from '../outline';
-import { findPattern, PATTERNS, type PatternContext, type PatternOutput } from '../patterns/catalogue';
+import { findPattern, PATTERNS, type Pattern, type PatternContext, type PatternDefaults, type PatternField, type PatternOutput } from '../patterns/catalogue';
 import { snapshotItems, specLabel, type SpecItem, type SpecKeySnapshot, type SpecLook, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
 import type { Size } from './arrange';
@@ -32,6 +32,9 @@ const DEFAULT_ICON = 'lucide:circle';
  * its label, no card) or `box` (a titled group the `boxes` verb lays out).
  */
 type ElementLook = SpecLook | 'emblem' | 'box';
+
+/** Looks that draw the item's icon, so the item needs one. */
+const ICON_LOOKS: ReadonlySet<SpecLook> = new Set(['icon', 'icon-top', 'icon-bare']);
 /** A box with more children than this lays them out in a grid instead of a column. */
 const BOX_COLUMN_MAX = 3;
 
@@ -118,6 +121,17 @@ function repeatedItems(snapshot: SpecKeySnapshot, label: string, firstShown: Map
   return issues;
 }
 
+/**
+ * Fields the pattern does not act on, set to something other than its default.
+ * `lines: no` only asks for none, so it passes.
+ */
+function ignoredFields(snapshot: SpecKeySnapshot, pattern: Pattern): string[] {
+  const set: Record<PatternField, unknown> = { size: snapshot.size, reveal: snapshot.reveal, lines: snapshot.lines || undefined, arrange: snapshot.arrange };
+  return (Object.keys(set) as PatternField[])
+    .filter((field) => set[field] !== undefined && !pattern.reads.includes(field) && set[field] !== pattern.defaults[field as keyof PatternDefaults])
+    .map((field) => `"${field}" does nothing in ${pattern.name}; leave it out (the spec cannot express that here)`);
+}
+
 function compileSnapshot(snapshot: SpecKeySnapshot, label: string, context: PatternContext, issues: string[]): Omit<PatternOutput, 'issues'> {
   const pattern = findPattern(snapshot.pattern);
   if (!pattern) {
@@ -127,7 +141,7 @@ function compileSnapshot(snapshot: SpecKeySnapshot, label: string, context: Patt
   }
   if (label === '1.1' && pattern.name !== 'intro') issues.push('1.1: the story opens with an intro key snapshot');
   const output = pattern.compile(snapshot, context);
-  issues.push(...output.issues.map((issue) => `${label} (${pattern.name}): ${issue}`));
+  issues.push(...[...output.issues, ...ignoredFields(snapshot, pattern)].map((issue) => `${label} (${pattern.name}): ${issue}`));
   const beats = pattern.beats(snapshot);
   if (pattern.supported && snapshot.say.length !== beats) {
     issues.push(`${label} (${pattern.name}): ${snapshot.say.length} say lines; it needs ${beats}: ${pattern.sayRule}`);
@@ -171,7 +185,7 @@ function buildElements(spec: StoryboardSpec, options: CompileSpecOptions, issues
         if (item.icon && options.isKnownIcon && !options.isKnownIcon(item.icon)) {
           issues.push(`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`);
         }
-        if (look === 'icon' && !item.icon) issues.push(`${label}: "${item.label}" has look icon but no icon`);
+        if (ICON_LOOKS.has(look) && !item.icon) issues.push(`${label}: "${item.label}" has look ${look} but no icon`);
       }
     }),
   );
@@ -221,6 +235,11 @@ function element(id: string, item: SpecItem, look: ElementLook, taken: Set<strin
   if (look === 'emblem') {
     return [{ id, content: { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none' }, ...shared }];
   }
+  if (look === 'icon-top') {
+    const content = { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none', iconShape: 'plain' } as const;
+    return [{ id, content, ...shared }];
+  }
+  if (look === 'icon-bare') return [{ id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON, shape: 'plain' }, ...shared }];
   if (look === 'text') return [{ id, content: { kind: 'text', text: item.label }, ...shared }];
   if (look === 'icon') return [{ id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON }, ...shared }];
   return [{ id, content: { kind: 'icon-label', icon: item.icon ?? DEFAULT_ICON, label: item.label }, ...shared }];
@@ -232,8 +251,10 @@ function compiled(spec: StoryboardSpec, script: StoryScript, origins: string[][]
   try {
     project = compileScript(script);
   } catch (error) {
-    if (!(error instanceof ScriptError)) throw error;
-    return { ok: false, script, issues: error.issues.map((issue) => withOrigin(issue, origins)) };
+    if (error instanceof ScriptError) return { ok: false, script, issues: error.issues.map((issue) => withOrigin(issue, origins)) };
+    // A layout bug must not take the whole request down: report it like any other issue.
+    const message = error instanceof Error ? (error.message.split('\n')[0] ?? error.message) : String(error);
+    return { ok: false, script, issues: [`the storyboard could not be laid out (${message})`] };
   }
   const outline = storylineOutline(project);
   const issues: string[] = [];
