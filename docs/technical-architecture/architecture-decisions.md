@@ -14,3 +14,4 @@ Each decision is recorded in its own file with the following structure:
 |----|------|-------|--------|
 | ADR-001 | 2026-02-13 | [Scenes + Widget State Layers Architecture](./adr-001-scenes-widget-state-layers.md) | Accepted — deck editor |
 | ADR-002 | 2026-12-06 | [Story engine beside the deck](./adr-002-story-engine.md) | Accepted |
+| ADR-003 | 2026-12-11 | [Key snapshot as a picture: regions, layouts, derived motion](./adr-003-key-snapshot-picture.md) | Accepted |
