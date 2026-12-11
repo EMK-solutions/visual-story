@@ -331,3 +331,20 @@ All accepted on 2026-12-11 (user: "continue with auto-accepted mode of your reco
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (phase-reviewer, Opus; range 79f6f82..c8a8b48)
+
+2 blocking, 6 nits, 2 plan questions. Old scripts compile byte-identical; about 50,000 random `place` steps showed no other failure. Everything goes into one fix step (KL1.fix).
+
+| # | Kind | Finding | Decision |
+|---|---|---|---|
+| 1 | blocking | Sidebar with equal `widths` scales its items as if they were `main` | fix |
+| 2 | blocking | Lines `place` removes stay blocked for later verbs, and lines outside the view are removed too | fix |
+| 3 | nit | A box listed next to its own children shows them too early | refuse a picture that lists an element and its descendant |
+| 4 | nit | A dimmed line flashes brighter as it retracts | fix |
+| 5 | nit | The title of an entering box inflates | fix only if old output stays identical |
+| 6 | nit | `others: keep` treats backdrops as obstacles | fix |
+| 7 | nit | Misleading refusal for a title in a widened view | fix |
+| 8 | nit | `typing` skips texts inside a box | support it |
+| P1 | plan | "On screen" meant two things | an element outside the view counts as new: it enters and has its own say line (lead, auto-accept) |
+| P2 | plan | Thirds written as 33, 33, 34 counted as uneven | tracks within 1 point of each other are equal (lead, auto-accept) |

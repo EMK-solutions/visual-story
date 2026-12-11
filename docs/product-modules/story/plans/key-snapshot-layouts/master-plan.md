@@ -167,6 +167,7 @@ Steps:
 - KL2.4 Catalogue text with brief words; guide rewrite (`storyboard-spec-guide.md`: layouts, title, widths, "cannot express")
 - KL2.5 Revision loop: notes on title, columns, widths and cells (`revise-spec.ts`, guide section)
 - Baseline findings to fix on the way ([report](./tests/baseline-report.md#findings-that-new-layouts-alone-dont-fix)): the opening rule, repeated labels, commas in labels, checker messages, revision rules, stored attempt issues
+- From the KL1 demo: with few items the cards look small, so the default size should grow with the free space; a single item "in the corner" should sit in the corner, not in the middle of its quadrant; two rows of cards don't fit in the title row
 - KL2.6 Run `kl2` briefs + KS6 regression on OpenAI; `tests/kl2-report.md`; fix step if needed; user trial in `/lab`
 
 ### KL3: Transitions as atoms (`via`)
@@ -258,3 +259,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-11 · KL0 done: PR #26 merged (abab23e)
 - 2026-12-11 · KL1 in progress (phase-planner); answers: unlisted elements leave, title region one level, old `pattern:` names dropped (KL2, the two zoom patterns in KL3)
 - 2026-12-11 · KL1 phase file written; deviations 1–7 accepted (user: auto-accept recommendations); KL1.1 started
+- 2026-12-11 · KL1.1–KL1.7 committed (994e4c4 … 2e6d5ae); review round 1: 2 blocking, 6 nits, 2 plan questions (decided by the lead); fixing
