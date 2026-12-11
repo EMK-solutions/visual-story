@@ -30,3 +30,19 @@ describe('revisionStatus', () => {
     expect(revisionStatus({ ...base, unchanged: true }, '1 attempt')).toBe('gpt-6-luna: nothing changed (1 attempt, 4.2 s).');
   });
 });
+
+describe('revisionStatus, partly applied notes', () => {
+  it('names a half-done note "Partly applied" and a missing flag (older runs) "Not applied"', () => {
+    const status = revisionStatus(
+      {
+        ...base,
+        notApplied: [
+          { where: '1.2', partly: true, reason: 'The arrow is missing.' },
+          { where: '2.1', reason: 'No field.' } as RevisedSpecResponse['notApplied'][number],
+        ],
+      },
+      '1 attempt',
+    );
+    expect(status.split('\n').slice(1)).toEqual(['Partly applied, 1.2: The arrow is missing.', 'Not applied, 2.1: No field.']);
+  });
+});

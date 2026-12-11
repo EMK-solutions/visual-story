@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
       ok: result.ok,
       attempts: result.attempts,
       issues: result.issues,
+      attemptIssues: result.attemptIssues,
       spec: result.text,
       notApplied: result.notApplied,
       unchanged: result.unchanged,

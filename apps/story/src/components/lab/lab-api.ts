@@ -101,6 +101,8 @@ export interface DraftOutlineResponse extends ModelReport {
   ok: boolean;
   attempts: number;
   issues: string[];
+  /** The issues of every attempt, the last failed one included (spec drafts and revisions only). */
+  attemptIssues?: string[][];
   /** The last draft as outline text, or null when no draft had the right shape. */
   outline: string | null;
   /** Short hash of the guide the model was given. */

@@ -329,7 +329,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: as the tests.
 - Commit: `feat(story): revision rules and issues per attempt (KL2.7)`. Parallel: no.
 
-### [ ] KL2.8 Lab and runner: attempt issues, a test set on one page
+### [x] KL2.8 Lab and runner: attempt issues, a test set on one page
 - Model: sonnet
 - Files (in `apps/story/`):
   - `src/app/api/spec-agent/route.ts`, `src/app/api/revise-agent/route.ts`: return `attemptIssues`. `src/components/lab/lab-api.ts`, `test-runs.ts` (`OutlineAttempt.attemptIssues?`, `ScriptAttempt.attemptIssues?`, optional so old runs load), `scripts/run-briefs.ts` (`Step.attemptIssues`, printed per attempt).

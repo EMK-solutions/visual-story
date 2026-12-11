@@ -8,6 +8,9 @@
  *   pnpm --filter @visual-flow/story run-briefs draft <caseId|all> [options]
  *   pnpm --filter @visual-flow/story run-briefs revise <caseId> <notes.json> [options]
  *   pnpm --filter @visual-flow/story run-briefs show <caseId> [options]
+ *   pnpm --filter @visual-flow/story run-briefs measure <caseId|all> --set <set>
+ * `measure` reads the saved runs of a set (no server needed) and reports per case the key
+ * snapshots, the layouts used, the overlapping or cut-off elements and the lines off the frame.
  * Options: --model <name> (default gpt-6-luna)  --provider <id> (default openai)
  *          --set <name>  --cases <file>  --host <url>
  * notes.json: { "notes": [{ "scene": 1, "snapshot": 2, "line"?: "…", "note": "…" }],
@@ -17,7 +20,17 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileStoryboardSpec, parseStoryboardSpec, type KeySnapshotRef, type NotApplied, type RevisionNote } from '@visual-flow/story-core';
+import {
+  compileScript,
+  compileStoryboardSpec,
+  layoutOf,
+  offFrameConnectors,
+  parseStoryboardSpec,
+  pictureIssues,
+  type KeySnapshotRef,
+  type NotApplied,
+  type RevisionNote,
+} from '@visual-flow/story-core';
 import type { ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
 import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
 
@@ -38,6 +51,8 @@ interface Step {
   ok: boolean;
   attempts: number | null;
   issues: string[];
+  /** The issues of each failed attempt, in order. */
+  attemptIssues?: string[][];
   seconds: number | null;
   costUsd: number | null;
   inputTokens: number | null;
@@ -149,6 +164,11 @@ function compileSpec(text: string): unknown {
   return compiled.ok ? compiled.script : null;
 }
 
+/** The run id ends in the whole case id; `RUN_NAME` allows 64 characters, 20 of them the time. */
+function runSuffix(caseId: string): string {
+  return caseId.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 44).replace(/^-+/, '') || 'run';
+}
+
 const normalise = (text: string) => text.replace(/\r\n/g, '\n').trim();
 const resultsDir = (options: Options) => join(STORY_DIR, 'test-runs', options.set, 'results');
 const resultFile = (options: Options, id: string) => join(resultsDir(options), `${id}.json`);
@@ -182,6 +202,7 @@ function stepFrom(kind: Step['kind'], at: Date, result: RevisedSpecResponse | Er
     ok: result.ok && result.outline !== null,
     attempts: result.attempts,
     issues: result.issues,
+    ...(result.attemptIssues && result.attemptIssues.length > 0 ? { attemptIssues: result.attemptIssues } : {}),
     seconds: result.seconds,
     costUsd: result.costUsd,
     inputTokens: result.usage.inputTokens,
@@ -196,7 +217,8 @@ function stepFrom(kind: Step['kind'], at: Date, result: RevisedSpecResponse | Er
 function printStep(id: string, step: Step): void {
   console.log(`\n=== ${id} · ${step.kind} · ok=${step.ok} · attempts=${step.attempts ?? '-'} · ${step.seconds ?? '-'} s · $${step.costUsd ?? '-'} · tokens in/out ${step.inputTokens ?? '-'}/${step.outputTokens ?? '-'} · noChange=${step.noChange}`);
   if (step.issues.length > 0) console.log(`issues:\n  - ${step.issues.join('\n  - ')}`);
-  for (const item of step.notApplied ?? []) console.log(`not applied, ${item.where}: ${item.reason}`);
+  (step.attemptIssues ?? []).forEach((issues, index) => console.log(`attempt ${index + 1} failed:\n  - ${issues.join('\n  - ')}`));
+  for (const item of step.notApplied ?? []) console.log(`${item.partly === true ? 'partly applied' : 'not applied'}, ${item.where}: ${item.reason}`);
   console.log(step.spec ?? '(no spec)');
 }
 
@@ -210,7 +232,7 @@ async function draft(options: Options, item: BriefCase): Promise<void> {
   const now = new Date();
   const result = await agent(options, '/api/spec-agent', { brief: item.brief });
   const run: TestRun = {
-    id: newRunId(now, item.id.replace(/[^a-z0-9]/g, '').slice(0, 3) || 'run'),
+    id: newRunId(now, runSuffix(item.id)),
     set: options.set,
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
@@ -271,6 +293,78 @@ async function show(options: Options, id: string): Promise<void> {
   console.log(`\nCurrent spec:\n${currentSpec(saved) ?? '(none)'}`);
 }
 
+interface CaseMeasure {
+  keySnapshots: number;
+  layouts: string[];
+  crowded: string[];
+  cutOff: string[];
+  offFrame: string[];
+}
+
+/** Key snapshots, layouts and picture problems of a script; `spec` is the text it came from, for the layouts. */
+function measureScript(script: unknown, spec: string | null): CaseMeasure {
+  const project = compileScript(script);
+  const { story, frame } = project;
+  const keys = story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
+  const crowded: string[] = [];
+  const cutOff: string[] = [];
+  for (const snapshot of keys) {
+    for (const issue of pictureIssues(story.elements, snapshot, frame)) {
+      const names = issue.ids.join(' x ');
+      const text = `${snapshot.title || snapshot.id}: ${names} ${Math.round(issue.share * 100)}%`;
+      (issue.kind === 'overlap' ? crowded : cutOff).push(text);
+    }
+  }
+  const parsed = spec ? parseStoryboardSpec(spec) : null;
+  const layouts = [...new Set((parsed?.spec.scenes ?? []).flatMap((scene) => scene.snapshots.map((snapshot) => layoutOf(snapshot) ?? '-')))];
+  return { keySnapshots: keys.length, layouts, crowded, cutOff, offFrame: offFrameConnectors(project) };
+}
+
+/** The latest stored script of a run with the spec text it came from. */
+function latestScript(run: TestRun): { script: unknown; spec: string } | null {
+  for (const attempt of [...run.scripts].reverse()) if (attempt.script != null) return { script: attempt.script, spec: attempt.outline };
+  return null;
+}
+
+async function measure(options: Options, id: string): Promise<CaseMeasure | null> {
+  const index = (await readJson<Record<string, string>>(join(resultsDir(options), 'index.json'))) ?? {};
+  const runId = index[id];
+  const run = runId ? await readJson<TestRun>(join(STORY_DIR, 'test-runs', options.set, `${runId}.json`)) : null;
+  const latest = run ? latestScript(run) : null;
+  if (!latest) {
+    console.log(`${id}: no stored script`);
+    return null;
+  }
+  let result: CaseMeasure;
+  try {
+    result = measureScript(latest.script, latest.spec);
+  } catch (error) {
+    console.log(`${id}: the stored script does not compile (${error instanceof Error ? error.message : String(error)})`);
+    return null;
+  }
+  const flags = [`crowded ${result.crowded.length}`, `cut off ${result.cutOff.length}`, `off-frame lines ${result.offFrame.length}`];
+  console.log(`${id}: ${result.keySnapshots} key snapshots · layouts ${result.layouts.join(', ') || '-'} · ${flags.join(' · ')}`);
+  for (const text of result.crowded) console.log(`    overlap  ${text}`);
+  for (const text of result.cutOff) console.log(`    cut-off  ${text}`);
+  for (const text of result.offFrame) console.log(`    off-frame line  ${text}`);
+  return result;
+}
+
+async function measureCases(options: Options, target: string): Promise<void> {
+  const index = (await readJson<Record<string, string>>(join(resultsDir(options), 'index.json'))) ?? {};
+  const ids = target === 'all' ? Object.keys(index).sort() : [target];
+  if (ids.length === 0) throw new Error(`No cases indexed in ${options.set}`);
+  const measured: CaseMeasure[] = [];
+  for (const id of ids) {
+    const result = await measure(options, id);
+    if (result) measured.push(result);
+  }
+  const count = (pick: (item: CaseMeasure) => unknown[]) => measured.filter((item) => pick(item).length > 0).length;
+  console.log(
+    `\n${options.set}: ${measured.length} of ${ids.length} cases measured · ${count((i) => i.crowded)} with overlaps · ${count((i) => i.cutOff)} with cut-offs · ${count((i) => i.offFrame)} with off-frame lines`,
+  );
+}
+
 function parseArgs(argv: string[]): { positional: string[]; options: Options } {
   const positional: string[] = [];
   const flags = new Map<string, string>();
@@ -294,11 +388,12 @@ function parseArgs(argv: string[]): { positional: string[]; options: Options } {
 async function main(): Promise<void> {
   const { positional, options } = parseArgs(process.argv.slice(2));
   const [command, target, notesPath] = positional;
+  if (!command || !target || !['draft', 'revise', 'show', 'measure'].includes(command)) {
+    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId> | measure <caseId|all> --set <set>');
+  }
+  if (command === 'measure') return measureCases(options, target);
   const cases = await readJson<BriefCase[]>(options.casesFile);
   if (!cases) throw new Error(`Cannot read the cases from ${options.casesFile}`);
-  if (!command || !target || !['draft', 'revise', 'show'].includes(command)) {
-    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId>');
-  }
   const chosen = target === 'all' ? cases : cases.filter((item) => item.id === target);
   if (chosen.length === 0) throw new Error(`No case "${target}" in ${options.casesFile}`);
   for (const item of chosen) {

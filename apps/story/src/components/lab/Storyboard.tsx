@@ -76,7 +76,7 @@ export function Storyboard({ project, script, review, onReview }: StoryboardProp
 }
 
 /** Each beat's spoken line, by beat id. */
-function beatLines(project: Project): Record<string, string> {
+export function beatLines(project: Project): Record<string, string> {
   const segments = new Map(project.speech.segments.map((segment) => [segment.id, segment.text]));
   const lines: Record<string, string> = {};
   for (const scene of Object.values(project.story.scenes)) {
