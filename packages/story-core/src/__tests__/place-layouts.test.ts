@@ -292,6 +292,9 @@ describe('tracks of one size', () => {
     for (const width of fifths.slice(1)) expect(width).toBeCloseTo(fifths[0]!);
     const thirds = widthsOf([33, 33, 34]);
     for (const width of thirds.slice(1)) expect(width).toBeCloseTo(thirds[0]!);
+    const [first, second, third] = widthsOf([19, 20, 21, 40]);
+    expect(second).toBeCloseTo(first!);
+    expect(third).toBeCloseTo(first!);
   });
 
   it('gives a track of another size its own scale, next to equal ones', () => {

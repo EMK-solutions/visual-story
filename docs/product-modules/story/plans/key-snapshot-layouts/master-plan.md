@@ -134,7 +134,7 @@ Steps:
 
 ### KL1: Engine: `place` verb (picture → motion)
 
-- Status: in progress
+- Status: in review
 - Phase file: `P1-place-verb.md`
 - Delivery: branch `feat/story-ks-layouts-p1`, PR "feat(story): place verb, regions and derived motion (KL1)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -160,15 +160,18 @@ Steps:
 - Blocking questions:
   1. Old specs (test runs, fixtures). Options: A parse `pattern:` as a preset alias, B drop it. Recommended: A, cheap and keeps KS6 runs replayable. **Answer (user, 2026-12-11): B, drop it.**
 
-Steps:
-- KL2.1 Parser, formatter (round trip) and draft JSON schema: `title`, `title-layout`, `layout`, `columns` (N), `widths`, `rows`, `heights`, `grid`, `at`, `others` (`storyboard-spec.ts`, `generate-spec.ts`)
-- KL2.2 Layout registry replacing the pattern registry (`patterns/` → layouts): center, row, column, columns, grid, sidebar, ring; old patterns removed (except `zoom-into` and `rail-detail`, until KL3) and committed specs rewritten (`fixtures/specs.ts`, `apps/story/scripts/*.spec.md`)
-- KL2.3 Compiler (`verbs/from-spec.ts`) emits `place` steps; the checker gets plain messages per field
-- KL2.4 Catalogue text with brief words; guide rewrite (`storyboard-spec-guide.md`: layouts, title, widths, "cannot express")
-- KL2.5 Revision loop: notes on title, columns, widths and cells (`revise-spec.ts`, guide section)
-- Baseline findings to fix on the way ([report](./tests/baseline-report.md#findings-that-new-layouts-alone-dont-fix)): the opening rule, repeated labels, commas in labels, checker messages, revision rules, stored attempt issues
-- From the KL1 demo: with few items the cards look small, so the default size should grow with the free space; a single item "in the corner" should sit in the corner, not in the middle of its quadrant; two rows of cards don't fit in the title row
-- KL2.6 Run `kl2` briefs + KS6 regression on OpenAI; `tests/kl2-report.md`; fix step if needed; user trial in `/lab`
+Steps (the phase file has the detail; KL1's demo notes and baseline findings 1–10 and 12 are covered there):
+- KL2.1 Engine: default size grows with the free room, a single item really sits in its corner, cards as wide as their label needs
+- KL2.2 Spec text: v2 types, item syntax, parser, formatter, round trip
+- KL2.3 Layout registry with brief words, catalogue text, JSON draft schema
+- KL2.4 Cast: which label is which element, looking ahead over the whole spec
+- KL2.5 Compiler to `place`, and the checker with plain messages
+- KL2.6 The switch: old patterns removed (except `zoom-into` and `rail-detail`, until KL3), committed specs and tests rewritten
+- KL2.7 Revision rules; the issues of each attempt are stored
+- KL2.8 Lab: a contact sheet of every key snapshot in a test set; `measure` command in the runner
+- KL2.9 Guide rewrite
+- KL2.10 Docs
+- KL2.11 Test round on OpenAI with a visual check of every picture; `tests/kl2-report.md`; at most two fix rounds
 
 ### KL3: Transitions as atoms (`via`)
 
@@ -181,6 +184,7 @@ Steps:
 Steps:
 - KL3.1 `via: zoom into X` → camera step (`zoom`), then the snapshot's layout placed in the zoomed view; after-zoom variants tested (details inside, X as the title, X alone, X to the sidebar)
 - KL3.2 `via: move on` (`travel`) and `via: back` (overview recall, `zoom.return`)
+- From KL1: elements outside the view count as new, so `move on` must carry the listed ones along (`travel.keep`) before it places the picture; a card whose loose icon is in view while its body isn't still flies in
 - KL3.3 Remove `zoom-into` and `rail-detail`, rewrite their specs as `via` + layout; guide and catalogue
 - KL3.4 Run `kl3` briefs + regression; report
 
@@ -197,6 +201,7 @@ Steps (each with its briefs run and judged before the next):
 - KL4.2 Item caption (second line: `Anna (user) — CEO`) and status (`done`, `in progress`, `warning`) → card body, `status`, `flag`
 - KL4.3 `layout: sequence` (row or column with arrows, optional numbers) via connector `arrow` / `flow`
 - KL4.4 Highlight one: `others: dim` + `focus` on an element on screen; "one takeaway" as text in `layout: center`
+- KL4.4b `headers` for columns and rows, moved up from KL5 (lead): a heading per column is a typical request, and KL2 can only do it with boxes
 - KL4.5 Report `tests/kl4-report.md`; user trial
 
 ### KL5: Tier 2 capabilities
@@ -260,3 +265,5 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-11 · KL1 in progress (phase-planner); answers: unlisted elements leave, title region one level, old `pattern:` names dropped (KL2, the two zoom patterns in KL3)
 - 2026-12-11 · KL1 phase file written; deviations 1–7 accepted (user: auto-accept recommendations); KL1.1 started
 - 2026-12-11 · KL1.1–KL1.7 committed (994e4c4 … 2e6d5ae); review round 1: 2 blocking, 6 nits, 2 plan questions (decided by the lead); fixing
+- 2026-12-11 · KL1 review findings fixed (4ec9f09); KL2 phase file written, deviations 1–11 accepted (auto-accept); `headers` moved from KL5 to KL4
+- 2026-12-12 · KL1 review round 2: 1 blocking finding from a fix, fixed by the lead with the reviewer's tested change; all 20 committed scripts and specs compile as on `dev`

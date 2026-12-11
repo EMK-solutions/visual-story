@@ -151,6 +151,15 @@ describe('place: what a box shows as it enters', () => {
     expect(before!.states['a-title']).toBeDefined();
   });
 
+  it('keeps the items of a box that is already there hidden until their beat', () => {
+    const story = compile(ELEMENTS, [
+      place({ body: { layout: 'center', items: ['a'] }, as: { a: 'title' } }, 1),
+      place({ body: { layout: 'row', items: ['a', 'x'], inside: fill('a') } }, 1, { reveal: 'together' }),
+    ]);
+    expect(story.snapshots.length).toBeGreaterThan(2);
+    expect(story.snapshots.map((_, index) => shownCards(story, index).length)).toEqual([...story.snapshots.slice(1).map(() => 0), 2]);
+  });
+
   it('types the texts inside it in their beat only', () => {
     const notes: ScriptElement[] = [
       { id: 'n', content: { kind: 'group', titleId: 'n-title' } },

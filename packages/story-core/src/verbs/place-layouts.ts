@@ -137,9 +137,9 @@ interface TrackPlan {
 const equal = (count: number): number[] => Array.from({ length: count }, () => 1);
 /** Tracks this close count as equal, in percentage points: thirds are written 33, 33, 34. */
 const SAME_TRACK = 1;
-/** The first track as wide (or high) as this one. */
+/** The smallest track reached from this one in steps of at most `SAME_TRACK`: the same for a whole run of close tracks, in any order. */
 const trackGroup = (tracks: readonly number[], index: number): number =>
-  tracks.findIndex((track) => Math.abs(track - (tracks[index] ?? 0)) <= SAME_TRACK + EPSILON);
+  [...tracks].sort((a, b) => b - a).reduce((low, track) => (track < low && low - track <= SAME_TRACK + EPSILON ? track : low), tracks[index] ?? 0);
 
 function trackPlan(body: PlaceBody): TrackPlan {
   const { main, items } = bodyIds(body);

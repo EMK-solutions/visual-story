@@ -352,3 +352,13 @@ All accepted on 2026-12-11 (user: "continue with auto-accepted mode of your reco
 | P2 | plan | Thirds written as 33, 33, 34 counted as uneven | tracks within 1 point of each other are equal (lead, auto-accept) |
 
 All ten are fixed in `fix(story): place review fixes (KL1.fix)`. Finding 5 changed the JSON of old `boxes` scripts, so only `place` uses it (`CommitOptions.isParkedInRoom`).
+
+### Round 2 (re-review of 4ec9f09)
+
+All ten points of round 1 hold. One new blocking finding, two nits.
+
+| Kind | Finding | Outcome |
+|---|---|---|
+| blocking | The items of a box already on screen showed in the silent settle still, before their beat (side effect of fix 5) | fixed as the reviewer proposed and tried: only boxes the previous still lacks are laid out in their room; test added |
+| nit | Tracks within 1 point were grouped by order, so a run such as 19, 20, 21 split | fixed, test added |
+| nit | A child listed as its icon, from a box outside the view, leaves the rest of its card behind; seen only if the camera goes back | open, look at it with `via: back` (KL3) |

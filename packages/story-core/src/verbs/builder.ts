@@ -319,10 +319,10 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
   const fromId = draft.current?.snapshotId;
   if (!fromId) return [...draft.snapshots];
   const links = linkEntries(draft.elements, states);
-  // Only for what enters: one already on this still keeps its children where they are.
-  const rooms = isInRoom ? Object.fromEntries(Object.entries(draft.rooms).filter(([id]) => park[id])) : {};
   return draft.snapshots.map((snapshot) => {
     if (snapshot.id !== fromId) return snapshot;
+    // Only for what enters: one already on this still keeps its children where they are.
+    const rooms = isInRoom ? Object.fromEntries(Object.entries(draft.rooms).filter(([id]) => park[id] && !snapshot.states[id])) : {};
     const added: Record<string, ElementState> = {};
     for (const [id, box] of Object.entries({ ...park, ...links })) {
       if (!snapshot.states[id]) added[id] = box;
