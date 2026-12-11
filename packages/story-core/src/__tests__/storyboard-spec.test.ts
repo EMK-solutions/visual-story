@@ -67,7 +67,8 @@ describe('compileStoryboardSpec', () => {
     const result = compileStoryboardSpec(parsed(MEDIA_LIBRARY_SPEC));
     if (!result.ok) throw new Error(result.issues.join('\n'));
     const [overview, face] = storylineOutline(result.project).scenes.map(keySnapshotGroups);
-    expect(overview?.map((group) => group.interim.length)).toEqual([0, 3]);
+    // The main item settling at the top, then the first three items, lead to the capabilities key snapshot.
+    expect(overview?.map((group) => group.interim.length)).toEqual([0, 4]);
     // The fade-first interim, the rail move and the first two items lead to the face-detection key snapshot.
     expect(face?.map((group) => group.interim.length)).toEqual([4]);
   });
@@ -76,7 +77,7 @@ describe('compileStoryboardSpec', () => {
     const media = compileStoryboardSpec(parsed(MEDIA_LIBRARY_SPEC));
     const platform = compileStoryboardSpec(parsed(PLATFORM_SPEC));
     if (!media.ok || !platform.ok) throw new Error('did not compile');
-    expect(media.script.scenes[0]?.steps[0]).toMatchObject({ verb: 'explain', layout: 'columns', split: 2, mainAt: 'top', connect: false });
+    expect(media.script.scenes[0]?.steps[0]).toMatchObject({ verb: 'explain', layout: 'columns', split: 2, mainAt: 'top', settleFirst: true, connect: false });
     expect(platform.script.scenes[0]?.steps[0]).toMatchObject({ verb: 'explain', layout: 'around', connect: true, together: true });
   });
 

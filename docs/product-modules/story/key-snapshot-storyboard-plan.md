@@ -286,7 +286,7 @@ Each increment includes:
 | 4b | Look changes: labels fade on many elements at once while icons stay; regroup into a circle; a hub enters the centre | `decompose` (one composite today, needs many), `reshape` `cycle`, a hub entrance |
 | 4c | Boxes: a titled box gains children one by one; it shrinks and moves to make room for a sibling box; text boxes transform into titled containers | `group`, `reshape area` (only shrinkable groups today), a new text → container transform |
 | 4d | Focus → detail: zoom in while the others leave; then a big icon without its label in the left rail, with lines added on the right | combine `focus as:'rail'` or `decompose into:'rail'` with `explain layout:'right' connect:false` |
-| 4e | Text revealed word by word | `ElementState.words`, `wordByWord` on `start` and `travel`, player |
+| 4e | Text typed in while it is spoken (first tried word by word) | `ElementState.typing`, hold sampling in `stateAt`, `typing` on `start` and `travel`, player |
 
 **Built in 4a and 4d** (status `Done`; example 1 waits for the author's review):
 - **No zoom-out to make room.** A ring around a hub is an ellipse sized by width and height separately, so wide cards around a wide main fit a 16:9 view. `explain` shrinks entering children (down to 60 %) before the camera has to widen. The hero hub-and-spoke of the platform spec now stays at frame scale.
@@ -296,7 +296,7 @@ Each increment includes:
 **Built in 4b** (status `Done`; example 2 approved):
 - **New verb `regroup`.** Many cards at once keep one part (the icon, by default); the rest of each card fades, and the kept parts gather into a shape, a ring by default, with an optional `hub` that enters the centre. Other elements stay (the question on top); `drop` sends some away. The ring and its hub fit the free space: the icons shrink (to 45 % at most) rather than the camera zooming out.
 - **Pattern `regroup-circle`** (supported): items must be shown before, the main element is the new hub, one say line. The repeated-items check skips it.
-- Example 2's spec: `MEDIA_QUESTION_SPEC`, and `apps/story/scripts/media-question.spec.md`. The question appears whole; since 4e it is typed in word by word.
+- Example 2's spec: `MEDIA_QUESTION_SPEC`, and `apps/story/scripts/media-question.spec.md`. The question appears whole; since 4e it is typed in, letter by letter, while it is spoken.
 - After review: a statement's box fits its words on one line (it wrapped and was clipped before), and the hub shows as its icon above its label with no card (`surface: 'none'`).
 - Second review: **fade first**. The labels and cards fade in place as an interim snapshot, then the icons gather (labels used to drift to the top-left: their card-relative boxes were read as frame positions). The same step is on `zoom`, `focus` and `decompose`, and on by default in `zoom-into` and `rail-detail`. The circle's icons and hub are larger (`size: large`, hub icon 1.3 times a ring icon). In Play, interim snapshot ticks on the storyline are clickable.
 
@@ -306,10 +306,11 @@ Each increment includes:
 - `zoom` into a large element (a box) uses tight padding, so the camera never pulls back.
 - Examples 3 and 4: `APP_BOXES_SPEC` and `APP_CONTAINERS_SPEC`, and `apps/story/scripts/app-boxes.spec.md`, `app-containers.spec.md`. In example 3 the two boxes fit side by side at full size, so the first box does not need to shrink; the row shrinks when it runs out of room (a third box, or taller ones).
 
-**Built in 4e** (status `Done`; waits for the author's review):
-- New `ElementState.words`: the share of a `text` element's words shown, 0 to 1, in reading order. It is interpolated at an even pace whatever the move's ease, and dropped once all words show. The player keeps hidden words in place (opacity 0), so the line never reflows while it is typed.
-- `wordByWord` on `start` and `travel`: the text first shows with no words in a short silent interim snapshot, then a linear move types it in (about 0.28 s a word, 0.6–4 s) and the key snapshot holds while the line is spoken.
-- Spec: `reveal: word by word` on an `intro` with `look: text`. Example 2's question uses it (`MEDIA_QUESTION_SPEC`, `apps/story/scripts/media-question.spec.md`).
+**Built in 4e** (status `Done`; reworked after the author's review):
+- **Typing.** `ElementState.typing` marks a `text` typed in, letter by letter, while its still's line is spoken. `stateAt` samples it during the hold (the speech) and gives `letters`, the share shown; the text is complete at 85% of the hold, before the line ends. It stays empty during the move into the still; later stills show it whole (`commitStill` drops a carried `typing`). The player keeps the letters still to come in place (hidden), and the newest letter fades in, so the line never reflows. Step mode and the storyboard show the whole text.
+- `typing` on `start` and `travel`; spec `reveal: typing` on an `intro` with `look: text`. Example 2's question uses it.
+- First tried word by word before the line, which did not feel smooth; that effect moves to the roadmap as key-word flashes ([text effects](./roadmap.md#text-effects)).
+- **Settle first.** `explain` `settleFirst`: when `mainAt` moves the main item, it moves there alone in a short silent interim snapshot before the items come. `title-and-columns` sets it, so the title of examples 1 and 2 moves centre → top first.
 
 **Acceptance.** [Examples](#examples) 1–4, each as a spec plus an approved storyboard:
 1. media library → face-detection detail;
@@ -375,6 +376,7 @@ Model ids and prices change often, so the report records the date and the model 
   - Start with the whole catalogue in one cached prompt; that scales to a few dozen patterns.
   - When the patterns or their examples outgrow it, move to a `get_pattern(name)` tool or retrieval. This is mechanical, because the prompt is already generated from the registry.
 - **Motion review per scene.** Today only stills are reviewed.
+- **Text effects** ([roadmap, TX](./roadmap.md#text-effects)): key words that flash up during speech and may stay (the better use of the word-by-word reveal KS4e dropped), and the usual text effects.
 
 ## Critical files
 

@@ -34,7 +34,7 @@ function draftSchema(optional: Optionality) {
     columns: optional(z.array(z.array(item).max(MAX_ITEMS)).max(2)),
     look: optional(z.enum(SPEC_LOOKS.filter((look) => look !== 'icon-label-left') as [string, ...string[]])),
     size: optional(z.enum(SPEC_SIZES as [string, ...string[]])),
-    reveal: optional(z.enum(['together', 'one-by-one', 'word-by-word'])),
+    reveal: optional(z.enum(['together', 'one-by-one', 'typing'])),
     lines: optional(z.boolean()),
     arrange: optional(z.enum(SPEC_ARRANGES as [string, ...string[]])),
     say: z.array(z.string().min(1).max(240)).min(1).max(MAX_ITEMS + 1),

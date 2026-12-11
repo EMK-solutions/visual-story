@@ -76,7 +76,7 @@ function InterimSnapshot({ project, label, beat, line, entry, onNote }: InterimS
         {line}
       </p>
       <div className="overflow-hidden rounded-md">
-        <Stage project={project} timeSeconds={stopTime(beat)} />
+        <Stage project={project} timeSeconds={stopTime(beat)} wholeText />
       </div>
       {onNote ? (
         <div className="no-print flex flex-wrap items-center gap-2">

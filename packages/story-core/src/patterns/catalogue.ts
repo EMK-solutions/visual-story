@@ -87,7 +87,7 @@ export function sizeFor(token: SpecSize | undefined, ids: string[], context: Pat
 }
 
 const revealOf = (snapshot: SpecKeySnapshot, pattern: PatternDefaults): SpecReveal =>
-  snapshot.reveal === 'word-by-word' ? 'one-by-one' : (snapshot.reveal ?? pattern.reveal ?? 'one-by-one');
+  snapshot.reveal === 'typing' ? 'one-by-one' : (snapshot.reveal ?? pattern.reveal ?? 'one-by-one');
 const itemIds = (snapshot: SpecKeySnapshot, context: PatternContext) =>
   [...snapshot.items, ...(snapshot.columns ?? []).flat()].map((item) => context.idOf(item.label));
 const perItem = (defaults: PatternDefaults) => (snapshot: SpecKeySnapshot) =>
@@ -122,7 +122,7 @@ const intro: Pattern = {
   purpose: 'One element alone and large: the subject of the story or of a new scene.',
   useWhen: 'Opening the story (the first key snapshot is always an intro) or opening a new subject.',
   avoidWhen: 'The element is already on screen; build on it with another pattern instead.',
-  fields: 'main (required) · look · size (default hero) · reveal: word by word (look text only: the text is typed in)',
+  fields: 'main (required) · look · size (default hero) · reveal: typing (look text only: typed in letter by letter while the line is spoken)',
   defaults: { size: 'hero' },
   example: '- pattern: intro\n- main: AI Media Library (layers)\n- say: Meet the AI Media Library.',
   supported: true,
@@ -134,10 +134,10 @@ const intro: Pattern = {
     const main = context.idOf(snapshot.main.label);
     const size = sizeFor(snapshot.size ?? 'hero', [main], context);
     const line = snapshot.say[0] ?? '';
-    const typed = snapshot.reveal === 'word-by-word';
-    if (typed && snapshot.look !== 'text') issues.push('reveal "word by word" needs look: text');
+    const typed = snapshot.reveal === 'typing';
+    if (typed && snapshot.look !== 'text') issues.push('reveal "typing" needs look: text');
     if (snapshot.reveal && !typed) issues.push(`pattern "intro" shows one element; reveal "${snapshot.reveal}" does not apply`);
-    const words = typed ? { wordByWord: true } : {};
+    const words = typed ? { typing: true } : {};
     if (!context.started) return { start: { show: [main], ...size, line, ...words }, steps: [], issues };
     if (context.shown.has(main)) issues.push(`"${snapshot.main.label}" is already on screen; an intro shows a new element`);
     return { steps: [{ verb: 'travel', to: 'right', enter: [main], ...size, line, ...words, why: why(snapshot, 'intro') }], issues };
@@ -170,6 +170,7 @@ const titleAndColumns: Pattern = {
       // With items and no columns, one column under the title.
       split: columns.length === 2 ? (columns[0]?.length ?? 0) : children.length,
       mainAt: 'top',
+      settleFirst: true,
       connect: snapshot.lines ?? false,
       ...revealLines(snapshot, revealOf(snapshot, titleAndColumnsDefaults)),
       ...sizeFor(snapshot.size, children, context),

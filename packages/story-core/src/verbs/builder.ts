@@ -183,11 +183,23 @@ export function fullStates(draft: StoryDraft): Record<string, ElementState> {
 }
 
 /** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
+/** A text is typed in on the still where it first shows; later stills show it whole. */
+function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Record<string, ElementState> {
+  const before = draft.current?.states ?? {};
+  const next = { ...states };
+  for (const [id, state] of Object.entries(states)) {
+    if (state.typing && (before[id]?.opacity ?? 0) > VISIBLE) {
+      next[id] = Object.fromEntries(Object.entries(state).filter(([key]) => key !== 'typing')) as unknown as ElementState;
+    }
+  }
+  return next;
+}
+
 export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
   const sceneId = lastSceneId(draft);
   const placed = withValues(
     draft.elements,
-    withChildren(draft.elements, detachPlaced(draft.elements, options.states), draft.held, draft.rooms),
+    withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms),
     draft.values,
   );
   const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));

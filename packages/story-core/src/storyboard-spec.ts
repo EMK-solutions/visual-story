@@ -33,8 +33,8 @@ import { parseItem, parseLength, type OutlineItem } from './authoring-outline';
 export type SpecItem = OutlineItem;
 export type SpecLook = 'icon' | 'icon-label' | 'icon-label-left' | 'text';
 export type SpecSize = 'hero' | 'large' | 'normal' | 'small';
-/** `word-by-word`: an intro whose text is typed in, word by word. */
-export type SpecReveal = 'together' | 'one-by-one' | 'word-by-word';
+/** `typing`: an intro whose text is typed in, letter by letter, while its line is spoken. */
+export type SpecReveal = 'together' | 'one-by-one' | 'typing';
 export type SpecArrange = 'row' | 'column' | 'grid';
 
 export const SPEC_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-label-left', 'text'];
@@ -187,7 +187,7 @@ function parseField(draft: Draft, snapshot: SpecKeySnapshot, part: string, lineN
     }
     case 'reveal': {
       const reveal = value.toLowerCase().replace(/\s+/g, '-');
-      if (reveal === 'together' || reveal === 'one-by-one' || reveal === 'word-by-word') snapshot.reveal = reveal;
+      if (reveal === 'together' || reveal === 'one-by-one' || reveal === 'typing') snapshot.reveal = reveal;
       else bad(['together', 'one by one']);
       return;
     }

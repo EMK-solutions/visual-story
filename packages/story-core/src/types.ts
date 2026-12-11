@@ -265,10 +265,11 @@ export interface ElementState {
   /** The number a `stat` shows. Interpolated like a box, so a stat counts between stills. */
   value?: number;
   /**
-   * Share of a `text` element's words shown, 0 to 1, in reading order. Omitted means
-   * all. Interpolated at an even pace, so a move from 0 to 1 types the words in.
+   * A `text` element typed in, letter by letter, while this still's line is spoken.
+   * Set it on the still where the text first shows: the text stays empty during the
+   * move into the still and is complete before the line ends.
    */
-  words?: number;
+  typing?: boolean;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */
@@ -493,6 +494,8 @@ export interface ElementFrameState extends ElementState {
   visible: boolean;
   /** 0 to 1. Present when this connector's dashes travel with the playhead. */
   flowPhase?: number;
+  /** Share of a typed text's letters shown, 0 to 1. Omitted means all. */
+  letters?: number;
 }
 
 /** Every story element's box at one instant. Absent elements are hidden. */
