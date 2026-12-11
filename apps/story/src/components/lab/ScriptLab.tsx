@@ -5,9 +5,11 @@ import { outlineBeatCounts, parseOutline } from '@visual-flow/story-core';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
-import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type DraftOutlineResponse, type GenerateRequest, type GenerateResponse } from './lab-api';
+import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
 import { outlineAttempt, scriptAttempt, type ScriptAttempt, type TestRun } from './test-runs';
 import { TestRunsPanel } from './TestRunsPanel';
+import { useModelChoice } from './use-model-choice';
+import { useOutlineDraft } from './use-outline-draft';
 import { useScriptGeneration } from './use-script-generation';
 import { useTestRuns } from './use-test-runs';
 import { EMPTY_REVIEW, parseReview, type StoryReview } from './review';
@@ -41,6 +43,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const [brief, setBrief] = useState('');
   const runs = useTestRuns();
   const generation = useScriptGeneration();
+  const draft = useOutlineDraft();
+  const models = useModelChoice();
 
   function showScript(result: GenerateResponse | Error, suggested: string) {
     if (result instanceof Error || result.script == null) return;
@@ -53,15 +57,17 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
 
   /** Generate, show, and log the attempt on the run when it was made from an outline. */
   async function generateScript(request: GenerateRequest, suggested: string, trigger: ScriptAttempt['trigger'], run: TestRun | null) {
-    const result = await generation.run(request);
+    const result = await generation.run(request, run?.model ?? models.choice);
     showScript(result, suggested);
     if (!run || !('outline' in request)) return;
     const attempt = scriptAttempt(new Date(), { trigger, outline: request.outline, drafted: run.outline.text }, result);
     runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], review: EMPTY_REVIEW }));
   }
 
-  function drafted(text: string, result: DraftOutlineResponse | Error) {
-    const run = runs.start(text, outlineAttempt(new Date(), result));
+  /** Draft an outline from a brief with a model, log it as a new run, and generate its script. */
+  async function draftRun(text: string, model: ModelChoice | null, rerunOf?: string) {
+    const result = await draft.run(text, model);
+    const run = runs.start(text, outlineAttempt(new Date(), result), { ...(model ? { model } : {}), ...(rerunOf ? { rerunOf } : {}) });
     setSectionOpen('runs', true);
     if (result instanceof Error || !result.outline) return;
     setOutline(result.outline);
@@ -153,10 +159,25 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
           open={open.runs}
           onOpenChange={(next) => setSectionOpen('runs', next)}
         >
-          <TestRunsPanel runs={runs} onOpen={openRun} />
+          <TestRunsPanel
+            runs={runs}
+            models={models}
+            busy={draft.busy || generation.busy}
+            onOpen={openRun}
+            onRerun={(run) => {
+              setBrief(run.brief);
+              void draftRun(run.brief, models.choice, run.id);
+            }}
+          />
         </PanelSection>
         <PanelSection title="1 · Describe" open={open.describe} onOpenChange={(next) => setSectionOpen('describe', next)}>
-          <BriefPanel brief={brief} onBriefChange={setBrief} onDrafted={drafted} blocked={generation.busy} />
+          <BriefPanel
+            brief={brief}
+            onBriefChange={setBrief}
+            onDraft={() => void draftRun(brief, models.choice)}
+            draft={draft}
+            blocked={generation.busy}
+          />
         </PanelSection>
         <GeneratePanel
           outline={outline}

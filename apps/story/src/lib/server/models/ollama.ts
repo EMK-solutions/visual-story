@@ -62,5 +62,5 @@ export async function listOllamaModels(): Promise<string[]> {
   const response = await fetch(`${ollamaBaseUrl()}/api/tags`, { signal: AbortSignal.timeout(3000) });
   if (!response.ok) return [];
   const tags = (await response.json()) as OllamaTags;
-  return (tags.models ?? []).flatMap((model) => (model.name ? [model.name] : []));
+  return (tags.models ?? []).flatMap((model) => (model.name && !/embed/i.test(model.name) ? [model.name] : []));
 }

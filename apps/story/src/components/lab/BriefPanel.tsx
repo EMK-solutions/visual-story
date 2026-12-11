@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { draftOutline, type DraftOutlineResponse } from './lab-api';
+import type { OutlineDraft } from './use-outline-draft';
 
 interface BriefPanelProps {
   brief: string;
   onBriefChange: (text: string) => void;
-  /** The model's answer to a brief, or the request's error. */
-  onDrafted: (brief: string, result: DraftOutlineResponse | Error) => void;
+  /** Draft an outline from the brief with the picked model. */
+  onDraft: () => void;
+  draft: OutlineDraft;
   /** A script is being generated; drafting waits for it. */
   blocked: boolean;
 }
@@ -16,31 +16,8 @@ export const EXAMPLE_BRIEF =
   'For leadership, about 90 seconds. Our platform has three pillars: payments, search and mobile. Then go deeper into payments: checkout, refunds and fraud, which is the risky part.';
 
 /** Authoring step 2 from free text: describe the story, and the model drafts an outline to edit. */
-export function BriefPanel({ brief, onBriefChange, onDrafted, blocked }: BriefPanelProps) {
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-
-  async function run() {
-    setBusy(true);
-    setStatus('Drafting… a local model can take a minute.');
-    try {
-      const result = await draftOutline(brief);
-      const tries = `${result.attempts} attempt${result.attempts === 1 ? '' : 's'}`;
-      setStatus(
-        result.ok
-          ? `${result.model}: outline drafted in ${tries}, ${result.seconds} s. Generating its script…`
-          : `${result.model}: the outline still has issues after ${tries}${result.outline ? '; the last draft is below' : ''}: ${result.issues.join(' · ')}`,
-      );
-      onDrafted(brief, result);
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      setStatus(failure.message);
-      onDrafted(brief, failure);
-    } finally {
-      setBusy(false);
-    }
-  }
-
+export function BriefPanel({ brief, onBriefChange, onDraft, draft, blocked }: BriefPanelProps) {
+  const { busy, status } = draft;
   return (
     <>
       <p className="text-xs text-slate-600">
@@ -59,7 +36,7 @@ export function BriefPanel({ brief, onBriefChange, onDrafted, blocked }: BriefPa
         <button
           type="button"
           disabled={busy || blocked || brief.trim().length < 10}
-          onClick={() => void run()}
+          onClick={onDraft}
           className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-40"
         >
           {busy ? 'Drafting…' : 'Draft outline'}

@@ -167,7 +167,22 @@ The side panel holds the steps as collapsible sections: *Test runs*, *1 · Descr
 
   Runs are saved as `apps/story/test-runs/<set>/<run id>.json` (git-ignored) through `GET/POST /api/test-runs`. localStorage only remembers the current set's name. *New test set* starts a new folder; earlier sets stay on disk. Clicking a run reloads its brief, outline, latest script and review. *Generate script* while a run is active adds a `manual` attempt to it. An agent analyses a set by reading its folder, grouping by `guideVersion` to compare guide changes.
 - **Outline:** write or paste an [outline](./authoring-experience.md#step-2-the-outline) (or press *Use example*). It is parsed on every edit (`parseOutline`), and its issues are listed with line numbers. *Generate script* sends it to the agent, which must keep one scene per section and one beat per `say` line (`outlineShapeIssues`). The request also carries a **baseline script** built from the outline in code (`outlineToScript`): the first line of each section opens it (`start`, `travel` to new space, or `focus`), and the rest go to `explain` or `grow`. Lines left over become a zoom into a child and back, or a `reshape`. The model improves the baseline. If none of its scripts plays after 3 attempts, the lab gets the baseline instead (`fallback` in the response, shown in the status line), so an outline always yields a playable script.
-- **Generate:** type an intent (or send the outline); `POST /api/story-agent` sends the [authoring guide](./script-authoring-guide.md) and the request to a local Ollama model (`qwen3.5:9b` by default; `STORY_AGENT_BASE_URL`, `STORY_AGENT_MODEL`, `STORY_AGENT_NUM_CTX`). Ollama constrains decoding to `agentScriptJsonSchema()`. `generateScript` compiles the reply and sends the issues back, up to 3 attempts.
+- **Generate:** type an intent (or send the outline); `POST /api/story-agent` sends the [authoring guide](./script-authoring-guide.md) and the request to the model picked in the lab (see *Model providers* below). The reply is held to `agentScriptJsonSchema()` as far as the provider allows. `generateScript` compiles the reply and sends the issues back, up to 3 attempts.
+- **Model providers:** Anthropic, OpenAI, Google (Gemini) and Ollama, one adapter each in `apps/story/src/lib/server/models/`, all returning story-core's `ChatFn`.
+  - **Keys.** Keys go in `apps/story/.env.local` (template: `apps/story/.env.example`) and can be added one at a time; restart the app after adding one. A provider without a key shows as *no key* in the picker and is never called. Keys stay on the server.
+  - **Default.** `STORY_MODEL_PROVIDER` / `STORY_MODEL` if set, otherwise the first provider with a key (Anthropic, OpenAI, Google, then Ollama).
+  - **Schema.** Each adapter turns the JSON Schema into the subset its provider takes:
+    - Anthropic: structured outputs with closed objects and no length or number limits.
+    - OpenAI: strict mode, with optional fields sent as nullable and the nulls dropped from the reply.
+    - Gemini: the keywords listed for `responseJsonSchema`.
+    - Ollama: `format`, as before.
+
+    A schema with a record, such as the script's `count.values`, cannot go into a strict mode, so Anthropic and OpenAI then ask for JSON in words. story-core's checker validates every reply either way.
+  - **Errors.** Errors map to one `ModelError`: no key, rate limit, refused, unreachable, bad reply.
+  - **Lab picker.** The *Test runs* panel has a provider and model picker: catalog models plus the live ids the provider lists. The picked model is stored on the new run and used for all its agent calls.
+  - **Logging.** Each attempt logs provider, model, seconds, token usage and a cost estimate from `models/catalog.ts` (prices carry their source and date).
+  - **Rerun on…** drafts the active run's brief again with the picked model, as a new run in the same set (`rerunOf`).
+  - **`GET /api/models`** lists providers, key status and models, never keys.
 - **Storyboard** (default tab): every section's key frames as full-size stills, one under another. The storyboard scrolls on its own, apart from the side panel.
   - Each **key frame** has its line and its own *Approve*, a note (*What should change in this frame?*; Enter sends it) and *Needs changes*.
   - *Approve the rest* approves a section's unreviewed frames and leaves the ones sent back alone.

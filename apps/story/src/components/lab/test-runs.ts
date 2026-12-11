@@ -1,4 +1,4 @@
-import type { DraftOutlineResponse, GenerateResponse } from './lab-api';
+import type { DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId } from './lab-api';
 import { reviewFrom, type StoryReview } from './review';
 
 /**
@@ -16,7 +16,10 @@ export interface OutlineAttempt {
   issues: string[];
   attempts?: number;
   seconds?: number;
+  provider?: ProviderId;
   model?: string;
+  usage?: ModelUsage;
+  costUsd?: number | null;
   guideVersion?: string;
   /** The request failed (model unreachable, bad input). */
   error?: string;
@@ -36,7 +39,10 @@ export interface ScriptAttempt {
   issues: string[];
   attempts?: number;
   seconds?: number;
+  provider?: ProviderId;
   model?: string;
+  usage?: ModelUsage;
+  costUsd?: number | null;
   guideVersion?: string;
   script: unknown;
   error?: string;
@@ -50,6 +56,10 @@ export interface TestRun {
   createdAt: string;
   updatedAt: string;
   brief: string;
+  /** The model picked for the run; every agent call of the run uses it. Absent in runs saved before the picker. */
+  model?: ModelChoice;
+  /** The run whose brief this one replays on another model. */
+  rerunOf?: string;
   outline: OutlineAttempt;
   scripts: ScriptAttempt[];
   /** Storyboard approvals and notes per section, for the run's latest script. */
@@ -74,6 +84,11 @@ export function newRunId(date: Date, suffix: string): string {
   return `run-${stamp(date)}${pad(date.getSeconds())}-${suffix}`;
 }
 
+/** The model fields of a response, as logged on an attempt. */
+function modelFields(report: ModelReport) {
+  return { seconds: report.seconds, provider: report.provider, model: report.model, usage: report.usage, costUsd: report.costUsd };
+}
+
 export function outlineAttempt(at: Date, result: DraftOutlineResponse | Error): OutlineAttempt {
   if (result instanceof Error) return { at: at.toISOString(), ok: false, text: null, issues: [], error: result.message };
   return {
@@ -82,8 +97,7 @@ export function outlineAttempt(at: Date, result: DraftOutlineResponse | Error): 
     text: result.outline,
     issues: result.issues,
     attempts: result.attempts,
-    seconds: result.seconds,
-    model: result.model,
+    ...modelFields(result),
     guideVersion: result.guideVersion,
   };
 }
@@ -108,11 +122,23 @@ export function scriptAttempt(at: Date, context: ScriptContext, result: Generate
     fallback: result.fallback ?? null,
     issues: result.issues,
     attempts: result.attempts,
-    seconds: result.seconds,
-    model: result.model,
+    ...modelFields(result),
     guideVersion: result.guideVersion,
     script: result.script,
   };
+}
+
+/** "claude-opus-5-5", or "" for runs saved before the picker. */
+export function runModel(run: TestRun): string {
+  return run.model?.model ?? run.outline.model ?? '';
+}
+
+/** Total estimated cost of a run's agent calls, or null when no call had a price. */
+export function runCost(run: TestRun): number | null {
+  const costs = [run.outline.costUsd, ...run.scripts.map((attempt) => attempt.costUsd)].filter(
+    (cost): cost is number => typeof cost === 'number',
+  );
+  return costs.length === 0 ? null : Math.round(costs.reduce((sum, cost) => sum + cost, 0) * 10_000) / 10_000;
 }
 
 /** One word for a run's state in the list. */
