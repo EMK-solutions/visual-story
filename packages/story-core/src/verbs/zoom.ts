@@ -29,6 +29,8 @@ export interface ZoomStep extends EnterFields, FadeFirstFields {
 
 /** Room around a drilled element with no detail, as a share of its larger side. */
 const FOCUS_PADDING = 0.6;
+/** A large element (a box) gets this little room, so zooming into it never pulls the camera back. */
+const TIGHT_PADDING = 0.1;
 /** With detail, the view is this many element-widths wide and element-heights tall. */
 const DETAIL_WIDTH = 3;
 const DETAIL_HEIGHT = 3.4;
@@ -115,7 +117,9 @@ export function drill(draft: StoryDraft, step: DrillStep): StoryDraft {
  */
 export function zoomWindow(target: Box, from: Camera, frame: Frame, withDetail: boolean, detail?: Size): Camera {
   const aspect = frame.designWidth / frame.designHeight;
-  const pad = Math.max(target.width, target.height) * FOCUS_PADDING;
+  const side = Math.max(target.width, target.height);
+  const roomy = Math.max(target.width + side * FOCUS_PADDING * 2, (target.height + side * FOCUS_PADDING * 2) * aspect);
+  const pad = side * (!withDetail && roomy > from.width ? TIGHT_PADDING : FOCUS_PADDING);
   const detailWidth = detail ? detail.width / (1 - DETAIL_MARGIN_X * 2) : 0;
   const detailHeight = detail ? (detail.height + target.height * DETAIL_GAP) / (1 - DETAIL_MARGIN_TOP - DETAIL_MARGIN_BOTTOM) : 0;
   const needWidth = withDetail ? Math.max(target.width * DETAIL_WIDTH, detailWidth) : target.width + pad * 2;

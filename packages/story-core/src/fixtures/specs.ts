@@ -87,3 +87,81 @@ Style: informal · Length: 40 s
 - size: large
 - say: Together, that is one media library.
 `;
+
+/** Example 3: two boxes that grow, box by box, then a zoom into one (boxes-side-by-side). */
+export const APP_BOXES_SPEC = `# How our app is built
+Style: informal · Length: 45 s
+
+## Two halves
+### Key snapshot: question
+- pattern: intro
+- main: How is our app built?
+- look: text
+- size: large
+- say: So, how is our app actually built?
+
+### Key snapshot: frontend
+- pattern: boxes-side-by-side
+- main: Frontend
+- say: It starts with the frontend.
+
+### Key snapshot: frontend parts
+- pattern: boxes-side-by-side
+- main: Frontend
+- items: Web app (globe), Mobile app (smartphone)
+- say:
+  - There is the web app.
+  - And the mobile app.
+
+### Key snapshot: backend
+- pattern: boxes-side-by-side
+- main: Backend
+- items: API (server), Database (database), Jobs (timer)
+- say:
+  - Behind them, the API answers every request.
+  - The database keeps the data.
+  - And background jobs do the slow work.
+
+### Key snapshot: closer look
+- pattern: zoom-into
+- main: Backend
+- say: Let's look closer at the backend.
+`;
+
+/** Example 4: words first, then the containers they become, then what each holds (text-boxes, text-to-containers). */
+export const APP_CONTAINERS_SPEC = `# Two halves of an app
+Style: informal · Length: 40 s
+
+## The halves
+### Key snapshot: title
+- pattern: intro
+- main: Every app has two halves
+- look: text
+- say: Every app has two halves.
+
+### Key snapshot: the words
+- pattern: text-boxes
+- items: Frontend, Backend
+- say: The frontend and the backend.
+
+### Key snapshot: containers
+- pattern: text-to-containers
+- items: Frontend, Backend
+- say: Each one holds its own parts.
+
+### Key snapshot: frontend parts
+- pattern: boxes-side-by-side
+- main: Frontend
+- items: Web app (globe), Mobile app (smartphone)
+- say:
+  - The frontend is the web app.
+  - And the mobile app.
+
+### Key snapshot: backend parts
+- pattern: boxes-side-by-side
+- main: Backend
+- items: API (server), Database (database)
+- say:
+  - The backend is the API.
+  - And the database behind it.
+`;

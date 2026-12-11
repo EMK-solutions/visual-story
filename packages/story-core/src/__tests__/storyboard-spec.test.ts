@@ -124,9 +124,7 @@ describe('compileStoryboardSpec', () => {
     expect(result.issues.join()).toMatch(/1\.3 \(hub-and-spoke\): "Payments" was already shown in 1\.2\. List items once/);
   });
 
-  it('reports a pattern that is not supported yet, and an unknown one', () => {
-    const later = compileStoryboardSpec(parsed(edit(PLATFORM_SPEC, '- pattern: hub-and-spoke', '- pattern: boxes-side-by-side')));
-    expect(later.issues.join()).toMatch(/boxes-side-by-side" is not supported yet \(it arrives with KS4\)/);
+  it('reports an unknown pattern', () => {
     const unknown = compileStoryboardSpec(parsed(edit(PLATFORM_SPEC, '- pattern: hub-and-spoke', '- pattern: spiral')));
     expect(unknown.issues.join()).toMatch(/pattern "spiral" is not one of intro, title-and-columns/);
   });

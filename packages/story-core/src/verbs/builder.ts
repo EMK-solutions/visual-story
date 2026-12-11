@@ -1,7 +1,7 @@
 import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
-import { detachPlaced, verbStates, withChildren, withValues } from './children';
+import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
 import {
   DEMO_FRAME,
   SCHEMA_VERSION,
@@ -50,6 +50,8 @@ export interface StoryDraft {
   held: ReadonlySet<string>;
   /** The number each counted `stat` shows now (set by `count`). */
   values: Readonly<Record<string, number>>;
+  /** How much room each box (a group the `boxes` verb placed) takes: see `BoxRoom`. Its children are laid out by it in every new still. */
+  rooms: Readonly<Record<string, BoxRoom>>;
 }
 
 /** How the move into a still spends its time. Every verb has its own defaults. */
@@ -116,6 +118,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     current: null,
     held: new Set(options.revealLater ?? []),
     values: {},
+    rooms: {},
   };
 }
 
@@ -184,7 +187,7 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
   const sceneId = lastSceneId(draft);
   const placed = withValues(
     draft.elements,
-    withChildren(draft.elements, detachPlaced(draft.elements, options.states), draft.held),
+    withChildren(draft.elements, detachPlaced(draft.elements, options.states), draft.held, draft.rooms),
     draft.values,
   );
   const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
@@ -403,7 +406,7 @@ function viaSnapshot(
     kind: 'interim',
     states: withLinks(
       draft.elements,
-      withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held), draft.values),
+      withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held, draft.rooms), draft.values),
       draft.held,
       via.camera,
     ),

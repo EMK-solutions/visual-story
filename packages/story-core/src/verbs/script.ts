@@ -7,6 +7,7 @@ import { connect, type ConnectStep } from './connect';
 import { count, type CountStep } from './count';
 import { decompose, recompose, type DecomposeStep, type RecomposeStep } from './decompose';
 import { regroup, type RegroupStep } from './regroup';
+import { boxes, type BoxesStep } from './boxes';
 import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
@@ -42,6 +43,7 @@ export type VerbStep =
   | ({ verb: 'focus' } & FocusStep & StepTrace)
   | ({ verb: 'decompose' } & DecomposeStep & StepTrace)
   | ({ verb: 'regroup' } & RegroupStep & StepTrace)
+  | ({ verb: 'boxes' } & BoxesStep & StepTrace)
   | ({ verb: 'recompose' } & RecomposeStep & StepTrace)
   | ({ verb: 'count' } & CountStep & StepTrace)
   | ({ verb: 'connect' } & ConnectStep & StepTrace);
@@ -217,6 +219,25 @@ const decomposeStep = z.object({
   ease: ease.optional(),
 });
 
+const boxesStep = z.object({
+  verb: z.literal('boxes'),
+  why,
+  interim,
+  boxes: ids,
+  header: id.optional(),
+  fill: id.optional(),
+  add: ids.optional(),
+  room: z.enum(['shown', 'all']).optional(),
+  align: z.enum(['top', 'center']).optional(),
+  scale: z.number().min(0.3).max(3).optional(),
+  keys: revealKeys.optional(),
+  ...enterFields,
+  lines: z.array(line).min(1),
+  titles: z.array(z.string().min(1)).optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
 const regroupStep = z.object({
   verb: z.literal('regroup'),
   why,
@@ -305,7 +326,7 @@ export const storyScriptSchema = z.object({
       z.object({
         title: z.string().min(1),
         steps: z.array(
-          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, recomposeStep, countStep, connectStep]),
+          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep]),
         ),
       }),
     )
@@ -395,6 +416,7 @@ function actedOn(step: VerbStep): string[] {
       return [...(step.keep ?? []), ...(step.drop ?? [])];
     case 'grow':
     case 'regroup':
+    case 'boxes':
     case 'decompose':
     case 'recompose':
     case 'count':
@@ -423,6 +445,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return decompose(draft, step);
     case 'regroup':
       return regroup(draft, step);
+    case 'boxes':
+      return boxes(draft, step);
     case 'recompose':
       return recompose(draft, step);
     case 'count':
@@ -464,7 +488,9 @@ export function compileScript(value: unknown): Project {
 function revealedByGrow(script: StoryScript, elements: readonly Element[]): string[] {
   const nested = new Set(elements.filter((element) => element.parentId != null).map((element) => element.id));
   return script.scenes.flatMap((scene) =>
-    scene.steps.flatMap((step) => (step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : [])),
+    scene.steps.flatMap((step) =>
+      step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : step.verb === 'boxes' ? (step.add ?? []) : [],
+    ),
   );
 }
 

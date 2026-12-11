@@ -22,6 +22,10 @@ export interface PatternContext {
   opensScene: boolean;
   /** Base size of an element, by id, for size tokens. */
   baseSize: (id: string) => Size;
+  /** Boxes on screen in this scene, left to right (box patterns add to it). */
+  boxRow: readonly string[];
+  /** The element the scene's latest intro showed: box patterns move it to the top as the snapshot's title. */
+  header?: string;
 }
 
 export interface PatternOutput {
@@ -29,6 +33,8 @@ export interface PatternOutput {
   steps: VerbStep[];
   /** Problems with this key snapshot; the spec does not compile while there are any. */
   issues: string[];
+  /** The row of boxes after this key snapshot, when it changes it. */
+  boxRow?: string[];
 }
 
 export interface PatternDefaults {
@@ -52,7 +58,11 @@ export interface Pattern {
   supported: boolean;
   arrivesIn?: string;
   /** The look of its main element, whatever the snapshot's look (which then applies to the items). */
-  mainLook?: 'emblem';
+  mainLook?: 'emblem' | 'box';
+  /** The look of its items, whatever the snapshot's look. */
+  itemLook?: 'box';
+  /** Its items are children of its main element (the box they fill). */
+  itemsInside?: boolean;
   /** Its items are elements shown earlier (it rearranges them), not new ones. */
   reusesItems?: boolean;
   /** Say lines the key snapshot needs. */
@@ -323,22 +333,100 @@ const regroupCircle: Pattern = {
   },
 };
 
-function later(name: string, purpose: string, useWhen: string, instead: string): Pattern {
-  return {
-    name,
-    purpose,
-    useWhen,
-    avoidWhen: `Until it is supported; use ${instead} for now.`,
-    fields: '(not supported yet)',
-    defaults: {},
-    example: '',
-    supported: false,
-    arrivesIn: 'KS4',
-    beats: () => 1,
-    sayRule: 'one line',
-    compile: () => ({ steps: [], issues: [`pattern "${name}" is not supported yet (it arrives with KS4); use ${instead} for now`] }),
-  };
-}
+/** The box patterns: titled boxes (groups) laid out by the `boxes` verb. */
+const boxesSideBySide: Pattern = {
+  name: 'boxes-side-by-side',
+  purpose: 'Titled boxes side by side. The main box appears (if new) and gains its items, one by one; the row shrinks to make room as boxes grow or join.',
+  useWhen: 'Two or three parts that each contain things (frontend and backend, teams, plans), built up box by box.',
+  avoidWhen: 'The items are not inside anything (use title-and-columns), or they relate to one centre (use hub-and-spoke).',
+  fields: 'main (required: the box, new or already in the row) · items (its contents, new; may be empty)',
+  defaults: { reveal: 'one-by-one' },
+  example: '- pattern: boxes-side-by-side\n- main: Frontend (monitor)\n- items: Web app (globe), Mobile app (smartphone)\n- say:\n  - (one line per item)',
+  supported: true,
+  mainLook: 'box',
+  itemsInside: true,
+  beats: (snapshot) => Math.max(snapshot.items.length + (snapshot.columns ?? []).flat().length, 1),
+  sayRule: 'one line per item, or one line when it has no items',
+  compile: (snapshot, context) => {
+    if (!snapshot.main) return { steps: [], issues: ['pattern "boxes-side-by-side" needs a main element: the box'] };
+    const box = context.idOf(snapshot.main.label);
+    const isNew = !context.shown.has(box);
+    if (!isNew && !context.boxRow.includes(box)) {
+      return { steps: [], issues: [`"${snapshot.main.label}" is on screen but not as a box; a box is first shown by boxes-side-by-side or text-boxes`] };
+    }
+    const row = isNew ? [...context.boxRow, box] : [...context.boxRow];
+    const add = itemIds(snapshot, context);
+    const step: VerbStep = {
+      verb: 'boxes',
+      boxes: row,
+      fill: box,
+      ...(add.length > 0 ? { add } : {}),
+      lines: add.length > 0 ? snapshot.say : [snapshot.say[0] ?? ''],
+      ...(context.header ? { header: context.header } : {}),
+      why: why(snapshot, 'boxes-side-by-side'),
+    };
+    return { steps: [step], issues: [], boxRow: row };
+  },
+};
+
+const textBoxes: Pattern = {
+  name: 'text-boxes',
+  purpose: 'Two to four words in large boxes side by side, centred: the parts before their contents. text-to-containers turns them into containers next.',
+  useWhen: 'Naming the parts first (Frontend, Backend), before showing what each holds.',
+  avoidWhen: 'The parts can show their contents straight away (use boxes-side-by-side).',
+  fields: 'items (required: the boxes, new) · size (default large)',
+  defaults: { size: 'large' },
+  example: '- pattern: text-boxes\n- items: Frontend, Backend\n- say: Every app has two halves.',
+  supported: true,
+  itemLook: 'box',
+  beats: () => 1,
+  sayRule: 'one line',
+  compile: (snapshot, context) => {
+    const row = itemIds(snapshot, context);
+    if (row.length < 2 || row.length > 4) return { steps: [], issues: ['pattern "text-boxes" needs two to four items: the boxes'] };
+    const step: VerbStep = {
+      verb: 'boxes',
+      boxes: [...context.boxRow, ...row],
+      lines: [snapshot.say[0] ?? ''],
+      align: 'center',
+      scale: SIZE_FACTOR[snapshot.size ?? 'large'],
+      ...(context.header ? { header: context.header } : {}),
+      why: why(snapshot, 'text-boxes'),
+    };
+    return { steps: [step], issues: [], boxRow: [...context.boxRow, ...row] };
+  },
+};
+
+const textToContainers: Pattern = {
+  name: 'text-to-containers',
+  purpose: 'Text boxes on screen grow into titled containers in columns: the word becomes the title at the top, with room kept for the items to come.',
+  useWhen: 'After text-boxes, before boxes-side-by-side fills each container.',
+  avoidWhen: 'The boxes were not shown as text-boxes.',
+  fields: 'items (required: the text boxes, shown before)',
+  defaults: {},
+  example: '- pattern: text-to-containers\n- items: Frontend, Backend\n- say: Each half holds its own parts.',
+  supported: true,
+  reusesItems: true,
+  beats: () => 1,
+  sayRule: 'one line',
+  compile: (snapshot, context) => {
+    const row = itemIds(snapshot, context);
+    const missing = snapshot.items.filter((item) => !context.boxRow.includes(context.idOf(item.label)));
+    if (row.length === 0 || missing.length > 0) {
+      const names = missing.map((item) => `"${item.label}"`).join(', ');
+      return { steps: [], issues: [`pattern "text-to-containers" turns boxes on screen into containers; ${names || 'its items'} are not boxes shown before (use text-boxes first)`] };
+    }
+    const step: VerbStep = {
+      verb: 'boxes',
+      boxes: [...context.boxRow],
+      room: 'all',
+      lines: [snapshot.say[0] ?? ''],
+      ...(context.header ? { header: context.header } : {}),
+      why: why(snapshot, 'text-to-containers'),
+    };
+    return { steps: [step], issues: [] };
+  },
+};
 
 export const PATTERNS: readonly Pattern[] = [
   intro,
@@ -348,8 +436,9 @@ export const PATTERNS: readonly Pattern[] = [
   zoomInto,
   railDetail,
   regroupCircle,
-  later('boxes-side-by-side', 'Titled boxes side by side that gain children one by one, making room for each other.', 'Comparing two or three groups that each build up.', 'title-and-columns'),
-  later('text-to-containers', 'Text boxes turn into titled containers that then hold items.', 'Words first, then what each word contains.', 'title-and-columns'),
+  boxesSideBySide,
+  textBoxes,
+  textToContainers,
 ];
 
 export function findPattern(name: string): Pattern | undefined {
