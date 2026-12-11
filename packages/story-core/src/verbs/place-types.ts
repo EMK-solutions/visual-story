@@ -1,0 +1,84 @@
+import type { TransitionEase } from '../types';
+import type { EnterFields, ExitFields, RevealKeys } from './common';
+import type { TypingFields } from './typing';
+
+/** How the body region lays its items out. */
+export type PlaceLayout = 'center' | 'row' | 'column' | 'columns' | 'grid' | 'sidebar' | 'ring';
+
+/** How a title with two or more items lays them out. */
+export type TitleLayout = 'row' | 'columns' | 'grid';
+
+/** A named cell of a `grid`. Corner names alone mean a 2×2 grid; any other name means 3×3. */
+export type GridCell = 'top-left' | 'top' | 'top-right' | 'left' | 'center' | 'right' | 'bottom-left' | 'bottom' | 'bottom-right';
+
+/**
+ * How an element shows: the whole element, one part of it, or (a group) with
+ * room for its shown children (`box`) or for all its children (`container`).
+ */
+export type PlaceForm = 'whole' | 'icon' | 'title' | 'box' | 'container';
+
+/** What happens to the elements on screen that the picture does not list. */
+export type OthersRule = 'leave' | 'keep' | 'dim';
+
+export type PlaceReveal = 'one-by-one' | 'together';
+
+export interface PlaceTitle {
+  items: string[];
+  /** Omitted means `row`. */
+  layout?: TitleLayout;
+  /** Scale of the items that are new in this form, of their natural size. Omitted: 1. One already on screen keeps its size. */
+  scale?: number;
+}
+
+/** The body region. `LAYOUT_RULES` says which fields each layout reads. */
+export interface PlaceBody {
+  layout: PlaceLayout;
+  /** The items in reveal order: every layout but `columns`. */
+  items?: string[];
+  /** `columns`: the items of each column. */
+  columns?: string[][];
+  /** `grid`, instead of `items`: the items of each row. */
+  rows?: string[][];
+  /** `sidebar`: the large element on the left. `ring`: the hub. */
+  main?: string;
+  /** Percentages, one per column track. */
+  widths?: number[];
+  /** Percentages, one per row track. */
+  heights?: number[];
+  /** `grid`: 1 to 4. */
+  gridColumns?: number;
+  /** `grid`: item id → its named cell. */
+  at?: Record<string, GridCell>;
+  /** Lines from `main` to each item. Omitted: true for `ring`, false for `sidebar`. */
+  connect?: boolean;
+  /** Largest item scale, of natural size. Omitted: 1. */
+  scale?: number;
+  /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, 1 for `ring`. */
+  mainScale?: number;
+  /** Group or list id → its children that appear in this picture. */
+  inside?: Record<string, string[]>;
+}
+
+/** The whole picture: what it lists is on screen; `others` says what happens to the rest. */
+export interface PlacePicture {
+  title?: PlaceTitle;
+  body?: PlaceBody;
+  /** Element id → the form it shows in. */
+  as?: Record<string, PlaceForm>;
+}
+
+export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
+  picture: PlacePicture;
+  /** Omitted means `leave`. */
+  others?: OthersRule;
+  /** Omitted means `one-by-one`. */
+  reveal?: PlaceReveal;
+  /** One per beat: one per new body item, or a single one with `together` or when nothing is new. */
+  lines: string[];
+  /** Which beats are key snapshots. Omitted: only the last. */
+  keys?: RevealKeys;
+  /** Snapshot titles, one per line. */
+  titles?: string[];
+  seconds?: number;
+  ease?: TransitionEase;
+}

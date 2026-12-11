@@ -1,0 +1,176 @@
+{
+  "id": "place-layouts",
+  "title": "Place: one picture at a time",
+  "intent": "Show every layout of the place verb: centre, title and columns, grid corners, ring, sidebar, keep and dim, and containers",
+  "elements": [
+    { "id": "hero", "content": { "kind": "text", "text": "One picture at a time" } },
+    { "id": "sales", "content": { "kind": "icon-label", "icon": "lucide:handshake", "label": "Sales" }, "tone": "primary" },
+    { "id": "support", "content": { "kind": "icon-label", "icon": "lucide:headset", "label": "Support" } },
+    { "id": "billing", "content": { "kind": "icon-label", "icon": "lucide:receipt", "label": "Billing" } },
+    { "id": "plan", "content": { "kind": "icon-label", "icon": "lucide:map", "label": "Plan" }, "tone": "primary" },
+    { "id": "build", "content": { "kind": "icon-label", "icon": "lucide:hammer", "label": "Build" } },
+    { "id": "ship", "content": { "kind": "icon-label", "icon": "lucide:rocket", "label": "Ship" } },
+    { "id": "learn", "content": { "kind": "icon-label", "icon": "lucide:graduation-cap", "label": "Learn" } },
+    { "id": "goal", "content": { "kind": "icon-label", "icon": "lucide:target", "label": "Goal" }, "tone": "accent" },
+    { "id": "backlog", "content": { "kind": "icon-label", "icon": "lucide:list-todo", "label": "Backlog" } },
+    { "id": "sprint", "content": { "kind": "icon-label", "icon": "lucide:timer", "label": "Sprint" } },
+    { "id": "review", "content": { "kind": "icon-label", "icon": "lucide:eye", "label": "Review" } },
+    { "id": "logo", "content": { "kind": "icon-label", "icon": "lucide:hexagon", "label": "Acme" }, "tone": "accent" },
+    { "id": "alerts", "content": { "kind": "icon-label", "icon": "lucide:bell", "label": "Alerts" } },
+    { "id": "reports", "content": { "kind": "icon-label", "icon": "lucide:file-bar-chart", "label": "Reports" } },
+    { "id": "note", "content": { "kind": "text", "text": "Everything else stays, dimmed" } },
+    { "id": "front", "content": { "kind": "group", "titleId": "front-title" } },
+    { "id": "front-title", "parentId": "front", "content": { "kind": "text", "text": "Front end", "style": "title" } },
+    { "id": "web", "parentId": "front", "content": { "kind": "icon-label", "icon": "lucide:globe", "label": "Web" } },
+    { "id": "mobile", "parentId": "front", "content": { "kind": "icon-label", "icon": "lucide:smartphone", "label": "Mobile" } },
+    { "id": "back", "content": { "kind": "group", "titleId": "back-title" } },
+    { "id": "back-title", "parentId": "back", "content": { "kind": "text", "text": "Back end", "style": "title" } },
+    { "id": "api", "parentId": "back", "content": { "kind": "icon-label", "icon": "lucide:server", "label": "API" } },
+    { "id": "queue", "parentId": "back", "content": { "kind": "icon-label", "icon": "lucide:layers", "label": "Queue" } },
+    { "id": "store", "parentId": "back", "content": { "kind": "icon-label", "icon": "lucide:database", "label": "Store" } },
+    { "id": "data", "content": { "kind": "group", "titleId": "data-title" } },
+    { "id": "data-title", "parentId": "data", "content": { "kind": "text", "text": "Data", "style": "title" } },
+    { "id": "etl", "parentId": "data", "content": { "kind": "icon-label", "icon": "lucide:workflow", "label": "Pipeline" } },
+    { "id": "lake", "parentId": "data", "content": { "kind": "icon-label", "icon": "lucide:waves", "label": "Lake" } }
+  ],
+  "scenes": [
+    {
+      "title": "Opening",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "center", "items": ["hero"], "scale": 1.6 } },
+          "typing": true,
+          "lines": ["Every picture is described whole, and the motion follows from it."],
+          "why": "center: one large text, typed while it is spoken. The story opens with place, so there is no start."
+        }
+      ]
+    },
+    {
+      "title": "Title and columns",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "title": { "items": ["hero"] },
+            "body": { "layout": "columns", "columns": [["sales"], ["support", "billing"]], "widths": [30, 70] }
+          },
+          "lines": ["Sales on the left, in a narrow column.", "Support in the wide one.", "And billing under it."],
+          "why": "The opening text moves up as the title; three cards fill two columns, 30 and 70 percent, one by one."
+        }
+      ]
+    },
+    {
+      "title": "Quadrants, ring and a new title",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "grid",
+              "items": ["plan", "build", "ship", "learn"],
+              "at": { "plan": "top-left", "build": "top-right", "ship": "bottom-left", "learn": "bottom-right" }
+            },
+            "as": { "plan": "icon", "build": "icon", "ship": "icon", "learn": "icon" }
+          },
+          "lines": ["We plan.", "We build.", "We ship.", "And we learn."],
+          "why": "Everything from before leaves; four icons take the four corners, one by one."
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": { "layout": "ring", "main": "goal", "items": ["plan", "build", "ship", "learn"] },
+            "as": { "plan": "icon", "build": "icon", "ship": "icon", "learn": "icon" }
+          },
+          "lines": ["All of it serves one goal."],
+          "why": "The same four icons move onto a ring around a new hub, joined by lines."
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "title": { "items": ["plan"] },
+            "body": { "layout": "column", "items": ["build", "ship", "learn"] },
+            "as": { "plan": "whole", "build": "whole", "ship": "whole", "learn": "whole" }
+          },
+          "lines": ["It starts with the plan; then three steps follow."],
+          "why": "The icons grow back into whole cards: one becomes the title, three stack in a column. The hub and the lines leave."
+        }
+      ]
+    },
+    {
+      "title": "Sidebar",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "body": { "layout": "sidebar", "main": "plan", "items": ["backlog", "sprint", "review"] },
+            "as": { "plan": "icon" }
+          },
+          "lines": ["The backlog.", "The sprint.", "And the review."],
+          "why": "The plan card shrinks to its icon on the left; three new cards fill the right, one by one."
+        }
+      ]
+    },
+    {
+      "title": "Keep and dim",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "body": { "layout": "grid", "items": ["logo"], "at": { "logo": "top-left" } },
+            "as": { "logo": "icon" }
+          },
+          "lines": ["Our logo sits in the top corner."],
+          "why": "A logo icon in the top-left cell of a grid."
+        },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "column", "items": ["alerts", "reports"] } },
+          "others": "keep",
+          "lines": ["Alerts.", "And reports."],
+          "why": "others: keep: the logo stays where it is; the column uses the space beside it."
+        },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "center", "items": ["note"] } },
+          "others": "dim",
+          "lines": ["Everything that was here fades back, but is still there."],
+          "why": "others: dim: the logo and the two cards stay at 30 percent opacity; one short text takes the free space."
+        }
+      ]
+    },
+    {
+      "title": "Containers",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "row", "items": ["front", "back"] }, "as": { "front": "box", "back": "box" } },
+          "lines": ["Our system has a front end.", "And a back end."],
+          "why": "Two groups enter as boxes: only their titles show."
+        },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "row", "items": ["front", "back"], "scale": 1.15 }, "as": { "front": "container", "back": "container" } },
+          "lines": ["Each box makes room for what it holds."],
+          "why": "box becomes container: the boxes grow to their final size, with the title at the top."
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": { "layout": "row", "items": ["front", "back"], "scale": 1.15, "inside": { "front": ["web", "mobile"], "back": ["api", "queue", "store"] } }
+          },
+          "lines": ["Web.", "Mobile.", "The API.", "A queue.", "And a store."],
+          "why": "The containers are filled one child per beat; nothing moves."
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": { "layout": "row", "items": ["front", "back", "data"], "scale": 1.15, "inside": { "data": ["etl", "lake"] } }
+          },
+          "lines": ["A third box joins.", "Its pipeline waits for its turn.", "And the lake."],
+          "why": "A new box enters with its children hidden; the first two shrink to make room, and the new children appear one by one."
+        }
+      ]
+    }
+  ]
+}

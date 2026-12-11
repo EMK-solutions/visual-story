@@ -93,14 +93,24 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `at` / `at: [{label, cell}]` | `Label cell, …` (section 9) | grid | KL2 |
 | `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 |
 | `others` / `others` | `leave` [default] · `keep` · `dim` | all | KL2 (keep), KL4 (dim) |
-| `look` / `look` | as today, for body items; also re-looks a kept element (icon-label → icon, text → box). New looks: `stat` (KL4), `box` (label centred in a box), `container` (label as the box title, contents below) | all | KL1/KL2, KL4 |
+| `look` / `look` | as today, for body items; also re-looks a kept element, within the limits of the forms table below (icon-label → icon, text → box). New looks: `stat` (KL4), `box` (label centred in a box), `container` (label as the box title, contents below) | all | KL1/KL2, KL4 |
 | `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today |
 | `reveal` / `reveal` | `one by one` [default] · `together` · `typing` (a `center` item with look `text`) | all | KL2 |
 | `lines` / `lines` | yes/no. Defaults: ring [yes], tree [yes, elbow], sequence [yes, arrows], sidebar [no], sides [yes, arrows] | ring, tree, sequence, sidebar, sides | KL2–KL5 |
 | `numbers` / `numbers` | yes/no [no]: number badges | sequence, column | KL4 |
 | `direction` / `direction` | `across` [default] · `down` | sequence, timeline (`across` only in KL5) | KL4 |
 | `say` / `say` | one line per beat (section 4) | all | KL2 |
-| `pattern` / `pattern` | a legacy name: expands to its preset (section 10); fields written beside it override the preset | all | KL2 (KL3 for `zoom-into`, `rail-detail`) |
+
+**Which look changes work (KL1, `as` in `place`).** Element content is fixed for a story, so a look change only shows more or less of one composite, or changes a group's room:
+
+| Change of a kept element | Works | How |
+|---|---|---|
+| card whole → `icon` or `title` (also entering as a part) | yes | the other parts fade first, the part detaches and moves to its cell |
+| part → `whole` | yes | the part re-attaches and the card grows out of it |
+| group's title text → `whole`, `box` or `container`, and back | yes | the same two changes on the group |
+| `box` ↔ `container` | yes | the group's room: children shown so far ↔ all children |
+| `icon` ↔ `title` directly | refused | show `whole` in a picture between |
+| icon backdrop, `icon-label` ↔ `icon-top`, a plain text into a group | no | needs a content change; KL2 creates the element in the look it needs |
 
 ## 4. Say lines and opening
 
@@ -111,19 +121,30 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 - at least 1 line in total;
 - `via: back` takes exactly 1 line.
 
+An element is **on screen** only if it is visible and inside the current view. A listed element that is still on the canvas but outside the view (the camera has moved on) counts as new: it enters at its place and needs its own line. Example: `a, b`, the camera moves right, then `a, c`: two lines.
+
 Kept elements move in the first beat.
 
 **Opening.** The first key snapshot may use any layout (KS6 item 9). An opening `center` with one item at `hero` size is today's intro. The checker changes in KL2.
 
 ## 5. Regions and geometry
 
-Targets; KL1 fixes the constants.
+Fixed by KL1 (`place`, see [motion verbs](../../motion-verbs.md#place-the-whole-picture)).
 
-- Frame 1920×1080. Margins: 5% left and right, 7% top and bottom.
+- Frame 1920×1080; every number below is multiplied by `unit = camera.width / designWidth`. Areas are shares of the current camera window; `place` never moves or widens the camera.
+- Side margin: 5% of the width.
 - With a title: the title band runs from 7% to 23% of the height, the body from 27% to 93%.
 - Without a title: the body runs from 7% to 93%.
 - The body layout is the same with or without a title. Only its area changes.
-- Each region becomes one `FrameLayout`, measured by `measureLayout`.
+- Each region becomes one `FrameLayout`, measured by `measureLayout` (`ring` uses `fitShape`).
+
+| Constant | Value |
+|---|---|
+| `TRACK_GAP` (between grid and column tracks, and title items) | 40 |
+| `ITEM_GAP_MIN` / `ITEM_GAP_MAX` (items stacked in a column) | 24 / 64 |
+| `MIN_TEXT` / `MIN_ICON` (smallest font / icon on the frame) | 20 / 48 |
+| `DIM_OPACITY` | 0.3 |
+| Overlap and cut-off tolerance (`pictureIssues`) | 5% of the smaller box / of a box |
 
 Phase: KL1 (regions in `place`), KL2 (spec fields).
 
@@ -263,9 +284,9 @@ Example, the c02 quadrants (big icons, no text, one by one):
   - And finance.
 ```
 
-## 10. Presets
+## 10. Old patterns and what replaces them
 
-An old `pattern:` name expands to these fields. `<main>` and `<items>` are the old fields. Fields written beside `pattern` override the preset.
+`pattern:` is not part of v2 (user decision, 2026-12-11). This table is for rewriting the committed specs and for the checker's message ("`pattern` is gone; use `layout: …`"). `<main>` and `<items>` are the old fields. Until KL3, `zoom-into` and `rail-detail` keep working as they do today; then they go too.
 
 | Pattern | v2 fields | Phase |
 |---|---|---|
@@ -296,8 +317,8 @@ Not in spec v2. KL7 writes these as roadmap entries:
 
 | Phase | Delivers |
 |---|---|
-| KL1 | the `place` verb; title and body regions; derived motion (move, enter, leave, keep); look change on kept elements; the overlap lint |
-| KL2 | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; presets |
-| KL3 | `via`: `zoom into`, `move on`, `back`; presets `zoom-into` and `rail-detail` |
+| KL1 (done) | the `place` verb; title and body regions; derived motion (move, enter, leave, keep, dim); look change on kept elements; containers (`inside`, `box`, `container`); the overlap and cut-off lint |
+| KL2 | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below |
+| KL3 | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
 | KL4 | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; one takeaway |
 | KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets; `headers` |

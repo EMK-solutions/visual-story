@@ -20,7 +20,7 @@ const TEXT_STYLE_SIZES: Record<'title' | 'body', Size> = {
   body: { width: 560, height: 120 },
 };
 /** A statement's font is this share of its box height (the player's rule). */
-const STATEMENT_FONT = 0.52;
+export const STATEMENT_FONT = 0.52;
 /** Average glyph width of a statement, in ems, with room to spare. */
 const STATEMENT_GLYPH = 0.56;
 /** Side padding of a statement, as a share of its height. */
@@ -62,8 +62,12 @@ export function naturalSize(element: Element, elements: readonly Element[]): Siz
  */
 export function statementSize(text: string): Size {
   const base = kindSpec('text').baseSize;
-  const words = text.length * STATEMENT_FONT * STATEMENT_GLYPH * base.height + STATEMENT_PADDING * base.height;
-  return { width: Math.max(base.width, Math.ceil(words)), height: base.height };
+  return { width: Math.max(base.width, textWidth(text, base.height)), height: base.height };
+}
+
+/** Estimated width of one line of text whose font follows its box `height`, with side padding. */
+export function textWidth(text: string, height: number): number {
+  return Math.ceil(text.length * STATEMENT_FONT * STATEMENT_GLYPH * height + STATEMENT_PADDING * height);
 }
 
 /** A composite's natural size and the boxes of its children inside it. */
@@ -243,6 +247,11 @@ export function withChildren(
  */
 export type BoxRoom = 'shown' | 'all';
 
+/** The elements a box is laid out with: without its held children when its room is `shown`. */
+export function roomElements(draft: { elements: readonly Element[]; held: ReadonlySet<string>; rooms: Readonly<Record<string, BoxRoom>> }, parent: Element): readonly Element[] {
+  return draft.rooms[parent.id] === 'shown' ? withoutHeld(parent, draft.elements, draft.held) : draft.elements;
+}
+
 /** Elements without the held children of `parent`, so its layout covers only those shown. */
 export function withoutHeld(parent: Element, elements: readonly Element[], held: ReadonlySet<string>): readonly Element[] {
   return elements.filter((element) => element.parentId !== parent.id || !held.has(element.id));
@@ -318,6 +327,18 @@ export function elementTitle(elements: readonly Element[], element: Element): st
   const titleId = partId(elements, element, 'title');
   const title = titleId ? elements.find((item) => item.id === titleId) : undefined;
   return title ? kindTitle(title.content) : '';
+}
+
+/**
+ * How messages name an element: its title, else (a card's icon, say) the name of
+ * what it is part of, else its id. An icon's own title is its reference, not a name.
+ */
+export function displayName(elements: readonly Element[], id: string): string {
+  const element = elements.find((item) => item.id === id);
+  if (!element) return id;
+  const title = elementTitle(elements, element);
+  if (title && !title.includes(':')) return title;
+  return element.parentId != null ? displayName(elements, element.parentId) : id;
 }
 
 function cardOf(elements: readonly Element[], element: Element): Element | undefined {

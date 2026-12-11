@@ -12,6 +12,9 @@ import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
 import { reshape, type ReshapeStep } from './reshape';
+import { place } from './place';
+import { bodyIds } from './place-layouts';
+import type { PlaceStep } from './place-types';
 import { start, type StartStep } from './start';
 import { travel, type TravelStep } from './travel';
 import { drill, zoom, type ZoomStep } from './zoom';
@@ -46,7 +49,8 @@ export type VerbStep =
   | ({ verb: 'boxes' } & BoxesStep & StepTrace)
   | ({ verb: 'recompose' } & RecomposeStep & StepTrace)
   | ({ verb: 'count' } & CountStep & StepTrace)
-  | ({ verb: 'connect' } & ConnectStep & StepTrace);
+  | ({ verb: 'connect' } & ConnectStep & StepTrace)
+  | ({ verb: 'place' } & PlaceStep & StepTrace);
 
 export interface ScriptScene {
   title: string;
@@ -60,7 +64,8 @@ export interface StoryScript {
   intent?: string;
   /** Elements; a card may be written with its parts inline (`InlineCardElement`). */
   elements: ScriptElement[];
-  start: StartStep;
+  /** Omitted when the first step is `place`, which opens the story itself. */
+  start?: StartStep;
   scenes: ScriptScene[];
   theme?: Theme;
   assets?: ProjectAssets;
@@ -292,6 +297,48 @@ const connectStep = z.object({
   ease: ease.optional(),
 });
 
+const percents = z.array(z.number().positive().max(100)).min(1);
+const itemScale = z.number().min(0.3).max(3);
+const gridCell = z.enum(['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right']);
+
+/** Strict, so a misspelled field is an issue instead of a picture that ignores it. `assertBody` checks which fields a layout reads. */
+const placeBody = z.strictObject({
+  layout: z.enum(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring']),
+  items: ids.optional(),
+  columns: z.array(z.array(id)).min(1).optional(),
+  rows: z.array(z.array(id)).min(1).optional(),
+  main: id.optional(),
+  widths: percents.optional(),
+  heights: percents.optional(),
+  gridColumns: z.number().int().min(1).max(4).optional(),
+  at: z.record(id, gridCell).optional(),
+  connect: z.boolean().optional(),
+  scale: itemScale.optional(),
+  mainScale: itemScale.optional(),
+  inside: z.record(id, ids).optional(),
+});
+
+const placeStep = z.object({
+  verb: z.literal('place'),
+  why,
+  interim,
+  picture: z.strictObject({
+    title: z.strictObject({ items: ids, layout: z.enum(['row', 'columns', 'grid']).optional(), scale: itemScale.optional() }).optional(),
+    body: placeBody.optional(),
+    as: z.record(id, z.enum(['whole', 'icon', 'title', 'box', 'container'])).optional(),
+  }),
+  others: z.enum(['leave', 'keep', 'dim']).optional(),
+  reveal: z.enum(['one-by-one', 'together']).optional(),
+  lines: z.array(line).min(1),
+  keys: revealKeys.optional(),
+  titles: z.array(z.string().min(1)).optional(),
+  typing: z.boolean().optional(),
+  ...enterFields,
+  ...exitFields,
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
 const inlineListElement = z.object({
   id,
   content: inlineListContent,
@@ -318,19 +365,20 @@ const startStep = z.object({
   interim,
 });
 
+/** Steps an authoring model may write. `place` is not one of them: it is what a storyboard spec compiles to. */
+const agentSteps = [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
+
 export const storyScriptSchema = z.object({
   id,
   title: z.string().optional(),
   intent: z.string().max(2000).optional(),
   elements: z.array(z.union([inlineCardElement, inlineListElement, elementSchema])).min(1),
-  start: startStep,
+  start: startStep.optional(),
   scenes: z
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(
-          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep]),
-        ),
+        steps: z.array(z.discriminatedUnion('verb', [...agentSteps, placeStep])),
       }),
     )
     .min(1),
@@ -368,7 +416,11 @@ const agentContent = z.discriminatedUnion('kind', [
 
 export const agentScriptSchema = storyScriptSchema
   .omit({ theme: true, assets: true })
-  .extend({ elements: z.array(z.object({ id, content: agentContent, tone: tone.optional(), parentId: id.optional() })).min(1) });
+  .extend({
+    elements: z.array(z.object({ id, content: agentContent, tone: tone.optional(), parentId: id.optional() })).min(1),
+    start: startStep,
+    scenes: z.array(z.object({ title: z.string().min(1), steps: z.array(z.discriminatedUnion('verb', agentSteps)) })).min(1),
+  });
 
 /** JSON Schema of `agentScriptSchema`, for a model API that constrains its output to a schema. */
 export function agentScriptJsonSchema(): Record<string, unknown> {
@@ -417,6 +469,8 @@ function actedOn(step: VerbStep): string[] {
       return [...step.group, ...(step.around ? [step.around] : [])];
     case 'travel':
       return [...(step.keep ?? []), ...(step.drop ?? [])];
+    case 'place':
+      return placedIds(step);
     case 'grow':
     case 'regroup':
     case 'boxes':
@@ -426,6 +480,12 @@ function actedOn(step: VerbStep): string[] {
     case 'connect':
       return [];
   }
+}
+
+/** Every element a picture lists. */
+function placedIds({ picture }: PlaceStep): string[] {
+  const { main, items } = picture.body ? bodyIds(picture.body) : { main: undefined, items: [] };
+  return [...(picture.title?.items ?? []), ...(main ? [main] : []), ...items];
 }
 
 function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
@@ -456,6 +516,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return count(draft, step);
     case 'connect':
       return connect(draft, step);
+    case 'place':
+      return place(draft, step);
   }
 }
 
@@ -465,6 +527,10 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
  */
 export function compileScript(value: unknown): Project {
   const script = parseScript(value);
+  const opening = script.start;
+  if (!opening && script.scenes[0]?.steps[0]?.verb !== 'place') {
+    throw new ScriptError(['start: the story opens with "start", or with a "place" step first']);
+  }
   const elements = expandCards(script.elements);
   let draft = startStory({
     id: script.id,
@@ -476,7 +542,7 @@ export function compileScript(value: unknown): Project {
   });
   script.scenes.forEach((scene, sceneIndex) => {
     draft = openScene(draft, scene.title);
-    if (sceneIndex === 0) draft = asInterim(draft, located(() => start(draft, script.start), 'start'), script.start.interim);
+    if (sceneIndex === 0 && opening) draft = asInterim(draft, located(() => start(draft, opening), 'start'), opening.interim);
     scene.steps.forEach((step, stepIndex) => {
       draft = asInterim(draft, located(() => applyVerb(draft, step), `scenes.${sceneIndex}.steps.${stepIndex} (${step.verb})`), step.interim);
     });
@@ -485,14 +551,14 @@ export function compileScript(value: unknown): Project {
 }
 
 /**
- * Children of a composite that a `grow` step names wait hidden in their place
+ * Children of a composite that a `grow` step (or `boxes`, or the `inside` of `place`) names wait hidden in their place
  * until that step reveals them (a list built one row at a time).
  */
 function revealedByGrow(script: StoryScript, elements: readonly Element[]): string[] {
   const nested = new Set(elements.filter((element) => element.parentId != null).map((element) => element.id));
   return script.scenes.flatMap((scene) =>
     scene.steps.flatMap((step) =>
-      step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : step.verb === 'boxes' ? (step.add ?? []) : [],
+      step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : step.verb === 'boxes' ? (step.add ?? []) : step.verb === 'place' ? Object.values(step.picture.body?.inside ?? {}).flat() : [],
     ),
   );
 }

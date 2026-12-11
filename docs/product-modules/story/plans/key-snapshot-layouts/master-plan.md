@@ -18,10 +18,10 @@ The goal: a model can turn a user's plain-language description (or a note on a f
 
 | # | Statement | Verdict | Proposal |
 |---|-----------|---------|----------|
-| 1 | Patterns are too custom; make them atomic | **True.** `rail-detail` = icon to a rail + list on the right + reveal. `regroup-circle` = look change + ring + new hub. `text-to-containers` = look change + columns. `zoom-into` = camera + one arrangement. None can be combined. | A key snapshot describes **the picture**: regions, each with a layout and items. Code works out the motion by comparing it with the previous picture: listed elements already on screen **move** (and change look), new ones **enter**, unlisted ones **leave** (or `others: keep / dim`). Camera moves are a separate `via:` atom. Sequence = successive key snapshots; in parallel = several regions in one picture. Old pattern names stay as **presets** that expand into atoms. |
+| 1 | Patterns are too custom; make them atomic | **True.** `rail-detail` = icon to a rail + list on the right + reveal. `regroup-circle` = look change + ring + new hub. `text-to-containers` = look change + columns. `zoom-into` = camera + one arrangement. None can be combined. | A key snapshot describes **the picture**: regions, each with a layout and items. Code works out the motion by comparing it with the previous picture: listed elements already on screen **move** (and change look), new ones **enter**, unlisted ones **leave** (or `others: keep / dim`). Camera moves are a separate `via:` atom. Sequence = successive key snapshots; in parallel = several regions in one picture. Old pattern names are dropped; the atoms replace them. |
 | 2 | Title row as a configurable layout parameter | **True.** Today a title exists only in title-and-columns (main moves up) and box patterns (hidden `header`). | Regions `title` and `body` (`footer` later, same mechanism). `title:` is `none`, new text, an element on screen (kept, keeps its size), or several items with `title-layout: row/columns/grid`. The body layout is the same with or without a title. |
 | 3 | zoom-into has fixed after-zoom behaviour | **True** | `via: zoom into X` only moves the camera. What follows is the snapshot's normal layout in the zoomed view: details inside, X as the title of a new layout, X alone (emphasis), X moves to a sidebar (today's rail-detail), or `via: back` to the overview (engine `zoom.return`). |
-| 4 | Names should be clearer for a model | **Partly true.** intro, hub-and-spoke and title-and-columns read well; rail-detail, grid-catalogue and text-to-containers don't. | Layout names describe geometry in plain words (`center`, `row`, `columns`, `grid`, `sidebar`, `ring`, `sequence`, `timeline`, `tree`, `compare`). Each catalogue entry adds **"brief words that map here"** ("side by side", "list", "steps", "org chart"…), which matter more to the model than the name. Old names are parsed as aliases. |
+| 4 | Names should be clearer for a model | **Partly true.** intro, hub-and-spoke and title-and-columns read well; rail-detail, grid-catalogue and text-to-containers don't. | Layout names describe geometry in plain words (`center`, `row`, `columns`, `grid`, `sidebar`, `ring`, `sequence`, `timeline`, `tree`, `compare`). Each catalogue entry adds **"brief words that map here"** ("side by side", "list", "steps", "org chart"…), which matter more to the model than the name. Old names are dropped. |
 | 5 | Column, row and grid sizes (20% / 80%) | **Engine yes, spec no.** `LayoutTrack = number \| { fr }` in `types.ts`, measured by `measureLayout` (`layout.ts`). | `widths: 20%, 80%` (and `heights:` for rows), mapped to `fr` tracks; `grid: 3 columns`; `at: top-left` (named cells) for "put X top-left" requests (c02). The checker clamps tiny tracks. |
 | 6 | The model picks layouts from the description and from notes | Goal | Every field is a plain word a note can target ("drop the title", "make the left column narrower", "three columns"). The revision loop edits fields, and `notApplied` keeps reporting the rest. Measured with plain-language briefs per item (below). |
 | 7 | A custom free-placement layout | **None in the spec.** The model-written script (`story-agent`) is the escape hatch. Rare in business briefs; "positions" requests are almost always grid cells. | Cover positions with `at:` cells (KL2). Free coordinates go on the **roadmap** (KL7). |
@@ -42,7 +42,7 @@ The goal: a model can turn a user's plain-language description (or a note on a f
   - …one line per item
 ```
 
-`pattern: <old name>` still parses and expands into these fields.
+`pattern:` is dropped: the checker names the layout that replaces it.
 
 ## Part 2: what the engine has that the spec doesn't expose, by frequency
 
@@ -72,7 +72,7 @@ Frequency comes from the use-case catalogue (`docs/product-modules/story/use-cas
 
 ## Scope
 
-- In scope: spec v2 (regions, atomic layouts, `via`, `others`, widths, cells), the engine `place` verb, presets/aliases for old patterns, tier 1 and tier 2 capabilities, guide and catalogue, revision-loop support, test briefs and reports on OpenAI.
+- In scope: spec v2 (regions, atomic layouts, `via`, `others`, widths, cells), the engine `place` verb, removal of the old patterns and rewriting the committed specs, tier 1 and tier 2 capabilities, guide and catalogue, revision-loop support, test briefs and reports on OpenAI.
 - Out of scope: free placement, footer region, bars, funnel, pacing, other providers' comparison runs (roadmap, KL7); the deck (parked); the player UI.
 
 ## Execution
@@ -84,7 +84,7 @@ Frequency comes from the use-case catalogue (`docs/product-modules/story/use-cas
 - Commits: Conventional Commits, `feat(story): <what> (KL<n>.<m>)`, `docs(story): …`, `test(story): …`; the body says why, then the session's attribution lines
 - Pull requests: title `feat(story): <phase name> (KL<n>)`, body: summary, changes, test plan (incl. brief run results), attribution. Procedure as in `.claude/skills/ship-to-dev/SKILL.md` steps 3–6 (`gh pr create --base dev`, `gh pr checks --watch`, `gh pr merge --squash --delete-branch`, remote branch check, sync `dev`)
 - Merge: squash into `dev` as the auto-merge answer says; never into `main`
-- Checkpoints: blocking findings only; plus a short user trial of the storyboard after KL2 and KL4 (as in KS)
+- Checkpoints: none for questions and plan deviations: the lead takes its own recommendation and logs it here (user, 2026-12-11: "continue with auto-accepted mode of your recommendations. I will fine-tune later during manual tests if needed"). No trial pauses after KL2 and KL4; the user tests by hand later. Still stop for red CI, or for blocking review findings left after two fix rounds
 - Release: `dev` → `main` is a separate request
 - Docs per phase: the `feature-docs` skill rules (status in `docs/product-modules/story/`, roll-up to `roadmap.md`, Feature map in `AGENTS.md`)
 
@@ -95,9 +95,9 @@ Frequency comes from the use-case catalogue (`docs/product-modules/story/use-cas
 | Orchestration, plan status | lead (this session) | Opus, low effort |
 | Phase files (Detail: needed) | `phase-planner` | Opus |
 | Design-heavy steps (place verb, spec v2 grammar and compiler) | `phase-implementer` | Opus |
-| Well-specified steps (a look, a layout preset, guide sections, docs) | `phase-implementer` | Sonnet |
+| Well-specified steps (a look, a layout, guide sections, docs) | `phase-implementer` | Sonnet |
 | Writing plain-language briefs from the lead's item list; judging runs against the checklist | general-purpose | Sonnet |
-| Running `run-briefs`, collecting result tables, status and progress-log lines, mechanical alias renames in fixtures and docs | general-purpose | Haiku |
+| Running `run-briefs`, collecting result tables, status and progress-log lines, mechanical renames in fixtures and docs | general-purpose | Haiku |
 | Phase review | `phase-reviewer` | Opus |
 | Push, PR, CI, merge | `pr-runner` | Haiku |
 
@@ -107,7 +107,7 @@ Frequency comes from the use-case catalogue (`docs/product-modules/story/use-cas
 docs/product-modules/story/plans/key-snapshot-layouts/
   master-plan.md            overview, status, progress log (stays short)
   P0-vocabulary.md … P7-roadmap.md   one per phase (design, steps, review rounds)
-  vocabulary.md             spec v2 reference: regions, layouts, via, others, presets, brief words
+  vocabulary.md             spec v2 reference: regions, layouts, via, others, old patterns, brief words
   tests/
     kl<n>-briefs.md         per phase: items, briefs, expected checks
     kl<n>-report.md         per phase: baseline vs after, failure types, fixes
@@ -119,7 +119,7 @@ apps/story/test-runs/kl<n>-*/           run files (lab Test runs panel)
 
 ### KL0: Vocabulary decision and baseline
 
-- Status: in review
+- Status: done
 - Phase file: `P0-vocabulary.md` (written when the phase starts)
 - Delivery: branch `feat/story-ks-layouts`, plan worktree, PR "docs(story): key-snapshot layout vocabulary and baseline (KL0)" into `dev`, one commit per step
 - Detail: needed · Review: verify-only · Implementer: opus (KL0.1–0.2), sonnet/haiku (KL0.3–0.5)
@@ -134,20 +134,22 @@ Steps:
 
 ### KL1: Engine: `place` verb (picture → motion)
 
-- Status: todo
+- Status: in review
 - Phase file: `P1-place-verb.md`
 - Delivery: branch `feat/story-ks-layouts-p1`, PR "feat(story): place verb, regions and derived motion (KL1)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
-  1. Default for on-screen elements the next picture doesn't list. Options: A leave, B stay. Recommended: A, because a key snapshot is the whole picture, and it fixes the c02 overlap; `others: keep` covers B.
-  2. Depth of the title region now. Options: A one level (title items in a row, columns or grid), B nested regions inside the title. Recommended: A; the engine's nested `FrameLayout` keeps B open.
+  1. Default for on-screen elements the next picture doesn't list. Options: A leave, B stay. Recommended: A, because a key snapshot is the whole picture, and it fixes the c02 overlap; `others: keep` covers B. **Answer (user, 2026-12-11): A, they leave.**
+  2. Depth of the title region now. Options: A one level (title items in a row, columns or grid), B nested regions inside the title. Recommended: A; the engine's nested `FrameLayout` keeps B open. **Answer (user, 2026-12-11): A, one level.**
 
 Steps:
-- KL1.1 `PlaceStep` type + zod schema in `verbs/script.ts`; regions title/body → one `FrameLayout` (`fr` tracks from percentages), measured with `measureLayout` (`layout.ts`)
-- KL1.2 `verbs/place.ts`: kept elements move, new ones enter, the rest leave/keep/dim; reuses `commitStill`, `stageIn`, enter/exit fields (`verbs/common.ts`), `withTyping`
-- KL1.3 Reveal one by one / together as beats with interim snapshots; the title keeps its size
-- KL1.4 Look change on kept elements (icon-label → icon, text → box container) via the composite and decompose machinery (`cards.ts`, `decompose.ts`)
-- KL1.5 Overlap lint (`lint.ts`) in the compile loop; tests in `__tests__/place.test.ts`; lab demo script
+- KL1.1 `PlaceStep` types and region geometry (one `FrameLayout` per region, `fr` tracks from percentages; `ring` from the regroup code)
+- KL1.2 `verbs/place.ts` and its schema: kept elements move, new ones enter, the rest leave, stay or dim; sidebar and ring lines; a story may open with any layout
+- KL1.3 Reveal one by one or together with interim snapshots; typing; the title keeps its size
+- KL1.4 Look change of kept elements, within what the engine allows (a card to its icon or title; text to a box; box to container)
+- KL1.5 Titled boxes as body items, filled one by one
+- KL1.6 Overlap and cut-off lint (`lint.ts`): an error for `place` pictures, a warning for other scripts
+- KL1.7 Lab demo script and docs
 
 ### KL2: Spec v2: title region and universal layouts
 
@@ -156,16 +158,20 @@ Steps:
 - Delivery: branch `feat/story-ks-layouts-p2`, PR "feat(story): spec v2 with title region and atomic layouts (KL2)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
-  1. Old specs (test runs, fixtures). Options: A parse `pattern:` as a preset alias, B drop it. Recommended: A, cheap and keeps KS6 runs replayable.
+  1. Old specs (test runs, fixtures). Options: A parse `pattern:` as a preset alias, B drop it. Recommended: A, cheap and keeps KS6 runs replayable. **Answer (user, 2026-12-11): B, drop it.**
 
-Steps:
-- KL2.1 Parser, formatter (round trip) and draft JSON schema: `title`, `title-layout`, `layout`, `columns` (N), `widths`, `rows`, `heights`, `grid`, `at`, `others` (`storyboard-spec.ts`, `generate-spec.ts`)
-- KL2.2 Layout registry replacing the pattern registry (`patterns/` → layouts + presets): center, row, column, columns, grid, sidebar, ring; old names as presets
-- KL2.3 Compiler (`verbs/from-spec.ts`) emits `place` steps; the checker gets plain messages per field
-- KL2.4 Catalogue text with brief words; guide rewrite (`storyboard-spec-guide.md`: layouts, title, widths, "cannot express")
-- KL2.5 Revision loop: notes on title, columns, widths and cells (`revise-spec.ts`, guide section)
-- Baseline findings to fix on the way ([report](./tests/baseline-report.md#findings-that-new-layouts-alone-dont-fix)): the opening rule, repeated labels, commas in labels, checker messages, revision rules, stored attempt issues
-- KL2.6 Run `kl2` briefs + KS6 regression on OpenAI; `tests/kl2-report.md`; fix step if needed; user trial in `/lab`
+Steps (the phase file has the detail; KL1's demo notes and baseline findings 1–10 and 12 are covered there):
+- KL2.1 Engine: default size grows with the free room, a single item really sits in its corner, cards as wide as their label needs
+- KL2.2 Spec text: v2 types, item syntax, parser, formatter, round trip
+- KL2.3 Layout registry with brief words, catalogue text, JSON draft schema
+- KL2.4 Cast: which label is which element, looking ahead over the whole spec
+- KL2.5 Compiler to `place`, and the checker with plain messages
+- KL2.6 The switch: old patterns removed (except `zoom-into` and `rail-detail`, until KL3), committed specs and tests rewritten
+- KL2.7 Revision rules; the issues of each attempt are stored
+- KL2.8 Lab: a contact sheet of every key snapshot in a test set; `measure` command in the runner
+- KL2.9 Guide rewrite
+- KL2.10 Docs
+- KL2.11 Test round on OpenAI with a visual check of every picture; `tests/kl2-report.md`; at most two fix rounds
 
 ### KL3: Transitions as atoms (`via`)
 
@@ -178,7 +184,8 @@ Steps:
 Steps:
 - KL3.1 `via: zoom into X` → camera step (`zoom`), then the snapshot's layout placed in the zoomed view; after-zoom variants tested (details inside, X as the title, X alone, X to the sidebar)
 - KL3.2 `via: move on` (`travel`) and `via: back` (overview recall, `zoom.return`)
-- KL3.3 Presets `zoom-into` and `rail-detail` re-expressed as `via` + layout; guide and catalogue
+- From KL1: elements outside the view count as new, so `move on` must carry the listed ones along (`travel.keep`) before it places the picture; a card whose loose icon is in view while its body isn't still flies in
+- KL3.3 Remove `zoom-into` and `rail-detail`, rewrite their specs as `via` + layout; guide and catalogue
 - KL3.4 Run `kl3` briefs + regression; report
 
 ### KL4: Tier 1 capabilities in the spec
@@ -193,7 +200,8 @@ Steps (each with its briefs run and judged before the next):
 - KL4.1 `look: stat` (value + caption, count-up via `count`); KPI row = `layout: row` + stat
 - KL4.2 Item caption (second line: `Anna (user) — CEO`) and status (`done`, `in progress`, `warning`) → card body, `status`, `flag`
 - KL4.3 `layout: sequence` (row or column with arrows, optional numbers) via connector `arrow` / `flow`
-- KL4.4 Highlight one: `others: dim` + `focus` on an element on screen; "one takeaway" as a center text preset
+- KL4.4 Highlight one: `others: dim` + `focus` on an element on screen; "one takeaway" as text in `layout: center`
+- KL4.4b `headers` for columns and rows, moved up from KL5 (lead): a heading per column is a typical request, and KL2 can only do it with boxes
 - KL4.5 Report `tests/kl4-report.md`; user trial
 
 ### KL5: Tier 2 capabilities
@@ -241,7 +249,7 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 
 ## Verification
 
-- `pnpm check` green on every step; story-core tests for `place`, the parser round trip, each layout and preset, and the `via` variants.
+- `pnpm check` green on every step; story-core tests for `place`, the parser round trip, each layout, and the `via` variants.
 - Each layout and `via` variant has a lab script, checked in the browser pane (`/lab`, story app on :3001) with a screenshot.
 - Brief runs: baseline vs after per phase in `tests/kl<n>-report.md`; the KS6 regression set doesn't get worse.
 
@@ -253,3 +261,9 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-11 · KL0 phase file written; blocked on 5 deviations (user approval)
 - 2026-12-11 · KL0 deviations 1–5 approved by the user (sides and cycle layouts, 4 zoom briefs, KS6 baseline, fuller v2 grammar, KS6 report line); KL0 in progress
 - 2026-12-11 · KL0.1–KL0.5 done (98c9580, a6c420b, 6068618, e508a6e, baseline commit); baseline: 67 of 70 drafts valid, 9 with overlapping or cut-off elements; in review (verify-only)
+- 2026-12-11 · KL0 done: PR #26 merged (abab23e)
+- 2026-12-11 · KL1 in progress (phase-planner); answers: unlisted elements leave, title region one level, old `pattern:` names dropped (KL2, the two zoom patterns in KL3)
+- 2026-12-11 · KL1 phase file written; deviations 1–7 accepted (user: auto-accept recommendations); KL1.1 started
+- 2026-12-11 · KL1.1–KL1.7 committed (994e4c4 … 2e6d5ae); review round 1: 2 blocking, 6 nits, 2 plan questions (decided by the lead); fixing
+- 2026-12-11 · KL1 review findings fixed (4ec9f09); KL2 phase file written, deviations 1–11 accepted (auto-accept); `headers` moved from KL5 to KL4
+- 2026-12-12 · KL1 review round 2: 1 blocking finding from a fix, fixed by the lead with the reviewer's tested change; all 20 committed scripts and specs compile as on `dev`

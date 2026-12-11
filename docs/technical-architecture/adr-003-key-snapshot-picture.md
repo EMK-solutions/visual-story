@@ -59,7 +59,7 @@ Option C.
 - **Sizes are percentages** (`widths`, `heights`), mapped to `fr` tracks. Positions are **named cells** (`at: Marketing top-left`).
 - **Layout names describe geometry in plain words** (`center`, `row`, `columns`, `grid`, `sidebar`, `ring`, …). Each layout lists the brief words that map to it.
 - **The spec compiles to a new engine verb, `place`.** It takes the regions, measures them into boxes and emits the moves, entrances and exits.
-- **Old patterns become presets.** `pattern: <name>` still parses and expands into the new fields.
+- **Old pattern names are dropped** (user decision, 2026-12-11; an earlier draft kept them as presets). `pattern:` is no longer read; the checker names the layout that replaces it. `zoom-into` and `rail-detail` go last, when `via` exists (KL3).
 
 The full grammar is in the [vocabulary](../product-modules/story/plans/key-snapshot-layouts/vocabulary.md). The phases are in the [key-snapshot layouts master plan](../product-modules/story/plans/key-snapshot-layouts/master-plan.md).
 
@@ -67,7 +67,7 @@ The full grammar is in the [vocabulary](../product-modules/story/plans/key-snaps
 
 - Fields combine, and a review note can target one ("drop the title", "three columns", "make the left strip wider"). `notApplied` keeps reporting what the fields cannot do.
 - Leftovers are fixed by default: unlisted elements leave, so c02's overlap cannot happen without `others: keep`.
-- Old specs and KS6 runs replay through the presets. Small visual differences from the old patterns are accepted.
+- Committed specs are rewritten to v2. Spec text from earlier test runs can't be recompiled; the numbers in their reports and the scripts stored in the runs remain. The briefs can always be run again.
 - An overlap lint runs in the generate → check loop, so a draft that overlaps no longer passes as "ok".
 - The [storyboard spec guide](../product-modules/story/storyboard-spec-guide.md) and the pattern catalogue are rewritten around layouts, fields and brief words.
 - The compiler gets more complex: it diffs pictures instead of running one fixed recipe per pattern.

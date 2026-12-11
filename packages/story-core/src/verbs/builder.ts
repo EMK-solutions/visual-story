@@ -84,6 +84,8 @@ export interface CommitOptions {
   parentSnapshotId?: string;
   /** Boxes the previous still gains for elements it did not have, so they enter from there. */
   park?: Record<string, ElementState>;
+  /** Parked boxes are laid out in their room, so their title keeps its size as they enter. */
+  isParkedInRoom?: boolean;
   /** A still the move crosses without holding, such as the camera landing before detail appears. */
   via?: { title: string; states: Record<string, ElementState>; camera: Camera; seconds: number };
   /** Per-element windows inside the move. Lines that retract or draw get defaults; these win. */
@@ -204,7 +206,7 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
   );
   const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
-  let snapshots = parked(draft, states, options.park ?? {});
+  let snapshots = parked(draft, states, options.park ?? {}, options.isParkedInRoom === true);
   const via = draft.current && options.via ? viaSnapshot(draft, options.via, snapshots.length + 1) : null;
   if (via) snapshots = [...snapshots, via];
   const snapshotId = `${draft.id}-s${snapshots.length + 1}`;
@@ -261,9 +263,14 @@ export function returnTo(draft: StoryDraft, snapshotId: string, line: string, mo
         },
       ];
   return {
-    ...addBeat({ ...draft, transitions }, lastSceneId(draft), snapshotId, line),
+    ...addBeat({ ...draft, transitions, held: withoutDrawn(draft.held, target.states) }, lastSceneId(draft), snapshotId, line),
     current: { snapshotId, states: verbStates(draft.elements, target.states), camera: cameraOrFrame(draft.frame, target.camera) },
   };
+}
+
+/** What is still held back on a still that shows again: not the lines it draws. */
+function withoutDrawn(held: ReadonlySet<string>, states: Record<string, ElementState>): ReadonlySet<string> {
+  return new Set([...held].filter((id) => (states[id]?.draw ?? 0) <= VISIBLE));
 }
 
 /** The finished project. Throws with every issue when the draft would not play. */
@@ -308,12 +315,14 @@ function addBeat(draft: StoryDraft, sceneId: string, snapshotId: string, line: s
 }
 
 /** The previous still gains entry boxes for elements it lacks. Earlier stills are never moved. */
-function parked(draft: StoryDraft, states: Record<string, ElementState>, park: Record<string, ElementState>): Snapshot[] {
+function parked(draft: StoryDraft, states: Record<string, ElementState>, park: Record<string, ElementState>, isInRoom: boolean): Snapshot[] {
   const fromId = draft.current?.snapshotId;
   if (!fromId) return [...draft.snapshots];
   const links = linkEntries(draft.elements, states);
   return draft.snapshots.map((snapshot) => {
     if (snapshot.id !== fromId) return snapshot;
+    // Only for what enters: one already on this still keeps its children where they are.
+    const rooms = isInRoom ? Object.fromEntries(Object.entries(draft.rooms).filter(([id]) => park[id] && !snapshot.states[id])) : {};
     const added: Record<string, ElementState> = {};
     for (const [id, box] of Object.entries({ ...park, ...links })) {
       if (!snapshot.states[id]) added[id] = box;
@@ -324,7 +333,7 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
           ...snapshot,
           states: withValues(
             draft.elements,
-            withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held),
+            withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms),
             draft.values,
           ),
         };
@@ -354,7 +363,9 @@ function withLinks(
     if (!from || !to || from.opacity <= VISIBLE || to.opacity <= VISIBLE) continue;
     // Design rule: a still never shows a line that leads off screen.
     if (inWindow(from, camera) !== inWindow(to, camera)) continue;
-    next[element.id] = LINK_DRAWN;
+    // A line is as dim as its dimmer end.
+    const opacity = Math.min(from.opacity, to.opacity);
+    next[element.id] = opacity < 1 ? { ...LINK_DRAWN, opacity } : LINK_DRAWN;
   }
   return next;
 }
@@ -366,14 +377,15 @@ function inWindow(box: ElementState, camera: Camera): boolean {
   return x >= camera.x && x <= camera.x + camera.width && y >= camera.y && y <= camera.y + camera.height;
 }
 
-/** A line drawn on the current still whose end is now hidden retracts instead of fading. */
+/** A line drawn on the current still whose end is now hidden retracts instead of fading, as dim as it was. */
 function retracting(draft: StoryDraft, states: Record<string, ElementState>): Record<string, ElementState> {
   const before = previousStates(draft);
   if (!before) return states;
   const next = { ...states };
   for (const element of draft.elements) {
     if (element.content.kind !== 'connector' || next[element.id]) continue;
-    if ((before[element.id]?.draw ?? 0) > VISIBLE) next[element.id] = LINK_HIDDEN;
+    const was = before[element.id];
+    if (was && (was.draw ?? 0) > VISIBLE) next[element.id] = { ...LINK_HIDDEN, opacity: was.opacity };
   }
   return next;
 }

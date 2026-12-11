@@ -125,7 +125,7 @@ function regroupTiming(faded: string[], drop: string[], kept: string[], hub: str
 }
 
 /** The shape and its hub, shrunk together (around the hub's centre) until they fit `stage`. */
-function fitShape(
+export function fitShape(
   ids: readonly string[],
   shape: Arrangement,
   stage: Box,
@@ -157,7 +157,7 @@ function keptPart(draft: StoryDraft, world: Record<string, ElementState>, id: st
 }
 
 /** Every element nested (at any depth) in `ids`. */
-function descendants(draft: StoryDraft, ids: readonly string[]): string[] {
+export function descendants(draft: StoryDraft, ids: readonly string[]): string[] {
   const parents = new Set(ids);
   const found: string[] = [];
   let grew = true;

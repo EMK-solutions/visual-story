@@ -130,6 +130,9 @@ export type { CompositeLayout } from './verbs/children';
 export { cardElements, expandCards } from './verbs/cards';
 export { listElements, STATUS_LOOK } from './verbs/cards';
 export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';
+export { place } from './verbs/place';
+export { regionAreas } from './verbs/place-regions';
+export type { GridCell, OthersRule, PlaceBody, PlaceForm, PlaceLayout, PlacePicture, PlaceReveal, PlaceStep, PlaceTitle, TitleLayout } from './verbs/place-types';
 export { count } from './verbs/count';
 export type { CountStep } from './verbs/count';
 export { connect } from './verbs/connect';
@@ -184,4 +187,5 @@ export { KIND_REGISTRY, canHaveChildren, isCardContent, isStrokeContent, kindIco
 export type { ContentKind, ContentOf, KindSpec } from './kinds';
 export { blendNested, childrenOf, isAttached, nestingDepths, parentOrder, resolveWorldStates, toRelative, toWorld } from './nesting';
 export type { NestedMove } from './nesting';
-export { offFrameConnectors } from './lint';
+export { crowdedSnapshots, offFrameConnectors, pictureIssues } from './lint';
+export type { PictureIssue } from './lint';

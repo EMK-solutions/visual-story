@@ -70,6 +70,7 @@ A `group` kind: a box with an optional title and border that holds cards, boxes 
 - The group itself draws only its frame: a tinted background and border in its tone.
 - Its size comes from all its children, so a group can open empty (only its title) at the size it will have when full: name its parts in a later `grow` and they wait hidden in their place, then appear one per beat. Two groups with the same number of parts open at the same size.
 - Demo: lab script `uc-struct-005` (UC-STRUCT-005).
+- **Forms.** The `place` verb shows a composite in a form (`as`): `whole`, only its `icon` or `title` part, or a group as a `box` (room for the children shown so far) or a `container` (room for all of them). A kept card shrinks to its icon and grows back out of it; content never changes. See [motion verbs](./motion-verbs.md#place-the-whole-picture).
 
 
 ### Card

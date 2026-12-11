@@ -11,6 +11,14 @@ export function textIds(draft: StoryDraft, ids: readonly string[]): string[] {
   return ids.filter((id) => draft.elements.find((element) => element.id === id)?.content.kind === 'text');
 }
 
+/** The last still with the texts among `ids` that follow their composite marked to be typed in. A verb writes no state for those. */
+export function typedInside(draft: StoryDraft, ids: readonly string[], typing: boolean | undefined): StoryDraft {
+  const last = draft.snapshots.at(-1);
+  const texts = typing && last ? textIds(draft, ids).filter((id) => last.states[id] && !last.states[id]?.detached) : [];
+  if (!last || texts.length === 0) return draft;
+  return { ...draft, snapshots: [...draft.snapshots.slice(0, -1), { ...last, states: withTyping(draft, last.states, texts, typing) }] };
+}
+
 /** States with the texts among `ids` marked to be typed in, when `typing` is set. */
 export function withTyping(
   draft: StoryDraft,

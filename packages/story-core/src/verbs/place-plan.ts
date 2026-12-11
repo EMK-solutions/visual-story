@@ -1,0 +1,310 @@
+import { isStrokeContent } from '../kinds';
+import { BACKDROPS } from '../lint';
+import { resolveWorldStates } from '../nesting';
+import type { Camera, ElementState } from '../types';
+import type { Box } from './arrange';
+import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
+import { displayName } from './children';
+import { assertDistinct } from './common';
+import { linkId } from './explain';
+import { BAND_GAP, isOnScreen, overlaps } from './free-space';
+import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
+import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
+import { freeArea, placeTitle, regionAreas } from './place-regions';
+import { itemSpec, type ItemSpec } from './place-size';
+import { descendants } from './regroup';
+import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
+
+/** Opacity of the elements a picture keeps in the background. */
+export const DIM_OPACITY = 0.3;
+/** Boxes closer than this are the same box, in design pixels. */
+const SAME_BOX = 0.01;
+
+/**
+ * The whole picture computed, and how it differs from what is on screen now. The ids
+ * are those that show: an element listed as its icon appears here as that icon.
+ */
+export interface PicturePlan {
+  camera: Camera;
+  /** The final box of everything the picture lists. */
+  boxes: Record<string, ElementState>;
+  /** The id that shows a listed element → the element. */
+  elementOf: Readonly<Record<string, string>>;
+  title: string[];
+  main: string | undefined;
+  items: string[];
+  /** Listed elements that are on screen now. */
+  kept: string[];
+  /** Title items and `main` that are not on screen yet. They enter without a line of their own. */
+  entering: string[];
+  /** What is worth a beat, in reveal order: each new body item, and each child that appears in a body item, right after it. */
+  units: string[];
+  /** The children among `units`. They wait, hidden in their place, until their beat. */
+  children: string[];
+  /** The room of every group from this picture on. */
+  rooms: StoryDraft['rooms'];
+  /** New elements that still stand outside the view. They vanish there and enter at their place, so nothing flies in from afar. */
+  outside: string[];
+  /** The states those leave behind outside the view: their own, and those of their loose parts. */
+  behind: string[];
+  /** Unlisted elements that leave. */
+  leaving: string[];
+  /** Unlisted elements that stay put, at the opacity `others` gives them. */
+  staying: Record<string, ElementState>;
+  /** Parts that fade in a still of their own before anything moves, because only one part of their element is kept. */
+  fading: string[];
+  /** The parts kept from those elements. They leave their element in that still. */
+  detaching: string[];
+  /** Parts that go back into their element, which shows whole again. */
+  returning: string[];
+  /** Where the elements that show whole again start: hidden, around the part that showed. */
+  growing: Record<string, ElementState>;
+  /** Kept elements whose box changes. */
+  moved: string[];
+  /** Elements that only get dimmer or brighter. */
+  faded: string[];
+  /** Lines the picture shows, from element to element. */
+  links: PlacedBody['links'];
+}
+
+export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
+  const { title, body } = step.picture;
+  assertPicture(step.picture);
+  const { main, items } = body ? bodyIds(body) : { main: undefined, items: [] };
+  const first = [...(title?.items ?? []), ...(main ? [main] : [])];
+  const listed = [...first, ...items];
+  const inside = insideChildren(draft, body?.inside ?? {}, main ? [main, ...items] : items);
+  const children = Object.values(inside).flat();
+  assertListed(draft, listed);
+  assertDistinct([...listed, ...children], 'place');
+  const forms = pictureForms(draft, step.picture, listed);
+  const rooms = pictureRooms(draft, forms);
+  // Sizes are those of the finished picture: groups in their new rooms, their new children still waiting.
+  const target: StoryDraft = { ...draft, rooms, held: new Set([...draft.held, ...children]) };
+  const camera = currentCamera(draft);
+  const others = othersInView(draft, listed);
+  const rule = step.others ?? 'leave';
+  const staying = rule === 'leave' ? {} : stayingStates(draft, others, rule);
+  const placed = placeRegions(target, step.picture, forms, camera, staying);
+  const isNew = (id: string): boolean => forms[id]?.from === null;
+  const shown = (id: string): string => forms[id]?.shown ?? id;
+  const arriving = items.filter(isNew);
+  const behind = leftBehind(draft, [...listed.filter(isNew), ...children]);
+  const parts = partChanges(draft, forms, arriving, behind);
+  return {
+    camera,
+    boxes: placed.boxes,
+    elementOf: Object.fromEntries(listed.map((id) => [shown(id), id])),
+    title: (title?.items ?? []).map(shown),
+    main: main && shown(main),
+    items: items.map(shown),
+    kept: listed.filter((id) => !isNew(id)).map(shown),
+    entering: first.filter(isNew).map(shown),
+    units: [...(main ? (inside[main] ?? []) : []), ...items.flatMap((id) => [...(isNew(id) ? [shown(id)] : []), ...(inside[id] ?? [])])],
+    children,
+    rooms,
+    outside: listed.filter((id) => isNew(id) && [id, ...descendants(draft, [id])].some((part) => behind.includes(part))).map(shown),
+    behind,
+    leaving: [...(rule === 'leave' ? others : []), ...parts.leaving],
+    staying,
+    ...keptChanges(target, forms, placed.boxes, staying, parts.returning),
+    fading: parts.fading,
+    detaching: parts.detaching,
+    returning: parts.returning,
+    links: placed.links,
+  };
+}
+
+type Forms = Readonly<Record<string, FormChange>>;
+type PartChanges = Pick<PicturePlan, 'fading' | 'detaching' | 'returning' | 'leaving'>;
+
+/** Those of `ids`, and their parts, that show on their own where the camera no longer looks. */
+function leftBehind(draft: StoryDraft, ids: readonly string[]): string[] {
+  return [...new Set([...ids, ...descendants(draft, ids)])].filter(
+    (id) => isVisible(draft.current, id) && !isOnScreen(draft, id) && !isStrokeContent(requireElement(draft, id).content),
+  );
+}
+
+/** What happens to the parts of the listed elements that the picture does not list themselves. */
+function partChanges(draft: StoryDraft, forms: Forms, units: readonly string[], behind: readonly string[]): PartChanges {
+  const entries = Object.entries(forms);
+  const ownerOf = (id: string): string | undefined => lineage(draft, id).find((ancestor) => forms[ancestor]);
+  const isOwnedBy = (owner: string) => (id: string): boolean => ownerOf(id) === owner;
+  const apart = entries.filter(([, change]) => isComingApart(change));
+  // Parts a verb took out of their element: they are in the still on their own.
+  const loose = Object.keys(draft.current?.states ?? {}).filter((id) => !behind.includes(id)).flatMap((id) => {
+    const owner = ownerOf(id);
+    const change = owner === undefined || owner === id ? undefined : forms[owner];
+    return owner !== undefined && change && !isComingApart(change) ? [{ id, owner, change }] : [];
+  });
+  const isExtra = ({ id, owner, change }: (typeof loose)[number]): boolean =>
+    change.shown === owner ? units.includes(owner) : !lineage(draft, id).includes(change.shown);
+  return {
+    fading: apart.flatMap(([id, change]) => fadingParts(draft, id, change.shown).filter(isOwnedBy(id))),
+    detaching: apart.map(([, change]) => change.shown),
+    leaving: loose.filter(isExtra).map(({ id }) => id).filter((id) => isOnScreen(draft, id)),
+    returning: loose.filter((part) => part.change.shown === part.owner && !isExtra(part)).map(({ id }) => id),
+  };
+}
+
+/** The kept elements and parts that move, grow or change opacity. */
+function keptChanges(
+  draft: StoryDraft,
+  forms: Forms,
+  boxes: Readonly<Record<string, ElementState>>,
+  staying: Readonly<Record<string, ElementState>>,
+  returning: readonly string[],
+): Pick<PicturePlan, 'moved' | 'faded' | 'growing'> {
+  const world = resolveWorldStates(draft.elements, fullStates(draft));
+  const growing = Object.fromEntries(
+    Object.entries(forms).flatMap(([id, change]) => {
+      const part = isGrowingBack(change) && change.from ? shownId(draft, id, change.from) : undefined;
+      const box = part ? world[part] : undefined;
+      return part && box ? [[id, boxAroundPart(draft, id, part, box)]] : [];
+    }),
+  );
+  const shown = Object.values(forms).filter((change) => change.from !== null).map((change) => change.shown);
+  const back = returning.filter((id) => isVisible(draft.current, id));
+  return {
+    growing,
+    moved: [...shown.filter((id) => growing[id] !== undefined || !sameBox(world[id], boxes[id])), ...back],
+    faded: [...shown, ...Object.keys(staying)].filter((id) => !growing[id] && world[id]?.opacity !== (boxes[id] ?? staying[id])?.opacity),
+  };
+}
+
+/** Refuses a picture with nothing in it, or a body its layout cannot read. */
+function assertPicture(picture: PlacePicture): void {
+  if (!picture.title && !picture.body) throw new Error('"place" needs a "title" or a "body" in its "picture"');
+  if (picture.body) assertBody(picture.body);
+}
+
+function assertListed(draft: StoryDraft, listed: readonly string[]): void {
+  assertDistinct(listed, 'place');
+  for (const id of listed) {
+    if (isStrokeContent(requireElement(draft, id).content)) throw new Error(`"place": "${id}" is a line; lines follow the elements they connect, so do not list it`);
+    const box = lineage(draft, id).slice(1).find((ancestor) => listed.includes(ancestor));
+    if (box !== undefined) throw new Error(`"place": "${id}" is part of "${box}", and the picture lists both; list only one of them (the items of a box go in "inside")`);
+  }
+}
+
+/** Visible elements the picture does not list: top-level or out of their composite, not a line, and reaching into the view. */
+function othersInView(draft: StoryDraft, listed: readonly string[]): string[] {
+  const known = new Set(listed);
+  return Object.keys(draft.current?.states ?? {}).flatMap((id) => {
+    if (!isOnScreen(draft, id)) return [];
+    const isLine = isStrokeContent(requireElement(draft, id).content);
+    return isLine || lineage(draft, id).some((ancestor) => known.has(ancestor)) ? [] : [id];
+  });
+}
+
+/** An element and its ancestors. */
+function lineage(draft: StoryDraft, id: string): string[] {
+  const parent = requireElement(draft, id).parentId;
+  return parent == null ? [id] : [id, ...lineage(draft, parent)];
+}
+
+function stayingStates(draft: StoryDraft, ids: readonly string[], rule: Exclude<OthersRule, 'leave'>): Record<string, ElementState> {
+  const opacity = rule === 'dim' ? DIM_OPACITY : 1;
+  return Object.fromEntries(ids.map((id) => [id, { ...(draft.current?.states[id] as ElementState), opacity }]));
+}
+
+/** Boxes of the title and the body, by the id that shows, each in its area or in the room left beside the elements that stay. */
+function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, camera: Camera, staying: Readonly<Record<string, ElementState>>): PlacedBody {
+  const { title, body } = picture;
+  const unit = camera.width / draft.frame.designWidth;
+  const areas = regionAreas(camera, title !== undefined);
+  const beside = <Placed>(area: Box, lay: (room: Box) => Placed): Placed => placeBeside(draft, area, camera, staying, lay);
+  const titleBoxes = title ? beside(areas.title, (room) => placeTitle(title, room, titleSpecs(draft, title, forms, unit), unit)) : {};
+  const placed = body ? beside(areas.body, (room) => placeBody(body, room, bodySpecs(draft, body, forms, unit), unit)) : { boxes: {}, links: [] };
+  const shown = (id: string): string => forms[id]?.shown ?? id;
+  return {
+    boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes }).map(([id, box]) => [shown(id), box])),
+    links: placed.links.map(([from, to]) => [shown(from), shown(to)]),
+  };
+}
+
+/**
+ * Lays a region out in the room left beside the elements that stay. When it would
+ * fit without them, the refusal names them: they are the cause, not the items.
+ * Backdrops are made to lie behind others, so they take no room.
+ */
+function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, staying: Readonly<Record<string, ElementState>>, lay: (room: Box) => Placed): Placed {
+  const solid = Object.fromEntries(Object.entries(staying).filter(([id]) => !BACKDROPS.has(requireElement(draft, id).content.kind)));
+  const inTheWay = Object.keys(solid).filter((id) => overlaps(solid[id] as ElementState, area));
+  if (inTheWay.length === 0) return lay(area);
+  const isOne = inTheWay.length === 1;
+  const names = listNames(draft, inTheWay);
+  const advice = `list ${isOne ? 'it' : 'them'} in the picture, or let the others leave`;
+  const room = freeArea(area, Object.values(solid), camera.height * BAND_GAP);
+  if (!room) throw new Error(`"place": no room beside ${names}; ${advice}`);
+  try {
+    return lay(room);
+  } catch (error) {
+    if (!fits(() => lay(area))) throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`${reason}. ${names} ${isOne ? 'stays' : 'stay'} on screen and ${isOne ? 'leaves' : 'leave'} too little room: ${advice}`);
+  }
+}
+
+function fits(lay: () => unknown): boolean {
+  try {
+    lay();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const MAX_NAMES = 3;
+
+/** `"A", "B" and "C"`, or the first few and how many more. */
+function listNames(draft: StoryDraft, ids: readonly string[]): string {
+  const names = ids.slice(0, MAX_NAMES).map((id) => `"${displayName(draft.elements, id)}"`);
+  const last = ids.length > MAX_NAMES ? `${ids.length - MAX_NAMES} more` : names.pop();
+  return names.length > 0 ? `${names.join(', ')} and ${last}` : `${last}`;
+}
+
+function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number): Record<string, ItemSpec> {
+  const { main, items } = bodyIds(body);
+  return Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
+}
+
+/** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size. */
+function titleSpecs(draft: StoryDraft, title: PlaceTitle, forms: Forms, unit: number): Record<string, ItemSpec> {
+  return Object.fromEntries(
+    title.items.map((id) => {
+      const { from, to, shown } = forms[id] as FormChange;
+      const spec = itemSpec(draft, id, to, unit);
+      const now = from === to ? draft.current?.states[shown] : undefined;
+      const smallest = spec.min * spec.size.height;
+      const by = now ? Math.max(1, smallest / now.height) : (title.scale ?? Math.max(1, spec.min));
+      const { width, height } = now ?? spec.size;
+      return [id, { ...spec, size: { width: width * by, height: height * by }, min: smallest / (height * by) }];
+    }),
+  );
+}
+
+function sameBox(a: Box | undefined, b: Box | undefined): boolean {
+  if (!a || !b) return a === b;
+  return (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(a[side] - b[side]) < SAME_BOX);
+}
+
+/**
+ * The engine's own lines that must not show in this picture: every one it does not
+ * ask for, except a line between two elements that stay put, or that both stand
+ * outside the view.
+ */
+export function unwantedLinks(draft: StoryDraft, plan: PicturePlan): string[] {
+  const wanted = new Set(plan.links.map(([from, to]) => linkId(from, to)));
+  const world = resolveWorldStates(draft.elements, fullStates(draft));
+  const isStaying = (id: string): boolean => plan.staying[id] !== undefined;
+  const isElsewhere = (id: string): boolean => {
+    const box = world[id];
+    return !plan.boxes[id] && box !== undefined && box.opacity > 0 && !overlaps(box, plan.camera);
+  };
+  return draft.elements.flatMap(({ id, content }) => {
+    if (content.kind !== 'connector' || id !== linkId(content.fromId, content.toId) || wanted.has(id)) return [];
+    const ends = [content.fromId, content.toId];
+    return ends.every(isStaying) || ends.every(isElsewhere) ? [] : [id];
+  });
+}
