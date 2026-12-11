@@ -51,6 +51,8 @@ export interface Pattern {
   arrivesIn?: string;
   /** Say lines the key snapshot needs. */
   beats: (snapshot: SpecKeySnapshot) => number;
+  /** How the say lines are counted, for the checker's message. */
+  sayRule: string;
   compile: (snapshot: SpecKeySnapshot, context: PatternContext) => PatternOutput;
 }
 
@@ -80,7 +82,10 @@ function needsMain(snapshot: SpecKeySnapshot, context: PatternContext, pattern: 
 }
 
 function needsItems(snapshot: SpecKeySnapshot, pattern: string): string[] {
-  return snapshot.items.length + (snapshot.columns ?? []).flat().length === 0 ? [`pattern "${pattern}" needs items`] : [];
+  if (snapshot.items.length + (snapshot.columns ?? []).flat().length > 0) return [];
+  return [
+    `pattern "${pattern}" needs new items. Bringing items already on screen together around a hub is regroup-circle, which is not supported yet: end on the key snapshot that showed them instead`,
+  ];
 }
 
 /** `lines` or `line` + `together` for a reveal step, from the say list. */
@@ -101,6 +106,7 @@ const intro: Pattern = {
   example: '- pattern: intro\n- main: AI Media Library (layers)\n- say: Meet the AI Media Library.',
   supported: true,
   beats: () => 1,
+  sayRule: 'one line',
   compile: (snapshot, context) => {
     if (!snapshot.main) return { steps: [], issues: ['pattern "intro" needs a main element'] };
     const issues = snapshot.items.length > 0 || snapshot.columns ? ['pattern "intro" shows only its main element; move the items to the next key snapshot'] : [];
@@ -119,25 +125,25 @@ const titleAndColumns: Pattern = {
   purpose: 'The main element moves to the top and stays there as a title; items appear under it in one or two columns.',
   useWhen: 'Listing the capabilities, parts or points of one subject, without showing relations between them.',
   avoidWhen: 'The items relate to the main element in different ways (use hub-and-spoke), or there is no subject.',
-  fields: 'main (required, on screen) · columns: left items | right items (or items for one row) · reveal (default one by one) · lines (default no) · size',
+  fields: 'main (required, on screen) · columns: left items | right items (or items for one column) · reveal (default one by one) · lines (default no) · size',
   defaults: titleAndColumnsDefaults,
   example: '- pattern: title-and-columns\n- main: AI Media Library\n- columns: Face detection (scan-face), Search (search) | Analysis (chart-bar), Data extraction (database)\n- say:\n  - (one line per item)',
   supported: true,
   beats: perItem(titleAndColumnsDefaults),
+  sayRule: 'one line per item, or one line with reveal together',
   compile: (snapshot, context) => {
     const issues = [...needsMain(snapshot, context, 'title-and-columns'), ...needsItems(snapshot, 'title-and-columns')];
     const columns = snapshot.columns ?? [];
     if (columns.length > 2) issues.push('title-and-columns takes one or two columns');
-    if (columns.length === 2 && columns[0]?.length !== columns[1]?.length) {
-      issues.push('the two columns need the same number of items for now (uneven columns come with KS4)');
-    }
     if (issues.length > 0 || !snapshot.main) return { steps: [], issues };
     const children = itemIds(snapshot, context);
     const step: VerbStep = {
       verb: 'explain',
       main: context.idOf(snapshot.main.label),
       children,
-      layout: columns.length === 2 ? 'sides' : 'below',
+      layout: 'columns',
+      // With items and no columns, one column under the title.
+      split: columns.length === 2 ? (columns[0]?.length ?? 0) : children.length,
       mainAt: 'top',
       connect: snapshot.lines ?? false,
       ...revealLines(snapshot, revealOf(snapshot, titleAndColumnsDefaults)),
@@ -159,6 +165,7 @@ const gridCatalogue: Pattern = {
   example: '- pattern: grid-catalogue\n- items: Photos (image), Videos (video), Documents (file-text)\n- say:\n  - (one line per item)',
   supported: true,
   beats: perItem(gridDefaults),
+  sayRule: 'one line per item, or one line with reveal together',
   compile: (snapshot, context) => {
     const issues = needsItems(snapshot, 'grid-catalogue');
     if (snapshot.main) issues.push('grid-catalogue has no main element; use title-and-columns for a subject and its items');
@@ -185,6 +192,7 @@ const hubAndSpoke: Pattern = {
   example: '- pattern: hub-and-spoke\n- main: Platform\n- items: Payments (wallet), Search (search), Mobile (smartphone)\n- say:\n  - (one line per item)',
   supported: true,
   beats: perItem(hubDefaults),
+  sayRule: 'one line per item, or one line with reveal together',
   compile: (snapshot, context) => {
     const issues = [...needsMain(snapshot, context, 'hub-and-spoke'), ...needsItems(snapshot, 'hub-and-spoke')];
     if (issues.length > 0 || !snapshot.main) return { steps: [], issues };
@@ -214,6 +222,7 @@ const zoomInto: Pattern = {
   example: '- pattern: zoom-into\n- main: Face detection\n- items: Faces (user), Groups (users)\n- say: Look closer at face detection.',
   supported: true,
   beats: () => 1,
+  sayRule: 'one line',
   compile: (snapshot, context) => {
     const issues = needsMain(snapshot, context, 'zoom-into');
     if (issues.length > 0 || !snapshot.main) return { steps: [], issues };
@@ -240,6 +249,7 @@ const railDetail: Pattern = {
   example: '- pattern: rail-detail\n- main: Face detection\n- items: Finds faces (scan-face), Groups people (users)\n- say:\n  - Let us look at face detection.\n  - (then one line per item)',
   supported: true,
   beats: (snapshot) => 1 + perItem(railDefaults)(snapshot),
+  sayRule: 'one line while it moves to the rail, then one per item (or one more with reveal together)',
   compile: (snapshot, context) => {
     const issues = [...needsMain(snapshot, context, 'rail-detail'), ...needsItems(snapshot, 'rail-detail')];
     if (issues.length > 0 || !snapshot.main) return { steps: [], issues };
@@ -274,6 +284,7 @@ function later(name: string, purpose: string, useWhen: string, instead: string):
     supported: false,
     arrivesIn: 'KS4',
     beats: () => 1,
+    sayRule: 'one line',
     compile: () => ({ steps: [], issues: [`pattern "${name}" is not supported yet (it arrives with KS4); use ${instead} for now`] }),
   };
 }

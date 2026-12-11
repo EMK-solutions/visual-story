@@ -143,7 +143,8 @@ const explainStep = z.object({
   interim,
   main: id,
   children: ids,
-  layout: z.enum(['around', 'right', 'left', 'below', 'above', 'sides', 'ends']),
+  layout: z.enum(['around', 'right', 'left', 'below', 'above', 'sides', 'ends', 'columns']),
+  split: z.number().int().min(0).optional(),
   mainAt: z.enum(['center', 'left', 'right', 'top', 'bottom']).optional(),
   // `together` comes before the lines: a model whose decoding follows this
   // schema writes keys in this order, so it must choose before it writes them.

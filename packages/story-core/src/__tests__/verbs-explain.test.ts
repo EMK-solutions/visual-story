@@ -106,6 +106,23 @@ describe('explain', () => {
   });
 });
 
+describe('explain columns', () => {
+  it('puts the children in two columns under the main item, split as asked', () => {
+    const states = run({ layout: 'columns', mainAt: 'top', children: ['a', 'b', 'c'], split: 1 }).current!.states;
+    const main = states.main!;
+    for (const id of ['a', 'b', 'c']) expect(states[id]!.y).toBeGreaterThan(main.y + main.height);
+    expect(states.a!.x + states.a!.width).toBeLessThan(states.b!.x);
+    expect(states.b!.x).toBe(states.c!.x);
+    expect(states.c!.y).toBeGreaterThan(states.b!.y);
+  });
+
+  it('makes one centred column when every child is in the first', () => {
+    const states = run({ layout: 'columns', children: ['a', 'b'], split: 2 }).current!.states;
+    expect(states.a!.x).toBe(states.b!.x);
+    expect(mid(states.a!).x).toBeCloseTo(mid(states.main!).x, 0);
+  });
+});
+
 describe('explain reveal keys', () => {
   const kinds = (draft: StoryDraft) => draft.snapshots.map((snapshot) => snapshot.kind ?? 'key');
 

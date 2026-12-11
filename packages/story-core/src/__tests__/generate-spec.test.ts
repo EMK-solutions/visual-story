@@ -64,6 +64,6 @@ describe('generateStoryboardSpec', () => {
     });
     expect(result.ok).toBe(true);
     expect(result.attempts).toBe(2);
-    expect(seen[1]?.at(-1)?.content).toContain('1.2 (title-and-columns): 1 say lines; it needs 2, one per item');
+    expect(seen[1]?.at(-1)?.content).toContain('1.2 (title-and-columns): 1 say lines; it needs 2: one line per item, or one line with reveal together');
   });
 });

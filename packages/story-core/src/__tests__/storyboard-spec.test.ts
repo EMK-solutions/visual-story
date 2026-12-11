@@ -76,17 +76,31 @@ describe('compileStoryboardSpec', () => {
     const media = compileStoryboardSpec(parsed(MEDIA_LIBRARY_SPEC));
     const platform = compileStoryboardSpec(parsed(PLATFORM_SPEC));
     if (!media.ok || !platform.ok) throw new Error('did not compile');
-    expect(media.script.scenes[0]?.steps[0]).toMatchObject({ verb: 'explain', layout: 'sides', mainAt: 'top', connect: false });
+    expect(media.script.scenes[0]?.steps[0]).toMatchObject({ verb: 'explain', layout: 'columns', split: 2, mainAt: 'top', connect: false });
     expect(platform.script.scenes[0]?.steps[0]).toMatchObject({ verb: 'explain', layout: 'around', connect: true, together: true });
   });
 
   it('names the key snapshot behind each issue', () => {
     const wrongLines = compileStoryboardSpec(parsed(edit(MEDIA_LIBRARY_SPEC, '  - And it pulls out the data you need.\n', '')));
-    expect(wrongLines.issues).toContain('1.2 (title-and-columns): 3 say lines; it needs 4, one per item');
+    expect(wrongLines.issues).toContain('1.2 (title-and-columns): 3 say lines; it needs 4: one line per item, or one line with reveal together');
     const notShown = compileStoryboardSpec(parsed(edit(PLATFORM_SPEC, '- main: Payments\n', '- main: Billing\n')));
     expect(notShown.issues.join()).toMatch(/1\.3 \(zoom-into\): "Billing" is not on screen yet/);
     const noIntro = compileStoryboardSpec(parsed(edit(PLATFORM_SPEC, '- pattern: intro', '- pattern: grid-catalogue')));
     expect(noIntro.issues.join()).toMatch(/1\.1: the story opens with an intro key snapshot/);
+  });
+
+  it('asks for one key snapshot per build-up when items are listed again', () => {
+    const again = `### Key snapshot: more
+- pattern: hub-and-spoke
+- main: Platform
+- items: Payments (wallet), Billing (receipt)
+- say:
+  - Payments again.
+  - And billing.
+`;
+    const text = edit(PLATFORM_SPEC, '### Key snapshot: payments\n', `${again}### Key snapshot: payments\n`);
+    const result = compileStoryboardSpec(parsed(text));
+    expect(result.issues.join()).toMatch(/1\.3 \(hub-and-spoke\): "Payments" was already shown in 1\.2\. List items once/);
   });
 
   it('reports a pattern that is not supported yet, and an unknown one', () => {

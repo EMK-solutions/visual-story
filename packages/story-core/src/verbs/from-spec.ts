@@ -33,6 +33,8 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
   const idOf = (label: string) => elements.ids.get(label.toLowerCase()) ?? label;
   const sizes = new Map(elements.list.map((element) => [element.id, kindSpec(element.content.kind).baseSize]));
   const context = { idOf, started: false, shown: new Set<string>(), baseSize: (id: string): Size => sizes.get(id) ?? { width: 440, height: 140 } };
+  /** Where each item label first appeared, for "already shown" issues. */
+  const firstShown = new Map<string, string>();
   let start: StartStep | null = null;
   const origins: string[][] = [];
 
@@ -41,6 +43,7 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
     const sceneOrigins: string[] = [];
     scene.snapshots.forEach((snapshot, snapshotIndex) => {
       const label = specLabel(sceneIndex, snapshotIndex);
+      issues.push(...repeatedItems(snapshot, label, firstShown));
       const output = compileSnapshot(snapshot, label, context, issues);
       if (output.start) start = output.start;
       steps.push(...output.steps);
@@ -65,6 +68,27 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
   return compiled(spec, script, origins);
 }
 
+/**
+ * Items are new in the key snapshot that lists them; only `main` may name an
+ * element shown before. A build-up is one key snapshot with every item and one
+ * line each, not one key snapshot per added item.
+ */
+function repeatedItems(snapshot: SpecKeySnapshot, label: string, firstShown: Map<string, string>): string[] {
+  const issues: string[] = [];
+  for (const item of [...snapshot.items, ...(snapshot.columns ?? []).flat()]) {
+    const earlier = firstShown.get(item.label.toLowerCase());
+    if (earlier) {
+      issues.push(
+        `${label} (${snapshot.pattern}): "${item.label}" was already shown in ${earlier}. List items once: to show items appearing one by one, put them all in one key snapshot with reveal one-by-one and one say line each. (Regrouping items already shown is regroup-circle, not supported yet.)`,
+      );
+    }
+  }
+  for (const item of snapshotItems(snapshot)) {
+    if (!firstShown.has(item.label.toLowerCase())) firstShown.set(item.label.toLowerCase(), label);
+  }
+  return issues;
+}
+
 function compileSnapshot(snapshot: SpecKeySnapshot, label: string, context: PatternContext, issues: string[]): Omit<PatternOutput, 'issues'> {
   const pattern = findPattern(snapshot.pattern);
   if (!pattern) {
@@ -77,7 +101,7 @@ function compileSnapshot(snapshot: SpecKeySnapshot, label: string, context: Patt
   issues.push(...output.issues.map((issue) => `${label} (${pattern.name}): ${issue}`));
   const beats = pattern.beats(snapshot);
   if (pattern.supported && snapshot.say.length !== beats) {
-    issues.push(`${label} (${pattern.name}): ${snapshot.say.length} say lines; it needs ${beats}${beats > 1 ? ', one per item' : ''}`);
+    issues.push(`${label} (${pattern.name}): ${snapshot.say.length} say lines; it needs ${beats}: ${pattern.sayRule}`);
   }
   return output;
 }
