@@ -85,7 +85,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2 |
 | `items` / `items` | body items, in reveal order | all but columns, compare, sides | KL2 |
 | `columns` / `columns` | items per column, columns split by `\|`; 1–4 columns | columns, compare (2), sides (inputs \| outputs) | KL2 |
-| `headers` / `headers` | one label per column | columns, compare | KL5 |
+| `headers` / `headers` | one label per column | columns, compare | KL4 |
 | `rows` / `rows` | items per grid row, rows split by `\|` (uneven allowed; columns = the longest row) | grid | KL2 |
 | `grid` / `gridColumns` | `N columns`, N 2–4 [by item count: 2→2, 3→3, 4→2, 5–6→3, 7–8→4] | grid | KL2 |
 | `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row); sidebar 2 values [25%, 75%] | row, columns, grid, sidebar, compare | KL2 |
@@ -157,7 +157,7 @@ Tier 1 layouts arrive in KL2 and KL4. Tier 2 layouts arrive in KL5.
 | `center` | one item centred in the body [size `hero`] | "one big", "alone", "in the middle", "headline", "the one thing to remember" | KL2 |
 | `row` | grid 1×N, `widths` or equal, items centred in their cells | "side by side", "in a row", "left to right", "next to each other" | KL2 |
 | `column` | grid N×1, `heights` or equal, a left-aligned block centred | "list", "bullets", "one under another", "top to bottom" | KL2 |
-| `columns` | grid 1×N tracks (`widths`); each a nested flex column, top-aligned; an optional header first | "two/three columns", "left side … right side", "split into", "now, next, later" | KL2 (`headers` KL5) |
+| `columns` | grid 1×N tracks (`widths`); each a nested flex column, top-aligned; an optional header first | "two/three columns", "left side … right side", "split into", "now, next, later" | KL2 (`headers` KL4) |
 | `grid` | C×R tracks (`grid` or `rows`, `widths`, `heights`); `at` cells | "grid", "2 by 2", "quadrants", "tiles", "top-left", "corners" | KL2 |
 | `sidebar` | grid of 2 tracks [25/75]: `main` centred on the left, large; items as a column on the right | "X on the left, details on the right", "keep X at the side", "rail" | KL2 |
 | `ring` | `main` at the centre, items on a circle (`explain around`), lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 |
@@ -320,5 +320,5 @@ Not in spec v2. KL7 writes these as roadmap entries:
 | KL1 (done) | the `place` verb; title and body regions; derived motion (move, enter, leave, keep, dim); look change on kept elements; containers (`inside`, `box`, `container`); the overlap and cut-off lint |
 | KL2 | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below |
 | KL3 | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
-| KL4 | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; one takeaway |
-| KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets; `headers` |
+| KL4 | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
+| KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets |

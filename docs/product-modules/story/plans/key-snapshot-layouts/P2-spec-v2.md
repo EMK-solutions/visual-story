@@ -190,7 +190,7 @@ Refused in plain words, when it happens while the element stays on screen:
 
 Items of the two zoom patterns only take whole looks, because their verbs have no `as`.
 
-**Card width.** One-row and icon-top cards cut long labels at about 15 letters today. `InlineCardContent` gets `width` (KL2.1). The cast sets it to the widest need among the cards of one kind that enter in the same picture: `168 + 18.6 × letters` (no icon: `56 + 18.6 × letters`), between 440 and 640; icon-top `48 + 18.6 × letters`, between 320 and 480. Over 25 letters (icon-top: 23): `1.2: "Automatically recognise faces" is too long for a card; use at most 25 letters, or look text`.
+**Card width.** One-row and icon-top cards cut long labels at about 15 letters today. `InlineCardContent` gets `width` (KL2.1). The cast sets it to the widest need among the cards of one kind that enter in the same picture: `168 + text` (no icon: `56 + text`), between 440 and 690; icon-top `48 + text`, between 320 and 530. `text` is the label's estimated width: about 20 px per letter, weighted by letter (an `m` takes three times an `i`), so labels rich in `m` and `w` fit too. A card without a surface (an icon with its label) is as wide as its own label, so it stands centred. Over 25 letters (icon-top: 23): `1.2: "Automatically recognise faces" is too long for a card; use at most 25 letters, or look text`.
 
 ### Size (`place`, engine)
 
@@ -258,7 +258,7 @@ Each layout key snapshot is one step, with no `start` in the script:
 
 A field is one property on `SpecKeySnapshot` or `SpecItem`, one `SPEC_FIELDS` entry (or item syntax), one schema property, one name in the `reads` of its layouts, and its effect in the cast or compiler. A layout is one registry entry and one `PlaceLayout`. The catalogue text, the schema's enum, the "does nothing" check, defaults in revisions and the guide test then follow by themselves.
 
-KL3: `via` replaces the two enum values and `layouts/zoom-patterns.ts`; `back` pops the screen stack. KL4: `caption` and `status` on items, `others: 'dim'`, look `stat`, `sequence`, `numbers`, `direction`. KL5: `headers` and five layouts. Until then the parser answers `"via" arrives in KL3` for the known later fields, layouts and looks (a small `LATER` table in `spec-fields.ts`). Each phase removes its own entries.
+KL3: `via` replaces the two enum values and `layouts/zoom-patterns.ts`; `back` pops the screen stack. KL4: `caption` and `status` on items, `others: 'dim'`, look `stat`, `sequence`, `numbers`, `direction`, `headers`. KL5: five layouts. Until then the parser answers `"via" arrives in KL3` for the known later fields, layouts and looks (a small `LATER` table in `spec-fields.ts`). Each phase removes its own entries.
 
 ## Steps
 
@@ -286,9 +286,9 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: as the tests.
 - Commit: `feat(story): layout registry and spec v2 draft schema (KL2.3)`. Parallel: no.
 
-### [ ] KL2.4 Cast: identity and look-ahead
+### [x] KL2.4 Cast: identity and look-ahead
 - Model: opus
-- Files: new `verbs/spec-cast.ts`, and `verbs/spec-content.ts` for `contentFor` and the card width.
+- Files: new `verbs/spec-cast.ts` (who is who), `verbs/spec-elements.ts` (ids, content, widths), and `verbs/spec-content.ts` for `contentFor` and the card width.
 - Tests: `__tests__/spec-cast.test.ts`:
   - identity: a title from the opening is the same id; "Handover" in two columns is two ids, and both stay when the next picture lists both; a label that left and returns reuses its id, or gets a new one when the look does not fit; a child listed at top level; each refusal.
   - units: new items and new children in order; none for title and `main`; a kept box that gains two items gives two; the screen after `others: keep`, `zoom-into` and `rail-detail`.
@@ -400,7 +400,7 @@ The user wants no questions, so each has the choice made.
 4. **The two zoom patterns are values of `layout` in the JSON, and `pattern:` in the text.** One choice from one list is easier for the model; the text stays as the vocabulary says.
 5. **Labels may hold any character except `"`, in quotes in the text** (vocabulary: commas in numbers only). It removes a rule from the guide and a cause of retries.
 6. **Percentages under 10 are refused, not clamped** (vocabulary §9). A silent change would look like an applied note.
-7. **Headings per column = one box with sub-items per column**, until `headers` in KL5. Cost: one say line per heading and per item.
+7. **Headings per column = one box with sub-items per column**, until `headers` in KL4. Cost: one say line per heading and per item.
 8. **`notApplied` gets `partly`.** Without it, "done or listed, never both" can't be checked for a note that is half possible.
 9. **The old "list items once" check becomes the staircase check.** Listing an element again now means keeping it, so only a chain of one-item additions is refused.
 10. **`icon-label-left` is dropped** (it was marked unsupported).
