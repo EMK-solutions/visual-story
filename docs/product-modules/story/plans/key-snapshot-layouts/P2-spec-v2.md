@@ -279,7 +279,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: the old fixtures parse to the same objects as before; old tests green, unchanged.
 - Commit: `feat(story): spec v2 text, items and fields (KL2.2)`. Parallel: no.
 
-### [ ] KL2.3 Layout registry and JSON draft
+### [x] KL2.3 Layout registry and JSON draft
 - Model: opus
 - Files: new `layouts/catalogue.ts`, `layouts/catalogue-text.ts`, `spec-draft.ts` as designed. Not wired in yet.
 - Tests: `__tests__/layout-catalogue.test.ts`: an entry per layout and pattern; every example parses and names only fields its layout reads; no brief word belongs to two layouts; the text holds every name, brief word and example. `__tests__/spec-draft.test.ts`: `toSpec(toDraft(s))` equals `s` for a spec with every field; `layout` is the second property and has 9 values; every property is required; the zoom patterns map both ways; each slip of `normaliseDraft`; a wrong shape names `1.2 widths`. `apps/story/src/lib/server/models/__tests__/schema.test.ts`: the strict OpenAI conversion accepts both new schemas.

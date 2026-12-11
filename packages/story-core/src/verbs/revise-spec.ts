@@ -1,7 +1,8 @@
 import { findPattern } from '../patterns/catalogue';
+import { notAppliedSchema } from '../spec-draft';
 import { formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
-import { checkSpecDraft, notAppliedSchema, type GenerateSpecResult } from './generate-spec';
+import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
 
 /**
  * Storyboard spec + review notes → revised spec (KS5). The model gets the spec as

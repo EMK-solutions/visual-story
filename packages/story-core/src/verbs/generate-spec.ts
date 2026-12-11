@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PATTERNS } from '../patterns/catalogue';
+import { notAppliedSchema } from '../spec-draft';
 import { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, formatStoryboardSpec, parseStoryboardSpec, type SpecItem, type SpecKeySnapshot, type SpecLook, type StoryboardSpec } from '../storyboard-spec';
 import { TONE_ROLES } from '../types';
 import { compileStoryboardSpec } from './from-spec';
@@ -66,10 +67,6 @@ export function specDraftJsonSchema(): Record<string, unknown> {
 export function revisionDraftJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(draftSchema((schema) => schema.nullable()).extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
 }
-
-export const notAppliedSchema = z
-  .array(z.object({ where: z.string().min(1).max(12), reason: z.string().min(1).max(300) }))
-  .max(60);
 
 export interface GenerateSpecOptions {
   brief: string;

@@ -175,6 +175,8 @@ export { SPEC_ARRANGES, SPEC_LOOKS, SPEC_SIZES, bodyItems, formatStoryboardSpec,
 export type { SpecArrange, SpecCell, SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecOthers, SpecParseResult, SpecPattern, SpecReveal, SpecScene, SpecSize, StoryboardSpec } from './storyboard-spec';
 export { PATTERNS, findPattern, patternCatalogueText } from './patterns/catalogue';
 export type { Pattern, PatternContext, PatternDefaults, PatternOutput } from './patterns/catalogue';
+/** The spec v2 draft schemas, under names of their own until they replace the ones of `generate-spec` (KL2.6). */
+export { revisionDraftJsonSchema as revisionV2JsonSchema, specDraftJsonSchema as specDraftV2JsonSchema } from './spec-draft';
 export { compileStoryboardSpec, specBeatCounts } from './verbs/from-spec';
 export type { CompileSpecOptions, SpecCompileResult } from './verbs/from-spec';
 export { checkSpecDraft, generateStoryboardSpec, revisionDraftJsonSchema, specDraftJsonSchema, specDraftSchema } from './verbs/generate-spec';

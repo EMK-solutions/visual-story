@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentScriptJsonSchema, outlineDraftJsonSchema } from '@visual-flow/story-core';
+import { agentScriptJsonSchema, outlineDraftJsonSchema, revisionV2JsonSchema, specDraftV2JsonSchema } from '@visual-flow/story-core';
 import { dropNulls, isClosed, toAnthropicSchema, toGeminiSchema, toOpenAiSchema, withoutNulls } from '../schema';
 
 const sample = {
@@ -77,6 +77,18 @@ describe('toOpenAiSchema', () => {
       properties: { note: { anyOf: [{ type: 'string' }, { type: 'null' }] } },
     }) as { properties: { note: { anyOf: unknown[] } } };
     expect(result.properties.note.anyOf).toHaveLength(2);
+  });
+
+  it.each([
+    ['spec draft', specDraftV2JsonSchema],
+    ['revision', revisionV2JsonSchema],
+  ])('converts the %s schema and leaves its null fields as they are', (_name, schema) => {
+    const result = toOpenAiSchema(schema());
+    expect(result).not.toBeNull();
+    expect(isClosed(result)).toBe(true);
+    expect(JSON.stringify(result)).not.toContain('{"type":"null"},{"type":"null"}');
+    const keys = keysIn(result);
+    for (const dropped of ['minLength', 'minItems', 'maxItems', 'minimum', 'oneOf', '$ref']) expect(keys.has(dropped)).toBe(false);
   });
 });
 
