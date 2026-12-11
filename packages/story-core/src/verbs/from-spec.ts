@@ -34,7 +34,7 @@ const DEFAULT_ICON = 'lucide:circle';
 type ElementLook = SpecLook | 'emblem' | 'box';
 
 /** Looks that draw the item's icon, so the item needs one. */
-const ICON_LOOKS: ReadonlySet<SpecLook> = new Set(['icon', 'icon-top', 'icon-bare']);
+const ICON_LOOKS: ReadonlySet<SpecLook> = new Set(['icon', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare']);
 /** A box with more children than this lays them out in a grid instead of a column. */
 const BOX_COLUMN_MAX = 3;
 
@@ -235,8 +235,9 @@ function element(id: string, item: SpecItem, look: ElementLook, taken: Set<strin
   if (look === 'emblem') {
     return [{ id, content: { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none' }, ...shared }];
   }
-  if (look === 'icon-top') {
-    const content = { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none', iconShape: 'plain' } as const;
+  if (look === 'icon-top' || look === 'icon-top-circle' || look === 'icon-top-outline') {
+    const iconShape = look === 'icon-top' ? 'plain' : look === 'icon-top-circle' ? 'circle' : 'outline';
+    const content = { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none', iconShape } as const;
     return [{ id, content, ...shared }];
   }
   if (look === 'icon-bare') return [{ id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON, shape: 'plain' }, ...shared }];

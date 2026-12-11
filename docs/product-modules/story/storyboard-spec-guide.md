@@ -31,7 +31,7 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Write
           "main": { "label": "AI Media Library", "icon": "layers", "tone": null },   // or null
           "items": [],                 // items, when the pattern takes items
           "columns": [[ /* left items */ ], [ /* right items */ ]],                 // or null
-          "look": null,                // "icon-label" (default: a card, icon left of the label), "icon-top" (big icon, label below, no card or fill), "icon" (icon in a coloured circle), "icon-bare" (icon alone, no fill) or "text"
+          "look": null,                // "icon-label" (default: a card, icon left of the label), "icon-top" (big icon, label below, no card or fill), "icon-top-circle" (the same, icon in a coloured circle), "icon-top-outline" (the same, a coloured ring round the icon), "icon" (icon in a coloured circle), "icon-bare" (icon alone, no fill) or "text"
           "size": null,                // "hero", "large", "normal" or "small"
           "reveal": null,              // "one-by-one" or "together"; "typing" for an intro with look text; null: the pattern's default
           "lines": null,               // true or false; null: the pattern's default

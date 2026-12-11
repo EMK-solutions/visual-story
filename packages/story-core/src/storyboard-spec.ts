@@ -34,16 +34,17 @@ export type SpecItem = OutlineItem;
 /**
  * How an item is drawn. `icon-label`: a card, icon left of the label (default).
  * `icon`: the icon in a coloured circle. `icon-top`: a big icon with the label
- * below, no card and no fill. `icon-bare`: the icon alone, no fill. `text`: the
- * label as text.
+ * below, no card and no fill. `icon-top-circle`: the same with the icon in a
+ * coloured circle. `icon-top-outline`: the same with a coloured ring round the
+ * icon. `icon-bare`: the icon alone, no fill. `text`: the label as text.
  */
-export type SpecLook = 'icon' | 'icon-label' | 'icon-label-left' | 'icon-top' | 'icon-bare' | 'text';
+export type SpecLook = 'icon' | 'icon-label' | 'icon-label-left' | 'icon-top' | 'icon-top-circle' | 'icon-top-outline' | 'icon-bare' | 'text';
 export type SpecSize = 'hero' | 'large' | 'normal' | 'small';
 /** `typing`: an intro whose text is typed in, letter by letter, while its line is spoken. */
 export type SpecReveal = 'together' | 'one-by-one' | 'typing';
 export type SpecArrange = 'row' | 'column' | 'grid';
 
-export const SPEC_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-label-left', 'icon-top', 'icon-bare', 'text'];
+export const SPEC_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-label-left', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare', 'text'];
 export const SPEC_SIZES: readonly SpecSize[] = ['hero', 'large', 'normal', 'small'];
 export const SPEC_ARRANGES: readonly SpecArrange[] = ['row', 'column', 'grid'];
 
