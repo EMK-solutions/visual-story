@@ -35,6 +35,20 @@ describe('regroup-circle', () => {
     expect(result.script.scenes[0]?.steps.at(-1)).toMatchObject({ verb: 'regroup', hub: 'media-library', group: ITEMS });
   });
 
+  it('shows the hub as its icon above its label, without a card', () => {
+    const hub = result.project.story.elements.find((element) => element.id === 'media-library');
+    expect(hub?.content).toMatchObject({ kind: 'card', variant: 'icon-top', surface: 'none' });
+    expect(last.states['media-library']?.opacity).toBe(1);
+  });
+
+  it('gives the question a box wide enough for one line, inside the frame', () => {
+    const question = snapshots[0]!.states[QUESTION]!;
+    const fontWidth = 'Where do all your media files live?'.length * question.height * 0.52 * 0.5;
+    expect(question.width).toBeGreaterThan(fontWidth);
+    expect(question.x).toBeGreaterThanOrEqual(0);
+    expect(question.x + question.width).toBeLessThanOrEqual(1920);
+  });
+
   it('keeps each icon, fades the cards and their labels', () => {
     for (const id of ITEMS) {
       expect(last.states[id]?.opacity).toBe(0);

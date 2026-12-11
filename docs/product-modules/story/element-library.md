@@ -93,6 +93,8 @@ becomes `eu` (the card frame) with children `eu-icon` and `eu-title`. Variants: 
 | `outline` | A ring in the tone colour, glyph in the tone colour, no fill |
 | `plain` | The glyph alone, larger, in the tone colour |
 
+- **Surface:** a card's `surface: 'none'` drops its fill and shadow, so only the icon and title show, in light ink on the stage. The regroup-circle hub uses it with `icon-top` (the spec's internal `emblem` look). Omitted: `card`.
+- **Statement width:** an unstyled `text` element (a statement) has a box wide enough for its words on one line (`statementSize`), because its font follows the box height. A size token in a spec never makes a box wider than 1760 px.
 - Demo: lab script `card-styles`.
 
 ### Decompose and recompose

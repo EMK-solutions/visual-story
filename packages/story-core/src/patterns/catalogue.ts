@@ -51,6 +51,8 @@ export interface Pattern {
   /** False until the engine can do it; the spec checker then names the phase it arrives in. */
   supported: boolean;
   arrivesIn?: string;
+  /** The look of its main element, whatever the snapshot's look (which then applies to the items). */
+  mainLook?: 'emblem';
   /** Its items are elements shown earlier (it rearranges them), not new ones. */
   reusesItems?: boolean;
   /** Say lines the key snapshot needs. */
@@ -61,13 +63,17 @@ export interface Pattern {
 }
 
 const SIZE_FACTOR: Record<SpecSize, number> = { hero: 1.6, large: 1.25, normal: 1, small: 0.75 };
+/** Widest box a size token gives, in design pixels (the frame is 1920 wide). */
+const MAX_TOKEN_WIDTH = 1760;
 
 /** The size token as a box for these elements, or nothing for the kind's own size. */
 export function sizeFor(token: SpecSize | undefined, ids: string[], context: PatternContext): { size?: Size } {
   const first = ids[0];
   if (!token || token === 'normal' || !first) return {};
   const base = context.baseSize(first);
-  return { size: { width: Math.round(base.width * SIZE_FACTOR[token]), height: Math.round(base.height * SIZE_FACTOR[token]) } };
+  // A size token never makes an element wider than MAX_TOKEN_WIDTH: a long statement stays inside the frame.
+  const factor = Math.min(SIZE_FACTOR[token], Math.max(1, MAX_TOKEN_WIDTH / base.width));
+  return { size: { width: Math.round(base.width * factor), height: Math.round(base.height * factor) } };
 }
 
 const revealOf = (snapshot: SpecKeySnapshot, pattern: PatternDefaults): SpecReveal => snapshot.reveal ?? pattern.reveal ?? 'one-by-one';
@@ -283,13 +289,14 @@ const railDetail: Pattern = {
 
 const regroupCircle: Pattern = {
   name: 'regroup-circle',
-  purpose: 'Items already on screen drop their labels; their icons gather on a circle and the main element enters its centre.',
+  purpose: 'Items already on screen drop their labels; their icons gather on a circle and the main element enters its centre, as its icon above its label with no card.',
   useWhen: 'After listing separate capabilities, showing that they form one whole (the product, the team, the platform).',
   avoidWhen: 'The items are new (use hub-and-spoke), or they have no icons.',
   fields: 'main (required, new: the hub) · items (required, all shown before, with icons)',
   defaults: {},
   example: '- pattern: regroup-circle\n- main: Media library (library)\n- items: Faces, Search, Analysis\n- say: Together, they make one media library.',
   supported: true,
+  mainLook: 'emblem',
   reusesItems: true,
   beats: () => 1,
   sayRule: 'one line',

@@ -90,7 +90,7 @@ export function Stage({
           if (!box || !rest) return null;
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
-          const bare = kind === 'icon' || kind === 'text' || kind === 'copy';
+          const bare = kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
@@ -228,10 +228,16 @@ function panelOpacity(
  * Dark text is written for a light card. Once its card has faded (the text left
  * it, or the card is leaving), the text sits on the dark stage and turns light.
  */
+/** A card drawn without its fill: only its parts show. */
+function isSurfaceless(element: Element): boolean {
+  return element.content.kind === 'card' && element.content.surface === 'none';
+}
+
 function onPaper(project: Project, boxes: readonly { elementId: string; opacity: number }[], element: Element): boolean {
   if (element.parentId == null) return true;
   const parent = project.story.elements.find((item) => item.id === element.parentId);
   if (!parent || parent.content.kind === 'group') return true;
+  if (isSurfaceless(parent)) return false;
   const box = boxes.find((item) => item.elementId === parent.id);
   return (box?.opacity ?? 0) >= 0.5;
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CardVariant, Element, ElementFit, IconShape, ListMarker, TextAlign, ToneRole } from '../types';
+import type { CardSurface, CardVariant, Element, ElementFit, IconShape, ListMarker, TextAlign, ToneRole } from '../types';
 
 /**
  * Script shorthands for composites: a card or a list with its parts written
@@ -40,6 +40,8 @@ export interface InlineCardContent {
   align?: TextAlign;
   /** The icon's backdrop. Omitted: `circle`. */
   iconShape?: IconShape;
+  /** `none`: no fill or shadow behind the parts. Omitted: `card`. */
+  surface?: CardSurface;
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
@@ -86,6 +88,7 @@ export const inlineCardContent = z.object({
   flag: flag.optional(),
   align: z.enum(['left', 'center', 'right']).optional(),
   iconShape: iconShape.optional(),
+  surface: z.enum(['card', 'none']).optional(),
 });
 
 const listItem = z.union([
@@ -165,6 +168,7 @@ export function cardElements(card: InlineCardElement): Element[] {
       ...(flagId ? { flagId } : {}),
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
+      ...(content.surface ? { surface: content.surface } : {}),
     },
     ...(cardTone ? { tone: cardTone } : {}),
     ...(card.fit ? { fit: card.fit } : {}),

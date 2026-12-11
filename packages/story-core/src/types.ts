@@ -113,6 +113,8 @@ export type SlotContent =
       align?: TextAlign;
       /** The icon's backdrop. Omitted: `circle`. */
       iconShape?: IconShape;
+      /** `none`: no fill or shadow, only the icon and title show. Omitted: `card`. */
+      surface?: CardSurface;
     }
   | {
       /**
@@ -152,6 +154,9 @@ export type TextAlign = 'left' | 'center' | 'right';
 export type IconShape = 'circle' | 'rounded' | 'square' | 'outline' | 'plain';
 
 /** How a card arranges its parts. */
+/** A card's backdrop: the filled card, or none (its parts alone). */
+export type CardSurface = 'card' | 'none';
+
 export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only';
 
 /** How a group lays out its children below the title. */
