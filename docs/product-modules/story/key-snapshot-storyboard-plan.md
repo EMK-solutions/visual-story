@@ -96,7 +96,7 @@ This goes on the roadmap (KS7).
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `Done` (4a–4e built; examples 1–4 approved; 4e's typed question waits for review) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `InProgress` (built; waits for a trial) |
-| **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
+| **KS6** | **Test batch and tuning** | Findings and guide changes committed | `InProgress` (round 1 done: [report](./test-plans/ks6-openai-round1.md)) |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
 
 ### KS1 — Model providers
@@ -341,6 +341,8 @@ Each increment includes:
 - Lab: *Revise with notes (N)* in *2 · Storyboard spec* (`revision.ts`, `use-spec-revision.ts`). N counts the notes sent back on key and interim snapshots. On success the revised spec replaces the old one and its storyboard shows. Approvals of unchanged key snapshots carry over (at their new number); changed ones, and every note, return to "not reviewed". A failed revision leaves the spec as it was. Each revision is logged on the run as an attempt with `trigger: 'revision'`, the spec it revised, its notes and approvals.
 
 ### KS6 — Test batch and tuning
+
+**Round 1 (done):** 12 everyday briefs ([test plan](./test-plans/storyboard-briefs.md)) on OpenAI `gpt-6-luna`, run with `apps/story/scripts/run-briefs.ts` and judged per case. All drafts compiled; most revision failures come from requests the spec can't express, which the loop never reports. Two engine bugs (a box with 4+ items crashes; leftovers overlap new layouts). Ranked adjustments: [round 1 report](./test-plans/ks6-openai-round1.md#recommended-adjustments-ranked).
 
 - Run the four example briefs plus 5–10 new ones on every provider that has a key, with notes.
 - Analyse the runs and tune the pattern rules, defaults and guide. Fix guide wording that only one model gets right: the goal is behaviour that holds across models.
