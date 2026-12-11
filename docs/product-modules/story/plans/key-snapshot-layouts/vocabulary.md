@@ -100,7 +100,6 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `numbers` / `numbers` | yes/no [no]: number badges | sequence, column | KL4 |
 | `direction` / `direction` | `across` [default] · `down` | sequence, timeline (`across` only in KL5) | KL4 |
 | `say` / `say` | one line per beat (section 4) | all | KL2 |
-| `pattern` / `pattern` | a legacy name: expands to its preset (section 10); fields written beside it override the preset | all | KL2 (KL3 for `zoom-into`, `rail-detail`) |
 
 ## 4. Say lines and opening
 
@@ -263,9 +262,9 @@ Example, the c02 quadrants (big icons, no text, one by one):
   - And finance.
 ```
 
-## 10. Presets
+## 10. Old patterns and what replaces them
 
-An old `pattern:` name expands to these fields. `<main>` and `<items>` are the old fields. Fields written beside `pattern` override the preset.
+`pattern:` is not part of v2 (user decision, 2026-12-11). This table is for rewriting the committed specs and for the checker's message ("`pattern` is gone; use `layout: …`"). `<main>` and `<items>` are the old fields. Until KL3, `zoom-into` and `rail-detail` keep working as they do today; then they go too.
 
 | Pattern | v2 fields | Phase |
 |---|---|---|
@@ -297,7 +296,7 @@ Not in spec v2. KL7 writes these as roadmap entries:
 | Phase | Delivers |
 |---|---|
 | KL1 | the `place` verb; title and body regions; derived motion (move, enter, leave, keep); look change on kept elements; the overlap lint |
-| KL2 | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; presets |
-| KL3 | `via`: `zoom into`, `move on`, `back`; presets `zoom-into` and `rail-detail` |
+| KL2 | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below |
+| KL3 | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
 | KL4 | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; one takeaway |
 | KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets; `headers` |
