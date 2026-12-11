@@ -160,17 +160,52 @@ function gridCells(count: number, cell: Size, stage: Box, grid: { columns: numbe
   return cells;
 }
 
-/** Even angles from the top, clockwise, far enough that neighbours and the hub do not touch. */
+/** Most rounds of widening a ring until no cell touches a neighbour or the hub. */
+const RING_ROUNDS = 40;
+const RING_GROWTH = 1.06;
+
+/**
+ * Even angles from the top, clockwise, on an ellipse sized by width and height
+ * separately: wide cards around a wide hub make a flat ring that fits a 16:9
+ * view; square icons around a square hub make a circle. The ring widens until
+ * no cell touches a neighbour or the hub.
+ */
 function ringCells(count: number, cell: Size, hub: Box): Array<{ x: number; y: number }> {
   const middle = center(hub);
-  const cellSpan = Math.max(cell.width, cell.height);
-  const hubSpan = Math.max(hub.width, hub.height);
-  const apart = count > 1 ? (cellSpan * RING_SPACING) / (2 * Math.sin(Math.PI / count)) : 0;
-  const radius = Math.max(apart, hubSpan / 2 + cellSpan * (0.5 + RING_CLEARANCE));
-  return Array.from({ length: count }, (_, index) => {
+  const gap = Math.min(cell.width, cell.height) * (RING_SPACING - 1) * 2;
+  let radiusX = hub.width / 2 + cell.width / 2 + gap;
+  let radiusY = hub.height / 2 + cell.height / 2 + gap;
+  const at = (index: number, rx: number, ry: number) => {
     const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
-    return { x: middle.x + radius * Math.cos(angle), y: middle.y + radius * Math.sin(angle) };
+    return { x: middle.x + rx * Math.cos(angle), y: middle.y + ry * Math.sin(angle) };
+  };
+  for (let round = 0; round < RING_ROUNDS; round += 1) {
+    const cells = Array.from({ length: count }, (_, index) => at(index, radiusX, radiusY));
+    if (!ringTouches(cells, cell, hub, gap)) return cells;
+    radiusX *= RING_GROWTH;
+    radiusY *= RING_GROWTH;
+  }
+  return Array.from({ length: count }, (_, index) => at(index, radiusX, radiusY));
+}
+
+function ringTouches(cells: Array<{ x: number; y: number }>, cell: Size, hub: Box, gap: number): boolean {
+  const box = (point: { x: number; y: number }): Box => ({
+    x: point.x - cell.width / 2 - gap / 2,
+    y: point.y - cell.height / 2 - gap / 2,
+    width: cell.width + gap,
+    height: cell.height + gap,
   });
+  const hubBox = hub.width > 0 ? hub : null;
+  return cells.some((point, index) => {
+    const mine = box(point);
+    if (hubBox && intersects(mine, hubBox)) return true;
+    const next = cells[(index + 1) % cells.length];
+    return cells.length > 1 && next !== undefined && next !== point && intersects(mine, box(next));
+  });
+}
+
+function intersects(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
 function centreBox(stage: Box): Box {

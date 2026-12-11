@@ -1,9 +1,10 @@
 import type { Arrangement, Size } from './arrange';
 import { arrangeInside } from './arrange';
 import { resolveWorldStates } from '../nesting';
-import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, type Still, type StoryDraft } from './builder';
 import { assertDistinct, assertOrigin, canShrink, entryBoxes, fitCamera, groupSizes, resolveEnter, revealKind, stageIn, stillTitle, type Area, type EnterFields, type RevealKeys } from './common';
-import type { TransitionEase } from '../types';
+import { isStrokeContent } from '../kinds';
+import type { Camera, ElementState, Frame, TransitionEase } from '../types';
 import { anchorToSide, freeStage, type FreeStage } from './free-space';
 
 /**
@@ -24,6 +25,12 @@ export interface GrowStep extends EnterFields {
   from?: string;
   /** Which beats are key snapshots. Omitted means `last`: only the full group is key. */
   keys?: RevealKeys;
+  /**
+   * Start on a clear view: in the first beat everything else in view fades out
+   * and the view returns to the frame's own scale, so the group gets the whole
+   * stage at reading size. For a list that opens a new scene.
+   */
+  clear?: boolean;
   seconds?: number;
   ease?: TransitionEase;
 }
@@ -45,18 +52,20 @@ export function grow(draft: StoryDraft, step: GrowStep): StoryDraft {
   }
   const enter = resolveEnter({ ...step, enterFrom: step.enterFrom ?? step.from }, { from: 'place', style: 'rise' });
   assertOrigin(still.states, enter.from, 'grow');
-  const free: FreeStage = step.area ? { stage: stageIn(still.camera, step.area), side: null } : freeStage(draft, still, step.group);
+  const view = step.clear ? frameScaleView(still.camera, draft.frame) : still.camera;
+  const free: FreeStage = step.area || step.clear ? { stage: stageIn(view, step.area), side: null } : freeStage(draft, still, step.group);
+  const cleared = step.clear ? clearedStates(draft, still, step.group) : {};
   let next = draft;
   step.group.forEach((id, index) => {
     const current = requireStill(next, 'grow');
     const members = step.group.slice(0, index + 1);
     const placed = anchorToSide(arrangeInside(members, step.arrange ?? 'row', {
       stage: free.stage,
-      sizes: groupSizes(next, members, still.camera, step.size),
+      sizes: groupSizes(next, members, view, step.size),
       shrink: canShrink(next, members),
     }), free);
-    const states = { ...current.states, ...placed };
-    const camera = fitCamera(current.camera, Object.values(placed), next.frame, 'grow');
+    const states = { ...current.states, ...(index === 0 ? cleared : {}), ...placed };
+    const camera = fitCamera(index === 0 ? view : current.camera, Object.values(placed), next.frame, 'grow');
     next = commitStill(next, {
       title: stillTitle(next, [id], next.title, step.titles?.[index]),
       line: step.lines[index] ?? '',
@@ -68,6 +77,25 @@ export function grow(draft: StoryDraft, step: GrowStep): StoryDraft {
     });
   });
   return next;
+}
+
+/** A frame-sized view centred where the current one is. */
+function frameScaleView(camera: Camera, frame: Frame): Camera {
+  const middle = { x: camera.x + camera.width / 2, y: camera.y + camera.height / 2 };
+  return { x: middle.x - frame.designWidth / 2, y: middle.y - frame.designHeight / 2, width: frame.designWidth, height: frame.designHeight };
+}
+
+/** Every other top-level element on screen, faded out in place. */
+function clearedStates(draft: StoryDraft, still: Still, keep: readonly string[]): Record<string, ElementState> {
+  const kept = new Set(keep);
+  const gone: Record<string, ElementState> = {};
+  for (const element of draft.elements) {
+    const box = still.states[element.id];
+    if (kept.has(element.id) || element.parentId != null || !box || box.opacity <= 0.01) continue;
+    if (isStrokeContent(element.content)) continue;
+    gone[element.id] = { ...box, opacity: 0 };
+  }
+  return gone;
 }
 
 /**

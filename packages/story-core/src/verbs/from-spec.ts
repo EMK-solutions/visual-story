@@ -32,7 +32,7 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
   const elements = buildElements(spec, options, issues);
   const idOf = (label: string) => elements.ids.get(label.toLowerCase()) ?? label;
   const sizes = new Map(elements.list.map((element) => [element.id, kindSpec(element.content.kind).baseSize]));
-  const context = { idOf, started: false, shown: new Set<string>(), baseSize: (id: string): Size => sizes.get(id) ?? { width: 440, height: 140 } };
+  const context = { idOf, started: false, opensScene: false, shown: new Set<string>(), baseSize: (id: string): Size => sizes.get(id) ?? { width: 440, height: 140 } };
   /** Where each item label first appeared, for "already shown" issues. */
   const firstShown = new Map<string, string>();
   let start: StartStep | null = null;
@@ -44,7 +44,7 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
     scene.snapshots.forEach((snapshot, snapshotIndex) => {
       const label = specLabel(sceneIndex, snapshotIndex);
       issues.push(...repeatedItems(snapshot, label, firstShown));
-      const output = compileSnapshot(snapshot, label, context, issues);
+      const output = compileSnapshot(snapshot, label, { ...context, opensScene: sceneIndex > 0 && snapshotIndex === 0 }, issues);
       if (output.start) start = output.start;
       steps.push(...output.steps);
       sceneOrigins.push(...output.steps.map(() => `${label} (${snapshot.pattern})`));

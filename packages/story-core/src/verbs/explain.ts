@@ -1,4 +1,4 @@
-import { arrangeBoxes, arrangeInside, bounds, center, type Box, type Size } from './arrange';
+import { arrangeBoxes, arrangeInside, bounds, center, contains, inset, type Box, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import {
   assertDistinct,
@@ -177,8 +177,30 @@ function placeMain(box: ElementState, camera: Camera, place: MainPlace): Element
   }
 }
 
+/** Entering children may shrink to this share of their size so the picture fits the view without zooming out. */
+const MIN_FIT_SCALE = 0.6;
+
+/**
+ * The children's boxes. When they would spill out of the view, the entering
+ * children shrink (down to `MIN_FIT_SCALE`) before the camera has to zoom out,
+ * so the main item and the cards keep their reading size.
+ */
 function layoutChildren(draft: StoryDraft, camera: Camera, main: ElementState, step: ExplainStep): Record<string, ElementState> {
-  const sizes = groupSizes(draft, step.children, camera, step.size);
+  const view = inset(camera, 0.02);
+  let cells = placeChildren(draft, camera, main, step, 1);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const used = bounds([main, ...Object.values(cells)]);
+    if (!used || contains(view, used)) return cells;
+    const scale = Math.max(MIN_FIT_SCALE, Math.min(view.width / used.width, view.height / used.height) * 0.97);
+    const next = placeChildren(draft, camera, main, step, scale);
+    if (scale <= MIN_FIT_SCALE) return next;
+    cells = next;
+  }
+  return cells;
+}
+
+function placeChildren(draft: StoryDraft, camera: Camera, main: ElementState, step: ExplainStep, scale: number): Record<string, ElementState> {
+  const sizes = scaledSizes(groupSizes(draft, step.children, camera, step.size), scale);
   const shrink = canShrink(draft, step.children);
   const gap = camera.width * LAYOUT_GAP;
   const stage = stageIn(camera);
@@ -249,6 +271,11 @@ function columnsBelow(
     ...arrangeInside(first, 'column', { stage: { ...stage, width }, sizes, shrink }),
     ...arrangeInside(second, 'column', { stage: { ...stage, x: stage.x + width + gap, width }, sizes, shrink }),
   };
+}
+
+function scaledSizes(sizes: Record<string, Size>, scale: number): Record<string, Size> {
+  if (scale >= 1) return sizes;
+  return Object.fromEntries(Object.entries(sizes).map(([id, size]) => [id, { width: size.width * scale, height: size.height * scale }]));
 }
 
 function largest(sizes: Record<string, Size>): Size {

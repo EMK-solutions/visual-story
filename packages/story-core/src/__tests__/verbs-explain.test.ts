@@ -47,8 +47,11 @@ describe('explain', () => {
     expect(ends.d!.y).toBeGreaterThan(ends.main!.y);
     const ring = run({ layout: 'around', children: ['a', 'b', 'c'] }).current!.states;
     const hub = mid(ring.main!);
-    const distances = ['a', 'b', 'c'].map((id) => Math.hypot(mid(ring[id]!).x - hub.x, mid(ring[id]!).y - hub.y));
-    expect(Math.max(...distances) - Math.min(...distances)).toBeLessThan(1);
+    // Even angles from the top on an ellipse around the hub: one above, two mirrored below.
+    expect(mid(ring.a!).x).toBeCloseTo(hub.x, 0);
+    expect(mid(ring.a!).y).toBeLessThan(hub.y);
+    expect(mid(ring.b!).y).toBeCloseTo(mid(ring.c!).y, 0);
+    expect(mid(ring.b!).x - hub.x).toBeCloseTo(hub.x - mid(ring.c!).x, 0);
   });
 
   it('moves the main item first when mainAt is set', () => {
@@ -103,6 +106,30 @@ describe('explain', () => {
     const withA = start(draft, { show: ['main', 'a'], line: 'Main and a.' });
     expect(() => explain(withA, { main: 'main', children: ['a'], layout: 'right', lines: ['a'] })).toThrow(/already on screen/);
     expect(() => explain(opened(), { main: 'main', children: ['a', 'b'], layout: 'right', lines: ['a'] })).toThrow(/one line per child/);
+  });
+});
+
+describe('explain fits the view', () => {
+  it('keeps a ring around a wide hub inside the view, without zooming out', () => {
+    const draft = run({ layout: 'around', children: ['a', 'b', 'c', 'd'] });
+    const camera = draft.current!.camera;
+    expect(camera.width).toBe(draft.frame.designWidth);
+    for (const id of ['a', 'b', 'c', 'd']) {
+      const box = draft.current!.states[id]!;
+      expect(box.x).toBeGreaterThanOrEqual(camera.x);
+      expect(box.y).toBeGreaterThanOrEqual(camera.y);
+      expect(box.x + box.width).toBeLessThanOrEqual(camera.x + camera.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(camera.y + camera.height);
+    }
+  });
+
+  it('places square children around a square hub on a circle', () => {
+    const square: Element[] = [{ id: 'hub', content: { kind: 'icon', icon: 'lucide:box' } }, ...ELEMENTS.slice(1)];
+    const opened = start(openScene(startStory({ id: 'y', elements: square }), 'One'), { show: ['hub'], line: 'Hub.' });
+    const states = explain(opened, { main: 'hub', children: ['a', 'b', 'c', 'd'], layout: 'around', together: true, line: 'All.' }).current!.states;
+    const hub = mid(states.hub!);
+    const distances = ['a', 'b', 'c', 'd'].map((id) => Math.hypot(mid(states[id]!).x - hub.x, mid(states[id]!).y - hub.y));
+    expect(Math.max(...distances) - Math.min(...distances)).toBeLessThan(1);
   });
 });
 

@@ -80,6 +80,27 @@ describe('compileStoryboardSpec', () => {
     expect(platform.script.scenes[0]?.steps[0]).toMatchObject({ verb: 'explain', layout: 'around', connect: true, together: true });
   });
 
+  it('keeps the view at reading scale: a hero hub ring and a later-scene grid do not zoom out', () => {
+    const text = `${PLATFORM_SPEC.replace('- reveal: together\n- say: Payments, search and mobile.', '- size: large\n- say:\n  - Payments.\n  - Search.\n  - Mobile.')}
+## Goals
+### Key snapshot: goals
+- pattern: grid-catalogue
+- items: Launch in EU (globe), Faster refunds (clock), New app (smartphone), Search v2 (search)
+- say:
+  - One.
+  - Two.
+  - Three.
+  - Four.
+`;
+    const result = compileStoryboardSpec(parsed(text));
+    if (!result.ok) throw new Error(result.issues.join('\n'));
+    const widths = result.project.story.snapshots.map((snapshot) => snapshot.camera?.width);
+    expect(Math.max(...widths.map((width) => width ?? 0))).toBeLessThanOrEqual(result.project.frame.designWidth);
+    const last = result.project.story.snapshots.at(-1)!;
+    expect(last.states.platform?.opacity).toBe(0);
+    expect(result.script.scenes[1]?.steps[0]).toMatchObject({ verb: 'grow', clear: true });
+  });
+
   it('names the key snapshot behind each issue', () => {
     const wrongLines = compileStoryboardSpec(parsed(edit(MEDIA_LIBRARY_SPEC, '  - And it pulls out the data you need.\n', '')));
     expect(wrongLines.issues).toContain('1.2 (title-and-columns): 3 say lines; it needs 4: one line per item, or one line with reveal together');
