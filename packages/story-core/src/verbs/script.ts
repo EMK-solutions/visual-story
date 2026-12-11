@@ -6,6 +6,7 @@ import { expandCards, inlineCardContent, inlineListContent, type ScriptElement }
 import { connect, type ConnectStep } from './connect';
 import { count, type CountStep } from './count';
 import { decompose, recompose, type DecomposeStep, type RecomposeStep } from './decompose';
+import { regroup, type RegroupStep } from './regroup';
 import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
@@ -40,6 +41,7 @@ export type VerbStep =
   | ({ verb: 'explain' } & ExplainStep & StepTrace)
   | ({ verb: 'focus' } & FocusStep & StepTrace)
   | ({ verb: 'decompose' } & DecomposeStep & StepTrace)
+  | ({ verb: 'regroup' } & RegroupStep & StepTrace)
   | ({ verb: 'recompose' } & RecomposeStep & StepTrace)
   | ({ verb: 'count' } & CountStep & StepTrace)
   | ({ verb: 'connect' } & ConnectStep & StepTrace);
@@ -212,6 +214,23 @@ const decomposeStep = z.object({
   ease: ease.optional(),
 });
 
+const regroupStep = z.object({
+  verb: z.literal('regroup'),
+  why,
+  interim,
+  group: ids,
+  keep: z.string().min(1).optional(),
+  arrange: z.enum(['row', 'column', 'grid', 'cycle']).optional(),
+  hub: id.optional(),
+  drop: z.array(id).optional(),
+  ...enterFields,
+  ...exitFields,
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
 const recomposeStep = z.object({
   verb: z.literal('recompose'),
   why,
@@ -281,7 +300,7 @@ export const storyScriptSchema = z.object({
       z.object({
         title: z.string().min(1),
         steps: z.array(
-          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, recomposeStep, countStep, connectStep]),
+          z.discriminatedUnion('verb', [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, recomposeStep, countStep, connectStep]),
         ),
       }),
     )
@@ -370,6 +389,7 @@ function actedOn(step: VerbStep): string[] {
     case 'travel':
       return [...(step.keep ?? []), ...(step.drop ?? [])];
     case 'grow':
+    case 'regroup':
     case 'decompose':
     case 'recompose':
     case 'count':
@@ -396,6 +416,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return focus(draft, step);
     case 'decompose':
       return decompose(draft, step);
+    case 'regroup':
+      return regroup(draft, step);
     case 'recompose':
       return recompose(draft, step);
     case 'count':

@@ -51,6 +51,8 @@ export interface Pattern {
   /** False until the engine can do it; the spec checker then names the phase it arrives in. */
   supported: boolean;
   arrivesIn?: string;
+  /** Its items are elements shown earlier (it rearranges them), not new ones. */
+  reusesItems?: boolean;
   /** Say lines the key snapshot needs. */
   beats: (snapshot: SpecKeySnapshot) => number;
   /** How the say lines are counted, for the checker's message. */
@@ -86,7 +88,7 @@ function needsMain(snapshot: SpecKeySnapshot, context: PatternContext, pattern: 
 function needsItems(snapshot: SpecKeySnapshot, pattern: string): string[] {
   if (snapshot.items.length + (snapshot.columns ?? []).flat().length > 0) return [];
   return [
-    `pattern "${pattern}" needs new items. Bringing items already on screen together around a hub is regroup-circle, which is not supported yet: end on the key snapshot that showed them instead`,
+    `pattern "${pattern}" needs new items. Bringing items already on screen together around a hub is regroup-circle`,
   ];
 }
 
@@ -279,6 +281,37 @@ const railDetail: Pattern = {
   },
 };
 
+const regroupCircle: Pattern = {
+  name: 'regroup-circle',
+  purpose: 'Items already on screen drop their labels; their icons gather on a circle and the main element enters its centre.',
+  useWhen: 'After listing separate capabilities, showing that they form one whole (the product, the team, the platform).',
+  avoidWhen: 'The items are new (use hub-and-spoke), or they have no icons.',
+  fields: 'main (required, new: the hub) · items (required, all shown before, with icons)',
+  defaults: {},
+  example: '- pattern: regroup-circle\n- main: Media library (library)\n- items: Faces, Search, Analysis\n- say: Together, they make one media library.',
+  supported: true,
+  reusesItems: true,
+  beats: () => 1,
+  sayRule: 'one line',
+  compile: (snapshot, context) => {
+    const issues: string[] = [];
+    const items = itemIds(snapshot, context);
+    if (!snapshot.main) issues.push('pattern "regroup-circle" needs a main element: the hub that enters the centre');
+    else if (context.shown.has(context.idOf(snapshot.main.label))) {
+      issues.push(`"${snapshot.main.label}" is already on screen; the hub of regroup-circle is a new element`);
+    }
+    if (items.length < 3) issues.push('pattern "regroup-circle" needs at least three items shown before');
+    const missing = [...snapshot.items, ...(snapshot.columns ?? []).flat()].filter((item) => !context.shown.has(context.idOf(item.label)));
+    if (missing.length > 0) {
+      issues.push(`${missing.map((item) => `"${item.label}"`).join(', ')} not shown before: regroup-circle gathers items an earlier key snapshot showed`);
+    }
+    if (issues.length > 0 || !snapshot.main) return { steps: [], issues };
+    const hub = context.idOf(snapshot.main.label);
+    const step: VerbStep = { verb: 'regroup', group: items, hub, line: snapshot.say[0] ?? '', why: why(snapshot, 'regroup-circle') };
+    return { steps: [step], issues };
+  },
+};
+
 function later(name: string, purpose: string, useWhen: string, instead: string): Pattern {
   return {
     name,
@@ -303,7 +336,7 @@ export const PATTERNS: readonly Pattern[] = [
   hubAndSpoke,
   zoomInto,
   railDetail,
-  later('regroup-circle', 'Labels fade, the icons regroup into a circle and a hub enters the centre.', 'Showing that separate capabilities form one whole.', 'hub-and-spoke'),
+  regroupCircle,
   later('boxes-side-by-side', 'Titled boxes side by side that gain children one by one, making room for each other.', 'Comparing two or three groups that each build up.', 'title-and-columns'),
   later('text-to-containers', 'Text boxes turn into titled containers that then hold items.', 'Words first, then what each word contains.', 'title-and-columns'),
 ];

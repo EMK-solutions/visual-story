@@ -43,7 +43,7 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
     const sceneOrigins: string[] = [];
     scene.snapshots.forEach((snapshot, snapshotIndex) => {
       const label = specLabel(sceneIndex, snapshotIndex);
-      issues.push(...repeatedItems(snapshot, label, firstShown));
+      if (!findPattern(snapshot.pattern)?.reusesItems) issues.push(...repeatedItems(snapshot, label, firstShown));
       const output = compileSnapshot(snapshot, label, { ...context, opensScene: sceneIndex > 0 && snapshotIndex === 0 }, issues);
       if (output.start) start = output.start;
       steps.push(...output.steps);
@@ -79,7 +79,7 @@ function repeatedItems(snapshot: SpecKeySnapshot, label: string, firstShown: Map
     const earlier = firstShown.get(item.label.toLowerCase());
     if (earlier) {
       issues.push(
-        `${label} (${snapshot.pattern}): "${item.label}" was already shown in ${earlier}. List items once: to show items appearing one by one, put them all in one key snapshot with reveal one-by-one and one say line each. (Regrouping items already shown is regroup-circle, not supported yet.)`,
+        `${label} (${snapshot.pattern}): "${item.label}" was already shown in ${earlier}. List items once: to show items appearing one by one, put them all in one key snapshot with reveal one-by-one and one say line each. (To gather items already shown around a new hub, use regroup-circle.)`,
       );
     }
   }
