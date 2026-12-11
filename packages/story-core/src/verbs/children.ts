@@ -19,6 +19,12 @@ const TEXT_STYLE_SIZES: Record<'title' | 'body', Size> = {
   title: { width: 560, height: 64 },
   body: { width: 560, height: 120 },
 };
+/** A statement's font is this share of its box height (the player's rule). */
+const STATEMENT_FONT = 0.52;
+/** Average glyph width of a statement, in ems, with room to spare. */
+const STATEMENT_GLYPH = 0.56;
+/** Side padding of a statement, as a share of its height. */
+const STATEMENT_PADDING = 0.4;
 const NONE_HELD: ReadonlySet<string> = new Set();
 /** How far below its place a held child waits, as a share of its own height. */
 const HELD_DROP = 0.35;
@@ -44,9 +50,20 @@ export interface CompositeLayout {
 export function naturalSize(element: Element, elements: readonly Element[]): Size {
   const { content } = element;
   if (content.kind === 'text' && content.style) return TEXT_STYLE_SIZES[content.style];
+  if (content.kind === 'text') return statementSize(content.text);
   const children = childrenOf(elements, element.id);
   if (!canHaveChildren(element.content) || children.length === 0) return kindSpec(element.content.kind).baseSize;
   return compositeLayout(element, elements).size;
+}
+
+/**
+ * A statement (unstyled text) reads on one line: its font follows the box height,
+ * so the box is at least as wide as the words. Never narrower than the kind's base.
+ */
+export function statementSize(text: string): Size {
+  const base = kindSpec('text').baseSize;
+  const words = text.length * STATEMENT_FONT * STATEMENT_GLYPH * base.height + STATEMENT_PADDING * base.height;
+  return { width: Math.max(base.width, Math.ceil(words)), height: base.height };
 }
 
 /** A composite's natural size and the boxes of its children inside it. */

@@ -1,10 +1,10 @@
-import { kindSpec } from '../kinds';
 import { keySnapshotGroups, storylineOutline } from '../outline';
 import { findPattern, PATTERNS, type PatternContext, type PatternOutput } from '../patterns/catalogue';
 import { snapshotItems, specLabel, type SpecItem, type SpecKeySnapshot, type SpecLook, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
 import type { Size } from './arrange';
-import type { ScriptElement } from './cards';
+import { expandCards, type ScriptElement } from './cards';
+import { naturalSize } from './children';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
 import type { StartStep } from './start';
 
@@ -27,11 +27,21 @@ export type SpecCompileResult =
 
 const DEFAULT_ICON = 'lucide:circle';
 
+/** How an element looks: a spec look, or `emblem` (icon above its label, no card), which a pattern picks for its main element. */
+type ElementLook = SpecLook | 'emblem';
+
+/** An element's natural size, the base for size tokens. */
+function specBaseSize(element: ScriptElement): Size {
+  const expanded = expandCards([element]);
+  const own = expanded.find((item) => item.id === element.id);
+  return own ? naturalSize(own, expanded) : { width: 440, height: 140 };
+}
+
 export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
   const issues = shapeIssues(spec);
   const elements = buildElements(spec, options, issues);
   const idOf = (label: string) => elements.ids.get(label.toLowerCase()) ?? label;
-  const sizes = new Map(elements.list.map((element) => [element.id, kindSpec(element.content.kind).baseSize]));
+  const sizes = new Map(elements.list.map((element) => [element.id, specBaseSize(element)]));
   const context = { idOf, started: false, opensScene: false, shown: new Set<string>(), baseSize: (id: string): Size => sizes.get(id) ?? { width: 440, height: 140 } };
   /** Where each item label first appeared, for "already shown" issues. */
   const firstShown = new Map<string, string>();
@@ -132,12 +142,13 @@ function buildElements(spec: StoryboardSpec, options: CompileSpecOptions, issues
       const label = specLabel(sceneIndex, snapshotIndex);
       const look = snapshot.look ?? findPattern(snapshot.pattern)?.defaults.look ?? 'icon-label';
       if (look === 'icon-label-left') issues.push(`${label}: look "icon-label-left" is not supported yet (it arrives with KS4); use icon-label`);
+      const mainLook = findPattern(snapshot.pattern)?.mainLook;
       for (const item of snapshotItems(snapshot)) {
         const key = item.label.toLowerCase();
         if (ids.has(key)) continue;
         const id = uniqueId(item.label, taken);
         ids.set(key, id);
-        list.push(element(id, item, look));
+        list.push(element(id, item, item === snapshot.main && mainLook ? mainLook : look));
         if (item.icon && options.isKnownIcon && !options.isKnownIcon(item.icon)) {
           issues.push(`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`);
         }
@@ -156,8 +167,11 @@ function uniqueId(label: string, taken: Set<string>): string {
   return id;
 }
 
-function element(id: string, item: SpecItem, look: SpecLook): ScriptElement {
+function element(id: string, item: SpecItem, look: ElementLook): ScriptElement {
   const tone = item.tone ? { tone: item.tone } : {};
+  if (look === 'emblem') {
+    return { id, content: { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none' }, ...tone };
+  }
   if (look === 'text') return { id, content: { kind: 'text', text: item.label }, ...tone };
   if (look === 'icon') return { id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON }, ...tone };
   return { id, content: { kind: 'icon-label', icon: item.icon ?? DEFAULT_ICON, label: item.label }, ...tone };

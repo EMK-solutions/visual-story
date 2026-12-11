@@ -94,7 +94,7 @@ This goes on the roadmap (KS7).
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
-| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `InProgress` (4a, 4b and 4d built; example 1 approved, example 2 waits for review) |
+| **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `InProgress` (4a, 4b and 4d built; examples 1 and 2 approved) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
@@ -293,10 +293,11 @@ Each increment includes:
 - **Scene openers start clear.** `grow` takes `clear: true`: in its first beat everything else in view fades and the view returns to frame scale, so the group gets the whole stage. `grid-catalogue` sets it when it opens a later scene.
 - **Rail detail.** `rail-detail` now decomposes the main card: its icon flies to the left rail and grows, the label and the rest leave; items come in on the right, with no lines by default. Items with `look: text` read as lines of text. Example 1's spec (`MEDIA_LIBRARY_SPEC`, and `apps/story/scripts/media-library.spec.md`) uses it.
 
-**Built in 4b** (status `Done`; example 2 waits for the author's review):
+**Built in 4b** (status `Done`; example 2 approved):
 - **New verb `regroup`.** Many cards at once keep one part (the icon, by default); the rest of each card fades, and the kept parts gather into a shape, a ring by default, with an optional `hub` that enters the centre. Other elements stay (the question on top); `drop` sends some away. The ring and its hub fit the free space: the icons shrink (to 45 % at most) rather than the camera zooming out.
 - **Pattern `regroup-circle`** (supported): items must be shown before, the main element is the new hub, one say line. The repeated-items check skips it.
 - Example 2's spec: `MEDIA_QUESTION_SPEC`, and `apps/story/scripts/media-question.spec.md`. The question appears whole: word by word is 4e.
+- After review: a statement's box fits its words on one line (it wrapped and was clipped before), and the hub shows as its icon above its label with no card (`surface: 'none'`).
 
 **Acceptance.** [Examples](#examples) 1–4, each as a spec plus an approved storyboard:
 1. media library → face-detection detail;
