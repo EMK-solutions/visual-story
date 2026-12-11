@@ -20,7 +20,7 @@ Under the stage, `StorylineStrip` draws:
 
 - one segment per scene, labelled with `Scene.title`;
 - a **dot per key snapshot stop**, which you can click to jump there (paused);
-- a tick per interim snapshot;
+- a tick per interim snapshot, which you can also click to jump there (paused);
 - the playhead.
 
 The line below the strip reads "Key snapshot *n* of *N*: *title*". Captions (the current speech segment) are off by default, because the visuals come first; a checkbox turns them on.

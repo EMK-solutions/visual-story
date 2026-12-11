@@ -6,6 +6,7 @@ import { bounds, center, type Box } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { partId, verbStates } from './children';
 import { assertDistinct, exitStates, resolveExit, stillTitle, type ExitFields } from './common';
+import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
 
 /** Where the parts that leave a composite land. */
 export type DecomposeTarget = 'header' | 'rail' | 'center';
@@ -16,7 +17,7 @@ export type DecomposeTarget = 'header' | 'rail' | 'center';
  * while the rest of the composite and everything else on screen leaves.
  * `recompose` puts them back.
  */
-export interface DecomposeStep extends ExitFields {
+export interface DecomposeStep extends ExitFields, FadeFirstFields {
   from: string;
   /** Parts by role (`icon`, `title`, `body`) or by child id. */
   keep: string[];
@@ -50,6 +51,12 @@ const REGIONS: Record<DecomposeTarget, { x: number; y: number; width: number; he
 };
 
 export function decompose(draft: StoryDraft, step: DecomposeStep): StoryDraft {
+  if (step.fadeFirst) {
+    // Everything but the composite fades in place first; then its parts come apart.
+    if (!isVisible(requireStill(draft, 'decompose'), step.from)) throw new Error(`"decompose": "${step.from}" is not on screen`);
+    const title = stillTitle(draft, [step.from], draft.title, step.title);
+    return decompose(fadeFirst(draft, othersOnScreen(draft, [step.from]), title), { ...step, fadeFirst: false });
+  }
   const still = requireStill(draft, 'decompose');
   const composite = requireElement(draft, step.from);
   if (!canHaveChildren(composite.content)) throw new Error(`"decompose": "${step.from}" is a ${composite.content.kind}, which has no parts`);

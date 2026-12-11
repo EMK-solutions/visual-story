@@ -241,6 +241,8 @@ const zoomInto: Pattern = {
     const step: VerbStep = {
       verb: 'zoom',
       into: context.idOf(snapshot.main.label),
+      // Everything else fades in place first (an interim snapshot), then the camera moves.
+      fadeFirst: true,
       ...(reveal.length > 0 ? { reveal, ...sizeFor(snapshot.size, reveal, context) } : {}),
       line: snapshot.say[0] ?? '',
       why: why(snapshot, 'zoom-into'),
@@ -271,7 +273,7 @@ const railDetail: Pattern = {
     const children = itemIds(snapshot, context);
     const steps: VerbStep[] = [
       // The icon flies to the rail and grows; the label and everything else leave.
-      { verb: 'decompose', from: main, keep: ['icon'], into: 'rail', line: snapshot.say[0] ?? '', interim: true, why: why(snapshot, 'rail-detail') },
+      { verb: 'decompose', from: main, keep: ['icon'], into: 'rail', fadeFirst: true, line: snapshot.say[0] ?? '', interim: true, why: why(snapshot, 'rail-detail') },
       {
         verb: 'explain',
         main: iconPartId(main),
@@ -292,7 +294,7 @@ const regroupCircle: Pattern = {
   purpose: 'Items already on screen drop their labels; their icons gather on a circle and the main element enters its centre, as its icon above its label with no card.',
   useWhen: 'After listing separate capabilities, showing that they form one whole (the product, the team, the platform).',
   avoidWhen: 'The items are new (use hub-and-spoke), or they have no icons.',
-  fields: 'main (required, new: the hub) · items (required, all shown before, with icons)',
+  fields: 'main (required, new: the hub) · items (required, all shown before, with icons) · size (of the icons and hub on the circle)',
   defaults: {},
   example: '- pattern: regroup-circle\n- main: Media library (library)\n- items: Faces, Search, Analysis\n- say: Together, they make one media library.',
   supported: true,
@@ -314,7 +316,9 @@ const regroupCircle: Pattern = {
     }
     if (issues.length > 0 || !snapshot.main) return { steps: [], issues };
     const hub = context.idOf(snapshot.main.label);
-    const step: VerbStep = { verb: 'regroup', group: items, hub, line: snapshot.say[0] ?? '', why: why(snapshot, 'regroup-circle') };
+    // The labels fade in place first (an interim snapshot), then the icons gather.
+    const scale = snapshot.size ? { scale: SIZE_FACTOR[snapshot.size] } : {};
+    const step: VerbStep = { verb: 'regroup', group: items, hub, fadeFirst: true, ...scale, line: snapshot.say[0] ?? '', why: why(snapshot, 'regroup-circle') };
     return { steps: [step], issues };
   },
 };

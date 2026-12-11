@@ -32,7 +32,7 @@ describe('regroup-circle', () => {
 
   it('compiles example 2 to three key snapshots, the last one a regroup', () => {
     expect(snapshots.filter((snapshot) => snapshot.kind !== 'interim')).toHaveLength(3);
-    expect(result.script.scenes[0]?.steps.at(-1)).toMatchObject({ verb: 'regroup', hub: 'media-library', group: ITEMS });
+    expect(result.script.scenes[0]?.steps.at(-1)).toMatchObject({ verb: 'regroup', hub: 'media-library', group: ITEMS, fadeFirst: true, scale: 1.25 });
   });
 
   it('shows the hub as its icon above its label, without a card', () => {
@@ -47,6 +47,23 @@ describe('regroup-circle', () => {
     expect(question.width).toBeGreaterThan(fontWidth);
     expect(question.x).toBeGreaterThanOrEqual(0);
     expect(question.x + question.width).toBeLessThanOrEqual(1920);
+  });
+
+  it('fades the cards and labels in place first, as an interim snapshot with only the icons', () => {
+    const fade = snapshots.at(-2)!;
+    const before = snapshots.at(-3)!;
+    expect(fade.kind).toBe('interim');
+    const fadeWorld = resolveWorldStates(result.project.story.elements, fade.states);
+    const beforeWorld = resolveWorldStates(result.project.story.elements, before.states);
+    for (const id of ITEMS) {
+      expect(fadeWorld[id]!.opacity).toBe(0);
+      expect(fadeWorld[`${id}-title`]).toMatchObject({ x: beforeWorld[`${id}-title`]!.x, y: beforeWorld[`${id}-title`]!.y, opacity: 0 });
+      expect(fadeWorld[`${id}-icon`]).toMatchObject({ x: beforeWorld[`${id}-icon`]!.x, y: beforeWorld[`${id}-icon`]!.y, opacity: 1 });
+    }
+  });
+
+  it('shows the hub icon larger than the icons on the ring', () => {
+    expect(world['media-library-icon']!.width).toBeGreaterThan(world['upload-icon']!.width * 1.2);
   });
 
   it('keeps each icon, fades the cards and their labels', () => {

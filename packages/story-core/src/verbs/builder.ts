@@ -73,6 +73,8 @@ export interface StartStoryOptions {
 export interface CommitOptions {
   title: string;
   line: string;
+  /** Seconds the still holds when its line is silent or short; omitted means the line's spoken length. */
+  hold?: number;
   states: Record<string, ElementState>;
   camera: Camera;
   move: Required<Move>;
@@ -216,7 +218,7 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
     : [...draft.transitions];
   const next = { ...draft, snapshots: [...snapshots, snapshot], transitions };
   return {
-    ...addBeat(next, sceneId, snapshotId, options.line),
+    ...addBeat(next, sceneId, snapshotId, options.line, options.hold),
     current: { snapshotId, states: verbStates(draft.elements, states), camera: options.camera },
   };
 }
@@ -277,11 +279,11 @@ function lastSceneId(draft: StoryDraft): string {
   return sceneId;
 }
 
-function addBeat(draft: StoryDraft, sceneId: string, snapshotId: string, line: string): StoryDraft {
+function addBeat(draft: StoryDraft, sceneId: string, snapshotId: string, line: string, hold?: number): StoryDraft {
   const scene = draft.scenes[sceneId];
   if (!scene) throw new Error(`Unknown scene "${sceneId}"`);
   const count = draft.segments.length + 1;
-  const segment: SpeechSegment = { id: `${draft.id}-seg-${count}`, text: line };
+  const segment: SpeechSegment = { id: `${draft.id}-seg-${count}`, text: line, ...(hold != null ? { durationSeconds: hold } : {}) };
   const beat = { id: `${draft.id}-beat-${count}`, snapshotId, speechSegmentId: segment.id };
   return {
     ...draft,

@@ -92,6 +92,10 @@ interface ArrangeOptions {
   sizes: Record<string, Size>;
   /** Centre of a cycle and the size of what sits there. Omitted: the stage centre. */
   hub?: Box;
+  /** A cycle's horizontal radius is this many times its fitted one: a flatter ring for a wide stage. Omitted: 1. */
+  stretch?: number;
+  /** Space around each member of a cycle, as a share of the member's smaller side. Omitted: from RING_SPACING (0.8). */
+  ringGap?: number;
 }
 
 /** Boxes for `ids` in `shape`. Members keep their own size, centred in uniform cells. */
@@ -104,7 +108,7 @@ export function arrangeBoxes(
   const cell = cellSize(ids, options.sizes);
   const cells =
     shape === 'cycle'
-      ? ringCells(ids.length, cell, options.hub ?? centreBox(options.stage))
+      ? ringCells(ids.length, cell, options.hub ?? centreBox(options.stage), options.stretch ?? 1, options.ringGap ?? (RING_SPACING - 1) * 2)
       : gridCells(ids.length, cell, options.stage, tracks(shape, ids.length));
   const states: Record<string, ElementState> = {};
   ids.forEach((id, index) => {
@@ -170,10 +174,10 @@ const RING_GROWTH = 1.06;
  * view; square icons around a square hub make a circle. The ring widens until
  * no cell touches a neighbour or the hub.
  */
-function ringCells(count: number, cell: Size, hub: Box): Array<{ x: number; y: number }> {
+function ringCells(count: number, cell: Size, hub: Box, stretch: number, gapShare: number): Array<{ x: number; y: number }> {
   const middle = center(hub);
-  const gap = Math.min(cell.width, cell.height) * (RING_SPACING - 1) * 2;
-  let radiusX = hub.width / 2 + cell.width / 2 + gap;
+  const gap = Math.min(cell.width, cell.height) * gapShare;
+  let radiusX = (hub.width / 2 + cell.width / 2 + gap) * stretch;
   let radiusY = hub.height / 2 + cell.height / 2 + gap;
   const at = (index: number, rx: number, ry: number) => {
     const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;

@@ -11,11 +11,13 @@ interface StorylineStripProps {
 /**
  * The storyline at a glance: one segment per scene, a dot per key snapshot
  * (a slide in step mode), a tick per interim snapshot, and the playhead.
+ * Dots and ticks both jump to their snapshot.
  */
 export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripProps) {
   const total = outline.durationSeconds || 1;
   const percent = (seconds: number) => `${(seconds / total) * 100}%`;
   const current = currentStop(outline, timeSeconds);
+  const beat = currentBeat(outline, timeSeconds);
   const stopNumber = new Map(outline.stops.map((stop, index) => [stop.beatId, index + 1]));
 
   return (
@@ -37,14 +39,26 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
         {outline.scenes.flatMap((scene) =>
           scene.beats
             .filter((beat) => !beat.joined && !beat.isStop)
-            .map((beat) => (
-              <span
-                key={beat.beatId}
-                aria-hidden
-                className="absolute top-8 h-2.5 w-px bg-slate-500"
-                style={{ left: percent(beat.startSeconds) }}
-              />
-            )),
+            .map((interim) => {
+              const active = beat?.beatId === interim.beatId;
+              return (
+                <button
+                  key={interim.beatId}
+                  type="button"
+                  data-testid="storyline-interim"
+                  data-active={active}
+                  aria-label={`Interim snapshot: ${interim.title}`}
+                  title={interim.title}
+                  onClick={() => onJump(interim)}
+                  className="group absolute top-7 flex h-5 w-3 -translate-x-1/2 justify-center"
+                  style={{ left: percent(interim.startSeconds) }}
+                >
+                  <span
+                    className={`mt-1 h-3 w-0.5 rounded-full ${active ? 'bg-amber-500' : 'bg-slate-500 group-hover:bg-amber-400'}`}
+                  />
+                </button>
+              );
+            }),
         )}
         {outline.stops.map((stop) => {
           const active = current?.beatId === stop.beatId;
@@ -73,7 +87,9 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
       <p data-testid="storyline-current" className="text-xs text-slate-600">
         {current
           ? `Key snapshot ${stopNumber.get(current.beatId)} of ${outline.stops.length}: ${current.title}`
-          : `${outline.stops.length} key snapshots`}
+          : beat && !beat.isStop
+            ? `Interim snapshot: ${beat.title}`
+            : `${outline.stops.length} key snapshots`}
       </p>
     </div>
   );
@@ -81,4 +97,11 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
 
 function currentStop(outline: StorylineOutline, timeSeconds: number): OutlineBeat | undefined {
   return outline.stops.find((stop) => timeSeconds >= stop.startSeconds && timeSeconds < stop.startSeconds + stop.durationSeconds + 1e-6);
+}
+
+/** The beat whose hold is playing, key or interim. */
+function currentBeat(outline: StorylineOutline, timeSeconds: number): OutlineBeat | undefined {
+  return outline.scenes
+    .flatMap((scene) => scene.beats)
+    .find((beat) => timeSeconds >= beat.startSeconds && timeSeconds < beat.startSeconds + beat.durationSeconds + 1e-6);
 }

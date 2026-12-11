@@ -298,6 +298,7 @@ Each increment includes:
 - **Pattern `regroup-circle`** (supported): items must be shown before, the main element is the new hub, one say line. The repeated-items check skips it.
 - Example 2's spec: `MEDIA_QUESTION_SPEC`, and `apps/story/scripts/media-question.spec.md`. The question appears whole: word by word is 4e.
 - After review: a statement's box fits its words on one line (it wrapped and was clipped before), and the hub shows as its icon above its label with no card (`surface: 'none'`).
+- Second review: **fade first**. The labels and cards fade in place as an interim snapshot, then the icons gather (labels used to drift to the top-left: their card-relative boxes were read as frame positions). The same step is on `zoom`, `focus` and `decompose`, and on by default in `zoom-into` and `rail-detail`. The circle's icons and hub are larger (`size: large`, hub icon 1.3 times a ring icon). In Play, interim snapshot ticks on the storyline are clickable.
 
 **Acceptance.** [Examples](#examples) 1–4, each as a spec plus an approved storyboard:
 1. media library → face-detection detail;

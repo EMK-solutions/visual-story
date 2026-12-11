@@ -3,7 +3,7 @@ import { resolveWorldStates } from '../nesting';
 import type { ElementState, TimingWindow, TransitionEase } from '../types';
 import { arrangeBoxes, bounds, center, contains, type Arrangement, type Box, type Size } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
-import { partId } from './children';
+import { compositeLayout, partId } from './children';
 import {
   assertDistinct,
   entryBoxes,
@@ -15,6 +15,7 @@ import {
   type EnterFields,
   type ExitFields,
 } from './common';
+import { fadeFirst, type FadeFirstFields } from './fade-first';
 import { freeStage } from './free-space';
 
 /**
@@ -23,7 +24,7 @@ import { freeStage } from './free-space';
  * a ring by default. A `hub` may enter the centre of the ring.
  * Everything else on screen stays (a title on top, say); `drop` sends some away.
  */
-export interface RegroupStep extends EnterFields, ExitFields {
+export interface RegroupStep extends EnterFields, ExitFields, FadeFirstFields {
   /** Cards (or groups) on screen. */
   group: string[];
   /** Part kept from each, by role or child id. Omitted means `icon`. */
@@ -34,6 +35,8 @@ export interface RegroupStep extends EnterFields, ExitFields {
   hub?: string;
   /** Other elements on screen that leave. */
   drop?: string[];
+  /** The kept parts and the hub grow by this factor (the shape still shrinks them to fit). Omitted means 1. */
+  scale?: number;
   line: string;
   title?: string;
   seconds?: number;
@@ -45,9 +48,18 @@ const VISIBLE = 0.01;
 const FADE_WINDOW: TimingWindow = { start: 0, end: 0.4 };
 const GATHER_WINDOW: TimingWindow = { start: 0.15, end: 0.85 };
 const HUB_WINDOW: TimingWindow = { start: 0.55, end: 1 };
-/** The kept parts shrink in these steps, down to this share, until the shape and its hub fit the free space. */
+/** After a fade-first interim, the kept parts gather from the start; the hub still lands last. */
+const GATHER_AFTER_FADE: TimingWindow = { start: 0, end: 0.75 };
+const HUB_AFTER_FADE: TimingWindow = { start: 0.45, end: 1 };
+/** The kept parts and the hub shrink in these steps, down to this share, until they fit the free space. */
 const SHRINK_STEP = 0.92;
-const MIN_SCALE = 0.45;
+/** A hub with an icon part shows that icon this much larger than an icon on the ring. */
+const HUB_ICON_RATIO = 1.3;
+/** A ring in a stage wider than tall is flattened, up to this much, to use the width. */
+const MAX_STRETCH = 1.8;
+/** Bare icons need less room around them than cards. */
+const RING_GAP = 0.4;
+const MIN_SCALE = 0.3;
 
 export function regroup(draft: StoryDraft, step: RegroupStep): StoryDraft {
   const still = requireStill(draft, 'regroup');
@@ -62,48 +74,73 @@ export function regroup(draft: StoryDraft, step: RegroupStep): StoryDraft {
   }
   const leaving = [...step.group, ...drop];
   const { stage } = freeStage(draft, still, [...leaving, ...descendants(draft, leaving)]);
-  const hubSize: Size | undefined = hub ? entrySize(hub, still.camera, draft.frame, undefined, draft.elements) : undefined;
-  const middle = center(stage);
-  const hubBox: Box | undefined = hubSize
-    ? { x: middle.x - hubSize.width / 2, y: middle.y - hubSize.height / 2, ...hubSize }
-    : undefined;
+  const scale = step.scale ?? 1;
+  const sizeOf = (id: string): Size => grown(entrySize(requireElement(draft, id), still.camera, draft.frame, undefined, draft.elements), scale);
   const sizes: Record<string, Size> = {};
-  for (const id of kept) sizes[id] = entrySize(requireElement(draft, id), still.camera, draft.frame, undefined, draft.elements);
-  const placed = fitShape(kept, step.arrange ?? 'cycle', stage, sizes, hubBox);
+  for (const id of kept) sizes[id] = sizeOf(id);
+  const hubSize = hub ? (hubForIcons(draft, hub.id, sizes[kept[0] as string] as Size) ?? sizeOf(hub.id)) : undefined;
+  const fitted = fitShape(kept, step.arrange ?? 'cycle', stage, sizes, hubSize ? boxAt(center(stage), hubSize) : undefined);
+  const { placed, hub: hubBox } = fitted;
   const landed: Record<string, ElementState> = {};
   for (const id of kept) landed[id] = { ...(placed[id] as ElementState), detached: true };
-  const faded = fadedParts(draft, fullStates(draft), step.group, new Set(kept));
+  const faded = fadedParts(draft, world, step.group, new Set(kept));
   const context = { camera: still.camera, boxOf: (id: string) => world[id] };
   const dropped = exitStates(drop, still.states, resolveExit(step, { to: 'place', style: 'fade' }), context);
+  const title = stillTitle(draft, hub ? [hub.id] : step.group, draft.title, step.title);
+  const base = step.fadeFirst ? fadeFirst(draft, [...Object.keys(faded), ...drop], title, kept) : draft;
   const hubState: Record<string, ElementState> = hub && hubBox ? { [hub.id]: { ...hubBox, opacity: 1 } } : {};
-  const states = { ...still.states, ...faded, ...dropped, ...landed, ...hubState };
-  const timing: Record<string, TimingWindow> = {};
-  for (const id of [...Object.keys(faded), ...drop]) timing[id] = FADE_WINDOW;
-  for (const id of kept) timing[id] = GATHER_WINDOW;
-  if (hub) timing[hub.id] = HUB_WINDOW;
-  return commitStill(draft, {
-    title: stillTitle(draft, hub ? [hub.id] : step.group, draft.title, step.title),
+  const states = { ...requireStill(base, 'regroup').states, ...faded, ...dropped, ...landed, ...hubState };
+  return commitStill(base, {
+    title,
     line: step.line,
     states,
     camera: still.camera,
-    timing,
+    timing: regroupTiming(Object.keys(faded), drop, kept, hub?.id, step.fadeFirst === true),
     park: hub ? entryBoxes([hub.id], states, resolveEnter(step, { from: 'place', style: 'pop' }), context) : {},
-    move: { seconds: step.seconds ?? 1.8, ease: step.ease ?? 'settle', path: 'straight' },
+    move: { seconds: step.seconds ?? (step.fadeFirst ? 1.4 : 1.8), ease: step.ease ?? 'settle', path: 'straight' },
   });
 }
 
-/** The shape around the hub, its members shrunk until it fits `stage` (the hub keeps its size). */
-function fitShape(ids: readonly string[], shape: Arrangement, stage: Box, sizes: Record<string, Size>, hub: Box | undefined): Record<string, ElementState> {
+const grown = (size: Size, scale: number): Size => ({ width: size.width * scale, height: size.height * scale });
+const boxAt = (middle: { x: number; y: number }, size: Size): Box => ({ x: middle.x - size.width / 2, y: middle.y - size.height / 2, ...size });
+
+/** A hub with an icon part, sized so its icon is HUB_ICON_RATIO times an icon on the ring. Null without an icon part. */
+function hubForIcons(draft: StoryDraft, hubId: string, member: Size): Size | null {
+  const hub = requireElement(draft, hubId);
+  const iconId = partId(draft.elements, hub, 'icon');
+  if (!iconId) return null;
+  const layout = compositeLayout(hub, draft.elements);
+  const icon = layout.boxes[iconId];
+  if (!icon || icon.width <= 0) return null;
+  return grown(layout.size, (member.width * HUB_ICON_RATIO) / icon.width);
+}
+
+/** Fades first, then the gather, then the hub. After a fade-first interim, the fades are done already. */
+function regroupTiming(faded: string[], drop: string[], kept: string[], hub: string | undefined, afterFade: boolean): Record<string, TimingWindow> {
+  const timing: Record<string, TimingWindow> = {};
+  if (!afterFade) for (const id of [...faded, ...drop]) timing[id] = FADE_WINDOW;
+  for (const id of kept) timing[id] = afterFade ? GATHER_AFTER_FADE : GATHER_WINDOW;
+  if (hub) timing[hub] = afterFade ? HUB_AFTER_FADE : HUB_WINDOW;
+  return timing;
+}
+
+/** The shape and its hub, shrunk together (around the hub's centre) until they fit `stage`. */
+function fitShape(
+  ids: readonly string[],
+  shape: Arrangement,
+  stage: Box,
+  sizes: Record<string, Size>,
+  hub: Box | undefined,
+): { placed: Record<string, ElementState>; hub: Box | undefined } {
   let scale = 1;
   for (;;) {
     const scaled: Record<string, Size> = {};
-    for (const id of ids) {
-      const size = sizes[id] as Size;
-      scaled[id] = { width: size.width * scale, height: size.height * scale };
-    }
-    const placed = arrangeBoxes(ids, shape, { stage, sizes: scaled, ...(hub ? { hub } : {}) });
-    const used = bounds([...Object.values(placed), ...(hub ? [hub] : [])]);
-    if (!used || contains(stage, used) || scale * SHRINK_STEP < MIN_SCALE) return placed;
+    for (const id of ids) scaled[id] = grown(sizes[id] as Size, scale);
+    const hubBox = hub ? boxAt(center(hub), grown(hub, scale)) : undefined;
+    const stretch = Math.min(MAX_STRETCH, Math.max(1, stage.width / Math.max(stage.height, 1) / 1.2));
+    const placed = arrangeBoxes(ids, shape, { stage, sizes: scaled, stretch, ringGap: RING_GAP, ...(hubBox ? { hub: hubBox } : {}) });
+    const used = bounds([...Object.values(placed), ...(hubBox ? [hubBox] : [])]);
+    if (!used || contains(stage, used) || scale * SHRINK_STEP < MIN_SCALE) return { placed, hub: hubBox };
     scale *= SHRINK_STEP;
   }
 }
@@ -137,7 +174,7 @@ function descendants(draft: StoryDraft, ids: readonly string[]): string[] {
   return found;
 }
 
-/** Each card, and each of its parts except the kept one, fades where it stands. */
+/** Each card, and each of its parts except the kept one, fades where it stands (world boxes, as parts placed by a verb are detached). */
 function fadedParts(
   draft: StoryDraft,
   states: Record<string, ElementState>,

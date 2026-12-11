@@ -3,6 +3,7 @@ import { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, bounds, center, type Ar
 import { commitStill, isVisible, requireElement, requireStill, returnTo, type Still, type StoryDraft } from './builder';
 import { assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
 import type { Camera, ElementState, Frame } from '../types';
+import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
 
 /**
  * The camera zooms into one element. Nothing is re-laid: the element keeps its
@@ -12,7 +13,7 @@ import type { Camera, ElementState, Frame } from '../types';
  * Compare `focus`, which moves the element itself (to a header or rail) and
  * clears the rest, to start the next topic.
  */
-export interface ZoomStep extends EnterFields {
+export interface ZoomStep extends EnterFields, FadeFirstFields {
   into: string;
   /** Detail shown inside the zoomed view, below the element. Enters with `enterFrom` / `enterStyle` (default: fade in place). */
   reveal?: string[];
@@ -39,11 +40,17 @@ const DETAIL_MARGIN_X = 0.08;
 /** Detail starts this many element-heights below the element's top. */
 const DETAIL_GAP = 1.25;
 
-export function zoom(draft: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDraft {
+export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDraft {
+  const overview = requireStill(start, verb);
+  requireElement(start, step.into);
+  if (!isVisible(overview, step.into)) throw new Error(`"${verb}": "${step.into}" is not on screen`);
+  // The overview the zoom leaves (and `return` comes back to) is the picture before any fade.
+  const overviewId = overview.snapshotId;
+  const draft = step.fadeFirst
+    ? fadeFirst(start, othersOnScreen(start, [step.into]), stillTitle(start, [step.into], start.title, step.title))
+    : start;
   const still = requireStill(draft, verb);
-  requireElement(draft, step.into);
-  const target = still.states[step.into];
-  if (!target || !isVisible(still, step.into)) throw new Error(`"${verb}": "${step.into}" is not on screen`);
+  const target = still.states[step.into] as ElementState;
   const reveal = step.reveal ?? [];
   if (reveal.length > 0) assertDistinct(reveal, verb);
   for (const id of reveal) {
@@ -58,7 +65,6 @@ export function zoom(draft: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDra
   const window = assertZoom(still.camera, zoomWindow(target, still.camera, draft.frame, reveal.length > 0, block ?? undefined), verb);
   const title = stillTitle(draft, [step.into], draft.title, step.title);
   const seconds = step.seconds ?? 1.4;
-  const overviewId = still.snapshotId;
   let next: StoryDraft;
   if (reveal.length === 0) {
     next = commitStill(draft, {

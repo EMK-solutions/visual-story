@@ -84,5 +84,6 @@ Style: informal · Length: 40 s
 - pattern: regroup-circle
 - main: Media library (library)
 - items: Upload, Tag, Search, Share, Archive
+- size: large
 - say: Together, that is one media library.
 `;
