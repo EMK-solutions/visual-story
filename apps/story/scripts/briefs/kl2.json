@@ -1,0 +1,92 @@
+[
+  {
+    "id": "kl2-01-title-none-icons",
+    "title": "Store staff flash: no heading",
+    "brief": "Quick energetic clip for store staff, 25 seconds. No heading and no title anywhere, just the pictures, and I want them big. Three icons across the middle of the screen, one after another as I say them: a shopping basket called Baskets, a price tag called Price tags, and a delivery truck called Deliveries."
+  },
+  {
+    "id": "kl2-02-title-stays-above",
+    "title": "Week one for new hires",
+    "brief": "Friendly welcome video for new hires, about 35 seconds. Put the heading 'Week one' at the top of the screen and keep it there the whole time. Underneath it, four things appear one at a time as I talk: Laptop setup, Meet your buddy, Team lunch, and Safety training."
+  },
+  {
+    "id": "kl2-03-title-dropped-last",
+    "title": "Quarter close, then one sentence",
+    "brief": "Dry and brief, for the finance team, around 40 seconds.\nFirst part: the heading 'Quarterly close' sits at the top, and under it three steps arrive one by one: Reconcile accounts, Review accruals, Sign off.\nSecond part: the heading goes away completely. All that is left is the sentence 'Books closed on time', much bigger than anything before, in the middle of the screen."
+  },
+  {
+    "id": "kl2-04-columns-three-shifts",
+    "title": "Ward shifts in three columns",
+    "brief": "Explaining the ward routine to new nurses, calm voice, about 45 seconds. Three columns side by side, one for each shift: Morning, Afternoon and Night. Under Morning list 'Handover' and 'Medication round'. Under Afternoon list 'Patient visits' and 'Paperwork'. Under Night list 'Observation rounds' and 'Handover'. Fill the columns one at a time, left to right."
+  },
+  {
+    "id": "kl2-05-columns-four-grades",
+    "title": "School year in four columns",
+    "brief": "Open evening talk for parents, warm and unhurried, about 50 seconds. I want four columns across the whole screen, one per term: Autumn, Winter, Spring and Summer. Each column gets two things underneath. Autumn: settling in, reading tests. Winter: science fair, school play. Spring: sports week, class trip. Summer: exams, graduation. Bring the terms in one at a time starting from the left."
+  },
+  {
+    "id": "kl2-06-columns-now-next-later",
+    "title": "Volunteer programme: now, next, later",
+    "brief": "Short update for our volunteers, friendly, 30 seconds. Three columns: Now, Next, Later. Now has food drive and weekend cleanup. Next has the winter coat collection. Later has summer camp, school supplies and the annual gala. Let the columns appear in that order, each with its items."
+  },
+  {
+    "id": "kl2-07-widths-narrow-left",
+    "title": "Support ticket triage",
+    "brief": "Internal training clip for new support agents, calm and clear, about 40 seconds. Start with the words 'How we triage tickets'. Then split the screen: a narrow strip on the left, roughly a fifth of the width, with the inbox icon, and the big area on the right where the four rules appear one by one as I read them: urgent outages first, paying customers next, bugs before questions, and anything older than two days gets escalated."
+  },
+  {
+    "id": "kl2-08-widths-third-two-thirds",
+    "title": "Server migration before and after",
+    "brief": "Quick IT update, informal, about 35 seconds. Split the screen in two: the left third is for the old setup, with Single server, Manual backups and Slow deploys. The right two thirds is for the new setup, with Cloud cluster, Nightly backups, Deploys in minutes and Auto scaling. Old side first, then the new side, item by item."
+  },
+  {
+    "id": "kl2-09-widths-wide-middle",
+    "title": "Frame line on the factory floor",
+    "brief": "For the plant walkthrough, steady and factual, about 45 seconds. Three vertical bands: a slim one on the left holding just 'Raw steel', a slim one on the right holding just 'Finished frames', and in the middle a band twice as wide as each of the others, roughly half the screen, listing the stages: Cutting, Welding, Painting, Quality check. Left band first, then the middle stages one by one, then the right band."
+  },
+  {
+    "id": "kl2-10-rows-two-rows",
+    "title": "Warehouse zones, two rows",
+    "brief": "Onboarding clip for warehouse staff, upbeat, about 40 seconds. Show the six zones of the building as two rows of three. The top row is the inbound side: Dock, Sorting, Storage. The bottom row is the outbound side: Picking, Packing, Shipping. Bring them in one at a time, top row first."
+  },
+  {
+    "id": "kl2-11-rows-uneven",
+    "title": "Course map: two and four",
+    "brief": "Course overview for students, enthusiastic, about 45 seconds. Two rows of topics. The top row has just two big ones: Algebra and Geometry. Under them a longer row of four: Functions, Probability, Statistics and Trigonometry. Show the top row first, then the lower row from left to right."
+  },
+  {
+    "id": "kl2-12-rows-thin-top-band",
+    "title": "Release day",
+    "brief": "Product update for the SaaS customers, brisk and cheerful, about 30 seconds. A thin strip across the very top of the screen with the words 'Release 4.2' and a rocket icon, kept small. Below it, taking up most of the screen, three equal tiles side by side: Faster search, Dark mode, Shared dashboards. Strip first, then the tiles one at a time."
+  },
+  {
+    "id": "kl2-13-grid-quadrants",
+    "title": "Four-corner assessment for the charity",
+    "brief": "Board meeting slot, formal, about 50 seconds. We are presenting our strengths and weaknesses assessment as four quadrants. Strengths go in the top-left, Weaknesses in the top-right, Opportunities in the bottom-left and Threats in the bottom-right. Each gets one short line: loyal donors; small staff; new city grants; rising costs. Fill them in the order I just listed."
+  },
+  {
+    "id": "kl2-14-grid-one-top-right",
+    "title": "Ops dashboard tiles",
+    "brief": "Walk the on-call team through our dashboard, casual tone, about 30 seconds. Four tiles: Users, Revenue, Uptime and Alerts. The Alerts tile must sit in the top-right corner, because that is where people glance first. The other three can fill in the remaining spots. Bring up the tiles one at a time."
+  },
+  {
+    "id": "kl2-15-grid-nine-centre",
+    "title": "Customer at the centre",
+    "brief": "Retail strategy meeting, energetic, about 45 seconds. Nine squares in a three by three block. The word Customer goes in the very centre square, and the eight ways we reach them go around it: Ads, Email, Web, Store, App, Chat, Phone and Mail. Customer first, then the others one by one clockwise from the top-left."
+  },
+  {
+    "id": "kl2-16-leftovers-gone",
+    "title": "Risks, then mitigations",
+    "brief": "Clinic operations review, serious tone, about 55 seconds.\nPart one: three risks appear one by one, side by side: Staff shortage, Supply delays, Data outage.\nPart two: now we talk about the answers. Show only the three fixes, Cross-training, Second supplier, Daily backups, one by one. Nothing from the first part may still be on screen, the risks must be gone before the fixes arrive."
+  },
+  {
+    "id": "kl2-17-leftovers-logo-corner",
+    "title": "Machine upgrade with company logo",
+    "brief": "Plant manager update, plain and direct, about 50 seconds.\nPart one: our logo, 'Northwind', in the middle of the screen, then a title 'Line 3 upgrade'.\nPart two: the logo shrinks and stays in the bottom-right corner for the rest of the clip, while the picture changes: three upgrades appear in a row, New press, Sensors and Safety gates, one by one."
+  },
+  {
+    "id": "kl2-18-leftovers-replace-mid-scene",
+    "title": "Fleet delivery: swap the picture",
+    "brief": "Logistics team call, relaxed, about 45 seconds. First I describe today's problem: three icons in a row, Late trucks, Full depots and Missing drivers, one at a time. Then, in the same part of the story and without any break, I say 'here is what we do instead' and the whole picture is replaced: the three problems vanish and a single big phrase, 'One shared route plan', takes the middle of the screen."
+  }
+]

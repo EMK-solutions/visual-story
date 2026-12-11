@@ -106,7 +106,7 @@ Spec header, `## scene` and `### Key snapshot: <name>` stay as today. Fields go 
 - Acceptance: every field, value and default of the Design appears; every layout has geometry, brief words and a phase; all 10 patterns are in the preset table; no field exists without a "reads" entry. Max 400 lines.
 - Commit: `docs(story): spec v2 vocabulary for key-snapshot layouts (KL0.2)`. Parallel: yes.
 
-### [ ] KL0.3 Plain-language brief sets
+### [x] KL0.3 Plain-language brief sets
 - Files (create): `apps/story/scripts/briefs/kl2.json` … `kl5.json` (same shape as `cases.json`: `[{ "id", "title", "brief" }]`); `docs/product-modules/story/plans/key-snapshot-layouts/tests/kl2-briefs.md` … `kl5-briefs.md`.
 - Who: four Sonnet agents in parallel, one per phase file, each given this step, the Design above, `vocabulary.md`, `storyboard-briefs.md` and `cases.json` as style references. One commit for all eight files.
 - Items (3 briefs each; ids `kl<n>-<NN>-<slug>`, NN counts through the file; one note per item):
