@@ -38,7 +38,7 @@ export function GeneratePanel({ outline, onOutlineChange, generation, onGenerate
 
   return (
     <>
-      <PanelSection title="2 · Outline" meta={outlineMeta} open={open.outline} onOpenChange={(next) => onOpenChange('outline', next)}>
+      <PanelSection title="Outline (v1)" meta={outlineMeta} open={open.outline} onOpenChange={(next) => onOpenChange('outline', next)}>
         <OutlineEditor text={outline} onChange={onOutlineChange} busy={busy} onGenerate={(title) => onGenerate({ outline }, slug(title))} />
         {statusFor('outline')}
         <OutlineSupport />

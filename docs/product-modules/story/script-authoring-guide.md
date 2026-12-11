@@ -111,7 +111,7 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 |---|---|---|
 | `main` | yes | One id on screen |
 | `children` | yes | Ids **not yet on screen**, in order |
-| `layout` | yes | `around` (a ring around it), `right` or `left` (a column beside it), `below` or `above` (a row), `sides` (split between left and right columns), `ends` (split above and below) |
+| `layout` | yes | `around` (a ring around it), `right` or `left` (a column beside it), `below` or `above` (a row), `sides` (split between left and right columns), `ends` (split above and below), `columns` (one or two columns under it; `split` = children in the first) |
 | `mainAt` | no | Move the main item first: `center`, `left`, `right`, `top`, `bottom`. Use `left` with `layout: right` for "main on the left, parts on the right", `top` with `below` for a tree |
 | `lines` | yes, unless `together` | One sentence per child, same order |
 | `together` | no | `true`: all children in one beat, one after another, with one `line` |

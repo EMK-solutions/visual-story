@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { patternCatalogueText } from '@visual-flow/story-core';
 
 /** The authoring guides in the repo docs: one source of truth for every agent. */
 const DOCS_DIR = path.resolve(process.cwd(), '../../docs/product-modules/story');
 const SCRIPT_GUIDE_PATH = path.join(DOCS_DIR, 'script-authoring-guide.md');
 const OUTLINE_GUIDE_PATH = path.join(DOCS_DIR, 'outline-authoring-guide.md');
+const SPEC_GUIDE_PATH = path.join(DOCS_DIR, 'storyboard-spec-guide.md');
 
 /** A guide's instructions: everything after its first `---`, which ends the note for people. */
 function instructions(text: string): string {
@@ -26,6 +28,15 @@ export async function loadGuide(): Promise<string> {
 export async function loadOutlineGuide(): Promise<string> {
   const [outline, script] = await Promise.all([readFile(OUTLINE_GUIDE_PATH, 'utf8'), readFile(SCRIPT_GUIDE_PATH, 'utf8')]);
   return instructions(outline).replace('{{ICONS}}', preferredIcons(script));
+}
+
+/**
+ * The storyboard spec guide, the system prompt for brief → spec. `{{PATTERNS}}`
+ * gets the pattern catalogue from code and `{{ICONS}}` the preferred icon names.
+ */
+export async function loadSpecGuide(): Promise<string> {
+  const [spec, script] = await Promise.all([readFile(SPEC_GUIDE_PATH, 'utf8'), readFile(SCRIPT_GUIDE_PATH, 'utf8')]);
+  return instructions(spec).replace('{{PATTERNS}}', patternCatalogueText()).replace('{{ICONS}}', preferredIcons(script));
 }
 
 /** The paragraph after "Prefer these names:" in the script guide. */

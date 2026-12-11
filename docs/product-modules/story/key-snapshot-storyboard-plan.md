@@ -93,7 +93,7 @@ This goes on the roadmap (KS7).
 | **KS0** | Commit the M3 work (outline drafting, baseline/fallback, test runs, per-snapshot review) and open its PR; add this plan and link it from the roadmap | `pnpm check` green, PR open | `Done` (#12) |
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
-| **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `ToDo` |
+| **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `ToDo` |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `ToDo` |
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
@@ -242,6 +242,36 @@ Style: informal · Length: 45 s
 - `generateStoryboardSpec` (brief → spec) uses the same generate → check → retry loop as `verbs/generate-outline.ts`, with a new guide, `docs/product-modules/story/storyboard-spec-guide.md`.
 - In the lab, "2 · Outline" becomes "2 · Storyboard spec": an editor with live issues and a direct compile. "Polish with AI" (the script agent) is optional.
 - v1 outlines convert to specs, so old runs still open.
+
+**Built (KS3):**
+- `storyboard-spec.ts` parses and formats the spec text (scenes `##`, key snapshots `### Key snapshot: name`, fields `pattern`, `main`, `items`, `columns: a, b | c, d`, `look`, `size`, `reveal`, `lines`, `arrange`, `say`; several fields may share a line with ` · `).
+- `patterns/catalogue.ts` holds the catalogue:
+  - Supported: `intro`, `title-and-columns`, `grid-catalogue`, `hub-and-spoke`, `zoom-into`, `rail-detail`.
+  - Listed but not supported: `regroup-circle`, `boxes-side-by-side` and `text-to-containers` are named for KS4; the checker says so and suggests the closest supported pattern.
+  - `patternCatalogueText()` fills `{{PATTERNS}}` in the [spec guide](./storyboard-spec-guide.md).
+- `compileStoryboardSpec` (`verbs/from-spec.ts`) compiles a spec to a script:
+  - Every issue is named by key snapshot (`1.2 (title-and-columns): …`), including verb errors, mapped back to the key snapshot behind them.
+  - Each spec key snapshot gives exactly one key snapshot. Steps leading to it carry the new script flag `interim: true`.
+  - Items are new in the key snapshot that lists them; only `main` may name an element shown before.
+- New `explain` layout `columns` (with `split`): the main item on top and one or two columns under it, used by `title-and-columns`.
+- `generateStoryboardSpec` (`verbs/generate-spec.ts`): brief → JSON draft → spec text. A draft is accepted only when it compiles. Route: `POST /api/spec-agent`.
+- Lab:
+  - *1 · Describe* drafts a **Storyboard spec** (default) or an **Outline (v1)**.
+  - *2 · Storyboard spec* is a text editor with live issues and *Show storyboard*, which compiles in the browser with no model call.
+  - Spec runs are logged with `kind: 'spec'` and a `compile` attempt.
+  - Saved scripts keep their spec as `<name>.spec.md`.
+- **Not done, on purpose:**
+  - v1 outlines are not converted to specs; the outline path stays beside the spec as *Outline (v1)*, so old runs open unchanged.
+  - "Polish with AI" is not added; the script stays editable in *3 · Script*.
+
+**Trial (qwen3.5:9b, local), example briefs 1–4:**
+- First round: 1 of 4 valid. The model wrote a build-up as one key snapshot per added item, repeating earlier items.
+- After the "one key snapshot per picture" rule in the guide and a checker message that names the fix: 3 of 4 valid, in 1–2 attempts, 12–20 s.
+- Example 2 asks for a regroup into a circle and stays invalid until `regroup-circle` (KS4b).
+
+**Findings for KS4a:**
+- A `hero` main makes `hub-and-spoke` zoom out, so its items look small.
+- A `grid-catalogue` that opens a later scene grows into the free space of the last picture: leftover cards stay in view, and the cards come out large, with long labels cut off.
 
 ### KS4 — Engine capabilities (one increment per example)
 

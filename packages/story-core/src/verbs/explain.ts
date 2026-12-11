@@ -22,8 +22,10 @@ import type { Camera, ConnectorRoute, Element, ElementState, TimingWindow, Trans
  * - `around`: a ring around the main item.
  * - `right` / `left`: a column beside it. `below` / `above`: a row under or over it.
  * - `sides`: split between a left and a right column. `ends`: split above and below.
+ * - `columns`: under the main item, in a left and a right column (`split` children on the left;
+ *   omitted, half). With every child on the left, one column under the main item.
  */
-export type ExplainLayout = 'around' | 'right' | 'left' | 'below' | 'above' | 'sides' | 'ends';
+export type ExplainLayout = 'around' | 'right' | 'left' | 'below' | 'above' | 'sides' | 'ends' | 'columns';
 
 /** Where the main item moves first, inside the view. Omitted: it stays where it is. */
 export type MainPlace = 'center' | 'left' | 'right' | 'top' | 'bottom';
@@ -36,6 +38,8 @@ export interface ExplainStep extends EnterFields {
   main: string;
   children: string[];
   layout: ExplainLayout;
+  /** With `columns` or `sides`: how many children go in the first column. Omitted: half, rounded up. */
+  split?: number;
   mainAt?: MainPlace;
   /** One line per child; each child gets its own beat. */
   lines?: string[];
@@ -180,7 +184,7 @@ function layoutChildren(draft: StoryDraft, camera: Camera, main: ElementState, s
   const stage = stageIn(camera);
   const cell = largest(sizes);
   if (step.layout === 'around') return arrangeBoxes(step.children, 'cycle', { stage, sizes, hub: main });
-  const half = Math.ceil(step.children.length / 2);
+  const half = Math.min(step.children.length, Math.max(0, step.split ?? Math.ceil(step.children.length / 2)));
   const first = step.children.slice(0, half);
   const second = step.children.slice(half);
   switch (step.layout) {
@@ -195,6 +199,8 @@ function layoutChildren(draft: StoryDraft, camera: Camera, main: ElementState, s
         ...arrangeInside(first, 'column', { stage: band('left', main, stage, gap, cell), sizes, shrink }),
         ...arrangeInside(second, 'column', { stage: band('right', main, stage, gap, cell), sizes, shrink }),
       };
+    case 'columns':
+      return columnsBelow(first, second, { stage: band('below', main, stage, gap, cell), sizes, shrink, gap });
     case 'ends':
       return {
         ...arrangeInside(first, 'row', { stage: band('above', main, stage, gap, cell), sizes, shrink }),
@@ -228,6 +234,21 @@ function band(side: 'right' | 'left' | 'below' | 'above', main: Box, stage: Box,
   const bottom = main.y - gap;
   const height = Math.max(bottom - stage.y, cell.height);
   return { x, y: bottom - height, width: stage.width, height };
+}
+
+/** Two columns side by side in the band under the main item; one centred column when the second is empty. */
+function columnsBelow(
+  first: string[],
+  second: string[],
+  options: { stage: Box; sizes: Record<string, Size>; shrink: boolean; gap: number },
+): Record<string, ElementState> {
+  const { stage, sizes, shrink, gap } = options;
+  if (second.length === 0) return arrangeInside(first, 'column', { stage, sizes, shrink });
+  const width = (stage.width - gap) / 2;
+  return {
+    ...arrangeInside(first, 'column', { stage: { ...stage, width }, sizes, shrink }),
+    ...arrangeInside(second, 'column', { stage: { ...stage, x: stage.x + width + gap, width }, sizes, shrink }),
+  };
 }
 
 function largest(sizes: Record<string, Size>): Size {

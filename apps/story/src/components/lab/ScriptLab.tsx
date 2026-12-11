@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { outlineBeatCounts, parseOutline } from '@visual-flow/story-core';
+import { outlineBeatCounts, parseOutline, type StoryScript } from '@visual-flow/story-core';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
-import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
-import { outlineAttempt, scriptAttempt, type ScriptAttempt, type TestRun } from './test-runs';
+import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type DraftKind, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
+import { outlineAttempt, runKind, scriptAttempt, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
+import { SpecPanel, checkSpecText, specMeta } from './SpecPanel';
 import { TestRunsPanel } from './TestRunsPanel';
 import { useModelChoice } from './use-model-choice';
 import { useOutlineDraft } from './use-outline-draft';
@@ -18,10 +19,10 @@ import { Storyboard } from './Storyboard';
 import { useCompiled } from './use-compiled';
 
 type LabTab = 'play' | 'storyboard';
-type SectionKey = 'runs' | 'describe' | GenerateSectionKey | 'script';
+type SectionKey = 'runs' | 'describe' | 'spec' | GenerateSectionKey | 'script';
 
 /** The panel opens on the steps a person starts with; the script JSON stays folded until wanted. */
-const INITIAL_OPEN: Record<SectionKey, boolean> = { runs: true, describe: true, outline: true, intent: false, script: false };
+const INITIAL_OPEN: Record<SectionKey, boolean> = { runs: true, describe: true, spec: true, outline: false, intent: false, script: false };
 
 /**
  * Write an outline, generate a script from it (or from an intent), review its
@@ -33,6 +34,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const [name, setName] = useState<string | null>(initialName);
   const [text, setText] = useState('');
   const [outline, setOutline] = useState('');
+  const [spec, setSpec] = useState('');
+  const [draftKind, setDraftKind] = useState<DraftKind>('spec');
   const [review, setReview] = useState<StoryReview>(EMPTY_REVIEW);
   const [tab, setTab] = useState<LabTab>('storyboard');
   const [saveAs, setSaveAs] = useState('');
@@ -64,12 +67,33 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], review: EMPTY_REVIEW }));
   }
 
-  /** Draft an outline from a brief with a model, log it as a new run, and generate its script. */
-  async function draftRun(text: string, model: ModelChoice | null, rerunOf?: string) {
-    const result = await draft.run(text, model);
-    const run = runs.start(text, outlineAttempt(new Date(), result), { ...(model ? { model } : {}), ...(rerunOf ? { rerunOf } : {}) });
+  /** Show a spec's compiled script, and log it on the run it belongs to. */
+  function showSpecScript(script: StoryScript, specText: string, run: TestRun | null) {
+    setText(JSON.stringify(script, null, 2));
+    setName(null);
+    setSaveAs(slug(outlineTitle(specText)));
+    setReview(EMPTY_REVIEW);
+    setTab('storyboard');
+    if (run && runKind(run) === 'spec') {
+      const attempt = specAttempt(new Date(), specText, run.outline.text, script);
+      runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], review: EMPTY_REVIEW }));
+    }
+  }
+
+  /** Draft a spec or an outline from a brief with a model, log it as a new run, and show its storyboard. */
+  async function draftRun(text: string, model: ModelChoice | null, kind: DraftKind, rerunOf?: string) {
+    const result = await draft.run(text, model, kind);
+    const origin = { kind, ...(model ? { model } : {}), ...(rerunOf ? { rerunOf } : {}) };
+    const run = runs.start(text, outlineAttempt(new Date(), result), origin);
     setSectionOpen('runs', true);
     if (result instanceof Error || !result.outline) return;
+    if (kind === 'spec') {
+      setSpec(result.outline);
+      setSectionOpen('spec', true);
+      const check = checkSpecText(result.outline);
+      if (check.ok === true) showSpecScript(check.script, result.outline, run);
+      return;
+    }
     setOutline(result.outline);
     setSectionOpen('outline', true);
     if (result.ok) void generateScript({ outline: result.outline }, slug(outlineTitle(result.outline)), 'auto', run);
@@ -78,7 +102,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   function openRun(run: TestRun) {
     runs.select(run.id);
     setBrief(run.brief);
-    setOutline(run.outline.text ?? '');
+    if (runKind(run) === 'spec') setSpec(run.outline.text ?? '');
+    else setOutline(run.outline.text ?? '');
     const last = [...run.scripts].reverse().find((attempt) => attempt.script != null);
     setText(last ? JSON.stringify(last.script, null, 2) : '');
     setName(null);
@@ -93,13 +118,15 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     setName(next);
     setSaveAs(next);
     try {
-      const [script, outlineText, reviewText] = await Promise.all([
+      const [script, outlineText, specText, reviewText] = await Promise.all([
         fetchScript(next),
         fetchOptional(next, 'outline'),
+        fetchOptional(next, 'spec'),
         fetchOptional(next, 'review'),
       ]);
       setText(script);
       setOutline(outlineText ?? '');
+      setSpec(specText ?? '');
       setReview(parseReview(reviewText));
       setNote(null);
       window.history.replaceState(null, '', `/lab?script=${encodeURIComponent(next)}`);
@@ -122,10 +149,12 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     try {
       await saveScript(saveAs, text);
       if (outline.trim()) await saveScript(saveAs, outline, 'outline');
+      if (spec.trim()) await saveScript(saveAs, spec, 'spec');
       await saveScript(saveAs, JSON.stringify(review, null, 2), 'review');
       setNames(await fetchScriptNames());
       setName(saveAs);
-      setNote(`Saved apps/story/scripts/${saveAs}.script.json${outline.trim() ? ' and its outline' : ''}`);
+      const extras = [outline.trim() ? 'outline' : '', spec.trim() ? 'spec' : ''].filter(Boolean).join(' and ');
+      setNote(`Saved apps/story/scripts/${saveAs}.script.json${extras ? ` with its ${extras}` : ''}`);
     } catch (error) {
       setNote(messageOf(error));
     }
@@ -166,7 +195,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
             onOpen={openRun}
             onRerun={(run) => {
               setBrief(run.brief);
-              void draftRun(run.brief, models.choice, run.id);
+              void draftRun(run.brief, models.choice, runKind(run), run.id);
             }}
           />
         </PanelSection>
@@ -174,10 +203,15 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
           <BriefPanel
             brief={brief}
             onBriefChange={setBrief}
-            onDraft={() => void draftRun(brief, models.choice)}
+            onDraft={() => void draftRun(brief, models.choice, draftKind)}
+            kind={draftKind}
+            onKindChange={setDraftKind}
             draft={draft}
             blocked={generation.busy}
           />
+        </PanelSection>
+        <PanelSection title="2 · Storyboard spec" meta={specMeta(spec)} open={open.spec} onOpenChange={(next) => setSectionOpen('spec', next)}>
+          <SpecPanel spec={spec} onSpecChange={setSpec} onCompile={(script) => showSpecScript(script, spec, runs.active)} />
         </PanelSection>
         <GeneratePanel
           outline={outline}
