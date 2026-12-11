@@ -38,6 +38,10 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit | 1 |
 
+**Fade first.** `zoom`, `focus`, `decompose` and `regroup` take `fadeFirst: true`: the elements that will leave fade out where they stand, as a silent interim snapshot (0.6 s fade, 0.4 s hold), and only then does the main move start. The audience sees what stays, alone, before it moves. The spec patterns `zoom-into`, `rail-detail` and `regroup-circle` set it; scripts leave it off unless they ask (`verbs/fade-first.ts`).
+
+**`regroup` sizes.** The ring is a flatter ellipse in a wide free space, with less room around each bare icon than around a card. A hub with an icon is sized so its icon is 1.3 times an icon on the ring. `scale` (the spec's `size` token) grows the icons and the hub; the ring and hub then shrink together until they fit the free space.
+
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
 ### Entrances and exits

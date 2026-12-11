@@ -2,6 +2,7 @@ import { isStrokeContent } from '../kinds';
 import { center, type Box } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { assertZoom, entrySize, exitStates, fitCamera, isCard, resolveExit, stillTitle, type ExitFields } from './common';
+import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
 import { nextRegion, type Direction } from './travel';
 import type { Camera, Element, ElementState, Frame, TimingWindow, TransitionEase } from '../types';
 
@@ -15,7 +16,7 @@ export type FocusRole = 'header' | 'rail' | 'center';
  *
  * Compare `zoom`, where only the camera moves and nothing is re-laid.
  */
-export interface FocusStep extends ExitFields {
+export interface FocusStep extends ExitFields, FadeFirstFields {
   on: string;
   /** Omitted means `header`. */
   as?: FocusRole;
@@ -41,11 +42,13 @@ const RAIL_LEFT = 0.05;
 const EXIT_WINDOW: TimingWindow = { start: 0, end: 0.45 };
 const FOCUS_WINDOW: TimingWindow = { start: 0.15, end: 1 };
 
-export function focus(draft: StoryDraft, step: FocusStep): StoryDraft {
+export function focus(start: StoryDraft, step: FocusStep): StoryDraft {
+  const element = requireElement(start, step.on);
+  if (!isVisible(requireStill(start, 'focus'), step.on)) throw new Error(`"focus": "${step.on}" is not on screen`);
+  const stay = [step.on, ...(step.keep ?? [])];
+  const draft = step.fadeFirst ? fadeFirst(start, othersOnScreen(start, stay), stillTitle(start, [step.on], start.title, step.title)) : start;
   const still = requireStill(draft, 'focus');
-  const element = requireElement(draft, step.on);
-  const from = still.states[step.on];
-  if (!from || !isVisible(still, step.on)) throw new Error(`"focus": "${step.on}" is not on screen`);
+  const from = still.states[step.on] as ElementState;
   const keep = new Set(step.keep ?? []);
   for (const id of keep) {
     requireElement(draft, id);

@@ -68,8 +68,8 @@ describe('compileStoryboardSpec', () => {
     if (!result.ok) throw new Error(result.issues.join('\n'));
     const [overview, face] = storylineOutline(result.project).scenes.map(keySnapshotGroups);
     expect(overview?.map((group) => group.interim.length)).toEqual([0, 3]);
-    // The rail move and the first two items lead to the face-detection key snapshot.
-    expect(face?.map((group) => group.interim.length)).toEqual([3]);
+    // The fade-first interim, the rail move and the first two items lead to the face-detection key snapshot.
+    expect(face?.map((group) => group.interim.length)).toEqual([4]);
   });
 
   it('keeps title-and-columns free of lines and hub-and-spoke with lines', () => {
