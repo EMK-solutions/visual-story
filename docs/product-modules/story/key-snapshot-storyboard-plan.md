@@ -24,7 +24,7 @@ Trials in `/lab` (runs in `apps/story/test-runs/`) show the current chain is too
 - The **interim snapshots** that animate between them are generated too, but they are secondary.
 - Notes on key snapshots go back to the AI, which regenerates the storyboard.
 - The engine covers the visual vocabulary of the [four examples](#examples).
-- The model is pluggable: Claude by default, Ollama kept.
+- The model is pluggable: Anthropic, OpenAI, Google and Ollama behind one interface. Keys can be added one at a time, and the same brief can be compared across models.
 
 **Terms (engine names, used throughout):**
 
@@ -91,7 +91,7 @@ This goes on the roadmap (KS7).
 | Step | What | Done when | Status |
 |---|---|---|---|
 | **KS0** | Commit the M3 work (outline drafting, baseline/fallback, test runs, per-snapshot review) and open its PR; add this plan and link it from the roadmap | `pnpm check` green, PR open | `InProgress` |
-| **KS1** | **Model provider** | The same brief runs on both providers; the run file records provider and model | `ToDo` |
+| **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `ToDo` |
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `ToDo` |
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `ToDo` |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `ToDo` |
@@ -99,19 +99,59 @@ This goes on the roadmap (KS7).
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `ToDo` |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
 
-### KS1 — Model provider
+### KS1 — Model providers
 
-- Add `anthropicChat(config, schema)` next to `ollamaChat` (`apps/story/src/lib/server/ollama.ts`), with the same `ChatFn` interface. The story-core generate loops are already model-agnostic.
-- It uses `@anthropic-ai/sdk` with:
-  - model `claude-opus-5-5` (override with `STORY_MODEL`);
-  - JSON schema via `output_config.format`;
-  - adaptive thinking;
-  - refusal fallback `"default"`;
-  - prompt caching on the stable guide and catalogue.
-- Provider selection, in `modelConfig()`: `STORY_MODEL_PROVIDER=anthropic|ollama`. If unset, use `anthropic` when a credential exists, otherwise `ollama`.
-- Qwen-only workarounds (nullable-required schemas) stay inside the Ollama adapter.
-- The lab shows the provider and model, and the run files record them.
-- Update `.env.example`.
+**Shape.** One adapter per provider in `apps/story/src/lib/server/models/`:
+- `ollama.ts`, moved from `lib/server/ollama.ts`;
+- `anthropic.ts`, `openai.ts`, `google.ts`.
+
+Each adapter returns the same `ChatFn` (`(messages) → text`) that the story-core loops already take (`generateOutline`, `generateScript`, and later the spec and revise loops). Nothing in story-core changes. An adapter's job:
+- turn the shared JSON schema into what its provider accepts (each provider supports a different subset);
+- ask for JSON-only output;
+- map errors to one `ModelError` (no key, rate limit, refused, unreachable).
+
+**SDKs** (official ones only, added to `apps/story`):
+
+| Provider | SDK | Structured output | Notes |
+|---|---|---|---|
+| Anthropic | `@anthropic-ai/sdk` | `output_config.format` (JSON schema) | Adaptive thinking; refusal fallback `"default"`; prompt caching on the guide and catalogue |
+| OpenAI | `openai` | JSON schema output, strict mode | Strict mode wants every field required plus `additionalProperties: false`, so the adapter rewrites optional fields as nullable (the same trick as for Ollama today) |
+| Google | `@google/genai` | `responseMimeType: application/json` plus a response schema | Gemini accepts a subset of JSON Schema; the adapter drops what it can't take, and story-core's own checker still validates every reply |
+| Ollama | none (HTTP, as today) | `format` (JSON schema) | Qwen-only workarounds stay in this adapter |
+
+**Keys and config** (`apps/story/.env.local`, never committed; placeholders in `.env.example`):
+
+```
+ANTHROPIC_API_KEY=        # or `ant auth login`
+OPENAI_API_KEY=
+GEMINI_API_KEY=           # Google AI Studio key
+OLLAMA_URL=http://localhost:11434
+STORY_MODEL_PROVIDER=     # optional default: anthropic | openai | google | ollama
+STORY_MODEL=              # optional default model id for that provider
+```
+
+- **Keys can arrive one at a time.** A provider with no key shows as "no key" in the lab and is never called. Nothing fails because a key is missing.
+- **Default provider:** `STORY_MODEL_PROVIDER` if set. Otherwise the first provider with a key, in this order: Anthropic, OpenAI, Google, then Ollama.
+- **Model ids per provider** come from a small table in `models/catalog.ts` (id, label, and price tier for the cost estimate), not hard-coded in routes. New ids are a one-line change.
+- **Keys stay on the server.** They are read only in API routes, never sent to the browser or written into run files, and the routes stay `devOnly()`.
+
+**Lab:**
+- A model picker in the Test runs panel lists the providers that have a key, with their models.
+- The choice is used by every agent call in that run: draft, script, and later spec and revise.
+- Each attempt in the run file records `provider`, `model`, duration, and token usage where the provider reports it. That makes cost and speed comparable.
+- **"Rerun on…"** replays a saved run's brief on another model into the same test set, so results can be compared side by side on the same input.
+
+**Commits:**
+- `refactor(story): model adapters behind one ChatFn`
+- `feat(story): anthropic, openai and google model adapters`
+- `feat(story): lab model picker, per-attempt model and usage log`
+
+**Tests:**
+- a schema adapter test per provider (input JSON schema → provider schema);
+- the provider-selection rules (which default is picked with which keys set);
+- error mapping.
+
+All of these use mocked SDK clients; no real API calls in tests.
 
 ### KS2 — Interim snapshots in the storyboard
 
@@ -236,9 +276,27 @@ Each increment includes:
 
 ### KS6 — Test batch and tuning
 
-- Run the four example briefs plus 5–10 new ones on Claude and on Ollama, with notes.
-- Analyse the runs and tune the pattern rules, defaults and guide.
-- Commit a small replay set (brief plus expected checks) so guide edits can't silently regress.
+- Run the four example briefs plus 5–10 new ones on every provider that has a key, with notes.
+- Analyse the runs and tune the pattern rules, defaults and guide. Fix guide wording that only one model gets right: the goal is behaviour that holds across models.
+- Commit a small replay set (brief plus expected checks) so guide edits can't silently regress. "Rerun on…" makes it cheap to replay the set on each model.
+
+**Model advice (deliverable of KS6).** A short report, `docs/product-modules/story/model-comparison.md`, that recommends which model to use for each agent task, balancing quality, cost and speed. It is built from the run logs, not from vendor claims. Per model:
+
+| Measure | Where it comes from |
+|---|---|
+| Valid first try (%) | Attempts in the run files |
+| Fallbacks and retries | Attempts in the run files |
+| Approved key snapshots without notes (%) | Storyboard reviews |
+| Revision success: did one round fix the note? | KS5 attempts |
+| Seconds per draft | Attempt duration |
+| Cost per draft | Token usage × the price table in `models/catalog.ts` |
+
+The report gives a recommendation per task (brief → spec, revision, script polish), because a small, cheap model may be enough for one task and not another. Expected shape, to be confirmed by the numbers:
+- the top tier of each vendor for the spec and revisions, where layout judgement matters;
+- a fast, cheap tier for checks or bulk replays;
+- Ollama for free offline iteration on guide wording.
+
+Model ids and prices change often, so the report records the date and the model versions tested, and the price table is updated at test time rather than written from memory.
 
 ### KS7 — Roadmap entries (no code now)
 
@@ -268,7 +326,8 @@ Each increment includes:
   - `src/index.ts`.
 - **Lab:**
   - `apps/story/src/components/lab/`: `ScriptLab.tsx`, `Storyboard.tsx`, `StoryboardSection.tsx`, `StoryboardFrame.tsx`, `review.ts`, `test-runs.ts`, `GeneratePanel.tsx`;
-  - `apps/story/src/lib/server/`: `ollama.ts`, and a new `anthropic.ts`;
+  - `apps/story/src/lib/server/models/` (new): `ollama.ts` (moved), `anthropic.ts`, `openai.ts`, `google.ts`, `catalog.ts`;
+  - `apps/story/.env.example`;
   - `apps/story/src/app/api/`: `outline-agent`, `story-agent`, and a new `revise-agent`.
 - **Docs:**
   - the plan doc and `storyboard-spec-guide.md` (both new);
@@ -279,14 +338,15 @@ Each increment includes:
 
 - `pnpm check` passes. Story-core has tests for each engine change and no Node or DOM APIs.
 - Each pattern and capability has a lab script, checked in the browser pane with screenshots.
-- For the AI steps: live drafts on both providers for the four example briefs, saved as a test set.
+- For the AI steps: live drafts on each provider that has a key, for the four example briefs, saved as a test set.
 
 ## Notes
 
-- **Claude API access:**
-  - A Claude Code subscription does not include API usage. The API needs a Claude Console account, billed separately.
-  - Sign in once with `ant auth login`, or set `ANTHROPIC_API_KEY` in `apps/story/.env.local`.
-  - With no credential, the lab uses Ollama.
+- **API keys, added one at a time.** Put each key in `apps/story/.env.local` and restart the story app; the provider then shows up in the lab's model picker.
+  - **Claude:** a Claude Code subscription does not include API usage. The API needs a Claude Console account, billed separately. Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY`.
+  - **OpenAI:** `OPENAI_API_KEY` from the OpenAI platform (API billing is separate from a ChatGPT subscription).
+  - **Google:** `GEMINI_API_KEY` from Google AI Studio.
+  - With no key at all, the lab uses Ollama.
 - **Pacing:**
   - Each phase ends with a short trial by the user before the next one starts.
   - The plan doc's status table is updated in each step's commit.
