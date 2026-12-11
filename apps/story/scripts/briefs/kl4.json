@@ -1,0 +1,62 @@
+[
+  {
+    "id": "kl4-01-stat-count-up",
+    "title": "New customers this quarter",
+    "brief": "Energetic, 20 seconds, for our quarterly all-hands. I want one huge number right in the middle of the screen: 12,400. It should count up from zero while I say 'we signed twelve thousand four hundred new customers this quarter'. Nothing else on screen, no heading, just the number and a small line under it that says new customers."
+  },
+  {
+    "id": "kl4-02-kpi-row-store",
+    "title": "Weekly store numbers",
+    "brief": "Dry and quick, 35 seconds, weekly report for store managers. Put 'Store results' as a heading at the top. Below it, four numbers in one row, each with its name underneath: Sales 1.2M, Footfall 48K, Basket 37, Returns 2.1%. Bring them in one at a time as I read them out. The numbers must be much bigger than the names."
+  },
+  {
+    "id": "kl4-03-number-with-label",
+    "title": "Average wait time",
+    "brief": "Clinic operations update, calm and professional, about 30 seconds. First say that we have been working on waiting times at the front desk. Then show one big number, 14 minutes, with the words 'average wait, down from 22' written directly under it. Put it in the left half of the screen and leave the right half empty, because I will add a photo there later."
+  },
+  {
+    "id": "kl4-04-team-with-roles",
+    "title": "Meet the HR team",
+    "brief": "Welcome video for new hires, warm and friendly, around 40 seconds. Introduce the people team: Maria, Head of People; Tom, Recruiter; Aisha, Payroll; and Jon, Learning and Development. Show each person with a user icon and their name, and their job in smaller text right under the name. Put the four in a row, one by one as I introduce them."
+  },
+  {
+    "id": "kl4-05-workstream-status-risk",
+    "title": "Cloud migration status",
+    "brief": "Status update for the steering group, formal, about 45 seconds. We are moving to a new cloud provider and there are four workstreams. Network is done. Databases are in progress. Applications are in progress. Security review has not started yet. One thing worries me: the database workstream is blocked on a licence decision, so mark that one clearly as a risk. Show the four in a list down the left side, and each should show its state at a glance."
+  },
+  {
+    "id": "kl4-06-products-price-line",
+    "title": "Membership options",
+    "brief": "Short, upbeat clip for a community centre website, 30 seconds. We have three memberships: Basic, Family and Supporter. Show them side by side. Under each name put its price in smaller text: 5 dollars a month, 12 dollars a month, and 25 dollars a month. I'll read the three out one after another."
+  },
+  {
+    "id": "kl4-07-four-steps-arrows",
+    "title": "How a parcel gets to you",
+    "brief": "Explain to customers how delivery works, friendly, 30 seconds. Four steps from left to right: Order placed, Packed at warehouse, On the truck, At your door. Put an arrow between each step and the next, and show them one after the other as I talk about each."
+  },
+  {
+    "id": "kl4-08-numbered-steps-down",
+    "title": "Enrolling in a course",
+    "brief": "Student help video, clear and patient, about 45 seconds. I need five numbered steps going from the top of the screen to the bottom, one under the other: create an account, pick your course, upload your documents, pay the fee, confirm by email. Put the number 1 to 5 next to each step. Show them one at a time as I explain them. Keep the whole list on the left and a bit narrow."
+  },
+  {
+    "id": "kl4-09-data-pipeline",
+    "title": "From sensor to dashboard",
+    "brief": "Quick technical overview for the factory floor team, 25 seconds, a bit informal. Our data pipeline: Sensors, Collector, Cleaning, Dashboard. Draw it as a chain of boxes across the middle of the screen with arrows pointing from one to the next, and let it build up from the first box to the last while I talk."
+  },
+  {
+    "id": "kl4-10-highlight-each-team",
+    "title": "Four teams, one by one",
+    "brief": "Annual review for a charity, warm tone, about 60 seconds. Start by showing our four teams together in a 2 by 2 arrangement: Fundraising, Programs, Volunteers, Communications. Then go through them one at a time. When I talk about a team, make that one stand out, bigger and clearly highlighted, then let it go back to normal before the next one. Fundraising raised a record amount, Programs reached 30 new villages, Volunteers doubled, and Communications launched the new website."
+  },
+  {
+    "id": "kl4-11-keep-pro-bright",
+    "title": "Why Pro is the best deal",
+    "brief": "Sales pitch for a software tool, confident, about 40 seconds. Show the four plans in a row: Free, Pro, Team, Enterprise. Then, while I explain that Pro is the sweet spot for most small businesses, fade the other three way down so they are barely visible, and keep Pro bright and the same place. Do not remove the others, I still want them there in the background."
+  },
+  {
+    "id": "kl4-12-end-on-one-sentence",
+    "title": "Safety first on the line",
+    "brief": "Manufacturing safety briefing, serious but human, about 50 seconds. First scene: three common causes of accidents on the line, shown as a list one under another: loose clothing, skipped checks, rushing. Second scene: the three habits that prevent them, shown as three short items next to each other: tie back, check twice, slow down. Finish with one single sentence on its own, in large text in the middle of an otherwise empty screen: 'No shortcut is worth an injury.'"
+  }
+]

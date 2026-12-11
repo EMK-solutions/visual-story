@@ -130,7 +130,7 @@ Seven cases were redrafted and given the notes that failed in round 1:
 
 Notes the spec can express still go through in 1 attempt: a star icon on Pro, `size: normal` on c01, a row instead of a grid on c10. The c02 draft used `icon-bare` for the four departments, unprompted.
 
-**Still open:** items 6 to 13. Leftovers overlap the next picture (c02), and there is no caption, stat or title size, no quadrants, and no process, timeline, org chart or funnel patterns.
+**Still open:** items 6 to 13. Leftovers overlap the next picture (c02), and there is no caption, stat or title size, no quadrants, and no process, timeline, org chart or funnel patterns. Items 6–10 continue in the [KL plan](../plans/key-snapshot-layouts/master-plan.md).
 
 ## Next round
 

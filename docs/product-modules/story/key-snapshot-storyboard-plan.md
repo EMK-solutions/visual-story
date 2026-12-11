@@ -96,7 +96,7 @@ This goes on the roadmap (KS7).
 | **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `Done` (4a–4e built; examples 1–4 approved; 4e's typed question waits for review) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `InProgress` (built; waits for a trial) |
-| **KS6** | **Test batch and tuning** | Findings and guide changes committed | `InProgress` (round 1 done: [report](./test-plans/ks6-openai-round1.md)) |
+| **KS6** | **Test batch and tuning** | Findings and guide changes committed | `InProgress` (round 1 done: [report](./test-plans/ks6-openai-round1.md); adjustments 6–10 continue in [KL](./plans/key-snapshot-layouts/master-plan.md)) |
 | **KS7** | **Roadmap entries (no code)** | Written into `roadmap.md` | `ToDo` |
 
 ### KS1 — Model providers
@@ -344,6 +344,8 @@ Each increment includes:
 
 **Round 1 (done):** 12 everyday briefs ([test plan](./test-plans/storyboard-briefs.md)) on OpenAI `gpt-6-luna`, run with `apps/story/scripts/run-briefs.ts` and judged per case. All drafts compiled; most revision failures come from requests the spec can't express, which the loop never reports. Two engine bugs (a box with 4+ items crashes; leftovers overlap new layouts). Ranked adjustments: [round 1 report](./test-plans/ks6-openai-round1.md#recommended-adjustments-ranked). Fixes 1–5 are done: the box crash, `notApplied` in revisions, revision rules and limits in the guide, looks `icon-top` and `icon-bare`, and the checker refusing ignored fields and line breaks.
 
+Adjustments 6–10 of the round 1 report (leftovers and overlap, caption and stat, title size, the intro rule, new layouts) move to the [key-snapshot layouts plan](./plans/key-snapshot-layouts/master-plan.md).
+
 - Run the four example briefs plus 5–10 new ones on every provider that has a key, with notes.
 - Analyse the runs and tune the pattern rules, defaults and guide. Fix guide wording that only one model gets right: the goal is behaviour that holds across models.
 - Commit a small replay set (brief plus expected checks) so guide edits can't silently regress. "Rerun on…" makes it cheap to replay the set on each model.
@@ -385,6 +387,7 @@ Model ids and prices change often, so the report records the date and the model 
   - When the patterns or their examples outgrow it, move to a `get_pattern(name)` tool or retrieval. This is mechanical, because the prompt is already generated from the registry.
 - **Motion review per scene.** Today only stills are reviewed.
 - **Text effects** ([roadmap, TX](./roadmap.md#text-effects)): key words that flash up during speech and may stay (the better use of the word-by-word reveal KS4e dropped), and the usual text effects.
+- Layout entries (footer region, free placement, pacing in the spec, bars, funnel) are written by KL7 of the [KL plan](./plans/key-snapshot-layouts/master-plan.md).
 
 ## Critical files
 

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "kl3-01-zoom-details-triage",
+    "title": "Hospital patient flow",
+    "brief": "Quick walkthrough for hospital managers, calm and factual, about 40 seconds. First show our four departments side by side as big icons, one by one: Admissions, Triage, Radiology and Pharmacy. Then zoom into Triage and keep its icon near the top of the screen. Underneath it, bring in the three steps one at a time: check vitals, assign a priority, route to a bay."
+  },
+  {
+    "id": "kl3-02-zoom-title-services",
+    "title": "IT services map",
+    "brief": "Hey team, short one for the IT all-hands, relaxed tone, maybe 35 seconds. Put up our five services as icons with names: Email, Monitoring, VPN, Backups and Helpdesk. Okay, now zoom into Monitoring and turn its name into the heading at the top of the screen, smaller than before. Below it, as a simple list, one by one: uptime checks, alert rules, on-call rota."
+  },
+  {
+    "id": "kl3-03-zoom-alone-payroll",
+    "title": "Payroll in focus",
+    "brief": "Board update for the finance committee, formal, 30 seconds. Open with our four biggest cost areas appearing one after another: Payroll, Cloud, Marketing, Travel. Then zoom into Payroll and let it stand alone in the middle of the screen, much bigger than anything before, while I say it is 62 percent of total spend and the one number to watch this year."
+  },
+  {
+    "id": "kl3-04-zoom-sidebar-biology",
+    "title": "Biology unit lesson plan",
+    "brief": "Friendly lesson intro for a high-school class, about a minute. Show the four units of the term one at a time: Cells, Genetics, Ecology and Evolution. Zoom into Genetics, then park its icon on the left, taking roughly a quarter of the width, and on the right side list what we will cover, one by one: DNA and genes, inheritance, mutations, and a small lab on traits."
+  },
+  {
+    "id": "kl3-05-move-on-warehouse",
+    "title": "Warehouses then routes",
+    "brief": "Operations review for the logistics team, brisk and businesslike, about 45 seconds. Part one: our three warehouses, Rotterdam, Lyon and Madrid, shown in a row, with a line each about their capacity. Then move on to a completely fresh space for part two, delivery routes, with a bold heading and the three main routes underneath: North loop, Coast run and Mountain pass."
+  },
+  {
+    "id": "kl3-06-move-on-keep-goal",
+    "title": "Reforestation goal stays visible",
+    "brief": "Energetic update for our donors, around 50 seconds! Start with our goal in big letters, Plant 10,000 trees, in the middle. Then shrink it into the top-left corner and keep it there as we slide on to the next part. In the new part show the three funding sources one by one: schools, local companies and monthly donors."
+  },
+  {
+    "id": "kl3-07-move-on-retail-topic",
+    "title": "Store rollout to online",
+    "brief": "Casual chat with the retail leads, 40 seconds. First, our current stores: Berlin, Hamburg and Cologne as three pictures in a row. Right, enough about the stores, let's slide over to the online shop. Give it a title on the left, nice and big, and then on the right the two things we are launching: same-day delivery and click and collect."
+  },
+  {
+    "id": "kl3-08-back-lines-summary",
+    "title": "Production lines in one word",
+    "brief": "Plant manager briefing, dry and to the point, about a minute and a half. Show our three production lines in a row: Assembly, Painting and Packaging. Zoom into Assembly and say it is the busiest, then go back to all three, and do the same with Painting and then Packaging. At the end, sum up each one with a single word under its icon: busy, slow, fine."
+  },
+  {
+    "id": "kl3-09-back-hr-pillars",
+    "title": "HR pillars revisited",
+    "brief": "Warm welcome for new hires, friendly, roughly 55 seconds. Four pillars of how we work, side by side and one at a time: Hiring, Growth, Wellbeing and Pay. Zoom in on Growth to show mentoring and a learning budget, one after the other. Then return to the four pillars together and make the Growth one visibly larger than the rest, since that is what I want them to remember."
+  },
+  {
+    "id": "kl3-10-back-saas-whole",
+    "title": "Platform zoom out",
+    "brief": "Product demo for buyers, upbeat, 45 seconds. Start with our platform as one big picture in the middle with its four modules around it: Billing, Reports, Alerts, Users. Zoom into Reports and say it exports to Excel and PDF. Then zoom back out to the whole platform and finish on the full picture with the line: everything works together."
+  }
+]

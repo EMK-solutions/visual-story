@@ -1,0 +1,92 @@
+[
+  {
+    "id": "kl5-01-timeline-quarters",
+    "title": "Product roadmap by quarter",
+    "brief": "Roadmap update for the board, formal tone, about 45 seconds. Put a horizontal line across the middle of the screen with four stops, Q1 on the far left and Q4 on the far right, spread out evenly. As I speak, add them one at a time. Q1: Billing rewrite. Q2: Mobile app beta. Q3: Partner API. Q4: Public launch. Each quarter's name goes above its stop and the milestone goes below it."
+  },
+  {
+    "id": "kl5-02-timeline-history",
+    "title": "Twenty-five years of the food bank",
+    "brief": "Short, warm intro for our donor evening, around 35 seconds. We're telling the story of the food bank over time. Start with just the words 'Our story' in the middle, then let that slide up out of the way and draw a long line across the screen with five dates on it: 1999 we opened in a church basement, 2006 our first warehouse, 2014 the mobile pantry van, 2020 we served triple the families, and 2024 one million meals. Make the 2024 stop much bigger than the other four, it's the one people should remember. Bring the dates in one by one from left to right."
+  },
+  {
+    "id": "kl5-03-timeline-now-next-later",
+    "title": "Now, next, later",
+    "brief": "Quick and punchy, 30 seconds, for the weekly product sync. Three stops along a line, left to right: Now, Next, Later. Under Now: Fix checkout bugs. Under Next: Saved carts. Under Later: Loyalty points. Now should be the biggest of the three, and Later the smallest, since nobody should plan around it yet. Show them one at a time as I talk."
+  },
+  {
+    "id": "kl5-04-tree-org-chart",
+    "title": "New operations team",
+    "brief": "Friendly announcement for the whole company, 30 seconds. We have a new operations team. Show Dana Kim, Head of Operations, at the top, and below her in one row the three people who report to her: Leo for logistics, Priya for procurement and Sam for facilities. Draw simple lines from Dana down to each of them, like an org chart, and bring the three in one at a time."
+  },
+  {
+    "id": "kl5-05-tree-divisions",
+    "title": "How the hospital group is organised",
+    "brief": "Onboarding video for new administrative staff at a healthcare group, calm and clear, about 40 seconds. At the very top, big, put the name 'Northside Health'. Under it, in a single row, show its three divisions: Hospitals, Outpatient Clinics and Home Care. Join each division to the top with a line. I'll mention them one by one, left to right, and then say that every division has its own director."
+  },
+  {
+    "id": "kl5-06-tree-modules",
+    "title": "What's inside the platform",
+    "brief": "Dry, technical walkthrough for new engineers joining the IT team, around 40 seconds. Our Platform product breaks down into four modules: Auth, Billing, Search and Notifications. Show Platform on top and the four modules in a row underneath it, connected by lines going down. Put the modules in that order from left to right and bring them in one at a time while I describe each. Scene two: say that Billing is the one most people touch first and show just that one on its own, nice and large."
+  },
+  {
+    "id": "kl5-07-compare-before-after",
+    "title": "Warehouse before and after",
+    "brief": "Energetic, 30 seconds, for a logistics customer pitch. A simple before and after. Before: paper pick lists, three wrong shipments a week, a four hour wait for returns. After: handheld scanners, almost no wrong shipments, returns done in thirty minutes. Two sides, Before on the left, After on the right, with a clear dividing line between them. Show the left side first, then the right."
+  },
+  {
+    "id": "kl5-08-compare-old-new",
+    "title": "Old way vs new way of onboarding",
+    "brief": "Casual one-minute clip for our HR team's internal newsletter. Compare the old way and the new way we onboard people. Old way: a pile of forms, three separate meetings, a laptop that arrives late. New way: one online checklist, a single welcome call, the laptop ready on day one. Put the two side by side, each in its own column with the heading above it, and give the new way a bit more width than the old way, maybe sixty percent of the screen."
+  },
+  {
+    "id": "kl5-09-compare-pros-cons",
+    "title": "Should we sell online?",
+    "brief": "Professional, around 45 seconds, for the owners of a small retail chain deciding whether to open a web shop. On the left the good points, on the right the downsides. Good: reaches new customers, open around the clock, easy to try new products. Downsides: delivery costs, returns to handle, a bigger marketing budget. I'll go through the good side first and then the other side. Then, as a last scene, show just the words 'Worth a trial' in the middle of the screen, big."
+  },
+  {
+    "id": "kl5-10-sides-pricing-engine",
+    "title": "How the pricing engine works",
+    "brief": "Explainer for the finance team, friendly but precise, 40 seconds. Our pricing engine sits in the middle of the screen. Three things go into it from the left: Cost data, Competitor prices and Demand forecast. Two things come out on the right: Suggested price and Margin report. Draw arrows going in and arrows going out. Bring in the inputs first, one at a time, then the engine, then the outputs."
+  },
+  {
+    "id": "kl5-11-sides-warehouse",
+    "title": "Where our data goes",
+    "brief": "Plain-spoken walk-through for the IT steering group, about 35 seconds. The data warehouse is the hub. Feeding into it on the left are the CRM, the web shop and the accounting system. Coming out of it on the right are dashboards, the monthly board pack and an export for auditors. Put the warehouse in the middle, make it clearly the biggest thing on the screen, and use arrows so people can see which way the data flows."
+  },
+  {
+    "id": "kl5-12-sides-support-bot",
+    "title": "The support bot in one picture",
+    "brief": "Upbeat, 25 seconds, for a SaaS customer webinar. Show how our support bot works: questions from customers go in on the left, chat messages, emails and voicemails, then the bot in the middle, and out on the right come three results: an instant answer, a ticket for a human, or a refund. Arrows from the left into the bot and from the bot to the right. The bot should sit exactly in the middle."
+  },
+  {
+    "id": "kl5-13-bullets-findings",
+    "title": "Survey findings and their causes",
+    "brief": "Sober summary for a school leadership meeting, about 50 seconds. We surveyed the teachers and found three main problems. First, too much paperwork; the causes are duplicate forms and weekly reports nobody reads. Second, unclear timetables; the causes are late changes and no shared calendar. Third, not enough planning time; the cause is covering for absent colleagues. Show the three findings as a list down the screen, and put each cause directly under its finding, smaller. Bring them in one finding at a time."
+  },
+  {
+    "id": "kl5-14-bullets-agenda",
+    "title": "Agenda for the quarterly review",
+    "brief": "Short and dry, 30 seconds, to open a quarterly review. The agenda has three points. Results, with sub-points revenue and churn. Customers, with sub-points top accounts and complaints. Plan, with sub-point hiring. Start with the heading 'Agenda' at the top and keep it there. Under it, list the three points down the left side of the screen, with the sub-points tucked under each one in smaller text."
+  },
+  {
+    "id": "kl5-15-bullets-risks",
+    "title": "Plant risks and how we handle them",
+    "brief": "Safety briefing for a manufacturing site, serious but not gloomy, around 45 seconds. Three risks. Machine breakdown: we keep spare parts and run weekly checks. Supplier delay: we have a second supplier and a month of stock. Staff shortage: we cross-train people and keep a list of temp workers. Show the risk first, big, and then what we do about it in smaller lines directly below it. The risk names should stand out in the top half of the screen's left column."
+  },
+  {
+    "id": "kl5-16-cycle-feedback",
+    "title": "Customer feedback loop",
+    "brief": "Friendly, about 35 seconds, for a retail team meeting. Our feedback loop never stops: Listen to customers, Share it with the team, Fix the problem, Tell customers what changed, and then we listen again. Arrange the four in a circle with arrows leading from one to the next, and the last one pointing back to the first. Bring them in one by one, starting at the top."
+  },
+  {
+    "id": "kl5-17-cycle-pdca",
+    "title": "Plan Do Check Act",
+    "brief": "Training clip for a quality team at a factory, formal tone, about 40 seconds. Explain Plan, Do, Check, Act. They go round and round, so it's a circle: Plan at the top, Do on the right, Check at the bottom and Act on the left, with arrows going clockwise. Beneath the words, no long explanations, I will say them out loud. Make the circle fill most of the screen."
+  },
+  {
+    "id": "kl5-18-cycle-flywheel",
+    "title": "Our growth flywheel",
+    "brief": "Energetic pitch for a nonprofit's board, 30 seconds. Our growth works like a flywheel. More donors means more programs, more programs means more stories, more stories bring more donors, and round it goes again. Show the three as a loop with arrows in a circle. Start with just 'Donors' alone in the middle of the screen, big, then bring in the other two and arrange the three around a ring."
+  }
+]
