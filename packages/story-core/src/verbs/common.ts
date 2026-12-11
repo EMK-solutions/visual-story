@@ -151,6 +151,19 @@ export function isElementOrigin(origin: Origin | undefined): origin is string {
 }
 
 /** Entrance fields a step may carry. `entrance` is the legacy name of `enterStyle`. */
+/**
+ * Which steps of a one-by-one reveal are key snapshots.
+ * - `last` (default): only the end state is key; the steps leading to it are interim snapshots,
+ *   reviewed under that key snapshot and skipped by step mode.
+ * - `each`: every step is a key snapshot (a stop in step mode).
+ */
+export type RevealKeys = 'last' | 'each';
+
+/** The snapshot kind of reveal step `index` of `count`. */
+export function revealKind(keys: RevealKeys | undefined, index: number, count: number): 'key' | 'interim' {
+  return keys === 'each' || index === count - 1 ? 'key' : 'interim';
+}
+
 export interface EnterFields {
   enterFrom?: Origin;
   enterStyle?: EnterStyle;

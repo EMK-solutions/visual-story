@@ -1,7 +1,8 @@
 /**
  * Storyboard review, kept beside a script in `<name>.review.json` (and in a
- * test run) and out of the script itself. Each **key frame** is approved or
- * sent back with a note. An entry is structured so it can later be sent to the
+ * test run) and out of the script itself. Each **key snapshot** is approved or
+ * sent back with a note; an interim snapshot (a step leading to a key snapshot)
+ * can carry a note too. An entry is structured so it can later be sent to the
  * authoring model as a change request: which section, which frame, the line
  * spoken there, and what should change. It also keeps a hash of the section's
  * script when it was reviewed, so a later edit shows as "changed since review".
@@ -12,8 +13,10 @@ export type SectionVerdict = 'approved' | 'changes';
 export interface FrameReview {
   /** Section (script scene) title. */
   section: string;
-  /** 1-based key frame number within the section. */
+  /** 1-based key snapshot number within the section (interim snapshots are not counted). */
   frame: number;
+  /** For a note on an interim snapshot: its 1-based place among the steps leading to key snapshot `frame`. */
+  step?: number;
   /** The line spoken on that frame, for context when the entry is read alone. */
   line: string;
   verdict: SectionVerdict;
@@ -42,8 +45,20 @@ export type SectionSummary = SectionStatus | 'partial';
 
 export const EMPTY_REVIEW: StoryReview = { frames: {}, sections: {} };
 
-export function frameKey(section: string, frame: number): string {
-  return `${section}#${frame}`;
+/** Where a review entry sits: a key snapshot, or one interim step leading to it. */
+export interface FrameRef {
+  section: string;
+  frame: number;
+  step?: number;
+}
+
+export function frameKey(section: string, frame: number, step?: number): string {
+  return step ? `${section}#${frame}.${step}` : `${section}#${frame}`;
+}
+
+/** `b` for step 2: interim snapshots are labelled `1.2a`, `1.2b`. */
+export function stepLetter(step: number): string {
+  return String.fromCharCode(96 + step);
 }
 
 export function parseReview(text: string | null): StoryReview {
@@ -62,7 +77,7 @@ export function reviewFrom(value: unknown): StoryReview {
   if (isRecord(value.frames)) {
     for (const entry of Object.values(value.frames)) {
       const frame = frameFrom(entry);
-      if (frame) frames[frameKey(frame.section, frame.frame)] = frame;
+      if (frame) frames[frameKey(frame.section, frame.frame, frame.step)] = frame;
     }
   }
   const sections: Record<string, SectionReview> = {};
@@ -82,6 +97,7 @@ function frameFrom(entry: unknown): FrameReview | null {
   return {
     section: entry.section,
     frame: entry.frame,
+    ...(typeof entry.step === 'number' && entry.step > 0 ? { step: entry.step } : {}),
     line: typeof entry.line === 'string' ? entry.line : '',
     verdict: entry.verdict,
     hash: entry.hash,
@@ -89,16 +105,16 @@ function frameFrom(entry: unknown): FrameReview | null {
   };
 }
 
-/** Set or clear one frame's review. */
-export function withFrame(review: StoryReview, section: string, frame: number, entry: FrameReview | null): StoryReview {
-  const key = frameKey(section, frame);
+/** Set or clear one entry: a key snapshot's review, or an interim snapshot's note. */
+export function withFrame(review: StoryReview, ref: FrameRef, entry: FrameReview | null): StoryReview {
+  const key = frameKey(ref.section, ref.frame, ref.step);
   const rest = Object.fromEntries(Object.entries(review.frames).filter(([other]) => other !== key));
   return { ...review, frames: entry ? { ...rest, [key]: entry } : rest };
 }
 
 /** Set several frames at once, such as "approve the rest". */
 export function withFrames(review: StoryReview, entries: FrameReview[]): StoryReview {
-  return entries.reduce((next, entry) => withFrame(next, entry.section, entry.frame, entry), review);
+  return entries.reduce((next, entry) => withFrame(next, entry, entry), review);
 }
 
 export function frameStatus(entry: FrameReview | undefined, hash: string | undefined): SectionStatus {
@@ -114,7 +130,7 @@ export function summarise(statuses: SectionStatus[]): SectionSummary {
   return statuses.every((status) => status === 'approved') ? 'approved' : 'partial';
 }
 
-/** Frames sent back with a note, in story order: the change requests for an agent. */
+/** Key and interim snapshots sent back with a note: the change requests for an agent. */
 export function changeRequests(review: StoryReview): FrameReview[] {
   return Object.values(review.frames).filter((entry) => entry.verdict === 'changes');
 }
@@ -129,9 +145,16 @@ export function sectionHashes(script: unknown): string[] {
   return script.scenes.map((scene, index) => {
     const own = JSON.stringify(index === 0 ? [script.start, scene] : [scene]);
     const named = elements.filter((element) => typeof element.id === 'string' && own.includes(`"${element.id}"`));
-    return hashText(own + JSON.stringify(named));
+    return hashText(NUMBERING + own + JSON.stringify(named));
   });
 }
+
+/**
+ * Bumped when the meaning of a frame number changes, so older reviews show as
+ * changed rather than pointing at another snapshot. `keys-v2`: frames count key
+ * snapshots only, since reveal steps became interim snapshots (KS2).
+ */
+const NUMBERING = 'keys-v2:';
 
 export function hashText(text: string): string {
   let value = 0;

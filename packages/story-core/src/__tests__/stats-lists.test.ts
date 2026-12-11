@@ -13,6 +13,11 @@ import { naturalSize } from '../verbs/children';
 import { compileScript, parseScript } from '../verbs/script';
 
 const keyStills = (project: ReturnType<typeof compileScript>) => project.story.snapshots.filter((still) => still.kind !== 'interim');
+/** The snapshot of every beat, in story order. */
+const beatSnapshots = (project: ReturnType<typeof compileScript>) =>
+  project.story.sceneIds
+    .flatMap((sceneId) => project.story.scenes[sceneId]?.beats ?? [])
+    .flatMap((beat) => project.story.snapshots.filter((still) => still.id === beat.snapshotId));
 
 describe('stat and count', () => {
   const project = compileScript(parseScript(bigNumber));
@@ -70,8 +75,11 @@ describe('list', () => {
   });
 
   it('opens with the rows waiting hidden, then reveals one per beat', () => {
-    const shown = stills.map((still) => rows.filter((id) => (still.states[id]?.opacity ?? 0) > 0.5).length);
+    const beatStills = beatSnapshots(project);
+    const shown = beatStills.map((still) => rows.filter((id) => (still.states[id]?.opacity ?? 0) > 0.5).length);
     expect(shown).toEqual([0, 1, 2, 3, 4]);
+    expect(beatStills.map((still) => still.kind ?? 'key')).toEqual(['key', 'interim', 'interim', 'interim', 'key']);
+    expect(stills).toHaveLength(2);
     expect(validateProject(project).ok).toBe(true);
   });
 

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import type { FrameReview, SectionStatus } from './review';
 
 interface StoryboardFrameProps {
-  /** `1.2`: section and frame number. */
+  /** `1.2`: section and key snapshot number. */
   label: string;
   line: string;
   joined: boolean;
@@ -14,6 +14,8 @@ interface StoryboardFrameProps {
   onReview?: (verdict: FrameReview['verdict'] | null, note: string) => void;
   /** The still itself. */
   children: ReactNode;
+  /** Shown under the controls, such as the interim snapshots leading here. */
+  after?: ReactNode;
 }
 
 export const STATUS_LOOK: Record<SectionStatus | 'partial', { label: string; className: string }> = {
@@ -24,8 +26,8 @@ export const STATUS_LOOK: Record<SectionStatus | 'partial', { label: string; cla
   changed: { label: 'Changed since review', className: 'bg-sky-100 text-sky-800' },
 };
 
-/** One key frame: its line, its still, and its own approval or change request. */
-export function StoryboardFrame({ label, line, joined, status, entry, onReview, children }: StoryboardFrameProps) {
+/** One key snapshot: its line, its still, and its own approval or change request. */
+export function StoryboardFrame({ label, line, joined, status, entry, onReview, children, after }: StoryboardFrameProps) {
   const [note, setNote] = useState(entry?.note ?? '');
   const look = STATUS_LOOK[status];
 
@@ -46,13 +48,13 @@ export function StoryboardFrame({ label, line, joined, status, entry, onReview, 
             Approve
           </button>
           <input
-            aria-label={`Note for frame ${label}`}
+            aria-label={`Note for key snapshot ${label}`}
             value={note}
             onChange={(event) => setNote(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && note.trim()) onReview('changes', note);
             }}
-            placeholder="What should change in this frame?"
+            placeholder="What should change in this key snapshot?"
             className="min-w-48 flex-1 rounded-md border border-slate-300 px-2 py-1 text-sm"
           />
           <button type="button" onClick={() => onReview('changes', note)} className="rounded-md bg-amber-600 px-3 py-1 text-sm text-white">
@@ -74,6 +76,7 @@ export function StoryboardFrame({ label, line, joined, status, entry, onReview, 
       ) : entry?.note ? (
         <p className="text-xs text-amber-800">Change: {entry.note}</p>
       ) : null}
+      {after}
     </li>
   );
 }

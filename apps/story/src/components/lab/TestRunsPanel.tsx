@@ -102,7 +102,7 @@ function ActiveRun({ run, runs, rerun }: { run: TestRun; runs: TestRunsState; re
         {' · '}
         {run.scripts.length} script{run.scripts.length === 1 ? '' : 's'}
         {last ? ` (last: ${runStatus(run)})` : ''}
-        {verdicts.length > 0 ? ` · frames: ${approved} approved, ${changes} to change` : ''}
+        {verdicts.length > 0 ? ` · snapshots: ${approved} approved, ${changes} to change` : ''}
       </p>
       <p className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate font-mono" title="The run's model">
@@ -148,7 +148,7 @@ function ActiveRun({ run, runs, rerun }: { run: TestRun; runs: TestRunsState; re
         }}
         onBlur={() => runs.flush(run.id)}
         rows={4}
-        placeholder="Overall: what to fix or improve. Saved as you type. Notes on one frame go under that frame."
+        placeholder="Overall: what to fix or improve. Saved as you type. Notes on one snapshot go under that snapshot."
         className="rounded-md border border-slate-300 p-2 text-sm text-slate-800"
       />
     </div>

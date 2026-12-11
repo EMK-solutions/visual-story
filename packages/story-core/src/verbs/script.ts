@@ -63,6 +63,7 @@ export interface StoryScript {
 const id = z.string().min(1);
 const ids = z.array(id).min(1);
 const line = z.string().min(1);
+const revealKeys = z.enum(['last', 'each']);
 const seconds = z.number().positive().max(10);
 const size = z.object({ width: z.number().positive(), height: z.number().positive() });
 const area = z.enum(['full', 'top', 'bottom', 'left', 'right']);
@@ -94,6 +95,7 @@ const growStep = z.object({
   area: area.optional(),
   size: size.optional(),
   from: id.optional(),
+  keys: revealKeys.optional(),
   ...enterFields,
   seconds: seconds.optional(),
   ease: ease.optional(),
@@ -138,6 +140,7 @@ const explainStep = z.object({
   // `together` comes before the lines: a model whose decoding follows this
   // schema writes keys in this order, so it must choose before it writes them.
   together: z.boolean().optional(),
+  keys: revealKeys.optional(),
   line: line.optional(),
   lines: z.array(line).min(1).optional(),
   connect: z.boolean().optional(),

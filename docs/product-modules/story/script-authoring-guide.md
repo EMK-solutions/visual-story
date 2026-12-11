@@ -90,6 +90,7 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `area` | no | `full`, `top`, `bottom`, `left`, `right` |
 | `titles` | no | One picture name per member |
 | `from` | no | An id on screen the members emerge from |
+| `keys` | no | `last` (default): only the full group is a key snapshot, the steps before it are interim; `each`: every step is a key snapshot |
 | `enterFrom`, `enterStyle` | no | See [Entrances and exits](#entrances-and-exits) |
 
 ### `reshape`: the same elements form a new shape
@@ -114,6 +115,7 @@ Every step has `"verb"` and a `line`, except `grow` and `explain`, which have on
 | `mainAt` | no | Move the main item first: `center`, `left`, `right`, `top`, `bottom`. Use `left` with `layout: right` for "main on the left, parts on the right", `top` with `below` for a tree |
 | `lines` | yes, unless `together` | One sentence per child, same order |
 | `together` | no | `true`: all children in one beat, one after another, with one `line` |
+| `keys` | no | One child per beat: `last` (default) makes only the full picture a key snapshot and the steps before it interim snapshots; `each` makes every step a key snapshot (a stop in step mode) |
 | `connect` | no | `false` for no lines (e.g. detail cards) |
 | `route` | no | `elbow` for org-chart lines (use with `layout: below`) |
 | `enterFrom`, `enterStyle` | no | Default: emerge from `main` with `pop` |
