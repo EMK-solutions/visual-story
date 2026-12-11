@@ -206,7 +206,7 @@ Use them for meaning: parts of something emerge **from** it; inputs slide in fro
 
 1. **Placed or not.** `start`, `grow`, `travel`, `explain`'s `children` and `zoom`'s `reveal` bring elements in. `reshape`, `zoom`, `focus` and `explain`'s `main` act on elements that are already on screen. After a `zoom` without `return`, the elements around the zoomed one are faded; a later `reshape` that names them brings them back. After `focus` or `travel` with `drop`, the elements that left may be brought in again later.
 2. Every id used in `start` and the steps must be declared in `elements`, and every declared element should be used (a group's children are used through their group). A connector's `fromId` and `toId` must be element ids.
-3. **Size:** 3 to 8 beats in total, at most about 8 elements on screen at once, one or two scenes.
+3. **Size:** 3 to 8 beats per scene, at most about 8 elements on screen at once. A request without an outline gets one or two scenes; an outline sets the scenes itself (see [Writing from an outline](#writing-from-an-outline)).
 4. One sentence per `line`, said the way a presenter would say it. Lines carry the message; the motion shows it.
 5. **Pick the motion that matches the meaning:**
    - a list or a sequence → `grow` (`row` for steps in time, `column` for a ranked list);
@@ -217,6 +217,26 @@ Use them for meaning: parts of something emerge **from** it; inputs slide in fro
    - a new topic → `travel`, with `keep` for what connects it to the previous topic and `drop` for what is finished.
 6. Use connectors for relationships that matter (feeds, depends on, leads to). Two or three are enough. To show the parts first and link them afterwards, draw the lines with `connect`. A line is never drawn while one of its ends is outside the view, so keep both ends on screen (`travel` with `keep`) when the link matters.
 7. Never write coordinates, sizes or colours as numbers or hex values.
+
+## Writing from an outline
+
+Sometimes the request is an **outline** instead of one sentence: a title, then numbered sections, each with its items and its numbered `say` lines. The outline fixes the content and the order, and you choose the motion. Keep its shape exactly:
+
+- **One scene per section**, in the same order, with the section's title as the scene `title`.
+- **One beat per `say` line**, with that sentence as the beat's `line`, word for word. The first line of section 1 is the `line` of `start`. Count the beats each verb makes (see [How a story works](#how-a-story-works)): `explain` with three children and three lines makes three beats, and with `together` makes one.
+- **Every item becomes an element**, with the icon and tone the outline gives (`wallet` is `lucide:wallet`). Pick an id from its label.
+- **Choose the verbs from the fields:**
+  - `main` + `items` → show `main`, then `explain` it with the items as children;
+  - `items` with no `main` → `grow`;
+  - `focus: X` → `focus` on the element of item X, then `explain` X with this section's items;
+  - `hint: zoom` → `zoom` into an item with `reveal` and `return` (two lines: in and back);
+  - `hint: travel` → `travel` to the new items, with `keep` for what links them to the last section.
+
+If a section has more `say` lines than the motion needs, give the extra lines to steps that add something (a `connect`, a `count`, a `reshape`), never to an empty beat.
+
+With an outline you also get a **starting script**: one already built from the outline that plays and has the right beats. Improve it rather than starting over. Keep each line on a beat of the same scene, in the same order. If a section opens with a line for its main item, that line belongs to the step that brings the main item in (`start` in section 1), not to `explain`. `explain` takes one line per child.
+
+The engine checks the shape. A message like `scenes.0 ("Three pillars"): 3 beats, but the section has 4 say lines` means that scene has the wrong number of beats.
 
 ## If the engine reports errors
 
@@ -313,15 +333,39 @@ Request: *"Explain how an order gets to the customer, and what happens in shippi
 }
 ```
 
-## Example 3
+## Example 3: from an outline
 
-Request: *"Our platform has three pillars. Then go into payments and what it covers."*
+Request: an outline with two sections.
+
+```
+# Q4 platform plan
+Audience: leadership · Length: 90 s
+Takeaway: three pillars, payments first
+
+## Three pillars
+- main: Platform (icon: layers)
+- items: Payments (wallet), Search (search), Mobile (phone)
+- say:
+  - Our platform rests on three pillars.
+  - Payments.
+  - Search.
+  - And mobile.
+
+## Payments in depth
+- focus: Payments
+- items: Checkout (shopping-cart), Refunds (refresh-cw), Fraud (shield, warning)
+- say:
+  - Payments come first this quarter.
+  - It covers checkout, refunds and fraud.
+```
+
+Section 1 has four lines: `start` shows the platform (one beat), and `explain` adds three children with one line each (three beats). Section 2 has two lines: `focus` (one beat), then `explain` with `together` (one beat).
 
 ```json
 {
   "id": "platform-pillars",
   "title": "Platform pillars",
-  "intent": "Our platform has three pillars. Then go into payments and what it covers.",
+  "intent": "Outline: Q4 platform plan",
   "elements": [
     { "id": "platform", "content": { "kind": "icon-label", "icon": "lucide:layers", "label": "Platform" }, "tone": "primary" },
     { "id": "payments", "content": { "kind": "icon-label", "icon": "lucide:wallet", "label": "Payments" }, "tone": "accent" },
@@ -340,7 +384,7 @@ Request: *"Our platform has three pillars. Then go into payments and what it cov
       ]
     },
     {
-      "title": "Payments",
+      "title": "Payments in depth",
       "steps": [
         { "verb": "focus", "on": "payments", "as": "header", "line": "Payments come first this quarter.", "why": "Moving on to one pillar: it becomes the header and the rest clears." },
         { "verb": "explain", "main": "payments", "children": ["checkout", "refunds", "fraud"], "layout": "below", "together": true, "line": "It covers checkout, refunds and fraud.", "why": "Its parts fill the space under the header in one beat." }

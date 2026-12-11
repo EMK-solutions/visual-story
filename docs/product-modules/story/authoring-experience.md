@@ -29,9 +29,9 @@ Slide tools ask for the visuals first, so the message is discovered while pushin
 
 An outline is the story's skeleton in plain text: **what each section says, and with which items**. It holds no layout and no motion. One **section** is one message, usually 3–8 beats. A **beat** is one sentence and one picture.
 
-For the first product tests the user writes the outline by hand, from this guide and example. Later inputs are on the [roadmap](./roadmap.md):
-- an AI that turns a source text or description into a suggested outline;
-- an import of static slides (PPT) that keeps their main visuals.
+The user doesn't have to write this format. In the [Script lab](./motion-verbs.md#script-lab)'s *Describe* step they describe the story in their own words (the **brief**: topic, audience, length, what to go deeper into). A model then drafts the outline (`generateOutline`, following the [outline authoring guide](./outline-authoring-guide.md)), and the user edits the draft in the *Outline* step. Writing the outline by hand still works. An import of static slides (PPT) that keeps their main visuals is on the [roadmap](./roadmap.md).
+
+The outline stays as the format between the brief and the script, for three reasons. It fixes the shape (sections become scenes, `say` lines become beats), so the script generator can be checked and retried mechanically. It is what the user approves before any motion is made. And it is small enough to review in one sitting.
 
 ```
 # Q4 platform plan                        ← title (the objective)
@@ -55,6 +55,18 @@ Takeaway: three pillars, payments first
   - It covers checkout, refunds and fraud.
 ```
 
+Fields of a section, one per line:
+
+| Field | Meaning |
+|-------|---------|
+| `- main: Label (icon)` | The item the section explains |
+| `- items: A (icon), B (icon, tone)` | The section's items, comma-separated. In the parentheses: a [lucide](https://lucide.dev/icons) icon name, optionally `icon:` before it, and optionally a tone role (`accent`, `warning`, …) |
+| `- focus: Label` | Move on to an item of an earlier section |
+| `- hint: zoom` or `travel` | Ask for that motion instead of letting the agent choose |
+| `- say:` then indented `- line` | One line per beat, at most 8 per section |
+
+The header takes `Audience:`, `Length:` (`90 s`, `2 min` or `1:30`) and `Takeaway:`, on one line separated by `·` or on separate lines. Text after `←` is a comment.
+
 How the outline maps to a story script:
 - `main` + `items` → `explain`;
 - `focus` → `focus`;
@@ -63,6 +75,22 @@ How the outline maps to a story script:
 - a new topic → `travel`.
 
 The agent proposes the verbs, so the user never has to name them. The outline above becomes Example 3 of the [authoring guide](./script-authoring-guide.md).
+
+### What an outline can show (first version)
+
+Every outline item becomes a **card with a Lucide icon and a label** (`icon-label`), with an optional tone. The section's fields pick the motion verb and the picture:
+
+| Section fields | Verb | Picture |
+|---|---|---|
+| `main` + `items` | `explain` | The main card, then its items around it (`around`), as a tree below it (`below`), or as a column beside it (`right`), each linked to it by a line |
+| `items` only | `grow` | Items join one per beat in a row (steps in time) or a column (a ranking) |
+| `focus: X` + `items` | `focus`, then `explain` | X becomes the header (or left rail) of a fresh picture, the rest leaves, then this section's items explain X |
+| `hint: zoom` | `zoom` with `reveal` and `return` | The camera zooms into one item, shows detail below it, and comes back (two beats) |
+| `hint: travel` | `travel` | The camera pans to empty space for the new items, keeping what links them |
+
+When a section has more `say` lines than these verbs need, the script agent may also use `connect` (lines in their own beat), `reshape` (for example into a `cycle` around a hub) or `count`.
+
+Not reachable from an outline yet, though the engine and the script format have them: `stat` numbers, `list` cards, `group` boxes, `detail` cards with a body sentence, `card` variants and status flags, and `decompose`/`recompose`. They need new outline fields, and the visual vocabulary step (step 4) is where they belong. Charts, tables and images are not in the engine yet.
 
 ### Validation: by section, twice
 
@@ -97,10 +125,12 @@ A presentation often covers several topics. Today a project holds **one** storyl
 
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| FR-001 | An outline format with a guide and example that a user can write by hand | Must | `InProgress` (this doc) |
-| FR-002 | Outline → story script by an agent following the [authoring guide](./script-authoring-guide.md) | Must | `ToDo` |
-| FR-003 | Static storyboard of key frames per section, approve per section | Must | `ToDo` |
+| FR-001 | An outline format with a guide and example that a user can write by hand | Must | `Done` (`parseOutline`; lab *Outline* panel) |
+| FR-002 | Outline → story script by an agent following the [authoring guide](./script-authoring-guide.md) | Must | `Done` (`generateScript({ outline })` improving the `outlineToScript` baseline, falling back to it; `/story-agent <file.outline.md>`) |
+| FR-003 | Static storyboard of key frames per section, approve or request a change per key frame | Must | `Done` (lab *Storyboard* tab, `<name>.review.json`, print view) |
+| FR-009 | Send a story's frame change requests to the agent, which revises only the sections they name | Should | `ToDo` |
 | FR-004 | Motion per section: play, approve, regenerate one section | Must | `ToDo` |
 | FR-005 | Delivery modes D1 and D1r | Should | `ToDo` |
 | FR-006 | D2 narrated (TTS), then D3 / D3.1 recorded | Should | `ToDo` |
-| FR-007 | AI outline from a source text; PPT import | Could | `ToDo` |
+| FR-007 | AI outline from the user's own description (brief) | Could | `Done` (`generateOutline`, lab *Describe* step, `/api/outline-agent`) |
+| FR-008 | AI outline from a source document; PPT import | Could | `ToDo` |
