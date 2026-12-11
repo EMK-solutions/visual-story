@@ -1,4 +1,4 @@
-import type { DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId } from './lab-api';
+import type { DraftKind, DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId } from './lab-api';
 import { reviewFrom, type StoryReview } from './review';
 
 /**
@@ -27,9 +27,9 @@ export interface OutlineAttempt {
 
 export interface ScriptAttempt {
   at: string;
-  /** `auto` right after the draft; `manual` from *Generate script*. */
-  trigger: 'auto' | 'manual';
-  /** The outline text the script was generated from. */
+  /** `auto` right after the draft; `manual` from *Generate script*; `compile` from a storyboard spec, in code. */
+  trigger: 'auto' | 'manual' | 'compile';
+  /** The outline or spec text the script was made from. */
   outline: string;
   /** The tester changed the drafted outline before generating. */
   outlineEdited: boolean;
@@ -60,6 +60,9 @@ export interface TestRun {
   model?: ModelChoice;
   /** The run whose brief this one replays on another model. */
   rerunOf?: string;
+  /** What the run drafted. Absent: an outline (runs before KS3). */
+  kind?: DraftKind;
+  /** The drafted outline, or the drafted spec for a `spec` run. */
   outline: OutlineAttempt;
   scripts: ScriptAttempt[];
   /** Storyboard approvals and notes per section, for the run's latest script. */
@@ -128,6 +131,25 @@ export function scriptAttempt(at: Date, context: ScriptContext, result: Generate
   };
 }
 
+/** A storyboard spec compiled into a script, in code. */
+export function specAttempt(at: Date, spec: string, drafted: string | null, script: unknown): ScriptAttempt {
+  return {
+    at: at.toISOString(),
+    trigger: 'compile',
+    outline: spec,
+    outlineEdited: drafted !== null && spec.trim() !== drafted.trim(),
+    ok: true,
+    fallback: null,
+    issues: [],
+    script,
+  };
+}
+
+/** What the run drafted. */
+export function runKind(run: TestRun): DraftKind {
+  return run.kind ?? 'outline';
+}
+
 /** "claude-opus-5-5", or "" for runs saved before the picker. */
 export function runModel(run: TestRun): string {
   return run.model?.model ?? run.outline.model ?? '';
@@ -143,7 +165,8 @@ export function runCost(run: TestRun): number | null {
 
 /** One word for a run's state in the list. */
 export function runStatus(run: TestRun): string {
-  if (!run.outline.ok) return 'outline failed';
+  if (!run.outline.ok) return `${runKind(run)} failed`;
+  if (runKind(run) === 'spec') return run.scripts.length > 0 ? 'compiled' : 'not compiled';
   const last = run.scripts.at(-1);
   if (!last) return 'no script';
   if (last.fallback) return 'baseline';

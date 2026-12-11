@@ -1,7 +1,7 @@
 'use client';
 
 import { ModelPicker } from './ModelPicker';
-import { runCost, runModel, runStatus, type RunRating, type TestRun } from './test-runs';
+import { runCost, runKind, runModel, runStatus, type RunRating, type TestRun } from './test-runs';
 import { choiceLabel, type ModelChoiceState } from './use-model-choice';
 import type { TestRunsState } from './use-test-runs';
 
@@ -98,7 +98,7 @@ function ActiveRun({ run, runs, rerun }: { run: TestRun; runs: TestRunsState; re
   return (
     <div className="flex flex-col gap-2 rounded-md bg-white p-2 text-xs text-slate-600">
       <p data-testid="active-run-summary">
-        Outline {run.outline.ok ? `ok (${run.outline.seconds ?? '?'} s)` : run.outline.error ? 'request failed' : 'has issues'}
+        {runKind(run) === 'spec' ? 'Spec' : 'Outline'} {run.outline.ok ? `ok (${run.outline.seconds ?? '?'} s)` : run.outline.error ? 'request failed' : 'has issues'}
         {' · '}
         {run.scripts.length} script{run.scripts.length === 1 ? '' : 's'}
         {last ? ` (last: ${runStatus(run)})` : ''}

@@ -8,7 +8,7 @@ const SET_KEY = 'story-lab:test-set';
 const SAVE_DELAY_MS = 600;
 
 /** The model picked for a new run, and the run it replays, if any. */
-export type RunOrigin = Pick<TestRun, 'model' | 'rerunOf'>;
+export type RunOrigin = Pick<TestRun, 'model' | 'rerunOf' | 'kind'>;
 
 export interface TestRunsState {
   set: string | null;

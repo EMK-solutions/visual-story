@@ -4,17 +4,19 @@ import path from 'node:path';
 /**
  * Lab files in `apps/story/scripts/`, one name per story:
  * `<name>.script.json` (the script), `<name>.outline.md` (the outline it was
- * written from) and `<name>.review.json` (storyboard approvals per section).
+ * written from), `<name>.spec.md` (the storyboard spec it was compiled from)
+ * and `<name>.review.json` (storyboard approvals per key snapshot).
  */
 const SCRIPTS_DIR = path.join(process.cwd(), 'scripts');
 export const SCRIPT_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-export const LAB_FILE_KINDS = ['script', 'outline', 'review'] as const;
+export const LAB_FILE_KINDS = ['script', 'outline', 'spec', 'review'] as const;
 export type LabFileKind = (typeof LAB_FILE_KINDS)[number];
 
 const SUFFIX: Record<LabFileKind, string> = {
   script: '.script.json',
   outline: '.outline.md',
+  spec: '.spec.md',
   review: '.review.json',
 };
 

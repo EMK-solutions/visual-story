@@ -56,7 +56,7 @@ async function json<T>(response: Response): Promise<T> {
 }
 
 /** `script.json`, `outline.md` or `review.json` next to each other in `apps/story/scripts/`. */
-export type LabFileKind = 'script' | 'outline' | 'review';
+export type LabFileKind = 'script' | 'outline' | 'spec' | 'review';
 
 export async function fetchScriptNames(kind: LabFileKind = 'script'): Promise<string[]> {
   return (await json<{ names: string[] }>(await fetch(`/api/scripts?kind=${kind}`, { cache: 'no-store' }))).names;
@@ -104,6 +104,21 @@ export interface DraftOutlineResponse extends ModelReport {
   outline: string | null;
   /** Short hash of the guide the model was given. */
   guideVersion: string;
+}
+
+/** What *Describe* drafts: a storyboard spec (KS3), or an outline (v1). */
+export type DraftKind = 'spec' | 'outline';
+
+/** Brief → storyboard spec. Answers in the outline's shape, with the spec text in `outline`, so runs log both alike. */
+export async function draftSpec(brief: string, model: ModelChoice | null): Promise<DraftOutlineResponse> {
+  const response = await fetch('/api/spec-agent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(model ? { brief, model } : { brief }),
+  });
+  const result = await json<Omit<DraftOutlineResponse, 'outline'> & { spec: string | null }>(response);
+  const { spec, ...rest } = result;
+  return { ...rest, outline: spec };
 }
 
 /** Brief → outline: the model drafts an outline from the person's own words. */
