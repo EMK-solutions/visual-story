@@ -193,7 +193,7 @@ Steps (detail in the phase file):
 
 ### KL4: Tier 1 capabilities in the spec
 
-- Status: in progress
+- Status: in review
 - Phase file: `P4-tier1.md`
 - Delivery: branch `feat/story-ks-layouts-p4`, PR "feat(story): numbers, captions, steps with arrows, highlight (KL4)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -286,3 +286,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · KL4 and KL5 planned with parallel tracks ([P4-tier1.md](./P4-tier1.md), [P5-tier2.md](./P5-tier2.md)); the planner's deviations accepted by the lead (auto-accept). Estimate about 435 min one after another, 345 min with tracks
 - 2026-12-12 · KL3 fix round 3 (3df05c6), limited check of H1 to H5 clean; pull request next. Rare open cases are listed in P3-via.md for KL6; a status that changes during a story goes to the roadmap (KL7)
 - 2026-12-12 · KL3 done: [PR 29](https://github.com/EMK-solutions/visual-story/pull/29) squash-merged into `dev` (b9ecc58), CI green. KL4 started on `feat/story-ks-layouts-p4`
+- 2026-12-12 · KL4 in review: steps KL4.1 to KL4.14 and four fix steps committed, [report](./tests/kl4-report.md), all 33 planned OpenAI calls used. Two fix rounds left one blocking case (steps shown again as a list); user decision: fix, then merge. Its check found one more of the same change (a new item in `columns`), fixed with a test. "Highlight each in turn" (kl4-10) is not reliable with the model: KL5 guide, KL6

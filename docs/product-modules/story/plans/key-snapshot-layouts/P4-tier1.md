@@ -1,6 +1,6 @@
 # KL4 — Numbers, captions, steps with arrows, highlight
 
-Master plan: [master-plan.md](./master-plan.md) · Status: planned · Next: [P5-tier2.md](./P5-tier2.md), which builds on the foundation steps below (KL4.1 to KL4.4)
+Master plan: [master-plan.md](./master-plan.md) · Status: in review · Next: [P5-tier2.md](./P5-tier2.md), which builds on the foundation steps below (KL4.1 to KL4.4)
 
 ## Context
 
@@ -375,12 +375,14 @@ Open, for KL6:
 - Labels on one line in one picture and on two in another
 - Boxes, then a new item without a look: a white card beside them
 - kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
+- Steps that pass through two sequences before a list get no advice about the look
+- A draft with 12 lists that don't fit takes about 6 s to check (one list 30 ms): apply all changes of `stepCards` at once
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
 
 - **Message**: steps across have the icon on top by default and keep it in a later `column`, `sequence` down or `sidebar`, where they may not fit. The "do not fit" message then ends with "or use look icon-label in 1.1". It is tried first: no advice where the look is written, or where it would not fit either (`step-cards.ts`).
 - **Draft tidy**: the same change is made in a new draft (`withStepCards`), never in a revision.
-- **New items in a list** no longer take the icon on top from one element that stays. From two or more they still do, so the list has one look; where that does not fit, the message and the tidy above apply.
+- **New items in a list** (not in `columns`, where they stand beside it) no longer take the icon on top from one element that stays. From two or more they still do, so the list has one look; where that does not fit, the message and the tidy above apply.
 - Tests: `step-cards.test.ts`.
 
 ### [x] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
@@ -394,7 +396,7 @@ Open, for KL6:
 - Acceptance: `pnpm check`. The page `/lab/storyboard` shows the demo spec. By hand: 5 numbered steps down, a KPI row counting up, a highlighted price.
 - Parallel: no
 
-### [ ] KL4.14 Briefs and report — Haiku runs, Opus judges
+### [x] KL4.14 Briefs and report — Haiku runs, Opus judges
 
 - The only paid step of the phase. Model as in the Execution block. Story app on port 3011 from the plan worktree.
 
@@ -437,4 +439,11 @@ Open, for KL6:
 
 ## Review
 
-<!-- Written by the reviewer after the phase: findings, fixes, what is left open. -->
+Test round: [kl4-report](./tests/kl4-report.md).
+
+| Round | Range | Blocking findings | Fixed in |
+|---|---|---|---|
+| 1 | b9ecc58..8096f6c | A highlight with `bigger` changes the approved picture before it; a status refused in a row of four; approvals miss a changed caption, status or number; marks lost or early when the look changes | KL4.fix2 (c9c06ff, 074b7cc) |
+| 2 | 8096f6c..074b7cc | A step added to a `sequence` gets another look | KL4.fix3 (b454fec) |
+| 3 | 074b7cc..b454fec | Steps shown again as a list are refused. Two fix rounds were used up; the user approved a third, short one | KL4.fix4 (e04fae9) |
+| 4 | b454fec..e04fae9 | A new item in `columns` beside one icon on top is a white card | the commit after e04fae9, with a test |
