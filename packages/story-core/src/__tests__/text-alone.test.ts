@@ -37,6 +37,17 @@ describe('words that have the body to themselves', () => {
     }
   });
 
+  it('are a hero that is at most 1.4 times its title, which grows first', () => {
+    for (const fields of [ROW, LIST, GROUPS, SIDE]) {
+      for (const [title, id] of [['Our plans', 'our-plans'], ['The plans that we sell from next year on', 'the-plans-that-we-sell-from-next-year-on']]) {
+        const [heading, hero] = typeOf(`title: ${title}\n${fields}\nsize: hero`, [id!, 'pro']) as [number, number];
+        const [large] = typeOf(`title: ${title}\n${fields}\nsize: large`, ['pro']) as [number];
+        expect(hero).toBeLessThanOrEqual(1.42 * heading);
+        expect(hero).toBeGreaterThanOrEqual(large);
+      }
+    }
+  });
+
   it.each([
     ['a row', ROW, 'pro', PLANS],
     ['a sequence', 'layout: sequence\nitems: Plan, Build, Test, Ship, Learn', 'build', ['plan', 'build', 'test', 'ship', 'learn']],

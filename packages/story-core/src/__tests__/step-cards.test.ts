@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { describeMotionIssue, motionIssues } from '../motion-lint';
 import { toDraft } from '../spec-draft';
 import { compileStoryboardSpec } from '../verbs/from-spec';
 import { checkSpecDraft } from '../verbs/generate-spec';
@@ -116,6 +117,16 @@ describe('a row of four or five with an icon each and no look', () => {
   it('stays as it is beside what takes part of it, and when its look is written', () => {
     expect(isBeside('email', row(4), next('layout: center\nitems: VPN\nothers: keep'))).toBe(false);
     expect(isBeside('email', row(4, 'look: icon-top\n'), next('layout: center\nlook: text\nitems: Done\nothers: keep'))).toBe(false);
+  });
+});
+
+describe('a picture that nobody speaks over, then another layout', () => {
+  it.each(['', ' — Two minutes'])('does not send cards through each other (with "%s")', (caption) => {
+    const row = `layout: row\nlook: icon-label\nitems: Sign up (user), Connect (link), Invite (users)`;
+    const spec = specOf(`${row}\nreveal: together\nsay: A.`, 'items: Connect\nothers: dim\nsay: B.', row, `layout: column\nitems: ${['Sign up', 'Connect', 'Invite'].map((label) => label + caption).join(', ')}\nreveal: together\nsay: C.`);
+    const result = compileStoryboardSpec(spec);
+    if (!result.ok) throw new Error(result.issues.join('\n'));
+    expect(motionIssues(result.project).map((issue) => describeMotionIssue(result.project, issue))).toEqual([]);
   });
 });
 

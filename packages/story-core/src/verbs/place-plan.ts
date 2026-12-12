@@ -57,7 +57,7 @@ export interface PicturePlan {
   outgoing: string[];
   /** What stays in a kept group and gets another place in it, when the picture sizes its groups itself (`room`, `shapes`). */
   shifted: string[];
-  /** What stays in a kept group but would pass over its neighbours on the way, and with `pace: 'steady'` an element that would pass through another: it fades where it is, and appears in its new place. With its parts. */
+  /** What stays in a kept group but would pass over its neighbours on the way, and with a `pace` an element that would pass through another: it fades where it is, and appears in its new place. With its parts. */
   crossing: string[];
   /** The elements with their shapes from this picture on. */
   elements: readonly Element[];
@@ -127,7 +127,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   // A card grows with the part it gets, and its others make room.
   const isCardFilled = Object.keys(inside).some((id) => requireElement(draft, id).content.kind === 'card');
   const shifted = step.picture.room === 'picture' || step.picture.shapes || isCardFilled ? shiftedParts(draft, target, { ...forms, ...stayingForms }) : [];
-  const crossing = [...crossingParts(draft, target, shifted, placed.boxes), ...(step.pace === 'steady' ? swappingElements(draft, placed.boxes) : [])];
+  const crossing = [...crossingParts(draft, target, shifted, placed.boxes), ...(step.pace !== undefined ? swappingElements(draft, placed.boxes) : [])];
   const hidden = new Set([...crossing, ...descendants(draft, crossing)]);
   const isNew = (id: string): boolean => forms[id]?.from === null;
   const shown = (id: string): string => forms[id]?.shown ?? id;
@@ -322,18 +322,20 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
     const area = lead !== undefined || scale > 1 || isGrownNow ? grownBand(camera, lead !== undefined || title.items.every((id) => isBareCard(draft, id))) : areas.title;
     return beside(area, (room) => placeTitle(title, room, grownSpecs(specs, (id) => (id === lead ? scale * (LEADS[0] ?? 1) : scale)), unit));
   };
-  // A hero is meant to be larger than everything else.
-  const canGrow = title !== undefined && title.scale === undefined && (body ? body.size !== undefined && body.size !== 'hero' : picture.titleSize === 'new') && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
+  const items = body ? bodySpecs(draft, body, forms, unit, picture) : {};
+  // A hero is meant to be larger than everything else, but a list of words stays near its title.
+  const isHero = body?.size === 'hero';
+  const isHeroList = isHero && body !== undefined && bodyIds(body).items.length > 1 && isTextAlone(body, items);
+  const canGrow = title !== undefined && title.scale === undefined && (body ? body.size !== undefined && (!isHero || isHeroList) : picture.titleSize === 'new') && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
   const fontOf = (boxes: Readonly<Record<string, ElementState>>, own: Readonly<Record<string, ItemSpec>>): number[] =>
     Object.entries(boxes).flatMap(([id, box]) => (own[id]?.font ? [(own[id].font * box.height) / own[id].size.height] : []));
   // The labels are no larger than the title can be, and the title then grows as far as they need.
-  const limit = body?.size === 'hero' ? Infinity : Math.min(Infinity, ...fontOf(layTitle(canGrow ? MAX_TITLE_GROWTH : 1), specs));
-  const items = body ? bodySpecs(draft, body, forms, unit, picture) : {};
+  const limit = isHero && !isHeroList ? Infinity : Math.min(Infinity, ...fontOf(layTitle(canGrow ? MAX_TITLE_GROWTH : 1), specs)) * (isHeroList ? HERO_LEAD : 1);
   const layBody = (own: PlaceBody): PlacedBody => beside(areas.body, (room) => placeBody(own, room, items, unit, limit));
   const placed = body ? layBody(body) : { boxes: {}, links: [] };
   const plainBoxes = body ? withoutBigger(body, placed, items, layBody) : {};
   // A title with nothing below it: an icon with a small label grows to the size of a title in words.
-  const wanted = body ? Math.max(0, ...fontOf(plainBoxes, items)) * TITLE_LEAD : TITLE_LABEL;
+  const wanted = body ? Math.max(0, ...fontOf(plainBoxes, items)) * (isHeroList ? 1 / HERO_LEAD : TITLE_LEAD) : TITLE_LABEL;
   const own = Math.min(Infinity, ...fontOf(layTitle(1), specs));
   const titleScale = canGrow ? Math.max(1, wanted / own) : 1;
   const titleBoxes = layTitle(titleScale, true);
@@ -375,6 +377,8 @@ function titleNow(draft: StoryDraft, id: string, unit: number): ElementState | u
 const MAX_TITLE_GROWTH = 3;
 /** A title reads a little larger than the largest label below it, where its band has room. */
 const TITLE_LEAD = 1.1;
+/** The words of a `hero` list are at most this much larger than their title. */
+const HERO_LEAD = 1.4;
 
 const grownSpecs = (specs: Readonly<Record<string, ItemSpec>>, byOf: (id: string) => number): Record<string, ItemSpec> =>
   Object.fromEntries(
