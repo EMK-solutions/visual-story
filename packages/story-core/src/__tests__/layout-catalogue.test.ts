@@ -4,8 +4,10 @@ import { exampleSnapshots, layoutCatalogueText } from '../layouts/catalogue-text
 import { isReleasedField, RELEASED_LAYOUTS, RELEASED_LOOKS, RELEASED_OTHERS } from '../layouts/released';
 import { compactSnapshot } from '../spec-draft';
 import { SPEC_LAYOUT_NAMES, SPEC_LOOKS, SPEC_OTHERS } from '../spec-fields';
-import { bodyItems, type SpecKeySnapshot } from '../storyboard-spec';
+import { bodyItems, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { compileStoryboardSpec } from '../verbs/from-spec';
 import { LAYOUT_RULES } from '../verbs/place-layouts';
+import { draftHints } from '../verbs/spec-hints';
 
 const named = (entries: readonly SpecLayoutEntry[]) => entries.map((entry) => [entry.name, entry] as const);
 const built = SPEC_LAYOUTS.filter((entry) => !entry.arrivesIn);
@@ -50,6 +52,12 @@ describe('layout registry', () => {
         expect(bodyItems(snapshot).length).toBeLessThanOrEqual(own.items.max ?? Infinity);
       }
     }
+  });
+
+  it.each(built.flatMap(({ examples }) => examples.map(({ brief, spec }) => [brief, spec] as const)))('compiles the example "%s", without a hint', (_brief, spec) => {
+    const parsed: StoryboardSpec = { title: 'Example', scenes: [{ title: 'Example', snapshots: exampleSnapshots(spec) }] };
+    expect(compileStoryboardSpec(parsed).issues).toEqual([]);
+    expect(draftHints(parsed)).toEqual([]);
   });
 
   it('gives no brief word to two layouts', () => {

@@ -8,11 +8,11 @@ import type { SpecFieldKey } from './types';
  * together with the guide.
  */
 
-export const RELEASED_LAYOUTS: readonly SpecLayout[] = ['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring'];
+export const RELEASED_LAYOUTS: readonly SpecLayout[] = ['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring', 'sequence'];
 
-export const RELEASED_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare', 'text', 'box', 'container'];
+export const RELEASED_LOOKS: readonly SpecLook[] = ['icon', 'icon-label', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare', 'text', 'box', 'container', 'stat'];
 
-export const RELEASED_OTHERS: readonly SpecOthers[] = ['leave', 'keep'];
+export const RELEASED_OTHERS: readonly SpecOthers[] = ['leave', 'keep', 'dim'];
 
 /** A field of a key snapshot, or `caption` or `status` of an item. */
 export type ReleasableField = SpecFieldKey | 'caption' | 'status';
@@ -25,10 +25,13 @@ export const RELEASED_FIELDS: readonly ReleasableField[] = [
   'items',
   'columns',
   'rows',
+  'headers',
   'gridColumns',
   'widths',
   'heights',
   'at',
+  'direction',
+  'numbers',
   'others',
   'look',
   'size',
@@ -36,6 +39,8 @@ export const RELEASED_FIELDS: readonly ReleasableField[] = [
   'reveal',
   'lines',
   'say',
+  'caption',
+  'status',
 ];
 
 export const isReleasedField = (field: ReleasableField): boolean => RELEASED_FIELDS.includes(field);

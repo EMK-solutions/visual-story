@@ -21,7 +21,6 @@ const CENTER: SpecLayoutEntry = {
   name: 'center',
   picture: 'One element alone in the middle, large.',
   briefWords: ['one big', 'alone', 'in the middle', 'headline', 'the one thing to remember'],
-  insteadUse: 'With other elements around it, use ring; with details next to it, use sidebar.',
   reads: ['items', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 1, max: 1 },
@@ -35,6 +34,14 @@ const CENTER: SpecLayoutEntry = {
 - look: text
 - say: Ask before you build.`,
     },
+    {
+      brief: 'One huge number, with what it counts below.',
+      spec: `### Key snapshot: trees
+- layout: center
+- items: 8,500 — trees planted
+- look: stat
+- say: We planted eight and a half thousand trees.`,
+    },
   ],
 };
 
@@ -42,7 +49,6 @@ const ROW: SpecLayoutEntry = {
   name: 'row',
   picture: 'Two to five elements side by side, each centred in its share of the width.',
   briefWords: ['side by side', 'in a row', 'left to right', 'next to each other'],
-  insteadUse: 'For more than five elements, use grid.',
   reads: ['items', 'widths', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 1 },
@@ -51,23 +57,32 @@ const ROW: SpecLayoutEntry = {
   largeFor: [3, 5],
   examples: [
     {
-      brief: 'Three pillars with icons. Zoom into Growth, then back to all, Growth larger than the rest.',
-      spec: `### Key snapshot: pillars
+      brief: 'Three speakers side by side, the topic in small text under each name.',
+      spec: `### Key snapshot: speakers
 - layout: row
-- items: Hiring (users), Growth (sprout), Pay (wallet)
-- look: icon-top · reveal: together
-- say: Three pillars.
-### Key snapshot: growth
-- via: zoom into Growth
-- layout: center
-- items: Growth (sprout)
-- say: This one is growth.
-### Key snapshot: growth first
-- via: back
+- items: Nora (user) — Opening talk, Sam (user) — Live demo, Priya (user) — Your questions
+- look: icon-top
+- say:
+  - Nora opens.
+  - Sam shows the product.
+  - And Priya answers you.`,
+    },
+    {
+      brief: 'Three survey numbers. Then the reply rate stands out and the others fade.',
+      spec: `### Key snapshot: survey
 - layout: row
-- items: Hiring (users), Growth (sprout), Pay (wallet)
-- look: icon-top · bigger: Growth
-- say: Remember growth.`,
+- items: 640 — Replies, 82% — Reply rate, 4.6 — Average score
+- look: stat
+- say:
+  - We got 640 replies.
+  - That is 82 percent.
+  - You gave us a 4.6.
+### Key snapshot: reply rate
+- layout: row
+- items: 82%
+- others: dim
+- bigger: 82%
+- say: Our best reply rate ever.`,
     },
   ],
 };
@@ -84,16 +99,17 @@ const COLUMN: SpecLayoutEntry = {
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
     {
-      brief: 'A heading that stays, four points under it.',
-      spec: `### Key snapshot: rules
+      brief: 'A heading, and under it a list on the left that shows how far each task is. The internet is a risk.',
+      spec: `### Key snapshot: office move
 - layout: column
-- title: How we triage
-- items: Outages first (siren), Paying customers (credit-card), Bugs before questions (bug), Ideas last (lightbulb)
+- title: Office move
+- items: Lease (file-text, done), Furniture (armchair, in-progress), Internet (wifi, warning, blocked), Parking (car, todo)
+- widths: 40%, 60%
 - say:
-  - Outages come first.
-  - Then paying customers.
-  - Bugs go before questions.
-  - And ideas come last.`,
+  - The lease is signed.
+  - The furniture is on its way.
+  - The internet line is blocked.
+  - And parking comes last.`,
     },
   ],
 };
@@ -111,26 +127,14 @@ const COLUMNS: SpecLayoutEntry = {
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
     {
-      brief: 'A third for the old setup, the rest for the new.',
-      spec: `### Key snapshot: old and new
-- layout: columns
-- columns: Spreadsheets (table), Email (mail) | Shared board (kanban), Live reports (chart-line), Alerts (bell)
-- widths: 33%, 67%
-- say:
-  - We worked in spreadsheets.
-  - And by email.
-  - Now there is one shared board.
-  - With live reports.
-  - And alerts.`,
-    },
-    {
       brief: 'Three columns, Now, Next and Later, each with its items.',
       spec: `### Key snapshot: plan
 - layout: columns
-- columns: Now [Food drive, Weekend cleanup] | Next [Coat collection] | Later [Summer fair]
-- look: container
+- columns: Food drive, Weekend cleanup | Coat collection | Summer fair
+- headers: Now, Next, Later
 - say:
-  - Two things run now.
+  - The food drive runs now.
+  - So does the weekend cleanup.
   - Next is the coat collection.
   - And the fair comes later.`,
     },
@@ -149,31 +153,30 @@ const GRID: SpecLayoutEntry = {
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
     {
-      brief: 'A thin strip with our name across the top, three tiles below that fill the rest.',
+      brief: 'A thin strip with our name across the top, two tiles below that fill the rest.',
       spec: `### Key snapshot: release
 - layout: grid
-- rows: Acme (hexagon) | Search (search), Dark mode (moon), Sharing (share-2)
+- rows: Acme (hexagon) | Search (search), Dark mode (moon)
 - heights: 20%, 80%
 - say:
   - This is Acme.
   - Search is faster.
-  - There is a dark mode.
-  - And you can share.`,
+  - And there is a dark mode.`,
     },
     {
-      brief: 'Four tiles, with the alerts in the top-right corner.',
-      spec: `### Key snapshot: dashboard
+      brief: 'Four quadrants: Strengths top-left, Weaknesses top-right, Opportunities below, then Threats. One short line in each.',
+      spec: `### Key snapshot: quadrants
 - layout: grid
-- items: Alerts (bell), Reports (file-text), Team (users), Goals (target)
-- at: Alerts top-right
+- items: Strengths [Loyal donors], Weaknesses [Small staff], Opportunities [New city grants], Threats [Rising costs]
+- at: Strengths top-left, Weaknesses top-right, Opportunities bottom-left, Threats bottom-right
 - say:
-  - Alerts come first.
-  - Then the reports.
-  - The team.
-  - And the goals.`,
+  - Our strength is loyal donors.
+  - Our weakness is a small staff.
+  - New city grants are an opportunity.
+  - And rising costs are a threat.`,
     },
     {
-      brief: 'The goal shrinks into the top-left corner and stays there while we move on to the three sources.',
+      brief: 'The goal shrinks into the top-left corner and stays there while we move on to the two sources.',
       spec: `### Key snapshot: goal
 - layout: grid
 - items: Plant 10,000 trees
@@ -183,11 +186,10 @@ const GRID: SpecLayoutEntry = {
 ### Key snapshot: sources
 - via: move on
 - layout: row
-- items: Schools (graduation-cap), Companies (building-2), Donors (heart)
+- items: Schools (graduation-cap), Companies (building-2)
 - say:
   - Schools help.
-  - So do local companies.
-  - And our donors.`,
+  - So do local companies.`,
     },
   ],
 };
@@ -209,7 +211,7 @@ const SIDEBAR: SpecLayoutEntry = {
       spec: `### Key snapshot: inbox
 - layout: sidebar
 - main: Inbox (inbox)
-- items: Sort (filter), Answer (reply), Archive (archive)
+- items: Sort (funnel), Answer (reply), Archive (archive)
 - widths: 20%, 80%
 - say:
   - Sort what comes in.
@@ -223,7 +225,7 @@ const RING: SpecLayoutEntry = {
   name: 'ring',
   picture: 'One element in the middle, the others on a circle around it, each joined to it by a line.',
   briefWords: ['around', 'hub', 'at the centre', 'ecosystem', 'connected to'],
-  insteadUse: 'For one element next to its details, use sidebar. For a boss and a team, or any top and below, use row with the top as its title.',
+  insteadUse: 'For one element next to its details, use sidebar. For a boss above a team, use row with the boss as its title.',
   reads: ['main', 'mainLook', 'items', 'lines', ...SHARED_FIELDS],
   needsMain: true,
   mainWord: 'the element in the centre',
@@ -232,17 +234,15 @@ const RING: SpecLayoutEntry = {
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true, mainLook: 'icon-top-circle' },
   examples: [
     {
-      brief: 'The platform in the middle, five integrations around it.',
+      brief: 'The platform in the middle, three integrations around it.',
       spec: `### Key snapshot: integrations
 - layout: ring
 - main: Platform (layers)
-- items: Email (mail), Calendar (calendar), Chat (message-circle), Files (folder), Billing (credit-card)
+- items: Email (mail), Calendar (calendar), Chat (message-circle)
 - say:
   - It talks to your email.
   - Your calendar.
-  - Your chat.
-  - Your files.
-  - And your billing.`,
+  - And your chat.`,
     },
   ],
 };

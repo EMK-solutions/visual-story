@@ -207,7 +207,7 @@ describe('issues', () => {
     ['a dash without a caption', '- items: Sales (tag) —, Plan', /^line 5: items "Sales" has no caption after the "—"; write Label \(icon\) — caption$/],
     ['an icon after the caption', '- items: Sales — 5 a day (tag)', /^line 5: items the caption 5 a day \(tag\) of "Sales" holds a bracket; write the icon before the "—", or the caption in quotes$/],
     ['words after a quoted caption', '- items: Sales — "5, or 6" a day', /^line 5: items "a day" after the caption "5, or 6" can't be read; write Label \(icon\) — "caption"$/],
-    ['an unknown layout', '- layout: circle', /^line 5: layout "circle" is not one of center, row, column, columns, grid, sidebar, ring$/],
+    ['an unknown layout', '- layout: circle', /^line 5: layout "circle" is not one of center, row, column, columns, grid, sidebar, ring, sequence$/],
     ['too many grid columns', '- grid: 7 columns', /^line 5: grid "7 columns" is not like "3 columns"; a grid has 2 to 4 columns$/],
     ['sub-items of sub-items', '- items: A [B [C]]', /^line 5: items "B" is already a sub-item; sub-items go one level deep$/],
     ['sub-items in the title', '- title: Plan [Build]', /^line 5: title "Plan" can't hold \[sub-items\] here; only body items can$/],
@@ -244,6 +244,7 @@ describe('caption and status', () => {
   it('reads the status in any place, and "in progress" in two words', () => {
     expect(parseSpecItem('Databases (blocked, database, warning)')).toEqual(parseSpecItem('Databases (database, warning, blocked)'));
     expect(parseSpecItem('Tests (bug, in progress)')).toEqual({ item: { ...item('Tests', 'bug'), status: 'in-progress' } });
+    for (const [word, status] of [['Done', 'done'], ['In progress', 'in-progress'], ['To do', 'todo'], ['Blocked', 'blocked']]) expect(parseSpecItem(`Tests (bug, ${word})`)).toEqual({ item: { ...item('Tests', 'bug'), status } });
   });
 
   it('leaves hyphens and a dash without spaces in the label', () => {

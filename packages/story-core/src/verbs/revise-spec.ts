@@ -137,7 +137,7 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'A key snapshot with via back and nothing listed shows its overview again: a note about the picture there ("make the hub bigger here") lists the whole overview in it, with the change. The overview itself stays as it is.',
     'Change only the fields a note names: the guide says which field a note is about. A note about how things look (size, icons, labels) never changes the layout.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved: the line goes with its item. An item moved to another column, row or box takes its subItems and its line along.',
-    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
+    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
     'When the field a note needs is in an approved key snapshot, list the note in notApplied and say which one is approved. Never add the element to another key snapshot to get a similar effect.',
     'Each note is either carried out or in notApplied, never both. When you carried out only a part of it, set partly to true and name the part that is missing; otherwise partly is false. Use [] when every note was carried out.',
     '',

@@ -340,7 +340,7 @@ What it changes of the steps above:
 - **Dim**: opacity 0.4; with a fill 0.55 (`dimOpacity`).
 - **Highlight**: `bigger` of the picture it repeats stays, one written in an earlier highlight does not, and its own wins. A caption names its element when nothing on screen has that label; two with one caption are refused.
 
-### [ ] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
+### [x] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: `docs/product-modules/story/storyboard-spec-guide.md`, `layouts/catalogue.ts`, `catalogue-text.ts`, `layouts/released.ts` (the KL4 words), `index.ts`, `revise-spec.ts`, `guide.test.ts`, `vocabulary.md`, `packages/story-core/AGENTS.md`, `AGENTS.md` (feature map), `story/README.md`, `apps/story/scripts/` (one demo spec with every KL4 feature).
 - **The catalogue stays in the guide text.** The model must see all layouts to choose one; a second call would cost more than the 1,700 tokens.

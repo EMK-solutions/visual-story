@@ -2,8 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { RELEASED_LAYOUTS, RELEASED_LOOKS, VIA_KEYS, checkSpecDraft, specDraftJsonSchema } from '@visual-flow/story-core';
 import { loadSpecGuide } from '../guide';
+import { isKnownIcon } from '../icons';
 
-const MAX_CHARACTERS = 23_000;
+const MAX_CHARACTERS = 24_500;
 /** The guide read as one prompt; every chapter must earn its place. */
 const guide = await loadSpecGuide();
 
@@ -36,10 +37,16 @@ describe('the storyboard spec guide', () => {
     expect(guide).not.toMatch(/title-layout|main-look|`grid:/);
   });
 
-  it('shows full examples that the checker accepts', () => {
+  it('shows a full example that the checker accepts', () => {
     const examples = [...guide.matchAll(/```json\r?\n([\s\S]*?)```/g)].map((match) => match[1] ?? '');
-    expect(examples).toHaveLength(2);
+    expect(examples).toHaveLength(1);
     for (const example of examples) expect(checkSpecDraft(example).issues).toEqual([]);
+  });
+
+  it('shows only icons the player can draw', () => {
+    const used = [...guide.matchAll(/"icon": ?"([^"]+)"/g)].map((match) => `lucide:${match[1]}`);
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter((icon) => !isKnownIcon(icon))).toEqual([]);
   });
 
   it('does not send the note for people', async () => {

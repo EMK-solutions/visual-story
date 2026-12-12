@@ -57,7 +57,7 @@ describe('checkSpecDraft', () => {
   it('refuses a label or say line with a line break', () => {
     const issues = check(draft(['One.\nAnd more.', 'Two.'], { columns: [[item('24%\nRevenue', 'trending-up')], [item('Search', 'search')]] })).issues;
     expect(issues).toEqual([
-      '1.2: "24% Revenue" has a line break; write it as one line (an element has no second line of text)',
+      '1.2: "24% Revenue" has a line break; write it as one line, with a second line of text as its caption',
       '1.2: say line 1 has a line break; write it as one line',
     ]);
   });

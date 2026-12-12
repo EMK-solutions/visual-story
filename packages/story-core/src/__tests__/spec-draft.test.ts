@@ -136,7 +136,7 @@ describe('JSON Schema', () => {
   it('asks for the camera, then the layout, then the rest', () => {
     expect(Object.keys(snapshot.properties!)).toEqual(Object.keys(toDraft(specOf(EVERY)).scenes[0]!.snapshots[0]!).filter((key) => !LATER_FIELDS.includes(key)));
     expect(Object.keys(snapshot.properties!).slice(0, 4)).toEqual(['name', 'via', 'zoomInto', 'layout']);
-    expect(snapshot.properties!.layout!.enum).toEqual(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring']);
+    expect(snapshot.properties!.layout!.enum).toEqual(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring', 'sequence']);
     expect(JSON.stringify(snapshot.properties!.via)).toContain('["in-place","zoom-into","move-on","back"]');
   });
 
@@ -163,7 +163,8 @@ describe('normaliseDraft', () => {
   it('trims, and completes an icon name', () => {
     const snapshot = normalised({ name: ' one ', title: [{ label: ' Plan ' }], items: [{ label: ' a ', icon: ' Zap ', subItems: [{ label: ' b ', icon: 'lucide:bug' }] }], at: [{ label: ' a ', cell: 'top' }], say: [' Go. ', ' '] });
     expect(snapshot).toMatchObject({ name: 'one', title: [{ label: 'Plan' }], at: [{ label: 'a', cell: 'top' }], say: ['Go.'] });
-    expect(snapshot.items).toEqual([{ label: 'a', icon: 'lucide:zap', tone: null, subItems: [{ label: 'b', icon: 'lucide:bug', tone: null }] }]);
+    const none = { tone: null, status: null, caption: null };
+    expect(snapshot.items).toEqual([{ label: 'a', icon: 'lucide:zap', ...none, subItems: [{ label: 'b', icon: 'lucide:bug', ...none }] }]);
   });
 
   it('drops empty columns and rows', () => {

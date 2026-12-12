@@ -6,40 +6,40 @@ const SIDES = 2;
 
 export const SEQUENCE: SpecLayoutEntry = {
   name: 'sequence',
-  picture: 'Steps one after another, side by side or one under another, with an arrow from each to the next.',
-  briefWords: ['steps', 'process', 'then', 'arrows', 'pipeline', 'numbered'],
-  reads: ['items', 'widths', 'heights', 'direction', 'numbers', 'lines', ...SHARED_FIELDS],
+  picture: 'Steps side by side or one under another, with an arrow from each to the next.',
+  insteadUse: 'Up to about five steps across, six down. For a list in no order, use column.',
+  briefWords: ['steps', 'process', 'flow', 'arrows', 'pipeline', 'numbered'],
+  reads: ['items', 'widths', 'direction', 'numbers', 'lines', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: MIN_STEPS },
   isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true },
   tracks: ({ direction, items }) => (direction === 'down' ? { columns: { word: 'share', names: ['the list', 'the empty side'], count: SIDES } } : { columns: { word: 'step', names: items.map(({ label }) => label), count: items.length } }),
-  check: ({ snapshot }) => [
-    ...(snapshot.heights && snapshot.direction !== 'down' ? ['"heights" does nothing in a sequence across; use direction: down, or leave it out'] : []),
-    ...(snapshot.heights && snapshot.direction === 'down' ? ['"heights" does nothing in a sequence down; the steps are as high as they are, so leave it out'] : []),
-  ],
   examples: [
     {
-      brief: 'Four steps with arrows, and a column of five steps on the left.',
-      spec: `### Key snapshot: parcel
+      brief: 'Three steps from left to right with arrows between them.',
+      spec: `### Key snapshot: article
 - layout: sequence
-- items: Order placed (shopping-cart), Packed (package), On the truck (truck), At your door (house)
+- items: Write (pen), Review (search), Publish (send)
 - look: icon-top
 - say:
-  - It starts with your order.
-  - We pack it at the warehouse.
-  - Then it goes on the truck.
-  - And it arrives at your door.
-### Key snapshot: enrolling
+  - You write it.
+  - Someone reviews it.
+  - And it goes live.`,
+    },
+    {
+      brief: 'Five numbered steps from top to bottom, on the left.',
+      spec: `### Key snapshot: coffee
 - layout: sequence
-- direction: down · widths: 40%, 60%
-- items: Create an account, Pick your course, Upload your documents, Pay the fee, Confirm by email
+- direction: down · numbers: yes
+- items: Boil the water, Grind the beans, Rinse the filter, Pour slowly, Wait a minute
+- widths: 40%, 60%
 - say:
-  - First you create an account.
-  - Then pick your course.
-  - Upload your documents.
-  - Pay the fee.
-  - And confirm by email.`,
+  - Boil the water.
+  - Grind the beans.
+  - Rinse the filter.
+  - Pour slowly.
+  - And wait a minute.`,
     },
   ],
 };

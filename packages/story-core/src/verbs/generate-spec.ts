@@ -126,6 +126,6 @@ function captionIssues(where: string, caption: string): string[] {
 
 function nameIssues(where: string, value: string): string[] {
   const shown = value.replace(/\s+/g, ' ');
-  if (LINE_BREAK.test(value)) return [`${where}: "${shown}" has a line break; write it as one line (an element has no second line of text)`];
+  if (LINE_BREAK.test(value)) return [`${where}: "${shown}" has a line break; write it as one line, with a second line of text as its caption`];
   return value.includes('"') ? [`${where}: ${shown} has a double quote; leave it out`] : [];
 }

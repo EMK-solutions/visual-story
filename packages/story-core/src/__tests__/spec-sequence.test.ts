@@ -148,8 +148,8 @@ describe('the layout entry', () => {
     expect(issuesOf('layout: sequence\nitems: Only\nsay: Only.')).toEqual([expect.stringContaining('sequence needs items')]);
     expect(issuesOf(sequence(3, 'widths: 50%, 50%'))).toEqual([expect.stringContaining('widths has 2 values for 3 steps')]);
     expect(issuesOf(sequence(3, 'direction: down\nwidths: 30%, 30%, 40%'))).toEqual([expect.stringContaining('widths has 3 values for 2 shares')]);
-    expect(issuesOf(sequence(3, 'heights: 50%, 50%'))).toEqual([expect.stringContaining('"heights" does nothing in a sequence across')]);
-    expect(issuesOf(sequence(3, 'direction: down\nheights: 50%, 50%'))).toEqual([expect.stringContaining('"heights" does nothing in a sequence down')]);
+    expect(issuesOf(sequence(3, 'heights: 50%, 50%'))).toEqual([expect.stringContaining('"heights" does nothing in layout sequence')]);
+    expect(issuesOf(sequence(3, 'direction: down\nheights: 50%, 50%'))).toEqual([expect.stringContaining('"heights" does nothing in layout sequence')]);
   });
 
   it('holds an approved sequence in a revision', () => {

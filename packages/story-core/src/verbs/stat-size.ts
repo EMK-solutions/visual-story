@@ -23,7 +23,7 @@ export const STAT_NUMBER_FONT = 150;
 export const STAT_CAPTION_FONT = 56;
 export const STAT_HEIGHT = { plain: 268, captioned: 350, wrapped: 414 } as const;
 /** Room beside the words, on each side. */
-const SIDE = 56;
+export const STAT_SIDE = 56;
 /** Bold figures run wider than the letter table says. */
 const NUMBER_SLACK = 1.1;
 const CAPTION_SLACK = 1.05;
@@ -46,7 +46,7 @@ const captionEms = (line: string): number => lineEms(line) * STAT_CAPTION_FONT *
 export function measureStat(content: StatContent): StatMeasure {
   const number = lineEms(statText(content)) * STAT_NUMBER_FONT * NUMBER_SLACK;
   const caption = Math.max(...(content.labelLines ? splitLines(content.label, captionEms) : [content.label]).map(captionEms));
-  const width = Math.max(content.width ?? 0, Math.ceil(Math.max(number, caption) + 2 * SIDE));
+  const width = Math.max(content.width ?? 0, Math.ceil(Math.max(number, caption) + 2 * STAT_SIDE));
   const min = content.label ? LEAST_CAPTION / STAT_CAPTION_FONT : LEAST_NUMBER / STAT_NUMBER_FONT;
   return { size: { width, height: statHeight(content) }, min, most: STAT_MOST };
 }

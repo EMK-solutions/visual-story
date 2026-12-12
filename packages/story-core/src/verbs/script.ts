@@ -320,7 +320,7 @@ const percents = z.array(z.number().positive().max(100)).min(1);
 const itemScale = z.number().min(0.3).max(3);
 const gridCell = z.enum(['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right']);
 
-/** Strict, so a misspelled field is an issue instead of a picture that ignores it. `assertBody` checks which fields a layout reads, `place-later.ts` which are not built yet. */
+/** Strict, so a misspelled field is an issue instead of a picture that ignores it. `assertBody` checks which fields a layout reads. */
 const placeBody = z.strictObject({
   layout: z.enum(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring', 'sequence', 'timeline', 'tree', 'compare', 'sides', 'cycle']),
   items: ids.optional(),

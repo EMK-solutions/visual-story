@@ -138,11 +138,14 @@ function parseLabelPart(value: string): ItemResult {
   return { item: { label, ...marksOf(match?.[2] ?? '') } };
 }
 
-/** `icon, tone, status` in any order; `in progress` is `in-progress`. What is neither a tone nor a status is the icon, and a bare icon name gets the `lucide:` prefix. */
+/** A status without its case, spaces and hyphens. */
+const plainStatus = (name: string): string => name.toLowerCase().replace(/[\s-]+/g, '');
+
+/** `icon, tone, status` in any order; A status may be written as the chip shows it (`In progress`, `To do`). What is neither a tone nor a status is the icon, and a bare icon name gets the `lucide:` prefix. */
 function marksOf(value: string): Pick<SpecItem, 'icon' | 'tone' | 'status'> {
   const names = value.split(',').map((part) => part.trim().replace(/^icon\s*:\s*/i, '')).filter((part) => part !== '');
   const toneOf = (name: string): ToneRole | undefined => TONE_ROLES.find((role) => role === name);
-  const statusOf = (name: string): SpecStatus | undefined => SPEC_STATUSES.find((status) => status === name.replace(/\s+/g, '-'));
+  const statusOf = (name: string): SpecStatus | undefined => SPEC_STATUSES.find((status) => plainStatus(status) === plainStatus(name));
   const tone = names.flatMap((name) => toneOf(name) ?? []).at(-1);
   const status = names.flatMap((name) => statusOf(name) ?? []).at(-1);
   const icon = names.find((name) => !toneOf(name) && !statusOf(name));

@@ -15,37 +15,40 @@ You choose the pictures, the words and the layout. Code computes every position,
 
 ## Output
 
-Return **one JSON object** and nothing else: no prose, no Markdown fences. Write every field. `null` or `[]` means none. (The examples in this guide leave those fields out to save space.)
+Return **one JSON object** and nothing else: no prose, no Markdown fences. Write every field. `null` or `[]` means none. (The examples here leave those out.)
 
 ```jsonc
 {
   "title": "Short title",
-  "style": "informal",                // tone of voice from the brief, or null
-  "lengthSeconds": 45,                // from the brief, or null
-  "scenes": [{                        // 1 to 3
+  "style": "informal",          // tone of voice from the brief, or null
+  "lengthSeconds": 45,          // from the brief, or null
+  "scenes": [{                  // 1 to 3
     "title": "Scene title",
-    "snapshots": [{                   // 1 to 8 per scene
-      "name": "capabilities",         // 1 to 3 words, for the reviewer
-      "via": null,                    // how the camera gets here, see The camera. null: it stays
-      "zoomInto": null,               // for via "zoom-into": the label of the element on screen
-      "layout": "columns",            // a name from the layout table
-      "title": [{ "label": "AI Media Library", "icon": "layers", "tone": null }],   // 0 to 4 elements in a band on top
-      "titleLayout": null,            // "row", "columns" or "grid", for a title of 2 or more
-      "main": null,                   // what ring and sidebar are about
-      "mainLook": null,               // a look for main alone
-      "items": [],                    // up to 9 elements; each may have "subItems", the elements in its box
-      "columns": null,                // for columns, instead of items: one list of elements per column, up to 4
-      "rows": null,                   // for grid, instead of items: one list per row
-      "gridColumns": null,            // 2 to 4, for grid with items
-      "widths": null,                 // percentages, one per column, 100 together: [20, 80]
-      "heights": null,                // the same, one per row
-      "at": null,                     // for grid: [{ "label": "Alerts", "cell": "top-right" }]
-      "others": null,                 // "keep": elements on screen that are not listed stay where they are
-      "look": null,                   // how the items look, see Looks
-      "size": null,                   // "small", "normal", "large" or "hero", for all items
-      "bigger": null,                 // the label of one item, main or title drawn 1.5 times as large as the others
-      "reveal": null,                 // "one-by-one", "together", or "typing" (one text alone in a center)
-      "lines": null,                  // true or false: lines from main to the items, in ring and sidebar
+    "snapshots": [{             // 1 to 8 per scene
+      "name": "capabilities",   // 1 to 3 words, for the reviewer
+      "via": null,              // how the camera gets here, see The camera. null: it stays
+      "zoomInto": null,         // for via "zoom-into": the label of the element on screen
+      "layout": "columns",      // a name from the layout table
+      "title": [{ "label": "AI Media Library", "icon": "layers", "tone": null, "status": null, "caption": null }], // 0 to 4 elements in a band on top
+      "titleLayout": null,      // "row", "columns" or "grid", for a title of 2 or more
+      "main": null,             // what ring and sidebar are about
+      "mainLook": null,         // a look for main alone
+      "items": [],              // up to 9 elements; each may have "subItems", the elements in its box
+      "columns": null,          // for columns, instead of items: one list of elements per column, up to 4
+      "rows": null,             // for grid, instead of items: one list per row
+      "headers": null,          // one heading per column, or per row of a grid: labels only
+      "gridColumns": null,      // 2 to 4, for grid with items
+      "widths": null,           // percentages, 100 together, see Sizes and places
+      "heights": null,          // the same, for rows
+      "at": null,               // for grid: [{ "label": "Alerts", "cell": "top-right" }]
+      "direction": null,        // for sequence: "across" or "down"
+      "numbers": null,          // true: a badge with its number on each item, in column and sequence
+      "others": null,           // what is on screen and not listed: "keep" leaves it there, "dim" fades it
+      "look": null,             // how the items look, see Looks
+      "size": null,             // "small", "normal", "large" or "hero", for all items
+      "bigger": null,           // the label of one item, main or title drawn 1.5 times as large as the others
+      "reveal": null,           // "one-by-one", "together", or "typing" (one text alone in a center)
+      "lines": null,            // true or false: the lines of ring and sidebar, the arrows of sequence
       "say": ["One spoken sentence."] // see Say lines
     }]
   }]
@@ -63,14 +66,15 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Write
 
 Ask in this order:
 
-1. One thing alone? `center`.
+1. One thing alone, or one big number? `center`.
 2. One thing with others around it? `ring`. One thing at the side, its details next to it? `sidebar`.
-3. Columns, sides or bands named? `columns`.
-4. Rows, tiles, corners or positions named? `grid`, with `rows` or `at`.
-5. A list under a heading? `column`, up to 6 items.
-6. Things of one kind side by side? `row`, up to 5 items. More: `grid`.
+3. Steps, one leading to the next? `sequence`, with arrows. `direction` "down" goes from top to bottom.
+4. Two to four columns, or a left and a right group? `columns`.
+5. Rows, tiles, corners or positions named? `grid`, with `rows` or `at`.
+6. A list, also one on the left? `column`, up to 6 items; for a ranking with `numbers`.
+7. Things of one kind side by side, also numbers? `row`, up to 5 items. More: `grid`.
 
-**A box per group only for headed lists.** When each column or tile has its own heading with things listed under it, the heading is an item and the things are its `subItems`; leave `look` out. Columns without headings hold plain items, with no box.
+**Groups with a heading each.** Over columns, or beside the rows of a grid: `headers`, and the things are plain items with a line each. In tiles, corners or boxes, or when one line presents a whole group: the heading is an item and the things are its `subItems`; leave `look` out.
 
 {{LAYOUTS}}
 
@@ -89,16 +93,16 @@ Ask in this order:
 ## Title
 
 - A `title` stays on top as long as each key snapshot lists it again. Leave it out to drop it.
-- It is a heading text, or an element already on screen that moves up. Give it an icon only when the brief does. One that moves up keeps its icon; `look: text` shows the words only.
-- It never gets a say line.
+- It is a heading text, or an element on screen that moves up and keeps its icon; `look` "text" shows the words only. Give a new one an icon only when the brief does.
 
 ## Looks
 
 - `icon-label`: a card, the icon left of the label. The default for an element with an icon.
 - `icon-top`: a big icon, its label below, no card. `icon-top-circle`, `icon-top-outline`: the same in a coloured circle or ring.
-- `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone. Both only when the brief wants icons without words, or the labels were on screen before: else nobody knows what they mean. "Big icons" is `icon-top`.
+- `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone. Both only when the brief wants icons without words, or the labels were on screen before. "Big icons" is `icon-top`.
 - `text`: words only. The default for a label without an icon in `center` and `title`.
 - `box`: the label in an empty box. `container`: a box that holds `subItems`. With an icon, a box shows it next to its label.
+- `stat`: a large number that counts up while its line is spoken. The `label` is the number as written (`1.2M`, `$40`, `14 min`), the `caption` says what it counts. For figures, when the brief gives them; then all items are numbers.
 
 An element keeps its look while it stays on screen. It may become `icon`, or go back to its label.
 
@@ -106,9 +110,10 @@ An element keeps its look while it stays on screen. It may become `icon`, or go 
 
 | The brief says | Field |
 |---|---|
-| "a narrow strip", "a fifth of the width", "two thirds" | `widths`: `[20, 80]`, `[33, 67]` |
+| "a narrow strip", "a fifth of the width", "two thirds" | `widths`, one per column, or per item of a `row`: `[20, 80]`, `[33, 67]` |
+| "the list on the left", "a number in the left half", the rest empty | `widths` in a `column`, or a `sequence` that goes down: `[40, 60]`, `[50, 50]`. The second is the empty side |
 | "Growth bigger than the others" | `bigger`: `"Growth"`. One element only |
-| "a strip across the top", "taking up most of the height" | `heights`, with `rows`: the strip is the first row, not the `title` |
+| "a strip across the top", "taking up most of the height" | `heights`, one per row of `rows`: the strip is the first row, not the `title` |
 | "the boss on top, the team below" | the boss as `title` with a `row`, or the first of two `rows`; never a `ring` |
 | "top-left", "in the corner", "in the very centre" | `at`. The cells: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` |
 | "big", "small", about all of it | `size`. It changes the items, not the title |
@@ -120,6 +125,7 @@ When the brief says nothing, use `null`: code fills the space, and a long label 
 - To keep an element, list it again with the same label, word for word. It moves to its new place and gets no say line.
 - A box lists all its `subItems` again: one it no longer lists leaves. Listed without any `subItems`, it keeps what it holds.
 - For a logo that stays in a corner: one key snapshot puts it there (`grid`, `at`, `size` "small"), and each later one has `"others": "keep"`. With a `via` it stays too; `"others": "leave"` drops it there. Never list it again: it would become one of the items and grow.
+- **To make one thing stand out** in the picture on screen: a new key snapshot with `"others": "dim"` that lists only what its one line is about. The picture stays and the rest fades. Add `bigger` to make it larger too; no other field does anything. Several in turn: one key snapshot each. All bright again: list the whole picture. With something new listed, the old picture stays faded beside it.
 
 ## Say lines
 
@@ -127,21 +133,26 @@ When the brief says nothing, use `null`: code fills the space, and a long label 
 - When the brief wants what a box holds one by one too: a line for the box, then one per sub-item.
 - **One line in all** with `"reveal": "together"`, and when nothing is new.
 - **One extra line may come first only with `zoom-into`, `move-on` or `back`**: it is spoken during the move. Three new items take 3 lines, or 4 with that one.
-- Title, `main` and elements already on screen get no line. An extra line in a `ring` or `sidebar` is about `main` and comes first, not last.
+- Title, `headers`, `main` and elements already on screen get no line. An extra line in a `ring` or `sidebar` is about `main` and comes first, not last.
+- New on an element already on screen: a caption or status gets a line, one each or one for all. After a zoom into a box, a sub-item listed in another look is new too.
 - Write short spoken sentences in the brief's style, about the subject, never about the screen: no "the logo moves to the corner".
 
 ## Labels, icons and tones
 
 - A label is 1 to 3 words on one line, without double quotes. A card holds 25 letters (`icon-top`: 23); use `look` "text" for a longer phrase. Write numbers as digits: `10,000 trees`.
+- `caption`: a smaller second line under the label, at most 40 letters: a role, a price, a date, what a number counts.
+- `status`: how far it is: `done`, `in-progress`, `todo` or `blocked`. A chip says so.
+- A caption or status is for `icon-label`, `icon-top` and `text`, not for a box or a title (`stat` takes a caption). A later key snapshot may add one; it never changes.
+- `numbers`: never type "1." in a label. Not for a box. Keep the order while they are on screen.
 - An element has one icon and one tone for the whole story. Icons are Lucide names. Prefer these:
 
   {{ICONS}}
 
-- `tone` is `null` for almost everything. `accent` marks the one thing that matters most, `warning` a risk, `negative` a problem, `positive` growth or done.
+- `tone` is `null` for almost everything. `accent` marks the one thing that matters most, `warning` a risk (with a status, a flag on the chip), `negative` a problem, `positive` growth or done.
 
 ## What a spec cannot do yet
 
-Arrows between items, numbered steps, a big number with a caption, a second line of text (a role, a price), a status badge, dimming, timelines, org charts, free positions, speed. Keep the content and use the closest layout. Never fake it in a label: no "1 Plan", no "Anna CEO", no "API (blocked)".
+A timeline, an org chart, a circle of steps, arrows from one thing to several, bullets under an item of a list, free positions, speed. Keep the content and use the closest layout. Never fake it in a label.
 
 ## Revising from notes
 
@@ -150,32 +161,32 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 | The note says | Change |
 |---|---|
 | "zoom in", "go back", "give it a new space" | `via`, `zoomInto` |
-| "drop the title", "add a heading" | `title` |
+| "drop the title", "add a heading" / "over each column" | `title` / `headers` |
 | "in three columns", "as a list" | `layout`, and move the elements to its field |
-| "make the left side narrower" | `widths` |
+| "arrows between them" / "from top to bottom" / "number the steps" | `layout` "sequence" / `direction` "down" / `numbers` |
+| "make the left side narrower", "move the list to the left" | `widths` |
 | "put Alerts top-left" / "move Alerts to the top row" | `at` / `rows` |
-| "keep the logo" | `others` |
-| "make X bigger" / "everything bigger", "smaller" | `bigger`: `"X"` / `size` |
-| "icons only", "label under the icon" | `look` |
+| "keep the logo" | `others` "keep" |
+| "make X bigger" / "everything bigger", "bigger numbers" | `bigger`: `"X"` / `size` |
+| "highlight X", "fade the others" | a new key snapshot after it, with `others` "dim" |
+| "add her role", "put the price under it" / "mark X as blocked" | `caption` / `status` |
+| "icons only", "label under the icon", "as big numbers" | `look` |
 | "all at once" | `reveal` "together", and one say line |
 
 - A note about one element never changes the `size` or `layout` of the whole picture.
 - Keep names and say lines word for word. A line changes only when its item is added, removed, renamed or moved: an item in a new place takes its line and its `subItems` with it.
 - `via` and `zoomInto` stay when a note is not about the camera. A note on the picture of a `back` ("make X bigger here") lists the whole picture there, with the change; the earlier one stays as it is.
 - Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when the spec has no field for the note, or when it is already so; leave the key snapshot as it is and give a reason the person can act on. When you could do a part of it, do that, set `partly` to `true` and name what is missing.
-- An approved key snapshot keeps its picture. When a new look in an earlier one would change it, write its old look out in the approved one.
-- Never make another change in place of the one asked.
-- When the field a note needs is in an approved key snapshot, list the note in `notApplied` and name that key snapshot. Never add the element to another key snapshot to get a similar effect.
 
 ## When the checker answers
 
-Each message starts with its key snapshot: `1.2 (columns): …`. Change only what it names and return the whole spec. "Leave it out" means `null`. Three need more than one field:
+Each message starts with its key snapshot: `1.2 (columns): …`. Change only what it names and return the whole spec. "Leave it out" means `null`. Three need more:
 
 - *"2 say lines for 3 new items"*: compare `say` with the list in the message; add the missing line, or use `reveal` "together" with one line.
 - *"… do not fit in a column"*: pick the layout it suggests, use `look` "icon", or split the items over two key snapshots. `size` does not help.
 - *"… can't become icon-top while it stays on screen"*: use one `look` in both key snapshots.
 
-## Two full examples
+## A full example
 
 Brief: *"Informal, about 45 seconds. Scene 1: AI Media Library appears in the centre, then moves to the top and stays. Big icons with the label below appear one by one in two columns, left Face detection and Search, right Analysis and Data extraction. Scene 2: zoom into Face detection, keep it on the left, and add one by one: detects faces in photos and videos, tags people you know. Then back to the whole library."*
 
@@ -192,15 +203,4 @@ Brief: *"Informal, about 45 seconds. Scene 1: AI Media Library appears in the ce
       "items": [{ "label": "Detects faces in photos and videos" }, { "label": "Tags people you know" }], "look": "text",
       "say": ["Let's look at face detection.", "It finds every face.", "And it tags people you know."] },
     { "name": "whole library", "via": "back", "layout": "columns", "title": [], "items": [], "say": ["All of it in one library."] }] }] }
-```
-
-Brief: *"Board meeting, formal. Our assessment as four quadrants: Strengths top-left, Weaknesses top-right, Opportunities bottom-left, Threats bottom-right. One short line each: loyal donors; small staff; new city grants; rising costs. Fill them in that order."* No opening, no title: the brief asks for neither. A box per quadrant, as each has a heading with something under it.
-
-```json
-{ "title": "Our assessment", "style": "formal", "lengthSeconds": null, "scenes": [
-  { "title": "Assessment", "snapshots": [
-    { "name": "quadrants", "layout": "grid", "title": [],
-      "items": [{ "label": "Strengths", "subItems": [{ "label": "Loyal donors" }] }, { "label": "Weaknesses", "subItems": [{ "label": "Small staff" }] }, { "label": "Opportunities", "subItems": [{ "label": "New city grants" }] }, { "label": "Threats", "subItems": [{ "label": "Rising costs" }] }],
-      "at": [{ "label": "Strengths", "cell": "top-left" }, { "label": "Weaknesses", "cell": "top-right" }, { "label": "Opportunities", "cell": "bottom-left" }, { "label": "Threats", "cell": "bottom-right" }],
-      "say": ["Our strength is loyal donors.", "Our weakness is a small staff.", "New city grants are an opportunity.", "And rising costs are a threat."] }] }] }
 ```
