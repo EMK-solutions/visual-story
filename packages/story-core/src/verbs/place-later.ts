@@ -8,8 +8,6 @@ import type { PlaceStep } from './place-types';
  */
 
 const LATER_FIELDS: ReadonlyArray<{ name: string; arrivesIn: LaterPhase; valueIn: (step: PlaceStep) => unknown }> = [
-  { name: 'dimmed', arrivesIn: 'KL4', valueIn: ({ picture }) => picture.dimmed },
-  { name: 'quiet', arrivesIn: 'KL4', valueIn: ({ picture }) => picture.quiet },
   { name: 'counting', arrivesIn: 'KL4', valueIn: ({ counting }) => counting },
 ];
 

@@ -92,7 +92,7 @@ export function pictureRooms(draft: StoryDraft, forms: Readonly<Record<string, F
   return Object.fromEntries([...others, ...rooms]);
 }
 
-/** The children the picture brings in, by the element they appear in. Throws when one cannot. */
+/** The children the picture brings in, and the parts a card gets later, by the element they appear in. Throws when one cannot. */
 export function insideChildren(draft: StoryDraft, inside: Readonly<Record<string, string[]>>, body: readonly string[]): Record<string, string[]> {
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   const camera = currentCamera(draft);
@@ -101,10 +101,10 @@ export function insideChildren(draft: StoryDraft, inside: Readonly<Record<string
     if (!body.includes(id)) throw new Error(`"place": "${id}" in "inside" is not in the body; list it there too`);
     const parent = requireElement(draft, id);
     const { kind } = parent.content;
-    if (kind !== 'group' && kind !== 'list') throw new Error(`"place": "${id}" is a ${kind}, and only a group or a list can show items inside`);
+    if (kind !== 'group' && kind !== 'list' && kind !== 'card') throw new Error(`"place": "${id}" is a ${kind}, and only a group, a list or a card can show items inside`);
     for (const child of children) {
       if (requireElement(draft, child).parentId !== id) throw new Error(`"place": "${child}" is not a child of "${id}"`);
-      if (partId(draft.elements, parent, 'title') === child) throw new Error(`"place": "${child}" is the title of "${id}" and shows with it; leave it out of "inside"`);
+      if (partId(draft.elements, parent, 'title') === child || (kind === 'card' && partId(draft.elements, parent, 'icon') === child)) throw new Error(`"place": "${child}" is the ${partId(draft.elements, parent, 'title') === child ? 'title' : 'icon'} of "${id}" and shows with it; leave it out of "inside"`);
       if (isShowing(world[child])) throw new Error(`"place": "${child}" is already on screen; list only the children that appear in this picture in "inside"`);
     }
   }

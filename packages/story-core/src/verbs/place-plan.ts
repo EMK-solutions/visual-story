@@ -13,16 +13,16 @@ import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { crossingParts, laterChildren, shiftedParts, swappingElements, withShapes } from './place-shapes';
 import { LEADS } from './place-lead';
+import { LAYOUT_GEOMETRY } from './geometry';
 import type { PlacedBody } from './geometry/types';
 import { assertBody, bodyIds, placeBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
 import { LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
+import { assertDimmed, assertQuiet, DIM_OPACITY, silentIds, silentLeads, withDimmed } from './place-silent';
 import { descendants } from './regroup';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
 import { beatsPerUnit, type Arrival } from './reveal-beats';
 
-/** Opacity of the elements a picture keeps in the background. */
-export const DIM_OPACITY = 0.3;
 /** Boxes closer than this are the same box, in design pixels. */
 const SAME_BOX = 0.01;
 
@@ -41,7 +41,7 @@ export interface PicturePlan {
   items: string[];
   /** Listed elements that are on screen now. */
   kept: string[];
-  /** Title items and `main` that are not on screen yet. They enter without a line of their own. */
+  /** Title items, `main` and silent elements that are not on screen yet and come before the body items. They enter without a line of their own. */
   entering: string[];
   /** What each body item brings in, in reveal order, `main` first. */
   arrivals: Arrival[];
@@ -49,6 +49,10 @@ export interface PicturePlan {
   units: string[];
   /** The children among `units`. They wait, hidden in their place, until their beat. */
   children: string[];
+  /** Headers and divider: listed, and never spoken about. */
+  silent: string[];
+  /** New body item, or child of one → the new silent elements that enter with it. */
+  leads: Readonly<Record<string, readonly string[]>>;
   /** Children of kept groups that leave. */
   outgoing: string[];
   /** What stays in a kept group and gets another place in it, when the picture sizes its groups itself (`room`, `shapes`). */
@@ -92,9 +96,13 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   assertPicture(step.picture);
   const { main, items } = body ? bodyIds(body) : { main: undefined, items: [] };
   const first = [...(title?.items ?? []), ...(main ? [main] : [])];
-  const listed = [...first, ...items];
+  const silent = body ? silentIds(body) : [];
+  const listed = [...first, ...items, ...silent];
+  assertDimmed(step.picture.dimmed ?? [], listed);
   const inside = insideChildren(draft, body?.inside ?? {}, main ? [main, ...items] : items);
   const children = Object.values(inside).flat();
+  const quiet = step.picture.quiet ?? [];
+  assertQuiet(quiet, children);
   const outgoing = leavingChildren(draft, step.picture.leaving ?? {}, listed);
   assertNoLines(draft, listed);
   assertDistinct([...listed, ...children], 'place');
@@ -112,7 +120,10 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const pinned = stayingIds(draft, others, step.stay ?? []);
   const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
   const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
-  const shifted = step.picture.room === 'picture' || step.picture.shapes ? shiftedParts(draft, target, forms) : [];
+  const boxes = withDimmed(placed.boxes, (step.picture.dimmed ?? []).map((id) => forms[id]?.shown ?? id));
+  // A card grows with the part it gets, and its others make room.
+  const isCardFilled = Object.keys(inside).some((id) => requireElement(draft, id).content.kind === 'card');
+  const shifted = step.picture.room === 'picture' || step.picture.shapes || isCardFilled ? shiftedParts(draft, target, forms) : [];
   const crossing = [...crossingParts(draft, target, shifted, placed.boxes), ...(step.pace === 'steady' ? swappingElements(draft, placed.boxes) : [])];
   const hidden = new Set([...crossing, ...descendants(draft, crossing)]);
   const isNew = (id: string): boolean => forms[id]?.from === null;
@@ -120,19 +131,22 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const arriving = items.filter(isNew);
   const behind = leftBehind(draft, [...listed.filter(isNew), ...children]);
   const parts = partChanges(draft, forms, arriving, behind);
-  const arrivals = [...(main ? [{ owner: shown(main), isNew: false, children: inside[main] ?? [] }] : []), ...items.map((id) => ({ owner: shown(id), isNew: isNew(id), children: inside[id] ?? [] }))];
+  const { arrivals, units, leads } = bodyArrivals(step.picture, forms, inside);
+  const led = Object.values(leads).flat();
   return {
     camera,
-    boxes: placed.boxes,
+    boxes,
     elementOf: Object.fromEntries(listed.map((id) => [shown(id), id])),
     title: (title?.items ?? []).map(shown),
     main: main && shown(main),
     items: items.map(shown),
     kept: listed.filter((id) => !isNew(id)).map(shown),
-    entering: first.filter(isNew).map(shown),
+    entering: [...first, ...silent.filter((id) => !led.includes(shown(id)))].filter(isNew).map(shown),
     arrivals,
-    units: beatsPerUnit(arrivals).flat(),
+    units,
     children,
+    silent: silent.map(shown),
+    leads,
     outgoing,
     shifted: shifted.filter((id) => !hidden.has(id)),
     crossing: [...hidden],
@@ -143,13 +157,30 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     behind,
     leaving: [...others.filter((id) => !staying[id]), ...parts.leaving.filter((id) => !staying[id])],
     staying,
-    ...keptChanges(target, forms, placed.boxes, staying, parts.returning),
+    ...keptChanges(target, forms, boxes, staying, parts.returning),
     fading: parts.fading,
     detaching: parts.detaching,
     returning: parts.returning,
     links: placed.links,
     ordinary: { ...Object.fromEntries(Object.entries(draft.ordinary).filter(([id]) => staying[id])), ...placed.ordinary },
   };
+}
+
+/** What the body brings in, in reveal order, and the silent elements that come with each new thing. Ids are those that show. */
+function bodyArrivals({ body, quiet = [] }: PlacePicture, forms: Forms, inside: Readonly<Record<string, readonly string[]>>): Pick<PicturePlan, 'arrivals' | 'units' | 'leads'> {
+  if (!body) return { arrivals: [], units: [], leads: {} };
+  const { main, items } = bodyIds(body);
+  const shown = (id: string): string => forms[id]?.shown ?? id;
+  const isNew = (id: string): boolean => forms[id]?.from === null;
+  const told = (id: string): string[] => (inside[id] ?? []).filter((child) => !quiet.includes(child));
+  const joining = LAYOUT_GEOMETRY[body.layout]?.joinsNext?.(body) ?? [];
+  const arrivals: Arrival[] = [
+    ...(main ? [{ owner: shown(main), isNew: false, children: told(main) }] : []),
+    ...items.map((id) => ({ owner: shown(id), isNew: isNew(id), children: told(id), ...(joining.includes(id) ? { canJoinNext: true as const } : {}) })),
+  ];
+  const units = beatsPerUnit(arrivals).flat();
+  const leads = silentLeads(body, isNew, items.find((id) => shown(id) === units[0]) ?? units[0]);
+  return { arrivals, units, leads: Object.fromEntries(Object.entries(leads).map(([id, ids]) => [shown(id), ids.map(shown)])) };
 }
 
 /** Listed children of a listed element that shows only as its label: they stand on their own from here on. */
@@ -404,7 +435,7 @@ function listNames(draft: StoryDraft, ids: readonly string[]): string {
 
 function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number, { asList = [], asText = [] }: Pick<PlacePicture, 'asList' | 'asText'>): Record<string, ItemSpec> {
   const { main, items } = bodyIds(body);
-  const specs = Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
+  const specs = Object.fromEntries([...(main ? [main] : []), ...items, ...silentIds(body)].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
   return grownSpecs(specs, (id) => (asList.includes(id) ? LIST_TEXT : asText.includes(id) ? 1 / LIST_TEXT : 1));
 }
 

@@ -22,9 +22,7 @@ function refusal(body: Partial<NonNullable<PlacePicture['body']>>, picture: Part
 }
 
 describe('words of the place step that are not built yet', () => {
-  it('refuses each new field by name', () => {
-    expect(refusal({}, { dimmed: ['a'] })).toBe('"place": "dimmed" arrives in KL4');
-    expect(refusal({}, { quiet: ['a'] })).toBe('"place": "quiet" arrives in KL4');
+  it('refuses a number that counts up', () => {
     expect(refusal({}, {}, { counting: true })).toBe('"place": "counting" arrives in KL4');
   });
 
@@ -52,5 +50,12 @@ describe('card parts that are not built yet', () => {
 
   it('refuses to lay out a stop', () => {
     expect(() => compositeLayout({ id: 'q1', content: { kind: 'card', variant: 'stop' } }, [])).toThrow('"q1": the card variant "stop" arrives in KL5');
+  });
+});
+
+describe('a list without paper', () => {
+  it('is refused by name', () => {
+    const list = { id: 'causes', content: { kind: 'list', surface: 'none' } } as const;
+    expect(() => compositeLayout(list, [list])).toThrow('a list with the surface "none" arrives in KL5');
   });
 });

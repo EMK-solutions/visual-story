@@ -59,7 +59,7 @@ interface MoveWindows {
 interface PictureStill {
   title: string;
   line: string;
-  /** Body items, and children of body items, that still wait. */
+  /** Body items with their headers, and children of body items, that still wait. */
   waiting: ReadonlySet<string>;
   arriving: readonly string[];
   /** Arriving texts that are typed in, when the step asks for it. */
@@ -91,11 +91,11 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
       commitPicture(next, step, plan, {
         title: stillTitle(draft, beatSubject(plan, index === 0 && spoken !== undefined ? [spoken] : groups.length > 1 ? units.slice(0, 1) : units), draft.title, step.titles?.[index]),
         line: step.lines[index] ?? '',
-        waiting: new Set(groups.slice(index + 1).flat()),
-        arriving: index === 0 ? [...opening, ...units] : units,
+        waiting: new Set(withSilent(plan, groups.slice(index + 1).flat())),
+        arriving: [...(index === 0 ? opening : []), ...withSilent(plan, units)],
         typed: units,
         isLeaving: index === 0 && !isSettled && !isFaded,
-        timing: isHurried && index === 0 ? quickTiming(step, plan, units) : beatTiming(plan, units, index === 0 ? opening : [], isSettled),
+        timing: isHurried && index === 0 ? quickTiming(step, plan, units) : beatTiming(plan, units, [...(index === 0 ? opening : []), ...silentWith(plan, units)], isSettled),
         seconds: step.seconds ?? (isHurried && index === 0 ? (isSwap(step, plan) ? SWAP_SECONDS : QUICK_BEAT_SECONDS) : beatSeconds(step, plan, units, isSettled, index === 0)),
         kind: revealKind(step.keys, index, groups.length),
       }),
@@ -109,13 +109,17 @@ function beatGroups(step: PlaceStep, plan: PicturePlan): string[][] {
   return withMainBeat(plan.main !== undefined && plan.entering.includes(plan.main), step.lines.length, (count) => revealBeats(plan.arrivals, count)) ?? plan.units.map((id) => [id]);
 }
 
+/** The headers, and the divider, that enter in the beat of these units, before them. */
+const silentWith = (plan: PicturePlan, units: readonly string[]): string[] => units.flatMap((id) => plan.leads[id] ?? []);
+const withSilent = (plan: PicturePlan, units: readonly string[]): string[] => [...silentWith(plan, units), ...units];
+
 function assertLines(step: PlaceStep, plan: PicturePlan): void {
   const units = plan.units.length;
   const together = step.reveal === 'together';
   const beats = beatGroups(step, plan).length;
   if (step.lines.length === beats) return;
   const advice = together ? 'with "together" it is one beat; give one line' : hasWays(plan.arrivals) ? `give one line per body item (${beatsPerItem(plan.arrivals).length}) or one per body item and child (${units})` : units > 1 ? 'give one line per new item' : 'give one line';
-  throw new Error(`"place" brings in ${units} new body item${units === 1 ? '' : 's'}${plan.children.length > 0 ? ' (those inside a box count)' : ''} and has ${step.lines.length} line${step.lines.length === 1 ? '' : 's'}; ${advice}`);
+  throw new Error(`"place" brings in ${units} new body item${units === 1 ? '' : 's'}${plan.units.some((id) => plan.children.includes(id)) ? ' (those inside a box count)' : ''} and has ${step.lines.length} line${step.lines.length === 1 ? '' : 's'}; ${advice}`);
 }
 
 function assertOrigins(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): void {
@@ -183,7 +187,7 @@ function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, spoken: s
   return commitPicture(draft, step, plan, {
     title: `${pictureTitle(draft, step, plan)} · settle`,
     line: step.opening ?? '',
-    waiting: new Set([...plan.units, ...plan.outside, ...(spoken ? [spoken] : [])]),
+    waiting: new Set([...withSilent(plan, plan.units), ...plan.outside, ...(spoken ? [spoken] : [])]),
     arriving: plan.entering.filter((id) => !plan.outside.includes(id) && id !== spoken),
     typed: [],
     isLeaving: !fadesOthers(step, plan),
@@ -225,10 +229,10 @@ function beatSeconds(step: PlaceStep, plan: PicturePlan, units: readonly string[
 function quickTiming(step: PlaceStep, plan: PicturePlan, units: readonly string[]): Record<string, TimingWindow> {
   const [windows, span] = isSwap(step, plan) ? [SWAP_WINDOWS, SWAP_ITEMS] : [QUICK_WINDOWS, QUICK_ITEMS];
   const items = units.length > 1 ? staggerWindows(units, { from: span.start, to: span.end }) : windowsFor(units, span);
-  return { ...moveTiming(plan, windows), ...items };
+  return { ...moveTiming(plan, windows), ...windowsFor(silentWith(plan, units), windows.entering), ...items };
 }
 
-/** `opening`: the title items and `main` this beat also brings in, before its items. */
+/** `opening`: the title items, `main` and headers this beat also brings in, before its items. */
 function beatTiming(plan: PicturePlan, units: readonly string[], opening: readonly string[], isSettled: boolean): Record<string, TimingWindow> {
   if (plan.units.length === 0) return isSettled ? {} : moveTiming(plan, REARRANGE_WINDOWS);
   const follows = opening.length > 0;

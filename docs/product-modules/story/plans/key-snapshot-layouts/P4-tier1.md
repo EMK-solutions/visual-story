@@ -229,7 +229,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm check`; no file over 500 lines; the compiled JSON of every script in `apps/story/scripts` is the same before and after.
 - Parallel: with KL4.4
 
-### [ ] KL4.3 Engine: pictures with dim, waiting and silent elements — Opus, after KL4.2
+### [x] KL4.3 Engine: pictures with dim, waiting and silent elements — Opus, after KL4.2
 
 - Files: `verbs/place-plan.ts`, `place.ts`, `place-forms.ts` (`insideChildren` takes a card), `place-shapes.ts` (`laterChildren` also for a whole card, without `room`), `place-size.ts` (`sizedBy: 'box'` is not fixed type), `children.ts` (`naturalSize` of such a stat from `stat-size.ts`, stub: today's size; the card variant `stop` from `stop-card.ts` and a list with `surface: 'none'` from `bare-list.ts`, stubs that throw `arrives in KL5`), `apps/story/src/components/`: split `StatFace.tsx` and `ChipFace.tsx` out of `SlotFace.tsx`; `Stage.tsx` passes `counted` (not with `wholeText`), draws text style `caption` at 80% ink, and draws a list with `surface: 'none'` without paper.
 - `PicturePlan` gains `silent: string[]` and `leads: Readonly<Record<string, readonly string[]>>` (body item → the silent elements that enter with it). The arrivals get `canJoinNext` from the geometry's `joinsNext`.

@@ -1,8 +1,12 @@
 import type { IconShape, SlotContent, TextAlign } from '@visual-flow/story-core';
+import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
+import { StatFace } from './StatFace';
 
 /** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. */
 const DESCENDERS = '0.12em';
+/** The second line of a card is this much of its title's ink. */
+const CAPTION_INK = 80;
 
 export function SlotFace({
   content,
@@ -11,6 +15,8 @@ export function SlotFace({
   layout = 'stack',
   value,
   letters,
+  counted,
+  height,
   marker,
   align = 'left',
   iconShape = 'circle',
@@ -24,6 +30,10 @@ export function SlotFace({
   value?: number;
   /** Share of a typed text's letters shown; omitted means all. */
   letters?: number;
+  /** Share of its number a counting stat has reached; omitted means all. */
+  counted?: number;
+  /** Height of the box, for a stat or a chip whose type follows it. */
+  height?: number;
   /** The marker before a list row: a bullet or its number. */
   marker?: string;
   /** How a card's title or body lines up. */
@@ -62,37 +72,20 @@ export function SlotFace({
     );
   }
   if (content.kind === 'stat') {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, width: '100%', padding: '0 44px', boxSizing: 'border-box' }}>
-        <span style={{ fontSize: 112, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-          {formatStat(content, value ?? content.value)}
-        </span>
-        <span style={{ fontSize: 34, fontWeight: 600, color: muted }}>{content.label}</span>
-      </div>
-    );
+    return <StatFace content={content} accent={accent} muted={muted} value={value} counted={counted} height={height} />;
   }
   // A chip sits on its tone colour: `tone` says whether that colour is light.
   const chipInk = tone === 'light' ? '#0f172a' : '#f8fafc';
-  if (content.kind === 'chip') {
-    return (
-      <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 26, fontWeight: 700, color: chipInk, whiteSpace: 'nowrap' }}>
-        {content.icon ? (
-          <span style={{ width: 28, height: 28, display: 'grid', placeItems: 'center' }}>
-            <IconGlyph icon={content.icon} fit color={chipInk} />
-          </span>
-        ) : null}
-        {content.text}
-      </span>
-    );
-  }
-  if (content.kind === 'text' && content.style === 'title') {
+  if (content.kind === 'chip') return <ChipFace content={content} ink={chipInk} height={height} />;
+  if (content.kind === 'text' && (content.style === 'title' || content.style === 'caption')) {
+    const isCaption = content.style === 'caption';
     return (
       <span
         style={{
           width: '100%',
           fontSize: 'inherit',
-          fontWeight: 700,
-          color: ink,
+          fontWeight: isCaption ? 500 : 700,
+          color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,
           textAlign: align,
           lineHeight: 1.15,
           ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS} 0` }),
@@ -195,13 +188,6 @@ export function SlotFace({
       <span style={{ fontSize: 48, fontWeight: 650, color: ink }}>{content.label}</span>
     </>
   );
-}
-
-/** A stat's number with its prefix, suffix, decimals and thousands separators. */
-function formatStat(content: { prefix?: string; suffix?: string; decimals?: number }, value: number): string {
-  const decimals = content.decimals ?? 0;
-  const number = value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-  return `${content.prefix ?? ''}${number}${content.suffix ?? ''}`;
 }
 
 function Badge({ accent, icon, size }: { accent: string; icon: string; size: number }) {

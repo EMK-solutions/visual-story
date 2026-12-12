@@ -3,7 +3,10 @@ import { measureLayout } from '../layout';
 import { childrenOf, parentOrder, toRelative } from '../nesting';
 import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, IconShape, TextAlign, TextStyle } from '../types';
 import type { Size } from './arrange';
+import { bareListLayout } from './bare-list';
 import { lineEms } from './letters';
+import { measureStat } from './stat-size';
+import { stopLayout } from './stop-card';
 
 /** Room around a group's children and between them, in design pixels at natural size. */
 const GROUP_PADDING = 28;
@@ -64,6 +67,7 @@ export function naturalSize(element: Element, elements: readonly Element[]): Siz
     return { width, height: height * boxLines(content) };
   }
   if (content.kind === 'text') return content.lines === 2 ? textSize(content.text, kindSpec('text').baseSize.height, 2) : statementSize(content.text);
+  if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
   const children = childrenOf(elements, element.id);
   if (!canHaveChildren(element.content) || children.length === 0) return kindSpec(element.content.kind).baseSize;
   return compositeLayout(element, elements).size;
@@ -115,6 +119,7 @@ const boxLines = (content: Element['content'] | undefined): number => (content?.
 export function compositeLayout(parent: Element, elements: readonly Element[], width?: number): CompositeLayout {
   const children = childrenOf(elements, parent.id);
   if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children, width);
+  if (parent.content.kind === 'list' && parent.content.surface === 'none') return bareListLayout(children, parent.content.titleId, elements);
   if (parent.content.kind === 'list') return listLayout(children, parent.content.titleId, elements);
   return groupLayout(children, parent.content.kind === 'group' ? parent.content : { kind: 'group' }, elements);
 }
@@ -276,7 +281,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       return { size: { width: whole, height }, boxes };
     }
     case 'stop':
-      throw new Error(`"${card.id}": the card variant "stop" arrives in KL5`);
+      return stopLayout(card, children, width);
   }
 }
 
@@ -402,12 +407,12 @@ export function detachPlaced(elements: readonly Element[], states: Record<string
   return next;
 }
 
-/** A composite's part by role (`icon`, `title`, `body`) or a child id. Undefined when it has none. */
+/** A composite's part by role (`icon`, `title`, `body`, `caption`, …) or a child id. Undefined when it has none. */
 export function partId(elements: readonly Element[], composite: Element, part: string): string | undefined {
   const { content } = composite;
   const roles: Record<string, string | undefined> =
     content.kind === 'card'
-      ? { icon: content.iconId, title: content.titleId, body: content.bodyId, flag: content.flagId }
+      ? { icon: content.iconId, title: content.titleId, body: content.bodyId, flag: content.flagId, caption: content.captionId, number: content.numberId, dot: content.dotId }
       : content.kind === 'group'
         ? { title: content.titleId, icon: content.iconId }
         : content.kind === 'list'

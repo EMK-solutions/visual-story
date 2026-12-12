@@ -576,6 +576,7 @@ export function compileScript(value: unknown): Project {
     id: script.id,
     elements,
     revealLater: [...revealedByGrow(script, elements), ...drawnByConnect(script)],
+    withoutRoom: cardParts(script, elements),
     ...(script.title ? { title: script.title } : {}),
     ...(script.theme ? { theme: script.theme } : {}),
     ...(script.assets ? { assets: script.assets } : {}),
@@ -601,6 +602,12 @@ function revealedByGrow(script: StoryScript, elements: readonly Element[]): stri
       step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : step.verb === 'boxes' ? (step.add ?? []) : step.verb === 'place' ? Object.values(step.picture.body?.inside ?? {}).flat() : [],
     ),
   );
+}
+
+/** Parts of a card that the `inside` of a picture names: until then the card has the size it has without them. */
+function cardParts(script: StoryScript, elements: readonly Element[]): string[] {
+  const cards = new Set(elements.filter(({ content }) => content.kind === 'card').map(({ id }) => id));
+  return script.scenes.flatMap((scene) => scene.steps.flatMap((step) => (step.verb === 'place' ? Object.entries(step.picture.body?.inside ?? {}) : []))).flatMap(([id, parts]) => (cards.has(id) ? parts : []));
 }
 
 /** Connectors a `connect` step draws wait for that step. */

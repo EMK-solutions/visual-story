@@ -60,7 +60,7 @@ export interface StoryDraft {
   current: Still | null;
   /** Children of a composite that wait, hidden in their place, until `grow` reveals them. */
   held: ReadonlySet<string>;
-  /** Children that left their group for good (`place`, `leaving`): it is laid out without them until a step brings them back. */
+  /** Children that left their group for good (`place`, `leaving`), and parts of a card that come later: it is laid out without them until a step brings them back. */
   gone: ReadonlySet<string>;
   /** The number each counted `stat` shows now (set by `count`). */
   values: Readonly<Record<string, number>>;
@@ -83,6 +83,8 @@ export interface StartStoryOptions {
   id: string;
   /** Children of composites that stay hidden in their place until `grow` reveals them, e.g. list rows built one at a time. */
   revealLater?: readonly string[];
+  /** Those among them that take no room until a `place` step brings them: a caption a card gets later. */
+  withoutRoom?: readonly string[];
   title?: string;
   elements: Element[];
   frame?: Frame;
@@ -137,7 +139,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     ...(options.assets ? { assets: options.assets } : {}),
     current: null,
     held: new Set(options.revealLater ?? []),
-    gone: new Set(),
+    gone: new Set(options.withoutRoom ?? []),
     values: {},
     rooms: {},
     ordinary: {},
@@ -206,13 +208,13 @@ export function fullStates(draft: StoryDraft): Record<string, ElementState> {
 }
 
 /** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
-/** A text is typed in on the still where it first shows; later stills show it whole. */
+/** A text is typed in, and a number counts up, on the still where it first shows; later stills show it whole. */
 function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Record<string, ElementState> {
   const before = draft.current?.states ?? {};
   const next = { ...states };
   for (const [id, state] of Object.entries(states)) {
-    if (state.typing && (before[id]?.opacity ?? 0) > VISIBLE) {
-      next[id] = Object.fromEntries(Object.entries(state).filter(([key]) => key !== 'typing')) as unknown as ElementState;
+    if ((state.typing || state.counting) && (before[id]?.opacity ?? 0) > VISIBLE) {
+      next[id] = Object.fromEntries(Object.entries(state).filter(([key]) => key !== 'typing' && key !== 'counting')) as unknown as ElementState;
     }
   }
   return next;

@@ -80,7 +80,7 @@ export interface PlaceBody {
   scale?: number;
   /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, or `large` with `size`; for `ring` 1.3 times the items, with an icon no smaller than theirs. */
   mainScale?: number;
-  /** Group, list or card id → its children that appear in this picture. Of a card: its `captionId` or `numberId` part, which waits, without taking room, until then. */
+  /** Group, list or card id → its children that appear in this picture. Of a card: a part it gets later, like its `captionId` or `numberId`; until then the card has the size it has without it. */
   inside?: Record<string, string[]>;
 }
 

@@ -70,9 +70,9 @@ function restoredDraft(draft: StoryDraft, view: View): StoryDraft {
   };
 }
 
-/** A silent still that looks like the earlier one. Its texts are not typed in again. */
+/** A silent still that looks like the earlier one. Its texts are not typed in again, and its numbers do not count again. */
 function copyOf(draft: StoryDraft, snapshot: Snapshot, step: BackStep): Snapshot {
-  const untyped = ({ typing: _typing, ...state }: ElementState): ElementState => state;
+  const untyped = ({ typing: _typing, counting: _counting, ...state }: ElementState): ElementState => state;
   return {
     id: `${draft.id}-s${draft.snapshots.length + 1}`,
     title: step.title ?? `${snapshot.title} · back`,

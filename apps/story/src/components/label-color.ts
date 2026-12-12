@@ -7,9 +7,9 @@ export interface Drawn {
   stills: readonly Snapshot[];
 }
 
-/** A card drawn without its fill: only its parts show. */
-export function isSurfaceless(element: Element): boolean {
-  return element.content.kind === 'card' && element.content.surface === 'none';
+/** A card or a list drawn without its fill: only its parts show. */
+export function isSurfaceless({ content }: Element): boolean {
+  return (content.kind === 'card' || content.kind === 'list') && content.surface === 'none';
 }
 
 /**
