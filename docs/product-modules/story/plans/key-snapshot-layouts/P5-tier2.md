@@ -72,7 +72,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 
 ## Steps
 
-### [ ] KL5.1 Tree — track D, Sonnet
+### [x] KL5.1 Tree — track D, Sonnet
 
 - Files: `verbs/geometry/tree.ts` (`TREE: LayoutGeometry`), `layouts/entries/tree.ts` (`arrivesIn` goes; `needsMain`, `mainWord: 'the element at the top'`, defaults `lines: true`, `mainLook: icon-label`; example "An org chart: Dana on top, three people below").
 - `place`: `placeTracks` for the row in the lower part, `main` by itself above, both from the same `groupScale` rules. `cells`: the cells of the row.
