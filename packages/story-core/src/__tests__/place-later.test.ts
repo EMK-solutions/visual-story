@@ -37,10 +37,3 @@ describe('card parts that are not built yet', () => {
     for (const name of ['caption', 'flagWidth', 'headers', 'dimmed']) expect(JSON.stringify(properties)).not.toContain(`"${name}"`);
   });
 });
-
-describe('a list without paper', () => {
-  it('is refused by name', () => {
-    const list = { id: 'causes', content: { kind: 'list', surface: 'none' } } as const;
-    expect(() => compositeLayout(list, [list])).toThrow('a list with the surface "none" arrives in KL5');
-  });
-});

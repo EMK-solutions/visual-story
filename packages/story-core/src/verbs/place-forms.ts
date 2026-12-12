@@ -1,6 +1,6 @@
 import { isStrokeContent } from '../kinds';
 import { resolveWorldStates } from '../nesting';
-import type { ElementState } from '../types';
+import type { Element, ElementState } from '../types';
 import { center } from './arrange';
 import { currentCamera, fullStates, requireElement, type StoryDraft } from './builder';
 import { compositeLayout, partId, roomElements, type BoxRoom } from './children';
@@ -11,7 +11,7 @@ import { descendants } from './regroup';
 /**
  * Forms: an element shows whole, or as one of its parts (its icon or its title).
  * A group also shows as a box (room for the children shown so far) or a container
- * (room for all of them).
+ * (room for all of them). A list without a surface is always a container.
  * Its content never changes; a form only shows more or less of one composite.
  */
 
@@ -27,6 +27,9 @@ export interface FormChange {
 
 /** A form that shows one part of an element, and none of its children. */
 export const isPart = (form: PlaceForm | null): boolean => form === 'icon' || form === 'title';
+
+/** It has room for what it holds: a group, or a label with points under it. A list on paper shows whole, with all its rows. */
+const isContainer = ({ content }: Element): boolean => content.kind === 'group' || (content.kind === 'list' && content.surface === 'none');
 
 /** The form an element shows in on the current still, or null when it is not on screen: hidden, or outside the view. */
 export function formOf(draft: StoryDraft, id: string): PlaceForm | null {
@@ -73,20 +76,21 @@ export function pictureForms(draft: StoryDraft, picture: PlacePicture, listed: r
 }
 
 function targetForm(draft: StoryDraft, id: string, from: PlaceForm | null, asked: PlaceForm | undefined, isFilled: boolean): PlaceForm {
-  const { kind } = requireElement(draft, id).content;
-  if ((asked === 'box' || asked === 'container') && kind !== 'group') {
+  const element = requireElement(draft, id);
+  const { kind } = element.content;
+  if ((asked === 'box' && kind !== 'group') || (asked === 'container' && !isContainer(element))) {
     throw new Error(`"place": "${id}" is a ${kind}, and only a group can show as a ${asked}`);
   }
   if (!isFilled) return asked ?? from ?? 'whole';
   if (asked === 'box' || isPart(asked ?? null)) {
     throw new Error(`"place": "${id}" cannot show items inside as ${asked === 'box' ? 'a box' : `its ${asked}`}; use "container"`);
   }
-  return kind === 'group' ? 'container' : 'whole';
+  return isContainer(element) ? 'container' : 'whole';
 }
 
 /** The room each listed group takes in the picture. */
 export function pictureRooms(draft: StoryDraft, forms: Readonly<Record<string, FormChange>>): Record<string, BoxRoom> {
-  const groups = Object.entries(forms).filter(([id, { to }]) => !isPart(to) && requireElement(draft, id).content.kind === 'group');
+  const groups = Object.entries(forms).filter(([id, { to }]) => !isPart(to) && isContainer(requireElement(draft, id)));
   const others = Object.entries(draft.rooms).filter(([id]) => !groups.some(([group]) => group === id));
   const rooms = groups.flatMap(([id, { to }]): Array<[string, BoxRoom]> => (to === 'whole' ? [] : [[id, to === 'box' ? 'shown' : 'all']]));
   return Object.fromEntries([...others, ...rooms]);
@@ -116,7 +120,7 @@ export function leavingChildren(draft: StoryDraft, leaving: Readonly<Record<stri
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   return Object.entries(leaving).flatMap(([id, children]) => {
     if (!listed.includes(id)) throw new Error(`"place": "${id}" in "leaving" is not in the picture; list it in the title or the body`);
-    if (requireElement(draft, id).content.kind !== 'group') throw new Error(`"place": "${id}" is not a group, so nothing can leave it`);
+    if (!isContainer(requireElement(draft, id))) throw new Error(`"place": "${id}" is not a group, so nothing can leave it`);
     const stranger = children.find((child) => requireElement(draft, child).parentId !== id || (world[child]?.opacity ?? 0) <= VISIBLE);
     if (stranger !== undefined) throw new Error(`"place": "${stranger}" does not show in "${id}", so it cannot leave it`);
     return children;

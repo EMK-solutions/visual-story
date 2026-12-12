@@ -27,7 +27,7 @@ import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-import { boxColors, elementColor, isLightColor } from './theme';
+import { boxColors, elementColor, isLightColor, toneColor } from './theme';
 
 interface StageProps {
   project: Project;
@@ -108,7 +108,11 @@ export function Stage({
           // A card that is a row of a list sits flat on the list's paper.
           const listRow = parent?.content.kind === 'list';
           const onList = listRow && parent !== undefined && !isSurfaceless(parent);
-          const textStyle = element.content.kind === 'text' ? element.content.style : undefined;
+          // A point under a label without paper is drawn as a caption: at the left, after its bullet. One that has left its list is a text like any other.
+          const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
+          const bareList = parent && isSurfaceless(parent) && !hasLeft && listMarker(project, parent, element) !== undefined ? parent : undefined;
+          const content = bareList && element.content.kind === 'text' ? { ...element.content, style: 'caption' as const } : element.content;
+          const textStyle = content.kind === 'text' ? content.style : undefined;
           const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
@@ -194,8 +198,8 @@ export function Stage({
               }}
             >
               <SlotFace
-                content={element.content}
-                accent={color}
+                content={content}
+                accent={bareList ? bulletColor(project, element, bareList) : color}
                 tone={
                   shape || chip
                     ? isLightColor(color)
@@ -251,6 +255,9 @@ function listMarker(project: Project, list: Element, row: Element): string | und
   const rows = project.story.elements.filter((item) => item.parentId === list.id && item.id !== titleId);
   return `${rows.indexOf(row) + 1}.`;
 }
+
+/** A bullet on the dark stage: the tone of its point or its list, made lighter, else one colour for all points. */
+const bulletColor = (project: Project, point: Element, list: Element): string => `color-mix(in srgb, ${toneColor(project, point.tone ?? list.tone ?? 'primary')} 70%, white)`;
 
 const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { left: 'flex-start', center: 'center', right: 'flex-end' };
 

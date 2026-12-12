@@ -110,7 +110,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Acceptance also: the dot and the line look right in the player at 1920 px (check by hand in `/lab/storyboard`, done by the lead after the join).
 - Parallel: yes, with F; inside the track in order
 
-### [ ] KL5.5 Compare — track E, Sonnet
+### [x] KL5.5 Compare — track E, Sonnet
 
 - Files: `verbs/geometry/compare.ts` (`COMPARE`), `layouts/entries/compare.ts` (`isList: true`; `check`; example "Before and after"), `verbs/spec-divider.ts` (`dividerElements`: one `shape: line` element, id `compare-divider`, when a picture has this layout).
 - The divider comes with the first beat, stays from one `compare` to the next, and leaves with the picture. It is never dimmed and no highlight can list it. `pictureIssues` must not count it as an overlap (`BACKDROPS`, if it does, through its gap).
@@ -119,7 +119,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `spec-compare-layout.test.ts`: kl5-07 (3 | 3, six lines, and `together` with one), kl5-08 (40/60, then 50/50 as its note asks), kl5-09 (then a closing line alone: the divider leaves); 4 | 2; headers missing; three columns: `compare has two columns; use columns with headers for three`; icons only on one side; highlight of one item.
 - Parallel: as KL5.4
 
-### [ ] KL5.6 Sub-bullets — track F, Opus
+### [x] KL5.6 Sub-bullets — track F, Opus
 
 - Files: `verbs/bare-list.ts` (`bareListLayout(children, titleId, elements): CompositeLayout`: label 64 high, points 46 high, gap 8, indent 36, no padding), `verbs/spec-list.ts` (`LIST: SpecialContent`), `verbs/features/sub-bullets.ts`, `verbs/spec-check.ts` (`subItemIssues` allows `look: text` in a layout with `isList`), `verbs/place-forms.ts` (a list shows as `container`, its children through `inside`), `Stage.tsx`.
 - The points of one column share one type size, also when items have different counts. The smallest scale follows from 20 px type: 0.84. Too many: the advice is `columns, or fewer points`.
@@ -176,6 +176,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 9. The guide limit goes to 26,500.
 10. Opus for sides, timeline and sub-bullets: they touch the order of beats or the shape of elements.
 11. KL5.4 opened three files outside track E: `spec-cast.ts` (a later caption of a stop, its label as a title, the message for a card that becomes a stop), `place-plan.ts` (`unwantedLinks` keeps the line between the dots of stops that stay), `place-later.test.ts` (the case "refuses to lay out a stop" is gone).
+12. KL5.6 also changed three files outside track F: `place-later.test.ts` (the stub case of the list), `place-size.ts` (`labelFont` reads the label of a list without a surface) and `features/marks.ts` (wording for a point with a caption or status).
 
 ## Review
 

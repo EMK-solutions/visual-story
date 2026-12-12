@@ -297,6 +297,8 @@ function subItemIssues({ snapshot }: CastPicture): string[] {
   const { look } = snapshot;
   const holders = bodyItems(snapshot).filter((item) => item.subItems?.length);
   if (holders.length === 0 || look === undefined || look === 'container' || look === 'box') return [];
+  // In a list they are points under their item.
+  if (look === 'text' && layoutEntry(snapshot)?.isList) return [];
   return [`${quoted(holders.map((item) => item.label))} ${holders.length === 1 ? 'has' : 'have'} sub-items, which only a box can hold; use look container, or leave look out`];
 }
 
