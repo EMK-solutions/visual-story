@@ -3,6 +3,7 @@ import { finishStory, openScene, startStory } from '../verbs/builder';
 import { drill } from '../verbs/zoom';
 import { grow } from '../verbs/grow';
 import { reshape } from '../verbs/reshape';
+import type { ScriptElement } from '../verbs/cards';
 import { compileScript } from '../verbs/script';
 import { start } from '../verbs/start';
 import { travel } from '../verbs/travel';
@@ -59,4 +60,60 @@ export function verbsDemoStory(): Project {
     return: { line: 'Then we step back out to the whole cycle.' },
   });
   return finishStory(draft);
+}
+
+const card = (id: string, icon: string, label: string): ScriptElement => ({ id, content: { kind: 'icon-label', icon, label } });
+
+/**
+ * The camera between whole pictures: an overview, a zoom that carries the title and
+ * makes room for details, back, then on to new space with the title, and back again.
+ */
+export function cameraMovesStory(): Project {
+  return compileScript({
+    id: 'camera-moves',
+    title: 'Camera moves',
+    elements: [
+      { id: 'hospital', content: { kind: 'text', text: 'A day in the hospital' } },
+      card('triage', 'lucide:clipboard-list', 'Triage'),
+      card('beds', 'lucide:bed', 'Beds'),
+      card('pharmacy', 'lucide:pill', 'Pharmacy'),
+      card('arrival', 'lucide:door-open', 'Arrival'),
+      card('check', 'lucide:stethoscope', 'First check'),
+      card('night', 'lucide:moon', 'Night shift'),
+      card('handover', 'lucide:repeat', 'Handover'),
+    ],
+    scenes: [
+      {
+        title: 'In and back',
+        steps: [
+          {
+            verb: 'place',
+            picture: { title: { items: ['hospital'] }, body: { layout: 'row', items: ['triage', 'beds', 'pharmacy'], size: 'normal' } },
+            lines: ['It starts with triage.', 'Then a bed.', 'And the pharmacy.'],
+          },
+          { verb: 'zoom', into: 'triage', fill: 0.5, fadeFirst: true, carry: ['hospital'], line: 'Let us look at triage.', interim: true },
+          {
+            verb: 'place',
+            picture: { title: { items: ['hospital'] }, body: { layout: 'sidebar', main: 'triage', items: ['arrival', 'check'], size: 'normal' } },
+            pace: 'quick',
+            lines: ['People arrive.', 'And get a first check.'],
+          },
+          { verb: 'back', line: 'Back to the whole day.' },
+        ],
+      },
+      {
+        title: 'On and back',
+        steps: [
+          { verb: 'travel', to: 'right', carry: ['hospital'], seconds: 1.1, interim: true },
+          {
+            verb: 'place',
+            picture: { title: { items: ['hospital'] }, body: { layout: 'row', items: ['night', 'handover'], size: 'normal' } },
+            pace: 'quick',
+            lines: ['At night, a smaller team.', 'Who hand over in the morning.'],
+          },
+          { verb: 'back', line: 'And the day starts again.' },
+        ],
+      },
+    ],
+  });
 }

@@ -26,6 +26,16 @@ import {
  * draft with one more beat. `finishStory` turns the draft into a validated project.
  */
 
+/** A picture the camera left, with what `back` needs to show it again as it was. */
+export interface View {
+  snapshotId: string;
+  rooms: StoryDraft['rooms'];
+  gone: StoryDraft['gone'];
+  held: StoryDraft['held'];
+  /** The content of every element then: boxes and cards may take another shape later, and lines may be added. */
+  contents: Readonly<Record<string, Element['content']>>;
+}
+
 /** The picture playback holds after the last beat so far. `states` holds top-level elements only; children follow their parent. */
 export interface Still {
   snapshotId: string;
@@ -54,6 +64,8 @@ export interface StoryDraft {
   values: Readonly<Record<string, number>>;
   /** How much room each box (a group the `boxes` verb placed) takes: see `BoxRoom`. Its children are laid out by it in every new still. */
   rooms: Readonly<Record<string, BoxRoom>>;
+  /** The pictures before each zoom and travel that `back` has not returned to yet, the latest last. */
+  views: readonly View[];
 }
 
 /** How the move into a still spends its time. Every verb has its own defaults. */
@@ -124,6 +136,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     gone: new Set(),
     values: {},
     rooms: {},
+    views: [],
   };
 }
 
@@ -243,14 +256,28 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
   };
 }
 
+/** The line of a still and how long it holds: a step without a line does not hold at all. */
+export const spoken = (line: string | undefined): Pick<CommitOptions, 'line' | 'hold'> => (line === undefined ? { line: '', hold: 0 } : { line });
+
 /** A beat that goes back to an earlier still, reusing that snapshot rather than copying it. */
 export function returnTo(draft: StoryDraft, snapshotId: string, line: string, move: Required<Move>): StoryDraft {
   const from = requireStill(draft, 'return');
   const target = draft.snapshots.find((item) => item.id === snapshotId);
   if (!target) throw new Error(`Unknown snapshot "${snapshotId}"`);
   if (from.snapshotId === snapshotId) throw new Error(`Already on "${snapshotId}"`);
+  return goTo(draft, target, { line, move });
+}
+
+/** A beat on a still the draft has already, and the move into it. */
+export function goTo(
+  draft: StoryDraft,
+  target: Snapshot,
+  options: Pick<CommitOptions, 'line' | 'hold'> & { move: Required<Move>; timing?: Record<string, TimingWindow> },
+): StoryDraft {
+  const from = requireStill(draft, 'return');
+  const { line, hold, move, timing = {} } = options;
   const exists = draft.transitions.some(
-    (item) => item.fromSnapshotId === from.snapshotId && item.toSnapshotId === snapshotId,
+    (item) => item.fromSnapshotId === from.snapshotId && item.toSnapshotId === target.id,
   );
   const transitions = exists
     ? draft.transitions
@@ -259,16 +286,24 @@ export function returnTo(draft: StoryDraft, snapshotId: string, line: string, mo
         {
           id: `${draft.id}-tx-${draft.transitions.length + 1}`,
           fromSnapshotId: from.snapshotId,
-          toSnapshotId: snapshotId,
+          toSnapshotId: target.id,
           durationSeconds: move.seconds,
           ease: move.ease,
           path: move.path,
+          ...(Object.keys(timing).length > 0 ? { timing } : {}),
         },
       ];
   return {
-    ...addBeat({ ...draft, transitions, held: withoutDrawn(draft.held, target.states) }, lastSceneId(draft), snapshotId, line),
-    current: { snapshotId, states: verbStates(draft.elements, target.states), camera: cameraOrFrame(draft.frame, target.camera) },
+    ...addBeat({ ...draft, transitions, held: withoutDrawn(draft.held, target.states) }, lastSceneId(draft), target.id, line, hold),
+    current: { snapshotId: target.id, states: verbStates(draft.elements, target.states), camera: cameraOrFrame(draft.frame, target.camera) },
   };
+}
+
+/** The draft with the picture on screen remembered for `back`. Zoom and travel do this before anything fades. */
+export function withView(draft: StoryDraft): StoryDraft {
+  const { snapshotId } = requireStill(draft, 'back');
+  const contents = Object.fromEntries(draft.elements.map(({ id, content }) => [id, content]));
+  return { ...draft, views: [...draft.views, { snapshotId, rooms: draft.rooms, gone: draft.gone, held: draft.held, contents }] };
 }
 
 /** What is still held back on a still that shows again: not the lines it draws. */

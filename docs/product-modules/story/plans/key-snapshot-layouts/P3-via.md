@@ -134,7 +134,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 
 ## Steps
 
-### [ ] KL3.1 Engine: zoom fill, carry, back, stay
+### [x] KL3.1 Engine: zoom fill, carry, back, stay
 
 - Model: opus.
 - Files: `verbs/carry.ts`, `verbs/back.ts` (new); `zoom.ts`, `travel.ts`, `builder.ts` (`views`, start value `[]`), `place.ts`, `place-plan.ts`, `place-types.ts`, `script.ts` (schemas, `BackStep` in `VerbStep`, `actedOn`: `carry`), `index.ts`, as under Engine.

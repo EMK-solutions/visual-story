@@ -4,11 +4,12 @@ import { resolveWorldStates } from '../nesting';
 import type { Camera, Element, ElementState } from '../types';
 import type { Box } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
+import { lineage } from './carry';
 import { displayName } from './children';
 import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
-import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
+import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { crossingParts, laterChildren, shiftedParts, withShapes } from './place-shapes';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
@@ -90,9 +91,10 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const inside = insideChildren(draft, body?.inside ?? {}, main ? [main, ...items] : items);
   const children = Object.values(inside).flat();
   const outgoing = leavingChildren(draft, step.picture.leaving ?? {}, listed);
-  assertListed(draft, listed);
+  assertNoLines(draft, listed);
   assertDistinct([...listed, ...children], 'place');
   const forms = pictureForms(draft, step.picture, listed);
+  assertApart(draft, listed, forms);
   const rooms = pictureRooms(draft, forms);
   // Sizes are those of the finished picture: groups in their new rooms, their new children still waiting.
   const elements = withShapes(draft.elements, step.picture.shapes);
@@ -102,7 +104,8 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const camera = currentCamera(draft);
   const others = othersInView(draft, listed);
   const rule = step.others ?? 'leave';
-  const staying = rule === 'leave' ? {} : stayingStates(draft, others, rule);
+  const pinned = stayingIds(draft, others, step.stay ?? []);
+  const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
   const placed = placeRegions(target, step.picture, forms, camera, staying);
   const shifted = step.picture.room === 'picture' || step.picture.shapes ? shiftedParts(draft, target, forms) : [];
   const crossing = crossingParts(draft, target, shifted, placed.boxes);
@@ -133,7 +136,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     gone,
     outside: listed.filter((id) => isNew(id) && [id, ...descendants(draft, [id])].some((part) => behind.includes(part))).map(shown),
     behind,
-    leaving: [...(rule === 'leave' ? others : []), ...parts.leaving],
+    leaving: [...others.filter((id) => !staying[id]), ...parts.leaving],
     staying,
     ...keptChanges(target, forms, placed.boxes, staying, parts.returning),
     fading: parts.fading,
@@ -211,11 +214,19 @@ function assertPicture(picture: PlacePicture): void {
   if (picture.body) assertBody(picture.body);
 }
 
-function assertListed(draft: StoryDraft, listed: readonly string[]): void {
+function assertNoLines(draft: StoryDraft, listed: readonly string[]): void {
   assertDistinct(listed, 'place');
   for (const id of listed) {
     if (isStrokeContent(requireElement(draft, id).content)) throw new Error(`"place": "${id}" is a line; lines follow the elements they connect, so do not list it`);
-    const box = lineage(draft, id).slice(1).find((ancestor) => listed.includes(ancestor));
+  }
+}
+
+/** Refuses an element next to a box that shows it inside. One that shows only its title or icon has no children in the picture. */
+function assertApart(draft: StoryDraft, listed: readonly string[], forms: Forms): void {
+  for (const id of listed) {
+    const [, ...ancestors] = lineage(draft, id);
+    const isShownIn = ({ to, shown }: FormChange): boolean => !isPart(to) || id === shown || ancestors.includes(shown);
+    const box = ancestors.find((ancestor) => forms[ancestor] && isShownIn(forms[ancestor]));
     if (box !== undefined) throw new Error(`"place": "${id}" is part of "${box}", and the picture lists both; list only one of them (the items of a box go in "inside")`);
   }
 }
@@ -230,10 +241,13 @@ function othersInView(draft: StoryDraft, listed: readonly string[]): string[] {
   });
 }
 
-/** An element and its ancestors. */
-function lineage(draft: StoryDraft, id: string): string[] {
-  const parent = requireElement(draft, id).parentId;
-  return parent == null ? [id] : [id, ...lineage(draft, parent)];
+/** The elements on screen that `stay` names, or the parts that show them. */
+function stayingIds(draft: StoryDraft, others: readonly string[], stay: readonly string[]): string[] {
+  return stay.flatMap((id) => {
+    const shown = others.filter((other) => lineage(draft, other).includes(requireElement(draft, id).id));
+    if (shown.length === 0) throw new Error(`"place": "${id}" in "stay" is not on screen, or the picture lists it`);
+    return shown;
+  });
 }
 
 function stayingStates(draft: StoryDraft, ids: readonly string[], rule: Exclude<OthersRule, 'leave'>): Record<string, ElementState> {
@@ -247,14 +261,14 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   const unit = camera.width / draft.frame.designWidth;
   const areas = regionAreas(camera, title !== undefined);
   const beside = <Placed>(area: Box, lay: (room: Box) => Placed): Placed => placeBeside(draft, area, camera, staying, lay);
-  const specs = title ? titleSpecs(draft, title, forms, unit) : {};
+  const specs = title ? titleSpecs(draft, title, forms, unit, picture.titleSize === 'new') : {};
   const layTitle = (scale: number): Record<string, ElementState> => {
     if (!title) return {};
     const area = scale > 1 ? grownBand(camera, title.items.every((id) => isBareCard(draft, id))) : areas.title;
     return beside(area, (room) => placeTitle(title, room, grownSpecs(specs, scale), unit));
   };
   // A hero is meant to be larger than everything else.
-  const canGrow = title !== undefined && title.scale === undefined && body?.size !== undefined && body.size !== 'hero' && !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title));
+  const canGrow = title !== undefined && title.scale === undefined && body?.size !== undefined && body.size !== 'hero' && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
   const fontOf = (boxes: Readonly<Record<string, ElementState>>, own: Readonly<Record<string, ItemSpec>>): number[] =>
     Object.entries(boxes).flatMap(([id, box]) => (own[id]?.font ? [(own[id].font * box.height) / own[id].size.height] : []));
   // The labels are no larger than the title can be, and the title then grows as far as they need.
@@ -338,13 +352,13 @@ function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: numbe
   return Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
 }
 
-/** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size. */
-function titleSpecs(draft: StoryDraft, title: PlaceTitle, forms: Forms, unit: number): Record<string, ItemSpec> {
+/** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size, and so does any with `isNew`. */
+function titleSpecs(draft: StoryDraft, title: PlaceTitle, forms: Forms, unit: number, isNew: boolean): Record<string, ItemSpec> {
   return Object.fromEntries(
     title.items.map((id) => {
       const { from, to, shown } = forms[id] as FormChange;
       const spec = itemSpec(draft, id, to, unit);
-      const now = from === to ? draft.current?.states[shown] : undefined;
+      const now = from === to && !isNew ? draft.current?.states[shown] : undefined;
       const smallest = spec.min * spec.size.height;
       const by = now ? Math.max(1, smallest / now.height) : (title.scale ?? Math.max(1, spec.min));
       const { width, height } = now ?? spec.size;

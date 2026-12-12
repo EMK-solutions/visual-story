@@ -24,6 +24,7 @@ import {
   slideOnStory,
   twoSceneStory,
   verbsDemoStory,
+  cameraMovesStory,
   zoomViewStory,
   type Project,
 } from '@visual-flow/story-core';
@@ -52,12 +53,14 @@ type FixtureId =
   | 'row-growth'
   | 'column-zoom'
   | 'quarterly-review'
-  | 'verbs-demo';
+  | 'verbs-demo'
+  | 'camera-moves';
 
 const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
   'beyond-slides': { label: 'Beyond slides', project: beyondSlidesStory() },
   'quarterly-review': { label: 'Quarterly review (script)', project: quarterlyReviewStory() },
   'verbs-demo': { label: 'Motion verbs', project: verbsDemoStory() },
+  'camera-moves': { label: 'Camera moves', project: cameraMovesStory() },
   'pan-strip': { label: 'Pan the strip', project: panStripStory() },
   'zoom-view': { label: 'Zoom the view', project: zoomViewStory() },
   'follow-route': { label: 'Follow the route', project: followRouteStory() },
@@ -83,7 +86,7 @@ const FIXTURES: Record<FixtureId, { label: string; project: Project }> = {
 const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: FixtureId[] }> }> = [
   {
     title: 'Storylines',
-    groups: [{ items: ['beyond-slides', 'quarterly-review', 'verbs-demo'] }],
+    groups: [{ items: ['beyond-slides', 'quarterly-review', 'verbs-demo', 'camera-moves'] }],
   },
   {
     title: 'Camera',

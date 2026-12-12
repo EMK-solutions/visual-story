@@ -1,5 +1,5 @@
 import { arrangeInside, type Arrangement, type Size } from './arrange';
-import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import { commitStill, isVisible, requireElement, requireStill, spoken, withView, type StoryDraft } from './builder';
 import { withTyping, type TypingFields } from './typing';
 import {
   assertDistinct,
@@ -18,15 +18,17 @@ import {
   type EnterFields,
   type ExitFields,
 } from './common';
+import { assertCarried, carried, type CarryFields } from './carry';
 import type { Camera, ElementState, TransitionEase } from '../types';
 
 export type Direction = 'right' | 'left' | 'below' | 'above';
 
 /**
  * The camera moves to empty canvas next to the current view, and a new group
- * enters there. Everything already placed stays where it is.
+ * enters there. Everything already placed stays where it is, except what `carry`
+ * takes along. `back` returns to the picture it leaves.
  */
-export interface TravelStep extends EnterFields, ExitFields, TypingFields {
+export interface TravelStep extends EnterFields, ExitFields, TypingFields, CarryFields {
   to: Direction;
   enter?: string[];
   /** Omitted means `row`. */
@@ -37,7 +39,8 @@ export interface TravelStep extends EnterFields, ExitFields, TypingFields {
   keep?: string[];
   /** Elements left behind that leave the canvas with `exitTo` / `exitStyle` (default: fade). */
   drop?: string[];
-  line: string;
+  /** Omitted means silent: the next step speaks. */
+  line?: string;
   title?: string;
   seconds?: number;
   ease?: TransitionEase;
@@ -46,7 +49,9 @@ export interface TravelStep extends EnterFields, ExitFields, TypingFields {
 /** Space between neighbouring regions, as a share of the window. */
 const REGION_GAP = 0.15;
 
-export function travel(draft: StoryDraft, step: TravelStep): StoryDraft {
+export function travel(start: StoryDraft, step: TravelStep): StoryDraft {
+  requireStill(start, 'travel');
+  const draft = withView(start);
   const still = requireStill(draft, 'travel');
   const enter = step.enter ?? [];
   if (enter.length > 0) assertDistinct(enter, 'travel');
@@ -54,6 +59,8 @@ export function travel(draft: StoryDraft, step: TravelStep): StoryDraft {
     requireElement(draft, id);
     if (isVisible(still, id)) throw new Error(`"travel": "${id}" is already on screen; list it in "keep" instead`);
   }
+  const carry = step.carry ?? [];
+  assertCarried(draft, carry, 'travel');
   const region = nextRegion(still.camera, step.to);
   const placed = arrangeInside(enter, step.arrange ?? 'row', {
     stage: stageIn(region, step.area),
@@ -72,14 +79,14 @@ export function travel(draft: StoryDraft, step: TravelStep): StoryDraft {
   }
   const context = { camera: still.camera, boxOf: (id: string) => still.states[id] };
   const dropped = exitStates(drop, still.states, resolveExit(step, { to: 'place', style: 'fade' }), context);
-  const states = { ...still.states, ...placed, ...dropped };
+  const states = { ...still.states, ...carried(draft, carry, still.camera, camera), ...placed, ...dropped };
   return commitStill(draft, {
     title: stillTitle(draft, enter, draft.title, step.title),
-    line: step.line,
+    ...spoken(step.line),
     states: withTyping(draft, states, enter, step.typing),
     camera,
     park: entryBoxes(enter, states, entering, { camera, boxOf: (id) => still.states[id] }),
-    move: { seconds: step.seconds ?? 1.6, ease: step.ease ?? 'settle', path: 'straight' },
+    move: { seconds: step.seconds ?? 1.6, ease: step.ease ?? (carry.length > 0 ? 'glide' : 'settle'), path: 'straight' },
   });
 }
 

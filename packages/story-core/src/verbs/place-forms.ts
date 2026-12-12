@@ -25,7 +25,8 @@ export interface FormChange {
   shown: string;
 }
 
-const isPart = (form: PlaceForm | null): boolean => form === 'icon' || form === 'title';
+/** A form that shows one part of an element, and none of its children. */
+export const isPart = (form: PlaceForm | null): boolean => form === 'icon' || form === 'title';
 
 /** The form an element shows in on the current still, or null when it is not on screen: hidden, or outside the view. */
 export function formOf(draft: StoryDraft, id: string): PlaceForm | null {

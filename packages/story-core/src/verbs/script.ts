@@ -3,6 +3,7 @@ import { elementSchema, projectSchema } from '../validate';
 import type { Element, Project, ProjectAssets, Theme } from '../types';
 import { liftNested, openScene, startStory, finishStory, type StoryDraft } from './builder';
 import { expandCards, inlineCardContent, inlineListContent, type ScriptElement } from './cards';
+import { back, type BackStep } from './back';
 import { connect, type ConnectStep } from './connect';
 import { count, type CountStep } from './count';
 import { decompose, recompose, type DecomposeStep, type RecomposeStep } from './decompose';
@@ -37,6 +38,7 @@ export interface StepTrace {
 
 export type VerbStep =
   | ({ verb: 'grow' } & GrowStep & StepTrace)
+  | ({ verb: 'back' } & BackStep & StepTrace)
   | ({ verb: 'reshape' } & ReshapeStep & StepTrace)
   | ({ verb: 'zoom' } & ZoomStep & StepTrace)
   /** Legacy name of `zoom`. */
@@ -148,6 +150,10 @@ const zoomFields = {
 const zoomStep = z.object({ verb: z.literal('zoom'), ...zoomFields });
 const drillStep = z.object({ verb: z.literal('drill'), ...zoomFields });
 
+/** The fields of a camera move that makes room for a picture. An authoring model does not get them. */
+const cameraFields = { carry: ids.optional(), line: line.optional() };
+const scriptZoomStep = zoomStep.extend({ ...cameraFields, fill: z.number().min(0.1).max(1).optional() });
+
 const explainStep = z.object({
   verb: z.literal('explain'),
   why,
@@ -209,6 +215,18 @@ const travelStep = z.object({
   title: z.string().optional(),
   seconds: seconds.optional(),
   ease: ease.optional(),
+});
+
+const scriptTravelStep = travelStep.extend(cameraFields);
+
+const backStep = z.object({
+  verb: z.literal('back'),
+  why,
+  interim,
+  line: line.optional(),
+  copy: z.literal(true).optional(),
+  title: z.string().optional(),
+  seconds: seconds.optional(),
 });
 
 const decomposeStep = z.object({
@@ -330,13 +348,16 @@ const placeStep = z.object({
     leaving: z.record(id, ids).optional(),
     room: z.literal('picture').optional(),
     shapes: z.record(id, z.strictObject({ width: z.number().positive().optional(), height: z.number().positive().optional(), layout: z.enum(['column', 'row', 'grid']).optional() })).optional(),
+    titleSize: z.literal('new').optional(),
   }),
   others: z.enum(['leave', 'keep', 'dim']).optional(),
+  stay: ids.optional(),
   reveal: z.enum(['one-by-one', 'together']).optional(),
   lines: z.array(line).min(1),
   keys: revealKeys.optional(),
   titles: z.array(z.string().min(1)).optional(),
   typing: z.boolean().optional(),
+  pace: z.literal('quick').optional(),
   ...enterFields,
   ...exitFields,
   seconds: seconds.optional(),
@@ -369,7 +390,8 @@ const startStep = z.object({
   interim,
 });
 
-/** Steps an authoring model may write. `place` is not one of them: it is what a storyboard spec compiles to. */
+const commonSteps = [growStep, reshapeStep, drillStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
+/** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. */
 const agentSteps = [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 
 export const storyScriptSchema = z.object({
@@ -382,7 +404,7 @@ export const storyScriptSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [...agentSteps, placeStep])),
+        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptZoomStep, scriptTravelStep, backStep, placeStep])),
       }),
     )
     .min(1),
@@ -468,11 +490,11 @@ function actedOn(step: VerbStep): string[] {
       return [step.main];
     case 'zoom':
     case 'drill':
-      return [step.into];
+      return [step.into, ...(step.carry ?? [])];
     case 'reshape':
       return [...step.group, ...(step.around ? [step.around] : [])];
     case 'travel':
-      return [...(step.keep ?? []), ...(step.drop ?? [])];
+      return [...(step.keep ?? []), ...(step.drop ?? []), ...(step.carry ?? [])];
     case 'place':
       return placedIds(step);
     case 'grow':
@@ -482,6 +504,7 @@ function actedOn(step: VerbStep): string[] {
     case 'recompose':
     case 'count':
     case 'connect':
+    case 'back':
       return [];
   }
 }
@@ -522,6 +545,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return connect(draft, step);
     case 'place':
       return place(draft, step);
+    case 'back':
+      return back(draft, step);
   }
 }
 

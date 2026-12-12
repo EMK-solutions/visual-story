@@ -35,6 +35,7 @@ export function easeProgress(ease: TransitionEase, t: number): number {
     case 'depart':
       return progress ** 3;
     case 'settle':
+    case 'glide':
       return progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
   }
 }
