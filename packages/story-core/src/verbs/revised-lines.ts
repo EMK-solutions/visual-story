@@ -48,15 +48,21 @@ const ASKS_TO_KEEP = /\b(?:(?:do not|don['’]?t|never) (?:drop|remove|delete|cu
 export const asksForLess = (note: string): boolean => ASKS_TO_REMOVE.test(note.replace(ASKS_TO_KEEP, ' '));
 
 /** Words for another order, or another place in the story. Items have them too ("the first card"), so they count only with what they are about. */
-const ORDER = /\b(before|after|first|last|earlier|later|then|order|reorder|swap|switch|reverse|into|up front|(?:to|at) the (?:very )?(?:start|beginning|end|front))\b/i;
+const ORDER = /\b(before|after|first|last|earlier|later|then|order|reorder|swap|switch|reverse|into|together|up front|(?:to|at) the (?:very )?(?:start|beginning|end|front))\b/i;
 const PART = '(?:parts?|scenes?|sections?|chapters?|pictures?|slides?|snapshots?)';
 /** The key snapshot the note is beside, or a part of the story. */
 const ABOUT_PART = new RegExp(`\\b(?:(?:move|put|bring|take|show|swap|switch) (?:this|it|these)(?= (?:before|after|first|last|earlier|later|into|to|at|with|up front)\\b)|${PART})\\b`, 'i');
 const ONE_PART = /\b(?:(?:start|begin|open|end|close|finish) with|(?:one|a single) (?:part|scene|section|chapter)|(?:merge|combine|join)\b.*\b(?:parts|scenes|sections|chapters))\b/i;
 
-/** Whether a note asks for another order or place of key snapshots and scenes. `names`: their titles and names, which a note may call them by. */
+/** The key snapshot the note is beside goes somewhere: "This should come first", "Move this up", "Join this with the services". */
+const MOVES_THIS = new RegExp(
+  `\\b(?:(?:this(?! (?:card|box|item|icon|label|word|line|row|column)\\b)|it|these)\\b.{0,25}\\b(?:comes?|goes?|belongs?|fits?)|(?:move|put|bring|take|pull|push|shift) (?:this|it|these))\\b.{0,25}\\b(?:first|last|before|after|earlier|sooner|later|up|down|forward|back|top(?![- ](?:left|right|corner|row))|end|start|beginning|${PART})\\b|\\b(?:join|merge|combine) (?:this|it|these) with\\b`,
+  'i',
+);
+
+/** Whether a note clearly asks for another order or place of key snapshots and scenes: then nobody is asked or told about it. `names`: their titles and names, which a note may call them by. */
 export function asksToMove(note: string, names: readonly string[]): boolean {
-  if (ONE_PART.test(note)) return true;
+  if (ONE_PART.test(note) || MOVES_THIS.test(note)) return true;
   const said = ` ${plain(note).replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
   const isNamed = names.some((name) => plain(name) !== '' && said.includes(` ${plain(name).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `));
   return ORDER.test(note) && (ABOUT_PART.test(note) || isNamed);

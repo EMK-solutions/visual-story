@@ -39,7 +39,9 @@ import {
   type Project,
   type KeySnapshotRef,
   type NotApplied,
+  type MovedSnapshot,
   type RemovedSnapshot,
+  movedText,
   removedText,
   type RevisionNote,
 } from '@visual-flow/story-core';
@@ -80,6 +82,8 @@ interface Step {
   notApplied?: NotApplied[];
   /** For a revision: key snapshots that are gone with content found nowhere else. */
   removed?: RemovedSnapshot[];
+  /** For a revision: key snapshots that changed places although nothing clearly asks for that. */
+  moved?: MovedSnapshot[];
   /** Where everything stood in each key snapshot when the run was made. */
   keyBoxes?: KeyBoxes[];
 }
@@ -159,7 +163,7 @@ async function agent(options: Options, path: string, body: Record<string, unknow
       return new Error([errorText(data, status), ...issues].join('\n'));
     }
     const { spec, ...rest } = data as Omit<RevisedSpecResponse, 'outline'> & { spec: string | null };
-    return { ...rest, notApplied: rest.notApplied ?? [], removed: rest.removed ?? [], unchanged: rest.unchanged ?? false, outline: spec };
+    return { ...rest, notApplied: rest.notApplied ?? [], removed: rest.removed ?? [], moved: rest.moved ?? [], unchanged: rest.unchanged ?? false, outline: spec };
   } catch (error) {
     return error instanceof Error ? error : new Error(String(error));
   }
@@ -234,6 +238,7 @@ function stepFrom(kind: Step['kind'], at: Date, result: RevisedSpecResponse | Er
     noChange: false,
     ...(result.notApplied.length > 0 ? { notApplied: result.notApplied } : {}),
     ...(result.ok && result.removed.length > 0 ? { removed: result.removed } : {}),
+    ...(result.ok && result.moved.length > 0 ? { moved: result.moved } : {}),
     ...extra,
   };
 }
@@ -243,6 +248,7 @@ function printStep(id: string, step: Step): void {
   if (step.issues.length > 0) console.log(`issues:\n  - ${step.issues.join('\n  - ')}`);
   (step.attemptIssues ?? []).forEach((issues, index) => console.log(`attempt ${index + 1} failed:\n  - ${issues.join('\n  - ')}`));
   for (const item of step.removed ?? []) console.log(removedText(item));
+  for (const item of step.moved ?? []) console.log(movedText(item));
   for (const item of step.notApplied ?? []) console.log(`${item.partly === true ? 'partly applied' : 'not applied'}, ${item.where}: ${item.reason}`);
   console.log(step.spec ?? '(no spec)');
 }

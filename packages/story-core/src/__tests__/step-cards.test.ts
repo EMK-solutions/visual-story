@@ -161,6 +161,14 @@ describe('a row with icons on top by default, then one of its items in another l
     expect(keptIssues(before, side, options)).toEqual([]);
   });
 
+  it('names the same way out for an approved picture after it', () => {
+    const second = then('layout: row\nitems: Plan, Build');
+    const options = { notes: [{ scene: 1, snapshot: 3, note: 'Show what it holds' }], approved: [{ scene: 1, snapshot: 2 }] };
+    const [issue] = keptIssues(specOf(first('row', 4), second, then('layout: center\nitems: Build')), specOf(first('row', 4), second, then(`layout: center\nitems: ${POINTS}`)), options);
+    expect(issue).toContain('Key snapshot 1.2 "k2" is approved with the icons over the labels');
+    expect(issue).toContain('Show it in 1.3 with layout sidebar, main "Build"');
+  });
+
   it('is of cards when a label has no room under its icon', () => {
     const long = `layout: row\nitems: Customer onboarding steps (map), Build (hammer), Test (flask-conical), Ship (rocket)\nreveal: together\nsay: A.`;
     expect(issuesOf(long)).toEqual([]);

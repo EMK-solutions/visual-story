@@ -200,6 +200,8 @@ export type { CompileSpecOptions, SpecCompileResult } from './verbs/from-spec';
 export { checkSpecDraft, generateStoryboardSpec } from './verbs/generate-spec';
 export type { GenerateSpecOptions, GenerateSpecResult } from './verbs/generate-spec';
 export { bothIssues, keptIssues, reviseStoryboardSpec, revisionRequest, staleLineIssues, unchangedKeySnapshots } from './verbs/revise-spec';
+export { movedText } from './verbs/moved-snapshots';
+export type { MovedSnapshot } from './verbs/moved-snapshots';
 export { removedText } from './verbs/lost-snapshots';
 export type { RemovedSnapshot } from './verbs/lost-snapshots';
 export type { KeySnapshotRef, NotApplied, ReviseSpecOptions, ReviseSpecResult, RevisionNote } from './verbs/revise-spec';

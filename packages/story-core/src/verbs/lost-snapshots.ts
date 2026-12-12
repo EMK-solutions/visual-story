@@ -161,10 +161,13 @@ function compared(before: StoryboardSpec, after: StoryboardSpec): Comparison {
 
 function goneSnapshots(before: StoryboardSpec, after: StoryboardSpec): LostSnapshot[] {
   const comparison = compared(before, after);
+  const named = ({ scenes }: StoryboardSpec, name: string | undefined): SpecKeySnapshot[] => scenes.flatMap(({ snapshots }) => snapshots.filter((each) => name !== undefined && each.name === name));
+  // In another scene now, and changed as a note says.
+  const isElsewhere = (old: SpecKeySnapshot): boolean => named(before, old.name).length === 1 && named(after, old.name).some((each) => sharesWith(old, each));
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((snapshot, index) => {
       const ref = { scene: sceneIndex + 1, snapshot: index + 1 };
-      const lost = comparison.indexes[sceneIndex]?.[index] === undefined ? lostFrom(snapshot, ref, comparison) : { labels: [], lines: [] };
+      const lost = comparison.indexes[sceneIndex]?.[index] === undefined && !isElsewhere(snapshot) ? lostFrom(snapshot, ref, comparison) : { labels: [], lines: [] };
       return sizeOf(lost) === 0 ? [] : [{ ref, name: snapshot.name, lost }];
     }),
   );

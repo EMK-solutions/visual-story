@@ -182,11 +182,7 @@ describe('general feedback, which is about every scene', () => {
     expect(result.removed.map(({ where }) => where)).toEqual(['2.1', '2.2', '3.1']);
   });
 
-  it('does not move anything that nobody asks to move', async () => {
-    const swapped = scenes(start, results, people);
-    expect((await revise(FULL, [NOTE], [swapped], { approved: [{ scene: 3, snapshot: 1 }] })).ok).toBe(false);
-    expect((await revise(FULL, [note(1, 'Larger.', 2), note(1, 'Larger.', 3)], [swapped], { approved: [{ scene: 3, snapshot: 1 }] })).issues).toContainEqual('Key snapshot 3.1 "numbers" is approved; keep it, under the same name');
-    // Asked to move, and changed on the way.
+  it('does not change an approved one that moves', async () => {
     const changed = scenes(start, ['Results', NUMBERS.replace('Orders went up.', 'Orders doubled.'), THANKS], people);
     expect((await revise(FULL, [NOTE], [changed], { feedback: 'Results before people', approved: [{ scene: 3, snapshot: 1 }] })).issues).toEqual([expect.stringMatching(/^Key snapshot 3\.1 "numbers" is approved/)]);
   });

@@ -1,4 +1,4 @@
-import type { KeySnapshotRef, NotApplied, RemovedSnapshot, RevisionNote } from '@visual-flow/story-core';
+import type { KeySnapshotRef, MovedSnapshot, NotApplied, RemovedSnapshot, RevisionNote } from '@visual-flow/story-core';
 /** Browser calls to the lab's dev-only routes. Each throws with the route's `error` text. */
 
 export type ProviderId = 'anthropic' | 'openai' | 'google' | 'ollama';
@@ -132,10 +132,12 @@ export interface ReviseSpecRequest {
   feedback?: string;
 }
 
-/** A revision's answer: the outline's shape (the spec text in `outline`), plus the notes not carried out and the key snapshots that are gone. */
+/** A revision's answer: the outline's shape (the spec text in `outline`), plus the notes not carried out and the key snapshots that are gone or moved. */
 export interface RevisedSpecResponse extends DraftOutlineResponse {
   notApplied: NotApplied[];
   removed: RemovedSnapshot[];
+  /** Key snapshots that changed places although nothing clearly asks for that. */
+  moved: MovedSnapshot[];
   /** The revised spec equals the one sent. */
   unchanged: boolean;
 }
@@ -149,7 +151,7 @@ export async function reviseSpec(request: ReviseSpecRequest, model: ModelChoice 
   });
   const result = await json<Omit<RevisedSpecResponse, 'outline'> & { spec: string | null }>(response);
   const { spec, ...rest } = result;
-  return { ...rest, notApplied: rest.notApplied ?? [], removed: rest.removed ?? [], unchanged: rest.unchanged ?? false, outline: spec };
+  return { ...rest, notApplied: rest.notApplied ?? [], removed: rest.removed ?? [], moved: rest.moved ?? [], unchanged: rest.unchanged ?? false, outline: spec };
 }
 
 /** Brief → outline: the model drafts an outline from the person's own words. */

@@ -68,7 +68,7 @@ For the roadmap (KL7.1), no code:
 - **An icon over its label by default gives way** (`walkWithCards` in `spec-cast.ts`): where an element of such a row, steps across or a tree becomes a box with items, `box` or `icon-label` later while it stays, all items of that picture are cards (`icon-label`) from the start. A written `icon-top` holds, and so does the refusal then. `icon-top-circle` later stays refused, as before KL6.
 - **An approved first picture does not change with it.** A group can't come from an icon-top card, so the approval rule speaks and names the way out: `sidebar` with the item as `main`, or the note in `notApplied`, with `look: icon-label` in the approved one as the reason.
 - **Labels of more than 23 letters** keep the cards (`haveIconsOnTop`).
-- **Approved key snapshots may move** (`revisedScenes`, `asksToMove`): scenes are paired by a title only one has, then equal titles by what is in them, then by place. With feedback, or a note that asks for another order or place in the story, an approval holds when the same key snapshot (name, picture, say lines) stands in any scene; its review mark goes with it. Without either the order is protected as before. A note about items ("Put Build before Plan") does not count.
+- **Approved key snapshots may move** (`revisedScenes`, `asksToMove`): scenes are paired by a title only one has, then equal titles by what is in them, then by place. With feedback, or a note that asks for another order or place in the story, an approval holds when the same key snapshot (name, picture, say lines) stands in any scene; its review mark goes with it. Without either the order is protected as before (changed in KL6.fix4, see there). A note about items ("Put Build before Plan") does not count.
 - **"Remove this part"** takes out the right one of two scenes with one title, without a question about its other key snapshots.
 - **Lost sentences are matched one to one** (`stillSaid`): the words of a new sentence count once, so "Max costs thirty a month." no longer stands in for "Pro costs ten a month.", while one sentence may still join two.
 - **Against 13a52b9**, 79,979 of 589,680 generated pairs (a row, steps or tree of 2 to 6 with icons, then every layout and look): of 15,721 accepted there 15,569 are accepted now. None of the 152 others is new in this step; 150 of them are solved in KL6.fix3.
@@ -79,6 +79,16 @@ For the roadmap (KL7.1), no code:
 - **A draft** gets the look written without a word when the story then compiles.
 - **A revision** is told: "or write look: icon-label in 1.1". Not when 1.1 is approved, or in a scene without notes: the same reply would be refused for it.
 - Of the 152 refusals of KL6.fix2, 2 are left: a tree of 5 or 6 that stays dim beside a `compare`.
+
+### [x] KL6.fix4 A note may move a key snapshot in any words — Opus
+
+- **The structure decides, not the words** (`moved-snapshots.ts`): each key snapshot is matched over the whole story. When those of a scene without notes are all there and unchanged, nothing new came in and the title holds, they may stand anywhere; only places differ, and that is never refused. Two whole scenes in one may get a new title. A scene that a move leaves empty goes away.
+- **The words say whether it was asked for** (`asksToMove`). Where they don't clearly, the model is asked once, never on the last attempt ("These key snapshots changed places: 3.1 "facts" is now 2.1. …"), and the same answer again stands. The person reads it: `moved` beside `removed` in the answer of `revise-agent`, the run file, the lab status and the output of `run-briefs` ("Moved: 3.1 facts is now 2.1"). A clear note covers its own scene and those it names; any other move is asked about too.
+- **General feedback** accepts an order at once, as before. The move is listed unless the feedback clearly asks for it.
+- **An approved key snapshot** may move when its picture and say lines stay the same; when the move changes its picture, it is refused as before.
+- 88 ordinary wordings, each with and without approvals, none refused; 41 are clear, the others are asked about once. 299 stored specs: none lists a move when nothing moved, and of 31 with two scenes swapped and 10 with two key snapshots of a scene swapped none is refused.
+- **An approved key snapshot after a row that became cards** because of a later one gets the same way out as the row (`sidebar` with `main`).
+- Still refused: a note that puts the items of its key snapshot into a picture of a scene without notes, as that picture changes.
 
 ### [x] KL7.1 Roadmap entries
 
@@ -97,4 +107,5 @@ Opus, not verify-only as planned, since the tuning changes pictures and code.
 |---|---|---|
 | 1 | Ordinary notes refused by the rule for lost key snapshots; `bigger` makes a word smaller; icon-top as the default of a row gives refusals and small labels in the next layout | fixed in KL6.fix1 |
 | 2 | A default icon row can't be followed by one of its items with points or in another look; feedback that moves an approved key snapshot is refused; a lost sentence hides behind a near twin | fixed in KL6.fix2; rows that stay unlisted beside a large item in KL6.fix3 |
+| 3 | A note that moves a key snapshot to another scene is refused in half of the ordinary wordings | fixed in KL6.fix4 |
 | 1, nits | `hero` words far larger than the title, cards through each other after a silent picture, a replay test that misses sizes, looks and dim elements | fixed in KL6.fix1; two others on the KL6 list in [P4-tier1.md](./P4-tier1.md) |

@@ -8,7 +8,8 @@ import { oldLookAdvice } from './old-look';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
 import { lostItemIssues, lostSnapshotIssues, removedSnapshots, type RemovedSnapshot } from './lost-snapshots';
-import { asksToMove, bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
+import { bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
+import { isSceneThere, matchSnapshots, movedIssue, movedSnapshots, type MovedSnapshot } from './moved-snapshots';
 import { rowCards, withRowAdvice } from './row-cards';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
@@ -73,6 +74,8 @@ export interface ReviseSpecResult extends GenerateSpecResult {
   unchanged: boolean;
   /** Key snapshots that are gone with content found nowhere else, whether a note asked for that or not. */
   removed: RemovedSnapshot[];
+  /** Key snapshots that changed places although nothing clearly asks for that. */
+  moved: MovedSnapshot[];
 }
 
 const DEFAULT_ATTEMPTS = 3;
@@ -83,16 +86,17 @@ const NOTHING_CHANGED =
 export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<ReviseSpecResult> {
   const before = roundTrip(options.spec);
   const issues = requestIssues(before, options);
-  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues, attemptIssues: [], notApplied: [], unchanged: true, removed: [] };
+  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues, attemptIssues: [], notApplied: [], unchanged: true, removed: [], moved: [] };
   const maxAttempts = Math.max(1, options.maxAttempts ?? DEFAULT_ATTEMPTS);
   const messages: ChatMessage[] = [
     { role: 'system', content: options.guide },
     { role: 'user', content: revisionRequest(before, options) },
   ];
-  let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [], notApplied: [], unchanged: true, removed: [] };
+  let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [], notApplied: [], unchanged: true, removed: [], moved: [] };
   let isToldOfLabels = false;
   let isToldOfLostText = false;
   let isToldOfLostSnapshots = false;
+  let isToldOfMoves = false;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const { draft, notApplied } = splitReply(reply);
@@ -108,18 +112,24 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
     isToldOfLostText ||= lostTexts.length > 0;
     const lostKeys: string[] = drafted && !isToldOfLostSnapshots && attempt < maxAttempts ? lostSnapshotIssues(before, drafted, options) : [];
     isToldOfLostSnapshots ||= lostKeys.length > 0;
+    const moved = checked.spec ? movedIn(before, checked.spec, options) : [];
+    // General feedback is about the whole story, its order too. And what is refused has to come back first.
+    const mayAsk = !isToldOfMoves && attempt < maxAttempts && !options.feedback?.trim() && checked.spec !== undefined && keptIssues(before, checked.spec, options).length === 0;
+    const moves: string[] = mayAsk ? movedIssue(moved) : [];
+    isToldOfMoves ||= moves.length > 0;
     const found = [
       ...checked.issues,
       ...bareLabels,
       ...lostTexts,
       ...lostKeys,
+      ...moves,
       ...(checked.spec ? revisionIssues(before, checked.spec, options, notApplied) : []),
       // The note may ask for just that, so a repeated answer stands.
       ...(checked.spec && attempt === 1 ? pulledInIssues(before, checked.spec, options) : []),
       ...(checked.ok && unchanged && notApplied.length === 0 ? [NOTHING_CHANGED] : []),
     ];
     const ok = checked.ok && found.length === 0;
-    last = { ...checked, ok, issues: found, attemptIssues: ok ? last.attemptIssues : [...last.attemptIssues, found], attempts: attempt, notApplied, unchanged, removed: checked.spec ? removedSnapshots(before, checked.spec) : [] };
+    last = { ...checked, ok, issues: found, attemptIssues: ok ? last.attemptIssues : [...last.attemptIssues, found], attempts: attempt, notApplied, unchanged, removed: checked.spec ? removedSnapshots(before, checked.spec) : [], moved };
     if (last.ok) return last;
     messages.push(
       { role: 'assistant', content: stripFence(reply) },
@@ -172,6 +182,7 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'A note such as "zoom in", "go back to the overview" or "give this its own space" is about via. When a note is not about the camera, via and zoomInto stay as they are.',
     'A key snapshot with via back and nothing listed shows its overview again: a note about the picture there ("make the hub bigger here") lists the whole overview in it, with the change. The overview itself stays as it is.',
     'Change only the fields a note names: the guide says which field a note is about ("as an org chart" is layout tree, "equal width" is widths 50 and 50). A note about how things look (size, icons, labels) never changes the layout; one about where a thing stands may: alone in the middle of the screen is layout center without widths, in the middle of one side is the main of a sidebar, in the middle with the others around it stays a ring.',
+    'A note that moves a key snapshot or a scene ("this first", "put this in part 2") changes only where it stands: return it there as it is. Say lines and the other key snapshots stay as they are, and a scene that gets empty goes away.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved (the line goes with its item) or the line says the opposite of the change: a line "is in progress" of an item that is blocked now is rewritten. An item moved to another column, row or box takes its subItems and its line along.',
     'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed, points beside their item instead of under it) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
     'In a timeline the caption is above the line and the label below it. To swap above and below, swap label and caption of every stop, and write the new label in bigger and in every key snapshot of the scene that lists the stop. When a stop is also in an approved key snapshot or in a scene without notes, the swap cannot be done: list the note in notApplied.',
@@ -201,9 +212,16 @@ function splitReply(reply: string): { draft: string; notApplied: NotApplied[] } 
     return { draft: reply, notApplied: [] };
   }
   if (!json || typeof json !== 'object' || Array.isArray(json) || !('notApplied' in json)) return { draft: reply, notApplied: [] };
-  const { notApplied, ...rest } = json as Record<string, unknown>;
+  const { notApplied, ...rest } = withoutEmptyScenes(json as Record<string, unknown>);
   const parsed = notAppliedReplySchema.safeParse(notApplied ?? []);
   return { draft: JSON.stringify(rest), notApplied: parsed.success ? parsed.data : [] };
+}
+
+/** A scene that a move left empty goes away. */
+function withoutEmptyScenes(json: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(json.scenes)) return json;
+  const isEmpty = (scene: unknown): boolean => typeof scene === 'object' && scene !== null && 'snapshots' in scene && Array.isArray(scene.snapshots) && scene.snapshots.length === 0;
+  return { ...json, scenes: json.scenes.filter((scene: unknown) => !isEmpty(scene)) };
 }
 
 /** Same title, style, length and scenes, ignoring restated defaults and names given to what had none. */
@@ -240,8 +258,8 @@ function requestIssues(spec: StoryboardSpec, options: Pick<ReviseSpecOptions, 'n
 
 /**
  * Scenes without notes must come back unchanged, unless there is general feedback, which is
- * about all of them, and approved key snapshots must show the same picture. Both keep their place,
- * unless the feedback or a note asks for another one. Writing a look or a default
+ * about all of them, and approved key snapshots must show the same picture. Where they stand is no
+ * reason to refuse (`movedSnapshots`). Writing a look or a default
  * out is fine; a look that comes in from an earlier key snapshot is not.
  */
 export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved' | 'feedback'>): string[] {
@@ -254,44 +272,38 @@ type LookAdvice = (pictures: readonly CastPicture[][], approved: CastPicture, lo
 
 function changedKept(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved' | 'feedback'>, advise: LookAdvice): string[] {
   const noted = notedScenes(options.notes);
-  const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
-  const names = before.scenes.flatMap(({ title, snapshots }) => [title, ...snapshots.flatMap(({ name }) => name ?? [])]);
-  const mayMove = Boolean(options.feedback?.trim()) || options.notes.some(({ note }) => asksToMove(note, names));
-  const places = mayMove ? revisedScenes(before, after) : inPlace(revisedScenes(before, after), before.scenes.length === after.scenes.length);
-  const nowIn = (scene: number): readonly CastPicture[] => now[places[scene - 1] ?? -1] ?? [];
+  const { was, now, places, matches } = compared(before, after, options.notes);
   const scenes = before.scenes.flatMap((scene, index) => {
     if (noted.has(index + 1) || options.feedback?.trim()) return [];
-    const place = places[index];
-    const isRenamed = place !== undefined && after.scenes[place]?.title !== scene.title;
-    if (mayMove && !isRenamed && isSceneMoved(was, now, index, place)) return [];
-    const revised = after.scenes[place ?? -1];
-    const isKept = revised !== undefined && (revised.title === scene.title || scene.title === '') && revised.snapshots.length === scene.snapshots.length && (was[index] ?? []).every((picture, at) => isSameByItself(picture, nowIn(index + 1)[at]));
-    return isKept ? [] : [`Scene ${index + 1} "${scene.title}" has no notes; return it exactly as it was`];
+    const isThere = isSceneThere(before, after, [was, now], index, { matches, place: places[index], isSame: isSameByItself });
+    return isThere ? [] : [`Scene ${index + 1} "${scene.title}" has no notes; return it exactly as it was`];
   });
   const approved = (options.approved ?? []).flatMap((ref) => {
     const old = was[ref.scene - 1]?.[ref.snapshot - 1];
-    if (!old || (mayMove && now.flat().some((each) => isSamePicture(old, each)))) return [];
+    // It may stand anywhere, as long as it is the same.
+    if (!old || now.flat().some((each) => isSamePicture(old, each))) return [];
     const name = old.snapshot.name ? ` "${old.snapshot.name}"` : '';
-    const match = revisedOf(old, was[ref.scene - 1] ?? [], nowIn(ref.scene));
+    const match = matches.get(old) ?? revisedOf(old, was[ref.scene - 1] ?? [], now[places[ref.scene - 1] ?? -1] ?? []);
     if (!match) return [`Key snapshot ${old.label}${name} is approved; keep it${name ? ', under the same name' : ''}`];
-    return approvedIssues(old, match, `Key snapshot ${old.label}${name}`, (looks) => advise(now, match, looks));
+    return approvedIssues(old, match, `Key snapshot ${old.label}${name}`, { now: now.flat(), advise: (looks) => advise(now, match, looks) });
   });
   return [...scenes, ...approved];
 }
 
-/** Without a word about the order, scenes that changed places are compared place by place. */
-function inPlace(places: ReadonlyArray<number | undefined>, isSameCount: boolean): ReadonlyArray<number | undefined> {
-  const found = places.flatMap((at) => at ?? []);
-  return isSameCount && found.some((at, index) => index > 0 && at < (found[index - 1] ?? 0)) ? places.map((_, index) => index) : places;
+/** The pictures of both specs, and what each scene and key snapshot became. */
+function compared(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[]) {
+  const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
+  const places = revisedScenes(before, after);
+  return { was, now, places, matches: matchSnapshots(was, now, places, notes, isSameByItself) };
+}
+
+/** What changed places, unless the words clearly ask for it. */
+function movedIn(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'feedback'>): MovedSnapshot[] {
+  const { was, now, matches } = compared(before, after, options.notes);
+  return movedSnapshots(before, [was, now], matches, options);
 }
 
 const isSamePicture = (old: CastPicture, revised: CastPicture): boolean => (old.snapshot.name ?? '') === (revised.snapshot.name ?? '') && pictureChanges(old, revised).length === 0;
-
-/** Each key snapshot of a scene stands somewhere as it was, and its scene got none that is new. */
-function isSceneMoved(was: readonly CastPicture[][], now: readonly CastPicture[][], scene: number, place: number | undefined): boolean {
-  const isFrom = (list: readonly CastPicture[], revised: CastPicture): boolean => list.some((old) => isSameByItself(old, revised));
-  return (was[scene] ?? []).every((old) => now.flat().some((each) => isSameByItself(old, each))) && (now[place ?? -1] ?? []).every((each) => isFrom(was.flat(), each));
-}
 
 /** The same name, and no change of its own. */
 const isSameByItself = (old: CastPicture, revised: CastPicture | undefined): boolean =>
@@ -304,7 +316,7 @@ function ownChanges(old: CastPicture, revised: CastPicture): string[] {
 }
 
 /** Why an approved picture is another one now, and how to keep it. */
-function approvedIssues(old: CastPicture, revised: CastPicture, where: string, advise: (looks: ReturnType<typeof otherLooks>) => string | undefined): string[] {
+function approvedIssues(old: CastPicture, revised: CastPicture, where: string, { now, advise }: { now: readonly CastPicture[]; advise: (looks: ReturnType<typeof otherLooks>) => string | undefined }): string[] {
   const changes = pictureChanges(old, revised);
   if (changes.length === 0) return [];
   const own = ownChanges(old, revised);
@@ -319,6 +331,9 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string, a
     return [`${where} is approved, and ${names} ${shapes.length === 1 ? 'is' : 'are'} drawn in another way there because of what another key snapshot makes of ${shapes.length === 1 ? 'it' : 'them'}. An element has one shape for the whole story: undo that change and list its note in notApplied, with the reason that ${old.label} is approved`];
   }
   const others = otherLooks(old, revised);
+  // The picture they come from became cards because of a later one: that one has the way out.
+  const source = now.slice(0, now.indexOf(revised)).find(({ cardsFor: clash, items }) => clash && others.some(({ label, now: look }) => look === 'icon-label' && items.some(({ item }) => item.label === label)));
+  if (source?.cardsFor && source.cardsFor.where !== revised.label && others.every(({ was }) => was === 'icon-top')) return [becameCardsIssue(where, old.label, source.cardsFor)];
   const looks = others.map(({ label, was, now }) => `"${label}" is ${lookWord(now)} now and was ${lookWord(was)}`);
   const advice = looks.length > 0 ? advise(others) : 'Keep what it takes over from there';
   const what = looks.length > 0 ? looks.join(', ') : `it changed: ${changes.join(', ')}`;
