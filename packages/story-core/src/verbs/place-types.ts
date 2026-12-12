@@ -1,4 +1,4 @@
-import type { TransitionEase } from '../types';
+import type { GroupLayout, TransitionEase } from '../types';
 import type { EnterFields, ExitFields, RevealKeys } from './common';
 import type { TypingFields } from './typing';
 
@@ -64,6 +64,14 @@ export interface PlaceBody {
   inside?: Record<string, string[]>;
 }
 
+/** The natural shape of a card or a group, in design pixels, in place of the one in its content. What it leaves out is the default of its kind. */
+export interface PlaceShape {
+  width?: number;
+  height?: number;
+  /** A group: how it lays out its children. */
+  layout?: GroupLayout;
+}
+
 /** The whole picture: what it lists is on screen; `others` says what happens to the rest. */
 export interface PlacePicture {
   title?: PlaceTitle;
@@ -72,6 +80,10 @@ export interface PlacePicture {
   as?: Record<string, PlaceForm>;
   /** Listed group id → its children on screen that leave in this picture. The group closes the gap; one that shrinks to its title comes back without them. */
   leaving?: Record<string, string[]>;
+  /** `picture`: a container has room for the children that show by the end of this picture, and changes size when a later one brings more. Omitted: for all it ever shows. */
+  room?: 'picture';
+  /** Element id → its natural shape from this picture on. */
+  shapes?: Record<string, PlaceShape>;
 }
 
 export interface PlaceStep extends EnterFields, ExitFields, TypingFields {

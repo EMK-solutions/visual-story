@@ -21,6 +21,8 @@ import { cardNeed, type CardShape, type ElementShape } from './spec-content';
 export interface Spot {
   snapshot: SpecKeySnapshot;
   region: 'title' | 'main' | 'body';
+  /** Number of the key snapshot, over the whole story. */
+  picture: number;
   /** Its place among the body items. */
   index: number;
 }
@@ -43,6 +45,8 @@ export interface FitRole {
   spots: readonly Spot[];
   /** Its box, as an index in the list of roles. */
   parent?: number;
+  /** A sub-item: the pictures it shows in, as first and last numbers. */
+  shownIn?: ReadonlyArray<{ from: number; to: number }>;
   /** The picture it enters in. */
   from: number;
 }
@@ -107,7 +111,7 @@ function roomOf(role: FitRole): Size | undefined {
   return cells.length > 0 ? { width: Math.min(...cells.map((cell) => cell.width)), height: Math.min(...cells.map((cell) => cell.height)) } : undefined;
 }
 
-/** The shape of every element that gets one; the others keep the natural shape of their kind. */
+/** The shape of every element that gets one, boxes aside (`fitBoxPictures`); the others keep the natural shape of their kind. */
 export function fitShapes(roles: readonly FitRole[]): Fitted[] {
   const fitted: Fitted[] = roles.map(() => ({}));
   const set = (index: number, fit: Fitted): void => {
@@ -115,7 +119,7 @@ export function fitShapes(roles: readonly FitRole[]): Fitted[] {
   };
   for (const peers of peerGroups(roles)) {
     const first = roles[peers[0] as number] as FitRole;
-    const fits = first.shape.kind === 'group' ? fitBoxes(roles, peers) : first.shape.kind === 'card' ? fitCards(roles, peers) : fitTexts(roles, peers);
+    const fits = first.shape.kind === 'card' ? fitCards(roles, peers) : fitTexts(roles, peers);
     for (const [index, fit] of fits) set(index, fit);
   }
   return fitted;
@@ -125,7 +129,7 @@ export function fitShapes(roles: readonly FitRole[]): Fitted[] {
 export function peerGroups(roles: readonly FitRole[]): number[][] {
   const places = roles.map(placesOf);
   return roles.reduce<number[][]>((groups, role, index) => {
-    if (role.parent !== undefined || role.shape.kind === 'icon') return groups;
+    if (role.parent !== undefined || role.shape.kind === 'icon' || role.shape.kind === 'group') return groups;
     const isPeer = (other: number): boolean => lookOf(role) === lookOf(roles[other] as FitRole) && (places[index] ?? []).some((place) => places[other]?.some((each) => each.snapshot === place.snapshot && each.cell === place.cell));
     const joined = groups.filter((group) => group.some(isPeer));
     return [...groups.filter((group) => !joined.includes(group)), [...joined.flat(), index].sort((a, b) => a - b)];
@@ -217,11 +221,65 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
   return fit(width, isTile ? Math.floor(clamp(room.height / scale, least, Math.max(least, width * TILE_ASPECT))) : undefined, isTile);
 }
 
+/**
+ * The shapes of the boxes and what they hold, picture by picture: a box has the room
+ * its sub-items of that key snapshot need, so a later one cannot change it. Where a
+ * box has no cell of its own (a title, a column) it keeps the shape it has while it
+ * holds the same.
+ */
+export function fitBoxPictures(roles: readonly FitRole[]): Map<number, Fits> {
+  const boxes = roles.flatMap((role, index) => (role.shape.kind === 'group' ? [index] : []));
+  const pictures = [...new Set(boxes.flatMap((index) => (roles[index] as FitRole).spots.map((spot) => spot.picture)))].sort((a, b) => a - b);
+  const run = (wrapped: ReadonlySet<number>): Map<number, Fits> => {
+    const held = new Map<number, string>();
+    return new Map(
+      pictures.map((picture): [number, Fits] => {
+        const standing = roles.map((role, index): FitRole => ({ ...role, spots: boxes.includes(index) ? role.spots.filter((spot) => spot.picture === picture) : [] }));
+        const holds = (index: number): number[] => roles.flatMap((role, at) => (role.parent === index && role.shownIn?.some(({ from, to }) => from <= picture && picture <= to) ? [at] : []));
+        const isNew = (index: number): boolean => {
+          const now = holds(index).join(' ');
+          const isSame = held.get(index) === now;
+          held.set(index, now);
+          return !isSame;
+        };
+        const due = boxes.filter((index) => {
+          const spot = standing[index]?.spots[0];
+          // A zoom pattern takes its box as it is.
+          return spot !== undefined && (!spot.snapshot.pattern || !held.has(index)) && (isNew(index) || isTileSpot(spot));
+        });
+        return [picture, boxPeers(standing, due).flatMap((peers) => fitBoxes({ roles: standing, children: holds, canWrap: !peers.some((index) => standsAlone(roles[index] as FitRole)), wrapped }, peers))];
+      }),
+    );
+  };
+  // A label on two lines has them in the whole story, so its box keeps the room for them.
+  const wrapped = (fits: ReadonlyMap<number, Fits>): ReadonlySet<number> => new Set([...fits.values()].flat().flatMap(([index, fit]) => (fit.lines ? [index] : [])));
+  return run(wrapped(run(new Set())));
+}
+
+/** Boxes in cells of one size in one picture. */
+function boxPeers(roles: readonly FitRole[], boxes: readonly number[]): number[][] {
+  const groups = new Map<string, number[]>();
+  for (const index of boxes) {
+    const cell = placesOf(roles[index] as FitRole)[0]?.cell ?? `alone ${index}`;
+    groups.set(cell, [...(groups.get(cell) ?? []), index]);
+  }
+  return [...groups.values()];
+}
+
+interface BoxPicture {
+  roles: readonly FitRole[];
+  /** The sub-items a box shows. */
+  children: (box: number) => number[];
+  canWrap: boolean;
+  /** Labels on two lines, whatever this picture needs. */
+  wrapped: ReadonlySet<number>;
+}
+
 /** Boxes share their width, and what they hold the shape of its row. */
-function fitBoxes(roles: readonly FitRole[], peers: readonly number[]): Fits {
+function fitBoxes({ roles, children: holds, canWrap, wrapped }: BoxPicture, peers: readonly number[]): Fits {
   const members = peers.map((index) => roles[index] as FitRole);
   const rooms = members.flatMap((role) => roomOf(role) ?? []);
-  const children = peers.map((index) => roles.flatMap((role, at) => (role.parent === index ? [at] : [])));
+  const children = peers.map(holds);
   const items = children.flat().map((index) => (roles[index] as FitRole).item);
   const titleNeed = (lines: 1 | 2): number => Math.max(...members.map(({ item }) => groupWidthFor(item.label, lines, item.icon !== undefined)));
   const aim = aimOf(members);
@@ -241,18 +299,17 @@ function fitBoxes(roles: readonly FitRole[], peers: readonly number[]): Fits {
     const cell = inner(by, layout, lines);
     return titleNeed(lines) <= room.width / by && (most === 0 || (need(lines) <= cell.width && least <= cell.height));
   };
-  const options = (most > BOX_COLUMN_MAX ? (['grid', 'column'] as const) : (['column'] as const)).map((layout) => ({ layout, scale: aimedScale(tileAim(aim, members, BOX_FONT), !members.some(standsAlone), fits(layout)) }));
+  const options = (most > BOX_COLUMN_MAX ? (['grid', 'column'] as const) : (['column'] as const)).map((layout) => ({ layout, scale: aimedScale(tileAim(aim, members, BOX_FONT), canWrap, fits(layout)) }));
   const { layout, scale } = options.reduce((best, option) => (option.scale > best.scale ? option : best));
   const width = Math.floor(Math.max(room.width / scale, titleNeed(2)));
-  const titleLines = (item: SpecItem): 1 | 2 => (groupWidthFor(item.label, 1, item.icon !== undefined) > width ? 2 : 1);
-  const lines = members.some(({ item }) => titleLines(item) === 2) ? 2 : 1;
+  const hasTwoLines = (index: number): boolean => wrapped.has(index) || groupWidthFor((roles[index] as FitRole).item.label, 1, (roles[index] as FitRole).item.icon !== undefined) > width;
+  const lines = peers.some(hasTwoLines) ? 2 : 1;
   const cell = inner(scale, layout, lines);
   const row = { width: Math.floor(Math.max(cell.width, need(2))), height: Math.floor(clamp(cell.height, least, Math.max(least, cell.width * ROW_ASPECT))) };
   const tile = Math.floor(Math.min(room.height / scale, width * TILE_ASPECT));
   return peers.flatMap((index, at): Fits => {
-    const { item } = members[at] as FitRole;
     const own = children[at] ?? [];
-    const box: Fitted = { width, height: tile, layout: own.length > 1 ? layout : 'column', ...(titleLines(item) === 2 ? { lines: 2 } : {}) };
+    const box: Fitted = { width, height: tile, layout: own.length > 1 ? layout : 'column', ...(hasTwoLines(index) ? { lines: 2 } : {}) };
     return [[index, box], ...own.map((child): [number, Fitted] => [child, { ...row, ...(cardNeed(rowShape, (roles[child] as FitRole).item, 1) > row.width ? { lines: 2 } : {}) }])];
   });
 }

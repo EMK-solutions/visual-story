@@ -1,7 +1,7 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { bodyItems, bodyLists, layoutOf, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { ScriptElement } from './cards';
-import type { PlaceForm } from './place-types';
+import type { PlaceForm, PlaceShape } from './place-types';
 import { castElements, type CastElement } from './spec-elements';
 import type { Arrival } from './reveal-beats';
 import { BOX_LOOKS, ICON_LOOKS, contentFor, drawnAs, type CastLook, type LookUse } from './spec-content';
@@ -37,6 +37,8 @@ export interface CastBodyItem extends CastMention {
   newChildren: string[];
   /** All sub-items that show in it, by label. */
   holds: string[];
+  /** The same, by id. */
+  holdIds: string[];
 }
 
 /** An element that stays without being listed: its look, and where it was placed last. */
@@ -55,6 +57,8 @@ export interface CastPicture {
   items: CastBodyItem[];
   /** Id of a listed box → the sub-items that leave it. */
   leaving: Record<string, string[]>;
+  /** Id of a box or a sub-item → its shape from this picture on, when that changes. */
+  shapes: Record<string, PlaceShape>;
   /** What stays on screen unlisted (`others: keep`). */
   rest: CastRest[];
   /** What each item brings in, by label, for the say lines. */
@@ -158,7 +162,8 @@ export function castSpec(spec: StoryboardSpec): Cast {
     }),
   );
   const cast = castElements(walk.stays);
-  const pictures = scenes.map((scene) => scene.map((picture) => castPicture(picture, cast.elements)));
+  let number = 0;
+  const pictures = scenes.map((scene) => scene.map((picture) => castPicture(picture, cast, number++)));
   const issues = [...walk.issues, ...cast.issues, ...pictures.flat().flatMap((picture) => zoomItemIssues(picture))];
   return { elements: cast.script, pictures, labelOf: cast.labelOf, issues: [...new Set(issues)] };
 }
@@ -168,7 +173,7 @@ function readPicture(start: Walk, snapshot: SpecKeySnapshot, where: string, inde
   let walk: Walk = { ...start, issues: [...start.issues, ...repeatIssues(snapshot, where)] };
   const taken = new Set<number>();
   const mention = (item: SpecItem, region: Region, place = 0): Mention => {
-    const read = readMention(walk, { item, region, snapshot, where, index, taken, spot: { snapshot, region, index: place } });
+    const read = readMention(walk, { item, region, snapshot, where, index, taken, spot: { snapshot, region, index: place, picture: index } });
     walk = read.walk;
     taken.add(read.mention.stay);
     return read.mention;
@@ -374,16 +379,16 @@ function screenAfter(before: Screen, snapshot: SpecKeySnapshot, { listed, childr
 }
 
 /** The picture with its elements' ids and the forms to ask for. */
-function castPicture(picture: Picture, elements: readonly CastElement[]): CastPicture {
+function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typeof castElements>, 'elements' | 'shapes'>, number: number): CastPicture {
   const mention = ({ stay, look, before }: Mention): CastMention => {
-    const { id, item, formOf, shape } = elements[stay] as CastElement;
+    const { id, item, formOf, shape, isWrapped } = elements[stay] as CastElement;
     const form = formOf(look);
     const now = before === undefined ? 'whole' : formOf(before);
-    return { id, item, isNew: before === undefined, look, drawn: drawnAs(shape, form), shows: form, ...(form === now ? {} : { form }) };
+    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind === 'group' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }) };
   };
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;
   const labelOf = (stay: number): string => (elements[stay] as CastElement).item.label;
-  const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf) }));
+  const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf), holdIds: item.holds.map(idOf) }));
   const losing = [...picture.title, ...(picture.main ? [picture.main] : []), ...picture.items].filter((each) => each.goneChildren.length > 0);
   const added = picture.items.flatMap((item) => [...(item.before === undefined ? [item.stay] : []), ...item.newChildren]).map((stay) => elements[stay] as CastElement);
   return {
@@ -393,6 +398,7 @@ function castPicture(picture: Picture, elements: readonly CastElement[]): CastPi
     ...(picture.main ? { main: mention(picture.main) } : {}),
     items,
     leaving: Object.fromEntries(losing.map((each) => [idOf(each.stay), each.goneChildren.map(idOf)])),
+    shapes: shapes.get(number) ?? {},
     rest: picture.rest,
     arrivals: picture.items.map((item) => ({ owner: labelOf(item.stay), isNew: item.before === undefined, children: item.newChildren.map(labelOf) })),
     units: added.map(({ id }) => id),

@@ -336,9 +336,13 @@ function stripScale(body: PlaceBody, ids: readonly string[], fit: number, specs:
   const scale = groupScale(body, ids, false, fit, specs, textLimit);
   if (body.size === undefined || body.size === 'small' || body.scale !== undefined) return scale;
   const longest = Math.max(...(body.rows ?? []).map(({ length }) => length));
-  const spanned = fit * (1 - (1 - SIZE_RULES[body.size].share) / longest);
-  return scale >= SIZE_RULES[body.size].share * fit - EPSILON ? Math.min(spanned, labelLimit(body, body.size, ids, specs, textLimit)) : scale;
+  const part = shareOf(body, body.size);
+  const spanned = fit * (1 - (1 - part) / longest);
+  return scale >= part * fit - EPSILON ? Math.min(spanned, labelLimit(body, body.size, ids, specs, textLimit)) : scale;
 }
+
+/** The share of the room a size takes. Only a single element in the centre leaves air around a `hero`: elsewhere it would be smaller than `large`. */
+const shareOf = ({ layout }: PlaceBody, size: PlaceSize): number => (size === 'hero' && layout !== 'center' ? 1 : SIZE_RULES[size].share);
 
 /** The largest scale a size allows these items: a tile grows until its label is as large as labels get, and no label is larger than the title. */
 function labelLimit({ layout }: PlaceBody, size: PlaceSize, ids: readonly string[], specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
@@ -352,7 +356,8 @@ function groupScale(body: PlaceBody, ids: readonly string[], isMain: boolean, fi
   const asked = isMain ? body.mainScale : body.scale;
   if (body.size === undefined || asked !== undefined) return Math.min(fit, largestScale(asked, ids, specs, isMain ? SIDEBAR_MAIN_SCALE : 1));
   const size = isMain ? 'large' : body.size;
-  const { share: part, min } = SIZE_RULES[size];
+  const { min } = SIZE_RULES[size];
+  const part = shareOf(body, size);
   const most = labelLimit(body, size, ids, specs, textLimit);
   return Math.min(fit, largestScale(undefined, ids, specs, Math.min(most, Math.max(min, part * fit))));
 }

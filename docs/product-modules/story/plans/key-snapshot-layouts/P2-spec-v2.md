@@ -424,6 +424,13 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Tests: `spec-fit.test.ts`.
 - Commit: `fix(story): larger text in large cards (KL2.fix5)`.
 
+### [x] KL2.fix6 Boxes sized for their own picture
+- The findings of review round 3, listed with their status under [Review](#review).
+- New `verbs/place-shapes.ts` (shapes per picture, children that come later, children that cross). `place`: `picture.room: 'picture'` and `picture.shapes`, both additive.
+- On the 30 stored drafts only c07 1.1 changed visibly: its empty boxes have labels of 66 px instead of 48, as they no longer keep the shape of the filled boxes of 1.2. The box in c04 1.1 is 3 px narrower.
+- Tests: `box-pictures.test.ts`, `place-layouts.test.ts`, `from-spec.test.ts`.
+- Commit: `fix(story): boxes sized for their own picture (KL2.fix6)`.
+
 ## Risks and edge cases
 
 - **The draft has 19 fields per key snapshot** (12 today). Small models may fill fields they don't need. Nulls are cheap, defaults pass the checker, and the messages say "leave it out". If first-try validity drops, the next lever is taking `titleLayout`, `mainLook` and `heights` out of the schema (they stay in the text).
@@ -505,12 +512,12 @@ Fix commits: KL2.fix4 (the findings below), KL2.fix5 (larger text in large cards
 
 ### Round 3 (last re-review, 3ee40e2..596e0a8)
 
-R1 to R6 and the nits of round 2 are fixed. Open:
+R1 to R6 and the nits of round 2 are fixed. Fix commit of this round: KL2.fix6.
 
-| Kind | Finding | Proposed fix |
+| Kind | Finding | Decision and status |
 |---|---|---|
-| blocking K1 | A box has room for every sub-item it ever gets. Adding one in a later key snapshot makes the box in an earlier, approved picture taller and half empty, and the approval stays. Also without approvals: Before [Slow replies], later Before [High cost] | Size a box for the sub-items of its own key snapshot |
-| nit | `size: hero` makes cards smaller than `normal` and `large` in layouts other than `center` | Share 1 for `hero` outside `center` |
-| nit | An extra say line in a ring or sidebar is always read as the line for `main`, also when it is a closing line | One guide sentence |
-| nit | Removing a later key snapshot can be refused, because an approved earlier picture would change | Open |
+| blocking K1 | A box has room for every sub-item it ever gets. Adding one in a later key snapshot makes the box in an earlier, approved picture taller and half empty, and the approval stays. Also without approvals: Before [Slow replies], later Before [High cost] | Fixed (KL2.fix6): a box and its sub-items are shaped per key snapshot, for what shows by its end (`fitBoxPictures`; `room` and `shapes` in `place`, additive). It grows or shrinks on the way to the next one. Sub-items that would pass over each other there (a column that becomes a grid) fade and appear at their new places |
+| nit | `size: hero` makes cards smaller than `normal` and `large` in layouts other than `center` | Fixed (KL2.fix6): share 1 outside `center`, so never smaller than `large` |
+| nit | An extra say line in a ring or sidebar is always read as the line for `main`, also when it is a closing line | Fixed (KL2.fix6): one guide sentence |
+| nit | Removing a later key snapshot can be refused, because an approved earlier picture would change | Documented in `vocabulary.md` (KL2.fix6); the behaviour stays |
 | nit | A title can be smaller than a `center` label below it (random specs only) | Open |

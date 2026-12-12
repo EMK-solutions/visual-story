@@ -111,7 +111,8 @@ describe('pictures', () => {
         ['title: Two halves\nlayout: row\nlook: container\nitems: Frontend, Backend [API (server), Database (database)]', 2],
       ),
     );
-    expect(shown(project, 1).frontend!.height).toBeGreaterThan(shown(project, 0).frontend!.height);
+    // A box has no room yet for what comes later, and grows on the way there.
+    expect(shown(project, 2).frontend!.height).toBeGreaterThan(shown(project, 1).frontend!.height);
     expect(shown(project, 2)['web-app']).toBeDefined();
     expect(shown(project, 2).api).toBeUndefined();
     expect(shown(project, 3)['web-app']).toBeDefined();

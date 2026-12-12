@@ -1,9 +1,9 @@
 import type { SpecItem } from '../storyboard-spec';
 import type { ScriptElement } from './cards';
-import type { PlaceForm } from './place-types';
+import type { PlaceForm, PlaceShape } from './place-types';
 import { cardWidth, contentFor, isLoose, letterLimit, scriptElements, type CastLook, type ElementShape } from './spec-content';
 import type { Stay } from './spec-cast';
-import { fitShapes, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
+import { fitBoxPictures, fitShapes, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
 
 /**
  * The elements of a storyboard, from the stays on screen of its labels: stays that
@@ -17,6 +17,8 @@ export interface CastElement {
   /** The form that shows it in a look. */
   formOf: (look: CastLook) => PlaceForm;
   shape: ElementShape;
+  /** Its label takes two lines. */
+  isWrapped: boolean;
 }
 
 /** The stays one element has, joined. */
@@ -32,17 +34,18 @@ interface Role {
 }
 
 /** The element of every stay, by its number, the script elements, and what cannot be drawn. */
-export function castElements(stays: readonly Stay[]): { elements: CastElement[]; script: ScriptElement[]; labelOf: Map<string, string>; issues: string[] } {
+export function castElements(stays: readonly Stay[]): { elements: CastElement[]; script: ScriptElement[]; labelOf: Map<string, string>; shapes: Map<number, Record<string, PlaceShape>>; issues: string[] } {
   const roles = stays.reduce<readonly Role[]>((known, stay, number) => joinStay(known, stay, number, stays), []);
   const ids = roles.reduce<readonly string[]>((known, role) => [...known, uniqueId(role.label, known)], []);
   const roleOf = (stay: number): number => roles.findIndex((role) => role.stays.includes(stay));
-  const fits = elementFits(roles, stays);
+  const { fits, pictures } = elementFits(roles, stays);
   const script = roles.flatMap((role, index) =>
     scriptElements({
       id: ids[index] as string,
       item: role.item,
       shape: role.shape,
       ...(role.parent !== undefined ? { parentId: ids[roleOf(role.parent)] as string } : {}),
+      changesShape: role.parent !== undefined && [...pictures.values()].some((shapes) => shapes.has(index)),
       fit: fits[index] ?? {},
     }),
   );
@@ -50,10 +53,11 @@ export function castElements(stays: readonly Stay[]): { elements: CastElement[];
     elements: stays.map((_stay, number) => {
       const index = roleOf(number);
       const { item, formOf, shape } = roles[index] as Role;
-      return { id: ids[index] as string, item, formOf, shape };
+      return { id: ids[index] as string, item, formOf, shape, isWrapped: fits[index]?.lines !== undefined };
     }),
     script,
     labelOf: new Map(ids.flatMap((id, index) => [id, ...partIds(id)].map((each): [string, string] => [each, roles[index]?.label ?? id]))),
+    shapes: new Map([...pictures].map(([picture, shapes]) => [picture, Object.fromEntries([...shapes].map(([index, shape]) => [ids[index] as string, shape]))])),
     issues: roles.flatMap(labelIssues),
   };
 }
@@ -109,8 +113,8 @@ function uniqueId(label: string, known: readonly string[]): string {
   return id;
 }
 
-/** The shape of every element: the one its cells call for, and for a card without a cell the width of its label. */
-function elementFits(roles: readonly Role[], stays: readonly Stay[]): Fitted[] {
+/** The shape of every element: the one its cells call for, and for a card without a cell the width of its label. A box and its sub-items have the one of the first picture they show in; `pictures` holds the later changes, by role. */
+function elementFits(roles: readonly Role[], stays: readonly Stay[]): { fits: Fitted[]; pictures: Map<number, Map<number, PlaceShape>> } {
   const ownerOf = (role: Role): number | undefined => {
     const index = roles.findIndex((each) => role.parent !== undefined && each.stays.includes(role.parent));
     return index < 0 ? undefined : index;
@@ -118,11 +122,33 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[]): Fitted[] {
   const spotsOf = (role: Role): Spot[] => role.uses.flatMap((use) => (use.spot ? [use.spot] : []));
   const fitRoles = roles.map((role): FitRole => {
       const parent = ownerOf(role);
-      return { item: role.item, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0 };
+      return { item: role.item, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, ...(parent !== undefined ? { shownIn: role.stays.map((stay) => stays[stay] as Stay) } : {}) };
   });
-  const fits = fitShapes(fitRoles);
   const widths = cardWidths(roles, stays, peerGroups(fitRoles));
-  return fits.map((fit, index) => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit));
+  const widened = (fit: Fitted, index: number): Fitted => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit);
+  const boxes = [...fitBoxPictures(fitRoles)].map(([picture, changes]) => [picture, changes.map(([index, fit]): [number, Fitted] => [index, widened(fit, index)])] as const);
+  const all = boxes.flatMap(([, changes]) => changes);
+  const fits = fitShapes(fitRoles).map((fit, index): Fitted => {
+    const own = all.filter(([role]) => role === index).map(([, each]) => each);
+    return own[0] ? { ...own[0], ...(own.some(({ lines }) => lines) ? { lines: 2 } : {}) } : widened(fit, index);
+  });
+  return { fits, pictures: shapeChanges(boxes, (index) => roles[index]?.shape.kind === 'group') };
+}
+
+/** For every picture, the shapes that differ from those the element had before. */
+function shapeChanges(boxes: ReadonlyArray<readonly [picture: number, changes: ReadonlyArray<readonly [index: number, fit: Fitted]>]>, isGroup: (index: number) => boolean): Map<number, Map<number, PlaceShape>> {
+  const last = new Map<number, string>();
+  return new Map(
+    boxes.map(([picture, changes]) => {
+      const changed = changes.flatMap(([index, { width, height, layout }]): Array<[number, PlaceShape]> => {
+        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
+        const before = last.get(index);
+        last.set(index, JSON.stringify(shape));
+        return before === undefined || before === last.get(index) ? [] : [[index, shape]];
+      });
+      return [picture, new Map(changed)];
+    }),
+  );
 }
 
 /** The width of every card: cards of one kind that enter or stand together share the widest one's, so peers look equal. */

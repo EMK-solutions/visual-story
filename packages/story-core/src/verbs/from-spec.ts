@@ -3,7 +3,7 @@ import { zoomSteps } from '../layouts/zoom-patterns';
 import { keySnapshotGroups, storylineOutline } from '../outline';
 import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
-import type { GridCell, PlaceBody, PlaceForm, PlaceStep } from './place-types';
+import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
 import { castSpec, type Cast, type CastMention, type CastPicture } from './spec-cast';
 import { checkPictures, oldPatternIssues, originOf } from './spec-check';
@@ -66,11 +66,18 @@ function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions)
 }
 
 function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
-  return picture.snapshot.pattern ? zoomSteps(picture, cast.elements) : [{ verb: 'place', ...placeStep(picture) }];
+  return picture.snapshot.pattern ? zoomSteps(picture, cast.elements) : [{ verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast)) }];
 }
 
-/** A layout key snapshot as the `place` step that shows it. */
-function placeStep(picture: CastPicture): PlaceStep & { why: string } {
+/** A later key snapshot puts more in one of its boxes. */
+function bringsMoreLater(picture: CastPicture, { pictures }: Cast): boolean {
+  const all = pictures.flat();
+  const boxes = new Set(picture.items.map(({ id }) => id));
+  return all.slice(all.indexOf(picture) + 1).some(({ items }) => items.some((item) => boxes.has(item.id) && item.newChildren.length > 0));
+}
+
+/** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. */
+function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: string } {
   const { snapshot, title, items } = picture;
   const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
   const as = formsOf(picture, (mention) => mention.form);
@@ -81,6 +88,8 @@ function placeStep(picture: CastPicture): PlaceStep & { why: string } {
       ...(body ? { body: { ...body, ...(Object.keys(inside).length > 0 ? { inside } : {}) } } : {}),
       ...(Object.keys(as).length > 0 ? { as } : {}),
       ...(Object.keys(picture.leaving).length > 0 ? { leaving: picture.leaving } : {}),
+      ...(isSnug ? { room: 'picture' as const } : {}),
+      ...(Object.keys(picture.shapes).length > 0 ? { shapes: picture.shapes } : {}),
     },
     others: snapshot.others ?? 'leave',
     reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
@@ -141,7 +150,7 @@ function compiled(spec: StoryboardSpec, script: StoryScript, cast: Cast, origins
     const broken = result.issues.map((issue) => ({ issue, picture: pictureAt(issue, origins) }));
     const known = new Set(broken.map(({ picture }) => picture));
     const others = cast.pictures.flat().filter((picture) => !known.has(picture) && !picture.snapshot.pattern);
-    const alone = others.flatMap((picture) => aloneIssues(picture, script).map((issue) => ({ issue, picture })));
+    const alone = others.flatMap((picture) => aloneIssues(picture, script, cast).map((issue) => ({ issue, picture })));
     const all = [...broken, ...alone].sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
     return failed(all.map(({ issue, picture }) => specMessage(issue, cast, picture)), script);
   }
@@ -167,18 +176,25 @@ function tryCompile(script: StoryScript): { project: Project } | { issues: strin
 }
 
 /** What is wrong with a picture by itself: the script stops at its first problem, so the pictures after it are tried alone. */
-function aloneIssues(picture: CastPicture, script: StoryScript): string[] {
-  const { picture: { leaving: _leaving, ...shown }, ...step } = placeStep(picture);
+function aloneIssues(picture: CastPicture, script: StoryScript, { pictures }: Cast): string[] {
+  const { picture: { leaving: _leaving, ...shown }, ...step } = placeStep(picture, false);
+  const all = pictures.flat();
+  const held = new Set(picture.items.flatMap(({ holdIds }) => holdIds));
+  // Only the sub-items of this picture: its boxes have no room for others.
+  const absent = new Set(all.flatMap(({ items }) => items.flatMap(({ newChildren }) => newChildren)).filter((id) => !held.has(id)));
+  const elements = script.elements.filter(({ id }) => !absent.has(id));
+  const changes = all.slice(0, all.indexOf(picture) + 1).flatMap(({ shapes }) => Object.entries(shapes));
+  const shapes: Record<string, PlaceShape> = Object.fromEntries(changes.filter(([id]) => elements.some((element) => element.id === id)));
   const { inside: _inside, ...body } = shown.body ?? {};
   const alone: VerbStep = {
     ...step,
     verb: 'place',
-    picture: { ...shown, ...(shown.body ? { body: body as PlaceBody } : {}), as: formsOf(picture, (mention) => mention.shows) },
+    picture: { ...shown, ...(shown.body ? { body: body as PlaceBody } : {}), as: formsOf(picture, (mention) => mention.shows), shapes },
     others: 'leave',
     reveal: 'together',
     lines: [picture.label],
   };
-  const result = tryCompile({ ...script, scenes: [{ title: picture.label, steps: [alone] }] });
+  const result = tryCompile({ ...script, elements, scenes: [{ title: picture.label, steps: [alone] }] });
   return 'issues' in result ? result.issues : [];
 }
 

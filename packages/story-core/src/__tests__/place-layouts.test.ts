@@ -339,7 +339,7 @@ describe('size', () => {
     ['small', 0.9, 0.7, 0.7],
     ['normal', 1.5, 1.149, 0.914],
     ['large', 1.75, 1.248, 0.914],
-    ['hero', 2, 1.061, 0.914],
+    ['hero', 2, 1.248, 0.914],
   ])('%s takes its share of the room, within its limits', (size, roomy, between, tight) => {
     expect(scaleOf({ layout: 'center', items: ['i1'], size })).toBeCloseTo(roomy, 2);
     expect(scaleOf({ layout: 'row', items: names(3), size })).toBeCloseTo(between, 2);

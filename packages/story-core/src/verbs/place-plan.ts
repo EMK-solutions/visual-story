@@ -1,7 +1,7 @@
 import { isStrokeContent } from '../kinds';
 import { BACKDROPS } from '../lint';
 import { resolveWorldStates } from '../nesting';
-import type { Camera, ElementState } from '../types';
+import type { Camera, Element, ElementState } from '../types';
 import type { Box } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
 import { displayName } from './children';
@@ -9,6 +9,7 @@ import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
+import { crossingParts, laterChildren, shiftedParts, withShapes } from './place-shapes';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
 import { itemSpec, type ItemSpec } from './place-size';
@@ -46,6 +47,14 @@ export interface PicturePlan {
   children: string[];
   /** Children of kept groups that leave. */
   outgoing: string[];
+  /** What stays in a kept group and gets another place in it, when the picture sizes its groups itself (`room`, `shapes`). */
+  shifted: string[];
+  /** What stays in a kept group but would pass over its neighbours on the way: it fades where it is, and appears in its new place. With its parts. */
+  crossing: string[];
+  /** The elements with their shapes from this picture on. */
+  elements: readonly Element[];
+  /** What no group lays out from this picture on. */
+  gone: ReadonlySet<string>;
   /** The room of every group from this picture on. */
   rooms: StoryDraft['rooms'];
   /** New elements that still stand outside the view. They vanish there and enter at their place, so nothing flies in from afar. */
@@ -86,12 +95,18 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const forms = pictureForms(draft, step.picture, listed);
   const rooms = pictureRooms(draft, forms);
   // Sizes are those of the finished picture: groups in their new rooms, their new children still waiting.
-  const target: StoryDraft = { ...draft, rooms, ...childrenAway(draft, children, outgoing) };
+  const elements = withShapes(draft.elements, step.picture.shapes);
+  const away = childrenAway(draft, children, outgoing);
+  const gone = new Set([...away.gone, ...laterChildren(draft, step.picture, forms, children)]);
+  const target: StoryDraft = { ...draft, elements, rooms, held: away.held, gone };
   const camera = currentCamera(draft);
   const others = othersInView(draft, listed);
   const rule = step.others ?? 'leave';
   const staying = rule === 'leave' ? {} : stayingStates(draft, others, rule);
   const placed = placeRegions(target, step.picture, forms, camera, staying);
+  const shifted = step.picture.room === 'picture' || step.picture.shapes ? shiftedParts(draft, target, forms) : [];
+  const crossing = crossingParts(draft, target, shifted, placed.boxes);
+  const hidden = new Set([...crossing, ...descendants(draft, crossing)]);
   const isNew = (id: string): boolean => forms[id]?.from === null;
   const shown = (id: string): string => forms[id]?.shown ?? id;
   const arriving = items.filter(isNew);
@@ -111,7 +126,11 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     units: beatsPerUnit(arrivals).flat(),
     children,
     outgoing,
+    shifted: shifted.filter((id) => !hidden.has(id)),
+    crossing: [...hidden],
     rooms,
+    elements,
+    gone,
     outside: listed.filter((id) => isNew(id) && [id, ...descendants(draft, [id])].some((part) => behind.includes(part))).map(shown),
     behind,
     leaving: [...(rule === 'leave' ? others : []), ...parts.leaving],
@@ -125,7 +144,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
 }
 
 /** What a group no longer lays out, and what waits hidden, once `outgoing` left it and `children` are about to come. */
-export function childrenAway(draft: StoryDraft, children: readonly string[], outgoing: readonly string[]): Pick<StoryDraft, 'held' | 'gone'> {
+function childrenAway(draft: StoryDraft, children: readonly string[], outgoing: readonly string[]): Pick<StoryDraft, 'held' | 'gone'> {
   return { held: new Set([...draft.held, ...children, ...outgoing]), gone: new Set([...draft.gone, ...outgoing].filter((id) => !children.includes(id))) };
 }
 

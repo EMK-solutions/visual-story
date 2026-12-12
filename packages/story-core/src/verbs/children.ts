@@ -277,11 +277,12 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
 
 /**
  * Children's boxes as fractions of their composite. Measured at the composite's
- * natural size, so it looks the same in every still and at every size.
+ * natural size, so it looks the same in every still and at every size. `gone`: what
+ * its own parent is laid out without, which decides the width it gets there.
  */
-export function childLayout(parent: Element, elements: readonly Element[], held?: ReadonlySet<string>): Record<string, ElementState> {
+export function childLayout(parent: Element, elements: readonly Element[], held?: ReadonlySet<string>, gone: ReadonlySet<string> = NONE_HELD): Record<string, ElementState> {
   const laid = held ? withoutHeld(parent, elements, held) : elements;
-  const { size, boxes } = compositeLayout(parent, laid, assignedWidth(parent, elements));
+  const { size, boxes } = compositeLayout(parent, laid, assignedWidth(parent, gone.size > 0 ? elements.filter(({ id }) => !gone.has(id)) : elements));
   const whole = { x: 0, y: 0, width: size.width, height: size.height };
   const relative: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(boxes)) relative[id] = toRelative({ ...box, opacity: 1 }, whole);
@@ -317,7 +318,7 @@ export function withChildren(
   for (const parent of parentOrder(elements)) {
     if (!next[parent.id] || childrenOf(elements, parent.id).length === 0) continue;
     const room = rooms[parent.id];
-    const layout = childLayout(parent, elements, room === 'shown' ? held : gone);
+    const layout = childLayout(parent, elements, room === 'shown' ? held : gone, gone);
     for (const [id, box] of Object.entries(layout)) {
       const own = next[id];
       // A box's children follow its room in every new still, unless a verb took one out of it.

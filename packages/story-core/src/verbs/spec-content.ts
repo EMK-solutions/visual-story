@@ -133,10 +133,12 @@ export interface DrawnElement {
   parentId?: string;
   /** The shape that fits its pictures. */
   fit: Fitted;
+  /** A later picture gives it another shape: it is then laid out anew, as scaling would bend its corners. */
+  changesShape?: boolean;
 }
 
 /** The script elements that draw it: one, or a group and its title. */
-export function scriptElements({ id, item, shape, parentId, fit }: DrawnElement): ScriptElement[] {
+export function scriptElements({ id, item, shape, parentId, fit, changesShape }: DrawnElement): ScriptElement[] {
   const { label, icon = FALLBACK_ICON } = item;
   const shared = { ...(item.tone ? { tone: item.tone } : {}), ...(parentId ? { parentId } : {}) };
   switch (shape.kind) {
@@ -156,7 +158,7 @@ export function scriptElements({ id, item, shape, parentId, fit }: DrawnElement)
     case 'icon':
       return [{ id, content: { kind: 'icon', icon, ...(shape.iconShape === 'circle' ? {} : { shape: shape.iconShape }) }, ...shared }];
     case 'card':
-      return [{ id, content: cardContent(shape, item, fit), ...shared }];
+      return [{ id, content: cardContent(shape, item, fit), ...(changesShape ? { fit: 'reflow' as const } : {}), ...shared }];
   }
 }
 

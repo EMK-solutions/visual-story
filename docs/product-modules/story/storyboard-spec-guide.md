@@ -28,7 +28,7 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Write
       "layout": "columns",            // a name from the layout table
       "title": [{ "label": "AI Media Library", "icon": "layers", "tone": null }],   // 0 to 4 elements in a band on top
       "titleLayout": null,            // "row", "columns" or "grid", for a title of 2 or more
-      "main": null,                   // the one element that ring, sidebar, zoom-into and rail-detail are about
+      "main": null,                   // what ring, sidebar, zoom-into and rail-detail are about
       "mainLook": null,               // a look for main alone
       "items": [],                    // up to 9 elements; each may have "subItems", the elements in its box
       "columns": null,                // for columns, instead of items: one list of elements per column, up to 4
@@ -109,11 +109,11 @@ When the brief says nothing, use `null`: code fills the space, and a long label 
 
 ## Say lines
 
-- **One by one** (the default): one line per new item, in the order they are listed. A box is one item: its line brings in all it holds.
+- **One by one** (the default): one line per new item, in list order. A box is one item: its line brings in all it holds.
 - When the brief wants what a box holds one by one too: a line for the box, then one per sub-item.
 - **One line in all** with `"reveal": "together"`, when nothing is new, and for `zoom-into`.
 - `rail-detail`: one line for the move, then one per item.
-- Title, `main` and elements already on screen get no line.
+- Title, `main` and elements already on screen get no line. An extra line in a `ring` or `sidebar` is about `main` and comes first, not last.
 - Write short spoken sentences in the brief's style, about the subject, never about the screen: no "the logo moves to the corner".
 
 ## Labels, icons and tones

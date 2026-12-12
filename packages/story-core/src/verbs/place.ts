@@ -5,7 +5,7 @@ import { commitStill, fullStates, requireElement, type StoryDraft } from './buil
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLinks, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
-import { childrenAway, planPicture, unwantedLinks, type PicturePlan } from './place-plan';
+import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { descendants } from './regroup';
 import { beatsPerItem, hasWays, revealBeats, withMainBeat } from './reveal-beats';
@@ -64,7 +64,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   assertOrigins(draft, step, plan);
   const isSettled = needsSettle(plan);
   const isFaded = fadesOthers(step, plan);
-  const ready = withPicture(plan.fading.length > 0 ? fadeParts(draft, step, plan) : draft, plan);
+  const ready = withPicture(plan.fading.length + plan.crossing.length > 0 ? fadeParts(draft, step, plan) : draft, plan);
   const groups = beatGroups(step, plan);
   // Lines enough for a beat of its own: `main` then waits for it.
   const spoken = plan.units.length > 0 && groups[0]?.length === 0 ? plan.main : undefined;
@@ -119,10 +119,10 @@ function originStates(draft: StoryDraft, plan: PicturePlan): Record<string, Elem
  * lines this picture wants are free to draw; the others are held back, so they retract.
  */
 function withPicture(draft: StoryDraft, plan: PicturePlan): StoryDraft {
-  const linked = plan.links.reduce((next, [from, to]) => addLinks(next, from, [to]), draft);
+  const linked = plan.links.reduce((next, [from, to]) => addLinks(next, from, [to]), { ...draft, elements: plan.elements });
   const held = new Set([...draft.held, ...plan.outgoing, ...unwantedLinks(linked, plan)]);
   for (const [from, to] of plan.links) held.delete(linkId(from, to));
-  return { ...linked, held, gone: childrenAway(draft, plan.children, plan.outgoing).gone, rooms: plan.rooms };
+  return { ...linked, held, gone: plan.gone, rooms: plan.rooms };
 }
 
 /** With a fade still, the others fade in it too, unless the step sends them off its own way. */
@@ -132,11 +132,20 @@ function fadesOthers(step: PlaceStep, plan: PicturePlan): boolean {
 
 /**
  * A silent still before anything moves: of every element that only keeps one part,
- * the rest fades where it stands.
+ * the rest fades where it stands, and so does what would pass over its neighbours.
  */
 function fadeParts(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDraft {
   const fading = [...plan.fading, ...(fadesOthers(step, plan) ? plan.leaving : [])];
-  return fadeFirst(draft, fading, pictureTitle(draft, step, plan), plan.detaching);
+  return withoutParts(fadeFirst(draft, fading, pictureTitle(draft, step, plan), plan.detaching), plan.crossing);
+}
+
+/** The last still without these parts: gone from it, they fade where they were, and the next still brings them in at their new places. */
+function withoutParts(draft: StoryDraft, ids: readonly string[]): StoryDraft {
+  if (ids.length === 0) return draft;
+  const absent = new Set(ids);
+  const last = draft.snapshots.length - 1;
+  const strip = (states: Record<string, ElementState>): Record<string, ElementState> => Object.fromEntries(Object.entries(states).filter(([id]) => !absent.has(id)));
+  return { ...draft, snapshots: draft.snapshots.map((snapshot, index) => (index === last ? { ...snapshot, states: strip(snapshot.states) } : snapshot)) };
 }
 
 /**
@@ -145,7 +154,7 @@ function fadeParts(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): Story
  */
 function needsSettle(plan: PicturePlan): boolean {
   if (plan.behind.length > 0) return true;
-  return plan.units.length > 0 && plan.leaving.length + plan.outgoing.length + plan.moved.length + plan.faded.length > 0;
+  return plan.units.length > 0 && plan.leaving.length + plan.outgoing.length + plan.moved.length + plan.shifted.length + plan.faded.length > 0;
 }
 
 /** The picture without its new body items: the others leave, the kept elements take their final places, the title and `main` enter, unless `main` has a line (`spoken`). */
@@ -158,7 +167,7 @@ function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, spoken: s
     typed: [],
     isLeaving: !fadesOthers(step, plan),
     timing: { ...moveTiming(plan, SETTLE_WINDOWS), ...vanishTiming(draft, plan) },
-    seconds: plan.moved.length > 0 ? SETTLE_SECONDS : SETTLE_STILL_SECONDS,
+    seconds: plan.moved.length + plan.shifted.length > 0 ? SETTLE_SECONDS : SETTLE_STILL_SECONDS,
     hold: FADE_FIRST_HOLD_SECONDS,
     kind: 'interim',
   });
@@ -192,8 +201,8 @@ function beatTiming(plan: PicturePlan, units: readonly string[], opening: readon
 function moveTiming(plan: PicturePlan, windows: MoveWindows): Record<string, TimingWindow> {
   return {
     ...windowsFor([...plan.leaving, ...plan.outgoing], windows.leaving),
-    ...windowsFor([...plan.moved, ...plan.faded], windows.kept),
-    ...windowsFor(plan.entering, windows.entering),
+    ...windowsFor([...plan.moved, ...plan.shifted, ...plan.faded], windows.kept),
+    ...windowsFor([...plan.entering, ...plan.crossing], windows.entering),
   };
 }
 
