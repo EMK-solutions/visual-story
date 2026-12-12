@@ -8,7 +8,7 @@ import { TREE } from './entries/tree';
 import { SHARED_FIELDS, type SpecLayoutEntry } from './types';
 
 export { SHARED_FIELDS } from './types';
-export type { LaterPhase, SpecFieldKey, SpecLayoutEntry, Tracks } from './types';
+export type { SpecFieldKey, SpecLayoutEntry, Tracks } from './types';
 
 /**
  * The layout registry of the storyboard spec: what each layout looks like, the
@@ -103,13 +103,22 @@ const COLUMN: SpecLayoutEntry = {
       spec: `### Key snapshot: office move
 - layout: column
 - title: Office move
-- items: Lease (file-text, done), Furniture (armchair, in-progress), Internet (wifi, warning, blocked), Parking (car, todo)
+- items: Lease (file-text, done), Internet (wifi, warning, blocked), Parking (car, todo)
 - widths: 40%, 60%
 - say:
   - The lease is signed.
-  - The furniture is on its way.
   - The internet line is blocked.
   - And parking comes last.`,
+    },
+    {
+      brief: 'What to pack: two bags, and in smaller text under each what goes in.',
+      spec: `### Key snapshot: bags
+- layout: column
+- items: Backpack [Water, Map], Suitcase [Shoes]
+- look: text
+- say:
+  - Water and the map go in the backpack.
+  - Shoes go in the suitcase.`,
     },
   ],
 };
@@ -130,11 +139,10 @@ const COLUMNS: SpecLayoutEntry = {
       brief: 'Three columns, Now, Next and Later, each with its items.',
       spec: `### Key snapshot: plan
 - layout: columns
-- columns: Food drive, Weekend cleanup | Coat collection | Summer fair
+- columns: Food drive | Coat collection | Summer fair
 - headers: Now, Next, Later
 - say:
   - The food drive runs now.
-  - So does the weekend cleanup.
   - Next is the coat collection.
   - And the fair comes later.`,
     },
@@ -153,43 +161,14 @@ const GRID: SpecLayoutEntry = {
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
     {
-      brief: 'A thin strip with our name across the top, two tiles below that fill the rest.',
-      spec: `### Key snapshot: release
-- layout: grid
-- rows: Acme (hexagon) | Search (search), Dark mode (moon)
-- heights: 20%, 80%
-- say:
-  - This is Acme.
-  - Search is faster.
-  - And there is a dark mode.`,
-    },
-    {
-      brief: 'Four quadrants: Strengths top-left, Weaknesses top-right, Opportunities below, then Threats. One short line in each.',
+      brief: 'Two corners of four: Strengths top-left, Threats bottom-right, one short line in each.',
       spec: `### Key snapshot: quadrants
 - layout: grid
-- items: Strengths [Loyal donors], Weaknesses [Small staff], Opportunities [New city grants], Threats [Rising costs]
-- at: Strengths top-left, Weaknesses top-right, Opportunities bottom-left, Threats bottom-right
+- items: Strengths [Loyal donors], Threats [Rising costs]
+- at: Strengths top-left, Threats bottom-right
 - say:
   - Our strength is loyal donors.
-  - Our weakness is a small staff.
-  - New city grants are an opportunity.
-  - And rising costs are a threat.`,
-    },
-    {
-      brief: 'The goal shrinks into the top-left corner and stays there while we move on to the two sources.',
-      spec: `### Key snapshot: goal
-- layout: grid
-- items: Plant 10,000 trees
-- at: Plant 10,000 trees top-left
-- look: text · size: small
-- say: That is our goal.
-### Key snapshot: sources
-- via: move on
-- layout: row
-- items: Schools (graduation-cap), Companies (building-2)
-- say:
-  - Schools help.
-  - So do local companies.`,
+  - Rising costs are a threat.`,
     },
   ],
 };
@@ -225,7 +204,7 @@ const RING: SpecLayoutEntry = {
   name: 'ring',
   picture: 'One element in the middle, the others on a circle around it, each joined to it by a line.',
   briefWords: ['around', 'hub', 'at the centre', 'ecosystem', 'connected to'],
-  insteadUse: 'For one element next to its details, use sidebar. For a boss above a team, use row with the boss as its title.',
+  insteadUse: 'For one element next to its details, use sidebar. Nothing in the middle: cycle. Inputs and outputs: sides.',
   reads: ['main', 'mainLook', 'items', 'lines', ...SHARED_FIELDS],
   needsMain: true,
   mainWord: 'the element in the centre',

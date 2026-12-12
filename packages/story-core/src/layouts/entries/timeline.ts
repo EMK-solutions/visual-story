@@ -47,6 +47,7 @@ export const TIMELINE: SpecLayoutEntry = {
   name: 'timeline',
   picture: 'Stops side by side on one horizontal line, each with its caption above the line and its label below.',
   briefWords: ['timeline', 'roadmap', 'milestones', 'quarters', 'dates'],
+  insteadUse: 'Two to seven stops. The caption is the date or quarter; an icon goes into the dot. Steps that lead to each other, or top to bottom: sequence.',
   reads: ['items', 'widths', ...SHARED_FIELDS],
   needsMain: false,
   // The rules are in `check`, which says what to do; a lower minimum keeps the general "needs items" for an empty one only.
@@ -57,15 +58,14 @@ export const TIMELINE: SpecLayoutEntry = {
   check,
   examples: [
     {
-      brief: 'A roadmap: the quarters from left to right on a line, with what ships in each below.',
-      spec: `### Key snapshot: roadmap
+      brief: 'Our club on one line: founded in 1998, a hall in 2007, 200 members in 2021.',
+      spec: `### Key snapshot: club
 - layout: timeline
-- items: Billing rewrite — Q1, Mobile app — Q2, Public API — Q3, Data export — Q4
+- items: Founded — 1998, Own hall — 2007, 200 members — 2021
 - say:
-  - In the first quarter we rewrite billing.
-  - The mobile app comes in the second.
-  - Then we open the API.
-  - And we close the year with data export.`,
+  - It began in 1998.
+  - Nine years later we had a hall.
+  - And today we are two hundred.`,
     },
   ],
 };

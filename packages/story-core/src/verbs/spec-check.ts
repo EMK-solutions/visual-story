@@ -1,6 +1,5 @@
 import { layoutEntry, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry, type Tracks } from '../layouts/catalogue';
-import { RELEASED_LAYOUTS } from '../layouts/released';
-import { SPEC_FIELDS } from '../spec-fields';
+import { SPEC_FIELDS, SPEC_LAYOUT_NAMES } from '../spec-fields';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
 import { FEATURES } from './features';
 import { HIGHLIGHT } from './features/highlight';
@@ -65,18 +64,7 @@ export function oldPatternIssues(label: string, snapshot: SpecKeySnapshot): stri
   const into = GONE_ZOOMS[pattern];
   if (into) return [`${label}: the pattern ${pattern} is gone; write ${into(snapshot.main?.label ?? '<X>')}`];
   const instead = GONE_PATTERNS[pattern];
-  return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${RELEASED_LAYOUTS.join(', ')}`}`];
-}
-
-/**
- * Words of the spec that are not built yet (`arrivesIn` of a layout or a feature). Like an
- * old pattern they are answered before anything is cast: a layout that is not built is the
- * only issue of its key snapshot, else there is one per word.
- */
-export function arrivalIssues(label: string, snapshot: SpecKeySnapshot): string[] {
-  const entry = layoutEntry(snapshot);
-  const later = entry?.arrivesIn ? [entry] : FEATURES.filter((feature) => feature.arrivesIn && feature.isUsed(snapshot));
-  return later.map(({ name, arrivesIn }) => `${withKind(label, layoutOf(snapshot))}: "${name}" arrives in ${arrivesIn}`);
+  return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${SPEC_LAYOUT_NAMES.join(', ')}`}`];
 }
 
 const withKind = (label: string, kind: string | undefined): string => (kind ? `${label} (${kind})` : label);
@@ -172,8 +160,7 @@ function unreadFields({ snapshot }: CastPicture): string[] {
   return unread.map((key) => {
     // Another layout would draw another picture, and the brief did not ask for it.
     if (key === 'lines') return `lines between the items of ${kindOf(entry)} can't be drawn yet; leave "lines" out and keep the layout`;
-    // Only a layout the model may see is worth naming.
-    const readers = SPEC_LAYOUTS.filter((each) => !each.arrivesIn && RELEASED_LAYOUTS.includes(each.name) && each.reads.includes(key)).map((each) => each.name);
+    const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key)).map((each) => each.name);
     return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
 }

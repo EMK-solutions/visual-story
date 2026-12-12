@@ -6,6 +6,7 @@ export const SIDES: SpecLayoutEntry = {
   name: 'sides',
   picture: 'One element in the middle, what goes in on the left and what comes out on the right, with arrows in and out.',
   briefWords: ['what goes in and what comes out', 'inputs', 'outputs', 'feeds into'],
+  insteadUse: '`columns` are inputs, then outputs, one to five each. Say lines: inputs, main, outputs.',
   reads: ['main', 'mainLook', 'columns', 'lines', ...SHARED_FIELDS],
   needsMain: true,
   mainWord: 'the element in the middle',
@@ -20,18 +21,16 @@ export const SIDES: SpecLayoutEntry = {
   },
   examples: [
     {
-      brief: 'Three inputs, the engine, two outputs.',
-      spec: `### Key snapshot: engine
+      brief: 'What goes into the bakery and what comes out.',
+      spec: `### Key snapshot: bakery
 - layout: sides
-- main: Pricing engine (cpu)
-- columns: Costs (coins), Rivals (store), Demand (chart-line) | Price (tag), Margins (percent)
+- main: Bakery (store)
+- columns: Flour (wheat), Milk (milk) | Bread (croissant)
 - say:
-  - Our costs go in.
-  - So do the prices of our rivals.
-  - And the demand.
-  - The engine weighs them.
-  - Out comes a price.
-  - And a report on the margins.`,
+  - Flour goes in.
+  - So does milk.
+  - The bakery works all night.
+  - And out comes bread.`,
     },
   ],
 };

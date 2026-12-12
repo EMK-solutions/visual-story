@@ -1,12 +1,12 @@
 # Spec v2 vocabulary (key-snapshot layouts)
 
-> Status: InProgress — KL1 to KL4 are built; each section names the phase that delivers the rest
+> Status: InProgress — KL1 to KL5 are built; each section names the phase that delivered it
 
 Decision: [ADR-003](../../../../technical-architecture/adr-003-key-snapshot-picture.md) · Plan: [master plan](./master-plan.md) · Today's spec: [spec guide](../../storyboard-spec-guide.md)
 
-This is the reference for spec v2. KL1–KL5 implement these names; **KL1 to KL4 are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
+This is the reference for spec v2. KL1–KL5 implement these names; **all five are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
 
-A layout that a later phase delivers (`timeline`, `tree`, `compare`, `sides`, `cycle`) is read by the parser as such and answered with `"timeline" arrives in KL5`. What a model is shown is in `layouts/released.ts`. The examples below that use one are marked.
+A model is shown every word of it: the JSON schema, the guide and the parser share the same lists.
 
 ## 1. Spec v2 at a glance
 
@@ -44,7 +44,7 @@ The four title forms:
 - layout: column
 - items: Outages first (siren), Paying customers (credit-card), Bugs before questions (bug)
 
-### Key snapshot: marketing        ← an element on screen: it moves into the band (`tree` is KL5)
+### Key snapshot: marketing        ← an element on screen: it moves into the band
 - title: Marketing
 - layout: tree
 - main: Manager (user)
@@ -70,7 +70,7 @@ Label (icon, tone, status) — caption [sub, sub]
 | `tone` | `accent`, `warning`, `negative`, `positive`, as today | today |
 | `status` | `done`, `in-progress`, `todo`, `blocked`, also as the chip shows them (`In progress`, `To do`): a chip with that word. A `warning` or `negative` tone on the item gives the chip a flag in that tone. It stands at the right end of a card, and under the label in a card too narrow for that. Not in a box or a title, nor on a `stat`. It holds for the whole story; one given in a later key snapshot comes with a say line of its own | KL4 (done) |
 | ` — caption` | a smaller second line of at most 40 letters: a role, a price, a date, what a number counts. With `icon-label`, `icon-top`, `text` and `stat`, not in a box or a title. One caption for the whole story; it may come in a later key snapshot, with one say line per new caption or one for all. A caption with a comma stands in quotes | KL4 (done) |
-| `[a, b]` | sub-items: children inside a `box` or `container` (one level deep, at most 6). A sub-item its box no longer lists leaves; a box listed without any keeps what it holds, and one that shrinks to its title (a container in the title, or `look: text`) loses it for good. A sub-item that is later a box by itself is a new element | KL2 (done); sub-bullets in `column` or `columns` KL5 |
+| `[a, b]` | sub-items: children inside a `box` or `container` (one level deep, at most 6). A sub-item its box no longer lists leaves; a box listed without any keeps what it holds, and one that shrinks to its title (a container in the title, or `look: text`) loses it for good. A sub-item that is later a box by itself is a new element | KL2 (done); with `look: text` in `column`, `columns`, `sidebar` or `compare`: smaller points under the item, KL5 (done) |
 
 **Quotes.** A label that holds `( ) [ ] | , — ·`, starts with `#` or is the word `none` is written in double quotes: `"Faster, cheaper" (zap)`. The formatter adds quotes only where needed, and a `"` inside a label is not supported. A comma inside a number (`10,000 visitors`) splits nothing. ` · ` separates fields only outside quotes, and a `say:` line is taken as it stands. `at: "Faster, cheaper" left` accepts a quoted label too. The old rule that a label may hold no syntax characters is gone. (KL2.)
 
@@ -84,15 +84,15 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 |---|---|---|---|
 | `title` / `title` | `none` [none]. One item: a label on screen moves into the title band and keeps its size (scaled down only to fit the band); a new label becomes a title text (`icon-label` when it has an icon). 2+ items: laid out by `title-layout` | all | KL2 (done) |
 | `title-layout` / `titleLayout` | `row` [row]: natural sizes, centred · `columns`: equal tracks · `grid`: 2 columns | title with 2+ items | KL2 (done) |
-| `layout` / `layout` | a layout from section 6 [`center` for 1 item, `row` for 2–4, `grid` for 5+] | — | KL2 (done): 7 layouts; KL4, KL5: the rest |
-| `main` / `main` | one item: ring hub, sidebar rail, tree root, sides system | ring, sidebar; tree, sides KL5 | KL2 (done), KL5 |
-| `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top-circle`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2 (done; tree and sides KL5) |
+| `layout` / `layout` | a layout from section 6 [`center` for 1 item, `row` for 2–4, `grid` for 5+] | — | KL2, KL4, KL5 (done) |
+| `main` / `main` | one item: ring hub, sidebar rail, tree root, sides system | ring, sidebar, tree, sides | KL2, KL5 (done) |
+| `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top-circle`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2, KL5 (done) |
 | `items` / `items` | body items, in reveal order | all but columns, compare, sides | KL2 (done) |
-| `columns` / `columns` | items per column, columns split by `\|`; 1–4 columns | columns, compare (2), sides (inputs \| outputs) | KL2 (done; compare and sides KL5) |
-| `headers` / `headers` | one label per column, or per row of a `grid` with `rows`: a label alone, without icon or caption. A header has no say line; it comes with the first new item of its column or row | columns, grid; compare | KL4 (done; compare KL5) |
+| `columns` / `columns` | items per column, columns split by `\|`; 1–4 columns | columns, compare (2), sides (inputs \| outputs) | KL2, KL5 (done) |
+| `headers` / `headers` | one label per column, or per row of a `grid` with `rows`: a label alone, without icon or caption. A header has no say line; it comes with the first new item of its column or row | columns, grid, compare | KL4, KL5 (done) |
 | `rows` / `rows` | items per grid row, rows split by `\|` (uneven allowed: each row is centred and shares out the whole width, so a short row has larger items; with `grid` or `widths` the rows share their columns) | grid | KL2 (done) |
 | `grid` / `gridColumns` | `N columns`, N 2–4 [by item count: 2→2, 3→3, 4→2, 5–6→3, 7–8→4] | grid | KL2 (done) |
-| `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row, sequence); sidebar 2 values [25%, 75%]; `column`, and `sequence` with `direction: down`, 2 values: the list and the empty side | row, column, columns, grid, sidebar, sequence, compare | KL2, KL4 (done; compare KL5) |
+| `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row, sequence); sidebar 2 values [25%, 75%]; `column`, and `sequence` with `direction: down`, 2 values: the list and the empty side | row, column, columns, grid, sidebar, sequence, compare | KL2, KL4, KL5 (done) |
 | `heights` / `heights` | percentages, one per grid row or `column` item | grid, column | KL2 (done) |
 | `at` / `at: [{label, cell}]` | `Label cell, …` (section 9) | grid | KL2 (done) |
 | `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 (done). JSON: `via` (`in-place`, `zoom-into`, `move-on`, `back`) and `zoomInto`, the label |
@@ -101,9 +101,9 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today; default `normal` (`center`: `hero`; a `row` of 3 to 5 items: `large`), see section 9 |
 | `bigger` / `bigger` | one label on this picture: an item, `main` or a title item. It and all it holds is drawn about 1.5 times as large as it would be among its peers, which make room | all, with at least two elements | KL3 (done) |
 | `reveal` / `reveal` | `one by one` [default] · `together` · `typing` (a `center` item with look `text`) | all | KL2 (done) |
-| `lines` / `lines` | yes/no. Defaults: ring [yes], tree [yes, elbow], sequence [yes, arrows], sidebar [no], sides [yes, arrows] | ring, tree, sequence, sidebar, sides | KL2, KL4 (ring, sidebar, sequence; done), KL5 |
+| `lines` / `lines` | yes/no. Defaults: ring [yes], tree [yes, elbow], sequence [yes, arrows], sidebar [no], timeline [yes], sides and cycle [yes, arrows] | ring, tree, sequence, sidebar, sides, cycle | KL2, KL4, KL5 (done) |
 | `numbers` / `numbers` | yes/no [no]: a round badge with the place in the list, on `icon-label`, `icon-top` and `text`, not on a box. An item that stays keeps its number, so the order stays too | sequence, column | KL4 (done) |
-| `direction` / `direction` | `across` [default] · `down` | sequence, timeline (`across` only in KL5) | KL4 (done) |
+| `direction` / `direction` | `across` [default] · `down` | sequence | KL4 (done) |
 | `say` / `say` | one line per beat (section 4) | all | KL2 (done) |
 
 **Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label`; without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top-circle`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a title item that showed only its icon, which shows its label again, and the element of a `zoom into` as the `main` of a sidebar, which shows its icon alone (`main-look` says otherwise). An element that becomes the title keeps its icon, beside its label also when it was `icon-top`; `look: text` in that key snapshot shows its words only. A box becomes its label. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
@@ -166,7 +166,7 @@ Phase: KL1 (regions in `place`), KL2 (spec fields).
 
 ## 6. Layouts
 
-Tier 1 layouts arrive in KL2 and KL4 (the eight of them are built). Tier 2 layouts arrive in KL5. The registry in `layouts/catalogue.ts` holds, per layout, the picture, these brief words, the fields it reads and its defaults.
+Tier 1 layouts came in KL2 and KL4, tier 2 layouts in KL5: all thirteen are built. The registry in `layouts/catalogue.ts` holds, per layout, the picture, these brief words, the fields it reads and its defaults.
 
 | Layout | Geometry | Brief words that map here | Phase |
 |---|---|---|---|
@@ -178,11 +178,11 @@ Tier 1 layouts arrive in KL2 and KL4 (the eight of them are built). Tier 2 layou
 | `sidebar` | grid of 2 tracks [25/75]: `main` centred on the left, large; items as a column on the right | "X on the left, details on the right", "keep X at the side", "rail" | KL2 (done) |
 | `ring` | `main` at the centre, items on an ellipse that follows the frame, the hub 1.3 to 1.7 times their scale, lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 (done) |
 | `sequence` | a row (or a stack with `direction: down`), arrows between neighbours, optional numbers; without a `look`, items that all have icons are `icon-top` across and `icon-label` down; about 5 steps across, 6 down | "steps", "process", "flow", "arrows", "pipeline", "numbered" | KL4 (done) |
-| `timeline` | a horizontal line across the middle of the body; items evenly spaced, caption above, label below | "timeline", "roadmap", "milestones", "quarters", "dates" | arrives in KL5 |
-| `tree` | `main` top centre, items in a row below, elbow lines (`explain below`, `route: elbow`); one level | "org chart", "reports to", "hierarchy", "breaks down into" | arrives in KL5 |
-| `compare` | 2 headed columns, a vertical divider, the left column revealed first | "before and after", "vs", "compared with", "pros and cons", "old way / new way" | arrives in KL5 |
-| `sides` | `main` in the middle, `columns: inputs \| outputs` left and right, arrows in → main → out (`explain sides`) | "what goes in and what comes out", "inputs", "outputs", "feeds into" | arrives in KL5 |
-| `cycle` | items on a circle, arrows between neighbours, last → first (`reshape cycle`) | "cycle", "loop", "repeats", "flywheel" | arrives in KL5 |
+| `timeline` | a horizontal line across the middle of the body; items evenly spaced, caption above, label below | "timeline", "roadmap", "milestones", "quarters", "dates" | KL5 (done) |
+| `tree` | `main` top centre, items in a row below, elbow lines (`explain below`, `route: elbow`); one level | "org chart", "reports to", "hierarchy", "breaks down into" | KL5 (done) |
+| `compare` | 2 headed columns, a vertical divider, the left column revealed first | "before and after", "vs", "compared with", "pros and cons", "old way / new way" | KL5 (done) |
+| `sides` | `main` in the middle, `columns: inputs \| outputs` left and right, arrows in → main → out (`explain sides`) | "what goes in and what comes out", "inputs", "outputs", "feeds into" | KL5 (done) |
+| `cycle` | items on a circle, arrows between neighbours, last → first (`reshape cycle`) | "cycle", "loop", "repeats", "flywheel" | KL5 (done) |
 
 ## 7. `via`
 
@@ -363,7 +363,7 @@ Not in spec v2. KL7 writes these as roadmap entries:
 | KL2 (done) | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below; values under 10% in `widths` and `heights` are refused; revisions: `notApplied` entries carry `partly`, and a failed attempt's issues are kept per attempt |
 | KL3 (KL3.1 to KL3.4 done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
 | KL4 (KL4.14, the brief runs, is open) | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
-| KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets |
+| KL5 (KL5.8, the brief runs, is open) | `timeline`, `tree`, `compare`, `sides`, `cycle`; points under an item |
 
 ## 13. Revisions from notes
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { compileStoryboardSpec, layoutOf, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../index';
-import { SPEC_LAYOUTS } from '../layouts/catalogue';
 import { SPEC_FIELDS } from '../spec-fields';
 import { formatSpecItem, parseSpecItem, splitOutside } from '../spec-items';
 import { bodyItems, bodyLists, formatStoryboardSpec, mainOf, parseStoryboardSpec } from '../storyboard-spec';
@@ -207,7 +206,7 @@ describe('issues', () => {
     ['a dash without a caption', '- items: Sales (tag) —, Plan', /^line 5: items "Sales" has no caption after the "—"; write Label \(icon\) — caption$/],
     ['an icon after the caption', '- items: Sales — 5 a day (tag)', /^line 5: items the caption 5 a day \(tag\) of "Sales" holds a bracket; write the icon before the "—", or the caption in quotes$/],
     ['words after a quoted caption', '- items: Sales — "5, or 6" a day', /^line 5: items "a day" after the caption "5, or 6" can't be read; write Label \(icon\) — "caption"$/],
-    ['an unknown layout', '- layout: circle', /^line 5: layout "circle" is not one of center, row, column, columns, grid, sidebar, ring, sequence$/],
+    ['an unknown layout', '- layout: circle', /^line 5: layout "circle" is not one of center, row, column, columns, grid, sidebar, ring, sequence, timeline, tree, compare, sides, cycle$/],
     ['too many grid columns', '- grid: 7 columns', /^line 5: grid "7 columns" is not like "3 columns"; a grid has 2 to 4 columns$/],
     ['sub-items of sub-items', '- items: A [B [C]]', /^line 5: items "B" is already a sub-item; sub-items go one level deep$/],
     ['sub-items in the title', '- title: Plan [Build]', /^line 5: title "Plan" can't hold \[sub-items\] here; only body items can$/],
@@ -264,9 +263,9 @@ describe('caption and status', () => {
   });
 });
 
-describe('words that are not built yet', () => {
+describe('what uses a feature', () => {
   const issuesOf = (fields: string): string[] => compileStoryboardSpec(parsed(`${HEAD}${fields}\n${ONE_LINE}`)).issues;
-  /** Every word that has an `arrivesIn` somewhere, as a key snapshot that uses it. A feature that is built is no longer asked. */
+  /** A feature, and a key snapshot that uses it. */
   const USES: Readonly<Record<string, string>> = {
     caption: '- layout: row\n- items: Maria (user) — Head of People, Ben',
     status: '- layout: row\n- items: Servers (server, done), Ben',
@@ -275,17 +274,6 @@ describe('words that are not built yet', () => {
     headers: '- layout: columns\n- columns: A | B\n- headers: Now, Next',
     'others: dim': '- layout: row\n- items: A, B\n- others: dim',
   };
-  const later = FEATURES.filter((feature) => feature.arrivesIn);
-
-  it.each(SPEC_LAYOUTS.filter((entry) => entry.arrivesIn).map((entry) => [entry.name, entry.arrivesIn]))('the layout %s is the only issue of its key snapshot', (name, phase) => {
-    // Nothing else of it is told, though it has headers, no main and too few lines.
-    expect(issuesOf(`- layout: ${name}\n- headers: X\n- items: A, B, C`)).toEqual([`1.1 (${name}): "${name}" arrives in ${phase}`]);
-  });
-
-  it.each(later.map((feature) => [feature.name, feature.arrivesIn]))('%s says when it arrives', (name, phase) => {
-    const fields = USES[name ?? ''] ?? '';
-    expect(issuesOf(fields)).toContainEqual(expect.stringMatching(new RegExp(`^1\\.1 \\([a-z]+\\): "${name}" arrives in ${phase}$`)));
-  });
 
   it('knows a use of every word, wherever an item stands', () => {
     for (const feature of FEATURES.filter(({ name }) => USES[name])) expect(feature.isUsed(snapshotOf(`${USES[feature.name]}\n${ONE_LINE}`))).toBe(true);

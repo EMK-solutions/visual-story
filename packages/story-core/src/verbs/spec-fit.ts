@@ -2,7 +2,6 @@ import { layoutEntry } from '../layouts/catalogue';
 import { bodyItems, bodyLists, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize } from '../storyboard-spec';
 import type { GroupLayout } from '../types';
 import type { Size } from './arrange';
-import { HEADERS } from './features/headers';
 import { CHIP_HEIGHT, TOP_CHIP_ROOM, UNDER_CHIP_ROOM } from './card-marks';
 import { CAPTIONED_ROW, CAPTIONED_TOP, CAPTION_EXTRA } from './card-text';
 import { groupCell, groupWidthFor } from './children';
@@ -117,8 +116,7 @@ function cellOf({ snapshot, index }: Spot): Size | undefined {
   const area = regionAreas(FRAME, (snapshot.title?.length ?? 0) > 0).body;
   if (layoutOf(snapshot) === 'ring') return { width: area.width * RING_SHARE, height: area.height / 3 };
   const { at, gridColumns, widths, heights, headers, direction } = snapshot;
-  // A draft is cast before the checker says what is not built yet, and the engine would throw.
-  const hasHeaders = (headers?.length ?? 0) > 0 && !HEADERS.arrivesIn;
+  const hasHeaders = (headers?.length ?? 0) > 0;
   const labels = bodyItems(snapshot).map(({ label }) => label.toLowerCase());
   const lead = labels.indexOf(snapshot.bigger?.toLowerCase() ?? '');
   const bigger = lead >= 0 ? { bigger: String(lead) } : {};

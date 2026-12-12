@@ -1,20 +1,18 @@
 import { compactSnapshot } from '../spec-draft';
 import { parseStoryboardSpec, type SpecKeySnapshot } from '../storyboard-spec';
 import { SPEC_VIAS } from './via';
-import { isReleasedField, RELEASED_LAYOUTS } from './released';
 import { SHARED_FIELDS, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry } from './catalogue';
 
-/** The released layouts as the spec guide shows them to a model, in the JSON it answers in. */
+/** The layouts as the spec guide shows them to a model, in the JSON it answers in. */
 export function layoutCatalogueText(): string {
-  const layouts = SPEC_LAYOUTS.filter(({ name }) => RELEASED_LAYOUTS.includes(name));
   return [
     '| layout | words in the brief |',
     '|---|---|',
-    ...layouts.map((entry) => `| ${entry.name} | ${entry.briefWords.join(' · ')} |`),
+    ...SPEC_LAYOUTS.map((entry) => `| ${entry.name} | ${entry.briefWords.join(' · ')} |`),
     '',
     `Every layout also reads ${fieldNames(SHARED_FIELDS)}. Defaults, unless a layout names another: ${defaultsText(SHARED_DEFAULTS)}.`,
     '',
-    layouts.map(entryText).join('\n\n'),
+    SPEC_LAYOUTS.map(entryText).join('\n\n'),
   ].join('\n');
 }
 
@@ -40,7 +38,7 @@ function defaultsText(defaults: SpecLayoutEntry['defaults'], largeFor?: SpecLayo
 
 /** A layout in one line of rules and its examples. */
 function entryText({ name, picture, reads, defaults, largeFor, insteadUse, examples }: SpecLayoutEntry): string {
-  const own = reads.filter((field) => !SHARED_FIELDS.includes(field) && isReleasedField(field));
+  const own = reads.filter((field) => !SHARED_FIELDS.includes(field));
   const special = Object.fromEntries(Object.entries(defaults).filter(([key, value]) => SHARED_DEFAULTS[key as keyof typeof SHARED_DEFAULTS] !== value));
   const rules = defaultsText(special, largeFor);
   return [

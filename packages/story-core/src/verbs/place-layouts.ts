@@ -36,7 +36,6 @@ const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'size', 'scale', 'i
 export function assertBody(body: PlaceBody): void {
   const { layout } = body;
   const geometry = LAYOUT_GEOMETRY[layout];
-  if (geometry?.arrivesIn) geometry.assert?.(body);
   const rule = geometry ?? LAYOUT_RULES[layout as TrackLayout];
   for (const field of Object.keys(body) as (keyof PlaceBody)[]) {
     if (body[field] === undefined || rule.reads.includes(field) || ALWAYS_READ.includes(field)) continue;

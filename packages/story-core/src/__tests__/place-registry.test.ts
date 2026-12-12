@@ -14,16 +14,6 @@ describe('layout registry', () => {
   it('draws every layout in one place: as tracks or the ring, or with a geometry of its own', () => {
     for (const layout of SPEC_LAYOUT_NAMES) expect([layout in LAYOUT_RULES, LAYOUT_GEOMETRY[layout] !== undefined].filter(Boolean), layout).toHaveLength(1);
   });
-
-  it('refuses every body of a layout that is not built yet', () => {
-    for (const [layout, { arrivesIn }] of Object.entries(LAYOUT_GEOMETRY).filter(([, geometry]) => geometry.arrivesIn)) {
-      const body = { layout, main: 'i1' } as PlaceBody;
-      const message = `"place": the layout "${layout}" arrives in ${arrivesIn}`;
-      expect(() => placeBody(body, AREA, specsOf(cards(names(3))), 1)).toThrow(message);
-      expect(() => cellSizes(body, AREA, 1)).toThrow(message);
-      expect(() => compile(cards(names(3)), [{ verb: 'place', picture: { body: { ...body, items: ['i2', 'i3'] } }, lines: ['One.', 'Two.'] }])).toThrow(message);
-    }
-  });
 });
 
 describe('cellSizes', () => {

@@ -1,4 +1,3 @@
-import type { LaterPhase } from '../../layouts/types';
 import type { SpecKeySnapshot } from '../../storyboard-spec';
 import type { CastPicture } from '../spec-cast';
 
@@ -6,7 +5,7 @@ import type { CastPicture } from '../spec-cast';
  * A word of the spec that several layouts read, in a file of its own. What one
  * layout alone checks belongs into its registry entry (`SpecLayoutEntry.check`).
  *
- * Who calls what: `arrivalIssues` and `featureIssues` in `spec-check.ts`,
+ * Who calls what: `featureIssues` in `spec-check.ts`,
  * `withTidyFeatures` in `spec-tidy.ts`, `facts` in `spec-compare.ts`. Examples of each
  * are in `__tests__/spec-hooks.test.ts`. What the cast knows of a word is in
  * `CastPicture` (`headers`, `dimmed`, `written`) and `CastMention` (`caption`, `status`,
@@ -15,11 +14,6 @@ import type { CastPicture } from '../spec-cast';
 export interface SpecFeature {
   /** As a message says it: `headers`, `look: stat`. */
   name: string;
-  /**
-   * The feature is not built yet: a key snapshot that uses it gets `"headers" arrives in KL4`
-   * and is not cast. Whoever builds the feature deletes this line in the feature's own file.
-   */
-  arrivesIn?: LaterPhase;
   /** Whether the key snapshot writes the word. It sees the spec as written, before any check, so it must not throw. */
   isUsed(snapshot: SpecKeySnapshot): boolean;
   /**

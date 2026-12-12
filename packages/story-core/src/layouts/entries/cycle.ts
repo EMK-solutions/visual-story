@@ -4,6 +4,7 @@ export const CYCLE: SpecLayoutEntry = {
   name: 'cycle',
   picture: 'Elements on a circle, with an arrow from each to the next and from the last back to the first.',
   briefWords: ['cycle', 'loop', 'repeats', 'flywheel'],
+  insteadUse: 'Three to eight items. Something in the middle: ring.',
   reads: ['items', 'lines', ...SHARED_FIELDS],
   needsMain: false,
   // The rules are in `check`, which says what to do; a lower minimum keeps the general "needs items" for an empty one only.
@@ -16,15 +17,14 @@ export const CYCLE: SpecLayoutEntry = {
   ],
   examples: [
     {
-      brief: 'Plan, do, check, act as a loop.',
-      spec: `### Key snapshot: loop
+      brief: 'Water goes round: sea, clouds, rain, and back to the sea.',
+      spec: `### Key snapshot: water
 - layout: cycle
-- items: Plan (clipboard-list), Do (play), Check (search), Act (rocket)
+- items: Sea (waves), Clouds (cloud), Rain (cloud-rain)
 - say:
-  - You plan.
-  - You do.
-  - You check.
-  - You act, and plan again.`,
+  - The sun warms the sea.
+  - Clouds form.
+  - It rains, and it starts again.`,
     },
   ],
 };

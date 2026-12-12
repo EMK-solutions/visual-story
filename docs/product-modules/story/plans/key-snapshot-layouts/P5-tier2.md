@@ -128,7 +128,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `spec-sub-bullets.test.ts`: kl5-13 (5 causes under 3 findings, with 3 lines, with 8, and with one per point), kl5-14 (a kept heading, points 2, 2, 1, `widths: 45%, 55%`), kl5-15; the left edges of labels agree and those of points too; a point that comes in the next picture; sub-items without `look: text` still give the same JSON as before.
 - Parallel: yes, with E
 
-### [ ] KL5.7 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
+### [x] KL5.7 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: as KL4.13. `layouts/released.ts` goes: everything is released. `arrivesIn` goes from the types, with its test. A demo spec with all five layouts.
 - The table "words in the brief → layout" gets five rows. No word may belong to two layouts: "now, next, later" is today with `columns` and stays there; "before and after", "vs" go to `compare`. The sentence on `ring` says: no middle element → `cycle`, inputs and outputs → `sides`.
@@ -137,6 +137,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - `revise-spec.ts`: "as an org chart" → `layout: tree`; "equal width" → `widths: 50%, 50%`; "swap above and below the line" → not possible.
 - Tests: every catalogue example and the demo spec compile; a caption on `main` of a tree and on its items (kl5-04: the case that needs tracks A and D).
 - Acceptance: `pnpm check`; by hand in `/lab/storyboard`: each of the five layouts once, played to the end.
+- As built: the demo spec is `apps/story/scripts/town-library.spec.md`. Two examples of `grid` (the strip on top, the corner that stays) are cut too, for the size. One more draft hint: a brief that asks to highlight each in turn, and a draft that highlights one item only.
 - Parallel: no
 
 ### [ ] KL5.8 Briefs and report — Haiku runs, Opus judges

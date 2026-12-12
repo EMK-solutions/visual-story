@@ -1,4 +1,4 @@
-import { bodyItems, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, everyItem, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 
 /**
  * Hints for a new draft: slips that compile but that a model makes without meaning to. They
@@ -13,9 +13,37 @@ const ICONLESS_LOOKS: ReadonlySet<string | undefined> = new Set(['text', 'box', 
 /** Fewer items than this cannot be told from a choice. */
 const LEAST_ICON_PEERS = 3;
 
-export function draftHints(spec: StoryboardSpec): string[] {
-  return spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => hintsOf(specLabel(sceneIndex, index), snapshot)));
+/** `brief`: what the draft was made from, when it is known. */
+export function draftHints(spec: StoryboardSpec, brief = ''): string[] {
+  return [...spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => hintsOf(specLabel(sceneIndex, index), snapshot))), ...onlyFirstStandsOut(spec, brief)];
 }
+
+/**
+ * A brief that asks to make every one of several things stand out. Only wording that can mean
+ * nothing else: "one at a time" alone also says how things appear, and "each" what they show.
+ */
+const EACH_STANDS_OUT: readonly RegExp[] = [
+  /(?<!\b(?:not|never|don['’]t)\s+)\b(?:highlight|spotlight|emphasi[sz]e)\s+(?:each|every)\b(?!\s+\w+['’]s)/i,
+  /\b(?:highlight|spotlight|emphasi[sz]e)\s+(?:them|all|(?:all|the|these|those)\s+(?:three|four|five|six|\d)\s+\w+)\s+(?:in turn|one by one|one at a time|one after (?:another|the other))\b/i,
+  /\b(?:one at a time|one by one|in turn|each)\b[^]*\b(?:highlight(?:ed)?|stands? out)\b[^.!?]*\bbefore the next one\b/i,
+];
+/** With two, the other one may be meant to stay as it is. */
+const LEAST_IN_TURN = 3;
+
+/** One of several things stands out, as if it were an example, though the brief asks for all of them. */
+function onlyFirstStandsOut({ scenes }: StoryboardSpec, brief: string): string[] {
+  if (!EACH_STANDS_OUT.some((words) => words.test(brief))) return [];
+  const lit = scenes.flatMap(({ snapshots }, scene) => snapshots.flatMap((snapshot, index) => (snapshot.others === 'dim' ? everyItem(snapshot).map(({ label }) => ({ scene, index, label })) : [])));
+  const [first] = lit;
+  if (!first || lit.some(({ label }) => !isSame(label, first.label))) return [];
+  const before = scenes[first.scene]?.snapshots.slice(0, first.index).filter(({ others }) => others !== 'dim').at(-1);
+  const all = before ? bodyItems(before).map(({ label }) => label) : [];
+  const left = all.filter((label) => !isSame(label, first.label));
+  if (all.length < LEAST_IN_TURN || left.length === all.length) return [];
+  return [`${specLabel(first.scene, first.index)}: only "${first.label}" stands out, and the brief asks for each in turn; add a key snapshot like it for ${left.map((label) => `"${label}"`).join(', ')}`];
+}
+
+const isSame = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 const hintsOf = (label: string, snapshot: SpecKeySnapshot): string[] => [...repeatedLines(label, snapshot), ...oddIcon(label, snapshot)];
 

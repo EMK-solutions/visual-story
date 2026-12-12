@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { RELEASED_LAYOUTS, RELEASED_LOOKS, VIA_KEYS, checkSpecDraft, specDraftJsonSchema } from '@visual-flow/story-core';
+import { SPEC_LAYOUT_NAMES, SPEC_LOOKS, VIA_KEYS, checkSpecDraft, specDraftJsonSchema } from '@visual-flow/story-core';
 import { loadSpecGuide } from '../guide';
 import { isKnownIcon } from '../icons';
 
-const MAX_CHARACTERS = 24_500;
+const MAX_CHARACTERS = 26_500;
 /** The guide read as one prompt; every chapter must earn its place. */
 const guide = await loadSpecGuide();
 
@@ -29,8 +29,8 @@ describe('the storyboard spec guide', () => {
     for (const name of VIA_KEYS) expect(guide).toContain(`| \`${name}\` |`);
   });
 
-  it('names every released layout and look', () => {
-    for (const name of [...RELEASED_LAYOUTS, ...RELEASED_LOOKS]) expect(guide).toContain(`\`${name}\``);
+  it('names every layout and look', () => {
+    for (const name of [...SPEC_LAYOUT_NAMES, ...SPEC_LOOKS]) expect(guide).toContain(`\`${name}\``);
   });
 
   it('uses the JSON names of the fields only', () => {

@@ -45,7 +45,7 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
     const reply = await options.chat(messages);
     const checked = checkSpecDraft(reply, options.isKnownIcon);
     // Hints are told once: the same answer again stands, so a hint never refuses a draft for good.
-    const found = [...checked.issues, ...(checked.spec && attempt === 1 && maxAttempts > 1 ? draftHints(checked.spec) : [])];
+    const found = [...checked.issues, ...(checked.spec && attempt === 1 && maxAttempts > 1 ? draftHints(checked.spec, options.brief) : [])];
     const isOk = checked.ok && found.length === 0;
     last = { ...checked, ok: isOk, issues: found, attempts: attempt, attemptIssues: isOk ? last.attemptIssues : [...last.attemptIssues, found] };
     if (last.ok) return last;

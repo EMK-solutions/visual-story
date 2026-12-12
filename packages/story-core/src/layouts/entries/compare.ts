@@ -6,6 +6,7 @@ export const COMPARE: SpecLayoutEntry = {
   name: 'compare',
   picture: 'Two columns with a heading each and a line between them; the left one comes first.',
   briefWords: ['before and after', 'vs', 'compared with', 'pros and cons', 'old way / new way'],
+  insteadUse: 'Three columns: columns with `headers`.',
   reads: ['columns', 'headers', 'widths', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 2 },
@@ -20,16 +21,15 @@ export const COMPARE: SpecLayoutEntry = {
   },
   examples: [
     {
-      brief: 'Before and after: the old warehouse and the new one.',
-      spec: `### Key snapshot: warehouse
+      brief: 'Train vs plane for our trip.',
+      spec: `### Key snapshot: trip
 - layout: compare
-- headers: Before, After
-- columns: Paper lists (file-text), Lost pallets (package-x) | Scanners (scan-line), Live stock (chart-line)
+- headers: Train, Plane
+- columns: Room to work, No queues | Two hours faster
 - say:
-  - Before, we kept paper lists.
-  - And we lost pallets.
-  - Now we use scanners.
-  - And see the stock live.`,
+  - On the train you can work.
+  - And nobody queues.
+  - But the plane is two hours faster.`,
     },
   ],
 };

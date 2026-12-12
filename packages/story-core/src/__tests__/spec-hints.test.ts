@@ -50,6 +50,33 @@ describe('one item with an icon among items without, or the reverse', () => {
   });
 });
 
+describe('a brief that asks for each in turn', () => {
+  const team: [string, ...string[]] = ['layout: grid / reveal: together / items: Funds, Programs, Helpers, News', 'Four teams.'];
+  const lit = (label: string): [string, ...string[]] => [`items: ${label} / others: dim`, `About ${label}.`];
+  const BRIEF = 'Show four teams, then go through them one at a time. Make the one I talk about stand out, then let it go back before the next one.';
+  const told = (brief: string, ...pictures: Array<[string, ...string[]]>): string[] => draftHints(specOf(...pictures), brief);
+
+  it.each([BRIEF, 'Show four teams. Highlight each in turn.', 'Show four teams, then highlight the four teams one by one.', 'Spotlight every team.'])('names the ones left out: %s', (brief) => {
+    expect(told(brief, team, lit('Funds'))).toEqual(['1.2: only "Funds" stands out, and the brief asks for each in turn; add a key snapshot like it for "Programs", "Helpers", "News"']);
+  });
+
+  it.each([
+    'Show the four teams one at a time. Highlight Funds.',
+    'Highlight Funds, then show the other three in turn.',
+    'Each team appears alone. Funds should stand out before the next scene.',
+    "Highlight each team's best number.",
+    'Do not highlight every team, only Funds.',
+  ])('is silent for a brief that may mean one: %s', (brief) => {
+    expect(told(brief, team, lit('Funds'))).toEqual([]);
+  });
+
+  it('is silent when more than one stands out, none does, or only two are there', () => {
+    expect(told(BRIEF, team, lit('Funds'), lit('Programs'))).toEqual([]);
+    expect(told(BRIEF, team)).toEqual([]);
+    expect(told(BRIEF, ['layout: row / reveal: together / items: Funds, News', 'Two teams.'], lit('Funds'))).toEqual([]);
+  });
+});
+
 describe('in the loop that drafts a spec', () => {
   const odd = specOf(['layout: row / reveal: together / items: Growth (trending-up), Cost, Risk', 'Three things.']);
   const reply = JSON.stringify(toDraft(odd));
