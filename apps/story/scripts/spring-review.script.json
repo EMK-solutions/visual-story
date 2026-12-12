@@ -1,0 +1,605 @@
+{
+  "id": "from-spec",
+  "title": "Spring at the community garden",
+  "intent": "Storyboard spec: Spring at the community garden",
+  "elements": [
+    {
+      "id": "our-spring",
+      "content": {
+        "kind": "text",
+        "text": "Our spring"
+      }
+    },
+    {
+      "id": "8-500",
+      "content": {
+        "kind": "stat",
+        "value": 8500,
+        "label": "Trees planted",
+        "sizedBy": "box",
+        "width": 551,
+        "labelLines": 2
+      }
+    },
+    {
+      "id": "340",
+      "content": {
+        "kind": "stat",
+        "value": 340,
+        "label": "Volunteers",
+        "sizedBy": "box",
+        "width": 551,
+        "labelLines": 2
+      }
+    },
+    {
+      "id": "92",
+      "content": {
+        "kind": "stat",
+        "value": 92,
+        "label": "Trees that took root",
+        "sizedBy": "box",
+        "suffix": "%",
+        "width": 551,
+        "labelLines": 2
+      }
+    },
+    {
+      "id": "4-8",
+      "content": {
+        "kind": "stat",
+        "value": 4.8,
+        "label": "Visitor rating",
+        "sizedBy": "box",
+        "decimals": 1,
+        "width": 551,
+        "labelLines": 2
+      }
+    },
+    {
+      "id": "maya",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:user",
+        "title": "Maya",
+        "caption": "Head gardener",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 259,
+        "height": 323
+      }
+    },
+    {
+      "id": "leo",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:user",
+        "title": "Leo",
+        "caption": "Tools and water",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 259,
+        "height": 323
+      }
+    },
+    {
+      "id": "ines",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:user",
+        "title": "Ines",
+        "caption": "School visits",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 259,
+        "height": 323
+      }
+    },
+    {
+      "id": "seedling",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:sprout",
+        "title": "Seedling",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 196
+      }
+    },
+    {
+      "id": "nursery",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:house",
+        "title": "Nursery",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 196
+      }
+    },
+    {
+      "id": "garden",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:trees",
+        "title": "Garden",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 196
+      }
+    },
+    {
+      "id": "dig-the-hole",
+      "content": {
+        "kind": "card",
+        "title": "Dig the hole",
+        "number": 1,
+        "align": "center",
+        "width": 461
+      }
+    },
+    {
+      "id": "loosen-the-roots",
+      "content": {
+        "kind": "card",
+        "title": "Loosen the roots",
+        "number": 2,
+        "align": "center",
+        "width": 461
+      }
+    },
+    {
+      "id": "set-the-tree",
+      "content": {
+        "kind": "card",
+        "title": "Set the tree",
+        "number": 3,
+        "align": "center",
+        "width": 461
+      }
+    },
+    {
+      "id": "fill-and-press",
+      "content": {
+        "kind": "card",
+        "title": "Fill and press",
+        "number": 4,
+        "align": "center",
+        "width": 461
+      }
+    },
+    {
+      "id": "water-well",
+      "content": {
+        "kind": "card",
+        "title": "Water well",
+        "number": 5,
+        "align": "center",
+        "width": 461
+      }
+    },
+    {
+      "id": "before-summer",
+      "content": {
+        "kind": "text",
+        "text": "Before summer"
+      }
+    },
+    {
+      "id": "new-paths",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:route",
+        "title": "New paths",
+        "flag": {
+          "text": "Done",
+          "icon": "lucide:circle-check",
+          "tone": "positive"
+        },
+        "flagWidth": 234,
+        "width": 353
+      }
+    },
+    {
+      "id": "tool-shed",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:warehouse",
+        "title": "Tool shed",
+        "flag": {
+          "text": "In progress",
+          "icon": "lucide:circle-dot",
+          "tone": "primary"
+        },
+        "flagWidth": 234,
+        "width": 353
+      }
+    },
+    {
+      "id": "water-pipe",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:droplet",
+        "title": "Water pipe",
+        "flag": {
+          "text": "Blocked",
+          "icon": "lucide:flag",
+          "tone": "warning"
+        },
+        "flagWidth": 234,
+        "width": 353
+      },
+      "tone": "warning"
+    },
+    {
+      "id": "benches",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:armchair",
+        "title": "Benches",
+        "flag": {
+          "text": "To do",
+          "icon": "lucide:circle",
+          "tone": "neutral"
+        },
+        "flagWidth": 234,
+        "width": 353
+      }
+    },
+    {
+      "id": "summer",
+      "content": {
+        "kind": "text",
+        "text": "Summer"
+      }
+    },
+    {
+      "id": "autumn",
+      "content": {
+        "kind": "text",
+        "text": "Autumn"
+      }
+    },
+    {
+      "id": "winter",
+      "content": {
+        "kind": "text",
+        "text": "Winter"
+      }
+    },
+    {
+      "id": "open-days",
+      "content": {
+        "kind": "card",
+        "title": "Open days",
+        "align": "center",
+        "width": 262,
+        "height": 144
+      }
+    },
+    {
+      "id": "bee-hotel",
+      "content": {
+        "kind": "card",
+        "title": "Bee hotel",
+        "align": "center",
+        "width": 262,
+        "height": 144
+      }
+    },
+    {
+      "id": "harvest-fair",
+      "content": {
+        "kind": "card",
+        "title": "Harvest fair",
+        "align": "center",
+        "width": 262,
+        "height": 144
+      }
+    },
+    {
+      "id": "pruning",
+      "content": {
+        "kind": "card",
+        "title": "Pruning",
+        "align": "center",
+        "width": 262,
+        "height": 144
+      }
+    },
+    {
+      "id": "repairs",
+      "content": {
+        "kind": "card",
+        "title": "Repairs",
+        "align": "center",
+        "width": 262,
+        "height": 144
+      }
+    },
+    {
+      "id": "come-and-plant-one",
+      "content": {
+        "kind": "text",
+        "text": "Come and plant one"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "title": "The season and its people",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "title": {
+              "items": [
+                "our-spring"
+              ]
+            },
+            "body": {
+              "layout": "row",
+              "items": [
+                "8-500",
+                "340",
+                "92",
+                "4-8"
+              ],
+              "size": "large"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "We planted eight and a half thousand trees.",
+            "Three hundred and forty people came to help.",
+            "Nine out of ten trees took root.",
+            "And our visitors love it."
+          ],
+          "counting": true,
+          "why": "layout row (numbers)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "title": {
+              "items": [
+                "our-spring"
+              ]
+            },
+            "body": {
+              "layout": "row",
+              "items": [
+                "8-500",
+                "340",
+                "92",
+                "4-8"
+              ],
+              "bigger": "92",
+              "size": "large"
+            },
+            "dimmed": [
+              "8-500",
+              "340",
+              "4-8"
+            ]
+          },
+          "others": "dim",
+          "reveal": "one-by-one",
+          "lines": [
+            "No spring before had a result like that."
+          ],
+          "pace": "steady",
+          "counting": true,
+          "why": "layout row (took root)"
+        },
+        {
+          "verb": "travel",
+          "to": "right",
+          "seconds": 1.1,
+          "interim": true,
+          "why": "via move on (team)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "row",
+              "items": [
+                "maya",
+                "leo",
+                "ines"
+              ],
+              "size": "large"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "Maya runs the garden.",
+            "Leo keeps the tools and the water going.",
+            "And Ines brings in the schools."
+          ],
+          "pace": "quick",
+          "why": "layout row (team)"
+        }
+      ]
+    },
+    {
+      "title": "How a tree gets its place",
+      "steps": [
+        {
+          "verb": "travel",
+          "to": "right",
+          "seconds": 1.1,
+          "interim": true,
+          "why": "via move on (path of a tree)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "sequence",
+              "items": [
+                "seedling",
+                "nursery",
+                "garden"
+              ],
+              "size": "normal"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "It starts as a seedling.",
+            "It spends a year in the nursery.",
+            "Then it moves to the garden."
+          ],
+          "pace": "quick",
+          "why": "layout sequence (path of a tree)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "sequence",
+              "items": [
+                "dig-the-hole",
+                "loosen-the-roots",
+                "set-the-tree",
+                "fill-and-press",
+                "water-well"
+              ],
+              "direction": "down",
+              "widths": [
+                40,
+                60
+              ],
+              "size": "normal"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "Dig a hole twice as wide as the pot.",
+            "Loosen the roots.",
+            "Set the tree upright.",
+            "Fill the hole and press the soil.",
+            "And water it well."
+          ],
+          "pace": "steady",
+          "why": "layout sequence (planting day)"
+        }
+      ]
+    },
+    {
+      "title": "What comes next",
+      "steps": [
+        {
+          "verb": "travel",
+          "to": "right",
+          "seconds": 1.1,
+          "interim": true,
+          "why": "via move on (open work)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "title": {
+              "items": [
+                "before-summer"
+              ]
+            },
+            "body": {
+              "layout": "column",
+              "items": [
+                "new-paths",
+                "tool-shed",
+                "water-pipe",
+                "benches"
+              ],
+              "widths": [
+                45,
+                55
+              ],
+              "size": "normal"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "The new paths are finished.",
+            "The tool shed is nearly up.",
+            "The water pipe is blocked by a permit.",
+            "And the benches come last."
+          ],
+          "pace": "quick",
+          "why": "layout column (open work)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "columns",
+              "columns": [
+                [
+                  "open-days",
+                  "bee-hotel"
+                ],
+                [
+                  "harvest-fair"
+                ],
+                [
+                  "pruning",
+                  "repairs"
+                ]
+              ],
+              "headers": [
+                "summer",
+                "autumn",
+                "winter"
+              ],
+              "size": "normal"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "Summer brings the open days.",
+            "And a hotel for bees.",
+            "In autumn we hold the harvest fair.",
+            "Winter is for pruning.",
+            "And for repairs."
+          ],
+          "pace": "steady",
+          "why": "layout columns (plan)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "center",
+              "items": [
+                "come-and-plant-one"
+              ],
+              "size": "hero"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "Come and plant one."
+          ],
+          "pace": "steady",
+          "why": "layout center (takeaway)"
+        }
+      ]
+    }
+  ]
+}

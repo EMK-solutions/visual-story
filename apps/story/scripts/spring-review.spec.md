@@ -1,7 +1,7 @@
 # Spring at the community garden
 Style: warm · Length: 120 s
 
-## The season in numbers
+## The season and its people
 ### Key snapshot: numbers
 - layout: row
 - title: Our spring
@@ -20,7 +20,6 @@ Style: warm · Length: 120 s
 - bigger: Trees that took root
 - say: No spring before had a result like that.
 
-## The people
 ### Key snapshot: team
 - via: move on
 - layout: row
