@@ -96,11 +96,12 @@ describe('notes and notApplied', () => {
     return { ...next, notApplied };
   };
 
-  it('sends back a key snapshot that changed although its note is refused, and keeps the issues of each attempt', async () => {
+  it('sends back a key snapshot that changed although its note is refused, when the feedback may ask for it, and keeps the issues of each attempt', async () => {
+    const told = (...replies: Draft[]) => reviseStoryboardSpec({ spec: original, notes: [NOTE], feedback: 'Calmer, please.', guide: 'G', chat: scripted(...replies).chat, maxAttempts: replies.length });
     const message = '1.2 changed, but its note is in notApplied. Undo the change, or remove the entry, or set partly to true and name the part that is missing';
-    const result = await run([NOTE], reply([refused], { size: 'normal' }), reply([partly], { size: 'normal' }));
+    const result = await told(reply([refused], { size: 'normal' }), reply([partly], { size: 'normal' }));
     expect(result).toMatchObject({ ok: true, attempts: 2, attemptIssues: [[message]], notApplied: [partly] });
-    expect(await run([NOTE], reply([refused], { size: 'normal' }))).toMatchObject({ ok: false, issues: [message], attemptIssues: [[message]] });
+    expect(await told(reply([refused], { size: 'normal' }))).toMatchObject({ ok: false, issues: [message], attemptIssues: [[message]] });
   });
 
   it('takes partly with a change, and refuses it without one', async () => {

@@ -2,7 +2,6 @@ import { layoutEntry } from '../layouts/catalogue';
 import { bodyItems, bodyLists, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize } from '../storyboard-spec';
 import type { GroupLayout } from '../types';
 import type { Size } from './arrange';
-import { HEADERS } from './features/headers';
 import { CHIP_HEIGHT, TOP_CHIP_ROOM, UNDER_CHIP_ROOM } from './card-marks';
 import { CAPTIONED_ROW, CAPTIONED_TOP, CAPTION_EXTRA } from './card-text';
 import { groupCell, groupWidthFor } from './children';
@@ -117,8 +116,7 @@ function cellOf({ snapshot, index }: Spot): Size | undefined {
   const area = regionAreas(FRAME, (snapshot.title?.length ?? 0) > 0).body;
   if (layoutOf(snapshot) === 'ring') return { width: area.width * RING_SHARE, height: area.height / 3 };
   const { at, gridColumns, widths, heights, headers, direction } = snapshot;
-  // A draft is cast before the checker says what is not built yet, and the engine would throw.
-  const hasHeaders = (headers?.length ?? 0) > 0 && !HEADERS.arrivesIn;
+  const hasHeaders = (headers?.length ?? 0) > 0;
   const labels = bodyItems(snapshot).map(({ label }) => label.toLowerCase());
   const lead = labels.indexOf(snapshot.bigger?.toLowerCase() ?? '');
   const bigger = lead >= 0 ? { bigger: String(lead) } : {};
@@ -193,7 +191,8 @@ function cardPictures(roles: readonly FitRole[], cards: readonly number[]): Map<
     pictures.map((picture): [number, Fits] => {
       const standing = roles.map((role, index): FitRole => (cards.includes(index) ? standingIn(role, picture) : { ...role, spots: [] }));
       const isHere = (index: number): boolean => (standing[index] as FitRole).spots.length > 0;
-      return [picture, peerGroups(standing).filter((peers) => peers.some((index) => cards.includes(index) && isHere(index))).flatMap((peers) => wholeFits(standing, peers))];
+      const groups = peerGroups(standing).filter((peers) => peers.some((index) => cards.includes(index) && isHere(index)));
+      return [picture, groups.flatMap((peers) => wholeFits(standing, peers, evenIn(standing, groups, peers)))];
     }),
   );
   const wrapped = new Set([...fits.values()].flat().flatMap(([index, fit]) => (fit.lines ? [index] : [])));
@@ -208,23 +207,26 @@ export function standingIn(role: FitRole, picture: number): FitRole {
 }
 
 /** The fit of cards side by side; where their place has no cell to fill, the width of the widest label. */
-function wholeFits(roles: readonly FitRole[], peers: readonly number[]): Fits {
+function wholeFits(roles: readonly FitRole[], peers: readonly number[], even?: Even): Fits {
   const shape = (roles[peers[0] as number] as FitRole).shape as CardShape;
-  if (shape.variant === 'icon-left') return cellFits(roles, peers);
+  if (shape.variant === 'icon-left') return cellFits(roles, peers, even);
   const isTitle = (index: number): boolean => roles[index]?.spots.some(({ region }) => region === 'title') === true;
   const beside: CardShape = { ...shape, variant: 'icon-left' };
-  return cellFits(roles, peers).map(([index, fit]) => [index, isTitle(index) ? { width: cardWidth(beside, (roles[index] as FitRole).item) - partsRoom(beside, (roles[index] as FitRole).item), variant: 'icon-left' } : { ...fit, variant: 'icon-top' }]);
+  return cellFits(roles, peers, even).map(([index, fit]) => [index, isTitle(index) ? { width: cardWidth(beside, (roles[index] as FitRole).item) - partsRoom(beside, (roles[index] as FitRole).item), variant: 'icon-left' } : { ...fit, variant: 'icon-top' }]);
 }
 
-function cellFits(roles: readonly FitRole[], peers: readonly number[]): Fits {
-  const fits = fitCards(roles, peers);
+function cellFits(roles: readonly FitRole[], peers: readonly number[], even?: Even): Fits {
+  const fits = fitCards(roles, peers, even);
   if (fits.length > 0) return fits;
   const widthOf = (index: number): number => cardWidth((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item);
   const isOwn = isLoose((roles[peers[0] as number] as FitRole).shape as CardShape);
   const widest = Math.max(...peers.map(widthOf));
   const height = captionedHeight(peers.map((index) => roles[index] as FitRole), () => false);
-  return peers.map((index) => [index, { width: (isOwn ? widthOf(index) : widest) - partsRoom((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item), ...height }]);
+  return peers.map((index) => [index, { width: (isOwn ? widthOf(index) : widest) - partsRoom((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item), ...height, ...(isBareTop(roles[index] as FitRole) ? { isCentred: true } : {}) }]);
 }
+
+/** The card at the top of a tree without an icon: its label stands in the middle, as in the cards below. */
+const isBareTop = ({ item, spots }: FitRole): boolean => !item.icon && item.number === undefined && spots.length > 0 && spots.every(({ region, snapshot }) => region === 'main' && layoutOf(snapshot) === 'tree');
 
 /** Elements of one kind that ever stand together in cells of one size: they share a shape. A sub-item is fitted with its box. */
 export function peerGroups(roles: readonly FitRole[]): number[][] {
@@ -350,35 +352,72 @@ function withChipsUnder(given: readonly FitRole[], cards: CardRoom): readonly Fi
   return cardScale(under, cards) > scale ? under : beside;
 }
 
-function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
-  const given = peers.map((index) => roles[index] as FitRole);
+/** Cards that share a shape, with what they have room for. */
+interface CardPeers {
+  members: readonly FitRole[];
+  cards: CardRoom;
+  scale: number;
+}
+
+function cardPeers(given: readonly FitRole[]): CardPeers | undefined {
   const shape = given[0]?.shape as CardShape;
   const rooms = given.flatMap((role) => roomOf(role) ?? []);
   const aim = aimOf(given);
-  if (shape.surface === 'none' && shape.variant === 'icon-left') return [];
-  if (rooms.length === 0 || !aim) {
-    const isList = given.some((role) => role.spots.some((spot) => spot.region === 'body' && layoutOf(spot.snapshot) === 'column' && sizeOf(spot) !== 'small'));
-    return shape.variant === 'icon-left' && isList ? shapedFits(peers, given, shape, { width: Math.max(COLUMN_WIDTH, neededBy(shape, given)(1)) }) : [];
-  }
+  if (rooms.length === 0 || !aim) return undefined;
   const room = { width: Math.min(...rooms.map((each) => each.width)), height: Math.min(...rooms.map((each) => each.height)) };
-  const isTop = shape.variant === 'icon-top';
-  const isOverRows = !isTop && given.every((role) => role.spots.filter(isTileSpot).every(isStripSpot));
+  const isOverRows = shape.variant !== 'icon-top' && given.every((role) => role.spots.filter(isTileSpot).every(isStripSpot));
   const isInRing = given.some((role) => role.spots.some((spot) => layoutOf(spot.snapshot) === 'ring'));
   const cards: CardRoom = { shape, room, aim, isOverRows, isInRing };
   const members = withChipsUnder(given, cards);
-  const scale = cardScale(members, cards);
+  return { members, cards, scale: cardScale(members, cards) };
+}
+
+const hasTwoLines = (shape: CardShape, width: number) => ({ item }: FitRole): boolean => labelNeed(shape, item, 1) > width;
+
+/** The size the cards share at a scale. Omitted `height`: what their words take. */
+function sharedSize({ members, cards }: CardPeers, scale: number): { width: number; height?: number } {
+  const { shape, room, isOverRows, isInRing } = cards;
   const need = neededBy(shape, members);
-  const hasTwoLines = (width: number) => ({ item }: FitRole): boolean => labelNeed(shape, item, 1) > width;
-  if (isTop) {
-    const wide = Math.ceil(Math.max(need(2), Math.min(need(1), room.width / scale)));
+  if (shape.variant === 'icon-top') {
+    const width = Math.ceil(Math.max(need(2), Math.min(need(1), room.width / scale)));
     // All as high as one with two lines, so the icons of a row stand on one line.
-    const height = captionedHeight(members, hasTwoLines(wide)).height ?? (need(1) > wide ? TOP_HEIGHT.two : undefined);
-    return shapedFits(peers, members, shape, { width: wide, ...(height !== undefined ? { height } : {}) });
+    const height = captionedHeight(members, hasTwoLines(shape, width)).height ?? (need(1) > width ? TOP_HEIGHT.two : undefined);
+    return { width, ...(height !== undefined ? { height } : {}) };
   }
   const widest = isOverRows ? Infinity : (MAX_WIDTH * MAX_WIDTH_SCALE) / Math.max(scale, MAX_WIDTH_SCALE);
   const width = Math.floor(clamp(room.width / scale, need(2), Math.max(need(2), widest)));
-  const lowest = sharedHeight(members, cards, members.some(hasTwoLines(width)) ? 2 : 1);
-  return shapedFits(peers, members, shape, { width, ...(isInRing ? {} : { height: Math.floor(clamp(room.height / scale, lowest, Math.max(lowest, width * TILE_ASPECT))), isCentred: true }) });
+  const lowest = sharedHeight(members, cards, members.some(hasTwoLines(shape, width)) ? 2 : 1);
+  return { width, ...(isInRing ? {} : { height: Math.floor(clamp(room.height / scale, lowest, Math.max(lowest, width * TILE_ASPECT))) }) };
+}
+
+/** What the cards of both columns of `compare` share, however wide each column is. */
+interface Even {
+  scale: number;
+  height: number;
+}
+
+function evenIn(roles: readonly FitRole[], groups: ReadonlyArray<readonly number[]>, peers: readonly number[]): Even | undefined {
+  const rolesOf = (group: readonly number[]): FitRole[] => group.map((index) => roles[index] as FitRole).filter(({ spots }) => spots.some(isTileSpot));
+  const isSide = (role: FitRole | undefined): role is FitRole => role?.shape.kind === 'card' && role.spots.some((spot) => layoutOf(spot.snapshot) === 'compare');
+  const first = rolesOf(peers)[0];
+  if (!isSide(first)) return undefined;
+  const sides = groups.map(rolesOf).filter((group) => isSide(group[0]) && lookOf(group[0]) === lookOf(first)).flatMap((group) => cardPeers(group) ?? []);
+  if (sides.length < 2) return undefined;
+  const scale = Math.min(...sides.map((side) => side.scale));
+  return { scale, height: Math.max(...sides.map((side) => sharedSize(side, scale).height ?? TOP_HEIGHT.one)) };
+}
+
+function fitCards(roles: readonly FitRole[], peers: readonly number[], even?: Even): Fits {
+  const given = peers.map((index) => roles[index] as FitRole);
+  const shape = given[0]?.shape as CardShape;
+  if (shape.surface === 'none' && shape.variant === 'icon-left') return [];
+  const found = cardPeers(given);
+  if (!found) {
+    const isList = given.some((role) => role.spots.some((spot) => spot.region === 'body' && layoutOf(spot.snapshot) === 'column' && sizeOf(spot) !== 'small'));
+    return shape.variant === 'icon-left' && isList ? shapedFits(peers, given, shape, { width: Math.max(COLUMN_WIDTH, neededBy(shape, given)(1)) }) : [];
+  }
+  const size = { ...sharedSize(found, even?.scale ?? found.scale), ...(even ? { height: even.height } : {}) };
+  return shapedFits(peers, found.members, shape, shape.variant === 'icon-top' ? size : { ...size, ...(found.cards.isInRing ? {} : { isCentred: true }) });
 }
 
 /** The fit of every card, of one `width` and `height`. Omitted `height`: what its words take. `isCentred`: labels without an icon stand in the middle, but for a picture with numbers: there they line up beside the badges. */

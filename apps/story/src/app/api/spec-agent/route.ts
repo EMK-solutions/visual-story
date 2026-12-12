@@ -6,8 +6,16 @@ import { guideVersion, loadSpecGuide } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { createChat } from '@/lib/server/models';
+import { specFingerprint } from '@/lib/server/spec-fingerprint';
 
 const body = z.object({ brief: z.string().trim().min(10).max(6000), model: modelField });
+
+/** GET: the fingerprint of the guide, schema and engine this server runs. No model call. */
+export async function GET() {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+  return NextResponse.json({ fingerprint: await specFingerprint() });
+}
 
 /**
  * POST `{ brief }`: ask the configured model to draft a storyboard spec from the

@@ -44,7 +44,7 @@ vi.mock('../layouts/catalogue', async (original) => {
     ...real,
     layoutEntry: (snapshot: SpecKeySnapshot) => {
       const entry = real.layoutEntry(snapshot);
-      return entry && { ...entry, arrivesIn: undefined, ...hooks.entries[entry.name] };
+      return entry && { ...entry, ...hooks.entries[entry.name] };
     },
   };
 });

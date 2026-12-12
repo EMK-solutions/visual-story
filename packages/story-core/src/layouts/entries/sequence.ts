@@ -7,7 +7,7 @@ const SIDES = 2;
 export const SEQUENCE: SpecLayoutEntry = {
   name: 'sequence',
   picture: 'Steps side by side or one under another, with an arrow from each to the next.',
-  insteadUse: 'Up to about five steps across, six down. With icons: `look` "icon-top" across, "icon-label" down. For a list in no order, use column.',
+  insteadUse: 'Up to about five steps across, six down. A list in no order: column.',
   briefWords: ['steps', 'process', 'flow', 'arrows', 'pipeline', 'numbered'],
   reads: ['items', 'widths', 'direction', 'numbers', 'lines', ...SHARED_FIELDS],
   needsMain: false,
@@ -29,16 +29,14 @@ export const SEQUENCE: SpecLayoutEntry = {
   - And it goes live.`,
     },
     {
-      brief: 'Five numbered steps from top to bottom, on the left.',
+      brief: 'Three numbered steps from top to bottom, on the left.',
       spec: `### Key snapshot: coffee
 - layout: sequence
 - direction: down · numbers: yes
-- items: Boil the water, Grind the beans, Rinse the filter, Pour slowly, Wait a minute
+- items: Boil the water, Pour slowly, Wait a minute
 - widths: 40%, 60%
 - say:
   - Boil the water.
-  - Grind the beans.
-  - Rinse the filter.
   - Pour slowly.
   - And wait a minute.`,
     },

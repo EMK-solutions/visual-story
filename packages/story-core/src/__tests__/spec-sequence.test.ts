@@ -66,8 +66,7 @@ describe('the look nobody asked for', () => {
 });
 
 describe('the layout entry', () => {
-  it('is built: nothing says it arrives later, and its cards take the shape of their cells', () => {
-    expect(SEQUENCE.arrivesIn).toBeUndefined();
+  it('lets its cards take the shape of their cells', () => {
     expect(SEQUENCE.isTiled).toBe(true);
     expect(issuesOf(sequence(4))).toEqual([]);
   });

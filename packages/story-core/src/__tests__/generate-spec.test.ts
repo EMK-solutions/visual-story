@@ -67,7 +67,7 @@ describe('checkSpecDraft', () => {
     const idle = draft(['One.', 'Two.'], { ...grid, lines: false, titleLayout: 'grid', mainLook: 'icon' });
     expect(check(idle).issues).toEqual([]);
     expect(check(idle).text).not.toMatch(/lines|title-layout|main-look/);
-    expect(checkSpecDraft(JSON.stringify(idle), undefined, 'revision').issues).toContain('1.2 (grid): "mainLook" does nothing in layout grid; leave it out, or use sidebar or ring');
+    expect(checkSpecDraft(JSON.stringify(idle), undefined, 'revision').issues).toContain('1.2 (grid): "mainLook" does nothing in layout grid; leave it out, or use sidebar, ring, tree or sides');
   });
 
   it('drops "bigger" of the only element from a new draft, and names it in a revision', () => {

@@ -1,4 +1,3 @@
-import { RELEASED_LAYOUTS, RELEASED_LOOKS, RELEASED_OTHERS } from './layouts/released';
 import { viaName } from './layouts/via';
 import { formatLabel, formatSpecItem, parseSpecItem, parseSpecItems, splitOutside, unclosedIssue, type ItemsResult } from './spec-items';
 import type { SpecCell, SpecDirection, SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecOthers, SpecReveal, SpecSize, SpecVia } from './storyboard-spec';
@@ -7,8 +6,7 @@ import type { GridCell, TitleLayout } from './verbs/place-types';
 /**
  * The fields of a key snapshot in the spec text: one entry per field, how to read
  * it and how to write it. Table order is the order in the formatted text. The lists
- * hold every word the text may use, also those that are not built yet: the checker
- * says when they arrive. A message that lists the words names the released ones.
+ * hold every word the text may use.
  */
 
 export const SPEC_LAYOUT_NAMES: readonly SpecLayout[] = ['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring', 'sequence', 'timeline', 'tree', 'compare', 'sides', 'cycle'];
@@ -53,11 +51,11 @@ const same = (value: string): string => value;
 export const SPEC_FIELDS: readonly SpecField[] = [
   field('via', 'via', OWN_LINE, readVia, viaName),
   field('pattern', 'pattern', OWN_LINE, (value) => ({ value: value.toLowerCase() }), same),
-  field('layout', 'layout', OWN_LINE, (value) => oneOf(value, SPEC_LAYOUT_NAMES, RELEASED_LAYOUTS), same),
+  field('layout', 'layout', OWN_LINE, (value) => oneOf(value, SPEC_LAYOUT_NAMES), same),
   field('title', 'title', OWN_LINE, (value) => (/^none$/i.test(value) ? { value: undefined } : plainItems(value)), writeItems),
   field('title-layout', 'titleLayout', OWN_LINE, (value) => oneOf(value, SPEC_TITLE_LAYOUTS), same),
   field('main', 'main', OWN_LINE, readMain, formatSpecItem),
-  field('main-look', 'mainLook', OWN_LINE, (value) => oneOf(value, SPEC_LOOKS, RELEASED_LOOKS), same),
+  field('main-look', 'mainLook', OWN_LINE, (value) => oneOf(value, SPEC_LOOKS), same),
   field('items', 'items', OWN_LINE, (value) => asValue(parseSpecItems(value)), writeItems),
   field('columns', 'columns', OWN_LINE, readGroups, writeGroups),
   field('rows', 'rows', OWN_LINE, readGroups, writeGroups),
@@ -69,8 +67,8 @@ export const SPEC_FIELDS: readonly SpecField[] = [
   field('bigger', 'bigger', OWN_LINE, readLabel, formatLabel),
   field('direction', 'direction', SHARED_LINE, (value) => oneOf(value, SPEC_DIRECTIONS), same),
   field('numbers', 'numbers', SHARED_LINE, readYesNo, writeYesNo),
-  field('others', 'others', SHARED_LINE, (value) => oneOf(value, SPEC_OTHERS, RELEASED_OTHERS), same),
-  field('look', 'look', SHARED_LINE, (value) => oneOf(value, SPEC_LOOKS, RELEASED_LOOKS), same),
+  field('others', 'others', SHARED_LINE, (value) => oneOf(value, SPEC_OTHERS), same),
+  field('look', 'look', SHARED_LINE, (value) => oneOf(value, SPEC_LOOKS), same),
   field('size', 'size', SHARED_LINE, (value) => oneOf(value, SPEC_SIZES), same),
   field('reveal', 'reveal', SHARED_LINE, (value) => oneOf(value, SPEC_REVEALS), words),
   field('lines', 'lines', SHARED_LINE, readYesNo, writeYesNo),
@@ -83,10 +81,10 @@ export function findField(name: string): SpecField | undefined {
 }
 
 /** `named`: the values a message lists. */
-function oneOf<Value extends string>(value: string, allowed: readonly Value[], named: readonly Value[] = allowed): FieldResult<Value> {
+function oneOf<Value extends string>(value: string, allowed: readonly Value[]): FieldResult<Value> {
   const wanted = value.toLowerCase().replace(/\s+/g, '-');
   const found = allowed.find((item) => item === wanted);
-  return found ? { value: found } : { issue: `"${value}" is not one of ${named.join(', ')}` };
+  return found ? { value: found } : { issue: `"${value}" is not one of ${allowed.join(', ')}` };
 }
 
 const asValue = (result: ItemsResult): FieldResult<SpecItem[]> => ('issue' in result ? result : { value: result.items });

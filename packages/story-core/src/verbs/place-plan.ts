@@ -474,10 +474,13 @@ function sameBox(a: Box | undefined, b: Box | undefined): boolean {
 export function unwantedLinks(draft: StoryDraft, plan: PicturePlan): string[] {
   const wanted = new Set(plan.links.map((link) => linkId(link.from, link.to, link)));
   const world = resolveWorldStates(draft.elements, fullStates(draft));
-  const isStaying = (id: string): boolean => plan.staying[id] !== undefined;
+  // The line of a timeline joins the dots, and the plan knows the stops they are part of. No other part stands for its element.
+  const stopOf = new Map(draft.elements.flatMap(({ id, content }) => (content.kind === 'card' && content.dotId ? [[content.dotId, id] as const] : [])));
+  const placed = (id: string): string => stopOf.get(id) ?? id;
+  const isStaying = (id: string): boolean => plan.staying[placed(id)] !== undefined;
   const isElsewhere = (id: string): boolean => {
     const box = world[id];
-    return !plan.boxes[id] && box !== undefined && box.opacity > 0 && !overlaps(box, plan.camera);
+    return !plan.boxes[placed(id)] && box !== undefined && box.opacity > 0 && !overlaps(box, plan.camera);
   };
   return draft.elements.flatMap((element) => {
     const { id, content } = element;

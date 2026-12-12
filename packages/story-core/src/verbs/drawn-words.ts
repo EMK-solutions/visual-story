@@ -7,6 +7,7 @@ import { textFont } from './children';
 import { compileStoryboardSpec } from './from-spec';
 import { lineEms } from './letters';
 import { statHeight } from './stat-size';
+import { nearLine } from './stop-card';
 
 /**
  * The words a key snapshot draws, with their size and place. An element has one
@@ -49,7 +50,8 @@ function wordsOf({ story: { elements }, frame }: Project, { states, camera }: Sn
     const box = world[element.id];
     const font = box && box.opacity > VISIBLE ? fontOf(element.content, box) : undefined;
     if (!box || font === undefined) return [];
-    const [x, y] = [(startOf(elements, element, box) - view.x) / view.width, (box.y + box.height / 2 - view.y) / view.height];
+    const middle = nearLine(elements, element, box, font) ?? box.y + box.height / 2;
+    const [x, y] = [(startOf(elements, element, box) - view.x) / view.width, (middle - view.y) / view.height];
     return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? [{ text: elementTitle(elements, element), type: font / view.height, lines: linesOf(element.content, font, box), x, y }] : [];
   });
 }

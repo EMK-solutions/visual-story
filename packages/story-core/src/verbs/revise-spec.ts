@@ -4,11 +4,14 @@ import { bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLab
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
 import { revealBeats, withMainBeat } from './reveal-beats';
+import { oldLookAdvice } from './old-look';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
+import { bareLabelIssues, draftedSpec } from './revised-lines';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
 import { bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf } from './spec-compare';
+import { eachSnapshot } from './spec-tidy';
 
 /**
  * Storyboard spec + review notes → revised spec (KS5). The model gets the spec as
@@ -82,13 +85,21 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
     { role: 'user', content: revisionRequest(before, options) },
   ];
   let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [], notApplied: [], unchanged: true };
+  let isToldOfLabels = false;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const { draft, notApplied } = splitReply(reply);
-    const checked = withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before);
+    const replied = withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before);
+    // Before the last attempt the model is told instead: it may have done the work and listed the note by mistake.
+    const checked = attempt === maxAttempts ? withRefusedKept(before, replied, options, notApplied) : replied;
     const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
+    const drafted = draftedSpec(checked);
+    // Told once, and never on the last attempt: it is no reason to lose the revision.
+    const bareLabels: string[] = drafted && !isToldOfLabels && attempt < maxAttempts ? bareLabelIssues(before, drafted) : [];
+    isToldOfLabels ||= bareLabels.length > 0;
     const found = [
       ...checked.issues,
+      ...bareLabels,
       ...(checked.spec ? revisionIssues(before, checked.spec, options, notApplied) : []),
       // The note may ask for just that, so a repeated answer stands.
       ...(checked.spec && attempt === 1 ? pulledInIssues(before, checked.spec, options) : []),
@@ -130,13 +141,16 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'Keep exactly as they are, word for word:',
     `- approved key snapshots: ${approved.length > 0 ? approved.join(', ') : 'none'};`,
     `- scenes without notes: ${untouched.length > 0 ? untouched.join(', ') : 'none'}.`,
-    'An element keeps its look, so a new look in one key snapshot also shows in the next ones. When one of those is approved, write the old look out in it.',
+    'An element keeps its look, so a new look in one key snapshot also shows in the next ones. When one of those is approved, write the old look out in it, or where the element gets the new one.',
     'A note may change the fields of its key snapshot, add a key snapshot next to it or remove it. Keep the names of the key snapshots you keep.',
     'A note such as "zoom in", "go back to the overview" or "give this its own space" is about via. When a note is not about the camera, via and zoomInto stay as they are.',
     'A key snapshot with via back and nothing listed shows its overview again: a note about the picture there ("make the hub bigger here") lists the whole overview in it, with the change. The overview itself stays as it is.',
-    'Change only the fields a note names: the guide says which field a note is about. A note about how things look (size, icons, labels) never changes the layout.',
+    'Change only the fields a note names: the guide says which field a note is about ("as an org chart" is layout tree, "equal width" is widths 50 and 50). A note about how things look (size, icons, labels) never changes the layout.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved (the line goes with its item) or the line says the opposite of the change: a line "is in progress" of an item that is blocked now is rewritten. An item moved to another column, row or box takes its subItems and its line along.',
-    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
+    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed, points beside their item instead of under it) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
+    'In a timeline the caption is above the line and the label below it. To swap above and below, swap label and caption of every stop, and write the new label in bigger and in every key snapshot of the scene that lists the stop. When a stop is also in an approved key snapshot or in a scene without notes, the swap cannot be done: list the note in notApplied.',
+    'Leaving out arrows is lines false, which takes the whole line away: a sequence, sides or cycle has no plain lines. When the note wants lines without arrows, do that and list it in notApplied with partly true.',
+    'A note about places, size or looks never turns a sentence into a bare label.',
     'When the field a note needs is in an approved key snapshot, list the note in notApplied and say which one is approved. Never add the element to another key snapshot to get a similar effect.',
     'Each note is either carried out or in notApplied, never both. Read a note part by part: when one part cannot be done, such as "behind the text", always list it, with partly true and the part that is missing named; otherwise partly is false. Use [] when every note was carried out.',
     '',
@@ -204,6 +218,14 @@ function requestIssues(spec: StoryboardSpec, options: Pick<ReviseSpecOptions, 'n
  * out is fine; a look that comes in from an earlier key snapshot is not.
  */
 export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved'>): string[] {
+  const isKept = (spec: StoryboardSpec): boolean => compileStoryboardSpec(spec).ok && changedKept(before, spec, options, () => undefined).length === 0;
+  return changedKept(before, after, options, (pictures, approved, looks) => oldLookAdvice(after, pictures, approved, looks, isKept));
+}
+
+/** How to keep the old looks of an approved picture, when there is a way. */
+type LookAdvice = (pictures: readonly CastPicture[][], approved: CastPicture, looks: ReturnType<typeof otherLooks>) => string | undefined;
+
+function changedKept(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved'>, advise: LookAdvice): string[] {
   const noted = notedScenes(options.notes);
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
   const scenes = before.scenes.flatMap((scene, index) => {
@@ -218,7 +240,7 @@ export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, option
     const name = old.snapshot.name ? ` "${old.snapshot.name}"` : '';
     const match = revisedOf(old, was[ref.scene - 1] ?? [], now[ref.scene - 1] ?? []);
     if (!match) return [`Key snapshot ${old.label}${name} is approved; keep it${name ? ', under the same name' : ''}`];
-    return approvedIssues(old, match, `Key snapshot ${old.label}${name}`);
+    return approvedIssues(old, match, `Key snapshot ${old.label}${name}`, (looks) => advise(now, match, looks));
   });
   return [...scenes, ...approved];
 }
@@ -234,7 +256,7 @@ function ownChanges(old: CastPicture, revised: CastPicture): string[] {
 }
 
 /** Why an approved picture is another one now, and how to keep it. */
-function approvedIssues(old: CastPicture, revised: CastPicture, where: string): string[] {
+function approvedIssues(old: CastPicture, revised: CastPicture, where: string, advise: (looks: ReturnType<typeof otherLooks>) => string | undefined): string[] {
   const changes = pictureChanges(old, revised);
   if (changes.length === 0) return [];
   const own = ownChanges(old, revised);
@@ -246,9 +268,11 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string): 
     const names = shapes.map((label) => `"${label}"`).join(', ');
     return [`${where} is approved, and ${names} ${shapes.length === 1 ? 'is' : 'are'} drawn in another way there because of what another key snapshot makes of ${shapes.length === 1 ? 'it' : 'them'}. An element has one shape for the whole story: undo that change and list its note in notApplied, with the reason that ${old.label} is approved`];
   }
-  const looks = otherLooks(old, revised).map(({ label, was, now }) => `"${label}" is ${lookWord(now)} now and was ${lookWord(was)}`);
+  const others = otherLooks(old, revised);
+  const looks = others.map(({ label, was, now }) => `"${label}" is ${lookWord(now)} now and was ${lookWord(was)}`);
+  const advice = looks.length > 0 ? advise(others) : 'Keep what it takes over from there';
   const what = looks.length > 0 ? looks.join(', ') : `it changed: ${changes.join(', ')}`;
-  return [`${where} is approved, and a change in an earlier key snapshot changes its picture too (${what}). ${looks.length > 0 ? 'Write the old look out in it' : 'Keep what it takes over from there'}, or undo the earlier change and list its note in notApplied`];
+  return [`${where} is approved, and a change in an earlier key snapshot changes its picture too (${what}). ${advice ? `${advice}, or undo` : 'Undo'} the earlier change and list its note in notApplied`];
 }
 
 /** What a revision got wrong against the notes, beyond what a fresh draft is checked for. */
@@ -256,11 +280,52 @@ function revisionIssues(before: StoryboardSpec, after: StoryboardSpec, options: 
   return [...keptIssues(before, after, options), ...bothIssues(before, after, options.notes, notApplied), ...staleLineIssues(before, after)];
 }
 
-/** A key snapshot whose notes are all refused must not change by itself, and a note that is partly done must have changed something. */
-export function bothIssues(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[]): string[] {
-  const refs = new Map(notes.map((note) => [specLabel(note.scene - 1, note.snapshot - 1), note]));
+/**
+ * A key snapshot whose notes are all in `notApplied`, and that changed all the same, goes back to
+ * what it was, with its say lines: the undo the model would be asked for. Only when its picture is
+ * the old one again, every other picture stays as the reply drew it (a note there may be carried out
+ * by a look that comes from here) and everything passes. Never with general feedback, which may ask
+ * for that change. Else the reply stays as it is, and is told.
+ */
+function withRefusedKept<T extends ReturnType<typeof checkSpecDraft>>(before: StoryboardSpec, checked: T, options: ReviseSpecOptions, notApplied: readonly NotApplied[]): T | ReturnType<typeof checkSpecDraft> {
+  const after = draftedSpec(checked);
+  if (!after || options.feedback?.trim()) return checked;
+  const refused = notedPictures(before, after, options.notes, notApplied).filter(({ isChanged, isRefused }) => isChanged && isRefused);
+  if (refused.length === 0 || refused.some(({ at, isSurelyRefused }) => at === undefined || !isSurelyRefused)) return checked;
+  const kept = eachSnapshot(after, (snapshot, scene, index) => {
+    const back = refused.find(({ ref, at }) => at === index && ref.scene === scene + 1);
+    return back ? (snapshotAt(before, back.ref) ?? snapshot) : snapshot;
+  });
+  const { audience, takeaway } = before;
+  const spec = { ...kept, ...(audience ? { audience } : {}), ...(takeaway ? { takeaway } : {}) };
+  const now = castSpec(spec).pictures;
+  const isBack = refused.every(({ old, ref, at = -1 }) => {
+    const picture = now[ref.scene - 1]?.[at];
+    return picture !== undefined && pictureChanges(old, picture).length === 0 && bringsSame(old, picture);
+  });
+  const others = castSpec(after).pictures.flatMap((scene, sceneIndex) => scene.flatMap((picture, index) => (refused.some(({ ref, at }) => at === index && ref.scene === sceneIndex + 1) ? [] : [{ picture, kept: now[sceneIndex]?.[index] }])));
+  const isRestSame = others.every(({ picture, kept: same }) => same !== undefined && pictureChanges(picture, same).length === 0 && bringsSame(picture, same));
+  const isValid = isBack && isRestSame && compileStoryboardSpec(spec, options.isKnownIcon ? { isKnownIcon: options.isKnownIcon } : {}).ok && revisionIssues(before, spec, options, notApplied).length === 0;
+  return isValid ? { ok: true, spec, text: formatStoryboardSpec(spec), issues: [] } : checked;
+}
+
+interface NotedPicture {
+  ref: KeySnapshotRef;
+  old: CastPicture;
+  /** Index in its revised scene. Undefined when it is not there any more. */
+  at: number | undefined;
+  isChanged: boolean;
+  /** As many entries of `notApplied` as it has notes say that nothing was done. */
+  isRefused: boolean;
+  /** Nothing else can be meant: with several notes, the entries may be parts of one, next to a note that was done. */
+  isSurelyRefused: boolean;
+  isPartly: boolean;
+}
+
+/** Each key snapshot with notes, as it was and as it came back. */
+function notedPictures(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[]): NotedPicture[] {
+  const refs = new Map(notes.map(({ scene, snapshot }) => [specLabel(scene - 1, snapshot - 1), { scene, snapshot }]));
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
-  const isUnchanged = sameSpec(before, after);
   return [...refs].flatMap(([label, ref]) => {
     const [scene, revisedScene] = [was[ref.scene - 1] ?? [], now[ref.scene - 1] ?? []];
     const old = scene[ref.snapshot - 1];
@@ -268,12 +333,21 @@ export function bothIssues(before: StoryboardSpec, after: StoryboardSpec, notes:
     const entries = notApplied.filter((entry) => entry.where.match(/\d+\.\d+/)?.[0] === label);
     const asked = notes.filter((note) => note.scene === ref.scene && note.snapshot === ref.snapshot).length;
     const revised = revisedOf(old, scene, revisedScene) ?? (scene.length === revisedScene.length ? revisedScene[ref.snapshot - 1] : undefined);
-    const isChanged = !revised || ownChanges(old, revised).length > 0;
-    if (isChanged && entries.filter((entry) => !entry.partly).length >= asked) {
+    const isPartly = entries.some((entry) => entry.partly);
+    const isRefused = entries.filter((entry) => !entry.partly).length >= asked;
+    return [{ ref, old, at: revised && revisedScene.indexOf(revised), isChanged: !revised || ownChanges(old, revised).length > 0, isRefused, isSurelyRefused: isRefused && !isPartly && asked === 1, isPartly }];
+  });
+}
+
+/** A key snapshot whose notes are all refused must not change by itself, and a note that is partly done must have changed something. */
+export function bothIssues(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[]): string[] {
+  const isUnchanged = sameSpec(before, after);
+  return notedPictures(before, after, notes, notApplied).flatMap(({ old: { label }, isChanged, isRefused, isPartly }) => {
+    if (isChanged && isRefused) {
       return [`${label} changed, but its note is in notApplied. Undo the change, or remove the entry, or set partly to true and name the part that is missing`];
     }
     // A note may also be carried out in another key snapshot: the one an element comes from, or one added or removed.
-    if (isUnchanged && entries.some((entry) => entry.partly)) {
+    if (isUnchanged && isPartly) {
       return [`${label} did not change, but its note is in notApplied with partly true. Carry out the part that can be done, or set partly to false`];
     }
     return [];

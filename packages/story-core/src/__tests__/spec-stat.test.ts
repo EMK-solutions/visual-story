@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { resolveTimeline, stateAt } from '../timeline';
 import type { HoldSegment } from '../types';
 import { castSpec } from '../verbs/spec-cast';
@@ -7,13 +7,6 @@ import { countsUp } from '../verbs/counting';
 import { measureStat } from '../verbs/stat-size';
 import { keptIssues } from '../verbs/revise-spec';
 import { projectOf, resultOf, specOf, statsOf, statStates } from './stat-helpers';
-
-// The caption belongs to another track: here it is built, as a stat needs it.
-vi.mock('../verbs/features/caption', async (original) => {
-  const { CAPTION } = await original<typeof import('../verbs/features/caption')>();
-  const { arrivesIn: _later, ...built } = CAPTION;
-  return { CAPTION: built };
-});
 
 describe('what a label says', () => {
   it.each([

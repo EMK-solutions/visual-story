@@ -6,7 +6,7 @@ import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
 import { castSpec, type Cast, type CastBodyItem, type CastMention, type CastPicture } from './spec-cast';
-import { arrivalIssues, checkPictures, isPlainReturn, isSilent, linesOf, oldPatternIssues, originOf } from './spec-check';
+import { checkPictures, isPlainReturn, isSilent, linesOf, oldPatternIssues, originOf } from './spec-check';
 import { withoutMarks } from './spec-marks';
 import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
 import { stepCards } from './step-cards';
@@ -46,8 +46,6 @@ export function withStepCards(spec: StoryboardSpec, options: CompileSpecOptions 
 function compileSpec(spec: StoryboardSpec, options: CompileSpecOptions): SpecCompileResult {
   const early = [...shapeIssues(spec), ...eachSnapshot(spec, oldPatternIssues)];
   if (early.length > 0) return failed(early);
-  const later = eachSnapshot(spec, arrivalIssues);
-  if (later.length > 0) return failed(later);
   const cast = withDivider(castSpec(spec));
   const issues = [...cast.issues, ...unknownIcons(spec, options), ...checkPictures(cast.pictures)];
   if (issues.length > 0) return failed(issues);

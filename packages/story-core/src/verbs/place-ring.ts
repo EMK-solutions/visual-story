@@ -19,7 +19,7 @@ const HUB_GAP_MAX = 360;
 /** Free space between two items, in design pixels. */
 const ITEM_GAP = 32;
 const FULL_TURN = 2 * Math.PI;
-const TOP = -Math.PI / 2;
+export const TOP = -Math.PI / 2;
 /** The first item stands at the top, unless the ring turned by half a step has room for items this much larger. */
 const TURN_GAIN = 1.1;
 /** The scales tried, largest first. */
@@ -100,7 +100,7 @@ function hubScale(main: string, items: readonly string[], specs: Readonly<Record
 }
 
 /** The largest scale at which the ring fits, or 0. */
-function largestFit(at: (scale: number) => unknown): number {
+export function largestFit(at: (scale: number) => unknown): number {
   for (let scale = MAX_SCALE; scale >= MIN_SCALE; scale *= SCALE_STEP) if (at(scale)) return scale;
   return 0;
 }
@@ -108,7 +108,7 @@ function largestFit(at: (scale: number) => unknown): number {
 const grown = (size: Size, scale: number): Size => ({ width: size.width * scale, height: size.height * scale });
 
 /** Where the items stand on a circle of radius 1: evenly and clockwise from the start angle. */
-function directions(count: number, start: number): Array<{ x: number; y: number }> {
+export function directions(count: number, start: number): Array<{ x: number; y: number }> {
   return Array.from({ length: count }, (_, index) => {
     const angle = start + (index * FULL_TURN) / count;
     return { x: Math.cos(angle), y: Math.sin(angle) };
@@ -136,7 +136,7 @@ function ringAt(main: string, items: readonly string[], area: Box, specs: Readon
 }
 
 /** The radius along one axis, and how far the hub moves from the middle so that the items are centred in the area. */
-function axis(spots: readonly number[], room: number, cell: number, hub: number, unit: number): { radius: number; shift: number } {
+export function axis(spots: readonly number[], room: number, cell: number, hub: number, unit: number): { radius: number; shift: number } {
   const [low, high] = [Math.min(...spots), Math.max(...spots)];
   const most = hub / 2 + cell / 2 + HUB_GAP_MAX * unit;
   const radius = high - low > EPSILON ? Math.min(most, Math.max(0, room - cell) / (high - low)) : 0;

@@ -54,6 +54,8 @@ export interface TrackRules {
   isStacked?: (slot: Slot) => boolean;
   /** Space between the items of a stack, in design pixels. Omitted: 24 to 64, as the room allows. */
   stackGap?: { min: number; max: number };
+  /** All items share one scale, also in columns of different widths. */
+  isOneScale?: true;
 }
 
 const gapOf = ({ gap }: TrackRules): { across: number; down: number } => gap ?? { across: TRACK_GAP, down: TRACK_GAP };
@@ -192,7 +194,7 @@ function trackScales(body: PlaceBody, plan: LedPlan, area: Box, { specs, unit, t
   const heights = trackSizes(plan.rows, area.height, gaps.down * unit);
   const holdsMain = (ids: readonly string[]): boolean => body.main !== undefined && ids.includes(body.main);
   const groupOf = (slot: Slot): string =>
-    holdsMain(slot.ids) ? 'main' : `${slot.own ? `${slot.own.length} in a row` : trackGroup(plan.plain.columns, slot.column)}/${trackGroup(plan.plain.rows, slot.row)}`;
+    holdsMain(slot.ids) ? 'main' : rules.isOneScale ? 'all' : `${slot.own ? `${slot.own.length} in a row` : trackGroup(plan.plain.columns, slot.column)}/${trackGroup(plan.plain.rows, slot.row)}`;
   const groups = new Map<string, Slot[]>();
   for (const slot of plan.slots) groups.set(groupOf(slot), [...(groups.get(groupOf(slot)) ?? []), slot]);
   const options: ScaleOptions = { textLimit, isTiled: rules.isTiled, ...(rules.isFull ? { isFull: rules.isFull } : {}) };

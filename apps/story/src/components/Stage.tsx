@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  STOP_TEXT_MARGIN,
   blendSnapshots,
   blendedMenuOpacity,
   choiceForTrigger,
@@ -14,6 +15,7 @@ import {
   iconShapeOf,
   textAlignOf,
   textFont,
+  towardsDot,
   cameraView,
   stateAt,
   type Element,
@@ -27,7 +29,7 @@ import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-import { boxColors, elementColor, isLightColor } from './theme';
+import { boxColors, elementColor, isLightColor, toneColor } from './theme';
 
 interface StageProps {
   project: Project;
@@ -108,7 +110,13 @@ export function Stage({
           // A card that is a row of a list sits flat on the list's paper.
           const listRow = parent?.content.kind === 'list';
           const onList = listRow && parent !== undefined && !isSurfaceless(parent);
-          const textStyle = element.content.kind === 'text' ? element.content.style : undefined;
+          // A point under a label without paper is drawn as a caption: at the left, after its bullet. One that has left its list is a text like any other.
+          const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
+          const bareList = parent && isSurfaceless(parent) && !hasLeft && listMarker(project, parent, element) !== undefined ? parent : undefined;
+          const content = bareList && element.content.kind === 'text' ? { ...element.content, style: 'caption' as const } : element.content;
+          const textStyle = content.kind === 'text' ? content.style : undefined;
+          // Also as the heading of a zoom into its stop, so its words do not hop when the move starts.
+          const side = towardsDot(project.story.elements, element);
           const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
@@ -165,7 +173,7 @@ export function Stage({
                             ? '#eef2f7'
                             : '#f8fafc',
                 border: group ? `3px solid ${boxColors(color).edge}` : undefined,
-                boxSizing: group ? 'border-box' : undefined,
+                boxSizing: group || side ? 'border-box' : undefined,
                 borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
                 boxShadow: shape
                   ? shape.shadow
@@ -181,7 +189,8 @@ export function Stage({
                     : textStyle === 'title' || textStyle === 'caption'
                       ? FLEX_ALIGN[textAlign ?? 'left']
                       : 'center',
-                justifyContent: kind === 'lane' || textStyle === 'body' ? 'flex-start' : 'center',
+                justifyContent: kind === 'lane' || textStyle === 'body' || side === 'top' ? 'flex-start' : side === 'bottom' ? 'flex-end' : 'center',
+                ...(side ? { padding: `${STOP_TEXT_MARGIN}em 0` } : {}),
                 gap: 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
@@ -194,8 +203,8 @@ export function Stage({
               }}
             >
               <SlotFace
-                content={element.content}
-                accent={color}
+                content={content}
+                accent={bareList ? bulletColor(project, element, bareList) : color}
                 tone={
                   shape || chip
                     ? isLightColor(color)
@@ -251,6 +260,9 @@ function listMarker(project: Project, list: Element, row: Element): string | und
   const rows = project.story.elements.filter((item) => item.parentId === list.id && item.id !== titleId);
   return `${rows.indexOf(row) + 1}.`;
 }
+
+/** A bullet on the dark stage: the tone of its point or its list, made lighter, else one colour for all points. */
+const bulletColor = (project: Project, point: Element, list: Element): string => `color-mix(in srgb, ${toneColor(project, point.tone ?? list.tone ?? 'primary')} 70%, white)`;
 
 const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { left: 'flex-start', center: 'center', right: 'flex-end' };
 

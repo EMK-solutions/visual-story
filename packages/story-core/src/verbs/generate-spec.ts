@@ -3,8 +3,9 @@ import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type S
 import { compileStoryboardSpec, withStepCards } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { withSpotlightLeads, withoutSpotlightLayouts } from './features/highlight';
-import { draftHints } from './spec-hints';
-import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withMarkedCards, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
+import { withDatesAsCaptions } from './spec-dates';
+import { draftHints, withoutOddIcon } from './spec-hints';
+import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withMarkedCards, withOneList, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
 /**
  * Brief → storyboard spec. The model answers in JSON, so it never has to get the
@@ -43,9 +44,9 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
   let last: GenerateSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [] };
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
-    const checked = checkSpecDraft(reply, options.isKnownIcon);
+    const checked = checkSpecDraft(reply, options.isKnownIcon, 'draft', options.brief);
     // Hints are told once: the same answer again stands, so a hint never refuses a draft for good.
-    const found = [...checked.issues, ...(checked.spec && attempt === 1 && maxAttempts > 1 ? draftHints(checked.spec) : [])];
+    const found = [...checked.issues, ...(checked.spec && attempt === 1 && maxAttempts > 1 ? draftHints(checked.spec, options.brief) : [])];
     const isOk = checked.ok && found.length === 0;
     last = { ...checked, ok: isOk, issues: found, attempts: attempt, attemptIssues: isOk ? last.attemptIssues : [...last.attemptIssues, found] };
     if (last.ok) return last;
@@ -64,9 +65,10 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
  * Parse the reply, check its shape, render it as spec text, and compile it. In a
  * new draft, fields that do nothing go without a word; in a `revision` one may be
  * an attempt at a note, so the model hears about it. The `layout` of a highlight goes
- * in both: a reply has to name one, so it cannot leave it out.
+ * in both: a reply has to name one, so it cannot leave it out. `brief`: what a draft was
+ * made from; without it a tidy that depends on its words does nothing.
  */
-export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean, kind: 'draft' | 'revision' = 'draft'): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
+export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean, kind: 'draft' | 'revision' = 'draft', brief?: string): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
   let json: unknown;
   try {
     json = JSON.parse(stripFence(reply));
@@ -78,7 +80,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
   const written = toSpec(shape.data);
-  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written) : withLargerAlone(withoutSpotlightLayouts(written)));
+  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written, brief) : withLargerAlone(withoutSpotlightLayouts(written)));
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
@@ -94,8 +96,18 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
 }
 
 /** A new draft without the slips that need no second try. */
-function withoutSlips(written: StoryboardSpec): StoryboardSpec {
-  const tidy = withKeptCorners(withMarkedCards(withTidyFeatures(withOneMark(written))));
+function withoutSlips(written: StoryboardSpec, brief?: string): StoryboardSpec {
+  const listed = withOneList(written);
+  const dated = withDatesAsCaptions(listed);
+  if (dated === listed) return withoutFieldSlips(listed, brief);
+  // A milestone may be too long for a label: then the dates stay where they are.
+  const tidy = withoutFieldSlips(dated, brief);
+  return compileStoryboardSpec(withDefaultLines(tidy)).ok ? tidy : withoutFieldSlips(listed, brief);
+}
+
+function withoutFieldSlips(written: StoryboardSpec, brief?: string): StoryboardSpec {
+  const marked = withOneMark(written);
+  const tidy = withKeptCorners(withMarkedCards(withTidyFeatures(brief === undefined ? marked : withoutOddIcon(marked, brief))));
   return withJoinedLines(withSpotlightLeads(withoutIdleFields(tidy), tidy));
 }
 

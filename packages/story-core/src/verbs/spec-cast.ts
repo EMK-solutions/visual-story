@@ -179,7 +179,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
     const { number: numberBefore, ...earlier } = known === undefined ? marksBefore(walk, ask) : { ...walk.stays[known]?.item };
     const item = { ...earlier, ...plain(ask.item) };
     const marks = marksOf({ ...item, number: numberOf(ask) ?? numberBefore });
-    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, standingLooks(walk, ask.snapshot));
+    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, standingLooks(walk, ask.snapshot), hadIcon(walk, ask));
     const stay: Stay = { label: ask.item.label, item, ...marksOf({ number: marks.number }), uses: [{ look, ...stands, ...inBody(marks), spot: { ...ask.spot, ...marks } }], from: ask.index, to: ask.index, spans: [] };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN, marks } };
   }
@@ -216,6 +216,9 @@ function marksBefore({ stays, screen }: Walk, { item, index }: Ask): Marks {
   const last = stays.filter((stay, number) => stay.to < index && !screen.has(number) && sameLabel(stay.label, item.label)).at(-1);
   return marksOf({ ...last?.item, number: last?.number });
 }
+
+/** The label left with an icon, which it has again when it comes back. */
+const hadIcon = ({ stays, screen }: Walk, { item, index }: Ask): boolean => stays.some((stay, number) => stay.to < index && !screen.has(number) && stay.item.icon !== undefined && sameLabel(stay.label, item.label));
 
 /**
  * A sub-item asked for as a box of its own is another element: as one, it would be an
@@ -254,29 +257,41 @@ function isList(snapshot: SpecKeySnapshot): boolean {
   return layoutEntry(snapshot)?.isList === true;
 }
 
-/** The looks of the listed items that are on screen already. */
+/** The looks of the listed items that are on screen already. The middle of `sides` is in its body, but is no item they have to match. */
 const standingLooks = ({ screen, stays }: Walk, snapshot: SpecKeySnapshot): CastLook[] =>
-  bodyItems(snapshot).flatMap(({ label }) => {
+  bodyItems(snapshot).flatMap((item) => {
+    const { label } = item;
+    if (item === snapshot.main) return [];
     const found = stayOf(screen, label, (stay) => stays[stay]?.label ?? '');
     const look = found === undefined ? undefined : screen.get(found)?.look;
     return look ? [look] : [];
   });
 
-/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `standing`: the looks of the items it stands beside, which it has to match. */
-function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[]): CastLook {
+/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `standing`: the looks of the items it stands beside, which it has to match. `hadIcon`: it comes back with an icon that this picture does not repeat. */
+function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[], hadIcon: boolean): CastLook {
   const asked = askedLook(item, region, snapshot);
   if (asked) return asked;
   const layout = layoutOf(snapshot);
   if (region === 'main' && item.icon) return layout === 'sidebar' ? 'icon-only' : (layoutEntry(snapshot)?.defaults.mainLook ?? 'icon-label');
+  if (region === 'main' && endsLines(snapshot) && isBesideCards(snapshot, standing)) return 'icon-label';
   const own = region === 'body' && standing.length === 0 ? layoutEntry(snapshot)?.itemLook?.(snapshot) : undefined;
   if (own) return own;
   // A box has a shape of its own and says nothing about the cards beside it.
   const cards = standing.filter((look) => !HOLDER_LOOKS.has(look));
   const [shared, ...others] = new Set(cards);
-  // Below each other, icons on top take the room of two cards: one element alone does not ask that of the others. In `columns` it stands beside them, so they match.
-  const isOneInList = cards.length === 1 && ((isList(snapshot) && layout !== 'columns') || snapshot.direction === 'down');
-  if (region === 'body' && item.icon && shared?.startsWith('icon-top') && others.length === 0 && !isOneInList) return shared;
+  // Below each other, icons on top take the room of two cards: one element alone does not ask that of the others. With a second list beside it they match, as in any layout where they stand side by side.
+  const isOneInList = cards.length === 1 && ((isList(snapshot) && bodyLists(snapshot).length === 1) || snapshot.direction === 'down');
+  if (region === 'body' && (item.icon || hadIcon) && shared?.startsWith('icon-top') && others.length === 0 && !isOneInList) return shared;
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
+}
+
+/** The lines of the picture end at its `main`: they need an edge to end at. */
+const endsLines = (snapshot: SpecKeySnapshot): boolean => ['tree', 'sides'].includes(layoutOf(snapshot) ?? '');
+
+/** Its items are cards or boxes: no look is asked for that has no surface, and those on screen already are not all words or icons. */
+function isBesideCards({ look }: SpecKeySnapshot, standing: readonly CastLook[]): boolean {
+  const hasSurface = (each: CastLook): boolean => each !== 'text' && each !== 'stat' && !ICON_LOOKS.has(each);
+  return look === undefined ? standing.length === 0 || standing.some(hasSurface) : hasSurface(look);
 }
 
 /** The body lists sub-items of this box, which it still holds. */
@@ -287,6 +302,8 @@ const listsParts = (walk: Walk, box: number, snapshot: SpecKeySnapshot): boolean
 function ownLook(ask: Ask, before: CastLook, stay: Stay, listsParts: boolean): CastLook {
   if (ask.region === 'main' && HOLDER_LOOKS.has(before) && listsParts && ask.snapshot.mainLook === undefined) return 'text';
   if (ask.region === 'title' && HOLDER_LOOKS.has(before)) return 'text';
+  // A whole stop of a timeline is too high for a title; `named` shows its label.
+  if (ask.region === 'title' && specialFor(stay.uses)?.kind === 'stop') return 'named';
   const isCard = before !== 'text' && !HOLDER_LOOKS.has(before);
   const isAtSide = ask.region === 'main' && layoutOf(ask.snapshot) === 'sidebar' && ask.snapshot.mainLook === undefined;
   return isAtSide && isCard && (stay.item.icon ?? ask.item.icon) !== undefined ? 'icon-only' : keptLook(ask, before, stay);
@@ -301,6 +318,8 @@ function keptLook({ item, region, snapshot }: Ask, before: CastLook, { uses }: S
   }
   const asked = askedLook(item, region, snapshot);
   if (before === 'list' && asked === 'text' && region === 'body' && isList(snapshot)) return 'list';
+  // A stop that was a title shows whole again, with its dot and its caption.
+  if (before === 'named' && specialFor(uses)?.kind === 'stop') return asked ?? 'icon-label';
   return asked ?? before;
 }
 
@@ -348,6 +367,9 @@ export const lookWord = (look: CastLook): string => LOOK_WORDS[look] ?? look;
 /** What a message calls an element by one of its uses: its look, or the special thing that use makes of it. */
 const useWord = (use: LookUse): string => specialFor([use])?.name ?? lookWord(use.look);
 
+/** The picture lists this one element and nothing else, and the camera stays. */
+const standsAlone = ({ spot }: StayUse): boolean => spot?.region === 'body' && spot.snapshot.via === undefined && everyItem(spot.snapshot).length === 1;
+
 /** Why an element on screen can't take this look. */
 function lookIssue(stay: Stay, before: CastLook, use: StayUse): string | undefined {
   const name = `"${stay.label}"`;
@@ -356,7 +378,11 @@ function lookIssue(stay: Stay, before: CastLook, use: StayUse): string | undefin
   if (before === 'text' && ICON_LOOKS.has(use.look)) return `${name} shows only its text in ${last} and can't turn straight into its icon; show it as icon-label in between`;
   if (!('conflict' in contentFor([...stay.uses, use]))) return undefined;
   const other = stay.uses.find((earlier) => 'conflict' in contentFor([earlier, use])) ?? stay.uses.at(-1);
-  return other && `${name} is ${useWord(other)} in ${other.where} and can't become ${useWord(use)} while it stays on screen; use one look for both`;
+  // A stop is asked for by its layout, so no look would help.
+  const isStop = other && [other, use].some((each) => specialFor([each])?.kind === 'stop');
+  const zoom = isStop && standsAlone(use) ? `, or show it alone and large with via: zoom into ${stay.label}` : '';
+  const advice = isStop ? `show it in a timeline in both, or let it leave first${zoom}` : 'use one look for both';
+  return other && `${name} is ${useWord(other)} in ${other.where} and can't become ${useWord(use)} while it stays on screen; ${advice}`;
 }
 
 /**
@@ -416,7 +442,7 @@ const listedIn = ({ title, main, headers, items }: Picture): Mention[] => [...ti
 function markedMentions(picture: Picture, elements: readonly CastElement[]): MarkedMention[] {
   return listedIn(picture).flatMap((mention) => {
     const { id, formOf, shape } = elements[mention.stay] as CastElement;
-    if (shape.kind !== 'card' && !(shape.kind === 'text' && shape.isCard)) return [];
+    if (shape.kind !== 'card' && shape.kind !== 'stop' && !(shape.kind === 'text' && shape.isCard)) return [];
     const wasWhole = mention.before !== undefined && formOf(mention.before) === 'whole';
     return [{ id, isNew: mention.before === undefined, wasWhole, isWhole: formOf(mention.look) === 'whole', isTitle: picture.title.includes(mention) || picture.headers.includes(mention), marks: mention.marks }];
   });
@@ -432,7 +458,7 @@ function castPicture(picture: Picture, { elements, shapes, marks }: Drawn, numbe
     const { id, item, formOf, shape, isWrapped } = elements[stay] as CastElement;
     const form = formOf(look);
     const now = before === undefined ? 'whole' : formOf(before);
-    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind !== 'card' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }), ...own, ...(isCaptionNew ? { isCaptionNew } : {}), ...(isStatusNew ? { isStatusNew } : {}) };
+    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind !== 'card' && shape.kind !== 'stop' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }), ...own, ...(isCaptionNew ? { isCaptionNew } : {}), ...(isStatusNew ? { isStatusNew } : {}) };
   };
   const toldIn = (stay: number) => marks[number]?.told[idOf(stay)] ?? [];
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;

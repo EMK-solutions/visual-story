@@ -80,7 +80,7 @@ function iconWidth(element: Element, elements: readonly Element[], unit: number)
   return box ? { icon: box.width * unit } : {};
 }
 
-/** Font size of the label of a text, a stat, a card or a group drawn at `size`. */
+/** Font size of the label of a text, a stat, a card, a group or a label with points drawn at `size`. */
 function labelFont(element: Element, elements: readonly Element[], size: Size, unit: number): Pick<ItemSpec, 'font'> {
   const { content } = element;
   if (content.kind === 'text') return content.style === 'body' ? {} : { font: textFont(size.height, content.lines) * unit };
@@ -88,7 +88,8 @@ function labelFont(element: Element, elements: readonly Element[], size: Size, u
     const { font } = measureStat(content);
     return font ? { font: font * unit } : {};
   }
-  const title = content.kind === 'card' || content.kind === 'group' ? partId(elements, element, 'title') : undefined;
+  const hasLabel = content.kind === 'card' || content.kind === 'group' || (content.kind === 'list' && content.surface === 'none');
+  const title = hasLabel ? partId(elements, element, 'title') : undefined;
   const part = title ? elements.find((each) => each.id === title) : undefined;
   const box = title ? compositeLayout(element, elements).boxes[title] : undefined;
   return part && box ? labelFont(part, elements, box, unit) : {};

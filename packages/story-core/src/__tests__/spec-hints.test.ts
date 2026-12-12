@@ -16,6 +16,26 @@ function specOf(...pictures: Array<[fields: string, ...say: string[]]>): Storybo
 const hints = (...pictures: Array<[string, ...string[]]>): string[] => draftHints(specOf(...pictures));
 const ROW = 'layout: row / reveal: one-by-one';
 
+describe('words that then stand beside cards', () => {
+  const alone: [string, string] = ['layout: center / items: Donors', 'Donors start it all.'];
+  const among = (fields: string): [string, string] => [`${fields} / reveal: together`, 'And these go with them.'];
+
+  it('names the look and both key snapshots, where that works', () => {
+    const told = ['1.2: "Donors" stands as words beside cards; write look "icon-label" in both 1.1 and 1.2'];
+    for (const fields of ['layout: cycle / items: Donors, Programs, Stories', 'layout: row / items: Donors, Programs', 'layout: tree / main: Hub / items: Donors, Programs', 'layout: columns / columns: Donors, Programs | Stories']) {
+      expect(hints(alone, among(fields)), fields).toEqual(told);
+      const look = `${fields} / look: icon-label`;
+      expect(hints([`${alone[0]} / look: icon-label`, alone[1]], among(look)), look).toEqual([]);
+    }
+  });
+
+  it('is silent where all are words, a look is written, or the words are the title', () => {
+    expect(hints(alone, among('layout: row / look: text / items: Donors, Programs'))).toEqual([]);
+    expect(hints(alone, among('layout: row / title: Donors / items: Programs, Stories'))).toEqual([]);
+    expect(hints(alone, among('layout: center / items: Donors'))).toEqual([]);
+  });
+});
+
 describe('the same sentence on several say lines', () => {
   it('names the lines, whatever the case and spaces', () => {
     expect(hints([`${ROW} / items: A (box), B (box), C (box)`, 'It does a lot.', 'it  does a LOT.', ' It does a lot. '])).toEqual(['1.1: say lines 1 to 3 are the same sentence; write what is said about each item']);
@@ -50,6 +70,33 @@ describe('one item with an icon among items without, or the reverse', () => {
   });
 });
 
+describe('a brief that asks for each in turn', () => {
+  const team: [string, ...string[]] = ['layout: grid / reveal: together / items: Funds, Programs, Helpers, News', 'Four teams.'];
+  const lit = (label: string): [string, ...string[]] => [`items: ${label} / others: dim`, `About ${label}.`];
+  const BRIEF = 'Show four teams, then go through them one at a time. Make the one I talk about stand out, then let it go back before the next one.';
+  const told = (brief: string, ...pictures: Array<[string, ...string[]]>): string[] => draftHints(specOf(...pictures), brief);
+
+  it.each([BRIEF, 'Show four teams. Highlight each in turn.', 'Show four teams, then highlight the four teams one by one.', 'Spotlight every team.'])('names the ones left out: %s', (brief) => {
+    expect(told(brief, team, lit('Funds'))).toEqual(['1.2: only "Funds" stands out, and the brief asks for each in turn; add a key snapshot like it for "Programs", "Helpers", "News"']);
+  });
+
+  it.each([
+    'Show the four teams one at a time. Highlight Funds.',
+    'Highlight Funds, then show the other three in turn.',
+    'Each team appears alone. Funds should stand out before the next scene.',
+    "Highlight each team's best number.",
+    'Do not highlight every team, only Funds.',
+  ])('is silent for a brief that may mean one: %s', (brief) => {
+    expect(told(brief, team, lit('Funds'))).toEqual([]);
+  });
+
+  it('is silent when more than one stands out, none does, or only two are there', () => {
+    expect(told(BRIEF, team, lit('Funds'), lit('Programs'))).toEqual([]);
+    expect(told(BRIEF, team)).toEqual([]);
+    expect(told(BRIEF, ['layout: row / reveal: together / items: Funds, News', 'Two teams.'], lit('Funds'))).toEqual([]);
+  });
+});
+
 describe('in the loop that drafts a spec', () => {
   const odd = specOf(['layout: row / reveal: together / items: Growth (trending-up), Cost, Risk', 'Three things.']);
   const reply = JSON.stringify(toDraft(odd));
@@ -57,7 +104,7 @@ describe('in the loop that drafts a spec', () => {
   const run = async (maxAttempts?: number) => {
     const asked: string[] = [];
     const result = await generateStoryboardSpec({
-      brief: 'b',
+      brief: 'Growth, cost and risk, each with an icon.',
       guide: 'g',
       ...(maxAttempts ? { maxAttempts } : {}),
       chat: async (messages) => {

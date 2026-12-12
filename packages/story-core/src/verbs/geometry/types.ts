@@ -1,4 +1,3 @@
-import type { LaterPhase } from '../../layouts/types';
 import type { ElementState } from '../../types';
 import type { Box, Size } from '../arrange';
 import type { GeometryContext, LayoutWords } from '../place-tracks';
@@ -28,8 +27,6 @@ export interface PlacedBody {
  * `place-layouts.ts`, which reads this registry.
  */
 export interface LayoutGeometry {
-  /** Not built yet (`laterGeometry`): every body is refused, before anything else is checked. */
-  arrivesIn?: LaterPhase;
   /** The fields of the body it reads, besides `layout`, `size`, `scale`, `inside` and `bigger`. Any other one is an error. */
   reads: readonly (keyof PlaceBody)[];
   needsMain: boolean;

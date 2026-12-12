@@ -1,6 +1,6 @@
 # KL5 — Timeline, tree, compare, inputs and outputs, cycle, sub-bullets
 
-Master plan: [master-plan.md](./master-plan.md) · Status: planned · Built on: [P4-tier1.md](./P4-tier1.md), KL4.1 to KL4.4 (foundation)
+Master plan: [master-plan.md](./master-plan.md) · Status: in progress · Built on: [P4-tier1.md](./P4-tier1.md), KL4.1 to KL4.4 (foundation)
 
 ## Context
 
@@ -72,7 +72,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 
 ## Steps
 
-### [ ] KL5.1 Tree — track D, Sonnet
+### [x] KL5.1 Tree — track D, Sonnet
 
 - Files: `verbs/geometry/tree.ts` (`TREE: LayoutGeometry`), `layouts/entries/tree.ts` (`arrivesIn` goes; `needsMain`, `mainWord: 'the element at the top'`, defaults `lines: true`, `mainLook: icon-label`; example "An org chart: Dana on top, three people below").
 - `place`: `placeTracks` for the row in the lower part, `main` by itself above, both from the same `groupScale` rules. `cells`: the cells of the row.
@@ -82,7 +82,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Acceptance: `pnpm --filter @visual-flow/story-core test`.
 - Parallel: yes, with the KL4 tracks, E and F; inside the track in order
 
-### [ ] KL5.2 Cycle — track D, Sonnet
+### [x] KL5.2 Cycle — track D, Sonnet
 
 - Files: `verbs/place-ring.ts` (exports `directions`, `axis`, `TOP` and `largestFit`; no other change), `verbs/geometry/cycle.ts` (`CYCLE`), `layouts/entries/cycle.ts` (defaults `lines: true`; example "Plan, do, check, act as a loop").
 - The largest scale at which no two boxes are closer than needed for a 60 px arrow, and all are inside the area. `bigger` enlarges one and keeps the angles.
@@ -91,7 +91,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `place-cycle.test.ts`: 3, 4, 5 and 8 items; 4 items at exactly top, right, bottom, left; no arrow crosses a box; every arrow at least 60 visible. `spec-relations.test.ts`: kl5-16, kl5-17, kl5-18 (the opening item stays and moves into the ring: two new items, two lines); a cycle of 3 that gets a fourth item: the closing arrow moves; `numbers: yes` is refused.
 - Parallel: as KL5.1
 
-### [ ] KL5.3 Inputs, system, outputs — track D, Opus
+### [x] KL5.3 Inputs, system, outputs — track D, Opus
 
 - Files: `verbs/geometry/sides.ts` (`SIDES`, with `joinsNext: (body) => [body.main]`), `layouts/entries/sides.ts` (`mainWord: 'the element in the middle'`, default `lines: true`; example "Three inputs, the engine, two outputs").
 - The engine body is `{ layout: 'sides', main, columns: [inputs, outputs] }`. `bodyIds` gives `main` between the two, as `bodyLists` does since KL4.1; check that the cast, the beats and the links agree on this order.
@@ -100,7 +100,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `place-sides.test.ts`: 3 | 2, 1 | 5, 3 | 3; `main` in the middle of the frame in each; arrows cross no box; two arrows that end at `main` don't share their start. `spec-relations.test.ts`: kl5-10 with 6 lines and with 5; the order of the beats; kl5-11 (`main` the largest); kl5-12 with `lines: no`; `main` on screen before (from `center`) has no line: 5 lines; one more output in the next picture: one new item, one line.
 - Parallel: as KL5.1
 
-### [ ] KL5.4 Timeline — track E, Opus
+### [x] KL5.4 Timeline — track E, Opus
 
 - Files: `verbs/stop-card.ts` (`stopLayout(card, children, width?): CompositeLayout`), `verbs/spec-stop.ts` (`STOP: SpecialContent`; a stop is asked for by the layout, whatever the look), `verbs/geometry/timeline.ts`, `layouts/entries/timeline.ts` (`isTiled: true`; example with four quarters).
 - Elements of a stop: the card, its label (`titleId`), caption (`captionId`), and the dot (`dotId`): a `shape: circle`, or an `icon` in a circle when the item has one; the tone of the item, else `accent`. `fit`: the width of its cell, the label on two lines when one does not fit. A label over two lines at the smallest type is an issue: `"…" is too long for a stop of 5; at most 28 letters`.
@@ -110,7 +110,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Acceptance also: the dot and the line look right in the player at 1920 px (check by hand in `/lab/storyboard`, done by the lead after the join).
 - Parallel: yes, with F; inside the track in order
 
-### [ ] KL5.5 Compare — track E, Sonnet
+### [x] KL5.5 Compare — track E, Sonnet
 
 - Files: `verbs/geometry/compare.ts` (`COMPARE`), `layouts/entries/compare.ts` (`isList: true`; `check`; example "Before and after"), `verbs/spec-divider.ts` (`dividerElements`: one `shape: line` element, id `compare-divider`, when a picture has this layout).
 - The divider comes with the first beat, stays from one `compare` to the next, and leaves with the picture. It is never dimmed and no highlight can list it. `pictureIssues` must not count it as an overlap (`BACKDROPS`, if it does, through its gap).
@@ -119,7 +119,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `spec-compare-layout.test.ts`: kl5-07 (3 | 3, six lines, and `together` with one), kl5-08 (40/60, then 50/50 as its note asks), kl5-09 (then a closing line alone: the divider leaves); 4 | 2; headers missing; three columns: `compare has two columns; use columns with headers for three`; icons only on one side; highlight of one item.
 - Parallel: as KL5.4
 
-### [ ] KL5.6 Sub-bullets — track F, Opus
+### [x] KL5.6 Sub-bullets — track F, Opus
 
 - Files: `verbs/bare-list.ts` (`bareListLayout(children, titleId, elements): CompositeLayout`: label 64 high, points 46 high, gap 8, indent 36, no padding), `verbs/spec-list.ts` (`LIST: SpecialContent`), `verbs/features/sub-bullets.ts`, `verbs/spec-check.ts` (`subItemIssues` allows `look: text` in a layout with `isList`), `verbs/place-forms.ts` (a list shows as `container`, its children through `inside`), `Stage.tsx`.
 - The points of one column share one type size, also when items have different counts. The smallest scale follows from 20 px type: 0.84. Too many: the advice is `columns, or fewer points`.
@@ -128,18 +128,63 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `spec-sub-bullets.test.ts`: kl5-13 (5 causes under 3 findings, with 3 lines, with 8, and with one per point), kl5-14 (a kept heading, points 2, 2, 1, `widths: 45%, 55%`), kl5-15; the left edges of labels agree and those of points too; a point that comes in the next picture; sub-items without `look: text` still give the same JSON as before.
 - Parallel: yes, with E
 
-### [ ] KL5.7 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
+### [x] KL5.6b Fixes after a look at the pictures — Opus
+
+- `compare` with `bigger`: both columns keep their width, so the divider stays where it is and every item keeps its half of the gap free. The cards get smaller where the larger one needs the room (`TrackPlan.isFixed`).
+- `compare`: the items start right under the headers. All cards share one scale and one height, also with `widths` (`TrackRules.isOneScale`, `evenIn`), so the rows of both sides line up.
+- `main` of `tree` and `sides` without an icon is a card beside cards; `mainLook`, or a `look` without a surface (`text`, icons alone, `stat`), keeps it words.
+- `tree` with five or six items that all have an icon, and no look written: `icon-top`. `step-cards.ts` needed no change of code for it.
+- Files outside `geometry/` and `entries/`: `place-lead.ts`, `place-tracks.ts`, `spec-cast.ts`, `spec-fit.ts`, `step-cards.ts` (comment). Tests in `spec-compare-layout` and `spec-relations`.
+
+### [x] KL5.7 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: as KL4.13. `layouts/released.ts` goes: everything is released. `arrivesIn` goes from the types, with its test. A demo spec with all five layouts.
 - The table "words in the brief → layout" gets five rows. No word may belong to two layouts: "now, next, later" is today with `columns` and stays there; "before and after", "vs" go to `compare`. The sentence on `ring` says: no middle element → `cycle`, inputs and outputs → `sides`.
 - "What a spec cannot do yet" keeps: caption and label of a timeline can't swap sides; numbers in a cycle; a second level in a tree.
-- Cut the weaker of two examples of `columns` (compare shows headed columns). New limit in `guide.test.ts`: **26,500**.
+- Cut the weaker of two examples of `columns` (compare shows headed columns). New limit in `guide.test.ts`: **26,500** (26,900 since KL5.fix1).
 - `revise-spec.ts`: "as an org chart" → `layout: tree`; "equal width" → `widths: 50%, 50%`; "swap above and below the line" → not possible.
 - Tests: every catalogue example and the demo spec compile; a caption on `main` of a tree and on its items (kl5-04: the case that needs tracks A and D).
 - Acceptance: `pnpm check`; by hand in `/lab/storyboard`: each of the five layouts once, played to the end.
+- As built: the demo spec is `apps/story/scripts/town-library.spec.md`. Two examples of `grid` (the strip on top, the corner that stays) are cut too, for the size. One more draft hint: a brief that asks to highlight each in turn, and a draft that highlights one item only.
 - Parallel: no
 
-### [ ] KL5.8 Briefs and report — Haiku runs, Opus judges
+### [x] KL5.fix1 Drafts, findings of the live round — Opus
+
+New drafts only, never a revision. Each acts only where the result is certain.
+
+- **Dates as labels** (`verbs/spec-dates.ts`): when every stop of a timeline has a date as its label and something else as its caption, the two change places, and `bigger`, `at`, `via` and the highlights follow. Not when a stop or a milestone is also an element of another picture, or when the milestone is too long for a label.
+- **`columns` in a layout with one list** (`timeline`, `cycle`, `row`, `sequence` across) become `items`, with one item per column or all in one column. They go when they only repeat the items or their captions.
+- **The only icon among three or more items** goes in the whole story, and costs no second try. Not when the brief speaks of an icon, logo or picture, nor where the element is alone, a heading, shown by its icon, or beside others with one. When the brief asks for one icon ("a rocket icon", kl2-12) it stays and the hint is silent.
+- **Equal `widths` in a timeline** stay: the picture is the same.
+- Tests: `spec-draft-slips.test.ts`.
+
+Revisions, from six live notes:
+
+- **Swap above and below the line** is possible: label and caption of every stop change places, with the name in `bigger` and in the later key snapshots of the scene. It is not where a stop is also in an approved key snapshot or in a scene without notes, since a label is the name of its element: then the note goes to `notApplied`. A later key snapshot that keeps the old name compiles, with a new element.
+- **Plain lines instead of arrows**: `lines` false, and `notApplied` with `partly`.
+- **A sentence never becomes a bare label** (`verbs/revised-lines.ts`): told once, never on the last attempt. Points beside their item are not possible.
+- Tests: `revised-lines.test.ts`.
+
+### [x] KL5.fix2 Review findings — Opus
+
+- **Texts of a timeline stand at one height** whether the browser needs one line or two. A text with room for two is drawn from the side of the dot (`towardsDot` in `stop-card.ts`, used by `Stage.tsx`), and its box no longer depends on an estimate. A heading after a zoom into a stop is drawn the same way, so it does not hop when the move starts. Measured in Chrome, the drawn text of 115 pictures of 4 to 7 stops: 73 uneven before (up to 19 px), none after (at most 0.4 px).
+- **A stop that was the title of its inside is whole again** in any body, with its dot and the caption it has by then. An icon given earlier counts when the steps around it come back, so a sequence shown again has one look.
+- **New items match the one step that stays** wherever two lists stand side by side (`compare`, `columns`), not only in `columns`.
+- **Advice that was tried**: the key snapshot and the look that keep an approved picture (`verbs/old-look.ts`); `via: zoom into X` for a stop alone in the next picture; `lines: no` where the arrows of `sides` have no room.
+- **Draft hint**: an element alone as words, then among cards. Only where `look: icon-label` in both key snapshots compiles and makes all items cards.
+- **A refused key snapshot goes back by itself** (`withRefusedKept` in `revise-spec.ts`): when all notes of a key snapshot are in `notApplied`, none `partly`, and the reply changed it all the same, the old fields and say lines return and the reason stays. Not with general feedback, not when the key snapshot is gone, and only when the rest of the revision then passes and leaves its picture as it was. Else the message is sent as before. Only on the last attempt: before that the model is told, as it may have done the work and listed the note by mistake. Of the stored final revisions only kl5-13 of `kl5-r2n` changes: unchanged, with its reason.
+- Tests: `spec-review-kl5.test.ts`, `spec-hints.test.ts`, `stage.test.ts`, `refused-notes.test.ts`.
+
+### [x] KL5.fix3 Second review — Opus
+
+- **The only icon of a picture stays** also when the brief names what it shows (a part of the icon's name of 3 letters or more, singular or plural: "a small rocket") or has another word for it (sign, mark, tick, check, photo, drawing, badge). The hint then asks, as before. In doubt it stays.
+- **A refused key snapshot goes back** only when every other picture stays as the reply drew it, and never with more than one note on it. Else the message as before.
+- **Dates as labels** are swapped under a title too, unless the title has the name of a stop.
+- **The middle of `sides`** has no say in the look of new inputs and outputs.
+- **The advice for an approved picture** names `main-look` where that is the field that works.
+- Tests: `spec-draft-slips.test.ts`, `refused-notes.test.ts`, `spec-review-kl5.test.ts`.
+
+### [x] KL5.8 Briefs and report — Haiku runs, Opus judges
 
 - The only paid step of the phase, after all joins.
 
@@ -150,6 +195,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 | all 12 KS6 cases, set `kl5-ks6`, the last measure of the plan | 12 |
 | **Total** | **36**, at most 12 more after fixes |
 
+- As run: 33 calls on a server with old code (`kl5-after`, `kl5-ks6`, `kl5-older`, don't count), then 39 valid ones: `kl5-r2` 18 drafts and 6 notes, `kl5-r2n` 3 notes again, `kl5-r2-ks6` 12. The user approved 30 calls beyond the 48. [Report](./tests/kl5-report.md).
 - `tests/kl5-report.md` against `kl5-baseline` and `kl0-ks6-baseline`. Target: at least 15 of 18 drafts match; of the notes, 04 and 08 applied, and 01, 13, 17 applied or named as not possible, never ignored; KS6 no worse than after KL4. Also look at briefs of earlier sets that now get a KL5 layout by mistake: run `measure` and compare the layouts used.
 - Closes the plan: statuses in `master-plan.md`, `story/README.md` and `roadmap.md` are the lead's.
 - Parallel: no
@@ -170,12 +216,19 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 3. Tree, cycle and sides have their own geometry. The master plan names `explain below`, `explain sides` and `reshape cycle`; those verbs move what is on screen and can't show a whole picture.
 4. In `sides` the main element is revealed and spoken in order, between inputs and outputs. In every other layout `main` comes first.
 5. Sub-bullets need `look: text`. Sub-items without it stay boxes, so no approved picture changes.
-6. Timeline: one direction, and caption above, label below, always. The note of kl5-01 (swap them) is expected as not applied.
+6. Timeline: one direction, and caption above, label below, always. The note of kl5-01 (swap them) swaps label and caption of every stop (KL5.fix1).
 7. Different sizes of timeline stops: one with `bigger`, several with `widths`. There is no size per item.
 8. `lines` stays yes or no. For "plain lines instead of arrows" (note kl5-12) the spec can only leave the lines out; the reviser should say so.
-9. The guide limit goes to 26,500.
+9. The guide limit goes to 26,500, and to 26,900 with KL5.fix1.
 10. Opus for sides, timeline and sub-bullets: they touch the order of beats or the shape of elements.
+11. KL5.4 opened three files outside track E: `spec-cast.ts` (a later caption of a stop, its label as a title, the message for a card that becomes a stop), `place-plan.ts` (`unwantedLinks` keeps the line between the dots of stops that stay), `place-later.test.ts` (the case "refuses to lay out a stop" is gone).
+12. KL5.6 also changed three files outside track F: `place-later.test.ts` (the stub case of the list), `place-size.ts` (`labelFont` reads the label of a list without a surface) and `features/marks.ts` (wording for a point with a caption or status).
 
 ## Review
 
-<!-- Written by the reviewer after the phase: findings, fixes, what is left open. -->
+| Round | Blocking | Outcome |
+|---|---|---|
+| 1 (c513760..24f083d) | Timeline labels at two heights; a timeline listed again after a zoom into a stop loses its lines; mixed looks in `compare` | fixed in 954335d |
+| 1, nits | Wrong advice for an approved picture, last stop alone, dense `sides`, a lone word beside cards | fixed in 954335d; four others on the KL6 list in [P4-tier1.md](./P4-tier1.md) |
+| 2 | A requested icon is dropped without a word | fixed in KL5.fix3 |
+| 2, nits | A carried-out note undone with a refused one, the date swap under a title, looks in `sides`, the field in the advice | fixed in KL5.fix3; two others on the KL6 list |

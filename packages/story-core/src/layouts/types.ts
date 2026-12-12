@@ -6,9 +6,6 @@ import type { CastPicture } from '../verbs/spec-cast';
  * entry in a file of its own needs nothing from the registry that lists it.
  */
 
-/** A phase that brings a word the spec can write already. */
-export type LaterPhase = 'KL4' | 'KL5';
-
 export type SpecFieldKey = Exclude<keyof SpecKeySnapshot, 'name' | 'via' | 'layout' | 'pattern'>;
 
 /** The columns or the rows of a layout that `widths` or `heights` speak of. */
@@ -22,11 +19,6 @@ export interface Tracks {
 
 export interface SpecLayoutEntry {
   name: SpecLayout;
-  /**
-   * The layout is not built yet: a key snapshot that names it gets `"tree" arrives in KL5`
-   * as its only issue. Whoever builds the layout deletes this line in the entry's own file.
-   */
-  arrivesIn?: LaterPhase;
   /** What the audience sees, in one sentence. */
   picture: string;
   /** Words of a brief that ask for this layout. No word belongs to two layouts. */
@@ -48,7 +40,7 @@ export interface SpecLayoutEntry {
   largeFor?: readonly [from: number, to: number];
   /** The items stand one under another, each as a line of a list. */
   isList?: boolean;
-  /** The items fill cells of their own, so cards get the shape of their cell. Only for a layout whose cells `cellSizes` knows: not while `arrivesIn` is there. */
+  /** The items fill cells of their own, so cards get the shape of their cell. Only for a layout whose cells `cellSizes` knows. */
   isTiled?: boolean;
   /** What `widths` (columns) and `heights` (rows) count. Omitted: the checker's own rule for the layout, or none. */
   tracks?(snapshot: SpecKeySnapshot): { columns?: Tracks; rows?: Tracks };
