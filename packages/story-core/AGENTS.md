@@ -18,6 +18,7 @@ A framework-free TypeScript package (no React, no DOM, no Node APIs). Consumers:
 | `kinds.ts` | `KIND_REGISTRY`: per content kind base size, card / stroke flags, may hold children, title and icon | `story/element-library.md` |
 | `nesting.ts` | Nested elements: `parentOrder`, relative ↔ world boxes, `resolveWorldStates`, `blendNested` (used by the timeline) | `story/element-library.md` |
 | `lint.ts` | `offFrameConnectors`: design-rule check that no still draws a line to an end outside the camera window. `pictureIssues`, `crowdedSnapshots`: overlap and cut-off check of a still (run by `place`; `compile-script` prints the project's warnings) | `docs/product-summary/competitive-analysis.md` §8, `story/motion-verbs.md` |
+| `motion-lint.ts` | `motionIssues` (a crossing of two seen elements or an empty view while the picture moves) and `silences` (over 2.5 s without a spoken word). Report only: never part of `pictureIssues`, the checker or the retry loop. Read by `run-briefs measure` and the contact sheet's `&steps=1` | `story/test-plans/storyboard-briefs.md` |
 | `layout.ts` | `measureLayout` — grid/flex still → boxes, measured once | `docs/technical-architecture/story-frame-layout.md` |
 | `timeline.ts` | `resolveTimeline`, `stateAt`, `frameAt` — the picture at a time; per-element timing windows (`Transition.timing`) | `story/model.md`, `story/motion.md` |
 | `interpolate.ts` | Easing and per-element interpolation (settle, arrive, depart, linear, arc) | `story/motion.md` |

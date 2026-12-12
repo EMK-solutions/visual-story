@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ScriptError, compileScript, keySnapshotGroups, stopTime, storylineOutline, type Project, type RevisionNote } from '@visual-flow/story-core';
+import { ScriptError, compileScript, keySnapshotGroups, motionIssues, stopTime, storylineOutline, type Project, type RevisionNote } from '@visual-flow/story-core';
 import { Stage } from '../Stage';
 import { beatLines } from './Storyboard';
-import { fetchRuns, sheetRows, spokenLines, type SheetRow, type TestRun } from './test-runs';
+import { fetchRuns, sheetRows, spokenLines, stepStills, type SheetRow, type StepStill, type TestRun } from './test-runs';
 
 /** Key snapshots per row of the sheet. */
 const PER_ROW = 4;
@@ -13,8 +13,10 @@ const PER_ROW = 4;
  * The contact sheet of a test set: per run a block with its id and brief, and every
  * key snapshot of the draft and of each revision as a still. Read-only; it shows the
  * scripts the runs stored, so a set whose spec texts no longer compile still opens.
+ * With `steps`, a row of small stills sits under each key still: its interim stills in order,
+ * then the worst crossing moment on the way to it.
  */
-export function StoryboardSheet({ set, runFilter }: { set: string; runFilter: string }) {
+export function StoryboardSheet({ set, runFilter, steps = false }: { set: string; runFilter: string; steps?: boolean }) {
   const [runs, setRuns] = useState<TestRun[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,13 +40,13 @@ export function StoryboardSheet({ set, runFilter }: { set: string; runFilter: st
       </header>
       {shown.length === 0 ? <p className="text-sm text-slate-600">No run in this set matches.</p> : null}
       {shown.map((run) => (
-        <RunBlock key={run.id} run={run} />
+        <RunBlock key={run.id} run={run} steps={steps} />
       ))}
     </main>
   );
 }
 
-function RunBlock({ run }: { run: TestRun }) {
+function RunBlock({ run, steps }: { run: TestRun; steps: boolean }) {
   const rows = useMemo(() => sheetRows(run), [run]);
   return (
     <section data-testid="sheet-run" data-run-id={run.id} className="flex flex-col gap-4 rounded-lg bg-white p-4">
@@ -53,20 +55,20 @@ function RunBlock({ run }: { run: TestRun }) {
         <p className="text-sm text-slate-700">{run.brief}</p>
       </header>
       {rows.map((row) => (
-        <Row key={row.label} runId={run.id} row={row} />
+        <Row key={row.label} runId={run.id} row={row} steps={steps} />
       ))}
     </section>
   );
 }
 
-function Row({ runId, row }: { runId: string; row: SheetRow }) {
+function Row({ runId, row, steps }: { runId: string; row: SheetRow; steps: boolean }) {
   const compiled = useMemo(() => compileRow(row), [row]);
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold text-slate-600">{row.label}</h3>
       {row.notes.length > 0 ? <Notes notes={row.notes} /> : null}
       {compiled.ok ? (
-        <Frames runId={runId} label={row.label} project={compiled.project} />
+        <Frames runId={runId} label={row.label} project={compiled.project} steps={steps} />
       ) : (
         <p data-testid="sheet-issue" className="text-sm text-amber-800">
           {compiled.issues.join(' · ')}
@@ -89,9 +91,10 @@ function Notes({ notes }: { notes: RevisionNote[] }) {
   );
 }
 
-function Frames({ runId, label, project }: { runId: string; label: string; project: Project }) {
+function Frames({ runId, label, project, steps }: { runId: string; label: string; project: Project; steps: boolean }) {
   const outline = useMemo(() => storylineOutline(project), [project]);
   const lines = useMemo(() => beatLines(project), [project]);
+  const stills = useMemo(() => (steps ? stillsOf(project, lines) : {}), [steps, project, lines]);
   return (
     <ol className="grid gap-4" style={{ gridTemplateColumns: `repeat(${PER_ROW}, minmax(0, 1fr))` }}>
       {outline.scenes.flatMap((scene, sceneIndex) =>
@@ -108,6 +111,7 @@ function Frames({ runId, label, project }: { runId: string; label: string; proje
                 {line}
               </p>
             ))}
+            {steps ? <Steps stills={stills[group.key.beatId] ?? []} project={project} /> : null}
           </li>
         )),
       )}
@@ -124,4 +128,35 @@ function compileRow(row: SheetRow): CompiledRow {
   } catch (error) {
     return { ok: false, issues: error instanceof ScriptError ? error.issues : [String(error)] };
   }
+}
+
+/** The step stills of every key still, by the key's beat id. */
+function stillsOf(project: Project, lines: Readonly<Record<string, string>>): Record<string, StepStill[]> {
+  const issues = motionIssues(project);
+  const result: Record<string, StepStill[]> = {};
+  let before: ReturnType<typeof keySnapshotGroups>[number]['key'] | null = null;
+  storylineOutline(project).scenes.forEach((scene, sceneIndex) =>
+    keySnapshotGroups(scene).forEach((group, frameIndex) => {
+      result[group.key.beatId] = stepStills(project, group, before, `${sceneIndex + 1}.${frameIndex + 1}`, lines, issues);
+      before = group.key;
+    }),
+  );
+  return result;
+}
+
+/** A row of small stills: the interim steps and the worst crossing moment. */
+function Steps({ stills, project }: { stills: StepStill[]; project: Project }) {
+  if (stills.length === 0) return null;
+  return (
+    <ol data-testid="sheet-steps" className="mt-1 grid grid-cols-3 gap-2">
+      {stills.map((still) => (
+        <li key={still.label} data-testid="sheet-step" className="flex min-w-0 flex-col gap-0.5">
+          <div className="storyboard-still overflow-hidden rounded [&_.stage-frame]:!w-full">
+            <Stage project={project} timeSeconds={still.timeSeconds} wholeText />
+          </div>
+          <p className="text-[10px] leading-tight text-slate-500">{still.caption}</p>
+        </li>
+      ))}
+    </ol>
+  );
 }

@@ -198,3 +198,5 @@ export { blendNested, childrenOf, isAttached, nestingDepths, parentOrder, resolv
 export type { NestedMove } from './nesting';
 export { crowdedSnapshots, offFrameConnectors, pictureIssues } from './lint';
 export type { PictureIssue } from './lint';
+export { SILENCE_LIMIT_SECONDS, describeMotionIssue, motionIssues, silences } from './motion-lint';
+export type { MotionIssue, Silence } from './motion-lint';

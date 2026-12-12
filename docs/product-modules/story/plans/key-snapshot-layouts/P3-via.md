@@ -212,7 +212,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; the stored kl2-12, kl2-18, c02 and c07 drafts, compiled from their spec text, show the fix.
 - Commit: `fix(story): sizes of texts and icons, tidier drafts (KL3.5)`. Parallel: yes, with KL3.6.
 
-### [ ] KL3.6 See the motion: check, `measure`, contact sheet
+### [x] KL3.6 See the motion: check, `measure`, contact sheet
 
 - Model: sonnet.
 - Files: `packages/story-core/src/motion-lint.ts` (new), `index.ts`; `apps/story/scripts/run-briefs.ts`; `apps/story/src/components/lab/StoryboardSheet.tsx`, `test-runs.ts`, `app/lab/storyboard/page.tsx`.

@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { compileStoryboardSpec, describeMotionIssue, motionIssues, parseStoryboardSpec, silences } from '../index';
+import { DEMO_FRAME, SCHEMA_VERSION, type Element, type ElementState, type Project } from '../types';
+
+function compiled(text: string): Project {
+  const parsed = parseStoryboardSpec(text);
+  if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
+  const result = compileStoryboardSpec(parsed.spec);
+  if (!result.ok) throw new Error(result.issues.join('\n'));
+  return result.project;
+}
+
+const SWAP = `# T
+## S
+### Key snapshot: one
+- layout: row
+- items: Support [Chat], Sales [Leads]
+- say:
+  - Support and chat.
+  - Sales and leads.
+### Key snapshot: two
+- layout: row
+- items: Sales [Leads], Support [Chat]
+- say: Now the other way round.
+`;
+
+const ZOOM = `# T
+## S
+### Key snapshot: teams
+- layout: row
+- items: Support, Sales
+- reveal: together
+- say: Two teams.
+### Key snapshot: support
+- via: zoom into Support
+- layout: row
+- items: Chat, Tickets
+- reveal: together
+- say: Support takes chat and tickets.
+`;
+
+const box = (x: number, y: number, opacity = 1, size = 200): ElementState => ({ x, y, width: size, height: size, opacity });
+const icon = (id: string, parentId?: string): Element => ({ id, content: { kind: 'icon', icon: 'lucide:box' }, ...(parentId ? { parentId } : {}) });
+
+/** Two stills joined by one move of two seconds, each held for two seconds. */
+function twoStills(elements: Element[], first: Record<string, ElementState>, second: Record<string, ElementState>): Project {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    frame: DEMO_FRAME,
+    speech: { segments: [{ id: 's1', text: 'One.', durationSeconds: 2 }, { id: 's2', text: 'Two.', durationSeconds: 2 }] },
+    story: {
+      id: 'story',
+      elements,
+      snapshots: [
+        { id: 'a', title: 'A', states: first },
+        { id: 'b', title: 'B', states: second },
+      ],
+      sceneIds: ['sc'],
+      scenes: { sc: { id: 'sc', beats: [{ id: 'b1', snapshotId: 'a', speechSegmentId: 's1' }, { id: 'b2', snapshotId: 'b', speechSegmentId: 's2' }] } },
+      transitions: [{ id: 't', fromSnapshotId: 'a', toSnapshotId: 'b', durationSeconds: 2 }],
+    },
+  };
+}
+
+describe('motionIssues', () => {
+  it('reports two boxes that swap sides as one crossing', () => {
+    const project = compiled(SWAP);
+    const crossings = motionIssues(project).filter((issue) => issue.kind === 'crossing');
+    expect(crossings).toHaveLength(1);
+    expect(crossings[0]?.overlap).toBeGreaterThan(0.25);
+    expect(describeMotionIssue(project, crossings[0]!)).toMatch(/^crossing .+ × .+ \d+% at \d+\.\d s$/);
+  });
+
+  it('finds nothing in a zoom that carries its title', () => {
+    expect(motionIssues(compiled(ZOOM)).filter((issue) => issue.kind === 'crossing')).toEqual([]);
+  });
+
+  it('leaves alone cards that overlap in the still before and after', () => {
+    const elements = [icon('a'), icon('b')];
+    const first = { a: box(100, 100), b: box(200, 100) };
+    const second = { a: box(150, 300), b: box(250, 300) };
+    expect(motionIssues(twoStills(elements, first, second))).toEqual([]);
+  });
+
+  it('leaves alone a child over its own parent', () => {
+    const elements = [icon('a'), icon('part', 'a')];
+    const first = { a: box(100, 100), part: { ...box(110, 110, 1, 50), detached: true } };
+    const second = { a: box(600, 100), part: { ...box(610, 110, 1, 50), detached: true } };
+    expect(motionIssues(twoStills(elements, first, second))).toEqual([]);
+  });
+
+  it('leaves alone a nearly transparent element', () => {
+    const elements = [icon('a'), icon('b')];
+    const first = { a: box(100, 100), b: box(900, 100, 0.2) };
+    const second = { a: box(900, 100), b: box(100, 100, 0.2) };
+    expect(motionIssues(twoStills(elements, first, second)).filter((issue) => issue.kind === 'crossing')).toEqual([]);
+  });
+
+  it('does not call a fade between two pictures empty', () => {
+    const elements = [icon('a'), icon('b')];
+    expect(motionIssues(twoStills(elements, { a: box(100, 100) }, { b: box(100, 100) })).filter((issue) => issue.kind === 'empty')).toEqual([]);
+  });
+
+  it('reports a blank view in the middle of a move', () => {
+    const elements = [icon('a'), icon('b')];
+    const project = twoStills(elements, { a: box(100, 100) }, { b: box(100, 100) });
+    const timing = { a: { start: 0, end: 0.4 }, b: { start: 0.6, end: 1 } };
+    const [move] = project.story.transitions;
+    const slow: Project = { ...project, story: { ...project.story, transitions: move ? [{ ...move, timing }] : [] } };
+    expect(motionIssues(slow).some((issue) => issue.kind === 'empty')).toBe(true);
+  });
+});
+
+describe('silences', () => {
+  it('reports the quiet stretch before a picture speaks, over 2.5 s', () => {
+    const project = twoStills([icon('a')], { a: box(0, 0) }, { a: box(300, 0) });
+    expect(silences(project)).toEqual([]);
+    expect(silences(project, 1.5)).toMatchObject([{ snapshotId: 'b', length: 2 }]);
+  });
+});
