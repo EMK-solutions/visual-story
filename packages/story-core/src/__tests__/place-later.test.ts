@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { expandCards, inlineCardContent } from '../verbs/cards';
 import { compositeLayout } from '../verbs/children';
 import type { PlacePicture, PlaceStep } from '../verbs/place-types';
 import { agentScriptJsonSchema, storyScriptSchema, type VerbStep } from '../verbs/script';
@@ -34,12 +33,6 @@ describe('words of the place step that are not built yet', () => {
 });
 
 describe('card parts that are not built yet', () => {
-  it.each([['number', 3]])('refuses %s of an inline card', (name, value) => {
-    const content = { title: 'Maria', [name]: value };
-    expect(inlineCardContent.safeParse({ kind: 'card', ...content }).success).toBe(true);
-    expect(() => expandCards([{ id: 'one', content: { kind: 'card', ...content } }])).toThrow(`"one": "${name}" of a card arrives in KL4`);
-  });
-
   it('shows no model their names', () => {
     const { properties } = JSON.parse(JSON.stringify(agentScriptJsonSchema())) as { properties: object };
     for (const name of ['caption', 'flagWidth', 'headers', 'dimmed']) expect(JSON.stringify(properties)).not.toContain(`"${name}"`);

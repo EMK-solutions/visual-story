@@ -49,11 +49,11 @@ export const marksOf = ({ caption, status, number }: Marks): Marks => ({ ...(cap
 
 export const hasMarks = (marks: Marks | undefined): boolean => marks !== undefined && Object.keys(marksOf(marks)).length > 0;
 
-/** An item as the fit sees it: its caption and status as one picture shows them, and the width its status chip shares with its peers. */
-export type MarkedItem = SpecItem & { flagWidth?: number };
+/** An item as the fit sees it: its caption, status and number as one picture shows them, and the width its status chip shares with its peers. */
+export type MarkedItem = SpecItem & { flagWidth?: number; number?: number };
 
-/** The item as one picture shows it: a caption or a status it gets in a later one takes no room yet. */
-export const itemWith = ({ caption: _caption, status: _status, ...item }: MarkedItem, { caption, status }: Marks): MarkedItem => ({ ...item, ...marksOf({ caption, status }) });
+/** The item as one picture shows it: a caption, status or number it gets in a later one takes no room yet. */
+export const itemWith = ({ caption: _caption, status: _status, number: _number, ...item }: MarkedItem, { caption, status, number }: Marks): MarkedItem => ({ ...item, ...marksOf({ caption, status, number }) });
 
 /** One element in one picture, as far as its marks go. */
 export interface MarkedMention {

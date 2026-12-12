@@ -3,7 +3,7 @@ import { bodyItems, bodyLists, layoutOf, type SpecItem, type SpecKeySnapshot, ty
 import type { GroupLayout } from '../types';
 import type { Size } from './arrange';
 import { HEADERS } from './features/headers';
-import { CHIP_ROOM, flagRoomFor } from './card-marks';
+import { CHIP_ROOM, NUMBER_ROOM, flagRoomFor } from './card-marks';
 import { CAPTIONED_ROW, CAPTIONED_TEXT, CAPTIONED_TOP, CAPTION_HEIGHT, LABEL_HEIGHT } from './card-text';
 import { groupCell, groupWidthFor, textFont, textSize } from './children';
 import { cellSizes, isStrip, isWideTrack } from './place-layouts';
@@ -230,8 +230,8 @@ export function fitTextPictures(roles: readonly FitRole[]): Map<number, Fits> {
 
 /** The width the words of a picture share when one of them has a chip: the widest of them with the room of its chip. Undefined without a chip. */
 function textWidth(members: ReadonlyArray<{ item: MarkedItem; lines?: 2 }>): number | undefined {
-  if (!members.some(({ item }) => item.status !== undefined)) return undefined;
-  const widths = members.map(({ item, lines }) => Math.max(textSize(item.label, LABEL_HEIGHT, lines).width, item.caption === undefined ? 0 : textSize(item.caption, CAPTION_HEIGHT).width) + (item.status === undefined ? 0 : flagRoomFor(flagWidthOf(item))));
+  if (!members.some(({ item }) => item.status !== undefined || item.number !== undefined)) return undefined;
+  const widths = members.map(({ item, lines }) => Math.max(textSize(item.label, LABEL_HEIGHT, lines).width, item.caption === undefined ? 0 : textSize(item.caption, CAPTION_HEIGHT).width) + (item.status === undefined ? 0 : flagRoomFor(flagWidthOf(item))) + (item.number === undefined ? 0 : NUMBER_ROOM));
   return Math.ceil(Math.max(...widths));
 }
 

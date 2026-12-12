@@ -1,7 +1,7 @@
 import type { SpecItem, SpecLayout, SpecLook } from '../storyboard-spec';
 import type { IconShape } from '../types';
 import type { ScriptElement } from './cards';
-import { chipWidth, flagRoomFor } from './card-marks';
+import { NUMBER_ROOM, chipWidth, flagRoomFor } from './card-marks';
 import { CAPTION_FONT } from './card-text';
 import { splitLines } from './children';
 import { STATUS_WORDS, statusChip } from './features/status';
@@ -134,10 +134,11 @@ const captionWidth = (text: string): number => Math.ceil(lineEms(text) * CAPTION
 export const flagWidthOf = ({ status, flagWidth }: MarkedItem): number => (status === undefined ? 0 : (flagWidth ?? chipWidth(STATUS_WORDS[status])));
 
 /**
- * What a card takes for the chip of its status, besides the room for its label: a one-row card
- * has it at its right end. A card with the icon over its label has it under the words.
+ * What a card takes for the chip of its status and the badge of its number, besides the room for
+ * its label: a one-row card has the chip at its right end and the badge at its left. A card with
+ * the icon over its label has the chip under the words and the badge in the corner.
  */
-export const partsRoom = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-left' && item.status !== undefined ? flagRoomFor(flagWidthOf(item)) : 0);
+export const partsRoom = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-left' ? (item.status !== undefined ? flagRoomFor(flagWidthOf(item)) : 0) + (item.number !== undefined ? NUMBER_ROOM : 0) : 0);
 
 /** What a card's parts take beside the title. */
 const besideOf = (shape: CardShape, item: MarkedItem): number => (shape.variant === 'icon-left' && !item.icon ? NO_ICON_BESIDE : CARD_WIDTHS[shape.variant].beside) + partsRoom(shape, item);
@@ -169,7 +170,7 @@ const FALLBACK_ICON = 'lucide:circle';
 
 export interface DrawnElement {
   id: string;
-  item: SpecItem;
+  item: MarkedItem;
   shape: ElementShape;
   parentId?: string;
   /** The shape that fits its pictures. */
@@ -209,16 +210,18 @@ export function scriptElements(drawn: DrawnElement): ScriptElement[] {
 }
 
 /** Words without a card that have a caption, or stand beside some that do. The label keeps the colour a loose text has. */
-function textCard({ id, item, parentId, fit, changesShape }: DrawnElement, isTitle: boolean): ScriptElement[] {
+function textCard({ id, item: written, parentId, fit, changesShape }: DrawnElement, isTitle: boolean): ScriptElement[] {
+  const item = written as MarkedItem;
   const titleId = `${id}-title`;
   const tone = item.tone ? { tone: item.tone } : {};
   const captions = item.caption === undefined ? [] : markIds(id, { caption: item.caption }).map((captionId): ScriptElement => ({ id: captionId, parentId: id, content: { kind: 'text', text: item.caption ?? '', style: 'caption' } }));
   const flag = item.status === undefined ? undefined : statusPart(id, item);
+  const badge = numberPart(id, item);
   return [
     {
       id,
       content: {
-        kind: 'card', variant: 'text', titleId, ...(captions[0] ? { captionId: captions[0].id } : {}), ...(flag ? { flagId: flag.id, flagWidth: flagWidthOf({ ...item, ...fit }) } : {}), surface: 'none', align: fit.isCentred ? 'center' : 'left',
+        kind: 'card', variant: 'text', titleId, ...(captions[0] ? { captionId: captions[0].id } : {}), ...(flag ? { flagId: flag.id, flagWidth: flagWidthOf({ ...item, ...fit }) } : {}), ...(badge ? { numberId: badge.id } : {}), surface: 'none', align: fit.isCentred ? 'center' : 'left',
         ...(fit.width !== undefined ? { width: fit.width } : {}),
         ...(fit.height !== undefined ? { height: fit.height } : {}),
       },
@@ -229,6 +232,7 @@ function textCard({ id, item, parentId, fit, changesShape }: DrawnElement, isTit
     { id: titleId, parentId: id, content: { kind: 'text', text: item.label, ...(isTitle ? { style: 'title' as const } : {}), ...linesOf(fit) }, ...tone },
     ...captions,
     ...(flag ? [flag] : []),
+    ...(badge ? [badge] : []),
   ];
 }
 
@@ -240,10 +244,17 @@ function statusPart(id: string, { status, tone }: SpecItem): ScriptElement | und
   return { id: flagId as string, parentId: id, content: { kind: 'chip', text, icon, sizedBy: 'box' }, tone: chipTone };
 }
 
+/** The badge of a number, as a part of the card `id`. It is sized by its box. */
+function numberPart(id: string, { number }: MarkedItem): ScriptElement | undefined {
+  if (number === undefined) return undefined;
+  const [numberId] = markIds(id, { number });
+  return { id: numberId as string, parentId: id, content: { kind: 'chip', text: String(number), sizedBy: 'box' }, tone: 'primary' };
+}
+
 const linesOf = ({ lines }: Fitted): { lines?: 2 } => (lines ? { lines } : {});
 
-function cardContent(shape: CardShape, item: SpecItem, fit: Fitted) {
-  const { label, icon, caption, status } = item;
+function cardContent(shape: CardShape, item: MarkedItem, fit: Fitted) {
+  const { label, icon, caption, status, number } = item;
   const { width, height, lines, isCentred } = fit;
   const isTop = shape.variant === 'icon-top';
   const natural = CARD_WIDTHS[shape.variant].min;
@@ -253,6 +264,7 @@ function cardContent(shape: CardShape, item: SpecItem, fit: Fitted) {
     title: label,
     ...(caption !== undefined ? { caption } : {}),
     ...(status !== undefined ? { flag: statusChip(status, item.tone), flagWidth: flagWidthOf({ ...item, ...fit }) } : {}),
+    ...(number !== undefined ? { number } : {}),
     ...(isTop ? { variant: 'icon-top' as const } : {}),
     ...(shape.surface === 'none' ? { surface: 'none' as const } : {}),
     ...(shape.iconShape === 'circle' ? {} : { iconShape: shape.iconShape }),

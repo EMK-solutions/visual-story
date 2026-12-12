@@ -277,7 +277,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-status.test.ts`: kl4-05 (four states, `Databases (database, blocked, warning)`); the four widths; status and caption together; status on one of four peers; the old inline card flag (`card-look.test.ts`) unchanged.
 - Parallel: as KL4.5
 
-### [ ] KL4.7 Number badges — track A, Sonnet
+### [x] KL4.7 Number badges — track A, Sonnet
 
 - `numberId`: a `chip` with the number alone, round, 56 px, `sizedBy: 'box'`, left of the icon; a one-row card gets 72 px wider. `icon-top`: at the top left of the icon. `text`: a card, as with a caption. `icon` looks don't show it. `box` and `container`: an issue, `numbers need look icon-label or icon-top, not box`.
 - The number is the place in the list, over all columns. Shown in pictures with `numbers: yes`; a kept item that gets one later: `inside` with `quiet`. Once there it stays, as a caption does.

@@ -49,7 +49,7 @@ export function castElements(stays: readonly Stay[], comesFrom: readonly number[
   const script = roles.flatMap((role, index) =>
     scriptElements({
       id: ids[index] as string,
-      item: role.item,
+      item: { ...role.item, ...numberOf(role) },
       shape: role.shape,
       ...(role.parent !== undefined ? { parentId: ids[roleOf(role.parent)] as string } : {}),
       changesShape: role.shape.kind !== 'group' && [...pictures.values()].some((shapes) => shapes.has(index)),
@@ -151,7 +151,7 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
   const spotsOf = (role: Role): Spot[] => role.uses.flatMap((use) => (use.spot ? [use.spot] : []));
   const unshared = roles.map((role): FitRole => {
       const parent = ownerOf(role);
-      return { item: role.item, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, ...(parent !== undefined ? { shownIn: role.stays.flatMap((stay) => stays[stay]?.spans ?? []) } : {}) };
+      return { item: { ...role.item, ...numberOf(role) }, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, ...(parent !== undefined ? { shownIn: role.stays.flatMap((stay) => stays[stay]?.spans ?? []) } : {}) };
   });
   const groups = peerGroups(unshared);
   const flags = flagWidths(unshared, groups);

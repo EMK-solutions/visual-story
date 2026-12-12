@@ -51,7 +51,7 @@ export interface InlineCardContent {
   titleLines?: 2;
   /** A second line under the title: the part `<id>-caption`. Not together with a `body`. */
   caption?: string;
-  /** The number on its badge: the part `<id>-number`. Arrives in KL4. */
+  /** The number on its badge: the part `<id>-number`, a round chip of 56 px that follows its box in size. */
   number?: number;
   /** Width of the flag, in design pixels; its chip then follows its box in size (`sizedBy`), and stands under the label of an `icon-top` card. Omitted: 140. */
   flagWidth?: number;
@@ -168,8 +168,6 @@ function cardAlias(element: Element): InlineCardElement | null {
 /** A card element and its part elements. The icon takes the card's tone. */
 export function cardElements(card: InlineCardElement): Element[] {
   const { content } = card;
-  const later = (['number'] as const).find((name) => content[name] !== undefined);
-  if (later) throw new Error(`"${card.id}": "${later}" of a card arrives in KL4`);
   if (content.caption !== undefined && content.body !== undefined) throw new Error(`"${card.id}": a card has a "caption" or a "body", not both`);
   const look = content.status ? STATUS_LOOK[content.status] : undefined;
   const icon = content.icon ?? look?.icon;
@@ -180,6 +178,7 @@ export function cardElements(card: InlineCardElement): Element[] {
   const bodyId = content.body ? `${card.id}-body` : undefined;
   const captionId = content.caption !== undefined ? `${card.id}-caption` : undefined;
   const flagId = flagContent ? `${card.id}-flag` : undefined;
+  const numberId = content.number !== undefined ? `${card.id}-number` : undefined;
   const frame: Element = {
     id: card.id,
     content: {
@@ -191,6 +190,7 @@ export function cardElements(card: InlineCardElement): Element[] {
       ...(flagId ? { flagId } : {}),
       ...(flagId && content.flagWidth !== undefined ? { flagWidth: content.flagWidth } : {}),
       ...(captionId ? { captionId } : {}),
+      ...(numberId ? { numberId } : {}),
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
       ...(content.surface ? { surface: content.surface } : {}),
@@ -209,6 +209,9 @@ export function cardElements(card: InlineCardElement): Element[] {
   }
   if (captionId && content.caption !== undefined) {
     parts.push({ id: captionId, parentId: card.id, content: { kind: 'text', text: content.caption, tone: 'dark', style: 'caption' } });
+  }
+  if (numberId && content.number !== undefined) {
+    parts.push({ id: numberId, parentId: card.id, content: { kind: 'chip', text: String(content.number), sizedBy: 'box' }, tone: 'primary' });
   }
   if (flagId && flagContent) {
     parts.push({
