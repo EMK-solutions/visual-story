@@ -98,7 +98,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const rooms = pictureRooms(draft, forms);
   // Sizes are those of the finished picture: groups in their new rooms, their new children still waiting.
   const elements = withShapes(draft.elements, step.picture.shapes);
-  const away = childrenAway(draft, children, outgoing);
+  const away = childrenAway(draft, children, [...outgoing, ...childrenBeside(draft, listed, forms)]);
   const gone = new Set([...away.gone, ...laterChildren(draft, step.picture, forms, children)]);
   const target: StoryDraft = { ...draft, elements, rooms, held: away.held, gone };
   const camera = currentCamera(draft);
@@ -145,6 +145,13 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     links: placed.links,
   };
 }
+
+/** Listed children of a listed element that shows only as its label: they stand on their own from here on. */
+const childrenBeside = (draft: StoryDraft, listed: readonly string[], forms: Forms): string[] =>
+  listed.filter((id) => {
+    const parent = requireElement(draft, id).parentId;
+    return parent != null && forms[parent] !== undefined;
+  });
 
 /** What a group no longer lays out, and what waits hidden, once `outgoing` left it and `children` are about to come. */
 function childrenAway(draft: StoryDraft, children: readonly string[], outgoing: readonly string[]): Pick<StoryDraft, 'held' | 'gone'> {

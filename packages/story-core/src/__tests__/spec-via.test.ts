@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPEC_VIAS, compileStoryboardSpec, shownSnapshot, viaName, type SpecKeySnapshot, type SpecVia } from '../index';
+import { SPEC_VIAS, shownSnapshot, viaName, type SpecKeySnapshot, type SpecVia } from '../index';
 import { formatStoryboardSpec, parseStoryboardSpec } from '../storyboard-spec';
 
 function read(value: string): SpecKeySnapshot {
@@ -46,11 +46,6 @@ describe('via in the spec text', () => {
 
   it('has an entry for each', () => {
     expect(SPEC_VIAS.map(({ name }) => name)).toEqual(['in place', 'zoom into', 'move on', 'back']);
-  });
-
-  it('is not compiled yet', () => {
-    const result = compileStoryboardSpec({ title: 'Test', scenes: [{ title: 'Scene', snapshots: [read('move on')] }] });
-    expect(result.issues).toEqual(['1.1: "via" can be written, but is not compiled yet']);
   });
 });
 

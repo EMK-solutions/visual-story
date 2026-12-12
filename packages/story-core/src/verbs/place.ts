@@ -32,6 +32,7 @@ const REARRANGE_WINDOWS: MoveWindows = { leaving: { start: 0, end: 0.4 }, kept: 
 const QUICK_FADE = { seconds: 0.3, hold: 0 };
 const QUICK_BEAT_SECONDS = 1.1;
 const QUICK_SETTLE_SECONDS = 0.5;
+const QUICK_SETTLED_BEAT_SECONDS = 0.8;
 const QUICK_WINDOWS: MoveWindows = { leaving: { start: 0, end: 0.35 }, kept: { start: 0, end: 0.7 }, entering: { start: 0.35, end: 0.85 } };
 const QUICK_ITEMS: TimingWindow = { start: 0.45, end: 1 };
 /** Without a settle still, the title and `main` enter in the first half of the first beat, the item after them. */
@@ -68,7 +69,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   const plan = planPicture(draft, step);
   assertLines(step, plan);
   assertOrigins(draft, step, plan);
-  const isSettled = needsSettle(plan, step.pace === 'quick');
+  const isSettled = step.opening !== undefined || needsSettle(plan, step.pace === 'quick');
   const isFaded = fadesOthers(step, plan);
   const ready = withPicture(plan.fading.length + plan.crossing.length > 0 ? fadeParts(draft, step, plan) : draft, plan);
   const groups = beatGroups(step, plan);
@@ -86,7 +87,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
         typed: units,
         isLeaving: index === 0 && !isSettled && !isFaded,
         timing: isHurried(step, isSettled, index) ? quickTiming(plan, units) : beatTiming(plan, units, index === 0 ? opening : [], isSettled),
-        seconds: step.seconds ?? (isHurried(step, isSettled, index) ? QUICK_BEAT_SECONDS : beatSeconds(step, plan, units, isSettled)),
+        seconds: step.seconds ?? (isHurried(step, isSettled, index) ? QUICK_BEAT_SECONDS : beatSeconds(step, plan, units, isSettled, index === 0)),
         kind: revealKind(step.keys, index, groups.length),
       }),
     isSettled ? settle(ready, step, plan, spoken) : ready,
@@ -165,18 +166,18 @@ function needsSettle(plan: PicturePlan, isQuick: boolean): boolean {
   return plan.units.length > 0 && plan.leaving.length + plan.outgoing.length + plan.moved.length + plan.shifted.length + plan.faded.length > 0;
 }
 
-/** The picture without its new body items: the others leave, the kept elements take their final places, the title and `main` enter, unless `main` has a line (`spoken`). */
+/** The picture before its first beat, without its new body items: the others leave, the kept elements take their final places, the title and `main` enter, unless `main` has a line (`spoken`). */
 function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, spoken: string | undefined): StoryDraft {
   return commitPicture(draft, step, plan, {
     title: `${pictureTitle(draft, step, plan)} · settle`,
-    line: '',
+    line: step.opening ?? '',
     waiting: new Set([...plan.units, ...plan.outside, ...(spoken ? [spoken] : [])]),
     arriving: plan.entering.filter((id) => !plan.outside.includes(id) && id !== spoken),
     typed: [],
     isLeaving: !fadesOthers(step, plan),
     timing: { ...moveTiming(plan, SETTLE_WINDOWS), ...vanishTiming(draft, plan) },
     seconds: step.pace === 'quick' ? QUICK_SETTLE_SECONDS : plan.moved.length + plan.shifted.length > 0 ? SETTLE_SECONDS : SETTLE_STILL_SECONDS,
-    hold: step.pace === 'quick' ? 0 : FADE_FIRST_HOLD_SECONDS,
+    ...(step.opening === undefined ? { hold: step.pace === 'quick' ? 0 : FADE_FIRST_HOLD_SECONDS } : {}),
     kind: 'interim',
   });
 }
@@ -192,7 +193,8 @@ function pictureTitle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): st
   return stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.at(-1));
 }
 
-function beatSeconds(step: PlaceStep, plan: PicturePlan, units: readonly string[], isSettled: boolean): number {
+function beatSeconds(step: PlaceStep, plan: PicturePlan, units: readonly string[], isSettled: boolean, isFirst: boolean): number {
+  if (isSettled && step.opening === undefined && step.pace === 'quick' && isFirst) return QUICK_SETTLED_BEAT_SECONDS;
   if (plan.units.length === 0) return isSettled ? BEAT_SECONDS : REARRANGE_SECONDS;
   return step.reveal === 'together' || units.length > 1 ? TOGETHER_SECONDS : BEAT_SECONDS;
 }

@@ -5,6 +5,7 @@ import { assertCarried, carried, lineage, looseOthers, shownPart, type CarryFiel
 import { assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
 import type { Camera, ElementState, Frame, TimingWindow } from '../types';
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
+import { BAND_GAP, largestBand, overlaps } from './free-space';
 
 /**
  * The camera zooms into one element. Nothing is re-laid: the element keeps its
@@ -136,14 +137,18 @@ function zoomToFill(start: StoryDraft, step: ZoomStep, verb: string): StoryDraft
   if (carry.includes(step.into)) throw new Error(`"${verb}": "${step.into}" cannot be in "carry": the camera moves to it`);
   const still = requireStill(start, verb);
   const target = still.states[into] as ElementState;
-  const window = step.fill === undefined ? zoomWindow(target, still.camera, start.frame, false) : fillWindow(target, still.camera, start.frame, step.fill);
+  const close = step.fill === undefined ? zoomWindow(target, still.camera, start.frame, false) : fillWindow(target, still.camera, start.frame, step.fill);
+  const beside = carry.flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []);
+  const window = clearWindow(target, still.camera, close, beside);
   const others = step.fadeFirst ? looseOthers(start, [step.into, ...carry]) : [];
-  const faded = others.map((id) => [id, { ...(still.states[id] as ElementState), opacity: 0 }]);
+  // A box whose item comes along moves with it, and fades like the rest.
+  const moved = { ...still.states, ...carried(start, carry, still.camera, window, lineage(start, step.into)) };
+  const faded = others.map((id) => [id, { ...(moved[id] as ElementState), opacity: 0 }]);
   const seconds = step.seconds ?? 1.4;
   const next = commitStill(start, {
     title: stillTitle(start, [step.into], start.title, step.title),
     ...spoken(step.line),
-    states: { ...still.states, ...Object.fromEntries(faded), ...carried(start, carry, still.camera, window, lineage(start, step.into)) },
+    states: { ...moved, ...Object.fromEntries(faded) },
     camera: assertZoom(still.camera, window, verb),
     parentSnapshotId: still.snapshotId,
     timing: Object.fromEntries(others.map((id) => [id, FADE_WHILE_LEAVING])),
@@ -158,6 +163,23 @@ function fillWindow(target: Box, from: Camera, frame: Frame, share: number): Cam
   const width = Math.min(from.width, Math.max(target.width / share, (target.height / share) * aspect, from.width / MAX_ZOOM_PER_MOVE));
   const middle = center(target);
   return { x: middle.x - width / 2, y: middle.y - width / aspect / 2, width, height: width / aspect };
+}
+
+/** The window moved aside, and wider if need be, so the element lands clear of what is carried: next to a logo in a corner, not under it. Unchanged when nothing is in the way, or no place is clear. */
+function clearWindow(target: Box, from: Camera, window: Camera, carriedBoxes: readonly Box[]): Camera {
+  const landing = ({ x, y, width }: Camera): Box => {
+    const by = from.width / width;
+    return { x: from.x + (target.x - x) * by, y: from.y + (target.y - y) * by, width: target.width * by, height: target.height * by };
+  };
+  const inWay = carriedBoxes.filter((box) => overlaps(landing(window), box));
+  const taken = bounds(inWay);
+  const band = taken && largestBand(from, taken, from.height * BAND_GAP)?.stage;
+  if (!band) return window;
+  const scale = Math.min(from.width / window.width, band.width / target.width, band.height / target.height);
+  if (scale < 1) return window;
+  const [middle, to] = [center(target), center(band)];
+  const aside = { x: middle.x - (to.x - from.x) / scale, y: middle.y - (to.y - from.y) / scale, width: from.width / scale, height: from.height / scale };
+  return carriedBoxes.some((box) => overlaps(landing(aside), box)) ? window : aside;
 }
 
 /** Legacy name of `zoom`. Scripts may still say `drill`. */

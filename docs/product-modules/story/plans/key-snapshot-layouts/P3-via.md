@@ -159,7 +159,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; no committed spec compiles differently.
 - Commit: `feat(story): via in the storyboard spec text (KL3.2)`. Parallel: no.
 
-### [ ] KL3.3 Cast, checker and compiler for `via`
+### [x] KL3.3 Cast, checker and compiler for `via`
 
 - Model: opus.
 - Files: `spec-cast.ts` (views, spans, pins, X by `shownSnapshot`, X as title → `text`), `spec-elements.ts`, `spec-fit.ts`, `from-spec.ts` (steps as in the table; issues of the camera step map to the same key snapshot; `specMessage` strips `travel` and `back` too), `spec-check.ts` (messages, say-line counts). `spec-cast.ts` is near 420 lines: put views and pins in `verbs/spec-views.ts` (new). The two old patterns still work.

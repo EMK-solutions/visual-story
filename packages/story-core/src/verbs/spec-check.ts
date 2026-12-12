@@ -26,31 +26,31 @@ const GONE_PATTERNS: Readonly<Record<string, string>> = {
 
 type Rule = (picture: CastPicture, before: CastPicture | undefined) => string[];
 
-const RULES: readonly Rule[] = [patternIssues, layoutIssues, contentIssues, unreadFields, trackIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, zoomIssues, sayIssues, repeatIssues];
+const RULES: readonly Rule[] = [patternIssues, viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, zoomIssues, sayIssues, repeatIssues];
 
 /** What is wrong with the fields of one key snapshot. `before`: the key snapshot before it. */
 export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined): string[] {
-  return RULES.flatMap((rule) => rule(picture, before)).map((issue) => `${originOf(picture)}: ${issue}`);
+  const rules = picture.camera?.isPlain ? [sayIssues] : RULES;
+  return rules.flatMap((rule) => rule(picture, before)).map((issue) => `${originOf(picture)}: ${issue}`);
 }
 
 /** All key snapshots of a story, in order, and the chains among them. */
 export function checkPictures(scenes: readonly CastPicture[][]): string[] {
   const pictures = scenes.flat();
-  return [...pictures.flatMap((picture, index) => checkSnapshot(picture, pictures[index - 1])), ...scenes.flatMap(staircaseIssues)];
+  return [...pictures.flatMap((picture) => checkSnapshot(picture, pictures[picture.from])), ...scenes.flatMap(staircaseIssues)];
 }
 
 /** The patterns of the first spec format that a spec still names. Nothing else can be checked while there are any. */
 export function oldPatternIssues(label: string, snapshot: SpecKeySnapshot): string[] {
-  const { pattern, via } = snapshot;
-  if (via !== undefined) return [`${label}: "via" can be written, but is not compiled yet`];
+  const { pattern } = snapshot;
   if (pattern === undefined || SPEC_PATTERNS.some((name) => name === pattern)) return [];
   const instead = GONE_PATTERNS[pattern];
   return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${SPEC_LAYOUT_NAMES.join(', ')}`}`];
 }
 
 /** `1.2 (columns)`: a key snapshot and what it is. */
-export function originOf({ label, snapshot }: CastPicture): string {
-  const name = snapshot.pattern ?? layoutOf(snapshot);
+export function originOf({ label, snapshot, camera }: CastPicture): string {
+  const name = camera?.isPlain ? 'back' : (snapshot.pattern ?? layoutOf(snapshot));
   return name ? `${label} (${name})` : label;
 }
 
@@ -61,6 +61,12 @@ const isZoom = (snapshot: SpecKeySnapshot): boolean => snapshot.pattern !== unde
 
 function patternIssues({ snapshot }: CastPicture): string[] {
   return snapshot.pattern && snapshot.layout ? [`give layout: ${snapshot.layout} or pattern: ${snapshot.pattern}, not both`] : [];
+}
+
+/** What stays through a camera move is what the picture lists, and what is pinned to a corner. */
+function viaIssues({ snapshot, camera, pinned }: CastPicture): string[] {
+  const isLeft = camera?.move === 'zoom' || camera?.move === 'move-on';
+  return isLeft && snapshot.others === 'keep' && pinned === undefined ? ['others: keep does not work with a camera move; list what should come along'] : [];
 }
 
 /** The layout has what it needs: its main element, and its number of items. */
@@ -239,10 +245,33 @@ function zoomIssues({ snapshot, main, items }: CastPicture): string[] {
   ];
 }
 
-/** One say line per new item, or per new item and sub-item (`revealBeats`); one for all with `together`, and one when nothing is new. */
+/** The say lines of a picture: those of the place step, and before them the one spoken while the camera moves, when there is one more. */
+export function linesOf(picture: CastPicture): { move?: string; lines: string[] } {
+  const { say } = picture.snapshot;
+  const [move, ...lines] = say;
+  return move !== undefined && hasMoveLine(picture) ? { move, lines } : { lines: say };
+}
+
+/** A new `main` may take the extra line itself. */
+const hasMainLine = ({ snapshot, main, units }: CastPicture): boolean => main?.isNew === true && units.length > 0 && snapshot.reveal !== 'together';
+
+const hasMoveLine = (picture: CastPicture): boolean => {
+  const { camera, snapshot } = picture;
+  if (!camera || camera.isPlain || hasMainLine(picture) || snapshot.say.length < 2) return false;
+  return lineIssues(picture, snapshot.say.length).length > 0 && lineIssues(picture, snapshot.say.length - 1).length === 0;
+};
+
+/** As many lines as the picture takes, or one more before them with a camera move. */
 function sayIssues(picture: CastPicture): string[] {
+  if (hasMoveLine(picture)) return [];
+  const issues = lineIssues(picture, picture.snapshot.say.length);
+  const { camera } = picture;
+  return camera && !camera.isPlain && !hasMainLine(picture) ? issues.map((issue) => `${issue}. One more line may come first, for the camera move`) : issues;
+}
+
+/** One say line per new item, or per new item and sub-item (`revealBeats`); one for all with `together`, and one when nothing is new. */
+function lineIssues(picture: CastPicture, lines: number): string[] {
   const { snapshot, items } = picture;
-  const lines = snapshot.say.length;
   const count = `${lines} say line${lines === 1 ? '' : 's'}`;
   const isTogether = (snapshot.reveal ?? layoutEntry(snapshot)?.defaults.reveal) === 'together';
   const units = picture.unitLabels;
@@ -273,11 +302,24 @@ const PICTURE_FIELDS: readonly SpecFieldKey[] = ['titleLayout', 'gridColumns', '
 
 /** The same picture as the one before, with nothing new and nothing gone. */
 function repeatIssues(picture: CastPicture, before: CastPicture | undefined): string[] {
-  if (!before || isZoom(picture.snapshot) || isZoom(before.snapshot)) return [];
+  if (!before || picture.camera || isZoom(picture.snapshot) || isZoom(before.snapshot)) return [];
+  const isAgain = isSamePicture(picture, before);
+  return isAgain ? [`this is the same picture as ${before.label}; remove it, or change what it shows`] : [];
+}
+
+/** A `back` that shows the earlier picture as it was: it lists nothing, or exactly that. */
+export function isPlainReturn(picture: CastPicture, all: readonly CastPicture[]): boolean {
+  const { camera, from } = picture;
+  const earlier = all[from];
+  return camera?.move === 'back' && (camera.isPlain === true || (picture.snapshot.say.length === 1 && earlier !== undefined && isSamePicture(picture, earlier)));
+}
+
+/** Nothing new, nothing gone, and all in the same places. */
+function isSamePicture(picture: CastPicture, before: CastPicture): boolean {
   const mentions = mentionsOf(picture);
   const isStill = mentions.every((mention) => !mention.isNew && mention.form === undefined) && picture.units.length === 0;
   const keepsMore = before.snapshot.others === 'keep' && picture.snapshot.others !== 'keep';
-  return isStill && !keepsMore && shapeOf(picture) === shapeOf(before) ? [`this is the same picture as ${before.label}; remove it, or change what it shows`] : [];
+  return isStill && !keepsMore && shapeOf(picture) === shapeOf(before);
 }
 
 const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];
@@ -296,7 +338,7 @@ function shapeOf(picture: CastPicture): string {
 function staircaseIssues(pictures: readonly CastPicture[]): string[] {
   const isStep = (index: number): boolean => {
     const [before, picture] = [pictures[index - 1], pictures[index]];
-    return before !== undefined && picture !== undefined && addsOneItem(before, picture);
+    return before !== undefined && picture !== undefined && !picture.camera && addsOneItem(before, picture);
   };
   return pictures.flatMap((picture, index) => {
     if (!isStep(index) || isStep(index + 1)) return [];

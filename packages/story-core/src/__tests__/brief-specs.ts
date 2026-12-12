@@ -1,5 +1,6 @@
 /**
- * The 18 briefs of KL2 (`docs/.../key-snapshot-layouts/tests/kl2-briefs.md`), each
+ * The 18 briefs of KL2 and the 10 of KL3 (`docs/.../key-snapshot-layouts/tests/kl2-briefs.md`,
+ * `kl3-briefs.md`; their captions are left out), each
  * written by hand as the spec its "Expect (v2)" describes, and the revised key
  * snapshot of each note. They show what the spec can say.
  */
@@ -284,6 +285,244 @@ export const BRIEF_SPECS: Readonly<Record<string, string>> = {
 - items: One shared route plan
 - size: hero
 - say: Here is what we do instead.`,
+
+  'kl3-01-zoom-details-triage': `# Hospital patient flow
+## Departments
+### Key snapshot: departments
+- layout: row
+- items: Admissions (clipboard-list), Triage (heart-pulse), Radiology (scan-line), Pharmacy (pill)
+- look: icon-top · size: large
+- say:
+  - Patients arrive at Admissions.
+  - Then comes Triage.
+  - Radiology takes the pictures.
+  - And Pharmacy hands out the medicine.
+### Key snapshot: triage
+- via: zoom into Triage
+- layout: column
+- items: Check vitals, Assign a priority, Route to a bay
+- say:
+  - A closer look at Triage.
+  - First, check the vitals.
+  - Then assign a priority.
+  - Then route to a bay.`,
+
+  'kl3-02-zoom-title-services': `# IT services map
+## Services
+### Key snapshot: services
+- layout: row
+- items: Email (mail), Monitoring (activity), VPN (lock), Backups (database), Helpdesk (headphones)
+- look: icon-top
+- say:
+  - Email.
+  - Monitoring.
+  - VPN.
+  - Backups.
+  - And the helpdesk.
+### Key snapshot: monitoring
+- via: zoom into Monitoring
+- layout: column
+- title: Monitoring
+- items: Uptime checks, Alert rules, On-call rota
+- look: text
+- say:
+  - So, monitoring.
+  - Uptime checks.
+  - Alert rules.
+  - And the on-call rota.`,
+
+  'kl3-03-zoom-alone-payroll': `# Payroll in focus
+## Cost areas
+### Key snapshot: cost areas
+- layout: row
+- items: Payroll (users), Cloud (cloud), Marketing (megaphone), Travel (plane)
+- look: icon-top
+- say:
+  - Payroll.
+  - Cloud.
+  - Marketing.
+  - Travel.
+### Key snapshot: payroll
+- via: zoom into Payroll
+- layout: center
+- items: Payroll
+- size: hero
+- say:
+  - Payroll is 62 percent of total spend, the one number to watch this year.`,
+
+  'kl3-04-zoom-sidebar-biology': `# Biology this term
+## Units
+### Key snapshot: units
+- layout: row
+- items: Cells (microscope), Genetics (dna), Ecology (leaf), Evolution (bird)
+- look: icon-top
+- say:
+  - Cells.
+  - Genetics.
+  - Ecology.
+  - And evolution.
+### Key snapshot: genetics
+- via: zoom into Genetics
+- layout: sidebar
+- main: Genetics
+- widths: 25%, 75%
+- items: DNA and genes, Inheritance, Mutations, A small lab on traits
+- lines: no
+- say:
+  - We start with Genetics.
+  - DNA and genes.
+  - Inheritance.
+  - Mutations.
+  - And a small lab on traits.`,
+
+  'kl3-05-move-on-warehouse': `# Operations review
+## Logistics
+### Key snapshot: warehouses
+- layout: row
+- items: Rotterdam (warehouse), Lyon (warehouse), Madrid (warehouse)
+- look: icon-top
+- say:
+  - Rotterdam holds the most.
+  - Lyon is half full.
+  - Madrid is full.
+### Key snapshot: routes
+- via: move on
+- layout: row
+- title: Delivery routes
+- items: North loop, Coast run, Mountain pass
+- say:
+  - Now the delivery routes.
+  - The north loop.
+  - The coast run.
+  - The mountain pass.`,
+
+  'kl3-06-move-on-keep-goal': `# Reforestation update
+## Goal
+### Key snapshot: goal
+- layout: center
+- items: Plant 10,000 trees
+- size: hero
+- say:
+  - Our goal: plant ten thousand trees!
+### Key snapshot: funding
+- via: move on
+- layout: row
+- title: Plant 10,000 trees
+- items: Schools (school), Local companies (building-2), Monthly donors (heart)
+- look: icon-top
+- say:
+  - Who pays for that?
+  - Schools!
+  - Local companies!
+  - And monthly donors!`,
+
+  'kl3-07-move-on-retail-topic': `# Stores to online
+## Retail
+### Key snapshot: stores
+- layout: row
+- items: Berlin (store), Hamburg (store), Cologne (store)
+- look: icon-top · size: large
+- say:
+  - Berlin.
+  - Hamburg.
+  - Cologne.
+### Key snapshot: online shop
+- via: move on
+- layout: sidebar
+- main: Online shop
+- items: Same-day delivery (truck), Click and collect (shopping-bag)
+- say:
+  - Enough about the stores. The online shop.
+  - Same-day delivery.
+  - And click and collect.`,
+
+  'kl3-08-back-lines-summary': `# Production lines
+## Plant
+### Key snapshot: lines
+- layout: row
+- items: Assembly (cog), Painting (paintbrush), Packaging (package)
+- look: icon-top
+- say:
+  - Assembly.
+  - Painting.
+  - Packaging.
+### Key snapshot: assembly
+- via: zoom into Assembly
+- say:
+  - Assembly is the busiest.
+### Key snapshot: after assembly
+- via: back
+- say:
+  - Back to all three.
+### Key snapshot: painting
+- via: zoom into Painting
+- say:
+  - Painting is the slowest.
+### Key snapshot: after painting
+- via: back
+- say:
+  - Back to all three.
+### Key snapshot: packaging
+- via: zoom into Packaging
+- say:
+  - Packaging is doing fine.
+### Key snapshot: after packaging
+- via: back
+- say:
+  - Busy, slow, fine.`,
+
+  'kl3-09-back-hr-pillars': `# How we work
+## Pillars
+### Key snapshot: pillars
+- layout: row
+- items: Hiring (user-plus), Growth (sprout), Wellbeing (heart), Pay (wallet)
+- look: icon-top
+- say:
+  - Hiring.
+  - Growth.
+  - Wellbeing.
+  - And pay.
+### Key snapshot: growth
+- via: zoom into Growth
+- layout: row
+- items: Mentoring (users), Learning budget (book-open)
+- look: icon-top
+- say:
+  - Mentoring for everybody.
+  - And a learning budget.
+### Key snapshot: growth first
+- via: back
+- layout: row
+- items: Hiring, Growth, Wellbeing, Pay
+- widths: 20%, 40%, 20%, 20%
+- size: hero
+- say:
+  - Four pillars, and Growth is the one to remember.`,
+
+  'kl3-10-back-saas-whole': `# One platform
+## Platform
+### Key snapshot: platform
+- layout: ring
+- main: Platform (layers)
+- items: Billing (credit-card), Reports (file-text), Alerts (bell), Users (users)
+- say:
+  - This is our platform.
+  - Billing.
+  - Reports.
+  - Alerts.
+  - Users.
+### Key snapshot: reports
+- via: zoom into Reports
+- layout: row
+- items: Excel (file-spreadsheet), PDF (file)
+- look: icon-top
+- say:
+  - Reports go to Excel.
+  - And to PDF.
+### Key snapshot: whole platform
+- via: back
+- say:
+  - Everything works together!`,
 };
 
 /** Per note: the brief, what it asks to change, as text in its spec before and after. */
@@ -303,4 +542,9 @@ export const BRIEF_NOTES: ReadonlyArray<{ id: string; edits: ReadonlyArray<[befo
   },
   { id: 'kl2-14-grid-one-top-right', edits: [['- at: Alerts top-right', '- at: Alerts top-left, Users top-right']] },
   { id: 'kl2-17-leftovers-logo-corner', edits: [['Northwind bottom-right', 'Northwind top-left']] },
+  { id: 'kl3-04-zoom-sidebar-biology', edits: [['25%, 75%', '20%, 80%']] },
+  {
+    id: 'kl3-10-back-saas-whole',
+    edits: [['- via: back\n', '- via: back\n- layout: ring\n- main: Platform\n- items: Billing, Reports, Alerts, Users\n- main-look: icon\n']],
+  },
 ];

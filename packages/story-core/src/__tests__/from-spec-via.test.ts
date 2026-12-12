@@ -1,0 +1,279 @@
+import { describe, expect, it } from 'vitest';
+import { crowdedSnapshots } from '../lint';
+import { resolveWorldStates } from '../nesting';
+import { keySnapshotGroups, storylineOutline, type OutlineBeat } from '../outline';
+import { parseStoryboardSpec } from '../storyboard-spec';
+import type { ElementState, Project, Snapshot } from '../types';
+import { compileStoryboardSpec, type SpecCompileResult } from '../verbs/from-spec';
+import { onFrame, silenceFrom } from './camera-helpers';
+
+/** One key snapshot: its fields, one per line or after " / ", then its say lines. */
+type Picture = [fields: string, ...say: string[]];
+const SCENE = 'scene';
+const FRAME = { x: 0, y: 0, width: 1920, height: 1080 };
+
+function result(...pictures: Array<Picture | typeof SCENE>): SpecCompileResult {
+  const body = pictures.map((each) => (each === SCENE ? '## More' : `### Key snapshot\n${each[0].split(' / ').map((line) => `- ${line}`).join('\n')}\n- say:\n${each.slice(1).map((line) => `  - ${line}`).join('\n')}`));
+  const parsed = parseStoryboardSpec(`# T\n## S\n${body.join('\n')}`);
+  if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
+  return compileStoryboardSpec(parsed.spec);
+}
+
+interface Story {
+  project: Project;
+  keys: OutlineBeat[];
+  steps: Array<Record<string, unknown>>;
+}
+
+function story(...pictures: Array<Picture | typeof SCENE>): Story {
+  const compiled = result(...pictures);
+  if (!compiled.ok) throw new Error(compiled.issues.join('\n'));
+  expect(crowdedSnapshots(compiled.project)).toEqual([]);
+  const keys = storylineOutline(compiled.project).scenes.flatMap((scene) => keySnapshotGroups(scene)).map(({ key }) => key);
+  expect(keys).toHaveLength(pictures.filter((each) => each !== SCENE).length);
+  return { project: compiled.project, keys, steps: compiled.script.scenes.flatMap((scene) => scene.steps) as unknown as Story['steps'] };
+}
+
+const issuesOf = (...pictures: Array<Picture | typeof SCENE>): string[] => result(...pictures).issues;
+
+const stillOf = ({ project, keys }: Story, index: number): Snapshot => project.story.snapshots.find(({ id }) => id === keys[index]?.snapshotId) as Snapshot;
+
+/** What a key snapshot shows on the frame, as shares of the view, by element id. Parts of a card are left out. */
+function shown(of: Story, index: number): Record<string, Pick<ElementState, 'x' | 'y' | 'width' | 'height'>> {
+  const { project } = of;
+  const still = stillOf(of, index);
+  const camera = still.camera ?? FRAME;
+  const parts = /-(icon|title)$/;
+  const boxes = Object.entries(resolveWorldStates(project.story.elements, still.states)).filter(([, box]) => box.opacity > 0.01).map(([id, box]) => [id, onFrame(box, camera)] as const);
+  const inView = boxes.filter(([, { x, y, width, height }]) => x < 1 && y < 1 && x + width > 0 && y + height > 0);
+  // A card that shows only a part stands for itself.
+  return Object.fromEntries(inView.map(([id, box]) => [id.replace(parts, ''), box] as const).reverse());
+}
+const ids = (of: Story, index: number): string[] => Object.keys(shown(of, index)).sort();
+
+const ROOMS: Picture = ['items: Arrival (star), Triage (heart), Beds (bed)', 'Arrival.', 'Triage.', 'Beds.'];
+const DETAILS = 'layout: column / items: Check vitals, Route to a bay';
+
+describe('zoom into', () => {
+  it('shows the element alone and large without content', () => {
+    const one = story(ROOMS, ['via: zoom into Triage', 'It sorts.']);
+    expect(one.steps.slice(-2)).toMatchObject([{ verb: 'zoom', into: 'triage', fill: 0.5, fadeFirst: true, interim: true }, { verb: 'place', lines: ['It sorts.'] }]);
+    expect(ids(one, 1)).toEqual(['triage']);
+    const box = shown(one, 1).triage as ElementState;
+    expect(box.x + box.width / 2).toBeCloseTo(0.5, 2);
+    expect(box.width).toBeGreaterThan((shown(one, 0).triage as ElementState).width);
+  });
+
+  it('makes it the title over details, and the same when the spec says so', () => {
+    const silent = story(ROOMS, [`via: zoom into Triage / ${DETAILS}`, 'Vitals.', 'Bay.']);
+    const said = story(ROOMS, [`via: zoom into triage / title: Triage / ${DETAILS}`, 'Vitals.', 'Bay.']);
+    expect(ids(silent, 1)).toEqual(['check-vitals', 'route-to-a-bay', 'triage']);
+    expect(shown(said, 1)).toEqual(shown(silent, 1));
+    expect((shown(silent, 1).triage as ElementState).y).toBeLessThan(0.2);
+  });
+
+  it('puts it at the left as main, and lets it leave under another title', () => {
+    const aside = story(ROOMS, ['via: zoom into Triage / layout: sidebar / main: Triage / widths: 25%, 75% / items: Vitals, Bay', 'Vitals.', 'Bay.']);
+    const box = shown(aside, 1).triage as ElementState;
+    expect(box.x + box.width / 2).toBeLessThan(0.25);
+    const other = story(ROOMS, ['via: zoom into Triage / title: Sorting / items: Vitals, Bay', 'Vitals.', 'Bay.']);
+    expect(ids(other, 1)).toEqual(['bay', 'sorting', 'vitals']);
+  });
+
+  it('takes along what it lists', () => {
+    const one = story(['title: Patients / items: Arrival (star), Triage (heart)', 'Arrival.', 'Triage.'], ['via: zoom into Triage / title: Patients / items: Vitals, Bay', 'Vitals.', 'Bay.']);
+    expect(one.steps.find(({ verb }) => verb === 'zoom')).toMatchObject({ carry: ['patients'] });
+    expect(ids(one, 1)).toEqual(['bay', 'patients', 'vitals']);
+  });
+
+  it('takes one line per new item, or one more for the move', () => {
+    const say = (count: number): Picture => [`via: zoom into Triage / ${DETAILS}`, ...Array.from({ length: count }, (_, index) => `Line ${index}.`)];
+    expect(issuesOf(ROOMS, say(1))).toEqual(['1.2 (column): 1 say line for 2 new items; write one each, in this order: "Check vitals", "Route to a bay". One more line may come first, for the camera move']);
+    expect(story(ROOMS, say(2)).steps.at(-2)).not.toHaveProperty('line');
+    expect(story(ROOMS, say(3)).steps.slice(-2)).toMatchObject([{ verb: 'zoom', line: 'Line 0.' }, { lines: ['Line 1.', 'Line 2.'] }]);
+    expect(issuesOf(ROOMS, say(4))).toHaveLength(1);
+  });
+
+  it('takes one or two lines when nothing is new, or all comes together', () => {
+    for (const fields of ['via: zoom into Triage', `via: zoom into Triage / ${DETAILS} / reveal: together`]) {
+      story(ROOMS, [fields, 'One.']);
+      story(ROOMS, [fields, 'One.', 'Two.']);
+      expect(issuesOf(ROOMS, [fields, 'One.', 'Two.', 'Three.'])).toHaveLength(1);
+    }
+  });
+
+  it('gives the extra line to a main that enters', () => {
+    const fields = 'via: zoom into Triage / layout: sidebar / main: Nurses / items: Vitals, Bay';
+    expect(story(ROOMS, [fields, 'Nurses.', 'Vitals.', 'Bay.']).steps.at(-1)).toMatchObject({ lines: ['Nurses.', 'Vitals.', 'Bay.'] });
+    expect(issuesOf(ROOMS, [fields, 'Move.', 'Nurses.', 'Vitals.', 'Bay.'])).toHaveLength(1);
+  });
+
+  const BOXES: Picture = ['look: container / items: Frontend [Web, Mobile], Backend [API, Jobs]', 'Frontend.', 'Backend.'];
+
+  it('moves into a sub-item', () => {
+    const one = story(BOXES, ['via: zoom into API', 'The API.'], ['via: back', 'All.']);
+    expect(ids(one, 1)).toEqual(['api']);
+    expect(one.keys[2]?.snapshotId).toBe(one.keys[0]?.snapshotId);
+  });
+
+  it('keeps what a box alone holds, and lets its sub-items stand by themselves', () => {
+    expect(ids(story(BOXES, ['via: zoom into Backend', 'The backend.']), 1)).toEqual(['api', 'backend', 'jobs']);
+    const loose = story(BOXES, ['via: zoom into Backend / layout: row / items: API, Jobs', 'Two parts.'], ['via: back', 'All.']);
+    expect(ids(loose, 1)).toEqual(['api', 'backend', 'jobs']);
+    expect((shown(loose, 1).api as ElementState).y).toBeGreaterThan((shown(loose, 1).backend as ElementState).y);
+    expect(loose.keys[2]?.snapshotId).toBe(loose.keys[0]?.snapshotId);
+  });
+
+  it('works inside a zoomed view, with one back for each', () => {
+    const one = story(ROOMS, [`via: zoom into Triage / ${DETAILS}`, 'Vitals.', 'Bay.'], ['via: zoom into Check vitals', 'Pulse.'], ['via: back', 'Triage again.'], SCENE, ['via: back', 'All rooms.']);
+    expect(ids(one, 2)).toEqual(['check-vitals']);
+    expect(one.keys.map(({ snapshotId }) => snapshotId)).toEqual([one.keys[0], one.keys[1], one.keys[2], one.keys[1], one.keys[0]].map((key) => key?.snapshotId));
+  });
+});
+
+describe('move on', () => {
+  it('leaves the old picture behind, and keeps what it lists', () => {
+    const fresh = story(ROOMS, ['via: move on / title: Routes / items: North, South', 'North.', 'South.']);
+    expect(ids(fresh, 1)).toEqual(['north', 'routes', 'south']);
+    expect(stillOf(fresh, 1).camera?.width).toBe(1920);
+    const goal = story(['layout: center / items: Plant trees / size: hero', 'Our goal.'], ['via: move on / title: Plant trees / items: Schools, Donors', 'Schools.', 'Donors.']);
+    expect(goal.steps[1]).toMatchObject({ verb: 'travel', to: 'right', carry: ['plant-trees'], interim: true });
+    expect(ids(goal, 1)).toEqual(['donors', 'plant-trees', 'schools']);
+  });
+
+  it('speaks the line for the move over the new title, not over empty space', () => {
+    const one = story(ROOMS, ['via: move on / title: Routes / items: North, South', 'Now the routes.', 'North.', 'South.']);
+    expect(one.steps.slice(-2)).toMatchObject([{ verb: 'travel' }, { verb: 'place', opening: 'Now the routes.', lines: ['North.', 'South.'] }]);
+    expect(one.steps.at(-2)).not.toHaveProperty('line');
+  });
+
+  it('needs something to show', () => {
+    expect(issuesOf(ROOMS, ['via: move on', 'Next.'])).toContain('1.2: via: move on goes to empty space; list what is there');
+  });
+});
+
+describe('back', () => {
+  const ZOOM: Picture = [`via: zoom into Triage / ${DETAILS}`, 'Vitals.', 'Bay.'];
+  const overview = (of: Story): string | undefined => of.keys[0]?.snapshotId;
+
+  it('shows the same picture again, also when the spec lists it', () => {
+    const plain = story(ROOMS, ZOOM, ['via: back', 'All.']);
+    const listed = story(ROOMS, ZOOM, ['via: back / items: Arrival, Triage, Beds', 'All.']);
+    for (const each of [plain, listed]) {
+      expect(each.steps.at(-1)).toMatchObject({ verb: 'back', line: 'All.' });
+      expect(each.keys[2]?.snapshotId).toBe(overview(each));
+    }
+    expect(issuesOf(ROOMS, ZOOM, ['via: back', 'One.', 'Two.'])).toEqual(['1.3 (back): nothing is new here, so it takes 1 say line, not 2']);
+  });
+
+  it('brings one more item into the earlier picture, and leaves that one as it was', () => {
+    const before = story(ROOMS);
+    const one = story(ROOMS, ZOOM, ['via: back / items: Arrival, Triage, Beds, Pharmacy', 'And a pharmacy.']);
+    expect(one.steps.slice(-2)).toMatchObject([{ verb: 'back', copy: true, interim: true }, { verb: 'place', lines: ['And a pharmacy.'] }]);
+    expect(ids(one, 2)).toEqual(['arrival', 'beds', 'pharmacy', 'triage']);
+    expect(shown(one, 0)).toEqual(shown(before, 0));
+  });
+
+  it('changes only the widths, with one line', () => {
+    const one = story(ROOMS, ZOOM, ['via: back / items: Arrival, Triage, Beds / widths: 25%, 50%, 25% / size: hero', 'Triage counts.']);
+    const boxes = shown(one, 2);
+    expect((boxes.triage as ElementState).width).toBeGreaterThan(1.2 * (boxes.beds as ElementState).width);
+  });
+
+  it('takes two after a move on out of a zoomed view', () => {
+    const one = story(ROOMS, ZOOM, ['via: move on / title: Costs / items: Staff, Rent', 'Staff.', 'Rent.'], ['via: back', 'Triage.'], ['via: back', 'All.']);
+    expect(one.keys.slice(3).map(({ snapshotId }) => snapshotId)).toEqual([one.keys[1]?.snapshotId, overview(one)]);
+  });
+
+  it('gives a box the shape it had in the earlier picture', () => {
+    const row: Picture = ['look: box / items: A long name for one, Two', 'One.', 'Two.'];
+    const one = story(row, ['via: zoom into Two / layout: grid / items: A long name for one, C, D, E / look: box', 'C.', 'D.', 'E.'], ['via: back / look: box / items: A long name for one, Two / others: keep / title: Again', 'Again.']);
+    const shape = ({ width, height }: ElementState): number => width / height;
+    expect(shape(shown(one, 2)['a-long-name-for-one'] as ElementState)).toBeCloseTo(shape(shown(one, 0)['a-long-name-for-one'] as ElementState), 2);
+  });
+
+  it('keeps the overview as the zoomed picture changes', () => {
+    const plain = story(ROOMS, ['via: zoom into Triage', 'It sorts.'], ['via: back', 'All.']);
+    const revised = story(ROOMS, ['via: zoom into Triage / layout: ring / main: Triage / items: A (star), B (star), C (star)', 'A.', 'B.', 'C.'], ['via: back', 'All.']);
+    expect(shown(revised, 0)).toEqual(shown(plain, 0));
+    expect(shown(revised, 2)).toEqual(shown(plain, 2));
+  });
+});
+
+describe('a pinned logo', () => {
+  const LOGO: Picture = ['layout: grid / items: Acme / at: Acme bottom-right', 'Acme.'];
+  const WITH_LOGO: Picture = ['title: Rooms / items: Triage (heart), Beds (bed) / others: keep', 'Triage.', 'Beds.'];
+
+  it('stays in its corner through a new picture, a zoom, a move on and back', () => {
+    const one = story(
+      LOGO,
+      WITH_LOGO,
+      ['items: X-ray (star), Lab (star) / others: keep', 'X-ray.', 'Lab.'],
+      ['via: zoom into Lab / items: Blood, Cells / others: keep', 'Blood.', 'Cells.'],
+      ['via: move on / title: Costs / items: Staff, Rent / others: keep', 'Staff.', 'Rent.'],
+      ['via: back', 'The lab.'],
+      ['via: back', 'All.'],
+    );
+    expect(ids(one, 2)).toEqual(['acme', 'lab', 'x-ray']);
+    expect(ids(one, 3)).toEqual(['acme', 'blood', 'cells', 'lab']);
+    expect(ids(one, 4)).toEqual(['acme', 'costs', 'rent', 'staff']);
+    const corner = shown(one, 0).acme as ElementState;
+    for (const index of [1, 2, 3, 4, 5, 6]) {
+      const box = shown(one, index).acme as ElementState;
+      for (const side of ['x', 'y', 'width', 'height'] as const) expect(box[side]).toBeCloseTo(corner[side], 4);
+    }
+  });
+
+  it('does not cover the element a zoom moves into', () => {
+    const one = story(LOGO, WITH_LOGO, ['via: zoom into Beds / items: Ward, Floor / others: keep', 'The beds.', 'Ward.', 'Floor.']);
+    const { snapshots, elements } = one.project.story;
+    const landing = snapshots[snapshots.findIndex(({ id }) => id === one.keys[1]?.snapshotId) + 1] as Snapshot;
+    const world = resolveWorldStates(elements, landing.states);
+    const [beds, acme] = [onFrame(world.beds as ElementState, landing.camera ?? FRAME), onFrame(world.acme as ElementState, landing.camera ?? FRAME)];
+    const isApart = beds.x + beds.width <= acme.x || acme.x + acme.width <= beds.x || beds.y + beds.height <= acme.y || acme.y + acme.height <= beds.y;
+    expect(isApart).toBe(true);
+    expect(beds.x).toBeGreaterThanOrEqual(0);
+    expect(beds.y).toBeGreaterThanOrEqual(0);
+  });
+
+  it('is pinned until it is listed elsewhere', () => {
+    const refused = issuesOf(LOGO, ['items: Acme, Beds', 'Beds.'], ['via: zoom into Beds / others: keep', 'Ward.']);
+    expect(refused).toEqual(['1.3 (center): others: keep does not work with a camera move; list what should come along']);
+  });
+
+  it('keeps everything without one, as before', () => {
+    const one = story(['layout: column / items: Week one', 'Week one.'], ['layout: grid / items: Note / at: Note bottom-left / others: keep', 'A note.']);
+    expect(ids(one, 1)).toEqual(['note', 'week-one']);
+  });
+});
+
+describe('what the checker says about via', () => {
+  it.each<[string, Array<Picture>, string]>([
+    ['not on screen', [ROOMS, ['via: zoom into Sales', 'Sales.']], '1.2: via: "Sales" is not on screen; zoom into one of: Arrival, Triage, Beds'],
+    ['nothing to go back to', [ROOMS, ['via: back', 'All.']], '1.2: via: back needs an earlier "zoom into" or "move on"'],
+    ['first key snapshot', [['via: move on / items: A, B', 'A.', 'B.']], '1.1: via: the story starts here; leave "via" out'],
+    ['keep with a zoom', [ROOMS, [`via: zoom into Triage / ${DETAILS} / others: keep`, 'Vitals.', 'Bay.']], '1.2 (column): others: keep does not work with a camera move; list what should come along'],
+    ['back with only a title', [ROOMS, ['via: zoom into Beds', 'Beds.'], ['via: back / title: Summary', 'All.']], '1.3: via: back with a new title needs the items too; list the whole picture, or leave title out'],
+  ])('%s', (_name, pictures, issue) => {
+    expect(issuesOf(...pictures)).toEqual([issue]);
+  });
+
+  it('says what does not fit in the words of the spec', () => {
+    const items = Array.from({ length: 14 }, (_, index) => `A rather long name ${index}`);
+    const [issue, ...more] = issuesOf(ROOMS, [`via: zoom into Triage / layout: row / items: ${items.join(', ')}`, ...items]);
+    expect(issue).toMatch(/^1\.2 \(row\): 14 items do not fit in a row/);
+    expect(more).toEqual([]);
+  });
+});
+
+describe('silence', () => {
+  it('is at most 2.5 s from the start of the camera move to the first word', () => {
+    const one = story(ROOMS, [`via: zoom into Triage / ${DETAILS}`, 'Vitals.', 'Bay.'], ['via: back / items: Arrival, Triage, Beds, Pharmacy', 'And a pharmacy.'], ['via: move on / title: Costs / items: Staff, Rent', 'Costs.', 'Staff.', 'Rent.'], ['via: back', 'All.']);
+    const first = one.project.story.snapshots.filter(({ kind }) => kind === 'interim').filter(({ id }) => {
+      const index = one.project.story.snapshots.findIndex((still) => still.id === id);
+      return one.keys.some(({ snapshotId }) => snapshotId === one.project.story.snapshots[index - 1]?.id);
+    });
+    expect(first).toHaveLength(3);
+    for (const { id } of first) expect(silenceFrom(one.project, id)).toBeLessThanOrEqual(2.5 + 1e-9);
+  });
+});

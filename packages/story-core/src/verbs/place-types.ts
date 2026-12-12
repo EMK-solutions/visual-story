@@ -104,6 +104,8 @@ export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
   titles?: string[];
   /** After a silent camera move: the fade is short and the rest moves as the first new item comes, so the audience does not wait for it. */
   pace?: 'quick';
+  /** A line spoken before the body items come, over the title and `main`. */
+  opening?: string;
   seconds?: number;
   ease?: TransitionEase;
 }

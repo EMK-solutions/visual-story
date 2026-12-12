@@ -1,4 +1,5 @@
 import { layoutEntry } from '../layouts/catalogue';
+import { shownSnapshot } from '../layouts/via-picture';
 import { bodyItems, bodyLists, layoutOf, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { ScriptElement } from './cards';
 import type { PlaceForm, PlaceShape } from './place-types';
@@ -6,6 +7,7 @@ import { castElements, type CastElement } from './spec-elements';
 import type { Arrival } from './reveal-beats';
 import { BOX_LOOKS, ICON_LOOKS, contentFor, drawnAs, type CastLook, type LookUse } from './spec-content';
 import type { Spot } from './spec-fit';
+import { isOwnView, keepsPins, openingOf, pinsAfter, stayOf, withPicture, type Camera, type Opening, type Screen, type Shown, type Span, type View } from './spec-views';
 
 /**
  * The cast of a storyboard: which element every label of the spec means, what is
@@ -51,10 +53,19 @@ export interface CastRest {
 export interface CastPicture {
   /** `1.2`. */
   label: string;
+  /** With what its `via` leaves out filled in (`shownSnapshot`). */
   snapshot: SpecKeySnapshot;
+  /** What the camera does first. Omitted: it stays. */
+  camera?: CastCamera;
+  /** Number of the picture it is compared with, over the whole story: the one before it, or the one the camera comes back to. -1 for the first. */
+  from: number;
   title: CastMention[];
   main?: CastMention;
   items: CastBodyItem[];
+  /** Ids of the pinned elements that stay while the others leave. Omitted: `others` holds for all. */
+  pinned?: string[];
+  /** Others than those were on screen, and leave. */
+  hasUnpinned?: boolean;
   /** Id of a listed box → the sub-items that leave it. */
   leaving: Record<string, string[]>;
   /** Id of a box or a sub-item → its shape from this picture on, when that changes. */
@@ -67,6 +78,16 @@ export interface CastPicture {
   units: string[];
   /** Their labels. */
   unitLabels: string[];
+}
+
+export interface CastCamera {
+  move: Camera['move'];
+  /** The element it moves into. */
+  into?: string;
+  /** Ids that keep their place on the frame while it moves: what stays on screen, without the element it moves into. */
+  carry: string[];
+  /** The earlier picture itself: nothing is listed. */
+  isPlain?: true;
 }
 
 export interface Cast {
@@ -98,15 +119,9 @@ export interface Stay {
   /** Number of the first and last picture it is in, over the whole story. */
   from: number;
   to: number;
+  /** The pictures it really shows in: a zoom hides it, and `back` brings it back. */
+  spans: readonly Span[];
 }
-
-/** How an element on screen shows. `inside`: the stay of the box it still sits in. */
-interface Shown {
-  look: CastLook;
-  inside?: number;
-}
-
-type Screen = ReadonlyMap<number, Shown>;
 
 /** A mention before its element is known: which stay it is, and its look before and in this picture. */
 interface Mention {
@@ -125,11 +140,20 @@ interface Picture {
   main?: Mention;
   items: Mention[];
   rest: CastRest[];
+  camera?: Camera;
+  from: number;
+  /** The pinned stays that stay though the others leave. */
+  pinned?: readonly number[];
+  hasUnpinned?: boolean;
 }
 
 interface Walk {
   stays: readonly Stay[];
   screen: Screen;
+  views: readonly View[];
+  pins: ReadonlySet<number>;
+  /** Number of the picture on screen: after a `back` that lists nothing, the earlier one. */
+  shown: number;
   issues: readonly string[];
 }
 
@@ -151,7 +175,7 @@ const sameLabel = (a: string, b: string): boolean => a.toLowerCase() === b.toLow
 const isZoom = (snapshot: SpecKeySnapshot): boolean => snapshot.pattern === 'zoom-into' || snapshot.pattern === 'rail-detail';
 
 export function castSpec(spec: StoryboardSpec): Cast {
-  let walk: Walk = { stays: [], screen: new Map(), issues: [] };
+  let walk: Walk = { stays: [], screen: new Map(), views: [], pins: new Set(), shown: -1, issues: [] };
   let index = 0;
   const scenes = spec.scenes.map((scene, sceneIndex) =>
     scene.snapshots.map((snapshot, snapshotIndex) => {
@@ -161,15 +185,19 @@ export function castSpec(spec: StoryboardSpec): Cast {
       return read.picture;
     }),
   );
-  const cast = castElements(walk.stays);
+  const cast = castElements(walk.stays, scenes.flat().map(({ from }) => from));
   let number = 0;
   const pictures = scenes.map((scene) => scene.map((picture) => castPicture(picture, cast, number++)));
   const issues = [...walk.issues, ...cast.issues, ...pictures.flat().flatMap((picture) => zoomItemIssues(picture))];
   return { elements: cast.script, pictures, labelOf: cast.labelOf, issues: [...new Set(issues)] };
 }
 
-/** One key snapshot: who every label is, then what is on screen after it. */
-function readPicture(start: Walk, snapshot: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
+/** One key snapshot: what its `via` does, who every label is, then what is on screen after it. */
+function readPicture(before: Walk, written: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
+  const opening = openingOf(before, written, where, (stay) => before.stays[stay]?.label ?? '');
+  const snapshot = shownSnapshot(written);
+  const start: Walk = { ...before, screen: opening.screen, views: opening.views, pins: opening.pins, issues: [...before.issues, ...opening.issues] };
+  if (opening.camera?.isPlain) return plainBack(start, opening, snapshot, where, index);
   let walk: Walk = { ...start, issues: [...start.issues, ...repeatIssues(snapshot, where)] };
   const taken = new Set<number>();
   const mention = (item: SpecItem, region: Region, place = 0): Mention => {
@@ -179,21 +207,41 @@ function readPicture(start: Walk, snapshot: SpecKeySnapshot, where: string, inde
     return read.mention;
   };
   // A box that shrinks to its title loses what it held for good.
-  const emptied = (read: Mention): Mention => (read.look === 'text' ? { ...read, goneChildren: heldBy(start.screen, read.stay) } : read);
-  const title = (snapshot.title ?? []).map((item) => emptied(mention(item, 'title')));
-  const main = snapshot.main && emptied(mention(snapshot.main, 'main'));
+  const emptied = (read: Mention): Mention => (read.look === 'text' ? { ...read, goneChildren: heldBy(start.screen, read.stay).filter((stay) => !taken.has(stay)) } : read);
+  const titles = (snapshot.title ?? []).map((item) => mention(item, 'title'));
+  const mains = snapshot.main && mention(snapshot.main, 'main');
   const owners = bodyItems(snapshot).map((item, place) => ({ item, mention: mention(item, 'body', place) }));
+  const title = titles.map(emptied);
+  const main = mains && emptied(mains);
   const listed = [...title, ...(main ? [main] : []), ...owners.map((owner) => owner.mention)];
-  walk = { ...walk, issues: [...walk.issues, ...insideIssues(walk, listed, where)] };
+  walk = { ...walk, issues: [...walk.issues, ...insideIssues(walk, listed, where, opening.camera?.into)] };
   const items = owners.map(({ item, mention: owner }) => {
     const read = readSubItems(walk, owner, item.subItems ?? [], where, index, taken);
     walk = read.walk;
     return emptied({ ...owner, newChildren: read.added, goneChildren: read.gone, holds: owner.look === 'text' ? [] : read.holds });
   });
-  const screen = screenAfter(walk.screen, snapshot, { listed, children: items.flatMap((item) => item.newChildren.map((stay) => ({ stay, owner: item.stay }))), gone: items.flatMap((item) => item.goneChildren) });
-  const stays = walk.stays.map((stay, number) => (screen.has(number) ? { ...stay, to: index } : stay));
-  return { walk: { ...walk, screen, stays }, picture: { label: where, snapshot, title, ...(main ? { main } : {}), items, rest: unlisted(walk, screen, listed) } };
+  const isPinned = keepsPins(snapshot, start.pins);
+  const screen = screenAfter(walk.screen, snapshot, { pins: isPinned ? start.pins : undefined, listed, children: items.flatMap((item) => item.newChildren.map((stay) => ({ stay, owner: item.stay }))), gone: items.flatMap((item) => item.goneChildren) });
+  const all = listed.map(({ stay }) => stay);
+  const pins = pinsAfter(start.pins, snapshot, { all, body: items.map(({ stay }) => stay) }, screen);
+  const pinned = isPinned ? { pinned: [...start.pins].filter((stay) => screen.has(stay) && !all.includes(stay)), hasUnpinned: [...start.screen].some(([stay, { inside }]) => inside === undefined && !screen.has(stay)) } : {};
+  const camera = opening.camera ? { camera: opening.camera } : {};
+  // A sub-item that stood by itself and leaves does not slip back into its box.
+  const alone = [...start.screen].filter(([stay, { inside }]) => inside === undefined && !screen.has(stay)).map(([stay]) => stay);
+  const withoutAlone = <Read extends Mention>(read: Read): Read => ({ ...read, goneChildren: [...read.goneChildren, ...alone.filter((stay) => walk.stays[stay]?.parent === read.stay && !read.goneChildren.includes(stay))] });
+  return {
+    walk: { ...walk, screen, pins, shown: index, stays: shownOn(walk.stays, screen, index) },
+    picture: { label: where, snapshot, title: title.map(withoutAlone), ...(main ? { main: withoutAlone(main) } : {}), items: items.map(withoutAlone), rest: unlisted(walk, screen, listed), from: opening.from, ...camera, ...pinned },
+  };
 }
+
+/** The earlier picture again: nothing is read, and what it shows is back on screen. */
+function plainBack(walk: Walk, { camera, from }: Opening, snapshot: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
+  return { walk: { ...walk, shown: from, stays: shownOn(walk.stays, walk.screen, index) }, picture: { label: where, snapshot, title: [], items: [], rest: [], from, ...(camera ? { camera } : {}) } };
+}
+
+const shownOn = (stays: readonly Stay[], screen: Screen, index: number): Stay[] =>
+  stays.map((stay, number) => (screen.has(number) ? { ...stay, to: index, spans: withPicture(stay.spans, index) } : stay));
 
 /** The sub-items that show in a box. */
 const heldBy = (screen: Screen, box: number): number[] => [...screen].filter(([, { inside }]) => inside === box).map(([stay]) => stay);
@@ -222,9 +270,13 @@ function repeatIssues(snapshot: SpecKeySnapshot, where: string): string[] {
   return [...twice.map((item) => `${where}: "${item.label}" is listed twice; list each element once`), ...across];
 }
 
-/** An item listed next to the box it sits in, or was taken out of: it is still a part of it. */
-function insideIssues(walk: Walk, listed: readonly Mention[], where: string): string[] {
-  const stays = new Set(listed.map((mention) => mention.stay));
+/**
+ * An item listed next to the box it sits in, or was taken out of: it is still a part of
+ * it. The box a zoom moved into shows as its label, so its items may stand next to it.
+ */
+function insideIssues(walk: Walk, listed: readonly Mention[], where: string, into: number | undefined): string[] {
+  const isLabel = (box: Mention): boolean => box.look === 'text' && (box.stay === into || (box.stay === walk.views.at(-1)?.into && box.before === 'text'));
+  const stays = new Set(listed.filter((mention) => !isLabel(mention)).map((mention) => mention.stay));
   return listed.flatMap(({ stay }) => {
     const inside = walk.stays[stay]?.parent;
     return inside !== undefined && stays.has(inside)
@@ -235,17 +287,17 @@ function insideIssues(walk: Walk, listed: readonly Mention[], where: string): st
 
 /** Who a label means: an element on screen that stands by itself, then one inside a box on screen, else one that enters. */
 function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
-  const matches = [...walk.screen.keys()].sort((a, b) => a - b).filter((stay) => !ask.taken.has(stay) && sameLabel(walk.stays[stay]?.label ?? '', ask.item.label));
-  const known = matches.find((stay) => walk.screen.get(stay)?.inside === undefined) ?? matches[0];
+  const known = stayOf(walk.screen, ask.item.label, (stay) => walk.stays[stay]?.label ?? '', ask.taken);
   const found = known !== undefined && becomesBox(walk, known, ask) ? undefined : known;
   const isStacked = ask.region === 'body' && isList(ask.snapshot);
   if (found === undefined) {
     const look = newLook(ask);
-    const stay: Stay = { label: ask.item.label, item: plain(ask.item), uses: [{ look, isStacked, where: ask.where, spot: ask.spot, ...(isZoom(ask.snapshot) ? { entersByZoom: true } : {}) }], from: ask.index, to: ask.index };
+    const stay: Stay = { label: ask.item.label, item: plain(ask.item), uses: [{ look, isStacked, where: ask.where, spot: ask.spot, ...(isZoom(ask.snapshot) ? { entersByZoom: true } : {}) }], from: ask.index, to: ask.index, spans: [] };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN } };
   }
   const before = walk.screen.get(found)?.look ?? 'icon-label';
-  const use: StayUse = { look: keptLook(ask, before), isStacked, where: ask.where, spot: ask.spot };
+  const isOwn = isOwnView(walk.views, found, ask.snapshot, ask.region);
+  const use: StayUse = { look: isOwn ? ownLook(ask, before) : keptLook(ask, before), isStacked, where: ask.where, ...(isOwn ? {} : { spot: ask.spot }) };
   const kept = keepStay(walk.stays[found] as Stay, ask.item, before, use);
   const stays = walk.stays.map((stay, number) => (number === found ? kept.stay : stay));
   const isIconToRail = ask.region === 'main' && ask.snapshot.pattern === 'rail-detail' && ICON_LOOKS.has(before);
@@ -283,6 +335,9 @@ function newLook({ item, region, snapshot }: Ask): CastLook {
   if (region === 'main' && item.icon) return layout === 'sidebar' ? 'icon-only' : (layoutEntry(snapshot)?.defaults.mainLook ?? 'icon-label');
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
 }
+
+/** The element a zoom moved into shows as its label when it is the title of that view. */
+const ownLook = (ask: Ask, before: CastLook): CastLook => (ask.region === 'title' && !ICON_LOOKS.has(before) && before !== 'named' ? 'text' : keptLook(ask, before));
 
 /** The look of an element that stays: the one asked for, else the one it has. A title shows its label. */
 function keptLook({ item, region, snapshot }: Ask, before: CastLook): CastLook {
@@ -350,7 +405,7 @@ function readSubItems(start: Walk, owner: Mention, subItems: readonly SpecItem[]
       }
       const alone = matches.find(([stay, shown]) => shown.inside === undefined && !taken.has(stay));
       const issues = alone ? [`${where}: "${item.label}" stands by itself on screen and can't move into "${box}"; list it next to the box, or inside it from the start`] : [];
-      const child: Stay = { label: item.label, item: plain(item), parent: owner.stay, uses: [use], from: index, to: index };
+      const child: Stay = { label: item.label, item: plain(item), parent: owner.stay, uses: [use], from: index, to: index, spans: [] };
       return { walk: { ...walk, stays: [...walk.stays, child], issues: [...walk.issues, ...issues] }, added: [...added, walk.stays.length] };
     },
     { walk: start, added: [] },
@@ -359,6 +414,8 @@ function readSubItems(start: Walk, owner: Mention, subItems: readonly SpecItem[]
 }
 
 interface Listed {
+  /** What `others: keep` keeps, when only that is pinned. */
+  pins: ReadonlySet<number> | undefined;
   listed: readonly Mention[];
   children: ReadonlyArray<{ stay: number; owner: number }>;
   /** Sub-items that leave their box. */
@@ -366,9 +423,9 @@ interface Listed {
 }
 
 /** What is on screen after a picture: what it lists, the contents of its boxes, and with `others: keep` the rest. */
-function screenAfter(before: Screen, snapshot: SpecKeySnapshot, { listed, children, gone }: Listed): Screen {
+function screenAfter(before: Screen, snapshot: SpecKeySnapshot, { pins, listed, children, gone }: Listed): Screen {
   const keepsRest = snapshot.others === 'keep' && !isZoom(snapshot);
-  const rest = [...before].filter(([stay, shown]) => (shown.inside !== undefined ? !gone.includes(stay) : keepsRest));
+  const rest = [...before].filter(([stay, shown]) => (shown.inside !== undefined ? !gone.includes(stay) : keepsRest && (pins?.has(stay) ?? true)));
   const next = new Map<number, Shown>([
     ...rest,
     ...children.map(({ stay, owner }): [number, Shown] => [stay, { look: 'icon-label', inside: owner }]),
@@ -394,6 +451,9 @@ function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typ
   return {
     label: picture.label,
     snapshot: picture.snapshot,
+    ...(picture.camera ? { camera: castCamera(picture, picture.camera, idOf) } : {}),
+    from: picture.from,
+    ...(picture.pinned ? { pinned: picture.pinned.map(idOf), hasUnpinned: picture.hasUnpinned === true } : {}),
     title: picture.title.map(mention),
     ...(picture.main ? { main: mention(picture.main) } : {}),
     items,
@@ -403,6 +463,17 @@ function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typ
     arrivals: picture.items.map((item) => ({ owner: labelOf(item.stay), isNew: item.before === undefined, children: item.newChildren.map(labelOf) })),
     units: added.map(({ id }) => id),
     unitLabels: added.map(({ item }) => item.label),
+  };
+}
+
+/** The camera move with ids: everything listed or pinned that is on screen comes along. */
+function castCamera({ title, main, items, pinned = [] }: Picture, { move, into, isPlain }: Camera, idOf: (stay: number) => string): CastCamera {
+  const kept = [...title, ...(main ? [main] : []), ...items].filter((mention) => mention.before !== undefined).map(({ stay }) => stay);
+  return {
+    move,
+    ...(into !== undefined ? { into: idOf(into) } : {}),
+    carry: [...kept, ...pinned].filter((stay) => stay !== into).map(idOf),
+    ...(isPlain ? { isPlain } : {}),
   };
 }
 

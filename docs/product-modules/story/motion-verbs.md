@@ -48,10 +48,10 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 <a id="camera-moves-between-pictures"></a>**Camera moves between pictures.** A storyboard spec combines a camera move with a `place` after it. A script-writing model does not get these fields (`agentScriptSchema`).
 
 - `zoom` with `fill: 0.5`: the element fills half the width or height of the view; the view never gets wider, and at most 4× closer. With `fadeFirst` the others fade in the first 40% of the same move, not in a still of their own.
-- `carry` (`zoom`, `travel`; `verbs/carry.ts`): these elements keep their place on the frame. Their boxes are mapped from window to window, with the hidden card around an icon that stands alone, and the move uses the ease `glide` (size and position on one curve, like the camera).
+- `carry` (`zoom`, `travel`; `verbs/carry.ts`): these elements keep their place on the frame. Their boxes are mapped from window to window, with the hidden card around an icon that stands alone, and the move uses the ease `glide` (size and position on one curve, like the camera). A `zoom` lands its element beside what it carries, not under it.
 - `zoom` and `travel` without `line` are silent and hold 0 s; the next step speaks.
 - `back` (`verbs/back.ts`) also restores the room, the shape and the missing children of every box. An element that only one of the two pictures has gets a hidden state in the other, where it stands, so it fades in place. Earlier stills only ever gain hidden states.
-- `place` with `pace: 'quick'` follows a silent camera move: a 0.3 s fade where one is needed, then one 1.1 s beat in which the picture rearranges and the first new item comes in. With a camera move of 1.1 s the first word comes after at most 2.5 s.
+- `place` with `pace: 'quick'` follows a silent camera move: a 0.3 s fade where one is needed, then one 1.1 s beat in which the picture rearranges and the first new item comes in. With a camera move of 1.1 s the first word comes after at most about 2.5 s. `opening` is a line spoken before the body items come, over the title and `main`: after a `travel` to empty space it keeps the audience from looking at nothing.
 - `place` with `titleSize: 'new'` sizes the title as a new one, not as large as the zoom made it. A box that shows as its `title` or `icon` may stand next to its own children.
 
 Demo: *Camera moves* in the story player (`cameraMovesStory`).

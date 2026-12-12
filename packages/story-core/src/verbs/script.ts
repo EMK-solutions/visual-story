@@ -358,6 +358,7 @@ const placeStep = z.object({
   titles: z.array(z.string().min(1)).optional(),
   typing: z.boolean().optional(),
   pace: z.literal('quick').optional(),
+  opening: z.string().optional(),
   ...enterFields,
   ...exitFields,
   seconds: seconds.optional(),

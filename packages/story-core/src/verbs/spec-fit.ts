@@ -227,13 +227,15 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
  * box has no cell of its own (a title, a column) it keeps the shape it has while it
  * holds the same.
  */
-export function fitBoxPictures(roles: readonly FitRole[]): Map<number, Fits> {
+export function fitBoxPictures(roles: readonly FitRole[], comesFrom: readonly number[]): Map<number, Fits> {
   const boxes = roles.flatMap((role, index) => (role.shape.kind === 'group' ? [index] : []));
   const pictures = [...new Set(boxes.flatMap((index) => (roles[index] as FitRole).spots.map((spot) => spot.picture)))].sort((a, b) => a - b);
   const run = (wrapped: ReadonlySet<number>): Map<number, Fits> => {
-    const held = new Map<number, string>();
+    const after = new Map<number, ReadonlyMap<number, string>>();
     return new Map(
       pictures.map((picture): [number, Fits] => {
+        const held = new Map(stateBefore(after, comesFrom, picture));
+        after.set(picture, held);
         const standing = roles.map((role, index): FitRole => ({ ...role, spots: boxes.includes(index) ? role.spots.filter((spot) => spot.picture === picture) : [] }));
         const holds = (index: number): number[] => roles.flatMap((role, at) => (role.parent === index && role.shownIn?.some(({ from, to }) => from <= picture && picture <= to) ? [at] : []));
         const isNew = (index: number): boolean => {
@@ -254,6 +256,12 @@ export function fitBoxPictures(roles: readonly FitRole[]): Map<number, Fits> {
   // A label on two lines has them in the whole story, so its box keeps the room for them.
   const wrapped = (fits: ReadonlyMap<number, Fits>): ReadonlySet<number> => new Set([...fits.values()].flat().flatMap(([index, fit]) => (fit.lines ? [index] : [])));
   return run(wrapped(run(new Set())));
+}
+
+/** What was recorded after the picture this one is compared with, or the latest one that picture goes back to. */
+export function stateBefore<Value>(after: ReadonlyMap<number, ReadonlyMap<number, Value>>, comesFrom: readonly number[], picture: number): ReadonlyMap<number, Value> {
+  const from = comesFrom[picture] ?? -1;
+  return from < 0 ? new Map() : (after.get(from) ?? stateBefore(after, comesFrom, from));
 }
 
 /** Boxes in cells of one size in one picture. */
