@@ -63,6 +63,16 @@ For the roadmap (KL7.1), no code:
 - **After a silent picture**, or a silent camera move, elements that would pass through each other fade and come in at their new places, as in any other picture (`swappingElements`). 448 stories with a silent picture before another layout: crossings in 223 before, 57 now, 0.2 s longer. The move stays quick: the full one would take 1 s longer, after a silence. One stored story changes (kl3-10, three crossings gone).
 - **The replay test** holds for every key snapshot the smallest type size, the looks of the items and the number of dim elements (`__snapshots__/replay.test.ts.snap`).
 
+### [x] KL6.fix2 Second review round — Opus
+
+- **An icon over its label by default gives way** (`walkWithCards` in `spec-cast.ts`): where an element of such a row, steps across or a tree becomes a box with items, `box` or `icon-label` later while it stays, all items of that picture are cards (`icon-label`) from the start. A written `icon-top` holds, and so does the refusal then. `icon-top-circle` later stays refused, as before KL6.
+- **An approved first picture does not change with it.** A group can't come from an icon-top card, so the approval rule speaks and names the way out: `sidebar` with the item as `main`, or the note in `notApplied`, with `look: icon-label` in the approved one as the reason.
+- **Labels of more than 23 letters** keep the cards (`haveIconsOnTop`).
+- **Approved key snapshots may move** (`revisedScenes`, `asksToMove`): scenes are paired by a title only one has, then equal titles by what is in them, then by place. With feedback, or a note that asks for another order or place in the story, an approval holds when the same key snapshot (name, picture, say lines) stands in any scene; its review mark goes with it. Without either the order is protected as before. A note about items ("Put Build before Plan") does not count.
+- **"Remove this part"** takes out the right one of two scenes with one title, without a question about its other key snapshots.
+- **Lost sentences are matched one to one** (`stillSaid`): the words of a new sentence count once, so "Max costs thirty a month." no longer stands in for "Pro costs ten a month.", while one sentence may still join two.
+- **Against 13a52b9**, 79,981 of 589,680 generated pairs (a row, steps or tree of 2 to 6 with icons, then every layout and look): of 15,721 accepted there 15,569 are accepted now. None of the 152 others is new in this step; they are on the KL6 list in [P4-tier1.md](./P4-tier1.md).
+
 ### [x] KL7.1 Roadmap entries
 
 [Layouts, later](../../roadmap.md#layouts-later), in the same pull request.
@@ -79,4 +89,5 @@ Opus, not verify-only as planned, since the tuning changes pictures and code.
 | Round | Blocking | Outcome |
 |---|---|---|
 | 1 | Ordinary notes refused by the rule for lost key snapshots; `bigger` makes a word smaller; icon-top as the default of a row gives refusals and small labels in the next layout | fixed in KL6.fix1 |
+| 2 | A default icon row can't be followed by one of its items with points or in another look; feedback that moves an approved key snapshot is refused; a lost sentence hides behind a near twin | fixed in KL6.fix2; rows that stay unlisted beside a large item are open, see there |
 | 1, nits | `hero` words far larger than the title, cards through each other after a silent picture, a replay test that misses sizes, looks and dim elements | fixed in KL6.fix1; two others on the KL6 list in [P4-tier1.md](./P4-tier1.md) |

@@ -370,7 +370,7 @@ What it changes of the steps above:
 
 Open, for KL6:
 - A step without an icon that joins steps with the icon on top is a white card beside them
-- `look: icon-label` on a later picture of such a sequence is refused once per element, under the label of the later picture
+- Done (KL6.fix2): `look: icon-label` on a later picture of such a sequence is refused once per element, under the label of the later picture
 - The chip of a status under a label with `look: text`
 - Labels on one line in one picture and on two in another
 - Boxes, then a new item without a look: a white card beside them
@@ -382,6 +382,9 @@ Open, for KL6:
 - Captions that repeat the label (kl5-08)
 - A `compare` with few items leaves the lower part empty (kl5-09)
 - Swapping the two sides of a `compare` when both hold the same labels (kl5-07)
+- A default icon row of 4 to 6 (rarely a tree) that stays unlisted (`others: keep` or `dim`) beside one of its items in `center`, as `main` or as the title: too little room, accepted before KL6 (143 of 15,721 generated pairs). `look: icon-label` in the row helps; the message does not say so
+- Rare refusals since KL6: such a row with captions or statuses, then a cycle of 5 or 6 or `bigger` in a ring or cycle (9 of 15,721); 5 status cards, then `sides`; `hero` with a title and `bigger`, then one more item beside the kept ones; a cycle of 7 with `bigger`
+- Words jump 90 to 120 px in one frame where a label changes between one and two lines during a move
 - A `compare` with `size: small` and icons on some cards only: the rows drift
 - Zoom into a stop, then `ring`, then a highlight: the ring grows 10%
 - A timeline swap whose new name is forgotten in a later picture
