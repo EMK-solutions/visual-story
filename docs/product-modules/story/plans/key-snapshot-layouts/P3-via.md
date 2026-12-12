@@ -266,7 +266,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - `unchangedKeySnapshots` compares how high the title is drawn (2% counts as the same) instead of guessing it from the fields: an approval is lost only when the title really changes. `titleFrom` and its fact from KL3.fix4 are gone.
 - A card or a box that shows as its label is as large as the texts beside it (`asText`, `asList`).
 
-### [ ] KL3.7 Test round, docs, report
+### [x] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.
 - Run on `openai` / `gpt-6-luna`, story app from this worktree on port 3011, as in KL2.11. Stop only the server that was started.
@@ -329,3 +329,18 @@ Each is decided; the lead may overrule it before KL3.1 starts.
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+- **Round 1** (04c5166..3cde9d1): 5 blocking (B1 to B5), fixed in 22f8273. From the live round: `bigger` (fa326f8), larger first rows, silent plain `back`, pinned corners (465921f).
+- **Round 2** (cd739f7..465921f): 6 blocking (F1 to F6) and a rest of B2, fixed in a6e6aff; pauses and sizes in c870260.
+- **Round 3** (fabbb5b..c870260): 5 blocking (H1 to H5). User: one short third round, then a check of only those. Fixed in 3df05c6, limited check clean.
+
+Open, for KL6:
+- `bigger` on the only item below a title: the next title can still change by up to 1.37x; the approval is reported as lost
+- `bigger` can end up smaller than a filled box beside it
+- Two silent stretches over 3 s: a plain `back` before an in-place picture (3.3 s), two in a row (3.7 s)
+- Cards in a row of 4 to 5 stay small (icon beside the label); cards in uneven `widths` get uneven labels
+- `columns`, `look: text`, `size: hero` with a former card can be refused ("overlap by 6%")
+- Key snapshots with the same name lose an approval on every revision
+- A plain `via: zoom into X` follows the size of the picture it zooms from, with the approval kept
+- Guide: a sub-item listed after a zoom in another look needs its own say line
+- Motion only: a pinned logo or sub-item crosses the zoomed element; short empty view on some moves

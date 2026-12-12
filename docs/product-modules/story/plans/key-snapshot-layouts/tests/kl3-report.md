@@ -57,7 +57,7 @@ Against the end of KL2: 3 better, 8 the same, 1 worse (c03: the model gave the s
 
 | Point | Seen in | Goes to |
 |---|---|---|
-| Long pause around a silent `back`; `bigger` on the only item costs a retry; icon at the side not big enough; rows of card labels still small | kl3-08, c01, kl3-02 to 04 | KL3.fix4 |
+| Long pause around a silent `back`; `bigger` on the only item costs a retry; icon at the side not big enough; rows of card labels still small | kl3-08, c01, kl3-02 to 04 | KL3.fix5 (pause and retry fixed; the side icon fills its 20% column; small rows open, KL6) |
 | The same sentence on every say line | kl3-03 | KL4 (checker) |
 | A recap that keeps the names with a word under each | kl3-08 | KL4 caption |
 | Something only spoken that should be shown ("Excel and PDF") | kl3-10 | KL6 guide tuning |

@@ -176,7 +176,7 @@ Steps (the phase file has the detail; KL1's demo notes and baseline findings 1鈥
 
 ### KL3: Transitions as atoms (`via`)
 
-- Status: in progress
+- Status: in review
 - Phase file: `P3-via.md`
 - Delivery: branch `feat/story-ks-layouts-p3`, PR "feat(story): via zoom, move on and back to overview (KL3)"
 - Detail: needed 路 Review: opus 路 Implementer: sonnet
@@ -284,3 +284,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 路 Lead decision after the user's question about speed: KL4 and KL5 are planned together now; a short foundation step first, then 2 to 3 implementers at once, each in its own worktree with its own files; one owner for guide, catalogue and vocabulary; branches join one at a time with `pnpm check`. KL3 took about 80 min to build and more than 100 min to test, review and fix, so only the first part gets faster
 - 2026-12-12 路 KL3 final re-review: 5 blocking cases left after two fix rounds (H1 to H5). User decision: one short third round (KL3.fix6), then a check of only those cases and the automated tests, then merge; newly found rare cases go on a list for KL6
 - 2026-12-12 路 KL4 and KL5 planned with parallel tracks ([P4-tier1.md](./P4-tier1.md), [P5-tier2.md](./P5-tier2.md)); the planner's deviations accepted by the lead (auto-accept). Estimate about 435 min one after another, 345 min with tracks
+- 2026-12-12 路 KL3 fix round 3 (3df05c6), limited check of H1 to H5 clean; pull request next. Rare open cases are listed in P3-via.md for KL6; a status that changes during a story goes to the roadmap (KL7)
