@@ -96,7 +96,7 @@ This goes on the roadmap (KS7).
 |---|---|---|---|
 | **KS0** | Commit the M3 work (outline drafting, baseline/fallback, test runs, per-snapshot review) and open its PR; add this plan and link it from the roadmap | `pnpm check` green, PR open | `Done` (#12) |
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
-| **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
+| **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots as thumbnails underneath | `Done` |
 | **KS3** | **Storyboard spec and pattern catalogue** (patterns replaced by [spec v2](./plans/key-snapshot-layouts/P2-spec-v2.md), KL2) | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `Done` (4a–4e built; examples 1–4 approved; 4e's typed question waits for review) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `InProgress` (built; waits for a trial) |
@@ -167,20 +167,25 @@ All of these use mocked SDK clients; no real API calls in tests.
 The helpers are `commitStill(kind)` (`verbs/builder.ts`), `explain.ts` and `grow.ts`. A verb option keeps today's every-step-key behaviour.
 
 **Storyboard:**
-- Each key snapshot card has a collapsible **"Interim snapshots (N)"** section below it.
-- That section is indented with a left rule and labels such as `1.2a` and `1.2b` with each line.
-- Interim snapshots render at the same size as the key snapshot for now; slightly smaller is acceptable later. No thumbnail strip.
-- Collapsed by default. A global toggle expands all.
+> **Changed 2026-12-12.** The interim snapshots were a collapsible section of full-size stills under each key snapshot. A thumbnail strip replaced it, which the first version of this plan had ruled out: the steps are now visible without making the page longer.
+
+- One large frame per key snapshot. It shows the key snapshot by default.
+- Below it, a row of thumbnails in playback order (`1.2a`, `1.2b`, then `1.2` tagged *Key*) that scrolls left and right. No row when there are no interim snapshots.
+- Choosing a thumbnail (click, or the arrow keys, Home and End) shows that frame large, with its line above.
+- The print view wraps the row, so paper shows every step.
 
 **Review:**
 - Review stays per key snapshot.
 - Key-snapshot numbering counts key beats only; reviews saved under the old numbering show as "changed".
-- Interim snapshots can take a note too (optional), which is useful once the key snapshots are agreed.
+- Interim snapshots can take a comment too (optional), which is useful once the key snapshots are agreed. It does not block the key snapshot's approval.
+- One comment box, always about the frame shown large. Unsaved text is kept per frame. A thumbnail shows a solid dot for a saved comment and a hollow one for an unsaved comment.
+- Every comment on a key snapshot and its steps is listed below the box; choosing one shows its frame.
+- Later, in the product UI: a comment pinned to an element or a point of the frame, and threads with replies and *resolved*.
 
 **Built (KS2):**
 - `explain` (one child per beat), `grow` and list rows take `keys: 'last' | 'each'`. Omitted means `last`: the steps before the end state are interim snapshots. `each` keeps every step a key snapshot.
 - `keySnapshotGroups(scene)` (`outline.ts`) groups each key beat with the interim beats leading to it; trailing interim beats join the scene's last key beat.
-- Storyboard: `InterimSnapshots.tsx` under each key snapshot (`1.2a`, `1.2b`), collapsed by default, with "Expand all interim snapshots (N)". A note on an interim snapshot is stored as `{section, frame, step}` (key `Section#2.1`) with verdict `changes`, so it joins `changeRequests`.
+- Storyboard: `StoryboardFrame.tsx` holds the chosen frame and the unsaved comments, `FrameStrip.tsx` the thumbnails, `FrameComment.tsx` the comment box and list, `frame-strip.ts` their order (pure, unit tested). A note on an interim snapshot is stored as `{section, frame, step}` (key `Section#2.1`) with verdict `changes`, so it joins `changeRequests`.
 - The section hash gained a numbering prefix, so reviews saved before KS2 show as "changed since review" instead of pointing at another snapshot.
 
 **Tests:**
