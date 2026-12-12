@@ -34,7 +34,7 @@ describe('words of the place step that are not built yet', () => {
 });
 
 describe('card parts that are not built yet', () => {
-  it.each([['number', 3], ['flagWidth', 200]])('refuses %s of an inline card', (name, value) => {
+  it.each([['number', 3]])('refuses %s of an inline card', (name, value) => {
     const content = { title: 'Maria', [name]: value };
     expect(inlineCardContent.safeParse({ kind: 'card', ...content }).success).toBe(true);
     expect(() => expandCards([{ id: 'one', content: { kind: 'card', ...content } }])).toThrow(`"one": "${name}" of a card arrives in KL4`);

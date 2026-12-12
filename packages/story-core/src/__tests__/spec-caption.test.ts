@@ -168,7 +168,7 @@ describe('a caption an item gets later', () => {
 describe('the marks of a later step', () => {
   it('go the way of the caption: a status has a line, a number comes quietly', () => {
     const [scene] = castSpec(specOf('layout: column\nitems: Pay, Ship\nreveal: together\nsay: x', 'layout: column\nnumbers: yes\nitems: Pay (done), Ship\nsay: x', 'layout: column\nitems: Pay (todo)\nsay: x')).pictures;
-    expect(scene![1]).toMatchObject({ units: ['pay-flag'], marks: { told: { pay: [{ id: 'pay-flag', text: 'done' }] }, quiet: { pay: ['pay-number'], ship: ['ship-number'] }, waiting: [] } });
+    expect(scene![1]).toMatchObject({ units: ['pay-flag'], marks: { told: { pay: [{ id: 'pay-flag', text: 'Done' }] }, quiet: { pay: ['pay-number'], ship: ['ship-number'] }, waiting: [] } });
     expect(scene![0]!.marks.waiting).toEqual(['pay-flag', 'pay-number', 'ship-number']);
     expect(castSpec(specOf('items: Pay (done)\nsay: x', 'items: Pay (todo)\nsay: x')).issues).toEqual(['1.2: "Pay" had the status "done" in 1.1, not "todo"; a status holds for the whole story']);
   });

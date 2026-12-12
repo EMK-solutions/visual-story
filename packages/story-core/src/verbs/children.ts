@@ -4,6 +4,7 @@ import { childrenOf, parentOrder, toRelative } from '../nesting';
 import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, IconShape, TextAlign, TextStyle } from '../types';
 import type { Size } from './arrange';
 import { bareListLayout } from './bare-list';
+import { CHIP_HEIGHT, CHIP_MARGIN, CHIP_ROOM, flagRoomFor } from './card-marks';
 import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, captionUnderIcon, rowHeight, rowText } from './card-text';
 import { lineEms } from './letters';
 import { measureStat } from './stat-size';
@@ -25,6 +26,8 @@ const LIST_GAP = 14;
 const ONE_ROW_WIDTH = 440;
 const ICON_TOP_WIDTH = 320;
 const FLAG_SIZE = { width: 140, height: 52 };
+/** Room under the words of an `icon-top` card, below its last part. */
+const ICON_TOP_MARGIN = 28;
 /** Natural sizes of styled text, as a card part or a list row. */
 const TEXT_STYLE_SIZES: Record<TextStyle, Size> = {
   title: { width: 560, height: LABEL_HEIGHT },
@@ -241,8 +244,11 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
   const bodyId = present(content?.bodyId);
   const flagId = present(content?.flagId);
   const captionId = present(content?.captionId);
+  /** A flag with a `flagWidth` is a status chip: it sizes by its box, and stands under the label of an `icon-top` card. */
+  const isChip = flagId !== undefined && content?.flagWidth !== undefined;
+  const flag = { width: content?.flagWidth ?? FLAG_SIZE.width, height: isChip ? CHIP_HEIGHT : FLAG_SIZE.height };
   /** A flag sits at the right end of a one-row card and widens it. */
-  const flagRoom = flagId ? FLAG_SIZE.width + 20 : 0;
+  const flagRoom = flagId ? flagRoomFor(flag.width) : 0;
   const chosen = variant ?? (bodyId ? 'icon-title-body' : iconId ? 'icon-left' : 'title-only');
   const boxes: Record<string, Box> = {};
   const put = (id: string | undefined, box: Box): void => {
@@ -262,7 +268,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       const height = content?.height ?? rowHeight(true, titleHeight, captionId !== undefined);
       put(iconId, { x: 20, y: (height - 100) / 2, width: 100, height: 100 });
       putText(height, titleX, whole - titleX - 24 - flagRoom);
-      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: height / 2 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
+      put(flagId, { x: whole - CHIP_MARGIN - flag.width, y: height / 2 - flag.height / 2, ...flag });
       return { size: { width: whole, height }, boxes };
     }
     case 'icon-top': {
@@ -271,12 +277,16 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       const added = titleHeight - LABEL_HEIGHT;
       const below = captionUnderIcon(captionId !== undefined, added);
       // A label that may take two lines but has one here: the card is as high as for one.
-      const spare = bodyId || content?.height === undefined ? 0 : Math.min(added, Math.max(0, below.height + below.added - content.height));
+      const wanted = content?.height === undefined ? undefined : content.height - (isChip ? CHIP_ROOM : 0);
+      const spare = bodyId || wanted === undefined ? 0 : Math.min(added, Math.max(0, below.height + below.added - wanted));
       put(titleId, { x: 24, y: 176 - spare / 2, width: whole - 48, height: titleHeight });
       put(captionId, { x: 24, y: below.y + added - spare, width: whole - 48, height: CAPTION_HEIGHT });
       put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
-      put(flagId, { x: whole + 16 - FLAG_SIZE.width, y: 20, ...FLAG_SIZE });
-      return { size: { width: whole, height: Math.max(bodyId ? 392 + added : below.height + (spare > 0 ? added - spare : below.added), content?.height ?? 0) }, boxes };
+      const own = (bodyId ? 392 + added : below.height + (spare > 0 ? added - spare : below.added)) + (isChip ? CHIP_ROOM : 0);
+      const height = Math.max(own, content?.height ?? 0);
+      // A chip stands in the middle under the words; a tag in the old way overhangs the top right corner.
+      put(flagId, isChip ? { x: (whole - flag.width) / 2, y: height - ICON_TOP_MARGIN - flag.height, ...flag } : { x: whole + 16 - flag.width, y: 20, ...FLAG_SIZE });
+      return { size: { width: whole, height }, boxes };
     }
     case 'icon-title-body':
       put(iconId, { x: 40, y: 40, width: 110, height: 110 });
@@ -288,7 +298,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom, width ?? 0);
       const height = content?.height ?? rowHeight(false, titleHeight, captionId !== undefined);
       putText(height, 32, whole - 56 - flagRoom);
-      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: height / 2 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
+      put(flagId, { x: whole - CHIP_MARGIN - flag.width, y: height / 2 - flag.height / 2, ...flag });
       return { size: { width: whole, height }, boxes };
     }
     case 'stop':
@@ -307,23 +317,29 @@ function textCardLayout(card: Element, children: readonly Element[]): CompositeL
   const content = card.content.kind === 'card' ? card.content : undefined;
   const title = children.find(({ id }) => id === content?.titleId);
   const caption = children.find(({ id }) => id === content?.captionId);
+  const flag = children.find(({ id }) => id === content?.flagId);
   if (title?.content.kind !== 'text') throw new Error(`"${card.id}": a card of the variant "text" needs a title`);
   const { text, style, lines } = title.content;
-  if (!caption && content?.height === undefined) {
+  if (!caption && !flag && content?.height === undefined) {
     const size = textSize(text, style === 'title' ? LABEL_HEIGHT : kindSpec('text').baseSize.height, lines);
     return { size, boxes: { [title.id]: { x: 0, y: 0, ...size } } };
   }
   const label = textSize(text, LABEL_HEIGHT, lines);
   const below = caption?.content.kind === 'text' ? textSize(caption.content.text, CAPTION_HEIGHT).width : 0;
-  const width = Math.max(content?.width ?? 0, label.width, below);
+  // Its `width` is the whole of it, with the room of a chip at the right end.
+  const flagWidth = flag ? (content?.flagWidth ?? FLAG_SIZE.width) : 0;
+  const room = flag ? flagRoomFor(flagWidth) : 0;
+  const width = Math.max((content?.width ?? 0) - room, label.width, below);
   const height = content?.height ?? (lines === 2 ? CAPTIONED_TEXT.two : CAPTIONED_TEXT.one);
   const at = rowText(height, label.height, true);
   const isCentred = content?.align === 'center';
   // The words of an unstyled label stand in the middle of its box, so on the left they start after its padding.
   const indent = style === 'title' ? 0 : (STATEMENT_PADDING / 2) * LABEL_HEIGHT;
+  const whole = (isCentred ? width : width + indent) + room;
   const boxes: Record<string, Box> = { [title.id]: { x: isCentred ? (width - label.width) / 2 : 0, width: label.width, ...at.title } };
   if (caption) boxes[caption.id] = { x: isCentred ? (width - below) / 2 : indent, width: below, ...at.caption };
-  return { size: { width: isCentred ? width : width + indent, height }, boxes };
+  if (flag) boxes[flag.id] = { x: whole - flagWidth, y: (height - CHIP_HEIGHT) / 2, width: flagWidth, height: CHIP_HEIGHT };
+  return { size: { width: whole, height }, boxes };
 }
 
 /**

@@ -268,7 +268,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm --filter @visual-flow/story-core test`.
 - Parallel: yes, with tracks B, C and D; inside the track in order
 
-### [ ] KL4.6 Status — track A, Sonnet
+### [x] KL4.6 Status — track A, Sonnet
 
 - The card's `flagId` is a `chip` with `sizedBy: 'box'`: 52 high, type half the box height, `flagWidth` = text + icon + 20 each side. Icon and tone come from `STATUS_LOOK` in `cards.ts`, the words from a table in `features/status.ts`: Done, In progress, To do, Blocked. The status changes neither the icon nor the tone of the item itself. With the item tone `warning` or `negative` the chip has `lucide:flag` in that tone.
 - Place: the right end of a one-row card; centred under label and caption of an `icon-top` card, 64 px more height. `text` becomes a card as with a caption. `icon` looks don't show it. In a box: the message of the caption, with `status`.

@@ -53,7 +53,7 @@ export interface InlineCardContent {
   caption?: string;
   /** The number on its badge: the part `<id>-number`. Arrives in KL4. */
   number?: number;
-  /** Width of the flag, in design pixels; its chip then follows its box in size (`sizedBy`). Omitted: 140. Arrives in KL4. */
+  /** Width of the flag, in design pixels; its chip then follows its box in size (`sizedBy`), and stands under the label of an `icon-top` card. Omitted: 140. */
   flagWidth?: number;
 }
 
@@ -168,7 +168,7 @@ function cardAlias(element: Element): InlineCardElement | null {
 /** A card element and its part elements. The icon takes the card's tone. */
 export function cardElements(card: InlineCardElement): Element[] {
   const { content } = card;
-  const later = (['number', 'flagWidth'] as const).find((name) => content[name] !== undefined);
+  const later = (['number'] as const).find((name) => content[name] !== undefined);
   if (later) throw new Error(`"${card.id}": "${later}" of a card arrives in KL4`);
   if (content.caption !== undefined && content.body !== undefined) throw new Error(`"${card.id}": a card has a "caption" or a "body", not both`);
   const look = content.status ? STATUS_LOOK[content.status] : undefined;
@@ -189,6 +189,7 @@ export function cardElements(card: InlineCardElement): Element[] {
       titleId,
       ...(bodyId ? { bodyId } : {}),
       ...(flagId ? { flagId } : {}),
+      ...(flagId && content.flagWidth !== undefined ? { flagWidth: content.flagWidth } : {}),
       ...(captionId ? { captionId } : {}),
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
@@ -213,7 +214,7 @@ export function cardElements(card: InlineCardElement): Element[] {
     parts.push({
       id: flagId,
       parentId: card.id,
-      content: { kind: 'chip', text: flagContent.text, ...(flagContent.icon ? { icon: flagContent.icon } : {}) },
+      content: { kind: 'chip', text: flagContent.text, ...(flagContent.icon ? { icon: flagContent.icon } : {}), ...(content.flagWidth !== undefined ? { sizedBy: 'box' as const } : {}) },
       tone: flagContent.tone ?? 'warning',
     });
   }

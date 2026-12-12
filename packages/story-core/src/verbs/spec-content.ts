@@ -1,12 +1,14 @@
 import type { SpecItem, SpecLayout, SpecLook } from '../storyboard-spec';
 import type { IconShape } from '../types';
 import type { ScriptElement } from './cards';
+import { chipWidth, flagRoomFor } from './card-marks';
 import { CAPTION_FONT } from './card-text';
 import { splitLines } from './children';
+import { STATUS_WORDS, statusChip } from './features/status';
 import { lineEms } from './letters';
 import type { PlaceForm } from './place-types';
 import type { Fitted } from './spec-fit';
-import { markIds } from './spec-marks';
+import { markIds, type MarkedItem } from './spec-marks';
 import { isSpecial, specialFor, specialOf, type SpecialShape } from './spec-special';
 
 /**
@@ -128,21 +130,34 @@ export function letterLimit(shape: CardShape, label: string): number | undefined
 const titleWidth = (text: string): number => Math.ceil(lineEms(text) * TITLE_FONT * LETTER_SLACK);
 /** Its letters are thinner than those the estimate is for, which is room enough to spare. */
 const captionWidth = (text: string): number => Math.ceil(lineEms(text) * CAPTION_FONT);
+/** The width of the chip of a status: shared with the peers, or its own. */
+export const flagWidthOf = ({ status, flagWidth }: MarkedItem): number => (status === undefined ? 0 : (flagWidth ?? chipWidth(STATUS_WORDS[status])));
+
+/**
+ * What a card takes for the chip of its status, besides the room for its label: a one-row card
+ * has it at its right end. A card with the icon over its label has it under the words.
+ */
+export const partsRoom = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-left' && item.status !== undefined ? flagRoomFor(flagWidthOf(item)) : 0);
+
 /** What a card's parts take beside the title. */
-const besideOf = ({ variant }: CardShape, { icon }: SpecItem): number => (variant === 'icon-left' && !icon ? NO_ICON_BESIDE : CARD_WIDTHS[variant].beside);
+const besideOf = (shape: CardShape, item: MarkedItem): number => (shape.variant === 'icon-left' && !item.icon ? NO_ICON_BESIDE : CARD_WIDTHS[shape.variant].beside) + partsRoom(shape, item);
+
+/** An `icon-top` card is at least as wide as its chip with the margin of its label. */
+const chipNeed = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-top' && item.status !== undefined ? flagWidthOf(item) + CARD_WIDTHS['icon-top'].beside : 0);
 
 /** The natural width a card needs for its title on one line, or shared out over two. */
-export const labelNeed = (shape: CardShape, item: SpecItem, lines: 1 | 2): number => Math.max(...(lines === 1 ? [item.label] : splitLines(item.label, titleWidth)).map(titleWidth)) + besideOf(shape, item);
+export const labelNeed = (shape: CardShape, item: MarkedItem, lines: 1 | 2): number => Math.max(...(lines === 1 ? [item.label] : splitLines(item.label, titleWidth)).map(titleWidth)) + besideOf(shape, item);
 
-const captionNeed = (shape: CardShape, item: SpecItem): number => (item.caption === undefined ? 0 : captionWidth(item.caption) + besideOf(shape, item));
+const captionNeed = (shape: CardShape, item: MarkedItem): number => (item.caption === undefined ? 0 : captionWidth(item.caption) + besideOf(shape, item));
 
 /** The same for all its words: a caption has one line. */
-export const cardNeed = (shape: CardShape, item: SpecItem, lines: 1 | 2): number => Math.max(labelNeed(shape, item, lines), captionNeed(shape, item));
+export const cardNeed = (shape: CardShape, item: MarkedItem, lines: 1 | 2): number => Math.max(labelNeed(shape, item, lines), captionNeed(shape, item), chipNeed(shape, item));
 
 /** The natural width of a card that has no cell to fill: its whole title on one line, within the limits, and its whole caption. */
-export function cardWidth(shape: CardShape, item: SpecItem): number {
+export function cardWidth(shape: CardShape, item: MarkedItem): number {
   const { min, max } = CARD_WIDTHS[shape.variant];
-  const need = Math.max(Math.min(max, labelNeed(shape, item, 1)), captionNeed(shape, item));
+  // The chip of a status is no reason for a label to be set tighter.
+  const need = Math.max(Math.min(max + partsRoom(shape, item), labelNeed(shape, item, 1)), captionNeed(shape, item), chipNeed(shape, item));
   // Nothing is drawn behind such a card, so spare room would push it off centre.
   return isLoose(shape) ? need : Math.max(min, need);
 }
@@ -198,11 +213,13 @@ function textCard({ id, item, parentId, fit, changesShape }: DrawnElement, isTit
   const titleId = `${id}-title`;
   const tone = item.tone ? { tone: item.tone } : {};
   const captions = item.caption === undefined ? [] : markIds(id, { caption: item.caption }).map((captionId): ScriptElement => ({ id: captionId, parentId: id, content: { kind: 'text', text: item.caption ?? '', style: 'caption' } }));
+  const flag = item.status === undefined ? undefined : statusPart(id, item);
   return [
     {
       id,
       content: {
-        kind: 'card', variant: 'text', titleId, ...(captions[0] ? { captionId: captions[0].id } : {}), surface: 'none', align: fit.isCentred ? 'center' : 'left',
+        kind: 'card', variant: 'text', titleId, ...(captions[0] ? { captionId: captions[0].id } : {}), ...(flag ? { flagId: flag.id, flagWidth: flagWidthOf({ ...item, ...fit }) } : {}), surface: 'none', align: fit.isCentred ? 'center' : 'left',
+        ...(fit.width !== undefined ? { width: fit.width } : {}),
         ...(fit.height !== undefined ? { height: fit.height } : {}),
       },
       ...(changesShape ? { fit: 'reflow' as const } : {}),
@@ -211,12 +228,23 @@ function textCard({ id, item, parentId, fit, changesShape }: DrawnElement, isTit
     },
     { id: titleId, parentId: id, content: { kind: 'text', text: item.label, ...(isTitle ? { style: 'title' as const } : {}), ...linesOf(fit) }, ...tone },
     ...captions,
+    ...(flag ? [flag] : []),
   ];
+}
+
+/** The chip of a status, as a part of the card `id`. It is sized by its box. */
+function statusPart(id: string, { status, tone }: SpecItem): ScriptElement | undefined {
+  if (status === undefined) return undefined;
+  const { text, icon, tone: chipTone } = statusChip(status, tone);
+  const [flagId] = markIds(id, { status });
+  return { id: flagId as string, parentId: id, content: { kind: 'chip', text, icon, sizedBy: 'box' }, tone: chipTone };
 }
 
 const linesOf = ({ lines }: Fitted): { lines?: 2 } => (lines ? { lines } : {});
 
-function cardContent(shape: CardShape, { label, icon, caption }: SpecItem, { width, height, lines, isCentred }: Fitted) {
+function cardContent(shape: CardShape, item: SpecItem, fit: Fitted) {
+  const { label, icon, caption, status } = item;
+  const { width, height, lines, isCentred } = fit;
   const isTop = shape.variant === 'icon-top';
   const natural = CARD_WIDTHS[shape.variant].min;
   return {
@@ -224,6 +252,7 @@ function cardContent(shape: CardShape, { label, icon, caption }: SpecItem, { wid
     ...(icon || isTop ? { icon: icon ?? FALLBACK_ICON } : {}),
     title: label,
     ...(caption !== undefined ? { caption } : {}),
+    ...(status !== undefined ? { flag: statusChip(status, item.tone), flagWidth: flagWidthOf({ ...item, ...fit }) } : {}),
     ...(isTop ? { variant: 'icon-top' as const } : {}),
     ...(shape.surface === 'none' ? { surface: 'none' as const } : {}),
     ...(shape.iconShape === 'circle' ? {} : { iconShape: shape.iconShape }),

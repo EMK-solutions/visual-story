@@ -1,6 +1,8 @@
 import type { SpecItem } from '../storyboard-spec';
 import type { ScriptElement } from './cards';
 import type { PlaceForm, PlaceShape } from './place-types';
+import { chipWidth } from './card-marks';
+import { STATUS_WORDS } from './features/status';
 import { cardWidth, contentFor, isLoose, letterLimit, scriptElements, type CastLook, type ElementShape } from './spec-content';
 import type { Stay } from './spec-cast';
 import { hasMarks, markIds } from './spec-marks';
@@ -147,11 +149,14 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
     return index < 0 ? undefined : index;
   };
   const spotsOf = (role: Role): Spot[] => role.uses.flatMap((use) => (use.spot ? [use.spot] : []));
-  const fitRoles = roles.map((role): FitRole => {
+  const unshared = roles.map((role): FitRole => {
       const parent = ownerOf(role);
       return { item: role.item, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, ...(parent !== undefined ? { shownIn: role.stays.flatMap((stay) => stays[stay]?.spans ?? []) } : {}) };
   });
-  const widths = cardWidths(roles, stays, peerGroups(fitRoles));
+  const groups = peerGroups(unshared);
+  const flags = flagWidths(unshared, groups);
+  const fitRoles = unshared.map((role, index): FitRole => (flags[index] === undefined ? role : { ...role, item: { ...role.item, flagWidth: flags[index] } }));
+  const widths = cardWidths(roles, stays, groups);
   const widened = (fit: Fitted, index: number): Fitted => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit);
   const all = [fitBoxPictures(fitRoles, comesFrom), fitCardPictures(fitRoles), fitTextPictures(fitRoles), fitSpecialPictures(fitRoles)];
   const boxes = [...new Set(all.flatMap((fits) => [...fits.keys()]))]
@@ -160,9 +165,19 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
   const changes = boxes.flatMap(([, each]) => each);
   const fits = fitShapes(fitRoles).map((fit, index): Fitted => {
     const own = changes.filter(([role]) => role === index).map(([, each]) => each);
-    return own[0] ? { ...fit, ...own[0], ...(own.some(({ lines }) => lines) ? { lines: 2 } : {}) } : widened(fit, index);
+    const shared = flags[index] === undefined ? {} : { flagWidth: flags[index] };
+    return own[0] ? { ...fit, ...own[0], ...shared, ...(own.some(({ lines }) => lines) ? { lines: 2 } : {}) } : { ...widened(fit, index), ...shared };
   });
   return { fits, pictures: shapeChanges(boxes, comesFrom, (index) => roles[index]?.shape.kind === 'group') };
+}
+
+/** The width of the status chip of every card that has one: the widest of its peers, so the chips of a list start at one x. */
+function flagWidths(roles: readonly FitRole[], groups: readonly number[][]): Array<number | undefined> {
+  const own = (role: FitRole | undefined): number | undefined => (role?.item.status === undefined || role.parent !== undefined ? undefined : chipWidth(STATUS_WORDS[role.item.status]));
+  return roles.map((role, index) => {
+    const widths = (groups.find((group) => group.includes(index)) ?? [index]).flatMap((peer) => own(roles[peer]) ?? []);
+    return own(role) === undefined ? undefined : Math.max(...widths);
+  });
 }
 
 /** For every picture, the shapes that differ from those the element had in the picture it is compared with, or else from its first one. */

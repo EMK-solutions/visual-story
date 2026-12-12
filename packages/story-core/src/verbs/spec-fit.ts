@@ -3,14 +3,15 @@ import { bodyItems, bodyLists, layoutOf, type SpecItem, type SpecKeySnapshot, ty
 import type { GroupLayout } from '../types';
 import type { Size } from './arrange';
 import { HEADERS } from './features/headers';
-import { CAPTIONED_ROW, CAPTIONED_TEXT, CAPTIONED_TOP } from './card-text';
+import { CHIP_ROOM, flagRoomFor } from './card-marks';
+import { CAPTIONED_ROW, CAPTIONED_TEXT, CAPTIONED_TOP, CAPTION_HEIGHT, LABEL_HEIGHT } from './card-text';
 import { groupCell, groupWidthFor, textFont, textSize } from './children';
 import { cellSizes, isStrip, isWideTrack } from './place-layouts';
 import { regionAreas } from './place-regions';
 import type { PlaceBody } from './place-types';
 import { LARGEST_LABEL, LOOSE_LABEL, MIN_TEXT } from './place-size';
-import { cardNeed, cardWidth, isLoose, labelNeed, type CardShape, type ElementShape } from './spec-content';
-import { hasMarks, itemWith, type Marks } from './spec-marks';
+import { cardNeed, cardWidth, flagWidthOf, isLoose, labelNeed, partsRoom, type CardShape, type ElementShape } from './spec-content';
+import { hasMarks, itemWith, type MarkedItem, type Marks } from './spec-marks';
 import { isSpecial, specialOf } from './spec-special';
 import { stateBefore } from './spec-views';
 
@@ -44,11 +45,13 @@ export interface Fitted {
   variant?: CardShape['variant'];
   /** Its label stands in the middle of a tile. */
   isCentred?: boolean;
+  /** The width of its status chip, which it shares with its peers. */
+  flagWidth?: number;
 }
 
 /** An element as the fit sees it. `spots`: where it stands, or for a sub-item where its box does. */
 export interface FitRole {
-  item: SpecItem;
+  item: MarkedItem;
   shape: ElementShape;
   spots: readonly Spot[];
   /** Its box, as an index in the list of roles. */
@@ -86,6 +89,8 @@ const ROW_HEIGHT = { icon: 140, plain: 120 };
 /** A strip is as flat as its content allows, so its type fills about 30% of it. */
 const STRIP_HEIGHT = { icon: 116, plain: 108 };
 const TOP_HEIGHT = { one: 268, two: 300 };
+/** What an `icon-top` card without a caption takes: with a label of one line, and of two. */
+const PLAIN_TOP = { one: 268, two: 332 };
 /** Width of a ring's card, as a share of the body. */
 const RING_SHARE = 0.22;
 /** Cards in a column: wider than their cell asks, so the list does not look lost. */
@@ -217,9 +222,17 @@ export function fitTextPictures(roles: readonly FitRole[]): Map<number, Fits> {
     [...new Set(spots.map(({ spot }) => spot.picture))].map((picture) => {
       const here = spots.filter(({ spot }) => spot.picture === picture);
       const height = here.some(({ index }) => wrapped.has(index)) ? CAPTIONED_TEXT.two : CAPTIONED_TEXT.one;
-      return [picture, here.map(({ index, spot }): Fits[number] => [index, hasRoom(spot) ? { height } : {}])];
+      const width = textWidth(here.map(({ index, spot }) => ({ item: itemWith((roles[index] as FitRole).item, spot), ...(wrapped.has(index) ? { lines: 2 as const } : {}) })));
+      return [picture, here.map(({ index, spot }): Fits[number] => [index, hasRoom(spot) ? { height, ...(width !== undefined ? { width } : {}) } : {}])];
     }),
   );
+}
+
+/** The width the words of a picture share when one of them has a chip: the widest of them with the room of its chip. Undefined without a chip. */
+function textWidth(members: ReadonlyArray<{ item: MarkedItem; lines?: 2 }>): number | undefined {
+  if (!members.some(({ item }) => item.status !== undefined)) return undefined;
+  const widths = members.map(({ item, lines }) => Math.max(textSize(item.label, LABEL_HEIGHT, lines).width, item.caption === undefined ? 0 : textSize(item.caption, CAPTION_HEIGHT).width) + (item.status === undefined ? 0 : flagRoomFor(flagWidthOf(item))));
+  return Math.ceil(Math.max(...widths));
 }
 
 /** Whether a text has room for a caption where it stands: it has one, or a text beside it has. */
@@ -243,7 +256,7 @@ function wholeFits(roles: readonly FitRole[], peers: readonly number[]): Fits {
   if (shape.variant === 'icon-left') return cellFits(roles, peers);
   const isTitle = (index: number): boolean => roles[index]?.spots.some(({ region }) => region === 'title') === true;
   const beside: CardShape = { ...shape, variant: 'icon-left' };
-  return cellFits(roles, peers).map(([index, fit]) => [index, isTitle(index) ? { width: cardWidth(beside, (roles[index] as FitRole).item), variant: 'icon-left' } : { ...fit, variant: 'icon-top' }]);
+  return cellFits(roles, peers).map(([index, fit]) => [index, isTitle(index) ? { width: cardWidth(beside, (roles[index] as FitRole).item) - partsRoom(beside, (roles[index] as FitRole).item), variant: 'icon-left' } : { ...fit, variant: 'icon-top' }]);
 }
 
 function cellFits(roles: readonly FitRole[], peers: readonly number[]): Fits {
@@ -253,7 +266,7 @@ function cellFits(roles: readonly FitRole[], peers: readonly number[]): Fits {
   const isOwn = isLoose((roles[peers[0] as number] as FitRole).shape as CardShape);
   const widest = Math.max(...peers.map(widthOf));
   const height = captionedHeight(peers.map((index) => roles[index] as FitRole), () => false);
-  return peers.map((index) => [index, { width: isOwn ? widthOf(index) : widest, ...height }]);
+  return peers.map((index) => [index, { width: (isOwn ? widthOf(index) : widest) - partsRoom((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item), ...height }]);
 }
 
 /** Elements of one kind that ever stand together in cells of one size: they share a shape. A sub-item is fitted with its box. */
@@ -318,14 +331,18 @@ const standsAlone = (role: FitRole): boolean => role.spots.some((spot) => spot.r
 const rowHeight = (item: SpecItem): number => (item.icon ? ROW_HEIGHT.icon : ROW_HEIGHT.plain);
 const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));
 
+/** A caption is under the label of a card of every look; a chip too, but only under that of an `icon-top` card: a one-row card has it at its right end. */
 const hasCaption = ({ item }: FitRole): boolean => item.caption !== undefined;
+const hasChipUnder = ({ item, shape }: FitRole): boolean => item.status !== undefined && shape.kind === 'card' && shape.variant === 'icon-top';
 
-/** The height cards side by side share when one of them has a caption. `wraps`: whether a label takes two lines. */
+/** The height cards side by side share when one of them has a caption, or a chip under its label. `wraps`: whether a label takes two lines. */
 function captionedHeight(members: readonly FitRole[], wraps: (role: FitRole) => boolean): { height?: number } {
-  if (!members.some(hasCaption)) return {};
+  const hasChip = members.some(hasChipUnder);
+  if (!members.some(hasCaption) && !hasChip) return {};
   const { shape } = members[0] as FitRole;
-  const heights = shape.kind === 'card' && shape.variant === 'icon-top' ? CAPTIONED_TOP : CAPTIONED_ROW;
-  return { height: members.some(wraps) ? heights.two : heights.one };
+  const isTop = shape.kind === 'card' && shape.variant === 'icon-top';
+  const heights = isTop ? (members.some(hasCaption) ? CAPTIONED_TOP : PLAIN_TOP) : CAPTIONED_ROW;
+  return { height: (members.some(wraps) ? heights.two : heights.one) + (hasChip ? CHIP_ROOM : 0) };
 }
 
 function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
@@ -339,7 +356,7 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
   const fit = (width: number, height = captionedHeight(members, wraps(width)).height, isCentred = false): Fits =>
     peers.map((index, at) => {
       const { item } = members[at] as FitRole;
-      return [index, { width, ...(height !== undefined ? { height } : {}), ...(wraps(width)(members[at] as FitRole) ? { lines: 2 as const } : {}), ...(isCentred && !item.icon ? { isCentred } : {}) }];
+      return [index, { width: width - partsRoom(shape, item), ...(height !== undefined ? { height } : {}), ...(wraps(width)(members[at] as FitRole) ? { lines: 2 as const } : {}), ...(isCentred && !item.icon ? { isCentred } : {}) }];
     });
   if (rooms.length === 0 || !aim) {
     const isList = members.some((role) => role.spots.some((spot) => spot.region === 'body' && layoutOf(spot.snapshot) === 'column' && sizeOf(spot) !== 'small'));

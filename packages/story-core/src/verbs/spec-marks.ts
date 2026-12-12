@@ -1,5 +1,6 @@
 import type { SpecItem, SpecStatus } from '../storyboard-spec';
 import type { ScriptElement } from './cards';
+import { STATUS_WORDS } from './features/status';
 import { stateBefore } from './spec-views';
 
 /**
@@ -40,13 +41,19 @@ export const markId = (id: string, part: Mark['part']): string => `${id}-${part}
 /** Ids of the parts an element with these marks has. */
 export const markIds = (id: string, marks: Marks): string[] => MARKS.filter(({ key }) => marks[key] !== undefined).map(({ part }) => markId(id, part));
 
+/** What a say line names of a mark: a caption as it is written, a status by the word on its chip. */
+export const markText = (key: MarkKey, value: NonNullable<Marks[MarkKey]>): string => (key === 'status' ? STATUS_WORDS[value as SpecStatus] : String(value));
+
 /** The marks alone, without those that are not there. */
 export const marksOf = ({ caption, status, number }: Marks): Marks => ({ ...(caption !== undefined ? { caption } : {}), ...(status ? { status } : {}), ...(number !== undefined ? { number } : {}) });
 
 export const hasMarks = (marks: Marks | undefined): boolean => marks !== undefined && Object.keys(marksOf(marks)).length > 0;
 
+/** An item as the fit sees it: its caption and status as one picture shows them, and the width its status chip shares with its peers. */
+export type MarkedItem = SpecItem & { flagWidth?: number };
+
 /** The item as one picture shows it: a caption or a status it gets in a later one takes no room yet. */
-export const itemWith = ({ caption: _caption, status: _status, ...item }: SpecItem, { caption, status }: Marks): SpecItem => ({ ...item, ...marksOf({ caption, status }) });
+export const itemWith = ({ caption: _caption, status: _status, ...item }: MarkedItem, { caption, status }: Marks): MarkedItem => ({ ...item, ...marksOf({ caption, status }) });
 
 /** One element in one picture, as far as its marks go. */
 export interface MarkedMention {
@@ -92,7 +99,7 @@ export function pictureMarks(pictures: ReadonlyArray<readonly MarkedMention[]>, 
       for (const { id } of coming) shown.set(id, true);
       const isTold = ({ isQuiet }: Mark): boolean => !isQuiet && mention.wasWhole && !mention.isNew;
       const [spoken, silent] = [coming.filter(isTold), coming.filter((mark) => !isTold(mark))];
-      if (spoken.length > 0) told[mention.id] = spoken.map(({ id, key }) => ({ id, text: String(mention.marks[key]) }));
+      if (spoken.length > 0) told[mention.id] = spoken.map(({ id, key }) => ({ id, text: markText(key, mention.marks[key] as NonNullable<Marks[MarkKey]>) }));
       if (silent.length > 0) quiet[mention.id] = silent.map(({ id }) => id);
     }
     after.set(picture, shown);
