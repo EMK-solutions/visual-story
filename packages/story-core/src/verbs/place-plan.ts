@@ -11,7 +11,7 @@ import { isEngineLink, linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
-import { crossingParts, laterChildren, shiftedParts, swappingElements, withShapes } from './place-shapes';
+import { crossingParts, laterChildren, reshapedInPlace, shiftedParts, swappingElements, withShapes } from './place-shapes';
 import { LEADS } from './place-lead';
 import { LAYOUT_GEOMETRY } from './geometry';
 import type { PlacedBody } from './geometry/types';
@@ -118,12 +118,15 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const others = othersInView(draft, [...listed, ...children]);
   const rule = step.others ?? 'leave';
   const pinned = stayingIds(draft, others, step.stay ?? []);
-  const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
+  const kept = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
+  const compact = reshapedInPlace(draft, target, kept, step.picture.shapes);
+  const staying = { ...kept, ...compact };
+  const stayingForms = Object.fromEntries(Object.keys(compact).map((id): [string, FormChange] => [id, { from: 'whole', to: 'whole', shown: id }]));
   const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
   const boxes = withDimmed(placed.boxes, (step.picture.dimmed ?? []).map((id) => forms[id]?.shown ?? id), (id) => dimOpacity(requireElement(draft, id)));
   // A card grows with the part it gets, and its others make room.
   const isCardFilled = Object.keys(inside).some((id) => requireElement(draft, id).content.kind === 'card');
-  const shifted = step.picture.room === 'picture' || step.picture.shapes || isCardFilled ? shiftedParts(draft, target, forms) : [];
+  const shifted = step.picture.room === 'picture' || step.picture.shapes || isCardFilled ? shiftedParts(draft, target, { ...forms, ...stayingForms }) : [];
   const crossing = [...crossingParts(draft, target, shifted, placed.boxes), ...(step.pace === 'steady' ? swappingElements(draft, placed.boxes) : [])];
   const hidden = new Set([...crossing, ...descendants(draft, crossing)]);
   const isNew = (id: string): boolean => forms[id]?.from === null;
@@ -157,7 +160,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     behind,
     leaving: [...others.filter((id) => !staying[id]), ...parts.leaving.filter((id) => !staying[id])],
     staying,
-    ...keptChanges(target, forms, boxes, staying, parts.returning),
+    ...withMoved(keptChanges(target, forms, boxes, staying, parts.returning), Object.keys(compact)),
     fading: parts.fading,
     detaching: parts.detaching,
     returning: parts.returning,
@@ -251,6 +254,8 @@ function keptChanges(
     faded: [...shown, ...Object.keys(staying)].filter((id) => !growing[id] && world[id]?.opacity !== (boxes[id] ?? staying[id])?.opacity),
   };
 }
+
+const withMoved = <Changes extends Pick<PicturePlan, 'moved'>>(changes: Changes, ids: readonly string[]): Changes => ({ ...changes, moved: [...changes.moved, ...ids] });
 
 /** Refuses a picture with nothing in it, or a body its layout cannot read. */
 function assertPicture(picture: PlacePicture): void {

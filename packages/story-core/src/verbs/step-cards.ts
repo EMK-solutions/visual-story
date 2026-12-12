@@ -1,72 +1,69 @@
 import { layoutEntry } from '../layouts/catalogue';
-import { bodyLists, layoutOf, type StoryboardSpec } from '../storyboard-spec';
-import { placesOf } from './features/box-source';
-import { castSpec, type CastPicture } from './spec-cast';
+import { layoutOf } from '../storyboard-spec';
+import type { CardShape } from './spec-content';
+import { cardPeers, neededBy, shapedFits, standingIn, type FitRole, type Fits, type Spot } from './spec-fit';
 
 /**
  * Steps across, a row of four or more and a tree of five or more have the icon on top
- * when no look is written, and keep it in a later list, where such tall elements take
- * more room than cards. As cards from the start they may fit there, and are larger.
+ * when no look is written. That shape belongs to those layouts and not to the element:
+ * in a list, or where the labels are larger by it, the icon stands beside its label, as
+ * on the cards of that layout. It does so too where such a row stays on screen and
+ * something else needs the room. A later picture never changes an earlier one.
  */
 
-const NO_FIT = /^(\d+\.\d+)\b[^:]*: \d+ items do not fit in /;
+/** In this picture or an earlier one the spec says how it looks. */
+export const hasWrittenLook = ({ spots }: FitRole, picture: number): boolean =>
+  spots.some(({ region, snapshot, picture: at }) => at <= picture && (region === 'body' ? snapshot.look : region === 'main' ? snapshot.mainLook : undefined) !== undefined);
 
-export interface StepCards {
-  /** The issue that is gone with it. */
-  issue: string;
-  /** The key snapshots that get `look: icon-label`, as in `1.1 and 1.3`. */
-  places: string;
-  spec: StoryboardSpec;
+const ACROSS: ReadonlySet<string | undefined> = new Set(['row', 'sequence', 'tree']);
+/** The layouts that have the icon on top by default. */
+const isAcross = ({ snapshot }: Spot): boolean => ACROSS.has(layoutOf(snapshot)) && snapshot.direction !== 'down';
+const isList = ({ snapshot }: Spot): boolean => layoutEntry(snapshot)?.isList === true || snapshot.direction === 'down';
+const isOnTop = ({ shape }: FitRole): boolean => shape.kind === 'card' && shape.variant === 'icon-top';
+
+/** In cells the icon stands beside the label only where the type is this much larger by it. */
+const BESIDE_GAIN = 1.1;
+
+/** The shape of elements with the icon over their label by default, where they stand in a list or have room for a larger label beside the icon. Undefined: the icon stays on top. `standing`: the roles as one picture shows them. */
+export function besideFits(peers: readonly number[], standing: readonly FitRole[]): Fits | undefined {
+  const here = peers.filter((index) => (standing[index] as FitRole).spots.length > 0);
+  const members = here.map((index) => standing[index] as FitRole);
+  if (members.length === 0 || !members.every((role) => isOnTop(role) && role.spots.every((spot) => spot.region === 'body' && !isAcross(spot)))) return undefined;
+  const beside = cardPeers(members.map(asCard));
+  const top = cardPeers(members);
+  const isLarger = beside && top ? beside.scale >= top.scale * BESIDE_GAIN : members.every(({ spots }) => spots.every(isList));
+  return isLarger ? shapedBeside(here, members) : undefined;
 }
 
-/** The pictures that gave the items of this one the icon on top, with no look written. */
-function sourcesOf(picture: CastPicture, all: readonly CastPicture[]): CastPicture[] {
-  const ids = new Set(picture.items.map(({ id }) => id));
-  return all.slice(0, all.indexOf(picture)).filter(({ snapshot, written, items }) => {
-    const isDefault = !written && snapshot.look === undefined && layoutEntry(snapshot)?.itemLook?.(snapshot) === 'icon-top';
-    return isDefault && items.some(({ id, isNew, look }) => isNew && look === 'icon-top' && ids.has(id));
-  });
+/** The elements on screen that a picture keeps without listing them, when all of their row stays and everything it lists is new to it: the icons go beside the labels and the row leaves more room. By picture. */
+export function restingFits(roles: readonly FitRole[]): Map<number, Fits> {
+  const pictures = [...new Map(roles.flatMap(({ spots }) => spots.flatMap((spot) => (spot.region === 'body' ? [[spot.picture, spot] as const] : []))))].sort(([a], [b]) => a - b);
+  return new Map(pictures.flatMap(([picture, { snapshot }]): Array<[number, Fits]> => {
+    if ((snapshot.others !== 'keep' && snapshot.others !== 'dim') || snapshot.via !== undefined) return [];
+    const resting = roles.flatMap((role, index) => (isResting(role, picture) && isOnTop(role) && !hasWrittenLook(role, picture) ? [index] : []));
+    const last = (index: number): Spot | undefined => lastSpot(roles[index] as FitRole, picture);
+    const rows = [...new Set(resting.map((index) => last(index)?.picture ?? -1))];
+    return [[picture, rows.flatMap((row) => {
+      const peers = resting.filter((index) => last(index)?.picture === row);
+      const isWhole = roles.every((role, index) => peers.includes(index) || !role.spots.some((spot) => spot.picture === row && spot.region === 'body'));
+      const members = peers.map((index) => standingIn(roles[index] as FitRole, row));
+      return isWhole && members.every(({ spots }) => spots.every((spot) => spot.region === 'body' && isAcross(spot))) ? shapedBeside(peers, members) : [];
+    })]];
+  }));
 }
 
-/** The spec with `look: icon-label` in the key snapshots of `sources`. */
-function asCards(spec: StoryboardSpec, pictures: ReadonlyArray<readonly CastPicture[]>, sources: readonly CastPicture[]): StoryboardSpec {
-  return {
-    ...spec,
-    scenes: spec.scenes.map((scene, sceneIndex) => ({
-      ...scene,
-      snapshots: scene.snapshots.map((snapshot, index) => (sources.some((source) => source === pictures[sceneIndex]?.[index]) ? { ...snapshot, look: 'icon-label' as const } : snapshot)),
-    })),
-  };
-}
+const lastSpot = ({ spots }: FitRole, picture: number): Spot | undefined => spots.filter((spot) => spot.picture < picture).at(-1);
+const isResting = ({ parent, shownIn, spots }: FitRole, picture: number): boolean =>
+  parent === undefined && shownIn?.some(({ from, to }) => from <= picture && picture <= to) === true && !spots.some((spot) => spot.picture === picture);
 
-/** In one list of this many, elements with the icon on top are small. */
-const LONG_LIST = 4;
+const asCard = (role: FitRole): FitRole => ({ ...role, shape: { ...(role.shape as CardShape), variant: 'icon-left', surface: 'card' } });
 
-const isLongList = ({ snapshot, items }: CastPicture): boolean =>
-  snapshot.look === undefined && items.length >= LONG_LIST && bodyLists(snapshot).length === 1 && (layoutEntry(snapshot)?.isList === true || snapshot.direction === 'down');
-
-/** The spec with cards from the start where the elements of a row would be small icons over tiny labels in a later list. Steps and a tree keep their icons on top as long as the list has room. Unchanged when it does not compile with cards. */
-export function withListCards(spec: StoryboardSpec, compiles: (spec: StoryboardSpec) => boolean): StoryboardSpec {
-  const { pictures } = castSpec(spec);
-  const all = pictures.flat();
-  const sources = all.filter(isLongList).flatMap((picture) => sourcesOf(picture, all)).filter(({ snapshot }) => layoutOf(snapshot) === 'row');
-  if (sources.length === 0) return spec;
-  const changed = asCards(spec, pictures, sources);
-  return compiles(changed) ? changed : spec;
-}
-
-/** What to change for each list that has no room for its items. Only what was tried: `issuesOf` the changed spec are fewer, and none is new. */
-export function stepCards(spec: StoryboardSpec, issues: readonly string[], issuesOf: (spec: StoryboardSpec) => readonly string[]): StepCards[] {
-  const broken = issues.filter((issue) => NO_FIT.test(issue));
-  if (broken.length === 0) return [];
-  const { pictures } = castSpec(spec);
-  const all = pictures.flat();
-  return broken.flatMap((issue) => {
-    const picture = all.find(({ label }) => label === NO_FIT.exec(issue)?.[1]);
-    const sources = picture ? sourcesOf(picture, all) : [];
-    if (sources.length === 0) return [];
-    const changed = asCards(spec, pictures, sources);
-    const left = issuesOf(changed);
-    return !left.includes(issue) && left.every((each) => issues.includes(each)) ? [{ issue, places: placesOf(sources), spec: changed }] : [];
-  });
+/** The shape of cards with the icon beside the label. Nothing is drawn behind them, so they are no wider than their words. */
+function shapedBeside(indexes: readonly number[], members: readonly FitRole[]): Fits {
+  const cards = members.map(asCard);
+  const found = cardPeers(cards);
+  const shape = cards[0]?.shape as CardShape;
+  const need = neededBy(shape, found?.members ?? cards);
+  const width = Math.ceil(Math.max(need(2), Math.min(need(1), found ? found.cards.room.width / found.scale : Infinity)));
+  return shapedFits(indexes, found?.members ?? cards, shape, { width }).map(([index, fit]) => [index, { ...fit, variant: 'icon-left' }]);
 }

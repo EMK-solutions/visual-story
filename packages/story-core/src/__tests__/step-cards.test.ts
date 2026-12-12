@@ -3,52 +3,52 @@ import { toDraft } from '../spec-draft';
 import { compileStoryboardSpec } from '../verbs/from-spec';
 import { checkSpecDraft } from '../verbs/generate-spec';
 import { castSpec } from '../verbs/spec-cast';
-import { issuesOf, specOf } from './spec-helpers';
+import { textFont } from '../verbs/children';
+import { drawnWords, isDrawnSame } from '../verbs/drawn-words';
+import { issuesOf, keysOf, specOf, type Shown } from './spec-helpers';
 
-/** Steps across, then the same steps as a list (KL4.fix4). */
+/** Steps across, or a row of four, then the same elements in another layout (KL4.fix4, KL6.fix1). */
 
 const reply = (snapshots: string[], kind: 'draft' | 'revision' = 'draft') => checkSpecDraft(JSON.stringify(toDraft(specOf(...snapshots))), undefined, kind);
 const STEPS = [['Sign up', 'user'], ['Connect your bank', 'link'], ['Pick a plan', 'star'], ['Invite the team', 'users']] as const;
 const across = (more = ''): string => `layout: sequence\n${more}items: ${STEPS.map(([label, icon]) => `${label} (${icon})`).join(', ')}\nreveal: together\nsay: A.`;
 const again = (fields: string, mark = ' (done)'): string => `${fields}\nitems: ${STEPS.map(([label], index) => `${label}${index < 2 || mark !== ' (done)' ? mark : ''}`).join(', ')}\nreveal: together\nsay: B.`;
 const LISTS = [['column', 'layout: column'], ['sequence', 'layout: sequence\ndirection: down'], ['sidebar', 'layout: sidebar\nmain: Plan (map)']] as const;
-const ADVICE = /^1\.2 .* do not fit in .*, or use look icon-label in 1\.1$/;
+const typeOf = (label: string, ...snapshots: string[]): number => {
+  const { keys, contentOf, elements } = keysOf(...snapshots);
+  const id = elements.find(({ content }) => content.kind === 'text' && content.text === label)!.id;
+  const content = contentOf(id);
+  return textFont(keys.at(-1)!.shown[id]!.height, content.kind === 'text' ? content.lines : undefined);
+};
+/** In the last key snapshot, whether the icon of an element stands beside its label. */
+const isBeside = (id: string, ...snapshots: string[]): boolean => {
+  const { shown } = keysOf(...snapshots).keys.at(-1)!;
+  return shown[`${id}-title`]!.x > shown[`${id}-icon`]!.x + shown[`${id}-icon`]!.width * 0.9;
+};
 
-describe('steps shown again as a list that has no room for icons on top', () => {
-  it.each(LISTS)('name the look of the first picture (%s)', (_name, list) => {
-    expect(issuesOf(across(), again(list))).toEqual([expect.stringMatching(ADVICE)]);
-    expect(issuesOf(across(), again(list, ' — A short caption'))).toEqual([expect.stringMatching(ADVICE)]);
-    expect(issuesOf(across('look: icon-label\n'), again(list))).toEqual([]);
+describe('steps shown again as a list', () => {
+  it.each(LISTS)('have the icon beside the label, as large as on cards (%s)', (_name, list) => {
+    for (const mark of [' (done)', ' — A short caption', '']) {
+      expect(isBeside('pick-a-plan', across(), again(list, mark))).toBe(true);
+      expect(typeOf('Pick a plan', across(), again(list, mark))).toBeGreaterThanOrEqual(0.99 * typeOf('Pick a plan', across('look: icon-label\n'), again(list, mark)));
+    }
   });
 
-  it.each(LISTS)('are cards from the start in a draft (%s)', (_name, list) => {
-    const { ok, issues, spec, text } = reply([across(), again(list)]);
-    expect({ ok, issues }).toEqual({ ok: true, issues: [] });
-    expect(spec?.scenes[0]?.snapshots.map(({ look }) => look)).toEqual(['icon-label', undefined]);
-    expect(text).toContain('look: icon-label');
+  it.each(['draft', 'revision'] as const)('keep the look of the spec in a %s', (kind) => {
+    const { ok, spec } = reply([across(), again('layout: column')], kind);
+    expect({ ok, looks: spec?.scenes[0]?.snapshots.map(({ look }) => look) }).toEqual({ ok: true, looks: [undefined, undefined] });
   });
 
-  it('are refused in a revision, with the advice', () => {
-    expect(reply([across(), again('layout: column')], 'revision').issues).toEqual([expect.stringMatching(ADVICE)]);
+  it('keep the icon on top where that is written, there or before', () => {
+    expect(isBeside('pick-a-plan', across('look: icon-top\n'), again('layout: column', ''))).toBe(false);
+    expect(isBeside('pick-a-plan', across(), again('look: icon-top\nlayout: column', ''))).toBe(false);
+    expect(issuesOf(across('look: icon-top\n'), again('layout: column'))).toEqual([expect.stringMatching(/or fewer items$/)]);
   });
 
-  it('keep the icons on top where the list has room', () => {
-    expect(reply([across(), again('layout: column', '')]).spec?.scenes[0]?.snapshots[0]?.look).toBeUndefined();
-  });
-
-  it('get no advice about a look that is written', () => {
-    const snapshots = [across('look: icon-top\n'), again('layout: column')];
-    expect(issuesOf(...snapshots)).toEqual([expect.stringMatching(/or fewer items$/)]);
-    expect(reply(snapshots)).toMatchObject({ ok: false, issues: [expect.stringMatching(/or fewer items$/)] });
-  });
-
-  it('get no advice that does not help', () => {
-    const many = Array.from({ length: 5 }, (_, index) => `Step ${index + 1}`);
-    const first = `layout: sequence\nitems: ${many.map((label) => `${label} (tag)`).join(', ')}\nreveal: together\nsay: A.`;
-    const list = `layout: column\nitems: ${[...many, 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'].map((label) => `${label} (done)`).join(', ')}\nreveal: together\nsay: B.`;
-    const issues = issuesOf(first, list);
-    expect(issues).toEqual([expect.stringMatching(/^1\.2 \(column\): 12 items do not fit/)]);
-    expect(issues[0]).not.toContain('icon-label');
+  it('leave the picture before as it was', () => {
+    const stillOf = (...snapshots: string[]) => keysOf(...snapshots).keys[0]!.shown;
+    expect(stillOf(across(), again('layout: column', ''))).toEqual(stillOf(across()));
+    expect(isDrawnSame(drawnWords(specOf(across(), again('layout: column', '')))[0], drawnWords(specOf(across()))[0])).toBe(true);
   });
 });
 
@@ -80,11 +80,42 @@ describe('a row of four or five with an icon each and no look', () => {
     expect(looksOf(row(4), next(fields))).toEqual([['icon-top'], ['icon-top']]);
   });
 
-  it('is of cards from the start in a draft that lists all of them later', () => {
-    const list = next(`layout: column\nitems: ${names.join(', ')}`);
-    expect(reply([row(4), list]).spec?.scenes[0]?.snapshots.map(({ look }) => look)).toEqual(['icon-label', undefined]);
-    expect(reply([row(4), list], 'revision').spec?.scenes[0]?.snapshots.map(({ look }) => look)).toEqual([undefined, undefined]);
-    expect(reply([row(4), next(`layout: column\nitems: ${names.slice(0, 2).join(', ')}`)]).spec?.scenes[0]?.snapshots[0]?.look).toBeUndefined();
+  const icons = FIVE.slice(0, 4).map((each) => each.split(' (')[0]!.toLowerCase());
+  it.each([
+    ['columns', `layout: columns\ncolumns: ${names[0]}, ${names[1]} | ${names[2]}, ${names[3]}`],
+    ['compare', `layout: compare\nheaders: Old, New\ncolumns: ${names[0]}, ${names[1]} | ${names[2]}, ${names[3]}`],
+    ['sides', `layout: sides\nmain: IT (server)\ncolumns: ${names[0]}, ${names[1]} | ${names[2]}, ${names[3]}`],
+    ['a column', `layout: column\nitems: ${names.join(', ')}`],
+    ['a column with new ones', `layout: column\nitems: ${names[0]}, ${names[1]}, Desk (monitor), Chat (message-circle)`],
+  ])('has the icon beside the label in %s under a title, and labels hardly smaller than on cards', (_name, fields) => {
+    const title = 'title: What we run\n';
+    const now = [title + row(4), title + next(fields)];
+    expect(issuesOf(...now)).toEqual([]);
+    expect(typeOf('Email', ...now)).toBeGreaterThan(0.93 * typeOf('Email', title + row(4, 'look: icon-label\n'), title + next(fields)));
+  });
+
+  it.each([
+    ['a card', 'layout: center\nitems: Result (star)', 'Result'],
+    ['a word', 'layout: center\nlook: text\nitems: Done', 'Done'],
+    ['a row', 'layout: row\nitems: Fast (zap), Safe (shield)', 'Fast'],
+  ])('makes room for %s when it stays on screen, where it stands', (_name, fields, label) => {
+    for (const title of ['', 'title: What we run\n']) {
+      const now = [title + row(4), title + next(`${fields}\nothers: keep`)];
+      expect(issuesOf(...now)).toEqual([]);
+      expect(icons.every((id) => isBeside(id, ...now))).toBe(true);
+      const { keys: [was, then], contentOf } = keysOf(...now);
+      const middle = (shown: Shown, id: string): number => shown[id]!.x + shown[id]!.width / 2;
+      for (const id of icons) expect(middle(then!.shown, id)).toBeCloseTo(middle(was!.shown, id), 3);
+      const { shown } = then!;
+      const word = Object.keys(shown).find((id) => { const content = contentOf(id); return content.kind === 'text' && content.text === label; })!;
+      const cards = keysOf(title + row(4, 'look: icon-label\n'), title + next(`${fields}\nothers: keep`)).keys[1]!.shown;
+      expect(shown[word]!.height).toBeGreaterThan(0.95 * cards[word]!.height);
+    }
+  });
+
+  it('stays as it is beside what takes part of it, and when its look is written', () => {
+    expect(isBeside('email', row(4), next('layout: center\nitems: VPN\nothers: keep'))).toBe(false);
+    expect(isBeside('email', row(4, 'look: icon-top\n'), next('layout: center\nlook: text\nitems: Done\nothers: keep'))).toBe(false);
   });
 });
 

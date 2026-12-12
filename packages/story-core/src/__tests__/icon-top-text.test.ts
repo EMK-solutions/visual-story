@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Element } from '../types';
 import { compositeLayout } from '../verbs/children';
-import { firstLine, underIcon } from '../verbs/icon-top-text';
+import { drawnAlignOf, firstLine, underIcon } from '../verbs/icon-top-text';
 
 const FONT = 33.28;
 
@@ -53,6 +53,17 @@ describe('the words under the icon of a card', () => {
     expect(shares[0]).toBe(1);
     expect(shares.at(-1)).toBe(0);
     expect(Math.max(...shares.slice(1).map((share, index) => Math.abs(share - shares[index]!)))).toBeLessThan(0.06);
+  });
+
+  it('line up by where the icon stands, whatever the content of the card says', () => {
+    for (const elements of [card(), card({}, 'icon-left')]) {
+      for (const id of ['title', 'caption']) {
+        expect(drawnAlignOf(elements, part(elements, id), boxesOf(card()))).toBe('center');
+        expect(drawnAlignOf(elements, part(elements, id), boxesOf(card({}, 'icon-left')))).toBe('left');
+      }
+    }
+    const right = card().map((element): Element => (element.content.kind === 'card' ? { ...element, content: { ...element.content, align: 'right' } } : element));
+    expect(drawnAlignOf(right, part(right, 'title'), boxesOf(right))).toBe('right');
   });
 
   it('are left alone without an icon on screen, and in a card of another kind', () => {

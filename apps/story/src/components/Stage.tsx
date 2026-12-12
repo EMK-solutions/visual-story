@@ -14,7 +14,8 @@ import {
   resolveWorldStates,
   snapshotsAt,
   iconShapeOf,
-  textAlignOf,
+  drawnAlignOf,
+  shareUnderIcon,
   textFont,
   towardsDot,
   underIcon,
@@ -123,7 +124,10 @@ export function Stage({
           const side = towardsDot(project.story.elements, element);
           // The same for a label under an icon, and the caption under it.
           const under = underIcon(project.story.elements, element, boxes);
-          const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
+          const textAlign = textStyle ? drawnAlignOf(project.story.elements, element, boxes) : undefined;
+          // While its icon goes from over it to beside it, its words go from the middle to the left.
+          const middle = textStyle === 'title' || textStyle === 'caption' ? shareUnderIcon(project.story.elements, element, boxes) : undefined;
+          const slide = middle !== undefined && middle > 0 && middle < 1 ? middle : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
           const inRail = !rearrange || (box.width <= 280 && box.height <= 320);
@@ -193,7 +197,7 @@ export function Stage({
                   kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' || textStyle === 'body'
                     ? 'stretch'
                     : textStyle === 'title' || textStyle === 'caption'
-                      ? FLEX_ALIGN[textAlign ?? 'left']
+                      ? FLEX_ALIGN[slide !== undefined ? 'left' : (textAlign ?? 'left')]
                       : 'center',
                 justifyContent: kind === 'lane' || textStyle === 'body' || side === 'top' || under ? 'flex-start' : side === 'bottom' ? 'flex-end' : 'center',
                 ...(side ? { padding: `${STOP_TEXT_MARGIN}em 0` } : {}),
@@ -228,6 +232,7 @@ export function Stage({
                 {...(box.counted != null && !wholeText ? { counted: box.counted } : {})}
                 height={element.fit === 'reflow' ? box.height : rest.height}
                 {...(textAlign ? { align: textAlign } : {})}
+                {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}

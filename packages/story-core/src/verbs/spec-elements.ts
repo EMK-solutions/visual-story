@@ -9,6 +9,7 @@ import { stateBefore } from './spec-views';
 import { fitBoxPictures, fitCardPictures, fitSpecialPictures, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
 import { fitShapes, fitTextPictures } from './spec-fit-text';
 import { flagWidths, sharedFits } from './spec-peers';
+import { restingFits } from './step-cards';
 
 /**
  * The elements of a storyboard, from the stays on screen of its labels: stays that
@@ -163,7 +164,7 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
   const spotsOf = (role: Role): Spot[] => role.uses.flatMap((use) => (use.spot ? [use.spot] : []));
   const unshared = roles.map((role): FitRole => {
       const parent = ownerOf(role);
-      return { item: { ...role.item, ...numberOf(role) }, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, ...(parent !== undefined ? { shownIn: role.stays.flatMap((stay) => stays[stay]?.spans ?? []) } : {}) };
+      return { item: { ...role.item, ...numberOf(role) }, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, shownIn: role.stays.flatMap((stay) => stays[stay]?.spans ?? []) };
   });
   const groups = peerGroups(unshared);
   const flags = flagWidths(unshared, groups);
@@ -171,7 +172,7 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
   const fitRoles = unshared.map((role, index): FitRole => (flags[index] === undefined ? role : { ...role, item: { ...role.item, flagWidth: flags[index] } }));
   const widths = cardWidths(roles, stays, groups);
   const widened = (fit: Fitted, index: number): Fitted => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit);
-  const all = [fitBoxPictures(fitRoles, comesFrom), fitCardPictures(fitRoles), fitTextPictures(fitRoles), fitSpecialPictures(fitRoles)];
+  const all = [fitBoxPictures(fitRoles, comesFrom), fitCardPictures(fitRoles), fitTextPictures(fitRoles), fitSpecialPictures(fitRoles), restingFits(fitRoles)];
   const boxes = [...new Set(all.flatMap((fits) => [...fits.keys()]))]
     .sort((a, b) => a - b)
     .map((picture) => [picture, all.flatMap((fits) => fits.get(picture) ?? []).map(([index, fit]): [number, Fitted] => [index, widened(fit, index)])] as const);
@@ -181,23 +182,26 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
     const shared = flags[index] === undefined ? {} : { flagWidth: flags[index] };
     return own[0] ? { ...special[index], ...fit, ...own[0], ...shared, ...(own.some(({ lines }) => lines) ? { lines: 2 } : {}), ...(own.some(({ captionLines }) => captionLines) ? { captionLines: 2 } : {}) } : { ...special[index], ...widened(fit, index), ...shared };
   });
-  return { fits, pictures: shapeChanges(boxes, comesFrom, (index) => roles[index]?.shape.kind === 'group') };
+  return { fits, pictures: shapeChanges(boxes, comesFrom, (index) => roles[index]?.shape) };
 }
 
 /** For every picture, the shapes that differ from those the element had in the picture it is compared with, or else from its first one. */
-function shapeChanges(boxes: ReadonlyArray<readonly [picture: number, changes: ReadonlyArray<readonly [index: number, fit: Fitted]>]>, comesFrom: readonly number[], isGroup: (index: number) => boolean): Map<number, Map<number, PlaceShape>> {
+function shapeChanges(boxes: ReadonlyArray<readonly [picture: number, changes: ReadonlyArray<readonly [index: number, fit: Fitted]>]>, comesFrom: readonly number[], shapeOf: (index: number) => ElementShape | undefined): Map<number, Map<number, PlaceShape>> {
   const first = new Map<number, string>();
   const after = new Map<number, ReadonlyMap<number, string>>();
   return new Map(
     boxes.map(([picture, changes]) => {
       const last = new Map(stateBefore(after, comesFrom, picture));
       const changed = changes.flatMap(([index, { width, height, layout, variant, isCaptionOneLine, isFlagUnder }]): Array<[number, PlaceShape]> => {
-        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(variant ? { variant } : {}), ...(isCaptionOneLine ? { isCaptionOneLine } : {}), ...(isFlagUnder ? { isFlagUnder } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
+        const own = shapeOf(index);
+        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(variant ? { variant } : {}), ...(isCaptionOneLine ? { isCaptionOneLine } : {}), ...(isFlagUnder ? { isFlagUnder } : {}), ...(own?.kind === 'group' ? { layout: layout ?? 'column' } : {}) };
         const now = JSON.stringify(shape);
         const before = last.get(index) ?? first.get(index);
         last.set(index, now);
         if (!first.has(index)) first.set(index, now);
-        return before === undefined || before === now ? [] : [[index, shape]];
+        // Its content has the variant of its look, which the first picture may not use.
+        const isOwn = before === undefined ? own?.kind !== 'card' || variant === undefined || variant === own.variant : before === now;
+        return isOwn ? [] : [[index, shape]];
       });
       after.set(picture, last);
       return [picture, new Map(changed)];

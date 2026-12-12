@@ -375,8 +375,7 @@ Open, for KL6:
 - Labels on one line in one picture and on two in another
 - Boxes, then a new item without a look: a white card beside them
 - Done (KL6.1): kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
-- Steps that pass through two sequences before a list get no advice about the look
-- A draft with 12 lists that don't fit takes about 6 s to check (one list 30 ms): apply all changes of `stepCards` at once
+- Done (KL6.fix1): steps that pass through two sequences before a list get no advice about the look; a draft with 12 lists that don't fit takes about 6 s to check
 - An identical second tree for a closing remark (kl5-05)
 - Done (KL6.3, a guide line): a person at the top of a tree without a spoken line (kl5-04)
 - An element that comes from `center` as text beside cards (kl5-18): a draft hint since KL5.fix2, the look rules stay
@@ -392,6 +391,8 @@ Open, for KL6:
 - Done (KL6.3): a label with room for two lines that the browser sets on one stands a little lower than those beside it (`icon-top`, "Connect data")
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
+
+Replaced in KL6.fix1: the icons go beside the labels there, so the message and the tidy below are gone.
 
 - **Message**: steps across have the icon on top by default and keep it in a later `column`, `sequence` down or `sidebar`, where they may not fit. The "do not fit" message then ends with "or use look icon-label in 1.1". It is tried first: no advice where the look is written, or where it would not fit either (`step-cards.ts`).
 - **Draft tidy**: the same change is made in a new draft (`withStepCards`), never in a revision.

@@ -19,6 +19,7 @@ export function SlotFace({
   height,
   marker,
   align = 'left',
+  slide,
   iconShape = 'circle',
   ink: ownInk,
 }: {
@@ -38,6 +39,8 @@ export function SlotFace({
   marker?: string;
   /** How a card's title or body lines up. */
   align?: TextAlign;
+  /** The words of a card's title or caption on their way between the left (0) and the middle (1) of their box. */
+  slide?: number;
   /** The backdrop behind an icon. */
   iconShape?: IconShape;
   /** Colour of the words, for a text with a tone. Omitted: light or dark by `tone`. */
@@ -82,7 +85,7 @@ export function SlotFace({
     return (
       <span
         style={{
-          width: '100%',
+          ...(slide === undefined ? { width: '100%' } : { maxWidth: '100%', boxSizing: 'border-box' as const, position: 'relative' as const, left: `${slide * 50}%`, transform: `translateX(${slide * -50}%)` }),
           fontSize: 'inherit',
           fontWeight: isCaption ? 500 : 700,
           color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,

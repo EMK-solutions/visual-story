@@ -83,7 +83,7 @@ A `card` kind whose parts are children: an icon (`icon` element), a title and a 
 
 becomes `eu` (the card frame) with children `eu-icon` and `eu-title`. Variants: `icon-left` (440×140, the default with an icon), `icon-top` (320 wide), `icon-title-body` (960×460, the default with a body), `title-only`. A title that has left its card turns light on the dark stage.
 
-- **Text alignment:** an `icon-top` card centres its title and body under the icon; every other variant aligns them left. The card's `align` (`left`, `center`, `right`) overrides that for both parts, and a `text` part's own `align` overrides its card (`textAlignOf`).
+- **Text alignment:** an `icon-top` card centres its title and body under the icon; every other variant aligns them left. The player goes by where the icon stands, as a card can have it over its label in one picture and beside it in another (`drawnAlignOf`). The card's `align` (`left`, `center`, `right`) overrides that for both parts, and a `text` part's own `align` overrides its card (`textAlignOf`).
 - **Icon shape:** the icon's backdrop is the card's `iconShape`, or an `icon` element's own `shape` (`iconShapeOf`):
 
 | `iconShape` | Look |

@@ -3,7 +3,7 @@ import { childrenOf, resolveWorldStates, toWorld } from '../nesting';
 import type { Element, ElementState } from '../types';
 import type { Box } from './arrange';
 import { fullStates, type StoryDraft } from './builder';
-import { childLayout, roomElements } from './children';
+import { childLayout, naturalSize, roomElements } from './children';
 import { overlaps } from './free-space';
 import type { FormChange } from './place-forms';
 import type { PlacePicture, PlaceShape } from './place-types';
@@ -36,6 +36,28 @@ function reshaped(content: Element['content'], shape: PlaceShape): Element['cont
   const { width: _width, height: _height, layout: _layout, ...rest } = content;
   const { variant: _variant, isCaptionOneLine: _isCaptionOneLine, isFlagUnder: _isFlagUnder, ...own } = shape;
   return { ...rest, ...own };
+}
+
+/** Cards closer than this to their neighbour look like one, as a share of the distance between their middles. */
+const NEIGHBOUR_GAP = 0.08;
+
+/**
+ * Cards that stay where they are, unlisted, and get another shape: each keeps its
+ * middle, at the largest scale up to its own at which none comes near its neighbour.
+ * `target`: the draft with the new shapes.
+ */
+export function reshapedInPlace(draft: StoryDraft, target: StoryDraft, staying: Readonly<Record<string, ElementState>>, shapes: Readonly<Record<string, PlaceShape>> = {}): Record<string, ElementState> {
+  const sizes = Object.keys(staying).flatMap((id) => {
+    const [was, next] = [draft, target].map(({ elements }) => elements.find((each) => each.id === id));
+    return shapes[id] && was && next ? [{ id, box: staying[id] as ElementState, was: naturalSize(was, draft.elements), next: naturalSize(next, target.elements) }] : [];
+  });
+  const middle = ({ x, width }: ElementState): number => x + width / 2;
+  const pitch = (box: ElementState): number => Math.min(...sizes.flatMap((other) => (other.box === box || Math.abs(other.box.y - box.y) > box.height / 2 ? [] : [Math.abs(middle(other.box) - middle(box))])), Infinity);
+  const scale = Math.min(...sizes.flatMap(({ box, was, next }) => [box.width / was.width, (Math.max(box.width, pitch(box) === Infinity ? 0 : pitch(box)) * (1 - NEIGHBOUR_GAP)) / next.width]));
+  return Object.fromEntries(sizes.map(({ id, box, next }) => {
+    const size = { width: next.width * scale, height: next.height * scale };
+    return [id, { ...box, ...size, x: middle(box) - size.width / 2, y: box.y + (box.height - size.height) / 2 }];
+  }));
 }
 
 /** With `room: 'picture'`: the children of the listed groups that come in a later picture, so there is no place for them yet. */
