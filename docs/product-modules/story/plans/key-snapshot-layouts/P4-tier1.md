@@ -377,6 +377,11 @@ Open, for KL6:
 - kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
 - Steps that pass through two sequences before a list get no advice about the look
 - A draft with 12 lists that don't fit takes about 6 s to check (one list 30 ms): apply all changes of `stepCards` at once
+- An identical second tree for a closing remark (kl5-05)
+- A person at the top of a tree without a spoken line (kl5-04)
+- An element that comes from `center` as text beside cards (kl5-18)
+- Captions that repeat the label (kl5-08)
+- A `compare` with few items leaves the lower part empty (kl5-09)
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
 

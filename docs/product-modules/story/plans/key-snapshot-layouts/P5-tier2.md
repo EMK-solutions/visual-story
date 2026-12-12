@@ -148,6 +148,16 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - As built: the demo spec is `apps/story/scripts/town-library.spec.md`. Two examples of `grid` (the strip on top, the corner that stays) are cut too, for the size. One more draft hint: a brief that asks to highlight each in turn, and a draft that highlights one item only.
 - Parallel: no
 
+### [x] KL5.fix1 Drafts, findings of the live round — Opus
+
+New drafts only, never a revision. Each acts only where the result is certain.
+
+- **Dates as labels** (`verbs/spec-dates.ts`): when every stop of a timeline has a date as its label and something else as its caption, the two change places, and `bigger`, `at`, `via` and the highlights follow. Not when a stop or a milestone is also an element of another picture, or when the milestone is too long for a label.
+- **`columns` in a layout with one list** (`timeline`, `cycle`, `row`, `sequence` across) become `items`, with one item per column or all in one column. They go when they only repeat the items or their captions.
+- **The only icon among three or more items** goes in the whole story, and costs no second try. Not when the brief speaks of an icon, logo or picture, nor where the element is alone, a heading, shown by its icon, or beside others with one. When the brief asks for one icon ("a rocket icon", kl2-12) it stays and the hint is silent.
+- **Equal `widths` in a timeline** stay: the picture is the same.
+- Tests: `spec-draft-slips.test.ts`.
+
 ### [ ] KL5.8 Briefs and report — Haiku runs, Opus judges
 
 - The only paid step of the phase, after all joins.

@@ -47,7 +47,7 @@ export const TIMELINE: SpecLayoutEntry = {
   name: 'timeline',
   picture: 'Stops side by side on one horizontal line, each with its caption above the line and its label below.',
   briefWords: ['timeline', 'roadmap', 'milestones', 'quarters', 'dates'],
-  insteadUse: 'Two to seven stops. The caption is the date or quarter; an icon goes into the dot. Steps that lead to each other, or top to bottom: sequence.',
+  insteadUse: 'Two to seven stops. The caption is the date or quarter, not the label; an icon goes into the dot. Steps that lead to each other, or top to bottom: sequence.',
   reads: ['items', 'widths', ...SHARED_FIELDS],
   needsMain: false,
   // The rules are in `check`, which says what to do; a lower minimum keeps the general "needs items" for an empty one only.

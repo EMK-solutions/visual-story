@@ -1,4 +1,5 @@
-import { bodyItems, everyItem, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, everyItem, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { eachSnapshot, withItems } from './spec-tidy';
 
 /**
  * Hints for a new draft: slips that compile but that a model makes without meaning to. They
@@ -15,7 +16,7 @@ const LEAST_ICON_PEERS = 3;
 
 /** `brief`: what the draft was made from, when it is known. */
 export function draftHints(spec: StoryboardSpec, brief = ''): string[] {
-  return [...spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => hintsOf(specLabel(sceneIndex, index), snapshot))), ...onlyFirstStandsOut(spec, brief)];
+  return [...spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => hintsOf(specLabel(sceneIndex, index), snapshot, asksForOneIcon(brief)))), ...onlyFirstStandsOut(spec, brief)];
 }
 
 /**
@@ -45,7 +46,7 @@ function onlyFirstStandsOut({ scenes }: StoryboardSpec, brief: string): string[]
 
 const isSame = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
-const hintsOf = (label: string, snapshot: SpecKeySnapshot): string[] => [...repeatedLines(label, snapshot), ...oddIcon(label, snapshot)];
+const hintsOf = (label: string, snapshot: SpecKeySnapshot, isOneIconAsked: boolean): string[] => [...repeatedLines(label, snapshot), ...oddIcon(label, snapshot, isOneIconAsked)];
 
 const sentence = (line: string): string => line.trim().replace(/\s+/g, ' ').toLowerCase();
 const wordCount = (line: string): number => sentence(line).split(' ').filter(Boolean).length;
@@ -67,13 +68,55 @@ function linesWord(lines: readonly number[]): string {
   return `${lines.slice(0, -1).join(', ')} and ${last}`;
 }
 
-/** One body item with an icon among items without, or the reverse. Not where one is picked out on purpose (`others: dim`). */
-function oddIcon(label: string, snapshot: SpecKeySnapshot): string[] {
-  if (ICONLESS_LOOKS.has(snapshot.look) || snapshot.others === 'dim') return [];
+/** The body items with an icon and those without, where the two are to look alike. */
+function iconPeers(snapshot: SpecKeySnapshot): { withIcon: SpecItem[]; without: SpecItem[] } {
+  const items = ICONLESS_LOOKS.has(snapshot.look) || snapshot.others === 'dim' ? [] : bodyItems(snapshot);
+  if (items.length < LEAST_ICON_PEERS) return { withIcon: [], without: [] };
+  return { withIcon: items.filter(({ icon }) => icon), without: items.filter(({ icon }) => !icon) };
+}
+
+/** The brief speaks of icons or pictures: which items get one is not for code to say. */
+const ICON_WORDS = /\b(?:icons?|logos?|symbols?|emojis?|pictograms?|pictures?|images?)\b/i;
+/** "With a rocket icon": one thing is to have an icon, and the others are not mentioned. */
+const ONE_ICON = /\ban?\s+(?:[\w-]+\s+){0,2}icon\b/i;
+const MANY_ICONS = /\bicons\b|\b(?:each|every|all|both)\b[^.!?]*\bicon\b|\bicon\b[^.!?]*\b(?:each|every|all|both)\b/i;
+const asksForOneIcon = (brief: string): boolean => ONE_ICON.test(brief) && !MANY_ICONS.test(brief);
+
+/** Looks that show an icon beside the label, so that without it the label stands as it did. */
+const CARD_LOOKS: ReadonlySet<string | undefined> = new Set([undefined, 'icon-label']);
+
+/**
+ * The only icon among three or more items goes, in the whole story, when the brief asks for
+ * none. Not where the element is also shown by its icon, or alone, as `main` or title, or
+ * beside others that have one: there the hint asks the model.
+ */
+export function withoutOddIcon(spec: StoryboardSpec, brief: string): StoryboardSpec {
+  if (ICON_WORDS.test(brief)) return spec;
+  const snapshots = spec.scenes.flatMap((scene) => scene.snapshots);
+  const odd = snapshots.flatMap((snapshot) => {
+    const { withIcon, without } = iconPeers(snapshot);
+    return withIcon.length === 1 && without.length > 0 ? withIcon.map(({ label }) => label) : [];
+  });
+  const gone = odd.filter((label) => snapshots.every((snapshot) => isPlainCard(label, snapshot)));
+  if (gone.length === 0) return spec;
+  const withoutIcon = ({ icon: _icon, ...item }: SpecItem): SpecItem => item;
+  return eachSnapshot(spec, (snapshot) => withItems(snapshot, (item) => (gone.some((label) => isSame(label, item.label)) ? withoutIcon(item) : item)));
+}
+
+/** The element is not in the picture, or a card among others of which none has an icon. */
+function isPlainCard(label: string, snapshot: SpecKeySnapshot): boolean {
+  const isIt = (item: SpecItem): boolean => isSame(item.label, label);
+  if (snapshot.via?.move === 'zoom' && isSame(snapshot.via.into, label)) return false;
+  if (!everyItem(snapshot).some(isIt)) return true;
   const items = bodyItems(snapshot);
-  if (items.length < LEAST_ICON_PEERS) return [];
-  const withIcon = items.filter(({ icon }) => icon);
-  const without = items.filter(({ icon }) => !icon);
-  if (withIcon.length === 1) return [`${label}: only "${withIcon[0]?.label}" has an icon; give every item one, or none`];
+  const isCard = CARD_LOOKS.has(snapshot.look) && (CARD_LOOKS.has(snapshot.mainLook) || !snapshot.main || !isIt(snapshot.main));
+  const isAmongOthers = snapshot.others === 'dim' || (items.length > 1 && items.every((item) => isIt(item) || !item.icon));
+  return isCard && items.some(isIt) && isAmongOthers;
+}
+
+/** One body item with an icon among items without, or the reverse. Not where one is picked out on purpose (`others: dim`). */
+function oddIcon(label: string, snapshot: SpecKeySnapshot, isOneIconAsked: boolean): string[] {
+  const { withIcon, without } = iconPeers(snapshot);
+  if (withIcon.length === 1 && without.length > 0) return isOneIconAsked ? [] : [`${label}: only "${withIcon[0]?.label}" has an icon; give every item one, or none`];
   return without.length === 1 && withIcon.length > 1 ? [`${label}: only "${without[0]?.label}" has no icon; give every item one, or none`] : [];
 }

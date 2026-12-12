@@ -18,7 +18,7 @@ import { isPinning } from './spec-views';
 /** Percentages this close share the room equally, as a layout does without them. */
 const EQUAL_PERCENT = 1;
 
-const eachSnapshot = (spec: StoryboardSpec, change: (snapshot: SpecKeySnapshot, scene: number, index: number) => SpecKeySnapshot): StoryboardSpec => ({
+export const eachSnapshot = (spec: StoryboardSpec, change: (snapshot: SpecKeySnapshot, scene: number, index: number) => SpecKeySnapshot): StoryboardSpec => ({
   ...spec,
   scenes: spec.scenes.map((scene, sceneIndex) => ({ ...scene, snapshots: scene.snapshots.map((snapshot, index) => change(snapshot, sceneIndex, index)) })),
 });
@@ -116,6 +116,27 @@ export function withLargerAlone(spec: StoryboardSpec): StoryboardSpec {
   });
 }
 
+/** Layouts that show one list and nothing but a list: a column each, or all in one column, says the same. */
+const LIST_LAYOUTS: ReadonlySet<string | undefined> = new Set(['timeline', 'cycle', 'sequence', 'row']);
+
+/** `columns` in a layout that shows one list become its `items`, or go when they only repeat them. */
+export function withOneList(spec: StoryboardSpec): StoryboardSpec {
+  return eachSnapshot(spec, (snapshot) => {
+    const { columns, ...rest } = snapshot;
+    if (!columns || !LIST_LAYOUTS.has(layoutOf(snapshot)) || snapshot.headers || snapshot.direction === 'down') return snapshot;
+    const listed = columns.flat();
+    if (snapshot.items.length > 0) return listed.every((item) => isRepeated(item, snapshot.items)) ? rest : snapshot;
+    return columns.length === 1 || columns.every((column) => column.length === 1) ? { ...rest, items: listed } : snapshot;
+  });
+}
+
+/** The item is in the list with all it says here, or it is the caption of one that is. */
+function isRepeated({ label, ...marks }: SpecItem, items: readonly SpecItem[]): boolean {
+  const isSame = (text?: string): boolean => text?.toLowerCase() === label.toLowerCase();
+  const given = Object.entries(marks);
+  return items.some((item) => (isSame(item.label) && given.every(([key, value]) => JSON.stringify(item[key as keyof SpecItem]) === JSON.stringify(value))) || (isSame(item.caption) && given.length === 0));
+}
+
 /** An icon or a tone that one picture gives and another leaves out, or gives differently: the element has the first one of the story everywhere. */
 export function withOneMark(spec: StoryboardSpec): StoryboardSpec {
   const { restated } = castSpec(spec);
@@ -127,7 +148,7 @@ export function withOneMark(spec: StoryboardSpec): StoryboardSpec {
 }
 
 /** The key snapshot with every element and sub-item changed. Headers are labels only. */
-function withItems(snapshot: SpecKeySnapshot, change: (item: SpecItem) => SpecItem): SpecKeySnapshot {
+export function withItems(snapshot: SpecKeySnapshot, change: (item: SpecItem) => SpecItem): SpecKeySnapshot {
   const all = (items: readonly SpecItem[]): SpecItem[] => items.map((item) => change(item.subItems ? { ...item, subItems: item.subItems.map(change) } : item));
   const { title, main, items, columns, rows } = snapshot;
   return {

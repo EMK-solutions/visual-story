@@ -84,7 +84,7 @@ describe('in the loop that drafts a spec', () => {
   const run = async (maxAttempts?: number) => {
     const asked: string[] = [];
     const result = await generateStoryboardSpec({
-      brief: 'b',
+      brief: 'Growth, cost and risk, each with an icon.',
       guide: 'g',
       ...(maxAttempts ? { maxAttempts } : {}),
       chat: async (messages) => {
