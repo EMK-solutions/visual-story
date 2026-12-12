@@ -172,7 +172,8 @@ Revisions, from six live notes:
 - **New items match the one step that stays** wherever two lists stand side by side (`compare`, `columns`), not only in `columns`.
 - **Advice that was tried**: the key snapshot and the look that keep an approved picture (`verbs/old-look.ts`); `via: zoom into X` for a stop alone in the next picture; `lines: no` where the arrows of `sides` have no room.
 - **Draft hint**: an element alone as words, then among cards. Only where `look: icon-label` in both key snapshots compiles and makes all items cards.
-- Tests: `spec-review-kl5.test.ts`, `spec-hints.test.ts`, `stage.test.ts`.
+- **A refused key snapshot goes back by itself** (`withRefusedKept` in `revise-spec.ts`): when all notes of a key snapshot are in `notApplied`, none `partly`, and the reply changed it all the same, the old fields and say lines return and the reason stays. Not with general feedback, not when the key snapshot is gone, and only when the rest of the revision then passes and leaves its picture as it was. Else the message is sent as before. Of the stored final revisions only kl5-13 of `kl5-r2n` changes: unchanged, with its reason.
+- Tests: `spec-review-kl5.test.ts`, `spec-hints.test.ts`, `stage.test.ts`, `refused-notes.test.ts`.
 
 ### [ ] KL5.8 Briefs and report — Haiku runs, Opus judges
 
