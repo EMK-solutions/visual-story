@@ -176,6 +176,8 @@ export type { Direction, TravelStep } from './verbs/travel';
 export { ScriptError, agentScriptJsonSchema, agentScriptSchema, applyVerb, compileScript, parseScript, storyScriptSchema } from './verbs/script';
 export type { ScriptScene, StepTrace, StoryScript, VerbStep } from './verbs/script';
 export { cameraMovesStory, quarterlyReviewStory, verbsDemoStory } from './fixtures/verb-demos';
+export { USE_CASE_DEMO_IDS, useCaseStory } from './fixtures/use-case-demos';
+export type { UseCaseDemoId } from './fixtures/use-case-demos';
 export { BASELINE_INSTRUCTIONS, OUTLINE_INSTRUCTIONS, check as checkScriptReply, generateScript, outlineShapeIssues } from './verbs/generate';
 export type { ChatFn, ChatMessage, GenerateInput, GenerateOptions, GenerateResult, GenerateSettings } from './verbs/generate';
 export { MAX_BEATS_PER_SECTION, checkOutline, formatOutline, outlineBeatCounts, outlineToPrompt, parseItem as parseOutlineItem, parseLength as parseOutlineLength, parseOutline } from './authoring-outline';

@@ -8,7 +8,7 @@ import { textFont } from '../verbs/children';
 import { compileStoryboardSpec } from '../verbs/from-spec';
 import type { StoryScript } from '../verbs/script';
 import { castSpec, type CastPicture } from '../verbs/spec-cast';
-import { REPLAY_CASES } from './replay-specs';
+import { REPLAY_CASES } from '../fixtures/replay-specs';
 
 const layoutsOf = ({ scenes }: StoryScript): string => scenes.flatMap(({ steps }) => steps.map((step) => (step.verb === 'place' ? (step.picture.body?.layout ?? 'title') : step.verb))).join(', ');
 

@@ -56,7 +56,7 @@ Three notes on kl4-12, all on the first attempt: "This should come first" on the
 
 ## Replay set
 
-70 specs in `packages/story-core/src/__tests__/replay-specs/`, seven corrected by hand. They compile in `pnpm test` and must keep their layouts without overlap, cut-off or off-frame line.
+70 specs in `packages/story-core/src/fixtures/replay-specs/`, seven corrected by hand. They compile in `pnpm test` and must keep their layouts without overlap, cut-off or off-frame line.
 
 ## Not verified
 
