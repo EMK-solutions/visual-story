@@ -1,6 +1,6 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { viaName } from '../layouts/via';
-import { bodyItems, bodyLists, layoutOf } from '../storyboard-spec';
+import { bodyItems, bodyLists, layoutOf, type StoryboardSpec } from '../storyboard-spec';
 import { FEATURES } from './features';
 import type { CastMention, CastPicture, CastRest } from './spec-cast';
 import type { CastLook } from './spec-content';
@@ -111,6 +111,15 @@ export function otherLooks(before: CastPicture, after: CastPicture): Array<{ lab
 
 /** Whether the same things are new in both, so that the say lines have the same to tell. */
 export const bringsSame = (before: CastPicture, after: CastPicture): boolean => text(before.arrivals) === text(after.arrivals);
+
+/** For each scene of before the index of the revised one: the same place, or by title when a scene came or went. Undefined: it is gone. */
+export function revisedScenes(before: StoryboardSpec, after: StoryboardSpec): Array<number | undefined> {
+  if (before.scenes.length === after.scenes.length) return before.scenes.map((_, index) => index);
+  return before.scenes.reduce<Array<number | undefined>>((found, { title }) => {
+    const at = after.scenes.findIndex((scene, index) => scene.title === title && !found.includes(index));
+    return [...found, at < 0 ? undefined : at];
+  }, []);
+}
 
 /**
  * The key snapshot of a revised scene that `old` became: the one of its name. Among

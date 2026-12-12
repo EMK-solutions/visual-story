@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { specDraftSchema, toDraft } from '../spec-draft';
 import { formatStoryboardSpec, parseStoryboardSpec, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { lostItemIssues, lostSnapshotIssues, removedSnapshots, removedText } from '../verbs/lost-snapshots';
-import { reviseStoryboardSpec, type ReviseSpecOptions, type RevisionNote } from '../verbs/revise-spec';
+import { reviseStoryboardSpec, unchangedKeySnapshots, type ReviseSpecOptions, type RevisionNote } from '../verbs/revise-spec';
 import { asksForLess } from '../verbs/revised-lines';
 
 function spec(text: string): StoryboardSpec {
@@ -123,6 +123,40 @@ describe('ordinary notes with a right answer', () => {
     const result = await revise(YEAR, [note(4, 'Use icons that fit.', 1)], [answer], { feedback });
     expect(result.ok, result.issues.join('\n')).toBe(true);
     expect(result.text).toBe(formatStoryboardSpec(answer));
+  });
+});
+
+describe('general feedback, which is about every scene', () => {
+  const scenes = (...parts: Array<readonly [title: string, ...pictures: string[]]>): StoryboardSpec => spec(`# Year\n${parts.map(([title, ...pictures]) => `## ${title}\n${pictures.join('')}`).join('')}`);
+  const FULL = scenes(['Start', INTRO], ['People', ANNA, BOB], ['Results', NUMBERS, THANKS]);
+  const NOTE = note(1, 'Use icons that fit.', 3);
+
+  it.each([
+    ['Three pictures at most', scenes(['Start', INTRO], ['People', ANNA], ['Results', NUMBERS]), ['2.2', '3.2']],
+    ['Leave the people out', scenes(['Start', INTRO], ['Results', NUMBERS, THANKS]), ['2.1', '2.2']],
+    ['Straight to business', scenes(['Results', NUMBERS]), ['1.1', '2.1', '2.2', '3.2']],
+    ['One picture for the team', scenes(['Start', INTRO], ['People', BOTH], ['Results', NUMBERS, THANKS]), []],
+    ['Friendlier words', scenes(['Start', INTRO.replace('Welcome to our year.', 'Hello and welcome to our year!')], ['People', ANNA, BOB], ['Results', NUMBERS, THANKS]), []],
+  ] as const)('may take a key snapshot out, or change it, in a scene without notes: %s', async (feedback, answer, removed) => {
+    const result = await revise(FULL, [NOTE], [answer], { feedback });
+    expect(result.ok, result.issues.join('\n')).toBe(true);
+    expect(result.attempts).toBeLessThanOrEqual(2);
+    expect(result.text).toBe(formatStoryboardSpec(answer));
+    expect(result.removed.map(({ where }) => where)).toEqual(removed);
+  });
+
+  it('never takes an approved one, and finds it in its scene when another scene is gone', async () => {
+    const approved = [{ scene: 2, snapshot: 2 }, { scene: 3, snapshot: 2 }];
+    const kept = scenes(['People', BOB], ['Results', NUMBERS, THANKS]);
+    expect(await revise(FULL, [NOTE], [kept], { feedback: 'Shorter', approved })).toMatchObject({ ok: true, attempts: 1 });
+    const result = await revise(FULL, [NOTE], [scenes(['People', ANNA], ['Results', NUMBERS, THANKS])], { feedback: 'Shorter', approved });
+    expect(result).toMatchObject({ ok: false, issues: ['Key snapshot 2.2 "bob" is approved; keep it, under the same name'] });
+    expect([...unchangedKeySnapshots(FULL, kept)]).toContainEqual(['2.2', { scene: 3, snapshot: 2 }]);
+  });
+
+  it('is needed for that: without it a scene without notes stays as it was', async () => {
+    const answer = scenes(['Start', INTRO], ['People', ANNA], ['Results', NUMBERS, THANKS]);
+    expect((await revise(FULL, [NOTE], [answer])).issues).toEqual(['Scene 2 "People" has no notes; return it exactly as it was']);
   });
 });
 

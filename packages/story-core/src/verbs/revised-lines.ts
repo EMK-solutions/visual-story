@@ -1,6 +1,7 @@
 import { bodyItems, everyItem, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { GenerateSpecResult } from './generate-spec';
 import type { RevisionNote } from './revise-spec';
+import { revisedScenes } from './spec-compare';
 
 /** A line this short may be a label spoken on purpose. */
 const SHORT_LINE_WORDS = 3;
@@ -21,9 +22,10 @@ export function draftedSpec({ spec, text }: Pick<GenerateSpecResult, 'spec' | 't
  * may ask for that, so it is told once and the same answer again stands.
  */
 export function bareLabelIssues(before: StoryboardSpec, after: StoryboardSpec): string[] {
+  const scenes = revisedScenes(before, after);
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((old, index) => {
-      const revised = revisedSnapshot(old, index, after.scenes[sceneIndex]?.snapshots ?? []);
+      const revised = revisedSnapshot(old, index, after.scenes[scenes[sceneIndex] ?? -1]?.snapshots ?? []);
       if (!revised) return [];
       const [was, now] = [old.say.map(plain), revised.say.map(plain)];
       const labels = everyItem(old).map(({ label }) => plain(label));
@@ -57,10 +59,11 @@ interface LostText {
  * is a change on purpose. Told once, like a bare label.
  */
 export function lostTextIssues(before: StoryboardSpec, after: StoryboardSpec, notes: readonly Pick<RevisionNote, 'scene' | 'snapshot' | 'note'>[]): string[] {
+  const scenes = revisedScenes(before, after);
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((old, index) => {
       const about = notes.filter((note) => note.scene === sceneIndex + 1 && note.snapshot === index + 1);
-      const revised = revisedSnapshot(old, index, after.scenes[sceneIndex]?.snapshots ?? []);
+      const revised = revisedSnapshot(old, index, after.scenes[scenes[sceneIndex] ?? -1]?.snapshots ?? []);
       if (!revised || about.length === 0 || about.some(({ note }) => asksForLess(note))) return [];
       return lostTexts(old, revised).map(({ word, text }) => `${specLabel(sceneIndex, index)}: the ${word} "${text}" is gone. If a note asks for that, leave it out: return the same answer again. If not, keep it: ${KEPT_AS[word]}`);
     }),

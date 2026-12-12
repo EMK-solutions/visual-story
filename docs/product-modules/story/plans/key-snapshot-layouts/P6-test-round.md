@@ -54,6 +54,8 @@ For the roadmap (KL7.1), no code:
 ### [ ] KL6.fix1 Review findings — Opus
 
 - **Lost key snapshots are asked about, never refused** (`lost-snapshots.ts`): a word list cannot tell what "Go straight to the numbers" asks for. The model is told once, never on the last attempt, what is gone and that it may stay out if a note asks for it; the same answer again stands. Nothing is put back by code. The person always reads it: `removed` in the answer of `revise-agent`, in the run file, in the lab status and in the output of `run-briefs` ("Removed: 2.2 upgrades (New press, Sensors, Safety gates)"), worked out from the two specs, not by the model. Lost items and lost texts (title, heading, caption) are asked about in the same open way. 62 ordinary notes and feedbacks with a right answer: none refused, none changed (`lost-snapshots.test.ts`).
+- **General feedback is about every scene**: with it a key snapshot or a whole scene without notes may change or go, approved ones never. Scenes are then paired by title (`revisedScenes`), so approvals are found when an earlier scene is gone.
+- **`bigger` among words alone** (`textColumns`): columns of their own width there too, the larger word counted at its larger width. Row of four plans: Pro 98 → 136 px, the others 98 → 91; before 83 and 55. 630 rows and sequences of 2 to 6 words: the larger one always grows, the others keep 80% or more. One stored picture changes (kl3-09).
 
 ### [x] KL7.1 Roadmap entries
 

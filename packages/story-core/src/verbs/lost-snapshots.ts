@@ -2,7 +2,7 @@ import { everyItem, specLabel, type SpecKeySnapshot, type StoryboardSpec } from 
 import type { KeySnapshotRef, RevisionNote } from './revise-spec';
 import { asksForLess, plain } from './revised-lines';
 import { castSpec, type CastPicture } from './spec-cast';
-import { pictureChanges, revisedOf } from './spec-compare';
+import { pictureChanges, revisedOf, revisedScenes } from './spec-compare';
 
 /**
  * A revision that leaves out a key snapshot, or several items with their sentences. A note may ask
@@ -89,8 +89,9 @@ function matches(was: readonly CastPicture[], now: readonly CastPicture[]): Arra
 /** For each key snapshot of before the index of what it became in its scene. Undefined: it is gone. */
 function revisedIndexes(before: StoryboardSpec, after: StoryboardSpec): Array<Array<number | undefined>> {
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
+  const scenes = revisedScenes(before, after);
   return was.map((scene, sceneIndex) => {
-    const revised = now[sceneIndex] ?? [];
+    const revised = now[scenes[sceneIndex] ?? -1] ?? [];
     const found = matches(scene, revised);
     // A new one in its place that shows something of it is the same with another name.
     const isRenamed = (old: CastPicture, at: number): boolean => !found.includes(at) && revised[at] !== undefined && revised.length >= scene.length && sharesWith(old.snapshot, revised[at].snapshot);
@@ -124,10 +125,13 @@ export const removedText = ({ where, name, labels, lines }: RemovedSnapshot): st
 const quoted = (texts: readonly string[]): string => texts.map((text) => `"${text}"`).join(', ');
 const named = ({ labels, lines }: Lost): string => [labels.length > 0 ? `shows ${quoted(labels)}` : '', lines.length > 0 ? `says ${quoted(lines)}` : ''].filter(Boolean).join(' and ');
 
+/** General feedback is about every scene, a note about its own. */
+const mayChange = ({ scene }: KeySnapshotRef, { notes, feedback }: RevisionRequest): boolean => Boolean(feedback?.trim()) || notes.some((note) => note.scene === scene);
+
 /** What the model is asked about them, once. Nothing where the words of a note clearly ask for less, and where another message says it: approved, or in a scene without notes (`keptIssues`). */
 export function lostSnapshotIssues(before: StoryboardSpec, after: StoryboardSpec, request: RevisionRequest): string[] {
-  const { notes, approved = [] } = request;
-  const isTold = (ref: KeySnapshotRef): boolean => !notes.some(({ scene }) => scene === ref.scene) || approved.some(({ scene, snapshot }) => scene === ref.scene && snapshot === ref.snapshot);
+  const { approved = [] } = request;
+  const isTold = (ref: KeySnapshotRef): boolean => !mayChange(ref, request) || approved.some(({ scene, snapshot }) => scene === ref.scene && snapshot === ref.snapshot);
   return goneSnapshots(before, after)
     .filter(({ ref, lost }) => !isTold(ref) && !isAskedFor(ref, lost, request))
     .map(({ ref, name, lost }) => `Key snapshot ${specLabel(ref.scene - 1, ref.snapshot - 1)}${name ? ` "${name}"` : ''} is gone, and nothing else ${named(lost)}. If a note or the feedback asks for that, leave it out: return the same answer again. If not, put it back, changed only as the note says`);
@@ -139,12 +143,12 @@ export function lostSnapshotIssues(before: StoryboardSpec, after: StoryboardSpec
  */
 export function lostItemIssues(before: StoryboardSpec, after: StoryboardSpec, request: RevisionRequest): string[] {
   const indexes = revisedIndexes(before, after);
-  const noted = new Set(request.notes.map(({ scene }) => scene));
+  const scenes = revisedScenes(before, after);
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((old, index) => {
-      const revised = after.scenes[sceneIndex]?.snapshots[indexes[sceneIndex]?.[index] ?? -1];
+      const revised = after.scenes[scenes[sceneIndex] ?? -1]?.snapshots[indexes[sceneIndex]?.[index] ?? -1];
       const ref = { scene: sceneIndex + 1, snapshot: index + 1 };
-      if (!revised || !noted.has(ref.scene) || request.approved?.some((each) => each.scene === ref.scene && each.snapshot === ref.snapshot)) return [];
+      if (!revised || !mayChange(ref, request) || request.approved?.some((each) => each.scene === ref.scene && each.snapshot === ref.snapshot)) return [];
       const lost = lostFrom(old, after);
       if (lost.labels.length < SEVERAL || lost.lines.length === 0 || isAskedFor(ref, lost, request)) return [];
       if (everyItem(old).length - everyItem(revised).length < SEVERAL) return [];
