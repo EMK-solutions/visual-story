@@ -389,7 +389,7 @@ Open, for KL6:
 - The fingerprint of the server does not cover prompts and hints
 - A sequence, zoom into a step, then a `column` of the same steps without `via: back` mixes looks
 - Done (KL6.3): cards without icons in a `cycle` have their labels on the left; row, tree, sides and compare centre them
-- A label with room for two lines that the browser sets on one stands a little lower than those beside it (`icon-top`, "Connect data"): the width of words is estimated with room to spare. Seen more often since a row of four has the icons on top (KL6.3)
+- Done (KL6.3): a label with room for two lines that the browser sets on one stands a little lower than those beside it (`icon-top`, "Connect data")
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
 

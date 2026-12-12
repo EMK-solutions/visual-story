@@ -40,9 +40,9 @@ describe('a caption of a card', () => {
     const one = layoutOf(card(top));
     expect([one.size.height, middle(one.boxes['c-caption'])]).toEqual([323, 245]);
     expect(layoutOf(card({ ...top, titleLines: 2 })).size.height).toBe(387);
-    // A label that takes two lines in another picture has one here: everything is where it is for one.
+    // A label that takes two lines in another picture has one here. Its box starts at the same place, and that of the caption is under two lines: the player draws both as the browser breaks the label.
     const short = layoutOf(card({ ...top, titleLines: 2, height: 323 }));
-    expect([short.size.height, middle(short.boxes['c-title']), middle(short.boxes['c-caption'])]).toEqual([323, 208, 245]);
+    expect([short.size.height, short.boxes['c-title']!.y, middle(short.boxes['c-caption'])]).toEqual([323, one.boxes['c-title']!.y, 245 + 38.272]);
   });
 
   it('is never smaller than 20 px', () => {

@@ -3,6 +3,8 @@
 /** Box of a label on one line, and of a caption: their type is 33 and 26 px. */
 export const LABEL_HEIGHT = 64;
 export const CAPTION_HEIGHT = 50;
+/** What a second line of a label takes: 1.15 times its type size. */
+export const LABEL_LINE = 38.272;
 /** What the box of a caption of two lines has more than that of one. */
 export const CAPTION_EXTRA = 25;
 /** Type size of a caption. */

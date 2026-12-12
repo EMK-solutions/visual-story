@@ -4,7 +4,7 @@ import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';
 
 /** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. */
-const DESCENDERS = '0.12em';
+export const DESCENDERS = 0.12;
 /** The second line of a card is this much of its title's ink. */
 const CAPTION_INK = 80;
 
@@ -88,7 +88,7 @@ export function SlotFace({
           color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,
           textAlign: align,
           lineHeight: 1.15,
-          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS} 0` }),
+          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS}em 0` }),
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
