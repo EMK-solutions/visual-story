@@ -280,3 +280,5 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · User: faults that show only during movement don't block merges
 - 2026-12-12 · KL2 done: PR #28 merged (e70ef3b), last re-check clean; KL3 in progress on `feat/story-ks-layouts-p3`. For KL3.6: small overlaps (under 40 px) while box items move
 - 2026-12-12 · KL3.1–KL3.6 committed (3b37aca … e5babc0), plus KL3.5b for what the motion check found (3cde9d1: empty screen between pictures 16 → 0, silences over 2.5 s 3 → 0 in the KL2 sets); test round and code review running
+- 2026-12-12 · KL3 fix rounds 1 and 2 committed (22f8273, fa326f8, 465921f, a6e6aff, c870260), final re-review running
+- 2026-12-12 · Lead decision after the user's question about speed: KL4 and KL5 are planned together now; a short foundation step first, then 2 to 3 implementers at once, each in its own worktree with its own files; one owner for guide, catalogue and vocabulary; branches join one at a time with `pnpm check`. KL3 took about 80 min to build and more than 100 min to test, review and fix, so only the first part gets faster
