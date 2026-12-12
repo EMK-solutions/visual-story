@@ -1,10 +1,12 @@
 import type { SpecItem, SpecLayout, SpecLook } from '../storyboard-spec';
 import type { IconShape } from '../types';
 import type { ScriptElement } from './cards';
+import { CAPTION_FONT } from './card-text';
 import { splitLines } from './children';
 import { lineEms } from './letters';
 import type { PlaceForm } from './place-types';
 import type { Fitted } from './spec-fit';
+import { markIds } from './spec-marks';
 import { isSpecial, specialFor, specialOf, type SpecialShape } from './spec-special';
 
 /**
@@ -30,6 +32,8 @@ export interface LookUse {
   layout?: SpecLayout;
   /** It is in the picture of a zoom into it. The camera decides its size there, so this says nothing about its type size. */
   isZoomed?: boolean;
+  /** It stands in the body and has a caption there. */
+  hasCaption?: boolean;
 }
 
 /** The element a set of looks asks for. */
@@ -37,7 +41,8 @@ export type ElementShape =
   | { kind: 'group' }
   /** Drawn by its entry in `SPECIAL_CONTENT`. */
   | SpecialShape
-  | { kind: 'text'; isTitle: boolean }
+  /** `isCard`: in some picture it, or a text beside it, has a caption, so it is a card of the variant `text`. Where there is none it looks the same as without. */
+  | { kind: 'text'; isTitle: boolean; isCard?: true }
   | { kind: 'icon'; iconShape: IconShape }
   | { kind: 'card'; variant: 'icon-left' | 'icon-top'; surface: 'card' | 'none'; iconShape: IconShape };
 
@@ -73,7 +78,8 @@ export function contentFor(uses: readonly LookUse[]): ContentResult {
     return { shape: { kind: 'text', isTitle: (own.length > 0 ? own : uses).every((use) => use.isStacked) }, formOf: () => 'whole' };
   }
   const cards = list.filter((look) => CARD_SHAPES[look]);
-  if (cards.length > 1) return { conflict: true };
+  // As text such a card shows its label alone, and the caption would be lost.
+  if (cards.length > 1 || uses.some((use) => use.look === 'text' && use.hasCaption)) return { conflict: true };
   const card = cards[0] && CARD_SHAPES[cards[0]];
   if (card) {
     const isBare = card.variant === 'icon-left' && looks.has('icon-bare');
@@ -101,7 +107,7 @@ const partForm = (look: CastLook): PlaceForm => (look === 'text' ? 'title' : ICO
 /** Font size of a card's title at natural size. */
 const TITLE_FONT = 33.28;
 /** Room to spare, so a font that runs a little wider still fits. */
-const TITLE_SLACK = 1.04;
+const LETTER_SLACK = 1.04;
 
 /** Letters a card's title may have, and the width of a card: what its parts take beside the title, and its limits. */
 const CARD_WIDTHS = {
@@ -119,20 +125,26 @@ export function letterLimit(shape: CardShape, label: string): number | undefined
   return [...label].length > letters ? letters : undefined;
 }
 
-const titleWidth = (text: string): number => Math.ceil(lineEms(text) * TITLE_FONT * TITLE_SLACK);
+const titleWidth = (text: string): number => Math.ceil(lineEms(text) * TITLE_FONT * LETTER_SLACK);
+/** Its letters are thinner than those the estimate is for, which is room enough to spare. */
+const captionWidth = (text: string): number => Math.ceil(lineEms(text) * CAPTION_FONT);
+/** What a card's parts take beside the title. */
+const besideOf = ({ variant }: CardShape, { icon }: SpecItem): number => (variant === 'icon-left' && !icon ? NO_ICON_BESIDE : CARD_WIDTHS[variant].beside);
 
 /** The natural width a card needs for its title on one line, or shared out over two. */
-export function cardNeed(shape: CardShape, item: SpecItem, lines: 1 | 2): number {
-  const beside = shape.variant === 'icon-left' && !item.icon ? NO_ICON_BESIDE : CARD_WIDTHS[shape.variant].beside;
-  return Math.max(...(lines === 1 ? [item.label] : splitLines(item.label, titleWidth)).map(titleWidth)) + beside;
-}
+export const labelNeed = (shape: CardShape, item: SpecItem, lines: 1 | 2): number => Math.max(...(lines === 1 ? [item.label] : splitLines(item.label, titleWidth)).map(titleWidth)) + besideOf(shape, item);
 
-/** The natural width of a card that has no cell to fill: its whole title on one line, within the limits. */
+const captionNeed = (shape: CardShape, item: SpecItem): number => (item.caption === undefined ? 0 : captionWidth(item.caption) + besideOf(shape, item));
+
+/** The same for all its words: a caption has one line. */
+export const cardNeed = (shape: CardShape, item: SpecItem, lines: 1 | 2): number => Math.max(labelNeed(shape, item, lines), captionNeed(shape, item));
+
+/** The natural width of a card that has no cell to fill: its whole title on one line, within the limits, and its whole caption. */
 export function cardWidth(shape: CardShape, item: SpecItem): number {
   const { min, max } = CARD_WIDTHS[shape.variant];
-  const need = cardNeed(shape, item, 1);
+  const need = Math.max(Math.min(max, labelNeed(shape, item, 1)), captionNeed(shape, item));
   // Nothing is drawn behind such a card, so spare room would push it off centre.
-  return isLoose(shape) ? Math.min(max, need) : Math.min(max, Math.max(min, need));
+  return isLoose(shape) ? need : Math.max(min, need);
 }
 
 /** A one-row card with no surface: its width is its own, not shared with its peers. */
@@ -168,8 +180,10 @@ export function scriptElements(drawn: DrawnElement): ScriptElement[] {
         { id: titleId, parentId: id, content: { kind: 'text', text: label, ...linesOf(fit) } },
       ];
     }
-    case 'text':
+    case 'text': {
+      if (shape.isCard) return textCard(drawn, shape.isTitle);
       return [{ id, content: { kind: 'text', text: label, ...(shape.isTitle ? { style: 'title' as const } : {}), ...linesOf(fit) }, ...shared }];
+    }
     case 'icon':
       return [{ id, content: { kind: 'icon', icon, ...(shape.iconShape === 'circle' ? {} : { shape: shape.iconShape }) }, ...shared }];
     case 'card':
@@ -179,21 +193,43 @@ export function scriptElements(drawn: DrawnElement): ScriptElement[] {
   }
 }
 
+/** Words without a card that have a caption, or stand beside some that do. The label keeps the colour a loose text has. */
+function textCard({ id, item, parentId, fit, changesShape }: DrawnElement, isTitle: boolean): ScriptElement[] {
+  const titleId = `${id}-title`;
+  const tone = item.tone ? { tone: item.tone } : {};
+  const captions = item.caption === undefined ? [] : markIds(id, { caption: item.caption }).map((captionId): ScriptElement => ({ id: captionId, parentId: id, content: { kind: 'text', text: item.caption ?? '', style: 'caption' } }));
+  return [
+    {
+      id,
+      content: {
+        kind: 'card', variant: 'text', titleId, ...(captions[0] ? { captionId: captions[0].id } : {}), surface: 'none', align: fit.isCentred ? 'center' : 'left',
+        ...(fit.height !== undefined ? { height: fit.height } : {}),
+      },
+      ...(changesShape ? { fit: 'reflow' as const } : {}),
+      ...tone,
+      ...(parentId ? { parentId } : {}),
+    },
+    { id: titleId, parentId: id, content: { kind: 'text', text: item.label, ...(isTitle ? { style: 'title' as const } : {}), ...linesOf(fit) }, ...tone },
+    ...captions,
+  ];
+}
+
 const linesOf = ({ lines }: Fitted): { lines?: 2 } => (lines ? { lines } : {});
 
-function cardContent(shape: CardShape, { label, icon }: SpecItem, { width, height, lines, isCentred }: Fitted) {
+function cardContent(shape: CardShape, { label, icon, caption }: SpecItem, { width, height, lines, isCentred }: Fitted) {
   const isTop = shape.variant === 'icon-top';
   const natural = CARD_WIDTHS[shape.variant].min;
   return {
     kind: 'card' as const,
     ...(icon || isTop ? { icon: icon ?? FALLBACK_ICON } : {}),
     title: label,
+    ...(caption !== undefined ? { caption } : {}),
     ...(isTop ? { variant: 'icon-top' as const } : {}),
     ...(shape.surface === 'none' ? { surface: 'none' as const } : {}),
     ...(shape.iconShape === 'circle' ? {} : { iconShape: shape.iconShape }),
     ...(isCentred ? { align: 'center' as const } : {}),
     ...(width !== undefined && width !== natural ? { width } : {}),
-    ...(height !== undefined && height !== (icon ? 140 : 120) ? { height } : {}),
+    ...(height !== undefined && (caption !== undefined || height !== (icon ? 140 : 120)) ? { height } : {}),
     ...(lines ? { titleLines: lines } : {}),
   };
 }

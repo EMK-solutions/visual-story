@@ -249,7 +249,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm check`; every spec in `fixtures/specs.ts`, `brief-specs.ts` and `apps/story/scripts` gives the same script JSON as before.
 - Parallel: with KL4.2 and KL4.3 (no shared file: KL4.4 owns `spec-*`, `from-spec.ts`, `generate-spec.ts`, `spotlight.ts`; KL4.2 and 4.3 own `place*`, `geometry/`, `builder.ts`, `children.ts`, `stop-card.ts`, `bare-list.ts`, `stat-size.ts`, `apps/story`)
 
-### [ ] KL4.5 Caption — track A, Opus
+### [x] KL4.5 Caption — track A, Opus
 
 - A caption part: text, style `caption`, 50 px high (type 26 px at scale 1, smallest scale 0.77), directly under the label, the two centred as one block.
 

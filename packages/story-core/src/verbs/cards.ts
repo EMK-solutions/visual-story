@@ -6,7 +6,7 @@ import type { CardSurface, CardVariant, Element, ElementFit, IconShape, ListMark
  * inline. `expandCards` turns each into the composite element and one child
  * element per part, so the parts can later move on their own.
  *
- * - A card's parts: `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`.
+ * - A card's parts: `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`, `<id>-caption`.
  * - A list's parts: `<id>-title`, and one row per item, `<id>-1`, `<id>-2`, …
  */
 
@@ -31,8 +31,8 @@ export interface InlineCardContent {
   icon?: string;
   title: string;
   body?: string;
-  /** A `stop` has parts an inline card can't name; it is written as elements. */
-  variant?: Exclude<CardVariant, 'stop'>;
+  /** A `stop` and a `text` have parts an inline card can't name; they are written as elements. */
+  variant?: Exclude<CardVariant, 'stop' | 'text'>;
   /** Sets the icon and tone from the status vocabulary, unless they are given. */
   status?: CardStatus;
   /** A small tag at the card's right end. A string is its text, in the `warning` tone. */
@@ -49,7 +49,7 @@ export interface InlineCardContent {
   height?: number;
   /** The title may wrap onto two lines. Omitted: one line. */
   titleLines?: 2;
-  /** A second line under the title: the part `<id>-caption`. Arrives in KL4. */
+  /** A second line under the title: the part `<id>-caption`. Not together with a `body`. */
   caption?: string;
   /** The number on its badge: the part `<id>-number`. Arrives in KL4. */
   number?: number;
@@ -168,8 +168,9 @@ function cardAlias(element: Element): InlineCardElement | null {
 /** A card element and its part elements. The icon takes the card's tone. */
 export function cardElements(card: InlineCardElement): Element[] {
   const { content } = card;
-  const later = (['caption', 'number', 'flagWidth'] as const).find((name) => content[name] !== undefined);
+  const later = (['number', 'flagWidth'] as const).find((name) => content[name] !== undefined);
   if (later) throw new Error(`"${card.id}": "${later}" of a card arrives in KL4`);
+  if (content.caption !== undefined && content.body !== undefined) throw new Error(`"${card.id}": a card has a "caption" or a "body", not both`);
   const look = content.status ? STATUS_LOOK[content.status] : undefined;
   const icon = content.icon ?? look?.icon;
   const cardTone = card.tone ?? look?.tone;
@@ -177,6 +178,7 @@ export function cardElements(card: InlineCardElement): Element[] {
   const iconId = icon ? `${card.id}-icon` : undefined;
   const titleId = `${card.id}-title`;
   const bodyId = content.body ? `${card.id}-body` : undefined;
+  const captionId = content.caption !== undefined ? `${card.id}-caption` : undefined;
   const flagId = flagContent ? `${card.id}-flag` : undefined;
   const frame: Element = {
     id: card.id,
@@ -187,6 +189,7 @@ export function cardElements(card: InlineCardElement): Element[] {
       titleId,
       ...(bodyId ? { bodyId } : {}),
       ...(flagId ? { flagId } : {}),
+      ...(captionId ? { captionId } : {}),
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
       ...(content.surface ? { surface: content.surface } : {}),
@@ -202,6 +205,9 @@ export function cardElements(card: InlineCardElement): Element[] {
   parts.push({ id: titleId, parentId: card.id, content: { kind: 'text', text: content.title, tone: 'dark', style: 'title', ...(content.titleLines ? { lines: content.titleLines } : {}) } });
   if (bodyId && content.body) {
     parts.push({ id: bodyId, parentId: card.id, content: { kind: 'text', text: content.body, tone: 'dark', style: 'body' } });
+  }
+  if (captionId && content.caption !== undefined) {
+    parts.push({ id: captionId, parentId: card.id, content: { kind: 'text', text: content.caption, tone: 'dark', style: 'caption' } });
   }
   if (flagId && flagContent) {
     parts.push({

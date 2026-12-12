@@ -4,6 +4,7 @@ import { childrenOf, parentOrder, toRelative } from '../nesting';
 import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, IconShape, TextAlign, TextStyle } from '../types';
 import type { Size } from './arrange';
 import { bareListLayout } from './bare-list';
+import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, captionUnderIcon, rowHeight, rowText } from './card-text';
 import { lineEms } from './letters';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
@@ -26,8 +27,8 @@ const ICON_TOP_WIDTH = 320;
 const FLAG_SIZE = { width: 140, height: 52 };
 /** Natural sizes of styled text, as a card part or a list row. */
 const TEXT_STYLE_SIZES: Record<TextStyle, Size> = {
-  title: { width: 560, height: 64 },
-  caption: { width: 560, height: 50 },
+  title: { width: 560, height: LABEL_HEIGHT },
+  caption: { width: 560, height: CAPTION_HEIGHT },
   body: { width: 560, height: 120 },
 };
 /** A statement's font is this share of its box height (the player's rule). */
@@ -226,6 +227,7 @@ function listLayout(children: readonly Element[], titleId: string | undefined, e
  * Natural card sizes and part boxes per variant, in design pixels. The content's
  * own `width` replaces the default of a one-row or `icon-top` card, its `height` that
  * of a one-row card. An `icon-top` card is at least its `height`, with its parts at the top.
+ * A caption stands under the title (`card-text.ts`), and the default height has room for it.
  *
  * A one-row card (`icon-left`, `title-only`) given more `width` than it needs (a
  * row of a list as wide as its widest row) keeps its icon round: the title takes
@@ -238,6 +240,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
   const titleId = present(content?.titleId);
   const bodyId = present(content?.bodyId);
   const flagId = present(content?.flagId);
+  const captionId = present(content?.captionId);
   /** A flag sits at the right end of a one-row card and widens it. */
   const flagRoom = flagId ? FLAG_SIZE.width + 20 : 0;
   const chosen = variant ?? (bodyId ? 'icon-title-body' : iconId ? 'icon-left' : 'title-only');
@@ -245,27 +248,35 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
   const put = (id: string | undefined, box: Box): void => {
     if (id) boxes[id] = box;
   };
-  const titleHeight = 64 * boxLines(children.find((child) => child.id === titleId)?.content);
+  const titleHeight = LABEL_HEIGHT * boxLines(children.find((child) => child.id === titleId)?.content);
+  /** Title and caption of a one-row card, between two edges. */
+  const putText = (height: number, x: number, across: number): void => {
+    const text = rowText(height, titleHeight, captionId !== undefined);
+    put(titleId, { x, width: across, ...text.title });
+    put(captionId, { x, width: across, ...text.caption });
+  };
   switch (chosen) {
     case 'icon-left': {
       const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom, width ?? 0);
       const titleX = iconId ? 144 : 32;
-      const height = content?.height ?? 140;
+      const height = content?.height ?? rowHeight(true, titleHeight, captionId !== undefined);
       put(iconId, { x: 20, y: (height - 100) / 2, width: 100, height: 100 });
-      put(titleId, { x: titleX, y: (height - titleHeight) / 2, width: whole - titleX - 24 - flagRoom, height: titleHeight });
+      putText(height, titleX, whole - titleX - 24 - flagRoom);
       put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: height / 2 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
       return { size: { width: whole, height }, boxes };
     }
     case 'icon-top': {
       const whole = content?.width ?? ICON_TOP_WIDTH;
       put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
-      const added = titleHeight - 64;
+      const added = titleHeight - LABEL_HEIGHT;
+      const below = captionUnderIcon(captionId !== undefined, added);
       // A label that may take two lines but has one here: the card is as high as for one.
-      const spare = bodyId || content?.height === undefined ? 0 : Math.min(added, Math.max(0, 268 + added - content.height));
+      const spare = bodyId || content?.height === undefined ? 0 : Math.min(added, Math.max(0, below.height + below.added - content.height));
       put(titleId, { x: 24, y: 176 - spare / 2, width: whole - 48, height: titleHeight });
+      put(captionId, { x: 24, y: below.y + added - spare, width: whole - 48, height: CAPTION_HEIGHT });
       put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
       put(flagId, { x: whole + 16 - FLAG_SIZE.width, y: 20, ...FLAG_SIZE });
-      return { size: { width: whole, height: Math.max((bodyId ? 392 : 268) + added - spare, content?.height ?? 0) }, boxes };
+      return { size: { width: whole, height: Math.max(bodyId ? 392 + added : below.height + (spare > 0 ? added - spare : below.added), content?.height ?? 0) }, boxes };
     }
     case 'icon-title-body':
       put(iconId, { x: 40, y: 40, width: 110, height: 110 });
@@ -275,14 +286,44 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       return { size: { width: 960, height: 460 }, boxes };
     case 'title-only': {
       const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom, width ?? 0);
-      const height = content?.height ?? 120;
-      put(titleId, { x: 32, y: (height - titleHeight) / 2, width: whole - 56 - flagRoom, height: titleHeight });
+      const height = content?.height ?? rowHeight(false, titleHeight, captionId !== undefined);
+      putText(height, 32, whole - 56 - flagRoom);
       put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: height / 2 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
       return { size: { width: whole, height }, boxes };
     }
     case 'stop':
       return stopLayout(card, children, width);
+    case 'text':
+      return textCardLayout(card, children);
   }
+}
+
+/**
+ * Words without a card that have a caption, or stand beside some that do (then the
+ * content says a `height`): the label as large as on a card, the caption under it.
+ * Until then the card is as large as its label, which is drawn as a loose text.
+ */
+function textCardLayout(card: Element, children: readonly Element[]): CompositeLayout {
+  const content = card.content.kind === 'card' ? card.content : undefined;
+  const title = children.find(({ id }) => id === content?.titleId);
+  const caption = children.find(({ id }) => id === content?.captionId);
+  if (title?.content.kind !== 'text') throw new Error(`"${card.id}": a card of the variant "text" needs a title`);
+  const { text, style, lines } = title.content;
+  if (!caption && content?.height === undefined) {
+    const size = textSize(text, style === 'title' ? LABEL_HEIGHT : kindSpec('text').baseSize.height, lines);
+    return { size, boxes: { [title.id]: { x: 0, y: 0, ...size } } };
+  }
+  const label = textSize(text, LABEL_HEIGHT, lines);
+  const below = caption?.content.kind === 'text' ? textSize(caption.content.text, CAPTION_HEIGHT).width : 0;
+  const width = Math.max(content?.width ?? 0, label.width, below);
+  const height = content?.height ?? (lines === 2 ? CAPTIONED_TEXT.two : CAPTIONED_TEXT.one);
+  const at = rowText(height, label.height, true);
+  const isCentred = content?.align === 'center';
+  // The words of an unstyled label stand in the middle of its box, so on the left they start after its padding.
+  const indent = style === 'title' ? 0 : (STATEMENT_PADDING / 2) * LABEL_HEIGHT;
+  const boxes: Record<string, Box> = { [title.id]: { x: isCentred ? (width - label.width) / 2 : 0, width: label.width, ...at.title } };
+  if (caption) boxes[caption.id] = { x: isCentred ? (width - below) / 2 : indent, width: below, ...at.caption };
+  return { size: { width: isCentred ? width : width + indent, height }, boxes };
 }
 
 /**

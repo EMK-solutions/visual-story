@@ -94,7 +94,7 @@ function labelFont(element: Element, elements: readonly Element[], size: Size, u
   return part && box ? labelFont(part, elements, box, unit) : {};
 }
 
-const isOpen = ({ content }: Element): boolean => content.kind === 'icon' || (content.kind === 'text' && content.style !== 'body') || (content.kind === 'card' && content.variant === 'icon-top');
+const isOpen = ({ content }: Element): boolean => content.kind === 'icon' || (content.kind === 'text' && content.style !== 'body') || (content.kind === 'card' && (content.variant === 'icon-top' || content.variant === 'text'));
 
 function tileMost(element: Element, elements: readonly Element[], size: Size): Pick<ItemSpec, 'most'> {
   const { content } = element;

@@ -1,6 +1,7 @@
 import { hasBody } from '../layouts/via-picture';
 import { bodyItems, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
 import type { CastLook } from './spec-content';
+import type { Marks } from './spec-marks';
 
 /**
  * Where the camera stands in the cast: the pictures it left with a zoom or a move
@@ -12,6 +13,8 @@ import type { CastLook } from './spec-content';
 export interface Shown {
   look: CastLook;
   inside?: number;
+  /** The caption, status and number it has there. */
+  marks?: Marks;
 }
 
 /** What is on screen, by stay. */
@@ -114,6 +117,12 @@ export const isZoomedInto = (views: readonly View[], stay: number): boolean => v
 /** In the view of a zoom, the element zoomed into stands alone, as large as the camera makes it: that place says nothing about the shape of its card. */
 export const isAloneInView = (views: readonly View[], stay: number, snapshot: SpecKeySnapshot, region: 'title' | 'main' | 'header' | 'body'): boolean =>
   isZoomedInto(views, stay) && region === 'body' && layoutOf(snapshot) === 'center';
+
+/** What was recorded after the picture this one is compared with, or the latest one that picture goes back to. */
+export function stateBefore<Key, Value>(after: ReadonlyMap<number, ReadonlyMap<Key, Value>>, comesFrom: readonly number[], picture: number): ReadonlyMap<Key, Value> {
+  const from = comesFrom[picture] ?? -1;
+  return from < 0 ? new Map() : (after.get(from) ?? stateBefore(after, comesFrom, from));
+}
 
 export interface Span {
   from: number;

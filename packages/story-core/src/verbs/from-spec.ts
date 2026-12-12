@@ -5,8 +5,9 @@ import { bodyItems, bodyLists, layoutOf, specLabel, type SpecKeySnapshot, type S
 import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
-import { castSpec, type Cast, type CastMention, type CastPicture } from './spec-cast';
+import { castSpec, type Cast, type CastBodyItem, type CastMention, type CastPicture } from './spec-cast';
 import { arrivalIssues, checkPictures, isPlainReturn, linesOf, oldPatternIssues, originOf } from './spec-check';
+import { withoutMarks } from './spec-marks';
 import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
 
 /**
@@ -109,7 +110,7 @@ function zoomAlone(picture: CastPicture, isAfterSilence = false): VerbStep | und
   const { camera, snapshot, title, main, items, leaving, shapes } = picture;
   const [item] = items;
   if (camera?.move !== 'zoom' || camera.into === undefined || layoutOf(snapshot) !== 'center' || title.length > 0 || main || item?.id !== camera.into) return undefined;
-  const isChanged = item.form !== undefined || item.isCaptionNew === true || item.newChildren.length > 0 || Object.keys(leaving).length + Object.keys(shapes).length > 0;
+  const isChanged = item.form !== undefined || item.isCaptionNew === true || item.isStatusNew === true || item.newChildren.length > 0 || picture.marks.quiet[item.id] !== undefined || Object.keys(leaving).length + Object.keys(shapes).length > 0;
   if (isChanged) return undefined;
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
   return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: snapshot.say.join(' '), why: whyOf(picture) };
@@ -144,16 +145,19 @@ function landingLines(picture: CastPicture): Pick<PlaceStep, 'lines' | 'opening'
 
 const whyOf = ({ snapshot }: CastPicture): string => `via ${viaName(snapshot.via)}${snapshot.name ? ` (${snapshot.name})` : ''}`;
 
+/** What appears in it, without the caption or status it gets. */
+const newSubItems = ({ newChildren, holdIds }: CastBodyItem): string[] => newChildren.filter((id) => holdIds.includes(id));
+
 /** A later key snapshot puts more in one of its boxes. */
 function bringsMoreLater(picture: CastPicture, { pictures }: Cast): boolean {
   const all = pictures.flat();
   const boxes = new Set(picture.items.map(({ id }) => id));
-  return all.slice(all.indexOf(picture) + 1).some(({ items }) => items.some((item) => boxes.has(item.id) && item.newChildren.length > 0));
+  return all.slice(all.indexOf(picture) + 1).some(({ items }) => items.some((item) => boxes.has(item.id) && newSubItems(item).length > 0));
 }
 
 /** A box that stays gains or loses sub-items here, so those that stay may have to cross. */
 const changesABox = ({ items, leaving }: CastPicture): boolean =>
-  items.some((item) => !item.isNew && (item.newChildren.length > 0 || (leaving[item.id]?.length ?? 0) > 0));
+  items.some((item) => !item.isNew && (newSubItems(item).length > 0 || (leaving[item.id]?.length ?? 0) > 0));
 
 /** The zoom made the title large: it gets the size of any other. And an icon with its label that becomes the title alone gets it at once, as later pictures keep it. */
 function isSizedAnew({ camera, title, main, items }: CastPicture): boolean {
@@ -164,7 +168,15 @@ function isSizedAnew({ camera, title, main, items }: CastPicture): boolean {
 /** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. */
 function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: string } {
   const { snapshot, title, items } = picture;
-  const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
+  const { told, quiet } = picture.marks;
+  const inside = Object.fromEntries(
+    [...(picture.main ? [picture.main] : []), ...items].flatMap(({ id }) => {
+      const children = [...(quiet[id] ?? []), ...(items.find((item) => item.id === id)?.newChildren ?? told[id]?.map((mark) => mark.id) ?? [])];
+      return children.length > 0 ? [[id, children] as const] : [];
+    }),
+  );
+  const silent = Object.values(quiet).flat();
+  const said = landingLines(picture);
   const as = formsOf(picture, (mention) => mention.form);
   const body = items.length > 0 ? bodyOf(picture) : undefined;
   const asList = items.filter((item) => item.isListLine).map(({ id }) => id);
@@ -181,16 +193,20 @@ function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: st
       ...(asList.length > 0 ? { asList } : {}),
       ...(asText.length > 0 ? { asText } : {}),
       ...(picture.dimmed.length > 0 ? { dimmed: picture.dimmed } : {}),
+      ...(silent.length > 0 ? { quiet: silent } : {}),
     },
     ...othersOf(picture),
-    reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
-    ...landingLines(picture),
+    reveal: snapshot.reveal === 'together' || isToldInOne(picture, said.lines) ? 'together' : 'one-by-one',
+    ...said,
     ...(picture.camera ? { pace: 'quick' as const } : picture.from < 0 ? {} : { pace: 'steady' as const }),
     ...(snapshot.reveal === 'typing' ? { typing: true } : {}),
     ...(snapshot.look === 'stat' || snapshot.mainLook === 'stat' ? { counting: true } : {}),
     why: `layout ${layoutOf(snapshot) ?? 'title'}${snapshot.name ? ` (${snapshot.name})` : ''}`,
   };
 }
+
+/** One line for all captions or statuses that items on screen get, and what else is new. */
+const isToldInOne = ({ marks, units }: CastPicture, lines: readonly string[]): boolean => lines.length === 1 && units.length > 1 && Object.keys(marks.told).length > 0;
 
 /** What happens to the rest. When all of it is pinned, keeping the pinned elements is keeping all. */
 function othersOf({ snapshot, pinned, hasUnpinned }: CastPicture): Pick<PlaceStep, 'others' | 'stay'> {
@@ -295,8 +311,8 @@ function aloneIssues(picture: CastPicture, script: StoryScript, { pictures }: Ca
   const all = pictures.flat();
   const held = new Set([...picture.title, ...(picture.main ? [picture.main] : []), ...picture.headers, ...picture.items].map(({ id }) => id).concat(picture.items.flatMap(({ holdIds }) => holdIds)));
   // Only the sub-items of this picture, and those that stand by themselves in it: its boxes have no room for others.
-  const absent = new Set(all.flatMap(({ items }) => items.flatMap(({ newChildren }) => newChildren)).filter((id) => !held.has(id)));
-  const elements = script.elements.filter(({ id }) => !absent.has(id));
+  const absent = new Set(all.flatMap(({ items }) => items.flatMap(newSubItems)).filter((id) => !held.has(id)));
+  const elements = withoutMarks(script.elements, new Set([...absent, ...picture.marks.waiting]));
   const changes = [...comesFrom(picture, all), picture].flatMap(({ shapes }) => Object.entries(shapes));
   const shapes: Record<string, PlaceShape> = Object.fromEntries(changes.filter(([id]) => elements.some((element) => element.id === id)));
   const { inside: _inside, ...body } = shown.body ?? {};

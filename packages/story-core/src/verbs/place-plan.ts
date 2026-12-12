@@ -344,7 +344,8 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
 
 /** The player centres a large text in its box, which is a little wider than the words. In a list its words start where those of the others do. */
 function startingAtLeft(draft: StoryDraft, id: string, box: ElementState): ElementState {
-  const { content } = requireElement(draft, id);
+  const own = requireElement(draft, id).content;
+  const { content } = own.kind === 'card' && own.variant === 'text' && own.titleId ? requireElement(draft, own.titleId) : { content: own };
   if (content.kind !== 'text') return box;
   const widthOf = (line: string): number => lineEms(line) * textFont(box.height, content.lines);
   const words = Math.max(...(content.lines === 2 ? splitLines(content.text, widthOf) : [content.text]).map(widthOf));
@@ -389,7 +390,7 @@ function isTitleNow(draft: StoryDraft, id: string, band: Box): boolean {
 
 function isBareCard(draft: StoryDraft, id: string): boolean {
   const { content } = requireElement(draft, id);
-  return content.kind === 'card' && content.surface === 'none';
+  return content.kind === 'card' && content.surface === 'none' && content.variant !== 'text';
 }
 
 /**

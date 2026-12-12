@@ -7,6 +7,7 @@ import { castElements, type CastElement } from './spec-elements';
 import type { Arrival } from './reveal-beats';
 import { BOX_LOOKS, HOLDER_LOOKS, ICON_LOOKS, contentFor, drawnAs, type CastLook, type LookUse } from './spec-content';
 import type { Spot } from './spec-fit';
+import { hasMarks, marksOf, pictureMarks, type MarkedMention, type MarkKey, type Marks, type PictureMarks } from './spec-marks';
 import { specialFor } from './spec-special';
 import { isAloneInView, isZoomedInto, keepsPins, openingOf, pinsAfter, stayOf, withPicture, type Camera, type Opening, type Screen, type Shown, type Span, type View } from './spec-views';
 import { spotlightOf } from './spotlight';
@@ -40,6 +41,8 @@ export interface CastMention {
   isCaptionNew?: true;
   /** The status it has by this picture: the first one given. */
   status?: SpecStatus;
+  /** It was on screen without a status, and gets one in this picture. */
+  isStatusNew?: true;
   /** The number on its badge: its place, from 1, in the body of the first picture with `numbers: yes` that lists it while it is on screen. Its place here is its index in `items`. */
   number?: number;
 }
@@ -51,7 +54,7 @@ export interface CastBodyItem extends CastMention {
   isListLine: boolean;
   /** A card that shows as its label, outside a list: it is as large as a text of its own. */
   isLoneLabel: boolean;
-  /** The sub-items that appear in this picture. */
+  /** What appears in it in this picture: sub-items, and a caption or status that an item on screen gets. */
   newChildren: string[];
   /** All sub-items that show in it, by label. */
   holds: string[];
@@ -97,13 +100,15 @@ export interface CastPicture {
   leaving: Record<string, string[]>;
   /** Id of a box or a sub-item → its shape from this picture on, when that changes. */
   shapes: Record<string, PlaceShape>;
+  /** Captions, statuses and numbers that some picture shows their element without (`pictureMarks`). */
+  marks: PictureMarks;
   /** What stays on screen unlisted (`others: keep`). */
   rest: CastRest[];
   /** What each item brings in, by label, for the say lines. */
   arrivals: Arrival[];
-  /** The ids that are new, in order: each new item, and each new sub-item right after it. */
+  /** The ids that are new, in order: each new item, and each new sub-item, or caption or status of a kept item, right after it. */
   units: string[];
-  /** Their labels. */
+  /** Their labels. A caption is its own. */
   unitLabels: string[];
 }
 
@@ -158,10 +163,9 @@ interface Mention {
   newChildren: number[];
   goneChildren: number[];
   holds: number[];
-  caption?: string;
+  marks: Marks;
   isCaptionNew?: true;
-  status?: SpecStatus;
-  number?: number;
+  isStatusNew?: true;
 }
 
 interface BodyMention extends Mention {
@@ -227,8 +231,9 @@ export function castSpec(spec: StoryboardSpec): Cast {
     }),
   );
   const cast = castElements(walk.stays, scenes.flat().map(({ from }) => from));
+  const marks = pictureMarks(scenes.flat().map((picture) => markedMentions(picture, cast.elements)), scenes.flat().map(({ from }) => from));
   let number = 0;
-  const read = scenes.map((scene) => scene.map((picture) => castPicture(picture, cast, number++)));
+  const read = scenes.map((scene) => scene.map((picture) => castPicture(picture, { ...cast, marks }, number++)));
   const pictures = read.map((scene) => scene.map((picture) => (picture.camera?.isPlain ? withAgain(picture, read.flat()[picture.from]) : picture)));
   const issues = [...walk.issues, ...cast.issues];
   return { elements: cast.script, pictures, labelOf: cast.labelOf, issues: [...new Set(issues)] };
@@ -353,34 +358,46 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const isStacked = ask.region === 'body' && isList(ask.snapshot);
   const layout = ask.spot.region === 'body' ? layoutOf(ask.snapshot) : undefined;
   const stands = { isStacked, ...(layout ? { layout } : {}), where: ask.where };
+  const inBody = (marks: Marks): Pick<StayUse, 'hasCaption'> => (marks.caption !== undefined && (ask.region === 'body' || ask.region === 'main') ? { hasCaption: true } : {});
   const isZoomed = found !== undefined && isZoomedInto(walk.views, found);
   if (found === undefined) {
     // Another element for a sub-item, but the same thing: it has its icon and tone.
-    const item = { ...(known === undefined ? wordsBefore(walk, ask) : walk.stays[known]?.item), ...plain(ask.item) };
+    const { number: numberBefore, ...earlier } = known === undefined ? marksBefore(walk, ask) : { ...walk.stays[known]?.item };
+    const item = { ...earlier, ...plain(ask.item) };
+    const marks = marksOf({ ...item, number: numberOf(ask) ?? numberBefore });
     const look = newLook({ ...ask, item: { ...ask.item, ...item } });
-    const stay: Stay = { label: ask.item.label, item, ...numberOf(ask), uses: [{ look, ...stands, spot: ask.spot }], from: ask.index, to: ask.index, spans: [] };
-    return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN, ...marksOf(stay) } };
+    const stay: Stay = { label: ask.item.label, item, ...marksOf({ number: marks.number }), uses: [{ look, ...stands, ...inBody(marks), spot: { ...ask.spot, ...marks } }], from: ask.index, to: ask.index, spans: [] };
+    return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN, marks } };
   }
-  const before = walk.screen.get(found)?.look ?? 'icon-label';
+  const shown = walk.screen.get(found);
+  const before = shown?.look ?? 'icon-label';
+  const marks = marksNow(walk.stays[found] as Stay, shown?.marks, ask);
+  const isMarkNew = (key: MarkKey): boolean => marks[key] !== undefined && shown?.marks?.[key] === undefined;
   const look = isZoomed ? ownLook(ask, before, walk.stays[found] as Stay, listsParts(walk, found, ask.snapshot)) : keptLook(ask, before, walk.stays[found] as Stay);
-  const isAlone = isAloneInView(walk.views, found, ask.snapshot, ask.region);
-  const use: StayUse = { look, ...stands, ...(isZoomed ? { isZoomed } : {}), ...(isAlone ? {} : { spot: ask.spot }) };
+  // What it gets there needs room, so its card is shaped anew.
+  const isAlone = isAloneInView(walk.views, found, ask.snapshot, ask.region) && !(['caption', 'status', 'number'] as const).some(isMarkNew);
+  const use: StayUse = { look, ...stands, ...inBody(marks), ...(isZoomed ? { isZoomed } : {}), ...(isAlone ? {} : { spot: { ...ask.spot, ...marks } }) };
   const kept = keepStay(walk.stays[found] as Stay, ask.item, before, use);
-  const own: Stay = { ...numberOf(ask), ...kept.stay };
+  const own: Stay = { ...marksOf({ number: marks.number }), ...kept.stay };
   const stays = walk.stays.map((stay, number) => (number === found ? own : stay));
-  const isCaptionNew = own.item.caption !== undefined && walk.stays[found]?.item.caption === undefined;
-  return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN, ...marksOf(own), ...(isCaptionNew ? { isCaptionNew } : {}) } };
+  return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN, marks, ...(isMarkNew('caption') ? { isCaptionNew: true as const } : {}), ...(isMarkNew('status') ? { isStatusNew: true as const } : {}) } };
 }
 
 /** Its place in the body, when the picture numbers its items. */
-const numberOf = ({ snapshot, spot }: Ask): Pick<Stay, 'number'> => (snapshot.numbers === true && spot.region === 'body' ? { number: spot.index + 1 } : {});
+const numberOf = ({ snapshot, spot }: Ask): number | undefined => (snapshot.numbers === true && spot.region === 'body' ? spot.index + 1 : undefined);
 
-const marksOf = ({ item: { caption, status }, number }: Stay): Pick<Mention, 'caption' | 'status' | 'number'> => ({ ...(caption !== undefined ? { caption } : {}), ...(status ? { status } : {}), ...(number !== undefined ? { number } : {}) });
+/** The marks of an element that stays: those it has on screen, and those this picture gives it. One it had only in a picture the camera came back from is not here. Each is the first one given. */
+function marksNow({ item, number }: Stay, shown: Marks | undefined, ask: Ask): Marks {
+  const given: Marks = { caption: ask.item.caption, status: ask.item.status, number: numberOf(ask) };
+  const own: Marks = { caption: item.caption, status: item.status, number };
+  const pick = <Key extends MarkKey>(key: Key): Marks[Key] => (shown?.[key] === undefined && given[key] === undefined ? undefined : (own[key] ?? given[key]));
+  return marksOf({ caption: pick('caption'), status: pick('status'), number: pick('number') });
+}
 
-/** The caption and the status of a label that left and comes back: they hold for the whole story. Its icon and tone come back with its element (`earlierMarks`). */
-function wordsBefore({ stays, screen }: Walk, { item, index }: Ask): Pick<SpecItem, 'caption' | 'status'> {
-  const { caption, status } = stays.filter((stay, number) => stay.to < index && !screen.has(number) && sameLabel(stay.label, item.label)).at(-1)?.item ?? {};
-  return { ...(caption !== undefined ? { caption } : {}), ...(status ? { status } : {}) };
+/** The caption, status and number of a label that left and comes back: they hold for the whole story. Its icon and tone come back with its element (`earlierMarks`). */
+function marksBefore({ stays, screen }: Walk, { item, index }: Ask): Marks {
+  const last = stays.filter((stay, number) => stay.to < index && !screen.has(number) && sameLabel(stay.label, item.label)).at(-1);
+  return marksOf({ ...last?.item, number: last?.number });
 }
 
 /**
@@ -478,7 +495,12 @@ function keepStay(stay: Stay, item: SpecItem, before: CastLook, use: StayUse): {
   const isOtherTone = item.tone !== undefined && item.tone !== stay.item.tone;
   const had = (kind: string, own: string | undefined, now = ''): string =>
     `${where}: ${name} had ${own ? `${kind} ${bare(own)}` : `no ${kind} ${bare(now)}`} in ${last}${own ? `, not ${bare(now)}` : ''}; an icon and a tone hold for the whole story, so give it the same one everywhere`;
-  const issues = [...(isOtherIcon ? [had('icon', stay.item.icon, item.icon)] : []), ...(isOtherTone ? [had('tone', stay.item.tone, item.tone)] : [])];
+  // A caption or a status may come later, not change.
+  const marks = (['caption', 'status'] as const).flatMap((key) => {
+    const [own, now] = [stay.item[key], item[key]];
+    return own !== undefined && now !== undefined && own !== now ? [`${where}: ${name} had the ${key} "${own}" in ${last}, not "${now}"; a ${key} holds for the whole story`] : [];
+  });
+  const issues = [...(isOtherIcon ? [had('icon', stay.item.icon, item.icon)] : []), ...(isOtherTone ? [had('tone', stay.item.tone, item.tone)] : []), ...marks];
   const merged: SpecItem = { ...stay.item, ...(item.icon && !stay.item.icon && !isOtherIcon ? { icon: item.icon } : {}), ...(item.caption !== undefined && stay.item.caption === undefined ? { caption: item.caption } : {}), ...(item.status && !stay.item.status ? { status: item.status } : {}) };
   const clash = lookIssue(stay, before, use);
   if (clash) return { stay: { ...stay, item: merged }, look: before, issues: [...issues, `${where}: ${clash}`] };
@@ -547,32 +569,55 @@ function screenAfter(before: Screen, snapshot: SpecKeySnapshot, { pins, listed, 
   const next = new Map<number, Shown>([
     ...rest,
     ...children.map(({ stay, owner, look }): [number, Shown] => [stay, { look, inside: owner }]),
-    ...listed.map(({ stay, look }): [number, Shown] => [stay, { look }]),
+    ...listed.map(({ stay, look, marks }): [number, Shown] => [stay, { look, marks }]),
   ]);
   // A box that left, or that shows only its text, shows nothing inside.
   return new Map([...next].filter(([, { inside }]) => inside === undefined || (next.get(inside)?.look ?? 'text') !== 'text'));
 }
 
+const listedIn = ({ title, main, headers, items }: Picture): Mention[] => [...title, ...(main ? [main] : []), ...headers, ...items];
+
+/** What every listed element has of caption, status and number, for `pictureMarks`. Only a card has parts for them, and words that became one. */
+function markedMentions(picture: Picture, elements: readonly CastElement[]): MarkedMention[] {
+  return listedIn(picture).flatMap((mention) => {
+    const { id, formOf, shape } = elements[mention.stay] as CastElement;
+    if (shape.kind !== 'card' && !(shape.kind === 'text' && shape.isCard)) return [];
+    const wasWhole = mention.before !== undefined && formOf(mention.before) === 'whole';
+    return [{ id, isNew: mention.before === undefined, wasWhole, isWhole: formOf(mention.look) === 'whole', isTitle: picture.title.includes(mention) || picture.headers.includes(mention), marks: mention.marks }];
+  });
+}
+
+interface Drawn extends Pick<ReturnType<typeof castElements>, 'elements' | 'shapes'> {
+  marks: readonly PictureMarks[];
+}
+
 /** The picture with its elements' ids and the forms to ask for. */
-function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typeof castElements>, 'elements' | 'shapes'>, number: number): CastPicture {
-  const mention = ({ stay, look, before, caption, isCaptionNew, status, number: badge }: Mention): CastMention => {
+function castPicture(picture: Picture, { elements, shapes, marks }: Drawn, number: number): CastPicture {
+  const mention = ({ stay, look, before, marks: own, isCaptionNew, isStatusNew }: Mention): CastMention => {
     const { id, item, formOf, shape, isWrapped } = elements[stay] as CastElement;
     const form = formOf(look);
     const now = before === undefined ? 'whole' : formOf(before);
-    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind !== 'card' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }), ...(caption !== undefined ? { caption } : {}), ...(isCaptionNew ? { isCaptionNew } : {}), ...(status ? { status } : {}), ...(badge !== undefined ? { number: badge } : {}) };
+    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind !== 'card' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }), ...own, ...(isCaptionNew ? { isCaptionNew } : {}), ...(isStatusNew ? { isStatusNew } : {}) };
   };
+  const toldIn = (stay: number) => marks[number]?.told[idOf(stay)] ?? [];
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;
   const labelOf = (stay: number): string => (elements[stay] as CastElement).item.label;
+  // With room for a caption a text has the size of a line already (`fitTextPictures`).
+  const hasCaptions = picture.items.some((item) => (elements[item.stay] as CastElement).shape.kind === 'text' && hasMarks(item.marks));
   const bodyItem = (item: Mention): CastMention & Pick<CastBodyItem, 'isListLine' | 'isLoneLabel'> => {
     const { shape } = elements[item.stay] as CastElement;
     const read = mention(item);
     const isLabel = read.shows === 'title';
-    const isListLine = isList(picture.snapshot) && (shape.kind === 'text' ? !shape.isTitle : shape.kind === 'group' && isLabel);
-    return { ...read, isListLine, isLoneLabel: shape.kind === 'card' && isLabel && !isList(picture.snapshot), ...(isListLine && shape.kind === 'text' ? { drawn: drawnAs({ ...shape, isTitle: true }, read.shows) } : {}) };
+    const isListLine = isList(picture.snapshot) && (shape.kind === 'text' ? !shape.isTitle && !hasCaptions : shape.kind === 'group' && isLabel);
+    return { ...read, isListLine, isLoneLabel: shape.kind === 'card' && isLabel && !isList(picture.snapshot), ...(shape.kind === 'text' && isList(picture.snapshot) ? { drawn: drawnAs({ ...shape, isTitle: true }, read.shows) } : {}) };
   };
-  const items = picture.items.map((item) => ({ ...bodyItem(item), ...(item.isMain ? { isMain: item.isMain } : {}), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf), holdsDrawn: item.holds.map((stay) => drawnAs((elements[stay] as CastElement).shape, 'whole')), holdIds: item.holds.map(idOf) }));
+  const items = picture.items.map((item) => ({ ...bodyItem(item), ...(item.isMain ? { isMain: item.isMain } : {}), newChildren: [...toldIn(item.stay).map(({ id }) => id), ...item.newChildren.map(idOf)], holds: item.holds.map(labelOf), holdsDrawn: item.holds.map((stay) => drawnAs((elements[stay] as CastElement).shape, 'whole')), holdIds: item.holds.map(idOf) }));
   const losing = [...picture.title, ...(picture.main ? [picture.main] : []), ...picture.headers, ...picture.items].filter((each) => each.goneChildren.length > 0);
-  const added = picture.items.flatMap((item) => [...(item.before === undefined ? [item.stay] : []), ...item.newChildren]).map((stay) => elements[stay] as CastElement);
+  const named = (stay: number) => ({ id: idOf(stay), text: labelOf(stay) });
+  const mainMarks = picture.main ? toldIn(picture.main.stay) : [];
+  const added = [...mainMarks, ...picture.items.flatMap((item) => [
+    ...(item.before === undefined ? [named(item.stay)] : []), ...toldIn(item.stay), ...item.newChildren.map(named),
+  ])];
   return {
     label: picture.label,
     snapshot: picture.snapshot,
@@ -587,10 +632,17 @@ function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typ
     dimmed: picture.dimmed.map(idOf),
     leaving: Object.fromEntries(losing.map((each) => [idOf(each.stay), each.goneChildren.map(idOf)])),
     shapes: shapes.get(number) ?? {},
+    marks: marks[number] ?? { told: {}, quiet: {}, waiting: [] },
     rest: picture.rest,
-    arrivals: picture.items.map((item) => ({ owner: labelOf(item.stay), isNew: item.before === undefined, children: item.newChildren.map(labelOf), ...(item.isMain ? { canJoinNext: item.isMain } : {}) })),
+    arrivals: [
+      ...(picture.main && mainMarks.length > 0 ? [{ owner: labelOf(picture.main.stay), isNew: false, children: mainMarks.map(({ text }) => text), canShareOne: true as const }] : []),
+      ...picture.items.map((item) => {
+        const told = toldIn(item.stay).map(({ text }) => text);
+        return { owner: labelOf(item.stay), isNew: item.before === undefined, children: [...told, ...item.newChildren.map(labelOf)], ...(told.length > 0 ? { canShareOne: true as const } : {}), ...(item.isMain ? { canJoinNext: item.isMain } : {}) };
+      }),
+    ],
     units: added.map(({ id }) => id),
-    unitLabels: added.map(({ item }) => item.label),
+    unitLabels: added.map(({ text }) => text),
   };
 }
 

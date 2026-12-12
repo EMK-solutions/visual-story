@@ -187,8 +187,8 @@ export type IconShape = 'circle' | 'rounded' | 'square' | 'outline' | 'plain';
 /** A card's backdrop: the filled card, or none (its parts alone). */
 export type CardSurface = 'card' | 'none';
 
-/** How a card arranges its parts. `stop`: a stop of a timeline, its caption over its dot and its title below. */
-export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only' | 'stop';
+/** How a card arranges its parts. `stop`: a stop of a timeline, its caption over its dot and its title below. `text`: a title as large as a loose text, or one the size of a card's with room for a caption under it. */
+export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only' | 'stop' | 'text';
 
 /** How a group lays out its children below the title. */
 export type GroupLayout = 'column' | 'row' | 'grid';

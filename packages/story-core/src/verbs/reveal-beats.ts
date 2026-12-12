@@ -13,6 +13,8 @@ export interface Arrival {
   children: readonly string[];
   /** With one line fewer it needs none of its own: it comes in the beat of the item after it. Like the middle of `sides`, which may enter with the first output. */
   canJoinNext?: true;
+  /** It gets a caption or a status. One line may then tell everything that is new. */
+  canShareOne?: true;
 }
 
 /** One beat per body item, with all that is new in it. */
@@ -43,7 +45,8 @@ const beatsJoined = (arrivals: readonly Arrival[]): string[][] =>
  * tried last, so they never take the place of those.
  */
 export function revealBeats(arrivals: readonly Arrival[], lines: number): string[][] | undefined {
-  return [beatsPerItem, beatsPerUnit, beatsPerChild, beatsJoined].map((way) => way(arrivals)).find((beats) => beats.length === lines);
+  const beats = [beatsPerItem, beatsPerUnit, beatsPerChild, beatsJoined].map((way) => way(arrivals)).find((each) => each.length === lines);
+  return beats ?? (lines === 1 && arrivals.some(({ canShareOne }) => canShareOne) ? [arrivals.flatMap(unitsOf)] : undefined);
 }
 
 /** Some item brings in more than one thing, so there is more than one way. */
