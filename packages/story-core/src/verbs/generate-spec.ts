@@ -1,6 +1,7 @@
 import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { compileStoryboardSpec, withStepCards } from './from-spec';
+import { withListCards } from './step-cards';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { withSpotlightLeads, withoutSpotlightLayouts } from './features/highlight';
 import { withDatesAsCaptions } from './spec-dates';
@@ -88,7 +89,10 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   if (!reread.ok) return { ok: false, text, issues: reread.issues };
   const options = isKnownIcon ? { isKnownIcon } : {};
   const compiled = compileStoryboardSpec(reread.spec, options);
-  if (compiled.ok) return { ok: true, spec: reread.spec, text, issues: [] };
+  if (compiled.ok) {
+    const own = kind === 'draft' ? withListCards(reread.spec, (each) => compileStoryboardSpec(each, options).ok) : reread.spec;
+    return { ok: true, spec: own, text: own === reread.spec ? text : formatStoryboardSpec(own), issues: [] };
+  }
   const fitted = kind === 'draft' ? withStepCards(reread.spec, options) : reread.spec;
   if (fitted === reread.spec) return { ok: false, text, issues: compiled.issues };
   const { ok, issues } = compileStoryboardSpec(fitted, options);

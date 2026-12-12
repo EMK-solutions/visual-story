@@ -52,6 +52,42 @@ describe('steps shown again as a list that has no room for icons on top', () => 
   });
 });
 
+describe('a row of four or five with an icon each and no look', () => {
+  const FIVE = ['Email (mail)', 'Monitoring (activity)', 'VPN (lock)', 'Backups (database)', 'Helpdesk (headphones)'];
+  const row = (count: number, more = ''): string => `layout: row\n${more}items: ${FIVE.slice(0, count).join(', ')}\nreveal: together\nsay: A.`;
+  const looksOf = (...snapshots: string[]) => castSpec(specOf(...snapshots)).pictures.flat().map(({ items }) => [...new Set(items.map(({ look }) => look))]);
+  const names = FIVE.slice(0, 4).map((each) => each.split(' (')[0]);
+  const next = (fields: string): string => `${fields}\nreveal: together\nsay: B.`;
+
+  it('has the icon over the label (kl3-02), a shorter one, one with widths and one with a look do not', () => {
+    expect([4, 5].map((count) => looksOf(row(count)))).toEqual([[['icon-top']], [['icon-top']]]);
+    expect(looksOf(row(3))).toEqual([['icon-label']]);
+    expect(looksOf(row(4, 'look: icon-label\n'))).toEqual([['icon-label']]);
+    expect(looksOf(row(4, 'widths: 40%, 20%, 20%, 20%\n'))).toEqual([['icon-label']]);
+    expect(looksOf(row(4).replace(' (lock)', ''))).toEqual([['icon-label']]);
+  });
+
+  it.each([
+    ['columns', `layout: columns\ncolumns: ${names[0]}, ${names[1]} | ${names[2]}, ${names[3]}`],
+    ['compare', `layout: compare\nheaders: Old, New\ncolumns: ${names[0]}, ${names[1]} | ${names[2]}, ${names[3]}`],
+    ['sequence', `layout: sequence\nitems: ${names.join(', ')}`],
+    ['ring', `layout: ring\nmain: IT (server)\nitems: ${names.join(', ')}`],
+    ['tree', `layout: tree\nmain: IT (server)\nitems: ${names.join(', ')}`],
+    ['a column', `layout: column\nitems: ${names.join(', ')}`],
+    ['a row with new ones', `layout: row\nitems: ${names[0]}, Desk (monitor), Chat (message-circle)`],
+  ])('keeps it in %s, and what comes in matches', (_name, fields) => {
+    expect(issuesOf(row(4), next(fields))).toEqual([]);
+    expect(looksOf(row(4), next(fields))).toEqual([['icon-top'], ['icon-top']]);
+  });
+
+  it('is of cards from the start in a draft that lists all of them later', () => {
+    const list = next(`layout: column\nitems: ${names.join(', ')}`);
+    expect(reply([row(4), list]).spec?.scenes[0]?.snapshots.map(({ look }) => look)).toEqual(['icon-label', undefined]);
+    expect(reply([row(4), list], 'revision').spec?.scenes[0]?.snapshots.map(({ look }) => look)).toEqual([undefined, undefined]);
+    expect(reply([row(4), next(`layout: column\nitems: ${names.slice(0, 2).join(', ')}`)]).spec?.scenes[0]?.snapshots[0]?.look).toBeUndefined();
+  });
+});
+
 describe('new items in a list beside one element with the icon on top', () => {
   const list = (fields: string): string => `${fields}\nitems: Sign up — Cap, Verify (check) — Cap, Import (download) — Cap, Share (tag) — Cap\nreveal: together\nsay: B.`;
   const starts = { step: 'layout: sequence\nitems: Sign up (user), Report (tag)\nreveal: together\nsay: A.', 'main of a ring': 'layout: ring\nmain: Sign up (user)\nmain-look: icon-top\nitems: One (tag), Two (tag), Three (tag)\nreveal: together\nsay: A.' };

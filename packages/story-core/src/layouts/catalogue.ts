@@ -55,6 +55,8 @@ const ROW: SpecLayoutEntry = {
   isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one' },
   largeFor: [3, 5],
+  // Four cards or more side by side are narrow: beside its icon a label would be small.
+  itemLook: ({ items, widths }) => (items.length >= 4 && !widths && items.every(({ icon }) => icon !== undefined) ? 'icon-top' : undefined),
   examples: [
     {
       brief: 'Three speakers side by side, the topic in small text under each name.',

@@ -101,9 +101,9 @@ Ask in this order:
 
 ## Looks
 
-- `icon-label`: a card, the icon left of the label. The default with an icon, but for a `sequence` across: `icon-top`.
+- `icon-label`: a card, the icon left of the label. The default with an icon, but for a `sequence` across and a `row` of 4 or 5: `icon-top`.
 - `icon-top`: a big icon, its label below, no card. `icon-top-circle`, `icon-top-outline`: the same in a coloured circle or ring.
-- `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone. Both only when the brief wants icons without words. "Big icons" is `icon-top`.
+- `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone. Both only for "icons without words". "Big icons" is `icon-top`.
 - `text`: words only. The default for a label without an icon in `center` and `title`.
 - `box`: the label in an empty box. `container`: a box that holds `subItems`.
 - `stat`: a large number that counts up. The `label` is the number as written (`1.2M`, `$40`, `14 min`), the `caption` says what it counts. For figures, when the brief gives them; then all items are numbers.
