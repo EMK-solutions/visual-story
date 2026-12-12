@@ -10,7 +10,7 @@ import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
-import { crossingParts, laterChildren, shiftedParts, withShapes } from './place-shapes';
+import { crossingParts, laterChildren, shiftedParts, swappingElements, withShapes } from './place-shapes';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
 import { TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
@@ -50,7 +50,7 @@ export interface PicturePlan {
   outgoing: string[];
   /** What stays in a kept group and gets another place in it, when the picture sizes its groups itself (`room`, `shapes`). */
   shifted: string[];
-  /** What stays in a kept group but would pass over its neighbours on the way: it fades where it is, and appears in its new place. With its parts. */
+  /** What stays in a kept group but would pass over its neighbours on the way, and with `pace: 'steady'` an element that would pass through another: it fades where it is, and appears in its new place. With its parts. */
   crossing: string[];
   /** The elements with their shapes from this picture on. */
   elements: readonly Element[];
@@ -108,7 +108,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
   const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
   const shifted = step.picture.room === 'picture' || step.picture.shapes ? shiftedParts(draft, target, forms) : [];
-  const crossing = crossingParts(draft, target, shifted, placed.boxes);
+  const crossing = [...crossingParts(draft, target, shifted, placed.boxes), ...(step.pace === 'steady' ? swappingElements(draft, placed.boxes) : [])];
   const hidden = new Set([...crossing, ...descendants(draft, crossing)]);
   const isNew = (id: string): boolean => forms[id]?.from === null;
   const shown = (id: string): string => forms[id]?.shown ?? id;

@@ -64,11 +64,19 @@ function twoStills(elements: Element[], first: Record<string, ElementState>, sec
 
 describe('motionIssues', () => {
   it('reports two boxes that swap sides as one crossing', () => {
-    const project = compiled(SWAP);
+    const project = twoStills([icon('a'), icon('b')], { a: box(100, 100), b: box(900, 100) }, { a: box(900, 100), b: box(100, 100) });
     const crossings = motionIssues(project).filter((issue) => issue.kind === 'crossing');
     expect(crossings).toHaveLength(1);
     expect(crossings[0]?.overlap).toBeGreaterThan(0.25);
     expect(describeMotionIssue(project, crossings[0]!)).toMatch(/^crossing .+ × .+ \d+% at \d+\.\d s$/);
+  });
+
+  it('finds nothing in a spec whose boxes swap sides: one fades and the other moves', () => {
+    expect(motionIssues(compiled(SWAP))).toEqual([]);
+  });
+
+  it('leaves alone the items of a ring, which come out of their hub', () => {
+    expect(motionIssues(compiled('# T\n## S\n### Key snapshot: ring\n- layout: ring\n- main: Platform (layers)\n- items: Slack, Drive, Stripe, Teams\n- say:\n  - One.\n  - Two.\n  - Three.\n  - Four.\n'))).toEqual([]);
   });
 
   it('finds nothing in a zoom that carries its title', () => {

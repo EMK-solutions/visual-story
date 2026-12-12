@@ -102,9 +102,27 @@ function crossingsAt(project: Project, seconds: number, minOpacity: number): Cro
 
 const pairKey = (ids: readonly string[]): string => [...ids].sort().join('|');
 
+/** The pairs in which one element enters out of the other, along the line between them: an item of a ring comes out of its hub by design. */
+function poppingPairs(project: Project, move: TransitionSegment): string[] {
+  const states = new Map(stateAt(project, move.startSeconds).elements.map((state) => [state.elementId, state]));
+  const after = new Map(stateAt(project, move.startSeconds + move.durationSeconds).elements.map((state) => [state.elementId, state]));
+  const entersFrom = (id: string, hub: string): boolean => {
+    const [own, other] = [states.get(id), states.get(hub)];
+    if (!own || !other || own.opacity > BLANK_OPACITY || (after.get(id)?.opacity ?? 0) <= SEEN_OPACITY) return false;
+    const [x, y] = [own.x + own.width / 2, own.y + own.height / 2];
+    return x > other.x && x < other.x + other.width && y > other.y && y < other.y + other.height;
+  };
+  return project.story.elements.flatMap(({ content }) => {
+    if (content.kind !== 'connector') return [];
+    const { fromId, toId } = content;
+    return entersFrom(fromId, toId) || entersFrom(toId, fromId) ? [pairKey([rootOf(project.story.elements, fromId), rootOf(project.story.elements, toId)])] : [];
+  });
+}
+
 function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
   const base = { fromSnapshotId: move.fromSnapshotId, toSnapshotId: move.toSnapshotId };
   const standing = new Set([...crossingsAt(project, move.startSeconds, SEEN_OPACITY), ...crossingsAt(project, move.startSeconds + move.durationSeconds, SEEN_OPACITY)].map(({ ids }) => pairKey(ids)));
+  const popping = new Set(poppingPairs(project, move));
   const worst = new Map<string, MotionIssue>();
   const blanks: MotionIssue[] = [];
   const before = stateAt(project, move.startSeconds).camera;
@@ -114,7 +132,7 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
     const seconds = move.startSeconds + (move.durationSeconds * index) / (SAMPLES + 1);
     for (const { ids, share } of crossingsAt(project, seconds, SEEN_OPACITY)) {
       const key = pairKey(ids);
-      if (standing.has(key) || (worst.get(key)?.overlap ?? 0) >= share) continue;
+      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share) continue;
       worst.set(key, { kind: 'crossing', ...base, seconds, elements: [...ids], overlap: share });
     }
     const frame = stateAt(project, seconds);
@@ -127,8 +145,8 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
 /**
  * What looks wrong while the story moves between stills: two seen elements that pass
  * through each other (they do not overlap in the still before or after), and a view with
- * nothing in it in the middle of a move. Strokes, backdrops, a part and its own parent
- * and thin overlaps do not count. A move that carries the camera far away may be empty.
+ * nothing in it in the middle of a move. Strokes, backdrops, a part and its own parent,
+ * an item that pops out of its hub and thin overlaps do not count. A move that carries the camera far away may be empty.
  * Chronological. Never throws on what it finds.
  */
 export function motionIssues(project: Project): MotionIssue[] {

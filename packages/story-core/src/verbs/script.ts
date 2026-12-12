@@ -357,7 +357,7 @@ const placeStep = z.object({
   keys: revealKeys.optional(),
   titles: z.array(z.string().min(1)).optional(),
   typing: z.boolean().optional(),
-  pace: z.literal('quick').optional(),
+  pace: z.enum(['quick', 'steady']).optional(),
   opening: z.string().optional(),
   ...enterFields,
   ...exitFields,

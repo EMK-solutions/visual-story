@@ -167,7 +167,7 @@ describe('a line for a new main (nit 8)', () => {
   });
 
   it('waits for its line after a settle still too', () => {
-    const result = compileStoryboardSpec(specOf(`layout: row\nitems: Old one, Old two\n${TOGETHER}`, `layout: ring\nmain: Hub (star)\nitems: A one, B two, C three\n${say}`));
+    const result = compileStoryboardSpec(specOf(`layout: row\ntitle: Old\nitems: Old one, Old two\n${TOGETHER}`, `layout: ring\ntitle: Old\nmain: Hub (star)\nitems: A one, B two, C three\n${say}`));
     if (!result.ok) throw new Error(result.issues.join('\n'));
     const { elements, snapshots } = result.project.story;
     const settle = snapshots.find(({ title }) => title?.endsWith('· settle'))!;

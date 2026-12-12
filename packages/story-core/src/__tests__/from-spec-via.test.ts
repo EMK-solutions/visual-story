@@ -3,6 +3,7 @@ import { crowdedSnapshots } from '../lint';
 import { resolveWorldStates } from '../nesting';
 import { keySnapshotGroups, storylineOutline, type OutlineBeat } from '../outline';
 import { parseStoryboardSpec } from '../storyboard-spec';
+import { resolveTimeline, stateAt } from '../timeline';
 import type { ElementState, Project, Snapshot } from '../types';
 import { compileStoryboardSpec, type SpecCompileResult } from '../verbs/from-spec';
 import { onFrame, silenceFrom } from './camera-helpers';
@@ -315,5 +316,43 @@ describe('a move on to an empty place', () => {
     const one = story(ROOMS, ['via: move on / items: Costs (coins), Staff (users)', 'Now the money.', 'Costs.', 'Staff.']);
     expect(one.steps.slice(-2)).toMatchObject([{ verb: 'travel' }, { verb: 'place', lines: ['Now the money. Costs.', 'Staff.'] }]);
     expect(one.steps.at(-2)).not.toHaveProperty('line');
+  });
+});
+
+describe('a picture after another in the same view', () => {
+  const old: Picture = ['title: Today / items: Late trucks, Full depots / reveal: together', 'Today.'];
+  const silences = (of: Story): number[] => of.keys.slice(1).map((_key, index) => {
+    const { segments } = resolveTimeline(of.project);
+    const ends = segments.filter((segment) => segment.kind === 'hold' && segment.snapshotId === of.keys[index]?.snapshotId).at(-1)!;
+    const from = ends.startSeconds + ends.durationSeconds;
+    const next = segments.find((segment) => segment.kind === 'hold' && segment.startSeconds >= from && segment.durationSeconds > 0)!;
+    return next.startSeconds - from;
+  });
+
+  it('comes in while the old one fades out when nothing stays: never both to read, hardly ever nothing', () => {
+    for (const next of ['layout: center / items: One plan / look: text', 'title: Now / items: Plan, Build / reveal: together', 'layout: ring / main: Hub (star) / items: A one, B two, C three / reveal: together']) {
+      const one = story(old, [next, 'Now.']);
+      expect(one.steps.at(-1)).toMatchObject({ pace: 'steady' });
+      const move = resolveTimeline(one.project).segments.filter((segment) => segment.kind === 'transition').at(-1)!;
+      const before = new Set(Object.keys(stillOf(one, 0).states));
+      let empty = 0;
+      for (let step = 1; step < 100; step += 1) {
+        const { elements } = stateAt(one.project, move.startSeconds + (move.durationSeconds * step) / 100);
+        const [gone, come] = [true, false].map((isOld) => Math.max(0, ...elements.filter(({ elementId }) => before.has(elementId) === isOld).map(({ opacity }) => opacity)));
+        expect(Math.min(gone!, come!)).toBeLessThan(0.1);
+        if (Math.max(gone!, come!) < 0.1) empty += move.durationSeconds / 100;
+      }
+      expect(empty).toBeLessThan(0.3);
+      expect(silences(one)[0]).toBeLessThanOrEqual(2.5);
+    }
+  });
+
+  it('speaks within 2.5 s when boxes take other places and new ones come', () => {
+    const one = story(
+      ['layout: column / items: Before [Sheets, Mail, Reports] / look: container / reveal: together', 'Before.'],
+      ['layout: columns / columns: Before [Sheets, Mail, Reports] | After [Workspace, Updates] / look: container / reveal: together', 'After.'],
+      ['layout: row / items: After [Workspace, Updates], Before [Sheets, Mail, Reports], Next [Plans] / look: container / reveal: together', 'Next.'],
+    );
+    for (const seconds of silences(one)) expect(seconds).toBeLessThanOrEqual(2.501);
   });
 });

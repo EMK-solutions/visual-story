@@ -35,6 +35,12 @@ const QUICK_SETTLE_SECONDS = 0.5;
 const QUICK_SETTLED_BEAT_SECONDS = 0.8;
 const QUICK_WINDOWS: MoveWindows = { leaving: { start: 0, end: 0.35 }, kept: { start: 0, end: 0.7 }, entering: { start: 0.35, end: 0.85 } };
 const QUICK_ITEMS: TimingWindow = { start: 0.45, end: 1 };
+/** `pace: 'steady'`: the first word comes this soon, and a picture that replaces all there was takes one move. The old one is as good as gone when the new one can be read. */
+const STEADY_SILENCE_SECONDS = 2.5;
+const STEADY_SETTLE_SECONDS = 1;
+const SWAP_SECONDS = 1.5;
+const SWAP_WINDOWS: MoveWindows = { leaving: { start: 0, end: 0.5 }, kept: { start: 0, end: 0.5 }, entering: { start: 0.25, end: 0.85 } };
+const SWAP_ITEMS: TimingWindow = { start: 0.25, end: 1 };
 /** Without a settle still, the title and `main` enter in the first half of the first beat, the item after them. */
 const OPENING_WINDOW: TimingWindow = { start: 0, end: 0.5 };
 const AFTER_OPENING: TimingWindow = { start: 0.35, end: 1 };
@@ -69,9 +75,10 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   const plan = planPicture(draft, step);
   assertLines(step, plan);
   assertOrigins(draft, step, plan);
-  const isSettled = step.opening !== undefined || needsSettle(plan, step.pace === 'quick');
+  const isSettled = step.opening !== undefined || (!isSwap(step, plan) && needsSettle(plan, step.pace === 'quick'));
+  const isHurried = !isSettled && (step.pace === 'quick' || isSwap(step, plan));
   const isFaded = fadesOthers(step, plan);
-  const ready = withPicture(plan.fading.length + plan.crossing.length > 0 ? fadeParts(draft, step, plan) : draft, plan);
+  const ready = withPicture(hasFadeStill(plan) ? fadeParts(draft, step, plan) : draft, plan);
   const groups = beatGroups(step, plan);
   // Lines enough for a beat of its own: `main` then waits for it.
   const spoken = plan.units.length > 0 && groups[0]?.length === 0 ? plan.main : undefined;
@@ -86,8 +93,8 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
         arriving: index === 0 ? [...opening, ...units] : units,
         typed: units,
         isLeaving: index === 0 && !isSettled && !isFaded,
-        timing: isHurried(step, isSettled, index) ? quickTiming(plan, units) : beatTiming(plan, units, index === 0 ? opening : [], isSettled),
-        seconds: step.seconds ?? (isHurried(step, isSettled, index) ? QUICK_BEAT_SECONDS : beatSeconds(step, plan, units, isSettled, index === 0)),
+        timing: isHurried && index === 0 ? quickTiming(step, plan, units) : beatTiming(plan, units, index === 0 ? opening : [], isSettled),
+        seconds: step.seconds ?? (isHurried && index === 0 ? (isSwap(step, plan) ? SWAP_SECONDS : QUICK_BEAT_SECONDS) : beatSeconds(step, plan, units, isSettled, index === 0)),
         kind: revealKind(step.keys, index, groups.length),
       }),
     isSettled ? settle(ready, step, plan, spoken) : ready,
@@ -143,7 +150,7 @@ function fadesOthers(step: PlaceStep, plan: PicturePlan): boolean {
  */
 function fadeParts(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDraft {
   const fading = [...plan.fading, ...(fadesOthers(step, plan) ? plan.leaving : [])];
-  return withoutParts(fadeFirst(draft, fading, pictureTitle(draft, step, plan), plan.detaching, step.pace === 'quick' ? QUICK_FADE : undefined), plan.crossing);
+  return withoutParts(fadeFirst(draft, fading, pictureTitle(draft, step, plan), plan.detaching, step.pace ? QUICK_FADE : undefined), plan.crossing);
 }
 
 /** The last still without these parts: gone from it, they fade where they were, and the next still brings them in at their new places. */
@@ -154,6 +161,9 @@ function withoutParts(draft: StoryDraft, ids: readonly string[]): StoryDraft {
   const strip = (states: Record<string, ElementState>): Record<string, ElementState> => Object.fromEntries(Object.entries(states).filter(([id]) => !absent.has(id)));
   return { ...draft, snapshots: draft.snapshots.map((snapshot, index) => (index === last ? { ...snapshot, states: strip(snapshot.states) } : snapshot)) };
 }
+
+/** `steady`, and nothing listed was on screen: the new picture comes in while the old one fades, so the view is never empty. */
+const isSwap = (step: PlaceStep, plan: PicturePlan): boolean => step.pace === 'steady' && plan.kept.length === 0 && plan.leaving.length > 0 && plan.behind.length === 0;
 
 /**
  * New body items wait for a short silent still when anything before them has to leave,
@@ -176,10 +186,18 @@ function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, spoken: s
     typed: [],
     isLeaving: !fadesOthers(step, plan),
     timing: { ...moveTiming(plan, SETTLE_WINDOWS), ...vanishTiming(draft, plan) },
-    seconds: step.pace === 'quick' ? QUICK_SETTLE_SECONDS : plan.moved.length + plan.shifted.length > 0 ? SETTLE_SECONDS : SETTLE_STILL_SECONDS,
-    ...(step.opening === undefined ? { hold: step.pace === 'quick' ? 0 : FADE_FIRST_HOLD_SECONDS } : {}),
+    seconds: settleSeconds(step, plan),
+    ...(step.opening === undefined ? { hold: step.pace ? 0 : FADE_FIRST_HOLD_SECONDS } : {}),
     kind: 'interim',
   });
+}
+
+const hasFadeStill = (plan: PicturePlan): boolean => plan.fading.length + plan.crossing.length > 0;
+
+function settleSeconds(step: PlaceStep, plan: PicturePlan): number {
+  if (step.pace === 'quick') return QUICK_SETTLE_SECONDS;
+  if (plan.moved.length + plan.shifted.length === 0) return SETTLE_STILL_SECONDS;
+  return step.pace === 'steady' && hasFadeStill(plan) ? STEADY_SETTLE_SECONDS : SETTLE_SECONDS;
 }
 
 /** What a still is about, for its title: the item that arrives, else the picture's title, hub or first item. */
@@ -196,16 +214,16 @@ function pictureTitle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): st
 function beatSeconds(step: PlaceStep, plan: PicturePlan, units: readonly string[], isSettled: boolean, isFirst: boolean): number {
   if (isSettled && step.opening === undefined && step.pace === 'quick' && isFirst) return QUICK_SETTLED_BEAT_SECONDS;
   if (plan.units.length === 0) return isSettled ? BEAT_SECONDS : REARRANGE_SECONDS;
-  return step.reveal === 'together' || units.length > 1 ? TOGETHER_SECONDS : BEAT_SECONDS;
+  const seconds = step.reveal === 'together' || units.length > 1 ? TOGETHER_SECONDS : BEAT_SECONDS;
+  if (step.pace !== 'steady' || !isSettled || !isFirst) return seconds;
+  return Math.min(seconds, STEADY_SILENCE_SECONDS - settleSeconds(step, plan) - (hasFadeStill(plan) ? QUICK_FADE.seconds : 0));
 }
 
-/** The first beat of a quick picture, when it rearranges the picture as well. */
-const isHurried = (step: PlaceStep, isSettled: boolean, index: number): boolean => step.pace === 'quick' && !isSettled && index === 0;
-
-/** The others leave, the kept elements take their places, and the title and the new items come in right behind them. */
-function quickTiming(plan: PicturePlan, units: readonly string[]): Record<string, TimingWindow> {
-  const items = units.length > 1 ? staggerWindows(units, { from: QUICK_ITEMS.start, to: QUICK_ITEMS.end }) : windowsFor(units, QUICK_ITEMS);
-  return { ...moveTiming(plan, QUICK_WINDOWS), ...items };
+/** A first beat that does everything: the others leave, the kept elements take their places, and the title and the new items come in right behind them. */
+function quickTiming(step: PlaceStep, plan: PicturePlan, units: readonly string[]): Record<string, TimingWindow> {
+  const [windows, span] = isSwap(step, plan) ? [SWAP_WINDOWS, SWAP_ITEMS] : [QUICK_WINDOWS, QUICK_ITEMS];
+  const items = units.length > 1 ? staggerWindows(units, { from: span.start, to: span.end }) : windowsFor(units, span);
+  return { ...moveTiming(plan, windows), ...items };
 }
 
 /** `opening`: the title items and `main` this beat also brings in, before its items. */

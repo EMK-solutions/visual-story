@@ -104,8 +104,13 @@ export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
   keys?: RevealKeys;
   /** Snapshot titles, one per line. */
   titles?: string[];
-  /** After a silent camera move: the fade is short and the rest moves as the first new item comes, so the audience does not wait for it. */
-  pace?: 'quick';
+  /**
+   * `quick`, after a silent camera move: the fade is short and the rest moves as the first new item comes, so the audience does not wait for it.
+   * `steady`, for a picture that follows another in the same view: the stills before the first word have no hold and the first word comes
+   * within 2.5 s. When nothing stays, the new picture comes in as the old one fades out. Elements that would pass through each other change
+   * places with a fade.
+   */
+  pace?: 'quick' | 'steady';
   /** A line spoken before the body items come, over the title and `main`. */
   opening?: string;
   seconds?: number;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RevisedSpecResponse } from '../lab-api';
-import { compileStoryboardSpec, keySnapshotGroups, motionIssues, parseStoryboardSpec, storylineOutline, type Project } from '@visual-flow/story-core';
+import { compileScript, compileStoryboardSpec, keySnapshotGroups, motionIssues, parseStoryboardSpec, storylineOutline, type Project } from '@visual-flow/story-core';
 import { outlineAttempt, revisionAttempt, sheetRows, spokenLines, stepStills, type TestRun } from '../test-runs';
 
 describe('spokenLines', () => {
@@ -115,19 +115,17 @@ const ZOOM = `# T
 - say: Support takes chat and tickets.
 `;
 
-const SWAP = `# T
-## S
-### Key snapshot: one
-- layout: row
-- items: Support [Chat], Sales [Leads]
-- say:
-  - Support and chat.
-  - Sales and leads.
-### Key snapshot: two
-- layout: row
-- items: Sales [Leads], Support [Chat]
-- say: Now the other way round.
-`;
+/** Two boxes that swap sides in one straight move, as a script without a `pace` makes them. */
+const swap = (): Project => {
+  const row = (items: string[], line: string) => ({ verb: 'place' as const, picture: { body: { layout: 'row' as const, items } }, reveal: 'together' as const, lines: [line], why: 'a row' });
+  return compileScript({
+    id: 'swap',
+    title: 'Swap',
+    intent: 'Two cards swap sides',
+    elements: ['Support', 'Sales'].map((title) => ({ id: title.toLowerCase(), content: { kind: 'card' as const, title } })),
+    scenes: [{ title: 'S', steps: [row(['support', 'sales'], 'Two teams.'), row(['sales', 'support'], 'Now the other way round.')] }],
+  });
+};
 
 describe('stepStills', () => {
   it('shows the interim stills of a zoom in order, with letters', () => {
@@ -146,7 +144,7 @@ describe('stepStills', () => {
   });
 
   it('adds the worst crossing moment only when motion issues are given', () => {
-    const project = compiled(SWAP);
+    const project = swap();
     expect(stillsOf(project, false).flat().filter((still) => still.label.endsWith('x'))).toEqual([]);
     const crossing = stillsOf(project, true).flat().filter((still) => still.label.endsWith('x'));
     expect(crossing).toHaveLength(1);

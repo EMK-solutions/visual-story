@@ -156,7 +156,7 @@ function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: st
     ...othersOf(picture),
     reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
     ...landingLines(picture),
-    ...(picture.camera ? { pace: 'quick' as const } : {}),
+    ...(picture.camera ? { pace: 'quick' as const } : picture.from < 0 ? {} : { pace: 'steady' as const }),
     ...(snapshot.reveal === 'typing' ? { typing: true } : {}),
     why: `layout ${layoutOf(snapshot) ?? 'title'}${snapshot.name ? ` (${snapshot.name})` : ''}`,
   };
