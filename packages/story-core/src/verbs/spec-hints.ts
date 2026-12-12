@@ -97,8 +97,20 @@ function iconPeers(snapshot: SpecKeySnapshot): { withIcon: SpecItem[]; without: 
   return { withIcon: items.filter(({ icon }) => icon), without: items.filter(({ icon }) => !icon) };
 }
 
-/** The brief speaks of icons or pictures: which items get one is not for code to say. */
-const ICON_WORDS = /\b(?:icons?|logos?|symbols?|emojis?|pictograms?|pictures?|images?)\b/i;
+/** The brief speaks of icons or pictures: which items get one is not for code to say. Some of these words mean other things too ("check the numbers"); then the icon stays as well, and the hint asks. */
+const ICON_WORDS = /\b(?:icons?|logos?|symbols?|emojis?|pictograms?|pictures?|images?|signs?|marks?|ticks?|checks?|checkmarks?|photos?|drawings?|badges?|illustrations?|graphics?)\b/i;
+/** A shorter part of an icon's name says nothing (`x`, `up`). */
+const LEAST_NAME_PART = 3;
+
+/** A word in lower case as it may stand in the singular: `batteries` is `batteries`, `batterie`, `batteri` and `battery`. */
+const singulars = (word: string): string[] => [word, word.replace(/s$/, ''), word.replace(/es$/, ''), word.replace(/ies$/, 'y')];
+const wordsIn = (text: string): string[] => text.toLowerCase().match(/[a-z]+/g) ?? [];
+
+/** The brief names what the icon shows: "put a small rocket next to it" for `rocket`, "a star" for `stars`. */
+function namesIcon(brief: string, icon: string): boolean {
+  const named = new Set(wordsIn(brief).flatMap(singulars));
+  return wordsIn(icon).some((part) => part.length >= LEAST_NAME_PART && singulars(part).some((each) => each.length >= LEAST_NAME_PART && named.has(each)));
+}
 /** "With a rocket icon": one thing is to have an icon, and the others are not mentioned. */
 const ONE_ICON = /\ban?\s+(?:[\w-]+\s+){0,2}icon\b/i;
 const MANY_ICONS = /\bicons\b|\b(?:each|every|all|both)\b[^.!?]*\bicon\b|\bicon\b[^.!?]*\b(?:each|every|all|both)\b/i;
@@ -109,7 +121,7 @@ const CARD_LOOKS: ReadonlySet<string | undefined> = new Set([undefined, 'icon-la
 
 /**
  * The only icon among three or more items goes, in the whole story, when the brief asks for
- * none. Not where the element is also shown by its icon, or alone, as `main` or title, or
+ * none, neither by a word for icons nor by what it shows. Not where the element is also shown by its icon, or alone, as `main` or title, or
  * beside others that have one: there the hint asks the model.
  */
 export function withoutOddIcon(spec: StoryboardSpec, brief: string): StoryboardSpec {
@@ -117,7 +129,7 @@ export function withoutOddIcon(spec: StoryboardSpec, brief: string): StoryboardS
   const snapshots = spec.scenes.flatMap((scene) => scene.snapshots);
   const odd = snapshots.flatMap((snapshot) => {
     const { withIcon, without } = iconPeers(snapshot);
-    return withIcon.length === 1 && without.length > 0 ? withIcon.map(({ label }) => label) : [];
+    return withIcon.length === 1 && without.length > 0 ? withIcon.filter(({ icon = '' }) => !namesIcon(brief, icon)).map(({ label }) => label) : [];
   });
   const gone = odd.filter((label) => snapshots.every((snapshot) => isPlainCard(label, snapshot)));
   if (gone.length === 0) return spec;

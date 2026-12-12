@@ -12,12 +12,12 @@ interface OtherLook {
 
 const isSpecLook = (look: CastLook): look is SpecLook => (SPEC_LOOKS as readonly CastLook[]).includes(look);
 
-/** The snapshot with the look written out where these elements stand in it: `look` for items, `mainLook` for `main`. */
-function withLook(picture: CastPicture, snapshot: SpecKeySnapshot, labels: ReadonlySet<string>, look: SpecLook): SpecKeySnapshot {
+/** The look written out where these elements stand in the picture: `look` for items, `mainLook` for `main`. */
+function fieldsOf(picture: CastPicture, labels: ReadonlySet<string>, look: SpecLook): Pick<SpecKeySnapshot, 'look' | 'mainLook'> {
   const isMain = picture.main !== undefined && labels.has(picture.main.item.label);
   const isItem = picture.items.some(({ item, isMain: isInBody }) => !isInBody && labels.has(item.label));
   const isMiddle = picture.items.some(({ item, isMain: isInBody }) => isInBody && labels.has(item.label));
-  return { ...snapshot, ...(isItem ? { look } : {}), ...(isMain || isMiddle ? { mainLook: look } : {}) };
+  return { ...(isItem ? { look } : {}), ...(isMain || isMiddle ? { mainLook: look } : {}) };
 }
 
 /**
@@ -33,7 +33,9 @@ export function oldLookAdvice(spec: StoryboardSpec, pictures: readonly CastPictu
   const all = pictures.flat();
   const changesThem = ({ items, main }: CastPicture): boolean => [...items, ...(main ? [main] : [])].some((mention) => labels.has(mention.item.label) && looks.some(({ label, now }) => label === mention.item.label && now === mention.look));
   const earlier = all.slice(0, all.indexOf(approved)).filter(changesThem).reverse();
-  const place = [approved, ...earlier].find((picture) => isKept(eachSnapshot(spec, (snapshot, scene, index) => (pictures[scene]?.[index] === picture ? withLook(picture, snapshot, labels, was) : snapshot))));
+  const place = [approved, ...earlier].find((picture) => isKept(eachSnapshot(spec, (snapshot, scene, index) => (pictures[scene]?.[index] === picture ? { ...snapshot, ...fieldsOf(picture, labels, was) } : snapshot))));
   if (!place) return undefined;
-  return place === approved ? `Write the old look out in it (look: ${was})` : `Write look: ${was} in ${place.label}, where they get the new one`;
+  const { look, mainLook } = fieldsOf(place, labels, was);
+  const written = [...(look ? [`look: ${look}`] : []), ...(mainLook ? [`main-look: ${mainLook}`] : [])].join(' and ');
+  return place === approved ? `Write the old look out in it (${written})` : `Write ${written} in ${place.label}, where they get the new one`;
 }

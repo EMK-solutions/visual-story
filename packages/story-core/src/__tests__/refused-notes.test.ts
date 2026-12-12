@@ -64,6 +64,18 @@ describe('a key snapshot whose note is refused', () => {
     expect((await revise(spec(TEAM, PLAN), spec(TEAM_DOWN, PLAN), [refuse('1.1'), refuse('1.1', true)])).issues).toEqual([CHANGED]);
   });
 
+  it('keeps its change when another picture has the look from it, where a note asks for that look', async () => {
+    const list = picture('list', 'layout: column / items: Ann, Bob', 'The two of them.');
+    const icons = TEAM.replace('- say', '- look: icon-top\n- say');
+    const both = { notes: [note(1), note(2)] };
+    expect((await revise(spec(TEAM, list), spec(icons, list), [refuse('1.1')], both)).issues).toEqual([CHANGED]);
+  });
+
+  it('is told with two notes on it, as two refusals may be two parts of one of them', async () => {
+    const twice = { notes: [note(1), { ...note(1), note: 'Make Ann blink, slowly.' }] };
+    expect((await revise(spec(TEAM, PLAN), spec(TEAM_DOWN, PLAN), [refuse('1.1'), refuse('1.1')], twice)).issues).toEqual([CHANGED]);
+  });
+
   it('is told as before with general feedback, or when it was removed', async () => {
     expect((await revise(spec(TEAM, PLAN), spec(TEAM_DOWN, PLAN), [refuse('1.1')], { feedback: 'Lists go down.' })).issues).toEqual([CHANGED]);
     expect((await revise(spec(TEAM, PLAN), spec(PLAN), [refuse('1.1')])).issues).toEqual([CHANGED]);

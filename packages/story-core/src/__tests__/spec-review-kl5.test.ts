@@ -70,6 +70,14 @@ describe('a step that goes on among new items', () => {
     expect(next('layout: grid\nitems: Build (hammer), Test (bug), Buy (tag), Rent (bell)')).toEqual(Array(4).fill('icon-top'));
   });
 
+  it('is matched in sides too, whatever the middle looks like', () => {
+    const tree = `layout: tree\nmain: Hub\nitems: Plan (map), Build (hammer), Ship (truck), Learn (book), Rest (moon)\n${TOGETHER}`;
+    const sides = 'layout: sides\nmain: Hub\ncolumns: Plan (map) | Test (map), Rent (hammer)\nreveal: together\nsay: B.';
+    const { items } = castSpec(specOf(tree, sides)).pictures.flat()[1]!;
+    expect(items.filter(({ isMain }) => !isMain).map(({ look }) => look)).toEqual(Array(3).fill('icon-top'));
+    expect(issuesOf(tree, sides)).toEqual([]);
+  });
+
   it('does not ask two cards of room from a single list', () => {
     expect(next('layout: column\nitems: Build (hammer), Test (bug)')[1]).toBe('icon-label');
   });
@@ -86,6 +94,15 @@ describe('advice that works', () => {
     const [issue] = keptIssues(before, specOf(tree(FIVE), ROW), options);
     expect(issue).toContain('Write look: icon-label in 1.1, where they get the new one, or undo the earlier change');
     expect(keptIssues(before, specOf(tree(FIVE, '\nlook: icon-label'), ROW), options)).toEqual([]);
+  });
+
+  it('names the field that works for the main of a picture', () => {
+    const hub = (look: string) => `layout: tree\nmain: Hub (layers)\n${look}items: A (pen), B (pen)\n${TOGETHER}`;
+    const later = 'layout: sides\nmain: Hub\ncolumns: A | B\nreveal: together\nsay: Again.';
+    const before = specOf(hub(''), later);
+    const [issue] = keptIssues(before, specOf(hub('main-look: icon-top\n'), later), options);
+    expect(issue).toContain('Write main-look: icon-label in 1.1');
+    expect(keptIssues(before, specOf(hub('main-look: icon-label\n'), later), options)).toEqual([]);
   });
 
   it('names the zoom for a stop that is alone and large next, and only there', () => {

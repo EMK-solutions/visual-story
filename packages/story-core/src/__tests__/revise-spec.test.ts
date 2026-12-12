@@ -112,7 +112,7 @@ describe('notes and notApplied', () => {
   it('passes one note carried out and one refused on the same key snapshot', async () => {
     const other = { ...NOTE, step: 2, note: 'Make it blink' };
     expect(await run([NOTE, other], reply([{ ...refused, where: '1.2b' }], { size: 'normal' }))).toMatchObject({ ok: true });
-    expect(await run([NOTE, other], reply([refused, { ...refused, where: '1.2b' }], { size: 'normal' }))).toMatchObject({ ok: true, unchanged: true });
+    expect(await run([NOTE, other], reply([refused, { ...refused, where: '1.2b' }], { size: 'normal' }))).toMatchObject({ ok: false });
   });
 
   it('sends back an element pulled into the items from an approved key snapshot', async () => {

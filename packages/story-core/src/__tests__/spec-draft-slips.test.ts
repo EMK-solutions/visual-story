@@ -45,6 +45,12 @@ describe('a timeline with its dates as labels', () => {
     expect(withDatesAsCaptions(specOf('layout: timeline / items: Q1 — Billing rewrite, Q2 — Beta', QUARTERS))).toEqual(specOf('layout: timeline / items: Billing rewrite — Q1, Beta — Q2', TURNED));
   });
 
+  it('swaps under a title, which is no stop', () => {
+    expect(withDatesAsCaptions(specOf(`title: Our roadmap / ${QUARTERS}`, 'items: Q2 / others: dim'))).toEqual(specOf(`title: Our roadmap / ${TURNED}`, 'items: Beta / others: dim'));
+    same(`title: Beta / ${QUARTERS}`);
+    same(`title: Q2 / ${QUARTERS}`);
+  });
+
   it('leaves a timeline that is right, half dated, or not certain', () => {
     same(TURNED);
     same('layout: timeline / items: Q1 — Billing rewrite, Kickoff — Beta');
@@ -134,6 +140,23 @@ describe('the only icon among several items', () => {
     same('Our logo, then cost and risk.', ROW);
     expect(checkSpecDraft(replyOf(specOf(ROW))).text).toContain('Growth (trending-up)');
     expect(checkSpecDraft(replyOf(specOf(ROW)), undefined, 'revision', BRIEF).text).toContain('Growth (trending-up)');
+  });
+
+  it('stays when the brief names what it shows, or has another word for it', () => {
+    const launch = (icon: string) => [`layout: row / items: Design, Build, Launch (${icon})`, `layout: timeline / items: Design, Build, Launch (${icon})`];
+    const asked = (icon: string, brief: string): void => launch(icon).forEach((picture) => same(brief, picture));
+    asked('rocket', 'Three steps in a row: Design, Build, Launch. Put a small rocket next to Launch.');
+    asked('star', 'Design, Build, Launch, with stars at the launch.');
+    asked('flags', 'Design, Build, Launch, with a flag at the end.');
+    asked('battery-full', 'Design, Build, Launch; batteries beside the last one.');
+    asked('circle-check', 'Design, Build, Launch, the last one with a tick.');
+    for (const word of ['sign', 'mark', 'check', 'photo', 'drawing', 'badge']) asked('zap', `Design, Build, Launch, the last one with a ${word}.`);
+    const brief = 'Put a small rocket next to Launch.';
+    expect(draftHints(checkSpecDraft(replyOf(specOf(launch('rocket')[0]!)), undefined, 'draft', brief).spec!, brief)).toEqual([expect.stringContaining('only "Launch" has an icon')]);
+    // Part of another word, or too short to tell.
+    for (const [icon, text] of [['rocket', 'Costs skyrocketed.'], ['arrow-up', 'Wrap up with the launch.']] as const) {
+      expect(withoutOddIcon(specOf(launch(icon)[0]!), text)).toEqual(specOf('layout: row / items: Design, Build, Launch'));
+    }
   });
 
   it('stays where the element is alone, shown by its icon, a heading, or beside others with one', () => {

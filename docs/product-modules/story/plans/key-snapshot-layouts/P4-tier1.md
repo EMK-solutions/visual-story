@@ -387,6 +387,8 @@ Open, for KL6:
 - Zoom into a stop, then `ring`, then a highlight: the ring grows 10%
 - A timeline swap whose new name is forgotten in a later picture
 - The fingerprint of the server does not cover prompts and hints
+- A sequence, zoom into a step, then a `column` of the same steps without `via: back` mixes looks
+- Cards without icons in a `cycle` have their labels on the left; row, tree, sides and compare centre them
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
 

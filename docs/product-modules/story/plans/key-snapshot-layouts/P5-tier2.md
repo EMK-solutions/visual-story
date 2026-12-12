@@ -175,6 +175,15 @@ Revisions, from six live notes:
 - **A refused key snapshot goes back by itself** (`withRefusedKept` in `revise-spec.ts`): when all notes of a key snapshot are in `notApplied`, none `partly`, and the reply changed it all the same, the old fields and say lines return and the reason stays. Not with general feedback, not when the key snapshot is gone, and only when the rest of the revision then passes and leaves its picture as it was. Else the message is sent as before. Only on the last attempt: before that the model is told, as it may have done the work and listed the note by mistake. Of the stored final revisions only kl5-13 of `kl5-r2n` changes: unchanged, with its reason.
 - Tests: `spec-review-kl5.test.ts`, `spec-hints.test.ts`, `stage.test.ts`, `refused-notes.test.ts`.
 
+### [x] KL5.fix3 Second review — Opus
+
+- **The only icon of a picture stays** also when the brief names what it shows (a part of the icon's name of 3 letters or more, singular or plural: "a small rocket") or has another word for it (sign, mark, tick, check, photo, drawing, badge). The hint then asks, as before. In doubt it stays.
+- **A refused key snapshot goes back** only when every other picture stays as the reply drew it, and never with more than one note on it. Else the message as before.
+- **Dates as labels** are swapped under a title too, unless the title has the name of a stop.
+- **The middle of `sides`** has no say in the look of new inputs and outputs.
+- **The advice for an approved picture** names `main-look` where that is the field that works.
+- Tests: `spec-draft-slips.test.ts`, `refused-notes.test.ts`, `spec-review-kl5.test.ts`.
+
 ### [x] KL5.8 Briefs and report — Haiku runs, Opus judges
 
 - The only paid step of the phase, after all joins.
@@ -221,3 +230,5 @@ Revisions, from six live notes:
 |---|---|---|
 | 1 (c513760..24f083d) | Timeline labels at two heights; a timeline listed again after a zoom into a stop loses its lines; mixed looks in `compare` | fixed in 954335d |
 | 1, nits | Wrong advice for an approved picture, last stop alone, dense `sides`, a lone word beside cards | fixed in 954335d; four others on the KL6 list in [P4-tier1.md](./P4-tier1.md) |
+| 2 | A requested icon is dropped without a word | fixed in KL5.fix3 |
+| 2, nits | A carried-out note undone with a refused one, the date swap under a title, looks in `sides`, the field in the advice | fixed in KL5.fix3; two others on the KL6 list |

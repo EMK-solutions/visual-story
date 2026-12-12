@@ -257,9 +257,11 @@ function isList(snapshot: SpecKeySnapshot): boolean {
   return layoutEntry(snapshot)?.isList === true;
 }
 
-/** The looks of the listed items that are on screen already. */
+/** The looks of the listed items that are on screen already. The middle of `sides` is in its body, but is no item they have to match. */
 const standingLooks = ({ screen, stays }: Walk, snapshot: SpecKeySnapshot): CastLook[] =>
-  bodyItems(snapshot).flatMap(({ label }) => {
+  bodyItems(snapshot).flatMap((item) => {
+    const { label } = item;
+    if (item === snapshot.main) return [];
     const found = stayOf(screen, label, (stay) => stays[stay]?.label ?? '');
     const look = found === undefined ? undefined : screen.get(found)?.look;
     return look ? [look] : [];

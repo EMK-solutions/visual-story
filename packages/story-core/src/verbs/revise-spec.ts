@@ -282,9 +282,10 @@ function revisionIssues(before: StoryboardSpec, after: StoryboardSpec, options: 
 
 /**
  * A key snapshot whose notes are all in `notApplied`, and that changed all the same, goes back to
- * what it was, with its say lines: the undo the model would be asked for. Only when the rest of the
- * revision leaves its picture as it was and everything passes, and never with general feedback,
- * which may ask for that change. Else the reply stays as it is, and is told.
+ * what it was, with its say lines: the undo the model would be asked for. Only when its picture is
+ * the old one again, every other picture stays as the reply drew it (a note there may be carried out
+ * by a look that comes from here) and everything passes. Never with general feedback, which may ask
+ * for that change. Else the reply stays as it is, and is told.
  */
 function withRefusedKept<T extends ReturnType<typeof checkSpecDraft>>(before: StoryboardSpec, checked: T, options: ReviseSpecOptions, notApplied: readonly NotApplied[]): T | ReturnType<typeof checkSpecDraft> {
   const after = draftedSpec(checked);
@@ -302,7 +303,9 @@ function withRefusedKept<T extends ReturnType<typeof checkSpecDraft>>(before: St
     const picture = now[ref.scene - 1]?.[at];
     return picture !== undefined && pictureChanges(old, picture).length === 0 && bringsSame(old, picture);
   });
-  const isValid = isBack && compileStoryboardSpec(spec, options.isKnownIcon ? { isKnownIcon: options.isKnownIcon } : {}).ok && revisionIssues(before, spec, options, notApplied).length === 0;
+  const others = castSpec(after).pictures.flatMap((scene, sceneIndex) => scene.flatMap((picture, index) => (refused.some(({ ref, at }) => at === index && ref.scene === sceneIndex + 1) ? [] : [{ picture, kept: now[sceneIndex]?.[index] }])));
+  const isRestSame = others.every(({ picture, kept: same }) => same !== undefined && pictureChanges(picture, same).length === 0 && bringsSame(picture, same));
+  const isValid = isBack && isRestSame && compileStoryboardSpec(spec, options.isKnownIcon ? { isKnownIcon: options.isKnownIcon } : {}).ok && revisionIssues(before, spec, options, notApplied).length === 0;
   return isValid ? { ok: true, spec, text: formatStoryboardSpec(spec), issues: [] } : checked;
 }
 
@@ -314,7 +317,7 @@ interface NotedPicture {
   isChanged: boolean;
   /** As many entries of `notApplied` as it has notes say that nothing was done. */
   isRefused: boolean;
-  /** Nothing else can be meant: more entries than notes may be parts of one, next to a note that was done. */
+  /** Nothing else can be meant: with several notes, the entries may be parts of one, next to a note that was done. */
   isSurelyRefused: boolean;
   isPartly: boolean;
 }
@@ -332,7 +335,7 @@ function notedPictures(before: StoryboardSpec, after: StoryboardSpec, notes: rea
     const revised = revisedOf(old, scene, revisedScene) ?? (scene.length === revisedScene.length ? revisedScene[ref.snapshot - 1] : undefined);
     const isPartly = entries.some((entry) => entry.partly);
     const isRefused = entries.filter((entry) => !entry.partly).length >= asked;
-    return [{ ref, old, at: revised && revisedScene.indexOf(revised), isChanged: !revised || ownChanges(old, revised).length > 0, isRefused, isSurelyRefused: isRefused && !isPartly && (asked === 1 || entries.length === asked), isPartly }];
+    return [{ ref, old, at: revised && revisedScene.indexOf(revised), isChanged: !revised || ownChanges(old, revised).length > 0, isRefused, isSurelyRefused: isRefused && !isPartly && asked === 1, isPartly }];
   });
 }
 

@@ -30,7 +30,7 @@ function isTurned({ items, ...rest }: SpecKeySnapshot): boolean {
  * A timeline shows the caption, its date, above the line and the label below it. Stops that all
  * have the date as their label and something else as their caption get the two the other way round.
  * A label is also the name of its element, so it changes in the whole story, or nowhere: not when a
- * stop is shown in another layout, nor when the milestone is the name of another element already.
+ * stop is shown in another layout or as a title, nor when the milestone is the name of another element already.
  */
 export function withDatesAsCaptions(spec: StoryboardSpec): StoryboardSpec {
   const snapshots = spec.scenes.flatMap((scene) => scene.snapshots);
@@ -46,7 +46,9 @@ export function withDatesAsCaptions(spec: StoryboardSpec): StoryboardSpec {
     const mentions = everyItem(snapshot);
     if (!mentions.some((item) => milestoneOf(item) !== undefined)) return true;
     const isSpotlight = snapshot.others === 'dim' && snapshots.slice(0, index).some(isTurned);
-    return (isTimeline(snapshot) || isSpotlight) && mentions.length === snapshot.items.length && mentions.every(isKnown);
+    // A title over the timeline is no stop, as long as it does not have the name of one.
+    const others = mentions.filter((item) => !snapshot.items.includes(item));
+    return (isTimeline(snapshot) || isSpotlight) && snapshot.items.every(isKnown) && others.every((item) => milestoneOf(item) === undefined);
   });
   if (!isOneName || !isClear) return spec;
   const rename = (label: string): string => milestones.get(keyOf(label)) ?? label;
