@@ -273,8 +273,8 @@ function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[])
   // A box has a shape of its own and says nothing about the cards beside it.
   const cards = standing.filter((look) => !HOLDER_LOOKS.has(look));
   const [shared, ...others] = new Set(cards);
-  // In a list, icons on top take the room of two cards: one element alone does not ask that of the others.
-  const isOneInList = cards.length === 1 && (isList(snapshot) || snapshot.direction === 'down');
+  // Below each other, icons on top take the room of two cards: one element alone does not ask that of the others. In `columns` it stands beside them, so they match.
+  const isOneInList = cards.length === 1 && ((isList(snapshot) && layout !== 'columns') || snapshot.direction === 'down');
   if (region === 'body' && item.icon && shared?.startsWith('icon-top') && others.length === 0 && !isOneInList) return shared;
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
 }

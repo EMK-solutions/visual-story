@@ -63,3 +63,11 @@ describe('new items in a list beside one element with the icon on top', () => {
     expect(compileStoryboardSpec(spec).issues).toEqual([]);
   });
 });
+
+describe('a new item in columns beside one element with the icon on top', () => {
+  it.each([['sequence', 'layout: sequence\nitems: Write (pen), Review (search), Publish (send)'], ['row', 'layout: row\nlook: icon-top\nitems: Write (pen), Review (search), Publish (send)']])('has the same look, after a %s', (_name, start) => {
+    const spec = specOf(`${start}\nreveal: together\nsay: A.`, 'layout: columns\ncolumns: Publish | Archive (archive)\nreveal: together\nsay: B.');
+    expect(castSpec(spec).pictures[0]?.[1]?.items.map(({ look }) => look)).toEqual(['icon-top', 'icon-top']);
+    expect(compileStoryboardSpec(spec).issues ?? []).toEqual([]);
+  });
+});
