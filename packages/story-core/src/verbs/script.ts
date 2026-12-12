@@ -317,6 +317,7 @@ const placeBody = z.strictObject({
   scale: itemScale.optional(),
   mainScale: itemScale.optional(),
   inside: z.record(id, ids).optional(),
+  leaving: z.record(id, ids).optional(),
 });
 
 const placeStep = z.object({

@@ -256,3 +256,8 @@ export async function saveRun(run: TestRun): Promise<void> {
   });
   if (!response.ok) throw new Error(`Could not save the test run (${response.status})`);
 }
+
+/** Everything said while a key snapshot builds up, in order: the line of each still that leads to it, then its own. */
+export function spokenLines(group: { key: { beatId: string }; interim: ReadonlyArray<{ beatId: string }> }, lines: Readonly<Record<string, string>>): string[] {
+  return [...group.interim, group.key].flatMap(({ beatId }) => (lines[beatId] ? [lines[beatId]] : []));
+}

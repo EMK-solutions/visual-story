@@ -103,6 +103,7 @@ When the brief says nothing, use `null`: code fills the space, and a long label 
 ## What stays, leaves and comes back
 
 - To keep an element, list it again with the same label, word for word. It moves to its new place and gets no say line.
+- A box lists all its `subItems` again: one it no longer lists leaves. Listed without any `subItems`, it keeps what it holds.
 - For a logo that stays in a corner: one key snapshot puts it there (`grid`, `at`, `size` "small"), and each later one has `"others": "keep"`.
 - After `zoom-into` and `rail-detail` only the main element and its items are on screen.
 
@@ -145,6 +146,7 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 
 - Keep names and say lines word for word. A line changes only when its item is added, removed, renamed or moved: items in a new order take their lines with them.
 - Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when the spec has no field for the note, or when it is already so; leave the key snapshot as it is and give a reason the person can act on. When you could do a part of it, do that, set `partly` to `true` and name what is missing.
+- An approved key snapshot keeps its picture. When a new look in an earlier one would change it, write its old look out in the approved one.
 - Never make another change in place of the one asked.
 - When the field a note needs is in an approved key snapshot, list the note in `notApplied` and name that key snapshot. Never add the element to another key snapshot to get a similar effect.
 

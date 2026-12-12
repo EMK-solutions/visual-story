@@ -6,7 +6,9 @@
 
 This is a trial: practical use during implementation tunes the details, while the direction below stays.
 
-> **Patterns are history.** The patterns named in this plan (`intro`, `title-and-columns`, `regroup-circle` and the rest) were replaced by the layouts of spec v2 in [KL2](./plans/key-snapshot-layouts/P2-spec-v2.md); the old names map to new fields in [vocabulary §10](./plans/key-snapshot-layouts/vocabulary.md#10-old-patterns-and-what-replaces-them). Only `zoom-into` and `rail-detail` remain, until KL3. Read the sections below as the record of what KS built. Update the **Status** column of [Phases](#phases) in the same commit as each step.
+> **Patterns are history.** The patterns named in this plan (`intro`, `title-and-columns`, `regroup-circle` and the rest) were replaced by the layouts of spec v2 in [KL2](./plans/key-snapshot-layouts/P2-spec-v2.md); the old names map to new fields in [vocabulary §10](./plans/key-snapshot-layouts/vocabulary.md#10-old-patterns-and-what-replaces-them). Only `zoom-into` and `rail-detail` remain, until KL3. Read the sections below as the record of what KS built.
+
+Update the **Status** column of [Phases](#phases) in the same commit as each step.
 
 ## Context
 

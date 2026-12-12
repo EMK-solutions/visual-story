@@ -22,6 +22,7 @@ export interface SpecLayoutEntry {
   needsMain: boolean;
   /** How many body items it takes. Without `max`, the room on the frame decides. */
   items: { min: number; max?: number };
+  /** `mainLook` is for a main that enters; one already on screen keeps its look. */
   defaults: { size?: SpecSize; reveal?: SpecReveal; lines?: boolean; mainLook?: SpecLook };
   /** The user's words → key snapshots in spec text (`### Key snapshot: …` and its fields). */
   examples: ReadonlyArray<{ brief: string; spec: string }>;

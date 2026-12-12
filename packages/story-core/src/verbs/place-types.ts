@@ -62,6 +62,8 @@ export interface PlaceBody {
   mainScale?: number;
   /** Group or list id → its children that appear in this picture. */
   inside?: Record<string, string[]>;
+  /** Group id → its children on screen that leave in this picture. The group closes the gap. */
+  leaving?: Record<string, string[]>;
 }
 
 /** The whole picture: what it lists is on screen; `others` says what happens to the rest. */

@@ -70,7 +70,7 @@ Label (icon, tone, status) — caption [sub, sub]
 | `tone` | `accent`, `warning`, `negative`, `positive`, as today | today |
 | `status` | `done`, `in-progress`, `todo`, `blocked`: card status. A `warning` or `negative` tone on a status item adds the flag icon | KL4 |
 | ` — caption` | a smaller second line: a role, a date, a value label | KL4 |
-| `[a, b]` | sub-items: children inside a `box` or `container` (one level deep, at most 6) | KL2 (done); sub-bullets in `column` or `columns` KL5 |
+| `[a, b]` | sub-items: children inside a `box` or `container` (one level deep, at most 6). A sub-item its box no longer lists leaves; a box listed without any keeps what it holds | KL2 (done); sub-bullets in `column` or `columns` KL5 |
 
 **Quotes.** A label that holds `( ) [ ] | , — ·`, starts with `#` or is the word `none` is written in double quotes: `"Faster, cheaper" (zap)`. The formatter adds quotes only where needed, and a `"` inside a label is not supported. A comma inside a number (`10,000 visitors`) splits nothing. ` · ` separates fields only outside quotes, and a `say:` line is taken as it stands. `at: "Faster, cheaper" left` accepts a quoted label too. The old rule that a label may hold no syntax characters is gone. (KL2.)
 
@@ -354,8 +354,10 @@ Phase: KL2 (done). `reviseStoryboardSpec` (`verbs/revise-spec.ts`) works on the 
 
 - A note is either carried out or listed in `notApplied`, never both. An entry is `{ where, partly, reason }`. `partly: true` means the rest of the note was carried out and the reason names what was not; `partly: false` means nothing of it was done.
 - When the field a note needs is in an approved key snapshot, the note goes to `notApplied`. The check refuses an element that only stays from an approved key snapshot (`others: keep`) and is then listed among the items of the noted one.
-- The check refuses a key snapshot that changed although all its notes are in `notApplied` with `partly: false`, and one that did not change although an entry says `partly: true`.
+- The check refuses a key snapshot that changed although all its notes are in `notApplied` with `partly: false`, and a revision that changed nothing although an entry says `partly: true`. A change of its say lines does not count when an earlier key snapshot changed what is new in it, and a part may be carried out in another key snapshot.
+- A spec that does not compile is refused before the model is called. Audience and takeaway are carried over.
 - A key snapshot whose items changed order must move its say lines with them (`staleLineIssues`).
-- Writing a default out (`size: normal`, `others: leave`, a layout's default `reveal`) is no change: the defaults come from the registry (`layoutEntry(...).defaults`).
+- Writing a default out (`size: normal`, `others: leave`, a layout's default `reveal`) is no change, except `main-look`: its default is for a new main. The defaults come from the registry (`layoutEntry(...).defaults`).
 - Every failed attempt of a draft or a revision keeps its issues (`attemptIssues`), so a test report can group them by message.
-- Approved key snapshots and scenes without notes stay identical. A change to an earlier picture can change the say lines of the next one (an item that was kept becomes new); if that next picture is approved, the revision cannot pass and the model should list the note in `notApplied`.
+- Approved key snapshots keep their picture, and scenes without notes too. What counts is what the audience sees and hears (`verbs/spec-compare.ts`): labels, looks, icons, tones, sub-items, places, size, reveal and say lines. Writing out a look an element already has is allowed; a look that comes in from an earlier key snapshot is not, and the message says to write the old look out. The lab carries an approval over by the same rule (`unchangedKeySnapshots`).
+- A change to an earlier picture can change the say lines of the next one (an item that was kept becomes new); if that next picture is approved, the revision cannot pass and the model should list the note in `notApplied`.

@@ -48,6 +48,8 @@ export interface StoryDraft {
   current: Still | null;
   /** Children of a composite that wait, hidden in their place, until `grow` reveals them. */
   held: ReadonlySet<string>;
+  /** Children that left their group for good (`place`, `leaving`): it is laid out without them until a step brings them back. */
+  gone: ReadonlySet<string>;
   /** The number each counted `stat` shows now (set by `count`). */
   values: Readonly<Record<string, number>>;
   /** How much room each box (a group the `boxes` verb placed) takes: see `BoxRoom`. Its children are laid out by it in every new still. */
@@ -119,6 +121,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     ...(options.assets ? { assets: options.assets } : {}),
     current: null,
     held: new Set(options.revealLater ?? []),
+    gone: new Set(),
     values: {},
     rooms: {},
   };
@@ -201,7 +204,7 @@ export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDra
   const sceneId = lastSceneId(draft);
   const placed = withValues(
     draft.elements,
-    withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms),
+    withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms, draft.gone),
     draft.values,
   );
   const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
@@ -333,7 +336,7 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
           ...snapshot,
           states: withValues(
             draft.elements,
-            withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms),
+            withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone),
             draft.values,
           ),
         };
@@ -430,7 +433,7 @@ function viaSnapshot(
     kind: 'interim',
     states: withLinks(
       draft.elements,
-      withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held, draft.rooms), draft.values),
+      withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held, draft.rooms, draft.gone), draft.values),
       draft.held,
       via.camera,
     ),

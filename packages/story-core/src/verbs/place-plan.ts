@@ -8,7 +8,7 @@ import { displayName } from './children';
 import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
-import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
+import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
 import { itemSpec, type ItemSpec } from './place-size';
@@ -44,6 +44,8 @@ export interface PicturePlan {
   units: string[];
   /** The children among `units`. They wait, hidden in their place, until their beat. */
   children: string[];
+  /** Children of kept groups that leave. */
+  outgoing: string[];
   /** The room of every group from this picture on. */
   rooms: StoryDraft['rooms'];
   /** New elements that still stand outside the view. They vanish there and enter at their place, so nothing flies in from afar. */
@@ -78,12 +80,13 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const listed = [...first, ...items];
   const inside = insideChildren(draft, body?.inside ?? {}, main ? [main, ...items] : items);
   const children = Object.values(inside).flat();
+  const outgoing = leavingChildren(draft, body?.leaving ?? {}, items);
   assertListed(draft, listed);
   assertDistinct([...listed, ...children], 'place');
   const forms = pictureForms(draft, step.picture, listed);
   const rooms = pictureRooms(draft, forms);
   // Sizes are those of the finished picture: groups in their new rooms, their new children still waiting.
-  const target: StoryDraft = { ...draft, rooms, held: new Set([...draft.held, ...children]) };
+  const target: StoryDraft = { ...draft, rooms, ...childrenAway(draft, children, outgoing) };
   const camera = currentCamera(draft);
   const others = othersInView(draft, listed);
   const rule = step.others ?? 'leave';
@@ -107,6 +110,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     arrivals,
     units: beatsPerUnit(arrivals).flat(),
     children,
+    outgoing,
     rooms,
     outside: listed.filter((id) => isNew(id) && [id, ...descendants(draft, [id])].some((part) => behind.includes(part))).map(shown),
     behind,
@@ -118,6 +122,11 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     returning: parts.returning,
     links: placed.links,
   };
+}
+
+/** What a group no longer lays out, and what waits hidden, once `outgoing` left it and `children` are about to come. */
+export function childrenAway(draft: StoryDraft, children: readonly string[], outgoing: readonly string[]): Pick<StoryDraft, 'held' | 'gone'> {
+  return { held: new Set([...draft.held, ...children, ...outgoing]), gone: new Set([...draft.gone, ...outgoing].filter((id) => !children.includes(id))) };
 }
 
 type Forms = Readonly<Record<string, FormChange>>;

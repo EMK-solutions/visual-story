@@ -20,7 +20,7 @@ const fieldNames = (fields: readonly SpecFieldKey[]): string => fields.map((name
 function entryText(entry: SpecLayoutEntry): string {
   const isPattern = SPEC_PATTERNS.some((name) => name === entry.name);
   const own = isPattern ? entry.reads : entry.reads.filter((name) => !SHARED_FIELDS.includes(name));
-  const defaults = Object.entries(entry.defaults).map(([name, value]) => `\`${name}\` ${JSON.stringify(value)}`);
+  const defaults = Object.entries(entry.defaults).map(([name, value]) => `\`${name}\` ${JSON.stringify(value)}${name === 'mainLook' ? ' (a new main)' : ''}`);
   return [
     `### ${entry.name}`,
     entry.picture,

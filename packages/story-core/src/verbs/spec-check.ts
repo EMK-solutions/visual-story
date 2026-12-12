@@ -1,6 +1,6 @@
 import { layoutEntry, SPEC_LAYOUTS, SPEC_PATTERNS, type SpecFieldKey, type SpecLayoutEntry } from '../layouts/catalogue';
 import { SPEC_FIELDS, SPEC_LAYOUT_NAMES } from '../spec-fields';
-import { bodyItems, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
+import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
 import type { GridCell } from './place-types';
 import type { CastMention, CastPicture } from './spec-cast';
 import { beatsPerItem, hasWays, revealBeats } from './reveal-beats';
@@ -283,10 +283,10 @@ const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...t
 function shapeOf(picture: CastPicture): string {
   const { snapshot } = picture;
   const entry = layoutEntry(snapshot);
-  const groups = (snapshot.columns ?? snapshot.rows ?? [snapshot.items]).map((group) => group.length);
+  const groups = bodyLists(snapshot).map((group) => group.length);
   const size = snapshot.size ?? entry?.defaults.size;
   const at = (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort();
-  return JSON.stringify([entry?.name, size, groups, at, picture.title.map((mention) => mention.id), mentionsOf(picture).map((mention) => mention.id), PICTURE_FIELDS.map((key) => snapshot[key] ?? null)]);
+  return JSON.stringify([entry?.name, size, groups, at, picture.title.map((mention) => mention.id), mentionsOf(picture).map((mention) => mention.id), picture.items.map((item) => item.holds), PICTURE_FIELDS.map((key) => snapshot[key] ?? null)]);
 }
 
 /** Key snapshots in a row that each add one item to the same picture: one build-up, cut up. Boxes fill in steps of their own. */

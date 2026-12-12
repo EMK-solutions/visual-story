@@ -292,13 +292,14 @@ export function withChildren(
   states: Record<string, ElementState>,
   held: ReadonlySet<string> = NONE_HELD,
   rooms: Readonly<Record<string, BoxRoom>> = {},
+  gone: ReadonlySet<string> = NONE_HELD,
 ): Record<string, ElementState> {
   if (!elements.some((element) => element.parentId != null)) return states;
   const next = { ...states };
   for (const parent of parentOrder(elements)) {
     if (!next[parent.id] || childrenOf(elements, parent.id).length === 0) continue;
     const room = rooms[parent.id];
-    const layout = childLayout(parent, elements, room === 'shown' ? held : undefined);
+    const layout = childLayout(parent, elements, room === 'shown' ? held : gone);
     for (const [id, box] of Object.entries(layout)) {
       const own = next[id];
       // A box's children follow its room in every new still, unless a verb took one out of it.
@@ -317,13 +318,14 @@ export function withChildren(
  */
 export type BoxRoom = 'shown' | 'all';
 
-/** The elements a box is laid out with: without its held children when its room is `shown`. */
-export function roomElements(draft: { elements: readonly Element[]; held: ReadonlySet<string>; rooms: Readonly<Record<string, BoxRoom>> }, parent: Element): readonly Element[] {
-  return draft.rooms[parent.id] === 'shown' ? withoutHeld(parent, draft.elements, draft.held) : draft.elements;
+/** The elements a box is laid out with: without its held children when its room is `shown`, and never with those that left it. */
+export function roomElements(draft: { elements: readonly Element[]; held: ReadonlySet<string>; gone: ReadonlySet<string>; rooms: Readonly<Record<string, BoxRoom>> }, parent: Element): readonly Element[] {
+  return withoutHeld(parent, draft.elements, draft.rooms[parent.id] === 'shown' ? draft.held : draft.gone);
 }
 
 /** Elements without the held children of `parent`, so its layout covers only those shown. */
 export function withoutHeld(parent: Element, elements: readonly Element[], held: ReadonlySet<string>): readonly Element[] {
+  if (held.size === 0) return elements;
   return elements.filter((element) => element.parentId !== parent.id || !held.has(element.id));
 }
 

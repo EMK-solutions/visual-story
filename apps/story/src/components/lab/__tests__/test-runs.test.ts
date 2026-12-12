@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { RevisedSpecResponse } from '../lab-api';
-import { outlineAttempt, revisionAttempt, sheetRows, type TestRun } from '../test-runs';
+import { outlineAttempt, revisionAttempt, sheetRows, spokenLines, type TestRun } from '../test-runs';
+
+describe('spokenLines', () => {
+  it('lists the line of every still of a key snapshot, without the silent ones', () => {
+    const group = { interim: [{ beatId: 'settle' }, { beatId: 'first' }], key: { beatId: 'last' } };
+    expect(spokenLines(group, { settle: '', first: 'One.', last: 'Two.' })).toEqual(['One.', 'Two.']);
+  });
+});
 
 const report = {
   provider: 'openai' as const,

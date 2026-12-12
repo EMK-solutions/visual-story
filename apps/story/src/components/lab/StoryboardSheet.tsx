@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ScriptError, compileScript, keySnapshotGroups, stopTime, storylineOutline, type Project, type RevisionNote } from '@visual-flow/story-core';
 import { Stage } from '../Stage';
 import { beatLines } from './Storyboard';
-import { fetchRuns, sheetRows, type SheetRow, type TestRun } from './test-runs';
+import { fetchRuns, sheetRows, spokenLines, type SheetRow, type TestRun } from './test-runs';
 
 /** Key snapshots per row of the sheet. */
 const PER_ROW = 4;
@@ -103,7 +103,11 @@ function Frames({ runId, label, project }: { runId: string; label: string; proje
             <div className="storyboard-still overflow-hidden rounded-md [&_.stage-frame]:!w-full">
               <Stage project={project} timeSeconds={stopTime(group.key)} wholeText />
             </div>
-            <p className="text-xs text-slate-600">{lines[group.key.beatId] ?? ''}</p>
+            {spokenLines(group, lines).map((line, index) => (
+              <p key={index} className="text-xs text-slate-600">
+                {line}
+              </p>
+            ))}
           </li>
         )),
       )}

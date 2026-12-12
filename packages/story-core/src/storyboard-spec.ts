@@ -139,7 +139,14 @@ export function layoutOf(snapshot: SpecKeySnapshot): SpecLayout | undefined {
 
 /** The body items in reveal order, without `main`. */
 export function bodyItems(snapshot: SpecKeySnapshot): SpecItem[] {
-  return (snapshot.columns ?? snapshot.rows)?.flat() ?? snapshot.items;
+  return bodyLists(snapshot).flat();
+}
+
+/** The body items as the layout reads them: one list per column or row, or a single list. A list the layout does not read counts only when there is no other. */
+export function bodyLists(snapshot: SpecKeySnapshot): SpecItem[][] {
+  const layout = layoutOf(snapshot);
+  const read = layout === 'columns' ? snapshot.columns : layout === 'grid' ? snapshot.rows : undefined;
+  return read ?? (snapshot.items.length > 0 ? [snapshot.items] : (snapshot.columns ?? snapshot.rows ?? [snapshot.items]));
 }
 
 export interface SpecScene {

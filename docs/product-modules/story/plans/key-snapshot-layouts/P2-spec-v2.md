@@ -405,6 +405,12 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Tests: `spec-fit.test.ts`, `place-layouts.test.ts`, `place-ring.test.ts`, `spec-cast.test.ts`.
 - Commit: `fix(story): pictures that fill the frame (KL2.fix2)`.
 
+### [x] KL2.fix3 Review fixes
+- The findings of the independent review, listed with their decisions under [Review](#review).
+- New `verbs/spec-compare.ts`: whether a key snapshot shows the same picture before and after a revision. `place` gets `leaving` (children that leave their group), the draft `gone`.
+- Tests: `spec-review-fixes.test.ts`, `test-runs.test.ts` in `apps/story`.
+- Commit: `fix(story): KL2 review fixes (KL2.fix3)`.
+
 ## Risks and edge cases
 
 - **The draft has 19 fields per key snapshot** (12 today). Small models may fill fields they don't need. Nulls are cheap, defaults pass the checker, and the messages say "leave it out". If first-try validity drops, the next lever is taking `titleLayout`, `mainLook` and `heights` out of the schema (they stay in the text).
@@ -435,3 +441,29 @@ The user wants no questions, so each has the choice made.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1: code review of `77b5910..0b60131` and the live round (30 drafts on gpt-6-luna)
+
+Fix commits: KL2.fix1 (retries), KL2.fix2 (size and look of the pictures), KL2.fix3 (the findings below).
+
+| Finding | Decision and fix |
+|---|---|
+| **B1** An element that came back under a zoom pattern lost its label or icon | It becomes a new element when the old one would show only a part up to then (`showsWhole` in `spec-elements.ts`) |
+| **B2** A sub-item its box no longer listed stayed, silently | It leaves, like every unlisted item, and the box closes the gap (`leaving` in `place`, additive). A box listed without sub-items keeps its contents; the guide and the vocabulary say so |
+| **B3** Writing out the default `mainLook` counted as no change | It counts: the default is for a new main. The catalogue text says so |
+| **B4** An approved picture could change through an earlier key snapshot | "Unchanged" means the picture: the casts are compared (`spec-compare.ts`). Writing a look out is allowed; a changed picture goes back with how to keep it. The lab's `carriedReview` uses the same function |
+| **B5** A title-only key snapshot could not be revised | `toSpec` drops the layout when there is only a title (since KL2.fix1; now with a test) |
+| **B6** `bothIssues` refused correct answers | Say lines that an earlier change forces do not count as a change; a partly applied note may be carried out in another key snapshot |
+| **N1** Engine wording when a sub-item is listed next to its box | Checked by the sub-item's parent, so also after it was taken out of the box |
+| **N2**, **N3** | In KL2.fix1 and KL2.fix2 |
+| **N4** The sheet showed only the last say line | All lines of a key snapshot's stills |
+| **N5** `measure` printed `-` for zoom patterns | Prints the pattern |
+| **N6** `undefined` for key snapshots without a name | Named by number (`1.2`), and matched by their place |
+| **N7** A revision dropped audience and takeaway | Carried over |
+| **N8** Revising a spec that does not compile cost up to 3 calls | Refused with its issues before the first call |
+| **N9** Contradicting messages for `items` next to an unread `columns` | The items count, and one message names the unread list (`bodyLists`) |
+| **N10** Stray blank lines, `place*.ts` listed twice, a misplaced instruction | Cleaned up |
+| **N11** Long box titles wrapped and could be cut | Boxes of a spec are as wide as their title needs (KL2.fix2); old scripts keep their width |
+| **N12** | Not done: only if one line, and not specified |
+
+Left open: a title over a `hero` may be smaller than it, on purpose; an approved picture whose title came in larger or smaller from an earlier key snapshot still counts as the same picture.

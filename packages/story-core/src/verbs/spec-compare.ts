@@ -1,0 +1,82 @@
+import { layoutEntry } from '../layouts/catalogue';
+import { bodyItems, bodyLists, layoutOf } from '../storyboard-spec';
+import type { CastMention, CastPicture, CastRest } from './spec-cast';
+import type { CastLook } from './spec-content';
+
+/**
+ * Whether a key snapshot shows the same picture before and after a revision. Its
+ * fields do not say: a look can come from an earlier key snapshot, and writing out
+ * the look an element already has changes nothing. So the cast is compared.
+ */
+
+interface Shown {
+  label: string;
+  look: string;
+  icon?: string;
+  tone?: string;
+  holds: readonly string[];
+}
+
+/** Everything the audience sees and hears in a key snapshot, by the name a message gives it. */
+function facts(picture: CastPicture): Record<string, unknown> {
+  const { snapshot } = picture;
+  const defaults = layoutEntry(snapshot)?.defaults ?? {};
+  return {
+    layout: snapshot.pattern ?? layoutOf(snapshot),
+    title: picture.title.map(shown),
+    main: picture.main && shown(picture.main),
+    items: picture.items.map((item) => ({ ...shown(item), holds: item.holds })),
+    columns: bodyLists(snapshot).map((list) => list.length),
+    titleLayout: snapshot.titleLayout ?? 'row',
+    gridColumns: snapshot.gridColumns,
+    widths: snapshot.widths,
+    heights: snapshot.heights,
+    at: (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort(),
+    size: snapshot.size ?? defaults.size,
+    reveal: snapshot.reveal ?? defaults.reveal,
+    lines: snapshot.lines ?? defaults.lines ?? false,
+    'the elements that stay': picture.rest.map(restKey),
+    say: snapshot.say,
+  };
+}
+
+const shown = ({ item, look }: CastMention): Shown => ({ label: item.label, look, ...(item.icon ? { icon: item.icon } : {}), ...(item.tone ? { tone: item.tone } : {}), holds: [] });
+
+/** An element that stays unlisted stands where an earlier key snapshot put it. */
+function restKey({ label, look, from }: CastRest): unknown[] {
+  if (!from) return [label, look];
+  const { snapshot, region, index } = from;
+  const cell = snapshot.at?.find((each) => each.label.toLowerCase() === label.toLowerCase())?.cell;
+  return [label, look, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.widths, snapshot.heights];
+}
+
+const text = (value: unknown): string => JSON.stringify(value ?? null);
+
+/** What of the picture differs, by name. `say` is the spoken text. */
+export function pictureChanges(before: CastPicture, after: CastPicture): string[] {
+  const [a, b] = [facts(before), facts(after)];
+  return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]));
+}
+
+/** Items that show in another look than before, with that look. */
+export function otherLooks(before: CastPicture, after: CastPicture): Array<{ label: string; was: CastLook; now: CastLook }> {
+  const mentions = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];
+  return mentions(before).flatMap(({ item, look }) => {
+    const now = mentions(after).find((each) => each.item.label === item.label)?.look;
+    return now !== undefined && now !== look ? [{ label: item.label, was: look, now }] : [];
+  });
+}
+
+/** Whether the same things are new in both, so that the say lines have the same to tell. */
+export const bringsSame = (before: CastPicture, after: CastPicture): boolean => text(before.arrivals) === text(after.arrivals);
+
+/**
+ * The key snapshot of a revised scene that `old` became: the one of its name. Among
+ * several of one name, or without a name, the one that shows the same picture, else
+ * the one at the same place among them.
+ */
+export function revisedOf(old: CastPicture, was: readonly CastPicture[], now: readonly CastPicture[]): CastPicture | undefined {
+  const isNamesake = ({ snapshot }: CastPicture): boolean => (snapshot.name || undefined) === (old.snapshot.name || undefined);
+  const namesakes = now.filter(isNamesake);
+  return namesakes.find((each) => pictureChanges(old, each).length === 0) ?? namesakes[was.filter(isNamesake).indexOf(old)];
+}

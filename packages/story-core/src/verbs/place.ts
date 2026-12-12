@@ -5,7 +5,7 @@ import { commitStill, fullStates, requireElement, type StoryDraft } from './buil
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLinks, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
-import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
+import { childrenAway, planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { descendants } from './regroup';
 import { beatsPerItem, hasWays, revealBeats } from './reveal-beats';
@@ -118,9 +118,9 @@ function originStates(draft: StoryDraft, plan: PicturePlan): Record<string, Elem
  */
 function withPicture(draft: StoryDraft, plan: PicturePlan): StoryDraft {
   const linked = plan.links.reduce((next, [from, to]) => addLinks(next, from, [to]), draft);
-  const held = new Set([...draft.held, ...unwantedLinks(linked, plan)]);
+  const held = new Set([...draft.held, ...plan.outgoing, ...unwantedLinks(linked, plan)]);
   for (const [from, to] of plan.links) held.delete(linkId(from, to));
-  return { ...linked, held, rooms: plan.rooms };
+  return { ...linked, held, gone: childrenAway(draft, plan.children, plan.outgoing).gone, rooms: plan.rooms };
 }
 
 /** With a fade still, the others fade in it too, unless the step sends them off its own way. */
@@ -143,7 +143,7 @@ function fadeParts(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): Story
  */
 function needsSettle(plan: PicturePlan): boolean {
   if (plan.behind.length > 0) return true;
-  return plan.units.length > 0 && plan.leaving.length + plan.moved.length + plan.faded.length > 0;
+  return plan.units.length > 0 && plan.leaving.length + plan.outgoing.length + plan.moved.length + plan.faded.length > 0;
 }
 
 /** The picture without its new body items: the others leave, the kept elements take their final places, the title and `main` enter. */
@@ -189,7 +189,7 @@ function beatTiming(plan: PicturePlan, units: readonly string[], opening: readon
 
 function moveTiming(plan: PicturePlan, windows: MoveWindows): Record<string, TimingWindow> {
   return {
-    ...windowsFor(plan.leaving, windows.leaving),
+    ...windowsFor([...plan.leaving, ...plan.outgoing], windows.leaving),
     ...windowsFor([...plan.moved, ...plan.faded], windows.kept),
     ...windowsFor(plan.entering, windows.entering),
   };
@@ -220,7 +220,7 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
     line: still.line,
     ...(still.hold != null ? { hold: still.hold } : {}),
     ...(still.kind ? { kind: still.kind } : {}),
-    states: { ...carried(draft, [...plan.behind, ...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...hidden, ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
+    states: { ...carried(draft, [...plan.behind, ...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...fadedOut(draft, plan.outgoing), ...hidden, ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
     camera: plan.camera,
     isParkedInRoom: true,
     park: { ...plan.growing, ...entries(step, plan, still.arriving, context) },
@@ -245,6 +245,11 @@ function assertReadablePicture(draft: StoryDraft, plan: PicturePlan): void {
   if (!issue) return;
   const advice = issue.ids.every(isStaying) ? ' and both stay on screen; list one of them in the picture, or let the others leave' : '';
   throw new Error(`"place": ${describeIssue(draft.elements, issue)}${advice}`);
+}
+
+/** Children that left their group, hidden where they stood in it. */
+function fadedOut(draft: StoryDraft, ids: readonly string[]): Record<string, ElementState> {
+  return Object.fromEntries(ids.flatMap((id) => (draft.current?.states[id] ? [[id, { ...draft.current.states[id], opacity: 0 }]] : [])));
 }
 
 /** What is held back in a still: what the draft holds, with the picture's children held only until their beat. */

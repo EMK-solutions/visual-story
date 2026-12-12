@@ -316,7 +316,7 @@ function measureScript(script: unknown, spec: string | null): CaseMeasure {
     }
   }
   const parsed = spec ? parseStoryboardSpec(spec) : null;
-  const layouts = [...new Set((parsed?.spec.scenes ?? []).flatMap((scene) => scene.snapshots.map((snapshot) => layoutOf(snapshot) ?? '-')))];
+  const layouts = [...new Set((parsed?.spec.scenes ?? []).flatMap((scene) => scene.snapshots.map((snapshot) => snapshot.pattern ?? layoutOf(snapshot) ?? '-')))];
   return { keySnapshots: keys.length, layouts, crowded, cutOff, offFrame: offFrameConnectors(project) };
 }
 
