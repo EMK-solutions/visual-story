@@ -1,5 +1,6 @@
 import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { FEATURES } from './features';
 import { castSpec, type CastPicture } from './spec-cast';
 import { isPlainReturn } from './spec-check';
 import { isPinning } from './spec-views';
@@ -20,6 +21,18 @@ const eachSnapshot = (spec: StoryboardSpec, change: (snapshot: SpecKeySnapshot, 
   ...spec,
   scenes: spec.scenes.map((scene, sceneIndex) => ({ ...scene, snapshots: scene.snapshots.map((snapshot, index) => change(snapshot, sceneIndex, index)) })),
 });
+
+/** The spec without the slips that the features know of in the key snapshots that use them (`SpecFeature.tidy`). Each sees what those before it left. */
+export function withTidyFeatures(spec: StoryboardSpec): StoryboardSpec {
+  return FEATURES.reduce((known, feature) => {
+    if (!feature.tidy || !known.scenes.some((scene) => scene.snapshots.some((snapshot) => feature.isUsed(snapshot)))) return known;
+    const { pictures } = castSpec(known);
+    return eachSnapshot(known, (snapshot, scene, index) => {
+      const picture = pictures[scene]?.[index];
+      return picture && feature.isUsed(snapshot) ? (feature.tidy?.(snapshot, picture) ?? snapshot) : snapshot;
+    });
+  }, spec);
+}
 
 /** The spec without the fields that change nothing in their key snapshot. */
 export function withoutIdleFields(spec: StoryboardSpec): StoryboardSpec {
@@ -119,7 +132,8 @@ export function withDefaultLines(spec: StoryboardSpec): StoryboardSpec {
 }
 
 function defaultLine(picture: CastPicture): string | undefined {
-  const { title, main, items, arrivals } = picture;
+  const { title, main, arrivals } = picture;
+  const items = picture.items.filter(({ id }) => !picture.dimmed.includes(id));
   const first = [...title, ...(main ? [main] : [])];
   const added = [...first.filter((mention) => mention.isNew).map(({ item }) => item.label), ...arrivals.filter(({ isNew, children }) => isNew || children.length > 0).map(({ owner }) => owner)];
   const fresh = arrivals.filter(({ isNew }) => isNew).map(({ owner }) => owner);

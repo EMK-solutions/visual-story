@@ -1,10 +1,11 @@
-import type { SpecItem, SpecLook } from '../storyboard-spec';
+import type { SpecItem, SpecLayout, SpecLook } from '../storyboard-spec';
 import type { IconShape } from '../types';
 import type { ScriptElement } from './cards';
 import { splitLines } from './children';
 import { lineEms } from './letters';
 import type { PlaceForm } from './place-types';
 import type { Fitted } from './spec-fit';
+import { isSpecial, specialFor, specialOf, type SpecialShape } from './spec-special';
 
 /**
  * What an element of a storyboard is made of, from every look the spec asks it
@@ -15,15 +16,18 @@ import type { Fitted } from './spec-fit';
 /**
  * A look as the cast resolves it. `icon-only`: the icon alone, on the backdrop its
  * other looks have (the side of a sidebar). `named`: whole, with the label next to
- * the icon (an icon that becomes a title).
+ * the icon (an icon that becomes a title). `list`: the label as text with its
+ * sub-items as points under it.
  */
-export type CastLook = SpecLook | 'icon-only' | 'named';
+export type CastLook = SpecLook | 'icon-only' | 'named' | 'list';
 
 /** One picture that shows the element in a look. */
 export interface LookUse {
   look: CastLook;
   /** It stands in a list: a column, or the items of a sidebar. */
   isStacked: boolean;
+  /** The layout whose body item it is there. Omitted: a title, a header, `main` or a sub-item. */
+  layout?: SpecLayout;
   /** It is in the picture of a zoom into it. The camera decides its size there, so this says nothing about its type size. */
   isZoomed?: boolean;
 }
@@ -31,6 +35,8 @@ export interface LookUse {
 /** The element a set of looks asks for. */
 export type ElementShape =
   | { kind: 'group' }
+  /** Drawn by its entry in `SPECIAL_CONTENT`. */
+  | SpecialShape
   | { kind: 'text'; isTitle: boolean }
   | { kind: 'icon'; iconShape: IconShape }
   | { kind: 'card'; variant: 'icon-left' | 'icon-top'; surface: 'card' | 'none'; iconShape: IconShape };
@@ -46,6 +52,8 @@ const CARD_SHAPES: Partial<Record<CastLook, Extract<ElementShape, { kind: 'card'
 /** A box can also stand as its text, or whole with its label; it has no icon to show. */
 const BOX_PARTNERS: ReadonlySet<CastLook> = new Set<CastLook>(['box', 'container', 'text', 'icon-label', 'named']);
 export const BOX_LOOKS: ReadonlySet<CastLook> = new Set<CastLook>(['box', 'container']);
+/** Looks that show what the element holds. */
+export const HOLDER_LOOKS: ReadonlySet<CastLook> = new Set<CastLook>([...BOX_LOOKS, 'list']);
 /** The icon without its label. */
 export const ICON_LOOKS: ReadonlySet<CastLook> = new Set<CastLook>(['icon', 'icon-bare', 'icon-only']);
 /** Looks that can't be drawn without an icon. */
@@ -53,6 +61,8 @@ export const NEEDS_ICON: ReadonlySet<CastLook> = new Set<CastLook>(['icon', 'ico
 
 /** One element that can show in all these looks, and the form that shows each, or a conflict when there is none. */
 export function contentFor(uses: readonly LookUse[]): ContentResult {
+  const special = specialFor(uses);
+  if (special) return special.conflicts(uses) ? { conflict: true } : { shape: { kind: special.kind }, formOf: (look) => special.formOf?.(look) ?? 'whole' };
   const looks = new Set(uses.map((use) => use.look));
   const list = [...looks];
   if (list.some((look) => BOX_LOOKS.has(look))) {
@@ -77,6 +87,7 @@ export function contentFor(uses: readonly LookUse[]): ContentResult {
 
 /** What an element of a shape looks like in a form. Content is fixed for the story, so a later key snapshot can turn a card into a box. */
 export function drawnAs(shape: ElementShape, form: PlaceForm): string {
+  if (isSpecial(shape)) return specialOf(shape)?.drawnAs(form) ?? shape.kind;
   if (form === 'title') return 'text';
   if (shape.kind === 'group') return 'box';
   if (shape.kind === 'text') return shape.isTitle ? 'text, large' : 'text';
@@ -140,8 +151,9 @@ export interface DrawnElement {
   changesShape?: boolean;
 }
 
-/** The script elements that draw it: one, or a group and its title. */
-export function scriptElements({ id, item, shape, parentId, fit, changesShape }: DrawnElement): ScriptElement[] {
+/** The script elements that draw it: one, a group and its title, or what its special content says. */
+export function scriptElements(drawn: DrawnElement): ScriptElement[] {
+  const { id, item, shape, parentId, fit, changesShape } = drawn;
   const { label, icon = FALLBACK_ICON } = item;
   const shared = { ...(item.tone ? { tone: item.tone } : {}), ...(parentId ? { parentId } : {}) };
   switch (shape.kind) {
@@ -162,6 +174,8 @@ export function scriptElements({ id, item, shape, parentId, fit, changesShape }:
       return [{ id, content: { kind: 'icon', icon, ...(shape.iconShape === 'circle' ? {} : { shape: shape.iconShape }) }, ...shared }];
     case 'card':
       return [{ id, content: cardContent(shape, item, fit), ...(changesShape ? { fit: 'reflow' as const } : {}), ...shared }];
+    default:
+      return specialOf(shape)?.elements(drawn) ?? [];
   }
 }
 

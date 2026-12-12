@@ -2,7 +2,7 @@ import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
-import { withDefaultLines, withJoinedLines, withKeptCorners, withoutIdleFields } from './spec-tidy';
+import { withDefaultLines, withJoinedLines, withKeptCorners, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
 /**
  * Brief → storyboard spec. The model answers in JSON, so it never has to get the
@@ -72,7 +72,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
   const written = toSpec(shape.data);
-  const spec = withDefaultLines(kind === 'draft' ? withJoinedLines(withoutIdleFields(withKeptCorners(written))) : written);
+  const spec = withDefaultLines(kind === 'draft' ? withJoinedLines(withoutIdleFields(withKeptCorners(withTidyFeatures(written)))) : written);
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
@@ -82,7 +82,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   return compiled.ok ? { ok: true, spec: reread.spec, text, issues: [] } : { ok: false, text, issues: compiled.issues };
 }
 
-/** What the spec text cannot hold: a line break anywhere, and a double quote in a label. */
+/** What the spec text cannot hold: a line break anywhere, and a double quote in a label or a caption. */
 function syntaxIssues(spec: StoryboardSpec): string[] {
   return [
     ...nameIssues('title', spec.title),
@@ -95,16 +95,23 @@ function syntaxIssues(spec: StoryboardSpec): string[] {
 
 function snapshotIssues(label: string, snapshot: SpecKeySnapshot): string[] {
   const body = [...bodyItems(snapshot), ...snapshot.items];
-  const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
+  const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...(snapshot.headers ?? []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
   return [
     ...nameIssues(`${label} name`, snapshot.name ?? ''),
     ...(snapshot.via?.move === 'zoom' ? nameIssues(label, snapshot.via.into) : []),
     ...[...new Set(items.map((item) => item.label))].flatMap((each) => nameIssues(label, each)),
+    ...[...new Set(items.flatMap(({ caption }) => caption ?? []))].flatMap((caption) => captionIssues(label, caption)),
     ...snapshot.say.flatMap((line, index) => (LINE_BREAK.test(line) ? [`${label}: say line ${index + 1} has a line break; write it as one line`] : [])),
   ];
 }
 
 const LINE_BREAK = /[\r\n]/;
+
+function captionIssues(where: string, caption: string): string[] {
+  const shown = caption.replace(/\s+/g, ' ');
+  if (LINE_BREAK.test(caption)) return [`${where}: the caption "${shown}" has a line break; write it as one line`];
+  return caption.includes('"') ? [`${where}: the caption ${shown} has a double quote; leave it out`] : [];
+}
 
 function nameIssues(where: string, value: string): string[] {
   const shown = value.replace(/\s+/g, ' ');

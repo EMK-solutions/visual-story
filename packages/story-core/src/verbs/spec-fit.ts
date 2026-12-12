@@ -1,13 +1,15 @@
 import { layoutEntry } from '../layouts/catalogue';
-import { bodyItems, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize } from '../storyboard-spec';
+import { bodyItems, bodyLists, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize } from '../storyboard-spec';
 import type { GroupLayout } from '../types';
 import type { Size } from './arrange';
+import { HEADERS } from './features/headers';
 import { groupCell, groupWidthFor, textFont, textSize } from './children';
 import { cellSizes, isStrip, isWideTrack } from './place-layouts';
 import { regionAreas } from './place-regions';
 import type { PlaceBody } from './place-types';
 import { LARGEST_LABEL, LOOSE_LABEL, MIN_TEXT } from './place-size';
 import { cardNeed, cardWidth, isLoose, type CardShape, type ElementShape } from './spec-content';
+import { isSpecial, specialOf } from './spec-special';
 
 /**
  * The natural shape of cards and boxes, from the room each has in its pictures.
@@ -21,10 +23,10 @@ import { cardNeed, cardWidth, isLoose, type CardShape, type ElementShape } from 
 /** Where an element stands in one picture. */
 export interface Spot {
   snapshot: SpecKeySnapshot;
-  region: 'title' | 'main' | 'body';
+  region: 'title' | 'main' | 'header' | 'body';
   /** Number of the key snapshot, over the whole story. */
   picture: number;
-  /** Its place among the body items. */
+  /** Its place among the body items, or the headers. */
   index: number;
 }
 
@@ -93,28 +95,43 @@ const BOX_COLUMN_MAX = 3;
 /** A text this much under its natural size takes two lines when it can. */
 const TEXT_ROOMY = 1;
 
-const tileLayouts: ReadonlySet<string> = new Set(['row', 'grid', 'columns', 'ring']);
-const isTileSpot = ({ snapshot, region }: Spot): boolean => region === 'body' && tileLayouts.has(layoutOf(snapshot) ?? '');
+const isTileSpot = ({ snapshot, region }: Spot): boolean => region === 'body' && layoutEntry(snapshot)?.isTiled === true;
 const sizeOf = ({ snapshot }: Spot): SpecSize => snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal';
 
 /** The cell of a body item on the frame. Undefined when the fields of the key snapshot do not agree; the checker says so. */
 function cellOf({ snapshot, index }: Spot): Size | undefined {
   const area = regionAreas(FRAME, (snapshot.title?.length ?? 0) > 0).body;
   if (layoutOf(snapshot) === 'ring') return { width: area.width * RING_SHARE, height: area.height / 3 };
-  let next = 0;
-  const idsOf = (list: readonly unknown[]): string[] => list.map(() => String(next++));
-  const { columns, rows, at, gridColumns, widths, heights } = snapshot;
-  const lists: Pick<PlaceBody, 'items' | 'columns' | 'rows'> = columns ? { columns: columns.map(idsOf) } : rows ? { rows: rows.map(idsOf) } : layoutOf(snapshot) === 'columns' ? { columns: [idsOf(snapshot.items)] } : { items: idsOf(snapshot.items) };
+  const { at, gridColumns, widths, heights, headers, direction } = snapshot;
+  // A draft is cast before the checker says what is not built yet, and the engine would throw.
+  const hasHeaders = (headers?.length ?? 0) > 0 && !HEADERS.arrivesIn;
   const labels = bodyItems(snapshot).map(({ label }) => label.toLowerCase());
   const lead = labels.indexOf(snapshot.bigger?.toLowerCase() ?? '');
   const bigger = lead >= 0 ? { bigger: String(lead) } : {};
   const cells = at && Object.fromEntries(at.map(({ label, cell }) => [String(labels.indexOf(label.toLowerCase())), cell]));
-  const cell = cellSizes({ layout: layoutOf(snapshot) ?? 'row', ...lists, ...bigger, ...(cells ? { at: cells } : gridColumns ? { gridColumns } : {}), ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) }, area, 1)[String(index)];
+  const cell = cellSizes({ layout: layoutOf(snapshot) ?? 'row', ...cellLists(snapshot), ...(hasHeaders ? { headers: headers?.map((_, at) => `header ${at}`) } : {}), ...(direction ? { direction } : {}), ...bigger, ...(cells ? { at: cells } : gridColumns ? { gridColumns } : {}), ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) }, area, 1)[String(index)];
   return cell && cell.width > 0 && cell.height > 0 ? cell : undefined;
 }
 
-/** The column of a body item, as `widths` counts them. */
+/** The items in the list the layout reads, each by its place among the body items, and `main`. */
+function cellLists(snapshot: SpecKeySnapshot): Pick<PlaceBody, 'items' | 'columns' | 'rows' | 'main'> {
+  let next = 0;
+  const idsOf = (list: readonly unknown[]): string[] => list.map(() => String(next++));
+  const { columns, rows, items } = snapshot;
+  const layout = layoutOf(snapshot);
+  if (layout === 'sides') {
+    const [inputs = [], main = [], outputs = []] = bodyLists(snapshot).map(idsOf);
+    return { columns: [inputs, outputs], main: main[0] ?? 'main' };
+  }
+  const main = layoutEntry(snapshot)?.needsMain ? { main: 'main' } : {};
+  if (columns) return { columns: columns.map(idsOf), ...main };
+  if (rows) return { rows: rows.map(idsOf), ...main };
+  return { ...(layout === 'columns' || layout === 'compare' ? { columns: [idsOf(items)] } : { items: idsOf(items) }), ...main };
+}
+
+/** The column of a body item, as `widths` counts them. One list, such as a sequence that runs down, stands in the first. */
 function columnOf({ snapshot, index }: Spot): number {
+  if (snapshot.direction === 'down') return 0;
   if (!snapshot.columns) return index % (snapshot.widths?.length ?? 1);
   const ends = snapshot.columns.map((_, at) => snapshot.columns?.slice(0, at + 1).flat().length ?? 0);
   return ends.findIndex((end) => index < end);
@@ -129,7 +146,15 @@ function roomOf(role: FitRole): Size | undefined {
   return cells.length > 0 ? { width: Math.min(...cells.map((cell) => cell.width)), height: Math.min(...cells.map((cell) => cell.height)) } : undefined;
 }
 
-/** Which texts take two lines. */
+/** The shapes of special elements, picture by picture, as each of them says (`SpecialContent.fit`). */
+export function fitSpecialPictures(roles: readonly FitRole[]): Map<number, Fits> {
+  const fits = roles.flatMap((role, index) => (isSpecial(role.shape) ? role.spots.map((spot) => [spot.picture, [index, fitSpecial(role, spot)]] as const) : []));
+  return fits.reduce((known, [picture, fit]) => known.set(picture, [...(known.get(picture) ?? []), [...fit]]), new Map<number, Fits>());
+}
+
+const fitSpecial = (role: FitRole, spot?: Spot): Fitted => specialOf(role.shape)?.fit({ ...role, spots: spot ? [spot] : [] }, spot && isTileSpot(spot) ? cellOf(spot) : undefined) ?? {};
+
+/** Which texts take two lines, and the shape of a special element that has no place of its own in any picture. */
 export function fitShapes(roles: readonly FitRole[]): Fitted[] {
   const fitted: Fitted[] = roles.map(() => ({}));
   const set = (index: number, fit: Fitted): void => {
@@ -138,6 +163,10 @@ export function fitShapes(roles: readonly FitRole[]): Fitted[] {
   for (const peers of peerGroups(roles)) {
     const first = roles[peers[0] as number] as FitRole;
     if (first.shape.kind === 'card') continue;
+    if (isSpecial(first.shape)) {
+      for (const index of peers) set(index, fitSpecial(roles[index] as FitRole));
+      continue;
+    }
     for (const [index, fit] of fitTexts(roles, peers)) set(index, fit);
   }
   return fitted;

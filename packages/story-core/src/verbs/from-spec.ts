@@ -1,12 +1,13 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { viaName } from '../layouts/via';
 import { keySnapshotGroups, storylineOutline } from '../outline';
-import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, bodyLists, layoutOf, specLabel, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
 import { castSpec, type Cast, type CastMention, type CastPicture } from './spec-cast';
 import { arrivalIssues, checkPictures, isPlainReturn, linesOf, oldPatternIssues, originOf } from './spec-check';
+import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
 
 /**
  * Compiles a storyboard spec into a story script, deterministically. Each key
@@ -31,7 +32,7 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
   if (early.length > 0) return failed(early);
   const later = eachSnapshot(spec, arrivalIssues);
   if (later.length > 0) return failed(later);
-  const cast = castSpec(spec);
+  const cast = withDivider(castSpec(spec));
   const issues = [...cast.issues, ...unknownIcons(spec, options), ...checkPictures(cast.pictures)];
   if (issues.length > 0) return failed(issues);
   const steps = cast.pictures.map((scene) => scene.map((picture) => stepsOf(picture, cast)));
@@ -44,6 +45,12 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
   };
   const origins = cast.pictures.map((scene, sceneIndex) => scene.flatMap((picture, index) => (steps[sceneIndex]?.[index] ?? []).map(() => picture)));
   return compiled(spec, script, cast, origins);
+}
+
+/** The cast with the one element no spec names. */
+function withDivider(cast: Cast): Cast {
+  const elements = dividerElements(cast);
+  return elements.length === 0 ? cast : { ...cast, elements: [...cast.elements, ...elements], labelOf: new Map([...cast.labelOf, ...elements.map(({ id }): [string, string] => [id, DIVIDER_LABEL])]) };
 }
 
 /** Every issue once, in order. */
@@ -63,7 +70,7 @@ function shapeIssues(spec: StoryboardSpec): string[] {
 function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions): string[] {
   if (!isKnownIcon) return [];
   return eachSnapshot(spec, (label, snapshot) => {
-    const items = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...bodyItems(snapshot).flatMap((item) => [item, ...(item.subItems ?? [])])];
+    const items = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...(snapshot.headers ?? []), ...bodyItems(snapshot).flatMap((item) => [item, ...(item.subItems ?? [])])];
     return items.flatMap((item) => (item.icon && !isKnownIcon(item.icon) ? [`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`] : []));
   });
 }
@@ -102,7 +109,7 @@ function zoomAlone(picture: CastPicture, isAfterSilence = false): VerbStep | und
   const { camera, snapshot, title, main, items, leaving, shapes } = picture;
   const [item] = items;
   if (camera?.move !== 'zoom' || camera.into === undefined || layoutOf(snapshot) !== 'center' || title.length > 0 || main || item?.id !== camera.into) return undefined;
-  const isChanged = item.form !== undefined || item.newChildren.length > 0 || Object.keys(leaving).length + Object.keys(shapes).length > 0;
+  const isChanged = item.form !== undefined || item.isCaptionNew === true || item.newChildren.length > 0 || Object.keys(leaving).length + Object.keys(shapes).length > 0;
   if (isChanged) return undefined;
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
   return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: snapshot.say.join(' '), why: whyOf(picture) };
@@ -173,12 +180,14 @@ function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: st
       ...(isSizedAnew(picture) ? { titleSize: 'new' as const } : {}),
       ...(asList.length > 0 ? { asList } : {}),
       ...(asText.length > 0 ? { asText } : {}),
+      ...(picture.dimmed.length > 0 ? { dimmed: picture.dimmed } : {}),
     },
     ...othersOf(picture),
     reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
     ...landingLines(picture),
     ...(picture.camera ? { pace: 'quick' as const } : picture.from < 0 ? {} : { pace: 'steady' as const }),
     ...(snapshot.reveal === 'typing' ? { typing: true } : {}),
+    ...(snapshot.look === 'stat' || snapshot.mainLook === 'stat' ? { counting: true } : {}),
     why: `layout ${layoutOf(snapshot) ?? 'title'}${snapshot.name ? ` (${snapshot.name})` : ''}`,
   };
 }
@@ -189,9 +198,9 @@ function othersOf({ snapshot, pinned, hasUnpinned }: CastPicture): Pick<PlaceSte
   return { others: 'leave', ...(pinned.length > 0 ? { stay: pinned } : {}) };
 }
 
-function formsOf({ title, main, items }: CastPicture, formOf: (mention: CastMention) => PlaceForm | undefined): Record<string, PlaceForm> {
+function formsOf({ title, main, headers, items }: CastPicture, formOf: (mention: CastMention) => PlaceForm | undefined): Record<string, PlaceForm> {
   return Object.fromEntries(
-    [...title, ...(main ? [main] : []), ...items].flatMap((mention) => {
+    [...title, ...(main ? [main] : []), ...headers, ...items].flatMap((mention) => {
       const form = formOf(mention);
       return form ? [[mention.id, form] as const] : [];
     }),
@@ -204,26 +213,34 @@ function biggerOf({ bigger }: Pick<SpecKeySnapshot, 'bigger'>, mentions: readonl
   return found ? { bigger: found.id } : {};
 }
 
-function bodyOf({ snapshot, main, items }: CastPicture): PlaceBody {
+function bodyOf({ snapshot, main, headers, items }: CastPicture): PlaceBody {
   const layout = layoutOf(snapshot) ?? 'row';
   const ids = items.map(({ id }) => id);
+  const entry = layoutEntry(snapshot);
   return {
     layout,
     ...listOf(snapshot, layout, ids),
     ...(main ? { main: main.id } : {}),
+    ...(headers.length > 0 ? { headers: headers.map(({ id }) => id) } : {}),
+    ...(snapshot.direction && entry?.reads.includes('direction') ? { direction: snapshot.direction } : {}),
+    ...(layout === 'compare' ? { divider: DIVIDER_ID } : {}),
     ...(snapshot.widths ? { widths: snapshot.widths } : {}),
     ...(snapshot.heights ? { heights: snapshot.heights } : {}),
     ...(snapshot.gridColumns && !snapshot.at ? { gridColumns: snapshot.gridColumns } : {}),
     ...(snapshot.at ? { at: cellsOf(snapshot, ids) } : {}),
-    ...(main && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
+    ...(entry?.reads.includes('lines') && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
     ...biggerOf(snapshot, [...(main ? [main] : []), ...items]),
-    size: snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal',
+    size: snapshot.size ?? entry?.defaults.size ?? 'normal',
   };
 }
 
-/** The ids in the list the layout reads: one per column, one per row, or a single one. */
-function listOf(snapshot: SpecKeySnapshot, layout: PlaceBody['layout'], ids: readonly string[]): Pick<PlaceBody, 'items' | 'columns' | 'rows'> {
-  if (layout === 'columns') return { columns: grouped(snapshot.columns ?? [snapshot.items], ids) };
+/** The ids in the list the layout reads: one per column, one per row, or a single one. The middle of `sides` stands between its two columns in the order of the body, and is their `main`. */
+function listOf(snapshot: SpecKeySnapshot, layout: PlaceBody['layout'], ids: readonly string[]): Pick<PlaceBody, 'items' | 'columns' | 'rows' | 'main'> {
+  if (layout === 'sides') {
+    const [inputs = [], [middle] = [], outputs = []] = grouped(bodyLists(snapshot), ids);
+    return { columns: [inputs, outputs], ...(middle === undefined ? {} : { main: middle }) };
+  }
+  if (layout === 'columns' || layout === 'compare') return { columns: grouped(snapshot.columns ?? [snapshot.items], ids) };
   return snapshot.rows ? { rows: grouped(snapshot.rows, ids) } : { items: [...ids] };
 }
 
@@ -276,7 +293,7 @@ function tryCompile(script: StoryScript): { project: Project } | { issues: strin
 function aloneIssues(picture: CastPicture, script: StoryScript, { pictures }: Cast): string[] {
   const { picture: { leaving: _leaving, ...shown }, stay: _stay, pace: _pace, opening: _opening, ...step } = placeStep(picture, false);
   const all = pictures.flat();
-  const held = new Set([...picture.title, ...(picture.main ? [picture.main] : []), ...picture.items].map(({ id }) => id).concat(picture.items.flatMap(({ holdIds }) => holdIds)));
+  const held = new Set([...picture.title, ...(picture.main ? [picture.main] : []), ...picture.headers, ...picture.items].map(({ id }) => id).concat(picture.items.flatMap(({ holdIds }) => holdIds)));
   // Only the sub-items of this picture, and those that stand by themselves in it: its boxes have no room for others.
   const absent = new Set(all.flatMap(({ items }) => items.flatMap(({ newChildren }) => newChildren)).filter((id) => !held.has(id)));
   const elements = script.elements.filter(({ id }) => !absent.has(id));

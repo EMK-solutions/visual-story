@@ -112,7 +112,7 @@ export function pinsAfter(pins: ReadonlySet<number>, snapshot: SpecKeySnapshot, 
 export const isZoomedInto = (views: readonly View[], stay: number): boolean => views.at(-1)?.into === stay;
 
 /** In the view of a zoom, the element zoomed into stands alone, as large as the camera makes it: that place says nothing about the shape of its card. */
-export const isAloneInView = (views: readonly View[], stay: number, snapshot: SpecKeySnapshot, region: 'title' | 'main' | 'body'): boolean =>
+export const isAloneInView = (views: readonly View[], stay: number, snapshot: SpecKeySnapshot, region: 'title' | 'main' | 'header' | 'body'): boolean =>
   isZoomedInto(views, stay) && region === 'body' && layoutOf(snapshot) === 'center';
 
 export interface Span {

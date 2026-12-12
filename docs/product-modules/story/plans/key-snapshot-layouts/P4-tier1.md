@@ -238,7 +238,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: as KL4.2. A script with `headers` fails with `arrives in KL4`.
 - Parallel: with KL4.4
 
-### [ ] KL4.4 Spec: cast, checks, fit and compile hooks — Opus, after KL4.1
+### [x] KL4.4 Spec: cast, checks, fit and compile hooks — Opus, after KL4.1
 
 - Files: `verbs/spec-special.ts`, `spec-stat.ts`, `spec-stop.ts`, `spec-list.ts` (stubs), `spec-content.ts` (asks `SPECIAL_CONTENT` first; `ElementShape` gains `stat`, `stop`, `list`), `spec-elements.ts`, `spec-fit.ts` (special elements fit themselves; `isTiled` from the entry), `spec-cast.ts`, `spec-check.ts` (`tracks`, `check`, `mainWord` and the features' `issues`), `spec-tidy.ts` (features' `tidy`), `spec-compare.ts` (features' `facts`, and caption, status and number of every mention), `spec-views.ts`, `from-spec.ts`, `spotlight.ts` (stub: `spotlightOf(snapshot, before): SpecKeySnapshot | undefined`, always undefined), `spec-divider.ts` (stub: `dividerElements(cast): ScriptElement[]`, empty), `generate-spec.ts` (line breaks and quotes in a caption and a header).
 - Cast: region `header`; `CastPicture.headers: CastMention[]` and `.dimmed: string[]`; `CastMention.caption?`, `.status?`, `.number?`, `.isCaptionNew?`. `Stay.item` keeps the first caption and status. `readPicture` uses `mainOf`, and asks `spotlightOf` before it reads the picture.

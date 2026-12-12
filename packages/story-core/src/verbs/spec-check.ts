@@ -34,9 +34,9 @@ const GONE_ZOOMS: Readonly<Record<string, (into: string) => string>> = {
 
 type Rule = (picture: CastPicture, before: CastPicture | undefined) => string[];
 
-const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, biggerIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues];
+const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, biggerIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues, entryIssues, featureIssues];
 
-/** What is wrong with the fields of one key snapshot. `before`: the key snapshot before it. */
+/** What is wrong with the fields of one key snapshot. `before`: the picture it is compared with, the one before it or the one the camera comes back to. */
 export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined): string[] {
   const rules: readonly Rule[] = picture.camera?.isPlain ? [plainBackIssues, sayIssues] : RULES;
   return rules.flatMap((rule) => rule(picture, before)).map((issue) => `${originOf(picture)}: ${issue}`);
@@ -76,6 +76,16 @@ export function originOf({ label, snapshot, camera }: CastPicture): string {
   return withKind(label, camera?.isPlain ? 'back' : layoutOf(snapshot));
 }
 
+/** What the layout has to say itself (`SpecLayoutEntry.check`). */
+function entryIssues(picture: CastPicture): string[] {
+  return layoutEntry(picture.snapshot)?.check?.(picture) ?? [];
+}
+
+/** What the words that several layouts read have to say (`SpecFeature.issues`). */
+function featureIssues(picture: CastPicture, before: CastPicture | undefined): string[] {
+  return FEATURES.flatMap((feature) => feature.issues?.(picture, before) ?? []);
+}
+
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(', ');
 const labels = (mentions: readonly CastMention[]): string => quoted(mentions.map(({ item }) => item.label));
 const orList = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : (names[0] ?? ''));
@@ -83,20 +93,24 @@ const orList = (names: readonly string[]): string => (names.length > 1 ? `${name
 /** What stays through a camera move is what the picture lists, and what is pinned to a corner. */
 function viaIssues({ snapshot, camera, pinned }: CastPicture): string[] {
   const isLeft = camera?.move === 'zoom' || camera?.move === 'move-on';
-  return isLeft && snapshot.others === 'keep' && pinned === undefined ? ['others: keep does not work with a camera move; list what should come along'] : [];
+  const staysPut = snapshot.others === 'keep' || snapshot.others === 'dim';
+  return isLeft && staysPut && pinned === undefined ? [`others: ${snapshot.others} does not work with a camera move; list what should come along`] : [];
 }
 
 /** Fields that change a picture. */
-const CHANGING_FIELDS = ['titleLayout', 'widths', 'heights', 'gridColumns', 'look', 'mainLook', 'size', 'bigger', 'lines'] as const;
+const CHANGING_FIELDS = ['titleLayout', 'widths', 'heights', 'gridColumns', 'look', 'mainLook', 'size', 'bigger', 'lines', 'direction', 'numbers'] as const;
+
+/** What such a field is when neither the key snapshot nor its layout says. */
+const PLAIN_VALUES: Partial<SpecKeySnapshot> = { titleLayout: 'row', lines: false, direction: 'across', numbers: false };
 
 /** A `back` that lists nothing shows the earlier picture as it was, so a field that asks for another one would do nothing. */
 function plainBackIssues({ snapshot, again }: CastPicture): string[] {
   if (!again) return [];
   const defaults: Partial<SpecKeySnapshot> = layoutEntry(again.snapshot)?.defaults ?? {};
-  const isOther = (key: (typeof CHANGING_FIELDS)[number]): boolean => snapshot[key] !== undefined && JSON.stringify(snapshot[key]) !== JSON.stringify(again.snapshot[key] ?? defaults[key] ?? (key === 'lines' ? false : key === 'titleLayout' ? 'row' : undefined));
-  const titles = again.title.map(({ item }) => item.label.toLowerCase());
-  const isOtherTitle = (snapshot.title ?? []).some(({ label }) => !titles.includes(label.toLowerCase()));
-  const other = [...(isOtherTitle ? ['title'] : []), ...CHANGING_FIELDS.filter(isOther)];
+  const isOther = (key: (typeof CHANGING_FIELDS)[number]): boolean => snapshot[key] !== undefined && JSON.stringify(snapshot[key]) !== JSON.stringify(again.snapshot[key] ?? defaults[key] ?? PLAIN_VALUES[key]);
+  const isShown = (key: 'title' | 'headers'): boolean => (snapshot[key] ?? []).every(({ label }) => again[key].some(({ item }) => item.label.toLowerCase() === label.toLowerCase()));
+  const isOtherDim = snapshot.others === 'dim' && again.snapshot.others !== 'dim';
+  const other = [...(['title', 'headers'] as const).filter((key) => !isShown(key)), ...CHANGING_FIELDS.filter(isOther), ...(isOtherDim ? ['others'] : [])];
   if (other.length === 0) return [];
   return [`${quoted(other)} ${other.length === 1 ? 'does' : 'do'} nothing in a back without items, which shows ${again.label} as it was; list the whole picture with the change, or leave ${other.length === 1 ? 'it' : 'them'} out`];
 }
@@ -169,8 +183,10 @@ const CORNERS: readonly GridCell[] = ['top-left', 'top-right', 'bottom-left', 'b
 /** Columns and rows of a grid with named cells: corners alone make 2 by 2. */
 const cellSide = (at: ReadonlyArray<{ cell: GridCell }>): number => (at.every(({ cell }) => CORNERS.includes(cell)) ? 2 : 3);
 
-/** The columns and rows of a layout that `widths` and `heights` speak of. */
+/** The columns and rows of a layout that `widths` and `heights` speak of: its entry says, or the rule for it here. */
 function tracksOf(snapshot: SpecKeySnapshot): { columns?: Tracks; rows?: Tracks } {
+  const own = layoutEntry(snapshot)?.tracks?.(snapshot);
+  if (own) return own;
   const items = bodyItems(snapshot).map((item) => item.label);
   switch (layoutOf(snapshot)) {
     case 'row':
@@ -267,7 +283,8 @@ function subItemIssues({ snapshot }: CastPicture): string[] {
 function iconIssues({ snapshot, main, items }: CastPicture): string[] {
   const missing = (mentions: readonly CastMention[], look: CastLook | undefined): string[] =>
     look !== undefined && NEEDS_ICON.has(look) ? mentions.filter(({ item }) => !item.icon).map(({ item }) => `"${item.label}" has look ${look} but no icon`) : [];
-  return [...missing(main ? [main] : [], snapshot.mainLook), ...missing(items, snapshot.look)];
+  const mains = main ? [main] : items.filter(({ isMain }) => isMain);
+  return [...missing(mains, snapshot.mainLook), ...missing(items.filter(({ isMain }) => !isMain), snapshot.look)];
 }
 
 /** The say lines of a picture: those of the place step, and before them the one spoken while the camera moves, when there is one more. */
@@ -345,16 +362,18 @@ function isSamePicture(picture: CastPicture, before: CastPicture): boolean {
   return isStill && keepsAll && shapeOf(picture) === shapeOf(before);
 }
 
-const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];
+const mentionsOf = ({ title, main, headers, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...headers, ...items];
 
-/** Everything that decides where the elements of a picture stand, as one text. */
+/** Everything that decides where the elements of a picture stand and what is marked on them, as one text. */
 function shapeOf(picture: CastPicture): string {
   const { snapshot } = picture;
   const entry = layoutEntry(snapshot);
   const groups = bodyLists(snapshot).map((group) => group.length);
   const size = snapshot.size ?? entry?.defaults.size;
   const at = (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort();
-  return JSON.stringify([entry?.name, size, groups, at, picture.title.map((mention) => mention.id), mentionsOf(picture).map((mention) => mention.id), picture.items.map((item) => item.holds), PICTURE_FIELDS.map((key) => snapshot[key] ?? null)]);
+  const marks = mentionsOf(picture).map(({ caption, status, number }) => [caption, status, number]);
+  const state = [snapshot.direction ?? 'across', picture.headers.map(({ id }) => id), marks, picture.dimmed, snapshot.others === 'dim' && picture.rest.length > 0];
+  return JSON.stringify([entry?.name, size, groups, at, ...state, picture.title.map((mention) => mention.id), mentionsOf(picture).map((mention) => mention.id), picture.items.map((item) => item.holds), PICTURE_FIELDS.map((key) => snapshot[key] ?? null)]);
 }
 
 /** Key snapshots in a row that each add one item to the same picture: one build-up, cut up. Boxes fill in steps of their own. */
