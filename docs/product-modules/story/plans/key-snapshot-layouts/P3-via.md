@@ -258,6 +258,14 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - A sidebar `main` that is an icon alone fills its column, up to 440 px (it was 350).
 - Left open: cards in a row of 4 or 5 stay small. Their column's width is the limit, as the icon stands beside the label. An icon over the label gives labels about 1.5 times as large, but then the default look depends on the number of items and on what is on screen, which needs a decision; two of the three drafts asked for `look: icon-label` by name.
 
+### [x] KL3.fix6 Review fixes, round 3
+
+- `bigger` on the only item below a title no longer shrinks the title. `bigger` on a title is forgotten also after a picture that only keeps the title.
+- A label that comes back in another look keeps its icon and tone.
+- A zoom whose element has no clear place beside what comes along uses the plain window instead of opening the view too far.
+- `unchangedKeySnapshots` compares how high the title is drawn (2% counts as the same) instead of guessing it from the fields: an approval is lost only when the title really changes. `titleFrom` and its fact from KL3.fix4 are gone.
+- A card or a box that shows as its label is as large as the texts beside it (`asText`, `asList`).
+
 ### [ ] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.

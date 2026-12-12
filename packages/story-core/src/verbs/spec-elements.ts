@@ -76,7 +76,7 @@ function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: rea
   if ('conflict' in content) throw new Error(`"${stay.label}" has looks no element can show in`);
   const role: Role = {
     label: before?.label ?? stay.label,
-    item: { ...stay.item, ...before?.item },
+    item: before ? { ...stay.item, ...before.item } : { ...earlierMarks(roles, stay), ...stay.item },
     ...(stay.parent !== undefined ? { parent: stay.parent } : {}),
     stays: [...(before?.stays ?? []), number],
     uses,
@@ -84,6 +84,12 @@ function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: rea
     ...content,
   };
   return before ? roles.map((each, at) => (at === index ? role : each)) : [...roles, role];
+}
+
+/** The icon and tone of the latest element of this label that left: a label that comes back in another look keeps them, so they need not be repeated. */
+function earlierMarks(roles: readonly Role[], { label, from }: Stay): Pick<SpecItem, 'icon' | 'tone'> {
+  const { icon, tone } = roles.filter((role) => role.to < from && role.label.toLowerCase() === label.toLowerCase()).at(-1)?.item ?? {};
+  return { ...(icon ? { icon } : {}), ...(tone ? { tone } : {}) };
 }
 
 /** One element can show in all these looks, and both parts by themselves ask for the same one: the same kind, and the same size of type. */

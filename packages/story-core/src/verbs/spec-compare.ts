@@ -19,12 +19,6 @@ interface Shown {
   holds: readonly string[];
 }
 
-/** The change of a title that only has another size, because of the key snapshot it stays from. */
-export const TITLE_SIZE = 'the size of the title';
-
-/** A new title is sized after the labels below it. */
-const titleSizeKey = ({ snapshot }: CastPicture): unknown[] => [layoutOf(snapshot), snapshot.size ?? layoutEntry(snapshot)?.defaults.size, bodyItems(snapshot).length];
-
 /** Everything the audience sees and hears in a key snapshot, by the name a message gives it. A `back` that lists nothing shows what its overview does. */
 function facts(written: CastPicture): Record<string, unknown> {
   const picture = written.again ?? written;
@@ -34,7 +28,6 @@ function facts(written: CastPicture): Record<string, unknown> {
     via: viaName(written.snapshot.via).toLowerCase(),
     layout: layoutOf(snapshot),
     title: picture.title.map(shown),
-    [TITLE_SIZE]: picture.title.length > 0 ? titleSizeKey(picture.titleFrom ?? picture) : null,
     main: picture.main && shown(picture.main),
     items: picture.items.map((item) => ({ ...shown(item), holds: item.holds.map((label, index) => `${label} as ${item.holdsDrawn[index]}`) })),
     columns: bodyLists(snapshot).map((list) => list.length),
@@ -69,9 +62,7 @@ export function pictureChanges(before: CastPicture, after: CastPicture): string[
   const [a, b] = [facts(before), facts(after)];
   // With one new thing at most, one by one and together are the same.
   const isOneBeat = [before, after].every(({ unitLabels, snapshot }) => unitLabels.length <= 1 && snapshot.reveal !== 'typing');
-  // A new title is sized by its own picture, whose fields say what changed.
-  const isTitleNew = [before, after].every(({ again, titleFrom }) => (again ? again.titleFrom : titleFrom) === undefined);
-  return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]) && !(key === 'reveal' && isOneBeat) && !(key === TITLE_SIZE && isTitleNew));
+  return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]) && !(key === 'reveal' && isOneBeat));
 }
 
 /** Items and sub-items that are drawn in another way now, such as a box, in the same look: another key snapshot asks for it. */

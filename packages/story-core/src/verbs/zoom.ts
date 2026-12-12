@@ -178,6 +178,8 @@ function clearWindow(target: Box, from: Camera, window: Camera, carriedBoxes: re
   if (!band) return window;
   // Already close from an earlier zoom, the element may be larger than the band: the view then widens for it.
   const scale = Math.min(from.width / window.width, band.width / target.width, band.height / target.height);
+  // A band so narrow that the view would have to open too far for one move is no place either.
+  if (scale * MAX_ZOOM_PER_MOVE < 1) return window;
   const [middle, to] = [center(target), center(band)];
   const aside = { x: middle.x - (to.x - from.x) / scale, y: middle.y - (to.y - from.y) / scale, width: from.width / scale, height: from.height / scale };
   return carriedBoxes.some((box) => overlaps(landing(aside), box)) ? window : aside;

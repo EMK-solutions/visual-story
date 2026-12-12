@@ -1,5 +1,7 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { notAppliedReplySchema, toDraft } from '../spec-draft';
+import { resolveWorldStates } from '../nesting';
+import { keySnapshotGroups, storylineOutline } from '../outline';
 import { bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
@@ -7,7 +9,7 @@ import { revealBeats, withMainBeat } from './reveal-beats';
 import { compileStoryboardSpec } from './from-spec';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
-import { TITLE_SIZE, bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf } from './spec-compare';
+import { bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf } from './spec-compare';
 
 /**
  * Storyboard spec + review notes → revised spec (KS5). The model gets the spec as
@@ -239,8 +241,6 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string): 
   const own = ownChanges(old, revised);
   // It shows its overview again, so it changes with it, and is reviewed again (`unchangedKeySnapshots`).
   if (own.length === 0 && old.again && revised.again) return [];
-  // The same picture with a larger or smaller title is not refused either, only reviewed again.
-  if (own.length === 0 && changes.every((change) => change === TITLE_SIZE)) return [];
   if (own.length > 0) return [`${where} is approved; return it exactly as it was (it changed: ${own.join(', ')})`];
   const shapes = otherShapes(old, revised);
   if (shapes.length > 0) {
@@ -344,16 +344,38 @@ function staleLine(before: CastPicture, after: CastPicture): { line: number; lab
   return at < 0 ? undefined : { line: at + linesBefore(after) + 1, label: (JSON.parse(now[at] ?? '[]') as string[])[0] ?? '' };
 }
 
-/** For each key snapshot of `after`, the key snapshot of `before` that shows the same picture, if any (same scene, same name). */
+/** For each key snapshot of `after`, the key snapshot of `before` that shows the same picture, if any (same scene, same name). A title that stays from an earlier picture may be larger or smaller now: that is no reason to refuse a revision, but the picture is reviewed again. */
 export function unchangedKeySnapshots(before: StoryboardSpec, after: StoryboardSpec): Map<string, KeySnapshotRef> {
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
+  const [sizes, newSizes] = [drawnTitles(before, was), drawnTitles(after, now)];
   return new Map(
     now.flatMap((scene, index) =>
       (was[index] ?? []).flatMap((old, at): Array<[string, KeySnapshotRef]> => {
         const match = revisedOf(old, was[index] ?? [], scene);
-        return match && pictureChanges(old, match).length === 0 ? [[match.label, { scene: index + 1, snapshot: at + 1 }]] : [];
+        return match && pictureChanges(old, match).length === 0 && isSameSize(sizes.get(old.label), newSizes.get(match.label)) ? [[match.label, { scene: index + 1, snapshot: at + 1 }]] : [];
       }),
     ),
+  );
+}
+
+/** Type this close in size looks the same. */
+const SAME_TYPE = 0.02;
+const isSameSize = (a: number | undefined, b: number | undefined): boolean => a === undefined || b === undefined || Math.abs(a - b) <= SAME_TYPE * Math.max(a, b);
+
+/** How high the title is drawn in every key snapshot that has one, as a share of the view. Empty when the spec does not compile. */
+function drawnTitles(spec: StoryboardSpec, pictures: readonly CastPicture[][]): Map<string, number> {
+  const result = compileStoryboardSpec(spec);
+  if (!result.ok) return new Map();
+  const { project } = result;
+  const keys = storylineOutline(project).scenes.flatMap((scene) => keySnapshotGroups(scene)).map(({ key }) => project.story.snapshots.find(({ id }) => id === key.snapshotId));
+  return new Map(
+    pictures.flat().flatMap((picture, index): Array<[string, number]> => {
+      const still = keys[index];
+      const title = (picture.again ?? picture).title[0];
+      if (!still || !title) return [];
+      const box = resolveWorldStates(project.story.elements, still.states)[title.shows === 'title' ? `${title.id}-title` : title.id];
+      return box ? [[picture.label, box.height / (still.camera?.height ?? project.frame.designHeight)]] : [];
+    }),
   );
 }
 

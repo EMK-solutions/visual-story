@@ -147,7 +147,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     detaching: parts.detaching,
     returning: parts.returning,
     links: placed.links,
-    ordinary: placed.ordinary,
+    ordinary: { ...Object.fromEntries(Object.entries(draft.ordinary).filter(([id]) => staying[id])), ...placed.ordinary },
   };
 }
 
@@ -292,7 +292,7 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
     Object.entries(boxes).flatMap(([id, box]) => (own[id]?.font ? [(own[id].font * box.height) / own[id].size.height] : []));
   // The labels are no larger than the title can be, and the title then grows as far as they need.
   const limit = body?.size === 'hero' ? Infinity : Math.min(Infinity, ...fontOf(layTitle(canGrow ? MAX_TITLE_GROWTH : 1), specs));
-  const items = body ? bodySpecs(draft, body, forms, unit, picture.asList) : {};
+  const items = body ? bodySpecs(draft, body, forms, unit, picture) : {};
   const layBody = (own: PlaceBody): PlacedBody => beside(areas.body, (room) => placeBody(own, room, items, unit, limit));
   const placed = body ? layBody(body) : { boxes: {}, links: [] };
   const plainBoxes = body ? withoutBigger(body, placed, items, layBody) : {};
@@ -302,7 +302,7 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   const titleScale = canGrow ? Math.max(1, wanted / own) : 1;
   const titleBoxes = layTitle(titleScale, true);
   const shown = (id: string): string => forms[id]?.shown ?? id;
-  const lines = Object.fromEntries((picture.asList ?? []).flatMap((id) => (placed.boxes[id] ? [[id, startingAtLeft(draft, id, placed.boxes[id])] as const] : [])));
+  const lines = Object.fromEntries((picture.asList ?? []).flatMap((id) => (placed.boxes[id] ? [[id, startingAtLeft(draft, shown(id), placed.boxes[id])] as const] : [])));
   return {
     boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes, ...lines }).map(([id, box]) => [shown(id), box])),
     links: placed.links.map(([from, to]) => [shown(from), shown(to)]),
@@ -323,7 +323,8 @@ function startingAtLeft(draft: StoryDraft, id: string, box: ElementState): Eleme
 function withoutBigger({ bigger, ...plain }: PlaceBody, { boxes }: PlacedBody, items: Readonly<Record<string, ItemSpec>>, lay: (body: PlaceBody) => PlacedBody): PlacedBody['boxes'] {
   if (bigger === undefined) return boxes;
   const isOpen = Object.values(items).some((item) => item.isOpen);
-  return isOpen ? lay(plain).boxes : Object.fromEntries(Object.entries(boxes).filter(([id]) => id !== bigger));
+  const peers = Object.entries(boxes).filter(([id]) => id !== bigger);
+  return isOpen || peers.length === 0 ? lay(plain).boxes : Object.fromEntries(peers);
 }
 
 /** A title element as it stands on screen; one that was drawn larger there (`bigger`) in its ordinary size. */
@@ -400,10 +401,10 @@ function listNames(draft: StoryDraft, ids: readonly string[]): string {
   return names.length > 0 ? `${names.join(', ')} and ${last}` : `${last}`;
 }
 
-function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number, asList: readonly string[] = []): Record<string, ItemSpec> {
+function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number, { asList = [], asText = [] }: Pick<PlacePicture, 'asList' | 'asText'>): Record<string, ItemSpec> {
   const { main, items } = bodyIds(body);
   const specs = Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
-  return grownSpecs(specs, (id) => (asList.includes(id) ? LIST_TEXT : 1));
+  return grownSpecs(specs, (id) => (asList.includes(id) ? LIST_TEXT : asText.includes(id) ? 1 / LIST_TEXT : 1));
 }
 
 /** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size, and so does any with `isNew`. */

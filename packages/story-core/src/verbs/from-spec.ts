@@ -159,6 +159,7 @@ function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: st
   const as = formsOf(picture, (mention) => mention.form);
   const body = items.length > 0 ? bodyOf(picture) : undefined;
   const asList = items.filter((item) => item.isListLine).map(({ id }) => id);
+  const asText = items.filter((item) => item.isLoneLabel).map(({ id }) => id);
   return {
     picture: {
       ...(title.length > 0 ? { title: { items: title.map(({ id }) => id), ...(snapshot.titleLayout ? { layout: snapshot.titleLayout } : {}), ...biggerOf(snapshot, title) } } : {}),
@@ -169,6 +170,7 @@ function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: st
       ...(Object.keys(picture.shapes).length > 0 ? { shapes: picture.shapes } : {}),
       ...(isSizedAnew(picture) ? { titleSize: 'new' as const } : {}),
       ...(asList.length > 0 ? { asList } : {}),
+      ...(asText.length > 0 ? { asText } : {}),
     },
     ...othersOf(picture),
     reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',

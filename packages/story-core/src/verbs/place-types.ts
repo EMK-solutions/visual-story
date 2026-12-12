@@ -92,8 +92,10 @@ export interface PlacePicture {
   shapes?: Record<string, PlaceShape>;
   /** The title is sized like a new one, also when it is on screen: after a zoom it stands there as large as the camera made it. Without a body, an icon with its label is as large as a title in words. */
   titleSize?: 'new';
-  /** Listed texts that are drawn at the size of a line in a list here, although other pictures show them large. */
+  /** Listed texts, and groups in the form `title`, that are drawn at the size of a line in a list here, although other pictures show them large. */
   asList?: string[];
+  /** Listed cards in the form `title` that are as large as a text of their own, so they match the texts beside them. */
+  asText?: string[];
 }
 
 export interface PlaceStep extends EnterFields, ExitFields, TypingFields {

@@ -97,13 +97,30 @@ describe('the size of a title that stays', () => {
     expect(shown(compiled(`${FIRST} / bigger: Our plan`, 'via: move on / layout: center / items: Other', 'via: back', NEXT), -1)).toEqual(shown(compiled(FIRST, 'via: move on / layout: center / items: Other', 'via: back', NEXT), -1));
   });
 
-  it('is compared, so a change is reviewed again but not refused', () => {
-    const before = specOf(FIRST, NEXT);
-    const small = specOf(`${FIRST} / size: small`, NEXT);
+  it('is compared as drawn, so only a real change is reviewed again, and none is refused', () => {
+    const opening = 'layout: center / items: AI Media Library';
+    const titled = 'title: AI Media Library / layout: row / items: Search, Faces';
+    const before = specOf(opening, titled);
+    const small = specOf(`${opening} / size: small`, titled);
     expect([...unchangedKeySnapshots(before, small).keys()]).toEqual([]);
     expect(keptIssues(before, small, { notes, approved })).toEqual([]);
-    const bigger = specOf(`${FIRST} / bigger: Our plan`, NEXT);
-    expect([...unchangedKeySnapshots(before, bigger).keys()]).toEqual(['1.2']);
+    // The size of the item below it changes, the title does not.
+    expect([...unchangedKeySnapshots(specOf(FIRST, NEXT), specOf(`${FIRST} / size: small`, NEXT)).keys()]).toEqual(['1.2']);
+    expect([...unchangedKeySnapshots(specOf(FIRST, NEXT), specOf(`${FIRST} / bigger: Our plan`, NEXT)).keys()]).toEqual(['1.2']);
+  });
+
+  it('stays when the only item below it is the larger one', () => {
+    const first = 'layout: column / title: Payroll (rocket) / items: Launch (clock)';
+    const next = 'layout: row / title: Payroll (rocket) / items: Finance (tag), Offers (mail)';
+    const title = (...pictures: string[]): number => heightIn(shown(compiled(...pictures), 1), 'payroll-title');
+    expect(title(`${first} / bigger: Launch`, next)).toBeCloseTo(title(first, next), 4);
+  });
+
+  it('is the ordinary one again after a picture that only kept the title', () => {
+    const corner = (label: string, cell: string): string => `layout: grid / items: ${label} / at: ${label} ${cell} / size: small`;
+    const pictures = (first: string): string[] => [first, `${corner('Ann', 'bottom-right')} / others: keep`, 'title: Our plan / layout: row / items: Support, Offers'];
+    const first = `title: Our plan / ${corner('Ben', 'bottom-left')}`;
+    expect(shown(compiled(...pictures(`${first} / bigger: Our plan`)), 2)).toEqual(shown(compiled(...pictures(first)), 2));
   });
 });
 
@@ -137,4 +154,33 @@ describe('a label that comes back in another way', () => {
 it('a box that comes back as its title keeps the sub-items that others: keep keeps', () => {
   const project = compiled('layout: row / items: Sales [Inbound, Outbound], Support [Chat, Mail]', 'via: zoom into Sales / layout: row / items: Inbound, Outbound', 'layout: row / items: Sales / others: keep');
   expect(Object.keys(shown(project, 2))).toEqual(expect.arrayContaining(['sales-title', 'inbound', 'outbound']));
+});
+
+it('a zoom that has no clear place for its element does not open the view instead', () => {
+  const project = compiled('layout: grid / items: Sales, Support, Growth, Pay', 'via: zoom into Sales / layout: row / items: Support, Growth');
+  expect(Object.keys(shown(project, 1))).toEqual(expect.arrayContaining(['sales', 'support', 'growth']));
+});
+
+it('a label that comes back in another look keeps its icon and tone', () => {
+  const result = castSpec(specOf('layout: row / items: Sales (tag), Support (star)', 'layout: row / items: Ann, Ben', 'layout: row / items: Sales, Support (moon) / look: icon'));
+  expect(result.issues).toEqual([]);
+  expect(result.pictures[0]?.[2]?.items).toMatchObject([{ id: 'sales-2', item: { icon: 'lucide:tag' } }, { id: 'support-2', item: { icon: 'lucide:moon' } }]);
+});
+
+describe('a card or a box that shows as its label among texts', () => {
+  const TEXTS = 'layout: row / items: Support, Offers, Leads / look: text';
+  const CARDS = 'layout: row / items: Support (zap), Contracts (globe)';
+
+  it.each([CARDS, `${CARDS} / look: icon-top`, 'layout: row / items: Support [Ann, Ben], Contracts [Cid, Dan]'])('is as large as the texts beside it, after %s', (before) => {
+    for (const layout of ['row', 'grid', 'column', 'sidebar / main: Hub (globe)']) {
+      const after = shown(compiled(before, TEXTS.replace('layout: row', `layout: ${layout}`)), 1);
+      expect(heightIn(after, 'support-title')).toBeCloseTo(heightIn(after, 'offers'), 2);
+    }
+  });
+
+  it('does not change with a later look', () => {
+    const [alone, followed] = [shown(compiled(TEXTS), 0), shown(compiled(TEXTS, `${CARDS} / look: icon-label`), 0)];
+    expect(heightIn(followed, 'support-title')).toBeCloseTo(heightIn(alone, 'support'), 2);
+    expect(heightIn(followed, 'offers')).toBeCloseTo(heightIn(alone, 'offers'), 2);
+  });
 });
