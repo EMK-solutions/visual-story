@@ -173,7 +173,7 @@ describe('sidebar and ring', () => {
     const { boxes, links } = placeBody({ layout: 'ring', main: 'hub', items: names(count) }, BODY, specsOf(cards(['hub', ...names(count)])), 1);
     insideArea(boxes, BODY);
     noOverlap(boxes);
-    expect(links).toEqual(names(count).map((id) => ['hub', id]));
+    expect(links).toEqual(names(count).map((id) => ({ from: 'hub', to: id, arrow: 'end' })));
   });
 
   it('keeps a ring of eight icons apart inside the body', () => {

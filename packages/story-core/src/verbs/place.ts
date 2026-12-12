@@ -3,7 +3,7 @@ import { resolveWorldStates } from '../nesting';
 import type { ElementState, TimingWindow } from '../types';
 import { commitStill, fullStates, requireElement, type StoryDraft } from './builder';
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
-import { addLinks, linkId } from './explain';
+import { addLink, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
 import { assertBuiltFields } from './place-later';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
@@ -135,9 +135,9 @@ function originStates(draft: StoryDraft, plan: PicturePlan): Record<string, Elem
  * lines this picture wants are free to draw; the others are held back, so they retract.
  */
 function withPicture(draft: StoryDraft, plan: PicturePlan): StoryDraft {
-  const linked = plan.links.reduce((next, [from, to]) => addLinks(next, from, [to]), { ...draft, elements: plan.elements });
+  const linked = plan.links.reduce(addLink, { ...draft, elements: plan.elements });
   const held = new Set([...draft.held, ...plan.outgoing, ...unwantedLinks(linked, plan)]);
-  for (const [from, to] of plan.links) held.delete(linkId(from, to));
+  for (const link of plan.links) held.delete(linkId(link.from, link.to, link));
   return { ...linked, held, gone: plan.gone, rooms: plan.rooms, ordinary: plan.ordinary };
 }
 

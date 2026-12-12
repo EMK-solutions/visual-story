@@ -7,13 +7,14 @@ import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft }
 import { lineage } from './carry';
 import { displayName, splitLines, textFont } from './children';
 import { assertDistinct } from './common';
-import { linkId } from './explain';
+import { isEngineLink, linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { crossingParts, laterChildren, shiftedParts, swappingElements, withShapes } from './place-shapes';
 import { LEADS } from './place-lead';
-import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
+import type { PlacedBody } from './geometry/types';
+import { assertBody, bodyIds, placeBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
 import { LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
 import { descendants } from './regroup';
@@ -305,7 +306,7 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   const lines = Object.fromEntries((picture.asList ?? []).flatMap((id) => (placed.boxes[id] ? [[id, startingAtLeft(draft, shown(id), placed.boxes[id])] as const] : [])));
   return {
     boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes, ...lines }).map(([id, box]) => [shown(id), box])),
-    links: placed.links.map(([from, to]) => [shown(from), shown(to)]),
+    links: placed.links.map((link) => ({ ...link, from: shown(link.from), to: shown(link.to) })),
     ordinary: title?.bigger === undefined ? {} : Object.fromEntries(Object.entries(layTitle(titleScale)).map(([id, { width, height }]) => [shown(id), { width: width / unit, height: height / unit }])),
   };
 }
@@ -440,15 +441,16 @@ function sameBox(a: Box | undefined, b: Box | undefined): boolean {
  * outside the view.
  */
 export function unwantedLinks(draft: StoryDraft, plan: PicturePlan): string[] {
-  const wanted = new Set(plan.links.map(([from, to]) => linkId(from, to)));
+  const wanted = new Set(plan.links.map((link) => linkId(link.from, link.to, link)));
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   const isStaying = (id: string): boolean => plan.staying[id] !== undefined;
   const isElsewhere = (id: string): boolean => {
     const box = world[id];
     return !plan.boxes[id] && box !== undefined && box.opacity > 0 && !overlaps(box, plan.camera);
   };
-  return draft.elements.flatMap(({ id, content }) => {
-    if (content.kind !== 'connector' || id !== linkId(content.fromId, content.toId) || wanted.has(id)) return [];
+  return draft.elements.flatMap((element) => {
+    const { id, content } = element;
+    if (content.kind !== 'connector' || !isEngineLink(element) || wanted.has(id)) return [];
     const ends = [content.fromId, content.toId];
     return ends.every(isStaying) || ends.every(isElsewhere) ? [] : [id];
   });

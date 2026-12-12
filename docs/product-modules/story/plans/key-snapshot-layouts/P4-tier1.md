@@ -221,7 +221,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm check`. `layoutCatalogueText()` and both JSON schemas are byte for byte as before. The three measures listed under Joins show no change.
 - Parallel: no
 
-### [ ] KL4.2 Engine: geometry registry and lines — Opus, after KL4.1
+### [x] KL4.2 Engine: geometry registry and lines — Opus, after KL4.1
 
 - Files: `verbs/place-tracks.ts` (split out), `verbs/place-layouts.ts` (rules, asserts, dispatch), `verbs/geometry/types.ts`, `index.ts` and six stubs whose `place` throws `"place": the layout "tree" arrives in KL5`, `verbs/place-headed.ts` (stub: `placeHeaded(body, area, context)` and `headedCells(body, area, unit)`), `verbs/place-plan.ts` and `place.ts` (links as `PlaceLink`), `verbs/builder.ts` (`addLinks(draft, from, to, style?: Pick<PlaceLink, 'arrow' | 'route'>)`; `linkId(from, to, style?)` adds a suffix only for a style other than the default, so today's ids stay), `place-ring.ts` and `place-lead.ts` (imports).
 - `unwantedLinks` compares the full id, style included.
