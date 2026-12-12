@@ -33,5 +33,5 @@ function statIssues({ snapshot, main, items }: CastPicture): string[] {
 export const STATUS: SpecFeature = {
   name: 'status',
   isUsed: (snapshot) => everyItem(snapshot).some(({ status }) => status !== undefined),
-  issues: (picture) => [...boxIssues(picture, 'status'), ...statIssues(picture)],
+  issues: (picture, _before, all) => [...boxIssues(picture, 'status', all), ...statIssues(picture)],
 };

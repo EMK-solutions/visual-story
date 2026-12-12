@@ -1,6 +1,7 @@
 import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
 import { bodyItems, bodyLists, everyItem, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
 import { FEATURES } from './features';
+import { asksForBox, markedBoxes } from './features/box-source';
 import { castSpec, type CastPicture } from './spec-cast';
 import { bringsNothing, isPlainReturn } from './spec-check';
 import { isPinning } from './spec-views';
@@ -32,6 +33,37 @@ export function withTidyFeatures(spec: StoryboardSpec): StoryboardSpec {
       return picture && feature.isUsed(snapshot) ? (feature.tidy?.(snapshot, picture) ?? snapshot) : snapshot;
     });
   }, spec);
+}
+
+/**
+ * Boxes that hold nothing and are given a caption, status or number, here or in another
+ * key snapshot, are cards: the key snapshots that ask for the boxes lose their `look`, so
+ * all items without sub-items there are cards of one kind.
+ */
+export function withMarkedCards(spec: StoryboardSpec): StoryboardSpec {
+  if (!spec.scenes.some(({ snapshots }) => snapshots.some((snapshot) => [snapshot.look, snapshot.mainLook].some((look) => look === 'box' || look === 'container')))) return spec;
+  const { pictures } = castSpec(spec);
+  const all = pictures.flat();
+  const ids = markedBoxes(all);
+  if (ids.size === 0) return spec;
+  const asks = (id: string, picture: CastPicture): boolean => asksForBox(id, picture);
+  // The items beside them become cards too, and then have to be cards everywhere.
+  for (let size = 0; size !== ids.size; ) {
+    size = ids.size;
+    for (const picture of all.filter((each) => [...ids].some((id) => asks(id, each)))) for (const { id } of picture.items) if (asks(id, picture)) ids.add(id);
+  }
+  const wasText = (id: string, picture: CastPicture): boolean => all.slice(0, all.indexOf(picture)).flatMap(({ items }) => items).filter((item) => item.id === id).at(-1)?.look === 'text';
+  return eachSnapshot(spec, (snapshot, scene, index) => {
+    const picture = pictures[scene]?.[index];
+    if (!picture || ![...ids].some((id) => asks(id, picture))) return snapshot;
+    const isMain = (id: string): boolean => picture.main?.id === id || picture.items.some((item) => item.id === id && item.isMain === true);
+    const { look, mainLook, ...rest } = snapshot;
+    const isMainCard = [...ids].some((id) => isMain(id) && asks(id, picture));
+    const isBodyCard = [...ids].some((id) => !isMain(id) && asks(id, picture));
+    // Without a look an element keeps the one it has, and a text has no room for a mark.
+    const own = picture.items.some(({ id }) => wasText(id, picture)) && !picture.items.some(({ holds }) => holds.length > 0) ? { look: 'icon-label' as const } : {};
+    return { ...rest, ...(isBodyCard ? own : look ? { look } : {}), ...(mainLook && !isMainCard ? { mainLook } : {}) };
+  });
 }
 
 /** The spec without the fields that change nothing in their key snapshot. */
@@ -157,8 +189,8 @@ export function withJoinedLines(spec: StoryboardSpec): StoryboardSpec {
 }
 
 const isTogether = ({ snapshot }: CastPicture): boolean => (snapshot.reveal ?? layoutEntry(snapshot)?.defaults.reveal) === 'together';
-/** It has one thing to say: a single item in the center, or all at once. */
-const isOneBeat = (picture: CastPicture): boolean => isTogether(picture) || (layoutOf(picture.snapshot) === 'center' && picture.units.length <= 1);
+/** It has one thing to say: one new thing at most, or all at once. A new `main` beside a new item has a line of its own. */
+const isOneBeat = (picture: CastPicture): boolean => isTogether(picture) || picture.units.length === 0 || (picture.units.length === 1 && picture.main?.isNew !== true);
 
 /** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. With `together` it names all its new items. One with nothing new stays silent, as does a `back` to the picture as it was. */
 export function withDefaultLines(spec: StoryboardSpec): StoryboardSpec {

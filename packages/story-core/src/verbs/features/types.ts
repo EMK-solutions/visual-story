@@ -27,9 +27,9 @@ export interface SpecFeature {
    * `headers: 2 for 3 columns; give one per column`. Asked for every key snapshot, also one
    * that does not use the word, as what it brought can stay on screen; not for a `back`
    * that lists nothing. `before`: the picture this one is compared with, which is the one
-   * the camera comes back to with `via: back`. Undefined for the first.
+   * the camera comes back to with `via: back`. Undefined for the first. `all`: every picture of the story, as another one can be the cause.
    */
-  issues?(picture: CastPicture, before: CastPicture | undefined): string[];
+  issues?(picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[]): string[];
   /**
    * The key snapshot of a new draft without slips that change nothing. Asked where `isUsed`
    * says yes, before the other slips go; never for a revision, where the model must hear of

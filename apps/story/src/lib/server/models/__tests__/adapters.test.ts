@@ -125,12 +125,12 @@ describe('openAiChat', () => {
   });
 
   it.each([
-    ['stop', 'The OpenAI model replied without text.'],
-    ['length', 'The OpenAI model used all 16000 tokens before it wrote its reply.'],
-  ])('gives up after two empty replies and says why (%s)', async (reason, message) => {
+    ['stop', 2, 'The OpenAI model replied without text.'],
+    ['length', 1, 'The OpenAI model used all 16000 tokens before it wrote its reply.'],
+  ])('gives up on empty replies and says why; one cut off is not asked again (%s)', async (reason, calls, message) => {
     openAiCreate.mockResolvedValue(empty(reason));
     await expect(openAiChat({ model: 'gpt-x', schema, usage: emptyUsage() })(messages)).rejects.toMatchObject({ kind: 'bad-reply', message });
-    expect(openAiCreate).toHaveBeenCalledTimes(2);
+    expect(openAiCreate).toHaveBeenCalledTimes(calls);
   });
 });
 

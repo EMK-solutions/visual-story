@@ -8,11 +8,11 @@ const MOST_LETTERS = 40;
 export const CAPTION: SpecFeature = {
   name: 'caption',
   isUsed: (snapshot) => everyItem(snapshot).some(({ caption }) => caption !== undefined),
-  issues: (picture) => [
+  issues: (picture, _before, all) => [
     ...everyItem(picture.snapshot).flatMap(({ label, caption = '' }) => {
       const letters = [...caption].length;
       return letters > MOST_LETTERS ? [`the caption of "${label}" has ${letters} letters, at most ${MOST_LETTERS}; shorten it or say it`] : [];
     }),
-    ...boxIssues(picture, 'caption'),
+    ...boxIssues(picture, 'caption', all),
   ],
 };

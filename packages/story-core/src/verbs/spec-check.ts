@@ -3,6 +3,7 @@ import { RELEASED_LAYOUTS } from '../layouts/released';
 import { SPEC_FIELDS } from '../spec-fields';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
 import { FEATURES } from './features';
+import { HIGHLIGHT } from './features/highlight';
 import type { GridCell } from './place-types';
 import type { CastMention, CastPicture } from './spec-cast';
 import { beatsPerItem, hasWays, revealBeats, withMainBeat } from './reveal-beats';
@@ -32,20 +33,29 @@ const GONE_ZOOMS: Readonly<Record<string, (into: string) => string>> = {
   'rail-detail': (into) => `"via: zoom into ${into}", "layout: sidebar" and "main: ${into}"`,
 };
 
-type Rule = (picture: CastPicture, before: CastPicture | undefined) => string[];
+/** `all`: every picture of the story. */
+type Rule = (picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[]) => string[];
 
-const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, biggerIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues, entryIssues, featureIssues];
+const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, biggerIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues, entryIssues, featureIssues, highlightIssues];
 
 /** What is wrong with the fields of one key snapshot. `before`: the picture it is compared with, the one before it or the one the camera comes back to. */
-export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined): string[] {
+export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[] = [picture]): string[] {
   const rules: readonly Rule[] = picture.camera?.isPlain ? [plainBackIssues, sayIssues] : RULES;
-  return rules.flatMap((rule) => rule(picture, before)).map((issue) => `${originOf(picture)}: ${issue}`);
+  const told = new Set(picture.written && before ? repeatedIssues(picture.written, before, all) : []);
+  return rules.flatMap((rule) => rule(picture, before, all).filter((issue) => !told.has(issue) || OWN_RULES.has(rule))).map((issue) => `${originOf(picture)}: ${issue}`);
 }
+
+/** What a highlight says itself: its lines and its own fields. All else it repeats from the picture before it. */
+const OWN_RULES: ReadonlySet<Rule> = new Set<Rule>([sayIssues, repeatIssues, highlightIssues]);
+
+/** What is wrong with the picture that a highlight repeats: it can only be changed there, where it is told. */
+const repeatedIssues = (written: SpecKeySnapshot, before: CastPicture, all: readonly CastPicture[]): string[] =>
+  RULES.filter((rule) => !OWN_RULES.has(rule) && !(rule === biggerIssues && written.bigger !== undefined)).flatMap((rule) => rule(before, all[before.from], all));
 
 /** All key snapshots of a story, in order, and the chains among them. */
 export function checkPictures(scenes: readonly CastPicture[][]): string[] {
   const pictures = scenes.flat();
-  return [...pictures.flatMap((picture) => checkSnapshot(picture, pictures[picture.from])), ...scenes.flatMap(staircaseIssues)];
+  return [...pictures.flatMap((picture) => checkSnapshot(picture, pictures[picture.from], pictures)), ...scenes.flatMap(staircaseIssues)];
 }
 
 /** The patterns of the first spec formats that a spec still names. Nothing else can be checked while there are any. */
@@ -82,8 +92,12 @@ function entryIssues(picture: CastPicture): string[] {
 }
 
 /** What the words that several layouts read have to say (`SpecFeature.issues`). */
-function featureIssues(picture: CastPicture, before: CastPicture | undefined): string[] {
-  return FEATURES.flatMap((feature) => feature.issues?.(picture, before) ?? []);
+function featureIssues(picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[]): string[] {
+  return FEATURES.filter((feature) => feature !== HIGHLIGHT).flatMap((feature) => feature.issues?.(picture, before, all) ?? []);
+}
+
+function highlightIssues(picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[]): string[] {
+  return HIGHLIGHT.issues?.(picture, before, all) ?? [];
 }
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(', ');

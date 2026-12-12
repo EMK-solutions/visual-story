@@ -51,10 +51,10 @@ function readPicture(before: Walk, given: SpecKeySnapshot, where: string, index:
   const { snapshot, written, next, issues } = readAs(before, opening, shownSnapshot(given));
   const start: Walk = { ...before, screen: opening.screen, views: opening.views, pins: opening.pins, snapshots: [...before.snapshots, next], issues: [...before.issues, ...opening.issues, ...issues.map((issue) => `${where}: ${issue}`)] };
   if (opening.camera?.isPlain) return plainBack(start, opening, snapshot, where, index);
-  let walk: Walk = { ...start, issues: [...start.issues, ...repeatIssues(snapshot, where)] };
+  let walk: Walk = { ...start, issues: [...start.issues, ...repeatIssues(written ?? snapshot, where)] };
   const taken = new Set<number>();
   const mention = (item: SpecItem, region: Region, place = 0, stands = region): Mention => {
-    const read = readMention(walk, { item, region, snapshot, where, index, taken, spot: { snapshot, region: stands, index: place, picture: index } });
+    const read = readMention(walk, { item, region, snapshot, ...(written ? { written } : {}), where, index, taken, spot: { snapshot, region: stands, index: place, picture: index } });
     walk = read.walk;
     taken.add(read.mention.stay);
     return read.mention;
@@ -70,7 +70,7 @@ function readPicture(before: Walk, given: SpecKeySnapshot, where: string, index:
   const main = mains && emptied(mains);
   const headers = heads.map(emptied);
   const listed = [...title, ...(main ? [main] : []), ...headers, ...owners.map((owner) => owner.mention)];
-  walk = { ...walk, issues: [...walk.issues, ...insideIssues(walk, listed, where, opening.camera?.into)] };
+  walk = { ...walk, issues: [...walk.issues, ...(written ? [] : insideIssues(walk, listed, where, opening.camera?.into))] };
   const items = owners.map(({ item, mention: owner }) => {
     const read = readSubItems(walk, owner, item.subItems ?? [], where, index, taken);
     walk = read.walk;
@@ -179,7 +179,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
     const { number: numberBefore, ...earlier } = known === undefined ? marksBefore(walk, ask) : { ...walk.stays[known]?.item };
     const item = { ...earlier, ...plain(ask.item) };
     const marks = marksOf({ ...item, number: numberOf(ask) ?? numberBefore });
-    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, bodyItems(ask.snapshot).every(({ label }) => stayOf(walk.screen, label, (stay) => walk.stays[stay]?.label ?? '') === undefined));
+    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, standingLooks(walk, ask.snapshot));
     const stay: Stay = { label: ask.item.label, item, ...marksOf({ number: marks.number }), uses: [{ look, ...stands, ...inBody(marks), spot: { ...ask.spot, ...marks } }], from: ask.index, to: ask.index, spans: [] };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN, marks } };
   }
@@ -191,11 +191,14 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   // What it gets there needs room, so its card is shaped anew.
   const isAlone = isAloneInView(walk.views, found, ask.snapshot, ask.region) && !(['caption', 'status', 'number'] as const).some(isMarkNew);
   const use: StayUse = { look, ...stands, ...inBody(marks), ...(isZoomed ? { isZoomed } : {}), ...(isAlone ? {} : { spot: { ...ask.spot, ...marks } }) };
-  const kept = keepStay(walk.stays[found] as Stay, ask.item, before, use);
+  const kept = keepStay(walk.stays[found] as Stay, givenIn(ask), before, use);
   const own: Stay = { ...marksOf({ number: marks.number }), ...kept.stay };
   const stays = walk.stays.map((stay, number) => (number === found ? own : stay));
   return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues], restated: [...walk.restated, ...kept.restated] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN, marks, ...(isMarkNew('caption') ? { isCaptionNew: true as const } : {}), ...(isMarkNew('status') ? { isStatusNew: true as const } : {}) } };
 }
+
+/** What the key snapshot itself says of it. A highlight repeats the rest from the picture before it, so what is wrong with that is told there. */
+const givenIn = ({ item, written }: Ask): SpecItem => (written ? (everyItem(written).find(({ label }) => sameLabel(label, item.label)) ?? { label: item.label }) : item);
 
 /** Its place in the body, when the picture numbers its items. */
 const numberOf = ({ snapshot, spot }: Ask): number | undefined => (snapshot.numbers === true && spot.region === 'body' ? spot.index + 1 : undefined);
@@ -251,14 +254,25 @@ function isList(snapshot: SpecKeySnapshot): boolean {
   return layoutEntry(snapshot)?.isList === true;
 }
 
-/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `isAllNew`: no item is on screen in a look of its own, which the others would have to match. */
-function newLook({ item, region, snapshot }: Ask, isAllNew: boolean): CastLook {
+/** The looks of the listed items that are on screen already. */
+const standingLooks = ({ screen, stays }: Walk, snapshot: SpecKeySnapshot): CastLook[] =>
+  bodyItems(snapshot).flatMap(({ label }) => {
+    const found = stayOf(screen, label, (stay) => stays[stay]?.label ?? '');
+    const look = found === undefined ? undefined : screen.get(found)?.look;
+    return look ? [look] : [];
+  });
+
+/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `standing`: the looks of the items it stands beside, which it has to match. */
+function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[]): CastLook {
   const asked = askedLook(item, region, snapshot);
   if (asked) return asked;
   const layout = layoutOf(snapshot);
   if (region === 'main' && item.icon) return layout === 'sidebar' ? 'icon-only' : (layoutEntry(snapshot)?.defaults.mainLook ?? 'icon-label');
-  const own = region === 'body' && isAllNew ? layoutEntry(snapshot)?.itemLook?.(snapshot) : undefined;
+  const own = region === 'body' && standing.length === 0 ? layoutEntry(snapshot)?.itemLook?.(snapshot) : undefined;
   if (own) return own;
+  // A box has a shape of its own and says nothing about the cards beside it.
+  const [shared, ...others] = new Set(standing.filter((look) => !HOLDER_LOOKS.has(look)));
+  if (region === 'body' && item.icon && shared?.startsWith('icon-top') && others.length === 0) return shared;
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
 }
 
@@ -314,7 +328,8 @@ function keepStay(stay: Stay, item: SpecItem, before: CastLook, use: StayUse): {
   // A caption or a status may come later, not change.
   const marks = (['caption', 'status'] as const).flatMap((key) => {
     const [own, now] = [stay.item[key], item[key]];
-    return own !== undefined && now !== undefined && own !== now ? [`${where}: ${name} had the ${key} "${own}" in ${last}, not "${now}"; a ${key} holds for the whole story`] : [];
+    const given = stay.uses.find(({ spot }) => spot?.[key] !== undefined)?.where ?? last;
+    return own !== undefined && now !== undefined && own !== now ? [`${where}: ${name} had the ${key} "${own}" in ${given}, not "${now}"; a ${key} holds for the whole story`] : [];
   });
   const issues = [...(isOtherIcon ? [had('icon', stay.item.icon, item.icon)] : []), ...(isOtherTone ? [had('tone', stay.item.tone, item.tone)] : []), ...marks];
   const restated: Restated[] = [...(isOtherIcon ? [{ label: stay.label, key: 'icon' as const }] : []), ...(isOtherTone ? [{ label: stay.label, key: 'tone' as const }] : [])];

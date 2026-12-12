@@ -102,7 +102,7 @@ describe('a status on an item', () => {
 
   it('is refused in a box, in what a box holds and in the title; nothing says why in other words', () => {
     expect(issuesOf('title: Plan (done)\nlayout: row\nlook: container\nitems: Sales (done) [Leads (todo)], Ops\nreveal: together\nsay: Hi')).toEqual([
-      '1.1 (row): "Sales" can\'t have a status in a box; use look icon-label, icon-top or text',
+      '1.1 (row): "Sales" can\'t have a status, as it is a box with sub-items; leave the status out',
       '1.1 (row): "Leads" can\'t have a status in a box; use look icon-label, icon-top or text',
       '1.1 (row): "Plan" can\'t have a status in the title; leave it out, or list it in items',
     ]);

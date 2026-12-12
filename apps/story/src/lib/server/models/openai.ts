@@ -24,7 +24,7 @@ export function openAiError(error: unknown): ModelError {
  * is closed. Strict mode needs every property required, so optional ones are
  * sent as nullable and the nulls are dropped from the reply. An open schema
  * falls back to JSON mode, and story-core's checker holds the shape. An empty
- * reply is asked for once more.
+ * reply is asked for once more, unless it ran out of tokens.
  */
 export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
   const client = new OpenAI();
@@ -55,6 +55,7 @@ export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
         const text = choice?.message.content;
         if (text) return strict ? withoutNulls(text) : text;
         isCutOff = choice?.finish_reason === 'length';
+        if (isCutOff) break;
       }
       throw new ModelError('bad-reply', isCutOff ? `The OpenAI model used all ${MAX_TOKENS} tokens before it wrote its reply.` : 'The OpenAI model replied without text.');
     } catch (error) {

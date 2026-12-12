@@ -94,7 +94,7 @@ describe('a caption in each look', () => {
 
   it('is refused in a box, in what a box holds, and in the title', () => {
     expect(issuesOf('title: Plan — now\nlayout: row\nlook: container\nitems: Sales — x [Leads — y], Ops\nreveal: together\nsay: Hi')).toEqual([
-      '1.1 (row): "Sales" can\'t have a caption in a box; use look icon-label, icon-top or text',
+      '1.1 (row): "Sales" can\'t have a caption, as it is a box with sub-items; leave the caption out',
       '1.1 (row): "Leads" can\'t have a caption in a box; use look icon-label, icon-top or text',
       '1.1 (row): "Plan" can\'t have a caption in the title; leave it out, or list it in items',
     ]);

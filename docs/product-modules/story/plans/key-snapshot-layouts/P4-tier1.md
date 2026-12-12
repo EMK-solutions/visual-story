@@ -359,6 +359,19 @@ What it changes of the steps above:
 - **Messages**: no more `"quiet" is not in "inside"`; two equal numbers are told to take a word; a status on a `stat` is refused; `bigger` on an only element at `hero` is told it has the largest size. A revision's highlight may name any `layout`: it is dropped.
 - Tests: `spec-review-kl4.test.ts`.
 
+### [x] KL4.fix3 Findings of the live rerun — Opus
+
+- **Marks on boxes** (kl4-10): in a draft, a box without sub-items that is given a caption, status or number in any key snapshot is a card: the key snapshots that ask for the box lose their `look` (`withMarkedCards`, `features/box-source.ts`). Where the checker still says it, it says it once per element, with the key snapshot that sets the box.
+- **Highlights**: what is wrong with the picture a highlight repeats is told there only. No room for `bigger` names the picture to change; a changed status or caption names where it was given.
+- **Say lines** (kl4-03): several lines for one new item are joined in every layout.
+- **Added steps**: an item with an icon that joins items with the icon on top gets their look, also after a highlight and in a `row`. Boxes beside them do not count.
+- **OpenAI**: an empty reply that ran out of tokens is not asked for again.
+- Tests: `spec-later-marks.test.ts`, `adapters.test.ts`.
+
+Open, for KL6:
+- A step without an icon that joins steps with the icon on top is a white card beside them
+- `look: icon-label` on a later picture of such a sequence is refused once per element, under the label of the later picture
+
 ### [x] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: `docs/product-modules/story/storyboard-spec-guide.md`, `layouts/catalogue.ts`, `catalogue-text.ts`, `layouts/released.ts` (the KL4 words), `index.ts`, `revise-spec.ts`, `guide.test.ts`, `vocabulary.md`, `packages/story-core/AGENTS.md`, `AGENTS.md` (feature map), `story/README.md`, `apps/story/scripts/` (one demo spec with every KL4 feature).

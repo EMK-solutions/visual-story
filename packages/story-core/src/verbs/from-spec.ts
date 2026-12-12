@@ -290,7 +290,10 @@ function compiled(spec: StoryboardSpec, script: StoryScript, cast: Cast, origins
     const known = new Set(broken.map(({ picture }) => picture));
     const others = cast.pictures.flat().filter((picture) => !known.has(picture) && !picture.camera?.isPlain);
     const alone = others.flatMap((picture) => aloneIssues(picture, script, cast).map((issue) => ({ issue, picture })));
-    const all = [...broken, ...alone].sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
+    const told = [...broken, ...alone];
+    // A highlight repeats the picture before it, and its faults with it.
+    const isRepeated = ({ issue, picture }: (typeof told)[number]): boolean => picture?.written !== undefined && told.some((each) => each.picture === cast.pictures.flat()[picture.from] && withoutStep(each.issue) === withoutStep(issue));
+    const all = told.filter((each) => !isRepeated(each)).sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
     return failed(all.map(({ issue, picture }) => specMessage(issue, cast, picture)), script);
   }
   const issues = storylineOutline(result.project).scenes.flatMap((scene, index) => {
@@ -350,9 +353,19 @@ function pictureAt(issue: string, origins: readonly CastPicture[][]): CastPictur
   return match ? origins[Number(match[1])]?.[Number(match[2])] : undefined;
 }
 
+const withoutStep = (issue: string): string => STEP_ISSUE.exec(issue)?.[3] ?? issue;
+
+/** A highlight draws the picture before it, so only `bigger` can be changed in it. */
+function changeThere({ written, from }: CastPicture, { pictures }: Cast): string {
+  const all = pictures.flat();
+  let repeated = all[from];
+  while (repeated?.written) repeated = all[repeated.from];
+  return written ? `. This highlight repeats ${repeated?.label}: change it there${written.bigger === undefined ? '' : ', or leave "bigger" out here'}` : '';
+}
+
 /** An issue of the engine in the words of the spec: the key snapshot instead of the step, labels instead of ids. */
 function specMessage(issue: string, cast: Cast, picture: CastPicture | undefined): string {
-  const text = (STEP_ISSUE.exec(issue)?.[3] ?? issue).replace(/^"(?:place|zoom|travel|back|explain|decompose)":?\s*/, '');
+  const text = withoutStep(issue).replace(/^"(?:place|zoom|travel|back|explain|decompose)":?\s*/, '');
   const named = text.replace(/"([^"]+)"/g, (whole, id: string) => (cast.labelOf.has(id) ? `"${cast.labelOf.get(id)}"` : whole));
-  return picture ? `${originOf(picture)}: ${named}` : named;
+  return picture ? `${originOf(picture)}: ${named}${changeThere(picture, cast)}` : named;
 }

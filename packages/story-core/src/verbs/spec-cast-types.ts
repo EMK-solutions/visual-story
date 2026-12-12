@@ -212,6 +212,8 @@ export interface Ask {
   /** What decides its look. The middle of `sides` has the look of `main`, and its `spot` in the body. */
   region: Region;
   snapshot: SpecKeySnapshot;
+  /** The highlight as it is written, when `snapshot` repeats the picture before it. */
+  written?: SpecKeySnapshot;
   where: string;
   index: number;
   spot: Spot;

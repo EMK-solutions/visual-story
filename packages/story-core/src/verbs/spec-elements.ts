@@ -220,5 +220,5 @@ function cardWidths(roles: readonly Role[], stays: readonly Stay[], groups: read
 
 function labelIssues({ label, shape, uses }: Role): string[] {
   const letters = shape.kind === 'card' ? letterLimit(shape, label) : undefined;
-  return letters === undefined ? [] : [`${uses[0]?.where}: "${label}" is too long for a card; use at most ${letters} letters, or look text`];
+  return letters === undefined ? [] : [`${(uses.find(({ look }) => look !== 'text') ?? uses[0])?.where}: "${label}" is too long for a card; use at most ${letters} letters, or look text`];
 }

@@ -4,7 +4,7 @@ import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { withSpotlightLeads, withoutSpotlightLayouts } from './features/highlight';
 import { draftHints } from './spec-hints';
-import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
+import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withMarkedCards, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
 /**
  * Brief → storyboard spec. The model answers in JSON, so it never has to get the
@@ -90,7 +90,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
 
 /** A new draft without the slips that need no second try. */
 function withoutSlips(written: StoryboardSpec): StoryboardSpec {
-  const tidy = withKeptCorners(withTidyFeatures(withOneMark(written)));
+  const tidy = withKeptCorners(withMarkedCards(withTidyFeatures(withOneMark(written))));
   return withJoinedLines(withSpotlightLeads(withoutIdleFields(tidy), tidy));
 }
 
