@@ -373,7 +373,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Tests: none. Acceptance: every link resolves; no doc outside the KS history and `tests/` tells a reader to write an old pattern.
 - Commit: `docs(story): spec v2 in the story docs (KL2.10)`. Parallel: no.
 
-### [ ] KL2.11 Test round
+### [x] KL2.11 Test round
 - **Run** (haiku), as in KL0.4 of [P0](./P0-vocabulary.md): the story app from this worktree on port 3011, then
   - `pnpm --filter @visual-flow/story run-briefs draft all --cases scripts/briefs/kl2.json --set kl2-after --provider openai --model gpt-6-luna --host http://localhost:3011`
   - the same without `--cases`, with `--set kl2-ks6`

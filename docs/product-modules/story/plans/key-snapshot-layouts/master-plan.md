@@ -153,7 +153,7 @@ Steps:
 
 ### KL2: Spec v2: title region and universal layouts
 
-- Status: in progress
+- Status: in review
 - Phase file: `P2-spec-v2.md`
 - Delivery: branch `feat/story-ks-layouts-p2`, PR "feat(story): spec v2 with title region and atomic layouts (KL2)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -186,6 +186,7 @@ Steps:
 - KL3.2 `via: move on` (`travel`) and `via: back` (overview recall, `zoom.return`)
 - From KL1: elements outside the view count as new, so `move on` must carry the listed ones along (`travel.keep`) before it places the picture; a card whose loose icon is in view while its body isn't still flies in
 - KL3.3 Remove `zoom-into` and `rail-detail`, rewrite their specs as `via` + layout; guide and catalogue
+- KL3.3b Open points of [kl2-report.md](./tests/kl2-report.md) marked KL3: small text in uneven rows, a box that moves keeps its heading and say lines, spare or missing lines on one-item pictures, a kept logo stays, the strip across the top, `size: large` for icons and text
 - KL3.4 Run `kl3` briefs + regression; report
 
 ### KL4: Tier 1 capabilities in the spec
@@ -268,3 +269,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-11 · KL1 review findings fixed (4ec9f09); KL2 phase file written, deviations 1–11 accepted (auto-accept); `headers` moved from KL5 to KL4
 - 2026-12-12 · KL1 review round 2: 1 blocking finding from a fix, fixed by the lead with the reviewer's tested change; all 20 committed scripts and specs compile as on `dev`
 - 2026-12-12 · KL1 done: PR #27 merged (9a0b8d7); KL2 in progress on `feat/story-ks-layouts-p2`
+- 2026-12-12 · KL2.1–KL2.11 done (fbfbe2f … 596e0a8), two fix rounds; final run: 30 of 30 valid, 27 first try (baseline 26), placement 16 of 18 (4) and 7 of 12 (5), 0 overlaps; report `tests/kl2-report.md`; last code re-review running
