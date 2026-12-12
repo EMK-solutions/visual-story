@@ -44,7 +44,7 @@ The judge called some texts smaller than 24 px by eye. No measurement confirmed 
 
 13 in the first round: 7 applied, 2 applied with a flaw (kl2-05 lost a heading, kl3-10 turned a ring into a row), 1 partly and said so (kl4-12), 3 refused (kl2-17, kl3-07, kl4-03), all of them possible.
 
-After the tuning the five weak ones ran again: kl2-05, kl3-07, kl3-10 and kl4-03 are right. **kl2-17 moved the logo and dropped the next key snapshot with its three items, and the checks accepted it.** Since then a revision can't lose a key snapshot unless a note asks for less; the stored reply now gives the logo top-left and the three items. Tested on that reply, not with a new model run.
+After the tuning the five weak ones ran again: kl2-05, kl3-07, kl3-10 and kl4-03 are right. **kl2-17 moved the logo and dropped the next key snapshot with its three items, and the checks accepted it.** Since then the model is asked once whether the note meant that, and the person always reads what is gone ("Removed: 2.2 upgrades (New press, Sensors, Safety gates)"). Nothing is put back by code: when the model gives the same answer again, it stands. Tested on the stored reply, not with a new model run.
 
 The five repeated drafts were right too: kl3-04 zooms into Genetics, kl3-10 and kl4-03 pass at once, kl3-05 has no invented captions. kl4-10 keeps its three "back to normal" pictures, which the brief asks for, and leaves the results only in the voice.
 

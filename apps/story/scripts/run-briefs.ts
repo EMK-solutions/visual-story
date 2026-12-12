@@ -39,6 +39,8 @@ import {
   type Project,
   type KeySnapshotRef,
   type NotApplied,
+  type RemovedSnapshot,
+  removedText,
   type RevisionNote,
 } from '@visual-flow/story-core';
 import { changedKeys, keyBoxes, type KeyBoxes } from '../src/components/lab/key-boxes';
@@ -76,6 +78,8 @@ interface Step {
   noChange: boolean;
   /** For a revision: notes the model said it could not carry out, with why. */
   notApplied?: NotApplied[];
+  /** For a revision: key snapshots that are gone with content found nowhere else. */
+  removed?: RemovedSnapshot[];
   /** Where everything stood in each key snapshot when the run was made. */
   keyBoxes?: KeyBoxes[];
 }
@@ -155,7 +159,7 @@ async function agent(options: Options, path: string, body: Record<string, unknow
       return new Error([errorText(data, status), ...issues].join('\n'));
     }
     const { spec, ...rest } = data as Omit<RevisedSpecResponse, 'outline'> & { spec: string | null };
-    return { ...rest, notApplied: rest.notApplied ?? [], unchanged: rest.unchanged ?? false, outline: spec };
+    return { ...rest, notApplied: rest.notApplied ?? [], removed: rest.removed ?? [], unchanged: rest.unchanged ?? false, outline: spec };
   } catch (error) {
     return error instanceof Error ? error : new Error(String(error));
   }
@@ -229,6 +233,7 @@ function stepFrom(kind: Step['kind'], at: Date, result: RevisedSpecResponse | Er
     spec: result.outline,
     noChange: false,
     ...(result.notApplied.length > 0 ? { notApplied: result.notApplied } : {}),
+    ...(result.ok && result.removed.length > 0 ? { removed: result.removed } : {}),
     ...extra,
   };
 }
@@ -237,6 +242,7 @@ function printStep(id: string, step: Step): void {
   console.log(`\n=== ${id} · ${step.kind} · ok=${step.ok} · attempts=${step.attempts ?? '-'} · ${step.seconds ?? '-'} s · $${step.costUsd ?? '-'} · tokens in/out ${step.inputTokens ?? '-'}/${step.outputTokens ?? '-'} · noChange=${step.noChange}`);
   if (step.issues.length > 0) console.log(`issues:\n  - ${step.issues.join('\n  - ')}`);
   (step.attemptIssues ?? []).forEach((issues, index) => console.log(`attempt ${index + 1} failed:\n  - ${issues.join('\n  - ')}`));
+  for (const item of step.removed ?? []) console.log(removedText(item));
   for (const item of step.notApplied ?? []) console.log(`${item.partly === true ? 'partly applied' : 'not applied'}, ${item.where}: ${item.reason}`);
   console.log(step.spec ?? '(no spec)');
 }

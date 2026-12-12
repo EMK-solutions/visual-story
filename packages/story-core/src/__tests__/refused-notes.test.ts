@@ -76,9 +76,9 @@ describe('a key snapshot whose note is refused', () => {
     expect((await revise(spec(TEAM, PLAN), spec(TEAM_DOWN, PLAN), [refuse('1.1'), refuse('1.1')], twice)).issues).toEqual([CHANGED]);
   });
 
-  it('is told as before with general feedback, and comes back when it was removed', async () => {
+  it('is told as before with general feedback, or when it was removed', async () => {
     expect((await revise(spec(TEAM, PLAN), spec(TEAM_DOWN, PLAN), [refuse('1.1')], { feedback: 'Lists go down.' })).issues).toEqual([CHANGED]);
-    expect(await revise(spec(TEAM, PLAN), spec(PLAN), [refuse('1.1')])).toMatchObject({ ok: true, unchanged: true });
+    expect((await revise(spec(TEAM, PLAN), spec(PLAN), [refuse('1.1')])).issues).toEqual([CHANGED]);
   });
 
   it('is told when its old picture no longer fits the rest', async () => {

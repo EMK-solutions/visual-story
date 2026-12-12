@@ -7,7 +7,7 @@ import { revealBeats, withMainBeat } from './reveal-beats';
 import { oldLookAdvice } from './old-look';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
-import { checkedSpec, lostItemIssues, lostSnapshotIssues, lostSnapshots, withSnapshotsBack } from './lost-snapshots';
+import { lostItemIssues, lostSnapshotIssues, removedSnapshots, type RemovedSnapshot } from './lost-snapshots';
 import { bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
@@ -69,6 +69,8 @@ export interface ReviseSpecResult extends GenerateSpecResult {
   notApplied: NotApplied[];
   /** The revised spec equals the one it revised. */
   unchanged: boolean;
+  /** Key snapshots that are gone with content found nowhere else, whether a note asked for that or not. */
+  removed: RemovedSnapshot[];
 }
 
 const DEFAULT_ATTEMPTS = 3;
@@ -79,13 +81,13 @@ const NOTHING_CHANGED =
 export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<ReviseSpecResult> {
   const before = roundTrip(options.spec);
   const issues = requestIssues(before, options);
-  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues, attemptIssues: [], notApplied: [], unchanged: true };
+  if (issues.length > 0) return { ok: false, attempts: 0, text: null, issues, attemptIssues: [], notApplied: [], unchanged: true, removed: [] };
   const maxAttempts = Math.max(1, options.maxAttempts ?? DEFAULT_ATTEMPTS);
   const messages: ChatMessage[] = [
     { role: 'system', content: options.guide },
     { role: 'user', content: revisionRequest(before, options) },
   ];
-  let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [], notApplied: [], unchanged: true };
+  let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [], notApplied: [], unchanged: true, removed: [] };
   let isToldOfLabels = false;
   let isToldOfLostText = false;
   let isToldOfLostSnapshots = false;
@@ -94,7 +96,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
     const { draft, notApplied } = splitReply(reply);
     const replied = withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before);
     // Before the last attempt the model is told instead: it may have done the work and listed the note by mistake.
-    const checked = attempt === maxAttempts ? withRefusedKept(before, withLostBack(before, replied, options, notApplied), options, notApplied) : replied;
+    const checked = attempt === maxAttempts ? withRefusedKept(before, replied, options, notApplied) : replied;
     const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
     const drafted = draftedSpec(checked);
     // Told once, and never on the last attempt: it is no reason to lose the revision.
@@ -102,9 +104,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
     isToldOfLabels ||= bareLabels.length > 0;
     const lostTexts: string[] = drafted && !isToldOfLostText && attempt < maxAttempts ? [...lostTextIssues(before, drafted, options.notes), ...lostItemIssues(before, drafted, options)] : [];
     isToldOfLostText ||= lostTexts.length > 0;
-    // A whole key snapshot is told each time, the last one too, unless the note leaves open what to change.
-    const gone = drafted ? lostSnapshots(before, drafted, options).filter(({ isOpen }) => !isOpen || (!isToldOfLostSnapshots && attempt < maxAttempts)) : [];
-    const lostKeys: string[] = lostSnapshotIssues(gone, options);
+    const lostKeys: string[] = drafted && !isToldOfLostSnapshots && attempt < maxAttempts ? lostSnapshotIssues(before, drafted, options) : [];
     isToldOfLostSnapshots ||= lostKeys.length > 0;
     const found = [
       ...checked.issues,
@@ -117,7 +117,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
       ...(checked.ok && unchanged && notApplied.length === 0 ? [NOTHING_CHANGED] : []),
     ];
     const ok = checked.ok && found.length === 0;
-    last = { ...checked, ok, issues: found, attemptIssues: ok ? last.attemptIssues : [...last.attemptIssues, found], attempts: attempt, notApplied, unchanged };
+    last = { ...checked, ok, issues: found, attemptIssues: ok ? last.attemptIssues : [...last.attemptIssues, found], attempts: attempt, notApplied, unchanged, removed: checked.spec ? removedSnapshots(before, checked.spec) : [] };
     if (last.ok) return last;
     messages.push(
       { role: 'assistant', content: stripFence(reply) },
@@ -317,23 +317,7 @@ function withRefusedKept<T extends ReturnType<typeof checkSpecDraft>>(before: St
   const others = castSpec(after).pictures.flatMap((scene, sceneIndex) => scene.flatMap((picture, index) => (refused.some(({ ref, at }) => at === index && ref.scene === sceneIndex + 1) ? [] : [{ picture, kept: now[sceneIndex]?.[index] }])));
   const isRestSame = others.every(({ picture, kept: same }) => same !== undefined && pictureChanges(picture, same).length === 0 && bringsSame(picture, same));
   const isValid = isBack && isRestSame && compileStoryboardSpec(spec, options.isKnownIcon ? { isKnownIcon: options.isKnownIcon } : {}).ok && revisionIssues(before, spec, options, notApplied).length === 0;
-  return isValid ? checkedSpec(spec) : checked;
-}
-
-/**
- * A key snapshot that the revision lost, though no note asks for it, comes back as it was, where it
- * was, when the revision then passes: the rest of the work is kept, and the person sees nothing go.
- */
-function withLostBack<T extends ReturnType<typeof checkSpecDraft>>(before: StoryboardSpec, checked: T, options: ReviseSpecOptions, notApplied: readonly NotApplied[]): T | ReturnType<typeof checkSpecDraft> {
-  // Also of a reply that does not compile: a later key snapshot may go back to the one that is gone.
-  const after = draftedSpec(checked);
-  if (!after) return checked;
-  const lost = lostSnapshots(before, after, options).filter(({ isOpen }) => !isOpen);
-  if (lost.length === 0) return checked;
-  const { audience, takeaway } = before;
-  const spec = { ...roundTrip(withSnapshotsBack(before, after, lost)), ...(audience ? { audience } : {}), ...(takeaway ? { takeaway } : {}) };
-  const isValid = compileStoryboardSpec(spec, options.isKnownIcon ? { isKnownIcon: options.isKnownIcon } : {}).ok && revisionIssues(before, spec, options, notApplied).length === 0;
-  return isValid ? checkedSpec(spec) : checked;
+  return isValid ? { ok: true, spec, text: formatStoryboardSpec(spec), issues: [] } : checked;
 }
 
 interface NotedPicture {

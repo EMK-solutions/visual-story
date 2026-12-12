@@ -1,18 +1,17 @@
-import { everyItem, formatStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { everyItem, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { KeySnapshotRef, RevisionNote } from './revise-spec';
 import { asksForLess, plain } from './revised-lines';
 import { castSpec, type CastPicture } from './spec-cast';
 import { pictureChanges, revisedOf } from './spec-compare';
 
 /**
- * A revision that leaves out a key snapshot, or several items with their sentences, though no
- * note asks for less. Content that went into another key snapshot is not lost: a person may ask
- * for a merge, a split or another order in many words, and a silent step has nothing to lose.
+ * A revision that leaves out a key snapshot, or several items with their sentences. A note may ask
+ * for that in any words ("Go straight to the numbers"), so it is never a reason to refuse: the model
+ * is asked once, and the person is always told what is gone (`removedSnapshots`). Content that went
+ * into another key snapshot is not lost, and a silent step has nothing to lose.
  */
 
-/** Words of a note that leave open what to change: the model may then rebuild the key snapshot. */
-const LEAVES_OPEN = /\b(boring|dull|bland|ugly|messy|busy|crowded|cluttered|confusing|unclear|weak|too (?:much|many|long|full)|(?:do not|don['’]?t|doesn['’]?t|does not|not) (?:like|work|get|understand)|(?:make|do) (?:it|this|that) better|simpler|simplify|improve|rethink|redo|rework|(?:rewrite|replace) (?:it|this|that|these|them|the (?:picture|slide))|start over|something (?:else|different)|another (?:idea|picture|layout|way)|different (?:idea|picture|layout|way)|shorten|split)\b/i;
-/** Words for a key snapshot that becomes part of another: a note beside it may ask for that. */
+/** Words of a note beside a key snapshot that join the two. */
 const JOINS = /\b(merge|combine|join|(?:one|a single) (?:picture|slide|snapshot|screen|step))\b/i;
 /** Two sentences are the same when this share of the words of the first is in the second. */
 const SAME_WORDS = 0.6;
@@ -31,13 +30,20 @@ interface Lost {
   lines: string[];
 }
 
-/** A key snapshot of the spec before that the revision does not have, and what went with it. */
-export interface LostSnapshot {
+/** A key snapshot of the spec before that the revision does not have, with what is found nowhere else. */
+export interface RemovedSnapshot {
+  /** As `2.2` in the spec before. */
+  where: string;
+  name?: string;
+  /** Its labels, then its sentences, that no key snapshot has any more. */
+  labels: string[];
+  lines: string[];
+}
+
+interface LostSnapshot {
   ref: KeySnapshotRef;
-  snapshot: SpecKeySnapshot;
+  name: string | undefined;
   lost: Lost;
-  /** A note that leaves open what to change may mean this; nor is it certain when only a small part is lost. */
-  isOpen: boolean;
 }
 
 const wordsOf = (text: string): string[] => plain(text).match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -64,8 +70,6 @@ function notesAbout(ref: KeySnapshotRef, { labels }: Lost, notes: readonly Note[
 
 const isAskedFor = (ref: KeySnapshotRef, lost: Lost, { notes, feedback = '' }: RevisionRequest): boolean => [...notesAbout(ref, lost, notes).map(({ note }) => note), feedback].some((text) => asksForLess(text) || JOINS.test(text));
 
-const isLeftOpen = (ref: KeySnapshotRef, { notes, feedback = '' }: RevisionRequest): boolean => [...notes.filter((note) => note.scene === ref.scene && note.snapshot === ref.snapshot).map(({ note }) => note), feedback].some((text) => LEAVES_OPEN.test(text));
-
 /** For each key snapshot of a scene the index of what it became, each used once: several returns to one overview have one name. */
 function matches(was: readonly CastPicture[], now: readonly CastPicture[]): Array<number | undefined> {
   const take = (found: ReadonlyArray<number | undefined>, isMatch: (old: CastPicture, revised: CastPicture) => boolean): Array<number | undefined> =>
@@ -82,40 +86,51 @@ function matches(was: readonly CastPicture[], now: readonly CastPicture[]): Arra
   return take(take(listed, isNamed), (old, revised) => revisedOf(old, was, now) === revised);
 }
 
-/** Each key snapshot of a scene of before, with the index of what it became. Undefined: it is gone. A new one in its place, in a scene as long as before, is the same with another name. */
+/** For each key snapshot of before the index of what it became in its scene. Undefined: it is gone. */
 function revisedIndexes(before: StoryboardSpec, after: StoryboardSpec): Array<Array<number | undefined>> {
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
   return was.map((scene, sceneIndex) => {
     const revised = now[sceneIndex] ?? [];
     const found = matches(scene, revised);
-    return found.map((at, index) => at ?? (revised.length >= scene.length && !found.includes(index) ? index : undefined));
+    // A new one in its place that shows something of it is the same with another name.
+    const isRenamed = (old: CastPicture, at: number): boolean => !found.includes(at) && revised[at] !== undefined && revised.length >= scene.length && sharesWith(old.snapshot, revised[at].snapshot);
+    return scene.map((old, index) => found[index] ?? (isRenamed(old, index) ? index : undefined));
   });
 }
 
-/** The key snapshots that are gone with what they showed or said, though nothing asks for that. */
-export function lostSnapshots(before: StoryboardSpec, after: StoryboardSpec, request: RevisionRequest): LostSnapshot[] {
+function sharesWith(old: SpecKeySnapshot, revised: SpecKeySnapshot): boolean {
+  const labels = everyItem(revised).map(({ label }) => plain(label));
+  return everyItem(old).some(({ label }) => labels.includes(plain(label)));
+}
+
+function goneSnapshots(before: StoryboardSpec, after: StoryboardSpec): LostSnapshot[] {
   const indexes = revisedIndexes(before, after);
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((snapshot, index) => {
-      if (indexes[sceneIndex]?.[index] !== undefined) return [];
-      const ref = { scene: sceneIndex + 1, snapshot: index + 1 };
-      const lost = lostFrom(snapshot, after);
-      if (sizeOf(lost) === 0 || isAskedFor(ref, lost, request)) return [];
-      const whole = sizeOf({ labels: [...new Set(everyItem(snapshot).map(({ label }) => label))], lines: snapshot.say });
-      return [{ ref, snapshot, lost, isOpen: isLeftOpen(ref, request) || sizeOf(lost) * 2 < whole }];
+      const lost = indexes[sceneIndex]?.[index] === undefined ? lostFrom(snapshot, after) : { labels: [], lines: [] };
+      return sizeOf(lost) === 0 ? [] : [{ ref: { scene: sceneIndex + 1, snapshot: index + 1 }, name: snapshot.name, lost }];
     }),
   );
 }
 
+/** The key snapshots that are gone with what they showed or said: for the person, whatever the notes say. */
+export function removedSnapshots(before: StoryboardSpec, after: StoryboardSpec): RemovedSnapshot[] {
+  return goneSnapshots(before, after).map(({ ref, name, lost }) => ({ where: specLabel(ref.scene - 1, ref.snapshot - 1), ...(name ? { name } : {}), ...lost }));
+}
+
+/** `Removed: 2.2 upgrades (New press, Sensors)`. The sentences when it shows nothing else that is gone. */
+export const removedText = ({ where, name, labels, lines }: RemovedSnapshot): string => `Removed: ${where}${name ? ` ${name}` : ''} (${labels.length > 0 ? labels.join(', ') : quoted(lines)})`;
+
 const quoted = (texts: readonly string[]): string => texts.map((text) => `"${text}"`).join(', ');
 const named = ({ labels, lines }: Lost): string => [labels.length > 0 ? `shows ${quoted(labels)}` : '', lines.length > 0 ? `says ${quoted(lines)}` : ''].filter(Boolean).join(' and ');
 
-/** What is told about them. One that is approved, or in a scene without notes, has a message already (`keptIssues`). */
-export function lostSnapshotIssues(lost: readonly LostSnapshot[], { notes, approved = [] }: RevisionRequest): string[] {
+/** What the model is asked about them, once. Nothing where the words of a note clearly ask for less, and where another message says it: approved, or in a scene without notes (`keptIssues`). */
+export function lostSnapshotIssues(before: StoryboardSpec, after: StoryboardSpec, request: RevisionRequest): string[] {
+  const { notes, approved = [] } = request;
   const isTold = (ref: KeySnapshotRef): boolean => !notes.some(({ scene }) => scene === ref.scene) || approved.some(({ scene, snapshot }) => scene === ref.scene && snapshot === ref.snapshot);
-  return lost
-    .filter(({ ref }) => !isTold(ref))
-    .map(({ ref, snapshot: { name }, lost: what }) => `Key snapshot ${specLabel(ref.scene - 1, ref.snapshot - 1)}${name ? ` "${name}"` : ''} is gone, and no note asks for that: nothing else ${named(what)}. Put it back, changed only as the note says`);
+  return goneSnapshots(before, after)
+    .filter(({ ref, lost }) => !isTold(ref) && !isAskedFor(ref, lost, request))
+    .map(({ ref, name, lost }) => `Key snapshot ${specLabel(ref.scene - 1, ref.snapshot - 1)}${name ? ` "${name}"` : ''} is gone, and nothing else ${named(lost)}. If a note or the feedback asks for that, leave it out: return the same answer again. If not, put it back, changed only as the note says`);
 }
 
 /**
@@ -133,31 +148,7 @@ export function lostItemIssues(before: StoryboardSpec, after: StoryboardSpec, re
       const lost = lostFrom(old, after);
       if (lost.labels.length < SEVERAL || lost.lines.length === 0 || isAskedFor(ref, lost, request)) return [];
       if (everyItem(old).length - everyItem(revised).length < SEVERAL) return [];
-      return [`${specLabel(sceneIndex, index)}: ${quoted(lost.labels)} and ${lost.lines.length === 1 ? 'the sentence' : 'the sentences'} ${quoted(lost.lines)} are gone, and no note asks for that; keep them, changed only as the note says`];
+      return [`${specLabel(sceneIndex, index)}: ${quoted(lost.labels)} and ${lost.lines.length === 1 ? 'the sentence' : 'the sentences'} ${quoted(lost.lines)} are gone. If a note or the feedback asks for that, leave them out: return the same answer again. If not, keep them, changed only as the note says`];
     }),
   );
 }
-
-/** A silent return got labels to say when what it returns from was lost (`withDefaultLines`). */
-function silentAsBefore(old: SpecKeySnapshot | undefined, revised: SpecKeySnapshot): SpecKeySnapshot {
-  const labels = everyItem(revised).map(({ label }) => plain(label));
-  return old?.say.length === 0 && revised.say.every((line) => labels.includes(plain(line))) ? { ...revised, say: [] } : revised;
-}
-
-/** The revision with the lost key snapshots back as they were: each after the one that it followed. */
-export function withSnapshotsBack(before: StoryboardSpec, after: StoryboardSpec, lost: readonly LostSnapshot[]): StoryboardSpec {
-  const indexes = revisedIndexes(before, after);
-  return {
-    ...after,
-    scenes: after.scenes.map((scene, sceneIndex) => {
-      const back = lost.filter(({ ref }) => ref.scene === sceneIndex + 1);
-      /** Index of what stands before it in the revision, -1 at the start. */
-      const follows = ({ ref }: LostSnapshot): number => (indexes[sceneIndex] ?? []).slice(0, ref.snapshot - 1).filter((at) => at !== undefined).at(-1) ?? -1;
-      const putAfter = (index: number): SpecKeySnapshot[] => back.filter((each) => follows(each) === index).map(({ snapshot }) => snapshot);
-      return { ...scene, snapshots: [...putAfter(-1), ...scene.snapshots.flatMap((snapshot, index) => [silentAsBefore(before.scenes[sceneIndex]?.snapshots[(indexes[sceneIndex] ?? []).indexOf(index)], snapshot), ...putAfter(index)])] };
-    }),
-  };
-}
-
-/** A reply that passes as it is. */
-export const checkedSpec = (spec: StoryboardSpec): { ok: true; spec: StoryboardSpec; text: string; issues: string[] } => ({ ok: true, spec, text: formatStoryboardSpec(spec), issues: [] });

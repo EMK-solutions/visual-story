@@ -37,7 +37,7 @@ export function bareLabelIssues(before: StoryboardSpec, after: StoryboardSpec): 
 }
 
 /** Words of a note that ask for something to go. */
-const ASKS_TO_REMOVE = /\b(drop|remove|delete|without|no|cut|skip|omit|hide|less|fewer|shorter|only|lose|clear|get rid|merge|combine|one picture|(?:do not|don['’]?t) need|instead of (?:these|those|them|this|that)\b(?! \w)|take (?:\w+ ){0,3}(?:off|out|away)|leave (?:\w+ ){0,3}(?:off|out))\b/i;
+const ASKS_TO_REMOVE = /\b(drop|remove|delete|without|no|cut|skip|omit|hide|less|fewer|shorter|only|just the|lose|clear|get rid|merge|combine|condense|one picture|not needed|at most|too (?:many|much)|can go(?=\s*[.!]?\s*$)|(?:do not|don['’]?t) need|instead of (?:these|those|them|this|that)\b(?! \w)|take (?:\w+ ){0,3}(?:off|out|away)|leave (?:\w+ ){0,3}(?:off|out))\b/i;
 
 /** The same words where they ask for nothing to go: "don't remove the logo", "only move it", "without changing the rest". */
 const ASKS_TO_KEEP = /\b(?:(?:do not|don['’]?t|never) (?:drop|remove|delete|cut|skip|omit|hide|lose|clear|merge|combine)|without (?:chang|touch|los|remov|dropp|delet|mov)\w*|no (?:other |more )?changes?|only (?:move|change|turn|swap|make|set))\b/gi;
@@ -62,7 +62,7 @@ export function lostTextIssues(before: StoryboardSpec, after: StoryboardSpec, no
       const about = notes.filter((note) => note.scene === sceneIndex + 1 && note.snapshot === index + 1);
       const revised = revisedSnapshot(old, index, after.scenes[sceneIndex]?.snapshots ?? []);
       if (!revised || about.length === 0 || about.some(({ note }) => asksForLess(note))) return [];
-      return lostTexts(old, revised).map(({ word, text }) => `${specLabel(sceneIndex, index)}: the ${word} "${text}" is gone, and no note asks for that; keep it: ${KEPT_AS[word]}. If the note cannot be done with it, say so in notApplied, with partly true`);
+      return lostTexts(old, revised).map(({ word, text }) => `${specLabel(sceneIndex, index)}: the ${word} "${text}" is gone. If a note asks for that, leave it out: return the same answer again. If not, keep it: ${KEPT_AS[word]}`);
     }),
   );
 }

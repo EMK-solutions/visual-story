@@ -34,7 +34,7 @@ As built:
 - **Zoom into what left** (kl3-04): the message says after which key snapshot the element left and how to have it on screen again (list it in the key snapshot before, go `back` first, or no `via`). It offers no other element (`spec-views.ts`).
 - **Silence**: a key snapshot without say lines that only shows what is there again takes 0.6 to 0.8 s, and the picture after it changes in one move (`SILENT_PLACE`, `promptPlace` in `from-spec.ts`). kl4-10: 3.3 → 1.95 s between words; kl3-08 and c02: 2.2 s, as things move there. After a silent `back` with a camera move nothing changes.
 - **Lost texts** (kl2-05): a title, heading or caption that is gone while its items stay is told once, never on the last attempt, and not when the note asks to remove something (`lostTextIssues`). One hit in 57 stored revisions, the right one.
-- **Lost key snapshots** (kl2-17, `lost-snapshots.ts`): a key snapshot that a revision leaves out, with items or sentences found nowhere else, is an issue on every attempt unless a note on it, one beside it that joins the two or names what it shows, or the feedback asks for less (one word list, `asksForLess`). A merge, split, other order or new name is none. On the last attempt it comes back as it was, where it was, when the revision then passes. With an open note ("this picture is boring"), or when less than half of it is lost, it is told once. Several items of one that stays, gone with a sentence: told once. One hit in 62 stored revisions, the right one.
+- **Lost key snapshots** (kl2-17, `lost-snapshots.ts`): first an issue on every attempt, put back on the last one; changed in KL6.fix1, see there.
 - **Labels under icons** (c03 "Connect data", `icon-top-text.ts`, `LabelGhost.tsx`): where the engine keeps room for two lines and the browser needs one, the label starts right under the icon all the same, and the caption follows the lines that are drawn. 241 rows measured in a browser over eight layouts: labels at different heights in 36 before and 0 after, captions in 27 and 0. A label of two lines stands 3 px lower than before at natural size, its caption 6 px. Status chips stay on one line at the bottom of the cards.
 - **Up to 12 key snapshots per scene** (8): an overview, four highlights and a way back from each are 9 (kl4-10).
 - **Guide and prompt**: places in notes (kl4-03, kl2-17, kl3-07, kl3-10), the one on top of a tree first (kl5-04), nothing the brief does not name, a sentence instead of a name. 26,896 of 26,900 characters.
@@ -50,6 +50,10 @@ For the roadmap (KL7.1), no code:
 - A band across the whole frame (kl2-12)
 - A smaller size for one item (kl3-06)
 - The middle of `sides` bigger (kl5-11)
+
+### [ ] KL6.fix1 Review findings — Opus
+
+- **Lost key snapshots are asked about, never refused** (`lost-snapshots.ts`): a word list cannot tell what "Go straight to the numbers" asks for. The model is told once, never on the last attempt, what is gone and that it may stay out if a note asks for it; the same answer again stands. Nothing is put back by code. The person always reads it: `removed` in the answer of `revise-agent`, in the run file, in the lab status and in the output of `run-briefs` ("Removed: 2.2 upgrades (New press, Sensors, Safety gates)"), worked out from the two specs, not by the model. Lost items and lost texts (title, heading, caption) are asked about in the same open way. 62 ordinary notes and feedbacks with a right answer: none refused, none changed (`lost-snapshots.test.ts`).
 
 ### [x] KL7.1 Roadmap entries
 

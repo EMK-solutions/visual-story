@@ -26,6 +26,7 @@ const revised: RevisedSpecResponse = {
   outline: '# Spec v2',
   guideVersion: 'abc',
   notApplied: [],
+  removed: [{ where: '1.2', name: 'end', labels: ['Thanks'], lines: [] }],
   unchanged: false,
   ...report,
 };

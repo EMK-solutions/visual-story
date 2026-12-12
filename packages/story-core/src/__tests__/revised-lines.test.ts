@@ -58,7 +58,7 @@ describe('headings, titles and captions that vanish', () => {
   const before = spec(picture('terms', TERMS, ...SAY));
   const merged = (headers: string): StoryboardSpec => spec(picture('terms', `layout: columns / columns: Sports week | Class trip, Exams, Graduation / headers: ${headers}`, ...SAY));
   const message =
-    '1.1: the heading "Summer" is gone, and no note asks for that; keep it: in headers, also two in one ("A and B"), or as an item above its items. If the note cannot be done with it, say so in notApplied, with partly true';
+    '1.1: the heading "Summer" is gone. If a note asks for that, leave it out: return the same answer again. If not, keep it: in headers, also two in one ("A and B"), or as an item above its items';
   const notes = [{ scene: 1, snapshot: 1, note: 'Put Summer under Spring.' }];
 
   it('names the heading of a column that moved into another (kl2-05)', () => {
@@ -77,6 +77,12 @@ describe('headings, titles and captions that vanish', () => {
     expect(lostTextIssues(before, merged('Winter, Spring'), [])).toEqual([]);
     expect(lostTextIssues(before, spec(picture('terms', 'layout: columns / columns: Sports week | Class trip / headers: Winter, Spring', 'One.', 'Two.')), notes)).toEqual([]);
     expect(lostTextIssues(before, spec(picture('terms', TERMS.replace('Summer', 'Term 3'), ...SAY)), notes)).toEqual([]);
+  });
+
+  it.each(['Just the names', 'Too much text', 'The title is not needed'])('is not asked about after: %s', (text) => {
+    const from = spec(picture('a', 'layout: row / title: Plan / items: Ann — Lead, Bob — Help', 'A.', 'B.'));
+    const to = spec(picture('a', 'layout: row / items: Ann, Bob', 'A.', 'B.'));
+    expect(lostTextIssues(from, to, [{ scene: 1, snapshot: 1, note: text }])).toEqual([]);
   });
 
   it('is told once, and never on the last attempt', async () => {

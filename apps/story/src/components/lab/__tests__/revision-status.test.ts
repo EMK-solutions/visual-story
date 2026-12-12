@@ -9,6 +9,7 @@ const base: RevisedSpecResponse = {
   outline: '# Spec',
   guideVersion: 'abc',
   notApplied: [],
+  removed: [],
   unchanged: false,
   provider: 'openai',
   model: 'gpt-6-luna',
@@ -24,6 +25,12 @@ describe('revisionStatus', () => {
       'gpt-6-luna: revised in 1 attempt, 4.2 s. Changed key snapshots are back to "not reviewed".',
       'Not applied, 1.2: No field for a label below the icon.',
     ]);
+  });
+
+  it('lists each key snapshot that is gone, unless the revision failed', () => {
+    const removed = [{ where: '2.2', name: 'upgrades', labels: ['New press', 'Sensors'], lines: ['Next, sensors.'] }, { where: '2.3', labels: [], lines: ['That is all.'] }];
+    expect(revisionStatus({ ...base, removed }, '1 attempt').split('\n').slice(1)).toEqual(['Removed: 2.2 upgrades (New press, Sensors)', 'Removed: 2.3 ("That is all.")']);
+    expect(revisionStatus({ ...base, removed, ok: false, issues: ['x'] }, '3 attempts')).not.toContain('Removed');
   });
 
   it('says nothing changed instead of "revised" when the spec came back the same', () => {
