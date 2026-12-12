@@ -36,7 +36,7 @@ const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFi
 
 /** What is wrong with the fields of one key snapshot. `before`: the key snapshot before it. */
 export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined): string[] {
-  const rules = picture.camera?.isPlain ? [sayIssues] : RULES;
+  const rules: readonly Rule[] = picture.camera?.isPlain ? [plainBackIssues, sayIssues] : RULES;
   return rules.flatMap((rule) => rule(picture, before)).map((issue) => `${originOf(picture)}: ${issue}`);
 }
 
@@ -70,6 +70,21 @@ const orList = (names: readonly string[]): string => (names.length > 1 ? `${name
 function viaIssues({ snapshot, camera, pinned }: CastPicture): string[] {
   const isLeft = camera?.move === 'zoom' || camera?.move === 'move-on';
   return isLeft && snapshot.others === 'keep' && pinned === undefined ? ['others: keep does not work with a camera move; list what should come along'] : [];
+}
+
+/** Fields that change a picture. */
+const CHANGING_FIELDS = ['titleLayout', 'widths', 'heights', 'gridColumns', 'look', 'mainLook', 'size', 'lines'] as const;
+
+/** A `back` that lists nothing shows the earlier picture as it was, so a field that asks for another one would do nothing. */
+function plainBackIssues({ snapshot, again }: CastPicture): string[] {
+  if (!again) return [];
+  const defaults: Partial<SpecKeySnapshot> = layoutEntry(again.snapshot)?.defaults ?? {};
+  const isOther = (key: (typeof CHANGING_FIELDS)[number]): boolean => snapshot[key] !== undefined && JSON.stringify(snapshot[key]) !== JSON.stringify(again.snapshot[key] ?? defaults[key] ?? (key === 'lines' ? false : key === 'titleLayout' ? 'row' : undefined));
+  const titles = again.title.map(({ item }) => item.label.toLowerCase());
+  const isOtherTitle = (snapshot.title ?? []).some(({ label }) => !titles.includes(label.toLowerCase()));
+  const other = [...(isOtherTitle ? ['title'] : []), ...CHANGING_FIELDS.filter(isOther)];
+  if (other.length === 0) return [];
+  return [`${quoted(other)} ${other.length === 1 ? 'does' : 'do'} nothing in a back without items, which shows ${again.label} as it was; list the whole picture with the change, or leave ${other.length === 1 ? 'it' : 'them'} out`];
 }
 
 /** The layout has what it needs: its main element, and its number of items. */
@@ -305,8 +320,8 @@ export function isPlainReturn(picture: CastPicture, all: readonly CastPicture[])
 function isSamePicture(picture: CastPicture, before: CastPicture): boolean {
   const mentions = mentionsOf(picture);
   const isStill = mentions.every((mention) => !mention.isNew && mention.form === undefined) && picture.units.length === 0;
-  const keepsMore = before.snapshot.others === 'keep' && picture.snapshot.others !== 'keep';
-  return isStill && !keepsMore && shapeOf(picture) === shapeOf(before);
+  const keepsAll = before.rest.every(({ label }) => picture.rest.some((each) => each.label === label));
+  return isStill && keepsAll && shapeOf(picture) === shapeOf(before);
 }
 
 const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];

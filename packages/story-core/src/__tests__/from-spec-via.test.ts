@@ -269,6 +269,32 @@ describe('a pinned logo', () => {
     expect(beds.y).toBeGreaterThanOrEqual(0);
   });
 
+  it('comes along with every camera move by itself, until a picture drops it', () => {
+    const one = story(
+      LOGO,
+      WITH_LOGO,
+      ['via: zoom into Beds / items: Ward, Floor', 'Ward.', 'Floor.'],
+      ['via: move on / title: Costs / items: Staff, Rent', 'Staff.', 'Rent.'],
+      ['via: back / items: Ward, Garden', 'Garden.'],
+      ['via: zoom into Ward / items: Doctor, Nurse / others: leave', 'Doctor.', 'Nurse.'],
+    );
+    expect([1, 2, 3, 4, 5].map((index) => ids(one, index).includes('acme'))).toEqual([true, true, true, true, false]);
+  });
+
+  it('is not what stands in the very centre', () => {
+    const one = story(['layout: grid / items: Goal / at: Goal center', 'The goal.'], ['via: move on / items: Plan, Build', 'Plan.', 'Build.']);
+    expect(ids(one, 1)).toEqual(['build', 'plan']);
+  });
+
+  it('does not cover an element that a second zoom moves into', () => {
+    for (const corner of ['bottom-left', 'bottom-right', 'left', 'top-left']) {
+      const logo: Picture = [`layout: grid / items: Acme (star) / at: Acme ${corner} / size: large`, 'Acme.'];
+      // `story` checks that nothing overlaps.
+      const one = story(logo, ['items: Sales (star), Support (heart), Growth (bed) / others: keep', 'Sales.', 'Support.', 'Growth.'], ['via: zoom into Sales', 'Sales.'], ['via: zoom into Sales / size: normal', 'Closer.']);
+      expect(ids(one, 3)).toEqual(['acme', 'sales']);
+    }
+  });
+
   it('is pinned until it is listed elsewhere', () => {
     const refused = issuesOf(LOGO, ['items: Acme, Beds', 'Beds.'], ['via: zoom into Beds / others: keep', 'Ward.']);
     expect(refused).toEqual(['1.3 (center): others: keep does not work with a camera move; list what should come along']);
@@ -286,7 +312,7 @@ describe('what the checker says about via', () => {
     ['nothing to go back to', [ROOMS, ['via: back', 'All.']], '1.2: via: back needs an earlier "zoom into" or "move on"'],
     ['first key snapshot', [['via: move on / items: A, B', 'A.', 'B.']], '1.1: via: the story starts here; leave "via" out'],
     ['keep with a zoom', [ROOMS, [`via: zoom into Triage / ${DETAILS} / others: keep`, 'Vitals.', 'Bay.']], '1.2 (column): others: keep does not work with a camera move; list what should come along'],
-    ['back with only a title', [ROOMS, ['via: zoom into Beds', 'Beds.'], ['via: back / title: Summary', 'All.']], '1.3: via: back with a new title needs the items too; list the whole picture, or leave title out'],
+    ['back with only a title', [ROOMS, ['via: zoom into Beds', 'Beds.'], ['via: back / title: Summary', 'All.']], '1.3 (back): "title" does nothing in a back without items, which shows 1.1 as it was; list the whole picture with the change, or leave it out'],
   ])('%s', (_name, pictures, issue) => {
     expect(issuesOf(...pictures)).toEqual([issue]);
   });

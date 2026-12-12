@@ -29,7 +29,7 @@ function facts(written: CastPicture): Record<string, unknown> {
     layout: layoutOf(snapshot),
     title: picture.title.map(shown),
     main: picture.main && shown(picture.main),
-    items: picture.items.map((item) => ({ ...shown(item), holds: item.holds })),
+    items: picture.items.map((item) => ({ ...shown(item), holds: item.holds.map((label, index) => `${label} as ${item.holdsDrawn[index]}`) })),
     columns: bodyLists(snapshot).map((list) => list.length),
     titleLayout: snapshot.titleLayout ?? 'row',
     gridColumns: snapshot.gridColumns,
@@ -64,9 +64,14 @@ export function pictureChanges(before: CastPicture, after: CastPicture): string[
   return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]) && !(key === 'reveal' && isOneBeat));
 }
 
-/** Items that are drawn as a box now and were not, or the other way round, in the same look: another key snapshot asks for it. */
+/** Items and sub-items that are drawn in another way now, such as a box, in the same look: another key snapshot asks for it. */
 export function otherShapes(before: CastPicture, after: CastPicture): string[] {
-  return mentionsOf(before).flatMap(({ item, look, drawn }) => (mentionsOf(after).some((each) => each.item.label === item.label && each.look === look && each.drawn !== drawn) ? [item.label] : []));
+  const shapes = mentionsOf(before).flatMap(({ item, look, drawn }) => (mentionsOf(after).some((each) => each.item.label === item.label && each.look === look && each.drawn !== drawn) ? [item.label] : []));
+  const held = before.items.flatMap(({ item, holds, holdsDrawn }) => {
+    const now = after.items.find((each) => each.item.label === item.label);
+    return holds.filter((label, index) => now?.holds.includes(label) && now.holdsDrawn[now.holds.indexOf(label)] !== holdsDrawn[index]);
+  });
+  return [...new Set([...shapes, ...held])];
 }
 
 const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];

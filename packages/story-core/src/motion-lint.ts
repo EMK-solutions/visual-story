@@ -55,10 +55,16 @@ function ancestorIds(elements: readonly Element[], id: string): ReadonlySet<stri
   return found;
 }
 
-/** The top of the family an element belongs to: a part that crosses stands for the whole it belongs to. */
-function rootOf(elements: readonly Element[], id: string): string {
-  const parent = elements.find((element) => element.id === id)?.parentId;
-  return parent == null ? id : rootOf(elements, parent);
+/**
+ * The top of the family an element belongs to: a part that crosses stands for the whole
+ * it belongs to. An item that stands by itself while its box is not among the `seen`
+ * ones, as after a zoom into the box, is a family of its own.
+ */
+function rootOf(elements: readonly Element[], id: string, seen: ReadonlySet<string>): string {
+  const parent = elements.find((element) => element.id === elements.find((each) => each.id === id)?.parentId);
+  if (!parent) return id;
+  const isLabel = parent.content.kind === 'group' && (parent.content.titleId === id || parent.content.iconId === id);
+  return parent.content.kind === 'group' && !isLabel && !seen.has(parent.id) ? id : rootOf(elements, parent.id, seen);
 }
 
 /** How much of the smaller visible box the two share, or 0 when they only touch or the overlap is a sliver. */
@@ -87,14 +93,15 @@ function crossingsAt(project: Project, seconds: number, minOpacity: number): Cro
     const element = kinds.get(state.elementId);
     return element != null && state.opacity > minOpacity && !isStrokeContent(element.content) && !BACKDROPS.has(element.content.kind);
   });
+  const ids = new Set(seen.map((state) => state.elementId));
   const found: Crossing[] = [];
   seen.forEach((first, index) => {
     for (const second of seen.slice(index + 1)) {
       const share = shareOf(first, second, camera, project.frame.designWidth);
       if (share <= CROSSING_SHARE) continue;
       if (ancestorIds(elements, first.elementId).has(second.elementId) || ancestorIds(elements, second.elementId).has(first.elementId)) continue;
-      if (rootOf(elements, first.elementId) === rootOf(elements, second.elementId)) continue;
-      found.push({ ids: [rootOf(elements, first.elementId), rootOf(elements, second.elementId)], share });
+      const roots: [string, string] = [rootOf(elements, first.elementId, ids), rootOf(elements, second.elementId, ids)];
+      if (roots[0] !== roots[1]) found.push({ ids: roots, share });
     }
   });
   return found;
@@ -106,6 +113,7 @@ const pairKey = (ids: readonly string[]): string => [...ids].sort().join('|');
 function poppingPairs(project: Project, move: TransitionSegment): string[] {
   const states = new Map(stateAt(project, move.startSeconds).elements.map((state) => [state.elementId, state]));
   const after = new Map(stateAt(project, move.startSeconds + move.durationSeconds).elements.map((state) => [state.elementId, state]));
+  const seen = new Set([...after.values()].filter((state) => state.opacity > SEEN_OPACITY).map((state) => state.elementId));
   const entersFrom = (id: string, hub: string): boolean => {
     const [own, other] = [states.get(id), states.get(hub)];
     if (!own || !other || own.opacity > BLANK_OPACITY || (after.get(id)?.opacity ?? 0) <= SEEN_OPACITY) return false;
@@ -115,7 +123,7 @@ function poppingPairs(project: Project, move: TransitionSegment): string[] {
   return project.story.elements.flatMap(({ content }) => {
     if (content.kind !== 'connector') return [];
     const { fromId, toId } = content;
-    return entersFrom(fromId, toId) || entersFrom(toId, fromId) ? [pairKey([rootOf(project.story.elements, fromId), rootOf(project.story.elements, toId)])] : [];
+    return entersFrom(fromId, toId) || entersFrom(toId, fromId) ? [pairKey([rootOf(project.story.elements, fromId, seen), rootOf(project.story.elements, toId, seen)])] : [];
   });
 }
 

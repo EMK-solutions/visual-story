@@ -83,7 +83,6 @@ export function openingOf(before: Before, snapshot: SpecKeySnapshot, where: stri
     case 'back': {
       const view = views.at(-1);
       if (!view) return refuse('via: back needs an earlier "zoom into" or "move on"');
-      const isKnown = (snapshot.title ?? []).every(({ label }) => stayOf(view.screen, label, labelOf) !== undefined);
       const isPlain = !hasBody(snapshot);
       return {
         screen: view.screen,
@@ -91,17 +90,17 @@ export function openingOf(before: Before, snapshot: SpecKeySnapshot, where: stri
         pins: view.pins,
         from: view.picture,
         camera: { move: 'back', ...(isPlain ? { isPlain } : {}) },
-        issues: isPlain && !isKnown ? [`${where}: via: back with a new title needs the items too; list the whole picture, or leave title out`] : [],
+        issues: [],
       };
     }
   }
 }
 
-/** True when the picture keeps only what is pinned: `others: keep` with something pinned. */
-export const keepsPins = (snapshot: SpecKeySnapshot, pins: ReadonlySet<number>): boolean => snapshot.others === 'keep' && pins.size > 0;
+/** True when the picture keeps only what is pinned: with `others: keep`, and after every camera move that does not say `others: leave`. */
+export const keepsPins = ({ others, via }: SpecKeySnapshot, pins: ReadonlySet<number>): boolean => pins.size > 0 && (others === 'keep' || (via !== undefined && others === undefined));
 
-/** The picture has one element, in a named cell: a logo in a corner. */
-const isPinning = (snapshot: SpecKeySnapshot): boolean => layoutOf(snapshot) === 'grid' && (snapshot.at?.length ?? 0) > 0 && bodyItems(snapshot).length === 1;
+/** The picture has one element, in a named cell at a side: a logo in a corner. */
+const isPinning = (snapshot: SpecKeySnapshot): boolean => layoutOf(snapshot) === 'grid' && snapshot.at?.length === 1 && snapshot.at[0]?.cell !== 'center' && bodyItems(snapshot).length === 1;
 
 /** What is pinned after a picture: what it pins, and what was pinned, still shows and is not listed elsewhere. */
 export function pinsAfter(pins: ReadonlySet<number>, snapshot: SpecKeySnapshot, listed: { all: readonly number[]; body: readonly number[] }, screen: Screen): ReadonlySet<number> {

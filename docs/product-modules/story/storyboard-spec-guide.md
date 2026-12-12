@@ -83,7 +83,7 @@ Ask in this order:
 - `zoom-into` needs `zoomInto`, word for word. The element becomes the heading by itself, with its icon. To keep it at the side, also use `sidebar` with it as `main`: it shows as a large icon. With nothing listed it shows alone and fills the frame.
 - `move-on` lists all that is there, also what comes along from before.
 - `back` needs nothing more: use `"items": []`, and code shows the earlier picture as it was. List the whole picture only when it changes. After a zoom inside a zoom, one `back` returns one step.
-- `"others": "keep"` does not work with `zoom-into` and `move-on`: list what comes along.
+- `"others": "keep"` does not work with `zoom-into` and `move-on`: list what comes along. Only an element placed in a corner comes along by itself.
 
 ## Title
 
@@ -118,7 +118,7 @@ When the brief says nothing, use `null`: code fills the space, and a long label 
 
 - To keep an element, list it again with the same label, word for word. It moves to its new place and gets no say line.
 - A box lists all its `subItems` again: one it no longer lists leaves. Listed without any `subItems`, it keeps what it holds.
-- For a logo that stays in a corner: one key snapshot puts it there (`grid`, `at`, `size` "small"), and each later one has `"others": "keep"`. A `via` takes it along by itself.
+- For a logo that stays in a corner: one key snapshot puts it there (`grid`, `at`, `size` "small"), and each later one has `"others": "keep"`. With a `via` it comes along by itself; `"others": "leave"` drops it there.
 
 ## Say lines
 

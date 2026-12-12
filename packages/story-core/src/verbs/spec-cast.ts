@@ -39,6 +39,8 @@ export interface CastBodyItem extends CastMention {
   newChildren: string[];
   /** All sub-items that show in it, by label. */
   holds: string[];
+  /** What is drawn for each of them. */
+  holdsDrawn: string[];
   /** The same, by id. */
   holdIds: string[];
 }
@@ -290,17 +292,20 @@ function insideIssues(walk: Walk, listed: readonly Mention[], where: string, int
 /** Who a label means: an element on screen that stands by itself, then one inside a box on screen, else one that enters. */
 function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const known = stayOf(walk.screen, ask.item.label, (stay) => walk.stays[stay]?.label ?? '', ask.taken);
-  const found = known !== undefined && becomesBox(walk, known, ask) ? undefined : known;
+  const found = known !== undefined && (becomesBox(walk, known, ask) || isOtherInside(walk, known, ask)) ? undefined : known;
   const isStacked = ask.region === 'body' && isList(ask.snapshot);
+  const isZoomed = found !== undefined && isZoomedInto(walk.views, found);
   if (found === undefined) {
-    const look = newLook(ask);
-    const stay: Stay = { label: ask.item.label, item: plain(ask.item), uses: [{ look, isStacked, where: ask.where, spot: ask.spot }], from: ask.index, to: ask.index, spans: [] };
+    // Another element for a sub-item, but the same thing: it has its icon and tone.
+    const item = { ...(known === undefined ? {} : walk.stays[known]?.item), ...plain(ask.item) };
+    const look = newLook({ ...ask, item: { ...ask.item, ...item } });
+    const stay: Stay = { label: ask.item.label, item, uses: [{ look, isStacked, where: ask.where, spot: ask.spot }], from: ask.index, to: ask.index, spans: [] };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN } };
   }
   const before = walk.screen.get(found)?.look ?? 'icon-label';
-  const look = isZoomedInto(walk.views, found) ? ownLook(ask, before, walk.stays[found] as Stay) : keptLook(ask, before, walk.stays[found] as Stay);
+  const look = isZoomed ? ownLook(ask, before, walk.stays[found] as Stay, listsParts(walk, found, ask.snapshot)) : keptLook(ask, before, walk.stays[found] as Stay);
   const isAlone = isAloneInView(walk.views, found, ask.snapshot, ask.region);
-  const use: StayUse = { look, isStacked, where: ask.where, ...(isAlone ? {} : { spot: ask.spot }) };
+  const use: StayUse = { look, isStacked, where: ask.where, ...(isZoomed ? { isZoomed } : {}), ...(isAlone ? {} : { spot: ask.spot }) };
   const kept = keepStay(walk.stays[found] as Stay, ask.item, before, use);
   const stays = walk.stays.map((stay, number) => (number === found ? kept.stay : stay));
   return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN } };
@@ -317,6 +322,21 @@ function becomesBox(walk: Walk, found: number, { item, region, snapshot }: Ask):
   if (parent === undefined || look === undefined || !BOX_LOOKS.has(look)) return false;
   const all = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...bodyItems(snapshot)];
   return !all.some(({ label }) => sameLabel(label, walk.stays[parent]?.label ?? ''));
+}
+
+/**
+ * In the picture of a zoom into a box, a sub-item that would be drawn in another way
+ * than in the box is another element: the overview must not change for it.
+ */
+function isOtherInside(walk: Walk, found: number, { item, region, snapshot, where }: Ask): boolean {
+  const { parent, uses } = walk.stays[found] as Stay;
+  const look = askedLook(item, region, snapshot);
+  if (parent === undefined || look === undefined || !isZoomedInto(walk.views, parent)) return false;
+  // Listed next to it as a box, the box still holds the item, and the picture is refused.
+  const standsAsBox = [...bodyItems(snapshot), ...(snapshot.main && snapshot.mainLook ? [snapshot.main] : [])].some(({ label }) => sameLabel(label, walk.stays[parent]?.label ?? ''));
+  if (standsAsBox) return false;
+  const [now, next] = [contentFor(uses), contentFor([...uses, { look, isStacked: false, where }])];
+  return 'conflict' in next || ('shape' in now && drawnAs(now.shape, 'whole') !== drawnAs(next.shape, 'whole'));
 }
 
 const NO_CHILDREN: Pick<Mention, 'newChildren' | 'goneChildren' | 'holds'> = { newChildren: [], goneChildren: [], holds: [] };
@@ -337,8 +357,13 @@ function newLook({ item, region, snapshot }: Ask): CastLook {
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
 }
 
-/** The element a zoom moved into: a box is its label as the title, as what it holds may stand below it; at the side, a card is its icon alone, as a new one would be. */
-function ownLook(ask: Ask, before: CastLook, stay: Stay): CastLook {
+/** The body lists sub-items of this box, which it still holds. */
+const listsParts = (walk: Walk, box: number, snapshot: SpecKeySnapshot): boolean =>
+  heldBy(walk.screen, box).some((stay) => bodyItems(snapshot).some(({ label }) => sameLabel(label, walk.stays[stay]?.label ?? '')));
+
+/** The element a zoom moved into: a box is its label as the title, as what it holds may stand below it, and as `main` with what it holds next to it; at the side, a card is its icon alone, as a new one would be. */
+function ownLook(ask: Ask, before: CastLook, stay: Stay, listsParts: boolean): CastLook {
+  if (ask.region === 'main' && BOX_LOOKS.has(before) && listsParts && ask.snapshot.mainLook === undefined) return 'text';
   if (ask.region === 'title' && BOX_LOOKS.has(before)) return 'text';
   const isCard = before !== 'text' && !BOX_LOOKS.has(before);
   const isAtSide = ask.region === 'main' && layoutOf(ask.snapshot) === 'sidebar' && ask.snapshot.mainLook === undefined;
@@ -423,7 +448,7 @@ function readSubItems(start: Walk, owner: Mention, subItems: readonly SpecItem[]
 }
 
 interface Listed {
-  /** What `others: keep` keeps, when only that is pinned. */
+  /** The pinned elements, when only those stay. Omitted: `others` holds for all. */
   pins: ReadonlySet<number> | undefined;
   listed: readonly Mention[];
   children: ReadonlyArray<{ stay: number; owner: number }>;
@@ -431,10 +456,10 @@ interface Listed {
   gone: readonly number[];
 }
 
-/** What is on screen after a picture: what it lists, the contents of its boxes, and with `others: keep` the rest. */
+/** What is on screen after a picture: what it lists, the contents of its boxes, and the rest that stays. */
 function screenAfter(before: Screen, snapshot: SpecKeySnapshot, { pins, listed, children, gone }: Listed): Screen {
-  const keepsRest = snapshot.others === 'keep';
-  const rest = [...before].filter(([stay, shown]) => (shown.inside !== undefined ? !gone.includes(stay) : keepsRest && (pins?.has(stay) ?? true)));
+  const isKept = (stay: number): boolean => pins?.has(stay) ?? snapshot.others === 'keep';
+  const rest = [...before].filter(([stay, { inside }]) => (inside !== undefined ? !gone.includes(stay) : isKept(stay)));
   const next = new Map<number, Shown>([
     ...rest,
     ...children.map(({ stay, owner }): [number, Shown] => [stay, { look: 'icon-label', inside: owner }]),
@@ -454,7 +479,7 @@ function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typ
   };
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;
   const labelOf = (stay: number): string => (elements[stay] as CastElement).item.label;
-  const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf), holdIds: item.holds.map(idOf) }));
+  const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf), holdsDrawn: item.holds.map((stay) => drawnAs((elements[stay] as CastElement).shape, 'whole')), holdIds: item.holds.map(idOf) }));
   const losing = [...picture.title, ...(picture.main ? [picture.main] : []), ...picture.items].filter((each) => each.goneChildren.length > 0);
   const added = picture.items.flatMap((item) => [...(item.before === undefined ? [item.stay] : []), ...item.newChildren]).map((stay) => elements[stay] as CastElement);
   return {

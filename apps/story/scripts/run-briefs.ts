@@ -13,7 +13,7 @@
  * snapshots, the layouts and `via` names used, the overlapping or cut-off elements, the lines off
  * the frame, the motion faults (crossings, empty views) and the silences over 2.5 s before a spoken word.
  * `--recompile` compiles the stored spec text again with today's code (no model call), prints only the
- * key snapshots whose boxes changed and says which specs no longer compile.
+ * key snapshots whose boxes changed since the run was made, and says which specs no longer compile.
  * Options: --model <name> (default gpt-6-luna)  --provider <id> (default openai)
  *          --set <name>  --cases <file>  --host <url>
  * notes.json: { "notes": [{ "scene": 1, "snapshot": 2, "line"?: "…", "note": "…" }],
@@ -39,6 +39,7 @@ import {
   type NotApplied,
   type RevisionNote,
 } from '@visual-flow/story-core';
+import { changedKeys, keyBoxes, type KeyBoxes } from '../src/components/lab/key-boxes';
 import type { ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
 import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
 
@@ -72,6 +73,8 @@ interface Step {
   noChange: boolean;
   /** For a revision: notes the model said it could not carry out, with why. */
   notApplied?: NotApplied[];
+  /** Where everything stood in each key snapshot when the run was made. */
+  keyBoxes?: KeyBoxes[];
 }
 
 interface CaseResult {
@@ -169,12 +172,12 @@ async function loadRun(options: Options, id: string): Promise<TestRun> {
   return run;
 }
 
-/** The compiled script of a spec text, or null when it does not parse and compile. */
-function compileSpec(text: string): unknown {
+/** The compiled script of a spec text and its key boxes, or null when it does not parse and compile. */
+function compileSpec(text: string): { script: unknown; keyBoxes: KeyBoxes[] } | null {
   const parsed = parseStoryboardSpec(text);
   if (!parsed.ok) return null;
   const compiled = compileStoryboardSpec(parsed.spec, { id: 'spec' });
-  return compiled.ok ? compiled.script : null;
+  return compiled.ok ? { script: compiled.script, keyBoxes: keyBoxes(compiled.project) } : null;
 }
 
 /** The run id ends in the whole case id; `RUN_NAME` allows 64 characters, 20 of them the time. */
@@ -257,12 +260,10 @@ async function draft(options: Options, item: BriefCase): Promise<void> {
     review: EMPTY_REVIEW,
     feedback: '',
   };
-  if (!(result instanceof Error) && result.outline) {
-    const script = compileSpec(result.outline);
-    if (script) run.scripts.push(specAttempt(new Date(), result.outline, run.outline.text, script));
-  }
+  const compiled = result instanceof Error || !result.outline ? null : compileSpec(result.outline);
+  if (!(result instanceof Error) && result.outline && compiled) run.scripts.push(specAttempt(new Date(), result.outline, run.outline.text, compiled.script));
   await saveRun(options, run);
-  const step = stepFrom('draft', now, result, {});
+  const step = stepFrom('draft', now, result, compiled ? { keyBoxes: compiled.keyBoxes } : {});
   const saved: CaseResult = { id: item.id, title: item.title, brief: item.brief, runId: run.id, steps: [step] };
   await writeJson(resultFile(options, item.id), saved);
   await setIndex(options, item.id, run.id);
@@ -281,15 +282,16 @@ async function revise(options: Options, item: BriefCase, notesPath: string): Pro
   const now = new Date();
   const result = await agent(options, '/api/revise-agent', body);
   const revised = result instanceof Error || !result.ok ? null : result.outline;
-  const script = revised ? compileSpec(revised) : null;
+  const compiled = revised ? compileSpec(revised) : null;
   const run = await loadRun(options, saved.runId);
-  const attempt = revisionAttempt(now, { spec: before, notes: file.notes, approved }, result, script);
+  const attempt = revisionAttempt(now, { spec: before, notes: file.notes, approved }, result, compiled?.script ?? null);
   await saveRun(options, { ...run, scripts: [...run.scripts, attempt], updatedAt: new Date().toISOString() });
   const step = stepFrom('revision', now, result, {
     notes: file.notes,
     approved,
     specBefore: before,
     noChange: revised !== null && normalise(revised) === normalise(before),
+    ...(compiled ? { keyBoxes: compiled.keyBoxes } : {}),
   });
   await writeJson(resultFile(options, item.id), { ...saved, steps: [...saved.steps, step] });
   printStep(item.id, step);
@@ -352,18 +354,6 @@ function latestScript(run: TestRun): { script: unknown; spec: string } | null {
   return null;
 }
 
-/** The boxes and camera of each key snapshot, rounded, to see what changed. */
-function keyBoxes(project: Project): Array<{ title: string; boxes: string }> {
-  return project.story.snapshots
-    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key')
-    .map((snapshot) => {
-      const boxes = Object.entries(snapshot.states)
-        .filter(([, state]) => state.opacity > 0.01)
-        .map(([id, state]) => [id, Math.round(state.x), Math.round(state.y), Math.round(state.width), Math.round(state.height)]);
-      return { title: snapshot.title || snapshot.id, boxes: JSON.stringify([boxes, snapshot.camera ?? null]) };
-    });
-}
-
 type Recompiled = { ok: true; project: Project } | { ok: false; reason: string };
 
 /** A spec text compiled with today's code: a plain reason when it no longer parses or compiles. */
@@ -376,6 +366,12 @@ function recompiled(spec: string): Recompiled {
   } catch (error) {
     return { ok: false, reason: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** The key boxes as they were when the run was made. Runs before KL3.fix1 have none. */
+async function storedBoxes(options: Options, id: string, spec: string): Promise<KeyBoxes[] | undefined> {
+  const steps = (await readJson<CaseResult>(resultFile(options, id)))?.steps ?? [];
+  return [...steps].reverse().find((step) => step.keyBoxes !== undefined && step.spec !== null && normalise(step.spec) === normalise(spec))?.keyBoxes;
 }
 
 async function measure(options: Options, id: string): Promise<CaseMeasure | null> {
@@ -401,9 +397,9 @@ async function measure(options: Options, id: string): Promise<CaseMeasure | null
       console.log(`${id}: no longer compiles (${again.reason})`);
       return null;
     }
-    const before = keyBoxes(project);
-    changed = keyBoxes(again.project).flatMap((key, position) => (before[position]?.boxes === key.boxes ? [] : [key.title]));
-    if (before.length !== keyBoxes(again.project).length) changed.push('(number of key snapshots)');
+    const before = await storedBoxes(options, id, latest.spec);
+    if (!before) console.log(`${id}: saved without its key boxes, so only changes of the compiler show, not those of the engine`);
+    changed = changedKeys(before ?? keyBoxes(project), keyBoxes(again.project));
     project = again.project;
   }
   const result = measureProject(project, latest.spec);

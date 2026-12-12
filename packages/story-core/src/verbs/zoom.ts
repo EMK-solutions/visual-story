@@ -20,7 +20,7 @@ export interface ZoomStep extends EnterFields, FadeFirstFields, CarryFields {
   into: string;
   /**
    * The share of the view the element fills, in its width or its height. The view
-   * never gets wider, and at most 4× closer. With `fadeFirst` the others fade as the
+   * gets wider only to keep clear of what is in `carry`, and at most 4× closer. With `fadeFirst` the others fade as the
    * camera starts, in the same move. Not together with `reveal`.
    */
   fill?: number;
@@ -175,8 +175,8 @@ function clearWindow(target: Box, from: Camera, window: Camera, carriedBoxes: re
   const taken = bounds(inWay);
   const band = taken && largestBand(from, taken, from.height * BAND_GAP)?.stage;
   if (!band) return window;
+  // Already close from an earlier zoom, the element may be larger than the band: the view then widens for it.
   const scale = Math.min(from.width / window.width, band.width / target.width, band.height / target.height);
-  if (scale < 1) return window;
   const [middle, to] = [center(target), center(band)];
   const aside = { x: middle.x - (to.x - from.x) / scale, y: middle.y - (to.y - from.y) / scale, width: from.width / scale, height: from.height / scale };
   return carriedBoxes.some((box) => overlaps(landing(aside), box)) ? window : aside;

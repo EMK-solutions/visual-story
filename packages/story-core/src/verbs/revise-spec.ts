@@ -381,7 +381,8 @@ function changedFields(before: SpecKeySnapshot, after: SpecKeySnapshot): string[
 function sansDefaults(snapshot: SpecKeySnapshot): SpecKeySnapshot {
   // The default of `mainLook` is for a new main: one on screen keeps its look, so writing it out may change it.
   const { mainLook: _mainLook, ...layoutDefaults } = layoutEntry(snapshot)?.defaults ?? {};
-  const defaults: Partial<SpecKeySnapshot> = { others: 'leave', titleLayout: 'row', lines: false, ...layoutDefaults };
+  // With a camera move, `others: leave` drops what is pinned.
+  const defaults: Partial<SpecKeySnapshot> = { ...(snapshot.via ? {} : { others: 'leave' as const }), titleLayout: 'row', lines: false, ...layoutDefaults };
   const given = Object.entries(snapshot).filter(([key, value]) => value !== defaults[key as keyof SpecKeySnapshot]);
   const layout = layoutOf(snapshot);
   // The entries are the snapshot's own; `items` and `say` are lists, so they always stay.

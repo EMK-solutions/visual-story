@@ -189,8 +189,8 @@ Phase: KL3 (done). `via` moves the camera only. One rule holds for every value: 
 - `in place` [default]: the camera stays.
 - `zoom into X`: the camera moves close to X while the others fade, in one move (`zoom` with `fill`). The layout is placed in the zoomed view. Not listed, X is the title. With nothing listed at all, X shows alone: the zoom itself is the key snapshot, X fills the frame (`ALONE_FILL`), and all say lines are spoken over it. It takes a second step only when X has to look different.
 - `move on`: the camera travels to fresh canvas on the right (`travel`). Listed elements on screen fly along (`carry`). Unlisted ones stay behind on the canvas. It needs something to show. With one more say line and nothing on screen that comes along, the line waits for the title or `main`; without those the first item enters with it and goes on with its own line.
-- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (the `back` verb). With only `say`, that picture is shown as it was. With a body, it lists the whole picture, changed. A `title` alone is refused. After a zoom inside a zoom, each `back` returns one step.
-- A pinned logo (`others: keep`) goes along with every move and need not be listed. `others: keep` itself is refused on `zoom into` and `move on`.
+- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (the `back` verb). With only `say`, that picture is shown as it was. With a body, it lists the whole picture, changed. With only `say`, a `title`, `look`, `size` or other field that asks for another picture is refused, as it would do nothing. After a zoom inside a zoom, each `back` returns one step.
+- A pinned element goes along with every move (`zoom into`, `move on`, `back`) and need not be listed, until a picture removes it: `others: leave` written out on the move, or a picture without a move that does not say `others: keep`. Pinned is what one key snapshot placed alone in a named cell of a `grid`, other than `center`, such as a logo in a corner. Where nothing is pinned, `others: keep` is refused on `zoom into` and `move on`.
 
 **After a zoom**, the ordinary fields give four variants. The examples leave out `say`: 1 line per new item (1 with `reveal: together`), and 1 more if the zoom has a line of its own.
 
@@ -235,6 +235,8 @@ X to the sidebar (the old `rail-detail`):
 
 X alone needs no `layout` either: `via: zoom into Face detection` and a say line.
 
+When X is a box, its sub-items may be listed next to it: X then shows as its label, as the title or as `main`. A sub-item that is drawn in another way here than in its box (with sub-items of its own, as a box, over its label) is another element with the same icon and tone, so the overview keeps its picture.
+
 Back to the overview:
 
 ```
@@ -250,7 +252,7 @@ What happens to elements on screen that the key snapshot does not list.
 
 | Value | Effect | Phase |
 |---|---|---|
-| `leave` [default] | they leave. This fixes the c02 overlap | KL1/KL2 |
+| `leave` [default] | they leave. With a `via`, a pinned element stays unless `leave` is written out | KL1/KL2 |
 | `keep` | they stay put; the layout uses the free space | KL2 |
 | `dim` | they stay put at low opacity | KL4 |
 

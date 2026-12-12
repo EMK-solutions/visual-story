@@ -24,6 +24,8 @@ export interface LookUse {
   look: CastLook;
   /** It stands in a list: a column, or the items of a sidebar. */
   isStacked: boolean;
+  /** It is in the picture of a zoom into it. The camera decides its size there, so this says nothing about its type size. */
+  isZoomed?: boolean;
 }
 
 /** The element a set of looks asks for. */
@@ -57,7 +59,8 @@ export function contentFor(uses: readonly LookUse[]): ContentResult {
     return list.every((look) => BOX_PARTNERS.has(look)) ? { shape: { kind: 'group' }, formOf: boxForm } : { conflict: true };
   }
   if (list.every((look) => look === 'text')) {
-    return { shape: { kind: 'text', isTitle: uses.every((use) => use.isStacked) }, formOf: () => 'whole' };
+    const own = uses.filter((use) => !use.isZoomed);
+    return { shape: { kind: 'text', isTitle: (own.length > 0 ? own : uses).every((use) => use.isStacked) }, formOf: () => 'whole' };
   }
   const cards = list.filter((look) => CARD_SHAPES[look]);
   if (cards.length > 1) return { conflict: true };
@@ -76,7 +79,7 @@ export function contentFor(uses: readonly LookUse[]): ContentResult {
 export function drawnAs(shape: ElementShape, form: PlaceForm): string {
   if (form === 'title') return 'text';
   if (shape.kind === 'group') return 'box';
-  if (shape.kind === 'text') return 'text';
+  if (shape.kind === 'text') return shape.isTitle ? 'text, large' : 'text';
   if (shape.kind === 'icon' || form === 'icon') return `icon ${shape.iconShape}`;
   return `${shape.surface === 'none' ? 'bare' : 'card'} ${shape.variant} ${shape.iconShape}`;
 }

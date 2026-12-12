@@ -71,6 +71,13 @@ describe('motionIssues', () => {
     expect(describeMotionIssue(project, crossings[0]!)).toMatch(/^crossing .+ × .+ \d+% at \d+\.\d s$/);
   });
 
+  it('reports two items of a box that cross once they stand by themselves', () => {
+    const group: Element = { id: 'box', content: { kind: 'group', titleId: 'name' } };
+    const children = [icon('a', 'box'), icon('b', 'box')];
+    const project = twoStills([group, { id: 'name', parentId: 'box', content: { kind: 'text', text: 'Box' } }, ...children], { a: { ...box(100, 100), detached: true }, b: { ...box(900, 100), detached: true } }, { a: { ...box(900, 100), detached: true }, b: { ...box(100, 100), detached: true } });
+    expect(motionIssues(project).filter((issue) => issue.kind === 'crossing').map(({ elements }) => elements)).toEqual([['a', 'b']]);
+  });
+
   it('finds nothing in a spec whose boxes swap sides: one fades and the other moves', () => {
     expect(motionIssues(compiled(SWAP))).toEqual([]);
   });

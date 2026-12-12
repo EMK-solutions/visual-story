@@ -102,7 +102,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const gone = new Set([...away.gone, ...laterChildren(draft, step.picture, forms, children)]);
   const target: StoryDraft = { ...draft, elements, rooms, held: away.held, gone };
   const camera = currentCamera(draft);
-  const others = othersInView(draft, listed);
+  const others = othersInView(draft, [...listed, ...children]);
   const rule = step.others ?? 'leave';
   const pinned = stayingIds(draft, others, step.stay ?? []);
   const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
@@ -238,13 +238,15 @@ function assertApart(draft: StoryDraft, listed: readonly string[], forms: Forms)
   }
 }
 
-/** Visible elements the picture does not list: top-level or out of their composite, not a line, and reaching into the view. */
+/** Visible elements the picture does not list: top-level or out of their composite, not a line, and reaching into the view. One that left its composite for good stands by itself, so listing the composite does not list it. */
 function othersInView(draft: StoryDraft, listed: readonly string[]): string[] {
   const known = new Set(listed);
   return Object.keys(draft.current?.states ?? {}).flatMap((id) => {
     if (!isOnScreen(draft, id)) return [];
     const isLine = isStrokeContent(requireElement(draft, id).content);
-    return isLine || lineage(draft, id).some((ancestor) => known.has(ancestor)) ? [] : [id];
+    const family = lineage(draft, id);
+    const apart = family.findIndex((ancestor) => draft.gone.has(ancestor));
+    return isLine || (apart < 0 ? family : family.slice(0, apart + 1)).some((ancestor) => known.has(ancestor)) ? [] : [id];
   });
 }
 

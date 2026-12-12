@@ -1,6 +1,6 @@
 # KL3 — Transitions as atoms (`via`)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in progress (KL3.1 to KL3.6 and KL3.5b done; fix round 1 under way)
 
 ## Context
 
@@ -225,6 +225,11 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 
 ### [x] KL3.5b No empty screen between pictures
 - Added after the first run of the motion check (KL3.6): a picture that replaces everything cross-fades, box pictures settle faster, boxes that swap sides fade. `place` option `pace: 'steady'`; old scripts keep their timing. Commit 3cde9d1.
+
+### [x] KL3.fix1 Review fixes
+
+- A zoom leaves the overview as it was (sub-items drawn in another way are new elements, the size of a list's text does not count the zoom into it); both count in `spec-compare`. `others: keep` keeps items a zoom took out of their box. Pinned elements come along on every camera move until `others: leave`. A box at the side of its own items shows as its label.
+- `back` without items names the fields it would ignore. A second zoom keeps clear of a pinned logo. `motionIssues` sees items of one box that stand by themselves. `run-briefs` stores the key boxes of a run, so `measure --recompile` also sees changes of the engine.
 
 ### [ ] KL3.7 Test round, docs, report
 
