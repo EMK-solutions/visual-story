@@ -22,7 +22,12 @@ describe('a status on an item', () => {
   it('gives the chip the icon and tone of its state, and a flag in the tone of a warning item', () => {
     const { elements } = keysOf(`layout: column\nitems: ${four}\nsay: A. / B. / C. / D.`);
     const flags = Object.fromEntries(['network', 'databases', 'applications', 'security-review'].map((id) => [id, elements.find((element) => element.id === `${id}-flag`)?.tone]));
-    expect(flags).toEqual({ network: 'positive', databases: 'warning', applications: 'warning', 'security-review': 'neutral' });
+    expect(flags).toEqual({ network: 'positive', databases: 'warning', applications: 'primary', 'security-review': 'neutral' });
+  });
+
+  it('is blue for what is under way and red for what is blocked', () => {
+    const { elements } = keysOf('layout: column\nitems: Apps (app-window, in-progress), Data (database, blocked), Mail (mail, in-progress, warning)\nsay: A. / B. / C.');
+    expect(['apps', 'data', 'mail'].map((id) => elements.find((element) => element.id === `${id}-flag`)?.tone)).toEqual(['primary', 'negative', 'warning']);
   });
 
   it('is as wide as its text, icon and 20 on each side, and the widest of a list decides', () => {
@@ -62,7 +67,7 @@ describe('a status on an item', () => {
     expect(Object.keys(key!.shown).filter((id) => id.endsWith('-flag'))).toEqual(['network-flag', 'security-review-flag']);
   });
 
-  it('stands in the middle under the label of an icon-top card, which is 64 higher', () => {
+  it('stands in the middle under the label of an icon-top card, which is 56 higher', () => {
     const plain = keysOf('layout: row\nlook: icon-top\nitems: Network (cloud), Apps (app-window)\nreveal: together\nsay: A.').keys[0]!.shown;
     const { keys: [key] } = keysOf('layout: row\nlook: icon-top\nitems: Network (cloud, done), Apps (app-window)\nreveal: together\nsay: A.');
     const { network, apps, 'network-flag': chip, 'network-title': title } = key!.shown;
@@ -70,7 +75,9 @@ describe('a status on an item', () => {
     expect(chip!.y).toBeGreaterThan(title!.y + title!.height - 1);
     expect(chip!.y + chip!.height).toBeLessThan(network!.y + network!.height);
     expect(apps!.height).toBeCloseTo(network!.height);
-    expect(network!.height / plain['network']!.height).toBeCloseTo((268 + 64) / 268, 1);
+    expect(network!.height / plain['network']!.height).toBeCloseTo((268 + 56) / 268, 1);
+    // It is lighter than the label: its type is 22 px beside one of 33.
+    expect((chip!.height * 0.5) / (title!.height * 0.52)).toBeCloseTo(22 / 33.28);
   });
 
   it('goes under label and caption of an icon-top card', () => {

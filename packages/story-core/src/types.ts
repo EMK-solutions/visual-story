@@ -151,6 +151,10 @@ export type SlotContent =
       decimals?: number;
       /** `box`: the type follows the height of the box, as in a title. Omitted: a fixed size. */
       sizedBy?: 'box';
+      /** With `sizedBy`: its natural width is at least this, in design pixels, so numbers side by side have cards of one width. */
+      width?: number;
+      /** With `sizedBy`: there is room for a label of two lines, also when it needs one, so numbers side by side stand on one line. Omitted: one line. */
+      labelLines?: 2;
     }
   | {
       /**

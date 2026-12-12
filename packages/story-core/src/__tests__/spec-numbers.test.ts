@@ -42,13 +42,16 @@ describe('a number on an item', () => {
     expect(pay!.width).toBeCloseTo(plan!.width);
   });
 
-  it('stands in the top left corner of an icon-top card', () => {
+  it('stands at the top left of the icon of an icon-top card', () => {
     const { keys: [key] } = keysOf('layout: column\nlook: icon-top\nnumbers: yes\nitems: Plan (map), Build (hammer), Pay (wallet)\nreveal: together\nsay: A.');
     const { plan, 'plan-number': badge, 'plan-icon': icon } = key!.shown;
-    expect(badge!.x).toBeLessThan(icon!.x);
-    expect(badge!.x - plan!.x).toBeLessThan(40);
-    expect(badge!.y - plan!.y).toBeLessThan(40);
-    expect(midX(badge)).toBeLessThan(midX(plan));
+    // It touches the corner of the icon's box and stays off the glyph in it.
+    const reach = (badge!.x + badge!.width - icon!.x) / icon!.width;
+    expect(reach).toBeGreaterThan(0);
+    expect(reach).toBeLessThan(0.1);
+    expect(badge!.x).toBeGreaterThanOrEqual(plan!.x);
+    expect(badge!.y).toBeLessThan(icon!.y);
+    expect(midX(icon)).toBeCloseTo(midX(plan));
   });
 
   it('turns a text into a card with the badge before its words', () => {
@@ -56,6 +59,8 @@ describe('a number on an item', () => {
     expect(contentOf('plan')).toMatchObject({ kind: 'card', variant: 'text', numberId: 'plan-number' });
     const { 'plan-number': badge, 'plan-title': title } = key!.shown;
     expect(title!.x).toBeGreaterThan(badge!.x + badge!.width - 1);
+    // No caption in the picture: the words stand level with their badge.
+    expect(title!.y + title!.height / 2).toBeCloseTo(badge!.y + badge!.height / 2);
   });
 
   it('is not drawn where only the icon shows', () => {

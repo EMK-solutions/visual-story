@@ -1,7 +1,7 @@
 import type { SpecItem, SpecLayout, SpecLook } from '../storyboard-spec';
 import type { IconShape } from '../types';
 import type { ScriptElement } from './cards';
-import { NUMBER_ROOM, chipWidth, flagRoomFor } from './card-marks';
+import { NUMBER_BEFORE_ICON, NUMBER_ROOM, TOP_CHIP, chipWidth, flagRoomFor } from './card-marks';
 import { CAPTION_FONT } from './card-text';
 import { splitLines } from './children';
 import { STATUS_WORDS, statusChip } from './features/status';
@@ -116,6 +116,8 @@ const CARD_WIDTHS = {
   'icon-left': { letters: 25, beside: 168, min: 440, max: 690 },
   'icon-top': { letters: 23, beside: 48, min: 320, max: 530 },
 } as const;
+/** Width of the icon over a label. */
+const ICON_TOP_ICON = 120;
 /** A one-row card without an icon. */
 const NO_ICON_BESIDE = 56;
 
@@ -136,7 +138,7 @@ export const flagWidthOf = ({ status, flagWidth }: MarkedItem): number => (statu
 /**
  * What a card takes for the chip of its status and the badge of its number, besides the room for
  * its label: a one-row card has the chip at its right end and the badge at its left. A card with
- * the icon over its label has the chip under the words and the badge in the corner.
+ * the icon over its label has the chip under the words and the badge at the icon.
  */
 export const partsRoom = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-left' ? (item.status !== undefined ? flagRoomFor(flagWidthOf(item)) : 0) + (item.number !== undefined ? NUMBER_ROOM : 0) : 0);
 
@@ -144,21 +146,24 @@ export const partsRoom = ({ variant }: CardShape, item: MarkedItem): number => (
 const besideOf = (shape: CardShape, item: MarkedItem): number => (shape.variant === 'icon-left' && !item.icon ? NO_ICON_BESIDE : CARD_WIDTHS[shape.variant].beside) + partsRoom(shape, item);
 
 /** An `icon-top` card is at least as wide as its chip with the margin of its label. */
-const chipNeed = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-top' && item.status !== undefined ? flagWidthOf(item) + CARD_WIDTHS['icon-top'].beside : 0);
+const chipNeed = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-top' && item.status !== undefined ? Math.ceil(flagWidthOf(item) * TOP_CHIP) + CARD_WIDTHS['icon-top'].beside : 0);
+
+/** An `icon-top` card with a badge has room for it beside its icon, and as much on the other side. */
+const badgeNeed = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-top' && item.number !== undefined ? ICON_TOP_ICON + NUMBER_BEFORE_ICON * 2 : 0);
 
 /** The natural width a card needs for its title on one line, or shared out over two. */
 export const labelNeed = (shape: CardShape, item: MarkedItem, lines: 1 | 2): number => Math.max(...(lines === 1 ? [item.label] : splitLines(item.label, titleWidth)).map(titleWidth)) + besideOf(shape, item);
 
-const captionNeed = (shape: CardShape, item: MarkedItem): number => (item.caption === undefined ? 0 : captionWidth(item.caption) + besideOf(shape, item));
+const captionNeed = (shape: CardShape, item: MarkedItem): number => (item.caption === undefined ? 0 : Math.max(...(item.captionLines ? splitLines(item.caption, captionWidth) : [item.caption]).map(captionWidth)) + besideOf(shape, item));
 
-/** The same for all its words: a caption has one line. */
-export const cardNeed = (shape: CardShape, item: MarkedItem, lines: 1 | 2): number => Math.max(labelNeed(shape, item, lines), captionNeed(shape, item), chipNeed(shape, item));
+/** The same for all its words: a caption has one line, unless it says two (`captionLines`). */
+export const cardNeed = (shape: CardShape, item: MarkedItem, lines: 1 | 2): number => Math.max(labelNeed(shape, item, lines), captionNeed(shape, item), chipNeed(shape, item), badgeNeed(shape, item));
 
 /** The natural width of a card that has no cell to fill: its whole title on one line, within the limits, and its whole caption. */
 export function cardWidth(shape: CardShape, item: MarkedItem): number {
   const { min, max } = CARD_WIDTHS[shape.variant];
   // The chip of a status is no reason for a label to be set tighter.
-  const need = Math.max(Math.min(max + partsRoom(shape, item), labelNeed(shape, item, 1)), captionNeed(shape, item), chipNeed(shape, item));
+  const need = Math.max(Math.min(max + partsRoom(shape, item), labelNeed(shape, item, 1)), captionNeed(shape, item), chipNeed(shape, item), badgeNeed(shape, item));
   // Nothing is drawn behind such a card, so spare room would push it off centre.
   return isLoose(shape) ? need : Math.max(min, need);
 }
@@ -214,7 +219,7 @@ function textCard({ id, item: written, parentId, fit, changesShape }: DrawnEleme
   const item = written as MarkedItem;
   const titleId = `${id}-title`;
   const tone = item.tone ? { tone: item.tone } : {};
-  const captions = item.caption === undefined ? [] : markIds(id, { caption: item.caption }).map((captionId): ScriptElement => ({ id: captionId, parentId: id, content: { kind: 'text', text: item.caption ?? '', style: 'caption' } }));
+  const captions = item.caption === undefined ? [] : markIds(id, { caption: item.caption }).map((captionId): ScriptElement => ({ id: captionId, parentId: id, content: { kind: 'text', text: item.caption ?? '', style: 'caption', ...(fit.captionLines ? { lines: fit.captionLines } : {}) } }));
   const flag = item.status === undefined ? undefined : statusPart(id, item);
   const badge = numberPart(id, item);
   return [
@@ -262,7 +267,7 @@ function cardContent(shape: CardShape, item: MarkedItem, fit: Fitted) {
     kind: 'card' as const,
     ...(icon || isTop ? { icon: icon ?? FALLBACK_ICON } : {}),
     title: label,
-    ...(caption !== undefined ? { caption } : {}),
+    ...(caption !== undefined ? { caption, ...(fit.captionLines ? { captionLines: fit.captionLines } : {}) } : {}),
     ...(status !== undefined ? { flag: statusChip(status, item.tone), flagWidth: flagWidthOf({ ...item, ...fit }) } : {}),
     ...(number !== undefined ? { number } : {}),
     ...(isTop ? { variant: 'icon-top' as const } : {}),

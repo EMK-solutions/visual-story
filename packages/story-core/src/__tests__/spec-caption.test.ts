@@ -40,7 +40,7 @@ const boxesOf = (shown: Shown) => Object.fromEntries(Object.entries(shown).map((
 describe('a caption in each look', () => {
   const picture = (look: string, more = '') => `layout: row\nlook: ${look}\nitems: Maria (user) — Head of People, Tom (user)\nreveal: together\nsay: Hi${more}`;
 
-  it.each([['icon-label', 140], ['icon-top', 318], ['icon-top-circle', 318], ['icon-top-outline', 318], ['text', 140]])('stands under the label with look %s', (look, height) => {
+  it.each([['icon-label', 140], ['icon-top', 323], ['icon-top-circle', 323], ['icon-top-outline', 323], ['text', 140]])('stands under the label with look %s', (look, height) => {
     const { keys: [key], contentOf } = keysOf(picture(look));
     const { maria, tom, 'maria-title': title, 'maria-caption': caption } = key!.shown;
     expect(contentOf('maria-caption')).toMatchObject({ kind: 'text', text: 'Head of People', style: 'caption' });
@@ -55,7 +55,28 @@ describe('a caption in each look', () => {
 
   it('makes room for a label of two lines', () => {
     const { contentOf } = keysOf('layout: row\nlook: icon-top\nitems: Workplace culture (users) — how we meet, Customer happiness (heart), Time off (sun), Pay (wallet), Growth (sprout)\nreveal: together\nsay: Hi');
-    expect(['workplace-culture', 'pay'].map((id) => contentOf(id))).toEqual([expect.objectContaining({ height: 382 }), expect.objectContaining({ height: 382 })]);
+    expect(['workplace-culture', 'pay'].map((id) => contentOf(id))).toEqual([expect.objectContaining({ height: 387 }), expect.objectContaining({ height: 387 })]);
+  });
+
+  it('takes two lines where one long caption would keep every card small', () => {
+    const team = (last: string) => `layout: row\nlook: icon-top\nitems: Maria (user) — Payroll, Tom (user) — Recruiter, Aisha (user) — Finance, Jon (user) — ${last}\nreveal: together\nsay: Hi`;
+    const [short, long] = [keysOf(team('Legal')), keysOf(team('Learning and Development'))];
+    expect(['maria', 'jon'].map((id) => long.contentOf(`${id}-caption`))).toEqual([expect.not.objectContaining({ lines: 2 }), expect.objectContaining({ lines: 2 })]);
+    const [plain, wrapped] = [short.keys[0]!.shown, long.keys[0]!.shown];
+    expect(wrapped['maria-title']!.height).toBeGreaterThan(plain['maria-title']!.height * 0.8);
+    // The icons, the labels and the first lines of the captions still stand in a row.
+    expect(wrapped['jon-icon']!.y).toBeCloseTo(wrapped['maria-icon']!.y);
+    expect(wrapped['jon-caption']!.y).toBeCloseTo(wrapped['maria-caption']!.y);
+    expect(wrapped['jon']!.height).toBeCloseTo(wrapped['maria']!.height);
+  });
+
+  it('takes two lines under a loose text and in a one-row card too', () => {
+    for (const look of ['text', 'icon-label']) {
+      const { contentOf, keys: [key] } = keysOf(`layout: row\nlook: ${look}\nitems: Basic — everything a small team needs to start, Family — more, Supporter — most, Lifetime — all\nreveal: together\nsay: Hi`);
+      expect(contentOf('basic-caption')).toMatchObject({ lines: 2 });
+      expect(contentOf('family-caption')).not.toMatchObject({ lines: 2 });
+      expect(key!.shown['family-title']!.height).toBeCloseTo(key!.shown['basic-title']!.height);
+    }
   });
 
   it('is left out where only the icon shows, and comes with the label', () => {

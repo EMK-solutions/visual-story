@@ -1,10 +1,18 @@
-import type { ElementState } from '../types';
+import type { Element, ElementState } from '../types';
 import type { PlaceBody } from './place-types';
 
 /** Parts of a picture that come, or change, without a line: headers, the divider, quiet children and dimmed elements. */
 
-/** Opacity of the elements a picture keeps in the background. */
-export const DIM_OPACITY = 0.3;
+/** Opacity of the elements a picture keeps in the background: words stay readable on the dark frame, near 3:1. */
+export const DIM_OPACITY = 0.4;
+/** The same for a card, a number, a list or a box with a fill. Its words fade over the faded fill, so they need more to be read. */
+export const DIM_SURFACE_OPACITY = 0.55;
+
+/** How visible an element is in the background. */
+export function dimOpacity({ content }: Element): number {
+  const hasWordsOnFill = content.kind === 'group' || content.kind === 'stat' || ((content.kind === 'card' || content.kind === 'list') && content.surface !== 'none');
+  return hasWordsOnFill ? DIM_SURFACE_OPACITY : DIM_OPACITY;
+}
 
 /** The headers and the divider. The picture lists them, and no beat is about them. */
 export const silentIds = ({ headers = [], divider }: PlaceBody): string[] => [...headers, ...(divider === undefined ? [] : [divider])];
@@ -22,8 +30,8 @@ export function silentLeads(body: PlaceBody, isNew: (id: string) => boolean, fir
 }
 
 /** The boxes with those of `dimmed` in the background. Their parts and lines follow. */
-export function withDimmed(boxes: Readonly<Record<string, ElementState>>, dimmed: readonly string[]): Record<string, ElementState> {
-  return Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, dimmed.includes(id) ? { ...box, opacity: DIM_OPACITY } : box]));
+export function withDimmed(boxes: Readonly<Record<string, ElementState>>, dimmed: readonly string[], opacityOf: (id: string) => number): Record<string, ElementState> {
+  return Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, dimmed.includes(id) ? { ...box, opacity: opacityOf(id) } : box]));
 }
 
 export function assertDimmed(dimmed: readonly string[], listed: readonly string[]): void {

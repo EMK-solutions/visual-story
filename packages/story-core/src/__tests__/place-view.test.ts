@@ -113,7 +113,7 @@ describe('place: lines it takes away', () => {
     const title = show({ title: { items: ['t'] } }, 1, { others: 'dim' });
     const story = compile(ELEMENTS, [ring, title, show({ title: { items: ['t'] }, body: { layout: 'center', items: ['d'] } })]);
     const settled = story.snapshots.find((still) => still.title.endsWith('settle'))!;
-    expect(settled.states[linkId('a', 'b')]).toMatchObject({ draw: 0, opacity: 0.3 });
+    expect(settled.states[linkId('a', 'b')]).toMatchObject({ draw: 0, opacity: 0.55 });
   });
 });
 

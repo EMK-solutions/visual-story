@@ -116,7 +116,7 @@ describe('place: keep and dim', () => {
     const dimmed = together({ body: { layout: 'center', items: ['a'] } }, { others: 'dim' });
     const start = { show: ['logo', 'd'], arrange: 'column' as const, area: 'left' as const, line: 'Start.' };
     const result = compile([logo, ...ABCD, line], [dimmed], start);
-    expect(result.snapshots.at(-1)!.states).toMatchObject({ logo: { opacity: 0.3 }, d: { opacity: 0.3 }, line: { opacity: 0.3, draw: 1 }, a: { opacity: 1 } });
+    expect(result.snapshots.at(-1)!.states).toMatchObject({ logo: { opacity: 0.4 }, d: { opacity: 0.55 }, line: { opacity: 0.4, draw: 1 }, a: { opacity: 1 } });
 
     const listed = compile([logo, ...ABCD, line], [dimmed, together(row('logo', 'd'))], start);
     expect(listed.snapshots.at(-1)!.states).toMatchObject({ logo: { opacity: 1 }, d: { opacity: 1 }, line: { opacity: 1 } });
@@ -128,7 +128,7 @@ describe('place: keep and dim', () => {
   it('keeps the lines of a ring that stays', () => {
     const elements = [logo, ...cards(['a', 'b', 'c'])];
     const ring: PlacePicture = { title: { items: ['logo'] }, body: { layout: 'ring', main: 'a', items: ['b', 'c'] } };
-    expect(compile(elements, [together(ring), together({ title: { items: ['logo'] } }, { others: 'dim' })]).snapshots.at(-1)!.states[linkId('a', 'b')]).toMatchObject({ draw: 1, opacity: 0.3 });
+    expect(compile(elements, [together(ring), together({ title: { items: ['logo'] } }, { others: 'dim' })]).snapshots.at(-1)!.states[linkId('a', 'b')]).toMatchObject({ draw: 1, opacity: 0.55 });
   });
 
   it('refuses a picture with no room beside what stays', () => {

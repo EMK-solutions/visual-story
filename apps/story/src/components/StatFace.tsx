@@ -2,12 +2,12 @@ import type { SlotContent } from '@visual-flow/story-core';
 
 type StatContent = Extract<SlotContent, { kind: 'stat' }>;
 
-/** Type sizes and box heights at natural size: the same as `measureStat` in story-core. */
-const NUMBER_FONT = 112;
-const CAPTION_FONT = 34;
-const HEIGHT = { plain: 200, captioned: 270 };
-const SIDE = 44;
-const GAP = 8;
+/** Type sizes and box heights of a stat that follows its box, at natural size: the same as `measureStat` in story-core. */
+const NATURAL = { number: 150, caption: 56, side: 56, gap: 8 };
+const HEIGHT = { plain: 268, captioned: 350, wrapped: 414 };
+const CAPTION_LINE = 1.15;
+/** Type sizes of one that does not. */
+const FIXED = { number: 112, caption: 34, side: 44, gap: 8 };
 
 /**
  * A large number and its label. With `content.sizedBy` the type follows `height`, the box
@@ -37,21 +37,25 @@ export function StatFace({
   const shown = formatStat(content, final * counted);
   if (content.sizedBy !== 'box' || height === undefined) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: GAP, width: '100%', padding: `0 ${SIDE}px`, boxSizing: 'border-box' }}>
-        <span style={{ fontSize: NUMBER_FONT, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
-        <span style={{ fontSize: CAPTION_FONT, fontWeight: 600, color: muted }}>{content.label}</span>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: FIXED.gap, width: '100%', padding: `0 ${FIXED.side}px`, boxSizing: 'border-box' }}>
+        <span style={{ fontSize: FIXED.number, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
+        <span style={{ fontSize: FIXED.caption, fontWeight: 600, color: muted }}>{content.label}</span>
       </div>
     );
   }
-  const scale = height / (content.label ? HEIGHT.captioned : HEIGHT.plain);
+  const scale = height / (content.labelLines ? HEIGHT.wrapped : content.label ? HEIGHT.captioned : HEIGHT.plain);
+  const caption = NATURAL.caption * scale;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: GAP * scale, width: '100%', height: '100%', padding: `0 ${SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: NATURAL.gap * scale, width: '100%', height: '100%', padding: `0 ${NATURAL.side * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
       {/* The number in its final width sets the box, so the digits that come do not move it. */}
-      <span style={{ display: 'grid', fontSize: NUMBER_FONT * scale, fontWeight: 750, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+      <span style={{ display: 'grid', fontSize: NATURAL.number * scale, fontWeight: 750, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
         <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{formatStat(content, final)}</span>
         <span style={{ gridArea: '1 / 1', color: accent }}>{shown}</span>
       </span>
-      {content.label ? <span style={{ fontSize: CAPTION_FONT * scale, fontWeight: 600, color: muted, whiteSpace: 'nowrap' }}>{content.label}</span> : null}
+      {/* With room for two lines a caption of one keeps it too, so the numbers of a row stand on one line. */}
+      {content.label || content.labelLines ? (
+        <span style={{ fontSize: caption, lineHeight: CAPTION_LINE, fontWeight: 600, color: muted, ...(content.labelLines ? { minHeight: caption * CAPTION_LINE * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }) }}>{content.label}</span>
+      ) : null}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { BOX_LOOKS, HOLDER_LOOKS, ICON_LOOKS, contentFor, drawnAs, type CastLook
 import { hasMarks, marksOf, pictureMarks, type MarkedMention, type MarkKey, type Marks, type PictureMarks } from './spec-marks';
 import { specialFor } from './spec-special';
 import { isAloneInView, isZoomedInto, keepsPins, openingOf, pinsAfter, stayOf, withPicture, type Camera, type Opening, type Screen, type Shown } from './spec-views';
-import { spotlightOf } from './spotlight';
+import { afterSpotlight, namedByLabel, spotlightOf } from './spotlight';
 
 /**
  * The cast of a storyboard: which element every label of the spec means, what is
@@ -48,8 +48,8 @@ const withAgain = (picture: CastPicture, again: CastPicture | undefined): CastPi
 /** One key snapshot: what its `via` does, who every label is, then what is on screen after it. */
 function readPicture(before: Walk, given: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
   const opening = openingOf(before, given, where, (stay) => before.stays[stay]?.label ?? '');
-  const { snapshot, written } = readAs(before, opening, shownSnapshot(given));
-  const start: Walk = { ...before, screen: opening.screen, views: opening.views, pins: opening.pins, snapshots: [...before.snapshots, snapshot], issues: [...before.issues, ...opening.issues] };
+  const { snapshot, written, next, issues } = readAs(before, opening, shownSnapshot(given));
+  const start: Walk = { ...before, screen: opening.screen, views: opening.views, pins: opening.pins, snapshots: [...before.snapshots, next], issues: [...before.issues, ...opening.issues, ...issues.map((issue) => `${where}: ${issue}`)] };
   if (opening.camera?.isPlain) return plainBack(start, opening, snapshot, where, index);
   let walk: Walk = { ...start, issues: [...start.issues, ...repeatIssues(snapshot, where)] };
   const taken = new Set<number>();
@@ -92,11 +92,14 @@ function readPicture(before: Walk, given: SpecKeySnapshot, where: string, index:
   };
 }
 
-/** The key snapshot to read: the one given, or the picture before it when this one only puts a spotlight on it. */
-function readAs({ snapshots, stays }: Walk, { screen, from }: Opening, given: SpecKeySnapshot): { snapshot: SpecKeySnapshot; written?: SpecKeySnapshot } {
+/** The key snapshot to read: the one given, or the picture before it when this one only puts a spotlight on it. `next`: what a spotlight after it repeats. */
+function readAs({ snapshots, stays }: Walk, { screen, from }: Opening, given: SpecKeySnapshot): { snapshot: SpecKeySnapshot; written?: SpecKeySnapshot; next: SpecKeySnapshot; issues: string[] } {
   const isOnScreen = (label: string): boolean => stayOf(screen, label, (stay) => stays[stay]?.label ?? '') !== undefined;
-  const again = spotlightOf(given, { snapshot: snapshots[from], isOnScreen });
-  return again ? { snapshot: again, written: given } : { snapshot: given };
+  const shown = [...screen].map(([stay, { marks }]) => ({ label: stays[stay]?.label ?? '', ...(marks?.caption !== undefined ? { caption: marks.caption } : {}) }));
+  const { snapshot: written, issues } = namedByLabel(given, shown);
+  const before = snapshots[from];
+  const again = spotlightOf(written, { snapshot: before, isOnScreen });
+  return again && before ? { snapshot: again, written, next: afterSpotlight(again, before), issues } : { snapshot: written, next: written, issues };
 }
 
 /** Those the written key snapshot does not list, neither the element nor what it holds. */

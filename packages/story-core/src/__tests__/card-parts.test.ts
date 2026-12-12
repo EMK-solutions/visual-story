@@ -38,11 +38,11 @@ describe('a caption of a card', () => {
   it('stands under the label of a card with its icon on top', () => {
     const top = { icon: 'lucide:user', title: 'Maria', variant: 'icon-top', caption: 'Head of People' } as const;
     const one = layoutOf(card(top));
-    expect([one.size.height, middle(one.boxes['c-caption'])]).toEqual([318, 240]);
-    expect(layoutOf(card({ ...top, titleLines: 2 })).size.height).toBe(382);
+    expect([one.size.height, middle(one.boxes['c-caption'])]).toEqual([323, 245]);
+    expect(layoutOf(card({ ...top, titleLines: 2 })).size.height).toBe(387);
     // A label that takes two lines in another picture has one here: everything is where it is for one.
-    const short = layoutOf(card({ ...top, titleLines: 2, height: 318 }));
-    expect([short.size.height, middle(short.boxes['c-title']), middle(short.boxes['c-caption'])]).toEqual([318, 208, 240]);
+    const short = layoutOf(card({ ...top, titleLines: 2, height: 323 }));
+    expect([short.size.height, middle(short.boxes['c-title']), middle(short.boxes['c-caption'])]).toEqual([323, 208, 245]);
   });
 
   it('is never smaller than 20 px', () => {

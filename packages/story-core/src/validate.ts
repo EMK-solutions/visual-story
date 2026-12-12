@@ -92,6 +92,8 @@ const slotContent = z.discriminatedUnion('kind', [
     suffix: z.string().optional(),
     decimals: z.number().int().min(0).max(6).optional(),
     sizedBy: z.literal('box').optional(),
+    width: z.number().positive().optional(),
+    labelLines: z.literal(2).optional(),
   }),
   z.object({ kind: z.literal('list'), titleId: id.optional(), marker: z.enum(['bullet', 'number', 'none']).optional(), surface: z.literal('none').optional() }),
   z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),

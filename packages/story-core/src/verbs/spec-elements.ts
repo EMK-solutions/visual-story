@@ -1,14 +1,14 @@
 import type { SpecItem } from '../storyboard-spec';
 import type { ScriptElement } from './cards';
 import type { PlaceForm, PlaceShape } from './place-types';
-import { chipWidth } from './card-marks';
-import { STATUS_WORDS } from './features/status';
 import { cardWidth, contentFor, isLoose, letterLimit, scriptElements, type CastLook, type ElementShape } from './spec-content';
 import type { Stay } from './spec-cast';
 import { hasMarks, markIds } from './spec-marks';
 import { specialOf } from './spec-special';
 import { stateBefore } from './spec-views';
-import { fitBoxPictures, fitCardPictures, fitShapes, fitSpecialPictures, fitTextPictures, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
+import { fitBoxPictures, fitCardPictures, fitSpecialPictures, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
+import { fitShapes, fitTextPictures } from './spec-fit-text';
+import { flagWidths, sharedFits } from './spec-peers';
 
 /**
  * The elements of a storyboard, from the stays on screen of its labels: stays that
@@ -155,6 +155,7 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
   });
   const groups = peerGroups(unshared);
   const flags = flagWidths(unshared, groups);
+  const special = sharedFits(unshared, groups);
   const fitRoles = unshared.map((role, index): FitRole => (flags[index] === undefined ? role : { ...role, item: { ...role.item, flagWidth: flags[index] } }));
   const widths = cardWidths(roles, stays, groups);
   const widened = (fit: Fitted, index: number): Fitted => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit);
@@ -166,18 +167,9 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
   const fits = fitShapes(fitRoles).map((fit, index): Fitted => {
     const own = changes.filter(([role]) => role === index).map(([, each]) => each);
     const shared = flags[index] === undefined ? {} : { flagWidth: flags[index] };
-    return own[0] ? { ...fit, ...own[0], ...shared, ...(own.some(({ lines }) => lines) ? { lines: 2 } : {}) } : { ...widened(fit, index), ...shared };
+    return own[0] ? { ...special[index], ...fit, ...own[0], ...shared, ...(own.some(({ lines }) => lines) ? { lines: 2 } : {}), ...(own.some(({ captionLines }) => captionLines) ? { captionLines: 2 } : {}) } : { ...special[index], ...widened(fit, index), ...shared };
   });
   return { fits, pictures: shapeChanges(boxes, comesFrom, (index) => roles[index]?.shape.kind === 'group') };
-}
-
-/** The width of the status chip of every card that has one: the widest of its peers, so the chips of a list start at one x. */
-function flagWidths(roles: readonly FitRole[], groups: readonly number[][]): Array<number | undefined> {
-  const own = (role: FitRole | undefined): number | undefined => (role?.item.status === undefined || role.parent !== undefined ? undefined : chipWidth(STATUS_WORDS[role.item.status]));
-  return roles.map((role, index) => {
-    const widths = (groups.find((group) => group.includes(index)) ?? [index]).flatMap((peer) => own(roles[peer]) ?? []);
-    return own(role) === undefined ? undefined : Math.max(...widths);
-  });
 }
 
 /** For every picture, the shapes that differ from those the element had in the picture it is compared with, or else from its first one. */

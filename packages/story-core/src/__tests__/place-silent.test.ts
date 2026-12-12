@@ -47,8 +47,8 @@ describe('dimmed elements', () => {
   it('dims and brightens in place, with parts and lines', () => {
     expect(story.snapshots).toHaveLength(3);
     for (const index of [0, 2]) expect(opacity(story, index, 'hub', 'a', 'b', 'b-title', 'hub--b')).toEqual([1, 1, 1, 1, 1]);
-    expect(opacity(story, 1, 'hub', 'a', 'hub--a', 'b', 'b-title', 'b-icon')).toEqual([1, 1, 1, 0.3, 0.3, 0.3]);
-    expect(story.snapshots[1]!.states['hub--b']!.opacity).toBe(0.3);
+    expect(opacity(story, 1, 'hub', 'a', 'hub--a', 'b', 'b-title', 'b-icon')).toEqual([1, 1, 1, 0.55, 0.55, 0.55]);
+    expect(story.snapshots[1]!.states['hub--b']!.opacity).toBe(0.55);
     for (const id of ['hub', 'a', 'b', 'c']) expect(boxOf(story.world(1)[id])).toEqual(boxOf(story.world(0)[id]));
   });
 
@@ -59,7 +59,7 @@ describe('dimmed elements', () => {
   it('leaves what stays at full opacity', () => {
     const title: PlacePicture = { title: { items: ['t'] }, body: { layout: 'row', items: ['a', 'b'] } };
     const stays = compile(cards(['t', 'a', 'b']), [place(title, 1, { reveal: 'together' }), place({ body: title.body!, dimmed: ['a'] }, 1, { stay: ['t'] })]);
-    expect(opacity(stays, -1, 't', 'a', 'b')).toEqual([1, 0.3, 1]);
+    expect(opacity(stays, -1, 't', 'a', 'b')).toEqual([1, 0.55, 1]);
   });
 });
 

@@ -12,10 +12,13 @@ export const STATUS_WORDS: Readonly<Record<SpecStatus, string>> = {
   blocked: 'Blocked',
 };
 
+/** The tones of the chips: what is under way is no warning. A card with a `status` of its own keeps `STATUS_LOOK`. */
+const CHIP_TONES: Readonly<Partial<Record<SpecStatus, ToneRole>>> = { 'in-progress': 'primary' };
+
 /** Icon and tone of the chip. An item that warns has a flag in its own tone: the chip then says so too. */
 export function statusChip(status: SpecStatus, itemTone?: ToneRole): { text: string; icon: string; tone: ToneRole } {
   const warning = itemTone === 'warning' || itemTone === 'negative' ? itemTone : undefined;
-  return { text: STATUS_WORDS[status], icon: warning ? 'lucide:flag' : STATUS_LOOK[status].icon, tone: warning ?? STATUS_LOOK[status].tone };
+  return { text: STATUS_WORDS[status], icon: warning ? 'lucide:flag' : STATUS_LOOK[status].icon, tone: warning ?? CHIP_TONES[status] ?? STATUS_LOOK[status].tone };
 }
 
 /** How far an item is: a chip with a word, and with a flag when its tone warns. */

@@ -4,8 +4,6 @@ import { lineEms } from './letters';
 
 /** Height of a status chip. Its type is half of it (`CHIP_FONT` in `place-size.ts`). */
 export const CHIP_HEIGHT = 52;
-/** What a one-row card, or a card under its icon, grows by for the chip of a status. */
-export const CHIP_ROOM = 64;
 /** The chip's room from the edge of the card, and from the label. */
 export const CHIP_MARGIN = 20;
 /** Type size, icon and gap of a chip; its padding on each side. */
@@ -23,5 +21,12 @@ export const flagRoomFor = (width: number): number => width + CHIP_MARGIN;
 /** The round badge of a number, and what a one-row card takes for it. */
 export const NUMBER_SIZE = 56;
 export const NUMBER_ROOM = 72;
-/** Where the badge stands on a card with the icon over its label. */
+/** Room left of the badge of a one-row card. */
 export const NUMBER_CORNER = 16;
+/** On a card with the icon over its label the badge stands at the top left of the icon: how far it starts before the icon's edge, and from the top of the card. */
+export const NUMBER_BEFORE_ICON = 48;
+export const NUMBER_OVER_ICON = 10;
+/** The chip under the words of such a card is smaller, so it stays lighter than the label: a share of `CHIP_HEIGHT` and of its width. */
+export const TOP_CHIP = 44 / CHIP_HEIGHT;
+/** What such a card grows by for it. */
+export const TOP_CHIP_ROOM = 56;

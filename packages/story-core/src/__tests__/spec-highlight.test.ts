@@ -3,7 +3,7 @@ import { toDraft } from '../spec-draft';
 import { resolveTimeline, stateAt } from '../timeline';
 import type { ElementState, Project } from '../types';
 import { checkSpecDraft } from '../verbs/generate-spec';
-import { DIM_OPACITY } from '../verbs/place-silent';
+import { DIM_OPACITY, DIM_SURFACE_OPACITY } from '../verbs/place-silent';
 import { keptIssues } from '../verbs/revise-spec';
 import { castSpec, type CastPicture } from '../verbs/spec-cast';
 import { pictureChanges } from '../verbs/spec-compare';
@@ -23,7 +23,7 @@ const issuesOf = (...pictures: Picture[]): string[] => resultOf(...pictures).iss
 describe('others: dim on what is on screen', () => {
   it('keeps one of three bright, with every element in its place (kl4-11)', () => {
     const [row, lit] = keys(projectOf(PLANS, ['items: Pro / others: dim', 'Pro is the best deal.']));
-    expect(opacities(lit, 'plans', 'free', 'pro', 'team')).toEqual([1, DIM_OPACITY, 1, DIM_OPACITY]);
+    expect(opacities(lit, 'plans', 'free', 'pro', 'team')).toEqual([1, DIM_SURFACE_OPACITY, 1, DIM_SURFACE_OPACITY]);
     expect(boxes(lit, 'plans', 'free', 'pro', 'team')).toEqual(boxes(row, 'plans', 'free', 'pro', 'team'));
   });
 
@@ -31,7 +31,7 @@ describe('others: dim on what is on screen', () => {
     const project = projectOf(PLANS, ['items: Pro / others: dim', 'x']);
     const frame = stateAt(project, resolveTimeline(project).durationSeconds);
     const opacityOf = (id: string): number | undefined => frame.elements.find(({ elementId }) => elementId === id)?.opacity;
-    expect(['free', 'free-icon', 'free-title', 'pro-title'].map(opacityOf)).toEqual([DIM_OPACITY, DIM_OPACITY, DIM_OPACITY, 1]);
+    expect(['free', 'free-icon', 'free-title', 'pro-title'].map(opacityOf)).toEqual([DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY, 1]);
   });
 
   it('makes each of four larger in turn, then shows all as they were (kl4-10)', () => {
@@ -41,7 +41,7 @@ describe('others: dim on what is on screen', () => {
     const all = rest.pop();
     expect(rest).toHaveLength(4);
     rest.forEach((states, turn) => {
-      expect(opacities(states, ...ids)).toEqual(ids.map((_, index) => (index === turn ? 1 : DIM_OPACITY)));
+      expect(opacities(states, ...ids)).toEqual(ids.map((_, index) => (index === turn ? 1 : DIM_SURFACE_OPACITY)));
       const widths = ids.map((id) => states[id]?.width ?? 0);
       expect(widths[turn]).toBeGreaterThan(Math.max(...widths.filter((_, index) => index !== turn)) * 1.3);
     });
@@ -51,32 +51,56 @@ describe('others: dim on what is on screen', () => {
 
   it('goes from one to the next, and one that was larger is not any more', () => {
     const [row, , second] = keys(projectOf(PLANS, ['items: Pro / bigger: Pro / others: dim', 'x'], ['items: team, Free / others: dim', 'y']));
-    expect(opacities(second, 'free', 'pro', 'team')).toEqual([1, DIM_OPACITY, 1]);
+    expect(opacities(second, 'free', 'pro', 'team')).toEqual([1, DIM_SURFACE_OPACITY, 1]);
     expect(boxes(second, 'free', 'pro', 'team')).toEqual(boxes(row, 'free', 'pro', 'team'));
     expect(issuesOf(PLANS, ['items: Pro / others: dim', 'x'], ['items: Pro / others: dim', 'y'])).toEqual([expect.stringContaining('this is the same picture as 1.2')]);
+  });
+
+  it('keeps the larger item of the picture it repeats, which one of its own replaces for that highlight alone', () => {
+    const led: Picture = [`${PLANS[0]} / bigger: Pro`, 'Free.', 'Pro.', 'Team.'];
+    const [row, plain, own, after] = keys(projectOf(led, ['items: Team / others: dim', 'x'], ['items: Free / bigger: Free / others: dim', 'y'], ['items: Team / others: dim', 'z']));
+    expect(row!['pro']!.height).toBeGreaterThan(row!['free']!.height);
+    expect(boxes(plain, 'free', 'pro', 'team')).toEqual(boxes(row, 'free', 'pro', 'team'));
+    expect(own!['free']!.height).toBeGreaterThan(own!['pro']!.height);
+    expect(boxes(after, 'free', 'pro', 'team')).toEqual(boxes(row, 'free', 'pro', 'team'));
+  });
+
+  it('knows an element by its caption, and asks when two have the same', () => {
+    const numbers: Picture = ['layout: row / look: stat / items: 1.2M — Sales, 48K — Footfall', 'a', 'b'];
+    const project = projectOf(numbers, ['items: Footfall / bigger: footfall / others: dim', 'x']);
+    const [sales, footfall] = project.story.elements;
+    expect(project.story.elements).toHaveLength(2);
+    expect(opacities(keys(project).at(-1), sales!.id, footfall!.id)).toEqual([DIM_SURFACE_OPACITY, 1]);
+    const twins: Picture = ['layout: row / look: stat / items: 12 — Orders, 48 — Orders', 'a', 'b'];
+    expect(issuesOf(twins, ['items: Orders / others: dim', 'x'])).toContain('1.2: "Orders" is the caption of "12" and "48"; list the one that stays bright by its label');
+  });
+
+  it('takes a caption as a new text where the picture is no highlight', () => {
+    const project = projectOf(['layout: row / items: Ana (user) — Lead, Ben (star)', 'a', 'b'], ['layout: center / items: Lead', 'x']);
+    expect(project.story.elements.some(({ id }) => id === 'lead')).toBe(true);
   });
 
   it('dims the lines of a ring with their ends', () => {
     const ring: Picture = ['layout: ring / main: Hub (sun) / items: Ana (user), Ben (star), Cleo (box)', 'h', 'a', 'b', 'c'];
     const [, one, two] = keys(projectOf(ring, ['items: Ana / others: dim', 'x'], ['items: Hub, Ben / others: dim', 'y']));
-    expect(opacities(one, 'hub', 'ana', 'ben', 'hub--ana')).toEqual([DIM_OPACITY, 1, DIM_OPACITY, DIM_OPACITY]);
-    expect(opacities(two, 'hub', 'ana', 'ben', 'hub--ana', 'hub--ben')).toEqual([1, DIM_OPACITY, 1, DIM_OPACITY, 1]);
+    expect(opacities(one, 'hub', 'ana', 'ben', 'hub--ana')).toEqual([DIM_OPACITY, 1, DIM_SURFACE_OPACITY, DIM_OPACITY]);
+    expect(opacities(two, 'hub', 'ana', 'ben', 'hub--ana', 'hub--ben')).toEqual([1, DIM_SURFACE_OPACITY, 1, DIM_SURFACE_OPACITY, 1]);
     expect(two?.['hub--ana']?.draw).toBe(1);
   });
 
   it('dims a box with what it holds, and lights the whole box for a sub-item', () => {
     const first: Picture = ['layout: row / items: Sales [Leads (user), Deals (star)], Ops [Stock (box), Fleet (truck)]', 'a', 'b'];
     const [shown, box, inside] = keys(projectOf(first, ['items: Sales / others: dim', 'x'], ['items: Stock / others: dim', 'y']));
-    expect([opacities(box, 'sales', 'ops'), opacities(inside, 'sales', 'ops')]).toEqual([[1, DIM_OPACITY], [DIM_OPACITY, 1]]);
+    expect([opacities(box, 'sales', 'ops'), opacities(inside, 'sales', 'ops')]).toEqual([[1, DIM_SURFACE_OPACITY], [DIM_SURFACE_OPACITY, 1]]);
     expect(boxes(inside, 'sales', 'ops')).toEqual(boxes(shown, 'sales', 'ops'));
     expect(Object.keys(inside ?? {}).sort()).toEqual(Object.keys(shown ?? {}).sort());
     const project = projectOf(first, ['items: Sales / others: dim', 'x']);
     const frame = stateAt(project, resolveTimeline(project).durationSeconds);
-    expect(frame.elements.filter(({ elementId }) => ['stock', 'fleet-title'].includes(elementId)).map(({ opacity }) => opacity)).toEqual([DIM_OPACITY, DIM_OPACITY]);
+    expect(frame.elements.filter(({ elementId }) => ['stock', 'fleet-title'].includes(elementId)).map(({ opacity }) => opacity)).toEqual([DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY]);
   });
 
   it('lights a title alone, and never dims it', () => {
-    expect(opacities(lastKey(PLANS, ['title: Plans / others: dim', 'x']), 'plans', 'free', 'pro', 'team')).toEqual([1, DIM_OPACITY, DIM_OPACITY, DIM_OPACITY]);
+    expect(opacities(lastKey(PLANS, ['title: Plans / others: dim', 'x']), 'plans', 'free', 'pro', 'team')).toEqual([1, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY]);
   });
 
   it('shows the marks an item gets in it, and keeps the others', () => {
@@ -91,7 +115,7 @@ describe('others: dim on what is on screen', () => {
     const { elements } = stateAt(project, resolveTimeline(project).durationSeconds);
     const opacityOf = (id: string) => ['', '-icon', '-title', '-caption', '-flag', '-number'].map((part) => elements.find(({ elementId }) => elementId === `${id}${part}`)?.opacity);
     expect(opacityOf('ana')).toEqual([1, 1, 1, 1, 1, 1]);
-    expect(opacityOf('ben')).toEqual(Array.from({ length: 6 }, () => DIM_OPACITY));
+    expect(opacityOf('ben')).toEqual(Array.from({ length: 6 }, () => DIM_SURFACE_OPACITY));
   });
 
   it('lets a highlighted item get its caption and its status, which then dim with it', () => {
@@ -100,10 +124,10 @@ describe('others: dim on what is on screen', () => {
     const [, first, second] = keys(project);
     expect(Object.keys(first ?? {})).toContain('ana-caption');
     expect(Object.keys(second ?? {})).toContain('ben-flag');
-    expect(opacities(first, 'ana', 'ben', 'cleo')).toEqual([1, DIM_OPACITY, DIM_OPACITY]);
+    expect(opacities(first, 'ana', 'ben', 'cleo')).toEqual([1, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY]);
     const { elements } = stateAt(project, resolveTimeline(project).durationSeconds);
     const opacityOf = (id: string): number | undefined => elements.find(({ elementId }) => elementId === id)?.opacity;
-    expect(['ana-caption', 'ben-flag', 'cleo'].map(opacityOf)).toEqual([DIM_OPACITY, 1, DIM_OPACITY]);
+    expect(['ana-caption', 'ben-flag', 'cleo'].map(opacityOf)).toEqual([DIM_SURFACE_OPACITY, 1, DIM_SURFACE_OPACITY]);
   });
 
   it('does not count a number again, bright, larger or dim', () => {
@@ -121,7 +145,7 @@ describe('others: dim and the camera', () => {
   it('stays dim through a zoom and back', () => {
     const project = projectOf(PLANS, ['items: Pro / others: dim', 'x'], ['via: zoom into Pro', 'Close.'], ['via: back', 'Again.']);
     const frame = stateAt(project, resolveTimeline(project).durationSeconds);
-    expect(['free', 'pro', 'team'].map((id) => frame.elements.find(({ elementId }) => elementId === id)?.opacity)).toEqual([DIM_OPACITY, 1, DIM_OPACITY]);
+    expect(['free', 'pro', 'team'].map((id) => frame.elements.find(({ elementId }) => elementId === id)?.opacity)).toEqual([DIM_SURFACE_OPACITY, 1, DIM_SURFACE_OPACITY]);
   });
 
   it('shows an element that was dim at full opacity in a zoom into it', () => {
@@ -145,7 +169,7 @@ describe('others: dim and the camera', () => {
 
   it('highlights in the picture the camera comes back to', () => {
     const [row, , back, all] = keys(projectOf(PLANS, ['via: zoom into Pro', 'x'], ['via: back / items: Free / others: dim', 'y'], [PLANS[0], 'z']));
-    expect(opacities(back, 'plans', 'free', 'pro', 'team')).toEqual([1, 1, DIM_OPACITY, DIM_OPACITY]);
+    expect(opacities(back, 'plans', 'free', 'pro', 'team')).toEqual([1, 1, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY]);
     expect(boxes(back, 'free', 'pro', 'team')).toEqual(boxes(row, 'free', 'pro', 'team'));
     expect(opacities(all, 'free', 'pro', 'team')).toEqual([1, 1, 1]);
   });
@@ -164,7 +188,7 @@ describe('others: dim with something new', () => {
     const project = projectOf(habits, ['layout: center / size: hero / items: No shortcut is worth an injury. / others: dim', 'x']);
     const [row, end] = keys(project);
     const sentence = project.story.elements.find(({ content }) => content.kind === 'text' && content.text.startsWith('No shortcut') === true)?.id ?? '';
-    expect(opacities(end, 'check', 'report', 'rest', sentence)).toEqual([DIM_OPACITY, DIM_OPACITY, DIM_OPACITY, 1]);
+    expect(opacities(end, 'check', 'report', 'rest', sentence)).toEqual([DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY, 1]);
     expect(boxes(end, 'check', 'report', 'rest')).toEqual(boxes(row, 'check', 'report', 'rest'));
     const check = end?.check as ElementState;
     expect(end?.[sentence]?.y).toBeGreaterThanOrEqual(check.y + check.height);
@@ -183,18 +207,18 @@ describe('others: dim and a pinned logo', () => {
 
   it('keeps it bright in its place, from one highlight to the next', () => {
     const [, row, first, second, all] = keys(projectOf(LOGO, ROW, PRO, ['items: Free / others: dim', 'y'], ['layout: row / items: Free, Pro / others: keep', 'z']));
-    expect([first, second, all].map((states) => opacities(states, 'acme', 'free', 'pro'))).toEqual([[1, DIM_OPACITY, 1], [1, 1, DIM_OPACITY], [1, 1, 1]]);
+    expect([first, second, all].map((states) => opacities(states, 'acme', 'free', 'pro'))).toEqual([[1, DIM_SURFACE_OPACITY, 1], [1, 1, DIM_SURFACE_OPACITY], [1, 1, 1]]);
     for (const states of [first, second, all]) expect(boxes(states, 'acme', 'free', 'pro')).toEqual(boxes(row, 'acme', 'free', 'pro'));
   });
 
   it('keeps it bright after via: back, and beside something new', () => {
-    expect(opacities(lastKey(LOGO, ROW, ['via: zoom into Pro', 'z'], ['via: back / items: Free / others: dim', 'x']), 'acme', 'free', 'pro')).toEqual([1, 1, DIM_OPACITY]);
-    expect(opacities(lastKey(LOGO, ROW, ['layout: center / size: small / items: The end. / others: dim', 'x']), 'acme', 'free', 'pro', 'the-end')).toEqual([1, DIM_OPACITY, DIM_OPACITY, 1]);
+    expect(opacities(lastKey(LOGO, ROW, ['via: zoom into Pro', 'z'], ['via: back / items: Free / others: dim', 'x']), 'acme', 'free', 'pro')).toEqual([1, 1, DIM_SURFACE_OPACITY]);
+    expect(opacities(lastKey(LOGO, ROW, ['layout: center / size: small / items: The end. / others: dim', 'x']), 'acme', 'free', 'pro', 'the-end')).toEqual([1, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY, 1]);
     expect(issuesOf(LOGO, ROW, ['via: zoom into Pro / items: Pro / others: dim', 'x'])).toContain('1.3 (center): others: dim does not work with a camera move; list what should come along');
   });
 
   it('can be highlighted itself, and is not among what is dim', () => {
-    expect(opacities(lastKey(LOGO, ROW, ['items: Acme / others: dim', 'x']), 'acme', 'free', 'pro')).toEqual([1, DIM_OPACITY, DIM_OPACITY]);
+    expect(opacities(lastKey(LOGO, ROW, ['items: Acme / others: dim', 'x']), 'acme', 'free', 'pro')).toEqual([1, DIM_SURFACE_OPACITY, DIM_SURFACE_OPACITY]);
     const pictures = castSpec(specOf(LOGO, ROW, ['items: Free, Pro / others: dim', 'x'])).pictures.flat() as [CastPicture, CastPicture, CastPicture];
     expect(pictureChanges(pictures[1], pictures[2])).not.toContain('what is dim');
     const [, , lit] = castSpec(specOf(LOGO, ROW, PRO)).pictures.flat() as [CastPicture, CastPicture, CastPicture];

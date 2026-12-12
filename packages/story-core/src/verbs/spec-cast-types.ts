@@ -186,7 +186,7 @@ export interface Walk {
   pins: ReadonlySet<number>;
   /** Number of the picture on screen: after a `back` that lists nothing, the earlier one. */
   shown: number;
-  /** The key snapshots so far as they were read, by number. */
+  /** The key snapshots so far as a spotlight on them repeats them, by number. */
   snapshots: readonly SpecKeySnapshot[];
   issues: readonly string[];
 }

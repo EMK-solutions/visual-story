@@ -36,7 +36,7 @@ vi.mock('../verbs/features', () => ({ FEATURES: hooks.features }));
 vi.mock('../verbs/spec-stat', () => ({ STAT: hooks.stat }));
 vi.mock('../verbs/spec-stop', () => ({ STOP: hooks.stop }));
 vi.mock('../verbs/spec-list', () => ({ LIST: hooks.list }));
-vi.mock('../verbs/spotlight', () => ({ spotlightOf: (snapshot: SpecKeySnapshot, before: SpotlightBefore) => hooks.spotlight?.(snapshot, before) }));
+vi.mock('../verbs/spotlight', async (original) => ({ ...(await original<typeof import('../verbs/spotlight')>()), spotlightOf: (snapshot: SpecKeySnapshot, before: SpotlightBefore) => hooks.spotlight?.(snapshot, before) }));
 vi.mock('../verbs/spec-divider', async (original) => ({ ...(await original<typeof import('../verbs/spec-divider')>()), dividerElements: ({ pictures }: Cast) => (pictures.flat().some(({ snapshot }) => snapshot.layout === 'compare') ? [{ id: 'compare-divider', content: { kind: 'shape', shape: 'line' } }] : []) }));
 vi.mock('../layouts/catalogue', async (original) => {
   const real = await original<typeof import('../layouts/catalogue')>();

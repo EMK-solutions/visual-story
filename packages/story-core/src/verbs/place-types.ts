@@ -112,7 +112,7 @@ export interface PlacePicture {
   asList?: string[];
   /** Listed cards in the form `title` that are as large as a text of their own, so they match the texts beside them. */
   asText?: string[];
-  /** Listed elements that are drawn at `DIM_OPACITY`, with their parts. A listed element that is not among them is at full opacity again. */
+  /** Listed elements that are drawn faint (`dimOpacity`), with their parts. A listed element that is not among them is at full opacity again. */
   dimmed?: string[];
   /** Ids of `body.inside` that take no line: they come in with the settle still, or with the first beat when there is none. */
   quiet?: string[];

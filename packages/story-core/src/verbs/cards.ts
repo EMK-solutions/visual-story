@@ -51,6 +51,8 @@ export interface InlineCardContent {
   titleLines?: 2;
   /** A second line under the title: the part `<id>-caption`. Not together with a `body`. */
   caption?: string;
+  /** The caption may wrap onto two lines. Omitted: one line. */
+  captionLines?: 2;
   /** The number on its badge: the part `<id>-number`, a round chip of 56 px that follows its box in size. */
   number?: number;
   /** Width of the flag, in design pixels; its chip then follows its box in size (`sizedBy`), and stands under the label of an `icon-top` card. Omitted: 140. */
@@ -58,7 +60,7 @@ export interface InlineCardContent {
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
-export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines' | 'caption' | 'number' | 'flagWidth'>;
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines' | 'caption' | 'captionLines' | 'number' | 'flagWidth'>;
 
 export interface InlineListContent {
   kind: 'list';
@@ -106,6 +108,7 @@ export const inlineCardContent = z.object({
   height: z.number().positive().optional(),
   titleLines: z.literal(2).optional(),
   caption: z.string().min(1).optional(),
+  captionLines: z.literal(2).optional(),
   number: z.number().int().positive().optional(),
   flagWidth: z.number().positive().optional(),
 });
@@ -208,7 +211,7 @@ export function cardElements(card: InlineCardElement): Element[] {
     parts.push({ id: bodyId, parentId: card.id, content: { kind: 'text', text: content.body, tone: 'dark', style: 'body' } });
   }
   if (captionId && content.caption !== undefined) {
-    parts.push({ id: captionId, parentId: card.id, content: { kind: 'text', text: content.caption, tone: 'dark', style: 'caption' } });
+    parts.push({ id: captionId, parentId: card.id, content: { kind: 'text', text: content.caption, tone: 'dark', style: 'caption', ...(content.captionLines ? { lines: content.captionLines } : {}) } });
   }
   if (numberId && content.number !== undefined) {
     parts.push({ id: numberId, parentId: card.id, content: { kind: 'chip', text: String(content.number), sizedBy: 'box' }, tone: 'primary' });

@@ -72,4 +72,14 @@ describe('SlotFace', () => {
   it('draws a chip with its icon and word', () => {
     expect(face({ content: { kind: 'chip', text: 'Blocked', icon: 'lucide:flag' } })).toMatch(/<svg[^]*Blocked/);
   });
+
+  it('draws the icon of a chip that follows its box as large as its word', () => {
+    expect(face({ content: { kind: 'chip', text: 'Blocked', icon: 'lucide:flag', sizedBy: 'box' }, height: 52 })).toMatch(/width:28px[^]*<svg[^>]*width="100%"/);
+  });
+
+  it('gives a number that stands beside one with a long caption the same room for its own', () => {
+    const html = face({ content: { kind: 'stat', value: 48, label: 'Visits', sizedBy: 'box', labelLines: 2 }, height: 414 });
+    expect(html).toContain('font-size:150px');
+    expect(html).toContain('min-height:');
+  });
 });

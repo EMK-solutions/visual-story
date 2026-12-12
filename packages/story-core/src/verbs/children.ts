@@ -4,13 +4,14 @@ import { childrenOf, parentOrder, toRelative } from '../nesting';
 import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, TextStyle } from '../types';
 import type { Size } from './arrange';
 import { bareListLayout } from './bare-list';
-import { CHIP_HEIGHT, CHIP_MARGIN, CHIP_ROOM, NUMBER_CORNER, NUMBER_ROOM, NUMBER_SIZE, flagRoomFor } from './card-marks';
+import { CHIP_HEIGHT, CHIP_MARGIN, NUMBER_BEFORE_ICON, NUMBER_CORNER, NUMBER_OVER_ICON, NUMBER_ROOM, NUMBER_SIZE, TOP_CHIP, TOP_CHIP_ROOM, flagRoomFor } from './card-marks';
 import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, captionUnderIcon, rowHeight, rowText } from './card-text';
-import { lineEms } from './letters';
+import { lineEms, splitLines } from './letters';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
+export { splitLines } from './letters';
 
 /** Room around a group's children and between them, in design pixels at natural size. */
 const GROUP_PADDING = 28;
@@ -103,16 +104,6 @@ export function textSize(text: string, height: number, lines: 1 | 2 = 1): Size {
   const widthOf = (line: string): number => lineWidth(line, height);
   if (lines === 1) return { width: widthOf(text), height };
   return { width: Math.max(...splitLines(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
-}
-
-/** The text on two lines, split where the longer one is shortest, or on one when it is a single word. */
-export function splitLines(text: string, widthOf: (line: string) => number): string[] {
-  const words = text.split(' ');
-  const widest = (lines: readonly string[]): number => Math.max(...lines.map(widthOf));
-  return words.slice(1).reduce<string[]>((best, _word, index) => {
-    const lines = [words.slice(0, index + 1).join(' '), words.slice(index + 1).join(' ')];
-    return best.length === 1 || widest(lines) < widest(best) ? lines : best;
-  }, [text]);
 }
 
 /** Font size of a text in a box `height` high. */
@@ -263,9 +254,10 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
     if (id) boxes[id] = box;
   };
   const titleHeight = LABEL_HEIGHT * boxLines(children.find((child) => child.id === titleId)?.content);
+  const captionHeight = captionId ? CAPTION_HEIGHT * boxLines(children.find((child) => child.id === captionId)?.content) : 0;
   /** Title and caption of a one-row card, between two edges. */
   const putText = (height: number, x: number, across: number): void => {
-    const text = rowText(height, titleHeight, captionId !== undefined);
+    const text = rowText(height, titleHeight, captionHeight);
     put(titleId, { x, width: across, ...text.title });
     put(captionId, { x, width: across, ...text.caption });
   };
@@ -273,7 +265,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
     case 'icon-left': {
       const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom + numberRoom, width ?? 0);
       const titleX = (iconId ? 144 : 32) + numberRoom;
-      const height = content?.height ?? rowHeight(true, titleHeight, captionId !== undefined);
+      const height = content?.height ?? rowHeight(true, titleHeight, captionHeight);
       putNumber({ x: NUMBER_CORNER, y: (height - NUMBER_SIZE) / 2, width: NUMBER_SIZE, height: NUMBER_SIZE });
       put(iconId, { x: 20 + numberRoom, y: (height - 100) / 2, width: 100, height: 100 });
       putText(height, titleX, whole - titleX - 24 - flagRoom);
@@ -283,19 +275,20 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
     case 'icon-top': {
       const whole = content?.width ?? ICON_TOP_WIDTH;
       put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
-      putNumber({ x: NUMBER_CORNER, y: NUMBER_CORNER, width: NUMBER_SIZE, height: NUMBER_SIZE });
+      putNumber({ x: (whole - 120) / 2 - NUMBER_BEFORE_ICON, y: NUMBER_OVER_ICON, width: NUMBER_SIZE, height: NUMBER_SIZE });
       const added = titleHeight - LABEL_HEIGHT;
-      const below = captionUnderIcon(captionId !== undefined, added);
+      const below = captionUnderIcon(captionHeight, added);
       // A label that may take two lines but has one here: the card is as high as for one.
-      const wanted = content?.height === undefined ? undefined : content.height - (isChip ? CHIP_ROOM : 0);
+      const wanted = content?.height === undefined ? undefined : content.height - (isChip ? TOP_CHIP_ROOM : 0);
       const spare = bodyId || wanted === undefined ? 0 : Math.min(added, Math.max(0, below.height + below.added - wanted));
       put(titleId, { x: 24, y: 176 - spare / 2, width: whole - 48, height: titleHeight });
-      put(captionId, { x: 24, y: below.y + added - spare, width: whole - 48, height: CAPTION_HEIGHT });
+      put(captionId, { x: 24, y: below.y + added - spare, width: whole - 48, height: captionHeight });
       put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
-      const own = (bodyId ? 392 + added : below.height + (spare > 0 ? added - spare : below.added)) + (isChip ? CHIP_ROOM : 0);
+      const own = (bodyId ? 392 + added : below.height + (spare > 0 ? added - spare : below.added)) + (isChip ? TOP_CHIP_ROOM : 0);
       const height = Math.max(own, content?.height ?? 0);
       // A chip stands in the middle under the words; a tag in the old way overhangs the top right corner.
-      put(flagId, isChip ? { x: (whole - flag.width) / 2, y: height - ICON_TOP_MARGIN - flag.height, ...flag } : { x: whole + 16 - flag.width, y: 20, ...FLAG_SIZE });
+      const chip = { width: flag.width * TOP_CHIP, height: flag.height * TOP_CHIP };
+      put(flagId, isChip ? { x: (whole - chip.width) / 2, y: height - ICON_TOP_MARGIN - chip.height, ...chip } : { x: whole + 16 - flag.width, y: 20, ...FLAG_SIZE });
       return { size: { width: whole, height }, boxes };
     }
     case 'icon-title-body':
@@ -306,7 +299,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       return { size: { width: 960, height: 460 }, boxes };
     case 'title-only': {
       const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom + numberRoom, width ?? 0);
-      const height = content?.height ?? rowHeight(false, titleHeight, captionId !== undefined);
+      const height = content?.height ?? rowHeight(false, titleHeight, captionHeight);
       putNumber({ x: NUMBER_CORNER, y: (height - NUMBER_SIZE) / 2, width: NUMBER_SIZE, height: NUMBER_SIZE });
       putText(height, 32 + numberRoom, whole - 56 - flagRoom - numberRoom);
       put(flagId, { x: whole - CHIP_MARGIN - flag.width, y: height / 2 - flag.height / 2, ...flag });
@@ -337,20 +330,21 @@ function textCardLayout(card: Element, children: readonly Element[]): CompositeL
     return { size, boxes: { [title.id]: { x: 0, y: 0, ...size } } };
   }
   const label = textSize(text, LABEL_HEIGHT, lines);
-  const below = caption?.content.kind === 'text' ? textSize(caption.content.text, CAPTION_HEIGHT).width : 0;
+  const below = caption?.content.kind === 'text' ? textSize(caption.content.text, CAPTION_HEIGHT, caption.content.lines) : { width: 0, height: 0 };
   // Its `width` is the whole of it, with the room of a chip at the right end.
   const flagWidth = flag ? (content?.flagWidth ?? FLAG_SIZE.width) : 0;
   const room = flag ? flagRoomFor(flagWidth) : 0;
   const lead = badge ? NUMBER_ROOM : 0;
-  const width = Math.max((content?.width ?? 0) - room - lead, label.width, below);
-  const height = content?.height ?? (lines === 2 ? CAPTIONED_TEXT.two : CAPTIONED_TEXT.one);
-  const at = rowText(height, label.height, true);
+  const width = Math.max((content?.width ?? 0) - room - lead, label.width, below.width);
+  const height = content?.height ?? (lines === 2 ? CAPTIONED_TEXT.two : CAPTIONED_TEXT.one) + Math.max(0, below.height - CAPTION_HEIGHT);
+  // Beside texts with a caption the label stands as high as theirs; where none has one it stands in the middle.
+  const at = rowText(height, label.height, below.height || (height >= CAPTIONED_TEXT.one ? CAPTION_HEIGHT : 0));
   const isCentred = content?.align === 'center';
   // The words of an unstyled label stand in the middle of its box, so on the left they start after its padding.
   const indent = style === 'title' ? 0 : (STATEMENT_PADDING / 2) * LABEL_HEIGHT;
   const whole = (isCentred ? width : width + indent) + room + lead;
   const boxes: Record<string, Box> = { [title.id]: { x: lead + (isCentred ? (width - label.width) / 2 : 0), width: label.width, ...at.title } };
-  if (caption) boxes[caption.id] = { x: lead + (isCentred ? (width - below) / 2 : indent), width: below, ...at.caption };
+  if (caption) boxes[caption.id] = { x: lead + (isCentred ? (width - below.width) / 2 : indent), width: below.width, ...at.caption };
   if (badge) boxes[badge.id] = { x: 0, y: (height - NUMBER_SIZE) / 2, width: NUMBER_SIZE, height: NUMBER_SIZE };
   if (flag) boxes[flag.id] = { x: whole - flagWidth, y: (height - CHIP_HEIGHT) / 2, width: flagWidth, height: CHIP_HEIGHT };
   return { size: { width: whole, height }, boxes };

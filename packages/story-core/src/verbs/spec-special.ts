@@ -4,6 +4,7 @@ import type { PlaceForm } from './place-types';
 import type { CastLook, DrawnElement, LookUse } from './spec-content';
 import type { FitRole, Fitted } from './spec-fit';
 import { LIST } from './spec-list';
+import type { MarkedItem } from './spec-marks';
 import { STAT } from './spec-stat';
 import { STOP } from './spec-stop';
 
@@ -36,6 +37,11 @@ export interface SpecialContent {
    * Without any spot (alone in the view of a zoom) it is asked once, with none.
    */
   fit(role: FitRole, cell: Size | undefined): Fitted;
+  /**
+   * The shape it shares over the whole story with those it ever stands beside in cells of one
+   * size. `items`: theirs and its own. `room`: the narrowest of those cells. What `fit` says goes before it.
+   */
+  shared?(items: readonly MarkedItem[], room: number | undefined): Fitted;
   /** The script elements that draw it: itself first, then its parts. */
   elements(drawn: DrawnElement): ScriptElement[];
   /** What the audience sees, as one text: two pictures of it are the same only when this is. */

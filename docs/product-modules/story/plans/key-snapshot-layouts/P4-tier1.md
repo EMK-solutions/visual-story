@@ -329,6 +329,17 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-hints.test.ts`: both hints and their reverse; two items give none; two equal lines in two key snapshots give none; a model that repeats its draft gets it accepted on attempt 2; a revision gets no hint.
 - Parallel: as KL4.10
 
+### [x] KL4.12b After a look at the pictures — Opus
+
+What it changes of the steps above:
+
+- **Numbers** (KL4.8): natural type 150 px with a caption of 56, box 268, 350 with a caption, 414 with room for one of two lines; twice that is the 300 px of a hero. Numbers side by side share the width of the widest (`SpecialContent.shared`); when a caption on one line would keep them all small, all get room for two.
+- **Captions**: two lines (`captionLines`) when one line would keep the cards of a picture smaller than they aim for and two make all at least 10% larger. Holds for `icon-top`, one-row cards and loose texts.
+- **Chips**: In progress is `primary`, Blocked `negative`; a warning or negative tone of the item still wins. The card `status` of other scripts keeps `STATUS_LOOK`. Under an `icon-top` label the chip is 44 high.
+- **Numbers on items**: the badge of an `icon-top` card stands at the top left of its icon. A loose text without a caption in its picture stands level with its badge.
+- **Dim**: opacity 0.4; with a fill 0.55 (`dimOpacity`).
+- **Highlight**: `bigger` of the picture it repeats stays, one written in an earlier highlight does not, and its own wins. A caption names its element when nothing on screen has that label; two with one caption are refused.
+
 ### [ ] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: `docs/product-modules/story/storyboard-spec-guide.md`, `layouts/catalogue.ts`, `catalogue-text.ts`, `layouts/released.ts` (the KL4 words), `index.ts`, `revise-spec.ts`, `guide.test.ts`, `vocabulary.md`, `packages/story-core/AGENTS.md`, `AGENTS.md` (feature map), `story/README.md`, `apps/story/scripts/` (one demo spec with every KL4 feature).

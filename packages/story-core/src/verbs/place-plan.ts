@@ -18,7 +18,7 @@ import type { PlacedBody } from './geometry/types';
 import { assertBody, bodyIds, placeBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
 import { LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
-import { assertDimmed, assertQuiet, DIM_OPACITY, silentIds, silentLeads, withDimmed } from './place-silent';
+import { assertDimmed, assertQuiet, dimOpacity, silentIds, silentLeads, withDimmed } from './place-silent';
 import { descendants } from './regroup';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
 import { beatsPerUnit, type Arrival } from './reveal-beats';
@@ -120,7 +120,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const pinned = stayingIds(draft, others, step.stay ?? []);
   const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
   const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
-  const boxes = withDimmed(placed.boxes, (step.picture.dimmed ?? []).map((id) => forms[id]?.shown ?? id));
+  const boxes = withDimmed(placed.boxes, (step.picture.dimmed ?? []).map((id) => forms[id]?.shown ?? id), (id) => dimOpacity(requireElement(draft, id)));
   // A card grows with the part it gets, and its others make room.
   const isCardFilled = Object.keys(inside).some((id) => requireElement(draft, id).content.kind === 'card');
   const shifted = step.picture.room === 'picture' || step.picture.shapes || isCardFilled ? shiftedParts(draft, target, forms) : [];
@@ -299,8 +299,7 @@ function stayingIds(draft: StoryDraft, others: readonly string[], stay: readonly
 }
 
 function stayingStates(draft: StoryDraft, ids: readonly string[], rule: Exclude<OthersRule, 'leave'>): Record<string, ElementState> {
-  const opacity = rule === 'dim' ? DIM_OPACITY : 1;
-  return Object.fromEntries(ids.map((id) => [id, { ...(draft.current?.states[id] as ElementState), opacity }]));
+  return Object.fromEntries(ids.map((id) => [id, { ...(draft.current?.states[id] as ElementState), opacity: rule === 'dim' ? dimOpacity(requireElement(draft, id)) : 1 }]));
 }
 
 /** Boxes of the title and the body, by the id that shows, each in its area or in the room left beside the elements that stay. `before`: the draft with the shapes elements have now. */

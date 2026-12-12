@@ -68,9 +68,10 @@ describe('what a label says', () => {
 describe('the size of a stat', () => {
   const stat = (label: string, caption = '') => ({ kind: 'stat' as const, label: caption, ...parseStat(label)! });
 
-  it('is 200 high, and 270 with a caption', () => {
-    expect(measureStat(stat('37')).size.height).toBe(200);
-    expect(measureStat(stat('37', 'Basket')).size.height).toBe(270);
+  it('is 268 high, 350 with a caption, and 414 with room for one of two lines', () => {
+    expect(measureStat(stat('37')).size.height).toBe(268);
+    expect(measureStat(stat('37', 'Basket')).size.height).toBe(350);
+    expect(measureStat({ ...stat('37', 'Basket'), labelLines: 2 }).size.height).toBe(414);
   });
 
   it('takes its width from the wider of number and caption', () => {
@@ -91,15 +92,20 @@ describe('look: stat in a story', () => {
     expect(state.x + state.width / 2).toBeCloseTo(960, 0);
   });
 
-  it('draws a row of numbers with captions of very different length in one type size, captions on one line', () => {
+  it('draws a row of numbers with captions of very different length in one type size, on cards of one width', () => {
     const project = projectOf(['layout: row / title: Store results / look: stat / reveal: one-by-one / items: 1.2M — Sales, 48K — Footfall per week in all stores, 37 — Basket, 2.1% — Returns', 'First.', 'Second.', 'Third.', 'Fourth.']);
     const last = project.story.snapshots.at(-1)!;
-    const boxes = Object.values(statStates(project, last));
+    const boxes = Object.values(statStates(project, last)).sort((a, b) => a.x - b.x);
     expect(boxes).toHaveLength(4);
-    // Same height at the same scale: the number is the same type size, and the captions stand on one line.
+    // Same size at the same scale: the number is the same type size, and the gaps are even.
     expect(new Set(boxes.map(({ height }) => Math.round(height))).size).toBe(1);
     expect(new Set(boxes.map(({ y }) => Math.round(y))).size).toBe(1);
-    expect(new Set(boxes.map(({ width }) => Math.round(width))).size).toBeGreaterThan(2);
+    expect(new Set(boxes.map(({ width }) => Math.round(width))).size).toBe(1);
+    const gaps = boxes.slice(1).map(({ x }, index) => x - boxes[index]!.x - boxes[index]!.width);
+    for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0]!, 0);
+    expect((boxes[0]!.x + boxes[3]!.x + boxes[3]!.width) / 2).toBeCloseTo(960, 0);
+    // The long caption takes two lines instead of making every number small, and all keep the room for it.
+    expect(statsOf(project).map(({ content }) => content.kind === 'stat' && content.labelLines)).toEqual([2, 2, 2, 2]);
     expect(boxes.every(({ width, height }) => width > 0 && height > 0)).toBe(true);
     // One at a time, each counting in its own beat.
     const counting = project.story.snapshots.map((snapshot) => Object.values(statStates(project, snapshot)).filter((state) => state.counting).length);

@@ -31,7 +31,7 @@ export function ChipFace({
     <span style={{ display: 'flex', alignItems: 'center', gap, fontSize: font, fontWeight: 700, ...(isFollowing ? { lineHeight: 1 } : {}), color: ink, whiteSpace: 'nowrap' }}>
       {content.icon ? (
         <span style={{ width: icon, height: icon, display: 'grid', placeItems: 'center' }}>
-          <IconGlyph icon={content.icon} fit color={ink} />
+          <IconGlyph icon={content.icon} fit={isFollowing ? 'whole' : true} color={ink} />
         </span>
       ) : null}
       {content.text}
