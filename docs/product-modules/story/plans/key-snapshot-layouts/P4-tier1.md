@@ -286,7 +286,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-numbers.test.ts`: a column of 5 with one line each; with captions; a box is an issue; numbers that come later are quiet and take no line; the place that changes. The case `sequence` with numbers is KL4.13.
 - Parallel: as KL4.5
 
-### [ ] KL4.8 Sequence — track B, Sonnet
+### [x] KL4.8 Sequence — track B, Sonnet
 
 - `geometry/sequence.ts`: `across`: one row, tracks from `widths` or equal, gap 110 across. `down`: one stack of equal width, gap 72. Scales, `size` and `bigger` through `placeTracks`. Links: each item to the next, arrow `end`, straight; none with `connect: false`. At least 2 items; more than 6 across is the readable limit of `assertReadable`, with the advice `direction: down or a grid`.
 - `widths` with `down`: exactly two values. The list takes the first share, left-aligned in it; the second stays empty.

@@ -158,7 +158,8 @@ function unreadFields({ snapshot }: CastPicture): string[] {
   return unread.map((key) => {
     // Another layout would draw another picture, and the brief did not ask for it.
     if (key === 'lines') return `lines between the items of ${kindOf(entry)} can't be drawn yet; leave "lines" out and keep the layout`;
-    const readers = SPEC_LAYOUTS.filter((each) => !each.arrivesIn && each.reads.includes(key)).map((each) => each.name);
+    // Only a layout the model may see is worth naming.
+    const readers = SPEC_LAYOUTS.filter((each) => !each.arrivesIn && RELEASED_LAYOUTS.includes(each.name) && each.reads.includes(key)).map((each) => each.name);
     return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
 }
