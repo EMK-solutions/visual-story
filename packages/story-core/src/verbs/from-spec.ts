@@ -73,14 +73,14 @@ function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
 function placeStep(picture: CastPicture): PlaceStep & { why: string } {
   const { snapshot, title, items } = picture;
   const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
-  const leaving = Object.fromEntries(items.flatMap((item) => (item.goneChildren.length > 0 ? [[item.id, item.goneChildren] as const] : [])));
   const as = formsOf(picture, (mention) => mention.form);
   const body = items.length > 0 ? bodyOf(picture) : undefined;
   return {
     picture: {
       ...(title.length > 0 ? { title: { items: title.map(({ id }) => id), ...(snapshot.titleLayout ? { layout: snapshot.titleLayout } : {}) } } : {}),
-      ...(body ? { body: { ...body, ...(Object.keys(inside).length > 0 ? { inside } : {}), ...(Object.keys(leaving).length > 0 ? { leaving } : {}) } } : {}),
+      ...(body ? { body: { ...body, ...(Object.keys(inside).length > 0 ? { inside } : {}) } } : {}),
       ...(Object.keys(as).length > 0 ? { as } : {}),
+      ...(Object.keys(picture.leaving).length > 0 ? { leaving: picture.leaving } : {}),
     },
     others: snapshot.others ?? 'leave',
     reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
@@ -168,8 +168,8 @@ function tryCompile(script: StoryScript): { project: Project } | { issues: strin
 
 /** What is wrong with a picture by itself: the script stops at its first problem, so the pictures after it are tried alone. */
 function aloneIssues(picture: CastPicture, script: StoryScript): string[] {
-  const { picture: shown, ...step } = placeStep(picture);
-  const { inside: _inside, leaving: _leaving, ...body } = shown.body ?? {};
+  const { picture: { leaving: _leaving, ...shown }, ...step } = placeStep(picture);
+  const { inside: _inside, ...body } = shown.body ?? {};
   const alone: VerbStep = {
     ...step,
     verb: 'place',

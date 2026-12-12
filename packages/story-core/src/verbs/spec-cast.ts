@@ -4,7 +4,7 @@ import type { ScriptElement } from './cards';
 import type { PlaceForm } from './place-types';
 import { castElements, type CastElement } from './spec-elements';
 import type { Arrival } from './reveal-beats';
-import { BOX_LOOKS, ICON_LOOKS, contentFor, type CastLook, type LookUse } from './spec-content';
+import { BOX_LOOKS, ICON_LOOKS, contentFor, drawnAs, type CastLook, type LookUse } from './spec-content';
 import type { Spot } from './spec-fit';
 
 /**
@@ -24,6 +24,8 @@ export interface CastMention {
   isNew: boolean;
   /** The look it has in this picture. */
   look: CastLook;
+  /** What is drawn for it, which other key snapshots have a say in. */
+  drawn: string;
   /** The form it shows in. */
   shows: PlaceForm;
   /** The same form, when it must be asked for. Omitted: it shows so already, or it enters whole. */
@@ -33,8 +35,6 @@ export interface CastMention {
 export interface CastBodyItem extends CastMention {
   /** The sub-items that appear in this picture. */
   newChildren: string[];
-  /** The sub-items that leave its box. */
-  goneChildren: string[];
   /** All sub-items that show in it, by label. */
   holds: string[];
 }
@@ -53,6 +53,8 @@ export interface CastPicture {
   title: CastMention[];
   main?: CastMention;
   items: CastBodyItem[];
+  /** Id of a listed box → the sub-items that leave it. */
+  leaving: Record<string, string[]>;
   /** What stays on screen unlisted (`others: keep`). */
   rest: CastRest[];
   /** What each item brings in, by label, for the say lines. */
@@ -171,20 +173,25 @@ function readPicture(start: Walk, snapshot: SpecKeySnapshot, where: string, inde
     taken.add(read.mention.stay);
     return read.mention;
   };
-  const title = (snapshot.title ?? []).map((item) => mention(item, 'title'));
-  const main = snapshot.main && mention(snapshot.main, 'main');
+  // A box that shrinks to its title loses what it held for good.
+  const emptied = (read: Mention): Mention => (read.look === 'text' ? { ...read, goneChildren: heldBy(start.screen, read.stay) } : read);
+  const title = (snapshot.title ?? []).map((item) => emptied(mention(item, 'title')));
+  const main = snapshot.main && emptied(mention(snapshot.main, 'main'));
   const owners = bodyItems(snapshot).map((item, place) => ({ item, mention: mention(item, 'body', place) }));
   const listed = [...title, ...(main ? [main] : []), ...owners.map((owner) => owner.mention)];
   walk = { ...walk, issues: [...walk.issues, ...insideIssues(walk, listed, where)] };
   const items = owners.map(({ item, mention: owner }) => {
     const read = readSubItems(walk, owner, item.subItems ?? [], where, index, taken);
     walk = read.walk;
-    return { ...owner, newChildren: read.added, goneChildren: read.gone, holds: read.holds };
+    return emptied({ ...owner, newChildren: read.added, goneChildren: read.gone, holds: owner.look === 'text' ? [] : read.holds });
   });
   const screen = screenAfter(walk.screen, snapshot, { listed, children: items.flatMap((item) => item.newChildren.map((stay) => ({ stay, owner: item.stay }))), gone: items.flatMap((item) => item.goneChildren) });
   const stays = walk.stays.map((stay, number) => (screen.has(number) ? { ...stay, to: index } : stay));
   return { walk: { ...walk, screen, stays }, picture: { label: where, snapshot, title, ...(main ? { main } : {}), items, rest: unlisted(walk, screen, listed) } };
 }
+
+/** The sub-items that show in a box. */
+const heldBy = (screen: Screen, box: number): number[] => [...screen].filter(([, { inside }]) => inside === box).map(([stay]) => stay);
 
 /** Elements on screen by themselves that the picture does not list. */
 function unlisted(walk: Walk, screen: Screen, listed: readonly Mention[]): CastRest[] {
@@ -224,7 +231,8 @@ function insideIssues(walk: Walk, listed: readonly Mention[], where: string): st
 /** Who a label means: an element on screen that stands by itself, then one inside a box on screen, else one that enters. */
 function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const matches = [...walk.screen.keys()].sort((a, b) => a - b).filter((stay) => !ask.taken.has(stay) && sameLabel(walk.stays[stay]?.label ?? '', ask.item.label));
-  const found = matches.find((stay) => walk.screen.get(stay)?.inside === undefined) ?? matches[0];
+  const known = matches.find((stay) => walk.screen.get(stay)?.inside === undefined) ?? matches[0];
+  const found = known !== undefined && becomesBox(walk, known, ask) ? undefined : known;
   const isStacked = ask.region === 'body' && isList(ask.snapshot);
   if (found === undefined) {
     const look = newLook(ask);
@@ -238,6 +246,19 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const isIconToRail = ask.region === 'main' && ask.snapshot.pattern === 'rail-detail' && ICON_LOOKS.has(before);
   const railIssues = isIconToRail ? [`${ask.where} (rail-detail): "${ask.item.label}" shows only its icon already; use layout sidebar`] : [];
   return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues, ...railIssues] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN } };
+}
+
+/**
+ * A sub-item asked for as a box of its own is another element: as one, it would be an
+ * empty box in the picture that holds it. Next to the box it sits in it stays the
+ * same, and is refused.
+ */
+function becomesBox(walk: Walk, found: number, { item, region, snapshot }: Ask): boolean {
+  const parent = walk.stays[found]?.parent;
+  const look = askedLook(item, region, snapshot);
+  if (parent === undefined || look === undefined || !BOX_LOOKS.has(look)) return false;
+  const all = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...bodyItems(snapshot)];
+  return !all.some(({ label }) => sameLabel(label, walk.stays[parent]?.label ?? ''));
 }
 
 const NO_CHILDREN: Pick<Mention, 'newChildren' | 'goneChildren' | 'holds'> = { newChildren: [], goneChildren: [], holds: [] };
@@ -308,7 +329,7 @@ function lookIssue(stay: Stay, before: CastLook, use: StayUse): string | undefin
  * held and no longer lists leaves. A box listed without any keeps what it holds.
  */
 function readSubItems(start: Walk, owner: Mention, subItems: readonly SpecItem[], where: string, index: number, taken: ReadonlySet<number>): { walk: Walk; added: number[]; gone: number[]; holds: number[] } {
-  const held = [...start.screen].filter(([, { inside }]) => inside === owner.stay).map(([stay]) => stay);
+  const held = heldBy(start.screen, owner.stay);
   const isListed = (stay: number): boolean => subItems.some((item) => sameLabel(item.label, start.stays[stay]?.label ?? ''));
   const gone = subItems.length > 0 ? held.filter((stay) => !isListed(stay)) : [];
   const box = start.stays[owner.stay]?.label ?? '';
@@ -355,14 +376,15 @@ function screenAfter(before: Screen, snapshot: SpecKeySnapshot, { listed, childr
 /** The picture with its elements' ids and the forms to ask for. */
 function castPicture(picture: Picture, elements: readonly CastElement[]): CastPicture {
   const mention = ({ stay, look, before }: Mention): CastMention => {
-    const { id, item, formOf } = elements[stay] as CastElement;
+    const { id, item, formOf, shape } = elements[stay] as CastElement;
     const form = formOf(look);
     const now = before === undefined ? 'whole' : formOf(before);
-    return { id, item, isNew: before === undefined, look, shows: form, ...(form === now ? {} : { form }) };
+    return { id, item, isNew: before === undefined, look, drawn: drawnAs(shape, form), shows: form, ...(form === now ? {} : { form }) };
   };
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;
   const labelOf = (stay: number): string => (elements[stay] as CastElement).item.label;
-  const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map(idOf), goneChildren: item.goneChildren.map(idOf), holds: item.holds.map(labelOf) }));
+  const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf) }));
+  const losing = [...picture.title, ...(picture.main ? [picture.main] : []), ...picture.items].filter((each) => each.goneChildren.length > 0);
   const added = picture.items.flatMap((item) => [...(item.before === undefined ? [item.stay] : []), ...item.newChildren]).map((stay) => elements[stay] as CastElement);
   return {
     label: picture.label,
@@ -370,6 +392,7 @@ function castPicture(picture: Picture, elements: readonly CastElement[]): CastPi
     title: picture.title.map(mention),
     ...(picture.main ? { main: mention(picture.main) } : {}),
     items,
+    leaving: Object.fromEntries(losing.map((each) => [idOf(each.stay), each.goneChildren.map(idOf)])),
     rest: picture.rest,
     arrivals: picture.items.map((item) => ({ owner: labelOf(item.stay), isNew: item.before === undefined, children: item.newChildren.map(labelOf) })),
     units: added.map(({ id }) => id),

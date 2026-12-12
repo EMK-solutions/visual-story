@@ -2,6 +2,7 @@ import type { SpecItem, SpecLook } from '../storyboard-spec';
 import type { IconShape } from '../types';
 import type { ScriptElement } from './cards';
 import { splitLines } from './children';
+import { lineEms } from './letters';
 import type { PlaceForm } from './place-types';
 import type { Fitted } from './spec-fit';
 
@@ -71,17 +72,18 @@ export function contentFor(uses: readonly LookUse[]): ContentResult {
   return { shape: { kind: 'card', variant: 'icon-left', surface: 'none', iconShape }, formOf: partForm };
 }
 
+/** What an element of a shape looks like in a form. Content is fixed for the story, so a later key snapshot can turn a card into a box. */
+export function drawnAs(shape: ElementShape, form: PlaceForm): string {
+  if (form === 'title') return 'text';
+  if (shape.kind === 'group') return 'box';
+  if (shape.kind === 'text') return 'text';
+  if (shape.kind === 'icon' || form === 'icon') return `icon ${shape.iconShape}`;
+  return `${shape.surface === 'none' ? 'bare' : 'card'} ${shape.variant} ${shape.iconShape}`;
+}
+
 const boxForm = (look: CastLook): PlaceForm => (look === 'text' ? 'title' : look === 'container' ? 'container' : 'box');
 const partForm = (look: CastLook): PlaceForm => (look === 'text' ? 'title' : ICON_LOOKS.has(look) ? 'icon' : 'whole');
 
-/** Estimated advance of a card title's letters, in ems: the sans-serif bold the player draws it in. */
-const GLYPHS: ReadonlyArray<{ pattern: RegExp; em: number }> = [
-  { pattern: /[mwMW@%]/, em: 0.95 },
-  { pattern: /[ilj .,:;'!|]/, em: 0.3 },
-  { pattern: /[tfr()-]/, em: 0.42 },
-  { pattern: /[A-Z&]/, em: 0.7 },
-];
-const GLYPH = 0.59;
 /** Font size of a card's title at natural size. */
 const TITLE_FONT = 33.28;
 /** Room to spare, so a font that runs a little wider still fits. */
@@ -103,7 +105,7 @@ export function letterLimit(shape: CardShape, label: string): number | undefined
   return [...label].length > letters ? letters : undefined;
 }
 
-const titleWidth = (text: string): number => Math.ceil([...text].reduce((sum, letter) => sum + (GLYPHS.find(({ pattern }) => pattern.test(letter))?.em ?? GLYPH), 0) * TITLE_FONT * TITLE_SLACK);
+const titleWidth = (text: string): number => Math.ceil(lineEms(text) * TITLE_FONT * TITLE_SLACK);
 
 /** The natural width a card needs for its title on one line, or shared out over two. */
 export function cardNeed(shape: CardShape, item: SpecItem, lines: 1 | 2): number {

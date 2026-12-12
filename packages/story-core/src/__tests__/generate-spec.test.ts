@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { DraftSnapshot } from '../spec-draft';
 import type { ChatMessage } from '../verbs/generate';
 import { checkSpecDraft, generateStoryboardSpec } from '../verbs/generate-spec';
 
@@ -63,11 +64,19 @@ describe('checkSpecDraft', () => {
 
   it('drops a field that does nothing from a new draft, and names it in a revision', () => {
     const grid = { layout: 'grid', title: [], columns: null, items: [item('Faces', 'scan-face'), item('Search', 'search')] };
-    const idle = draft(['One.', 'Two.'], { ...grid, lines: true, titleLayout: 'grid', mainLook: 'icon' });
+    const idle = draft(['One.', 'Two.'], { ...grid, lines: false, titleLayout: 'grid', mainLook: 'icon' });
     expect(check(idle).issues).toEqual([]);
     expect(check(idle).text).not.toMatch(/lines|title-layout|main-look/);
-    expect(checkSpecDraft(JSON.stringify(idle), undefined, 'revision').issues).toContain('1.2 (grid): "lines" does nothing in layout grid; leave it out, or use sidebar or ring');
-    expect(check(draft(['One.', 'Two.'], { ...grid, lines: false })).issues).toEqual([]);
+    expect(checkSpecDraft(JSON.stringify(idle), undefined, 'revision').issues).toContain('1.2 (grid): "mainLook" does nothing in layout grid; leave it out, or use sidebar or ring');
+  });
+
+  it('keeps a field whose loss would show', () => {
+    const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
+    const issues = (change: Partial<DraftSnapshot>) => check(draft(['One.', 'Two.'], { ...row, ...change })).issues;
+    expect(issues({ lines: true })).toEqual(['1.2 (row): lines between the items of layout row can\'t be drawn yet; leave "lines" out and keep the layout']);
+    expect(issues({ gridColumns: 2 })).toEqual([]);
+    expect(issues({ gridColumns: 3 })).toEqual([expect.stringContaining('does nothing in layout row')]);
+    expect(issues({ reveal: 'typing' })).toEqual([expect.stringContaining('typing')]);
   });
 
   it('keeps the message for a field that asks for a place', () => {

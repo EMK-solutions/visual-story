@@ -80,7 +80,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const listed = [...first, ...items];
   const inside = insideChildren(draft, body?.inside ?? {}, main ? [main, ...items] : items);
   const children = Object.values(inside).flat();
-  const outgoing = leavingChildren(draft, body?.leaving ?? {}, items);
+  const outgoing = leavingChildren(draft, step.picture.leaving ?? {}, listed);
   assertListed(draft, listed);
   assertDistinct([...listed, ...children], 'place');
   const forms = pictureForms(draft, step.picture, listed);

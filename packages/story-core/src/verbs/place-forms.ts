@@ -111,10 +111,10 @@ export function insideChildren(draft: StoryDraft, inside: Readonly<Record<string
 }
 
 /** The children the picture sends away, after checking that each shows in its group now. */
-export function leavingChildren(draft: StoryDraft, leaving: Readonly<Record<string, string[]>>, body: readonly string[]): string[] {
+export function leavingChildren(draft: StoryDraft, leaving: Readonly<Record<string, string[]>>, listed: readonly string[]): string[] {
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   return Object.entries(leaving).flatMap(([id, children]) => {
-    if (!body.includes(id)) throw new Error(`"place": "${id}" in "leaving" is not in the body; list it there too`);
+    if (!listed.includes(id)) throw new Error(`"place": "${id}" in "leaving" is not in the picture; list it in the title or the body`);
     if (requireElement(draft, id).content.kind !== 'group') throw new Error(`"place": "${id}" is not a group, so nothing can leave it`);
     const stranger = children.find((child) => requireElement(draft, child).parentId !== id || (world[child]?.opacity ?? 0) <= VISIBLE);
     if (stranger !== undefined) throw new Error(`"place": "${stranger}" does not show in "${id}", so it cannot leave it`);

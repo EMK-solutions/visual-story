@@ -3,7 +3,7 @@ import type { ScriptElement } from './cards';
 import type { PlaceForm } from './place-types';
 import { cardWidth, contentFor, isLoose, letterLimit, scriptElements, type CastLook, type ElementShape } from './spec-content';
 import type { Stay } from './spec-cast';
-import { fitShapes, type FitRole, type Fitted, type Spot } from './spec-fit';
+import { fitShapes, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
 
 /**
  * The elements of a storyboard, from the stays on screen of its labels: stays that
@@ -16,6 +16,7 @@ export interface CastElement {
   item: SpecItem;
   /** The form that shows it in a look. */
   formOf: (look: CastLook) => PlaceForm;
+  shape: ElementShape;
 }
 
 /** The stays one element has, joined. */
@@ -48,8 +49,8 @@ export function castElements(stays: readonly Stay[]): { elements: CastElement[];
   return {
     elements: stays.map((_stay, number) => {
       const index = roleOf(number);
-      const { item, formOf } = roles[index] as Role;
-      return { id: ids[index] as string, item, formOf };
+      const { item, formOf, shape } = roles[index] as Role;
+      return { id: ids[index] as string, item, formOf, shape };
     }),
     script,
     labelOf: new Map(ids.flatMap((id, index) => [id, ...partIds(id)].map((each): [string, string] => [each, roles[index]?.label ?? id]))),
@@ -115,21 +116,21 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[]): Fitted[] {
     return index < 0 ? undefined : index;
   };
   const spotsOf = (role: Role): Spot[] => role.uses.flatMap((use) => (use.spot ? [use.spot] : []));
-  const fits = fitShapes(
-    roles.map((role): FitRole => {
+  const fitRoles = roles.map((role): FitRole => {
       const parent = ownerOf(role);
       return { item: role.item, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0 };
-    }),
-  );
-  const widths = cardWidths(roles, stays);
+  });
+  const fits = fitShapes(fitRoles);
+  const widths = cardWidths(roles, stays, peerGroups(fitRoles));
   return fits.map((fit, index) => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit));
 }
 
-/** The width of every card: cards of one kind that enter together share the widest one's, so peers look equal. */
-function cardWidths(roles: readonly Role[], stays: readonly Stay[]): Array<number | undefined> {
+/** The width of every card: cards of one kind that enter or stand together share the widest one's, so peers look equal. */
+function cardWidths(roles: readonly Role[], stays: readonly Stay[], groups: readonly number[][]): Array<number | undefined> {
   const entry = (role: Role): number | undefined => stays[role.stays[0] ?? 0]?.from;
+  const groupOf = (role: Role): readonly number[] => groups.find((group) => group.includes(roles.indexOf(role))) ?? [];
   const isPeer = (a: Role, b: Role): boolean =>
-    b.shape.kind === 'card' && a.shape.kind === 'card' && a.shape.variant === b.shape.variant && !isLoose(b.shape) && entry(a) === entry(b) && (a.parent === undefined) === (b.parent === undefined);
+    b.shape.kind === 'card' && a.shape.kind === 'card' && a.shape.variant === b.shape.variant && !isLoose(b.shape) && (entry(a) === entry(b) || groupOf(a).includes(roles.indexOf(b))) && (a.parent === undefined) === (b.parent === undefined);
   return roles.map((role) => {
     if (role.shape.kind !== 'card') return undefined;
     if (isLoose(role.shape)) return cardWidth(role.shape, role.item);

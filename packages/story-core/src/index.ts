@@ -73,7 +73,7 @@ export type { SpeechEstimateOptions } from './speech';
 export { keySnapshotGroups, nextStop, previousStop, stopTime, storylineOutline } from './outline';
 export type { KeySnapshotGroup, OutlineBeat, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
-export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, speechAt, stateAt } from './timeline';
+export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
 export { blendedMenuOpacity, choiceForTrigger, choiceSnapshot, menuForSnapshot, menuOpacity, menuSwapMotion, sceneMenu } from './menu';
 export type { FrameAt } from './timeline';
 

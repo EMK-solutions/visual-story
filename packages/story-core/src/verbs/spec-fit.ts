@@ -109,17 +109,31 @@ export function fitShapes(roles: readonly FitRole[]): Fitted[] {
   return fitted;
 }
 
-/** Elements of one kind that enter together and have equally wide cells. A sub-item is fitted with its box. */
-function peerGroups(roles: readonly FitRole[]): number[][] {
-  const groups = new Map<string, number[]>();
-  roles.forEach((role, index) => {
-    if (role.parent !== undefined || role.shape.kind === 'icon') return;
-    const { shape } = role;
-    const look = shape.kind === 'card' ? `${shape.variant} ${shape.surface}` : shape.kind;
-    const key = `${role.from} ${look} ${Math.round((roomOf(role)?.width ?? 0) / 20)}`;
-    groups.set(key, [...(groups.get(key) ?? []), index]);
+/** Elements of one kind that ever stand together in cells of one size: they share a shape. A sub-item is fitted with its box. */
+export function peerGroups(roles: readonly FitRole[]): number[][] {
+  const places = roles.map(placesOf);
+  return roles.reduce<number[][]>((groups, role, index) => {
+    if (role.parent !== undefined || role.shape.kind === 'icon') return groups;
+    const isPeer = (other: number): boolean => lookOf(role) === lookOf(roles[other] as FitRole) && (places[index] ?? []).some((place) => places[other]?.some((each) => each.snapshot === place.snapshot && each.cell === place.cell));
+    const joined = groups.filter((group) => group.some(isPeer));
+    return [...groups.filter((group) => !joined.includes(group)), [...joined.flat(), index].sort((a, b) => a - b)];
+  }, []);
+}
+
+const lookOf = ({ shape }: FitRole): string => (shape.kind === 'card' ? `${shape.variant} ${shape.surface}` : shape.kind);
+
+/** Cells this close in size, in design pixels, count as equal: thirds are written 33, 33, 34. */
+const SAME_CELL = 20;
+
+/** The bodies it stands in, each with the size of its cell there, which decides its scale. */
+function placesOf({ spots }: FitRole): Array<{ snapshot: SpecKeySnapshot; cell: string }> {
+  return spots.flatMap((spot) => {
+    if (spot.region !== 'body') return [];
+    const cell = isTileSpot(spot) ? cellOf(spot) : undefined;
+    // The rows of a grid scale by themselves; the columns of a picture keep one shape however many items they stack.
+    const height = cell && layoutOf(spot.snapshot) === 'grid' ? Math.round(cell.height / SAME_CELL) : '';
+    return [{ snapshot: spot.snapshot, cell: `${Math.round((cell?.width ?? 0) / SAME_CELL)} ${height}` }];
   });
-  return [...groups.values()];
 }
 
 type Fits = Array<[index: number, fit: Fitted]>;
@@ -173,7 +187,11 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
   const least = Math.max(...members.map(({ item }) => rowHeight(item)));
   const heightOf = (lines: 1 | 2): number => (isTop ? (lines === 2 ? TOP_HEIGHT.two : TOP_HEIGHT.one) : least);
   const scale = aimedScale(aim, !isAlone, (by, lines) => need(lines) <= room.width / by && heightOf(lines) <= room.height / by);
-  if (isTop) return fit(Math.ceil(Math.max(need(2), Math.min(need(1), room.width / scale))));
+  if (isTop) {
+    const wide = Math.ceil(Math.max(need(2), Math.min(need(1), room.width / scale)));
+    // All as high as one with two lines, so the icons of a row stand on one line.
+    return fit(wide, need(1) > wide ? TOP_HEIGHT.two : undefined);
+  }
   const width = Math.floor(clamp(room.width / scale, need(2), Math.max(need(2), MAX_WIDTH)));
   const isTile = !isAlone && members.every((role) => role.spots.filter(isTileSpot).every((spot) => layoutOf(spot.snapshot) !== 'ring'));
   return fit(width, isTile ? Math.floor(clamp(room.height / scale, least, Math.max(least, width * TILE_ASPECT))) : undefined, isTile);
@@ -188,10 +206,15 @@ function fitBoxes(roles: readonly FitRole[], peers: readonly number[]): Fits {
   const titleNeed = (lines: 1 | 2): number => Math.max(...members.map(({ item }) => groupWidthFor(item.label, lines, item.icon !== undefined)));
   const aim = aimOf(members);
   const most = Math.max(...children.map((each) => each.length));
-  if (rooms.length === 0 || !aim) return peers.map((index, at) => [index, { layout: (children[at]?.length ?? 0) > BOX_COLUMN_MAX ? 'grid' : 'column', ...(titleNeed(1) > 360 ? { width: titleNeed(1) } : {}) }]);
-  const room = { width: Math.min(...rooms.map((each) => each.width)), height: Math.min(...rooms.map((each) => each.height)) };
   const least = Math.max(0, ...items.map(rowHeight));
   const rowShape: CardShape = { kind: 'card', variant: 'icon-left', surface: 'card', iconShape: 'circle' };
+  if (rooms.length === 0 || !aim) {
+    return peers.flatMap((index, at): Fits => {
+      const own = children[at] ?? [];
+      return [[index, { layout: own.length > BOX_COLUMN_MAX ? 'grid' : 'column', ...(titleNeed(1) > 360 ? { width: titleNeed(1) } : {}) }], ...own.map((child): [number, Fitted] => [child, { height: least }])];
+    });
+  }
+  const room = { width: Math.min(...rooms.map((each) => each.width)), height: Math.min(...rooms.map((each) => each.height)) };
   const need = (lines: 1 | 2): number => Math.max(0, ...items.map((item) => cardNeed(rowShape, item, lines)));
   const inner = (by: number, layout: GroupLayout, lines: 1 | 2, count = most): Size => groupCell({ width: room.width / by, height: room.height / by }, count, layout, lines);
   const fits = (layout: GroupLayout) => (by: number, lines: 1 | 2): boolean => {

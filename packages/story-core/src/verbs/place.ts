@@ -8,7 +8,7 @@ import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
 import { childrenAway, planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { descendants } from './regroup';
-import { beatsPerItem, hasWays, revealBeats } from './reveal-beats';
+import { beatsPerItem, hasWays, revealBeats, withMainBeat } from './reveal-beats';
 import { typedInside, withTyping } from './typing';
 
 /**
@@ -66,12 +66,14 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   const isFaded = fadesOthers(step, plan);
   const ready = withPicture(plan.fading.length > 0 ? fadeParts(draft, step, plan) : draft, plan);
   const groups = beatGroups(step, plan);
+  // Lines enough for a beat of its own: `main` then waits for it.
+  const spoken = plan.units.length > 0 && groups[0]?.length === 0 ? plan.main : undefined;
   // The title and `main` enter in the settle still, or else in the first beat, before its items.
-  const opening = isSettled ? plan.entering.filter((id) => plan.outside.includes(id)) : plan.entering;
+  const opening = isSettled ? plan.entering.filter((id) => plan.outside.includes(id) || id === spoken) : plan.entering;
   return groups.reduce(
     (next, units, index) =>
       commitPicture(next, step, plan, {
-        title: stillTitle(draft, beatSubject(plan, groups.length > 1 ? units.slice(0, 1) : units), draft.title, step.titles?.[index]),
+        title: stillTitle(draft, beatSubject(plan, index === 0 && spoken !== undefined ? [spoken] : groups.length > 1 ? units.slice(0, 1) : units), draft.title, step.titles?.[index]),
         line: step.lines[index] ?? '',
         waiting: new Set(groups.slice(index + 1).flat()),
         arriving: index === 0 ? [...opening, ...units] : units,
@@ -81,14 +83,14 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
         seconds: step.seconds ?? beatSeconds(step, plan, units, isSettled),
         kind: revealKind(step.keys, index, groups.length),
       }),
-    isSettled ? settle(ready, step, plan) : ready,
+    isSettled ? settle(ready, step, plan, spoken) : ready,
   );
 }
 
 /** The new body items each beat brings in: as many at once as the lines ask for, or all in one. One empty group when nothing is new. */
 function beatGroups(step: PlaceStep, plan: PicturePlan): string[][] {
   if (step.reveal === 'together' || plan.units.length === 0) return [plan.units];
-  return revealBeats(plan.arrivals, step.lines.length) ?? plan.units.map((id) => [id]);
+  return withMainBeat(plan.main !== undefined && plan.entering.includes(plan.main), step.lines.length, (count) => revealBeats(plan.arrivals, count)) ?? plan.units.map((id) => [id]);
 }
 
 function assertLines(step: PlaceStep, plan: PicturePlan): void {
@@ -146,13 +148,13 @@ function needsSettle(plan: PicturePlan): boolean {
   return plan.units.length > 0 && plan.leaving.length + plan.outgoing.length + plan.moved.length + plan.faded.length > 0;
 }
 
-/** The picture without its new body items: the others leave, the kept elements take their final places, the title and `main` enter. */
-function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): StoryDraft {
+/** The picture without its new body items: the others leave, the kept elements take their final places, the title and `main` enter, unless `main` has a line (`spoken`). */
+function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, spoken: string | undefined): StoryDraft {
   return commitPicture(draft, step, plan, {
     title: `${pictureTitle(draft, step, plan)} · settle`,
     line: '',
-    waiting: new Set([...plan.units, ...plan.outside]),
-    arriving: plan.entering.filter((id) => !plan.outside.includes(id)),
+    waiting: new Set([...plan.units, ...plan.outside, ...(spoken ? [spoken] : [])]),
+    arriving: plan.entering.filter((id) => !plan.outside.includes(id) && id !== spoken),
     typed: [],
     isLeaving: !fadesOthers(step, plan),
     timing: { ...moveTiming(plan, SETTLE_WINDOWS), ...vanishTiming(draft, plan) },

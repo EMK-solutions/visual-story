@@ -317,7 +317,6 @@ const placeBody = z.strictObject({
   scale: itemScale.optional(),
   mainScale: itemScale.optional(),
   inside: z.record(id, ids).optional(),
-  leaving: z.record(id, ids).optional(),
 });
 
 const placeStep = z.object({
@@ -328,6 +327,7 @@ const placeStep = z.object({
     title: z.strictObject({ items: ids, layout: z.enum(['row', 'columns', 'grid']).optional(), scale: itemScale.optional() }).optional(),
     body: placeBody.optional(),
     as: z.record(id, z.enum(['whole', 'icon', 'title', 'box', 'container'])).optional(),
+    leaving: z.record(id, ids).optional(),
   }),
   others: z.enum(['leave', 'keep', 'dim']).optional(),
   reveal: z.enum(['one-by-one', 'together']).optional(),

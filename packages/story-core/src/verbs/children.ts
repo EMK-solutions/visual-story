@@ -3,6 +3,7 @@ import { measureLayout } from '../layout';
 import { childrenOf, parentOrder, toRelative } from '../nesting';
 import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, IconShape, TextAlign } from '../types';
 import type { Size } from './arrange';
+import { lineEms } from './letters';
 
 /** Room around a group's children and between them, in design pixels at natural size. */
 const GROUP_PADDING = 28;
@@ -81,10 +82,16 @@ export function textWidth(text: string, height: number): number {
   return Math.ceil(text.length * STATEMENT_FONT * STATEMENT_GLYPH * height + STATEMENT_PADDING * height);
 }
 
+/** Room to spare beside a line measured letter by letter. */
+const LETTER_SLACK = 1.04;
+/** `textWidth`, and more for a line of wide letters such as capitals. Only `place` and storyboard specs measure so: the other verbs keep their sizes. */
+const lineWidth = (text: string, height: number): number => Math.max(textWidth(text, height), Math.ceil((lineEms(text) * LETTER_SLACK * STATEMENT_FONT + STATEMENT_PADDING) * height));
+
 /** The box of a text whose one line is `height` high: the words on one line, or shared out over two. */
 export function textSize(text: string, height: number, lines: 1 | 2 = 1): Size {
-  if (lines === 1) return { width: textWidth(text, height), height };
-  return { width: Math.max(...splitLines(text, (line) => textWidth(line, height)).map((line) => textWidth(line, height))), height: height * TWO_LINE_BOX };
+  const widthOf = (line: string): number => lineWidth(line, height);
+  if (lines === 1) return { width: widthOf(text), height };
+  return { width: Math.max(...splitLines(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
 }
 
 /** The text on two lines, split where the longer one is shortest, or on one when it is a single word. */
@@ -143,9 +150,20 @@ function groupLayout(children: readonly Element[], group: GroupContent, elements
       children: body.map((child) => ({ id: child.id })),
     };
     const area = { x: GROUP_PADDING + (innerWidth - bodyWidth) / 2, y: GROUP_PADDING + band, width: bodyWidth, height: bodyHeight };
-    Object.assign(boxes, measureLayout(grid, area));
+    const cells = measureLayout(grid, area);
+    body.forEach((child, index) => {
+      const cell = cells[child.id];
+      if (cell) boxes[child.id] = cardInCell(child, sizes[index] as Size, cell);
+    });
   }
   return { size, boxes };
+}
+
+/** A card keeps its shape in a cell higher than it: stretched, its icon would be an oval. */
+function cardInCell(child: Element, natural: Size, cell: Box): Box {
+  if (child.content.kind !== 'card' || natural.width <= 0) return cell;
+  const height = Math.min(cell.height, (cell.width * natural.height) / natural.width);
+  return cell.height - height < 1 ? cell : { ...cell, y: cell.y + (cell.height - height) / 2, height };
 }
 
 /** A group's title, centred in its band, with the icon right before its words. */
@@ -201,7 +219,7 @@ function listLayout(children: readonly Element[], titleId: string | undefined, e
 /**
  * Natural card sizes and part boxes per variant, in design pixels. The content's
  * own `width` replaces the default of a one-row or `icon-top` card, its `height` that
- * of a one-row card.
+ * of a one-row card. An `icon-top` card is at least its `height`, with its parts at the top.
  *
  * A one-row card (`icon-left`, `title-only`) given more `width` than it needs (a
  * row of a list as wide as its widest row) keeps its icon round: the title takes
@@ -239,7 +257,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       put(titleId, { x: 24, y: 176, width: whole - 48, height: titleHeight });
       put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
       put(flagId, { x: whole + 16 - FLAG_SIZE.width, y: 20, ...FLAG_SIZE });
-      return { size: { width: whole, height: (bodyId ? 392 : 268) + added }, boxes };
+      return { size: { width: whole, height: Math.max((bodyId ? 392 : 268) + added, content?.height ?? 0) }, boxes };
     }
     case 'icon-title-body':
       put(iconId, { x: 40, y: 40, width: 110, height: 110 });

@@ -411,6 +411,12 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Tests: `spec-review-fixes.test.ts`, `test-runs.test.ts` in `apps/story`.
 - Commit: `fix(story): KL2 review fixes (KL2.fix3)`.
 
+### [x] KL2.fix4 Review round 2
+- The findings of the second review, listed with their decisions under [Review](#review).
+- `place`: `leaving` moves from the body to `picture`, so a title item can have it; a new `main` may have its own line. `snapshotsAt` in `timeline.ts`; `verbs/letters.ts` (letter widths); `label-color.ts` in `apps/story`.
+- Tests: `spec-review-round2.test.ts`, `generate-spec.test.ts`, `timeline.test.ts`, `label-color.test.ts`.
+- Commit: `fix(story): KL2 review round 2 (KL2.fix4)`.
+
 ## Risks and edge cases
 
 - **The draft has 19 fields per key snapshot** (12 today). Small models may fill fields they don't need. Nulls are cheap, defaults pass the checker, and the messages say "leave it out". If first-try validity drops, the next lever is taking `titleLayout`, `mainLook` and `heights` out of the schema (they stay in the text).
@@ -466,4 +472,25 @@ Fix commits: KL2.fix1 (retries), KL2.fix2 (size and look of the pictures), KL2.f
 | **N11** Long box titles wrapped and could be cut | Boxes of a spec are as wide as their title needs (KL2.fix2); old scripts keep their width |
 | **N12** | Not done: only if one line, and not specified |
 
-Left open: a title over a `hero` may be smaller than it, on purpose; an approved picture whose title came in larger or smaller from an earlier key snapshot still counts as the same picture.
+Left open after round 1: a title over a `hero` may be smaller than it, on purpose; an approved picture whose title came in larger or smaller from an earlier key snapshot still counts as the same picture.
+
+### Round 2: re-review of `0b60131..3ee40e2` and the live rerun (27 of 30 on the first try, 0 overlaps)
+
+Fix commits: KL2.fix4 (the findings below), KL2.fix5 (larger text in large cards).
+
+| Finding | Decision and fix |
+|---|---|
+| **R1** A box came back with old contents after it was a title | What it held leaves for good when it shrinks to its title |
+| **R2** An approved picture could change through a later key snapshot (a card became a box) | The drawn shape counts (`drawnAs`), so the revision goes back with the reason. A new element for the later box was not chosen: cards that become boxes would no longer move and grow into them, they would be swapped, in every spec and not only in approved ones |
+| **R3** `pulledInIssues` refused a correct answer | A hint on the first attempt only; the same answer again stands |
+| **R4** A sub-item that was a box later broke the earlier picture | A new element; its box gets a fitted width. A card in a group is never stretched higher than its shape |
+| **R5** Labels in capitals were cut | `place` and the specs measure texts by letter (`lineEms`); the other verbs keep their sizes |
+| **R6** Peers that entered at different times differed in size | Elements that ever stand together in cells of one size share one shape |
+| Nit 1 Fields dropped that a user would miss | `lines` is dropped only when false, `gridColumns` only when it says what the layout shows, typing stays an issue. `lines: true` outside sidebar and ring is sent back with "leave it out and keep the layout", until KL4 draws them |
+| Nit 2 A revision that named unnamed key snapshots was refused | A new name is no change, also for scenes |
+| Nit 3 Old scripts drew titles in their card's tone | Only a title that has left its card (detached) takes the tone |
+| Nits 4, 5 Type size in a box in a column; icons of a row | Rows of one height; cards of a row as high as one with two lines |
+| Nit 6 Tails of g, p, y cut | Padding in the title's box |
+| Nit 7 `reveal` counted as a change with one new thing | It does not |
+| Nit 8 One line too many, about a new `main` | Accepted: `main` enters first, in a beat of its own |
+| N12 | Left alone: KL3 removes `rail-detail` |

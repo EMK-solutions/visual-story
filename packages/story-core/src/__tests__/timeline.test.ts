@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { interpolateElementState } from '../interpolate';
 import { loadProject } from '../load';
-import { resolveTimeline, stateAt } from '../timeline';
+import { resolveTimeline, snapshotsAt, stateAt } from '../timeline';
 import { DEMO_FRAME, SCHEMA_VERSION, type ElementState, type Project } from '../types';
 
 const first: ElementState = { x: 10, y: 20, width: 100, height: 80, opacity: 1 };
@@ -105,6 +105,15 @@ describe('resolveTimeline and stateAt', () => {
     expect(mid.y).toBeCloseTo(61);
     const end = interpolateElementState(first, second, 1, { ease: 'settle', path: 'arc' });
     expect(end).toMatchObject(second);
+  });
+
+  it('names the stills a frame is drawn from: one held, two in a move', () => {
+    const project = twoSnapshotProject();
+    const { segments } = resolveTimeline(project);
+    const move = segments.find((segment) => segment.kind === 'transition')!;
+    const ids = (seconds: number): string[] => snapshotsAt(project, seconds).map(({ id }) => id);
+    expect(ids(0)).toHaveLength(1);
+    expect(ids(move.startSeconds + move.durationSeconds / 2)).toHaveLength(2);
   });
 
   it('loads the same timeline from JSON', () => {

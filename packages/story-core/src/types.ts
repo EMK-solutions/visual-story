@@ -125,7 +125,7 @@ export type SlotContent =
       surface?: CardSurface;
       /** Natural width of a one-row or `icon-top` card, in design pixels, for a long title. Omitted: 440, or 320 for `icon-top`. */
       width?: number;
-      /** Natural height of a one-row card, in design pixels, its parts centred in it. Omitted: 140, or 120 without an icon. */
+      /** Natural height of a one-row card, in design pixels, its parts centred in it. Omitted: 140, or 120 without an icon. Of an `icon-top` card: its least height, the parts at the top. */
       height?: number;
     }
   | {

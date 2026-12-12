@@ -135,12 +135,13 @@ describe('notes and notApplied', () => {
     const revise = async (approved: boolean, notApplied: unknown[], change: Partial<DraftSnapshot>) => {
       const next = toDraft(logo);
       Object.assign(next.scenes[0]!.snapshots[1]!, change);
-      return reviseStoryboardSpec({ spec: logo, notes, approved: approved ? [{ scene: 1, snapshot: 1 }] : [], guide: 'G', chat: scripted({ ...next, notApplied }).chat, maxAttempts: 1 });
+      return reviseStoryboardSpec({ spec: logo, notes, approved: approved ? [{ scene: 1, snapshot: 1 }] : [], guide: 'G', chat: scripted({ ...next, notApplied }).chat });
     };
     const pulled = { items: ['Northwind', 'New press', 'Sensors'].map((label) => ({ label })) };
-    const message = '1.2: "Northwind" stays from 1.1, which is approved, and listing it here moves it in among the items. Take it out again and list the note in notApplied, with the reason that 1.1 is approved';
-    expect((await revise(true, [], pulled)).issues).toEqual([message]);
-    expect((await revise(false, [], pulled)).issues).toEqual([]);
+    const message = '1.2: "Northwind" stays from 1.1, which is approved, and listing it here moves it in among the items. If the note asks for that, return the same answer again. Otherwise take it out and list the note in notApplied, with the reason that 1.1 is approved';
+    // A hint, as a note may ask for it: the same answer again stands.
+    expect(await revise(true, [], pulled)).toMatchObject({ ok: true, attempts: 2, attemptIssues: [[message]] });
+    expect(await revise(false, [], pulled)).toMatchObject({ ok: true, attempts: 1 });
     expect(await revise(true, [], { title: [{ label: 'Northwind' }] })).toMatchObject({ ok: true });
     expect(await revise(true, [{ ...refused, reason: '1.1 is approved.' }], {})).toMatchObject({ ok: true, unchanged: true });
   });

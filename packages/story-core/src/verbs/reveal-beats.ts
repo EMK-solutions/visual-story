@@ -40,3 +40,15 @@ export const hasWays = (arrivals: readonly Arrival[]): boolean => arrivals.some(
 
 const unitsOf = ({ owner, isNew, children }: Arrival): string[] => [...(isNew ? [owner] : []), ...children];
 const bringsAny = (arrival: Arrival): boolean => unitsOf(arrival).length > 0;
+
+/**
+ * The beats of a picture whose `main` may be new: with one line more than the items
+ * take, the first is about `main`, which enters in a beat of its own. The first beat
+ * is then empty, as `main` is no item.
+ */
+export function withMainBeat(isMainNew: boolean, count: number, beatsFor: (count: number) => string[][] | undefined): string[][] | undefined {
+  const beats = beatsFor(count);
+  if (beats || !isMainNew || count < 2) return beats;
+  const rest = beatsFor(count - 1);
+  return rest && [[], ...rest];
+}

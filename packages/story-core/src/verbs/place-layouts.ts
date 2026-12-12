@@ -30,7 +30,7 @@ export const SIZE_RULES: Readonly<Record<PlaceSize, { share: number; min: number
   hero: { share: 0.85, min: 1, max: 2 },
 };
 
-/** Which fields each layout reads (besides `layout`, `size`, `scale`, `inside` and `leaving`), and whether it needs `main`. */
+/** Which fields each layout reads (besides `layout`, `size`, `scale` and `inside`), and whether it needs `main`. */
 export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof PlaceBody)[]; needsMain: boolean }>> = {
   center: { reads: ['items'], needsMain: false },
   row: { reads: ['items', 'widths'], needsMain: false },
@@ -40,7 +40,7 @@ export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof
   sidebar: { reads: ['items', 'main', 'widths', 'connect', 'mainScale'], needsMain: true },
   ring: { reads: ['items', 'main', 'connect', 'mainScale'], needsMain: true },
 };
-const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'size', 'scale', 'inside', 'leaving'];
+const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'size', 'scale', 'inside'];
 
 /** How messages name a layout, and what they advise when it is too small for its items. */
 const WORDS: Readonly<Record<PlaceLayout | 'title', { in: string; advice: string }>> = {

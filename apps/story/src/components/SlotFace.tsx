@@ -1,6 +1,9 @@
 import type { IconShape, SlotContent, TextAlign } from '@visual-flow/story-core';
 import { IconGlyph } from './IconGlyph';
 
+/** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. */
+const DESCENDERS = '0.12em';
+
 export function SlotFace({
   content,
   accent,
@@ -92,7 +95,7 @@ export function SlotFace({
           color: ink,
           textAlign: align,
           lineHeight: 1.15,
-          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis' }),
+          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS} 0` }),
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}

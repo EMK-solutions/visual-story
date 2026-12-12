@@ -203,7 +203,7 @@ describe('castSpec: card widths', () => {
     expect(widths[0]).toBeGreaterThan(168 + 469);
     expect(widths[0]).toBeLessThanOrEqual(690);
     // A new card in a list is wider than its label asks, so the list does not look lost.
-    expect(widths).toEqual([widths[0], widths[0], 560]);
+    expect(widths).toEqual([widths[0], widths[0], widths[0]]);
   });
 
   it('makes a card without a surface as wide as its own label', () => {

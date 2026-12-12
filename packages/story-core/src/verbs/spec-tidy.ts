@@ -1,5 +1,5 @@
 import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
-import { layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyLists, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { castSpec, type CastPicture } from './spec-cast';
 
 /**
@@ -31,16 +31,21 @@ function idleFields(snapshot: SpecKeySnapshot): SpecFieldKey[] {
   const areEqual = (values: readonly number[] = []): boolean => Math.max(...values) - Math.min(...values) <= EQUAL_PERCENT;
   const longest = Math.max(0, ...(snapshot.rows ?? []).map((row) => row.length));
   const checks: Array<[SpecFieldKey, boolean]> = [
-    ['gridColumns', isUnread('gridColumns') || longest > (snapshot.gridColumns ?? Infinity)],
+    ['gridColumns', (isUnread('gridColumns') && snapshot.gridColumns === columnsOf(snapshot)) || longest > (snapshot.gridColumns ?? Infinity)],
     ['widths', isUnread('widths') && areEqual(snapshot.widths)],
     ['heights', isUnread('heights') && areEqual(snapshot.heights)],
     ['mainLook', isUnread('mainLook')],
-    ['lines', isUnread('lines')],
+    ['lines', isUnread('lines') && snapshot.lines === false],
     ['others', isUnread('others')],
     ['titleLayout', isUnread('titleLayout') || (snapshot.title?.length ?? 0) < 2],
-    ['reveal', snapshot.reveal === 'typing' && layoutOf(snapshot) !== 'center'],
   ];
   return checks.filter(([, isIdle]) => isIdle).map(([key]) => key);
+}
+
+/** The columns a layout other than a grid shows. */
+function columnsOf(snapshot: SpecKeySnapshot): number {
+  const layout = layoutOf(snapshot);
+  return layout === 'row' ? snapshot.items.length : layout === 'columns' ? bodyLists(snapshot).length : 1;
 }
 
 /** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. */

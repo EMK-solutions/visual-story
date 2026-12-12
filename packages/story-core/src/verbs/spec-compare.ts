@@ -12,6 +12,7 @@ import type { CastLook } from './spec-content';
 interface Shown {
   label: string;
   look: string;
+  drawn: string;
   icon?: string;
   tone?: string;
   holds: readonly string[];
@@ -40,7 +41,7 @@ function facts(picture: CastPicture): Record<string, unknown> {
   };
 }
 
-const shown = ({ item, look }: CastMention): Shown => ({ label: item.label, look, ...(item.icon ? { icon: item.icon } : {}), ...(item.tone ? { tone: item.tone } : {}), holds: [] });
+const shown = ({ item, look, drawn }: CastMention): Shown => ({ label: item.label, look, drawn, ...(item.icon ? { icon: item.icon } : {}), ...(item.tone ? { tone: item.tone } : {}), holds: [] });
 
 /** An element that stays unlisted stands where an earlier key snapshot put it. */
 function restKey({ label, look, from }: CastRest): unknown[] {
@@ -55,14 +56,22 @@ const text = (value: unknown): string => JSON.stringify(value ?? null);
 /** What of the picture differs, by name. `say` is the spoken text. */
 export function pictureChanges(before: CastPicture, after: CastPicture): string[] {
   const [a, b] = [facts(before), facts(after)];
-  return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]));
+  // With one new thing at most, one by one and together are the same.
+  const isOneBeat = [before, after].every(({ unitLabels, snapshot }) => unitLabels.length <= 1 && snapshot.reveal !== 'typing');
+  return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]) && !(key === 'reveal' && isOneBeat));
 }
+
+/** Items that are drawn as a box now and were not, or the other way round, in the same look: another key snapshot asks for it. */
+export function otherShapes(before: CastPicture, after: CastPicture): string[] {
+  return mentionsOf(before).flatMap(({ item, look, drawn }) => (mentionsOf(after).some((each) => each.item.label === item.label && each.look === look && each.drawn !== drawn) ? [item.label] : []));
+}
+
+const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];
 
 /** Items that show in another look than before, with that look. */
 export function otherLooks(before: CastPicture, after: CastPicture): Array<{ label: string; was: CastLook; now: CastLook }> {
-  const mentions = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];
-  return mentions(before).flatMap(({ item, look }) => {
-    const now = mentions(after).find((each) => each.item.label === item.label)?.look;
+  return mentionsOf(before).flatMap(({ item, look }) => {
+    const now = mentionsOf(after).find((each) => each.item.label === item.label)?.look;
     return now !== undefined && now !== look ? [{ label: item.label, was: look, now }] : [];
   });
 }
@@ -76,7 +85,9 @@ export const bringsSame = (before: CastPicture, after: CastPicture): boolean => 
  * the one at the same place among them.
  */
 export function revisedOf(old: CastPicture, was: readonly CastPicture[], now: readonly CastPicture[]): CastPicture | undefined {
-  const isNamesake = ({ snapshot }: CastPicture): boolean => (snapshot.name || undefined) === (old.snapshot.name || undefined);
-  const namesakes = now.filter(isNamesake);
-  return namesakes.find((each) => pictureChanges(old, each).length === 0) ?? namesakes[was.filter(isNamesake).indexOf(old)];
+  const nameOf = ({ snapshot }: CastPicture): string => snapshot.name ?? '';
+  const sameName = now.filter((each) => nameOf(each) === nameOf(old));
+  // Those without a name may have got one since: a draft names every key snapshot.
+  const namesakes = sameName.length > 0 || nameOf(old) !== '' ? sameName : now.filter((each) => !was.some((earlier) => nameOf(earlier) === nameOf(each)));
+  return namesakes.find((each) => pictureChanges(old, each).length === 0) ?? namesakes[was.filter((each) => nameOf(each) === nameOf(old)).indexOf(old)];
 }

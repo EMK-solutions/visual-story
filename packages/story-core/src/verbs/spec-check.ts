@@ -3,7 +3,7 @@ import { SPEC_FIELDS, SPEC_LAYOUT_NAMES } from '../spec-fields';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
 import type { GridCell } from './place-types';
 import type { CastMention, CastPicture } from './spec-cast';
-import { beatsPerItem, hasWays, revealBeats } from './reveal-beats';
+import { beatsPerItem, hasWays, revealBeats, withMainBeat } from './reveal-beats';
 import { NEEDS_ICON, type CastLook } from './spec-content';
 
 /**
@@ -102,6 +102,8 @@ function unreadFields({ snapshot }: CastPicture): string[] {
     .filter((key): key is SpecFieldKey => key !== 'layout' && key !== 'pattern')
     .filter((key) => !entry.reads.includes(key) && !isIdle(key));
   return unread.map((key) => {
+    // Another layout would draw another picture, and the brief did not ask for it.
+    if (key === 'lines') return `lines between the items of ${kindOf(entry)} can't be drawn yet; leave "lines" out and keep the layout`;
     const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key) && !SPEC_PATTERNS.some((name) => name === each.name)).map((each) => each.name);
     return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
@@ -250,7 +252,7 @@ function sayIssues(picture: CastPicture): string[] {
   }
   if (units.length === 0) return lines === 1 ? [] : [`nothing is new here, so it takes 1 say line, not ${lines}`];
   if (isTogether) return lines === 1 ? [] : [`reveal together takes 1 say line, not ${lines}`];
-  if (revealBeats(picture.arrivals, lines)) return [];
+  if (withMainBeat(picture.main?.isNew === true, lines, (count) => revealBeats(picture.arrivals, count))) return [];
   if (hasWays(picture.arrivals)) return [boxLinesIssue(picture, count)];
   const kept = items.filter((item) => !item.isNew && item.newChildren.length === 0);
   const aside = kept.length > 0 ? `. ${labels(kept)} ${kept.length === 1 ? 'is' : 'are'} already on screen and ${kept.length === 1 ? 'gets' : 'get'} no line` : '';
