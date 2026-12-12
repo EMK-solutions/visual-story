@@ -16,6 +16,8 @@
  * key snapshots whose boxes changed since the run was made, and says which specs no longer compile.
  * Options: --model <name> (default gpt-6-luna)  --provider <id> (default openai)
  *          --set <name>  --cases <file>  --host <url>
+ * `draft` and `revise` first compare the server's guide, schema and engine with the code on disk,
+ * and stop before any model call when they differ (restart the server then).
  * notes.json: { "notes": [{ "scene": 1, "snapshot": 2, "line"?: "…", "note": "…" }],
  *               "approved": [{ "scene": 1, "snapshot": 1 }], "feedback"?: "…" }
  */
@@ -41,6 +43,7 @@ import {
 } from '@visual-flow/story-core';
 import { changedKeys, keyBoxes, type KeyBoxes } from '../src/components/lab/key-boxes';
 import type { ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
+import { specFingerprint } from '../src/lib/server/spec-fingerprint';
 import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -454,6 +457,14 @@ function parseArgs(argv: string[]): { positional: string[]; options: Options } {
   return { positional, options };
 }
 
+/** Stops before any model call when the server runs other code than the files on disk. */
+async function assertServerIsCurrent(options: Options): Promise<void> {
+  const { status, data } = await callJson(options.host, 'GET', '/api/spec-agent');
+  const theirs = status === 200 ? (data as { fingerprint?: string }).fingerprint : undefined;
+  const ours = await specFingerprint();
+  if (theirs !== ours) throw new Error(`The server at ${options.host.origin} runs other code than this checkout (${theirs ?? `status ${status}`}, here ${ours}). Restart it; no model was called.`);
+}
+
 async function main(): Promise<void> {
   const { positional, options } = parseArgs(process.argv.slice(2));
   const [command, target, notesPath] = positional;
@@ -465,6 +476,7 @@ async function main(): Promise<void> {
   if (!cases) throw new Error(`Cannot read the cases from ${options.casesFile}`);
   const chosen = target === 'all' ? cases : cases.filter((item) => item.id === target);
   if (chosen.length === 0) throw new Error(`No case "${target}" in ${options.casesFile}`);
+  if (command !== 'show') await assertServerIsCurrent(options);
   for (const item of chosen) {
     if (command === 'draft') await draft(options, item);
     else if (command === 'revise') {
