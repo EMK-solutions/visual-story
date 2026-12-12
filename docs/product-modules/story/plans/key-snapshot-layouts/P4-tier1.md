@@ -386,6 +386,8 @@ Open, for KL6:
 - Zoom into a stop, then `ring`, then a highlight: the ring grows 10%
 - A timeline swap whose new name is forgotten in a later picture
 - The fingerprint of the server does not cover prompts and hints
+- The advice for a zoom into what left is wrong two zooms deep
+- One caption or status makes a whole list of words small
 - A sequence, zoom into a step, then a `column` of the same steps without `via: back` mixes looks
 - Done (KL6.3): cards without icons in a `cycle` have their labels on the left; row, tree, sides and compare centre them
 - Done (KL6.3): a label with room for two lines that the browser sets on one stands a little lower than those beside it (`icon-top`, "Connect data")

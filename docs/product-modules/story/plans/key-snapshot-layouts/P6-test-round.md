@@ -51,7 +51,7 @@ For the roadmap (KL7.1), no code:
 - A smaller size for one item (kl3-06)
 - The middle of `sides` bigger (kl5-11)
 
-### [ ] KL6.fix1 Review findings — Opus
+### [x] KL6.fix1 Review findings — Opus
 
 - **Lost key snapshots are asked about, never refused** (`lost-snapshots.ts`): a word list cannot tell what "Go straight to the numbers" asks for. The model is told once, never on the last attempt, what is gone and that it may stay out if a note asks for it; the same answer again stands. Nothing is put back by code. The person always reads it: `removed` in the answer of `revise-agent`, in the run file, in the lab status and in the output of `run-briefs` ("Removed: 2.2 upgrades (New press, Sensors, Safety gates)"), worked out from the two specs, not by the model. Lost items and lost texts (title, heading, caption) are asked about in the same open way. 62 ordinary notes and feedbacks with a right answer: none refused, none changed (`lost-snapshots.test.ts`).
 - **General feedback is about every scene**: with it a key snapshot or a whole scene without notes may change or go, approved ones never. Scenes are then paired by title (`revisedScenes`), so approvals are found when an earlier scene is gone.
@@ -59,6 +59,9 @@ For the roadmap (KL7.1), no code:
 - **A look nobody wrote belongs to the layout** (`step-cards.ts`): an icon over its label by default (a row of 4 or 5, steps across, a tree of 5 or 6) stands beside its label, without a card, in a list, and in cells (columns, compare, sides, grid, ring, cycle) where the type is 10% larger by it. A written look holds. Where such a row stays on screen unlisted (`others: keep` or `dim`) and all that comes in is new, it does the same in place, so there is room. 144 stories, a row or steps of 4 or 5, then each other layout, then back: 46 refused before and 0 now, crossings in 35 and 19. Labels in lists and columns are as large as on cards, or 50 px. No stored still changes.
 - **Gone with it**: the advice "or use look icon-label in 1.1" and the tidy of drafts (`withStepCards`, `withListCards`). A spec keeps its looks.
 - **Words under or beside an icon line up by where the icon is drawn** (`shareUnderIcon`), not by the card's content, which has one variant for the whole story. This also puts a label in the middle that stood at the left under its icon when the element became a title later (kl3-01 "Triage", kl3-02 "Monitoring").
+- **A `hero` list of words under a title** is at most 1.4 times the title, which grows first (`HERO_LEAD`): 99 px stood under 57 px.
+- **After a silent picture**, or a silent camera move, elements that would pass through each other fade and come in at their new places, as in any other picture (`swappingElements`). 448 stories with a silent picture before another layout: crossings in 223 before, 57 now, 0.2 s longer. The move stays quick: the full one would take 1 s longer, after a silence. One stored story changes (kl3-10, three crossings gone).
+- **The replay test** holds for every key snapshot the smallest type size, the looks of the items and the number of dim elements (`__snapshots__/replay.test.ts.snap`).
 
 ### [x] KL7.1 Roadmap entries
 
@@ -72,3 +75,8 @@ For the roadmap (KL7.1), no code:
 ## Review
 
 Opus, not verify-only as planned, since the tuning changes pictures and code.
+
+| Round | Blocking | Outcome |
+|---|---|---|
+| 1 | Ordinary notes refused by the rule for lost key snapshots; `bigger` makes a word smaller; icon-top as the default of a row gives refusals and small labels in the next layout | fixed in KL6.fix1 |
+| 1, nits | `hero` words far larger than the title, cards through each other after a silent picture, a replay test that misses sizes, looks and dim elements | fixed in KL6.fix1; two others on the KL6 list in [P4-tier1.md](./P4-tier1.md) |

@@ -1,0 +1,474 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the specs of the KL6 test round > c01-media-library has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 67 px, icon-label, 0 dim",
+  "1.2: 39 px, icon-top, 0 dim",
+  "2.1: 107 px, icon-top, 0 dim",
+  "2.2: 50 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c02-departments-org has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: no words, icon-bare, 0 dim",
+  "2.1: 33 px, icon-bare, 0 dim",
+  "2.2: 25 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c03-onboarding-steps has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 42 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c04-before-after has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 38 px, text, 0 dim",
+  "1.2: 44 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c05-quarterly-kpis has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 57 px, stat, 0 dim",
+  "1.2: 114 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c06-pricing-tiers has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 38 px, container, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c07-web-architecture has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 98 px, text, 0 dim",
+  "1.2: 42 px, container, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c08-roadmap has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 42 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c09-problem-solution has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 52 px, icon-top, 0 dim",
+  "2.1: 52 px, icon-top, 0 dim",
+  "3.1: 75 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c10-meet-the-team has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 33 px, icon-top, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c11-platform-ecosystem has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 33 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > c12-sales-funnel has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: no words, stat, 0 dim",
+  "1.2: no words, stat, 3 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-01-title-none-icons has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 72 px, icon-top, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-02-title-stays-above has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 41 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-03-title-dropped-last has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 43 px, icon-label, 0 dim",
+  "2.1: 57 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-04-columns-three-shifts has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 43 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-05-columns-four-grades has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 44 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-06-columns-now-next-later has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 39 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-07-widths-narrow-left has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 114 px, text, 0 dim",
+  "1.2: 73 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-08-widths-third-two-thirds has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 35 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-09-widths-wide-middle has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 50 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-10-rows-two-rows has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 48 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-11-rows-uneven has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 63 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-12-rows-thin-top-band has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 43 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-13-grid-quadrants has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 51 px, container, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-14-grid-one-top-right has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 66 px, box, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-15-grid-nine-centre has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 86 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-16-leftovers-gone has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 60 px, icon-label, 0 dim",
+  "2.1: 55 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-17-leftovers-logo-corner has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 114 px, text, 0 dim",
+  "1.2: 57 px, text, 0 dim",
+  "2.1: 51 px, text, 0 dim",
+  "2.2: 51 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl2-18-leftovers-replace-mid-scene has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 58 px, icon-top, 0 dim",
+  "1.2: 114 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-01-zoom-details-triage has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 54 px, icon-top, 0 dim",
+  "1.2: 56 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-02-zoom-title-services has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 45 px, icon-top, 0 dim",
+  "1.2: 56 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-03-zoom-alone-payroll has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 75 px, text, 0 dim",
+  "1.2: 300 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-04-zoom-sidebar-biology has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 64 px, icon-top, 0 dim",
+  "1.2: 75 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-05-move-on-warehouse has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 56 px, icon-label, 0 dim",
+  "2.1: 50 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-06-move-on-keep-goal has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 114 px, text, 0 dim",
+  "1.2: 40 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-07-move-on-retail-topic has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 72 px, icon-top, 0 dim",
+  "1.2: 50 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-08-back-lines-summary has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 72 px, icon-top, 0 dim",
+  "1.2: 107 px, icon-top, 0 dim",
+  "1.3: 72 px, icon-top, 0 dim",
+  "1.4: 107 px, icon-top, 0 dim",
+  "1.5: 72 px, icon-top, 0 dim",
+  "1.6: 107 px, icon-top, 0 dim",
+  "1.7: 72 px, icon-top, 0 dim",
+  "1.8: 56 px, icon-top, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-09-back-hr-pillars has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 91 px, text, 0 dim",
+  "1.2: 88 px, text, 0 dim",
+  "1.3: 80 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl3-10-back-saas-whole has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 42 px, icon-label, 0 dim",
+  "1.2: 75 px, text, 0 dim",
+  "1.3: 34 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-01-stat-count-up has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: no words, stat, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-02-kpi-row-store has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 57 px, stat, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-03-number-with-label has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 114 px, text, 0 dim",
+  "1.2: no words, stat, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-04-team-with-roles has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 48 px, icon-top, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-05-workstream-status-risk has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 27 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-06-products-price-line has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 48 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-07-four-steps-arrows has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 33 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-08-numbered-steps-down has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 43 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-09-data-pipeline has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 45 px, box, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-10-highlight-each-team has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 66 px, icon-label, 0 dim",
+  "1.2: 60 px, icon-label, 3 dim",
+  "1.3: 52 px, icon-label, 0 dim",
+  "1.4: 43 px, icon-label, 3 dim",
+  "1.5: 52 px, icon-label, 0 dim",
+  "1.6: 43 px, icon-label, 3 dim",
+  "1.7: 52 px, icon-label, 0 dim",
+  "1.8: 40 px, icon-label, 3 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-11-keep-pro-bright has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 86 px, text, 0 dim",
+  "1.2: 86 px, text, 3 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl4-12-end-on-one-sentence has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 50 px, icon-label, 0 dim",
+  "2.1: 67 px, icon-label, 0 dim",
+  "3.1: 67 px, text, 3 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-01-timeline-quarters has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 50 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-02-timeline-history has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 114 px, text, 0 dim",
+  "1.2: 41 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-03-timeline-now-next-later has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 23 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-04-tree-org-chart has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 39 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-05-tree-divisions has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 85 px, text, 0 dim",
+  "1.2: 46 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-06-tree-modules has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 44 px, icon-label, 0 dim",
+  "2.1: 58 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-07-compare-before-after has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 38 px, text, 0 dim",
+  "1.2: 44 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-08-compare-old-new has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 44 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-09-compare-pros-cons has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 44 px, text, 0 dim",
+  "2.1: 100 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-10-sides-pricing-engine has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 38 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-11-sides-warehouse has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 37 px, icon-label and icon-top-circle, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-12-sides-support-bot has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 38 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-13-bullets-findings has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 36 px, list, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-14-bullets-agenda has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 32 px, list, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-15-bullets-risks has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 36 px, list, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-16-cycle-feedback has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 39 px, icon-label, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-17-cycle-pdca has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 114 px, text, 0 dim",
+]
+`;
+
+exports[`the specs of the KL6 test round > kl5-18-cycle-flywheel has its type sizes, looks and dim elements 1`] = `
+[
+  "1.1: 100 px, text, 0 dim",
+  "1.2: 50 px, text and icon-label, 0 dim",
+]
+`;
