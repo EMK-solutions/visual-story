@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { SPEC_LAYOUTS, layoutEntry } from '../layouts/catalogue';
+import { SPEC_LAYOUTS, layoutEntry, type SpecLayoutEntry } from '../layouts/catalogue';
 import { exampleSnapshots, layoutCatalogueText } from '../layouts/catalogue-text';
+import { isReleasedField, RELEASED_LAYOUTS, RELEASED_LOOKS, RELEASED_OTHERS } from '../layouts/released';
 import { compactSnapshot } from '../spec-draft';
-import { SPEC_LAYOUT_NAMES } from '../spec-fields';
+import { SPEC_LAYOUT_NAMES, SPEC_LOOKS, SPEC_OTHERS } from '../spec-fields';
 import { bodyItems, type SpecKeySnapshot } from '../storyboard-spec';
 import { LAYOUT_RULES } from '../verbs/place-layouts';
 
-const entries = SPEC_LAYOUTS.map((entry) => [entry.name, entry] as const);
+const named = (entries: readonly SpecLayoutEntry[]) => entries.map((entry) => [entry.name, entry] as const);
+const built = SPEC_LAYOUTS.filter((entry) => !entry.arrivesIn);
+const rulesOf = (name: string): { needsMain: boolean } | undefined => Object.entries(LAYOUT_RULES).find(([layout]) => layout === name)?.[1];
 
 /** The fields an example sets, without its name and layout. */
 const fieldsOf = (snapshot: SpecKeySnapshot): string[] =>
@@ -19,11 +22,22 @@ describe('layout registry', () => {
     expect(SPEC_LAYOUTS.map((entry) => entry.name)).toEqual([...SPEC_LAYOUT_NAMES]);
   });
 
-  it.each(SPEC_LAYOUT_NAMES)('%s agrees with the place verb on main', (name) => {
-    expect(SPEC_LAYOUTS.find((entry) => entry.name === name)?.needsMain).toBe(LAYOUT_RULES[name].needsMain);
+  it('releases only words the spec has, and layouts that are built', () => {
+    expect(SPEC_LAYOUT_NAMES).toEqual(expect.arrayContaining([...RELEASED_LAYOUTS]));
+    expect(SPEC_LOOKS).toEqual(expect.arrayContaining([...RELEASED_LOOKS]));
+    expect(SPEC_OTHERS).toEqual(expect.arrayContaining([...RELEASED_OTHERS]));
+    expect(built.map((entry) => entry.name)).toEqual(expect.arrayContaining([...RELEASED_LAYOUTS]));
   });
 
-  it.each(entries)('%s has examples that parse, name it, and set only fields their layout reads', (name, entry) => {
+  it.each(named(SPEC_LAYOUTS.filter(({ name }) => rulesOf(name))))('%s agrees with the place verb on main', (name, entry) => {
+    expect(entry.needsMain).toBe(rulesOf(name)?.needsMain);
+  });
+
+  it.each(named(built.filter((entry) => entry.needsMain)))('%s has a word for its main element', (_name, entry) => {
+    expect(entry.mainWord).toMatch(/^the element /);
+  });
+
+  it.each(named(built))('%s has examples that parse, name it, and set only fields their layout reads', (name, entry) => {
     expect(entry.examples.length).toBeGreaterThan(0);
     for (const { spec } of entry.examples) {
       const snapshots = exampleSnapshots(spec);
@@ -48,14 +62,20 @@ describe('layout registry', () => {
     expect(layoutEntry({ via: { move: 'back' }, items: [], say: [] })).toBeUndefined();
   });
 
-  it.each(entries)('shows %s in the text with its words, fields and examples', (name, entry) => {
+  it.each(named(SPEC_LAYOUTS.filter(({ name }) => RELEASED_LAYOUTS.includes(name))))('shows %s in the text with its words, fields and examples', (name, entry) => {
     const text = layoutCatalogueText();
     expect(text).toContain(`### ${name}\n${entry.picture}`);
     for (const word of entry.briefWords) expect(text).toContain(word);
-    for (const field of entry.reads) expect(text).toContain(`\`${field}\``);
+    for (const field of entry.reads.filter(isReleasedField)) expect(text).toContain(`\`${field}\``);
     for (const { brief, spec } of entry.examples) {
       expect(text).toContain(`"${brief}"`);
       for (const snapshot of exampleSnapshots(spec)) expect(text).toContain(compactSnapshot(snapshot));
     }
+  });
+
+  it('shows no word in the text that is not released', () => {
+    const text = layoutCatalogueText();
+    for (const { name } of SPEC_LAYOUTS.filter((entry) => !RELEASED_LAYOUTS.includes(entry.name))) expect(text).not.toContain(`### ${name}`);
+    for (const field of SPEC_LAYOUTS.flatMap((entry) => entry.reads).filter((each) => !isReleasedField(each))) expect(text).not.toContain(`\`${field}\``);
   });
 });

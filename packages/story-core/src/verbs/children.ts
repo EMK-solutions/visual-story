@@ -1,7 +1,7 @@
 import { canHaveChildren, kindSpec, kindTitle } from '../kinds';
 import { measureLayout } from '../layout';
 import { childrenOf, parentOrder, toRelative } from '../nesting';
-import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, IconShape, TextAlign } from '../types';
+import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, IconShape, TextAlign, TextStyle } from '../types';
 import type { Size } from './arrange';
 import { lineEms } from './letters';
 
@@ -22,8 +22,9 @@ const ONE_ROW_WIDTH = 440;
 const ICON_TOP_WIDTH = 320;
 const FLAG_SIZE = { width: 140, height: 52 };
 /** Natural sizes of styled text, as a card part or a list row. */
-const TEXT_STYLE_SIZES: Record<'title' | 'body', Size> = {
+const TEXT_STYLE_SIZES: Record<TextStyle, Size> = {
   title: { width: 560, height: 64 },
+  caption: { width: 560, height: 50 },
   body: { width: 560, height: 120 },
 };
 /** A statement's font is this share of its box height (the player's rule). */
@@ -274,6 +275,8 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: height / 2 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
       return { size: { width: whole, height }, boxes };
     }
+    case 'stop':
+      throw new Error(`"${card.id}": the card variant "stop" arrives in KL5`);
   }
 }
 

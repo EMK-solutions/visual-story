@@ -31,7 +31,8 @@ export interface InlineCardContent {
   icon?: string;
   title: string;
   body?: string;
-  variant?: CardVariant;
+  /** A `stop` has parts an inline card can't name; it is written as elements. */
+  variant?: Exclude<CardVariant, 'stop'>;
   /** Sets the icon and tone from the status vocabulary, unless they are given. */
   status?: CardStatus;
   /** A small tag at the card's right end. A string is its text, in the `warning` tone. */
@@ -48,10 +49,16 @@ export interface InlineCardContent {
   height?: number;
   /** The title may wrap onto two lines. Omitted: one line. */
   titleLines?: 2;
+  /** A second line under the title: the part `<id>-caption`. Arrives in KL4. */
+  caption?: string;
+  /** The number on its badge: the part `<id>-number`. Arrives in KL4. */
+  number?: number;
+  /** Width of the flag, in design pixels; its chip then follows its box in size (`sizedBy`). Omitted: 140. Arrives in KL4. */
+  flagWidth?: number;
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
-export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines'>;
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines' | 'caption' | 'number' | 'flagWidth'>;
 
 export interface InlineListContent {
   kind: 'list';
@@ -98,6 +105,9 @@ export const inlineCardContent = z.object({
   width: z.number().positive().optional(),
   height: z.number().positive().optional(),
   titleLines: z.literal(2).optional(),
+  caption: z.string().min(1).optional(),
+  number: z.number().int().positive().optional(),
+  flagWidth: z.number().positive().optional(),
 });
 
 const listItem = z.union([
@@ -158,6 +168,8 @@ function cardAlias(element: Element): InlineCardElement | null {
 /** A card element and its part elements. The icon takes the card's tone. */
 export function cardElements(card: InlineCardElement): Element[] {
   const { content } = card;
+  const later = (['caption', 'number', 'flagWidth'] as const).find((name) => content[name] !== undefined);
+  if (later) throw new Error(`"${card.id}": "${later}" of a card arrives in KL4`);
   const look = content.status ? STATUS_LOOK[content.status] : undefined;
   const icon = content.icon ?? look?.icon;
   const cardTone = card.tone ?? look?.tone;

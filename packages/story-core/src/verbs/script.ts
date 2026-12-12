@@ -320,12 +320,15 @@ const percents = z.array(z.number().positive().max(100)).min(1);
 const itemScale = z.number().min(0.3).max(3);
 const gridCell = z.enum(['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right']);
 
-/** Strict, so a misspelled field is an issue instead of a picture that ignores it. `assertBody` checks which fields a layout reads. */
+/** Strict, so a misspelled field is an issue instead of a picture that ignores it. `assertBody` checks which fields a layout reads, `place-later.ts` which are not built yet. */
 const placeBody = z.strictObject({
-  layout: z.enum(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring']),
+  layout: z.enum(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring', 'sequence', 'timeline', 'tree', 'compare', 'sides', 'cycle']),
   items: ids.optional(),
   columns: z.array(z.array(id)).min(1).optional(),
   rows: z.array(z.array(id)).min(1).optional(),
+  headers: ids.optional(),
+  direction: z.enum(['across', 'down']).optional(),
+  divider: id.optional(),
   main: id.optional(),
   widths: percents.optional(),
   heights: percents.optional(),
@@ -353,6 +356,8 @@ const placeStep = z.object({
     titleSize: z.literal('new').optional(),
     asList: ids.optional(),
     asText: ids.optional(),
+    dimmed: ids.optional(),
+    quiet: ids.optional(),
   }),
   others: z.enum(['leave', 'keep', 'dim']).optional(),
   stay: ids.optional(),
@@ -361,6 +366,7 @@ const placeStep = z.object({
   keys: revealKeys.optional(),
   titles: z.array(z.string().min(1)).optional(),
   typing: z.boolean().optional(),
+  counting: z.boolean().optional(),
   pace: z.enum(['quick', 'steady']).optional(),
   opening: z.string().optional(),
   ...enterFields,
@@ -432,7 +438,7 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
-  inlineCardContent.omit({ width: true, height: true, titleLines: true }).extend({ icon: icon.optional() }),
+  inlineCardContent.omit({ width: true, height: true, titleLines: true, caption: true, number: true, flagWidth: true }).extend({ icon: icon.optional() }),
   inlineListContent,
   z.object({
     kind: z.literal('stat'),

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bodyItems, layoutOf, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../index';
+import { compileStoryboardSpec, layoutOf, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../index';
+import { SPEC_LAYOUTS } from '../layouts/catalogue';
 import { SPEC_FIELDS } from '../spec-fields';
 import { formatSpecItem, parseSpecItem, splitOutside } from '../spec-items';
-import { formatStoryboardSpec, parseStoryboardSpec } from '../storyboard-spec';
+import { bodyItems, bodyLists, formatStoryboardSpec, mainOf, parseStoryboardSpec } from '../storyboard-spec';
+import { FEATURES } from '../verbs/features';
 
 const HEAD = '# Test\n\n## Scene\n### Key snapshot: one\n';
 const ONE_LINE = '- say: One line.';
@@ -170,10 +172,13 @@ describe('fields', () => {
       items: [{ ...item('Over the top', 'mountain'), tone: 'warning', subItems: [item('Sub, one', 'bug'), item('Two')] }, item('1,500 seats')],
       columns: [[item('a')], [item('b'), item('c | d')]],
       rows: [[item('a'), item('b')], [item('c')]],
+      headers: [item('Now, then'), item('Later')],
       gridColumns: 4,
       widths: [12.5, 87.5],
       heights: [40, 60],
       at: [{ label: 'Over the top', cell: 'left' }, { label: '1,500 seats', cell: 'center' }],
+      direction: 'down',
+      numbers: false,
       others: 'keep',
       look: 'container',
       size: 'hero',
@@ -195,12 +200,13 @@ describe('issues', () => {
     ['an unclosed bracket', '- items: Findings [Slow, Unclear', /^line 5: items a "\[" in "Findings \[Slow, Unclear" has no "\]"$/],
     ['an unclosed bracket in a column', '- columns: Now (clock | Later', /^line 5: columns a "\(" in .* has no "\)"$/],
     ['an unknown field', '- colour: red', /^line 5: unknown field "colour"$/],
-    ['a later field', '- headers: Q1, Q2', /^line 5: "headers" arrives in KL4$/],
     ['an unknown via', '- via: fly over', /^line 5: via "fly over" is not one of in place, zoom into <label>, move on, back$/],
     ['a zoom without a label', '- via: zoom into', /^line 5: via "zoom into" is not one of/],
-    ['a later layout', '- layout: timeline', /^line 5: layout "timeline" arrives in KL5$/],
-    ['a later look', '- look: stat', /^line 5: look "stat" arrives in KL4$/],
-    ['a later value of others', '- others: dim', /^line 5: others "dim" arrives in KL4$/],
+    ['an unknown direction', '- direction: up', /^line 5: direction "up" is not one of across, down$/],
+    ['numbers that are no yes or no', '- numbers: 3', /^line 5: numbers "3" is not one of yes, no$/],
+    ['a dash without a caption', '- items: Sales (tag) —, Plan', /^line 5: items "Sales" has no caption after the "—"; write Label \(icon\) — caption$/],
+    ['an icon after the caption', '- items: Sales — 5 a day (tag)', /^line 5: items the caption 5 a day \(tag\) of "Sales" holds a bracket; write the icon before the "—", or the caption in quotes$/],
+    ['words after a quoted caption', '- items: Sales — "5, or 6" a day', /^line 5: items "a day" after the caption "5, or 6" can't be read; write Label \(icon\) — "caption"$/],
     ['an unknown layout', '- layout: circle', /^line 5: layout "circle" is not one of center, row, column, columns, grid, sidebar, ring$/],
     ['too many grid columns', '- grid: 7 columns', /^line 5: grid "7 columns" is not like "3 columns"; a grid has 2 to 4 columns$/],
     ['sub-items of sub-items', '- items: A [B [C]]', /^line 5: items "B" is already a sub-item; sub-items go one level deep$/],
@@ -210,6 +216,93 @@ describe('issues', () => {
   ])('%s', (_name, line, message) => {
     const result = parseStoryboardSpec(`${HEAD}${line}\n${ONE_LINE}`);
     expect(result.ok ? [] : result.issues).toEqual([expect.stringMatching(message)]);
+  });
+});
+
+describe('caption and status', () => {
+  const sameTwice = (written: string, read: SpecItem): void => {
+    expect(parseSpecItem(written)).toEqual({ item: read });
+    expect(formatSpecItem(read)).toBe(written);
+  };
+
+  it.each<[string, string, SpecItem]>([
+    ['a caption', 'Maria (user) — Head of People', { ...item('Maria', 'user'), caption: 'Head of People' }],
+    ['a caption without an icon', 'Maria — Head of People', { label: 'Maria', caption: 'Head of People' }],
+    ['a status', 'Servers (server, done)', { ...item('Servers', 'server'), status: 'done' }],
+    ['icon, tone and status', 'Databases (database, warning, blocked)', { ...item('Databases', 'database'), tone: 'warning', status: 'blocked' }],
+    ['a status alone', 'Tests (in-progress)', { label: 'Tests', status: 'in-progress' }],
+    ['all at once', 'Apps (box, accent, todo) — 12 left [Mail (mail, done) — by Ann, Chat]', { ...item('Apps', 'box'), tone: 'accent', status: 'todo', caption: '12 left', subItems: [{ ...item('Mail', 'mail'), status: 'done', caption: 'by Ann' }, item('Chat')] }],
+    ['quotes on both sides', '"Basic, yearly" (tag) — "5 dollars, paid once"', { ...item('Basic, yearly', 'tag'), caption: '5 dollars, paid once' }],
+    ['a comma in a number', 'Seats — 10,000 in use', { label: 'Seats', caption: '10,000 in use' }],
+  ])('reads and writes %s', (_name, written, read) => sameTwice(written, read));
+
+  it('puts a caption with a syntax character in quotes', () => {
+    for (const caption of ['a, b', 'a (b)', 'a [b]', 'a | b', 'a · b', 'a — b']) sameTwice(`Sales — "${caption}"`, { label: 'Sales', caption });
+    sameTwice('Sales — #1 in May', { label: 'Sales', caption: '#1 in May' });
+  });
+
+  it('reads the status in any place, and "in progress" in two words', () => {
+    expect(parseSpecItem('Databases (blocked, database, warning)')).toEqual(parseSpecItem('Databases (database, warning, blocked)'));
+    expect(parseSpecItem('Tests (bug, in progress)')).toEqual({ item: { ...item('Tests', 'bug'), status: 'in-progress' } });
+  });
+
+  it('leaves hyphens and a dash without spaces in the label', () => {
+    for (const label of ['Follow-up', 'Plan - draft', '2024–2025', 'Mon—Fri']) expect(parseSpecItem(label)).toEqual({ item: { label } });
+  });
+
+  it('reads them on title items, main and headers too', () => {
+    const snapshot = snapshotOf(`- title: Q1 (calendar, done) — January\n- main: Dana (user) — Boss\n- headers: Now — today, Next\n- items: A\n${ONE_LINE}`);
+    expect(snapshot).toMatchObject({ title: [{ status: 'done', caption: 'January' }], main: { caption: 'Boss' }, headers: [{ label: 'Now', caption: 'today' }, { label: 'Next' }] });
+    expect(roundTrip(snapshot)).toStrictEqual(snapshot);
+  });
+
+  it('takes an unknown status for an icon, which the check answers', () => {
+    const spec = parsed(`${HEAD}- items: Servers (server), Databases (stuck)\n- reveal: together\n${ONE_LINE}`);
+    const result = compileStoryboardSpec(spec, { isKnownIcon: (icon) => icon !== 'lucide:stuck' });
+    expect(result.issues).toEqual(['1.1: icon "stuck" of "Databases" does not exist']);
+  });
+});
+
+describe('words that are not built yet', () => {
+  const issuesOf = (fields: string): string[] => compileStoryboardSpec(parsed(`${HEAD}${fields}\n${ONE_LINE}`)).issues;
+  /** Every word that has an `arrivesIn` somewhere, as a key snapshot that uses it. A feature that is built is no longer asked. */
+  const USES: Readonly<Record<string, string>> = {
+    caption: '- layout: row\n- items: Maria (user) — Head of People, Ben',
+    status: '- layout: row\n- items: Servers (server, done), Ben',
+    numbers: '- layout: column\n- items: A, B\n- numbers: yes',
+    'look: stat': '- layout: row\n- items: 12, 14\n- look: stat',
+    headers: '- layout: columns\n- columns: A | B\n- headers: Now, Next',
+    'others: dim': '- layout: row\n- items: A, B\n- others: dim',
+  };
+  const later = FEATURES.filter((feature) => feature.arrivesIn);
+
+  it.each(SPEC_LAYOUTS.filter((entry) => entry.arrivesIn).map((entry) => [entry.name, entry.arrivesIn]))('the layout %s is the only issue of its key snapshot', (name, phase) => {
+    // Nothing else of it is told, though it has headers, no main and too few lines.
+    expect(issuesOf(`- layout: ${name}\n- headers: X\n- items: A, B, C`)).toEqual([`1.1 (${name}): "${name}" arrives in ${phase}`]);
+  });
+
+  it.each(later.map((feature) => [feature.name, feature.arrivesIn]))('%s says when it arrives', (name, phase) => {
+    const fields = USES[name ?? ''] ?? '';
+    expect(issuesOf(fields)).toContainEqual(expect.stringMatching(new RegExp(`^1\\.1 \\([a-z]+\\): "${name}" arrives in ${phase}$`)));
+  });
+
+  it('knows a use of every word, wherever an item stands', () => {
+    for (const feature of FEATURES.filter(({ name }) => USES[name])) expect(feature.isUsed(snapshotOf(`${USES[feature.name]}\n${ONE_LINE}`))).toBe(true);
+    const marked = '(done) — now';
+    const caption = FEATURES.find(({ name }) => name === 'caption')!;
+    const status = FEATURES.find(({ name }) => name === 'status')!;
+    for (const field of [`title: T ${marked}`, `main: M ${marked}`, `columns: A | B ${marked}`, `rows: A | B ${marked}`, `items: A [B ${marked}]`]) {
+      for (const feature of [caption, status]) expect(feature.isUsed(snapshotOf(`- ${field}\n${ONE_LINE}`))).toBe(true);
+    }
+  });
+
+  it('does not mind a field that asks for nothing', () => {
+    expect(issuesOf('- layout: center\n- items: A\n- numbers: no · direction: across')).toEqual([]);
+    expect(FEATURES.filter((feature) => feature.isUsed(snapshotOf(`- items: A, B\n- numbers: no · others: keep · look: icon\n${ONE_LINE}`)))).toEqual([]);
+  });
+
+  it('says what to do with a direction where none is read', () => {
+    expect(issuesOf('- layout: center\n- items: A\n- direction: down')).toEqual([expect.stringMatching(/^1\.1 \(center\): "direction" does nothing in layout center; leave it out/)]);
   });
 });
 
@@ -237,5 +330,22 @@ describe('layoutOf and bodyItems', () => {
     expect(labels(bodyItems({ ...base, main: item('Hub'), items: [item('a'), item('b')] }))).toEqual(['a', 'b']);
     expect(labels(bodyItems({ ...base, columns: [[item('a'), item('b')], [item('c')]] }))).toEqual(['a', 'b', 'c']);
     expect(labels(bodyItems({ ...base, rows: [[item('c')], [item('a')]] }))).toEqual(['c', 'a']);
+  });
+
+  it('puts the main of sides between its inputs and outputs', () => {
+    const sides: SpecKeySnapshot = { ...base, layout: 'sides', main: item('App'), columns: [[item('a'), item('b')], [item('c')]] };
+    expect(bodyLists(sides).map(labels)).toEqual([['a', 'b'], ['App'], ['c']]);
+    expect(labels(bodyItems(sides))).toEqual(['a', 'b', 'App', 'c']);
+    expect(mainOf(sides)).toBeUndefined();
+    expect(bodyLists({ ...sides, main: undefined }).map(labels)).toEqual([['a', 'b'], ['c']]);
+    expect(bodyLists({ ...sides, columns: undefined, items: [item('a')] }).map(labels)).toEqual([['a'], ['App']]);
+  });
+
+  it('reads the columns of compare, and the main of any other layout apart', () => {
+    const columns = [[item('a')], [item('b')]];
+    expect(bodyLists({ ...base, layout: 'compare', columns, items: [item('c')] })).toEqual(columns);
+    const tree: SpecKeySnapshot = { ...base, layout: 'tree', main: item('Dana'), items: some(2) };
+    expect(mainOf(tree)).toEqual(item('Dana'));
+    expect(labels(bodyItems(tree))).toEqual(['I0', 'I1']);
   });
 });

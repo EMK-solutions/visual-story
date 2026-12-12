@@ -1,37 +1,21 @@
-import { bodyItems, layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecReveal, type SpecSize } from '../storyboard-spec';
+import { bodyItems, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
+import { COMPARE } from './entries/compare';
+import { CYCLE } from './entries/cycle';
+import { SEQUENCE } from './entries/sequence';
+import { SIDES } from './entries/sides';
+import { TIMELINE } from './entries/timeline';
+import { TREE } from './entries/tree';
+import { SHARED_FIELDS, type SpecLayoutEntry } from './types';
+
+export { SHARED_FIELDS } from './types';
+export type { LaterPhase, SpecFieldKey, SpecLayoutEntry, Tracks } from './types';
 
 /**
  * The layout registry of the storyboard spec: what each layout looks like, the
  * words of a brief that ask for it, the fields it reads and its defaults. The
- * guide text, the draft schema and the checker all read it, so a new layout is
- * one entry here.
+ * guide text, the draft schema and the checker all read it. A new layout is one
+ * entry in a file of its own (`entries/`), listed in `SPEC_LAYOUTS`.
  */
-
-export type SpecFieldKey = Exclude<keyof SpecKeySnapshot, 'name' | 'via' | 'layout' | 'pattern'>;
-
-export interface SpecLayoutEntry {
-  name: SpecLayout;
-  /** What the audience sees, in one sentence. */
-  picture: string;
-  /** Words of a brief that ask for this layout. No word belongs to two layouts. */
-  briefWords: readonly string[];
-  /** When another layout is the better choice. */
-  insteadUse?: string;
-  /** The fields it acts on; any other field does nothing in it. */
-  reads: readonly SpecFieldKey[];
-  needsMain: boolean;
-  /** How many body items it takes. Without `max`, the room on the frame decides. */
-  items: { min: number; max?: number };
-  /** `mainLook` is for a main that enters; one already on screen keeps its look. */
-  defaults: { size?: SpecSize; reveal?: SpecReveal; lines?: boolean; mainLook?: SpecLook };
-  /** With this many items, from and to, the default size is `large`: they fill the room. */
-  largeFor?: readonly [from: number, to: number];
-  /** The user's words → key snapshots in spec text (`### Key snapshot: …` and its fields). */
-  examples: ReadonlyArray<{ brief: string; spec: string }>;
-}
-
-/** What every layout reads. */
-export const SHARED_FIELDS: readonly SpecFieldKey[] = ['title', 'titleLayout', 'others', 'look', 'size', 'bigger', 'reveal', 'say'];
 
 const CENTER: SpecLayoutEntry = {
   name: 'center',
@@ -62,6 +46,7 @@ const ROW: SpecLayoutEntry = {
   reads: ['items', 'widths', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 1 },
+  isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one' },
   largeFor: [3, 5],
   examples: [
@@ -92,9 +77,10 @@ const COLUMN: SpecLayoutEntry = {
   picture: 'Elements one under another, lined up on the left, as one block in the middle.',
   briefWords: ['list', 'bullets', 'one under another', 'top to bottom'],
   insteadUse: 'For more than six elements, use columns or grid.',
-  reads: ['items', 'heights', ...SHARED_FIELDS],
+  reads: ['items', 'heights', 'numbers', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 1 },
+  isList: true,
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
     {
@@ -117,9 +103,11 @@ const COLUMNS: SpecLayoutEntry = {
   picture: 'One to four columns, each a stack of elements; all start at the same height.',
   briefWords: ['two columns', 'three columns', 'left side … right side', 'split into', 'now, next, later'],
   insteadUse: 'For a single column, use column; for rows that line up, use grid.',
-  reads: ['columns', 'items', 'widths', ...SHARED_FIELDS],
+  reads: ['columns', 'items', 'headers', 'widths', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 1 },
+  isList: true,
+  isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
     {
@@ -154,9 +142,10 @@ const GRID: SpecLayoutEntry = {
   picture: 'Elements in rows and columns of equal cells, or each in a named cell such as top-left.',
   briefWords: ['grid', '2 by 2', 'quadrants', 'tiles', 'top-left', 'corners', 'a strip across the top'],
   insteadUse: 'For two to four elements without a position, use row.',
-  reads: ['items', 'rows', 'gridColumns', 'widths', 'heights', 'at', ...SHARED_FIELDS],
+  reads: ['items', 'rows', 'headers', 'gridColumns', 'widths', 'heights', 'at', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 1 },
+  isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
     {
@@ -210,7 +199,9 @@ const SIDEBAR: SpecLayoutEntry = {
   insteadUse: 'When both sides hold several elements, use columns.',
   reads: ['main', 'mainLook', 'items', 'widths', 'lines', ...SHARED_FIELDS],
   needsMain: true,
+  mainWord: 'the element on the left',
   items: { min: 1 },
+  isList: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: false, mainLook: 'icon-bare' },
   examples: [
     {
@@ -235,7 +226,9 @@ const RING: SpecLayoutEntry = {
   insteadUse: 'For one element next to its details, use sidebar. For a boss and a team, or any top and below, use row with the top as its title.',
   reads: ['main', 'mainLook', 'items', 'lines', ...SHARED_FIELDS],
   needsMain: true,
+  mainWord: 'the element in the centre',
   items: { min: 2 },
+  isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true, mainLook: 'icon-top-circle' },
   examples: [
     {
@@ -254,7 +247,7 @@ const RING: SpecLayoutEntry = {
   ],
 };
 
-export const SPEC_LAYOUTS: readonly SpecLayoutEntry[] = [CENTER, ROW, COLUMN, COLUMNS, GRID, SIDEBAR, RING];
+export const SPEC_LAYOUTS: readonly SpecLayoutEntry[] = [CENTER, ROW, COLUMN, COLUMNS, GRID, SIDEBAR, RING, SEQUENCE, TIMELINE, TREE, COMPARE, SIDES, CYCLE];
 
 /** The registry entry of a key snapshot, by its layout, or the one its content asks for, with the defaults for its number of items. */
 export function layoutEntry(snapshot: SpecKeySnapshot): SpecLayoutEntry | undefined {

@@ -4,6 +4,7 @@ import type { Box, Size } from './arrange';
 import { LEADS, ledPlan, type LedPlan, type Slot, type TrackPlan } from './place-lead';
 import { placeRing } from './place-ring';
 import { LARGEST_ICON, LOOSE_LABEL, type ItemSpec } from './place-size';
+import { builtLayout, type BuiltLayout } from './place-later';
 import type { GridCell, PlaceBody, PlaceLayout, PlaceSize } from './place-types';
 
 /** Body geometry: one picture's items → boxes. Pure, and the same for the same input. */
@@ -37,7 +38,7 @@ export const SIZE_RULES: Readonly<Record<PlaceSize, { share: number; min: number
 export const TILE_LAYOUTS: ReadonlySet<PlaceLayout> = new Set<PlaceLayout>(['row', 'grid', 'columns']);
 
 /** Which fields each layout reads (besides `layout`, `size`, `scale`, `inside` and `bigger`), and whether it needs `main`. */
-export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof PlaceBody)[]; needsMain: boolean }>> = {
+export const LAYOUT_RULES: Readonly<Record<BuiltLayout, { reads: readonly (keyof PlaceBody)[]; needsMain: boolean }>> = {
   center: { reads: ['items'], needsMain: false },
   row: { reads: ['items', 'widths'], needsMain: false },
   column: { reads: ['items', 'heights'], needsMain: false },
@@ -49,7 +50,7 @@ export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof
 const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'size', 'scale', 'inside', 'bigger'];
 
 /** How messages name a layout, and what they advise when it is too small for its items. */
-const WORDS: Readonly<Record<PlaceLayout | 'title', { in: string; advice: string }>> = {
+const WORDS: Readonly<Record<BuiltLayout | 'title', { in: string; advice: string }>> = {
   center: { in: 'the center', advice: 'a shorter text' },
   row: { in: 'a row', advice: 'a grid or a column, or fewer items' },
   column: { in: 'a column', advice: 'a grid or columns, or fewer items' },
@@ -76,7 +77,7 @@ export function bodyIds(body: PlaceBody): { main: string | undefined; items: str
 
 /** Throws when the layout does not read a field, or a field does not match the items. */
 export function assertBody(body: PlaceBody): void {
-  const { layout } = body;
+  const layout = builtLayout(body.layout);
   const rule = LAYOUT_RULES[layout];
   for (const field of Object.keys(body) as (keyof PlaceBody)[]) {
     if (body[field] === undefined || rule.reads.includes(field) || ALWAYS_READ.includes(field)) continue;
@@ -164,7 +165,8 @@ const trackGroup = (tracks: readonly number[], index: number): number =>
 
 function trackPlan(body: PlaceBody): TrackPlan {
   const { main, items } = bodyIds(body);
-  switch (body.layout) {
+  const layout = builtLayout(body.layout);
+  switch (layout) {
     case 'row':
       return { columns: body.widths ?? equal(items.length), rows: [1], slots: items.map((id, column) => ({ ids: [id], column, row: 0 })) };
     case 'column':
@@ -248,7 +250,7 @@ function trackSizes(tracks: readonly number[], total: number, gap: number): numb
 function placeTracks(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number, factor: number): Record<string, ElementState> {
   const plan = ledPlan(trackPlan(body), body, factor);
   const scales = trackScales(body, plan, area, specs, unit, textLimit);
-  assertReadable(body.layout, bodyIds(body).items.length, scales, specs);
+  assertReadable(builtLayout(body.layout), bodyIds(body).items.length, scales, specs);
   const sizes = Object.fromEntries(Object.entries(scales).map(([id, scale]) => [id, grown(specOf(specs, id).size, scale)]));
   const gap = stackGap(plan, sizes, area.height, unit);
   const tallest = Math.max(...plan.slots.map((slot) => stackHeight(slot.ids, sizes, gap)));
@@ -430,7 +432,7 @@ const counted = (count: number): string => `${count} ${count === 1 ? 'item does'
 const percent = (scale: number): string => `${Math.round(Math.max(0, scale) * 100)}%`;
 
 /** Throws when an element would be too small to read. */
-export function assertReadable(where: PlaceLayout | 'title', count: number, scales: Readonly<Record<string, number>>, specs: Readonly<Record<string, ItemSpec>>): void {
+export function assertReadable(where: BuiltLayout | 'title', count: number, scales: Readonly<Record<string, number>>, specs: Readonly<Record<string, ItemSpec>>): void {
   for (const [id, scale] of Object.entries(scales)) {
     const { min, name } = specOf(specs, id);
     if (scale >= min - EPSILON) continue;

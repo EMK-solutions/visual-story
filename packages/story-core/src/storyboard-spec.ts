@@ -1,8 +1,8 @@
 import { parseLength } from './authoring-outline';
-import { SPEC_FIELDS, findField, laterField } from './spec-fields';
+import { SPEC_FIELDS, findField } from './spec-fields';
 import { separatorsIn } from './spec-items';
 import type { ToneRole } from './types';
-import type { GridCell, PlaceLayout, TitleLayout } from './verbs/place-types';
+import type { GridCell, PlaceDirection, PlaceLayout, TitleLayout } from './verbs/place-types';
 
 export { SPEC_LOOKS, SPEC_SIZES } from './spec-fields';
 export { formatSpecItem } from './spec-items';
@@ -37,11 +37,17 @@ export { formatSpecItem } from './spec-items';
  * The layouts are described in `layouts/catalogue.ts`.
  */
 
+/** How far an item is. */
+export type SpecStatus = 'done' | 'in-progress' | 'todo' | 'blocked';
+
 export interface SpecItem {
   label: string;
   /** `lucide:<name>`; a bare name in the text gets the prefix. */
   icon?: string;
   tone?: ToneRole;
+  status?: SpecStatus;
+  /** A smaller second line under the label: a role, a date, what a number counts. */
+  caption?: string;
   /** What a `box` or `container` holds. One level deep. */
   subItems?: SpecItem[];
 }
@@ -54,6 +60,8 @@ export interface SpecCell {
 
 /** How the body is laid out. */
 export type SpecLayout = PlaceLayout;
+/** Which way a `sequence` runs. */
+export type SpecDirection = PlaceDirection;
 
 /**
  * How an item is drawn. `icon-label`: a card, icon left of the label (default).
@@ -62,7 +70,7 @@ export type SpecLayout = PlaceLayout;
  * coloured circle. `icon-top-outline`: the same with a coloured ring round the
  * icon. `icon-bare`: the icon alone, no fill. `text`: the label as text. `box`:
  * the label centred in a box. `container`: the label as the title of a box, with
- * its sub-items below.
+ * its sub-items below. `stat`: the label is a number, large, with the caption below.
  */
 export type SpecLook =
   | 'icon'
@@ -73,12 +81,13 @@ export type SpecLook =
   | 'icon-bare'
   | 'text'
   | 'box'
-  | 'container';
+  | 'container'
+  | 'stat';
 export type SpecSize = 'hero' | 'large' | 'normal' | 'small';
 /** `typing`: a centred text that is typed in, letter by letter, while its line is spoken. */
 export type SpecReveal = 'together' | 'one-by-one' | 'typing';
 /** What happens to the elements on screen that a key snapshot does not list. */
-export type SpecOthers = 'leave' | 'keep';
+export type SpecOthers = 'leave' | 'keep' | 'dim';
 /** How the camera gets to a key snapshot: close to an element on screen, to empty space, or to the picture before the last of those two. */
 export type SpecVia = { move: 'zoom'; into: string } | { move: 'move-on' } | { move: 'back' };
 
@@ -95,21 +104,27 @@ export interface SpecKeySnapshot {
   title?: SpecItem[];
   /** How a title with two or more items is laid out. Omitted: `row`. */
   titleLayout?: TitleLayout;
-  /** The rail of a sidebar, the hub of a ring. */
+  /** The rail of a sidebar, the hub of a ring, the top of a tree, the middle of `sides`. */
   main?: SpecItem;
   mainLook?: SpecLook;
   /** The body items in reveal order. Empty when `columns` or `rows` hold them. */
   items: SpecItem[];
-  /** The items of each column. */
+  /** The items of each column; of `sides`, what goes in and what comes out. */
   columns?: SpecItem[][];
   /** The items of each grid row. */
   rows?: SpecItem[][];
+  /** One label per column, or per row of a grid with `rows`. They have no say line. */
+  headers?: SpecItem[];
   gridColumns?: number;
   /** Percentages, one per column track (a row: per item). */
   widths?: number[];
   /** Percentages, one per row track (a column: per item). */
   heights?: number[];
   at?: SpecCell[];
+  /** Omitted: `across`. */
+  direction?: SpecDirection;
+  /** A badge with its place in the list on every item. Omitted: no. */
+  numbers?: boolean;
   /** Omitted: `leave`. */
   others?: SpecOthers;
   /** Look of the body items. */
@@ -141,16 +156,29 @@ export function layoutOf(snapshot: SpecKeySnapshot): SpecLayout | undefined {
   return snapshot.items.length < GRID_FROM ? 'row' : 'grid';
 }
 
-/** The body items in reveal order, without `main`. */
+/** The `main` that comes before the body items. The one of `sides` is revealed between its inputs and outputs, so it is a body item (`bodyLists`). */
+export function mainOf(snapshot: SpecKeySnapshot): SpecItem | undefined {
+  return layoutOf(snapshot) === 'sides' ? undefined : snapshot.main;
+}
+
+/** The body items in reveal order, without `mainOf`. */
 export function bodyItems(snapshot: SpecKeySnapshot): SpecItem[] {
   return bodyLists(snapshot).flat();
 }
 
-/** The body items as the layout reads them: one list per column or row, or a single list. A list the layout does not read counts only when there is no other. */
+/** Every item the key snapshot writes, sub-items included, whether its layout reads it or not. */
+export function everyItem({ title = [], main, items, columns = [], rows = [], headers = [] }: SpecKeySnapshot): SpecItem[] {
+  return [...title, ...(main ? [main] : []), ...items, ...columns.flat(), ...rows.flat(), ...headers].flatMap((item) => [item, ...(item.subItems ?? [])]);
+}
+
+/** The body items as the layout reads them: one list per column or row, or a single list; for `sides` the inputs, `main` alone, then the outputs. A list the layout does not read counts only when there is no other. */
 export function bodyLists(snapshot: SpecKeySnapshot): SpecItem[][] {
   const layout = layoutOf(snapshot);
-  const read = layout === 'columns' ? snapshot.columns : layout === 'grid' ? snapshot.rows : undefined;
-  return read ?? (snapshot.items.length > 0 ? [snapshot.items] : (snapshot.columns ?? snapshot.rows ?? [snapshot.items]));
+  const readsColumns = layout === 'columns' || layout === 'compare' || layout === 'sides';
+  const read = readsColumns ? snapshot.columns : layout === 'grid' ? snapshot.rows : undefined;
+  const lists = read ?? (snapshot.items.length > 0 ? [snapshot.items] : (snapshot.columns ?? snapshot.rows ?? [snapshot.items]));
+  if (layout !== 'sides' || !snapshot.main) return lists;
+  return [...lists.slice(0, 1), [snapshot.main], ...lists.slice(1)];
 }
 
 export interface SpecScene {
@@ -267,8 +295,7 @@ function parseField(draft: Draft, snapshot: SpecKeySnapshot, part: string, lineN
   }
   const field = findField(name);
   if (!field) {
-    const later = laterField(name);
-    draft.issues.push(`line ${lineNo}: ${later ? `"${name}" arrives in ${later}` : `unknown field "${name || part.trim()}"`}`);
+    draft.issues.push(`line ${lineNo}: unknown field "${name || part.trim()}"`);
     return;
   }
   const result = field.read(value);

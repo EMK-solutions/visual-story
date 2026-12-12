@@ -1,18 +1,20 @@
 import { compactSnapshot } from '../spec-draft';
 import { parseStoryboardSpec, type SpecKeySnapshot } from '../storyboard-spec';
 import { SPEC_VIAS } from './via';
+import { isReleasedField, RELEASED_LAYOUTS } from './released';
 import { SHARED_FIELDS, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry } from './catalogue';
 
-/** The layouts as the spec guide shows them to a model, in the JSON it answers in. */
+/** The released layouts as the spec guide shows them to a model, in the JSON it answers in. */
 export function layoutCatalogueText(): string {
+  const layouts = SPEC_LAYOUTS.filter(({ name }) => RELEASED_LAYOUTS.includes(name));
   return [
     '| layout | words in the brief |',
     '|---|---|',
-    ...SPEC_LAYOUTS.map((entry) => `| ${entry.name} | ${entry.briefWords.join(' · ')} |`),
+    ...layouts.map((entry) => `| ${entry.name} | ${entry.briefWords.join(' · ')} |`),
     '',
     `Every layout also reads ${fieldNames(SHARED_FIELDS)}.`,
     '',
-    SPEC_LAYOUTS.map(entryText).join('\n\n'),
+    layouts.map(entryText).join('\n\n'),
   ].join('\n');
 }
 
@@ -28,7 +30,7 @@ export function viaTableText(): string {
 const fieldNames = (fields: readonly SpecFieldKey[]): string => fields.map((name) => `\`${name}\``).join(', ');
 
 function entryText(entry: SpecLayoutEntry): string {
-  const own = entry.reads.filter((name) => !SHARED_FIELDS.includes(name));
+  const own = entry.reads.filter((name) => !SHARED_FIELDS.includes(name) && isReleasedField(name));
   const defaults = Object.entries(entry.defaults).map(([name, value]) => `\`${name}\` ${JSON.stringify(value)}${name === 'mainLook' ? ' (a new main)' : name === 'size' && entry.largeFor ? ` (with ${entry.largeFor.join(' to ')} items "large")` : ''}`);
   return [
     `### ${entry.name}`,

@@ -5,6 +5,7 @@ import { commitStill, fullStates, requireElement, type StoryDraft } from './buil
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLinks, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
+import { assertBuiltFields } from './place-later';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { descendants } from './regroup';
@@ -72,6 +73,7 @@ interface PictureStill {
 }
 
 export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
+  assertBuiltFields(step);
   const plan = planPicture(draft, step);
   assertLines(step, plan);
   assertOrigins(draft, step, plan);

@@ -2,8 +2,14 @@ import type { GroupLayout, TransitionEase } from '../types';
 import type { EnterFields, ExitFields, RevealKeys } from './common';
 import type { TypingFields } from './typing';
 
+/** Layouts with a geometry of their own, one file each. The others are tracks, or the ring. */
+export type GeometryLayout = 'sequence' | 'timeline' | 'tree' | 'compare' | 'sides' | 'cycle';
+
 /** How the body region lays its items out. */
-export type PlaceLayout = 'center' | 'row' | 'column' | 'columns' | 'grid' | 'sidebar' | 'ring';
+export type PlaceLayout = 'center' | 'row' | 'column' | 'columns' | 'grid' | 'sidebar' | 'ring' | GeometryLayout;
+
+/** Which way a `sequence` runs. */
+export type PlaceDirection = 'across' | 'down';
 
 /** How a title with two or more items lays them out. */
 export type TitleLayout = 'row' | 'columns' | 'grid';
@@ -38,14 +44,24 @@ export interface PlaceTitle {
 /** The body region. `LAYOUT_RULES` says which fields each layout reads. */
 export interface PlaceBody {
   layout: PlaceLayout;
-  /** The items in reveal order: every layout but `columns`. */
+  /** The items in reveal order: every layout but those that read `columns`. */
   items?: string[];
-  /** `columns`: the items of each column. */
+  /** `columns` and `compare`: the items of each column. `sides`: the inputs, then the outputs. */
   columns?: string[][];
   /** `grid`, instead of `items`: the items of each row. */
   rows?: string[][];
-  /** `sidebar`: the large element on the left. `ring`: the hub. */
+  /** `sidebar`: the large element on the left. `ring`: the hub. `tree`: the element at the top. `sides`: the one in the middle, in reveal order between the two columns. */
   main?: string;
+  /**
+   * One element per column, above it, or per row of a grid with `rows`, left of it. They are
+   * silent: listed, but without a line. Each enters with the first new item of its column or row,
+   * or in the settle still when nothing there is new.
+   */
+  headers?: string[];
+  /** `sequence`. Omitted: `across`. */
+  direction?: PlaceDirection;
+  /** `compare`: the line between the two columns. Silent as the headers are; it enters with the first beat. */
+  divider?: string;
   /** Percentages, one per column track. */
   widths?: number[];
   /** Percentages, one per row track. */
@@ -54,7 +70,7 @@ export interface PlaceBody {
   gridColumns?: number;
   /** `grid`: item id → its named cell. */
   at?: Record<string, GridCell>;
-  /** Lines from `main` to each item. Omitted: true for `ring`, false for `sidebar`. */
+  /** The lines of the layout: from `main` to each item, in `sequence` and `cycle` from each item to the next. Omitted: the default of the layout, true for `ring`, false for `sidebar`. */
   connect?: boolean;
   /** Grows or shrinks the items with the room they have, instead of `scale`. Omitted: never above natural size. */
   size?: PlaceSize;
@@ -64,7 +80,7 @@ export interface PlaceBody {
   scale?: number;
   /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, or `large` with `size`; for `ring` 1.3 times the items, with an icon no smaller than theirs. */
   mainScale?: number;
-  /** Group or list id → its children that appear in this picture. */
+  /** Group, list or card id → its children that appear in this picture. Of a card: its `captionId` or `numberId` part, which waits, without taking room, until then. */
   inside?: Record<string, string[]>;
 }
 
@@ -96,6 +112,10 @@ export interface PlacePicture {
   asList?: string[];
   /** Listed cards in the form `title` that are as large as a text of their own, so they match the texts beside them. */
   asText?: string[];
+  /** Listed elements that are drawn at `DIM_OPACITY`, with their parts. A listed element that is not among them is at full opacity again. */
+  dimmed?: string[];
+  /** Ids of `body.inside` that take no line: they come in with the settle still, or with the first beat when there is none. */
+  quiet?: string[];
 }
 
 export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
@@ -119,6 +139,8 @@ export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
    * places with a fade.
    */
   pace?: 'quick' | 'steady';
+  /** The stats a beat shows first count up from 0 while its line is spoken (`ElementState.counting`). What `typing` is for a text. */
+  counting?: boolean;
   /** A line spoken before the body items come, over the title and `main`. */
   opening?: string;
   seconds?: number;

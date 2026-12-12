@@ -6,7 +6,7 @@ import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
 import { castSpec, type Cast, type CastMention, type CastPicture } from './spec-cast';
-import { checkPictures, isPlainReturn, linesOf, oldPatternIssues, originOf } from './spec-check';
+import { arrivalIssues, checkPictures, isPlainReturn, linesOf, oldPatternIssues, originOf } from './spec-check';
 
 /**
  * Compiles a storyboard spec into a story script, deterministically. Each key
@@ -29,6 +29,8 @@ export type SpecCompileResult =
 export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
   const early = [...shapeIssues(spec), ...eachSnapshot(spec, oldPatternIssues)];
   if (early.length > 0) return failed(early);
+  const later = eachSnapshot(spec, arrivalIssues);
+  if (later.length > 0) return failed(later);
   const cast = castSpec(spec);
   const issues = [...cast.issues, ...unknownIcons(spec, options), ...checkPictures(cast.pictures)];
   if (issues.length > 0) return failed(issues);

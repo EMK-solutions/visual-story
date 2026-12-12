@@ -11,6 +11,8 @@ export interface Arrival {
   isNew: boolean;
   /** The children that appear in it. */
   children: readonly string[];
+  /** With one line fewer it needs none of its own: it comes in the beat of the item after it. Like the middle of `sides`, which may enter with the first output. */
+  canJoinNext?: true;
 }
 
 /** One beat per body item, with all that is new in it. */
@@ -27,12 +29,21 @@ const beatsPerChild = (arrivals: readonly Arrival[]): string[][] =>
     return arrival.isNew && arrival.children.length > 0 ? [[first, ...arrival.children.slice(0, 1)], ...arrival.children.slice(1).map((id) => [id])] : [first, ...rest].map((id) => [id]);
   });
 
+/** One beat per item, where each that can join the next one shares its beat. The last one has no next. */
+const beatsJoined = (arrivals: readonly Arrival[]): string[][] =>
+  arrivals.filter(bringsAny).reduceRight<string[][]>((beats, arrival, index, all) => {
+    const [next, ...later] = beats;
+    const joins = arrival.canJoinNext === true && index < all.length - 1 && next !== undefined;
+    return joins ? [[...unitsOf(arrival), ...next], ...later] : [unitsOf(arrival), ...beats];
+  }, []);
+
 /**
- * What each of `lines` beats brings in, or undefined when no way has that many. Two
- * ways with the same count are the same beats, so the order they are tried in decides nothing.
+ * What each of `lines` beats brings in, or undefined when no way has that many. The
+ * first three ways are the same beats when their counts are the same; joined beats are
+ * tried last, so they never take the place of those.
  */
 export function revealBeats(arrivals: readonly Arrival[], lines: number): string[][] | undefined {
-  return [beatsPerItem, beatsPerUnit, beatsPerChild].map((way) => way(arrivals)).find((beats) => beats.length === lines);
+  return [beatsPerItem, beatsPerUnit, beatsPerChild, beatsJoined].map((way) => way(arrivals)).find((beats) => beats.length === lines);
 }
 
 /** Some item brings in more than one thing, so there is more than one way. */

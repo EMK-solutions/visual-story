@@ -210,7 +210,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 
 ## Steps
 
-### [ ] KL4.1 Words and types — Opus, alone
+### [x] KL4.1 Words and types — Opus, alone
 
 - Files: `storyboard-spec.ts` (types above, `mainOf`, `bodyLists` for `sides`), `spec-fields.ts` (names; fields `headers`, `direction`, `numbers`; delete `LATER` and `laterField`), `spec-items.ts` (`parseSpecItem` and `formatSpecItem` with status and caption), `spec-draft.ts` (zod: `caption` and `status` on every item, `headers`, `numbers`, `direction`; `toSpec`, `toDraft`, `normaliseDraft`, `compactSnapshot`), `layouts/released.ts` (today's lists), `types.ts`, `validate.ts`, `verbs/place-types.ts`, `verbs/script.ts` (zod for the new `place` fields, card, stat and chip content, and `counting`), `layouts/catalogue-text.ts` (released entries only), `index.ts` (types only), `apps/story/src/lib/server/__tests__/guide.test.ts` (reads the released lists).
 - `layouts/catalogue.ts` and `layouts/entries/{sequence,timeline,tree,compare,sides,cycle}.ts`: entry stubs with `arrivesIn`, `picture`, `briefWords` from vocabulary §6, `reads`, `needsMain`, `items`, `defaults`, `examples: []`. In `SPEC_LAYOUTS`. The reads: sequence `items, widths, heights, direction, numbers, lines`; timeline `items, widths`; tree `main, mainLook, items, lines`; compare `columns, headers, widths`; sides `main, mainLook, columns, lines`; cycle `items, lines`; all with `SHARED_FIELDS`. The default `lines: true` for sequence, tree, sides and cycle.

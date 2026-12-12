@@ -1,6 +1,8 @@
-import { layoutEntry, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry } from '../layouts/catalogue';
-import { SPEC_FIELDS, SPEC_LAYOUT_NAMES } from '../spec-fields';
+import { layoutEntry, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry, type Tracks } from '../layouts/catalogue';
+import { RELEASED_LAYOUTS } from '../layouts/released';
+import { SPEC_FIELDS } from '../spec-fields';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
+import { FEATURES } from './features';
 import type { GridCell } from './place-types';
 import type { CastMention, CastPicture } from './spec-cast';
 import { beatsPerItem, hasWays, revealBeats, withMainBeat } from './reveal-beats';
@@ -53,13 +55,25 @@ export function oldPatternIssues(label: string, snapshot: SpecKeySnapshot): stri
   const into = GONE_ZOOMS[pattern];
   if (into) return [`${label}: the pattern ${pattern} is gone; write ${into(snapshot.main?.label ?? '<X>')}`];
   const instead = GONE_PATTERNS[pattern];
-  return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${SPEC_LAYOUT_NAMES.join(', ')}`}`];
+  return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${RELEASED_LAYOUTS.join(', ')}`}`];
 }
+
+/**
+ * Words of the spec that are not built yet (`arrivesIn` of a layout or a feature). Like an
+ * old pattern they are answered before anything is cast: a layout that is not built is the
+ * only issue of its key snapshot, else there is one per word.
+ */
+export function arrivalIssues(label: string, snapshot: SpecKeySnapshot): string[] {
+  const entry = layoutEntry(snapshot);
+  const later = entry?.arrivesIn ? [entry] : FEATURES.filter((feature) => feature.arrivesIn && feature.isUsed(snapshot));
+  return later.map(({ name, arrivesIn }) => `${withKind(label, layoutOf(snapshot))}: "${name}" arrives in ${arrivesIn}`);
+}
+
+const withKind = (label: string, kind: string | undefined): string => (kind ? `${label} (${kind})` : label);
 
 /** `1.2 (columns)`: a key snapshot and what it is. */
 export function originOf({ label, snapshot, camera }: CastPicture): string {
-  const name = camera?.isPlain ? 'back' : layoutOf(snapshot);
-  return name ? `${label} (${name})` : label;
+  return withKind(label, camera?.isPlain ? 'back' : layoutOf(snapshot));
 }
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(', ');
@@ -92,13 +106,11 @@ function layoutIssues(picture: CastPicture): string[] {
   const { snapshot, items } = picture;
   const entry = layoutEntry(snapshot);
   if (!entry) return snapshot.main ? ['say where main goes: layout sidebar (left) or ring (centre)'] : [];
-  const needsMain = entry.needsMain && !snapshot.main ? [`${kindOf(entry)} needs main: ${mainWord(entry)}`] : [];
+  const needsMain = entry.needsMain && !snapshot.main ? [`${kindOf(entry)} needs main: ${entry.mainWord}`] : [];
   return [...needsMain, ...countIssues(entry, items.length)];
 }
 
 const kindOf = (entry: SpecLayoutEntry): string => `layout ${entry.name}`;
-const mainWord = ({ name }: SpecLayoutEntry): string =>
-  name === 'ring' ? 'the element in the centre' : 'the element on the left';
 
 function countIssues({ name, items: { min } }: SpecLayoutEntry, count: number): string[] {
   if (name === 'center' && count !== 1) return [`center shows exactly one item, not ${count}; use row or column`];
@@ -113,6 +125,9 @@ function contentIssues({ snapshot }: CastPicture): string[] {
   return lists.length > 1 ? [`give ${orList(lists)}, not both`] : [];
 }
 
+/** What a field says that asks for nothing, in any layout. */
+const IDLE_VALUES: Partial<SpecKeySnapshot> = { others: 'leave', lines: false, numbers: false, direction: 'across' };
+
 /** Fields the layout does not act on. One that only repeats the default, or asks for no lines, does no harm. */
 function unreadFields({ snapshot }: CastPicture): string[] {
   const entry = layoutEntry(snapshot);
@@ -120,7 +135,7 @@ function unreadFields({ snapshot }: CastPicture): string[] {
   const isIdle = (key: SpecFieldKey): boolean => {
     const value = snapshot[key];
     const isEmpty = value === undefined || (Array.isArray(value) && value.length === 0);
-    const isDefault = (key === 'others' && value === 'leave') || (key === 'lines' && value === false) || value === entry.defaults[key as keyof SpecLayoutEntry['defaults']];
+    const isDefault = value === IDLE_VALUES[key] || value === entry.defaults[key as keyof SpecLayoutEntry['defaults']];
     return isEmpty || isDefault;
   };
   const unread = SPEC_FIELDS.map((field) => field.key as SpecFieldKey | 'via' | 'layout' | 'pattern')
@@ -129,7 +144,7 @@ function unreadFields({ snapshot }: CastPicture): string[] {
   return unread.map((key) => {
     // Another layout would draw another picture, and the brief did not ask for it.
     if (key === 'lines') return `lines between the items of ${kindOf(entry)} can't be drawn yet; leave "lines" out and keep the layout`;
-    const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key)).map((each) => each.name);
+    const readers = SPEC_LAYOUTS.filter((each) => !each.arrivesIn && each.reads.includes(key)).map((each) => each.name);
     return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
 }
@@ -153,14 +168,6 @@ const gridColumnsFor = (count: number): number => (count <= 3 ? count : count ==
 const CORNERS: readonly GridCell[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 /** Columns and rows of a grid with named cells: corners alone make 2 by 2. */
 const cellSide = (at: ReadonlyArray<{ cell: GridCell }>): number => (at.every(({ cell }) => CORNERS.includes(cell)) ? 2 : 3);
-
-interface Tracks {
-  /** What a message calls one of them. */
-  word: string;
-  /** Their names, when each has one. */
-  names?: readonly string[];
-  count: number;
-}
 
 /** The columns and rows of a layout that `widths` and `heights` speak of. */
 function tracksOf(snapshot: SpecKeySnapshot): { columns?: Tracks; rows?: Tracks } {

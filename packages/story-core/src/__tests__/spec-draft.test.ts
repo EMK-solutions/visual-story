@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { compactSnapshot, draftShapeIssues, normaliseDraft, revisionDraftJsonSchema, specDraftJsonSchema, specDraftSchema, toDraft, toSpec, type DraftSnapshot, type SpecDraft } from '../spec-draft';
+import { isReleasedField } from '../layouts/released';
+import { SPEC_LAYOUTS } from '../layouts/catalogue';
+import { FEATURES } from '../verbs/features';
+import { checkSpecDraft } from '../verbs/generate-spec';
 import type { SpecItem, SpecKeySnapshot, StoryboardSpec } from '../storyboard-spec';
 
 const item = (label: string, icon?: string): SpecItem => ({ label, ...(icon ? { icon: `lucide:${icon}` } : {}) });
@@ -9,17 +13,20 @@ const EVERY: Required<Omit<SpecKeySnapshot, 'pattern'>> = {
   name: 'everything',
   via: { move: 'zoom', into: 'Sales' },
   layout: 'grid',
-  title: [{ ...item('Plan, build', 'hammer'), tone: 'accent' }, item('Run')],
+  title: [{ ...item('Plan, build', 'hammer'), tone: 'accent', status: 'done', caption: 'May, June' }, item('Run')],
   titleLayout: 'columns',
-  main: item('Hub', 'box'),
+  main: { ...item('Hub', 'box'), caption: 'In the middle' },
   mainLook: 'icon-top',
-  items: [{ ...item('Findings', 'search'), tone: 'warning', subItems: [item('Slow', 'clock'), item('Unclear')] }, item('1,500 seats')],
+  items: [{ ...item('Findings', 'search'), tone: 'warning', status: 'blocked', caption: 'Two', subItems: [{ ...item('Slow', 'clock'), status: 'in-progress', caption: 'Since May' }, item('Unclear')] }, item('1,500 seats')],
   columns: [[item('a')], [item('b'), item('c')]],
   rows: [[item('d'), item('e')], [item('f')]],
+  headers: [item('Now'), item('Later', 'clock')],
   gridColumns: 4,
   widths: [12.5, 87.5],
   heights: [40, 60],
   at: [{ label: 'Findings', cell: 'top-left' }],
+  direction: 'down',
+  numbers: true,
   others: 'keep',
   look: 'container',
   size: 'hero',
@@ -41,6 +48,35 @@ describe('draft and spec', () => {
     const draft = toDraft(spec);
     expect(specDraftSchema.safeParse(draft).success).toBe(true);
     expect(toSpec(draft)).toStrictEqual(spec);
+  });
+
+  it.each<[string, Partial<SpecKeySnapshot>]>([
+    ['headers', { headers: [item('Now'), item('Next')] }],
+    ['numbers', { numbers: false }],
+    ['direction', { direction: 'across' }],
+    ['a caption', { items: [{ ...item('a'), caption: 'One' }] }],
+    ['a status', { items: [{ ...item('a'), status: 'todo' }] }],
+    ['a look', { look: 'stat', mainLook: 'stat' }],
+    ['others', { others: 'dim' }],
+    ['a layout', { layout: 'sequence' }],
+  ])('reads %s from a reply and writes it back', (_name, fields) => {
+    const spec = specOf({ name: 'one', layout: 'row', items: [item('a')], ...fields, say: ['Go.'] });
+    const reply = specDraftSchema.safeParse(JSON.parse(JSON.stringify(toDraft(spec))));
+    expect(reply.success && toSpec(reply.data)).toStrictEqual(spec);
+  });
+
+  it('shows a draft without the fields a model has not seen yet', () => {
+    const [draft] = toDraft(specOf({ name: 'plain', layout: 'row', items: [item('a')], say: ['Go.'] })).scenes[0]!.snapshots;
+    for (const field of ['headers', 'numbers', 'direction'] as const) expect(field in draft!).toBe(isReleasedField(field));
+    for (const field of ['caption', 'status'] as const) expect(field in draft!.items[0]!).toBe(isReleasedField(field));
+  });
+
+  it('answers a reply with a word that is not built yet, and never throws', () => {
+    const reply = (fields: Partial<DraftSnapshot>): string[] => checkSpecDraft(JSON.stringify(draftOf({ layout: 'columns', main: { label: 'M' }, columns: [bare('a', 'b'), bare('c')], at: [{ label: 'a', cell: 'top' }], bigger: 'a', say: ['Go.', 'On.'], ...fields }))).issues;
+    for (const { name, arrivesIn } of SPEC_LAYOUTS.filter((entry) => entry.arrivesIn)) expect(reply({ layout: name })).toEqual([`1.1 (${name}): "${name}" arrives in ${arrivesIn}`]);
+    for (const { name, arrivesIn } of FEATURES.filter((feature) => feature.arrivesIn && ['others: dim', 'look: stat', 'headers'].includes(feature.name))) {
+      expect(reply({ others: 'dim', look: 'stat', mainLook: 'stat', headers: bare('Now', 'Later') })).toContain(`1.1 (columns): "${name}" arrives in ${arrivesIn}`);
+    }
   });
 
   const opening: SpecKeySnapshot = { name: 'open', layout: 'row', items: [item('Sales'), item('b')], say: ['Go.', 'On.'] };
@@ -89,16 +125,25 @@ describe('draft and spec', () => {
   });
 });
 
+/** The fields of `EVERY` that no model has seen yet. */
+const LATER_FIELDS: readonly string[] = (['headers', 'numbers', 'direction', 'caption', 'status'] as const).filter((field) => !isReleasedField(field));
+
 describe('JSON Schema', () => {
   type Schema = { properties?: Record<string, Schema>; required?: string[]; items?: Schema; anyOf?: Schema[]; enum?: string[]; type?: string };
   const schema = specDraftJsonSchema() as Schema;
   const snapshot = schema.properties!.scenes!.items!.properties!.snapshots!.items!;
 
   it('asks for the camera, then the layout, then the rest', () => {
-    expect(Object.keys(snapshot.properties!)).toEqual(Object.keys(toDraft(specOf(EVERY)).scenes[0]!.snapshots[0]!));
+    expect(Object.keys(snapshot.properties!)).toEqual(Object.keys(toDraft(specOf(EVERY)).scenes[0]!.snapshots[0]!).filter((key) => !LATER_FIELDS.includes(key)));
     expect(Object.keys(snapshot.properties!).slice(0, 4)).toEqual(['name', 'via', 'zoomInto', 'layout']);
     expect(snapshot.properties!.layout!.enum).toEqual(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring']);
     expect(JSON.stringify(snapshot.properties!.via)).toContain('["in-place","zoom-into","move-on","back"]');
+  });
+
+  it('names no word that is not released', () => {
+    for (const text of [JSON.stringify(specDraftJsonSchema()), JSON.stringify(revisionDraftJsonSchema())]) {
+      for (const field of LATER_FIELDS) expect(text).not.toContain(`"${field}"`);
+    }
   });
 
   it('requires every property of every object', () => {
