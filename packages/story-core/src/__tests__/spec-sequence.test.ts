@@ -99,6 +99,22 @@ describe('the layout entry', () => {
     expect(right).toBeLessThan(96 + 0.4 * 1728 + 1);
   });
 
+  it('keeps the arrows straight down between texts of unequal width, and with a bigger step', () => {
+    for (const more of ['look: text', 'bigger: Packed']) {
+      const { world } = stills(projectOf(sequence(4, `direction: down\n${more}`))).at(-1)!;
+      const middles = ['order-placed', 'packed', 'on-the-truck', 'at-your-door'].map((id) => world[id]!.x + world[id]!.width / 2);
+      for (const middle of middles) expect(middle).toBeCloseTo(middles[0]!, 0);
+    }
+  });
+
+  it('fits five numbered steps down under a title, and six without one, with room for the arrows', () => {
+    for (const [count, title] of [[5, 'title: Steps\n'], [6, '']] as const) {
+      const { world } = stills(projectOf(`${title}${sequence(count, 'direction: down\nnumbers: yes')}`)).at(-1)!;
+      const boxes = steps(count).map((step) => world[step.toLowerCase().replaceAll(' ', '-')]!);
+      for (const [index, box] of boxes.slice(1).entries()) expect(box.y - (boxes[index]!.y + boxes[index]!.height)).toBeGreaterThanOrEqual(50 - 0.01);
+    }
+  });
+
   it('keeps a step in two key snapshots, and adds one in the middle', () => {
     const project = projectOf(sequence(3), `layout: sequence\nitems: Order placed (shopping-cart), Packed (package), Review (search), On the truck (truck)\nsay: Then a review.`);
     // The old arrow from Packed to On the truck is gone, two come.

@@ -47,11 +47,11 @@ describe('sequence across', () => {
 });
 
 describe('sequence down', () => {
-  it.each([2, 5])('stacks %i steps with room for an arrow, left-aligned', (count) => {
+  it.each([2, 5])('stacks %i steps with room for an arrow, in one line', (count) => {
     const { boxes, links } = place({ direction: 'down' }, count);
     insideArea(boxes, AREA);
     noOverlap(boxes);
-    for (const gap of gaps(boxes, count, 'down')) expect(gap).toBeGreaterThanOrEqual(71);
+    for (const gap of gaps(boxes, count, 'down')) expect(gap).toBeGreaterThanOrEqual(50 - 0.01);
     expect(new Set(names(count).map((id) => Math.round(boxes[id]!.x)))).toHaveProperty('size', 1);
     expect(links).toHaveLength(count - 1);
   });
