@@ -300,7 +300,7 @@ The side panel holds the steps as collapsible sections: *Test runs*, *1 · Descr
   - *Approve the rest* approves a section's unreviewed frames and leaves the ones sent back alone.
   - A frame whose section was edited after its review shows *Changed since review*.
   - Each entry is stored as `{ section, frame, line, verdict, note, hash }` under `frames` in `<name>.review.json` and in the active test run. Every change request then carries what an agent needs to act on it (`changeRequests` in `review.ts`). Older section-level verdicts are still read, and a section's old note is shown in its header. *Print view* opens `/lab/storyboard?script=<name>`, a read-only board laid out for A4 landscape (browser Print → Save as PDF).
-- **Play:** the JSON recompiles as you type; issues list their step, and a playable script plays in the same viewer as the player (auto and step mode).
+- **Play:** the JSON recompiles as you type; issues list their step, and a playable script plays in the same viewer as the player (one step at a time, or Play all).
 - **Files:** one name per story in `apps/story/scripts/`: `<name>.script.json`, `<name>.outline.md` and `<name>.review.json` (the approvals, kept out of the script). `/api/scripts?kind=script|outline|review` loads and saves them. Both API routes return 404 outside development.
 - **Claude Code as the agent:** `/story-agent <intent>` or `/story-agent apps/story/scripts/<name>.outline.md` follows the same guide, writes the script there and compiles it with `pnpm --silent --filter @visual-flow/story-core compile-script <file> [--outline <outline>]`.
 
