@@ -148,6 +148,8 @@ Every layout also reads `size` or `scale` (the largest item scale, default 1) an
 | `large` | 1 | 1 | 1.75 |
 | `hero` | 0.85 | 1 | 2 |
 
+**One larger.** `bigger` (an id of the body, or of the title in `title`) draws one element about 1.5 times as large as its peers, with all it holds. Its track gets that much more room; with too little, it is 1.35 or 1.2 times, so the others can still be read. It may go with `size` or `scale`.
+
 With a `size`, the `main` of a `sidebar` is always `large`; `mainScale` still wins. The title does not read `size`, but with one it reads at least as large as the labels below it (`hero` aside, which is meant to stand out): a title that is new in its band and has no `scale` grows to 1.1 times their type, as far as about a fifth of the view's height allows; one that stays in the band keeps its box, and the labels grow no larger than it.
 
 **Last row.** A `grid` filled in order (no `at`, `rows` or `widths`) centres a last row that is not full, in cells of the same width.
@@ -190,6 +192,7 @@ With no units (only kept elements), one 1.6 s still does it all. Entrances are `
 - the body names a field its layout does not read, lacks or adds a `main`, has no items, mixes `items` and `rows`, has other than one item in `center` or one item in `ring`, `widths`/`heights` that do not match the tracks, do not sum to 100 (± 1) or have a value under 10, or `at` with an unlisted item, two items in one cell, too many items or `gridColumns`/`rows`;
 - the picture does not fit: the final scale would be below the smallest readable one. The message names the item, its percentage, and the layout's advice (a grid, columns, fewer items, icons only, a shorter text). Fixed-type kinds (`stat`, `chip`, `detail`, `copy`, `chapter`, `lane`, a raw `icon-label`, a body text) cannot shrink;
 - `keep` or `dim` leave no room beside the elements that stay (`no room beside "logo"; list it in the picture, or let the others leave`);
+- `bigger` names an element that is not in that region, or leaves the others too small to read;
 - the line count does not match the beats;
 - a bad form: `icon` or `title` on an element without that part, `icon` ↔ `title`, `box` or `container` on something that is not a group, `inside` on something that is not a group or list, an `inside` child of another parent, a group's title, or already on screen;
 - two elements overlap, or a listed one is cut off (see Lint);

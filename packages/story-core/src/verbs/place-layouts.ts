@@ -1,6 +1,7 @@
 import { measureLayout } from '../layout';
 import type { ElementState, FrameLayout, LayoutAlign, LayoutChild, LayoutTrack } from '../types';
 import type { Box, Size } from './arrange';
+import { LEADS, ledPlan, type LedPlan, type Slot, type TrackPlan } from './place-lead';
 import { placeRing } from './place-ring';
 import { LARGEST_ICON, LOOSE_LABEL, type ItemSpec } from './place-size';
 import type { GridCell, PlaceBody, PlaceLayout, PlaceSize } from './place-types';
@@ -33,7 +34,7 @@ export const SIZE_RULES: Readonly<Record<PlaceSize, { share: number; min: number
 /** Layouts whose items fill cells of their own. */
 export const TILE_LAYOUTS: ReadonlySet<PlaceLayout> = new Set<PlaceLayout>(['row', 'grid', 'columns']);
 
-/** Which fields each layout reads (besides `layout`, `size`, `scale` and `inside`), and whether it needs `main`. */
+/** Which fields each layout reads (besides `layout`, `size`, `scale`, `inside` and `bigger`), and whether it needs `main`. */
 export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof PlaceBody)[]; needsMain: boolean }>> = {
   center: { reads: ['items'], needsMain: false },
   row: { reads: ['items', 'widths'], needsMain: false },
@@ -43,7 +44,7 @@ export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof
   sidebar: { reads: ['items', 'main', 'widths', 'connect', 'mainScale'], needsMain: true },
   ring: { reads: ['items', 'main', 'connect', 'mainScale'], needsMain: true },
 };
-const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'size', 'scale', 'inside'];
+const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'size', 'scale', 'inside', 'bigger'];
 
 /** How messages name a layout, and what they advise when it is too small for its items. */
 const WORDS: Readonly<Record<PlaceLayout | 'title', { in: string; advice: string }>> = {
@@ -83,6 +84,7 @@ export function assertBody(body: PlaceBody): void {
   if (body.size !== undefined && body.scale !== undefined) throw new Error('"place": give "size" or "scale", not both');
   if (body.items && body.rows) throw new Error('"place": give a grid "items" or "rows", not both');
   const { items } = bodyIds(body);
+  if (body.bigger !== undefined && body.bigger !== body.main && !items.includes(body.bigger)) throw new Error(`"place": "${body.bigger}" in "bigger" is not in the body`);
   if (items.length === 0) throw new Error(`"place": the layout "${layout}" needs at least one item`);
   if (layout === 'center' && items.length !== 1) throw new Error(`"place": the layout "center" takes exactly one item, not ${items.length}`);
   if (layout === 'ring' && items.length === 1) throw new Error('"place": the layout "ring" needs at least two items; use "sidebar" for one');
@@ -135,23 +137,20 @@ export function placeBody(body: PlaceBody, area: Box, specs: Readonly<Record<str
   const { main, items } = bodyIds(body);
   const connect = body.connect ?? body.layout === 'ring';
   const links = main && connect ? items.map((id): [string, string] => [main, id]) : [];
-  if (body.layout === 'ring') return { boxes: ringBoxes(body, area, specs, unit, textLimit), links };
-  return { boxes: placeTracks(body, area, specs, unit, textLimit), links };
+  const boxesWith = (factor: number): Record<string, ElementState> => (body.layout === 'ring' ? ringBoxes : placeTracks)(body, area, specs, unit, textLimit, factor);
+  return { boxes: body.bigger === undefined ? boxesWith(1) : ledBoxes(boxesWith, specOf(specs, body.bigger).name), links };
 }
 
-/** One cell of the track grid: a single element, or a stack of them. */
-interface Slot {
-  ids: readonly string[];
-  column: number;
-  row: number;
-  /** The columns of its own row, when the rows do not share theirs. */
-  own?: readonly number[];
-}
-
-interface TrackPlan {
-  columns: readonly number[];
-  rows: readonly number[];
-  slots: Slot[];
+/** The boxes with one item as much larger as the others can still be read. */
+function ledBoxes(boxesWith: (factor: number) => Record<string, ElementState>, name: string): Record<string, ElementState> {
+  for (const factor of LEADS) {
+    try {
+      return boxesWith(factor);
+    } catch {
+      // The peers are too small to read; the next one leaves them more room.
+    }
+  }
+  throw new Error(`"place": no room to make "${name}" bigger than the others; leave out "bigger", or use fewer items`);
 }
 
 const equal = (count: number): number[] => Array.from({ length: count }, () => 1);
@@ -224,15 +223,15 @@ function cellPlan(body: PlaceBody, at: Readonly<Record<string, GridCell>>, items
   return { columns: body.widths ?? equal(side), rows: body.heights ?? equal(side), slots };
 }
 
-/** The room of every item on its own: its cell, or its share of a stack. */
+/** The room of every item on its own: its cell, or its share of a stack. With `bigger`, as if no item were larger. */
 export function cellSizes(body: PlaceBody, area: Size, unit: number): Record<string, Size> {
-  const plan = trackPlan(body);
+  const plan = ledPlan(trackPlan(body), body, LEADS[0] ?? 1);
   const heights = trackSizes(plan.rows, area.height, TRACK_GAP * unit);
   return Object.fromEntries(
     plan.slots.flatMap((slot) => {
       const width = trackSizes(slot.own ?? plan.columns, area.width, TRACK_GAP * unit)[slot.column] ?? 0;
-      const height = ((heights[slot.row] ?? 0) - ITEM_GAP_MIN * unit * (slot.ids.length - 1)) / slot.ids.length;
-      return slot.ids.map((id) => [id, { width, height }]);
+      const height = ((heights[slot.row] ?? 0) - ITEM_GAP_MIN * unit * (slot.ids.length - 1)) / slot.ids.reduce((sum, id) => sum + (slot.ids.length > 1 ? plan.by(id) : 1), 0);
+      return slot.ids.map((id) => [id, { width: width / plan.across(slot), height: height / plan.down(slot) }]);
     }),
   );
 }
@@ -244,8 +243,8 @@ function trackSizes(tracks: readonly number[], total: number, gap: number): numb
 }
 
 /** Every layout but `ring`: a grid of tracks whose cells hold one element or a stack. */
-function placeTracks(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number): Record<string, ElementState> {
-  const plan = trackPlan(body);
+function placeTracks(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number, factor: number): Record<string, ElementState> {
+  const plan = ledPlan(trackPlan(body), body, factor);
   const scales = trackScales(body, plan, area, specs, unit, textLimit);
   assertReadable(body.layout, bodyIds(body).items.length, scales, specs);
   const sizes = Object.fromEntries(Object.entries(scales).map(([id, scale]) => [id, grown(specOf(specs, id).size, scale)]));
@@ -260,15 +259,16 @@ function placeTracks(body: PlaceBody, area: Box, specs: Readonly<Record<string, 
   const layout: FrameLayout = plan.slots.some((slot) => slot.own)
     ? { ...grid, rows: plan.rows.map(share), children: plan.rows.map((_height, row) => ({ column: 1, row: row + 1, layout: rowLayout(row) })) }
     : { ...grid, columns: plan.columns.map(share), rows: plan.rows.map(share), children: children.map(({ child }) => child) };
-  return centreLastRow(body, plan, measureLayout(layout, area), (area.width + TRACK_GAP * unit) / plan.columns.length);
+  return centreLastRow(body, plan, measureLayout(layout, area), trackSizes(plan.columns, area.width, TRACK_GAP * unit).map((width) => width + TRACK_GAP * unit));
 }
 
-/** A grid filled in order whose last row is not full: that row stands in the middle. `step`: from one column to the next. */
-function centreLastRow(body: PlaceBody, plan: TrackPlan, boxes: Record<string, ElementState>, step: number): Record<string, ElementState> {
+/** A grid filled in order whose last row is not full: that row stands in the middle. `steps`: from each column to the next. */
+function centreLastRow(body: PlaceBody, plan: TrackPlan, boxes: Record<string, ElementState>, steps: readonly number[]): Record<string, ElementState> {
   const missing = plan.rows.length * plan.columns.length - plan.slots.length;
   if (body.layout !== 'grid' || body.at || body.rows || body.widths || plan.rows.length < 2 || missing === 0) return boxes;
+  const empty = steps.slice(-missing).reduce((sum, step) => sum + step, 0);
   const last = new Set(plan.slots.filter((slot) => slot.row === plan.rows.length - 1).flatMap((slot) => slot.ids));
-  return Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, last.has(id) ? { ...box, x: box.x + (missing * step) / 2 } : box]));
+  return Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, last.has(id) ? { ...box, x: box.x + empty / 2 } : box]));
 }
 
 const share = (weight: number): LayoutTrack => ({ fr: weight });
@@ -307,30 +307,36 @@ function stackGap(plan: TrackPlan, sizes: Readonly<Record<string, Size>>, height
   return Math.min(ITEM_GAP_MAX * unit, Math.max(ITEM_GAP_MIN * unit, Math.min(Infinity, ...gaps)));
 }
 
+/** An item in a cell of another size is at most this much larger than the ordinary ones beside the item of `bigger`. */
+const PEER_MOST = 1.2;
+
 /**
  * The scale of every element. Items share one, the largest at which the tightest
  * cell still fits; tracks of another size get their own, so a narrow column does
- * not shrink a wide one. `main` always has its own.
+ * not shrink a wide one. `main` always has its own, and the item of `bigger` is that much larger than the rest.
  */
-function trackScales(body: PlaceBody, plan: TrackPlan, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number): Record<string, number> {
+function trackScales(body: PlaceBody, plan: LedPlan, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number): Record<string, number> {
   const widthOf = ({ own, column }: Slot): number => trackSizes(own ?? plan.columns, area.width, TRACK_GAP * unit)[column] ?? 0;
   const heights = trackSizes(plan.rows, area.height, TRACK_GAP * unit);
   const holdsMain = (ids: readonly string[]): boolean => body.main !== undefined && ids.includes(body.main);
   const groupOf = (slot: Slot): string =>
-    holdsMain(slot.ids) ? 'main' : `${slot.own ? `${slot.own.length} in a row` : trackGroup(plan.columns, slot.column)}/${trackGroup(plan.rows, slot.row)}`;
+    holdsMain(slot.ids) ? 'main' : `${slot.own ? `${slot.own.length} in a row` : trackGroup(plan.plain.columns, slot.column)}/${trackGroup(plan.plain.rows, slot.row)}`;
   const groups = new Map<string, Slot[]>();
   for (const slot of plan.slots) groups.set(groupOf(slot), [...(groups.get(groupOf(slot)) ?? []), slot]);
   const scales: Record<string, number> = {};
+  let most = Infinity;
   for (const slots of groups.values()) {
     const ids = slots.flatMap((slot) => slot.ids);
     const isWide = slots.every((slot) => isWideTrack(body.widths, slot.column));
     const own = isWide ? { ...specs, ...Object.fromEntries(ids.map((id) => [id, { ...specOf(specs, id), isWide: true as const }])) } : specs;
-    const fits = slots.map((slot) => fitScale(slot.ids, { width: widthOf(slot), height: heights[slot.row] ?? 0 }, specs, unit));
+    const fits = slots.map((slot) => fitScale(slot.ids, { width: widthOf(slot) / plan.across(slot), height: (heights[slot.row] ?? 0) / plan.down(slot) }, specs, unit, plan.by));
     const strip = slots.length === 1 && slots[0]?.own && isStrip(body.rows ?? [], slots[0].row);
     const scale = strip ? stripScale(body, ids, Math.min(...fits), specs, textLimit) : groupScale(body, ids, holdsMain(ids), Math.min(...fits), own, textLimit);
-    for (const id of ids) scales[id] = scale;
+    for (const id of ids) scales[id] = scale * plan.by(id);
+    if (body.bigger !== undefined && body.bigger !== body.main && ids.includes(body.bigger)) most = scale * PEER_MOST;
   }
-  return scales;
+  // One in a larger cell than the item that stands out stays clearly smaller than it.
+  return Object.fromEntries(Object.entries(scales).map(([id, scale]) => [id, id === body.bigger || id === body.main ? scale : Math.min(scale, most)]));
 }
 
 /** The scale of a strip over longer rows: its edges line up with those of the items below, which take a share of their cells. */
@@ -384,22 +390,23 @@ function largestScale(asked: number | undefined, ids: readonly string[], specs: 
   return asked ?? Math.max(own, ...ids.map((id) => specOf(specs, id).min));
 }
 
-/** The largest scale at which a stack fits its cell, with the smallest gap between its items. */
-function fitScale(ids: readonly string[], cell: Size, specs: Readonly<Record<string, ItemSpec>>, unit: number): number {
+/** The largest scale at which a stack fits its cell, with the smallest gap between its items. `by`: how much larger an item of the stack is than the others. */
+function fitScale(ids: readonly string[], cell: Size, specs: Readonly<Record<string, ItemSpec>>, unit: number, by: (id: string) => number): number {
   if (ids.length === 0) return Infinity;
   const sizes = ids.map((id) => specOf(specs, id).size);
-  const height = sizes.reduce((sum, size) => sum + size.height, 0);
+  const height = sizes.reduce((sum, size, index) => sum + size.height * (ids.length > 1 ? by(ids[index] as string) : 1), 0);
   return Math.min(cell.width / Math.max(...sizes.map((size) => size.width)), (cell.height - ITEM_GAP_MIN * unit * (ids.length - 1)) / height);
 }
 
 /** The hub and the items around it. */
-function ringBoxes(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number): Record<string, ElementState> {
+function ringBoxes(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number, factor: number): Record<string, ElementState> {
   const { main = '', items } = bodyIds(body);
   const boxes = placeRing(main, items, area, specs, {
     unit,
     itemScale: (fit) => groupScale(body, items, false, fit, specs, textLimit),
     ...(body.size !== undefined ? { isProminent: true, textLimit } : {}),
     ...(body.mainScale !== undefined ? { hubScale: body.mainScale } : {}),
+    ...(body.bigger !== undefined ? { lead: { id: body.bigger, by: factor } } : {}),
   });
   if (!boxes) throw new Error(`"place": ${counted(items.length)} in ${WORDS.ring.in} around "${specOf(specs, main).name}". Use ${WORDS.ring.advice}`);
   const scales = Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, box.width / specOf(specs, id).size.width]));

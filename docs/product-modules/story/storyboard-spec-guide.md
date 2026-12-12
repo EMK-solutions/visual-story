@@ -42,7 +42,8 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Write
       "at": null,                     // for grid: [{ "label": "Alerts", "cell": "top-right" }]
       "others": null,                 // "keep": elements on screen that are not listed stay where they are
       "look": null,                   // how the items look, see Looks
-      "size": null,                   // "small", "normal", "large" or "hero"
+      "size": null,                   // "small", "normal", "large" or "hero", for all items
+      "bigger": null,                 // the label of one item, main or title drawn 1.5 times as large as the others
       "reveal": null,                 // "one-by-one", "together", or "typing" (one text alone in a center)
       "lines": null,                  // true or false: lines from main to the items, in ring and sidebar
       "say": ["One spoken sentence."] // see Say lines
@@ -106,11 +107,11 @@ An element keeps its look while it stays on screen. It may become `icon`, or go 
 | The brief says | Field |
 |---|---|
 | "a narrow strip", "a fifth of the width", "two thirds" | `widths`: `[20, 80]`, `[33, 67]` |
-| "Growth bigger than the others" in a row | a larger share for it in `widths`: `[50, 25, 25]`; `size` changes all items |
+| "Growth bigger than the others", "the hub larger" | `bigger`: `"Growth"`. One element only |
 | "a strip across the top", "taking up most of the height" | `heights`, with `rows`: the strip is the first row, not the `title` |
 | "the boss on top, the team below" | the boss as `title` with a `row`, or the first of two `rows`; never a `ring` |
 | "top-left", "in the corner", "in the very centre" | `at`. The cells: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` |
-| "big", "small" | `size`. It changes the items, not the title |
+| "big", "small", about all of it | `size`. It changes the items, not the title |
 
 When the brief says nothing, use `null`: code fills the space, and a long label takes two lines.
 
@@ -154,12 +155,13 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 | "make the left side narrower" | `widths` |
 | "put Alerts top-left" / "move Alerts to the top row" | `at` / `rows` |
 | "keep the logo" | `others` |
-| "bigger", "smaller" | `size` |
+| "make X bigger" / "everything bigger", "smaller" | `bigger`: `"X"` / `size` |
 | "icons only", "label under the icon" | `look` |
 | "all at once" | `reveal` "together", and one say line |
 
+- **A note about one element never changes the `size` or the `layout` of the whole picture.**
 - Keep names and say lines word for word. A line changes only when its item is added, removed, renamed or moved: an item in a new place takes its line and its `subItems` with it.
-- `via` and `zoomInto` stay when a note is not about the camera. A note on the picture of a `back` ("make the hub bigger here") lists the whole picture there, with the change; the earlier one stays as it is.
+- `via` and `zoomInto` stay when a note is not about the camera. A note on the picture of a `back` ("make X bigger here") lists the whole picture there, with the change; the earlier one stays as it is.
 - Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when the spec has no field for the note, or when it is already so; leave the key snapshot as it is and give a reason the person can act on. When you could do a part of it, do that, set `partly` to `true` and name what is missing.
 - An approved key snapshot keeps its picture. When a new look in an earlier one would change it, write its old look out in the approved one.
 - Never make another change in place of the one asked.

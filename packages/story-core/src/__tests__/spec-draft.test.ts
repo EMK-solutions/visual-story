@@ -23,6 +23,7 @@ const EVERY: Required<Omit<SpecKeySnapshot, 'pattern'>> = {
   others: 'keep',
   look: 'container',
   size: 'hero',
+  bigger: 'Reports',
   reveal: 'typing',
   lines: false,
   say: ['First.', 'Second.'],

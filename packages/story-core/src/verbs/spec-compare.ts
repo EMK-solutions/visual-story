@@ -37,6 +37,7 @@ function facts(written: CastPicture): Record<string, unknown> {
     heights: snapshot.heights,
     at: (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort(),
     size: snapshot.size ?? defaults.size,
+    bigger: snapshot.bigger?.toLowerCase(),
     reveal: written.again ? null : (snapshot.reveal ?? defaults.reveal),
     lines: snapshot.lines ?? defaults.lines ?? false,
     'the elements that stay': picture.rest.map(restKey),
@@ -51,7 +52,7 @@ function restKey({ label, look, from }: CastRest): unknown[] {
   if (!from) return [label, look];
   const { snapshot, region, index } = from;
   const cell = snapshot.at?.find((each) => each.label.toLowerCase() === label.toLowerCase())?.cell;
-  return [label, look, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.widths, snapshot.heights];
+  return [label, look, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.bigger, snapshot.widths, snapshot.heights];
 }
 
 const text = (value: unknown): string => JSON.stringify(value ?? null);

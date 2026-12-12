@@ -11,6 +11,7 @@ import { linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { crossingParts, laterChildren, shiftedParts, swappingElements, withShapes } from './place-shapes';
+import { LEADS } from './place-lead';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
 import { TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
@@ -219,6 +220,8 @@ function keptChanges(
 function assertPicture(picture: PlacePicture): void {
   if (!picture.title && !picture.body) throw new Error('"place" needs a "title" or a "body" in its "picture"');
   if (picture.body) assertBody(picture.body);
+  const { items = [], bigger } = picture.title ?? {};
+  if (bigger !== undefined && !items.includes(bigger)) throw new Error(`"place": "${bigger}" in "bigger" is not in the title`);
 }
 
 function assertNoLines(draft: StoryDraft, listed: readonly string[]): void {
@@ -273,10 +276,11 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   const specs = title ? titleSpecs(draft, title, forms, unit, picture.titleSize === 'new', before) : {};
   // One that grew in an earlier picture keeps its size in this one.
   const isGrownNow = title !== undefined && title.scale === undefined && picture.titleSize !== 'new' && title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title) && (draft.current?.states[forms[id]?.shown ?? id]?.height ?? 0) > areas.title.height + SAME_BOX);
-  const layTitle = (scale: number): Record<string, ElementState> => {
+  const layTitle = (scale: number, isLed = false): Record<string, ElementState> => {
     if (!title) return {};
-    const area = scale > 1 || isGrownNow ? grownBand(camera, title.items.every((id) => isBareCard(draft, id))) : areas.title;
-    return beside(area, (room) => placeTitle(title, room, grownSpecs(specs, scale), unit));
+    const lead = isLed ? title.bigger : undefined;
+    const area = lead !== undefined || scale > 1 || isGrownNow ? grownBand(camera, lead !== undefined || title.items.every((id) => isBareCard(draft, id))) : areas.title;
+    return beside(area, (room) => placeTitle(title, room, grownSpecs(specs, (id) => (id === lead ? scale * (LEADS[0] ?? 1) : scale)), unit));
   };
   // A hero is meant to be larger than everything else.
   const canGrow = title !== undefined && title.scale === undefined && (body ? body.size !== undefined && body.size !== 'hero' : picture.titleSize === 'new') && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
@@ -289,7 +293,7 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
   // A title with nothing below it: an icon with a small label grows to the size of a title in words.
   const wanted = body ? Math.max(0, ...fontOf(placed.boxes, items)) * TITLE_LEAD : TITLE_LABEL;
   const own = Math.min(Infinity, ...fontOf(layTitle(1), specs));
-  const titleBoxes = layTitle(canGrow ? Math.max(1, wanted / own) : 1);
+  const titleBoxes = layTitle(canGrow ? Math.max(1, wanted / own) : 1, true);
   const shown = (id: string): string => forms[id]?.shown ?? id;
   return {
     boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes }).map(([id, box]) => [shown(id), box])),
@@ -302,8 +306,13 @@ const MAX_TITLE_GROWTH = 3;
 /** A title reads a little larger than the largest label below it, where its band has room. */
 const TITLE_LEAD = 1.1;
 
-const grownSpecs = (specs: Readonly<Record<string, ItemSpec>>, by: number): Record<string, ItemSpec> =>
-  Object.fromEntries(Object.entries(specs).map(([id, spec]) => [id, { ...spec, size: { width: spec.size.width * by, height: spec.size.height * by }, min: spec.min / by, ...(spec.font ? { font: spec.font * by } : {}) }]));
+const grownSpecs = (specs: Readonly<Record<string, ItemSpec>>, byOf: (id: string) => number): Record<string, ItemSpec> =>
+  Object.fromEntries(
+    Object.entries(specs).map(([id, spec]) => {
+      const by = byOf(id);
+      return [id, { ...spec, size: { width: spec.size.width * by, height: spec.size.height * by }, min: spec.min / by, ...(spec.font ? { font: spec.font * by } : {}) }];
+    }),
+  );
 
 /** It stands in the title band already, so it keeps its size there. */
 function isTitleNow(draft: StoryDraft, id: string, band: Box): boolean {

@@ -69,6 +69,7 @@ export const SPEC_FIELDS: readonly SpecField[] = [
   field('widths', 'widths', OWN_LINE, readPercents, writePercents),
   field('heights', 'heights', OWN_LINE, readPercents, writePercents),
   field('at', 'at', OWN_LINE, readCells, (cells) => cells.map(writeCell).join(', ')),
+  field('bigger', 'bigger', OWN_LINE, readLabel, formatLabel),
   field('others', 'others', SHARED_LINE, (value) => oneOf(value, SPEC_OTHERS, LATER.others), same),
   field('look', 'look', SHARED_LINE, (value) => oneOf(value, SPEC_LOOKS, LATER.look), same),
   field('size', 'size', SHARED_LINE, (value) => oneOf(value, SPEC_SIZES), same),
@@ -107,6 +108,13 @@ function readVia(value: string): FieldResult<SpecVia> {
   if (/^move[\s-]+on$/i.test(value)) return { value: { move: 'move-on' } };
   if (/^(?:(?:go\s+)?back(?:\s+to\s+(?:the\s+)?overview)?|zoom[\s-]+out)$/i.test(value)) return { value: { move: 'back' } };
   return { issue: `"${value}" is not one of in place, zoom into <label>, move on, back` };
+}
+
+/** The label of an element of the picture. Its icon may stand behind it, as in the list. */
+function readLabel(value: string): FieldResult<string> {
+  if (/^none$/i.test(value)) return { value: undefined };
+  const result = parseSpecItem(value);
+  return 'issue' in result ? result : { value: result.item.label };
 }
 
 /** Items of the title: they hold no sub-items. */

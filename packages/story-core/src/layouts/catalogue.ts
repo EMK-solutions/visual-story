@@ -29,7 +29,7 @@ export interface SpecLayoutEntry {
 }
 
 /** What every layout reads. */
-export const SHARED_FIELDS: readonly SpecFieldKey[] = ['title', 'titleLayout', 'others', 'look', 'size', 'reveal', 'say'];
+export const SHARED_FIELDS: readonly SpecFieldKey[] = ['title', 'titleLayout', 'others', 'look', 'size', 'bigger', 'reveal', 'say'];
 
 const CENTER: SpecLayoutEntry = {
   name: 'center',

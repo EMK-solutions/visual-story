@@ -177,6 +177,7 @@ describe('fields', () => {
       others: 'keep',
       look: 'container',
       size: 'hero',
+      bigger: 'Plan, build',
       reveal: 'typing',
       lines: false,
       say: ['First · with a dot.', '- Second.'],

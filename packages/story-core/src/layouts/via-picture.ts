@@ -29,7 +29,7 @@ export function shownSnapshot(snapshot: SpecKeySnapshot): SpecKeySnapshot {
 }
 
 /** The element in the middle, under another title when there is one. The layout fields have nothing to lay out. */
-function alone({ name, via, title, others, look, size, say }: SpecKeySnapshot, into: string): SpecKeySnapshot {
+function alone({ name, via, title, others, look, size, bigger, say }: SpecKeySnapshot, into: string): SpecKeySnapshot {
   const rest = title?.filter((item) => !isSame(item.label, into)) ?? [];
   return {
     ...(name ? { name } : {}),
@@ -40,6 +40,7 @@ function alone({ name, via, title, others, look, size, say }: SpecKeySnapshot, i
     ...(others ? { others } : {}),
     ...(look ? { look } : {}),
     size: size ?? 'hero',
+    ...(bigger ? { bigger } : {}),
     say,
   };
 }

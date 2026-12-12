@@ -106,8 +106,10 @@ function cellOf({ snapshot, index }: Spot): Size | undefined {
   const { columns, rows, at, gridColumns, widths, heights } = snapshot;
   const lists: Pick<PlaceBody, 'items' | 'columns' | 'rows'> = columns ? { columns: columns.map(idsOf) } : rows ? { rows: rows.map(idsOf) } : layoutOf(snapshot) === 'columns' ? { columns: [idsOf(snapshot.items)] } : { items: idsOf(snapshot.items) };
   const labels = bodyItems(snapshot).map(({ label }) => label.toLowerCase());
+  const lead = labels.indexOf(snapshot.bigger?.toLowerCase() ?? '');
+  const bigger = lead >= 0 ? { bigger: String(lead) } : {};
   const cells = at && Object.fromEntries(at.map(({ label, cell }) => [String(labels.indexOf(label.toLowerCase())), cell]));
-  const cell = cellSizes({ layout: layoutOf(snapshot) ?? 'row', ...lists, ...(cells ? { at: cells } : gridColumns ? { gridColumns } : {}), ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) }, area, 1)[String(index)];
+  const cell = cellSizes({ layout: layoutOf(snapshot) ?? 'row', ...lists, ...bigger, ...(cells ? { at: cells } : gridColumns ? { gridColumns } : {}), ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) }, area, 1)[String(index)];
   return cell && cell.width > 0 && cell.height > 0 ? cell : undefined;
 }
 

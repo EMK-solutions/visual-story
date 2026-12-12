@@ -70,7 +70,7 @@ function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
   if (isPlainReturn(picture, cast.pictures.flat())) return [{ verb: 'back', line: picture.snapshot.say[0] ?? '', why: whyOf(picture) }];
   const alone = zoomAlone(picture);
   if (alone) return [alone];
-  return [...cameraSteps(picture), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
+  return [...cameraSteps(picture), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture), cast.pictures.flat()[picture.from]) }];
 }
 
 /** The element a zoom moves into fills this share of the view. */
@@ -131,27 +131,29 @@ function bringsMoreLater(picture: CastPicture, { pictures }: Cast): boolean {
 const changesABox = ({ items, leaving }: CastPicture): boolean =>
   items.some((item) => !item.isNew && (item.newChildren.length > 0 || (leaving[item.id]?.length ?? 0) > 0));
 
-/** The zoom made the title large: it gets the size of any other. And an icon with its label that becomes the title alone gets it at once, as later pictures keep it. */
-function isSizedAnew({ camera, title, main, items }: CastPicture): boolean {
+/** The zoom made the title large: it gets the size of any other. And an icon with its label that becomes the title alone gets it at once, as later pictures keep it. One that is drawn larger here, or was before, starts from its ordinary size. */
+function isSizedAnew({ snapshot, camera, title, main, items }: CastPicture, before: CastPicture | undefined): boolean {
+  const isNamed = (bigger: string | undefined): boolean => biggerOf({ bigger }, title).bigger !== undefined;
+  if (isNamed(snapshot.bigger) || isNamed(before?.snapshot.bigger)) return true;
   const isZoomed = camera?.move === 'zoom' && title.some(({ id }) => id === camera.into);
   return isZoomed || (items.length === 0 && main === undefined && title.length > 0 && title.every(({ isNew, form, drawn }) => (isNew || form !== undefined) && drawn.startsWith('bare')));
 }
 
-/** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. */
-function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: string } {
+/** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. `before`: the picture it is compared with. */
+function placeStep(picture: CastPicture, isSnug: boolean, before?: CastPicture): PlaceStep & { why: string } {
   const { snapshot, title, items } = picture;
   const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
   const as = formsOf(picture, (mention) => mention.form);
   const body = items.length > 0 ? bodyOf(picture) : undefined;
   return {
     picture: {
-      ...(title.length > 0 ? { title: { items: title.map(({ id }) => id), ...(snapshot.titleLayout ? { layout: snapshot.titleLayout } : {}) } } : {}),
+      ...(title.length > 0 ? { title: { items: title.map(({ id }) => id), ...(snapshot.titleLayout ? { layout: snapshot.titleLayout } : {}), ...biggerOf(snapshot, title) } } : {}),
       ...(body ? { body: { ...body, ...(Object.keys(inside).length > 0 ? { inside } : {}) } } : {}),
       ...(Object.keys(as).length > 0 ? { as } : {}),
       ...(Object.keys(picture.leaving).length > 0 ? { leaving: picture.leaving } : {}),
       ...(isSnug ? { room: 'picture' as const } : {}),
       ...(Object.keys(picture.shapes).length > 0 ? { shapes: picture.shapes } : {}),
-      ...(isSizedAnew(picture) ? { titleSize: 'new' as const } : {}),
+      ...(isSizedAnew(picture, before) ? { titleSize: 'new' as const } : {}),
     },
     ...othersOf(picture),
     reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
@@ -177,6 +179,12 @@ function formsOf({ title, main, items }: CastPicture, formOf: (mention: CastMent
   );
 }
 
+/** The element of `bigger`, when it is one of these. */
+function biggerOf({ bigger }: Pick<SpecKeySnapshot, 'bigger'>, mentions: readonly CastMention[]): { bigger?: string } {
+  const found = bigger === undefined ? undefined : mentions.find(({ item }) => item.label.toLowerCase() === bigger.toLowerCase());
+  return found ? { bigger: found.id } : {};
+}
+
 function bodyOf({ snapshot, main, items }: CastPicture): PlaceBody {
   const layout = layoutOf(snapshot) ?? 'row';
   const ids = items.map(({ id }) => id);
@@ -189,6 +197,7 @@ function bodyOf({ snapshot, main, items }: CastPicture): PlaceBody {
     ...(snapshot.gridColumns && !snapshot.at ? { gridColumns: snapshot.gridColumns } : {}),
     ...(snapshot.at ? { at: cellsOf(snapshot, ids) } : {}),
     ...(main && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
+    ...biggerOf(snapshot, [...(main ? [main] : []), ...items]),
     size: snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal',
   };
 }

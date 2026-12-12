@@ -38,15 +38,42 @@ export interface RingOptions {
   isProminent?: boolean;
   /** Largest font size of a label in the ring. */
   textLimit?: number;
+  /** An item, or the hub, that is this much larger than it would be. */
+  lead?: { id: string; by: number };
 }
 
 /** The boxes of the hub and the items, or null when they do not fit at any scale. */
 export function placeRing(main: string, items: readonly string[], area: Box, specs: Readonly<Record<string, ItemSpec>>, options: RingOptions): Record<string, ElementState> | null {
+  const boxes = fittedRing(main, items, area, specs, options);
+  return boxes && options.lead?.id === main ? aroundLargerHub(boxes, main, items, area, specs, options, options.lead.by) : boxes;
+}
+
+/** The items keep this much of their size when the hub grows. */
+const KEPT_SIZE = 0.6;
+/** The free space between a larger hub and each item. */
+const LARGER_HUB_GAP = 40;
+
+/** The ring with its hub `by` times larger, and the items as large as that leaves room for; null when they get too small. */
+function aroundLargerHub(boxes: Record<string, ElementState>, main: string, items: readonly string[], area: Box, specs: Readonly<Record<string, ItemSpec>>, { unit }: RingOptions, by: number): Record<string, ElementState> | null {
+  const scaleOf = (id: string): number => (boxes[id]?.width ?? 0) / (specs[id]?.size.width ?? 1);
+  const before = scaleOf(items[0] ?? '');
+  const at = (scale: number, start: number) => ringAt(main, items, area, specs, { item: scale, hub: scaleOf(main) * by }, start, unit, () => 1, LARGER_HUB_GAP);
+  const starts = [TOP, turnedBy(items.length)].map((start) => ({ start, scale: Math.min(before, largestFit((scale) => at(scale, start))) }));
+  const best = starts.reduce((most, each) => (each.scale > most.scale * TURN_GAIN ? each : most));
+  const smallest = Math.max(before * KEPT_SIZE, ...items.map((id) => specs[id]?.min ?? 0));
+  return best.scale >= smallest ? at(best.scale, best.start) : null;
+}
+
+const turnedBy = (count: number): number => TOP - FULL_TURN / count / 2;
+
+/** The largest ring that fits. An item of `lead` is larger than the others; a hub is not yet. */
+function fittedRing(main: string, items: readonly string[], area: Box, specs: Readonly<Record<string, ItemSpec>>, options: RingOptions): Record<string, ElementState> | null {
   const crowded: Array<Record<string, ElementState>> = [];
+  const leadOf = (id: string): number => (id !== main && options.lead?.id === id ? options.lead.by : 1);
   const limit = (options.textLimit ?? Infinity) / (specs[main]?.font ?? 1);
   for (const ratio of [...(options.isProminent ? PROMINENT_RATIOS : []), ...HUB_RATIOS]) {
-    const at = (scale: number, start: number) => ringAt(main, items, area, specs, { item: scale, hub: hubScale(main, items, specs, scale, ratio, options) }, start, options.unit);
-    const turned = TOP - FULL_TURN / items.length / 2;
+    const at = (scale: number, start: number) => ringAt(main, items, area, specs, { item: scale, hub: hubScale(main, items, specs, scale, ratio, options) }, start, options.unit, leadOf);
+    const turned = turnedBy(items.length);
     const [fitTop, fitTurned] = [TOP, turned].map((start) => largestFit((scale) => at(scale, start))) as [number, number];
     const start = fitTurned > fitTop * TURN_GAIN ? turned : TOP;
     const fit = Math.max(fitTop, start === turned ? fitTurned : 0);
@@ -89,10 +116,10 @@ function directions(count: number, start: number): Array<{ x: number; y: number 
 }
 
 /** The ring at one scale, as wide and as high as the area allows, centred in it; null when something is too close or sticks out. */
-function ringAt(main: string, items: readonly string[], area: Box, specs: Readonly<Record<string, ItemSpec>>, scales: { item: number; hub: number }, start: number, unit: number): Record<string, ElementState> | null {
+function ringAt(main: string, items: readonly string[], area: Box, specs: Readonly<Record<string, ItemSpec>>, scales: { item: number; hub: number }, start: number, unit: number, leadOf: (id: string) => number, hubGap = HUB_GAP_MIN): Record<string, ElementState> | null {
   const sizeOf = (id: string, scale: number): Size => grown(specs[id]?.size ?? { width: 0, height: 0 }, scale);
   const hub = sizeOf(main, scales.hub);
-  const sizes = items.map((id) => sizeOf(id, scales.item));
+  const sizes = items.map((id) => sizeOf(id, scales.item * leadOf(id)));
   const cell = { width: Math.max(...sizes.map((size) => size.width)), height: Math.max(...sizes.map((size) => size.height)) };
   const spots = directions(items.length, start);
   const across = axis(spots.map(({ x }) => x), area.width, cell.width, hub.width, unit);
@@ -101,7 +128,7 @@ function ringAt(main: string, items: readonly string[], area: Box, specs: Readon
   const boxAt = (x: number, y: number, size: Size): ElementState => ({ x: x - size.width / 2, y: y - size.height / 2, ...size, opacity: 1 });
   const hubBox = boxAt(middle.x, middle.y, hub);
   const boxes = spots.map((spot, index) => boxAt(middle.x + spot.x * across.radius, middle.y + spot.y * down.radius, sizes[index] as Size));
-  const isApart = boxes.every((box, index) => areApart(box, hubBox, HUB_GAP_MIN * unit) && boxes.slice(index + 1).every((other) => areApart(box, other, ITEM_GAP * unit)));
+  const isApart = boxes.every((box, index) => areApart(box, hubBox, hubGap * unit) && boxes.slice(index + 1).every((other) => areApart(box, other, ITEM_GAP * unit)));
   if (!isApart || ![hubBox, ...boxes].every((box) => isInside(box, area))) return null;
   return { [main]: hubBox, ...Object.fromEntries(items.map((id, index) => [id, boxes[index] as ElementState])) };
 }

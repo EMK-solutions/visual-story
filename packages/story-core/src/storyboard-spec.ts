@@ -115,6 +115,8 @@ export interface SpecKeySnapshot {
   /** Look of the body items. */
   look?: SpecLook;
   size?: SpecSize;
+  /** The label of one item, of `main` or of a title item that is drawn about 1.5 times as large as the others. */
+  bigger?: string;
   reveal?: SpecReveal;
   /** Draw lines from the main element to the items; each layout has its own default. */
   lines?: boolean;

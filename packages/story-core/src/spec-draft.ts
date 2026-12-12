@@ -59,6 +59,8 @@ export interface DraftSnapshot {
   others?: SpecOthers | None;
   look?: SpecLook | None;
   size?: SpecSize | None;
+  /** The label of one element of the picture. */
+  bigger?: string | None;
   reveal?: SpecReveal | None;
   lines?: boolean | None;
   say: string[];
@@ -101,6 +103,7 @@ function snapshotSchema(optional: Optionality, minLines: number) {
     others: optional(oneOf(SPEC_OTHERS)),
     look: optional(oneOf(SPEC_LOOKS)),
     size: optional(oneOf(SPEC_SIZES)),
+    bigger: optional(z.string().max(MAX_LABEL)),
     reveal: optional(oneOf(SPEC_REVEALS)),
     lines: optional(z.boolean()),
     say: say.max(MAX_SAY),
@@ -182,6 +185,7 @@ function normaliseSnapshot(draft: DraftSnapshot): DraftSnapshot {
     ...draft,
     name: draft.name.trim(),
     zoomInto: draft.zoomInto?.trim() || null,
+    bigger: draft.bigger?.trim() || null,
     title: draft.title.map(tidyItem),
     main: draft.main ? tidyItem(draft.main) : null,
     items: draft.items.map(tidyBodyItem),
@@ -279,6 +283,7 @@ function toSnapshot(written: DraftSnapshot): SpecKeySnapshot {
     ...(draft.others ? { others: draft.others } : {}),
     ...(draft.look ? { look: draft.look } : {}),
     ...(draft.size ? { size: draft.size } : {}),
+    ...(draft.bigger ? { bigger: draft.bigger } : {}),
     ...(draft.reveal ? { reveal: draft.reveal } : {}),
     ...(draft.lines != null ? { lines: draft.lines } : {}),
     say: draft.say,
@@ -326,6 +331,7 @@ function draftSnapshot(snapshot: SpecKeySnapshot): DraftSnapshot {
     others: snapshot.others ?? null,
     look: snapshot.look ?? null,
     size: snapshot.size ?? null,
+    bigger: snapshot.bigger ?? null,
     reveal: snapshot.reveal ?? null,
     lines: snapshot.lines ?? null,
     say: snapshot.say,

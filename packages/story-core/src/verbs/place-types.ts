@@ -31,6 +31,8 @@ export interface PlaceTitle {
   layout?: TitleLayout;
   /** Scale of the items that are new in this form, of their natural size. Omitted: 1. One already on screen keeps its size. */
   scale?: number;
+  /** One item that is about 1.5 times as large as it would be, as far as the band allows. */
+  bigger?: string;
 }
 
 /** The body region. `LAYOUT_RULES` says which fields each layout reads. */
@@ -56,6 +58,8 @@ export interface PlaceBody {
   connect?: boolean;
   /** Grows or shrinks the items with the room they have, instead of `scale`. Omitted: never above natural size. */
   size?: PlaceSize;
+  /** One item, or `main`, that is about 1.5 times as large as the others, which make room for it. */
+  bigger?: string;
   /** Largest item scale, of natural size. Omitted: 1. Not together with `size`. */
   scale?: number;
   /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, or `large` with `size`; for `ring` 1.3 times the items, with an icon no smaller than theirs. */

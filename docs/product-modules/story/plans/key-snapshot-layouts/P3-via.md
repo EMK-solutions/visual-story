@@ -231,6 +231,11 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - A zoom leaves the overview as it was (sub-items drawn in another way are new elements, the size of a list's text does not count the zoom into it); both count in `spec-compare`. `others: keep` keeps items a zoom took out of their box. Pinned elements come along on every camera move until `others: leave`. A box at the side of its own items shows as its label.
 - `back` without items names the fields it would ignore. A second zoom keeps clear of a pinned logo. `motionIssues` sees items of one box that stand by themselves. `run-briefs` stores the key boxes of a run, so `measure --recompile` also sees changes of the engine.
 
+### [x] KL3.fix2 One element bigger
+
+- New field `bigger` (JSON `bigger`): one item, `main` or title item is drawn about 1.5 times its peers, in every layout and look (`verbs/place-lead.ts`). `place` reads it in the body and in the title. A changed `bigger` animates as one move and goes back to the ordinary size.
+- The checker names the elements of the picture for an unknown label, the box for a sub-item, and `size` when nothing else is there. Guide: "make X bigger" is `bigger`, "everything bigger" is `size`, and a note about one element never changes the whole picture.
+
 ### [ ] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.
@@ -271,7 +276,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - **X as a title loses its icon.** It is readable and predictable. If the judges miss the icon, use `named` for X with an icon.
 - **Very deep zooms** (4× twice and more) make tiny coordinates; rounding in stills stays below 0.1% of the view. One test with three nested zooms.
 - **Left behind by `move on`:** elements stay on the canvas, one empty gap away. No zoom widens the view, so they cannot come into view again except by `back`.
-- **A hub "bigger" or a heading size in the sidebar** (notes 07, 10) may have no field. `notApplied` is then the right answer.
+- **A hub "bigger" or a heading size in the sidebar** (notes 07, 10) had no field; since KL3.fix2 it is `bigger`.
 - Captions (kl3-05, 08) are KL4, so those two briefs can lose a Content point.
 
 ## Deviations from the master plan
@@ -289,7 +294,7 @@ Each is decided; the lead may overrule it before KL3.1 starts.
 7. **Steps are cut differently:** engine, words, compile, switch, open points, motion check, test round. KL3.1–3.4 of the master plan are all covered. The motion check is new (the lead asked for it).
 8. **Implementer: Opus for KL3.1, KL3.3 and KL3.4**, not Sonnet. These three carry the identity and camera logic, where KL1 and KL2 had their blocking findings.
 9. **Guide limit 23,000 characters** (22,000), and up to **8 key snapshots per scene** (6).
-10. **One item larger than its neighbours stays `widths`.** No new size-per-item field.
+10. **One item larger than its neighbours stays `widths`.** No new size-per-item field. Overruled after the live round (KL3.fix2): `bigger` names one element.
 
 ## Review
 

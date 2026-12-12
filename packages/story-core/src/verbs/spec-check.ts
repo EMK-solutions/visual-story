@@ -32,7 +32,7 @@ const GONE_ZOOMS: Readonly<Record<string, (into: string) => string>> = {
 
 type Rule = (picture: CastPicture, before: CastPicture | undefined) => string[];
 
-const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues];
+const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, biggerIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues];
 
 /** What is wrong with the fields of one key snapshot. `before`: the key snapshot before it. */
 export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined): string[] {
@@ -73,7 +73,7 @@ function viaIssues({ snapshot, camera, pinned }: CastPicture): string[] {
 }
 
 /** Fields that change a picture. */
-const CHANGING_FIELDS = ['titleLayout', 'widths', 'heights', 'gridColumns', 'look', 'mainLook', 'size', 'lines'] as const;
+const CHANGING_FIELDS = ['titleLayout', 'widths', 'heights', 'gridColumns', 'look', 'mainLook', 'size', 'bigger', 'lines'] as const;
 
 /** A `back` that lists nothing shows the earlier picture as it was, so a field that asks for another one would do nothing. */
 function plainBackIssues({ snapshot, again }: CastPicture): string[] {
@@ -132,6 +132,17 @@ function unreadFields({ snapshot }: CastPicture): string[] {
     const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key)).map((each) => each.name);
     return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
+}
+
+/** One element of the picture itself is larger than the others in it. */
+function biggerIssues({ snapshot, title, main, items }: CastPicture): string[] {
+  const { bigger } = snapshot;
+  if (bigger === undefined) return [];
+  const listed = [...title, ...(main ? [main] : []), ...items];
+  const isNamed = (label: string): boolean => label.toLowerCase() === bigger.toLowerCase();
+  if (listed.some(({ item }) => isNamed(item.label))) return listed.length > 1 ? [] : [`bigger: nothing else is on this picture; use size for "${bigger}"`];
+  const box = items.find(({ holds }) => holds.some(isNamed));
+  return [box ? `bigger: "${bigger}" is inside "${box.item.label}"; name the box, or list "${bigger}" as an item of its own` : `bigger: "${bigger}" is not in this picture; name one of ${labels(listed)}`];
 }
 
 const MAX_COLUMNS = 4;
@@ -300,7 +311,7 @@ function boxLinesIssue({ arrivals, unitLabels }: CastPicture, count: string): st
 }
 
 /** Fields that change the picture when its elements stay the same. */
-const PICTURE_FIELDS: readonly SpecFieldKey[] = ['titleLayout', 'gridColumns', 'widths', 'heights', 'lines'];
+const PICTURE_FIELDS: readonly SpecFieldKey[] = ['bigger', 'titleLayout', 'gridColumns', 'widths', 'heights', 'lines'];
 
 /** The same picture as the one before, with nothing new and nothing gone. */
 function repeatIssues(picture: CastPicture, before: CastPicture | undefined): string[] {
