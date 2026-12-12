@@ -1,5 +1,6 @@
-import { everyItem, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, everyItem, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { GenerateSpecResult } from './generate-spec';
+import type { RevisionNote } from './revise-spec';
 
 /** A line this short may be a label spoken on purpose. */
 const SHORT_LINE_WORDS = 3;
@@ -33,6 +34,52 @@ export function bareLabelIssues(before: StoryboardSpec, after: StoryboardSpec): 
       return [`${specLabel(sceneIndex, index)}: ${quoted(bare)} ${bare.length === 1 ? 'is only a label as a say line' : 'are only labels as say lines'}; keep the sentences there were, word for word: ${quoted(lost)}. If the note cannot be done with them, leave the key snapshot as it was and list the note in notApplied`];
     }),
   );
+}
+
+/** Words of a note that ask for something to go. */
+const ASKS_TO_REMOVE = /\b(drop|remove|delete|without|no|cut|omit|hide|less|only|lose|clear|get rid|take (?:\w+ ){0,3}(?:off|out|away)|leave (?:\w+ ){0,3}(?:off|out))\b/i;
+
+/** Text a revision lost while what it stood with is still there. */
+interface LostText {
+  word: 'title' | 'heading' | 'caption';
+  text: string;
+}
+
+/**
+ * Titles, headings and captions that are gone although their items stayed and no note about the
+ * key snapshot asks to remove something, as when two columns become one. A new word in its place
+ * is a change on purpose. Told once, like a bare label.
+ */
+export function lostTextIssues(before: StoryboardSpec, after: StoryboardSpec, notes: readonly Pick<RevisionNote, 'scene' | 'snapshot' | 'note'>[]): string[] {
+  return before.scenes.flatMap((scene, sceneIndex) =>
+    scene.snapshots.flatMap((old, index) => {
+      const about = notes.filter((note) => note.scene === sceneIndex + 1 && note.snapshot === index + 1);
+      const revised = revisedSnapshot(old, index, after.scenes[sceneIndex]?.snapshots ?? []);
+      if (!revised || about.length === 0 || about.some(({ note }) => ASKS_TO_REMOVE.test(note))) return [];
+      return lostTexts(old, revised).map(({ word, text }) => `${specLabel(sceneIndex, index)}: the ${word} "${text}" is gone, and no note asks for that; keep it: ${KEPT_AS[word]}. If the note cannot be done with it, say so in notApplied, with partly true`);
+    }),
+  );
+}
+
+const KEPT_AS: Readonly<Record<LostText['word'], string>> = {
+  title: 'in title',
+  heading: 'in headers, also two in one ("A and B"), or as an item above its items',
+  caption: 'as the caption of its item',
+};
+
+function lostTexts(old: SpecKeySnapshot, revised: SpecKeySnapshot): LostText[] {
+  const items = new Map(everyItem(revised).map((item) => [plain(item.label), item]));
+  const written = [...items.values()].flatMap(({ label, caption }) => [label, caption ?? '']).map(plain);
+  const isGone = (text: string): boolean => !written.some((each) => each.includes(plain(text)));
+  const stays = (list: readonly SpecItem[]): boolean => list.length > 0 && list.every(({ label }) => items.has(plain(label)));
+  const lists = old.columns ?? old.rows ?? [];
+  const headings = old.headers ?? [];
+  const isFewer = (revised.headers?.length ?? 0) < headings.length;
+  return [
+    ...((revised.title?.length ?? 0) === 0 && stays(bodyItems(old)) ? (old.title ?? []) : []).map(({ label }) => ({ word: 'title' as const, text: label })),
+    ...headings.filter((_, at) => isFewer && stays(lists[at] ?? [])).map(({ label }) => ({ word: 'heading' as const, text: label })),
+    ...everyItem(old).flatMap(({ label, caption }) => (caption !== undefined && items.has(plain(label)) && items.get(plain(label))?.caption === undefined ? [{ word: 'caption' as const, text: caption }] : [])),
+  ].filter(({ text }) => isGone(text));
 }
 
 /** The key snapshot of the same name, else the one at the same place. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { toDraft } from '../spec-draft';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
 import { reviseStoryboardSpec, type ReviseSpecOptions } from '../verbs/revise-spec';
-import { bareLabelIssues } from '../verbs/revised-lines';
+import { bareLabelIssues, lostTextIssues } from '../verbs/revised-lines';
 
 function spec(text: string): StoryboardSpec {
   const parsed = parseStoryboardSpec(`# T\n## S\n${text}`);
@@ -49,6 +49,39 @@ describe('sentences that gave way to bare labels', () => {
     const broken = spec(picture('findings', 'layout: row / items: Paperwork, Timetables', 'Paperwork', 'Timetables.', 'More.'));
     expect((await revise(before, [broken, bare])).attemptIssues).toEqual([expect.arrayContaining([message])]);
     expect(await revise(before, [bare], { maxAttempts: 1 })).toMatchObject({ ok: true, attempts: 1 });
+  });
+});
+
+describe('headings, titles and captions that vanish', () => {
+  const SAY = ['One.', 'Two.', 'Three.', 'Four.'];
+  const TERMS = 'layout: columns / columns: Sports week | Class trip | Exams, Graduation / headers: Winter, Spring, Summer';
+  const before = spec(picture('terms', TERMS, ...SAY));
+  const merged = (headers: string): StoryboardSpec => spec(picture('terms', `layout: columns / columns: Sports week | Class trip, Exams, Graduation / headers: ${headers}`, ...SAY));
+  const message =
+    '1.1: the heading "Summer" is gone, and no note asks for that; keep it: in headers, also two in one ("A and B"), or as an item above its items. If the note cannot be done with it, say so in notApplied, with partly true';
+  const notes = [{ scene: 1, snapshot: 1, note: 'Put Summer under Spring.' }];
+
+  it('names the heading of a column that moved into another (kl2-05)', () => {
+    expect(lostTextIssues(before, merged('Winter, Spring'), notes)).toEqual([message]);
+    expect(lostTextIssues(before, merged('Winter, Spring and Summer'), notes)).toEqual([]);
+  });
+
+  it('names a title and a caption whose items stay', () => {
+    const from = spec(picture('a', 'layout: row / title: Plan / items: Ann — Lead, Bob', 'A.', 'B.'));
+    const to = spec(picture('a', 'layout: grid / items: Ann, Bob', 'A.', 'B.'));
+    expect(lostTextIssues(from, to, [{ scene: 1, snapshot: 1, note: 'As tiles.' }])).toEqual([expect.stringContaining('1.1: the title "Plan" is gone'), expect.stringContaining('1.1: the caption "Lead" is gone')]);
+  });
+
+  it('is silent when the note asks for it, when the items go too, for a new word, and without a note', () => {
+    expect(lostTextIssues(before, merged('Winter, Spring'), [{ scene: 1, snapshot: 1, note: 'Remove the heading Summer.' }])).toEqual([]);
+    expect(lostTextIssues(before, merged('Winter, Spring'), [])).toEqual([]);
+    expect(lostTextIssues(before, spec(picture('terms', 'layout: columns / columns: Sports week | Class trip / headers: Winter, Spring', 'One.', 'Two.')), notes)).toEqual([]);
+    expect(lostTextIssues(before, spec(picture('terms', TERMS.replace('Summer', 'Term 3'), ...SAY)), notes)).toEqual([]);
+  });
+
+  it('is told once, and never on the last attempt', async () => {
+    expect(await revise(before, [merged('Winter, Spring')], { notes })).toMatchObject({ ok: true, attempts: 2, attemptIssues: [[message]] });
+    expect(await revise(before, [merged('Winter, Spring')], { notes, maxAttempts: 1 })).toMatchObject({ ok: true, attempts: 1 });
   });
 });
 
