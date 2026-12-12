@@ -56,14 +56,14 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
             <marker
               key={stroke.id}
               id={`${storyId}-arrow-${stroke.id}`}
-              markerWidth="18"
-              markerHeight="18"
-              refX="16"
-              refY="9"
+              markerWidth="36"
+              markerHeight="36"
+              refX="30"
+              refY="18"
               orient="auto"
               markerUnits="userSpaceOnUse"
             >
-              <path d="M0 0 L18 9 L0 18 Z" fill={INK} />
+              <path d="M0 0 L36 18 L0 36 Z" fill={INK} />
             </marker>
           ))}
         {painted
