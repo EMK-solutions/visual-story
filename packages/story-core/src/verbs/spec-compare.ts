@@ -112,13 +112,28 @@ export function otherLooks(before: CastPicture, after: CastPicture): Array<{ lab
 /** Whether the same things are new in both, so that the say lines have the same to tell. */
 export const bringsSame = (before: CastPicture, after: CastPicture): boolean => text(before.arrivals) === text(after.arrivals);
 
-/** For each scene of before the index of the revised one: the same place, or by title when a scene came or went. Undefined: it is gone. */
+type Scene = StoryboardSpec['scenes'][number];
+
+/** How many key snapshots of one scene the other still has: the same again counts more than one of the same name. */
+function likeness(old: Scene, revised: Scene): number {
+  const written = revised.snapshots.map(text);
+  return old.snapshots.filter((each) => written.includes(text(each))).length * 2 + old.snapshots.filter(({ name }) => name && revised.snapshots.some((each) => each.name === name)).length;
+}
+
+/**
+ * For each scene of before the index of the revised one, wherever it stands. First by a title that
+ * only one scene has, then among equal titles the one that is most like it, and what is left at
+ * the same place when there are as many scenes. Undefined: it is gone.
+ */
 export function revisedScenes(before: StoryboardSpec, after: StoryboardSpec): Array<number | undefined> {
-  if (before.scenes.length === after.scenes.length) return before.scenes.map((_, index) => index);
-  return before.scenes.reduce<Array<number | undefined>>((found, { title }) => {
-    const at = after.scenes.findIndex((scene, index) => scene.title === title && !found.includes(index));
-    return [...found, at < 0 ? undefined : at];
-  }, []);
+  const isOnly = ({ scenes }: StoryboardSpec, title: string): boolean => scenes.filter((scene) => scene.title === title).length === 1;
+  const unique = before.scenes.map(({ title }) => (isOnly(before, title) && isOnly(after, title) ? after.scenes.findIndex((scene) => scene.title === title) : undefined));
+  const pairs = before.scenes.flatMap((old, index) => (unique[index] === undefined ? after.scenes.flatMap((scene, at) => (scene.title === old.title && !unique.includes(at) ? [{ index, at, like: likeness(old, scene) }] : [])) : []));
+  const found = new Map(unique.flatMap((at, index): Array<[number, number]> => (at === undefined ? [] : [[index, at]])));
+  const isFree = (index: number, at: number): boolean => !found.has(index) && ![...found.values()].includes(at);
+  for (const { index, at } of [...pairs].sort((a, b) => b.like - a.like || Math.abs(a.index - a.at) - Math.abs(b.index - b.at))) if (isFree(index, at)) found.set(index, at);
+  if (before.scenes.length === after.scenes.length) before.scenes.forEach((_, index) => isFree(index, index) && found.set(index, index));
+  return before.scenes.map((_, index) => found.get(index));
 }
 
 /**

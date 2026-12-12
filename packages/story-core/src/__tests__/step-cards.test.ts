@@ -3,6 +3,7 @@ import { describeMotionIssue, motionIssues } from '../motion-lint';
 import { toDraft } from '../spec-draft';
 import { compileStoryboardSpec } from '../verbs/from-spec';
 import { checkSpecDraft } from '../verbs/generate-spec';
+import { keptIssues } from '../verbs/revise-spec';
 import { castSpec } from '../verbs/spec-cast';
 import { textFont } from '../verbs/children';
 import { drawnWords, isDrawnSame } from '../verbs/drawn-words';
@@ -117,6 +118,53 @@ describe('a row of four or five with an icon each and no look', () => {
   it('stays as it is beside what takes part of it, and when its look is written', () => {
     expect(isBeside('email', row(4), next('layout: center\nitems: VPN\nothers: keep'))).toBe(false);
     expect(isBeside('email', row(4, 'look: icon-top\n'), next('layout: center\nlook: text\nitems: Done\nothers: keep'))).toBe(false);
+  });
+});
+
+describe('a row with icons on top by default, then one of its items in another look', () => {
+  const LABELS = [['Plan', 'map'], ['Build', 'hammer'], ['Test', 'flask-conical'], ['Ship', 'rocket'], ['Run', 'activity']] as const;
+  const first = (layout: string, count: number): string => `layout: ${layout}\nitems: ${LABELS.slice(0, count).map(([label, icon]) => `${label} (${icon})`).join(', ')}\nreveal: together\nsay: A.`;
+  const then = (fields: string): string => `${fields}\nreveal: together\nsay: B.`;
+  const looksOf = (...snapshots: string[]) => castSpec(specOf(...snapshots)).pictures.flat().map(({ items }) => [...new Set(items.map(({ look }) => look))]);
+  const POINTS = 'Build (hammer) [Design, Code, Review]';
+
+  it.each([
+    ['alone with points', `layout: center\nitems: ${POINTS}`],
+    ['after a zoom', `via: zoom into Build\nlayout: center\nitems: ${POINTS}`],
+    ['two in a row with points', `layout: row\nitems: ${POINTS}, Test [Unit, Load]`],
+    ['a column with points', `layout: column\nitems: ${POINTS}, Test [Unit, Load]`],
+    ['compare with points', `layout: compare\nheaders: Now, Next\ncolumns: ${POINTS} | Test [Unit, Load]`],
+    ['a written card', 'layout: row\nlook: icon-label\nitems: Plan, Build'],
+    ['a box', 'layout: row\nlook: box\nitems: Plan, Build'],
+  ])('is of cards from the start (%s)', (_name, fields) => {
+    for (const [layout, count] of [['row', 4], ['row', 5], ['sequence', 3], ['tree\nmain: Team (users)', 5]] as const) {
+      const snapshots = [first(layout, count), then(fields)];
+      expect(issuesOf(...snapshots)).toEqual([]);
+      expect(looksOf(...snapshots)[0]).toEqual(['icon-label']);
+    }
+  });
+
+  it('keeps its icons on top where it need not change, or where that is written', () => {
+    expect(looksOf(first('row', 4), then('layout: row\nlook: text\nitems: Plan, Build'))[0]).toEqual(['icon-top']);
+    expect(looksOf(first('row', 4), then(`via: move on\nlayout: row\nitems: Desk (monitor), Chat (mail)`), then(`layout: center\nitems: Desk (monitor) [One, Two]`))[0]).toEqual(['icon-top']);
+    expect(issuesOf(`look: icon-top\n${first('row', 4)}`, then(`layout: center\nitems: ${POINTS}`))).toEqual([expect.stringContaining(`"Build" is icon-top in 1.1 and can't become container`)]);
+  });
+
+  it('does not change without a word when it is approved, and the way out works', () => {
+    const before = specOf(first('row', 4), then('layout: center\nitems: Build'));
+    const options = { notes: [{ scene: 1, snapshot: 2, note: 'Show what it holds' }], approved: [{ scene: 1, snapshot: 1 }] };
+    expect(keptIssues(before, specOf(first('row', 4), then(`layout: center\nitems: ${POINTS}`)), options)).toEqual([
+      'Key snapshot 1.1 "k1" is approved with the icons over the labels, and "Build" can\'t become a box with items in 1.2 from there. Show it in 1.2 with layout sidebar, main "Build" and what it holds as items, or leave 1.2 without that and list its note in notApplied, with the reason that it needs look icon-label in 1.1, which is approved',
+    ]);
+    const side = specOf(first('row', 4), then('layout: sidebar\nmain: Build\nitems: Design, Code, Review'));
+    expect(compileStoryboardSpec(side).issues).toEqual([]);
+    expect(keptIssues(before, side, options)).toEqual([]);
+  });
+
+  it('is of cards when a label has no room under its icon', () => {
+    const long = `layout: row\nitems: Customer onboarding steps (map), Build (hammer), Test (flask-conical), Ship (rocket)\nreveal: together\nsay: A.`;
+    expect(issuesOf(long)).toEqual([]);
+    expect(looksOf(long)).toEqual([['icon-label']]);
   });
 });
 

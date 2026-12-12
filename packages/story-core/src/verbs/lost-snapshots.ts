@@ -13,6 +13,8 @@ import { pictureChanges, revisedOf, revisedScenes } from './spec-compare';
 
 /** Words of a note beside a key snapshot that join the two. */
 const JOINS = /\b(merge|combine|join|(?:one|a single) (?:picture|slide|snapshot|screen|step))\b/i;
+/** Words of a note beside one key snapshot that take its whole scene out. */
+const REMOVES_SCENE = /\b(?:remove|delete|drop|cut|skip|leave out) (?:this|the) (?:whole |entire )?(?:part|scene|section|chapter)\b(?! of)/i;
 /** Two sentences are the same when this share of the words of the first is in the second. */
 const SAME_WORDS = 0.6;
 const SEVERAL = 2;
@@ -48,24 +50,62 @@ interface LostSnapshot {
 
 const wordsOf = (text: string): string[] => plain(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 
-/** What a key snapshot showed and said that is nowhere in the revision. */
-function lostFrom(old: SpecKeySnapshot, after: StoryboardSpec): Lost {
-  const snapshots = after.scenes.flatMap((scene) => scene.snapshots);
-  const written = snapshots.flatMap(everyItem).flatMap(({ label, caption }) => [label, caption ?? '']).map(plain);
-  const said = snapshots.flatMap(({ say }) => say).map((line) => new Set(wordsOf(line)));
-  const isSaid = (line: string): boolean => {
+/** A sentence of the spec before, and of the revision. */
+interface Said {
+  key: string;
+  line: string;
+}
+
+const keyOf = (scene: number, snapshot: number, line: number): string => `${scene}.${snapshot}.${line}`;
+const linesOf = ({ scenes }: StoryboardSpec): Said[] => scenes.flatMap((scene, at) => scene.snapshots.flatMap(({ say }, index) => say.map((line, number) => ({ key: keyOf(at, index, number), line }))));
+
+/**
+ * The sentences of the spec before that the revision still says, by key. The words of a new one
+ * count once: it may join two old ones, but "Max costs thirty" says nothing about "Pro costs ten"
+ * when it is another old sentence already. The same sentence again comes first, then those of the
+ * key snapshot it stands in, then the most alike.
+ */
+function stillSaid(before: StoryboardSpec, after: StoryboardSpec, indexes: Indexes, scenes: ReadonlyArray<number | undefined>): ReadonlySet<string> {
+  const now = linesOf(after).map(({ key, line }) => ({ key, line: plain(line), words: wordsOf(line) }));
+  const pairs = linesOf(before).flatMap(({ key, line }) => {
     const words = wordsOf(line);
-    return said.some((other) => words.filter((word) => other.has(word)).length >= words.length * SAME_WORDS);
-  };
+    const [scene = 0, snapshot = 0] = key.split('.').map(Number);
+    const home = `${scenes[scene]}.${indexes[scene]?.[snapshot]}.`;
+    return now.map((other, at) => ({ key, words, at, rank: (plain(line) === other.line ? 4 : 0) + (other.key.startsWith(home) ? 2 : 0) + sharedWords(words, other.words) / Math.max(1, words.length) })).filter(({ rank }) => rank % 2 >= SAME_WORDS || rank >= 4);
+  });
+  const left = now.map(({ words }) => [...words]);
+  const said = new Set<string>();
+  for (const { key, words, at } of pairs.sort((a, b) => b.rank - a.rank)) {
+    const free = left[at] ?? [];
+    if (said.has(key) || sharedWords(words, free) < words.length * SAME_WORDS) continue;
+    said.add(key);
+    left[at] = withoutWords(free, words);
+  }
+  return said;
+}
+
+const withoutWords = (text: readonly string[], taken: readonly string[]): string[] =>
+  taken.reduce<string[]>((left, word) => {
+    const at = left.indexOf(word);
+    return at < 0 ? left : left.filter((_, index) => index !== at);
+  }, [...text]);
+const sharedWords = (words: readonly string[], other: readonly string[]): number => other.length - withoutWords(other, words).length;
+
+/** What a key snapshot showed and said that is nowhere in the revision. */
+function lostFrom(old: SpecKeySnapshot, ref: KeySnapshotRef, { after, said }: Comparison): Lost {
+  const written = after.scenes.flatMap((scene) => scene.snapshots).flatMap(everyItem).flatMap(({ label, caption }) => [label, caption ?? '']).map(plain);
   const labels = [...new Set(everyItem(old).map(({ label }) => label))];
-  return { labels: labels.filter((label) => !written.some((text) => text.includes(plain(label)))), lines: old.say.filter((line) => wordsOf(line).length > 0 && !isSaid(line)) };
+  return {
+    labels: labels.filter((label) => !written.some((text) => text.includes(plain(label)))),
+    lines: old.say.filter((line, number) => wordsOf(line).length > 0 && !said.has(keyOf(ref.scene - 1, ref.snapshot - 1, number))),
+  };
 }
 
 const sizeOf = ({ labels, lines }: Lost): number => labels.length + lines.length;
 
-/** Notes on the key snapshot, and those in its scene that speak of it: they join it to another, or name what it shows. */
+/** Notes on the key snapshot, and those in its scene that speak of it: they join it to another, take the scene out, or name what it shows. */
 function notesAbout(ref: KeySnapshotRef, { labels }: Lost, notes: readonly Note[]): Note[] {
-  return notes.filter(({ scene, snapshot, note }) => scene === ref.scene && (snapshot === ref.snapshot || JOINS.test(note) || labels.some((label) => plain(note).includes(plain(label)))));
+  return notes.filter(({ scene, snapshot, note }) => scene === ref.scene && (snapshot === ref.snapshot || JOINS.test(note) || REMOVES_SCENE.test(note) || labels.some((label) => plain(note).includes(plain(label)))));
 }
 
 const isAskedFor = (ref: KeySnapshotRef, lost: Lost, { notes, feedback = '' }: RevisionRequest): boolean => [...notesAbout(ref, lost, notes).map(({ note }) => note), feedback].some((text) => asksForLess(text) || JOINS.test(text));
@@ -87,9 +127,10 @@ function matches(was: readonly CastPicture[], now: readonly CastPicture[]): Arra
 }
 
 /** For each key snapshot of before the index of what it became in its scene. Undefined: it is gone. */
-function revisedIndexes(before: StoryboardSpec, after: StoryboardSpec): Array<Array<number | undefined>> {
+type Indexes = ReadonlyArray<ReadonlyArray<number | undefined>>;
+
+function revisedIndexes(before: StoryboardSpec, after: StoryboardSpec, scenes: ReadonlyArray<number | undefined>): Indexes {
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
-  const scenes = revisedScenes(before, after);
   return was.map((scene, sceneIndex) => {
     const revised = now[scenes[sceneIndex] ?? -1] ?? [];
     const found = matches(scene, revised);
@@ -104,12 +145,27 @@ function sharesWith(old: SpecKeySnapshot, revised: SpecKeySnapshot): boolean {
   return everyItem(old).some(({ label }) => labels.includes(plain(label)));
 }
 
+/** What both specs have in common. */
+interface Comparison {
+  after: StoryboardSpec;
+  scenes: ReadonlyArray<number | undefined>;
+  indexes: Indexes;
+  said: ReadonlySet<string>;
+}
+
+function compared(before: StoryboardSpec, after: StoryboardSpec): Comparison {
+  const scenes = revisedScenes(before, after);
+  const indexes = revisedIndexes(before, after, scenes);
+  return { after, scenes, indexes, said: stillSaid(before, after, indexes, scenes) };
+}
+
 function goneSnapshots(before: StoryboardSpec, after: StoryboardSpec): LostSnapshot[] {
-  const indexes = revisedIndexes(before, after);
+  const comparison = compared(before, after);
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((snapshot, index) => {
-      const lost = indexes[sceneIndex]?.[index] === undefined ? lostFrom(snapshot, after) : { labels: [], lines: [] };
-      return sizeOf(lost) === 0 ? [] : [{ ref: { scene: sceneIndex + 1, snapshot: index + 1 }, name: snapshot.name, lost }];
+      const ref = { scene: sceneIndex + 1, snapshot: index + 1 };
+      const lost = comparison.indexes[sceneIndex]?.[index] === undefined ? lostFrom(snapshot, ref, comparison) : { labels: [], lines: [] };
+      return sizeOf(lost) === 0 ? [] : [{ ref, name: snapshot.name, lost }];
     }),
   );
 }
@@ -142,14 +198,14 @@ export function lostSnapshotIssues(before: StoryboardSpec, after: StoryboardSpec
  * items in their place are a change on purpose. Told once, like a bare label.
  */
 export function lostItemIssues(before: StoryboardSpec, after: StoryboardSpec, request: RevisionRequest): string[] {
-  const indexes = revisedIndexes(before, after);
-  const scenes = revisedScenes(before, after);
+  const comparison = compared(before, after);
+  const { scenes, indexes } = comparison;
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((old, index) => {
       const revised = after.scenes[scenes[sceneIndex] ?? -1]?.snapshots[indexes[sceneIndex]?.[index] ?? -1];
       const ref = { scene: sceneIndex + 1, snapshot: index + 1 };
       if (!revised || !mayChange(ref, request) || request.approved?.some((each) => each.scene === ref.scene && each.snapshot === ref.snapshot)) return [];
-      const lost = lostFrom(old, after);
+      const lost = lostFrom(old, ref, comparison);
       if (lost.labels.length < SEVERAL || lost.lines.length === 0 || isAskedFor(ref, lost, request)) return [];
       if (everyItem(old).length - everyItem(revised).length < SEVERAL) return [];
       return [`${specLabel(sceneIndex, index)}: ${quoted(lost.labels)} and ${lost.lines.length === 1 ? 'the sentence' : 'the sentences'} ${quoted(lost.lines)} are gone. If a note or the feedback asks for that, leave them out: return the same answer again. If not, keep them, changed only as the note says`];

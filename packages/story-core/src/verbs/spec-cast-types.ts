@@ -97,6 +97,8 @@ export interface CastPicture {
   marks: PictureMarks;
   /** What stays on screen unlisted (`others: keep`). */
   rest: CastRest[];
+  /** Its items would have the icon over the label by default, and are cards because this one takes another look later. */
+  cardsFor?: LookClash;
   /** What each item brings in, by label, for the say lines. */
   arrivals: Arrival[];
   /** The ids that are new, in order: each new item, and each new sub-item, or caption or status of a kept item, right after it. */
@@ -191,7 +193,19 @@ export interface Picture {
   hasUnpinned?: boolean;
 }
 
+/** An element that can't take a look while it stays on screen. */
+export interface LookClash {
+  label: string;
+  look: CastLook;
+  where: string;
+  /** The number of the picture it entered in. */
+  from: number;
+}
+
 export interface Walk {
+  /** Numbers of the pictures whose items are cards where their layout has the icon over the label by default. */
+  cards: ReadonlySet<number>;
+  clashes: readonly LookClash[];
   stays: readonly Stay[];
   screen: Screen;
   views: readonly View[];

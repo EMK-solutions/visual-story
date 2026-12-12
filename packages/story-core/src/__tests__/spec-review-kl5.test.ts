@@ -89,10 +89,12 @@ describe('advice that works', () => {
   const [FOUR, FIVE] = ['A (pen), B (pen), C (pen), D (pen)', 'A (pen), B (pen), C (pen), D (pen), E (pen)'];
   const options = { notes: [{ scene: 1, snapshot: 1, note: 'Add E' }], approved: [{ scene: 1, snapshot: 2 }] };
 
-  it('names the picture where a look has to be written to keep an approved one', () => {
+  it('names the look to write to keep an approved picture', () => {
     const before = specOf(tree(FOUR), ROW);
     const [issue] = keptIssues(before, specOf(tree(FIVE), ROW), options);
-    expect(issue).toContain('Write look: icon-label in 1.1, where they get the new one, or undo the earlier change');
+    expect(issue).toContain('Write the old look out in it (look: icon-label), or undo the earlier change');
+    // The tree above then has cards from the start.
+    expect(keptIssues(before, specOf(tree(FIVE), `${ROW}\nlook: icon-label`), options)).toEqual([]);
     expect(keptIssues(before, specOf(tree(FIVE, '\nlook: icon-label'), ROW), options)).toEqual([]);
   });
 

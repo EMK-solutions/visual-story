@@ -8,9 +8,10 @@ import { oldLookAdvice } from './old-look';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
 import { lostItemIssues, lostSnapshotIssues, removedSnapshots, type RemovedSnapshot } from './lost-snapshots';
-import { bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
+import { asksToMove, bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
+import type { LookClash } from './spec-cast-types';
 import { bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf, revisedScenes } from './spec-compare';
 import { eachSnapshot } from './spec-tidy';
 
@@ -224,8 +225,9 @@ function requestIssues(spec: StoryboardSpec, options: Pick<ReviseSpecOptions, 'n
 }
 
 /**
- * Scenes without notes must come back unchanged, unless there is general feedback, which is about all of them, and approved key snapshots (found
- * by name in their scene) must show the same picture. Writing a look or a default
+ * Scenes without notes must come back unchanged, unless there is general feedback, which is
+ * about all of them, and approved key snapshots must show the same picture. Both keep their place,
+ * unless the feedback or a note asks for another one. Writing a look or a default
  * out is fine; a look that comes in from an earlier key snapshot is not.
  */
 export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved' | 'feedback'>): string[] {
@@ -239,23 +241,42 @@ type LookAdvice = (pictures: readonly CastPicture[][], approved: CastPicture, lo
 function changedKept(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved' | 'feedback'>, advise: LookAdvice): string[] {
   const noted = notedScenes(options.notes);
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
-  const places = revisedScenes(before, after);
+  const names = before.scenes.flatMap(({ title, snapshots }) => [title, ...snapshots.flatMap(({ name }) => name ?? [])]);
+  const mayMove = Boolean(options.feedback?.trim()) || options.notes.some(({ note }) => asksToMove(note, names));
+  const places = mayMove ? revisedScenes(before, after) : inPlace(revisedScenes(before, after), before.scenes.length === after.scenes.length);
   const nowIn = (scene: number): readonly CastPicture[] => now[places[scene - 1] ?? -1] ?? [];
   const scenes = before.scenes.flatMap((scene, index) => {
     if (noted.has(index + 1) || options.feedback?.trim()) return [];
-    const revised = after.scenes[places[index] ?? -1];
+    const place = places[index];
+    const isRenamed = place !== undefined && after.scenes[place]?.title !== scene.title;
+    if (mayMove && !isRenamed && isSceneMoved(was, now, index, place)) return [];
+    const revised = after.scenes[place ?? -1];
     const isKept = revised !== undefined && (revised.title === scene.title || scene.title === '') && revised.snapshots.length === scene.snapshots.length && (was[index] ?? []).every((picture, at) => isSameByItself(picture, nowIn(index + 1)[at]));
     return isKept ? [] : [`Scene ${index + 1} "${scene.title}" has no notes; return it exactly as it was`];
   });
   const approved = (options.approved ?? []).flatMap((ref) => {
     const old = was[ref.scene - 1]?.[ref.snapshot - 1];
-    if (!old) return [];
+    if (!old || (mayMove && now.flat().some((each) => isSamePicture(old, each)))) return [];
     const name = old.snapshot.name ? ` "${old.snapshot.name}"` : '';
     const match = revisedOf(old, was[ref.scene - 1] ?? [], nowIn(ref.scene));
     if (!match) return [`Key snapshot ${old.label}${name} is approved; keep it${name ? ', under the same name' : ''}`];
     return approvedIssues(old, match, `Key snapshot ${old.label}${name}`, (looks) => advise(now, match, looks));
   });
   return [...scenes, ...approved];
+}
+
+/** Without a word about the order, scenes that changed places are compared place by place. */
+function inPlace(places: ReadonlyArray<number | undefined>, isSameCount: boolean): ReadonlyArray<number | undefined> {
+  const found = places.flatMap((at) => at ?? []);
+  return isSameCount && found.some((at, index) => index > 0 && at < (found[index - 1] ?? 0)) ? places.map((_, index) => index) : places;
+}
+
+const isSamePicture = (old: CastPicture, revised: CastPicture): boolean => (old.snapshot.name ?? '') === (revised.snapshot.name ?? '') && pictureChanges(old, revised).length === 0;
+
+/** Each key snapshot of a scene stands somewhere as it was, and its scene got none that is new. */
+function isSceneMoved(was: readonly CastPicture[][], now: readonly CastPicture[][], scene: number, place: number | undefined): boolean {
+  const isFrom = (list: readonly CastPicture[], revised: CastPicture): boolean => list.some((old) => isSameByItself(old, revised));
+  return (was[scene] ?? []).every((old) => now.flat().some((each) => isSameByItself(old, each))) && (now[place ?? -1] ?? []).every((each) => isFrom(was.flat(), each));
 }
 
 /** The same name, and no change of its own. */
@@ -276,6 +297,8 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string, a
   // It shows its overview again, so it changes with it, and is reviewed again (`unchangedKeySnapshots`).
   if (own.length === 0 && old.again && revised.again) return [];
   if (own.length > 0) return [`${where} is approved; return it exactly as it was (it changed: ${own.join(', ')})`];
+  const { cardsFor } = revised;
+  if (cardsFor && old.cardsFor === undefined) return [becameCardsIssue(where, old.label, cardsFor)];
   const shapes = otherShapes(old, revised);
   if (shapes.length > 0) {
     const names = shapes.map((label) => `"${label}"`).join(', ');
@@ -286,6 +309,12 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string, a
   const advice = looks.length > 0 ? advise(others) : 'Keep what it takes over from there';
   const what = looks.length > 0 ? looks.join(', ') : `it changed: ${changes.join(', ')}`;
   return [`${where} is approved, and a change in an earlier key snapshot changes its picture too (${what}). ${advice ? `${advice}, or undo` : 'Undo'} the earlier change and list its note in notApplied`];
+}
+
+/** It showed its icons over the labels by default, and can't with what another key snapshot makes of one of them. */
+function becameCardsIssue(where: string, label: string, { label: item, look, where: later }: LookClash): string {
+  const other = look === 'container' ? `Show it in ${later} with layout sidebar, main "${item}" and what it holds as items, or leave` : 'Leave';
+  return `${where} is approved with the icons over the labels, and "${item}" can't become ${look === 'container' ? 'a box with items' : lookWord(look)} in ${later} from there. ${other} ${later} without that and list its note in notApplied, with the reason that it needs look icon-label in ${label}, which is approved`;
 }
 
 /** What a revision got wrong against the notes, beyond what a fresh draft is checked for. */
@@ -302,7 +331,7 @@ function revisionIssues(before: StoryboardSpec, after: StoryboardSpec, options: 
  */
 function withRefusedKept<T extends ReturnType<typeof checkSpecDraft>>(before: StoryboardSpec, checked: T, options: ReviseSpecOptions, notApplied: readonly NotApplied[]): T | ReturnType<typeof checkSpecDraft> {
   const after = draftedSpec(checked);
-  if (!after || options.feedback?.trim() || after.scenes.length !== before.scenes.length) return checked;
+  if (!after || options.feedback?.trim() || after.scenes.length !== before.scenes.length || revisedScenes(before, after).some((at, index) => at !== index)) return checked;
   const refused = notedPictures(before, after, options.notes, notApplied).filter(({ isChanged, isRefused }) => isChanged && isRefused);
   if (refused.length === 0 || refused.some(({ at, isSurelyRefused }) => at === undefined || !isSurelyRefused)) return checked;
   const kept = eachSnapshot(after, (snapshot, scene, index) => {
@@ -434,19 +463,18 @@ function staleLine(before: CastPicture, after: CastPicture): { line: number; lab
   return at < 0 ? undefined : { line: at + linesBefore(after) + 1, label: (JSON.parse(now[at] ?? '[]') as string[])[0] ?? '' };
 }
 
-/** For each key snapshot of `after`, the key snapshot of `before` that shows the same picture, if any (same scene, same name). Words that are larger, smaller or somewhere else because of another key snapshot are no reason to refuse a revision, but the picture is reviewed again. */
+/** For each key snapshot of `after`, the key snapshot of `before` that shows the same picture, if any (same name, in its scene or else in another). Words that are larger, smaller or somewhere else because of another key snapshot are no reason to refuse a revision, but the picture is reviewed again. */
 export function unchangedKeySnapshots(before: StoryboardSpec, after: StoryboardSpec): Map<string, KeySnapshotRef> {
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
   const [drawn, redrawn] = [wordsByLabel(before, was), wordsByLabel(after, now)];
   const places = revisedScenes(before, after);
-  return new Map(
-    was.flatMap((scene, index) =>
-      scene.flatMap((old, at): Array<[string, KeySnapshotRef]> => {
-        const match = revisedOf(old, scene, now[places[index] ?? -1] ?? []);
-        return match && pictureChanges(old, match).length === 0 && isDrawnSame(drawn.get(old.label), redrawn.get(match.label)) ? [[match.label, { scene: index + 1, snapshot: at + 1 }]] : [];
-      }),
-    ),
-  );
+  const isSame = (old: CastPicture, match: CastPicture): boolean => pictureChanges(old, match).length === 0 && isDrawnSame(drawn.get(old.label), redrawn.get(match.label));
+  const inScene = was.map((scene, index) => scene.map((old) => revisedOf(old, scene, now[places[index] ?? -1] ?? [])).map((match, at) => (match && isSame(scene[at] as CastPicture, match) ? match : undefined)));
+  return was.reduce<Map<string, KeySnapshotRef>>((kept, scene, index) => scene.reduce((known, old, at) => {
+    const isFree = ({ label }: CastPicture): boolean => !known.has(label) && !inScene.flat().some((match) => match?.label === label);
+    const match = inScene[index]?.[at] ?? now.flat().find((each) => isFree(each) && isSamePicture(old, each) && isSame(old, each));
+    return match ? new Map([...known, [match.label, { scene: index + 1, snapshot: at + 1 }]]) : known;
+  }, kept), new Map());
 }
 
 const wordsByLabel = (spec: StoryboardSpec, pictures: readonly CastPicture[][]): Map<string, ReturnType<typeof drawnWords>[number]> => {

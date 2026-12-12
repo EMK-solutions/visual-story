@@ -3,7 +3,7 @@ import { specDraftSchema, toDraft } from '../spec-draft';
 import { formatStoryboardSpec, parseStoryboardSpec, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { lostItemIssues, lostSnapshotIssues, removedSnapshots, removedText } from '../verbs/lost-snapshots';
 import { reviseStoryboardSpec, unchangedKeySnapshots, type ReviseSpecOptions, type RevisionNote } from '../verbs/revise-spec';
-import { asksForLess } from '../verbs/revised-lines';
+import { asksForLess, asksToMove } from '../verbs/revised-lines';
 
 function spec(text: string): StoryboardSpec {
   const parsed = parseStoryboardSpec(text);
@@ -154,9 +154,88 @@ describe('general feedback, which is about every scene', () => {
     expect([...unchangedKeySnapshots(FULL, kept)]).toContainEqual(['2.2', { scene: 3, snapshot: 2 }]);
   });
 
+  const start = ['Start', INTRO] as const;
+  const people = ['People', ANNA, BOB] as const;
+  const results = ['Results', NUMBERS, THANKS] as const;
+  const twins = scenes(start, ['Our year', ANNA, BOB], ['Our year', NUMBERS, THANKS]);
+  it.each([
+    ['Show the facts before the people', FULL, scenes(start, results, people)],
+    ['Make it one part', FULL, scenes(['Year', INTRO, ANNA, BOB, NUMBERS, THANKS])],
+    ['Put the facts into the part about the people', FULL, scenes(start, ['People', ANNA, BOB, NUMBERS, THANKS])],
+    ['Open with the people', FULL, scenes(people, start, results)],
+    ['The numbers first, then the team', twins, scenes(start, ['Our year', NUMBERS, THANKS], ['Our year', ANNA, BOB])],
+  ])('may move approved key snapshots, and so may a note: %s', async (text, from, answer) => {
+    const approved = [{ scene: 2, snapshot: 1 }, { scene: 3, snapshot: 1 }, { scene: 3, snapshot: 2 }];
+    for (const [notes, more] of [[[NOTE], { feedback: text }], [[note(1, text, 1)], {}]] as const) {
+      const result = await revise(from, [...notes], [answer], { ...more, approved });
+      expect(result, result.issues.join('\n')).toMatchObject({ ok: true, attempts: 1, removed: [] });
+      const kept = [...unchangedKeySnapshots(from, answer).values()];
+      for (const ref of approved) expect(kept).toContainEqual(ref);
+      expect(kept).toHaveLength(5);
+    }
+  });
+
+  it('may leave out a part and end with another, with an approval in the one that stays', async () => {
+    const answer = scenes(start, ['Results', THANKS]);
+    const result = await revise(FULL, [NOTE], [answer], { feedback: 'No people; end with the thanks', approved: [{ scene: 3, snapshot: 2 }] });
+    expect(result).toMatchObject({ ok: true, attempts: 1 });
+    expect(result.removed.map(({ where }) => where)).toEqual(['2.1', '2.2', '3.1']);
+  });
+
+  it('does not move anything that nobody asks to move', async () => {
+    const swapped = scenes(start, results, people);
+    expect((await revise(FULL, [NOTE], [swapped], { approved: [{ scene: 3, snapshot: 1 }] })).ok).toBe(false);
+    expect((await revise(FULL, [note(1, 'Larger.', 2), note(1, 'Larger.', 3)], [swapped], { approved: [{ scene: 3, snapshot: 1 }] })).issues).toContainEqual('Key snapshot 3.1 "numbers" is approved; keep it, under the same name');
+    // Asked to move, and changed on the way.
+    const changed = scenes(start, ['Results', NUMBERS.replace('Orders went up.', 'Orders doubled.'), THANKS], people);
+    expect((await revise(FULL, [NOTE], [changed], { feedback: 'Results before people', approved: [{ scene: 3, snapshot: 1 }] })).issues).toEqual([expect.stringMatching(/^Key snapshot 3\.1 "numbers" is approved/)]);
+  });
+
+  it.each([
+    ['Move this to the end', true],
+    ['Show the results before the people', true],
+    ['Put this picture into the next part', true],
+    ['Make it one part', true],
+    ['End with the thanks', true],
+    ['Move the logo to the top-left corner instead of the bottom-right', false],
+    ['Make the first card larger', false],
+    ['Put Build before Plan', false],
+    ['Swap Plan and Build', false],
+    ['Show the last item in red', false],
+    ['Put the icon into the box', false],
+  ])('is told from a note about items: %s', (text, expected) => {
+    expect(asksToMove(text, ['Start', 'People', 'Results', 'logo'])).toBe(expected);
+  });
+
+  it.each([2, 3])('may remove one of two parts with one title (%i)', async (scene) => {
+    const answer = scenes(start, scene === 2 ? ['Our year', NUMBERS, THANKS] : ['Our year', ANNA, BOB]);
+    const approved = [{ scene: 5 - scene, snapshot: 1 }];
+    const result = await revise(twins, [note(1, 'Remove this part', scene)], [answer], { approved });
+    expect(result, result.issues.join('\n')).toMatchObject({ ok: true, attempts: 1 });
+    expect(result.removed.map(({ where }) => where)).toEqual([`${scene}.1`, `${scene}.2`]);
+  });
+
   it('is needed for that: without it a scene without notes stays as it was', async () => {
     const answer = scenes(['Start', INTRO], ['People', ANNA], ['Results', NUMBERS, THANKS]);
     expect((await revise(FULL, [NOTE], [answer])).issues).toEqual(['Scene 2 "People" has no notes; return it exactly as it was']);
+  });
+});
+
+describe('the sentence of a highlight that is gone', () => {
+  const OVERVIEW = picture('plans', 'Free (gift), Pro (star), Max (rocket)', ['We have three plans.']);
+  const light = (label: string, line: string): string => `### Key snapshot: ${label.toLowerCase()}\n- items: ${label}\n- others: dim\n- say: ${line}\n`;
+  const [free, pro, max] = [light('Free', 'Free costs nothing.'), light('Pro', 'Pro costs ten a month.'), light('Max', 'Max costs thirty a month.')];
+  const plans = year(OVERVIEW, free, pro, max);
+
+  it.each([
+    ['as it was', max],
+    ['in other words', light('Max', 'Max costs you thirty a month.')],
+  ])('is told although the one that stays is a near twin (%s)', (_name, twin) => {
+    expect(removedSnapshots(plans, year(OVERVIEW, free, twin))).toEqual([{ where: '1.3', name: 'pro', labels: [], lines: ['Pro costs ten a month.'] }]);
+  });
+
+  it('is not gone when one sentence says both', () => {
+    expect(removedSnapshots(plans, year(OVERVIEW, free, light('Pro', 'Pro costs ten a month and Max costs thirty a month.')))).toEqual([]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { SHARED_FIELDS, type SpecLayoutEntry } from '../types';
+import { SHARED_FIELDS, haveIconsOnTop, type SpecLayoutEntry } from '../types';
 
 export const TREE: SpecLayoutEntry = {
   name: 'tree',
@@ -13,7 +13,7 @@ export const TREE: SpecLayoutEntry = {
   isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true, mainLook: 'icon-label' },
   // Five cards or more side by side are narrow, so the icon stands over its label.
-  itemLook: ({ items }) => (items.length >= 5 && items.every(({ icon }) => icon !== undefined) ? 'icon-top' : undefined),
+  itemLook: ({ items }) => (items.length >= 5 && haveIconsOnTop(items) ? 'icon-top' : undefined),
   check: ({ items }) => (items.length === 1 ? ['a tree needs at least two items below main; use column for one'] : items.length > 6 ? [`a tree takes at most six items below main, not ${items.length}; use grid, or fewer items`] : []),
   examples: [
     {
