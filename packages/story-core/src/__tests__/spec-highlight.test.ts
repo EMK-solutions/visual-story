@@ -1,19 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { toDraft } from '../spec-draft';
 import { resolveTimeline, stateAt } from '../timeline';
 import type { ElementState, Project } from '../types';
 import { checkSpecDraft } from '../verbs/generate-spec';
 import { DIM_OPACITY } from '../verbs/place-silent';
 import { keptIssues } from '../verbs/revise-spec';
-import { castSpec } from '../verbs/spec-cast';
+import { castSpec, type CastPicture } from '../verbs/spec-cast';
+import { pictureChanges } from '../verbs/spec-compare';
 import { projectOf, resultOf, specOf, statStates, type Picture } from './stat-helpers';
-
-// The caption belongs to another track: here it is built.
-vi.mock('../verbs/features/caption', async (original) => {
-  const { CAPTION } = await original<typeof import('../verbs/features/caption')>();
-  const { arrivesIn: _later, ...built } = CAPTION;
-  return { CAPTION: built };
-});
 
 const PLANS: Picture = ['title: Plans / layout: row / items: Free (gift), Pro (star), Team (users)', 'Free.', 'Pro.', 'Team.'];
 const GRID: Picture = ['layout: grid / grid: 2 columns / items: Ana (user), Ben (star), Cleo (box), Dan (sun)', 'Ana.', 'Ben.', 'Cleo.', 'Dan.'];
@@ -91,6 +85,27 @@ describe('others: dim on what is on screen', () => {
     expect(lit?.dimmed).toEqual(['free', 'team']);
   });
 
+  it('dims the caption, the chip and the badge with their card', () => {
+    const marked: Picture = ['layout: column / numbers: yes / items: Ana (user, done) — lead, Ben (star, todo) — cook', 'a', 'b'];
+    const project = projectOf(marked, ['items: Ana / others: dim', 'x']);
+    const { elements } = stateAt(project, resolveTimeline(project).durationSeconds);
+    const opacityOf = (id: string) => ['', '-icon', '-title', '-caption', '-flag', '-number'].map((part) => elements.find(({ elementId }) => elementId === `${id}${part}`)?.opacity);
+    expect(opacityOf('ana')).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(opacityOf('ben')).toEqual(Array.from({ length: 6 }, () => DIM_OPACITY));
+  });
+
+  it('lets a highlighted item get its caption and its status, which then dim with it', () => {
+    const row: Picture = ['layout: row / items: Ana (user), Ben (star), Cleo (box)', 'a', 'b', 'c'];
+    const project = projectOf(row, ['items: Ana — the lead / others: dim', 'x'], ['items: Ben (done) / others: dim', 'y']);
+    const [, first, second] = keys(project);
+    expect(Object.keys(first ?? {})).toContain('ana-caption');
+    expect(Object.keys(second ?? {})).toContain('ben-flag');
+    expect(opacities(first, 'ana', 'ben', 'cleo')).toEqual([1, DIM_OPACITY, DIM_OPACITY]);
+    const { elements } = stateAt(project, resolveTimeline(project).durationSeconds);
+    const opacityOf = (id: string): number | undefined => elements.find(({ elementId }) => elementId === id)?.opacity;
+    expect(['ana-caption', 'ben-flag', 'cleo'].map(opacityOf)).toEqual([DIM_OPACITY, 1, DIM_OPACITY]);
+  });
+
   it('does not count a number again, bright, larger or dim', () => {
     const numbers = 'layout: row / look: stat / items: 37%, 12';
     const project = projectOf([numbers, 'a', 'b'], ['items: 12 / bigger: 12 / others: dim', 'x'], ['items: 37% / others: dim', 'y'], [numbers, 'z']);
@@ -107,6 +122,25 @@ describe('others: dim and the camera', () => {
     const project = projectOf(PLANS, ['items: Pro / others: dim', 'x'], ['via: zoom into Pro', 'Close.'], ['via: back', 'Again.']);
     const frame = stateAt(project, resolveTimeline(project).durationSeconds);
     expect(['free', 'pro', 'team'].map((id) => frame.elements.find(({ elementId }) => elementId === id)?.opacity)).toEqual([DIM_OPACITY, 1, DIM_OPACITY]);
+  });
+
+  it('shows an element that was dim at full opacity in a zoom into it', () => {
+    const boxed: Picture = ['layout: row / items: Sales [Leads (user), Deals (star)], Ops [Stock (box), Fleet (truck)]', 'a', 'b'];
+    const cases: Array<[string, Picture[]]> = [
+      ['team', [PLANS, ['items: Pro / others: dim', 'x'], ['via: zoom into Team', 'z']]],
+      ['free', [PLANS, ['items: Pro / others: dim', 'x'], ['via: zoom into Pro', 'y'], ['via: back'], ['via: zoom into Free', 'z']]],
+      ['team', [PLANS, ['layout: center / size: small / items: New. / others: dim', 'x'], ['via: zoom into Team', 'z']]],
+      ['ops', [boxed, ['items: Sales / others: dim', 'x'], ['via: zoom into Ops', 'z']]],
+      ['stock', [boxed, ['items: Sales / others: dim', 'x'], ['via: zoom into Stock', 'z']]],
+    ];
+    for (const [id, pictures] of cases) {
+      const project = projectOf(...pictures);
+      const { elements } = stateAt(project, resolveTimeline(project).durationSeconds);
+      expect(elements.find(({ elementId }) => elementId === id)).toMatchObject({ visible: true, opacity: 1 });
+    }
+    // One that was bright needs the camera move alone, as before.
+    const steps = resultOf(PLANS, ['items: Pro / others: dim', 'x'], ['via: zoom into Pro', 'z']).script?.scenes[0]?.steps;
+    expect(steps?.map(({ verb }) => verb)).toEqual(['place', 'place', 'zoom']);
   });
 
   it('highlights in the picture the camera comes back to', () => {
@@ -140,14 +174,31 @@ describe('others: dim with something new', () => {
     const full: Picture = ['title: Habits / layout: grid / items: A (check), B (flag), C (moon), D (sun), E (box), F (star)', 'a', 'b', 'c', 'd', 'e', 'f'];
     expect(issuesOf(full, ['layout: center / size: hero / items: Safety first. / others: dim', 'x'])).toEqual([expect.stringMatching(/^1\.2 \(center\): no room beside .*let the others leave$/)]);
   });
+});
 
-  it('keeps a pinned logo in its place, dim like the rest', () => {
-    const logo: Picture = ['layout: grid / items: Acme (sun) / at: Acme top-right / size: small', 'a'];
-    const pictures: Picture[] = [logo, ['layout: row / items: Free (gift), Pro (star) / others: keep', 'b', 'c'], ['items: Pro / others: dim', 'x'], ['layout: row / items: Free, Pro / others: keep', 'y']];
-    const [, , lit, all] = keys(projectOf(...pictures));
-    expect(opacities(lit, 'acme', 'free', 'pro')).toEqual([DIM_OPACITY, DIM_OPACITY, 1]);
-    expect(opacities(all, 'acme', 'free', 'pro')).toEqual([1, 1, 1]);
-    expect(boxes(all, 'acme')).toEqual(boxes(lit, 'acme'));
+describe('others: dim and a pinned logo', () => {
+  const LOGO: Picture = ['layout: grid / items: Acme (sun) / at: Acme top-right / size: small', 'a'];
+  const ROW: Picture = ['layout: row / items: Free (gift), Pro (star) / others: keep', 'b', 'c'];
+  const PRO: Picture = ['items: Pro / others: dim', 'x'];
+
+  it('keeps it bright in its place, from one highlight to the next', () => {
+    const [, row, first, second, all] = keys(projectOf(LOGO, ROW, PRO, ['items: Free / others: dim', 'y'], ['layout: row / items: Free, Pro / others: keep', 'z']));
+    expect([first, second, all].map((states) => opacities(states, 'acme', 'free', 'pro'))).toEqual([[1, DIM_OPACITY, 1], [1, 1, DIM_OPACITY], [1, 1, 1]]);
+    for (const states of [first, second, all]) expect(boxes(states, 'acme', 'free', 'pro')).toEqual(boxes(row, 'acme', 'free', 'pro'));
+  });
+
+  it('keeps it bright after via: back, and beside something new', () => {
+    expect(opacities(lastKey(LOGO, ROW, ['via: zoom into Pro', 'z'], ['via: back / items: Free / others: dim', 'x']), 'acme', 'free', 'pro')).toEqual([1, 1, DIM_OPACITY]);
+    expect(opacities(lastKey(LOGO, ROW, ['layout: center / size: small / items: The end. / others: dim', 'x']), 'acme', 'free', 'pro', 'the-end')).toEqual([1, DIM_OPACITY, DIM_OPACITY, 1]);
+    expect(issuesOf(LOGO, ROW, ['via: zoom into Pro / items: Pro / others: dim', 'x'])).toContain('1.3 (center): others: dim does not work with a camera move; list what should come along');
+  });
+
+  it('can be highlighted itself, and is not among what is dim', () => {
+    expect(opacities(lastKey(LOGO, ROW, ['items: Acme / others: dim', 'x']), 'acme', 'free', 'pro')).toEqual([1, DIM_OPACITY, DIM_OPACITY]);
+    const pictures = castSpec(specOf(LOGO, ROW, ['items: Free, Pro / others: dim', 'x'])).pictures.flat() as [CastPicture, CastPicture, CastPicture];
+    expect(pictureChanges(pictures[1], pictures[2])).not.toContain('what is dim');
+    const [, , lit] = castSpec(specOf(LOGO, ROW, PRO)).pictures.flat() as [CastPicture, CastPicture, CastPicture];
+    expect(pictureChanges(pictures[2], lit)).toContain('what is dim');
   });
 });
 

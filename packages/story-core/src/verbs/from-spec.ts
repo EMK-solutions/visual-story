@@ -80,10 +80,10 @@ function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
   const all = cast.pictures.flat();
   const at = all.indexOf(picture);
   const [line] = picture.snapshot.say;
-  if (isPlainReturn(picture, all)) return [{ verb: 'back', ...(line === undefined ? silentReturn(all[at + 1]) : { line }), why: whyOf(picture) }];
+  if (isPlainReturn(picture, all)) return [{ verb: 'back', ...(line === undefined ? silentReturn(picture, all[at + 1]) : { line }), why: whyOf(picture) }];
   const before = all[at - 1];
   const isAfterSilence = before !== undefined && isPlainReturn(before, all) && before.snapshot.say.length === 0;
-  const alone = zoomAlone(picture, isAfterSilence);
+  const alone = zoomAlone(picture, before, isAfterSilence);
   if (alone) return [alone];
   return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
 }
@@ -99,19 +99,27 @@ const SILENT_MOVE_SECONDS = 1.1;
 const SILENT_RETURN = { seconds: 1, rest: 0.4, shortRest: 0.1, spokenMove: 1.1, silentMove: 0.8 };
 
 /** A silent `back`. What follows may take its time too before the first word: then the picture hardly rests. The last picture of a story stays a little longer. */
-function silentReturn(next: CastPicture | undefined): { seconds?: number; rest?: number } {
+function silentReturn(picture: CastPicture, next: CastPicture | undefined): { seconds?: number; rest?: number } {
   if (!next) return {};
-  const speaksOnLanding = zoomAlone(next) !== undefined || cameraSteps(next).some((step) => 'line' in step);
+  const speaksOnLanding = zoomAlone(next, picture) !== undefined || cameraSteps(next).some((step) => 'line' in step);
   return { seconds: SILENT_RETURN.seconds, rest: speaksOnLanding ? SILENT_RETURN.rest : SILENT_RETURN.shortRest };
 }
 
+/** An element on screen, or what holds it, is dim in this picture: a camera move alone would show it so. */
+function isDimIn(picture: CastPicture | undefined, id: string): boolean {
+  if (!picture) return false;
+  const { snapshot, title, main, headers, items, dimmed, pinned = [] } = picture;
+  const owner = [...title, ...(main ? [main] : []), ...headers, ...items].find((mention) => mention.id === id)?.id ?? items.find(({ holdIds }) => holdIds.includes(id))?.id;
+  return owner === undefined ? snapshot.others === 'dim' && !pinned.includes(id) : dimmed.includes(owner);
+}
+
 /** A zoom that shows its element alone, as it looks already: the camera move is the whole picture, and all its lines are spoken over it. */
-function zoomAlone(picture: CastPicture, isAfterSilence = false): VerbStep | undefined {
+function zoomAlone(picture: CastPicture, before: CastPicture | undefined, isAfterSilence = false): VerbStep | undefined {
   const { camera, snapshot, title, main, items, leaving, shapes } = picture;
   const [item] = items;
   if (camera?.move !== 'zoom' || camera.into === undefined || layoutOf(snapshot) !== 'center' || title.length > 0 || main || item?.id !== camera.into) return undefined;
   const isChanged = item.form !== undefined || item.isCaptionNew === true || item.isStatusNew === true || item.newChildren.length > 0 || picture.marks.quiet[item.id] !== undefined || Object.keys(leaving).length + Object.keys(shapes).length > 0;
-  if (isChanged) return undefined;
+  if (isChanged || isDimIn(before?.again ?? before, camera.into)) return undefined;
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
   return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: snapshot.say.join(' '), why: whyOf(picture) };
 }
@@ -210,6 +218,7 @@ const isToldInOne = ({ marks, units }: CastPicture, lines: readonly string[]): b
 
 /** What happens to the rest. When all of it is pinned, keeping the pinned elements is keeping all. */
 function othersOf({ snapshot, pinned, hasUnpinned }: CastPicture): Pick<PlaceStep, 'others' | 'stay'> {
+  if (snapshot.others === 'dim') return { others: 'dim', ...(pinned?.length ? { stay: pinned } : {}) };
   if (pinned === undefined || (!hasUnpinned && snapshot.via === undefined)) return { others: snapshot.others ?? 'leave' };
   return { others: 'leave', ...(pinned.length > 0 ? { stay: pinned } : {}) };
 }

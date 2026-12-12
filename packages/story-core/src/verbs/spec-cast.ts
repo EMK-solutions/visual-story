@@ -69,6 +69,8 @@ export interface CastRest {
   label: string;
   look: CastLook;
   from?: Spot;
+  /** It is pinned, so it stays bright with `others: dim`. */
+  isPinned?: true;
 }
 
 export interface CastPicture {
@@ -92,7 +94,7 @@ export interface CastPicture {
   items: CastBodyItem[];
   /** Ids of `main` and the items that are dim here, as a spotlight lists only the others. What stays unlisted (`rest`) is dim with `others: dim`. */
   dimmed: string[];
-  /** Ids of the pinned elements that stay while the others leave. Omitted: `others` holds for all. */
+  /** Ids of the pinned elements that stay while the others leave, or stay bright while the others go dim. Omitted: `others` holds for all. */
   pinned?: string[];
   /** Others than those were on screen, and leave. */
   hasUnpinned?: boolean;
@@ -185,7 +187,7 @@ interface Picture {
   rest: CastRest[];
   camera?: Camera;
   from: number;
-  /** The pinned stays that stay though the others leave. */
+  /** The pinned stays that stay though the others leave or go dim. */
   pinned?: readonly number[];
   hasUnpinned?: boolean;
 }
@@ -276,14 +278,15 @@ function readPicture(before: Walk, given: SpecKeySnapshot, where: string, index:
   const screen = screenAfter(walk.screen, snapshot, { pins: isPinned ? start.pins : undefined, listed, children: items.flatMap((item) => item.newChildren.map((stay) => ({ stay, owner: item.stay, look: partLook(item.look) }))), gone: items.flatMap((item) => item.goneChildren) });
   const all = listed.map(({ stay }) => stay);
   const pins = pinsAfter(start.pins, snapshot, { all, body: items.map(({ stay }) => stay) }, screen);
-  const pinned = isPinned ? { pinned: [...start.pins].filter((stay) => screen.has(stay) && !all.includes(stay)), hasUnpinned: [...start.screen].some(([stay, { inside }]) => inside === undefined && !screen.has(stay)) } : {};
+  const areOthersDim = snapshot.others === 'dim' && start.pins.size > 0 && (opening.camera === undefined || opening.camera.move === 'back');
+  const pinned = isPinned || areOthersDim ? { pinned: [...start.pins].filter((stay) => screen.has(stay) && !all.includes(stay)), hasUnpinned: [...start.screen].some(([stay, { inside }]) => inside === undefined && !screen.has(stay)) } : {};
   const camera = opening.camera ? { camera: opening.camera } : {};
   // A sub-item that stood by itself and leaves does not slip back into its box.
   const alone = [...start.screen].filter(([stay, { inside }]) => inside === undefined && !screen.has(stay)).map(([stay]) => stay);
   const withoutAlone = <Read extends Mention>(read: Read): Read => ({ ...read, goneChildren: [...read.goneChildren, ...alone.filter((stay) => walk.stays[stay]?.parent === read.stay && !read.goneChildren.includes(stay))] });
   return {
     walk: { ...walk, screen, pins, shown: index, stays: shownOn(walk.stays, screen, index) },
-    picture: { label: where, snapshot, ...(written ? { written } : {}), title: title.map(withoutAlone), ...(main ? { main: withoutAlone(main) } : {}), headers: headers.map(withoutAlone), items: items.map(withoutAlone), dimmed: written ? dimmedIn(walk, written, [...(main ? [main] : []), ...items]) : [], rest: unlisted(walk, screen, listed), from: opening.from, ...camera, ...pinned },
+    picture: { label: where, snapshot, ...(written ? { written } : {}), title: title.map(withoutAlone), ...(main ? { main: withoutAlone(main) } : {}), headers: headers.map(withoutAlone), items: items.map(withoutAlone), dimmed: written ? dimmedIn(walk, written, [...(main ? [main] : []), ...items]) : [], rest: unlisted(walk, screen, listed, start.pins), from: opening.from, ...camera, ...pinned },
   };
 }
 
@@ -313,12 +316,12 @@ const shownOn = (stays: readonly Stay[], screen: Screen, index: number): Stay[] 
 const heldBy = (screen: Screen, box: number): number[] => [...screen].filter(([, { inside }]) => inside === box).map(([stay]) => stay);
 
 /** Elements on screen by themselves that the picture does not list. */
-function unlisted(walk: Walk, screen: Screen, listed: readonly Mention[]): CastRest[] {
+function unlisted(walk: Walk, screen: Screen, listed: readonly Mention[], pins: ReadonlySet<number>): CastRest[] {
   return [...screen].flatMap(([stay, { look, inside }]) => {
     if (inside !== undefined || listed.some((mention) => mention.stay === stay)) return [];
     const { label, uses } = walk.stays[stay] as Stay;
     const from = uses.at(-1)?.spot;
-    return [{ label, look, ...(from ? { from } : {}) }];
+    return [{ label, look, ...(from ? { from } : {}), ...(pins.has(stay) ? { isPinned: true as const } : {}) }];
   });
 }
 

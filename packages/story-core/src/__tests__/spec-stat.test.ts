@@ -190,3 +190,10 @@ describe('a revision with an approved picture', () => {
     expect(keptIssues(picture('Basket'), picture('Cart'), options)).toContainEqual(expect.stringContaining('is approved; return it exactly as it was'));
   });
 });
+
+it('does not mark the hidden copies a camera move leaves behind as counting', () => {
+  const project = projectOf(['layout: row / look: stat / items: 37%, 12', 'a', 'b'], ['via: move on / layout: row / look: stat / items: 5, 6', 'x', 'y'], ['via: back', 'z']);
+  const states = project.story.snapshots.flatMap((snapshot) => Object.values(statStates(project, snapshot)));
+  expect(states.some(({ counting }) => counting)).toBe(true);
+  expect(states.filter(({ counting, opacity }) => counting && opacity === 0)).toEqual([]);
+});

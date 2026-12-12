@@ -29,7 +29,7 @@ function idleFields(written: SpecKeySnapshot, shown: SpecKeySnapshot): IdleField
 
 /** What is listed, but stays only from a picture before the one that shows again: it would go dim with the rest. */
 function staleIssues({ rest }: CastPicture, written: SpecKeySnapshot, before: CastPicture | undefined): string[] {
-  const stale = rest.filter(({ label }) => everyItem(written).some((item) => sameLabel(item.label, label)));
+  const stale = rest.filter(({ label, isPinned }) => !isPinned && everyItem(written).some((item) => sameLabel(item.label, label)));
   return stale.map(({ label }) => `"${label}" only stays on screen in ${before?.label ?? 'the picture before'}, so others: dim can't keep it bright; list it in ${before?.label ?? 'that picture'} too, or highlight an element listed there`);
 }
 

@@ -100,7 +100,7 @@ function withEachOther(draft: StoryDraft, from: Snapshot, to: Snapshot): { from:
 
 function hiddenLike(states: Readonly<Record<string, ElementState>>, isWanted: (id: string) => boolean): Record<string, ElementState> {
   return Object.fromEntries(
-    Object.entries(states).flatMap(([id, { typing: _typing, ...state }]) => (isWanted(id) ? [[id, state.draw === undefined ? { ...state, opacity: 0 } : { ...state, draw: 0 }]] : [])),
+    Object.entries(states).flatMap(([id, { typing: _typing, counting: _counting, ...state }]) => (isWanted(id) ? [[id, state.draw === undefined ? { ...state, opacity: 0 } : { ...state, draw: 0 }]] : [])),
   );
 }
 

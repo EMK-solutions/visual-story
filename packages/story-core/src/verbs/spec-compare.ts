@@ -65,10 +65,10 @@ const shown = ({ item, look, drawn, caption, status, number }: CastMention): Sho
   holds: [],
 });
 
-/** What a spotlight leaves dim, and what stays unlisted with `others: dim`. */
+/** What a spotlight leaves dim, and what stays unlisted with `others: dim`, unless it is pinned. */
 const dimLabels = ({ snapshot, main, items, dimmed, rest }: CastPicture): string[] => [
   ...[...(main ? [main] : []), ...items].filter(({ id }) => dimmed.includes(id)).map(({ item }) => item.label),
-  ...(snapshot.others === 'dim' ? rest.map(({ label }) => label) : []),
+  ...(snapshot.others === 'dim' ? rest.filter(({ isPinned }) => !isPinned).map(({ label }) => label) : []),
 ];
 
 /** An element that stays unlisted stands where an earlier key snapshot put it. */
