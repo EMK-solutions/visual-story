@@ -2,7 +2,7 @@ import { isStrokeContent } from './kinds';
 import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
-import { windowProgress } from './interpolate';
+import { easeProgress, windowProgress } from './interpolate';
 import { segmentSeconds } from './speech';
 import { flowPhase } from './stroke';
 import type {
@@ -287,9 +287,11 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
     const world = resolveWorldStates(project.story.elements, snapshot.states);
     // A still that shows again (`back`, `return`) keeps its text whole.
-    const letters = isShownBefore(timeline, located) ? 1 : Math.min(1, located.progress / TYPING_SHARE);
+    const isAgain = isShownBefore(timeline, located);
+    const letters = isAgain ? 1 : Math.min(1, located.progress / TYPING_SHARE);
+    const counted = isAgain ? 1 : located.progress / COUNTING_SHARE;
     return project.story.elements.map((element) =>
-      typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters),
+      counting(typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters), snapshot.states[element.id]?.counting === true, counted),
     );
   }
 
@@ -305,7 +307,8 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   });
   return project.story.elements.map((element) => {
     const entering = !isAgain && to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
-    return typed(sampleElement(element, world[element.id], time), entering, 0);
+    const isCounting = !isAgain && to.states[element.id]?.counting === true && from.states[element.id]?.counting !== true;
+    return counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0);
   });
 }
 
@@ -320,6 +323,14 @@ const TYPING_SHARE = 0.85;
 
 function typed(frame: ElementFrameState, isTyping: boolean, letters: number): ElementFrameState {
   return isTyping && letters < 1 ? { ...frame, letters } : frame;
+}
+
+/** A counting number has reached its value at this share of its still's hold, before the line ends. */
+const COUNTING_SHARE = 0.6;
+
+/** A counting stat shows this share of its value, eased as a move is. `progress` is that of the count, over its share of the hold. */
+function counting(frame: ElementFrameState, isCounting: boolean, progress: number): ElementFrameState {
+  return isCounting && progress < 1 ? { ...frame, counted: easeProgress('settle', progress) } : frame;
 }
 
 function cameraAt(project: Project, timeline: Timeline, time: number): Camera {

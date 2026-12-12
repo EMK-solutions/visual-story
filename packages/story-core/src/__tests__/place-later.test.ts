@@ -22,11 +22,8 @@ function refusal(body: Partial<NonNullable<PlacePicture['body']>>, picture: Part
 }
 
 describe('words of the place step that are not built yet', () => {
-  it('refuses a number that counts up', () => {
-    expect(refusal({}, {}, { counting: true })).toBe('"place": "counting" arrives in KL4');
-  });
-
-  it('places the same picture without them', () => {
+  it('places a picture with and without a number that counts up', () => {
+    expect(refusal({}, {}, { counting: true })).toBe('');
     expect(refusal({})).toBe('');
   });
 

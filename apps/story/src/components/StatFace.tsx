@@ -1,9 +1,18 @@
 import type { SlotContent } from '@visual-flow/story-core';
 
+type StatContent = Extract<SlotContent, { kind: 'stat' }>;
+
+/** Type sizes and box heights at natural size: the same as `measureStat` in story-core. */
+const NUMBER_FONT = 112;
+const CAPTION_FONT = 34;
+const HEIGHT = { plain: 200, captioned: 270 };
+const SIDE = 44;
+const GAP = 8;
+
 /**
- * A large number and its label. With `content.sizedBy` the type is to follow
- * `height`, the box the number is drawn in (KL4: `measureStat` in story-core has
- * the same proportions); without it the sizes are fixed.
+ * A large number and its label. With `content.sizedBy` the type follows `height`, the box
+ * the number is drawn in (`measureStat` in story-core has the same proportions), and the
+ * number counts up from 0 while `counted` runs from 0 to 1; without it the sizes are fixed.
  */
 export function StatFace({
   content,
@@ -11,8 +20,9 @@ export function StatFace({
   muted,
   value,
   counted = 1,
+  height,
 }: {
-  content: Extract<SlotContent, { kind: 'stat' }>;
+  content: StatContent;
   accent: string;
   /** Colour of the label. */
   muted: string;
@@ -23,12 +33,25 @@ export function StatFace({
   /** Height of the box in design pixels, before the box is scaled on its way to another one. */
   height?: number;
 }) {
+  const final = value ?? content.value;
+  const shown = formatStat(content, final * counted);
+  if (content.sizedBy !== 'box' || height === undefined) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: GAP, width: '100%', padding: `0 ${SIDE}px`, boxSizing: 'border-box' }}>
+        <span style={{ fontSize: NUMBER_FONT, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
+        <span style={{ fontSize: CAPTION_FONT, fontWeight: 600, color: muted }}>{content.label}</span>
+      </div>
+    );
+  }
+  const scale = height / (content.label ? HEIGHT.captioned : HEIGHT.plain);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, width: '100%', padding: '0 44px', boxSizing: 'border-box' }}>
-      <span style={{ fontSize: 112, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-        {formatStat(content, (value ?? content.value) * counted)}
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: GAP * scale, width: '100%', height: '100%', padding: `0 ${SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
+      {/* The number in its final width sets the box, so the digits that come do not move it. */}
+      <span style={{ display: 'grid', fontSize: NUMBER_FONT * scale, fontWeight: 750, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+        <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{formatStat(content, final)}</span>
+        <span style={{ gridArea: '1 / 1', color: accent }}>{shown}</span>
       </span>
-      <span style={{ fontSize: 34, fontWeight: 600, color: muted }}>{content.label}</span>
+      {content.label ? <span style={{ fontSize: CAPTION_FONT * scale, fontWeight: 600, color: muted, whiteSpace: 'nowrap' }}>{content.label}</span> : null}
     </div>
   );
 }

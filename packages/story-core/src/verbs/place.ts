@@ -5,11 +5,11 @@ import { commitStill, fullStates, requireElement, type StoryDraft } from './buil
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLink, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
-import { assertBuiltFields } from './place-later';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { descendants } from './regroup';
 import { beatsPerItem, hasWays, revealBeats, withMainBeat } from './reveal-beats';
+import { withCounting } from './counting';
 import { typedInside, withTyping } from './typing';
 
 /**
@@ -64,6 +64,8 @@ interface PictureStill {
   arriving: readonly string[];
   /** Arriving texts that are typed in, when the step asks for it. */
   typed: readonly string[];
+  /** Arriving stats that count up, when the step asks for it: the body items and the opening of a beat. Not the settle still, which has no line. */
+  counted: readonly string[];
   /** The others leave in this still. Otherwise they are gone already. */
   isLeaving: boolean;
   timing: Record<string, TimingWindow>;
@@ -73,7 +75,6 @@ interface PictureStill {
 }
 
 export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
-  assertBuiltFields(step);
   const plan = planPicture(draft, step);
   assertLines(step, plan);
   assertOrigins(draft, step, plan);
@@ -94,6 +95,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
         waiting: new Set(withSilent(plan, groups.slice(index + 1).flat())),
         arriving: [...(index === 0 ? opening : []), ...withSilent(plan, units)],
         typed: units,
+        counted: [...(index === 0 ? opening : []), ...units],
         isLeaving: index === 0 && !isSettled && !isFaded,
         timing: isHurried && index === 0 ? quickTiming(step, plan, units) : beatTiming(plan, units, [...(index === 0 ? opening : []), ...silentWith(plan, units)], isSettled),
         seconds: step.seconds ?? (isHurried && index === 0 ? (isSwap(step, plan) ? SWAP_SECONDS : QUICK_BEAT_SECONDS) : beatSeconds(step, plan, units, isSettled, index === 0)),
@@ -190,6 +192,7 @@ function settle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, spoken: s
     waiting: new Set([...withSilent(plan, plan.units), ...plan.outside, ...(spoken ? [spoken] : [])]),
     arriving: plan.entering.filter((id) => !plan.outside.includes(id) && id !== spoken),
     typed: [],
+    counted: [],
     isLeaving: !fadesOthers(step, plan),
     timing: { ...moveTiming(plan, SETTLE_WINDOWS), ...vanishTiming(draft, plan) },
     seconds: settleSeconds(step, plan),
@@ -274,7 +277,7 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
     line: still.line,
     ...(still.hold != null ? { hold: still.hold } : {}),
     ...(still.kind ? { kind: still.kind } : {}),
-    states: { ...carried(draft, [...plan.behind, ...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...fadedOut(draft, plan.outgoing), ...hidden, ...plan.staying, ...gone, ...withTyping(draft, shown, still.typed, step.typing) },
+    states: { ...carried(draft, [...plan.behind, ...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...fadedOut(draft, plan.outgoing), ...hidden, ...plan.staying, ...gone, ...withCounting(draft, withTyping(draft, shown, still.typed, step.typing), still.counted, step.counting) },
     camera: plan.camera,
     isParkedInRoom: true,
     park: { ...plan.growing, ...entries(step, plan, still.arriving, context) },

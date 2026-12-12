@@ -302,7 +302,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-headers.test.ts`: three headed columns with 2, 3, 1 items one by one: headers have no line and come with the first item; a fourth item later: the headers stay; two rows with headers; a header that was a title before moves and is not new; the headers with `others: dim` stay bright; counts that don't match; a long header wraps no line but shrinks. Widths: 35/65 in a column of 4; one item, 50/50.
 - Parallel: as KL4.8
 
-### [ ] KL4.10 Stat — track C, Sonnet
+### [x] KL4.10 Stat — track C, Sonnet
 
 - `stat-value.ts`: `parseStat(label): { value: number; prefix?: string; suffix?: string; decimals?: number } | undefined` and `formatStat`. It reads the first number: `12,400` · `1.2M` · `$5` · `14 min` · `2.1%` · `+8%` · `-3` · `3 of 5`. What `formatStat` would write in another way than the label (`12 400`, `2024`, which the player would write as `2,024`) sets `text: label` on the parsed value: the number is shown as written and does not count.
 - `spec-stat.ts` and `stat-size.ts`: natural height 200, with a caption 270; number 112 px, caption 34 px; width from the letters of the wider one. All peers share one scale. `hero` may reach 300 px type. The icon is not drawn.
