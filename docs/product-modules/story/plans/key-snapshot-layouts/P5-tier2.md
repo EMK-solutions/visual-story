@@ -91,7 +91,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `place-cycle.test.ts`: 3, 4, 5 and 8 items; 4 items at exactly top, right, bottom, left; no arrow crosses a box; every arrow at least 60 visible. `spec-relations.test.ts`: kl5-16, kl5-17, kl5-18 (the opening item stays and moves into the ring: two new items, two lines); a cycle of 3 that gets a fourth item: the closing arrow moves; `numbers: yes` is refused.
 - Parallel: as KL5.1
 
-### [ ] KL5.3 Inputs, system, outputs — track D, Opus
+### [x] KL5.3 Inputs, system, outputs — track D, Opus
 
 - Files: `verbs/geometry/sides.ts` (`SIDES`, with `joinsNext: (body) => [body.main]`), `layouts/entries/sides.ts` (`mainWord: 'the element in the middle'`, default `lines: true`; example "Three inputs, the engine, two outputs").
 - The engine body is `{ layout: 'sides', main, columns: [inputs, outputs] }`. `bodyIds` gives `main` between the two, as `bodyLists` does since KL4.1; check that the cast, the beats and the links agree on this order.

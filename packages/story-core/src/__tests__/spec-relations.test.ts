@@ -191,3 +191,80 @@ describe('cycle', () => {
     expect(keptIssues(before!, other!, options)).toContainEqual(expect.stringContaining('is approved'));
   });
 });
+
+describe('sides', () => {
+  const ENGINE = ['layout: sides', 'main: Pricing engine (cpu)', 'columns: Cost data, Competitor prices, Demand forecast | Suggested price, Margin report'];
+  const LINES = ['Costs.', 'Rivals.', 'Demand.', 'The engine weighs them.', 'A price.', 'A report.'];
+  const ORDER = ['cost-data', 'competitor-prices', 'demand-forecast', 'pricing-engine', 'suggested-price', 'margin-report'];
+  /** What shows, and how many arrows, in every still that brings something. */
+  const beatsOf = ({ story, shown, drawn }: ReturnType<typeof build>) => story.snapshots.map((_, index) => [shown(index), drawn(index).length] as const).filter(([ids], index, all) => ids.length > 0 && ids.length !== all[index - 1]?.[0].length);
+  const sorted = (ids: readonly string[]): string[] => [...ids].sort();
+
+  it('brings the inputs, the engine with its arrows in, then the outputs (kl5-10)', () => {
+    const built = build(snapshot('engine', ...ENGINE, say(...LINES)));
+    const beats = beatsOf(built);
+    expect(beats.map(([ids]) => sorted(ids))).toEqual(ORDER.map((_, index) => sorted(ORDER.slice(0, index + 1))));
+    expect(beats.map(([, arrows]) => arrows)).toEqual([0, 0, 0, 3, 4, 5]);
+    expect(midX(built.world(-1)['pricing-engine'])).toBeCloseTo(960, 0);
+  });
+
+  it('brings the engine with the first output when there is one line fewer', () => {
+    const beats = beatsOf(build(snapshot('engine', ...ENGINE, say(...LINES.slice(1)))));
+    expect(beats.map(([ids, arrows]) => [ids.length, arrows])).toEqual([[1, 0], [2, 0], [3, 0], [5, 4], [6, 5]]);
+    expect(issuesOf(snapshot('engine', ...ENGINE, say('One.', 'Two.')))).toEqual([expect.stringMatching(/^1\.1 \(sides\): 2 say lines for 6 new items/)]);
+  });
+
+  it('keeps the warehouse the largest, in any look (kl5-11)', () => {
+    for (const look of ['icon-label', 'icon-top', 'icon-top-circle', 'icon', 'box']) {
+      const { world } = build(snapshot('data', 'title: Where our data goes', 'layout: sides', 'main: Warehouse (warehouse)', `main-look: ${look}`, 'columns: CRM (users), Web shop (store), Accounting (calculator) | Dashboards (gauge), Board pack (file-text), Auditor export (download)', 'reveal: together', say('All.')));
+      const { warehouse, crm } = world(-1);
+      expect(warehouse!.width * warehouse!.height, look).toBeGreaterThan(crm!.width * crm!.height * 1.15);
+    }
+  });
+
+  it('draws no arrow with lines: no, and keeps the places (kl5-12)', () => {
+    const bot = ['layout: sides', 'main: Support bot (bot)', 'columns: Chat, Email, Voicemail | Instant answer, Human ticket, Refund', 'reveal: together'];
+    const [plain, bare] = [build(snapshot('bot', ...bot, say('All.'))), build(snapshot('bot', ...bot, 'lines: no', say('All.')))];
+    expect([plain.drawn(-1).length, bare.drawn(-1)]).toEqual([6, []]);
+    expect(midX(bare.world(-1)['support-bot'])).toBeCloseTo(midX(plain.world(-1)['support-bot']));
+  });
+
+  it('gives an engine that is on screen already no line of its own', () => {
+    const alone = snapshot('alone', 'layout: center', 'items: Pricing engine (cpu)', say('Our engine.'));
+    const { parts, drawn } = build(alone, snapshot('engine', ...ENGINE, say(...LINES.slice(1))));
+    expect(sorted(parts)).toEqual(sorted(ORDER));
+    expect(drawn(-1)).toHaveLength(5);
+    expect(issuesOf(alone, snapshot('engine', ...ENGINE, say(...LINES)))).toEqual([expect.stringMatching(/^1\.2 \(sides\): 6 say lines for 5 new items/)]);
+  });
+
+  it('takes one more output in the next picture, with one line', () => {
+    const more = ENGINE.map((field) => field.replace('Margin report', 'Margin report, Alerts'));
+    const { parts, drawn, world } = build(snapshot('engine', ...ENGINE, say(...LINES)), snapshot('more', ...more, say('And alerts.')));
+    expect(parts).toHaveLength(7);
+    expect(drawn(-1)).toHaveLength(6);
+    expect(world(-1).alerts!.opacity).toBe(1);
+  });
+
+  it('zooms into an input and back, with no line left over', () => {
+    const { story, world, drawn } = build(snapshot('engine', ...ENGINE, say(...LINES)), snapshot('close', 'via: zoom into Demand forecast', say('The demand counts most.')), snapshot('again', 'via: back', say('Back.')));
+    const close = story.snapshots.findIndex((_, index) => index > 5 && (world(index)['pricing-engine']?.opacity ?? 0) < 0.01);
+    expect(close).toBeGreaterThan(0);
+    expect(drawn(close).filter((id) => (world(close)[id]?.opacity ?? 0) > 0.01)).toEqual([]);
+  });
+
+  it('says what columns it needs, and how many fit', () => {
+    const columns = (value: string) => issuesOf(snapshot('a', 'layout: sides', 'main: Hub', ...(value ? [`columns: ${value}`] : []), 'reveal: together', say('All.')));
+    for (const value of ['', 'A, B', 'A | B | C']) expect(columns(value)).toContain('1.1 (sides): sides needs columns: inputs | outputs');
+    expect(columns('A, B, C, D, E, F | G')).toEqual(['1.1 (sides): sides takes at most five items a side, not 6; use fewer, or a box that holds some of them']);
+    expect(issuesOf(snapshot('a', 'layout: sides', 'columns: A | B', 'reveal: together', say('Both.')))).toEqual(['1.1 (sides): layout sides needs main: the element in the middle']);
+  });
+});
+
+describe('a zoom into one step of a cycle', () => {
+  it('leaves no arrow behind, and back shows the ring again', () => {
+    const { story, world, drawn } = build(snapshot('loop', 'layout: cycle', 'items: A, B, C', 'reveal: together', say('Round.')), snapshot('close', 'via: zoom into B', say('B.')), snapshot('again', 'via: back', say('Back.')));
+    const close = story.snapshots.findIndex((_, index) => (world(index).a?.opacity ?? 0) < 0.01);
+    expect(close).toBeGreaterThan(0);
+    expect(drawn(close).filter((id) => (world(close)[id]?.opacity ?? 0) > 0.01)).toEqual([]);
+  });
+});

@@ -3,6 +3,7 @@ import type { Box, Size } from '../arrange';
 import type { TrackPlan } from '../place-lead';
 import { assertReadable, bodyIds, counted, equal, placeTracks, specOf, TRACK_GAP, trackCells, type GeometryContext, type LayoutWords, type TrackRules } from '../place-tracks';
 import type { PlaceBody } from '../place-types';
+import { MAIN_RATIO, mainScale } from './main-scale';
 import type { LayoutGeometry, PlaceLink, PlacedBody } from './types';
 
 /**
@@ -11,11 +12,6 @@ import type { LayoutGeometry, PlaceLink, PlacedBody } from './types';
  */
 
 const MOST_ITEMS = 6;
-/** `main` is this much larger than the items. */
-const MAIN_RATIO = 1.3;
-/** Cards that fill their cell are higher than the one of `main`: it then grows beyond its ratio, up to this one, until it covers so much more than they do. */
-const MAIN_RATIO_MAX = 1.6;
-const MAIN_COVERS = 1.5;
 /** The top part of the area that `main` has at least, as a share of its height. The row below it takes the rest. */
 const TOP_SHARES: readonly number[] = [0.35, 0.4, 0.45, 0.5, 0.55, 0.6];
 /** Free space between the bottom of `main` and the top of the items, in design pixels: room for the lines. */
@@ -44,11 +40,9 @@ function tried(body: PlaceBody, area: Box, context: GeometryContext, top: number
     const { size: natural } = specOf(specs, main);
     const { width = 0, height = 0 } = row[peer] ?? {};
     const peerScale = width / specOf(specs, peer).size.width;
-    const least = MAIN_RATIO * (body.bigger === main ? factor : 1) * peerScale;
     const rowHeight = Math.max(...items.map((id) => row[id]?.height ?? 0));
     const room = Math.min(area.width / natural.width, (area.height - LINE_GAP * unit - rowHeight) / natural.height);
-    const covering = Math.sqrt((MAIN_COVERS * width * height) / (natural.width * natural.height));
-    const scale = Math.max(least, Math.min(covering, MAIN_RATIO_MAX * peerScale, room));
+    const scale = mainScale(natural, { width, height }, peerScale, room, body.bigger === main ? factor : 1);
     const size: Size = { width: natural.width * scale, height: natural.height * scale };
     if (size.width <= area.width && size.height + LINE_GAP * unit <= Math.max(top, area.height - rowHeight)) return { row, size, scale };
     return new Error(`"place": ${counted(items.length)} in ${WORDS.in} under "${specOf(specs, main).name}". Use ${WORDS.advice}`);
