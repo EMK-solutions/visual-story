@@ -8,7 +8,7 @@ All layouts are merged (KL5, 88e48fd). This phase measures all briefs with the f
 
 ## Steps
 
-### [ ] KL6.1 Run the briefs
+### [x] KL6.1 Run the briefs
 
 | Run | Set | Calls |
 |---|---|---|
@@ -19,7 +19,7 @@ All layouts are merged (KL5, 88e48fd). This phase measures all briefs with the f
 
 The 18 KL5 and 12 KS6 drafts of 2026-12-12 (`kl5-r2`, `kl5-r2-ks6`) and the KL5 notes are reused: since then only draft repairs that don't change them were added.
 
-### [ ] KL6.2 Judge and report
+### [x] KL6.2 Judge and report
 
 - Sonnet, with the checklist of the earlier rounds; `tests/kl6-report.md`: first-try validity, matches, notes applied, seconds and tokens, compared with the report of each phase.
 
@@ -51,12 +51,15 @@ For the roadmap (KL7.1), no code:
 - A smaller size for one item (kl3-06)
 - The middle of `sides` bigger (kl5-11)
 
-### [ ] KL7.1 Roadmap entries
+### [x] KL7.1 Roadmap entries
 
-In the same pull request.
+[Layouts, later](../../roadmap.md#layouts-later), in the same pull request.
 
 ## Deviations from the master plan
 
 1. The KL5 and KS6 drafts are not run again, see KL6.1 (lead, auto-accept).
+2. KL6.3 grew from wording to code: larger words, `icon-top` rows, level labels, lost key snapshots (lead, auto-accept).
 
 ## Review
+
+Opus, not verify-only as planned, since the tuning changes pictures and code.

@@ -345,7 +345,7 @@ Example, the c02 quadrants (big icons, no text, one by one):
 
 ## 11. Roadmap (KL7)
 
-Not in spec v2. KL7 writes these as roadmap entries:
+Not in spec v2; see [Layouts, later](../../roadmap.md#layouts-later) in the roadmap:
 
 - a footer region (the same region mechanism as title and body);
 - free placement by coordinates;
@@ -361,9 +361,9 @@ Not in spec v2. KL7 writes these as roadmap entries:
 |---|---|
 | KL1 (done) | the `place` verb; title and body regions; derived motion (move, enter, leave, keep, dim); look change on kept elements; containers (`inside`, `box`, `container`); the overlap and cut-off lint |
 | KL2 (done) | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below; values under 10% in `widths` and `heights` are refused; revisions: `notApplied` entries carry `partly`, and a failed attempt's issues are kept per attempt |
-| KL3 (KL3.1 to KL3.4 done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
-| KL4 (KL4.14, the brief runs, is open) | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
-| KL5 (KL5.8, the brief runs, is open) | `timeline`, `tree`, `compare`, `sides`, `cycle`; points under an item |
+| KL3 (done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
+| KL4 (done) | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
+| KL5 (done) | `timeline`, `tree`, `compare`, `sides`, `cycle`; points under an item |
 
 ## 13. Revisions from notes
 
