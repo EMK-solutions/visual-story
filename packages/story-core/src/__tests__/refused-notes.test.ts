@@ -44,6 +44,12 @@ describe('a key snapshot whose note is refused', () => {
     expect(await revise(spec(TEAM, PLAN), spec(broken, PLAN), [refuse('1.1')])).toMatchObject({ ok: true, unchanged: true });
   });
 
+  it('is told first, and goes back only on the last attempt', async () => {
+    const before = spec(TEAM, PLAN);
+    const result = await revise(before, spec(TEAM_DOWN, PLAN), [refuse('1.1')], { maxAttempts: 2 });
+    expect(result).toMatchObject({ ok: true, attempts: 2, attemptIssues: [[CHANGED]], unchanged: true });
+  });
+
   it('leaves a neighbour as its own note changed it', async () => {
     const result = await revise(spec(TEAM, PLAN), spec(TEAM_DOWN, PLAN_DOWN), [refuse('1.1')], { notes: [note(1), note(2)] });
     expect(result).toMatchObject({ ok: true, unchanged: false, text: formatStoryboardSpec(spec(TEAM, PLAN_DOWN)) });

@@ -89,7 +89,9 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const { draft, notApplied } = splitReply(reply);
-    const checked = withRefusedKept(before, withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before), options, notApplied);
+    const replied = withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before);
+    // Before the last attempt the model is told instead: it may have done the work and listed the note by mistake.
+    const checked = attempt === maxAttempts ? withRefusedKept(before, replied, options, notApplied) : replied;
     const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
     const drafted = draftedSpec(checked);
     // Told once, and never on the last attempt: it is no reason to lose the revision.
