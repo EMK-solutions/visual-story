@@ -3,6 +3,7 @@ import { crowdedSnapshots } from '../lint';
 import { resolveWorldStates } from '../nesting';
 import { keySnapshotGroups, storylineOutline, type OutlineBeat } from '../outline';
 import { parseStoryboardSpec } from '../storyboard-spec';
+import { silences as silencesOver } from '../motion-lint';
 import { resolveTimeline, stateAt } from '../timeline';
 import type { ElementState, Project, Snapshot } from '../types';
 import { compileStoryboardSpec, type SpecCompileResult } from '../verbs/from-spec';
@@ -324,6 +325,23 @@ describe('what the checker says about via', () => {
     ['back with only a title', [ROOMS, ['via: zoom into Beds', 'Beds.'], ['via: back / title: Summary', 'All.']], '1.3 (back): "title" does nothing in a back without items, which shows 1.1 as it was; list the whole picture with the change, or leave it out'],
   ])('%s', (_name, pictures, issue) => {
     expect(issuesOf(...pictures)).toEqual([issue]);
+  });
+
+  it('never offers another element for one that left, and its advice works (kl3-04)', () => {
+    const one = (label: string): Picture => [`layout: center / items: ${label} (star)`, `Now ${label}.`];
+    const closer: Picture = ['via: zoom into Genetics / layout: sidebar / main: Genetics (star) / items: Genes, Mutations / look: text', 'Closer.', 'Genes.', 'Mutations.'];
+    const [first, ...more] = issuesOf(one('Cells'), one('Genetics'), one('Evolution'), closer);
+    expect(more).toEqual([]);
+    expect(first).toBe('1.4: via: "Genetics" is not on screen; it left after 1.2. Do not zoom into anything else: list "Genetics" in the key snapshot before this one too (several things in a row, with reveal together and one say line), or leave "via" out');
+    const row: Picture = ['layout: row / items: Cells (star), Genetics (star), Evolution (star) / reveal: together', 'All three.'];
+    expect(issuesOf(one('Cells'), one('Genetics'), row, closer)).toEqual([]);
+    expect(issuesOf(one('Cells'), one('Genetics'), one('Evolution'), [closer[0].replace('via: zoom into Genetics / ', ''), ...closer.slice(1)] as Picture)).toEqual([]);
+  });
+
+  it('asks to go back first when the element waits in the view the camera left', () => {
+    const inside = issuesOf(ROOMS, ['via: zoom into Triage', 'Triage.'], ['via: zoom into Beds', 'Beds.']);
+    expect(inside).toEqual(['1.3: via: "Beds" is not on screen; it was in 1.1; go back first: put a key snapshot with "via: back" before this one, or leave "via" out']);
+    expect(issuesOf(ROOMS, ['via: zoom into Triage', 'Triage.'], ['via: back'], ['via: zoom into Beds', 'Beds.'])).toEqual([]);
   });
 
   it('says what does not fit in the words of the spec', () => {
