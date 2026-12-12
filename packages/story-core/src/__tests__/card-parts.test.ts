@@ -61,7 +61,7 @@ describe('words without a card', () => {
   it('are as large as a loose text until they have a caption, or room for one', () => {
     const loose = specsOf([{ id: 'c', content: { kind: 'text', text: 'Basic' } }]).c!;
     const { name: _name, ...plain } = specsOf(words()).c!;
-    expect(plain).toEqual({ size: loose.size, min: loose.min, font: loose.font, isOpen: true });
+    expect(plain).toEqual({ size: loose.size, min: loose.min, font: loose.font, isOpen: true, isText: true });
     const [captioned, beside] = [compositeLayout(words('5 dollars')[0]!, words('5 dollars')), compositeLayout(words(undefined, 140)[0]!, words(undefined, 140))];
     expect([captioned.size.height, beside.size.height]).toEqual([140, 140]);
     expect(beside.boxes['c-title']).toMatchObject({ y: captioned.boxes['c-title']!.y, height: 64 });

@@ -15,9 +15,9 @@ import { crossingParts, laterChildren, shiftedParts, swappingElements, withShape
 import { LEADS } from './place-lead';
 import { LAYOUT_GEOMETRY } from './geometry';
 import type { PlacedBody } from './geometry/types';
-import { assertBody, bodyIds, placeBody } from './place-layouts';
+import { assertBody, bodyIds, isTextAlone, placeBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
-import { LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
+import { ALONE_GROWTH, LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
 import { assertDimmed, assertQuiet, dimOpacity, silentIds, silentLeads, withDimmed } from './place-silent';
 import { descendants } from './regroup';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
@@ -436,7 +436,13 @@ function listNames(draft: StoryDraft, ids: readonly string[]): string {
 function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number, { asList = [], asText = [] }: Pick<PlacePicture, 'asList' | 'asText'>): Record<string, ItemSpec> {
   const { main, items } = bodyIds(body);
   const specs = Object.fromEntries([...(main ? [main] : []), ...items, ...silentIds(body)].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
-  return grownSpecs(specs, (id) => (asList.includes(id) ? LIST_TEXT : asText.includes(id) ? 1 / LIST_TEXT : 1));
+  const isLine = (id: string): boolean => {
+    const { content: own } = requireElement(draft, forms[id]?.shown ?? id);
+    const { content } = own.kind === 'card' && own.titleId ? requireElement(draft, own.titleId) : { content: own };
+    return asList.includes(id) || (content.kind === 'text' && content.style === 'title' && !asText.includes(id));
+  };
+  const growth = isTextAlone(body, specs) && items.every(isLine) ? ALONE_GROWTH : 1;
+  return grownSpecs(specs, (id) => growth * (asList.includes(id) ? LIST_TEXT : asText.includes(id) ? 1 / LIST_TEXT : 1));
 }
 
 /** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size, and so does any with `isNew`. */

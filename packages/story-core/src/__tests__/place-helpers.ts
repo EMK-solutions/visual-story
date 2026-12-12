@@ -77,4 +77,6 @@ export function compile(elements: readonly ScriptElement[], steps: readonly Verb
 }
 
 /** The four numbers of a box. */
-export const boxOf = (state: ElementState | undefined) => state && { x: state.x, y: state.y, width: state.width, height: state.height };
+/** To a millionth of a pixel: the same picture may add up in another order. */
+const exact = (value: number): number => Math.round(value * 1e6) / 1e6;
+export const boxOf = (state: ElementState | undefined) => state && { x: exact(state.x), y: exact(state.y), width: exact(state.width), height: exact(state.height) };

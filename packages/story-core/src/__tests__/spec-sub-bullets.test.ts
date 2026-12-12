@@ -106,8 +106,8 @@ describe('points under the items of a list', () => {
       const { shown } = keysOf(`${PAIR.replace(', Rooms', ', Rooms [Desks]')}\ntitle: Work\nsize: large${more}\n${lines(2)}`).keys[0]!;
       expect(shown.work!.height).toBeGreaterThan(shown['rooms-title']!.height);
       expect(shown['rooms-title']!.height).toBeGreaterThan(shown.desks!.height);
-      // The same as the title over plain texts.
-      if (!more) expect(shown.work!.height).toBeCloseTo(keysOf('layout: column\nlook: text\nitems: Staff, Rooms\ntitle: Work\nsize: large\nsay: A. / B.').keys[0]!.shown.work!.height);
+      // Over words alone, which have more room, the title is larger.
+      if (!more) expect(shown.work!.height).toBeLessThan(keysOf('layout: column\nlook: text\nitems: Staff, Rooms\ntitle: Work\nsize: large\nsay: A. / B.').keys[0]!.shown.work!.height);
     }
   });
 
