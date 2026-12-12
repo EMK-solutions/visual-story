@@ -287,6 +287,8 @@ const listsParts = (walk: Walk, box: number, snapshot: SpecKeySnapshot): boolean
 function ownLook(ask: Ask, before: CastLook, stay: Stay, listsParts: boolean): CastLook {
   if (ask.region === 'main' && HOLDER_LOOKS.has(before) && listsParts && ask.snapshot.mainLook === undefined) return 'text';
   if (ask.region === 'title' && HOLDER_LOOKS.has(before)) return 'text';
+  // A whole stop of a timeline is too high for a title; `named` shows its label.
+  if (ask.region === 'title' && specialFor(stay.uses)?.kind === 'stop') return 'named';
   const isCard = before !== 'text' && !HOLDER_LOOKS.has(before);
   const isAtSide = ask.region === 'main' && layoutOf(ask.snapshot) === 'sidebar' && ask.snapshot.mainLook === undefined;
   return isAtSide && isCard && (stay.item.icon ?? ask.item.icon) !== undefined ? 'icon-only' : keptLook(ask, before, stay);
@@ -356,7 +358,10 @@ function lookIssue(stay: Stay, before: CastLook, use: StayUse): string | undefin
   if (before === 'text' && ICON_LOOKS.has(use.look)) return `${name} shows only its text in ${last} and can't turn straight into its icon; show it as icon-label in between`;
   if (!('conflict' in contentFor([...stay.uses, use]))) return undefined;
   const other = stay.uses.find((earlier) => 'conflict' in contentFor([earlier, use])) ?? stay.uses.at(-1);
-  return other && `${name} is ${useWord(other)} in ${other.where} and can't become ${useWord(use)} while it stays on screen; use one look for both`;
+  // A stop is asked for by its layout, so no look would help.
+  const isStop = other && [other, use].some((each) => specialFor([each])?.kind === 'stop');
+  const advice = isStop ? 'show it in a timeline in both, or let it leave first' : 'use one look for both';
+  return other && `${name} is ${useWord(other)} in ${other.where} and can't become ${useWord(use)} while it stays on screen; ${advice}`;
 }
 
 /**
@@ -416,7 +421,7 @@ const listedIn = ({ title, main, headers, items }: Picture): Mention[] => [...ti
 function markedMentions(picture: Picture, elements: readonly CastElement[]): MarkedMention[] {
   return listedIn(picture).flatMap((mention) => {
     const { id, formOf, shape } = elements[mention.stay] as CastElement;
-    if (shape.kind !== 'card' && !(shape.kind === 'text' && shape.isCard)) return [];
+    if (shape.kind !== 'card' && shape.kind !== 'stop' && !(shape.kind === 'text' && shape.isCard)) return [];
     const wasWhole = mention.before !== undefined && formOf(mention.before) === 'whole';
     return [{ id, isNew: mention.before === undefined, wasWhole, isWhole: formOf(mention.look) === 'whole', isTitle: picture.title.includes(mention) || picture.headers.includes(mention), marks: mention.marks }];
   });
@@ -432,7 +437,7 @@ function castPicture(picture: Picture, { elements, shapes, marks }: Drawn, numbe
     const { id, item, formOf, shape, isWrapped } = elements[stay] as CastElement;
     const form = formOf(look);
     const now = before === undefined ? 'whole' : formOf(before);
-    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind !== 'card' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }), ...own, ...(isCaptionNew ? { isCaptionNew } : {}), ...(isStatusNew ? { isStatusNew } : {}) };
+    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind !== 'card' && shape.kind !== 'stop' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }), ...own, ...(isCaptionNew ? { isCaptionNew } : {}), ...(isStatusNew ? { isStatusNew } : {}) };
   };
   const toldIn = (stay: number) => marks[number]?.told[idOf(stay)] ?? [];
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;

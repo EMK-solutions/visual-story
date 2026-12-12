@@ -100,7 +100,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `place-sides.test.ts`: 3 | 2, 1 | 5, 3 | 3; `main` in the middle of the frame in each; arrows cross no box; two arrows that end at `main` don't share their start. `spec-relations.test.ts`: kl5-10 with 6 lines and with 5; the order of the beats; kl5-11 (`main` the largest); kl5-12 with `lines: no`; `main` on screen before (from `center`) has no line: 5 lines; one more output in the next picture: one new item, one line.
 - Parallel: as KL5.1
 
-### [ ] KL5.4 Timeline — track E, Opus
+### [x] KL5.4 Timeline — track E, Opus
 
 - Files: `verbs/stop-card.ts` (`stopLayout(card, children, width?): CompositeLayout`), `verbs/spec-stop.ts` (`STOP: SpecialContent`; a stop is asked for by the layout, whatever the look), `verbs/geometry/timeline.ts`, `layouts/entries/timeline.ts` (`isTiled: true`; example with four quarters).
 - Elements of a stop: the card, its label (`titleId`), caption (`captionId`), and the dot (`dotId`): a `shape: circle`, or an `icon` in a circle when the item has one; the tone of the item, else `accent`. `fit`: the width of its cell, the label on two lines when one does not fit. A label over two lines at the smallest type is an issue: `"…" is too long for a stop of 5; at most 28 letters`.
@@ -175,6 +175,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 8. `lines` stays yes or no. For "plain lines instead of arrows" (note kl5-12) the spec can only leave the lines out; the reviser should say so.
 9. The guide limit goes to 26,500.
 10. Opus for sides, timeline and sub-bullets: they touch the order of beats or the shape of elements.
+11. KL5.4 opened three files outside track E: `spec-cast.ts` (a later caption of a stop, its label as a title, the message for a card that becomes a stop), `place-plan.ts` (`unwantedLinks` keeps the line between the dots of stops that stay), `place-later.test.ts` (the case "refuses to lay out a stop" is gone).
 
 ## Review
 

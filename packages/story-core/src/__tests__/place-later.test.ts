@@ -36,10 +36,6 @@ describe('card parts that are not built yet', () => {
     const { properties } = JSON.parse(JSON.stringify(agentScriptJsonSchema())) as { properties: object };
     for (const name of ['caption', 'flagWidth', 'headers', 'dimmed']) expect(JSON.stringify(properties)).not.toContain(`"${name}"`);
   });
-
-  it('refuses to lay out a stop', () => {
-    expect(() => compositeLayout({ id: 'q1', content: { kind: 'card', variant: 'stop' } }, [])).toThrow('"q1": the card variant "stop" arrives in KL5');
-  });
 });
 
 describe('a list without paper', () => {
