@@ -9,6 +9,7 @@ import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
 import { lostItemIssues, lostSnapshotIssues, removedSnapshots, type RemovedSnapshot } from './lost-snapshots';
 import { asksToMove, bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
+import { rowCards, withRowAdvice } from './row-cards';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
 import type { LookClash } from './spec-cast-types';
@@ -95,7 +96,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const { draft, notApplied } = splitReply(reply);
-    const replied = withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before);
+    const replied = withRoomAdvice(before, withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before), options);
     // Before the last attempt the model is told instead: it may have done the work and listed the note by mistake.
     const checked = attempt === maxAttempts ? withRefusedKept(before, replied, options, notApplied) : replied;
     const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
@@ -136,6 +137,19 @@ function withHead(checked: ReturnType<typeof checkSpecDraft>, { audience, takeaw
   if (!checked.spec) return checked;
   const spec = { ...checked.spec, ...(audience ? { audience } : {}), ...(takeaway ? { takeaway } : {}) };
   return { ...checked, spec, text: formatStoryboardSpec(spec) };
+}
+
+/** Names the look that makes room where a picture has too little, unless what is approved or has no notes would change with it. */
+function withRoomAdvice(before: StoryboardSpec, checked: ReturnType<typeof checkSpecDraft>, options: ReviseSpecOptions): ReturnType<typeof checkSpecDraft> {
+  const after = checked.ok ? undefined : draftedSpec(checked);
+  if (!after) return checked;
+  const compileOptions = options.isKnownIcon ? { isKnownIcon: options.isKnownIcon } : {};
+  const known = keptIssues(before, after, options);
+  const roomy = rowCards(after, checked.issues, {
+    issuesOf: (each) => compileStoryboardSpec(each, compileOptions).issues,
+    isAllowed: (each) => keptIssues(before, each, options).every((issue) => known.includes(issue)),
+  });
+  return roomy ? { ...checked, issues: withRowAdvice(checked.issues, roomy.places) } : checked;
 }
 
 /** The prompt: what to change, what to keep, and the current spec as JSON. */

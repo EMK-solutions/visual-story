@@ -4,6 +4,7 @@ import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { withSpotlightLeads, withoutSpotlightLayouts } from './features/highlight';
 import { withDatesAsCaptions } from './spec-dates';
+import { rowCards } from './row-cards';
 import { draftHints, withoutOddIcon } from './spec-hints';
 import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withMarkedCards, withOneList, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
@@ -66,7 +67,8 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
  * new draft, fields that do nothing go without a word; in a `revision` one may be
  * an attempt at a note, so the model hears about it. The `layout` of a highlight goes
  * in both: a reply has to name one, so it cannot leave it out. `brief`: what a draft was
- * made from; without it a tidy that depends on its words does nothing.
+ * made from; without it a tidy that depends on its words does nothing. A draft whose default
+ * icons over labels leave no room later gets cards there (`rowCards`).
  */
 export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean, kind: 'draft' | 'revision' = 'draft', brief?: string): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
   let json: unknown;
@@ -88,7 +90,10 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   if (!reread.ok) return { ok: false, text, issues: reread.issues };
   const options = isKnownIcon ? { isKnownIcon } : {};
   const compiled = compileStoryboardSpec(reread.spec, options);
-  return compiled.ok ? { ok: true, spec: reread.spec, text, issues: [] } : { ok: false, text, issues: compiled.issues };
+  if (compiled.ok) return { ok: true, spec: reread.spec, text, issues: [] };
+  // A revision is told instead: the picture may be approved (`withRoomAdvice` in revise-spec.ts).
+  const roomy = kind === 'draft' ? rowCards(reread.spec, compiled.issues, { issuesOf: (each) => compileStoryboardSpec(each, options).issues }) : undefined;
+  return roomy ? { ok: true, spec: roomy.spec, text: formatStoryboardSpec(roomy.spec), issues: [] } : { ok: false, text, issues: compiled.issues };
 }
 
 /** A new draft without the slips that need no second try. */

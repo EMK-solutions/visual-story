@@ -71,7 +71,14 @@ For the roadmap (KL7.1), no code:
 - **Approved key snapshots may move** (`revisedScenes`, `asksToMove`): scenes are paired by a title only one has, then equal titles by what is in them, then by place. With feedback, or a note that asks for another order or place in the story, an approval holds when the same key snapshot (name, picture, say lines) stands in any scene; its review mark goes with it. Without either the order is protected as before. A note about items ("Put Build before Plan") does not count.
 - **"Remove this part"** takes out the right one of two scenes with one title, without a question about its other key snapshots.
 - **Lost sentences are matched one to one** (`stillSaid`): the words of a new sentence count once, so "Max costs thirty a month." no longer stands in for "Pro costs ten a month.", while one sentence may still join two.
-- **Against 13a52b9**, 79,981 of 589,680 generated pairs (a row, steps or tree of 2 to 6 with icons, then every layout and look): of 15,721 accepted there 15,569 are accepted now. None of the 152 others is new in this step; they are on the KL6 list in [P4-tier1.md](./P4-tier1.md).
+- **Against 13a52b9**, 79,979 of 589,680 generated pairs (a row, steps or tree of 2 to 6 with icons, then every layout and look): of 15,721 accepted there 15,569 are accepted now. None of the 152 others is new in this step; 150 of them are solved in KL6.fix3.
+
+### [x] KL6.fix3 Cards where a default icon row leaves too little room — Opus
+
+- **Tried, not a second rule for looks** (`rowCards` in `row-cards.ts`): when a key snapshot has too little room ("does not fit", "no room", an overlap) and an earlier row, sequence or tree with icons on top by default is on screen in it, the story is compiled with `look: icon-label` written in that earlier one. One trial for each, three at most per check. Pictures that fit stay as they are.
+- **A draft** gets the look written without a word when the story then compiles.
+- **A revision** is told: "or write look: icon-label in 1.1". Not when 1.1 is approved, or in a scene without notes: the same reply would be refused for it.
+- Of the 152 refusals of KL6.fix2, 2 are left: a tree of 5 or 6 that stays dim beside a `compare`.
 
 ### [x] KL7.1 Roadmap entries
 
@@ -89,5 +96,5 @@ Opus, not verify-only as planned, since the tuning changes pictures and code.
 | Round | Blocking | Outcome |
 |---|---|---|
 | 1 | Ordinary notes refused by the rule for lost key snapshots; `bigger` makes a word smaller; icon-top as the default of a row gives refusals and small labels in the next layout | fixed in KL6.fix1 |
-| 2 | A default icon row can't be followed by one of its items with points or in another look; feedback that moves an approved key snapshot is refused; a lost sentence hides behind a near twin | fixed in KL6.fix2; rows that stay unlisted beside a large item are open, see there |
+| 2 | A default icon row can't be followed by one of its items with points or in another look; feedback that moves an approved key snapshot is refused; a lost sentence hides behind a near twin | fixed in KL6.fix2; rows that stay unlisted beside a large item in KL6.fix3 |
 | 1, nits | `hero` words far larger than the title, cards through each other after a silent picture, a replay test that misses sizes, looks and dim elements | fixed in KL6.fix1; two others on the KL6 list in [P4-tier1.md](./P4-tier1.md) |
