@@ -222,11 +222,11 @@ function cellFits(roles: readonly FitRole[], peers: readonly number[], even?: Ev
   const isOwn = isLoose((roles[peers[0] as number] as FitRole).shape as CardShape);
   const widest = Math.max(...peers.map(widthOf));
   const height = captionedHeight(peers.map((index) => roles[index] as FitRole), () => false);
-  return peers.map((index) => [index, { width: (isOwn ? widthOf(index) : widest) - partsRoom((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item), ...height, ...(isBareTop(roles[index] as FitRole) ? { isCentred: true } : {}) }]);
+  return peers.map((index) => [index, { width: (isOwn ? widthOf(index) : widest) - partsRoom((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item), ...height, ...(isBareCentred(roles[index] as FitRole) ? { isCentred: true } : {}) }]);
 }
 
-/** The card at the top of a tree without an icon: its label stands in the middle, as in the cards below. */
-const isBareTop = ({ item, spots }: FitRole): boolean => !item.icon && item.number === undefined && spots.length > 0 && spots.every(({ region, snapshot }) => region === 'main' && layoutOf(snapshot) === 'tree');
+/** A card without an icon at the top of a tree or in a cycle: its label stands in the middle, as in the cards of a layout with cells. */
+const isBareCentred = ({ item, spots }: FitRole): boolean => !item.icon && item.number === undefined && spots.length > 0 && spots.every(({ region, snapshot }) => (region === 'main' && layoutOf(snapshot) === 'tree') || (region === 'body' && layoutOf(snapshot) === 'cycle'));
 
 /** Elements of one kind that ever stand together in cells of one size: they share a shape. A sub-item is fitted with its box. */
 export function peerGroups(roles: readonly FitRole[]): number[][] {
