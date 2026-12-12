@@ -181,13 +181,14 @@ Steps (the phase file has the detail; KL1's demo notes and baseline findings 1�
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
-Steps:
-- KL3.1 `via: zoom into X` → camera step (`zoom`), then the snapshot's layout placed in the zoomed view; after-zoom variants tested (details inside, X as the title, X alone, X to the sidebar)
-- KL3.2 `via: move on` (`travel`) and `via: back` (overview recall, `zoom.return`)
-- From KL1: elements outside the view count as new, so `move on` must carry the listed ones along (`travel.keep`) before it places the picture; a card whose loose icon is in view while its body isn't still flies in
-- KL3.3 Remove `zoom-into` and `rail-detail`, rewrite their specs as `via` + layout; guide and catalogue
-- KL3.3b Open points of [kl2-report.md](./tests/kl2-report.md) marked KL3: small text in uneven rows, a box that moves keeps its heading and say lines, spare or missing lines on one-item pictures, a kept logo stays, the strip across the top, `size: large` for icons and text
-- KL3.4 Run `kl3` briefs + regression; report
+Steps (detail in the phase file):
+- KL3.1 Engine: zoom that brings X to half the view, `carry`, `back`, elements that stay put
+- KL3.2 `via` in the spec text and the registry
+- KL3.3 Cast, checker and compiler for `via`
+- KL3.4 The switch: `zoom-into` and `rail-detail` deleted, specs migrated, revision rules, guide
+- KL3.5 Open points of [kl2-report.md](./tests/kl2-report.md) marked KL3 (sizes of text and icons, draft clean-up)
+- KL3.6 Motion check between stills (also: boxes that swap sides pass through each other), `measure --recompile`, steps on the contact sheet
+- KL3.7 Test round, docs, `tests/kl3-report.md`
 
 ### KL4: Tier 1 capabilities in the spec
 
@@ -272,3 +273,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · KL2.1–KL2.11 done (fbfbe2f … 596e0a8), two fix rounds; final run: 30 of 30 valid, 27 first try (baseline 26), placement 16 of 18 (4) and 7 of 12 (5), 0 overlaps; report `tests/kl2-report.md`; last code re-review running
 - 2026-12-12 · KL2 last re-review: R1–R6 fixed; 1 blocking (K1, boxes keep room for later items) and 4 nits open; waiting for the user
 - 2026-12-12 · User: fix K1, then merge (third fix round approved); KL3 planning started
+- 2026-12-12 · K1 fixed (986f1f9), re-review running; KL3 phase file written, deviations 1–10 accepted (auto-accept), plus a limit on silence after a zoom
