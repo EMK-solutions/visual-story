@@ -141,7 +141,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Files: as KL4.13. `layouts/released.ts` goes: everything is released. `arrivesIn` goes from the types, with its test. A demo spec with all five layouts.
 - The table "words in the brief → layout" gets five rows. No word may belong to two layouts: "now, next, later" is today with `columns` and stays there; "before and after", "vs" go to `compare`. The sentence on `ring` says: no middle element → `cycle`, inputs and outputs → `sides`.
 - "What a spec cannot do yet" keeps: caption and label of a timeline can't swap sides; numbers in a cycle; a second level in a tree.
-- Cut the weaker of two examples of `columns` (compare shows headed columns). New limit in `guide.test.ts`: **26,500**.
+- Cut the weaker of two examples of `columns` (compare shows headed columns). New limit in `guide.test.ts`: **26,500** (26,900 since KL5.fix1).
 - `revise-spec.ts`: "as an org chart" → `layout: tree`; "equal width" → `widths: 50%, 50%`; "swap above and below the line" → not possible.
 - Tests: every catalogue example and the demo spec compile; a caption on `main` of a tree and on its items (kl5-04: the case that needs tracks A and D).
 - Acceptance: `pnpm check`; by hand in `/lab/storyboard`: each of the five layouts once, played to the end.
@@ -157,6 +157,13 @@ New drafts only, never a revision. Each acts only where the result is certain.
 - **The only icon among three or more items** goes in the whole story, and costs no second try. Not when the brief speaks of an icon, logo or picture, nor where the element is alone, a heading, shown by its icon, or beside others with one. When the brief asks for one icon ("a rocket icon", kl2-12) it stays and the hint is silent.
 - **Equal `widths` in a timeline** stay: the picture is the same.
 - Tests: `spec-draft-slips.test.ts`.
+
+Revisions, from six live notes:
+
+- **Swap above and below the line** is possible: label and caption of every stop change places, with the name in `bigger` and in the later key snapshots of the scene. It is not where a stop is also in an approved key snapshot or in a scene without notes, since a label is the name of its element: then the note goes to `notApplied`. A later key snapshot that keeps the old name compiles, with a new element.
+- **Plain lines instead of arrows**: `lines` false, and `notApplied` with `partly`.
+- **A sentence never becomes a bare label** (`verbs/revised-lines.ts`): told once, never on the last attempt. Points beside their item are not possible.
+- Tests: `revised-lines.test.ts`.
 
 ### [ ] KL5.8 Briefs and report — Haiku runs, Opus judges
 
@@ -189,10 +196,10 @@ New drafts only, never a revision. Each acts only where the result is certain.
 3. Tree, cycle and sides have their own geometry. The master plan names `explain below`, `explain sides` and `reshape cycle`; those verbs move what is on screen and can't show a whole picture.
 4. In `sides` the main element is revealed and spoken in order, between inputs and outputs. In every other layout `main` comes first.
 5. Sub-bullets need `look: text`. Sub-items without it stay boxes, so no approved picture changes.
-6. Timeline: one direction, and caption above, label below, always. The note of kl5-01 (swap them) is expected as not applied.
+6. Timeline: one direction, and caption above, label below, always. The note of kl5-01 (swap them) swaps label and caption of every stop (KL5.fix1).
 7. Different sizes of timeline stops: one with `bigger`, several with `widths`. There is no size per item.
 8. `lines` stays yes or no. For "plain lines instead of arrows" (note kl5-12) the spec can only leave the lines out; the reviser should say so.
-9. The guide limit goes to 26,500.
+9. The guide limit goes to 26,500, and to 26,900 with KL5.fix1.
 10. Opus for sides, timeline and sub-bullets: they touch the order of beats or the shape of elements.
 11. KL5.4 opened three files outside track E: `spec-cast.ts` (a later caption of a stop, its label as a title, the message for a card that becomes a stop), `place-plan.ts` (`unwantedLinks` keeps the line between the dots of stops that stay), `place-later.test.ts` (the case "refuses to lay out a stop" is gone).
 12. KL5.6 also changed three files outside track F: `place-later.test.ts` (the stub case of the list), `place-size.ts` (`labelFont` reads the label of a list without a surface) and `features/marks.ts` (wording for a point with a caption or status).

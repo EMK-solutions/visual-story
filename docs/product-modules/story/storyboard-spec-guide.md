@@ -154,7 +154,7 @@ Otherwise `null`: code fills the space.
 
 ## What a spec cannot do yet
 
-In a `timeline`: the caption below the line and the label above it, a status. Numbers in a `cycle`, a second level in a `tree`, points beside their item, free positions, speed. Use the closest layout; never fake it in a label.
+A status in a `timeline`, plain lines instead of arrows, numbers in a `cycle`, a second level in a `tree`, points beside their item, free positions, speed. Use the closest layout; never fake it in a label.
 
 ## Revising from notes
 
@@ -166,6 +166,8 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 | "drop the title", "add a heading" / "over each column" | `title` / `headers` |
 | "in three columns", "as a list", "as an org chart" (`tree`) | `layout`, and move the elements to its field |
 | "arrows between them" / "from top to bottom" / "number the steps" | `layout` "sequence" / `direction` "down" / `numbers` |
+| "swap above and below" in a `timeline` | each stop's `label` and `caption`, and its name wherever it is used |
+| "no arrows" | `lines` false. Plain lines wanted: also `notApplied`, with `partly` |
 | "make the left side narrower", "move the list to the left", "equal width" (`[50, 50]`) | `widths` |
 | "put Alerts top-left" / "move Alerts to the top row" | `at` / `rows` |
 | "make X bigger" / "everything bigger", X alone | `bigger`: `"X"` / `size` |
@@ -175,7 +177,7 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 | "all at once" | `reveal` "together", and one say line |
 
 - A note about one element never changes the whole picture's `size` or `layout`.
-- Keep names and say lines word for word. A line changes only when its item is added, removed or renamed, or when it says the opposite of the change: rewrite "is in progress" for a status now blocked. An item in a new place takes its line and `subItems` along.
+- Keep names and say lines word for word. A line changes only when its item is added, removed or renamed, or when it says the opposite of the change: rewrite "is in progress" for a status now blocked. An item in a new place takes its line and `subItems` along. Never put a bare label in place of a sentence.
 - `via` and `zoomInto` stay when a note is not about the camera. A note on the picture of a `back` ("make X bigger here") lists the whole picture there, with the change; the earlier one stays as it is.
 - Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when the spec has no field for the note, or it is already so, with a reason to act on. Always list a part you could not do, with `partly` `true`: of "faint, behind the text" `dim` does the first, nothing the second.
 

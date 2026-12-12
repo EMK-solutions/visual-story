@@ -6,6 +6,7 @@ import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
 import { revealBeats, withMainBeat } from './reveal-beats';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
+import { bareLabelIssues, draftedSpec } from './revised-lines';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
 import { bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf } from './spec-compare';
@@ -82,13 +83,19 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
     { role: 'user', content: revisionRequest(before, options) },
   ];
   let last: ReviseSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [], notApplied: [], unchanged: true };
+  let isToldOfLabels = false;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const { draft, notApplied } = splitReply(reply);
     const checked = withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before);
     const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
+    const drafted = draftedSpec(checked);
+    // Told once, and never on the last attempt: it is no reason to lose the revision.
+    const bareLabels: string[] = drafted && !isToldOfLabels && attempt < maxAttempts ? bareLabelIssues(before, drafted) : [];
+    isToldOfLabels ||= bareLabels.length > 0;
     const found = [
       ...checked.issues,
+      ...bareLabels,
       ...(checked.spec ? revisionIssues(before, checked.spec, options, notApplied) : []),
       // The note may ask for just that, so a repeated answer stands.
       ...(checked.spec && attempt === 1 ? pulledInIssues(before, checked.spec, options) : []),
@@ -136,7 +143,10 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'A key snapshot with via back and nothing listed shows its overview again: a note about the picture there ("make the hub bigger here") lists the whole overview in it, with the change. The overview itself stays as it is.',
     'Change only the fields a note names: the guide says which field a note is about ("as an org chart" is layout tree, "equal width" is widths 50 and 50). A note about how things look (size, icons, labels) never changes the layout.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved (the line goes with its item) or the line says the opposite of the change: a line "is in progress" of an item that is blocked now is rewritten. An item moved to another column, row or box takes its subItems and its line along.',
-    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed, swapping what is above and below the line of a timeline) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
+    'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed, points beside their item instead of under it) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
+    'In a timeline the caption is above the line and the label below it. To swap above and below, swap label and caption of every stop, and write the new label in bigger and in every key snapshot of the scene that lists the stop. When a stop is also in an approved key snapshot or in a scene without notes, the swap cannot be done: list the note in notApplied.',
+    'Leaving out arrows is lines false, which takes the whole line away: a sequence, sides or cycle has no plain lines. When the note wants lines without arrows, do that and list it in notApplied with partly true.',
+    'A note about places, size or looks never turns a sentence into a bare label.',
     'When the field a note needs is in an approved key snapshot, list the note in notApplied and say which one is approved. Never add the element to another key snapshot to get a similar effect.',
     'Each note is either carried out or in notApplied, never both. Read a note part by part: when one part cannot be done, such as "behind the text", always list it, with partly true and the part that is missing named; otherwise partly is false. Use [] when every note was carried out.',
     '',

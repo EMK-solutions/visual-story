@@ -4,7 +4,7 @@ import { SPEC_LAYOUT_NAMES, SPEC_LOOKS, VIA_KEYS, checkSpecDraft, specDraftJsonS
 import { loadSpecGuide } from '../guide';
 import { isKnownIcon } from '../icons';
 
-const MAX_CHARACTERS = 26_500;
+const MAX_CHARACTERS = 26_900;
 /** The guide read as one prompt; every chapter must earn its place. */
 const guide = await loadSpecGuide();
 
