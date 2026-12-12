@@ -23,6 +23,8 @@ export interface TrackPlan {
   columns: readonly number[];
   rows: readonly number[];
   slots: Slot[];
+  /** The columns keep their width with `bigger`: the larger item fits its own, and the others get smaller. */
+  isFixed?: true;
 }
 
 /** Tracks with the room the larger item takes. */
@@ -45,7 +47,7 @@ export function ledPlan(plan: TrackPlan, { layout, main, bigger }: PlaceBody, fa
   if (!lead) return { ...plan, plain: plan, across: () => 1, down: () => 1, by: () => 1 };
   const isStack = lead.ids.length > 1;
   // The list of a sidebar has most of the width already.
-  const isWidened = !(layout === 'sidebar' && bigger !== main);
+  const isWidened = !plan.isFixed && !(layout === 'sidebar' && bigger !== main);
   const sharesRow = (slot: Slot): boolean => slot.row === lead.row && plan.rows.length > 1;
   const sharesColumn = (slot: Slot): boolean => slot.column === lead.column && (lead.own ? slot.row === lead.row : true);
   return {

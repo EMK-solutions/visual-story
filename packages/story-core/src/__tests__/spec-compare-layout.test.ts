@@ -180,4 +180,38 @@ describe('the compare layout', () => {
     expect(pictureChanges(a, b)).toEqual([]);
     expect(JSON.stringify(pictureChanges(a, castSpec(specOf(PLAIN.replace('Before', 'Then'))).pictures.flat()[0]!))).not.toContain(DIVIDER_ID);
   });
+
+  const ITEMS = ['paper-lists', 'lost-pallets', 'slow-counts', 'scanners', 'live-stock', 'fast-counts'];
+  const CASES = ['Paper lists', 'Slow counts', 'Scanners', 'Fast counts'].flatMap((label) => ['', '\nwidths: 40%, 60%', '\nwidths: 65%, 35%'].map((widths) => [label, widths] as const));
+
+  it.each(CASES)('keeps every item in its column when %s is bigger%s, as a picture and as a highlight', (label, widths) => {
+    const compare = `${SIX}${widths}\nreveal: together`;
+    const { keys } = keysOf(`${compare}\nsay: Both.`, `items: ${label}\nbigger: ${label}\nothers: dim\nsay: One.`);
+    const plain = lastShown(`${compare}\nbigger: ${label}\nsay: Both.`);
+    for (const shown of [plain, keys[1]!.shown]) {
+      const divider = boxIn(shown, DIVIDER_ID);
+      expect({ x: divider.x, y: divider.y }).toEqual({ x: boxIn(keys[0]!.shown, DIVIDER_ID).x, y: boxIn(keys[0]!.shown, DIVIDER_ID).y });
+      // Half the gap, 48, is free on both sides of the line.
+      for (const id of ITEMS.slice(0, 3)) expect(boxIn(shown, id).x + boxIn(shown, id).width, id).toBeLessThanOrEqual(divider.x + 2 - 47.9);
+      for (const id of ITEMS.slice(3)) expect(boxIn(shown, id).x, id).toBeGreaterThanOrEqual(divider.x + 2 + 47.9);
+      const led = label.toLowerCase().replace(' ', '-');
+      for (const id of ITEMS.filter((each) => each !== led)) expect(boxIn(shown, led).height, id).toBeGreaterThan(boxIn(shown, id).height * 1.19);
+    }
+  });
+
+  it.each(['widths: 40%, 60%', 'widths: 65%, 35%'])('has cards of one height in the same rows on both sides (%s)', (widths) => {
+    const shown = lastShown(`${SIX}\n${widths}\nreveal: together\nsay: x`);
+    for (const [left, right] of [['paper-lists', 'scanners'], ['lost-pallets', 'live-stock'], ['slow-counts', 'fast-counts']] as const) {
+      expect(boxIn(shown, left).y).toBeCloseTo(boxIn(shown, right).y, 1);
+      expect(boxIn(shown, left).height).toBeCloseTo(boxIn(shown, right).height, 1);
+      expect(boxIn(shown, `${left}-title`).height).toBeCloseTo(boxIn(shown, `${right}-title`).height, 1);
+    }
+  });
+
+  it('starts the items right under the headers, cards and texts with points alike', () => {
+    const text = 'layout: compare\nlook: text\nheaders: Before, After\ncolumns: Late orders [Night shifts] | Right orders [Alerts]\nreveal: together\nsay: x';
+    const tops = [boxIn(lastShown(PLAIN), 'paper-lists').y, boxIn(lastShown(text), 'late-orders').y];
+    const area = boxIn(lastShown(PLAIN), DIVIDER_ID).y;
+    for (const top of tops) expect(top - area).toBeCloseTo(108, 1);
+  });
 });

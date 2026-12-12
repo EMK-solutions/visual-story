@@ -4,9 +4,9 @@ import { placesOf } from './features/box-source';
 import { castSpec, type CastPicture } from './spec-cast';
 
 /**
- * Steps across have the icon on top when no look is written, and keep it in a later
- * list, where such tall elements take more room than cards. As cards from the start
- * they may fit there.
+ * Steps across, and a tree of five or more, have the icon on top when no look is
+ * written, and keep it in a later list, where such tall elements take more room than
+ * cards. As cards from the start they may fit there.
  */
 
 const NO_FIT = /^(\d+\.\d+)\b[^:]*: \d+ items do not fit in /;

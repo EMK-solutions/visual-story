@@ -11,6 +11,8 @@ export const TREE: SpecLayoutEntry = {
   items: { min: 1, max: 6 },
   isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true, mainLook: 'icon-label' },
+  // Five cards or more side by side are narrow, so the icon stands over its label.
+  itemLook: ({ items }) => (items.length >= 5 && items.every(({ icon }) => icon !== undefined) ? 'icon-top' : undefined),
   check: ({ items }) => (items.length === 1 ? ['a tree needs at least two items below main; use column for one'] : items.length > 6 ? [`a tree takes at most six items below main, not ${items.length}; use grid, or fewer items`] : []),
   examples: [
     {

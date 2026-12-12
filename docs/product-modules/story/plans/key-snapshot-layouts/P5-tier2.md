@@ -128,6 +128,14 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Tests `spec-sub-bullets.test.ts`: kl5-13 (5 causes under 3 findings, with 3 lines, with 8, and with one per point), kl5-14 (a kept heading, points 2, 2, 1, `widths: 45%, 55%`), kl5-15; the left edges of labels agree and those of points too; a point that comes in the next picture; sub-items without `look: text` still give the same JSON as before.
 - Parallel: yes, with E
 
+### [x] KL5.6b Fixes after a look at the pictures — Opus
+
+- `compare` with `bigger`: both columns keep their width, so the divider stays where it is and every item keeps its half of the gap free. The cards get smaller where the larger one needs the room (`TrackPlan.isFixed`).
+- `compare`: the items start right under the headers. All cards share one scale and one height, also with `widths` (`TrackRules.isOneScale`, `evenIn`), so the rows of both sides line up.
+- `main` of `tree` and `sides` without an icon is a card beside cards; `mainLook`, or a `look` without a surface (`text`, icons alone, `stat`), keeps it words.
+- `tree` with five or six items that all have an icon, and no look written: `icon-top`. `step-cards.ts` needed no change of code for it.
+- Files outside `geometry/` and `entries/`: `place-lead.ts`, `place-tracks.ts`, `spec-cast.ts`, `spec-fit.ts`, `step-cards.ts` (comment). Tests in `spec-compare-layout` and `spec-relations`.
+
 ### [ ] KL5.7 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: as KL4.13. `layouts/released.ts` goes: everything is released. `arrivesIn` goes from the types, with its test. A demo spec with all five layouts.
