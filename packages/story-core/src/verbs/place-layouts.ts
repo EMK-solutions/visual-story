@@ -30,6 +30,9 @@ export const SIZE_RULES: Readonly<Record<PlaceSize, { share: number; min: number
   hero: { share: 0.85, min: 1, max: 2 },
 };
 
+/** Layouts whose items fill cells of their own. */
+export const TILE_LAYOUTS: ReadonlySet<PlaceLayout> = new Set<PlaceLayout>(['row', 'grid', 'columns']);
+
 /** Which fields each layout reads (besides `layout`, `size`, `scale` and `inside`), and whether it needs `main`. */
 export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof PlaceBody)[]; needsMain: boolean }>> = {
   center: { reads: ['items'], needsMain: false },
@@ -200,6 +203,9 @@ function gridPlan(body: PlaceBody, items: readonly string[]): TrackPlan {
   return { columns: body.widths ?? equal(count), rows: body.heights ?? equal(rows), slots };
 }
 
+/** A row of one item over a longer one, at the top of a grid: a strip. */
+export const isStrip = (rows: readonly (readonly unknown[])[], row: number): boolean => row === 0 && rows[0]?.length === 1 && rows.some(({ length }) => length > 1);
+
 /** The named cells a grid with `at` has, in reading order. */
 function namedCells(at: Readonly<Record<string, GridCell>>): readonly GridCell[] {
   return Object.values(at).every((cell) => CORNERS.includes(cell)) ? CORNERS : CELLS;
@@ -318,18 +324,36 @@ function trackScales(body: PlaceBody, plan: TrackPlan, area: Box, specs: Readonl
   for (const slots of groups.values()) {
     const ids = slots.flatMap((slot) => slot.ids);
     const fits = slots.map((slot) => fitScale(slot.ids, { width: widthOf(slot), height: heights[slot.row] ?? 0 }, specs, unit));
-    const scale = groupScale(body, ids, holdsMain(ids), Math.min(...fits), specs, textLimit);
+    const strip = slots.length === 1 && slots[0]?.own && isStrip(body.rows ?? [], slots[0].row);
+    const scale = strip ? stripScale(body, ids, Math.min(...fits), specs, textLimit) : groupScale(body, ids, holdsMain(ids), Math.min(...fits), specs, textLimit);
     for (const id of ids) scales[id] = scale;
   }
   return scales;
+}
+
+/** The scale of a strip over longer rows: its edges line up with those of the items below, which take a share of their cells. */
+function stripScale(body: PlaceBody, ids: readonly string[], fit: number, specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
+  const scale = groupScale(body, ids, false, fit, specs, textLimit);
+  if (body.size === undefined || body.size === 'small' || body.scale !== undefined) return scale;
+  const longest = Math.max(...(body.rows ?? []).map(({ length }) => length));
+  const spanned = fit * (1 - (1 - SIZE_RULES[body.size].share) / longest);
+  return scale >= SIZE_RULES[body.size].share * fit - EPSILON ? Math.min(spanned, labelLimit(body, body.size, ids, specs, textLimit)) : scale;
+}
+
+/** The largest scale a size allows these items: a tile grows until its label is as large as labels get, and no label is larger than the title. */
+function labelLimit({ layout }: PlaceBody, size: PlaceSize, ids: readonly string[], specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
+  const tiles = TILE_LAYOUTS.has(layout) && size !== 'small' ? ids.map((id) => specOf(specs, id).most ?? 0) : [0];
+  const { max } = SIZE_RULES[size];
+  return Math.min(Math.max(max, Math.min(...tiles)), textLimit / Math.max(EPSILON, ...ids.map((id) => specOf(specs, id).font ?? 0)));
 }
 
 /** The scale of one group of cells, where `fit` is the largest that fits. A sidebar's `main` is `large` whatever the size of its items. */
 function groupScale(body: PlaceBody, ids: readonly string[], isMain: boolean, fit: number, specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
   const asked = isMain ? body.mainScale : body.scale;
   if (body.size === undefined || asked !== undefined) return Math.min(fit, largestScale(asked, ids, specs, isMain ? SIDEBAR_MAIN_SCALE : 1));
-  const { share: part, min, max } = SIZE_RULES[isMain ? 'large' : body.size];
-  const most = Math.min(max, textLimit / Math.max(EPSILON, ...ids.map((id) => specOf(specs, id).font ?? 0)));
+  const size = isMain ? 'large' : body.size;
+  const { share: part, min } = SIZE_RULES[size];
+  const most = labelLimit(body, size, ids, specs, textLimit);
   return Math.min(fit, largestScale(undefined, ids, specs, Math.min(most, Math.max(min, part * fit))));
 }
 

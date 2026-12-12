@@ -83,6 +83,53 @@ describe('the title', () => {
   });
 });
 
+describe('the content of large cells (KL2.fix5)', () => {
+  const edges = (box: ElementState) => [box.x, box.x + box.width];
+
+  it('grows with the cell, up to 72 px, and equally for peers', () => {
+    const [four] = pictures(`layout: grid\nitems: Users (users), Revenue (star), Uptime (clock), Alerts (bell)\n${SAY}`);
+    const fonts = ['users', 'revenue', 'uptime', 'alerts'].map((id) => four!.font(`${id}-title`));
+    expect(Math.min(...fonts)).toBeGreaterThan(60);
+    expect(Math.max(...fonts)).toBeLessThanOrEqual(72);
+    expect(Math.max(...fonts)).toBeCloseTo(Math.min(...fonts));
+    // The icon keeps its proportion to the text.
+    expect(four!.world['users-icon']!.width / fonts[0]!).toBeCloseTo(100 / 33.28, 1);
+    const [boxes] = pictures(`layout: grid\nitems: North, South, East, West\nlook: box\n${SAY}`);
+    expect(boxes!.font('north-title')).toBeGreaterThan(60);
+    expect(boxes!.font('north-title')).toBeLessThanOrEqual(72);
+  });
+
+  it('has its own size per row of an uneven grid', () => {
+    const [picture] = pictures(`layout: grid\nrows: Algebra, Geometry | Functions, Probability, Statistics, Trigonometry\n${SAY}`);
+    expect(picture!.font('algebra-title')).toBeGreaterThan(60);
+    expect(picture!.font('algebra-title')).toBeCloseTo(picture!.font('geometry-title'));
+    expect(picture!.font('functions-title')).toBeCloseTo(picture!.font('trigonometry-title'));
+  });
+
+  it('is never larger than the title, new or kept', () => {
+    const items = 'layout: grid\nitems: Users, Revenue, Uptime, Alerts';
+    const [fresh] = pictures(`title: Board\n${items}\n${SAY}`);
+    const [, kept] = pictures(`title: Board\nlayout: row\nitems: One, Two\n${SAY}`, `title: Board\n${items}\n${SAY}`);
+    for (const picture of [fresh!, kept!]) expect(picture.font('users-title')).toBeLessThanOrEqual(picture.font('board'));
+    expect(fresh!.font('users-title')).toBeGreaterThan(48);
+  });
+
+  it('leaves a small picture small', () => {
+    const [picture] = pictures(`layout: grid\nitems: Users, Revenue, Uptime, Alerts\nsize: small\n${SAY}`);
+    expect(picture!.font('users-title')).toBeLessThanOrEqual(33.28 * 0.9 + 0.01);
+  });
+
+  it.each([['normal', '15%, 85%'], ['large', '15%, 85%'], ['normal', '40%, 60%']])('lines a strip on top up with the rows below it (%s, %s)', (size, heights) => {
+    const [picture] = pictures(`layout: grid\nrows: Release 4.2 (rocket) | Faster search, Dark mode, Shared dashboards\nheights: ${heights}\nsize: ${size}\n${SAY}`);
+    const { world } = picture!;
+    const [left, right] = edges(world['release-4-2']!);
+    expect(Math.abs(left! - edges(world['faster-search']!)[0]!)).toBeLessThan(3);
+    expect(Math.abs(right! - edges(world['shared-dashboards']!)[1]!)).toBeLessThan(3);
+    expect(picture!.issues).toEqual([]);
+    if (heights.startsWith('15')) expect(picture!.font('release-4-2-title') / world['release-4-2']!.height).toBeGreaterThan(0.25);
+  });
+});
+
 describe('a box with an icon', () => {
   it('shows it beside its title', () => {
     const [picture] = pictures(`layout: row\nitems: Anna (user) [CEO], Ben (user) [CTO]\nlook: container\n${SAY}`);

@@ -3,9 +3,10 @@ import { bodyItems, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize
 import type { GroupLayout } from '../types';
 import type { Size } from './arrange';
 import { groupCell, groupWidthFor, textSize } from './children';
-import { cellSizes } from './place-layouts';
+import { cellSizes, isStrip } from './place-layouts';
 import { regionAreas } from './place-regions';
 import type { PlaceBody } from './place-types';
+import { LARGEST_LABEL } from './place-size';
 import { cardNeed, type CardShape, type ElementShape } from './spec-content';
 
 /**
@@ -53,19 +54,27 @@ const AIMS: Readonly<Record<Exclude<SpecSize, 'small'>, { target: number; most: 
   large: { target: 1.5, most: 1.75 },
   hero: { target: 1.75, most: 2 },
 };
+/** Type sizes at scale 1, and of a title. */
+const CARD_FONT = 33.28;
+const BOX_FONT = 37.44;
+const TITLE_FONT = 57.2;
 const LEAST_SCALE = 0.4;
-const SCALE_STEP = 0.02;
+const SCALE_STEP = 0.005;
 /** A card is at most this high, as a share of its width: a tile, or a row in a box. */
 const TILE_ASPECT = 0.55;
 const ROW_ASPECT = 0.42;
 /** Natural heights: a one-row card with and without an icon, and an `icon-top` card with one line or two. */
 const ROW_HEIGHT = { icon: 140, plain: 120 };
+/** A strip is as flat as its content allows, so its type fills about 30% of it. */
+const STRIP_HEIGHT = { icon: 116, plain: 108 };
 const TOP_HEIGHT = { one: 268, two: 300 };
 /** Width of a ring's card, as a share of the body. */
 const RING_SHARE = 0.22;
 /** Cards in a column: wider than their cell asks, so the list does not look lost. */
 const COLUMN_WIDTH = 560;
+/** A card alone in its row is at most this wide at scale 1.5, unless it is a strip over longer rows. */
 const MAX_WIDTH = 900;
+const MAX_WIDTH_SCALE = 1.5;
 /** More children than this may stand in a grid in their box. */
 const BOX_COLUMN_MAX = 3;
 /** A text this much under its natural size takes two lines when it can. */
@@ -88,6 +97,9 @@ function cellOf({ snapshot, index }: Spot): Size | undefined {
   const cell = cellSizes({ layout: layoutOf(snapshot) ?? 'row', ...lists, ...(cells ? { at: cells } : gridColumns ? { gridColumns } : {}), ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) }, area, 1)[String(index)];
   return cell && cell.width > 0 && cell.height > 0 ? cell : undefined;
 }
+
+/** The one item of a first row over longer ones. */
+const isStripSpot = ({ snapshot, index }: Spot): boolean => index === 0 && snapshot.gridColumns === undefined && !snapshot.widths && snapshot.rows !== undefined && isStrip(snapshot.rows, 0);
 
 /** The tightest cell of an element over its pictures. */
 function roomOf(role: FitRole): Size | undefined {
@@ -159,6 +171,12 @@ function aimOf(members: readonly FitRole[]): { target: number; most: number } | 
   return { target: Math.min(...aims.map((aim) => aim.target)), most: Math.min(...aims.map((aim) => aim.most)) };
 }
 
+/** In a large cell the content of a tile grows with it, up to the largest label and never over the title. `font`: its type size at scale 1. */
+function tileAim(aim: { target: number; most: number }, members: readonly FitRole[], font: number): { target: number; most: number } {
+  const isUnderTitle = members.some((role) => role.spots.some((spot) => isTileSpot(spot) && (spot.snapshot.title?.length ?? 0) > 0));
+  return { ...aim, most: Math.max(aim.most, (isUnderTitle ? TITLE_FONT : LARGEST_LABEL) / font) };
+}
+
 /** It also stands as a title, or alone: a tile or two lines would look wrong there. */
 const standsAlone = (role: FitRole): boolean => role.spots.some((spot) => spot.region === 'title' || layoutOf(spot.snapshot) === 'center');
 
@@ -184,16 +202,18 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
   const room = { width: Math.min(...rooms.map((each) => each.width)), height: Math.min(...rooms.map((each) => each.height)) };
   const isAlone = members.some(standsAlone);
   const isTop = shape.variant === 'icon-top';
-  const least = Math.max(...members.map(({ item }) => rowHeight(item)));
+  const isOverRows = !isTop && members.every((role) => role.spots.filter(isTileSpot).every(isStripSpot));
+  const least = Math.max(...members.map(({ item }) => (isOverRows ? (item.icon ? STRIP_HEIGHT.icon : STRIP_HEIGHT.plain) : rowHeight(item))));
   const heightOf = (lines: 1 | 2): number => (isTop ? (lines === 2 ? TOP_HEIGHT.two : TOP_HEIGHT.one) : least);
-  const scale = aimedScale(aim, !isAlone, (by, lines) => need(lines) <= room.width / by && heightOf(lines) <= room.height / by);
+  const isTile = !isTop && !isAlone && members.every((role) => role.spots.filter(isTileSpot).every((spot) => layoutOf(spot.snapshot) !== 'ring'));
+  const scale = aimedScale(isTile ? tileAim(aim, members, CARD_FONT) : aim, !isAlone, (by, lines) => need(lines) <= room.width / by && heightOf(lines) <= room.height / by);
   if (isTop) {
     const wide = Math.ceil(Math.max(need(2), Math.min(need(1), room.width / scale)));
     // All as high as one with two lines, so the icons of a row stand on one line.
     return fit(wide, need(1) > wide ? TOP_HEIGHT.two : undefined);
   }
-  const width = Math.floor(clamp(room.width / scale, need(2), Math.max(need(2), MAX_WIDTH)));
-  const isTile = !isAlone && members.every((role) => role.spots.filter(isTileSpot).every((spot) => layoutOf(spot.snapshot) !== 'ring'));
+  const widest = isOverRows ? Infinity : (MAX_WIDTH * MAX_WIDTH_SCALE) / Math.max(scale, MAX_WIDTH_SCALE);
+  const width = Math.floor(clamp(room.width / scale, need(2), Math.max(need(2), widest)));
   return fit(width, isTile ? Math.floor(clamp(room.height / scale, least, Math.max(least, width * TILE_ASPECT))) : undefined, isTile);
 }
 
@@ -221,7 +241,7 @@ function fitBoxes(roles: readonly FitRole[], peers: readonly number[]): Fits {
     const cell = inner(by, layout, lines);
     return titleNeed(lines) <= room.width / by && (most === 0 || (need(lines) <= cell.width && least <= cell.height));
   };
-  const options = (most > BOX_COLUMN_MAX ? (['grid', 'column'] as const) : (['column'] as const)).map((layout) => ({ layout, scale: aimedScale(aim, !members.some(standsAlone), fits(layout)) }));
+  const options = (most > BOX_COLUMN_MAX ? (['grid', 'column'] as const) : (['column'] as const)).map((layout) => ({ layout, scale: aimedScale(tileAim(aim, members, BOX_FONT), !members.some(standsAlone), fits(layout)) }));
   const { layout, scale } = options.reduce((best, option) => (option.scale > best.scale ? option : best));
   const width = Math.floor(Math.max(room.width / scale, titleNeed(2)));
   const titleLines = (item: SpecItem): 1 | 2 => (groupWidthFor(item.label, 1, item.icon !== undefined) > width ? 2 : 1);

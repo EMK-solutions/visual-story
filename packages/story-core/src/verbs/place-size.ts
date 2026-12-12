@@ -10,6 +10,8 @@ import type { PlaceForm } from './place-types';
 
 /** Smallest font on the frame, in design pixels. */
 export const MIN_TEXT = 20;
+/** Largest font of a label in a tile, in design pixels. */
+export const LARGEST_LABEL = 72;
 /** Smallest icon on the frame, in design pixels. */
 export const MIN_ICON = 48;
 /** Smallest scale of an element with nothing to read: a shape, a plate, an empty composite. */
@@ -32,6 +34,8 @@ export interface ItemSpec {
   icon?: number;
   /** Font size of its label at `size`, when it shows one that scales. */
   font?: number;
+  /** A tile, shaped for its cell: the scale at which its label is as large as a label gets. */
+  most?: number;
 }
 
 /**
@@ -48,6 +52,7 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
     name: displayName(draft.elements, id),
     ...iconWidth(shown, draft.elements, unit),
     ...labelFont(shown, roomElements(draft, shown), natural, unit),
+    ...tileMost(shown, roomElements(draft, shown), natural),
   };
 }
 
@@ -67,6 +72,13 @@ function labelFont(element: Element, elements: readonly Element[], size: Size, u
   const part = title ? elements.find((each) => each.id === title) : undefined;
   const box = title ? compositeLayout(element, elements).boxes[title] : undefined;
   return part && box ? labelFont(part, elements, box, unit) : {};
+}
+
+function tileMost(element: Element, elements: readonly Element[], size: Size): Pick<ItemSpec, 'most'> {
+  const { content } = element;
+  if ((content.kind !== 'card' && content.kind !== 'group') || content.height === undefined) return {};
+  const { font } = labelFont(element, elements, size, 1);
+  return font ? { most: LARGEST_LABEL / font } : {};
 }
 
 /** The element itself, or the part of it that the form shows. */

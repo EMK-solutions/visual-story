@@ -417,6 +417,13 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Tests: `spec-review-round2.test.ts`, `generate-spec.test.ts`, `timeline.test.ts`, `label-color.test.ts`.
 - Commit: `fix(story): KL2 review round 2 (KL2.fix4)`.
 
+### [x] KL2.fix5 Larger text in large cards
+- In `row`, `grid` and `columns` a card or box with a fitted shape may grow until its label is 72 px (`LARGEST_LABEL`, `ItemSpec.most`); until now it stopped at 1.5 times its natural size, 50 px. Under a title the fit stops at 57 px, the size of a title. The share of the cell stays 0.92, so a `normal` picture ends at about 66 px.
+- One item in the first of several `rows` spans the width of the rows below (`isStrip`, `stripScale`), with type of about 30% of its height.
+- On the 30 stored drafts: kl2-10 46 to 66 px, kl2-11 first row 46 to 66, kl2-14 46 to 66, c10 46 to 64, kl2-13 and c04 46 to 51 (titles 52 to 57), kl2-12 strip 32 to 37, kl2-09 middle column 46 to 50. The others change by less than 1.5 px.
+- Tests: `spec-fit.test.ts`.
+- Commit: `fix(story): larger text in large cards (KL2.fix5)`.
+
 ## Risks and edge cases
 
 - **The draft has 19 fields per key snapshot** (12 today). Small models may fill fields they don't need. Nulls are cheap, defaults pass the checker, and the messages say "leave it out". If first-try validity drops, the next lever is taking `titleLayout`, `mainLook` and `heights` out of the schema (they stay in the text).
@@ -493,4 +500,5 @@ Fix commits: KL2.fix4 (the findings below), KL2.fix5 (larger text in large cards
 | Nit 6 Tails of g, p, y cut | Padding in the title's box |
 | Nit 7 `reveal` counted as a change with one new thing | It does not |
 | Nit 8 One line too many, about a new `main` | Accepted: `main` enters first, in a beat of its own |
+| Live round: small type in large cards, a strip narrower than the rows below | KL2.fix5 |
 | N12 | Left alone: KL3 removes `rail-detail` |
