@@ -1,21 +1,26 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
-import type { FrameReview, SectionStatus } from './review';
+import { useId, useMemo, useState } from 'react';
+import { stopTime, type KeySnapshotGroup, type Project } from '@visual-flow/story-core';
+import { Stage } from '../Stage';
+import { FrameCommentBox, FrameCommentList } from './FrameComment';
+import { FrameStrip, type CommentMark } from './FrameStrip';
+import { frameComments, stripFrames, type FrameComment, type StripFrame } from './frame-strip';
+import { frameKey, type FrameReview, type SectionStatus, type StoryReview } from './review';
 
 interface StoryboardFrameProps {
+  project: Project;
+  group: KeySnapshotGroup;
+  /** Section title and 1-based key snapshot number: where the review entries sit. */
+  section: string;
+  frame: number;
   /** `1.2`: section and key snapshot number. */
   label: string;
-  line: string;
-  joined: boolean;
+  lines: Record<string, string>;
   status: SectionStatus;
-  entry: FrameReview | undefined;
-  /** Builds an entry for this frame; omitted on a read-only board. */
-  onReview?: (verdict: FrameReview['verdict'] | null, note: string) => void;
-  /** The still itself. */
-  children: ReactNode;
-  /** Shown under the controls, such as the interim snapshots leading here. */
-  after?: ReactNode;
+  review: StoryReview;
+  /** Set (a verdict) or clear (null) the entry of the key snapshot or of one step; omitted on a read-only board. */
+  onReview?: (step: number | undefined, verdict: FrameReview['verdict'] | null, note: string) => void;
 }
 
 export const STATUS_LOOK: Record<SectionStatus | 'partial', { label: string; className: string }> = {
@@ -26,57 +31,81 @@ export const STATUS_LOOK: Record<SectionStatus | 'partial', { label: string; cla
   changed: { label: 'Changed since review', className: 'bg-sky-100 text-sky-800' },
 };
 
-/** One key snapshot: its line, its still, and its own approval or change request. */
-export function StoryboardFrame({ label, line, joined, status, entry, onReview, children, after }: StoryboardFrameProps) {
-  const [note, setNote] = useState(entry?.note ?? '');
+/**
+ * One key snapshot, shown large with its line, its review and a comment box. The
+ * interim snapshots leading to it are thumbnails below; choosing one shows it
+ * large instead, and the comment box is then about that step.
+ */
+export function StoryboardFrame({ project, group, section, frame, label, lines, status, review, onReview }: StoryboardFrameProps) {
+  const panelId = useId();
+  /** The chosen interim step; undefined shows the key snapshot. */
+  const [step, setStep] = useState<number | undefined>(undefined);
+  /** Unsaved comments by frame label, kept while another frame is shown. */
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const frames = useMemo(() => stripFrames(group, label), [group, label]);
+  const keyIndex = frames.findIndex((item) => !item.step);
+  const chosen = frames.findIndex((item) => item.step === step);
+  const selected = chosen >= 0 ? chosen : keyIndex;
+  const shown = frames[selected];
+  if (!shown) return null;
+
+  const entryOf = (item: StripFrame) => review.frames[frameKey(section, frame, item.step)];
+  const comments = frameComments(review, section, frame, frames);
+  const dropDraft = (item: StripFrame) => setDrafts((all) => Object.fromEntries(Object.entries(all).filter(([other]) => other !== item.label)));
+  const markOf = (item: StripFrame): CommentMark | undefined => {
+    const saved = entryOf(item)?.note;
+    const draft = drafts[item.label];
+    if (onReview && draft !== undefined && draft.trim() !== (saved ?? '')) return 'draft';
+    return saved ? 'saved' : undefined;
+  };
+  const save = (item: StripFrame, verdict: FrameReview['verdict'] | null, note: string) => {
+    dropDraft(item);
+    onReview?.(item.step, verdict, note);
+  };
+  /** An approval outlives its comment; a change request without one is cleared. */
+  const remove = ({ frame: item, entry }: FrameComment) => save(item, entry.verdict === 'approved' ? 'approved' : null, '');
   const look = STATUS_LOOK[status];
 
   return (
     <li data-testid="storyboard-frame" data-status={status} className="storyboard-frame flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-2">
         <p className="min-w-0 flex-1 text-sm text-slate-800">
-          <span className="mr-2 font-semibold text-slate-500">{label}</span>
-          {line}
-          {joined ? <span className="text-slate-400"> (kept from the last section)</span> : null}
+          <span className="mr-2 font-semibold text-slate-500">{shown.label}</span>
+          {lines[shown.beat.beatId] ?? ''}
+          {shown.beat.joined ? <span className="text-slate-400"> (kept from the last section)</span> : null}
         </p>
         <span className={`rounded-full px-2 py-0.5 text-xs ${look.className}`}>{look.label}</span>
       </div>
-      <div className="storyboard-still overflow-hidden rounded-md">{children}</div>
-      {onReview ? (
-        <div className="storyboard-controls no-print flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onReview('approved', note)} className="rounded-md bg-emerald-700 px-3 py-1 text-sm text-white">
-            Approve
-          </button>
-          <input
-            aria-label={`Note for key snapshot ${label}`}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && note.trim()) onReview('changes', note);
-            }}
-            placeholder="What should change in this key snapshot?"
-            className="min-w-48 flex-1 rounded-md border border-slate-300 px-2 py-1 text-sm"
-          />
-          <button type="button" onClick={() => onReview('changes', note)} className="rounded-md bg-amber-600 px-3 py-1 text-sm text-white">
-            Needs changes
-          </button>
-          {entry ? (
-            <button
-              type="button"
-              onClick={() => {
-                setNote('');
-                onReview(null, '');
-              }}
-              className="rounded-md px-3 py-1 text-sm text-slate-600"
-            >
-              Clear
-            </button>
-          ) : null}
-        </div>
-      ) : entry?.note ? (
-        <p className="text-xs text-amber-800">Change: {entry.note}</p>
+      <div
+        id={panelId}
+        data-testid="storyboard-still"
+        {...(frames.length > 1 ? { role: 'tabpanel', 'aria-label': `Frame ${shown.label}` } : {})}
+        className="storyboard-still overflow-hidden rounded-md"
+      >
+        <Stage project={project} timeSeconds={stopTime(shown.beat)} wholeText />
+      </div>
+      {frames.length > 1 ? (
+        <FrameStrip
+          project={project}
+          frames={frames}
+          selected={selected}
+          lines={lines}
+          marks={Object.fromEntries(frames.map((item) => [item.label, markOf(item)]))}
+          panelId={panelId}
+          onSelect={(index) => setStep(frames[index]?.step)}
+        />
       ) : null}
-      {after}
+      {onReview ? (
+        <FrameCommentBox
+          frame={shown}
+          entry={entryOf(shown)}
+          text={drafts[shown.label] ?? entryOf(shown)?.note ?? ''}
+          onText={(text) => setDrafts((all) => ({ ...all, [shown.label]: text }))}
+          onReview={(verdict, note) => save(shown, verdict, note)}
+          onShowKey={() => setStep(undefined)}
+        />
+      ) : null}
+      <FrameCommentList comments={comments} onShow={(item) => setStep(item.step)} {...(onReview ? { onRemove: remove } : {})} />
     </li>
   );
 }
