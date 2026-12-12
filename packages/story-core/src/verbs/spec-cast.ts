@@ -7,7 +7,7 @@ import { castElements, type CastElement } from './spec-elements';
 import type { Arrival } from './reveal-beats';
 import { BOX_LOOKS, ICON_LOOKS, contentFor, drawnAs, type CastLook, type LookUse } from './spec-content';
 import type { Spot } from './spec-fit';
-import { isOwnView, keepsPins, openingOf, pinsAfter, stayOf, withPicture, type Camera, type Opening, type Screen, type Shown, type Span, type View } from './spec-views';
+import { isAloneInView, isZoomedInto, keepsPins, openingOf, pinsAfter, stayOf, withPicture, type Camera, type Opening, type Screen, type Shown, type Span, type View } from './spec-views';
 
 /**
  * The cast of a storyboard: which element every label of the spec means, what is
@@ -298,8 +298,9 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN } };
   }
   const before = walk.screen.get(found)?.look ?? 'icon-label';
-  const isOwn = isOwnView(walk.views, found, ask.snapshot, ask.region);
-  const use: StayUse = { look: isOwn ? ownLook(ask, before) : keptLook(ask, before), isStacked, where: ask.where, ...(isOwn ? {} : { spot: ask.spot }) };
+  const look = isZoomedInto(walk.views, found) ? ownLook(ask, before, walk.stays[found] as Stay) : keptLook(ask, before, walk.stays[found] as Stay);
+  const isAlone = isAloneInView(walk.views, found, ask.snapshot, ask.region);
+  const use: StayUse = { look, isStacked, where: ask.where, ...(isAlone ? {} : { spot: ask.spot }) };
   const kept = keepStay(walk.stays[found] as Stay, ask.item, before, use);
   const stays = walk.stays.map((stay, number) => (number === found ? kept.stay : stay));
   return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN } };
@@ -336,12 +337,21 @@ function newLook({ item, region, snapshot }: Ask): CastLook {
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
 }
 
-/** The element a zoom moved into shows as its label when it is the title of that view. */
-const ownLook = (ask: Ask, before: CastLook): CastLook => (ask.region === 'title' && !ICON_LOOKS.has(before) && before !== 'named' ? 'text' : keptLook(ask, before));
+/** The element a zoom moved into: a box is its label as the title, as what it holds may stand below it; at the side, a card is its icon alone, as a new one would be. */
+function ownLook(ask: Ask, before: CastLook, stay: Stay): CastLook {
+  if (ask.region === 'title' && BOX_LOOKS.has(before)) return 'text';
+  const isCard = before !== 'text' && !BOX_LOOKS.has(before);
+  const isAtSide = ask.region === 'main' && layoutOf(ask.snapshot) === 'sidebar' && ask.snapshot.mainLook === undefined;
+  return isAtSide && isCard && (stay.item.icon ?? ask.item.icon) !== undefined ? 'icon-only' : keptLook(ask, before, stay);
+}
 
-/** The look of an element that stays: the one asked for, else the one it has. A title shows its label. */
-function keptLook({ item, region, snapshot }: Ask, before: CastLook): CastLook {
-  if (region === 'title') return ICON_LOOKS.has(before) ? 'named' : before === 'container' ? 'text' : before;
+/** The look of an element that stays: the one asked for, else the one it has. A title shows its label, with its icon unless the picture asks for `text` as it moves up. */
+function keptLook({ item, region, snapshot }: Ask, before: CastLook, { uses }: Stay): CastLook {
+  if (region === 'title') {
+    if (ICON_LOOKS.has(before)) return 'named';
+    const movesUp = uses.at(-1)?.spot?.region !== 'title';
+    return before === 'container' || (snapshot.look === 'text' && movesUp && !BOX_LOOKS.has(before)) ? 'text' : before;
+  }
   return askedLook(item, region, snapshot) ?? before;
 }
 
@@ -440,7 +450,7 @@ function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typ
     const { id, item, formOf, shape, isWrapped } = elements[stay] as CastElement;
     const form = formOf(look);
     const now = before === undefined ? 'whole' : formOf(before);
-    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind === 'group' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }) };
+    return { id, item, isNew: before === undefined, look, drawn: `${drawnAs(shape, form)}${isWrapped && shape.kind !== 'card' ? ', label on two lines' : ''}`, shows: form, ...(form === now ? {} : { form }) };
   };
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;
   const labelOf = (stay: number): string => (elements[stay] as CastElement).item.label;

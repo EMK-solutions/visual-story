@@ -2,7 +2,7 @@ import { measureLayout } from '../layout';
 import type { ElementState, FrameLayout, LayoutAlign, LayoutChild, LayoutTrack } from '../types';
 import type { Box, Size } from './arrange';
 import { placeRing } from './place-ring';
-import type { ItemSpec } from './place-size';
+import { LARGEST_ICON, LOOSE_LABEL, type ItemSpec } from './place-size';
 import type { GridCell, PlaceBody, PlaceLayout, PlaceSize } from './place-types';
 
 /** Body geometry: one picture's items → boxes. Pure, and the same for the same input. */
@@ -323,9 +323,11 @@ function trackScales(body: PlaceBody, plan: TrackPlan, area: Box, specs: Readonl
   const scales: Record<string, number> = {};
   for (const slots of groups.values()) {
     const ids = slots.flatMap((slot) => slot.ids);
+    const isWide = slots.every((slot) => isWideTrack(body.widths, slot.column));
+    const own = isWide ? { ...specs, ...Object.fromEntries(ids.map((id) => [id, { ...specOf(specs, id), isWide: true as const }])) } : specs;
     const fits = slots.map((slot) => fitScale(slot.ids, { width: widthOf(slot), height: heights[slot.row] ?? 0 }, specs, unit));
     const strip = slots.length === 1 && slots[0]?.own && isStrip(body.rows ?? [], slots[0].row);
-    const scale = strip ? stripScale(body, ids, Math.min(...fits), specs, textLimit) : groupScale(body, ids, holdsMain(ids), Math.min(...fits), specs, textLimit);
+    const scale = strip ? stripScale(body, ids, Math.min(...fits), specs, textLimit) : groupScale(body, ids, holdsMain(ids), Math.min(...fits), own, textLimit);
     for (const id of ids) scales[id] = scale;
   }
   return scales;
@@ -344,9 +346,20 @@ function stripScale(body: PlaceBody, ids: readonly string[], fit: number, specs:
 /** The share of the room a size takes. Only a single element in the centre leaves air around a `hero`: elsewhere it would be smaller than `large`. */
 const shareOf = ({ layout }: PlaceBody, size: PlaceSize): number => (size === 'hero' && layout !== 'center' ? 1 : SIZE_RULES[size].share);
 
+/** How much wider than the narrowest a column of `widths` is when its item stands out. */
+const WIDE_TRACK = 1.3;
+export const isWideTrack = (widths: readonly number[] | undefined, column: number): boolean => widths !== undefined && (widths[column] ?? 0) >= WIDE_TRACK * Math.min(...widths) - EPSILON;
+
+/** The scale at which an item is as large as it gets in its cell. */
+function mostOf({ most, isOpen, isWide, font, icon }: ItemSpec, size: Exclude<PlaceSize, 'small'>): number {
+  if (!isOpen) return most ?? 0;
+  const limits = [...(font ? [LOOSE_LABEL[isWide ? 'large' : size] / font] : []), ...(icon ? [LARGEST_ICON / icon] : [])];
+  return limits.length > 0 ? Math.min(...limits) : 0;
+}
+
 /** The largest scale a size allows these items: a tile grows until its label is as large as labels get, and no label is larger than the title. */
 function labelLimit({ layout }: PlaceBody, size: PlaceSize, ids: readonly string[], specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
-  const tiles = TILE_LAYOUTS.has(layout) && size !== 'small' ? ids.map((id) => specOf(specs, id).most ?? 0) : [0];
+  const tiles = TILE_LAYOUTS.has(layout) && size !== 'small' ? ids.map((id) => mostOf(specOf(specs, id), size)) : [0];
   const { max } = SIZE_RULES[size];
   return Math.min(Math.max(max, Math.min(...tiles)), textLimit / Math.max(EPSILON, ...ids.map((id) => specOf(specs, id).font ?? 0)));
 }

@@ -57,11 +57,43 @@ const DETAILS = 'layout: column / items: Check vitals, Route to a bay';
 describe('zoom into', () => {
   it('shows the element alone and large without content', () => {
     const one = story(ROOMS, ['via: zoom into Triage', 'It sorts.']);
-    expect(one.steps.slice(-2)).toMatchObject([{ verb: 'zoom', into: 'triage', fill: 0.5, fadeFirst: true, interim: true }, { verb: 'place', lines: ['It sorts.'] }]);
+    expect(one.steps.slice(-2)).toMatchObject([{ verb: 'place' }, { verb: 'zoom', into: 'triage', fadeFirst: true, line: 'It sorts.' }]);
     expect(ids(one, 1)).toEqual(['triage']);
     const box = shown(one, 1).triage as ElementState;
     expect(box.x + box.width / 2).toBeCloseTo(0.5, 2);
-    expect(box.width).toBeGreaterThan((shown(one, 0).triage as ElementState).width);
+    expect(Math.max(box.width, box.height)).toBeCloseTo(0.8, 2);
+  });
+
+  it('speaks both lines over one move when it is alone, and keeps its picture when it has to look different', () => {
+    const one = story(ROOMS, ['via: zoom into Triage', 'Now triage.', 'It sorts.']);
+    expect(one.steps.at(-1)).toMatchObject({ verb: 'zoom', line: 'Now triage. It sorts.' });
+    const text = story(ROOMS, ['via: zoom into Triage / look: text', 'Now triage.', 'It sorts.']);
+    expect(text.steps.slice(-2)).toMatchObject([{ verb: 'zoom', interim: true, line: 'Now triage.' }, { verb: 'place', lines: ['It sorts.'] }]);
+  });
+
+  it('keeps the icon beside the label of the title, unless the picture asks for text', () => {
+    const top: Picture = ['items: Arrival (star), Triage (heart), Beds (bed) / look: icon-top', 'Arrival.', 'Triage.', 'Beds.'];
+    const part = (of: Story, index: number, id: string): ElementState | undefined => resolveWorldStates(of.project.story.elements, stillOf(of, index).states)[id];
+    for (const rooms of [ROOMS, top]) {
+      for (const via of ['via: zoom into Triage / ', 'title: Triage / ']) {
+        const one = story(rooms, [`${via}${DETAILS}`, 'Vitals.', 'Bay.'], [via.startsWith('via') ? 'via: back' : `${rooms[0]} / reveal: together`, 'All.']);
+        const [icon, label] = [part(one, 1, 'triage-icon')!, part(one, 1, 'triage-title')!];
+        expect(icon.opacity).toBe(1);
+        expect(icon.x + icon.width).toBeLessThanOrEqual(label.x);
+        expect(icon.y + icon.height / 2).toBeCloseTo(label.y + label.height / 2, 0);
+        expect(shown(one, 2)).toEqual(shown(one, 0));
+      }
+    }
+    const plain = story(ROOMS, [`via: zoom into Triage / look: text / ${DETAILS}`, 'Vitals.', 'Bay.']);
+    expect(part(plain, 1, 'triage-icon')?.opacity ?? 0).toBe(0);
+  });
+
+  it('shows a large icon at the side when the element has one, and what main-look says when it is given', () => {
+    const side = 'layout: sidebar / main: Triage / items: Check vitals, Route to a bay';
+    const forms = (fields: string, rooms = ROOMS) => (story(rooms, [`via: zoom into Triage / ${fields}`, 'Vitals.', 'Bay.']).steps.at(-1)?.picture as { as?: object }).as;
+    expect(forms(side)).toEqual({ triage: 'icon' });
+    expect(forms(`${side} / main-look: icon-label`)).toBeUndefined();
+    expect(forms(side, ['items: Arrival, Triage, Beds', 'Arrival.', 'Triage.', 'Beds.'])).toBeUndefined();
   });
 
   it('makes it the title over details, and the same when the spec says so', () => {
@@ -275,5 +307,13 @@ describe('silence', () => {
     });
     expect(first).toHaveLength(3);
     for (const { id } of first) expect(silenceFrom(one.project, id)).toBeLessThanOrEqual(2.5 + 1e-9);
+  });
+});
+
+describe('a move on to an empty place', () => {
+  it('speaks the extra line over the first item when nothing else enters with it', () => {
+    const one = story(ROOMS, ['via: move on / items: Costs (coins), Staff (users)', 'Now the money.', 'Costs.', 'Staff.']);
+    expect(one.steps.slice(-2)).toMatchObject([{ verb: 'travel' }, { verb: 'place', lines: ['Now the money. Costs.', 'Staff.'] }]);
+    expect(one.steps.at(-2)).not.toHaveProperty('line');
   });
 });

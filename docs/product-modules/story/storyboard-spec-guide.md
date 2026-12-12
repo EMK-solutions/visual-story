@@ -80,7 +80,7 @@ Ask in this order:
 **One rule holds for every `via`:** listed and on screen → it stays and gets no say line; not listed → it leaves; listed and not on screen → it is new and gets a say line.
 
 - Use a `via` only when the brief asks for one; otherwise `null`.
-- `zoom-into` needs `zoomInto`, word for word. The element becomes the heading by itself. To keep it at the side, also use `sidebar` with it as `main`. With nothing listed it shows alone, large.
+- `zoom-into` needs `zoomInto`, word for word. The element becomes the heading by itself, with its icon. To keep it at the side, also use `sidebar` with it as `main`: it shows as a large icon. With nothing listed it shows alone and fills the frame.
 - `move-on` lists all that is there, also what comes along from before.
 - `back` needs nothing more: use `"items": []`, and code shows the earlier picture as it was. List the whole picture only when it changes. After a zoom inside a zoom, one `back` returns one step.
 - `"others": "keep"` does not work with `zoom-into` and `move-on`: list what comes along.
@@ -88,7 +88,7 @@ Ask in this order:
 ## Title
 
 - A `title` stays on top as long as each key snapshot lists it again. Leave it out to drop it.
-- It is a heading text, or an element already on screen that moves up. Give it an icon only when the brief does.
+- It is a heading text, or an element already on screen that moves up. Give it an icon only when the brief does. One that moves up keeps its icon; `look: text` shows the words only.
 - It never gets a say line.
 
 ## Looks

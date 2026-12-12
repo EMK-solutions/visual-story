@@ -96,7 +96,12 @@ describe('checkSpecDraft', () => {
 
   it('asks in plain words for the say lines of several new things', () => {
     expect(check(draft([])).issues).toEqual(['1.2 (columns): 0 say lines for 2 new items; write one each, in this order: "Faces", "Search"']);
-    expect(check(draft([], { reveal: 'together' })).issues).toEqual(['1.2 (columns): reveal together takes 1 say line, not 0']);
+  });
+
+  it('names the new things when they come together without a say line', () => {
+    expect(check(draft([], { reveal: 'together' })).spec?.scenes[0]?.snapshots[1]?.say).toEqual(['Faces and Search.']);
+    const row = { layout: 'row', columns: null, reveal: 'together', items: [item('Assembly'), item('Painting'), item('Packaging')] };
+    expect(check(draft([], row)).spec?.scenes[0]?.snapshots[1]?.say).toEqual(['Assembly, Painting and Packaging.']);
   });
 
   it('takes a title alone, whatever its layout', () => {

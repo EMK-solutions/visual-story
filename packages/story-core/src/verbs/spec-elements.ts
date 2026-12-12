@@ -3,7 +3,7 @@ import type { ScriptElement } from './cards';
 import type { PlaceForm, PlaceShape } from './place-types';
 import { cardWidth, contentFor, isLoose, letterLimit, scriptElements, type CastLook, type ElementShape } from './spec-content';
 import type { Stay } from './spec-cast';
-import { fitBoxPictures, fitShapes, peerGroups, stateBefore, type FitRole, type Fitted, type Spot } from './spec-fit';
+import { fitBoxPictures, fitCardPictures, fitShapes, peerGroups, stateBefore, type FitRole, type Fitted, type Spot } from './spec-fit';
 
 /**
  * The elements of a storyboard, from the stays on screen of its labels: stays that
@@ -45,7 +45,7 @@ export function castElements(stays: readonly Stay[], comesFrom: readonly number[
       item: role.item,
       shape: role.shape,
       ...(role.parent !== undefined ? { parentId: ids[roleOf(role.parent)] as string } : {}),
-      changesShape: role.parent !== undefined && [...pictures.values()].some((shapes) => shapes.has(index)),
+      changesShape: role.shape.kind === 'card' && [...pictures.values()].some((shapes) => shapes.has(index)),
       fit: fits[index] ?? {},
     }),
   );
@@ -105,7 +105,7 @@ function uniqueId(label: string, known: readonly string[]): string {
   return id;
 }
 
-/** The shape of every element: the one its cells call for, and for a card without a cell the width of its label. A box and its sub-items have the one of the first picture they show in; `pictures` holds the later changes, by role. */
+/** The shape of every element: the one its cells call for, and for a card without a cell the width of its label. A card, a box and its sub-items have the one of the first picture they show in; `pictures` holds the later changes, by role. */
 function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: readonly number[]): { fits: Fitted[]; pictures: Map<number, Map<number, PlaceShape>> } {
   const ownerOf = (role: Role): number | undefined => {
     const index = roles.findIndex((each) => role.parent !== undefined && each.stays.includes(role.parent));
@@ -118,7 +118,10 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: 
   });
   const widths = cardWidths(roles, stays, peerGroups(fitRoles));
   const widened = (fit: Fitted, index: number): Fitted => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit);
-  const boxes = [...fitBoxPictures(fitRoles, comesFrom)].map(([picture, changes]) => [picture, changes.map(([index, fit]): [number, Fitted] => [index, widened(fit, index)])] as const);
+  const [boxFits, cardFits] = [fitBoxPictures(fitRoles, comesFrom), fitCardPictures(fitRoles)];
+  const boxes = [...new Set([...boxFits.keys(), ...cardFits.keys()])]
+    .sort((a, b) => a - b)
+    .map((picture) => [picture, [...(boxFits.get(picture) ?? []), ...(cardFits.get(picture) ?? [])].map(([index, fit]): [number, Fitted] => [index, widened(fit, index)])] as const);
   const all = boxes.flatMap(([, changes]) => changes);
   const fits = fitShapes(fitRoles).map((fit, index): Fitted => {
     const own = all.filter(([role]) => role === index).map(([, each]) => each);
@@ -134,8 +137,8 @@ function shapeChanges(boxes: ReadonlyArray<readonly [picture: number, changes: R
   return new Map(
     boxes.map(([picture, changes]) => {
       const last = new Map(stateBefore(after, comesFrom, picture));
-      const changed = changes.flatMap(([index, { width, height, layout }]): Array<[number, PlaceShape]> => {
-        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
+      const changed = changes.flatMap(([index, { width, height, layout, variant }]): Array<[number, PlaceShape]> => {
+        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(variant ? { variant } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
         const now = JSON.stringify(shape);
         const before = last.get(index) ?? first.get(index);
         last.set(index, now);

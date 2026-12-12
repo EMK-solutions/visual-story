@@ -4,9 +4,10 @@ import { castSpec, type CastPicture } from './spec-cast';
 
 /**
  * Slips of a drafted spec that need no second try: a field that does nothing where
- * it stands, and a key snapshot without a say line that has one thing to say. A
- * field that carries content or asks for a place is not dropped: the model has to
- * hear that the layout cannot do it.
+ * it stands, a key snapshot without a say line that has one thing to say, and
+ * several lines where one beat has room for one. A field that
+ * carries content or asks for a place is not dropped: the model has to hear that
+ * the layout cannot do it.
  */
 
 /** Percentages this close share the room equally, as a layout does without them. */
@@ -30,8 +31,10 @@ function idleFields(snapshot: SpecKeySnapshot): SpecFieldKey[] {
   const isUnread = (key: SpecFieldKey): boolean => entry !== undefined && !entry.reads.includes(key);
   const areEqual = (values: readonly number[] = []): boolean => Math.max(...values) - Math.min(...values) <= EQUAL_PERCENT;
   const longest = Math.max(0, ...(snapshot.rows ?? []).map((row) => row.length));
+  const isUneven = snapshot.rows?.some((row) => row.length !== longest) === true;
   const checks: Array<[SpecFieldKey, boolean]> = [
-    ['gridColumns', (isUnread('gridColumns') && snapshot.gridColumns === columnsOf(snapshot)) || longest > (snapshot.gridColumns ?? Infinity)],
+    // With it, the short row of two uneven ones would stand in the first columns.
+    ['gridColumns', (isUnread('gridColumns') && snapshot.gridColumns === columnsOf(snapshot)) || longest > (snapshot.gridColumns ?? Infinity) || isUneven],
     ['widths', isUnread('widths') && areEqual(snapshot.widths)],
     ['heights', isUnread('heights') && areEqual(snapshot.heights)],
     ['mainLook', isUnread('mainLook')],
@@ -48,7 +51,24 @@ function columnsOf(snapshot: SpecKeySnapshot): number {
   return layout === 'row' ? snapshot.items.length : layout === 'columns' ? bodyLists(snapshot).length : 1;
 }
 
-/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. */
+/** Several lines for a picture that comes in one beat are one line. After a camera move the first stays apart. */
+export function withJoinedLines(spec: StoryboardSpec): StoryboardSpec {
+  if (spec.scenes.every((scene) => scene.snapshots.every((snapshot) => snapshot.say.length < 2))) return spec;
+  const { pictures } = castSpec(spec);
+  return eachSnapshot(spec, (snapshot, scene, index) => {
+    const picture = pictures[scene]?.[index];
+    if (!picture || snapshot.say.length < 2 || !isOneBeat(picture)) return snapshot;
+    const [first = '', ...rest] = snapshot.say;
+    const takesMoveLine = picture.camera !== undefined && picture.camera.isPlain !== true;
+    return { ...snapshot, say: takesMoveLine ? [first, rest.join(' ')] : [snapshot.say.join(' ')] };
+  });
+}
+
+const isTogether = ({ snapshot }: CastPicture): boolean => (snapshot.reveal ?? layoutEntry(snapshot)?.defaults.reveal) === 'together';
+/** It has one thing to say: a single item in the center, or all at once. */
+const isOneBeat = (picture: CastPicture): boolean => isTogether(picture) || (layoutOf(picture.snapshot) === 'center' && picture.units.length <= 1);
+
+/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. With `together` it names all its new items. */
 export function withDefaultLines(spec: StoryboardSpec): StoryboardSpec {
   if (spec.scenes.every((scene) => scene.snapshots.every((snapshot) => snapshot.say.length > 0))) return spec;
   const { pictures } = castSpec(spec);
@@ -63,5 +83,7 @@ function defaultLine(picture: CastPicture | undefined): string | undefined {
   const { title, main, items, arrivals } = picture;
   const first = [...title, ...(main ? [main] : [])];
   const added = [...first.filter((mention) => mention.isNew).map(({ item }) => item.label), ...arrivals.filter(({ isNew, children }) => isNew || children.length > 0).map(({ owner }) => owner)];
+  const fresh = arrivals.filter(({ isNew }) => isNew).map(({ owner }) => owner);
+  if (isTogether(picture) && fresh.length > 1) return `${fresh.slice(0, -1).join(', ')} and ${fresh.at(-1)}.`;
   return added.length > 1 ? undefined : (added[0] ?? [...first, ...items][0]?.item.label);
 }

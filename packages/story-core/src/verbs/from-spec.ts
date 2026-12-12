@@ -1,7 +1,7 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { viaName } from '../layouts/via';
 import { keySnapshotGroups, storylineOutline } from '../outline';
-import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
@@ -68,19 +68,34 @@ function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions)
 
 function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
   if (isPlainReturn(picture, cast.pictures.flat())) return [{ verb: 'back', line: picture.snapshot.say[0] ?? '', why: whyOf(picture) }];
+  const alone = zoomAlone(picture);
+  if (alone) return [alone];
   return [...cameraSteps(picture), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
 }
 
 /** The element a zoom moves into fills this share of the view. */
 const ZOOM_FILL = 0.5;
+/** The share for an element that is the whole picture. */
+const ALONE_FILL: Readonly<Record<SpecSize, number>> = { small: 0.35, normal: 0.5, large: 0.65, hero: 0.8 };
 /** A camera move nobody speaks over is shorter: with the beat after it, the first word comes within 2.5 s. */
 const SILENT_MOVE_SECONDS = 1.1;
+
+/** A zoom that shows its element alone, as it looks already: the camera move is the whole picture, and all its lines are spoken over it. */
+function zoomAlone(picture: CastPicture): VerbStep | undefined {
+  const { camera, snapshot, title, main, items, leaving, shapes } = picture;
+  const [item] = items;
+  if (camera?.move !== 'zoom' || camera.into === undefined || layoutOf(snapshot) !== 'center' || title.length > 0 || main || item?.id !== camera.into) return undefined;
+  const isChanged = item.form !== undefined || item.newChildren.length > 0 || Object.keys(leaving).length + Object.keys(shapes).length > 0;
+  if (isChanged) return undefined;
+  const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
+  return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, line: snapshot.say.join(' '), why: whyOf(picture) };
+}
 
 /** The camera move before a picture, as an interim snapshot. It takes along what stays. */
 function cameraSteps(picture: CastPicture): VerbStep[] {
   const { camera } = picture;
   if (!camera) return [];
-  const line = opensWithTitle(picture) ? undefined : linesOf(picture).move;
+  const line = landsOnNothing(picture) ? undefined : linesOf(picture).move;
   const shared = { ...(line === undefined ? { seconds: SILENT_MOVE_SECONDS } : { line }), interim: true, why: whyOf(picture) };
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
   switch (camera.move) {
@@ -93,8 +108,15 @@ function cameraSteps(picture: CastPicture): VerbStep[] {
   }
 }
 
-/** After a move on that takes nothing along, the line for the move waits until there is something to see. */
-const opensWithTitle = ({ camera, title, main }: CastPicture): boolean => camera?.move === 'move-on' && camera.carry.length === 0 && (title.length > 0 || main !== undefined);
+/** After a move on that takes nothing along, the line for the move waits until there is something to see: the title and `main`, or else the first item, which goes on with its own line. */
+const landsOnNothing = ({ camera }: CastPicture): boolean => camera?.move === 'move-on' && camera.carry.length === 0;
+
+function landingLines(picture: CastPicture): Pick<PlaceStep, 'lines' | 'opening'> {
+  const { move, lines } = linesOf(picture);
+  if (move === undefined || !landsOnNothing(picture)) return { lines };
+  const hasOpening = picture.title.length > 0 || picture.main !== undefined;
+  return hasOpening ? { opening: move, lines } : { lines: [[move, ...lines.slice(0, 1)].join(' '), ...lines.slice(1)] };
+}
 
 const whyOf = ({ snapshot }: CastPicture): string => `via ${viaName(snapshot.via)}${snapshot.name ? ` (${snapshot.name})` : ''}`;
 
@@ -109,10 +131,15 @@ function bringsMoreLater(picture: CastPicture, { pictures }: Cast): boolean {
 const changesABox = ({ items, leaving }: CastPicture): boolean =>
   items.some((item) => !item.isNew && (item.newChildren.length > 0 || (leaving[item.id]?.length ?? 0) > 0));
 
+/** The zoom made the title large: it gets the size of any other. And an icon with its label that becomes the title alone gets it at once, as later pictures keep it. */
+function isSizedAnew({ camera, title, main, items }: CastPicture): boolean {
+  const isZoomed = camera?.move === 'zoom' && title.some(({ id }) => id === camera.into);
+  return isZoomed || (items.length === 0 && main === undefined && title.length > 0 && title.every(({ isNew, form, drawn }) => (isNew || form !== undefined) && drawn.startsWith('bare')));
+}
+
 /** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. */
 function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: string } {
   const { snapshot, title, items } = picture;
-  const { move, lines } = linesOf(picture);
   const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
   const as = formsOf(picture, (mention) => mention.form);
   const body = items.length > 0 ? bodyOf(picture) : undefined;
@@ -124,13 +151,11 @@ function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: st
       ...(Object.keys(picture.leaving).length > 0 ? { leaving: picture.leaving } : {}),
       ...(isSnug ? { room: 'picture' as const } : {}),
       ...(Object.keys(picture.shapes).length > 0 ? { shapes: picture.shapes } : {}),
-      // The zoom made it large; as a title it has the size of any other.
-      ...(picture.camera?.move === 'zoom' && title.some(({ id }) => id === picture.camera?.into) ? { titleSize: 'new' as const } : {}),
+      ...(isSizedAnew(picture) ? { titleSize: 'new' as const } : {}),
     },
     ...othersOf(picture),
     reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
-    lines,
-    ...(move !== undefined && opensWithTitle(picture) ? { opening: move } : {}),
+    ...landingLines(picture),
     ...(picture.camera ? { pace: 'quick' as const } : {}),
     ...(snapshot.reveal === 'typing' ? { typing: true } : {}),
     why: `layout ${layoutOf(snapshot) ?? 'title'}${snapshot.name ? ` (${snapshot.name})` : ''}`,

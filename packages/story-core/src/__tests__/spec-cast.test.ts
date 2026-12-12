@@ -106,7 +106,7 @@ describe('castSpec: say lines and the screen', () => {
     const rail = cast(open, 'via: zoom into A\nlayout: sidebar\nmain: A\nitems: X (star), Y (star)', 'layout: sidebar\nmain: A\nitems: X, Z (star)');
     expect(picture(rail, 2).units).toEqual(['z']);
     // It shows as it did, so nothing has to be asked for.
-    expect(picture(rail, 2).main).toMatchObject({ id: 'a', item: { label: 'A', icon: 'lucide:star' }, isNew: false, shows: 'whole' });
+    expect(picture(rail, 2).main).toMatchObject({ id: 'a', item: { label: 'A', icon: 'lucide:star' }, isNew: false, shows: 'icon' });
     expect(picture(rail, 2).main).not.toHaveProperty('form');
     expect(rail.issues).toEqual([]);
   });

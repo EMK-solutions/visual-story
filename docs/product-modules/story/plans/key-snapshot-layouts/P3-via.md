@@ -194,7 +194,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; `grep -rn "zoom-into\|rail-detail" packages apps` finds only the checker's messages and their tests, the JSON value `zoom-into`, and `preset-shrink-rail-detail`. Lab: the three migrated specs play; the guide shows `via`.
 - Commit: `feat(story)!: via replaces the zoom patterns in specs and guide (KL3.4)`. Parallel: no.
 
-### [ ] KL3.5 Open points of KL2: sizes and draft clean-up
+### [x] KL3.5 Open points of KL2: sizes and draft clean-up
 
 - Model: sonnet. Each point is one small fix:
 

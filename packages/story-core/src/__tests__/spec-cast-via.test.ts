@@ -21,8 +21,9 @@ describe('castSpec: via', () => {
     expect(picture(result, 1).items).toMatchObject([{ id: 'triage', isNew: false }, { id: 'vitals', isNew: true }]);
   });
 
-  it('shows the element moved into as its text when it becomes the title', () => {
-    expect(picture(cast(ROOMS, 'via: zoom into Triage / items: Vitals'), 1).title).toMatchObject([{ id: 'triage', isNew: false, form: 'title' }]);
+  it('shows the element moved into with its icon when it becomes the title, and as its text when asked', () => {
+    expect(picture(cast(ROOMS, 'via: zoom into Triage / items: Vitals'), 1).title).toMatchObject([{ id: 'triage', isNew: false, shows: 'whole' }]);
+    expect(picture(cast(ROOMS, 'via: zoom into Triage / items: Vitals / look: text'), 1).title).toMatchObject([{ id: 'triage', isNew: false, form: 'title' }]);
   });
 
   it('makes an element the zoom left a new one in the zoomed view, and back shows the old one', () => {

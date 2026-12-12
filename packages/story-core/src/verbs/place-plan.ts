@@ -2,7 +2,7 @@ import { isStrokeContent } from '../kinds';
 import { BACKDROPS } from '../lint';
 import { resolveWorldStates } from '../nesting';
 import type { Camera, Element, ElementState } from '../types';
-import type { Box } from './arrange';
+import type { Box, Size } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
 import { lineage } from './carry';
 import { displayName } from './children';
@@ -13,7 +13,7 @@ import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBac
 import { crossingParts, laterChildren, shiftedParts, withShapes } from './place-shapes';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
-import { itemSpec, type ItemSpec } from './place-size';
+import { TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
 import { descendants } from './regroup';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
 import { beatsPerUnit, type Arrival } from './reveal-beats';
@@ -106,7 +106,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const rule = step.others ?? 'leave';
   const pinned = stayingIds(draft, others, step.stay ?? []);
   const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
-  const placed = placeRegions(target, step.picture, forms, camera, staying);
+  const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
   const shifted = step.picture.room === 'picture' || step.picture.shapes ? shiftedParts(draft, target, forms) : [];
   const crossing = crossingParts(draft, target, shifted, placed.boxes);
   const hidden = new Set([...crossing, ...descendants(draft, crossing)]);
@@ -262,27 +262,30 @@ function stayingStates(draft: StoryDraft, ids: readonly string[], rule: Exclude<
   return Object.fromEntries(ids.map((id) => [id, { ...(draft.current?.states[id] as ElementState), opacity }]));
 }
 
-/** Boxes of the title and the body, by the id that shows, each in its area or in the room left beside the elements that stay. */
-function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, camera: Camera, staying: Readonly<Record<string, ElementState>>): PlacedBody {
+/** Boxes of the title and the body, by the id that shows, each in its area or in the room left beside the elements that stay. `before`: the draft with the shapes elements have now. */
+function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, camera: Camera, staying: Readonly<Record<string, ElementState>>, before: StoryDraft): PlacedBody {
   const { title, body } = picture;
   const unit = camera.width / draft.frame.designWidth;
   const areas = regionAreas(camera, title !== undefined);
   const beside = <Placed>(area: Box, lay: (room: Box) => Placed): Placed => placeBeside(draft, area, camera, staying, lay);
-  const specs = title ? titleSpecs(draft, title, forms, unit, picture.titleSize === 'new') : {};
+  const specs = title ? titleSpecs(draft, title, forms, unit, picture.titleSize === 'new', before) : {};
+  // One that grew in an earlier picture keeps its size in this one.
+  const isGrownNow = title !== undefined && title.scale === undefined && picture.titleSize !== 'new' && title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title) && (draft.current?.states[forms[id]?.shown ?? id]?.height ?? 0) > areas.title.height + SAME_BOX);
   const layTitle = (scale: number): Record<string, ElementState> => {
     if (!title) return {};
-    const area = scale > 1 ? grownBand(camera, title.items.every((id) => isBareCard(draft, id))) : areas.title;
+    const area = scale > 1 || isGrownNow ? grownBand(camera, title.items.every((id) => isBareCard(draft, id))) : areas.title;
     return beside(area, (room) => placeTitle(title, room, grownSpecs(specs, scale), unit));
   };
   // A hero is meant to be larger than everything else.
-  const canGrow = title !== undefined && title.scale === undefined && body?.size !== undefined && body.size !== 'hero' && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
+  const canGrow = title !== undefined && title.scale === undefined && (body ? body.size !== undefined && body.size !== 'hero' : picture.titleSize === 'new') && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
   const fontOf = (boxes: Readonly<Record<string, ElementState>>, own: Readonly<Record<string, ItemSpec>>): number[] =>
     Object.entries(boxes).flatMap(([id, box]) => (own[id]?.font ? [(own[id].font * box.height) / own[id].size.height] : []));
   // The labels are no larger than the title can be, and the title then grows as far as they need.
   const limit = body?.size === 'hero' ? Infinity : Math.min(Infinity, ...fontOf(layTitle(canGrow ? MAX_TITLE_GROWTH : 1), specs));
   const items = body ? bodySpecs(draft, body, forms, unit) : {};
   const placed = body ? beside(areas.body, (room) => placeBody(body, room, items, unit, limit)) : { boxes: {}, links: [] };
-  const wanted = Math.max(0, ...fontOf(placed.boxes, items)) * TITLE_LEAD;
+  // A title with nothing below it: an icon with a small label grows to the size of a title in words.
+  const wanted = body ? Math.max(0, ...fontOf(placed.boxes, items)) * TITLE_LEAD : TITLE_LABEL;
   const own = Math.min(Infinity, ...fontOf(layTitle(1), specs));
   const titleBoxes = layTitle(canGrow ? Math.max(1, wanted / own) : 1);
   const shown = (id: string): string => forms[id]?.shown ?? id;
@@ -360,15 +363,21 @@ function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: numbe
 }
 
 /** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size, and so does any with `isNew`. */
-function titleSpecs(draft: StoryDraft, title: PlaceTitle, forms: Forms, unit: number, isNew: boolean): Record<string, ItemSpec> {
+function titleSpecs(draft: StoryDraft, title: PlaceTitle, forms: Forms, unit: number, isNew: boolean, before: StoryDraft): Record<string, ItemSpec> {
   return Object.fromEntries(
     title.items.map((id) => {
       const { from, to, shown } = forms[id] as FormChange;
       const spec = itemSpec(draft, id, to, unit);
       const now = from === to && !isNew ? draft.current?.states[shown] : undefined;
+      // A card that takes another shape here keeps its scale, not its box.
+      const sizeNow = (box: ElementState, { size }: ItemSpec): Size => {
+        if (requireElement(before, id).content === requireElement(draft, id).content) return box;
+        const scale = box.height / itemSpec(before, id, to, unit).size.height;
+        return { width: size.width * scale, height: size.height * scale };
+      };
       const smallest = spec.min * spec.size.height;
-      const by = now ? Math.max(1, smallest / now.height) : (title.scale ?? Math.max(1, spec.min));
-      const { width, height } = now ?? spec.size;
+      const by = now ? Math.max(1, smallest / sizeNow(now, spec).height) : (title.scale ?? Math.max(1, spec.min));
+      const { width, height } = now ? sizeNow(now, spec) : spec.size;
       const font = spec.font ? { font: (spec.font * height * by) / spec.size.height } : {};
       return [id, { ...spec, size: { width: width * by, height: height * by }, min: smallest / (height * by), ...font }];
     }),

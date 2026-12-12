@@ -4,6 +4,7 @@ import { toDraft, type DraftSnapshot } from '../spec-draft';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
 import { textFont } from '../verbs/children';
 import { compileStoryboardSpec } from '../verbs/from-spec';
+import { checkSpecDraft } from '../verbs/generate-spec';
 import { keptIssues, reviseStoryboardSpec } from '../verbs/revise-spec';
 
 const TOGETHER = 'reveal: together\nsay: Hi.';
@@ -176,5 +177,41 @@ describe('a line for a new main (nit 8)', () => {
   it('is one too many when the main was on screen', () => {
     const result = compileStoryboardSpec(specOf('layout: center\nitems: Hub (star)\nlook: icon-label\nsay: Hub.', `layout: ring\nmain: Hub\nitems: A one, B two, C three\n${say}`));
     expect(result.ok).toBe(false);
+  });
+});
+
+describe('a drafted spec, tidied', () => {
+  const tidied = (...snapshots: string[]) => {
+    const result = checkSpecDraft(JSON.stringify(toDraft(specOf(...snapshots.map((fields, index) => `# picture ${index + 1}\n${fields}`)))));
+    expect(result.issues).toEqual([]);
+    return result.spec!.scenes[0]!.snapshots;
+  };
+  const ROOMS = 'layout: row\nitems: Triage (heart), Beds (bed)\nreveal: together\nsay: Rooms.';
+
+  it('drops the columns of a grid whose rows have different lengths, and keeps them for equal rows', () => {
+    const grid = (rows: string) => `layout: grid\nrows: ${rows}\ngrid: 2 columns\n${TOGETHER}`;
+    expect(tidied(grid('Release | Search, Dark mode'))[0]).not.toHaveProperty('gridColumns');
+    expect(tidied(grid('Release, Plans | Search, Dark mode'))[0]).toHaveProperty('gridColumns', 2);
+  });
+
+  it('joins the lines of a picture that comes in one beat', () => {
+    expect(tidied('layout: center\nitems: One plan\nlook: text\nsay:\n  - Here is what we do.\n  - One plan.')[0]!.say).toEqual(['Here is what we do. One plan.']);
+    expect(tidied('layout: row\nitems: Plan, Build\nreveal: together\nsay:\n  - Plan.\n  - And build.')[0]!.say).toEqual(['Plan. And build.']);
+    expect(tidied('layout: row\nitems: Plan, Build\nsay:\n  - Plan.\n  - And build.')[0]!.say).toHaveLength(2);
+  });
+
+  it('leaves the line for the camera move apart', () => {
+    const zoom = (say: string) => tidied(ROOMS, `via: zoom into Triage\nlayout: row\nitems: Vitals, Bay\nreveal: together\nsay:\n${say}`)[1]!.say;
+    expect(zoom('  - Into triage.\n  - Two steps.')).toEqual(['Into triage.', 'Two steps.']);
+    expect(zoom('  - Into triage.\n  - Two.\n  - Steps.')).toEqual(['Into triage.', 'Two. Steps.']);
+  });
+});
+
+describe('a title alone', () => {
+  it('reads as large with an icon as a title in words, and stays so when the body comes', () => {
+    const [, alone, over] = shown(`layout: row\nitems: Marketing (megaphone), Sales (tag)\nlook: icon-bare\n${TOGETHER}`, 'title: Marketing\nsay: Marketing.', `title: Marketing\nlayout: grid\nrows: Manager | Relations, Research, Campaigns\nlook: text\n${TOGETHER}`);
+    expect(alone!.font('marketing-title')).toBeGreaterThan(50);
+    expect(over!.font('marketing-title')).toBeCloseTo(alone!.font('marketing-title'));
+    expect(over!.font('manager')).toBeGreaterThan(50);
   });
 });

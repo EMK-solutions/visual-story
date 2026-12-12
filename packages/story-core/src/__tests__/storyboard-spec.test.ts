@@ -72,8 +72,8 @@ describe('compileStoryboardSpec', () => {
     const [overview, face] = storylineOutline(result.project).scenes.map(keySnapshotGroups);
     // The opening card settling as the title, then the first three items, lead to the capabilities key snapshot.
     expect(overview?.map((group) => group.interim.length)).toEqual([0, 4]);
-    // The zoom with its line, then the first two items, lead to the face-detection key snapshot.
-    expect(face?.map((group) => group.interim.length)).toEqual([3]);
+    // The zoom with its line, the label going so the icon stands alone, then the first two items, lead to the face-detection key snapshot.
+    expect(face?.map((group) => group.interim.length)).toEqual([4]);
   });
 
   it('draws lines in a ring only, and shows each picture with one place step', () => {

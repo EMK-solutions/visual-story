@@ -68,6 +68,8 @@ export interface PlaceBody {
 export interface PlaceShape {
   width?: number;
   height?: number;
+  /** A card: its icon beside its label, or over it. */
+  variant?: 'icon-left' | 'icon-top';
   /** A group: how it lays out its children. */
   layout?: GroupLayout;
 }
@@ -84,7 +86,7 @@ export interface PlacePicture {
   room?: 'picture';
   /** Element id → its natural shape from this picture on. */
   shapes?: Record<string, PlaceShape>;
-  /** The title is sized like a new one, also when it is on screen: after a zoom it stands there as large as the camera made it. */
+  /** The title is sized like a new one, also when it is on screen: after a zoom it stands there as large as the camera made it. Without a body, an icon with its label is as large as a title in words. */
   titleSize?: 'new';
 }
 

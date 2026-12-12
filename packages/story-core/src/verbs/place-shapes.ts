@@ -19,6 +19,7 @@ export function withShapes(elements: readonly Element[], shapes: Readonly<Record
     const { kind } = element.content;
     if (kind !== 'card' && kind !== 'group') throw new Error(`"place": "${id}" is a ${kind}, and only a card or a group takes a shape`);
     if (kind === 'card' && shapes[id]?.layout !== undefined) throw new Error(`"place": "${id}" is a card, and only a group has a "layout" for its children`);
+    if (kind === 'group' && shapes[id]?.variant !== undefined) throw new Error(`"place": "${id}" is a group, and only a card has a "variant"`);
   }
   return Object.keys(shapes).length === 0 ? elements : elements.map((element) => (shapes[element.id] ? { ...element, content: reshaped(element.content, shapes[element.id] as PlaceShape) } : element));
 }
@@ -31,7 +32,8 @@ function reshaped(content: Element['content'], shape: PlaceShape): Element['cont
   }
   if (content.kind !== 'group') return content;
   const { width: _width, height: _height, layout: _layout, ...rest } = content;
-  return { ...rest, ...shape };
+  const { variant: _variant, ...own } = shape;
+  return { ...rest, ...own };
 }
 
 /** With `room: 'picture'`: the children of the listed groups that come in a later picture, so there is no place for them yet. */
@@ -42,11 +44,12 @@ export function laterChildren(draft: StoryDraft, picture: PlacePicture, forms: R
   );
 }
 
-/** What shows in the groups that stay and gets another place in them, because the group has another shape or other children. `target`: the draft of the finished picture. */
+/** What shows in the groups and cards that stay and gets another place in them, because the group has another shape or other children. `target`: the draft of the finished picture. */
 export function shiftedParts(draft: StoryDraft, target: StoryDraft, forms: Readonly<Record<string, FormChange>>): string[] {
   const now = fullStates(draft);
   return Object.entries(forms).flatMap(([id, { from, to }]) => {
-    if (from === null || (to !== 'container' && to !== 'box')) return [];
+    const isCard = to === 'whole' && from === 'whole' && target.elements.find((each) => each.id === id)?.content.kind === 'card';
+    if (from === null || (to !== 'container' && to !== 'box' && !isCard)) return [];
     return [id, ...descendants(draft, [id])].flatMap((owner) => {
       const parent = target.elements.find((each) => each.id === owner);
       if (!parent || childrenOf(target.elements, owner).length === 0) return [];
@@ -68,6 +71,7 @@ export function crossingParts(draft: StoryDraft, target: StoryDraft, shifted: re
   const groups = [...new Set(shifted.flatMap((id) => parentOf(id) ?? []))].filter((id) => world[id] && boxes[id]);
   return groups.flatMap((id) => {
     const parent = target.elements.find((each) => each.id === id);
+    if (parent?.content.kind === 'card') return [];
     const next = parent ? childLayout(parent, roomElements(target, parent), undefined, target.gone) : {};
     const staying = Object.keys(next).filter((child) => (now[child]?.opacity ?? 0) > 0 && !now[child]?.detached);
     const at = (child: string, t: number): ElementState => toWorld(interpolateElementState(now[child] as ElementState, next[child] as ElementState, t), interpolateElementState(world[id] as ElementState, boxes[id] as ElementState, t));
