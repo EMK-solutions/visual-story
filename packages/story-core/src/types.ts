@@ -132,6 +132,10 @@ export type SlotContent =
       iconShape?: IconShape;
       /** `none`: no fill or shadow, only the icon and title show. Omitted: `card`. */
       surface?: CardSurface;
+      /** The caption may take two lines, in another picture, and has one here: it stands where a caption of one line does. */
+      isCaptionOneLine?: true;
+      /** A one-row card, or the variant `text`: its status chip (`flagWidth`) stands under the words, not at the right end. */
+      isFlagUnder?: true;
       /** Natural width of a one-row or `icon-top` card, in design pixels, for a long title. Omitted: 440, or 320 for `icon-top`. */
       width?: number;
       /** Natural height of a one-row card, in design pixels, its parts centred in it. Omitted: 140, or 120 without an icon. Of an `icon-top` card: its least height, the parts at the top. */

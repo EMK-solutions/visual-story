@@ -3,13 +3,13 @@ import { bodyItems, bodyLists, layoutOf, type SpecItem, type SpecKeySnapshot, ty
 import type { GroupLayout } from '../types';
 import type { Size } from './arrange';
 import { HEADERS } from './features/headers';
-import { TOP_CHIP_ROOM } from './card-marks';
+import { CHIP_HEIGHT, TOP_CHIP_ROOM, UNDER_CHIP_ROOM } from './card-marks';
 import { CAPTIONED_ROW, CAPTIONED_TOP, CAPTION_EXTRA } from './card-text';
 import { groupCell, groupWidthFor } from './children';
 import { cellSizes, isStrip, isWideTrack } from './place-layouts';
 import { regionAreas } from './place-regions';
 import type { PlaceBody } from './place-types';
-import { LARGEST_LABEL, LOOSE_LABEL } from './place-size';
+import { CHIP_FONT, LARGEST_LABEL, LOOSE_LABEL, MIN_TEXT } from './place-size';
 import { cardNeed, cardWidth, isLoose, labelNeed, partsRoom, type CardShape, type ElementShape } from './spec-content';
 import { itemWith, type MarkedItem, type Marks } from './spec-marks';
 import { isSpecial, specialOf } from './spec-special';
@@ -41,6 +41,10 @@ export interface Fitted {
   lines?: 2;
   /** The caption may take two lines. */
   captionLines?: 2;
+  /** In another picture the caption takes two lines, and here it has one. */
+  isCaptionOneLine?: true;
+  /** The chip of its status stands under the words of a one-row card. */
+  isFlagUnder?: true;
   /** How a box lays out what it holds. */
   layout?: GroupLayout;
   /** An icon over its label stands beside it in a title. */
@@ -171,10 +175,14 @@ export const fitSpecial = (role: FitRole, spot?: Spot): Fitted => specialOf(role
  */
 export function fitCardPictures(roles: readonly FitRole[]): Map<number, Fits> {
   const cards = roles.flatMap((role, index) => (role.shape.kind === 'card' && role.parent === undefined ? [index] : []));
-  const once = cardPictures(roles, cards);
-  // A caption on two lines has them in the whole story, so its card keeps the room for them.
-  const wrapped = new Set([...once.values()].flat().flatMap(([index, fit]) => (fit.captionLines ? [index] : [])));
-  return wrapped.size === 0 ? once : cardPictures(roles.map((role, index) => (wrapped.has(index) ? withCaptionLines(role) : role)), cards);
+  return withOneLineCaptions(roles, cardPictures(roles, cards));
+}
+
+/** A caption on two lines in one picture has one wherever it has room: a later picture does not change an approved one. */
+export function withOneLineCaptions(roles: readonly FitRole[], pictures: Map<number, Fits>): Map<number, Fits> {
+  const wrapped = new Set([...pictures.values()].flat().flatMap(([index, fit]) => (fit.captionLines ? [index] : [])));
+  const hasCaptionIn = (index: number, picture: number): boolean => roles[index]?.spots.some((spot) => spot.picture === picture && spot.caption !== undefined) === true;
+  return new Map([...pictures].map(([picture, fits]) => [picture, fits.map(([index, fit]): Fits[number] => [index, wrapped.has(index) && !fit.captionLines && hasCaptionIn(index, picture) ? { ...fit, isCaptionOneLine: true } : fit])]));
 }
 
 const withCaptionLines = (role: FitRole): FitRole => ({ ...role, item: { ...role.item, captionLines: 2 } });
@@ -280,9 +288,9 @@ const standsAlone = (role: FitRole): boolean => role.spots.some((spot) => spot.r
 const rowHeight = (item: SpecItem): number => (item.icon ? ROW_HEIGHT.icon : ROW_HEIGHT.plain);
 const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));
 
-/** A caption is under the label of a card of every look; a chip too, but only under that of an `icon-top` card: a one-row card has it at its right end. */
+/** A caption is under the label of a card of every look; a chip too under that of an `icon-top` card, while a one-row card has it at its right end until it is too narrow (`withChipsUnder`). */
 const hasCaption = ({ item }: FitRole): boolean => item.caption !== undefined;
-const hasChipUnder = ({ item, shape }: FitRole): boolean => item.status !== undefined && shape.kind === 'card' && shape.variant === 'icon-top';
+const hasChipUnder = ({ item, shape }: FitRole): boolean => item.status !== undefined && shape.kind === 'card' && (shape.variant === 'icon-top' || item.isFlagUnder === true);
 
 /** The height cards side by side share when one of them has a caption, or a chip under its label. `wraps`: whether a label takes two lines. */
 function captionedHeight(members: readonly FitRole[], wraps: (role: FitRole) => boolean): { height?: number } {
@@ -291,7 +299,7 @@ function captionedHeight(members: readonly FitRole[], wraps: (role: FitRole) => 
   const { shape } = members[0] as FitRole;
   const isTop = shape.kind === 'card' && shape.variant === 'icon-top';
   const heights = isTop ? (members.some(hasCaption) ? CAPTIONED_TOP : PLAIN_TOP) : CAPTIONED_ROW;
-  return { height: (members.some(wraps) ? heights.two : heights.one) + (hasChip ? TOP_CHIP_ROOM : 0) + (members.some(({ item }) => item.caption !== undefined && item.captionLines) ? CAPTION_EXTRA : 0) };
+  return { height: (members.some(wraps) ? heights.two : heights.one) + (hasChip ? (isTop ? TOP_CHIP_ROOM : UNDER_CHIP_ROOM) : 0) + (members.some(({ item }) => item.caption !== undefined && item.captionLines) ? CAPTION_EXTRA : 0) };
 }
 
 /** How the cards of one shape fit the tightest cell they stand in. */
@@ -330,6 +338,18 @@ function withWrappedCaptions(members: readonly FitRole[], cards: CardRoom): read
   return members.map((role, at) => (cardNeed(cards.shape, role.item, 2) > width ? (all[at] as FitRole) : role));
 }
 
+/** The smallest scale at which the chip at the right end of a one-row card can be read. */
+const LEAST_CHIP_SCALE = MIN_TEXT / (CHIP_FONT * CHIP_HEIGHT);
+
+/** Cards so narrow that a chip beside their label could not be read have it under the words, when they are larger by it. */
+function withChipsUnder(given: readonly FitRole[], cards: CardRoom): readonly FitRole[] {
+  const beside = withWrappedCaptions(given, cards);
+  const scale = cardScale(beside, cards);
+  if (cards.shape.variant === 'icon-top' || scale >= LEAST_CHIP_SCALE || !given.some(({ item }) => item.status !== undefined)) return beside;
+  const under = withWrappedCaptions(given.map((role): FitRole => (role.item.status === undefined ? role : { ...role, item: { ...role.item, isFlagUnder: true } })), cards);
+  return cardScale(under, cards) > scale ? under : beside;
+}
+
 function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
   const given = peers.map((index) => roles[index] as FitRole);
   const shape = given[0]?.shape as CardShape;
@@ -345,7 +365,7 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
   const isOverRows = !isTop && given.every((role) => role.spots.filter(isTileSpot).every(isStripSpot));
   const isInRing = given.some((role) => role.spots.some((spot) => layoutOf(spot.snapshot) === 'ring'));
   const cards: CardRoom = { shape, room, aim, isOverRows, isInRing };
-  const members = withWrappedCaptions(given, cards);
+  const members = withChipsUnder(given, cards);
   const scale = cardScale(members, cards);
   const need = neededBy(shape, members);
   const hasTwoLines = (width: number) => ({ item }: FitRole): boolean => labelNeed(shape, item, 1) > width;
@@ -368,7 +388,7 @@ function shapedFits(peers: readonly number[], members: readonly FitRole[], shape
   const isNumbered = members.some(({ item }) => item.number !== undefined);
   return peers.map((index, at) => {
     const { item } = members[at] as FitRole;
-    return [index, { width: width - partsRoom(shape, item), ...(height !== undefined ? { height } : {}), ...(wraps(members[at] as FitRole) ? { lines: 2 as const } : {}), ...(item.captionLines ? { captionLines: item.captionLines } : {}), ...(isCentred && !isNumbered && !item.icon ? { isCentred } : {}) }];
+    return [index, { width: width - partsRoom(shape, item), ...(height !== undefined ? { height } : {}), ...(wraps(members[at] as FitRole) ? { lines: 2 as const } : {}), ...(item.captionLines ? { captionLines: item.captionLines } : {}), ...(item.isFlagUnder ? { isFlagUnder: item.isFlagUnder } : {}), ...(isCentred && !isNumbered && !item.icon ? { isCentred } : {}) }];
   });
 }
 

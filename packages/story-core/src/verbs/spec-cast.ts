@@ -122,11 +122,11 @@ const heldBy = (screen: Screen, box: number): number[] => [...screen].filter(([,
 
 /** Elements on screen by themselves that the picture does not list. */
 function unlisted(walk: Walk, screen: Screen, listed: readonly Mention[], pins: ReadonlySet<number>): CastRest[] {
-  return [...screen].flatMap(([stay, { look, inside }]) => {
+  return [...screen].flatMap(([stay, { look, inside, marks }]) => {
     if (inside !== undefined || listed.some((mention) => mention.stay === stay)) return [];
     const { label, uses } = walk.stays[stay] as Stay;
     const from = uses.at(-1)?.spot;
-    return [{ label, look, ...(from ? { from } : {}), ...(pins.has(stay) ? { isPinned: true as const } : {}) }];
+    return [{ label, look, ...(marks && hasMarks(marks) ? { marks } : {}), ...(from ? { from } : {}), ...(pins.has(stay) ? { isPinned: true as const } : {}) }];
   });
 }
 
@@ -141,7 +141,13 @@ function repeatIssues(snapshot: SpecKeySnapshot, where: string): string[] {
       list.filter((item) => others.some((each) => sameLabel(each.label, item.label))).map((item) => `${where}: "${item.label}" is in both ${name} and ${other}; list it once`),
     ),
   );
-  return [...twice.map((item) => `${where}: "${item.label}" is listed twice; list each element once`), ...across];
+  return [...twice.map((item) => `${where}: "${item.label}" is listed twice; ${twiceAdvice(item, snapshot)}`), ...across];
+}
+
+/** Elements are told apart by their labels, so two equal numbers have to differ in one. */
+function twiceAdvice({ label, caption }: SpecItem, { look }: SpecKeySnapshot): string {
+  const word = caption?.trim().split(/\s+/)[0]?.toLowerCase();
+  return look === 'stat' && word ? `write what each one counts in its label, such as "${label} ${word}"` : 'list each element once';
 }
 
 /**
@@ -166,7 +172,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const isStacked = ask.region === 'body' && isList(ask.snapshot);
   const layout = ask.spot.region === 'body' ? layoutOf(ask.snapshot) : undefined;
   const stands = { isStacked, ...(layout ? { layout } : {}), where: ask.where };
-  const inBody = (marks: Marks): Pick<StayUse, 'hasCaption'> => (marks.caption !== undefined && (ask.region === 'body' || ask.region === 'main') ? { hasCaption: true } : {});
+  const inBody = (marks: Marks): Pick<StayUse, 'isMarked'> => (hasMarks(marks) && (ask.region === 'body' || ask.region === 'main') ? { isMarked: true } : {});
   const isZoomed = found !== undefined && isZoomedInto(walk.views, found);
   if (found === undefined) {
     // Another element for a sub-item, but the same thing: it has its icon and tone.

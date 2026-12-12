@@ -4,7 +4,7 @@ import { NUMBER_ROOM, flagRoomFor } from './card-marks';
 import { textFont, textSize } from './children';
 import { MIN_TEXT } from './place-size';
 import { flagWidthOf } from './spec-content';
-import { aimOf, fitSpecial, peerGroups, roomOf, standingIn, type FitRole, type Fits, type Fitted, type Spot } from './spec-fit';
+import { aimOf, fitSpecial, peerGroups, roomOf, withOneLineCaptions, type FitRole, type Fits, type Fitted, type Spot } from './spec-fit';
 import { hasMarks, itemWith, type MarkedItem } from './spec-marks';
 import { isSpecial } from './spec-special';
 
@@ -32,7 +32,7 @@ export function fitShapes(roles: readonly FitRole[]): Fitted[] {
     }
     for (const [index, fit] of fitTexts(roles, peers)) set(index, fit);
     for (const index of peers.filter(isCentred)) set(index, { ...fitted[index], isCentred: true });
-    for (const index of peers.filter(isWrapped)) set(index, { ...fitted[index], captionLines: 2 });
+    for (const index of peers.filter((each) => isWrapped(each))) set(index, { ...fitted[index], captionLines: 2 });
   }
   return fitted;
 }
@@ -48,16 +48,17 @@ export function fitTextPictures(roles: readonly FitRole[]): Map<number, Fits> {
   const hasRoom = captionRoom(roles);
   const wrapped = new Set(fitTexts(roles, texts).map(([index]) => index));
   const isWrapped = captionWraps(roles);
-  return new Map(
+  const fits = new Map(
     [...new Set(spots.map(({ spot }) => spot.picture))].map((picture) => {
       const here = spots.filter(({ spot }) => spot.picture === picture);
       const captioned = here.filter(({ spot }) => spot.caption !== undefined);
       const heights = captioned.length > 0 ? CAPTIONED_TEXT : UNCAPTIONED_TEXT;
-      const height = (here.some(({ index }) => wrapped.has(index)) ? heights.two : heights.one) + (captioned.some(({ index }) => isWrapped(index)) ? CAPTION_EXTRA : 0);
-      const width = textWidth(here.map(({ index, spot }) => ({ item: { ...itemWith((roles[index] as FitRole).item, spot), ...(isWrapped(index) ? { captionLines: 2 as const } : {}) }, ...(wrapped.has(index) ? { lines: 2 as const } : {}) })));
-      return [picture, here.map(({ index, spot }): Fits[number] => [index, hasRoom(spot) ? { height, ...(width !== undefined ? { width } : {}) } : {}])];
+      const height = (here.some(({ index }) => wrapped.has(index)) ? heights.two : heights.one) + (captioned.some(({ index }) => isWrapped(index, picture)) ? CAPTION_EXTRA : 0);
+      const width = textWidth(here.map(({ index, spot }) => ({ item: { ...itemWith((roles[index] as FitRole).item, spot), ...(isWrapped(index, picture) ? { captionLines: 2 as const } : {}) }, ...(wrapped.has(index) ? { lines: 2 as const } : {}) })));
+      return [picture, here.map(({ index, spot }): Fits[number] => [index, hasRoom(spot) ? { height, ...(width !== undefined ? { width } : {}), ...(isWrapped(index, picture) ? { captionLines: 2 } : {}) } : {}])];
     }),
   );
+  return withOneLineCaptions(roles, fits);
 }
 
 /** The width the words of a picture share when one of them has a chip: the widest of them with the room of its chip. Undefined without a chip. */
@@ -82,14 +83,17 @@ function centredTexts(roles: readonly FitRole[]): (index: number) => boolean {
   };
 }
 
-/** Whether the caption of a text takes two lines: on one it would keep the label smaller than a text aims for, as it is wider than its cell then. */
-function captionWraps(roles: readonly FitRole[]): (index: number) => boolean {
-  return (index) => {
-    const { item, shape, spots } = roles[index] as FitRole;
+/** Whether the caption of a text takes two lines in a picture, or in any: on one it would keep the label smaller than a text aims for, as it is wider than its cell then. */
+function captionWraps(roles: readonly FitRole[]): (index: number, picture?: number) => boolean {
+  const wrapsAt = (role: FitRole, spot: Spot): boolean => {
+    const [room, aim] = [roomOf({ ...role, spots: [spot] }), aimOf([{ ...role, spots: [spot] }])];
+    return room !== undefined && aim !== undefined && textSize(role.item.caption ?? '', CAPTION_HEIGHT).width * aim.target > room.width;
+  };
+  return (index, picture) => {
+    const role = roles[index] as FitRole;
+    const { item, shape, spots } = role;
     if (shape.kind !== 'text' || !shape.isCard || !item.caption?.includes(' ')) return false;
-    const standing = { ...(roles[index] as FitRole), spots: spots.filter(({ caption }) => caption !== undefined) };
-    const [room, aim] = [roomOf(standing), aimOf([standing])];
-    return room !== undefined && aim !== undefined && textSize(item.caption, CAPTION_HEIGHT).width * aim.target > room.width;
+    return spots.some((spot) => spot.caption !== undefined && (picture === undefined || spot.picture === picture) && wrapsAt(role, spot));
   };
 }
 

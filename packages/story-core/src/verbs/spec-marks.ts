@@ -49,8 +49,8 @@ export const marksOf = ({ caption, status, number }: Marks): Marks => ({ ...(cap
 
 export const hasMarks = (marks: Marks | undefined): boolean => marks !== undefined && Object.keys(marksOf(marks)).length > 0;
 
-/** An item as the fit sees it: its caption, status and number as one picture shows them, the width its status chip shares with its peers, and whether its caption takes two lines. */
-export type MarkedItem = SpecItem & { flagWidth?: number; captionLines?: 2; number?: number };
+/** An item as the fit sees it: its caption, status and number as one picture shows them, the width its status chip shares with its peers, whether its caption takes two lines, and whether the chip stands under the words of a one-row card. */
+export type MarkedItem = SpecItem & { flagWidth?: number; captionLines?: 2; number?: number; isFlagUnder?: true };
 
 /** The item as one picture shows it: a caption, status or number it gets in a later one takes no room yet. */
 export const itemWith = ({ caption: _caption, status: _status, number: _number, ...item }: MarkedItem, { caption, status, number }: Marks): MarkedItem => ({ ...item, ...marksOf({ caption, status, number }) });

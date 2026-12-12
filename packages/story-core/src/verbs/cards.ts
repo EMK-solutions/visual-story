@@ -53,14 +53,18 @@ export interface InlineCardContent {
   caption?: string;
   /** The caption may wrap onto two lines. Omitted: one line. */
   captionLines?: 2;
+  /** With `captionLines`: it has one line here, and may take two in a later picture (`shapes`). */
+  isCaptionOneLine?: true;
   /** The number on its badge: the part `<id>-number`, a round chip of 56 px that follows its box in size. */
   number?: number;
   /** Width of the flag, in design pixels; its chip then follows its box in size (`sizedBy`), and stands under the label of an `icon-top` card. Omitted: 140. */
   flagWidth?: number;
+  /** With `flagWidth`, on a one-row card: the chip stands under the words, which makes the card narrower and higher. Omitted: at the right end. */
+  isFlagUnder?: true;
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
-export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines' | 'caption' | 'captionLines' | 'number' | 'flagWidth'>;
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines' | 'caption' | 'captionLines' | 'isCaptionOneLine' | 'number' | 'flagWidth' | 'isFlagUnder'>;
 
 export interface InlineListContent {
   kind: 'list';
@@ -109,8 +113,10 @@ export const inlineCardContent = z.object({
   titleLines: z.literal(2).optional(),
   caption: z.string().min(1).optional(),
   captionLines: z.literal(2).optional(),
+  isCaptionOneLine: z.literal(true).optional(),
   number: z.number().int().positive().optional(),
   flagWidth: z.number().positive().optional(),
+  isFlagUnder: z.literal(true).optional(),
 });
 
 const listItem = z.union([
@@ -191,9 +197,10 @@ export function cardElements(card: InlineCardElement): Element[] {
       titleId,
       ...(bodyId ? { bodyId } : {}),
       ...(flagId ? { flagId } : {}),
-      ...(flagId && content.flagWidth !== undefined ? { flagWidth: content.flagWidth } : {}),
+      ...(flagId && content.flagWidth !== undefined ? { flagWidth: content.flagWidth, ...(content.isFlagUnder ? { isFlagUnder: true as const } : {}) } : {}),
       ...(captionId ? { captionId } : {}),
       ...(numberId ? { numberId } : {}),
+      ...(captionId && content.isCaptionOneLine ? { isCaptionOneLine: true as const } : {}),
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
       ...(content.surface ? { surface: content.surface } : {}),

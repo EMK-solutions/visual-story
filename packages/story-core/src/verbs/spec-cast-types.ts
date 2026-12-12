@@ -55,6 +55,8 @@ export interface CastBodyItem extends CastMention {
 export interface CastRest {
   label: string;
   look: CastLook;
+  /** Its caption, status and number, when it has any. */
+  marks?: Marks;
   from?: Spot;
   /** It is pinned, so it stays bright with `others: dim`. */
   isPinned?: true;

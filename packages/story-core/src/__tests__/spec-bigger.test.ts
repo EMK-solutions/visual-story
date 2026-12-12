@@ -117,7 +117,7 @@ describe('what the checker says about bigger', () => {
   it.each<[string, string[], string]>([
     ['not in the picture', ['items: Alpha, Beta / bigger: Sales'], '1.1 (row): bigger: "Sales" is not in this picture; name one of "Alpha", "Beta"'],
     ['a sub-item', ['items: Alpha [One, Two], Beta / bigger: One'], '1.1 (row): bigger: "One" is inside "Alpha"; name the box, or list "One" as an item of its own'],
-    ['alone', ['layout: center / items: Alpha / bigger: Alpha'], '1.1 (center): bigger: nothing else is on this picture; use size for "Alpha"'],
+    ['alone', ['layout: center / items: Alpha / bigger: Alpha'], '1.1 (center): bigger: nothing else is on this picture, and "Alpha" has the largest size already; leave "bigger" out'],
     ['a back that lists nothing', ['items: Alpha, Beta', 'via: zoom into Alpha', 'via: back / bigger: Beta'], '1.3 (back): "bigger" does nothing in a back without items, which shows 1.1 as it was; list the whole picture with the change, or leave it out'],
   ])('%s', (_name, pictures, issue) => {
     expect(issuesOf(...pictures)).toEqual([issue]);

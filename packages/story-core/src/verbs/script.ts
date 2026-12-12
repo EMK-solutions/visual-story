@@ -352,7 +352,7 @@ const placeStep = z.object({
     as: z.record(id, z.enum(['whole', 'icon', 'title', 'box', 'container'])).optional(),
     leaving: z.record(id, ids).optional(),
     room: z.literal('picture').optional(),
-    shapes: z.record(id, z.strictObject({ width: z.number().positive().optional(), height: z.number().positive().optional(), variant: z.enum(['icon-left', 'icon-top']).optional(), layout: z.enum(['column', 'row', 'grid']).optional() })).optional(),
+    shapes: z.record(id, z.strictObject({ width: z.number().positive().optional(), height: z.number().positive().optional(), variant: z.enum(['icon-left', 'icon-top']).optional(), isCaptionOneLine: z.literal(true).optional(), isFlagUnder: z.literal(true).optional(), layout: z.enum(['column', 'row', 'grid']).optional() })).optional(),
     titleSize: z.literal('new').optional(),
     asList: ids.optional(),
     asText: ids.optional(),
@@ -440,7 +440,7 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
-  inlineCardContent.omit({ width: true, height: true, titleLines: true, caption: true, captionLines: true, number: true, flagWidth: true }).extend({ icon: icon.optional() }),
+  inlineCardContent.omit({ width: true, height: true, titleLines: true, caption: true, captionLines: true, isCaptionOneLine: true, number: true, flagWidth: true, isFlagUnder: true }).extend({ icon: icon.optional() }),
   inlineListContent,
   z.object({
     kind: z.literal('stat'),

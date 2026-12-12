@@ -316,7 +316,7 @@ function tryCompile(script: StoryScript): { project: Project } | { issues: strin
 
 /** What is wrong with a picture by itself: the script stops at its first problem, so the pictures after it are tried alone. */
 function aloneIssues(picture: CastPicture, script: StoryScript, { pictures }: Cast): string[] {
-  const { picture: { leaving: _leaving, ...shown }, stay: _stay, pace: _pace, opening: _opening, ...step } = placeStep(picture, false);
+  const { picture: { leaving: _leaving, quiet: _quiet, ...shown }, stay: _stay, pace: _pace, opening: _opening, ...step } = placeStep(picture, false);
   const all = pictures.flat();
   const held = new Set([...picture.title, ...(picture.main ? [picture.main] : []), ...picture.headers, ...picture.items].map(({ id }) => id).concat(picture.items.flatMap(({ holdIds }) => holdIds)));
   // Only the sub-items of this picture, and those that stand by themselves in it: its boxes have no room for others.

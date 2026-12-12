@@ -64,6 +64,24 @@ export const HIGHLIGHT: SpecFeature = {
   tidy: tidyHighlight,
 };
 
+/** The spec without the layouts that do nothing in a spotlight. */
+export function withoutSpotlightLayouts(spec: StoryboardSpec): StoryboardSpec {
+  if (!spec.scenes.some(({ snapshots }) => snapshots.some(({ others }) => others === 'dim'))) return spec;
+  const { pictures } = castSpec(spec);
+  return {
+    ...spec,
+    scenes: spec.scenes.map((scene, sceneIndex) => ({
+      ...scene,
+      snapshots: scene.snapshots.map((snapshot, index) => {
+        const picture = pictures[sceneIndex]?.[index];
+        if (!picture?.written || !idleFields(picture.written, picture.snapshot).includes('layout')) return snapshot;
+        const { layout: _layout, ...rest } = snapshot;
+        return rest;
+      }),
+    })),
+  };
+}
+
 /**
  * `bigger` again where `tidied` lost it as the name of the only listed element: in a
  * spotlight the dim ones are there too, so it does something.

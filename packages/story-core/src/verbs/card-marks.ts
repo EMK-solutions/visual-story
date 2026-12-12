@@ -30,3 +30,6 @@ export const NUMBER_OVER_ICON = 10;
 export const TOP_CHIP = 44 / CHIP_HEIGHT;
 /** What such a card grows by for it. */
 export const TOP_CHIP_ROOM = 56;
+/** A one-row card too narrow for the chip beside its label has it under the words: the room between the two, and what the card grows by. */
+export const UNDER_CHIP_GAP = 4;
+export const UNDER_CHIP_ROOM = CHIP_HEIGHT + UNDER_CHIP_GAP;

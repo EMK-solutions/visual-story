@@ -34,8 +34,8 @@ export interface LookUse {
   layout?: SpecLayout;
   /** It is in the picture of a zoom into it. The camera decides its size there, so this says nothing about its type size. */
   isZoomed?: boolean;
-  /** It stands in the body and has a caption there. */
-  hasCaption?: boolean;
+  /** It stands in the body and has a caption, a status or a number there. */
+  isMarked?: boolean;
 }
 
 /** The element a set of looks asks for. */
@@ -80,8 +80,8 @@ export function contentFor(uses: readonly LookUse[]): ContentResult {
     return { shape: { kind: 'text', isTitle: (own.length > 0 ? own : uses).every((use) => use.isStacked) }, formOf: () => 'whole' };
   }
   const cards = list.filter((look) => CARD_SHAPES[look]);
-  // As text such a card shows its label alone, and the caption would be lost.
-  if (cards.length > 1 || uses.some((use) => use.look === 'text' && use.hasCaption)) return { conflict: true };
+  // As text such a card shows its label alone, and its caption, status or number would be lost.
+  if (cards.length > 1 || uses.some((use) => use.look === 'text' && use.isMarked)) return { conflict: true };
   const card = cards[0] && CARD_SHAPES[cards[0]];
   if (card) {
     const isBare = card.variant === 'icon-left' && looks.has('icon-bare');
@@ -137,16 +137,17 @@ export const flagWidthOf = ({ status, flagWidth }: MarkedItem): number => (statu
 
 /**
  * What a card takes for the chip of its status and the badge of its number, besides the room for
- * its label: a one-row card has the chip at its right end and the badge at its left. A card with
- * the icon over its label has the chip under the words and the badge at the icon.
+ * its label: a one-row card has the chip at its right end, or under the words where it is narrow,
+ * and the badge at its left. A card with the icon over its label has the chip under the words and
+ * the badge at the icon.
  */
-export const partsRoom = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-left' ? (item.status !== undefined ? flagRoomFor(flagWidthOf(item)) : 0) + (item.number !== undefined ? NUMBER_ROOM : 0) : 0);
+export const partsRoom = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-left' ? (item.status !== undefined && !item.isFlagUnder ? flagRoomFor(flagWidthOf(item)) : 0) + (item.number !== undefined ? NUMBER_ROOM : 0) : 0);
 
 /** What a card's parts take beside the title. */
 const besideOf = (shape: CardShape, item: MarkedItem): number => (shape.variant === 'icon-left' && !item.icon ? NO_ICON_BESIDE : CARD_WIDTHS[shape.variant].beside) + partsRoom(shape, item);
 
-/** An `icon-top` card is at least as wide as its chip with the margin of its label. */
-const chipNeed = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-top' && item.status !== undefined ? Math.ceil(flagWidthOf(item) * TOP_CHIP) + CARD_WIDTHS['icon-top'].beside : 0);
+/** A card with its chip under the words is at least as wide as the chip with the margin of its label. */
+const chipNeed = (shape: CardShape, item: MarkedItem): number => (item.status === undefined ? 0 : shape.variant === 'icon-top' ? Math.ceil(flagWidthOf(item) * TOP_CHIP) + CARD_WIDTHS['icon-top'].beside : item.isFlagUnder ? flagWidthOf(item) + besideOf(shape, item) : 0);
 
 /** An `icon-top` card with a badge has room for it beside its icon, and as much on the other side. */
 const badgeNeed = ({ variant }: CardShape, item: MarkedItem): number => (variant === 'icon-top' && item.number !== undefined ? ICON_TOP_ICON + NUMBER_BEFORE_ICON * 2 : 0);
@@ -226,7 +227,7 @@ function textCard({ id, item: written, parentId, fit, changesShape }: DrawnEleme
     {
       id,
       content: {
-        kind: 'card', variant: 'text', titleId, ...(captions[0] ? { captionId: captions[0].id } : {}), ...(flag ? { flagId: flag.id, flagWidth: flagWidthOf({ ...item, ...fit }) } : {}), ...(badge ? { numberId: badge.id } : {}), surface: 'none', align: fit.isCentred ? 'center' : 'left',
+        kind: 'card', variant: 'text', ...oneLineOf(fit), titleId, ...(captions[0] ? { captionId: captions[0].id } : {}), ...(flag ? { flagId: flag.id, flagWidth: flagWidthOf({ ...item, ...fit }) } : {}), ...(badge ? { numberId: badge.id } : {}), surface: 'none', align: fit.isCentred ? 'center' : 'left',
         ...(fit.width !== undefined ? { width: fit.width } : {}),
         ...(fit.height !== undefined ? { height: fit.height } : {}),
       },
@@ -256,6 +257,9 @@ function numberPart(id: string, { number }: MarkedItem): ScriptElement | undefin
   return { id: numberId as string, parentId: id, content: { kind: 'chip', text: String(number), sizedBy: 'box' }, tone: 'primary' };
 }
 
+/** Said only where another picture gives the caption two lines. */
+const oneLineOf = ({ captionLines, isCaptionOneLine }: Fitted): { isCaptionOneLine?: true } => (captionLines && isCaptionOneLine ? { isCaptionOneLine } : {});
+
 const linesOf = ({ lines }: Fitted): { lines?: 2 } => (lines ? { lines } : {});
 
 function cardContent(shape: CardShape, item: MarkedItem, fit: Fitted) {
@@ -267,8 +271,8 @@ function cardContent(shape: CardShape, item: MarkedItem, fit: Fitted) {
     kind: 'card' as const,
     ...(icon || isTop ? { icon: icon ?? FALLBACK_ICON } : {}),
     title: label,
-    ...(caption !== undefined ? { caption, ...(fit.captionLines ? { captionLines: fit.captionLines } : {}) } : {}),
-    ...(status !== undefined ? { flag: statusChip(status, item.tone), flagWidth: flagWidthOf({ ...item, ...fit }) } : {}),
+    ...(caption !== undefined ? { caption, ...(fit.captionLines ? { captionLines: fit.captionLines, ...oneLineOf(fit) } : {}) } : {}),
+    ...(status !== undefined ? { flag: statusChip(status, item.tone), flagWidth: flagWidthOf({ ...item, ...fit }), ...(fit.isFlagUnder ? { isFlagUnder: fit.isFlagUnder } : {}) } : {}),
     ...(number !== undefined ? { number } : {}),
     ...(isTop ? { variant: 'icon-top' as const } : {}),
     ...(shape.surface === 'none' ? { surface: 'none' as const } : {}),

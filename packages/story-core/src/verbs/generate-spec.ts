@@ -2,7 +2,7 @@ import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
-import { withSpotlightLeads } from './features/highlight';
+import { withSpotlightLeads, withoutSpotlightLayouts } from './features/highlight';
 import { draftHints } from './spec-hints';
 import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
@@ -63,7 +63,8 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
 /**
  * Parse the reply, check its shape, render it as spec text, and compile it. In a
  * new draft, fields that do nothing go without a word; in a `revision` one may be
- * an attempt at a note, so the model hears about it.
+ * an attempt at a note, so the model hears about it. The `layout` of a highlight goes
+ * in both: a reply has to name one, so it cannot leave it out.
  */
 export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean, kind: 'draft' | 'revision' = 'draft'): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
   let json: unknown;
@@ -77,7 +78,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
   const written = toSpec(shape.data);
-  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written) : withLargerAlone(written));
+  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written) : withLargerAlone(withoutSpotlightLayouts(written)));
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };

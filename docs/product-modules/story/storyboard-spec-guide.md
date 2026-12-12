@@ -102,7 +102,7 @@ Ask in this order:
 - `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone. Both only when the brief wants icons without words, or the labels were on screen before. "Big icons" is `icon-top`.
 - `text`: words only. The default for a label without an icon in `center` and `title`.
 - `box`: the label in an empty box. `container`: a box that holds `subItems`. With an icon, a box shows it next to its label.
-- `stat`: a large number that counts up while its line is spoken. The `label` is the number as written (`1.2M`, `$40`, `14 min`), the `caption` says what it counts. For figures, when the brief gives them; then all items are numbers.
+- `stat`: a large number that counts up. The `label` is the number as written (`1.2M`, `$40`, `14 min`), the `caption` says what it counts. For figures, when the brief gives them; then all items are numbers. Two equal ones need a word: `12 hires`.
 
 An element keeps its look while it stays on screen. It may become `icon`, or go back to its label.
 

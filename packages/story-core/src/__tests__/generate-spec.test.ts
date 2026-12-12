@@ -154,7 +154,7 @@ describe('checkSpecDraft', () => {
       expect(shot).not.toHaveProperty('bigger');
     }
     expect(alone(null).spec?.scenes[0]?.snapshots[0]?.size).toBe('large');
-    expect(alone('hero').issues).toEqual(['1.1 (row): bigger: nothing else is on this picture; use size for "14 minutes"']);
+    expect(alone('hero').issues).toEqual(['1.1 (row): bigger: nothing else is on this picture, and "14 minutes" has the largest size already; leave "bigger" out']);
     expect(alone(null, { items: [item('14 minutes'), item('22 before')], say: ['One.', 'Two.'] }).spec?.scenes[0]?.snapshots[0]?.bigger).toBe('14 minutes');
   });
 

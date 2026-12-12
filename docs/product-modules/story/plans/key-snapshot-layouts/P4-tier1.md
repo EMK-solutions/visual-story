@@ -347,8 +347,17 @@ What it changes of the steps above:
 - **Numbers without icons**: labels of one-row cards start at one line beside the badges, not in the middle.
 - **Boxes** of every story: fill 22% of the colour, edge the colour lightened and at 80% (`boxColors`).
 - **Drafts**: an icon or tone that the pictures state differently is the first one stated, everywhere (`withOneMark`). Revisions still hear of it.
-- **Revisions**: `bigger` on the only element is the next `size` (`withLargerAlone`); at `hero` the checker answers as before.
+- **Revisions**: `bigger` on the only element is the next `size` (`withLargerAlone`); at `hero` the checker answers.
 - **OpenAI**: an empty reply is asked for once more; the error says when the tokens ran out.
+
+### [x] KL4.fix2 Findings of the review — Opus
+
+- **Captions**: one line or two is decided per picture (`isCaptionOneLine` of a card's shape), so a highlight with `bigger` leaves the picture before it as it was. A revision compares size, lines and place of every drawn word (`drawn-words.ts`, 2%), not only of the title: what differs is reviewed again.
+- **Status in narrow cards**: a one-row card whose chip could not be read at the right end has it under the label (`isFlagUnder`). Four and five cards in a `row` fit with any status, and four in a `sequence` across. Cards that had room keep it at the right. `look: text` keeps the chip at its end.
+- **Approvals**: the caption, status and number of what only stays count as part of a picture.
+- **Marks and looks**: a card with a status or number can't become `text` while it stays, as with a caption. A mark given only where the icon alone shows has no part in the other pictures.
+- **Messages**: no more `"quiet" is not in "inside"`; two equal numbers are told to take a word; a status on a `stat` is refused; `bigger` on an only element at `hero` is told it has the largest size. A revision's highlight may name any `layout`: it is dropped.
+- Tests: `spec-review-kl4.test.ts`.
 
 ### [x] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 

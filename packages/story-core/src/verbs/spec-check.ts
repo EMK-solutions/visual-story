@@ -165,12 +165,17 @@ function unreadFields({ snapshot }: CastPicture): string[] {
 }
 
 /** One element of the picture itself is larger than the others in it. */
-function biggerIssues({ snapshot, title, main, items }: CastPicture): string[] {
+function biggerIssues({ snapshot, written, title, main, items }: CastPicture): string[] {
   const { bigger } = snapshot;
   if (bigger === undefined) return [];
   const listed = [...title, ...(main ? [main] : []), ...items];
   const isNamed = (label: string): boolean => label.toLowerCase() === bigger.toLowerCase();
-  if (listed.some(({ item }) => isNamed(item.label))) return listed.length > 1 ? [] : [`bigger: nothing else is on this picture; use size for "${bigger}"`];
+  if (listed.some(({ item }) => isNamed(item.label))) {
+    if (listed.length > 1) return [];
+    const isLargest = (snapshot.size ?? layoutEntry(snapshot)?.defaults.size) === 'hero';
+    const size = isLargest ? `, and "${bigger}" has the largest size already` : '';
+    return [`bigger: nothing else is on this picture${size}; ${isLargest || written ? 'leave "bigger" out' : `use size for "${bigger}"`}`];
+  }
   const box = items.find(({ holds }) => holds.some(isNamed));
   return [box ? `bigger: "${bigger}" is inside "${box.item.label}"; name the box, or list "${bigger}" as an item of its own` : `bigger: "${bigger}" is not in this picture; name one of ${labels(listed)}`];
 }

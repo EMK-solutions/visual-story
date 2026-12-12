@@ -90,6 +90,10 @@ export interface PlaceShape {
   height?: number;
   /** A card: its icon beside its label, or over it. */
   variant?: 'icon-left' | 'icon-top';
+  /** A card: its caption may take two lines, and has one from here on. */
+  isCaptionOneLine?: true;
+  /** A card with its icon beside its label: its status chip stands under the words from here on. Omitted: at its right end. */
+  isFlagUnder?: true;
   /** A group: how it lays out its children. */
   layout?: GroupLayout;
 }

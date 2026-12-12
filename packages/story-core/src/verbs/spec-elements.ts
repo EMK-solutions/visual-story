@@ -3,7 +3,7 @@ import type { ScriptElement } from './cards';
 import type { PlaceForm, PlaceShape } from './place-types';
 import { cardWidth, contentFor, isLoose, letterLimit, scriptElements, type CastLook, type ElementShape } from './spec-content';
 import type { Stay } from './spec-cast';
-import { hasMarks, markIds } from './spec-marks';
+import { hasMarks, markIds, marksOf, type MarkKey } from './spec-marks';
 import { specialOf } from './spec-special';
 import { stateBefore } from './spec-views';
 import { fitBoxPictures, fitCardPictures, fitSpecialPictures, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
@@ -42,7 +42,7 @@ interface Role {
 
 /** The element of every stay, by its number, the script elements, and what cannot be drawn. `comesFrom`: for every picture, the number of the one it is compared with. */
 export function castElements(stays: readonly Stay[], comesFrom: readonly number[]): { elements: CastElement[]; script: ScriptElement[]; labelOf: Map<string, string>; shapes: Map<number, Record<string, PlaceShape>>; issues: string[] } {
-  const roles = withTextCards(stays.reduce<readonly Role[]>((known, stay, number) => joinStay(known, stay, number, stays), []));
+  const roles = withShownMarks(withTextCards(stays.reduce<readonly Role[]>((known, stay, number) => joinStay(known, stay, number, stays), [])));
   const ids = roles.reduce<readonly string[]>((known, role, index) => [...known, uniqueId(role, known.flatMap((id, at) => [id, ...partIds(id, roles[at] as Role)]))], []);
   const roleOf = (stay: number): number => roles.findIndex((role) => role.stays.includes(stay));
   const { fits, pictures } = elementFits(roles, stays, comesFrom);
@@ -78,6 +78,18 @@ function withTextCards(roles: readonly Role[]): readonly Role[] {
     const { shape } = role;
     const isCard = shape.kind === 'text' && (role.uses.some(({ spot }) => hasMarks(spot)) || bodies(role).some(({ picture }) => marked.has(picture)));
     return isCard ? { ...role, shape: { ...shape, isCard: true as const } } : role;
+  });
+}
+
+/** The cards without a caption, status or number that is given only where nothing but their icon shows: no picture has a place for it, and the part would show in all the others. */
+function withShownMarks(roles: readonly Role[]): readonly Role[] {
+  return roles.map((role) => {
+    if (role.shape.kind !== 'card') return role;
+    const whole = role.uses.flatMap(({ look, spot }) => (spot && role.formOf(look) === 'whole' ? [spot] : []));
+    const { caption, status, ...item } = role.item;
+    const { number, ...rest } = role;
+    const has = (key: MarkKey): boolean => whole.some((spot) => spot[key] !== undefined);
+    return { ...rest, item: { ...item, ...marksOf({ ...(has('caption') ? { caption } : {}), ...(has('status') ? { status } : {}) }) }, ...(has('number') ? { number } : {}) };
   });
 }
 
@@ -179,8 +191,8 @@ function shapeChanges(boxes: ReadonlyArray<readonly [picture: number, changes: R
   return new Map(
     boxes.map(([picture, changes]) => {
       const last = new Map(stateBefore(after, comesFrom, picture));
-      const changed = changes.flatMap(([index, { width, height, layout, variant }]): Array<[number, PlaceShape]> => {
-        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(variant ? { variant } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
+      const changed = changes.flatMap(([index, { width, height, layout, variant, isCaptionOneLine, isFlagUnder }]): Array<[number, PlaceShape]> => {
+        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(variant ? { variant } : {}), ...(isCaptionOneLine ? { isCaptionOneLine } : {}), ...(isFlagUnder ? { isFlagUnder } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
         const now = JSON.stringify(shape);
         const before = last.get(index) ?? first.get(index);
         last.set(index, now);
