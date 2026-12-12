@@ -315,7 +315,9 @@ function keptLook({ item, region, snapshot }: Ask, before: CastLook, { uses }: S
   if (region === 'title') {
     if (ICON_LOOKS.has(before)) return 'named';
     const movesUp = uses.at(-1)?.spot?.region !== 'title';
-    return before === 'container' || before === 'list' || (snapshot.look === 'text' && movesUp && !BOX_LOOKS.has(before)) ? 'text' : before;
+    // `look` is for the items: the icon written again in the title stays over them, where no card comes with it.
+    const keepsIcon = item.icon !== undefined && before.startsWith('icon-top');
+    return before === 'container' || before === 'list' || (snapshot.look === 'text' && movesUp && !keepsIcon && !BOX_LOOKS.has(before)) ? 'text' : before;
   }
   const asked = askedLook(item, region, snapshot);
   if (before === 'list' && asked === 'text' && region === 'body' && isList(snapshot)) return 'list';

@@ -26,6 +26,13 @@ describe('castSpec: via', () => {
     expect(picture(cast(ROOMS, 'via: zoom into Triage / items: Vitals / look: text'), 1).title).toMatchObject([{ id: 'triage', isNew: false, form: 'title' }]);
   });
 
+  it('keeps a big icon that the title writes again over a list of words (kl3-01)', () => {
+    const titleOf = (rooms: string, title: string) => picture(cast(rooms, `via: zoom into Triage / layout: column / title: ${title} / items: Vitals, Bay / look: text`), 1).title;
+    expect(titleOf(`${ROOMS} / look: icon-top`, 'Triage (heart)')).toMatchObject([{ id: 'triage', shows: 'whole' }]);
+    expect(titleOf(`${ROOMS} / look: icon-top`, 'Triage')).toMatchObject([{ id: 'triage', form: 'title' }]);
+    expect(titleOf(`${ROOMS} / look: icon-label`, 'Triage (heart)')).toMatchObject([{ id: 'triage', form: 'title' }]);
+  });
+
   it('makes an element the zoom left a new one in the zoomed view, and back shows the old one', () => {
     const result = cast(ROOMS, 'via: zoom into Triage / items: Vitals, Bay', 'title: Triage / items: Vitals, Bay, Beds', `via: back / ${ROOMS}, Pharmacy`);
     expect(result.issues).toEqual([]);

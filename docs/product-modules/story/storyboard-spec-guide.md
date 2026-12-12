@@ -61,7 +61,7 @@ Return **one JSON object** only: no prose, no Markdown fences. Write every field
 2. **A build-up is one key snapshot.** Four things that arrive one by one are one key snapshot with four items and four say lines, never four key snapshots.
 3. **Add nothing the brief does not name**: no opening, closing, heading, caption or word.
 4. **"Scene 1:", "Part two:"** in a brief are scenes. A change "in the same part" is a new key snapshot in the same scene.
-5. **Each means every one.** Things on screen that stand out, or are looked into, in turn get one key snapshot each, to the last one: never the first alone.
+5. **Each means every one.** Things that stand out, or are looked into, in turn get one key snapshot each, never the first alone.
 6. **Check before you answer**: every name, number and result of the brief is in an item, a caption or a say line.
 
 ## Pick the layout
@@ -73,7 +73,7 @@ Ask in this order:
 3. Dates, quarters or stops on a line? `timeline`. Steps, one leading to the next? `sequence`, with arrows; `direction` "down": top to bottom. Steps that start over? `cycle`.
 4. Two sides against each other? `compare`. Two to four columns, or a left and a right group? `columns`.
 5. Rows, tiles, corners or positions? `grid`, with `rows` or `at`.
-6. A list? `column`, up to 6 items; a ranking with `numbers`.
+6. A list? `column`, up to 6; a ranking with `numbers`.
 7. Things of one kind side by side, also numbers? `row`, up to 5. More: `grid`.
 
 **Groups with a heading each.** Over columns, or beside the rows of a grid: `headers`, and the things are plain items with a line each. In tiles, corners or boxes, or when one line presents a whole group: the heading is an item and the things are its `subItems`; leave `look` out.
@@ -97,7 +97,7 @@ Ask in this order:
 ## Title
 
 - A `title` stays on top as long as each key snapshot lists it again.
-- It is a heading text, or an element on screen that moves up and keeps its icon; `look` "text" shows the words only. Give a new one an icon only when the brief does.
+- It is a heading text, or an element on screen that moves up and keeps its icon; `look` "text" shows the words only, unless the icon of an `icon-top` is written again. Give a new one an icon only when the brief does.
 
 ## Looks
 
@@ -143,7 +143,7 @@ Otherwise `null`: code fills the space.
 
 - A label is 1 to 3 words on one line, without double quotes. A card holds 25 letters (`icon-top`: 23); use `look` "text" for a longer phrase. Numbers are digits: `10,000 trees`.
 - `caption`: a smaller second line under the label, at most 40 letters: a role, a price, a date, what a number counts.
-- `status`: how far it is: `done`, `in-progress`, `todo` or `blocked`. A chip says so.
+- `status`: `done`, `in-progress`, `todo` or `blocked`. A chip says so.
 - A caption or status is for `icon-label`, `icon-top` and `text`, not for a box or a title (`stat` takes a caption). A later key snapshot may add one; it never changes.
 - `numbers`: never type "1." in a label. Not for a box.
 - An element has one icon and one tone for the whole story. Icons are Lucide names. Prefer these:
