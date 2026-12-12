@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { resolveWorldStates } from '../nesting';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
+import { toDraft } from '../spec-draft';
+import { checkSpecDraft } from '../verbs/generate-spec';
 import { keptIssues } from '../verbs/revise-spec';
 import { compileStoryboardSpec } from '../verbs/from-spec';
 import { midX, midY } from './place-helpers';
@@ -266,5 +268,42 @@ describe('a zoom into one step of a cycle', () => {
     const close = story.snapshots.findIndex((_, index) => (world(index).a?.opacity ?? 0) < 0.01);
     expect(close).toBeGreaterThan(0);
     expect(drawn(close).filter((id) => (world(close)[id]?.opacity ?? 0) > 0.01)).toEqual([]);
+  });
+});
+
+describe('the look of a tree and of sides', () => {
+  const mainOf = (...fields: string[]) => build(snapshot('a', ...fields, 'reveal: together', say('All.'))).story.elements.find(({ id }) => id === 'dana')!.content;
+  const BODIES = [['layout: tree', 'items: Ben, Chi'], ['layout: sides', 'columns: Ben, Chi | Eli']] as const;
+
+  it.each(BODIES)('draws a main without an icon as a card beside cards (%s)', (layout, items) => {
+    expect(mainOf(layout, 'main: Dana', items)).toMatchObject({ kind: 'card', align: 'center' });
+    expect(mainOf(layout, 'main: Dana', items, 'look: box').kind).not.toBe('text');
+  });
+
+  it.each(BODIES)('leaves it words where a look asks for them, or the items are words (%s)', (layout, items) => {
+    expect(mainOf(layout, 'main: Dana', items, 'mainLook: text').kind).toBe('text');
+    expect(mainOf(layout, 'main: Dana', items, 'look: text').kind).toBe('text');
+  });
+
+  const TEAMS = ['Logistics (truck)', 'Procurement (shopping-cart)', 'Facilities (building)', 'Finance (credit-card)', 'People (users)', 'Safety (shield)'];
+  const tree = (count: number, ...more: string[]) => snapshot('team', 'layout: tree', 'main: Dana (user)', `items: ${TEAMS.slice(0, count).join(', ')}`, ...more, 'reveal: together', say('All.'));
+  const variantOf = (...snapshots: string[]) => build(...snapshots).story.elements.find(({ id }) => id === 'logistics')!.content;
+
+  it('puts the icons on top from five items on, when no look is written', () => {
+    for (const count of [5, 6]) expect(variantOf(tree(count))).toMatchObject({ kind: 'card', variant: 'icon-top' });
+    expect(variantOf(tree(4))).not.toMatchObject({ variant: 'icon-top' });
+    expect(variantOf(tree(6, 'look: icon-label'))).not.toMatchObject({ variant: 'icon-top' });
+    const typeOf = (text: string): number => build(text).world(-1)['logistics-title']!.height;
+    expect(typeOf(tree(6))).toBeGreaterThan(typeOf(tree(6, 'look: icon-label')) * 1.25);
+  });
+
+  it('makes cards of them in a draft when a later list has no room, and says so in a revision', () => {
+    const list = snapshot('list', 'title: Our teams', 'layout: column', `items: ${TEAMS.map((team) => team.replace(/ \(.*/, '')).join(', ')}`, 'reveal: together', say('All.'));
+    const spec = parse([tree(6), list].join('\n'));
+    const checked = (kind: 'draft' | 'revision') => checkSpecDraft(JSON.stringify(toDraft(spec)), undefined, kind);
+    expect(checked('revision').issues).toEqual([expect.stringMatching(/^1\.2 \(column\): 6 items do not fit .*, or use look icon-label in 1\.1$/)]);
+    const { ok, issues, spec: tidied } = checked('draft');
+    expect({ ok, issues }).toEqual({ ok: true, issues: [] });
+    expect(tidied?.scenes[0]?.snapshots[0]).toMatchObject({ look: 'icon-label' });
   });
 });

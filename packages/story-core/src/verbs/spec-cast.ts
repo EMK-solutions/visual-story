@@ -268,6 +268,7 @@ function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[])
   if (asked) return asked;
   const layout = layoutOf(snapshot);
   if (region === 'main' && item.icon) return layout === 'sidebar' ? 'icon-only' : (layoutEntry(snapshot)?.defaults.mainLook ?? 'icon-label');
+  if (region === 'main' && endsLines(snapshot) && isBesideCards(snapshot, standing)) return 'icon-label';
   const own = region === 'body' && standing.length === 0 ? layoutEntry(snapshot)?.itemLook?.(snapshot) : undefined;
   if (own) return own;
   // A box has a shape of its own and says nothing about the cards beside it.
@@ -277,6 +278,15 @@ function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[])
   const isOneInList = cards.length === 1 && ((isList(snapshot) && layout !== 'columns') || snapshot.direction === 'down');
   if (region === 'body' && item.icon && shared?.startsWith('icon-top') && others.length === 0 && !isOneInList) return shared;
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
+}
+
+/** The lines of the picture end at its `main`: they need an edge to end at. */
+const endsLines = (snapshot: SpecKeySnapshot): boolean => ['tree', 'sides'].includes(layoutOf(snapshot) ?? '');
+
+/** Its items are cards or boxes: no look is asked for that has no surface, and those on screen already are not all words or icons. */
+function isBesideCards({ look }: SpecKeySnapshot, standing: readonly CastLook[]): boolean {
+  const hasSurface = (each: CastLook): boolean => each !== 'text' && each !== 'stat' && !ICON_LOOKS.has(each);
+  return look === undefined ? standing.length === 0 || standing.some(hasSurface) : hasSurface(look);
 }
 
 /** The body lists sub-items of this box, which it still holds. */
