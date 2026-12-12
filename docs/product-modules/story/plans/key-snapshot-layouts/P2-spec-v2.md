@@ -502,3 +502,15 @@ Fix commits: KL2.fix4 (the findings below), KL2.fix5 (larger text in large cards
 | Nit 8 One line too many, about a new `main` | Accepted: `main` enters first, in a beat of its own |
 | Live round: small type in large cards, a strip narrower than the rows below | KL2.fix5 |
 | N12 | Left alone: KL3 removes `rail-detail` |
+
+### Round 3 (last re-review, 3ee40e2..596e0a8)
+
+R1 to R6 and the nits of round 2 are fixed. Open:
+
+| Kind | Finding | Proposed fix |
+|---|---|---|
+| blocking K1 | A box has room for every sub-item it ever gets. Adding one in a later key snapshot makes the box in an earlier, approved picture taller and half empty, and the approval stays. Also without approvals: Before [Slow replies], later Before [High cost] | Size a box for the sub-items of its own key snapshot |
+| nit | `size: hero` makes cards smaller than `normal` and `large` in layouts other than `center` | Share 1 for `hero` outside `center` |
+| nit | An extra say line in a ring or sidebar is always read as the line for `main`, also when it is a closing line | One guide sentence |
+| nit | Removing a later key snapshot can be refused, because an approved earlier picture would change | Open |
+| nit | A title can be smaller than a `center` label below it (random specs only) | Open |
