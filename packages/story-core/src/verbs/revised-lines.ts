@@ -5,7 +5,7 @@ import type { RevisionNote } from './revise-spec';
 /** A line this short may be a label spoken on purpose. */
 const SHORT_LINE_WORDS = 3;
 
-const plain = (line: string): string => line.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?,;:…]+$/, '');
+export const plain = (line: string): string => line.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?,;:…]+$/, '');
 const isSentence = (line: string): boolean => plain(line).split(' ').length > SHORT_LINE_WORDS;
 
 /** The draft of a reply, also of one that does not compile. */
@@ -37,7 +37,13 @@ export function bareLabelIssues(before: StoryboardSpec, after: StoryboardSpec): 
 }
 
 /** Words of a note that ask for something to go. */
-const ASKS_TO_REMOVE = /\b(drop|remove|delete|without|no|cut|omit|hide|less|only|lose|clear|get rid|take (?:\w+ ){0,3}(?:off|out|away)|leave (?:\w+ ){0,3}(?:off|out))\b/i;
+const ASKS_TO_REMOVE = /\b(drop|remove|delete|without|no|cut|skip|omit|hide|less|fewer|shorter|only|lose|clear|get rid|merge|combine|one picture|(?:do not|don['’]?t) need|instead of (?:these|those|them|this|that)\b(?! \w)|take (?:\w+ ){0,3}(?:off|out|away)|leave (?:\w+ ){0,3}(?:off|out))\b/i;
+
+/** The same words where they ask for nothing to go: "don't remove the logo", "only move it", "without changing the rest". */
+const ASKS_TO_KEEP = /\b(?:(?:do not|don['’]?t|never) (?:drop|remove|delete|cut|skip|omit|hide|lose|clear|merge|combine)|without (?:chang|touch|los|remov|dropp|delet|mov)\w*|no (?:other |more )?changes?|only (?:move|change|turn|swap|make|set))\b/gi;
+
+/** Whether a note asks for something to go. */
+export const asksForLess = (note: string): boolean => ASKS_TO_REMOVE.test(note.replace(ASKS_TO_KEEP, ' '));
 
 /** Text a revision lost while what it stood with is still there. */
 interface LostText {
@@ -55,7 +61,7 @@ export function lostTextIssues(before: StoryboardSpec, after: StoryboardSpec, no
     scene.snapshots.flatMap((old, index) => {
       const about = notes.filter((note) => note.scene === sceneIndex + 1 && note.snapshot === index + 1);
       const revised = revisedSnapshot(old, index, after.scenes[sceneIndex]?.snapshots ?? []);
-      if (!revised || about.length === 0 || about.some(({ note }) => ASKS_TO_REMOVE.test(note))) return [];
+      if (!revised || about.length === 0 || about.some(({ note }) => asksForLess(note))) return [];
       return lostTexts(old, revised).map(({ word, text }) => `${specLabel(sceneIndex, index)}: the ${word} "${text}" is gone, and no note asks for that; keep it: ${KEPT_AS[word]}. If the note cannot be done with it, say so in notApplied, with partly true`);
     }),
   );

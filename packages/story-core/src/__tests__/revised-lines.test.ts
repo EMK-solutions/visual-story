@@ -45,7 +45,7 @@ describe('sentences that gave way to bare labels', () => {
 
   it('is told once, also with other issues, and never on the last attempt', async () => {
     const result = await revise(before, [bare]);
-    expect(result).toMatchObject({ ok: true, attempts: 2, attemptIssues: [[message]] });
+    expect(result).toMatchObject({ ok: true, attempts: 2, attemptIssues: [[message, expect.stringContaining('"Duplicate forms", "Late changes"')]] });
     const broken = spec(picture('findings', 'layout: row / items: Paperwork, Timetables', 'Paperwork', 'Timetables.', 'More.'));
     expect((await revise(before, [broken, bare])).attemptIssues).toEqual([expect.arrayContaining([message])]);
     expect(await revise(before, [bare], { maxAttempts: 1 })).toMatchObject({ ok: true, attempts: 1 });

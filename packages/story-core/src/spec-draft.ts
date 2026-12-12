@@ -14,8 +14,8 @@ import type { TitleLayout } from './verbs/place-types';
  */
 
 const MAX_SCENES = 3;
-/** Three zooms, each with its way back, and the pictures around them. */
-const MAX_SNAPSHOTS_PER_SCENE = 8;
+/** An overview and four or five parts of it, each with a way back, and the pictures around them. */
+const MAX_SNAPSHOTS_PER_SCENE = 12;
 const MAX_LABEL = 80;
 const MAX_NAME = 40;
 const MAX_TITLE_ITEMS = 4;
