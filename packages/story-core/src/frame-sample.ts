@@ -1,0 +1,47 @@
+import { easeProgress } from './interpolate';
+import { isStrokeContent } from './kinds';
+import { flowPhase } from './stroke';
+import type { Element, ElementFrameState, ElementState } from './types';
+
+/** One element of the frame that `stateAt` draws: its state in the still or the move, and how far a text is typed and a number has counted. */
+
+const HIDDEN_BOX: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 0 };
+const VISIBLE_OPACITY = 0.001;
+
+export function sampleElement(element: Element, state: ElementState | undefined, time: number): ElementFrameState {
+  const stroke = isStrokeContent(element.content);
+  const frame = frameFromState(element.id, state, stroke);
+  if (element.content.kind === 'connector' && element.content.flow === 'forward') {
+    return { ...frame, flowPhase: flowPhase(time) };
+  }
+  return frame;
+}
+
+function frameFromState(elementId: string, state: ElementState | undefined, stroke = false): ElementFrameState {
+  if (!state) return hiddenFrame(elementId);
+  const drawn = (state.draw ?? 1) > 0.001;
+  return {
+    elementId,
+    ...state,
+    visible: state.opacity > VISIBLE_OPACITY && (stroke ? drawn : state.width > 0 && state.height > 0),
+  };
+}
+
+export function hiddenFrame(elementId: string): ElementFrameState {
+  return { elementId, ...HIDDEN_BOX, visible: false };
+}
+
+/** A typed text is complete at this share of its still's hold, before the line ends. */
+export const TYPING_SHARE = 0.85;
+
+export function typed(frame: ElementFrameState, isTyping: boolean, letters: number): ElementFrameState {
+  return isTyping && letters < 1 ? { ...frame, letters } : frame;
+}
+
+/** A counting number has reached its value at this share of its still's hold, before the line ends. */
+export const COUNTING_SHARE = 0.6;
+
+/** A counting stat shows this share of its value, eased as a move is. `progress` is that of the count, over its share of the hold. */
+export function counting(frame: ElementFrameState, isCounting: boolean, progress: number): ElementFrameState {
+  return isCounting && progress < 1 ? { ...frame, counted: easeProgress('settle', progress) } : frame;
+}

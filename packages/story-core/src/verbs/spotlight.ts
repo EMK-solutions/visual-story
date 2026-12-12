@@ -1,9 +1,10 @@
-import type { SpecKeySnapshot } from '../storyboard-spec';
+import { hasBody } from '../layouts/via-picture';
+import { everyItem, type SpecItem, type SpecKeySnapshot } from '../storyboard-spec';
 
 /**
  * `others: dim` on elements that are all on screen shows the picture before it again,
- * with what it does not list dimmed. Not built yet (KL4.11): every key snapshot is read
- * as it is written.
+ * with what it does not list dimmed. With something new it is a picture of its own, and
+ * the engine dims what stays beside it.
  */
 
 /** What the spotlight falls on. */
@@ -23,4 +24,38 @@ export interface SpotlightBefore {
  * the `say`, `name`, `bigger` and `others` of this one, and without the `via` it had:
  * the camera moves by what the returned key snapshot says.
  */
-export const spotlightOf: (snapshot: SpecKeySnapshot, before: SpotlightBefore) => SpecKeySnapshot | undefined = () => undefined;
+export function spotlightOf(written: SpecKeySnapshot, { snapshot, isOnScreen }: SpotlightBefore): SpecKeySnapshot | undefined {
+  const listed = everyItem(written);
+  const isInPlace = written.via === undefined || (written.via.move === 'back' && hasBody(written));
+  if (!snapshot || written.others !== 'dim' || !isInPlace || listed.length === 0 || !listed.every(({ label }) => isOnScreen(label))) return undefined;
+  const { name: _name, via: _via, bigger: _bigger, reveal: _reveal, others: _others, say: _say, ...shown } = snapshot;
+  const { name, via, bigger, reveal, say } = written;
+  return {
+    ...withMarks(shown, listed),
+    ...(name !== undefined ? { name } : {}),
+    ...(via ? { via } : {}),
+    ...(bigger !== undefined ? { bigger } : {}),
+    ...(reveal ? { reveal } : {}),
+    others: 'dim',
+    say,
+  };
+}
+
+const isSame = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The picture with the icon, tone, caption and status that the listed items give: `Pro (done)` in a spotlight has its mark. */
+function withMarks(shown: Omit<SpecKeySnapshot, 'say'>, listed: readonly SpecItem[]): Omit<SpecKeySnapshot, 'say'> {
+  const marked = (item: SpecItem): SpecItem => {
+    const { label: _label, subItems: _held, ...marks } = listed.find(({ label }) => isSame(label, item.label)) ?? item;
+    return { ...item, ...marks, ...(item.subItems ? { subItems: item.subItems.map(marked) } : {}) };
+  };
+  const { title, main, items, columns, rows } = shown;
+  return {
+    ...shown,
+    ...(title ? { title: title.map(marked) } : {}),
+    ...(main ? { main: marked(main) } : {}),
+    items: items.map(marked),
+    ...(columns ? { columns: columns.map((column) => column.map(marked)) } : {}),
+    ...(rows ? { rows: rows.map((row) => row.map(marked)) } : {}),
+  };
+}

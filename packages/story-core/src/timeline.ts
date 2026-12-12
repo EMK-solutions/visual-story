@@ -1,10 +1,9 @@
-import { isStrokeContent } from './kinds';
 import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
-import { easeProgress, windowProgress } from './interpolate';
+import { windowProgress } from './interpolate';
+import { COUNTING_SHARE, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
 import { segmentSeconds } from './speech';
-import { flowPhase } from './stroke';
 import type {
   Camera,
   Element,
@@ -35,9 +34,6 @@ interface OrderedBeat {
   snapshotId: string;
   speechSegmentId: string;
 }
-
-const HIDDEN_BOX: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 0 };
-const VISIBLE_OPACITY = 0.001;
 
 /**
  * Walk scenes and beats in order.
@@ -318,21 +314,6 @@ function isShownBefore(timeline: Timeline, { index, segment }: LocatedSegment): 
   return timeline.segments.slice(0, index).some((earlier) => earlier.kind === 'hold' && earlier.snapshotId === id);
 }
 
-/** A typed text is complete at this share of its still's hold, before the line ends. */
-const TYPING_SHARE = 0.85;
-
-function typed(frame: ElementFrameState, isTyping: boolean, letters: number): ElementFrameState {
-  return isTyping && letters < 1 ? { ...frame, letters } : frame;
-}
-
-/** A counting number has reached its value at this share of its still's hold, before the line ends. */
-const COUNTING_SHARE = 0.6;
-
-/** A counting stat shows this share of its value, eased as a move is. `progress` is that of the count, over its share of the hold. */
-function counting(frame: ElementFrameState, isCounting: boolean, progress: number): ElementFrameState {
-  return isCounting && progress < 1 ? { ...frame, counted: easeProgress('settle', progress) } : frame;
-}
-
 function cameraAt(project: Project, timeline: Timeline, time: number): Camera {
   const located = locate(timeline, time);
   if (!located) return cameraOrFrame(project.frame, undefined);
@@ -455,29 +436,6 @@ function locate(timeline: Timeline, time: number): LocatedSegment | null {
   const last = segments[lastIndex];
   if (!last) return null;
   return { index: lastIndex, segment: last, progress: 1 };
-}
-
-function sampleElement(element: Element, state: ElementState | undefined, time: number): ElementFrameState {
-  const stroke = isStrokeContent(element.content);
-  const frame = frameFromState(element.id, state, stroke);
-  if (element.content.kind === 'connector' && element.content.flow === 'forward') {
-    return { ...frame, flowPhase: flowPhase(time) };
-  }
-  return frame;
-}
-
-function frameFromState(elementId: string, state: ElementState | undefined, stroke = false): ElementFrameState {
-  if (!state) return hiddenFrame(elementId);
-  const drawn = (state.draw ?? 1) > 0.001;
-  return {
-    elementId,
-    ...state,
-    visible: state.opacity > VISIBLE_OPACITY && (stroke ? drawn : state.width > 0 && state.height > 0),
-  };
-}
-
-function hiddenFrame(elementId: string): ElementFrameState {
-  return { elementId, ...HIDDEN_BOX, visible: false };
 }
 
 function requireSnapshot(story: Story, snapshotId: string): Snapshot {

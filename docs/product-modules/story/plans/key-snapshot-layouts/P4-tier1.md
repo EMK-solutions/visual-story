@@ -312,7 +312,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests: `spec-stat.test.ts`: all forms above; kl4-01 (an opening number, hero), kl4-02 (title and 4 stats), kl4-03; stat next to a card in one picture is an issue only through the one `look` per picture. `counting.test.ts`: value at the start, at 30%, at 60%, at the end, in the first still of the story, after `back`; `wholeText` shows the end value.
 - Parallel: yes, with tracks A, B and D; inside the track in order
 
-### [ ] KL4.11 Highlight with `others: dim` — track C, Opus
+### [x] KL4.11 Highlight with `others: dim` — track C, Opus
 
 - `spotlight.ts`: `spotlightOf(snapshot, before)`. With `others: dim`, no `via` or `back`, and every item, `main` and title item on screen: the earlier picture again, with `bigger`, `say` and `name` of this one, `dimmed` = its body items and `main` that are not listed, and one line. Title and headers are never dimmed. Nothing moves, except to make room for `bigger`.
 - In such a picture `layout`, `widths`, `heights`, `size`, `look`, `grid`, `at` do nothing. A draft drops them (`tidy`); in text: `others: dim keeps every element in its place, so "layout" does nothing; leave it out`.

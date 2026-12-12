@@ -2,6 +2,7 @@ import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
+import { withSpotlightLeads } from './features/highlight';
 import { withDefaultLines, withJoinedLines, withKeptCorners, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
 /**
@@ -72,7 +73,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
   const written = toSpec(shape.data);
-  const spec = withDefaultLines(kind === 'draft' ? withJoinedLines(withoutIdleFields(withKeptCorners(withTidyFeatures(written)))) : written);
+  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written) : written);
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
@@ -80,6 +81,12 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   if (!reread.ok) return { ok: false, text, issues: reread.issues };
   const compiled = compileStoryboardSpec(reread.spec, isKnownIcon ? { isKnownIcon } : {});
   return compiled.ok ? { ok: true, spec: reread.spec, text, issues: [] } : { ok: false, text, issues: compiled.issues };
+}
+
+/** A new draft without the slips that need no second try. */
+function withoutSlips(written: StoryboardSpec): StoryboardSpec {
+  const tidy = withKeptCorners(withTidyFeatures(written));
+  return withJoinedLines(withSpotlightLeads(withoutIdleFields(tidy), tidy));
 }
 
 /** What the spec text cannot hold: a line break anywhere, and a double quote in a label or a caption. */
