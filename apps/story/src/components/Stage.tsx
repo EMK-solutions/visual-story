@@ -8,9 +8,12 @@ import {
   menuOpacity,
   nestingDepths,
   placeElement,
+  restInShapeOf,
   resolveWorldStates,
+  snapshotsAt,
   iconShapeOf,
   textAlignOf,
+  textFont,
   cameraView,
   stateAt,
   type Element,
@@ -21,6 +24,7 @@ import {
   type TransitionEase,
 } from '@visual-flow/story-core';
 import { CustomIconsProvider } from './IconGlyph';
+import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
 import { elementColor, isLightColor } from './theme';
@@ -64,6 +68,7 @@ export function Stage({
   const frame = pose
     ? blendSnapshots(project, pose.fromSnapshotId, pose.toSnapshotId, pose.progress, pose.motion)
     : stateAt(project, timeSeconds);
+  const drawn = { elements: frame.elements, stills: pose ? [pose.fromSnapshotId, pose.toSnapshotId].flatMap((id) => project.story.snapshots.filter((still) => still.id === id)) : snapshotsAt(project, timeSeconds) };
   const resting = restingBoxes(project);
   const depths = nestingDepths(project.story.elements);
   const view = cameraView(frame.camera, project.frame);
@@ -112,7 +117,11 @@ export function Stage({
           const opacity = pose
             ? authored
             : panelOpacity(menu, menuChoiceId, menuBlendFromChoiceId, menuBlend, menuEase, element.id, authored);
-          const placed = placeElement({ ...box, opacity }, rest, element.fit);
+          const isLabel = kind === 'text' && textStyle !== 'body';
+          // A box that gets room for its items changes shape: its frame is laid out anew, its title only scaled.
+          const placed = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
+          const lines = element.content.kind === 'text' ? element.content.lines : undefined;
+          const ink = element.content.kind === 'text' && textStyle !== 'body' ? labelColor(project, drawn, element) : undefined;
           return (
             <article
               key={element.id}
@@ -176,8 +185,8 @@ export function Stage({
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
                 fontSize:
-                  kind === 'text' && textStyle !== 'body'
-                    ? (element.fit === 'reflow' ? box.height : rest.height) * 0.52
+                  isLabel
+                    ? textFont(element.fit === 'reflow' ? box.height : rest.height, lines)
                     : kind === 'shape'
                       ? Math.min(rest.height * 0.36, 56)
                       : undefined,
@@ -191,7 +200,7 @@ export function Stage({
                     ? isLightColor(color)
                       ? 'light'
                       : 'dark'
-                    : kind === 'text' && element.content.kind === 'text' && (element.content.tone !== 'dark' || !onPaper(project, frame.elements, element))
+                    : kind === 'text' && element.content.kind === 'text' && (element.content.tone !== 'dark' || !onPaper(project, drawn, element))
                       ? 'light'
                       : 'dark'
                 }
@@ -199,6 +208,7 @@ export function Stage({
                 {...(box.value != null ? { value: box.value } : {})}
                 {...(box.letters != null && !wholeText ? { letters: box.letters } : {})}
                 {...(textAlign ? { align: textAlign } : {})}
+                {...(ink ? { ink } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
@@ -226,24 +236,6 @@ function panelOpacity(
     return blendedMenuOpacity(menu, fromChoiceId, choiceId, elementId, authored, blend, ease);
   }
   return menuOpacity(menu, choiceId, elementId, authored);
-}
-
-/**
- * Dark text is written for a light card. Once its card has faded (the text left
- * it, or the card is leaving), the text sits on the dark stage and turns light.
- */
-/** A card drawn without its fill: only its parts show. */
-function isSurfaceless(element: Element): boolean {
-  return element.content.kind === 'card' && element.content.surface === 'none';
-}
-
-function onPaper(project: Project, boxes: readonly { elementId: string; opacity: number }[], element: Element): boolean {
-  if (element.parentId == null) return true;
-  const parent = project.story.elements.find((item) => item.id === element.parentId);
-  if (!parent || parent.content.kind === 'group') return true;
-  if (isSurfaceless(parent)) return false;
-  const box = boxes.find((item) => item.elementId === parent.id);
-  return (box?.opacity ?? 0) >= 0.5;
 }
 
 /** The marker before a text row of a list: a bullet, its number, or none. Card rows carry their own icon. */

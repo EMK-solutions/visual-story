@@ -42,10 +42,16 @@ export interface InlineCardContent {
   iconShape?: IconShape;
   /** `none`: no fill or shadow behind the parts. Omitted: `card`. */
   surface?: CardSurface;
+  /** Natural width of a one-row or `icon-top` card, in design pixels, for a long title. Omitted: 440, or 320 for `icon-top`. */
+  width?: number;
+  /** Natural height of a one-row card, in design pixels. Omitted: 140, or 120 without an icon. Of an `icon-top` card: its least height, the parts at the top. */
+  height?: number;
+  /** The title may wrap onto two lines. Omitted: one line. */
+  titleLines?: 2;
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
-export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align'>;
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines'>;
 
 export interface InlineListContent {
   kind: 'list';
@@ -89,6 +95,9 @@ export const inlineCardContent = z.object({
   align: z.enum(['left', 'center', 'right']).optional(),
   iconShape: iconShape.optional(),
   surface: z.enum(['card', 'none']).optional(),
+  width: z.number().positive().optional(),
+  height: z.number().positive().optional(),
+  titleLines: z.literal(2).optional(),
 });
 
 const listItem = z.union([
@@ -169,6 +178,8 @@ export function cardElements(card: InlineCardElement): Element[] {
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
       ...(content.surface ? { surface: content.surface } : {}),
+      ...(content.width !== undefined ? { width: content.width } : {}),
+      ...(content.height !== undefined ? { height: content.height } : {}),
     },
     ...(cardTone ? { tone: cardTone } : {}),
     ...(card.fit ? { fit: card.fit } : {}),
@@ -176,7 +187,7 @@ export function cardElements(card: InlineCardElement): Element[] {
   };
   const parts: Element[] = [];
   if (iconId && icon) parts.push({ id: iconId, parentId: card.id, content: { kind: 'icon', icon }, ...(cardTone ? { tone: cardTone } : {}) });
-  parts.push({ id: titleId, parentId: card.id, content: { kind: 'text', text: content.title, tone: 'dark', style: 'title' } });
+  parts.push({ id: titleId, parentId: card.id, content: { kind: 'text', text: content.title, tone: 'dark', style: 'title', ...(content.titleLines ? { lines: content.titleLines } : {}) } });
   if (bodyId && content.body) {
     parts.push({ id: bodyId, parentId: card.id, content: { kind: 'text', text: content.body, tone: 'dark', style: 'body' } });
   }

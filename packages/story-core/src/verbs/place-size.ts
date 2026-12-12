@@ -4,12 +4,14 @@ import type { Element } from '../types';
 import type { Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
 import { roomSize } from './boxes';
-import { STATEMENT_FONT, compositeLayout, displayName, naturalSize, roomElements, textWidth } from './children';
+import { compositeLayout, displayName, naturalSize, partId, roomElements, textFont, textSize } from './children';
 import { shownId } from './place-forms';
 import type { PlaceForm } from './place-types';
 
 /** Smallest font on the frame, in design pixels. */
 export const MIN_TEXT = 20;
+/** Largest font of a label in a tile, in design pixels. */
+export const LARGEST_LABEL = 72;
 /** Smallest icon on the frame, in design pixels. */
 export const MIN_ICON = 48;
 /** Smallest scale of an element with nothing to read: a shape, a plate, an empty composite. */
@@ -28,6 +30,12 @@ export interface ItemSpec {
   min: number;
   /** How messages name the item. */
   name: string;
+  /** Width of its icon at `size`, when it shows one. */
+  icon?: number;
+  /** Font size of its label at `size`, when it shows one that scales. */
+  font?: number;
+  /** A tile, shaped for its cell: the scale at which its label is as large as a label gets. */
+  most?: number;
 }
 
 /**
@@ -42,7 +50,35 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
     size: { width: natural.width * unit, height: natural.height * unit },
     min: smallestScale(shown, roomElements(draft, shown), natural, unit),
     name: displayName(draft.elements, id),
+    ...iconWidth(shown, draft.elements, unit),
+    ...labelFont(shown, roomElements(draft, shown), natural, unit),
+    ...tileMost(shown, roomElements(draft, shown), natural),
   };
+}
+
+/** Width of the icon the element is or shows, at its natural size. */
+function iconWidth(element: Element, elements: readonly Element[], unit: number): Pick<ItemSpec, 'icon'> {
+  if (element.content.kind === 'icon') return { icon: naturalSize(element, elements).width * unit };
+  const part = partId(elements, element, 'icon');
+  const box = part ? compositeLayout(element, elements).boxes[part] : undefined;
+  return box ? { icon: box.width * unit } : {};
+}
+
+/** Font size of the label of a text, a card or a group drawn at `size`. */
+function labelFont(element: Element, elements: readonly Element[], size: Size, unit: number): Pick<ItemSpec, 'font'> {
+  const { content } = element;
+  if (content.kind === 'text') return content.style === 'body' ? {} : { font: textFont(size.height, content.lines) * unit };
+  const title = content.kind === 'card' || content.kind === 'group' ? partId(elements, element, 'title') : undefined;
+  const part = title ? elements.find((each) => each.id === title) : undefined;
+  const box = title ? compositeLayout(element, elements).boxes[title] : undefined;
+  return part && box ? labelFont(part, elements, box, unit) : {};
+}
+
+function tileMost(element: Element, elements: readonly Element[], size: Size): Pick<ItemSpec, 'most'> {
+  const { content } = element;
+  if ((content.kind !== 'card' && content.kind !== 'group') || content.height === undefined) return {};
+  const { font } = labelFont(element, elements, size, 1);
+  return font ? { most: LARGEST_LABEL / font } : {};
 }
 
 /** The element itself, or the part of it that the form shows. */
@@ -55,14 +91,14 @@ function placedSize(element: Element, elements: readonly Element[]): Size {
   const { content } = element;
   if (content.kind !== 'text' || content.style === 'body') return naturalSize(element, elements);
   const height = content.style === 'title' ? TITLE_HEIGHT : STATEMENT_HEIGHT;
-  return { width: textWidth(content.text, height), height };
+  return textSize(content.text, height, content.lines);
 }
 
 /** The smallest share of `size` at which the element and each of its parts can still be read. */
 export function smallestScale(element: Element, elements: readonly Element[], size: Size, unit: number): number {
   const { content } = element;
   if (FIXED_TYPE.has(content.kind) || (content.kind === 'text' && content.style === 'body')) return 1 / Math.min(unit, 1);
-  if (content.kind === 'text') return MIN_TEXT / (STATEMENT_FONT * size.height);
+  if (content.kind === 'text') return MIN_TEXT / textFont(size.height, content.lines);
   if (content.kind === 'icon') return MIN_ICON / size.width;
   const parts = canHaveChildren(content) ? childrenOf(elements, element.id) : [];
   if (parts.length === 0) return MIN_PLAIN;

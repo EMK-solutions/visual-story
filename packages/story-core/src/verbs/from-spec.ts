@@ -1,18 +1,18 @@
+import { layoutEntry } from '../layouts/catalogue';
+import { zoomSteps } from '../layouts/zoom-patterns';
 import { keySnapshotGroups, storylineOutline } from '../outline';
-import { findPattern, PATTERNS, type Pattern, type PatternContext, type PatternDefaults, type PatternField, type PatternOutput } from '../patterns/catalogue';
-import { snapshotItems, specLabel, type SpecItem, type SpecKeySnapshot, type SpecLook, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
-import type { Size } from './arrange';
-import { expandCards, type ScriptElement } from './cards';
-import { naturalSize } from './children';
+import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
-import type { StartStep } from './start';
+import { castSpec, type Cast, type CastMention, type CastPicture } from './spec-cast';
+import { checkPictures, oldPatternIssues, originOf } from './spec-check';
 
 /**
- * Compiles a storyboard spec into a story script, deterministically: each key
- * snapshot's pattern picks the verbs, code picks every box and move. Each key
- * snapshot of the spec becomes exactly one key snapshot of the story; the steps
- * leading to it are interim snapshots.
+ * Compiles a storyboard spec into a story script, deterministically. Each key
+ * snapshot is a whole picture and becomes one `place` step, which computes every box
+ * and derives the motion; the steps that lead to it are interim snapshots. So each
+ * key snapshot of the spec is exactly one key snapshot of the story.
  */
 
 export interface CompileSpecOptions {
@@ -25,256 +25,193 @@ export type SpecCompileResult =
   | { ok: true; script: StoryScript; project: Project; issues: [] }
   | { ok: false; script: StoryScript | null; issues: string[] };
 
-const DEFAULT_ICON = 'lucide:circle';
-
-/**
- * How an element looks: a spec look, or one a pattern picks: `emblem` (icon above
- * its label, no card) or `box` (a titled group the `boxes` verb lays out).
- */
-type ElementLook = SpecLook | 'emblem' | 'box';
-
-/** Looks that draw the item's icon, so the item needs one. */
-const ICON_LOOKS: ReadonlySet<SpecLook> = new Set(['icon', 'icon-top', 'icon-top-circle', 'icon-top-outline', 'icon-bare']);
-/** A box with more children than this lays them out in a grid instead of a column. */
-const BOX_COLUMN_MAX = 3;
-
-/** An element's natural size, the base for size tokens. */
-function specBaseSize(element: ScriptElement): Size {
-  const expanded = expandCards([element]);
-  const own = expanded.find((item) => item.id === element.id);
-  return own ? naturalSize(own, expanded) : { width: 440, height: 140 };
-}
-
-/** The pattern context, which the compiler updates key snapshot by key snapshot. */
-type SpecContext = { -readonly [Key in keyof PatternContext]: PatternContext[Key] } & { shown: Set<string> };
-
 export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
-  const issues = shapeIssues(spec);
-  const elements = buildElements(spec, options, issues);
-  const idOf = (label: string) => elements.ids.get(label.toLowerCase()) ?? label;
-  const sizes = new Map(elements.list.map((element) => [element.id, specBaseSize(element)]));
-  const context: SpecContext = {
-    idOf,
-    started: false,
-    opensScene: false,
-    shown: new Set<string>(),
-    baseSize: (id: string): Size => sizes.get(id) ?? { width: 440, height: 140 },
-    boxRow: [],
-  };
-  /** Where each item label first appeared, for "already shown" issues. */
-  const firstShown = new Map<string, string>();
-  let start: StartStep | null = null;
-  const origins: string[][] = [];
-
-  const scenes: ScriptScene[] = spec.scenes.map((scene, sceneIndex) => {
-    const steps: VerbStep[] = [];
-    const sceneOrigins: string[] = [];
-    context.boxRow = [];
-    delete context.header;
-    scene.snapshots.forEach((snapshot, snapshotIndex) => {
-      const label = specLabel(sceneIndex, snapshotIndex);
-      if (!findPattern(snapshot.pattern)?.reusesItems) issues.push(...repeatedItems(snapshot, label, firstShown));
-      const output = compileSnapshot(snapshot, label, { ...context, opensScene: sceneIndex > 0 && snapshotIndex === 0 }, issues);
-      if (output.start) start = output.start;
-      steps.push(...output.steps);
-      sceneOrigins.push(...output.steps.map(() => `${label} (${snapshot.pattern})`));
-      context.started = context.started || output.start !== undefined;
-      if (output.boxRow) context.boxRow = output.boxRow;
-      if (snapshot.pattern === 'intro' && snapshot.main) context.header = idOf(snapshot.main.label);
-      for (const item of snapshotItems(snapshot)) context.shown.add(idOf(item.label));
-    });
-    origins.push(sceneOrigins);
-    return { title: scene.title, steps };
-  });
-
-  if (!start) issues.push('1.1: the story opens with an intro key snapshot');
-  if (issues.length > 0 || !start) return { ok: false, script: null, issues };
+  const early = [...shapeIssues(spec), ...eachSnapshot(spec, oldPatternIssues)];
+  if (early.length > 0) return failed(early);
+  const cast = castSpec(spec);
+  const issues = [...cast.issues, ...unknownIcons(spec, options), ...checkPictures(cast.pictures)];
+  if (issues.length > 0) return failed(issues);
+  const steps = cast.pictures.map((scene) => scene.map((picture) => stepsOf(picture, cast)));
   const script: StoryScript = {
     id: options.id ?? 'from-spec',
     title: spec.title,
     intent: `Storyboard spec: ${spec.title}`,
-    elements: elements.list,
-    start,
-    scenes,
+    elements: cast.elements,
+    scenes: spec.scenes.map((scene, index): ScriptScene => ({ title: scene.title, steps: (steps[index] ?? []).flat() })),
   };
-  return compiled(spec, script, origins);
+  const origins = cast.pictures.map((scene, sceneIndex) => scene.flatMap((picture, index) => (steps[sceneIndex]?.[index] ?? []).map(() => picture)));
+  return compiled(spec, script, cast, origins);
 }
 
-/**
- * Items are new in the key snapshot that lists them; only `main` may name an
- * element shown before. A build-up is one key snapshot with every item and one
- * line each, not one key snapshot per added item.
- */
-function repeatedItems(snapshot: SpecKeySnapshot, label: string, firstShown: Map<string, string>): string[] {
-  const issues: string[] = [];
-  for (const item of [...snapshot.items, ...(snapshot.columns ?? []).flat()]) {
-    const earlier = firstShown.get(item.label.toLowerCase());
-    if (earlier) {
-      issues.push(
-        `${label} (${snapshot.pattern}): "${item.label}" was already shown in ${earlier}. List items once: to show items appearing one by one, put them all in one key snapshot with reveal one-by-one and one say line each. (To gather items already shown around a new hub, use regroup-circle.)`,
-      );
-    }
-  }
-  for (const item of snapshotItems(snapshot)) {
-    if (!firstShown.has(item.label.toLowerCase())) firstShown.set(item.label.toLowerCase(), label);
-  }
-  return issues;
-}
+/** Every issue once, in order. */
+const failed = (issues: readonly string[], script: StoryScript | null = null): SpecCompileResult => ({ ok: false, script, issues: [...new Set(issues)] });
 
-/**
- * Fields the pattern does not act on, set to something other than its default.
- * `lines: no` only asks for none, so it passes.
- */
-function ignoredFields(snapshot: SpecKeySnapshot, pattern: Pattern): string[] {
-  const set: Record<PatternField, unknown> = { size: snapshot.size, reveal: snapshot.reveal, lines: snapshot.lines || undefined, arrange: snapshot.arrange };
-  return (Object.keys(set) as PatternField[])
-    .filter((field) => set[field] !== undefined && !pattern.reads.includes(field) && set[field] !== pattern.defaults[field as keyof PatternDefaults])
-    .map((field) => `"${field}" does nothing in ${pattern.name}; leave it out (the spec cannot express that here)`);
-}
-
-function compileSnapshot(snapshot: SpecKeySnapshot, label: string, context: PatternContext, issues: string[]): Omit<PatternOutput, 'issues'> {
-  const pattern = findPattern(snapshot.pattern);
-  if (!pattern) {
-    const known = PATTERNS.filter((item) => item.supported).map((item) => item.name);
-    issues.push(`${label}: pattern "${snapshot.pattern || '(none)'}" is not one of ${known.join(', ')}`);
-    return { steps: [] };
-  }
-  if (label === '1.1' && pattern.name !== 'intro') issues.push('1.1: the story opens with an intro key snapshot');
-  const output = pattern.compile(snapshot, context);
-  issues.push(...[...output.issues, ...ignoredFields(snapshot, pattern)].map((issue) => `${label} (${pattern.name}): ${issue}`));
-  const beats = pattern.beats(snapshot);
-  if (pattern.supported && snapshot.say.length !== beats) {
-    issues.push(`${label} (${pattern.name}): ${snapshot.say.length} say lines; it needs ${beats}: ${pattern.sayRule}`);
-  }
-  return output;
-}
+const eachSnapshot = (spec: StoryboardSpec, check: (label: string, snapshot: SpecKeySnapshot) => string[]): string[] =>
+  spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => check(specLabel(sceneIndex, index), snapshot)));
 
 function shapeIssues(spec: StoryboardSpec): string[] {
-  const issues: string[] = [];
-  if (!spec.title) issues.push('The spec needs a "# title" line');
-  if (spec.scenes.length === 0) issues.push('The spec needs at least one "## scene"');
-  spec.scenes.forEach((scene, index) => {
-    if (scene.snapshots.length === 0) issues.push(`scene ${index + 1} "${scene.title}": add at least one "### Key snapshot"`);
+  return [
+    ...(spec.title ? [] : ['The spec needs a "# title" line']),
+    ...(spec.scenes.length > 0 ? [] : ['The spec needs at least one "## scene"']),
+    ...spec.scenes.flatMap((scene, index) => (scene.snapshots.length > 0 ? [] : [`scene ${index + 1} "${scene.title}": add at least one "### Key snapshot"`])),
+  ];
+}
+
+function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions): string[] {
+  if (!isKnownIcon) return [];
+  return eachSnapshot(spec, (label, snapshot) => {
+    const items = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...bodyItems(snapshot).flatMap((item) => [item, ...(item.subItems ?? [])])];
+    return items.flatMap((item) => (item.icon && !isKnownIcon(item.icon) ? [`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`] : []));
   });
-  return issues;
 }
 
-interface Elements {
-  list: ScriptElement[];
-  /** Element id by lower-case label. */
-  ids: Map<string, string>;
+function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
+  return picture.snapshot.pattern ? zoomSteps(picture, cast.elements) : [{ verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
 }
 
-/** One element per distinct label, with the look of the key snapshot that introduces it. */
-function buildElements(spec: StoryboardSpec, options: CompileSpecOptions, issues: string[]): Elements {
-  const list: ScriptElement[] = [];
-  const ids = new Map<string, string>();
-  const taken = new Set<string>();
-  spec.scenes.forEach((scene, sceneIndex) =>
-    scene.snapshots.forEach((snapshot, snapshotIndex) => {
-      const label = specLabel(sceneIndex, snapshotIndex);
-      const look = snapshot.look ?? findPattern(snapshot.pattern)?.defaults.look ?? 'icon-label';
-      if (look === 'icon-label-left') issues.push(`${label}: look "icon-label-left" is not supported yet (it arrives with KS4); use icon-label`);
-      for (const item of snapshotItems(snapshot)) {
-        const key = item.label.toLowerCase();
-        if (ids.has(key)) continue;
-        const id = uniqueId(item.label, taken);
-        ids.set(key, id);
-        const parentId = parentOf(snapshot, item, ids);
-        list.push(...element(id, item, lookOf(snapshot, item, look), taken, parentId));
-        if (item.icon && options.isKnownIcon && !options.isKnownIcon(item.icon)) {
-          issues.push(`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`);
-        }
-        if (ICON_LOOKS.has(look) && !item.icon) issues.push(`${label}: "${item.label}" has look ${look} but no icon`);
-      }
+/** A later key snapshot puts more in one of its boxes. */
+function bringsMoreLater(picture: CastPicture, { pictures }: Cast): boolean {
+  const all = pictures.flat();
+  const boxes = new Set(picture.items.map(({ id }) => id));
+  return all.slice(all.indexOf(picture) + 1).some(({ items }) => items.some((item) => boxes.has(item.id) && item.newChildren.length > 0));
+}
+
+/** A box that stays gains or loses sub-items here, so those that stay may have to cross. */
+const changesABox = ({ items, leaving }: CastPicture): boolean =>
+  items.some((item) => !item.isNew && (item.newChildren.length > 0 || (leaving[item.id]?.length ?? 0) > 0));
+
+/** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. */
+function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: string } {
+  const { snapshot, title, items } = picture;
+  const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
+  const as = formsOf(picture, (mention) => mention.form);
+  const body = items.length > 0 ? bodyOf(picture) : undefined;
+  return {
+    picture: {
+      ...(title.length > 0 ? { title: { items: title.map(({ id }) => id), ...(snapshot.titleLayout ? { layout: snapshot.titleLayout } : {}) } } : {}),
+      ...(body ? { body: { ...body, ...(Object.keys(inside).length > 0 ? { inside } : {}) } } : {}),
+      ...(Object.keys(as).length > 0 ? { as } : {}),
+      ...(Object.keys(picture.leaving).length > 0 ? { leaving: picture.leaving } : {}),
+      ...(isSnug ? { room: 'picture' as const } : {}),
+      ...(Object.keys(picture.shapes).length > 0 ? { shapes: picture.shapes } : {}),
+    },
+    others: snapshot.others ?? 'leave',
+    reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
+    lines: snapshot.say,
+    ...(snapshot.reveal === 'typing' ? { typing: true } : {}),
+    why: `layout ${layoutOf(snapshot) ?? 'title'}${snapshot.name ? ` (${snapshot.name})` : ''}`,
+  };
+}
+
+function formsOf({ title, main, items }: CastPicture, formOf: (mention: CastMention) => PlaceForm | undefined): Record<string, PlaceForm> {
+  return Object.fromEntries(
+    [...title, ...(main ? [main] : []), ...items].flatMap((mention) => {
+      const form = formOf(mention);
+      return form ? [[mention.id, form] as const] : [];
     }),
   );
-  return { list: withBoxLayouts(list), ids };
 }
 
-/** A pattern may pick the look of its main element or its items. */
-function lookOf(snapshot: SpecKeySnapshot, item: SpecItem, look: SpecLook): ElementLook {
-  const pattern = findPattern(snapshot.pattern);
-  if (item === snapshot.main) return pattern?.mainLook ?? look;
-  return pattern?.itemLook ?? look;
+function bodyOf({ snapshot, main, items }: CastPicture): PlaceBody {
+  const layout = layoutOf(snapshot) ?? 'row';
+  const ids = items.map(({ id }) => id);
+  return {
+    layout,
+    ...listOf(snapshot, layout, ids),
+    ...(main ? { main: main.id } : {}),
+    ...(snapshot.widths ? { widths: snapshot.widths } : {}),
+    ...(snapshot.heights ? { heights: snapshot.heights } : {}),
+    ...(snapshot.gridColumns && !snapshot.at ? { gridColumns: snapshot.gridColumns } : {}),
+    ...(snapshot.at ? { at: cellsOf(snapshot, ids) } : {}),
+    ...(main && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
+    size: snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal',
+  };
 }
 
-/** Items of a pattern that fills its main box are that box's children. */
-function parentOf(snapshot: SpecKeySnapshot, item: SpecItem, ids: Map<string, string>): string | undefined {
-  if (!findPattern(snapshot.pattern)?.itemsInside || !snapshot.main || item === snapshot.main) return undefined;
-  return ids.get(snapshot.main.label.toLowerCase());
+/** The ids in the list the layout reads: one per column, one per row, or a single one. */
+function listOf(snapshot: SpecKeySnapshot, layout: PlaceBody['layout'], ids: readonly string[]): Pick<PlaceBody, 'items' | 'columns' | 'rows'> {
+  if (layout === 'columns') return { columns: grouped(snapshot.columns ?? [snapshot.items], ids) };
+  return snapshot.rows ? { rows: grouped(snapshot.rows, ids) } : { items: [...ids] };
 }
 
-/** A box lays out a few children in a column, more in a grid. */
-function withBoxLayouts(list: ScriptElement[]): ScriptElement[] {
-  return list.map((item) => {
-    const { content } = item;
-    if (content.kind !== 'group') return item;
-    const count = list.filter((child) => child.parentId === item.id && child.id !== content.titleId).length;
-    return count > BOX_COLUMN_MAX ? { ...item, content: { ...content, layout: 'grid' as const } } : item;
+/** The ids, split like the lists they come from. */
+function grouped(lists: ReadonlyArray<readonly unknown[]>, ids: readonly string[]): string[][] {
+  return lists.map((list, index) => {
+    const start = lists.slice(0, index).reduce((sum, each) => sum + each.length, 0);
+    return ids.slice(start, start + list.length);
   });
 }
 
-function uniqueId(label: string, taken: Set<string>): string {
-  const base = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
-  let id = base;
-  for (let suffix = 2; taken.has(id); suffix += 1) id = `${base}-${suffix}`;
-  taken.add(id);
-  return id;
+function cellsOf(snapshot: SpecKeySnapshot, ids: readonly string[]): Record<string, GridCell> {
+  const labels = bodyItems(snapshot).map((item) => item.label.toLowerCase());
+  return Object.fromEntries((snapshot.at ?? []).map(({ label, cell }) => [ids[labels.indexOf(label.toLowerCase())] ?? label, cell]));
 }
 
-function element(id: string, item: SpecItem, look: ElementLook, taken: Set<string>, parentId?: string): ScriptElement[] {
-  const shared = { ...(item.tone ? { tone: item.tone } : {}), ...(parentId ? { parentId } : {}) };
-  if (look === 'box') {
-    const titleId = uniqueId(`${id}-title`, taken);
-    return [
-      { id, content: { kind: 'group', titleId, layout: 'column' }, ...shared },
-      { id: titleId, parentId: id, content: { kind: 'text', text: item.label } },
-    ];
+/** Compiles the script and checks one key snapshot per key snapshot of the spec. */
+function compiled(spec: StoryboardSpec, script: StoryScript, cast: Cast, origins: readonly CastPicture[][]): SpecCompileResult {
+  const result = tryCompile(script);
+  if ('issues' in result) {
+    const broken = result.issues.map((issue) => ({ issue, picture: pictureAt(issue, origins) }));
+    const known = new Set(broken.map(({ picture }) => picture));
+    const others = cast.pictures.flat().filter((picture) => !known.has(picture) && !picture.snapshot.pattern);
+    const alone = others.flatMap((picture) => aloneIssues(picture, script, cast).map((issue) => ({ issue, picture })));
+    const all = [...broken, ...alone].sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
+    return failed(all.map(({ issue, picture }) => specMessage(issue, cast, picture)), script);
   }
-  if (look === 'emblem') {
-    return [{ id, content: { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none' }, ...shared }];
-  }
-  if (look === 'icon-top' || look === 'icon-top-circle' || look === 'icon-top-outline') {
-    const iconShape = look === 'icon-top' ? 'plain' : look === 'icon-top-circle' ? 'circle' : 'outline';
-    const content = { kind: 'card', icon: item.icon ?? DEFAULT_ICON, title: item.label, variant: 'icon-top', surface: 'none', iconShape } as const;
-    return [{ id, content, ...shared }];
-  }
-  if (look === 'icon-bare') return [{ id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON, shape: 'plain' }, ...shared }];
-  if (look === 'text') return [{ id, content: { kind: 'text', text: item.label }, ...shared }];
-  if (look === 'icon') return [{ id, content: { kind: 'icon', icon: item.icon ?? DEFAULT_ICON }, ...shared }];
-  return [{ id, content: { kind: 'icon-label', icon: item.icon ?? DEFAULT_ICON, label: item.label }, ...shared }];
-}
-
-/** Compiles the script, naming the key snapshot behind any verb error, and checks one key snapshot per spec key snapshot. */
-function compiled(spec: StoryboardSpec, script: StoryScript, origins: string[][]): SpecCompileResult {
-  let project: Project;
-  try {
-    project = compileScript(script);
-  } catch (error) {
-    if (error instanceof ScriptError) return { ok: false, script, issues: error.issues.map((issue) => withOrigin(issue, origins)) };
-    // A layout bug must not take the whole request down: report it like any other issue.
-    const message = error instanceof Error ? (error.message.split('\n')[0] ?? error.message) : String(error);
-    return { ok: false, script, issues: [`the storyboard could not be laid out (${message})`] };
-  }
-  const outline = storylineOutline(project);
-  const issues: string[] = [];
-  outline.scenes.forEach((scene, index) => {
+  const issues = storylineOutline(result.project).scenes.flatMap((scene, index) => {
     const keys = keySnapshotGroups(scene).length;
     const wanted = spec.scenes[index]?.snapshots.length ?? 0;
-    if (keys !== wanted) issues.push(`scene ${index + 1}: compiled to ${keys} key snapshots instead of ${wanted}`);
+    return keys === wanted ? [] : [`scene ${index + 1}: compiled to ${keys} key snapshots instead of ${wanted}`];
   });
-  return issues.length > 0 ? { ok: false, script, issues } : { ok: true, script, project, issues: [] };
+  return issues.length > 0 ? failed(issues, script) : { ok: true, script, project: result.project, issues: [] };
 }
 
-function withOrigin(issue: string, origins: string[][]): string {
-  if (issue.startsWith('start:')) return `1.1 (intro):${issue.slice('start:'.length)}`;
-  const match = /^scenes\.(\d+)\.steps\.(\d+) \([a-z]+\):([\s\S]*)$/.exec(issue);
-  const origin = match ? origins[Number(match[1])]?.[Number(match[2])] : undefined;
-  return origin && match ? `${origin}:${match[3] ?? ''}` : issue;
+const order = (picture: CastPicture | undefined, cast: Cast): number => (picture ? cast.pictures.flat().indexOf(picture) : -1);
+
+function tryCompile(script: StoryScript): { project: Project } | { issues: string[] } {
+  try {
+    return { project: compileScript(script) };
+  } catch (error) {
+    if (error instanceof ScriptError) return { issues: error.issues };
+    // A layout bug must not take the whole request down: report it like any other issue.
+    const message = error instanceof Error ? (error.message.split('\n')[0] ?? error.message) : String(error);
+    return { issues: [`the storyboard could not be laid out (${message})`] };
+  }
 }
 
-/** Say lines each key snapshot needs, by scene: the shape a revised spec must keep. */
-export function specBeatCounts(spec: StoryboardSpec): number[][] {
-  return spec.scenes.map((scene) => scene.snapshots.map((snapshot) => findPattern(snapshot.pattern)?.beats(snapshot) ?? snapshot.say.length));
+/** What is wrong with a picture by itself: the script stops at its first problem, so the pictures after it are tried alone. */
+function aloneIssues(picture: CastPicture, script: StoryScript, { pictures }: Cast): string[] {
+  const { picture: { leaving: _leaving, ...shown }, ...step } = placeStep(picture, false);
+  const all = pictures.flat();
+  const held = new Set(picture.items.flatMap(({ holdIds }) => holdIds));
+  // Only the sub-items of this picture: its boxes have no room for others.
+  const absent = new Set(all.flatMap(({ items }) => items.flatMap(({ newChildren }) => newChildren)).filter((id) => !held.has(id)));
+  const elements = script.elements.filter(({ id }) => !absent.has(id));
+  const changes = all.slice(0, all.indexOf(picture) + 1).flatMap(({ shapes }) => Object.entries(shapes));
+  const shapes: Record<string, PlaceShape> = Object.fromEntries(changes.filter(([id]) => elements.some((element) => element.id === id)));
+  const { inside: _inside, ...body } = shown.body ?? {};
+  const alone: VerbStep = {
+    ...step,
+    verb: 'place',
+    picture: { ...shown, ...(shown.body ? { body: body as PlaceBody } : {}), as: formsOf(picture, (mention) => mention.shows), shapes },
+    others: 'leave',
+    reveal: 'together',
+    lines: [picture.label],
+  };
+  const result = tryCompile({ ...script, elements, scenes: [{ title: picture.label, steps: [alone] }] });
+  return 'issues' in result ? result.issues : [];
+}
+
+const STEP_ISSUE = /^scenes\.(\d+)\.steps\.(\d+) \([a-z]+\): ([\s\S]*)$/;
+
+function pictureAt(issue: string, origins: readonly CastPicture[][]): CastPicture | undefined {
+  const match = STEP_ISSUE.exec(issue);
+  return match ? origins[Number(match[1])]?.[Number(match[2])] : undefined;
+}
+
+/** An issue of the engine in the words of the spec: the key snapshot instead of the step, labels instead of ids. */
+function specMessage(issue: string, cast: Cast, picture: CastPicture | undefined): string {
+  const text = (STEP_ISSUE.exec(issue)?.[3] ?? issue).replace(/^"(?:place|zoom|explain|decompose)":?\s*/, '');
+  const named = text.replace(/"([^"]+)"/g, (whole, id: string) => (cast.labelOf.has(id) ? `"${cast.labelOf.get(id)}"` : whole));
+  return picture ? `${originOf(picture)}: ${named}` : named;
 }

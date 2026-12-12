@@ -64,9 +64,9 @@ describe('typing', () => {
   });
 
   it('asks for look text', () => {
-    const parsed = parseStoryboardSpec(MEDIA_QUESTION_SPEC.replace('- look: text\n', ''));
+    const parsed = parseStoryboardSpec(MEDIA_QUESTION_SPEC.replace('- look: text ·', '- look: box ·'));
     if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
-    expect(compileStoryboardSpec(parsed.spec).issues.join()).toMatch(/reveal "typing" needs look: text/);
+    expect(compileStoryboardSpec(parsed.spec).issues.join()).toMatch(/1\.1 \(center\): reveal typing needs layout center, look text and one new item/);
   });
 
   it('example 2: the question moves to the top alone before the first capability comes in', () => {

@@ -43,6 +43,7 @@ const slotContent = z.discriminatedUnion('kind', [
     tone: z.enum(['dark', 'light']).optional(),
     style: z.enum(['title', 'body']).optional(),
     align: textAlign.optional(),
+    lines: z.literal(2).optional(),
   }),
   z.object({ kind: z.literal('copy'), title: z.string(), body: z.string() }),
   z.object({ kind: z.literal('plate') }),
@@ -57,7 +58,14 @@ const slotContent = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('path'), points: z.array(point).min(2) }),
   z.object({ kind: z.literal('lane'), title: z.string() }),
-  z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
+  z.object({
+    kind: z.literal('group'),
+    titleId: id.optional(),
+    layout: z.enum(['column', 'row', 'grid']).optional(),
+    iconId: id.optional(),
+    width: z.number().positive().optional(),
+    height: z.number().positive().optional(),
+  }),
   z.object({
     kind: z.literal('card'),
     variant: z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only']).optional(),
@@ -68,6 +76,8 @@ const slotContent = z.discriminatedUnion('kind', [
     align: textAlign.optional(),
     iconShape: iconShape.optional(),
     surface: z.enum(['card', 'none']).optional(),
+    width: z.number().positive().optional(),
+    height: z.number().positive().optional(),
   }),
   z.object({
     kind: z.literal('stat'),
@@ -346,6 +356,7 @@ function partIds(element: Element): Record<string, string> {
   const { content } = element;
   const parts: Record<string, string> = {};
   if ((content.kind === 'group' || content.kind === 'list') && content.titleId) parts.title = content.titleId;
+  if (content.kind === 'group' && content.iconId) parts.icon = content.iconId;
   if (content.kind === 'card') {
     if (content.iconId) parts.icon = content.iconId;
     if (content.titleId) parts.title = content.titleId;

@@ -46,7 +46,7 @@ Judging: as in the [brief test plan](../../../test-plans/storyboard-briefs.md): 
 ### kl2-04-columns-three-shifts — Ward shifts in three columns
 
 **Tests:** `columns` with 3 columns, items one by one in column order.
-**Expect (v2):** 1 scene; 1 key snapshot; `layout: columns`, `columns: Morning items | Afternoon items | Night items` (headers as the first item or as `headers` once KL5 lands); 9 say lines or one per new item; left to right.
+**Expect (v2):** 1 scene; 1 key snapshot; `layout: columns`, `columns: Morning items | Afternoon items | Night items` (headers as the first item or as `headers` once KL4 lands); 9 say lines or one per new item; left to right.
 **Today:** `title-and-columns` (headings and one column) or `grid-catalogue`; Placement fails, type `vocabulary` (no per-column item lists).
 **Checks:**
 - three columns, left to right: Morning, Afternoon, Night;

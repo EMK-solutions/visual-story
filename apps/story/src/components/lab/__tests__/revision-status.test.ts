@@ -19,7 +19,7 @@ const base: RevisedSpecResponse = {
 
 describe('revisionStatus', () => {
   it('lists each note the model could not carry out under the summary', () => {
-    const status = revisionStatus({ ...base, notApplied: [{ where: '1.2', reason: 'No field for a label below the icon.' }] }, '1 attempt');
+    const status = revisionStatus({ ...base, notApplied: [{ where: '1.2', partly: false, reason: 'No field for a label below the icon.' }] }, '1 attempt');
     expect(status.split('\n')).toEqual([
       'gpt-6-luna: revised in 1 attempt, 4.2 s. Changed key snapshots are back to "not reviewed".',
       'Not applied, 1.2: No field for a label below the icon.',
@@ -28,5 +28,21 @@ describe('revisionStatus', () => {
 
   it('says nothing changed instead of "revised" when the spec came back the same', () => {
     expect(revisionStatus({ ...base, unchanged: true }, '1 attempt')).toBe('gpt-6-luna: nothing changed (1 attempt, 4.2 s).');
+  });
+});
+
+describe('revisionStatus, partly applied notes', () => {
+  it('names a half-done note "Partly applied" and a missing flag (older runs) "Not applied"', () => {
+    const status = revisionStatus(
+      {
+        ...base,
+        notApplied: [
+          { where: '1.2', partly: true, reason: 'The arrow is missing.' },
+          { where: '2.1', reason: 'No field.' } as RevisedSpecResponse['notApplied'][number],
+        ],
+      },
+      '1 attempt',
+    );
+    expect(status.split('\n').slice(1)).toEqual(['Partly applied, 1.2: The arrow is missing.', 'Not applied, 2.1: No field.']);
   });
 });

@@ -116,7 +116,7 @@ function beat(
 /** A box's natural size for its room: its title and shown children, or all its children. */
 export function roomSize(draft: StoryDraft, id: string): Size {
   const box = requireElement(draft, id);
-  const elements = draft.rooms[id] === 'all' ? draft.elements : withoutHeld(box, draft.elements, draft.held);
+  const elements = withoutHeld(box, draft.elements, draft.rooms[id] === 'all' ? draft.gone : draft.held);
   return compositeLayout(box, elements).size;
 }
 

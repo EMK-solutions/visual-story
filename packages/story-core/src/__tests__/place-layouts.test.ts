@@ -3,7 +3,7 @@ import { regionAreas } from '../index';
 import { assertBody, placeBody } from '../verbs/place-layouts';
 import { freeArea, placeTitle } from '../verbs/place-regions';
 import { itemSpec, type ItemSpec } from '../verbs/place-size';
-import type { PlaceBody } from '../verbs/place-types';
+import type { GridCell, PlaceBody, PlaceSize } from '../verbs/place-types';
 import { cards, draftOf, insideArea, midX, midY, names, noOverlap, specsOf } from './place-helpers';
 
 const FRAME = { x: 0, y: 0, width: 1920, height: 1080 };
@@ -100,18 +100,43 @@ describe('column', () => {
 });
 
 describe('grid', () => {
-  const columnsOf = (body: PlaceBody) => new Set(Object.values(place(body)).map((box) => Math.round(midX(box)))).size;
+  /** Items in the first row. */
+  const columnsOf = (body: PlaceBody): number => {
+    const boxes = Object.values(place(body));
+    return boxes.filter((box) => Math.abs(midY(box) - midY(boxes[0])) < 1).length;
+  };
 
   it('picks its columns by the number of items', () => {
     expect([2, 3, 4, 5, 6, 7, 8].map((count) => columnsOf({ layout: 'grid', items: names(count) }))).toEqual([2, 3, 2, 3, 3, 4, 4]);
     expect(columnsOf({ layout: 'grid', items: names(6), gridColumns: 2 })).toBe(2);
   });
 
-  it('takes uneven rows', () => {
-    const boxes = place({ layout: 'grid', rows: [['i1', 'i2'], ['i3']] });
-    expect(midX(boxes.i3)).toBeCloseTo(midX(boxes.i1));
+  it('centres a last row that is not full, in cells of the same width', () => {
+    const boxes = place({ layout: 'grid', items: names(5) });
+    const step = midX(boxes.i2) - midX(boxes.i1);
+    expect(boxes.i4!.width).toBeCloseTo(boxes.i1!.width);
+    expect((midX(boxes.i4) + midX(boxes.i5)) / 2).toBeCloseTo(960);
+    expect(midX(boxes.i5) - midX(boxes.i4)).toBeCloseTo(step);
+    const given = place({ layout: 'grid', items: names(3), gridColumns: 2, widths: [30, 70] });
+    expect(midX(given.i3)).toBeCloseTo(midX(given.i1));
+  });
+
+  it('centres every row of an uneven grid, and gives a short one larger items', () => {
+    const boxes = place({ layout: 'grid', rows: [['i1', 'i2'], ['i3', 'i4', 'i5', 'i6']], size: 'normal' });
+    const mid = 960;
+    expect((midX(boxes.i1) + midX(boxes.i2)) / 2).toBeCloseTo(mid);
+    expect((midX(boxes.i3) + midX(boxes.i6)) / 2).toBeCloseTo(mid);
     expect(midY(boxes.i1)).toBeCloseTo(midY(boxes.i2));
-    expect(boxes.i3!.y).toBeGreaterThan(boxes.i1!.y);
+    expect(boxes.i1!.width).toBeGreaterThan(boxes.i3!.width * 1.3);
+    expect(midX(place({ layout: 'grid', rows: [['i1', 'i2'], ['i3']] }).i3)).toBeCloseTo(mid);
+  });
+
+  it('shares the columns between uneven rows when they are given', () => {
+    for (const shared of [{ gridColumns: 2 }, { widths: [50, 50] }]) {
+      const boxes = place({ layout: 'grid', rows: [['i1', 'i2'], ['i3']], ...shared });
+      expect(midX(boxes.i3)).toBeCloseTo(midX(boxes.i1));
+      expect(boxes.i3!.width).toBeCloseTo(boxes.i1!.width);
+    }
   });
 
   it('puts four corners in four quadrants', () => {
@@ -246,6 +271,7 @@ describe('assertBody', () => {
     ['an extra main', { layout: 'row', main: 'm', items: ['a'] }, /does not read "main"/],
     ['no items', { layout: 'row', items: [] }, /needs at least one item/],
     ['no columns', { layout: 'columns', columns: [] }, /needs at least one item/],
+    ['size and scale', { layout: 'row', items: ['a'], size: 'large', scale: 1 }, /"size" or "scale", not both/],
     ['items and rows', { layout: 'grid', items: ['a'], rows: [['b']] }, /not both/],
     ['two items in the center', { layout: 'center', items: ['a', 'b'] }, /exactly one item, not 2/],
     ['a ring of one', { layout: 'ring', main: 'm', items: ['a'] }, /at least two items/],
@@ -301,6 +327,98 @@ describe('tracks of one size', () => {
     const [first, second, third] = widthsOf([18, 19, 63]);
     expect(first).toBeCloseTo(second!);
     expect(third).toBeGreaterThan(first!);
+  });
+});
+
+describe('size', () => {
+  const NATURAL = 440;
+  const scaleOf = (body: PlaceBody, id = 'i1', area = BODY): number => place(body, area)[id]!.width / NATURAL;
+
+  // The largest scale that fits: 3.93 in the center, 1.25 in a row of three, 0.91 in a row of four.
+  it.each<[PlaceSize, number, number, number]>([
+    ['small', 0.9, 0.7, 0.7],
+    ['normal', 1.5, 1.149, 0.914],
+    ['large', 1.75, 1.248, 0.914],
+    ['hero', 2, 1.248, 0.914],
+  ])('%s takes its share of the room, within its limits', (size, roomy, between, tight) => {
+    expect(scaleOf({ layout: 'center', items: ['i1'], size })).toBeCloseTo(roomy, 2);
+    expect(scaleOf({ layout: 'row', items: names(3), size })).toBeCloseTo(between, 2);
+    expect(scaleOf({ layout: 'row', items: names(4), size })).toBeCloseTo(tight, 2);
+  });
+
+  it('grows two cards in a row to one and a half times their size', () => {
+    const boxes = place({ layout: 'row', items: names(2), size: 'normal' });
+    expect(boxes.i1!.width).toBeCloseTo(NATURAL * 1.5);
+    expect(boxes.i2!.width).toBeCloseTo(boxes.i1!.width);
+  });
+
+  it('gives each track of another width its own size, and peers one', () => {
+    const boxes = place({ layout: 'columns', columns: [['i1'], ['i2', 'i3']], widths: [30, 70], size: 'normal' });
+    expect(boxes.i1!.width).toBeCloseTo(506.4 * 0.92);
+    expect(boxes.i2!.width).toBeCloseTo(NATURAL * 1.5);
+    expect(boxes.i3!.width).toBeCloseTo(boxes.i2!.width);
+  });
+
+  it('keeps eight large items apart inside the body', () => {
+    const boxes = place({ layout: 'grid', items: names(8), size: 'large' });
+    insideArea(boxes, BODY);
+    noOverlap(boxes);
+    expect(new Set(Object.values(boxes).map((box) => Math.round(box.width))).size).toBe(1);
+  });
+
+  it('makes the main element of a sidebar large whatever the size, unless mainScale says otherwise', () => {
+    const specs = { ...specsOf(cards(names(3)), 'icon'), ...specsOf(cards(['i2', 'i3'])) };
+    const main = (extra: Partial<PlaceBody>) => place({ layout: 'sidebar', main: 'i1', items: ['i2', 'i3'], ...extra }, BODY, specs).i1!.width;
+    expect(main({ size: 'small' })).toBeCloseTo(350);
+    expect(main({ size: 'small', mainScale: 1.1 })).toBeCloseTo(220);
+    expect(main({})).toBeCloseTo(250);
+  });
+
+  it('sets no label larger than the title, and never under what is readable for it', () => {
+    const specs = specsOf(cards(names(2)));
+    const font = (size: PlaceSize, limit?: number) => (placeBody({ layout: 'row', items: names(2), size }, BODY, specs, 1, limit).boxes.i1!.width / specs.i1!.size.width) * specs.i1!.font!;
+    expect(specs.i1!.font).toBeCloseTo(33.28);
+    expect(font('large')).toBeGreaterThan(50);
+    expect(font('large', 40)).toBeCloseTo(40);
+    expect(font('normal', 5)).toBeCloseTo(20);
+    const icons = specsOf(cards(names(2)), 'icon');
+    expect(placeBody({ layout: 'row', items: names(2), size: 'large' }, BODY, icons, 1, 1.2).boxes.i1!.width / icons.i1!.size.width).toBeGreaterThan(1.5);
+  });
+
+  it('never asks for less than a fixed-type element can show', () => {
+    const draft = draftOf([{ id: 'stat', content: { kind: 'stat', value: 4, label: 'Teams' } }]);
+    const close = { x: 0, y: 0, width: 864, height: 464 };
+    const { stat } = placeBody({ layout: 'center', items: ['stat'], size: 'small' }, close, { stat: itemSpec(draft, 'stat', 'whole', 0.5) }, 0.5).boxes;
+    expect(stat).toMatchObject({ width: 420, height: 260 });
+  });
+});
+
+describe('one item in a named cell', () => {
+  const edges: Record<GridCell, [string, string]> = {
+    'top-left': ['start', 'start'],
+    top: ['center', 'start'],
+    'top-right': ['end', 'start'],
+    left: ['start', 'center'],
+    center: ['center', 'center'],
+    right: ['end', 'center'],
+    'bottom-left': ['start', 'end'],
+    bottom: ['center', 'end'],
+    'bottom-right': ['end', 'end'],
+  };
+  const along = (start: number, room: number, size: number, edge: string) => (edge === 'start' ? start : edge === 'end' ? start + room - size : start + (room - size) / 2);
+
+  it.each(Object.keys(edges) as GridCell[])('touches the edges that %s names', (cell) => {
+    const { i1 } = place({ layout: 'grid', items: ['i1'], at: { i1: cell }, size: 'small' });
+    const [x, y] = edges[cell];
+    expect(i1!.x).toBeCloseTo(along(BODY.x, BODY.width, i1!.width, x));
+    expect(i1!.y).toBeCloseTo(along(BODY.y, BODY.height, i1!.height, y));
+  });
+
+  it('centres each of two items in its cell', () => {
+    const boxes = place({ layout: 'grid', items: names(2), at: { i1: 'top-left', i2: 'bottom-right' } });
+    expect(midX(boxes.i1)).toBeCloseTo(96 + 422);
+    expect(midX(boxes.i2)).toBeCloseTo(1920 - 96 - 422);
+    expect(boxes.i1!.y).toBeGreaterThan(BODY.y + 1);
   });
 });
 

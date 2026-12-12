@@ -112,6 +112,18 @@ export interface PlacedBox {
   opacity: number;
 }
 
+/**
+ * The resting box in the shape of the current one: as high as it was and as wide as
+ * the current box is for that height, around the same middle. Placed from it, an
+ * element whose box got wider or narrower is scaled evenly, so its letters and
+ * corners are not stretched.
+ */
+export function restInShapeOf(current: ElementState, resting: ElementState): ElementState {
+  if (current.height <= 0 || resting.height <= 0) return resting;
+  const width = (current.width * resting.height) / current.height;
+  return { ...resting, x: resting.x + (resting.width - width) / 2, width };
+}
+
 export function placeElement(
   current: ElementState,
   resting: ElementState,

@@ -190,7 +190,7 @@ Refused in plain words, when it happens while the element stays on screen:
 
 Items of the two zoom patterns only take whole looks, because their verbs have no `as`.
 
-**Card width.** One-row and icon-top cards cut long labels at about 15 letters today. `InlineCardContent` gets `width` (KL2.1). The cast sets it to the widest need among the cards of one kind that enter in the same picture: `168 + 18.6 × letters` (no icon: `56 + 18.6 × letters`), between 440 and 640; icon-top `48 + 18.6 × letters`, between 320 and 480. Over 25 letters (icon-top: 23): `1.2: "Automatically recognise faces" is too long for a card; use at most 25 letters, or look text`.
+**Card width.** One-row and icon-top cards cut long labels at about 15 letters today. `InlineCardContent` gets `width` (KL2.1). The cast sets it to the widest need among the cards of one kind that enter in the same picture: `168 + text` (no icon: `56 + text`), between 440 and 690; icon-top `48 + text`, between 320 and 530. `text` is the label's estimated width: about 20 px per letter, weighted by letter (an `m` takes three times an `i`), so labels rich in `m` and `w` fit too. A card without a surface (an icon with its label) is as wide as its own label, so it stands centred. Over 25 letters (icon-top: 23): `1.2: "Automatically recognise faces" is too long for a card; use at most 25 letters, or look text`.
 
 ### Size (`place`, engine)
 
@@ -205,9 +205,11 @@ With few items the cards look small today, because nothing grows over natural si
 | large | 0.95 | 1 | 1.75 |
 | hero (default of `center`) | 0.85 | 1 | 2 |
 
-`main`: with `size` set, a sidebar `main` follows the `large` row whatever the size. A ring starts hub and items at `min(max, 1.25)` and shrinks them together as today. `mainScale` still wins. The title does not read `size`. Where `fit` is under 1 it decides, as today.
+`main`: with `size` set, a sidebar `main` follows the `large` row whatever the size. A ring takes the size table for its items; its hub follows them (KL2.5b). `mainScale` still wins. The title does not read `size`. Where `fit` is under 1 it decides, as today.
 
 **Corner.** A `grid` with `at` that holds exactly one item puts it against the edges its cell names (top-left: the top and left edge of the body area; `top`: the top edge, centred). With more items they stay centred in their cells.
+
+**Uneven rows** (KL2.5). `rows` of different lengths, without `widths` or `gridColumns`, do not share columns: each row shares out the whole width and has its own scale. So "two big topics above a row of four" is centred, with the two larger.
 
 ### Compiler (`verbs/from-spec.ts`)
 
@@ -258,13 +260,13 @@ Each layout key snapshot is one step, with no `start` in the script:
 
 A field is one property on `SpecKeySnapshot` or `SpecItem`, one `SPEC_FIELDS` entry (or item syntax), one schema property, one name in the `reads` of its layouts, and its effect in the cast or compiler. A layout is one registry entry and one `PlaceLayout`. The catalogue text, the schema's enum, the "does nothing" check, defaults in revisions and the guide test then follow by themselves.
 
-KL3: `via` replaces the two enum values and `layouts/zoom-patterns.ts`; `back` pops the screen stack. KL4: `caption` and `status` on items, `others: 'dim'`, look `stat`, `sequence`, `numbers`, `direction`. KL5: `headers` and five layouts. Until then the parser answers `"via" arrives in KL3` for the known later fields, layouts and looks (a small `LATER` table in `spec-fields.ts`). Each phase removes its own entries.
+KL3: `via` replaces the two enum values and `layouts/zoom-patterns.ts`; `back` pops the screen stack. KL4: `caption` and `status` on items, `others: 'dim'`, look `stat`, `sequence`, `numbers`, `direction`, `headers`. KL5: five layouts. Until then the parser answers `"via" arrives in KL3` for the known later fields, layouts and looks (a small `LATER` table in `spec-fields.ts`). Each phase removes its own entries.
 
 ## Steps
 
 Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so fixtures, the lab and the API work after every commit. Read the `place*` code as it is after KL1.fix (`4ec9f09`).
 
-### [ ] KL2.1 Engine: size tokens, corner cell, card width
+### [x] KL2.1 Engine: size tokens, corner cell, card width
 - Model: opus
 - Files: `verbs/place-types.ts` (`PlaceSize`, `PlaceBody.size`); `verbs/place-layouts.ts` (`SIZE_RULES`, `trackScales`, `placeRing`, `slotChild` alignment, `assertBody`: not both `size` and `scale`); `verbs/script.ts` (schema); `types.ts` and `validate.ts` (`width?: number` on `card`, positive: natural width of a one-row or icon-top card); `verbs/cards.ts` (inline field, passed on; not offered in `agentScriptSchema`); `verbs/children.ts` `cardLayout`: `icon-left` and `title-only` use `content.width` instead of 440, `icon-top` centres its icon and widens its title; `index.ts` (`PlaceSize`).
 - Tests: `place-layouts.test.ts`: every row of the size table in a roomy and a tight picture; 2 cards in a row reach 1.5; unequal widths give each track its own size; peers stay equal; 8 items with `large` still fit; `size` with `scale` refused; no `size` gives the same boxes as before; one item at each of the 9 cells touches the area's edges it names; two items with `at` stay centred. `card-look.test.ts`: a card of width 600 keeps a round icon and has a 432-wide title; icon-top of 440 centres its icon; no `width` is unchanged.
@@ -272,23 +274,23 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: the KL1 regression guard (all scripts and spec fixtures compile to identical JSON).
 - Commit: `feat(story): place size tokens, corner cells and card width (KL2.1)`. Parallel: no.
 
-### [ ] KL2.2 Spec text: types, items, fields, round trip
+### [x] KL2.2 Spec text: types, items, fields, round trip
 - Model: opus
 - Files: new `spec-items.ts` (`splitOutside(value, separator)`, `parseSpecItem`, `formatSpecItem`) and `spec-fields.ts`; `storyboard-spec.ts` as designed. In this step `pattern` stays a free string and `arrange` and `icon-label-left` stay, so the old compiler works. `index.ts`: new types, `layoutOf`, `bodyItems`.
 - Tests: `__tests__/spec-text.test.ts`: the example blocks of vocabulary §1, §8 and §9 parse to the expected objects (without later fields); round trip of each, and of a spec using every field; quotes; `10,000 visitors`; `1,2` splits; `"Faster, cheaper" (zap)`; a quoted label in `at`; sub-items with icons; uneven `rows`; `title: none`; camelCase and kebab keys; ` · ` inside a say line and inside quotes; issues with line numbers for a bad cell, a bad percentage, an unclosed quote or bracket, an unknown field, a later field (`via`).
 - Acceptance: the old fixtures parse to the same objects as before; old tests green, unchanged.
 - Commit: `feat(story): spec v2 text, items and fields (KL2.2)`. Parallel: no.
 
-### [ ] KL2.3 Layout registry and JSON draft
+### [x] KL2.3 Layout registry and JSON draft
 - Model: opus
 - Files: new `layouts/catalogue.ts`, `layouts/catalogue-text.ts`, `spec-draft.ts` as designed. Not wired in yet.
 - Tests: `__tests__/layout-catalogue.test.ts`: an entry per layout and pattern; every example parses and names only fields its layout reads; no brief word belongs to two layouts; the text holds every name, brief word and example. `__tests__/spec-draft.test.ts`: `toSpec(toDraft(s))` equals `s` for a spec with every field; `layout` is the second property and has 9 values; every property is required; the zoom patterns map both ways; each slip of `normaliseDraft`; a wrong shape names `1.2 widths`. `apps/story/src/lib/server/models/__tests__/schema.test.ts`: the strict OpenAI conversion accepts both new schemas.
 - Acceptance: as the tests.
 - Commit: `feat(story): layout registry and spec v2 draft schema (KL2.3)`. Parallel: no.
 
-### [ ] KL2.4 Cast: identity and look-ahead
+### [x] KL2.4 Cast: identity and look-ahead
 - Model: opus
-- Files: new `verbs/spec-cast.ts`, and `verbs/spec-content.ts` for `contentFor` and the card width.
+- Files: new `verbs/spec-cast.ts` (who is who), `verbs/spec-elements.ts` (ids, content, widths), and `verbs/spec-content.ts` for `contentFor` and the card width.
 - Tests: `__tests__/spec-cast.test.ts`:
   - identity: a title from the opening is the same id; "Handover" in two columns is two ids, and both stay when the next picture lists both; a label that left and returns reuses its id, or gets a new one when the look does not fit; a child listed at top level; each refusal.
   - units: new items and new children in order; none for title and `main`; a kept box that gains two items gives two; the screen after `others: keep`, `zoom-into` and `rail-detail`.
@@ -298,7 +300,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: the module decides from the spec alone; it imports no layout or geometry code.
 - Commit: `feat(story): spec cast, element identity and look-ahead (KL2.4)`. Parallel: no.
 
-### [ ] KL2.5 Compiler and checker
+### [x] KL2.5 Compiler and checker
 - Model: opus
 - Files: new `verbs/spec-check.ts`, `verbs/spec-compiler.ts` (becomes `from-spec.ts` in KL2.6), `layouts/zoom-patterns.ts` (the two compile functions, on cast ids).
 - Tests:
@@ -308,7 +310,14 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: as the tests. By hand: compile the example of vocabulary §1 (without its `via` scene) and open the script in `/lab`; the title, two columns and four cards fill the frame.
 - Commit: `feat(story): compile spec v2 to place, with plain messages (KL2.5)`. Parallel: no.
 
-### [ ] KL2.6 The switch: v2 everywhere, old patterns gone
+### [x] KL2.5b Rings with a bigger hub that use the frame
+- Added after KL2.7, from the look at the rewritten specs: the hub of a ring read smaller than its items, card rings left the height unused, and a card that became the title ended up smaller than the cards below it.
+- Files: new `verbs/place-ring.ts` (the ring of `place`; the old verbs keep `fitShape`); `verbs/place-layouts.ts`, `place-plan.ts`, `place-size.ts` (`ItemSpec.icon`, `isRowCard`); `motion-verbs.md`, `vocabulary.md`.
+- Rules: the hub is 1.3 times the items' scale, stepping down to 1.15 and 1 only when the items would not be readable; its icon is never smaller than theirs; the radii follow the area; hub gap 64 to 360 px, item gap 32 px; a ring turned by half a step when its items get 10% larger; `size` uses the same table as the other layouts. With a `size`, one-row cards grow no larger than a card in the title, but never under natural size for it.
+- Tests: `__tests__/place-ring.test.ts`: 2 to 9 items with and without a title (ratio, gaps, no overlap, icons), spread, turned ring, sizes; `place-layouts.test.ts`: the title card limit.
+- Commit: `fix(story): rings with a bigger hub that use the frame (KL2.5b)`.
+
+### [x] KL2.6 The switch: v2 everywhere, old patterns gone
 - Model: opus
 - Files:
   - delete `patterns/` and the old `verbs/from-spec.ts`; `git mv verbs/spec-compiler.ts verbs/from-spec.ts`; `arrange` and `icon-label-left` go. The parser keeps an unknown `pattern` value as text, so the checker can name its replacement. `index.ts`: drop `PATTERNS`, `findPattern`, `patternCatalogueText`, `Pattern*`, `SPEC_ARRANGES`, `SpecArrange`, `specBeatCounts`, `snapshotItems`; add `SPEC_LAYOUTS`, `layoutCatalogueText`, `layoutEntry` and the new types.
@@ -320,14 +329,14 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: a search in `packages` and `apps` for the 8 old pattern names finds only the replacement messages and their tests. By hand: the five example specs in `/lab`, a screenshot of each key snapshot: nothing cut, no label with an ellipsis.
 - Commit: `feat(story): drop the spec patterns, rewrite specs to v2 (KL2.6)`. Parallel: no.
 
-### [ ] KL2.7 Revision rules and attempt issues
+### [x] KL2.7 Revision rules and attempt issues
 - Model: opus
 - Files: `verbs/generate-spec.ts` (`attemptIssues`), `verbs/revise-spec.ts` (`partly`, `bothIssues`, `staleLineIssues`, prompt), `spec-draft.ts` (`notAppliedSchema`).
 - Tests: `revise-spec.test.ts`: changed and not applied is sent back; `partly` accepted with a change, refused without; two notes on one key snapshot, one applied and one not, pass; reordered items with old lines are sent back, with moved lines pass; `at` changed without a new order passes; "three columns instead of four" keeps the say lines and passes; notes on title, widths, rows, cells and `others` each change one field. `generate-spec.test.ts`: two failed attempts then a good one give 2 entries.
 - Acceptance: as the tests.
 - Commit: `feat(story): revision rules and issues per attempt (KL2.7)`. Parallel: no.
 
-### [ ] KL2.8 Lab and runner: attempt issues, a test set on one page
+### [x] KL2.8 Lab and runner: attempt issues, a test set on one page
 - Model: sonnet
 - Files (in `apps/story/`):
   - `src/app/api/spec-agent/route.ts`, `src/app/api/revise-agent/route.ts`: return `attemptIssues`. `src/components/lab/lab-api.ts`, `test-runs.ts` (`OutlineAttempt.attemptIssues?`, `ScriptAttempt.attemptIssues?`, optional so old runs load), `scripts/run-briefs.ts` (`Step.attemptIssues`, printed per attempt).
@@ -338,7 +347,7 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: `/lab/storyboard?set=kl2-baseline` shows the 18 baseline drafts with a clean browser console; `measure all --set kl2-baseline` reports the overlapping cases the baseline report names.
 - Commit: `feat(story): test set contact sheet and issues per attempt in the lab (KL2.8)`. Parallel: yes (with KL2.9).
 
-### [ ] KL2.9 Guide rewrite
+### [x] KL2.9 Guide rewrite
 - Model: opus
 - Files: `docs/product-modules/story/storyboard-spec-guide.md`; new `apps/story/src/lib/server/__tests__/guide.test.ts`.
 - Content, in this order, in short sentences, each rule with one example:
@@ -358,13 +367,13 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Acceptance: the lead reads it once against the goal.
 - Commit: `docs(story): spec guide for layouts, titles and revisions (KL2.9)`. Parallel: yes (with KL2.8).
 
-### [ ] KL2.10 Docs
+### [x] KL2.10 Docs
 - Model: sonnet
 - Files: `vocabulary.md` (status of the KL2 rows; quotes in labels; the size table and corner rule in §9; default looks in §3; values under 10% are refused, not clamped; `partly`); `key-snapshot-storyboard-plan.md` KS3 and KS5: patterns replaced, link here; `test-plans/storyboard-briefs.md`: the "Pattern" check becomes "Layout", the expected patterns of c01 to c12 in v2 words; `authoring-experience.md`; `motion-verbs.md` ("KL2 compiles" → present tense); `roadmap.md`; `packages/story-core/AGENTS.md`; root `AGENTS.md` Feature map row (new files and tests).
 - Tests: none. Acceptance: every link resolves; no doc outside the KS history and `tests/` tells a reader to write an old pattern.
 - Commit: `docs(story): spec v2 in the story docs (KL2.10)`. Parallel: no.
 
-### [ ] KL2.11 Test round
+### [x] KL2.11 Test round
 - **Run** (haiku), as in KL0.4 of [P0](./P0-vocabulary.md): the story app from this worktree on port 3011, then
   - `pnpm --filter @visual-flow/story run-briefs draft all --cases scripts/briefs/kl2.json --set kl2-after --provider openai --model gpt-6-luna --host http://localhost:3011`
   - the same without `--cases`, with `--set kl2-ks6`
@@ -377,6 +386,50 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - **Targets.** kl2: valid 18 of 18; first try at least 15 (baseline 16); 0 overlapping or cut off in `measure` and by eye; full passes in at least 13 of 18 for Placement (baseline 4) and for Key snapshots (baseline 3); no invented opening or heading; kl2-03, 04, 06, 10 and 14 stay acceptable. Notes: all 6 run, at least 5 right, none faked, none both done and listed. KS6: valid 12 of 12; no check loses more than one pass; Key snapshots at least 8 (baseline 4), Placement at least 8 (baseline 5).
 - **Fix loop**, at most 2 rounds. Take the cause that hits most cases first, and the cheapest lever that fits: guide or catalogue example → checker message → size rule or default → compiler. Tests first for code; guide and compiler fixes by opus, the rest by sonnet. After a round rerun the failed cases and 3 that passed; after the last one rerun both sets in full. One run is chance: rerun a case once before calling it a regression. What stays open goes into the report with the phase that takes it.
 - Commit: `test(story): KL2 test round on OpenAI (KL2.11)`; fixes `fix(story): … (KL2.fix<n>)`. Parallel: no.
+
+### [x] KL2.fix1 Fewer needless retries
+- From the live round: 30 of 30 drafts valid, but only 17 on the first try (baseline 26).
+- Say lines of boxes: three counts are accepted (per item with all it holds, per item and sub-item, per sub-item with the box entering with its first); new `verbs/reveal-beats.ts`, read by `place`, the checker and the revision rules.
+- New `verbs/spec-tidy.ts`: a draft without say lines speaks the label of the one new thing; fields that do nothing (`gridColumns`, `lines`, `mainLook`, `titleLayout`, `others`, equal `widths`/`heights`) are dropped from a new draft without a retry. A revision still hears about them, and both hear about `at`, uneven `widths`/`heights` and content the layout does not read.
+- `gridColumns` next to `at` passes when it says what the cells say. A title alone needs no layout. The OpenAI schema keeps `minItems`.
+- Revisions: a note whose field sits in an approved key snapshot goes to `notApplied` (guide, request, `pulledInIssues`).
+- Commit: `fix(story): fewer needless retries (KL2.fix1)`.
+
+### [x] KL2.fix2 Pictures that fill the frame
+- New `verbs/spec-fit.ts`: cards and boxes of a spec get the shape of their cells, so their type is as large as the labels allow; labels of several words take two lines when one line would be small. `cellSizes` in `place-layouts.ts` gives the cells.
+- Model, additive: text `lines: 2`; card `height`; group `iconId`, `width`, `height`. Old scripts compile to the same JSON.
+- `place` with a `size`: `normal` takes 0.92 and `large` all of the room; the title is never smaller than the labels below it (`hero` aside); a hub stands out 1.7 or 1.5 times while the items keep their natural size. A grid centres a last row that is not full.
+- Stage: text with a telling tone is coloured; a box title that gets a wider box is scaled evenly, not stretched (it was placed from its first, narrow box); groups are laid out at their real size.
+- A box shows its icon beside its title. A new ring hub is `icon-top-circle`.
+- Guide and catalogue: a strip on top is the first of two `rows`; a boss and a team are a title and a row, never a ring; one picture is one key snapshot; say lines are never about the screen.
+- Tests: `spec-fit.test.ts`, `place-layouts.test.ts`, `place-ring.test.ts`, `spec-cast.test.ts`.
+- Commit: `fix(story): pictures that fill the frame (KL2.fix2)`.
+
+### [x] KL2.fix3 Review fixes
+- The findings of the independent review, listed with their decisions under [Review](#review).
+- New `verbs/spec-compare.ts`: whether a key snapshot shows the same picture before and after a revision. `place` gets `leaving` (children that leave their group), the draft `gone`.
+- Tests: `spec-review-fixes.test.ts`, `test-runs.test.ts` in `apps/story`.
+- Commit: `fix(story): KL2 review fixes (KL2.fix3)`.
+
+### [x] KL2.fix4 Review round 2
+- The findings of the second review, listed with their decisions under [Review](#review).
+- `place`: `leaving` moves from the body to `picture`, so a title item can have it; a new `main` may have its own line. `snapshotsAt` in `timeline.ts`; `verbs/letters.ts` (letter widths); `label-color.ts` in `apps/story`.
+- Tests: `spec-review-round2.test.ts`, `generate-spec.test.ts`, `timeline.test.ts`, `label-color.test.ts`.
+- Commit: `fix(story): KL2 review round 2 (KL2.fix4)`.
+
+### [x] KL2.fix5 Larger text in large cards
+- In `row`, `grid` and `columns` a card or box with a fitted shape may grow until its label is 72 px (`LARGEST_LABEL`, `ItemSpec.most`); until now it stopped at 1.5 times its natural size, 50 px. Under a title the fit stops at 57 px, the size of a title. The share of the cell stays 0.92, so a `normal` picture ends at about 66 px.
+- One item in the first of several `rows` spans the width of the rows below (`isStrip`, `stripScale`), with type of about 30% of its height.
+- On the 30 stored drafts: kl2-10 46 to 66 px, kl2-11 first row 46 to 66, kl2-14 46 to 66, c10 46 to 64, kl2-13 and c04 46 to 51 (titles 52 to 57), kl2-12 strip 32 to 37, kl2-09 middle column 46 to 50. The others change by less than 1.5 px.
+- Tests: `spec-fit.test.ts`.
+- Commit: `fix(story): larger text in large cards (KL2.fix5)`.
+
+### [x] KL2.fix6 Boxes sized for their own picture
+- The findings of review round 3, listed with their status under [Review](#review).
+- New `verbs/place-shapes.ts` (shapes per picture, children that come later, children that cross). `place`: `picture.room: 'picture'` and `picture.shapes`, both additive.
+- On the 30 stored drafts only c07 1.1 changed visibly: its empty boxes have labels of 66 px instead of 48, as they no longer keep the shape of the filled boxes of 1.2. The box in c04 1.1 is 3 px narrower.
+- Tests: `box-pictures.test.ts`, `place-layouts.test.ts`, `from-spec.test.ts`.
+- Commit: `fix(story): boxes sized for their own picture (KL2.fix6)`.
 
 ## Risks and edge cases
 
@@ -400,7 +453,7 @@ The user wants no questions, so each has the choice made.
 4. **The two zoom patterns are values of `layout` in the JSON, and `pattern:` in the text.** One choice from one list is easier for the model; the text stays as the vocabulary says.
 5. **Labels may hold any character except `"`, in quotes in the text** (vocabulary: commas in numbers only). It removes a rule from the guide and a cause of retries.
 6. **Percentages under 10 are refused, not clamped** (vocabulary §9). A silent change would look like an applied note.
-7. **Headings per column = one box with sub-items per column**, until `headers` in KL5. Cost: one say line per heading and per item.
+7. **Headings per column = one box with sub-items per column**, until `headers` in KL4. Cost: one say line per heading and per item.
 8. **`notApplied` gets `partly`.** Without it, "done or listed, never both" can't be checked for a note that is half possible.
 9. **The old "list items once" check becomes the staircase check.** Listing an element again now means keeping it, so only a chain of one-item additions is refused.
 10. **`icon-label-left` is dropped** (it was marked unsupported).
@@ -408,3 +461,80 @@ The user wants no questions, so each has the choice made.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1: code review of `77b5910..0b60131` and the live round (30 drafts on gpt-6-luna)
+
+Fix commits: KL2.fix1 (retries), KL2.fix2 (size and look of the pictures), KL2.fix3 (the findings below).
+
+| Finding | Decision and fix |
+|---|---|
+| **B1** An element that came back under a zoom pattern lost its label or icon | It becomes a new element when the old one would show only a part up to then (`showsWhole` in `spec-elements.ts`) |
+| **B2** A sub-item its box no longer listed stayed, silently | It leaves, like every unlisted item, and the box closes the gap (`leaving` in `place`, additive). A box listed without sub-items keeps its contents; the guide and the vocabulary say so |
+| **B3** Writing out the default `mainLook` counted as no change | It counts: the default is for a new main. The catalogue text says so |
+| **B4** An approved picture could change through an earlier key snapshot | "Unchanged" means the picture: the casts are compared (`spec-compare.ts`). Writing a look out is allowed; a changed picture goes back with how to keep it. The lab's `carriedReview` uses the same function |
+| **B5** A title-only key snapshot could not be revised | `toSpec` drops the layout when there is only a title (since KL2.fix1; now with a test) |
+| **B6** `bothIssues` refused correct answers | Say lines that an earlier change forces do not count as a change; a partly applied note may be carried out in another key snapshot |
+| **N1** Engine wording when a sub-item is listed next to its box | Checked by the sub-item's parent, so also after it was taken out of the box |
+| **N2**, **N3** | In KL2.fix1 and KL2.fix2 |
+| **N4** The sheet showed only the last say line | All lines of a key snapshot's stills |
+| **N5** `measure` printed `-` for zoom patterns | Prints the pattern |
+| **N6** `undefined` for key snapshots without a name | Named by number (`1.2`), and matched by their place |
+| **N7** A revision dropped audience and takeaway | Carried over |
+| **N8** Revising a spec that does not compile cost up to 3 calls | Refused with its issues before the first call |
+| **N9** Contradicting messages for `items` next to an unread `columns` | The items count, and one message names the unread list (`bodyLists`) |
+| **N10** Stray blank lines, `place*.ts` listed twice, a misplaced instruction | Cleaned up |
+| **N11** Long box titles wrapped and could be cut | Boxes of a spec are as wide as their title needs (KL2.fix2); old scripts keep their width |
+| **N12** | Not done: only if one line, and not specified |
+
+Left open after round 1: a title over a `hero` may be smaller than it, on purpose; an approved picture whose title came in larger or smaller from an earlier key snapshot still counts as the same picture.
+
+### Round 2: re-review of `0b60131..3ee40e2` and the live rerun (27 of 30 on the first try, 0 overlaps)
+
+Fix commits: KL2.fix4 (the findings below), KL2.fix5 (larger text in large cards).
+
+| Finding | Decision and fix |
+|---|---|
+| **R1** A box came back with old contents after it was a title | What it held leaves for good when it shrinks to its title |
+| **R2** An approved picture could change through a later key snapshot (a card became a box) | The drawn shape counts (`drawnAs`), so the revision goes back with the reason. A new element for the later box was not chosen: cards that become boxes would no longer move and grow into them, they would be swapped, in every spec and not only in approved ones |
+| **R3** `pulledInIssues` refused a correct answer | A hint on the first attempt only; the same answer again stands |
+| **R4** A sub-item that was a box later broke the earlier picture | A new element; its box gets a fitted width. A card in a group is never stretched higher than its shape |
+| **R5** Labels in capitals were cut | `place` and the specs measure texts by letter (`lineEms`); the other verbs keep their sizes |
+| **R6** Peers that entered at different times differed in size | Elements that ever stand together in cells of one size share one shape |
+| Nit 1 Fields dropped that a user would miss | `lines` is dropped only when false, `gridColumns` only when it says what the layout shows, typing stays an issue. `lines: true` outside sidebar and ring is sent back with "leave it out and keep the layout", until KL4 draws them |
+| Nit 2 A revision that named unnamed key snapshots was refused | A new name is no change, also for scenes |
+| Nit 3 Old scripts drew titles in their card's tone | Only a title that has left its card (detached) takes the tone |
+| Nits 4, 5 Type size in a box in a column; icons of a row | Rows of one height; cards of a row as high as one with two lines |
+| Nit 6 Tails of g, p, y cut | Padding in the title's box |
+| Nit 7 `reveal` counted as a change with one new thing | It does not |
+| Nit 8 One line too many, about a new `main` | Accepted: `main` enters first, in a beat of its own |
+| Live round: small type in large cards, a strip narrower than the rows below | KL2.fix5 |
+| N12 | Left alone: KL3 removes `rail-detail` |
+
+### Round 3 (last re-review, 3ee40e2..596e0a8)
+
+R1 to R6 and the nits of round 2 are fixed. Fix commit of this round: KL2.fix6.
+
+| Kind | Finding | Decision and status |
+|---|---|---|
+| blocking K1 | A box has room for every sub-item it ever gets. Adding one in a later key snapshot makes the box in an earlier, approved picture taller and half empty, and the approval stays. Also without approvals: Before [Slow replies], later Before [High cost] | Fixed (KL2.fix6): a box and its sub-items are shaped per key snapshot, for what shows by its end (`fitBoxPictures`; `room` and `shapes` in `place`, additive). It grows or shrinks on the way to the next one. Sub-items that would pass over each other there (a column that becomes a grid) fade and appear at their new places |
+| nit | `size: hero` makes cards smaller than `normal` and `large` in layouts other than `center` | Fixed (KL2.fix6): share 1 outside `center`, so never smaller than `large` |
+| nit | An extra say line in a ring or sidebar is always read as the line for `main`, also when it is a closing line | Fixed (KL2.fix6): one guide sentence |
+| nit | Removing a later key snapshot can be refused, because an approved earlier picture would change | Documented in `vocabulary.md` (KL2.fix6); the behaviour stays |
+| nit | A title can be smaller than a `center` label below it (random specs only) | Open |
+
+### Round 4 (re-review of 986f1f9)
+
+K1 and `hero` are fixed. One regression of that fix:
+
+| Kind | Finding | Outcome |
+|---|---|---|
+| blocking T1 | With a new title or `main`, sub-items that should fade slid over each other, because entering elements put the children of every box back on the fade still | fixed (KL2.fix7) as the reviewer tried it: only boxes that enter there get their children; tests with a title, and for a sub-item that showed one picture too early |
+| nit | An approved row of cards can change its type size and line breaks when a later picture adds cards (one line at 59 px becomes two at 72 px); box labels are caught | KL3.5: cards get a shape per picture too |
+
+### Round 5 (re-review of 5e528bb)
+
+T1 is fixed. The wider test found the same fault elsewhere, also from KL2.fix6:
+
+| Kind | Finding | Outcome |
+|---|---|---|
+| blocking T2 | A box that stays and goes from 4 to 5 or 6 sub-items (or back) in `center`, `column` or `sidebar`: its sub-items slide over each other on the way; both key snapshots are right | fixed (KL2.fix8) as the reviewer tried it: the crossing check runs for every box that gains or loses sub-items; tests for 4 to 5, 4 to 6, 5 to 4 and 6 to 4 |

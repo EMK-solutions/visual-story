@@ -1,9 +1,9 @@
 import { measureLayout } from '../layout';
-import type { ElementState, FrameLayout, LayoutChild, LayoutTrack } from '../types';
-import { bounds, center, contains, type Box, type Size } from './arrange';
+import type { ElementState, FrameLayout, LayoutAlign, LayoutChild, LayoutTrack } from '../types';
+import type { Box, Size } from './arrange';
+import { placeRing } from './place-ring';
 import type { ItemSpec } from './place-size';
-import type { GridCell, PlaceBody, PlaceLayout } from './place-types';
-import { fitShape } from './regroup';
+import type { GridCell, PlaceBody, PlaceLayout, PlaceSize } from './place-types';
 
 /** Body geometry: one picture's items → boxes. Pure, and the same for the same input. */
 
@@ -19,7 +19,21 @@ const MIN_PERCENT = 10;
 const PERCENT_SLACK = 1;
 const EPSILON = 1e-6;
 
-/** Which fields each layout reads (besides `layout`, `scale` and `inside`), and whether it needs `main`. */
+/**
+ * What a `size` asks for: `share` of the largest scale that fits, but at least
+ * `min` and at most `max` of natural size. The room still decides when it is tight.
+ */
+export const SIZE_RULES: Readonly<Record<PlaceSize, { share: number; min: number; max: number }>> = {
+  small: { share: 0.5, min: 0.7, max: 0.9 },
+  normal: { share: 0.92, min: 1, max: 1.5 },
+  large: { share: 1, min: 1, max: 1.75 },
+  hero: { share: 0.85, min: 1, max: 2 },
+};
+
+/** Layouts whose items fill cells of their own. */
+export const TILE_LAYOUTS: ReadonlySet<PlaceLayout> = new Set<PlaceLayout>(['row', 'grid', 'columns']);
+
+/** Which fields each layout reads (besides `layout`, `size`, `scale` and `inside`), and whether it needs `main`. */
 export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof PlaceBody)[]; needsMain: boolean }>> = {
   center: { reads: ['items'], needsMain: false },
   row: { reads: ['items', 'widths'], needsMain: false },
@@ -29,7 +43,7 @@ export const LAYOUT_RULES: Readonly<Record<PlaceLayout, { reads: readonly (keyof
   sidebar: { reads: ['items', 'main', 'widths', 'connect', 'mainScale'], needsMain: true },
   ring: { reads: ['items', 'main', 'connect', 'mainScale'], needsMain: true },
 };
-const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'scale', 'inside'];
+const ALWAYS_READ: readonly (keyof PlaceBody)[] = ['layout', 'size', 'scale', 'inside'];
 
 /** How messages name a layout, and what they advise when it is too small for its items. */
 const WORDS: Readonly<Record<PlaceLayout | 'title', { in: string; advice: string }>> = {
@@ -66,6 +80,7 @@ export function assertBody(body: PlaceBody): void {
     throw new Error(`"place": the layout "${layout}" does not read "${field}"; it reads ${rule.reads.map((name) => `"${name}"`).join(', ')}`);
   }
   if (rule.needsMain && !body.main) throw new Error(`"place": the layout "${layout}" needs a "main" element`);
+  if (body.size !== undefined && body.scale !== undefined) throw new Error('"place": give "size" or "scale", not both');
   if (body.items && body.rows) throw new Error('"place": give a grid "items" or "rows", not both');
   const { items } = bodyIds(body);
   if (items.length === 0) throw new Error(`"place": the layout "${layout}" needs at least one item`);
@@ -111,14 +126,17 @@ function assertCells(body: PlaceBody, at: Readonly<Record<string, GridCell>>, it
   if (items.length > cells) throw new Error(`"place": ${items.length} items do not fit in the ${cells} cells of this grid; name a middle cell for 3×3, or use fewer items`);
 }
 
-/** Boxes for every element of the body inside `area`, and the lines between them. */
-export function placeBody(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number): PlacedBody {
+/**
+ * Boxes for every element of the body inside `area`, and the lines between them.
+ * `textLimit`: the font size of the title; with a `size`, no label below it is larger.
+ */
+export function placeBody(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit = Infinity): PlacedBody {
   assertBody(body);
   const { main, items } = bodyIds(body);
   const connect = body.connect ?? body.layout === 'ring';
   const links = main && connect ? items.map((id): [string, string] => [main, id]) : [];
-  if (body.layout === 'ring') return { boxes: placeRing(body, area, specs), links };
-  return { boxes: placeTracks(body, area, specs, unit), links };
+  if (body.layout === 'ring') return { boxes: ringBoxes(body, area, specs, unit, textLimit), links };
+  return { boxes: placeTracks(body, area, specs, unit, textLimit), links };
 }
 
 /** One cell of the track grid: a single element, or a stack of them. */
@@ -126,6 +144,8 @@ interface Slot {
   ids: readonly string[];
   column: number;
   row: number;
+  /** The columns of its own row, when the rows do not share theirs. */
+  own?: readonly number[];
 }
 
 interface TrackPlan {
@@ -174,12 +194,17 @@ function gridPlan(body: PlaceBody, items: readonly string[]): TrackPlan {
   if (body.at) return cellPlan(body, body.at, items);
   const given = body.rows ?? [];
   const count = body.gridColumns ?? (body.rows ? Math.max(1, ...given.map((row) => row.length)) : columnsFor(items.length));
+  // Rows of different lengths each share out the whole width, so a short one is centred and has room for larger items.
+  const isUneven = !body.widths && body.gridColumns === undefined && given.some((row) => row.length !== given[0]?.length);
   const slots = body.rows
-    ? given.flatMap((row, index) => row.map((id, column) => ({ ids: [id], column, row: index })))
+    ? given.flatMap((row, index) => row.map((id, column) => ({ ids: [id], column, row: index, ...(isUneven ? { own: equal(row.length) } : {}) })))
     : items.map((id, index) => ({ ids: [id], column: index % count, row: Math.floor(index / count) }));
   const rows = body.rows ? given.length : Math.ceil(items.length / count);
   return { columns: body.widths ?? equal(count), rows: body.heights ?? equal(rows), slots };
 }
+
+/** A row of one item over a longer one, at the top of a grid: a strip. */
+export const isStrip = (rows: readonly (readonly unknown[])[], row: number): boolean => row === 0 && rows[0]?.length === 1 && rows.some(({ length }) => length > 1);
 
 /** The named cells a grid with `at` has, in reading order. */
 function namedCells(at: Readonly<Record<string, GridCell>>): readonly GridCell[] {
@@ -199,6 +224,19 @@ function cellPlan(body: PlaceBody, at: Readonly<Record<string, GridCell>>, items
   return { columns: body.widths ?? equal(side), rows: body.heights ?? equal(side), slots };
 }
 
+/** The room of every item on its own: its cell, or its share of a stack. */
+export function cellSizes(body: PlaceBody, area: Size, unit: number): Record<string, Size> {
+  const plan = trackPlan(body);
+  const heights = trackSizes(plan.rows, area.height, TRACK_GAP * unit);
+  return Object.fromEntries(
+    plan.slots.flatMap((slot) => {
+      const width = trackSizes(slot.own ?? plan.columns, area.width, TRACK_GAP * unit)[slot.column] ?? 0;
+      const height = ((heights[slot.row] ?? 0) - ITEM_GAP_MIN * unit * (slot.ids.length - 1)) / slot.ids.length;
+      return slot.ids.map((id) => [id, { width, height }]);
+    }),
+  );
+}
+
 function trackSizes(tracks: readonly number[], total: number, gap: number): number[] {
   const sum = tracks.reduce((all, track) => all + track, 0);
   const room = Math.max(0, total - gap * (tracks.length - 1));
@@ -206,21 +244,31 @@ function trackSizes(tracks: readonly number[], total: number, gap: number): numb
 }
 
 /** Every layout but `ring`: a grid of tracks whose cells hold one element or a stack. */
-function placeTracks(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number): Record<string, ElementState> {
+function placeTracks(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number): Record<string, ElementState> {
   const plan = trackPlan(body);
-  const scales = trackScales(body, plan, area, specs, unit);
+  const scales = trackScales(body, plan, area, specs, unit, textLimit);
   assertReadable(body.layout, bodyIds(body).items.length, scales, specs);
   const sizes = Object.fromEntries(Object.entries(scales).map(([id, scale]) => [id, grown(specOf(specs, id).size, scale)]));
   const gap = stackGap(plan, sizes, area.height, unit);
-  const heights = plan.slots.map((slot) => stackHeight(slot.ids, sizes, gap));
-  const layout: FrameLayout = {
-    display: 'grid',
-    gap: TRACK_GAP * unit,
-    columns: plan.columns.map(share),
-    rows: plan.rows.map(share),
-    children: plan.slots.flatMap((slot) => (slot.ids.length === 0 ? [] : [slotChild(body, plan, slot, sizes, gap, Math.max(...heights))])),
+  const tallest = Math.max(...plan.slots.map((slot) => stackHeight(slot.ids, sizes, gap)));
+  const children = plan.slots.filter((slot) => slot.ids.length > 0).map((slot) => ({ slot, child: slotChild(body, plan, slot, sizes, gap, tallest) }));
+  const grid = { display: 'grid' as const, gap: TRACK_GAP * unit };
+  const rowLayout = (row: number): FrameLayout => {
+    const own = children.filter(({ slot }) => slot.row === row);
+    return { ...grid, columns: own.map(() => share(1)), children: own.map(({ child }) => ({ ...child, row: 1 })) };
   };
-  return measureLayout(layout, area);
+  const layout: FrameLayout = plan.slots.some((slot) => slot.own)
+    ? { ...grid, rows: plan.rows.map(share), children: plan.rows.map((_height, row) => ({ column: 1, row: row + 1, layout: rowLayout(row) })) }
+    : { ...grid, columns: plan.columns.map(share), rows: plan.rows.map(share), children: children.map(({ child }) => child) };
+  return centreLastRow(body, plan, measureLayout(layout, area), (area.width + TRACK_GAP * unit) / plan.columns.length);
+}
+
+/** A grid filled in order whose last row is not full: that row stands in the middle. `step`: from one column to the next. */
+function centreLastRow(body: PlaceBody, plan: TrackPlan, boxes: Record<string, ElementState>, step: number): Record<string, ElementState> {
+  const missing = plan.rows.length * plan.columns.length - plan.slots.length;
+  if (body.layout !== 'grid' || body.at || body.rows || body.widths || plan.rows.length < 2 || missing === 0) return boxes;
+  const last = new Set(plan.slots.filter((slot) => slot.row === plan.rows.length - 1).flatMap((slot) => slot.ids));
+  return Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, last.has(id) ? { ...box, x: box.x + (missing * step) / 2 } : box]));
 }
 
 const share = (weight: number): LayoutTrack => ({ fr: weight });
@@ -230,7 +278,7 @@ const grown = (size: Size, scale: number): Size => ({ width: size.width * scale,
 function slotChild(body: PlaceBody, plan: TrackPlan, slot: Slot, sizes: Readonly<Record<string, Size>>, gap: number, tallest: number): LayoutChild {
   const cell = { column: slot.column + 1, row: slot.row + 1 };
   const stacked = body.layout === 'column' || body.layout === 'columns' || (body.layout === 'sidebar' && slot.column === 1);
-  if (!stacked) return { id: slot.ids[0] as string, ...cell, ...(sizes[slot.ids[0] as string] as Size) };
+  if (!stacked) return { id: slot.ids[0] as string, ...cell, ...(sizes[slot.ids[0] as string] as Size), ...cornerAlign(body, plan, slot) };
   // The rows of one column share its left edge; columns side by side share their top.
   const aligned = body.layout === 'column' ? plan.slots.flatMap((each) => each.ids) : slot.ids;
   const height = body.layout === 'columns' ? tallest : stackHeight(slot.ids, sizes, gap);
@@ -240,6 +288,13 @@ function slotChild(body: PlaceBody, plan: TrackPlan, slot: Slot, sizes: Readonly
     height,
     layout: { display: 'flex', direction: 'column', gap, align: 'start', children: slot.ids.map((id) => ({ id, ...(sizes[id] as Size) })) },
   };
+}
+
+/** A single item with a named cell stands at the edges that cell names, so a logo sits in the corner. With more items each is centred in its cell. */
+function cornerAlign(body: PlaceBody, plan: TrackPlan, slot: Slot): Pick<LayoutChild, 'justify' | 'align'> {
+  if (!body.at || plan.slots.length !== 1) return {};
+  const edge = (track: number, count: number): LayoutAlign => (track === 0 ? 'start' : track === count - 1 ? 'end' : 'center');
+  return { justify: edge(slot.column, plan.columns.length), align: edge(slot.row, plan.rows.length) };
 }
 
 function stackHeight(ids: readonly string[], sizes: Readonly<Record<string, Size>>, gap: number): number {
@@ -257,22 +312,54 @@ function stackGap(plan: TrackPlan, sizes: Readonly<Record<string, Size>>, height
  * cell still fits; tracks of another size get their own, so a narrow column does
  * not shrink a wide one. `main` always has its own.
  */
-function trackScales(body: PlaceBody, plan: TrackPlan, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number): Record<string, number> {
-  const widths = trackSizes(plan.columns, area.width, TRACK_GAP * unit);
+function trackScales(body: PlaceBody, plan: TrackPlan, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number): Record<string, number> {
+  const widthOf = ({ own, column }: Slot): number => trackSizes(own ?? plan.columns, area.width, TRACK_GAP * unit)[column] ?? 0;
   const heights = trackSizes(plan.rows, area.height, TRACK_GAP * unit);
   const holdsMain = (ids: readonly string[]): boolean => body.main !== undefined && ids.includes(body.main);
   const groupOf = (slot: Slot): string =>
-    holdsMain(slot.ids) ? 'main' : `${trackGroup(plan.columns, slot.column)}/${trackGroup(plan.rows, slot.row)}`;
+    holdsMain(slot.ids) ? 'main' : `${slot.own ? `${slot.own.length} in a row` : trackGroup(plan.columns, slot.column)}/${trackGroup(plan.rows, slot.row)}`;
   const groups = new Map<string, Slot[]>();
   for (const slot of plan.slots) groups.set(groupOf(slot), [...(groups.get(groupOf(slot)) ?? []), slot]);
   const scales: Record<string, number> = {};
   for (const slots of groups.values()) {
     const ids = slots.flatMap((slot) => slot.ids);
-    const most = holdsMain(ids) ? largestScale(body.mainScale, ids, specs, SIDEBAR_MAIN_SCALE) : largestScale(body.scale, ids, specs, 1);
-    const fits = slots.map((slot) => fitScale(slot.ids, { width: widths[slot.column] ?? 0, height: heights[slot.row] ?? 0 }, specs, unit));
-    for (const id of ids) scales[id] = Math.min(most, ...fits);
+    const fits = slots.map((slot) => fitScale(slot.ids, { width: widthOf(slot), height: heights[slot.row] ?? 0 }, specs, unit));
+    const strip = slots.length === 1 && slots[0]?.own && isStrip(body.rows ?? [], slots[0].row);
+    const scale = strip ? stripScale(body, ids, Math.min(...fits), specs, textLimit) : groupScale(body, ids, holdsMain(ids), Math.min(...fits), specs, textLimit);
+    for (const id of ids) scales[id] = scale;
   }
   return scales;
+}
+
+/** The scale of a strip over longer rows: its edges line up with those of the items below, which take a share of their cells. */
+function stripScale(body: PlaceBody, ids: readonly string[], fit: number, specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
+  const scale = groupScale(body, ids, false, fit, specs, textLimit);
+  if (body.size === undefined || body.size === 'small' || body.scale !== undefined) return scale;
+  const longest = Math.max(...(body.rows ?? []).map(({ length }) => length));
+  const part = shareOf(body, body.size);
+  const spanned = fit * (1 - (1 - part) / longest);
+  return scale >= part * fit - EPSILON ? Math.min(spanned, labelLimit(body, body.size, ids, specs, textLimit)) : scale;
+}
+
+/** The share of the room a size takes. Only a single element in the centre leaves air around a `hero`: elsewhere it would be smaller than `large`. */
+const shareOf = ({ layout }: PlaceBody, size: PlaceSize): number => (size === 'hero' && layout !== 'center' ? 1 : SIZE_RULES[size].share);
+
+/** The largest scale a size allows these items: a tile grows until its label is as large as labels get, and no label is larger than the title. */
+function labelLimit({ layout }: PlaceBody, size: PlaceSize, ids: readonly string[], specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
+  const tiles = TILE_LAYOUTS.has(layout) && size !== 'small' ? ids.map((id) => specOf(specs, id).most ?? 0) : [0];
+  const { max } = SIZE_RULES[size];
+  return Math.min(Math.max(max, Math.min(...tiles)), textLimit / Math.max(EPSILON, ...ids.map((id) => specOf(specs, id).font ?? 0)));
+}
+
+/** The scale of one group of cells, where `fit` is the largest that fits. A sidebar's `main` is `large` whatever the size of its items. */
+function groupScale(body: PlaceBody, ids: readonly string[], isMain: boolean, fit: number, specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
+  const asked = isMain ? body.mainScale : body.scale;
+  if (body.size === undefined || asked !== undefined) return Math.min(fit, largestScale(asked, ids, specs, isMain ? SIDEBAR_MAIN_SCALE : 1));
+  const size = isMain ? 'large' : body.size;
+  const { min } = SIZE_RULES[size];
+  const part = shareOf(body, size);
+  const most = labelLimit(body, size, ids, specs, textLimit);
+  return Math.min(fit, largestScale(undefined, ids, specs, Math.min(most, Math.max(min, part * fit))));
 }
 
 /**
@@ -292,19 +379,18 @@ function fitScale(ids: readonly string[], cell: Size, specs: Readonly<Record<str
   return Math.min(cell.width / Math.max(...sizes.map((size) => size.width)), (cell.height - ITEM_GAP_MIN * unit * (ids.length - 1)) / height);
 }
 
-/** The items around the hub, all shrunk together until the ring fits. */
-function placeRing(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>): Record<string, ElementState> {
+/** The hub and the items around it. */
+function ringBoxes(body: PlaceBody, area: Box, specs: Readonly<Record<string, ItemSpec>>, unit: number, textLimit: number): Record<string, ElementState> {
   const { main = '', items } = bodyIds(body);
-  const most = largestScale(body.scale, items, specs, 1);
-  const sizes = Object.fromEntries(items.map((id) => [id, grown(specOf(specs, id).size, most)]));
-  const hubSize = grown(specOf(specs, main).size, largestScale(body.mainScale, [main], specs, 1));
-  const middle = center(area);
-  const fitted = fitShape(items, 'cycle', area, sizes, { x: middle.x - hubSize.width / 2, y: middle.y - hubSize.height / 2, ...hubSize });
-  const boxes: Record<string, ElementState> = { ...fitted.placed, [main]: { ...(fitted.hub as Box), opacity: 1 } };
+  const boxes = placeRing(main, items, area, specs, {
+    unit,
+    itemScale: (fit) => groupScale(body, items, false, fit, specs, textLimit),
+    ...(body.size !== undefined ? { isProminent: true, textLimit } : {}),
+    ...(body.mainScale !== undefined ? { hubScale: body.mainScale } : {}),
+  });
+  if (!boxes) throw new Error(`"place": ${counted(items.length)} in ${WORDS.ring.in} around "${specOf(specs, main).name}". Use ${WORDS.ring.advice}`);
   const scales = Object.fromEntries(Object.entries(boxes).map(([id, box]) => [id, box.width / specOf(specs, id).size.width]));
   assertReadable('ring', items.length, scales, specs);
-  const used = bounds(Object.values(boxes));
-  if (used && !contains(area, used)) throw new Error(`"place": ${counted(items.length)} in ${WORDS.ring.in} around "${specOf(specs, main).name}". Use ${WORDS.ring.advice}`);
   return boxes;
 }
 

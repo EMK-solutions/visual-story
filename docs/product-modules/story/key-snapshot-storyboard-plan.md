@@ -4,7 +4,11 @@
 > **Status:** `InProgress`
 > **Milestone:** KS (see [roadmap](./roadmap.md))
 
-This is a trial: practical use during implementation tunes the details, while the direction below stays. Update the **Status** column of [Phases](#phases) in the same commit as each step.
+This is a trial: practical use during implementation tunes the details, while the direction below stays.
+
+> **Patterns are history.** The patterns named in this plan (`intro`, `title-and-columns`, `regroup-circle` and the rest) were replaced by the layouts of spec v2 in [KL2](./plans/key-snapshot-layouts/P2-spec-v2.md); the old names map to new fields in [vocabulary §10](./plans/key-snapshot-layouts/vocabulary.md#10-old-patterns-and-what-replaces-them). Only `zoom-into` and `rail-detail` remain, until KL3. Read the sections below as the record of what KS built.
+
+Update the **Status** column of [Phases](#phases) in the same commit as each step.
 
 ## Context
 
@@ -93,7 +97,7 @@ This goes on the roadmap (KS7).
 | **KS0** | Commit the M3 work (outline drafting, baseline/fallback, test runs, per-snapshot review) and open its PR; add this plan and link it from the roadmap | `pnpm check` green, PR open | `Done` (#12) |
 | **KS1** | **Model providers (Anthropic, OpenAI, Google, Ollama)** | The same brief runs on every provider that has a key; the lab picks the provider and model per run; the run file records both | `Done`: live on Ollama; Anthropic, OpenAI and Google covered by mocked tests until their keys are added |
 | **KS2** | **Interim snapshots in the storyboard** | Q4 and onboarding: an explain scene shows 2 key snapshots, each with its interim snapshots collapsed underneath | `Done` |
-| **KS3** | **Storyboard spec and pattern catalogue** | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
+| **KS3** | **Storyboard spec and pattern catalogue** (patterns replaced by [spec v2](./plans/key-snapshot-layouts/P2-spec-v2.md), KL2) | The four example briefs draft valid specs; every spec compiles and plays | `Done` (example 2 waits for regroup-circle, KS4b) |
 | **KS4** | **Engine capabilities for the examples** | Each example reproduced and accepted in the storyboard | `Done` (4a–4e built; examples 1–4 approved; 4e's typed question waits for review) |
 | **KS5** | **Revision loop** | A note on snapshot 1.2 changes only scene 1; approved key snapshots stay identical | `InProgress` (built; waits for a trial) |
 | **KS6** | **Test batch and tuning** | Findings and guide changes committed | `InProgress` (round 1 done: [report](./test-plans/ks6-openai-round1.md); adjustments 6–10 continue in [KL](./plans/key-snapshot-layouts/master-plan.md)) |
@@ -184,6 +188,8 @@ The helpers are `commitStill(kind)` (`verbs/builder.ts`), `explain.ts` and `grow
 - grouping beats under key snapshots as a pure helper with a unit test.
 
 ### KS3 — Storyboard spec and pattern catalogue
+
+> **Replaced by spec v2 (KL2).** This section is the history of KS3. The patterns below and `packages/story-core/src/patterns/` are gone: a key snapshot now describes a whole picture (title, layout, items) and the layouts live in `layouts/catalogue.ts`. The old names map to the new fields in [vocabulary §10](./plans/key-snapshot-layouts/vocabulary.md#10-old-patterns-and-what-replaces-them); today's format is in the [spec guide](./storyboard-spec-guide.md) and [P2](./plans/key-snapshot-layouts/P2-spec-v2.md). Only `zoom-into` and `rail-detail` remain, until KL3.
 
 **Pattern catalogue** (`packages/story-core/src/patterns/`, data plus compile functions). Each entry has:
 - `name`, `purpose`, `useWhen`, `avoidWhen`;
@@ -319,6 +325,8 @@ Each increment includes:
 4. text boxes → containers.
 
 ### KS5 — Revision loop
+
+> **Changed by KL2.** The loop works as described, on spec v2: the model sees layouts, not patterns, `notApplied` entries carry `partly`, and each failed attempt keeps its issues. The rules are in [vocabulary §13](./plans/key-snapshot-layouts/vocabulary.md#13-revisions-from-notes). The text below is the KS5 history.
 
 **Input to the model:**
 - the current spec;

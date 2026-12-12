@@ -15,6 +15,8 @@ export interface OutlineAttempt {
   /** The drafted outline text, or null when no draft had the right shape. */
   text: string | null;
   issues: string[];
+  /** The issues of each failed attempt, in order. Absent in older runs. */
+  attemptIssues?: string[][];
   attempts?: number;
   seconds?: number;
   provider?: ProviderId;
@@ -38,6 +40,8 @@ export interface ScriptAttempt {
   /** The model's scripts did not play and the outline's baseline was used. */
   fallback: { issues: string[] } | null;
   issues: string[];
+  /** The issues of each failed attempt, in order. Absent in older runs and for scripts written by the story agent. */
+  attemptIssues?: string[][];
   attempts?: number;
   seconds?: number;
   provider?: ProviderId;
@@ -102,6 +106,7 @@ export function outlineAttempt(at: Date, result: DraftOutlineResponse | Error): 
     ok: result.ok,
     text: result.outline,
     issues: result.issues,
+    ...(result.attemptIssues ? { attemptIssues: result.attemptIssues } : {}),
     attempts: result.attempts,
     ...modelFields(result),
     guideVersion: result.guideVersion,
@@ -168,6 +173,7 @@ export function revisionAttempt(
     outline: result.outline ?? request.spec,
     ok: result.ok && script != null,
     issues: result.issues,
+    ...(result.attemptIssues ? { attemptIssues: result.attemptIssues } : {}),
     attempts: result.attempts,
     ...modelFields(result),
     guideVersion: result.guideVersion,
@@ -204,6 +210,36 @@ export function runStatus(run: TestRun): string {
   return last.ok ? 'script ok' : 'script failed';
 }
 
+/** One row of the contact sheet: the draft or one revision of a run. */
+export interface SheetRow {
+  label: string;
+  /** The stored script, or null when the attempt has none. */
+  script: unknown;
+  /** The review notes a revision was made from; empty for the draft. */
+  notes: RevisionNote[];
+  /** Why there is no script, or the issues of the attempt. */
+  issues: string[];
+}
+
+/** The draft (one row) and each revision (one row with its notes) of a run, with the scripts they stored. */
+export function sheetRows(run: TestRun): SheetRow[] {
+  const draft = run.scripts.find((attempt) => attempt.trigger !== 'revision');
+  const rows: SheetRow[] = [
+    draft?.script != null
+      ? { label: 'Draft', script: draft.script, notes: [], issues: [] }
+      : { label: 'Draft', script: null, notes: [], issues: [NO_SCRIPT, ...run.outline.issues] },
+  ];
+  run.scripts
+    .filter((attempt) => attempt.trigger === 'revision')
+    .forEach((attempt, index) => {
+      const issues = attempt.script != null ? [] : [NO_SCRIPT, ...(attempt.error ? [attempt.error] : attempt.issues)];
+      rows.push({ label: `Revision ${index + 1}`, script: attempt.script ?? null, notes: attempt.revision?.notes ?? [], issues });
+    });
+  return rows;
+}
+
+const NO_SCRIPT = 'This run stored no script.';
+
 export async function fetchRuns(set: string): Promise<TestRun[]> {
   const response = await fetch(`/api/test-runs?set=${encodeURIComponent(set)}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Could not load the test runs (${response.status})`);
@@ -219,4 +255,9 @@ export async function saveRun(run: TestRun): Promise<void> {
     body: JSON.stringify({ set: run.set, run }),
   });
   if (!response.ok) throw new Error(`Could not save the test run (${response.status})`);
+}
+
+/** Everything said while a key snapshot builds up, in order: the line of each still that leads to it, then its own. */
+export function spokenLines(group: { key: { beatId: string }; interim: ReadonlyArray<{ beatId: string }> }, lines: Readonly<Record<string, string>>): string[] {
+  return [...group.interim, group.key].flatMap(({ beatId }) => (lines[beatId] ? [lines[beatId]] : []));
 }

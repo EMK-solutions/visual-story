@@ -68,6 +68,8 @@ export type SlotContent =
       style?: TextStyle;
       /** Alignment of a `title` or `body` text. Omitted: its card's `align`, else by the card's variant. */
       align?: TextAlign;
+      /** The text may wrap onto two lines; its box is then half as high again for the same font. Not for `body`. Omitted: one line. */
+      lines?: 2;
     }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
@@ -94,6 +96,12 @@ export type SlotContent =
       kind: 'group';
       titleId?: string;
       layout?: GroupLayout;
+      /** The child shown as an icon beside the title. */
+      iconId?: string;
+      /** Least natural width, in design pixels, for a long title or an even row of boxes. Omitted: 360. */
+      width?: number;
+      /** Least natural height while the group shows no children, in design pixels; its title is then centred. */
+      height?: number;
     }
   | {
       /**
@@ -115,6 +123,10 @@ export type SlotContent =
       iconShape?: IconShape;
       /** `none`: no fill or shadow, only the icon and title show. Omitted: `card`. */
       surface?: CardSurface;
+      /** Natural width of a one-row or `icon-top` card, in design pixels, for a long title. Omitted: 440, or 320 for `icon-top`. */
+      width?: number;
+      /** Natural height of a one-row card, in design pixels, its parts centred in it. Omitted: 140, or 120 without an icon. Of an `icon-top` card: its least height, the parts at the top. */
+      height?: number;
     }
   | {
       /**

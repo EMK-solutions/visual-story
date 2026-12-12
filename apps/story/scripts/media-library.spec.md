@@ -3,13 +3,13 @@ Style: informal · Length: 45 s
 
 ## Library overview
 ### Key snapshot: intro
-- pattern: intro
-- main: AI Media Library (layers)
+- layout: center
+- items: AI Media Library (layers)
 - say: Meet the AI Media Library.
 
 ### Key snapshot: capabilities
-- pattern: title-and-columns
-- main: AI Media Library
+- layout: columns
+- title: AI Media Library
 - columns: Face detection (scan-face), Search (search) | Analysis (chart-bar), Data extraction (database)
 - size: large
 - say:

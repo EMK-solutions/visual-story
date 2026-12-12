@@ -1,0 +1,46 @@
+import { readFile } from 'node:fs/promises';
+import { describe, expect, it } from 'vitest';
+import { SPEC_LAYOUTS, SPEC_LOOKS, checkSpecDraft, specDraftJsonSchema } from '@visual-flow/story-core';
+import { loadSpecGuide } from '../guide';
+
+const MAX_CHARACTERS = 22_000;
+/** The guide read as one prompt; every chapter must earn its place. */
+const guide = await loadSpecGuide();
+
+/** Every property name of a JSON Schema, at any depth. */
+function propertyNames(node: unknown): string[] {
+  if (Array.isArray(node)) return node.flatMap(propertyNames);
+  if (!node || typeof node !== 'object') return [];
+  return Object.entries(node).flatMap(([key, value]) => [...(key === 'properties' && value && typeof value === 'object' ? Object.keys(value) : []), ...propertyNames(value)]);
+}
+
+describe('the storyboard spec guide', () => {
+  it('fills in every placeholder and stays short', () => {
+    expect(guide).not.toContain('{{');
+    expect(guide.length).toBeLessThan(MAX_CHARACTERS);
+  });
+
+  it.each([...new Set(propertyNames(specDraftJsonSchema()))])('names the field %s', (name) => {
+    expect(guide).toMatch(new RegExp(`["\`]${name}["\`]`));
+  });
+
+  it('names every layout and look', () => {
+    for (const name of [...SPEC_LAYOUTS.map((layout) => layout.name), ...SPEC_LOOKS]) expect(guide).toContain(`\`${name}\``);
+  });
+
+  it('uses the JSON names of the fields only', () => {
+    expect(guide).not.toMatch(/title-layout|main-look|`grid:/);
+  });
+
+  it('shows full examples that the checker accepts', () => {
+    const examples = [...guide.matchAll(/```json\r?\n([\s\S]*?)```/g)].map((match) => match[1] ?? '');
+    expect(examples).toHaveLength(2);
+    for (const example of examples) expect(checkSpecDraft(example).issues).toEqual([]);
+  });
+
+  it('does not send the note for people', async () => {
+    const file = await readFile(new URL('../../../../../../docs/product-modules/story/storyboard-spec-guide.md', import.meta.url), 'utf8');
+    expect(file).toContain('This file holds');
+    expect(guide).not.toContain('This file holds');
+  });
+});

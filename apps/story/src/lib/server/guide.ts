@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { patternCatalogueText } from '@visual-flow/story-core';
+import { layoutCatalogueText } from '@visual-flow/story-core';
 
 /** The authoring guides in the repo docs: one source of truth for every agent. */
 const DOCS_DIR = path.resolve(process.cwd(), '../../docs/product-modules/story');
@@ -31,12 +31,12 @@ export async function loadOutlineGuide(): Promise<string> {
 }
 
 /**
- * The storyboard spec guide, the system prompt for brief → spec. `{{PATTERNS}}`
- * gets the pattern catalogue from code and `{{ICONS}}` the preferred icon names.
+ * The storyboard spec guide, the system prompt for brief → spec. `{{LAYOUTS}}`
+ * gets the layout catalogue from code and `{{ICONS}}` the preferred icon names.
  */
 export async function loadSpecGuide(): Promise<string> {
   const [spec, script] = await Promise.all([readFile(SPEC_GUIDE_PATH, 'utf8'), readFile(SCRIPT_GUIDE_PATH, 'utf8')]);
-  return instructions(spec).replace('{{PATTERNS}}', patternCatalogueText()).replace('{{ICONS}}', preferredIcons(script));
+  return instructions(spec).replace('{{LAYOUTS}}', layoutCatalogueText()).replace('{{ICONS}}', preferredIcons(script));
 }
 
 /** The paragraph after "Prefer these names:" in the script guide. */

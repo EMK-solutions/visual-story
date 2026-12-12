@@ -2,7 +2,9 @@
 
 > **Status:** `InProgress` (round 1 on OpenAI `gpt-6-luna`: [report](./ks6-openai-round1.md)). Part of [KS6](../key-snapshot-storyboard-plan.md).
 
-This is a fixed set of everyday briefs for testing the storyboard spec agent (brief → spec) and the revision loop (review notes → revised spec). Each brief is written the way someone who has never seen VisualStory would describe their video: no pattern names, no spec fields. Some briefs ask for positions and sizes directly, because people do.
+This is a fixed set of everyday briefs for testing the storyboard spec agent (brief → spec) and the revision loop (review notes → revised spec). Each brief is written the way someone who has never seen VisualStory would describe their video: no layout names, no spec fields. Some briefs ask for positions and sizes directly, because people do.
+
+> **Spec v2 (KL2).** The expectations below are in the words of spec v2: layouts, `title` and fields ([vocabulary](../plans/key-snapshot-layouts/vocabulary.md), [spec guide](../storyboard-spec-guide.md)). The round 1 report ([ks6-openai-round1](./ks6-openai-round1.md)) was judged against the patterns of the first spec format and stays as it was. The KL sets are judged with this checklist, with **Layout** for the old Pattern check: [kl2-briefs](../plans/key-snapshot-layouts/tests/kl2-briefs.md), `run-briefs measure` for overlaps and cut-offs.
 
 **Briefs:** [`apps/story/scripts/briefs/cases.json`](../../../../apps/story/scripts/briefs/cases.json); that file is the source of the brief texts. **Runner:** `apps/story/scripts/run-briefs.ts`, run with `draft <case|all>`, `revise <case> <notes.json>` and `show <case>` against the running story app. Runs land in `apps/story/test-runs/set-ks6-openai-r1/`, which opens in the lab's Test runs panel.
 
@@ -11,7 +13,7 @@ This is a fixed set of everyday briefs for testing the storyboard spec agent (br
 **First draft.** Each check below is marked pass, partial or fail.
 - **Scenes:** the scene count and their order.
 - **Key snapshots:** one per picture. Build-ups are not split into one snapshot per item.
-- **Pattern:** the one that fits the picture the brief describes.
+- **Layout:** the layout that fits the picture the brief describes, with a `title` where the brief asks for a heading.
 - **Content:** every item the brief names is there, and none is invented.
 - **Say lines:** the right number, the brief's tone, and each item named as it appears when the brief asks for that.
 - **Look, size and reveal:** match what the brief asks for.
@@ -26,7 +28,7 @@ This is a fixed set of everyday briefs for testing the storyboard spec agent (br
 **Failure types.**
 - **model:** the guide and catalogue allow it and the model got it wrong.
 - **guide:** the instructions are unclear or missing.
-- **vocabulary:** no pattern, look or field can express it.
+- **vocabulary:** no layout, look or field can express it.
 - **engine:** the compiled storyboard renders wrongly.
 
 ## Cases
@@ -37,15 +39,15 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 
 **Expect:**
 - **Scene 1:**
-  - an `intro` for AI Media Library;
-  - then `title-and-columns` with columns Face detection, Search | Analysis, Data extraction, one by one, 4 say lines, `lines: no`;
+  - `layout: center` with AI Media Library, size `hero` (the opening);
+  - then `title: AI Media Library` over `layout: columns` with `columns: Face detection, Search | Analysis, Data extraction`, one by one, 4 say lines (the opening element moves up into the title band);
   - the title stays larger than the items.
 - **Scene 2:**
-  - `zoom-into` Face detection;
-  - then `rail-detail` with 3 items as text, one by one.
+  - `pattern: zoom-into` Face detection (`via: zoom into` from KL3);
+  - then `pattern: rail-detail` (`layout: sidebar` after KL3) with 3 items as text, one by one.
 
 **Check:**
-- big icons with the label below and no fill: no spec look does this today (the compiler's `emblem`);
+- big icons with the label below and no fill: `look: icon-top`;
 - the title stays a fixed size, larger than the items;
 - the icon on the rail has no label.
 
@@ -57,16 +59,16 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 ### c02 — Departments and marketing org chart (manual run `97v`, verbatim)
 
 **Expect:**
-- **Scene 1:** 4 icons only (no text, no card), one by one, which build up into quadrants: top-left, bottom-left, top-right, bottom-right.
+- **Scene 1:** one key snapshot, `title: none`, `layout: grid` with `at` (Marketing top-left, Sales bottom-left, Operations top-right, Finance bottom-right), `look: icon-bare`, size `large`, one by one: 4 icons only (no text, no card).
 - **Scene 2:**
-  - Marketing moves to the header (top-left) and gains a text label next to it;
-  - then an org chart: Manager on top, with 3 reports in a row below.
+  - Marketing moves to the title band and gains its label next to it (`title: Marketing`);
+  - then an org chart: Manager on top, with 3 reports in a row below. The `tree` layout arrives in KL5; until then a `row` of boxes or a `sidebar` is the closest.
 
 **Check:**
-- 4 icons in one key snapshot, not 4 intros;
+- 4 icons in one key snapshot, not 4 opening snapshots;
 - the quadrant order;
 - the header move;
-- an org chart shape (no `hub-and-spoke` ring).
+- an org chart shape (no `ring`).
 
 **Notes:**
 - 1.x: "All four icons should stay visible: Marketing top-left, Sales bottom-left, Operations top-right, Finance bottom-right."
@@ -76,21 +78,21 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 ### c03 — Customer onboarding in 4 steps
 
 **Expect:**
-- an `intro`, or straight into the steps;
-- 4 steps left to right with arrows, one by one, 4 say lines.
-- Closest fit: `grid-catalogue` with `arrange: row`. It has no arrows.
+- straight into the steps (an opening `center` is allowed but not needed);
+- 4 steps left to right, one by one, 4 say lines: `layout: row`.
+- Arrows between the steps arrive with `layout: sequence` (KL4).
 
 **Check:** the left-to-right order; whether arrows can be expressed.
 
 **Notes:**
 - steps: "Connect each step to the next with an arrow."
-- Approve the intro if there is one.
+- Approve the opening if there is one.
 
 ### c04 — Before and after
 
 **Expect:**
 - two lists: Before (3 items), then After (3 items);
-- `title-and-columns` (a title such as "Before vs after"), or `boxes-side-by-side` with two boxes;
+- `layout: columns` with a title such as "Before vs after", or `layout: row` with `look: container` and two boxes holding their items as sub-items (`compare` arrives in KL5);
 - After in `positive` tone.
 
 **Check:**
@@ -107,12 +109,13 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 **Expect:**
 - three big numbers side by side, one by one;
 - then a thank-you.
-- `grid-catalogue` row, `size` large. The numbers end up as labels, because there is no stat pattern.
+- `layout: row`, `size: large`. The numbers end up as labels; `look: stat` arrives in KL4.
+- The thank-you: `layout: center`, `size: hero`.
 
 **Check:**
 - whether the numbers read as numbers;
 - the "pop up" timing;
-- that the thank-you is not an empty placeholder intro.
+- that the thank-you is not an empty placeholder.
 
 **Notes:**
 - KPIs: "Make the numbers much bigger than the words under them."
@@ -121,7 +124,7 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 ### c06 — Pricing tiers
 
 **Expect:**
-- `boxes-side-by-side`, 3 key snapshots (one per plan), each with its 3 features;
+- `layout: row`, `look: container`, the plans as boxes with their 3 features as sub-items; each key snapshot lists every box it shows (boxes are exempt from the build-up rule, so one key snapshot per plan is fine);
 - Pro in `accent` tone.
 
 **Check:**
@@ -137,24 +140,24 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 ### c07 — Web app architecture
 
 **Expect:**
-- `text-boxes` (Frontend, Backend, Database);
-- then `text-to-containers`;
-- then `boxes-side-by-side` × 3, with 2, 3 and 2 items.
+- `layout: row`, `look: box` (Frontend, Backend, Database), `reveal: together`;
+- then the same boxes as `look: container`, listed again;
+- then 3 key snapshots that add the contents, `Frontend [..]` and so on, with 2, 3 and 2 sub-items.
 
 **Check:**
-- the pattern chain;
+- the chain of looks (box → container → filled);
 - the item counts;
 - informal tone.
 
 **Notes:**
 - Backend box: "Background jobs should be called Workers."
-- Approve the `text-boxes` and `text-to-containers` key snapshots.
+- Approve the `box` and the empty `container` key snapshots.
 
 ### c08 — Roadmap Q1–Q4
 
 **Expect:**
 - 4 quarters left to right, connected by a line, one by one;
-- closest fit: `grid-catalogue` row; connecting lines are not available in it.
+- closest fit: `layout: row`; connecting lines arrive with `layout: timeline` (KL5).
 
 **Check:** the left-to-right order; whether a timeline line can be expressed.
 
@@ -165,9 +168,9 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 ### c09 — Problem, solution, benefits
 
 **Expect:**
-- **Scene 1:** an `intro` with a warning icon and tone, the problem in a few words.
-- **Scene 2:** an `intro` for StockSync.
-- **Scene 3:** 3 benefits, one by one: `title-and-columns` under StockSync, or `hub-and-spoke`.
+- **Scene 1:** `layout: center` with a warning icon and tone, the problem in a few words.
+- **Scene 2:** `layout: center` for StockSync.
+- **Scene 3:** 3 benefits, one by one: `title: StockSync` over a `column` or `row`, or `layout: ring` with StockSync as `main`.
 
 **Check:**
 - 3 scenes;
@@ -177,19 +180,19 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 
 **Notes:**
 - problem: "Show '20% of sales lost' as a big number under the warning icon."
-- Approve the scene 2 intro.
+- Approve the scene 2 key snapshot.
 
 ### c10 — Meet the team
 
 **Expect:**
-- `grid-catalogue`, 5 people, one by one, 5 say lines;
+- `layout: grid` or `row`, 5 people, one by one, 5 say lines;
 - names and roles: the label is limited to 1 to 3 words, so "Anna CEO" or similar.
 
 **Check:**
 - the role is kept;
 - the person icon is used;
 - a grid layout;
-- the name and role sit under the icon (the emblem look again).
+- the name and role sit under the icon (`look: icon-top`); a smaller second line arrives with the caption in KL4.
 
 **Notes:**
 - team: "Show the role as a smaller second line under each name."
@@ -198,9 +201,9 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 ### c11 — Platform ecosystem
 
 **Expect:**
-- an `intro` for the platform;
-- then `hub-and-spoke` with 5 integrations, `lines: yes`, one by one, 5 say lines;
-- a closing line ("it all works together"): this is either the 5th line or needs another key snapshot. It must not be an empty placeholder.
+- `layout: center` for the platform;
+- then `layout: ring` with the platform as `main` and 5 integrations, `lines: yes`, one by one, 5 say lines;
+- a closing line ("it all works together"): this is either the 5th line or needs another key snapshot (`center`). It must not be an empty placeholder.
 
 **Check:**
 - the brand names are kept;
@@ -209,13 +212,13 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
 
 **Notes:**
 - hub: "Make the lines flow from each integration into the platform, to show data coming in."
-- Approve the intro.
+- Approve the opening.
 
 ### c12 — Sales funnel
 
 **Expect:**
 - 4 stages top to bottom, narrowing, one by one;
-- closest fit: `grid-catalogue` column, or `title-and-columns` with one column;
+- closest fit: `layout: column` (with a title if the brief has one);
 - Deals in `accent` or `positive` tone.
 
 **Check:**

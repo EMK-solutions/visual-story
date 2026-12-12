@@ -1,4 +1,4 @@
-import type { TransitionEase } from '../types';
+import type { GroupLayout, TransitionEase } from '../types';
 import type { EnterFields, ExitFields, RevealKeys } from './common';
 import type { TypingFields } from './typing';
 
@@ -21,6 +21,9 @@ export type PlaceForm = 'whole' | 'icon' | 'title' | 'box' | 'container';
 export type OthersRule = 'leave' | 'keep' | 'dim';
 
 export type PlaceReveal = 'one-by-one' | 'together';
+
+/** How large the body items are: a share of the room they have, within limits (`SIZE_RULES`). */
+export type PlaceSize = 'small' | 'normal' | 'large' | 'hero';
 
 export interface PlaceTitle {
   items: string[];
@@ -51,12 +54,22 @@ export interface PlaceBody {
   at?: Record<string, GridCell>;
   /** Lines from `main` to each item. Omitted: true for `ring`, false for `sidebar`. */
   connect?: boolean;
-  /** Largest item scale, of natural size. Omitted: 1. */
+  /** Grows or shrinks the items with the room they have, instead of `scale`. Omitted: never above natural size. */
+  size?: PlaceSize;
+  /** Largest item scale, of natural size. Omitted: 1. Not together with `size`. */
   scale?: number;
-  /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, 1 for `ring`. */
+  /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, or `large` with `size`; for `ring` 1.3 times the items, with an icon no smaller than theirs. */
   mainScale?: number;
   /** Group or list id → its children that appear in this picture. */
   inside?: Record<string, string[]>;
+}
+
+/** The natural shape of a card or a group, in design pixels, in place of the one in its content. What it leaves out is the default of its kind. */
+export interface PlaceShape {
+  width?: number;
+  height?: number;
+  /** A group: how it lays out its children. */
+  layout?: GroupLayout;
 }
 
 /** The whole picture: what it lists is on screen; `others` says what happens to the rest. */
@@ -65,6 +78,12 @@ export interface PlacePicture {
   body?: PlaceBody;
   /** Element id → the form it shows in. */
   as?: Record<string, PlaceForm>;
+  /** Listed group id → its children on screen that leave in this picture. The group closes the gap; one that shrinks to its title comes back without them. */
+  leaving?: Record<string, string[]>;
+  /** `picture`: a container has room for the children that show by the end of this picture, and changes size when a later one brings more. Omitted: for all it ever shows. */
+  room?: 'picture';
+  /** Element id → its natural shape from this picture on. */
+  shapes?: Record<string, PlaceShape>;
 }
 
 export interface PlaceStep extends EnterFields, ExitFields, TypingFields {

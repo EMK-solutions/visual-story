@@ -88,6 +88,22 @@ interface RerunControl {
   onRerun: (run: TestRun) => void;
 }
 
+/** The issues of the attempts that failed before the run's answer, folded. */
+function EarlierAttempts({ run }: { run: TestRun }) {
+  const rounds = [run.outline.attemptIssues, run.scripts.at(-1)?.attemptIssues].flatMap((list) => list ?? []).filter((issues) => issues.length > 0);
+  if (rounds.length === 0) return null;
+  return (
+    <details data-testid="earlier-attempts">
+      <summary className="cursor-pointer">Issues of earlier attempts ({rounds.length})</summary>
+      <ol className="mt-1 list-decimal pl-5">
+        {rounds.map((issues, round) => (
+          <li key={round}>{issues.join(' · ')}</li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 function ActiveRun({ run, runs, rerun }: { run: TestRun; runs: TestRunsState; rerun: RerunControl }) {
   const last = run.scripts.at(-1);
   const cost = runCost(run);
@@ -120,6 +136,7 @@ function ActiveRun({ run, runs, rerun }: { run: TestRun; runs: TestRunsState; re
           Rerun on {rerun.label}
         </button>
       </p>
+      <EarlierAttempts run={run} />
       <div role="radiogroup" aria-label="Rating" className="flex gap-1">
         {RATINGS.map(({ value, label }) => (
           <button

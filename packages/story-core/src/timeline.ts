@@ -247,6 +247,15 @@ export function frameAt(project: Project, timeSeconds: number): FrameAt | null {
   return { snapshot, parent };
 }
 
+/** The stills the frame at `timeSeconds` is drawn from: the one held, or the two ends of a move. */
+export function snapshotsAt(project: Project, timeSeconds: number): Snapshot[] {
+  const timeline = resolveTimeline(project);
+  const segment = locate(timeline, clampTime(timeSeconds, timeline.durationSeconds))?.segment;
+  if (!segment) return [];
+  const ids = segment.kind === 'hold' ? [segment.snapshotId] : [segment.fromSnapshotId, segment.toSnapshotId];
+  return ids.map((id) => requireSnapshot(project.story, id));
+}
+
 /** Snapshot id while the playhead is holding a still. A move returns null. */
 export function heldSnapshotId(project: Project, timeSeconds: number): string | null {
   const timeline = resolveTimeline(project);

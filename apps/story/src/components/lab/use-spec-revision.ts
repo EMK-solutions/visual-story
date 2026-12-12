@@ -42,6 +42,6 @@ export function revisionStatus(result: RevisedSpecResponse, tries: string): stri
     : result.unchanged
       ? `${result.model}: nothing changed (${tries}, ${result.seconds} s).`
       : `${result.model}: revised in ${tries}, ${result.seconds} s. Changed key snapshots are back to "not reviewed".`;
-  const skipped = result.notApplied.map((item) => `Not applied, ${item.where}: ${item.reason}`);
+  const skipped = result.notApplied.map((item) => `${item.partly === true ? 'Partly applied' : 'Not applied'}, ${item.where}: ${item.reason}`);
   return [head, ...skipped].join('\n');
 }

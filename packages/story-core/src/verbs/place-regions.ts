@@ -12,6 +12,9 @@ const TITLE_TOP = 0.07;
 const TITLE_BOTTOM = 0.23;
 const BODY_TOP = 0.27;
 const BODY_BOTTOM = 0.93;
+/** How far a title that grows with the items may reach, as shares of the window around the middle of its band. A card without a surface has spare room around its parts, so more of its box may. */
+const GROWN_TITLE = 0.19;
+const GROWN_BARE_TITLE = 0.22;
 /** Columns of a title laid out as a grid. */
 const TITLE_GRID_COLUMNS = 2;
 
@@ -24,6 +27,13 @@ export function regionAreas(camera: Camera, hasTitle: boolean): { title: Box; bo
     height: camera.height * (bottom - top),
   });
   return { title: band(TITLE_TOP, TITLE_BOTTOM), body: band(hasTitle ? BODY_TOP : TITLE_TOP, BODY_BOTTOM) };
+}
+
+/** The title band, higher: a title no smaller than the labels below it may need more room than the band has. */
+export function grownBand(camera: Camera, isBare: boolean): Box {
+  const { title } = regionAreas(camera, true);
+  const height = camera.height * (isBare ? GROWN_BARE_TITLE : GROWN_TITLE);
+  return { ...title, y: title.y + (title.height - height) / 2, height };
 }
 
 /**

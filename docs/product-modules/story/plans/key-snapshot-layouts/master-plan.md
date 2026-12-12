@@ -85,6 +85,7 @@ Frequency comes from the use-case catalogue (`docs/product-modules/story/use-cas
 - Pull requests: title `feat(story): <phase name> (KL<n>)`, body: summary, changes, test plan (incl. brief run results), attribution. Procedure as in `.claude/skills/ship-to-dev/SKILL.md` steps 3–6 (`gh pr create --base dev`, `gh pr checks --watch`, `gh pr merge --squash --delete-branch`, remote branch check, sync `dev`)
 - Merge: squash into `dev` as the auto-merge answer says; never into `main`
 - Checkpoints: none for questions and plan deviations: the lead takes its own recommendation and logs it here (user, 2026-12-11: "continue with auto-accepted mode of your recommendations. I will fine-tune later during manual tests if needed"). No trial pauses after KL2 and KL4; the user tests by hand later. Still stop for red CI, or for blocking review findings left after two fix rounds
+- Blocking findings (user, 2026-12-12, KL2 and later): a wrong key picture, a crash, a correct request refused, or an approved picture that changes unnoticed. A fault that shows only while things move doesn't block a merge; it goes on the list of the phase that handles motion (KL3.6)
 - Release: `dev` → `main` is a separate request
 - Docs per phase: the `feature-docs` skill rules (status in `docs/product-modules/story/`, roll-up to `roadmap.md`, Feature map in `AGENTS.md`)
 
@@ -134,7 +135,7 @@ Steps:
 
 ### KL1: Engine: `place` verb (picture → motion)
 
-- Status: in review
+- Status: done
 - Phase file: `P1-place-verb.md`
 - Delivery: branch `feat/story-ks-layouts-p1`, PR "feat(story): place verb, regions and derived motion (KL1)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -153,7 +154,7 @@ Steps:
 
 ### KL2: Spec v2: title region and universal layouts
 
-- Status: todo
+- Status: in review
 - Phase file: `P2-spec-v2.md`
 - Delivery: branch `feat/story-ks-layouts-p2`, PR "feat(story): spec v2 with title region and atomic layouts (KL2)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -181,12 +182,14 @@ Steps (the phase file has the detail; KL1's demo notes and baseline findings 1�
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
-Steps:
-- KL3.1 `via: zoom into X` → camera step (`zoom`), then the snapshot's layout placed in the zoomed view; after-zoom variants tested (details inside, X as the title, X alone, X to the sidebar)
-- KL3.2 `via: move on` (`travel`) and `via: back` (overview recall, `zoom.return`)
-- From KL1: elements outside the view count as new, so `move on` must carry the listed ones along (`travel.keep`) before it places the picture; a card whose loose icon is in view while its body isn't still flies in
-- KL3.3 Remove `zoom-into` and `rail-detail`, rewrite their specs as `via` + layout; guide and catalogue
-- KL3.4 Run `kl3` briefs + regression; report
+Steps (detail in the phase file):
+- KL3.1 Engine: zoom that brings X to half the view, `carry`, `back`, elements that stay put
+- KL3.2 `via` in the spec text and the registry
+- KL3.3 Cast, checker and compiler for `via`
+- KL3.4 The switch: `zoom-into` and `rail-detail` deleted, specs migrated, revision rules, guide
+- KL3.5 Cards get a shape per picture, as boxes do (an approved row keeps its type size when a later picture adds cards); open points of [kl2-report.md](./tests/kl2-report.md) marked KL3 (sizes of text and icons, draft clean-up)
+- KL3.6 Motion check between stills (also: boxes that swap sides pass through each other), `measure --recompile`, steps on the contact sheet
+- KL3.7 Test round, docs, `tests/kl3-report.md`
 
 ### KL4: Tier 1 capabilities in the spec
 
@@ -267,3 +270,11 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-11 · KL1.1–KL1.7 committed (994e4c4 … 2e6d5ae); review round 1: 2 blocking, 6 nits, 2 plan questions (decided by the lead); fixing
 - 2026-12-11 · KL1 review findings fixed (4ec9f09); KL2 phase file written, deviations 1–11 accepted (auto-accept); `headers` moved from KL5 to KL4
 - 2026-12-12 · KL1 review round 2: 1 blocking finding from a fix, fixed by the lead with the reviewer's tested change; all 20 committed scripts and specs compile as on `dev`
+- 2026-12-12 · KL1 done: PR #27 merged (9a0b8d7); KL2 in progress on `feat/story-ks-layouts-p2`
+- 2026-12-12 · KL2.1–KL2.11 done (fbfbe2f … 596e0a8), two fix rounds; final run: 30 of 30 valid, 27 first try (baseline 26), placement 16 of 18 (4) and 7 of 12 (5), 0 overlaps; report `tests/kl2-report.md`; last code re-review running
+- 2026-12-12 · KL2 last re-review: R1–R6 fixed; 1 blocking (K1, boxes keep room for later items) and 4 nits open; waiting for the user
+- 2026-12-12 · User: fix K1, then merge (third fix round approved); KL3 planning started
+- 2026-12-12 · K1 fixed (986f1f9), re-review running; KL3 phase file written, deviations 1–10 accepted (auto-accept), plus a limit on silence after a zoom
+- 2026-12-12 · KL2 round 4: one regression of the K1 fix, corrected by the lead (KL2.fix7); re-check before the merge
+- 2026-12-12 · KL2 round 5: KL2.fix7 clean; same fault in other layouts fixed (KL2.fix8); the user decides about the merge
+- 2026-12-12 · User: faults that show only during movement don't block merges

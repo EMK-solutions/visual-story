@@ -35,8 +35,8 @@ export function SpecPanel({ spec, onSpecChange, onCompile, revise }: SpecPanelPr
   return (
     <>
       <p className="text-xs text-slate-600">
-        Scenes (<code>##</code>) and their key snapshots (<code>###</code>), each with a pattern, its elements and the lines spoken. Code
-        lays it out and animates it; the interim snapshots come from <code>reveal</code>. Patterns:{' '}
+        Scenes (<code>##</code>) and their key snapshots (<code>###</code>), each with a layout, its elements and the lines spoken. Code
+        lays it out and animates it; the interim snapshots come from <code>reveal</code>. Layouts:{' '}
         <a href="https://github.com/EMK-solutions/visual-story/blob/dev/docs/product-modules/story/storyboard-spec-guide.md" target="_blank" rel="noreferrer" className="underline">
           spec guide
         </a>
