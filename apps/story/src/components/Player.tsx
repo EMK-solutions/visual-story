@@ -28,6 +28,7 @@ import {
   zoomViewStory,
   type Project,
 } from '@visual-flow/story-core';
+import { PanelSection } from './lab/PanelSection';
 import { StoryViewer } from './StoryViewer';
 
 type FixtureId =
@@ -112,36 +113,46 @@ const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: Fi
 
 export function Player() {
   const [fixtureId, setFixtureId] = useState<FixtureId>('beyond-slides');
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   return (
     <main className="flex min-h-screen gap-4 px-4 py-4">
-      <nav aria-label="Demos" data-testid="demo-nav" className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto">
+      <nav aria-label="Demos" data-testid="demo-nav" className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto">
         <a href="/lab" className="rounded-md bg-white px-2 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100">
           Script lab →
         </a>
-        {SECTIONS.map((section) => (
-          <section key={section.title}>
-            <h2 className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{section.title}</h2>
-            {section.groups.map((group) => (
-              <div key={group.title ?? section.title} className="mb-2">
-                {group.title ? <h3 className="px-2 pt-1 text-xs text-slate-500">{group.title}</h3> : null}
-                {group.items.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-current={fixtureId === id ? 'true' : undefined}
-                    onClick={() => setFixtureId(id)}
-                    className={`block w-full rounded-md px-2 py-1 text-left text-sm ${
-                      fixtureId === id ? 'bg-slate-900 text-white' : 'text-slate-800 hover:bg-white'
-                    }`}
-                  >
-                    {FIXTURES[id].label}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </section>
-        ))}
+        {SECTIONS.map((section) => {
+          const open = openSections[section.title] ?? false;
+          const holdsCurrent = section.groups.some((group) => group.items.includes(fixtureId));
+          return (
+            <PanelSection
+              key={section.title}
+              title={section.title}
+              meta={!open && holdsCurrent ? FIXTURES[fixtureId].label : undefined}
+              open={open}
+              onOpenChange={(next) => setOpenSections((current) => ({ ...current, [section.title]: next }))}
+            >
+              {section.groups.map((group) => (
+                <div key={group.title ?? section.title}>
+                  {group.title ? <h3 className="px-2 pt-1 text-xs text-slate-500">{group.title}</h3> : null}
+                  {group.items.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-current={fixtureId === id ? 'true' : undefined}
+                      onClick={() => setFixtureId(id)}
+                      className={`block w-full rounded-md px-2 py-1 text-left text-sm ${
+                        fixtureId === id ? 'bg-slate-900 text-white' : 'text-slate-800 hover:bg-white'
+                      }`}
+                    >
+                      {FIXTURES[id].label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </PanelSection>
+          );
+        })}
       </nav>
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <header>

@@ -22,17 +22,21 @@ import { StorylineStrip } from './StorylineStrip';
 import { usePlayhead } from './use-playhead';
 
 /**
- * Plays one project: the stage, the storyline strip, and auto-play and step controls.
+ * Plays one project: the stage, the storyline strip, and the controls.
+ * It starts paused. Play goes to the next key snapshot, or to the end when "Play all" is on.
  * Give it a `key` per project so a new story starts from the beginning.
  */
 export function StoryViewer({ project }: { project: Project }) {
-  const [mode, setMode] = useState<'auto' | 'step'>('auto');
+  const [playAll, setPlayAll] = useState(false);
   const [captions, setCaptions] = useState(false);
   const [menuChoiceByStory, setMenuChoiceByStory] = useState<Record<string, string>>({});
   const [pose, setPose] = useState<{ fromSnapshotId: string; toSnapshotId: string; progress: number } | null>(null);
   const duration = useMemo(() => projectDuration(project), [project]);
   const outline = useMemo(() => storylineOutline(project), [project]);
-  const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = usePlayhead(duration);
+  const firstStop = outline.stops[0];
+  /** Where a paused story starts: on its first picture, so the first step makes a visible move. */
+  const restSeconds = firstStop?.startSeconds === 0 ? stopTime(firstStop) : 0;
+  const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = usePlayhead(duration, restSeconds);
   const speech = speechAt(project, timeSeconds);
   const frame = frameAt(project, timeSeconds);
   const heldId = heldSnapshotId(project, timeSeconds);
@@ -78,20 +82,25 @@ export function StoryViewer({ project }: { project: Project }) {
     if (stop) jumpTo(stop);
   }, [outline, timeSeconds, jumpTo]);
 
+  const returnToStart = useCallback(() => {
+    setPose(null);
+    setTimeSeconds(playAll ? 0 : restSeconds);
+    setPlaying(playAll);
+  }, [playAll, restSeconds, setPlaying, setTimeSeconds]);
+
   const togglePlay = useCallback(() => {
-    if (mode === 'step') {
-      if (playing) setPlaying(false);
-      else stepForward();
-      return;
-    }
-    if (timeSeconds >= duration) setTimeSeconds(0);
-    setPlaying((value) => !value);
-  }, [mode, playing, stepForward, timeSeconds, duration, setPlaying, setTimeSeconds]);
+    if (playing) setPlaying(false);
+    else if (timeSeconds >= duration) returnToStart();
+    else if (playAll) setPlaying(true);
+    else stepForward();
+  }, [playAll, playing, stepForward, returnToStart, timeSeconds, duration, setPlaying]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      // Space on a section header opens or closes it.
+      if (event.key === ' ' && target instanceof Element && target.closest('summary')) return;
       if (event.key === 'ArrowRight' || event.key === 'PageDown') stepForward();
       else if (event.key === 'ArrowLeft' || event.key === 'PageUp') stepBack();
       else if (event.key === ' ') togglePlay();
@@ -141,27 +150,31 @@ export function StoryViewer({ project }: { project: Project }) {
       />
       <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={jumpTo} />
       <div className="flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="Playback mode" className="flex overflow-hidden rounded-md bg-white text-sm">
-          {(['auto', 'step'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              onClick={() => {
-                setMode(value);
-                setPlaying(false);
-              }}
-              className={`px-3 py-1.5 ${mode === value ? 'bg-slate-900 text-white' : 'text-slate-800'}`}
-            >
-              {value === 'auto' ? 'Auto-play' : 'Step'}
-            </button>
-          ))}
-        </div>
+        <label
+          className="flex cursor-pointer select-none items-center gap-2 rounded-md bg-white px-3 py-1.5 text-sm"
+          title="On: play the whole story. Off: play one step, to the next key snapshot."
+        >
+          <input
+            type="checkbox"
+            role="switch"
+            checked={playAll}
+            onChange={(event) => {
+              setPlayAll(event.target.checked);
+              setPlaying(false);
+            }}
+            className="peer sr-only"
+          />
+          <span
+            aria-hidden
+            className="relative h-4 w-7 rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-3 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-slate-900 peer-checked:after:translate-x-3 peer-focus-visible:ring-2 peer-focus-visible:ring-slate-500 peer-focus-visible:ring-offset-1"
+          />
+          Play all
+        </label>
         <button type="button" aria-label="Previous key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm" onClick={stepBack}>
           ←
         </button>
         <button type="button" className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white" onClick={togglePlay}>
-          {playing ? 'Pause' : mode === 'step' ? 'Next' : 'Play'}
+          {playing ? 'Pause' : 'Play'}
         </button>
         <button type="button" aria-label="Next key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm" onClick={stepForward}>
           →
@@ -175,9 +188,7 @@ export function StoryViewer({ project }: { project: Project }) {
               delete next[project.story.id];
               return next;
             });
-            setPose(null);
-            setTimeSeconds(0);
-            setPlaying(mode === 'auto');
+            returnToStart();
           }}
         >
           Restart

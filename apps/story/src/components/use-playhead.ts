@@ -7,14 +7,14 @@ export interface Playhead {
   playing: boolean;
   setTimeSeconds: (seconds: number) => void;
   setPlaying: (playing: boolean | ((current: boolean) => boolean)) => void;
-  /** Play forward and pause exactly at `seconds`: one step in step mode. */
+  /** Play forward and pause exactly at `seconds`: one step. */
   playTo: (seconds: number) => void;
 }
 
-/** A clock that advances while playing, stops at the end, and can stop early at a target. */
-export function usePlayhead(durationSeconds: number): Playhead {
-  const [timeSeconds, setTimeSeconds] = useState(0);
-  const [playing, setPlaying] = useState(true);
+/** A clock that starts paused, advances while playing, stops at the end, and can stop early at a target. */
+export function usePlayhead(durationSeconds: number, startSeconds = 0): Playhead {
+  const [timeSeconds, setTimeSeconds] = useState(startSeconds);
+  const [playing, setPlaying] = useState(false);
   const stopAt = useRef<number | null>(null);
 
   useEffect(() => {

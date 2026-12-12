@@ -8,7 +8,7 @@ The story engine is the product (see [Change 002](../../product-summary/key-prod
 | Feature | What it covers | Status |
 |---------|----------------|--------|
 | [Story model](./model.md) | Project, scenes, beats, and snapshots; key and interim snapshots; schema 2 | `Done` |
-| [Storyline playback](./storyline-playback.md) | Storyline outline, estimated speech timing, auto-play and key-snapshot step mode | `Done` |
+| [Storyline playback](./storyline-playback.md) | Storyline outline, estimated speech timing, key-snapshot step mode and Play all | `Done` |
 | [Vocabulary and theme](./vocabulary-and-theme.md) | Shapes, icon references (Lucide, custom SVG), tone roles and project theme | `Done` |
 | [Project validation](./vocabulary-and-theme.md#validation) | Zod schema and reference checks for agent-written projects | `Done` |
 | [Beyond slides demo](./beyond-slides-demo.md) | First end-to-end storyline: VisualStory vs. slides, one canvas, four scenes | `Done` |

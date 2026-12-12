@@ -7,12 +7,14 @@
 
 ## Overview
 
-The web player shows a story the way an audience gets it: one continuous animation, with the key snapshots marked as the "slides" of the storyline. It plays in two modes.
+The web player shows a story the way an audience gets it: one continuous animation, with the key snapshots marked as the "slides" of the storyline. A story opens paused on its first picture. The **Play all** switch, off by default, sets how far Play goes.
 
-- **Auto-play** runs every beat, interim snapshots included, at the speech timing.
-- **Step mode** is the limited PowerPoint-like mode. **Next** (→, PageDown) plays the move into the next key snapshot and holds there. **←** (PageUp) goes back: from a held stop to the stop before it, and from partway through a move to the stop it left.
+- **Play all on** runs every beat to the end, interim snapshots included, at the speech timing.
+- **Play all off** is step mode, the limited PowerPoint-like mode: **Play** takes one step.
 
-Space plays or pauses. In step mode, Space or Play takes one step.
+In both, **→** (PageDown) plays the move into the next key snapshot and holds there. **←** (PageUp) goes back: from a held stop to the stop before it, and from partway through a move to the stop it left.
+
+Space does the same as the Play button: it plays (one step, or everything) or pauses. **Restart** goes back to the first picture; with Play all on it also starts playing. Play at the end of the story does the same.
 
 ## Storyline strip
 
@@ -38,5 +40,5 @@ There is no audio yet. When a speech segment has no `durationSeconds`, `estimate
 | Kind | Path |
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts` |
-| Player | `apps/story/src/components/Player.tsx`, `StorylineStrip.tsx`, `use-playhead.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `StorylineStrip.tsx`, `use-playhead.ts` |
 | Tests | `packages/story-core/src/__tests__/outline.test.ts` |
