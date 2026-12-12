@@ -9,6 +9,7 @@ import { castSpec, type Cast, type CastBodyItem, type CastMention, type CastPict
 import { arrivalIssues, checkPictures, isPlainReturn, isSilent, linesOf, oldPatternIssues, originOf } from './spec-check';
 import { withoutMarks } from './spec-marks';
 import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
+import { stepCards } from './step-cards';
 
 /**
  * Compiles a storyboard spec into a story script, deterministically. Each key
@@ -29,6 +30,20 @@ export type SpecCompileResult =
   | { ok: false; script: StoryScript | null; issues: string[] };
 
 export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
+  const result = compileSpec(spec, options);
+  if (result.ok) return result;
+  const cards = stepCards(spec, result.issues, (changed) => compileSpec(changed, options).issues);
+  return { ...result, issues: result.issues.map((issue) => `${issue}${cards.filter((each) => each.issue === issue).map(({ places }) => `, or use look icon-label in ${places}`).join('')}`) };
+}
+
+/** The spec with `look: icon-label` on the steps that are shown again in a list, where that gives the list the room it lacks. */
+export function withStepCards(spec: StoryboardSpec, options: CompileSpecOptions = {}): StoryboardSpec {
+  const issuesOf = (each: StoryboardSpec): readonly string[] => compileSpec(each, options).issues;
+  const [first] = stepCards(spec, issuesOf(spec), issuesOf);
+  return first ? withStepCards(first.spec, options) : spec;
+}
+
+function compileSpec(spec: StoryboardSpec, options: CompileSpecOptions): SpecCompileResult {
   const early = [...shapeIssues(spec), ...eachSnapshot(spec, oldPatternIssues)];
   if (early.length > 0) return failed(early);
   const later = eachSnapshot(spec, arrivalIssues);

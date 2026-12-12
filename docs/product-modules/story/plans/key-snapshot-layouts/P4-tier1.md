@@ -371,6 +371,17 @@ What it changes of the steps above:
 Open, for KL6:
 - A step without an icon that joins steps with the icon on top is a white card beside them
 - `look: icon-label` on a later picture of such a sequence is refused once per element, under the label of the later picture
+- The chip of a status under a label with `look: text`
+- Labels on one line in one picture and on two in another
+- Boxes, then a new item without a look: a white card beside them
+- kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
+
+### [x] KL4.fix4 Steps shown again as a list — Opus
+
+- **Message**: steps across have the icon on top by default and keep it in a later `column`, `sequence` down or `sidebar`, where they may not fit. The "do not fit" message then ends with "or use look icon-label in 1.1". It is tried first: no advice where the look is written, or where it would not fit either (`step-cards.ts`).
+- **Draft tidy**: the same change is made in a new draft (`withStepCards`), never in a revision.
+- **New items in a list** no longer take the icon on top from one element that stays. From two or more they still do, so the list has one look; where that does not fit, the message and the tidy above apply.
+- Tests: `step-cards.test.ts`.
 
 ### [x] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 

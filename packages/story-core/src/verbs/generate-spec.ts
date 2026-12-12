@@ -1,6 +1,6 @@
 import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
-import { compileStoryboardSpec } from './from-spec';
+import { compileStoryboardSpec, withStepCards } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { withSpotlightLeads, withoutSpotlightLayouts } from './features/highlight';
 import { draftHints } from './spec-hints';
@@ -84,8 +84,13 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
   const reread = parseStoryboardSpec(text);
   if (!reread.ok) return { ok: false, text, issues: reread.issues };
-  const compiled = compileStoryboardSpec(reread.spec, isKnownIcon ? { isKnownIcon } : {});
-  return compiled.ok ? { ok: true, spec: reread.spec, text, issues: [] } : { ok: false, text, issues: compiled.issues };
+  const options = isKnownIcon ? { isKnownIcon } : {};
+  const compiled = compileStoryboardSpec(reread.spec, options);
+  if (compiled.ok) return { ok: true, spec: reread.spec, text, issues: [] };
+  const fitted = kind === 'draft' ? withStepCards(reread.spec, options) : reread.spec;
+  if (fitted === reread.spec) return { ok: false, text, issues: compiled.issues };
+  const { ok, issues } = compileStoryboardSpec(fitted, options);
+  return { ok, ...(ok ? { spec: fitted } : {}), text: formatStoryboardSpec(fitted), issues };
 }
 
 /** A new draft without the slips that need no second try. */
