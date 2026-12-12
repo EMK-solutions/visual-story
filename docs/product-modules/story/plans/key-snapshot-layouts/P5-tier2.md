@@ -175,7 +175,7 @@ Revisions, from six live notes:
 - **A refused key snapshot goes back by itself** (`withRefusedKept` in `revise-spec.ts`): when all notes of a key snapshot are in `notApplied`, none `partly`, and the reply changed it all the same, the old fields and say lines return and the reason stays. Not with general feedback, not when the key snapshot is gone, and only when the rest of the revision then passes and leaves its picture as it was. Else the message is sent as before. Only on the last attempt: before that the model is told, as it may have done the work and listed the note by mistake. Of the stored final revisions only kl5-13 of `kl5-r2n` changes: unchanged, with its reason.
 - Tests: `spec-review-kl5.test.ts`, `spec-hints.test.ts`, `stage.test.ts`, `refused-notes.test.ts`.
 
-### [ ] KL5.8 Briefs and report — Haiku runs, Opus judges
+### [x] KL5.8 Briefs and report — Haiku runs, Opus judges
 
 - The only paid step of the phase, after all joins.
 
@@ -186,6 +186,7 @@ Revisions, from six live notes:
 | all 12 KS6 cases, set `kl5-ks6`, the last measure of the plan | 12 |
 | **Total** | **36**, at most 12 more after fixes |
 
+- As run: 33 calls on a server with old code (`kl5-after`, `kl5-ks6`, `kl5-older`, don't count), then 39 valid ones: `kl5-r2` 18 drafts and 6 notes, `kl5-r2n` 3 notes again, `kl5-r2-ks6` 12. The user approved 30 calls beyond the 48. [Report](./tests/kl5-report.md).
 - `tests/kl5-report.md` against `kl5-baseline` and `kl0-ks6-baseline`. Target: at least 15 of 18 drafts match; of the notes, 04 and 08 applied, and 01, 13, 17 applied or named as not possible, never ignored; KS6 no worse than after KL4. Also look at briefs of earlier sets that now get a KL5 layout by mistake: run `measure` and compare the layouts used.
 - Closes the plan: statuses in `master-plan.md`, `story/README.md` and `roadmap.md` are the lead's.
 - Parallel: no
@@ -216,4 +217,7 @@ Revisions, from six live notes:
 
 ## Review
 
-<!-- Written by the reviewer after the phase: findings, fixes, what is left open. -->
+| Round | Blocking | Outcome |
+|---|---|---|
+| 1 (c513760..24f083d) | Timeline labels at two heights; a timeline listed again after a zoom into a stop loses its lines; mixed looks in `compare` | fixed in 954335d |
+| 1, nits | Wrong advice for an approved picture, last stop alone, dense `sides`, a lone word beside cards | fixed in 954335d; four others on the KL6 list in [P4-tier1.md](./P4-tier1.md) |
