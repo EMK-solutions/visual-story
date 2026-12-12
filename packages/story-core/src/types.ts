@@ -412,8 +412,10 @@ export interface Speech {
  * - `arrive` — enters or parks, fast then decelerates.
  * - `depart` — accelerates away. Rare for narration.
  * - `linear` — constant speed. Meters, locked groups, and very short blends.
+ * - `glide` — like `settle`, with size and position on one curve, as the camera
+ *   moves. What rides along with the camera then stands still on the frame.
  */
-export type TransitionEase = 'linear' | 'arrive' | 'settle' | 'depart';
+export type TransitionEase = 'linear' | 'arrive' | 'settle' | 'depart' | 'glide';
 
 /** Travel path. Omitted means a straight line. `arc` is for a long relocation. */
 export type TransitionPath = 'straight' | 'arc';

@@ -24,7 +24,8 @@ Style: informal · Length: 45 s
 
 ## Face detection
 ### Key snapshot: face detection
-- pattern: rail-detail
+- via: zoom into Face detection
+- layout: sidebar
 - main: Face detection
 - items: Finds every face, Groups the same person, Puts a name on each
 - look: text
@@ -51,9 +52,10 @@ Length: 30 s
 - reveal: together
 - say: Payments, search and mobile.
 ### Key snapshot: payments
-- pattern: zoom-into
-- main: Payments
+- via: zoom into Payments
+- layout: row
 - items: Checkout (shopping-cart), Refunds (undo-2)
+- reveal: together
 - say: Payments covers checkout and refunds.
 `;
 
@@ -127,8 +129,7 @@ Style: informal · Length: 45 s
   - And background jobs do the slow work.
 
 ### Key snapshot: closer look
-- pattern: zoom-into
-- main: Backend
+- via: zoom into Backend
 - say: Let's look closer at the backend.
 `;
 

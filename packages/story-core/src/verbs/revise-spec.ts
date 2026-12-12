@@ -1,10 +1,13 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { notAppliedReplySchema, toDraft } from '../spec-draft';
+import { resolveWorldStates } from '../nesting';
+import { keySnapshotGroups, storylineOutline } from '../outline';
 import { bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
 import { revealBeats, withMainBeat } from './reveal-beats';
 import { compileStoryboardSpec } from './from-spec';
+import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
 import { bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf } from './spec-compare';
 
@@ -130,8 +133,10 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     `- scenes without notes: ${untouched.length > 0 ? untouched.join(', ') : 'none'}.`,
     'An element keeps its look, so a new look in one key snapshot also shows in the next ones. When one of those is approved, write the old look out in it.',
     'A note may change the fields of its key snapshot, add a key snapshot next to it or remove it. Keep the names of the key snapshots you keep.',
+    'A note such as "zoom in", "go back to the overview" or "give this its own space" is about via. When a note is not about the camera, via and zoomInto stay as they are.',
+    'A key snapshot with via back and nothing listed shows its overview again: a note about the picture there ("make the hub bigger here") lists the whole overview in it, with the change. The overview itself stays as it is.',
     'Change only the fields a note names: the guide says which field a note is about. A note about how things look (size, icons, labels) never changes the layout.',
-    'Keep the say lines word for word, unless their item is added, removed, renamed or moved: the line goes with its item.',
+    'Keep the say lines word for word, unless their item is added, removed, renamed or moved: the line goes with its item. An item moved to another column, row or box takes its subItems and its line along.',
     'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
     'When the field a note needs is in an approved key snapshot, list the note in notApplied and say which one is approved. Never add the element to another key snapshot to get a similar effect.',
     'Each note is either carried out or in notApplied, never both. When you carried out only a part of it, set partly to true and name the part that is missing; otherwise partly is false. Use [] when every note was carried out.',
@@ -234,6 +239,8 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string): 
   const changes = pictureChanges(old, revised);
   if (changes.length === 0) return [];
   const own = ownChanges(old, revised);
+  // It shows its overview again, so it changes with it, and is reviewed again (`unchangedKeySnapshots`).
+  if (own.length === 0 && old.again && revised.again) return [];
   if (own.length > 0) return [`${where} is approved; return it exactly as it was (it changed: ${own.join(', ')})`];
   const shapes = otherShapes(old, revised);
   if (shapes.length > 0) {
@@ -319,8 +326,8 @@ export function staleLineIssues(before: StoryboardSpec, after: StoryboardSpec): 
   );
 }
 
-/** `rail-detail` speaks one line before its items. */
-const linesBefore = ({ snapshot }: CastPicture): number => (snapshot.pattern === 'rail-detail' ? 1 : 0);
+/** A line for the camera move comes before those of the items. */
+const linesBefore = (picture: CastPicture): number => (linesOf(picture).move === undefined ? 0 : 1);
 
 /** The labels each line brings in, when they come one by one. */
 function spokenLabels(picture: CastPicture): string[] | undefined {
@@ -337,16 +344,38 @@ function staleLine(before: CastPicture, after: CastPicture): { line: number; lab
   return at < 0 ? undefined : { line: at + linesBefore(after) + 1, label: (JSON.parse(now[at] ?? '[]') as string[])[0] ?? '' };
 }
 
-/** For each key snapshot of `after`, the key snapshot of `before` that shows the same picture, if any (same scene, same name). */
+/** For each key snapshot of `after`, the key snapshot of `before` that shows the same picture, if any (same scene, same name). A title that stays from an earlier picture may be larger or smaller now: that is no reason to refuse a revision, but the picture is reviewed again. */
 export function unchangedKeySnapshots(before: StoryboardSpec, after: StoryboardSpec): Map<string, KeySnapshotRef> {
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
+  const [sizes, newSizes] = [drawnTitles(before, was), drawnTitles(after, now)];
   return new Map(
     now.flatMap((scene, index) =>
       (was[index] ?? []).flatMap((old, at): Array<[string, KeySnapshotRef]> => {
         const match = revisedOf(old, was[index] ?? [], scene);
-        return match && pictureChanges(old, match).length === 0 ? [[match.label, { scene: index + 1, snapshot: at + 1 }]] : [];
+        return match && pictureChanges(old, match).length === 0 && isSameSize(sizes.get(old.label), newSizes.get(match.label)) ? [[match.label, { scene: index + 1, snapshot: at + 1 }]] : [];
       }),
     ),
+  );
+}
+
+/** Type this close in size looks the same. */
+const SAME_TYPE = 0.02;
+const isSameSize = (a: number | undefined, b: number | undefined): boolean => a === undefined || b === undefined || Math.abs(a - b) <= SAME_TYPE * Math.max(a, b);
+
+/** How high the title is drawn in every key snapshot that has one, as a share of the view. Empty when the spec does not compile. */
+function drawnTitles(spec: StoryboardSpec, pictures: readonly CastPicture[][]): Map<string, number> {
+  const result = compileStoryboardSpec(spec);
+  if (!result.ok) return new Map();
+  const { project } = result;
+  const keys = storylineOutline(project).scenes.flatMap((scene) => keySnapshotGroups(scene)).map(({ key }) => project.story.snapshots.find(({ id }) => id === key.snapshotId));
+  return new Map(
+    pictures.flat().flatMap((picture, index): Array<[string, number]> => {
+      const still = keys[index];
+      const title = (picture.again ?? picture).title[0];
+      if (!still || !title) return [];
+      const box = resolveWorldStates(project.story.elements, still.states)[title.shows === 'title' ? `${title.id}-title` : title.id];
+      return box ? [[picture.label, box.height / (still.camera?.height ?? project.frame.designHeight)]] : [];
+    }),
   );
 }
 
@@ -376,7 +405,8 @@ function changedFields(before: SpecKeySnapshot, after: SpecKeySnapshot): string[
 function sansDefaults(snapshot: SpecKeySnapshot): SpecKeySnapshot {
   // The default of `mainLook` is for a new main: one on screen keeps its look, so writing it out may change it.
   const { mainLook: _mainLook, ...layoutDefaults } = layoutEntry(snapshot)?.defaults ?? {};
-  const defaults: Partial<SpecKeySnapshot> = { others: 'leave', titleLayout: 'row', lines: false, ...layoutDefaults };
+  // With a camera move, `others: leave` drops what is pinned.
+  const defaults: Partial<SpecKeySnapshot> = { ...(snapshot.via ? {} : { others: 'leave' as const }), titleLayout: 'row', lines: false, ...layoutDefaults };
   const given = Object.entries(snapshot).filter(([key, value]) => value !== defaults[key as keyof SpecKeySnapshot]);
   const layout = layoutOf(snapshot);
   // The entries are the snapshot's own; `items` and `say` are lists, so they always stay.

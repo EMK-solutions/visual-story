@@ -22,9 +22,15 @@ const VISIBLE = 0.01;
  * Commit an interim still in which `fading` fade out in place. Parts of a
  * composite get their world box (a verb's states for children are detached),
  * so they fade where they stand. `detach` are parts that leave their composite
- * here and stay visible where they stand.
+ * here and stay visible where they stand. `pace`: a shorter fade for a step that has to hurry.
  */
-export function fadeFirst(draft: StoryDraft, fading: readonly string[], title: string, detach: readonly string[] = []): StoryDraft {
+export function fadeFirst(
+  draft: StoryDraft,
+  fading: readonly string[],
+  title: string,
+  detach: readonly string[] = [],
+  pace: { seconds: number; hold: number } = { seconds: FADE_FIRST_SECONDS, hold: FADE_FIRST_HOLD_SECONDS },
+): StoryDraft {
   const still = requireStill(draft, 'fadeFirst');
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   const states: Record<string, ElementState> = { ...still.states };
@@ -39,11 +45,11 @@ export function fadeFirst(draft: StoryDraft, fading: readonly string[], title: s
   return commitStill(draft, {
     title: `${title} · fade`,
     line: '',
-    hold: FADE_FIRST_HOLD_SECONDS,
+    hold: pace.hold,
     kind: 'interim',
     states,
     camera: still.camera,
-    move: { seconds: FADE_FIRST_SECONDS, ease: 'settle', path: 'straight' },
+    move: { seconds: pace.seconds, ease: 'settle', path: 'straight' },
   });
 }
 

@@ -1,6 +1,6 @@
-import type { KeySnapshotRef, NotApplied, RevisionNote } from '@visual-flow/story-core';
+import { describeMotionIssue, stateAt, stopTime, type KeySnapshotGroup, type KeySnapshotRef, type MotionIssue, type NotApplied, type OutlineBeat, type Project, type RevisionNote } from '@visual-flow/story-core';
 import type { DraftKind, DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId, ReviseSpecRequest, RevisedSpecResponse } from './lab-api';
-import { reviewFrom, type StoryReview } from './review';
+import { reviewFrom, stepLetter, type StoryReview } from './review';
 
 /**
  * The lab's test log: one run per *Draft outline*, holding the brief, the
@@ -260,4 +260,57 @@ export async function saveRun(run: TestRun): Promise<void> {
 /** Everything said while a key snapshot builds up, in order: the line of each still that leads to it, then its own. */
 export function spokenLines(group: { key: { beatId: string }; interim: ReadonlyArray<{ beatId: string }> }, lines: Readonly<Record<string, string>>): string[] {
   return [...group.interim, group.key].flatMap(({ beatId }) => (lines[beatId] ? [lines[beatId]] : []));
+}
+
+/** One small still under a key still: an interim step, or the worst moment of a crossing. */
+export interface StepStill {
+  /** `1.2a` for an interim still, `1.2x` for the worst crossing moment. */
+  label: string;
+  timeSeconds: number;
+  /** The label, then the line spoken there, or the crossing in words. */
+  caption: string;
+}
+
+/** The still at a time in a form that compares equal when nothing new is to see: boxes and camera, rounded. */
+function stillSignature(project: Project, timeSeconds: number): string {
+  const { elements, camera } = stateAt(project, timeSeconds);
+  const boxes = elements
+    .filter((element) => element.opacity > 0.01)
+    .map((element) => [element.elementId, Math.round(element.x), Math.round(element.y), Math.round(element.width), Math.round(element.height), Math.round(element.opacity * 20)]);
+  return JSON.stringify([boxes, [camera.x, camera.y, camera.width, camera.height].map(Math.round)]);
+}
+
+/**
+ * The small stills of the `steps` sheet under one key still: its interim stills in order,
+ * then the worst crossing moment on the way to it. An interim still with the same boxes and
+ * camera as the still before it (the previous key still for the first) is left out.
+ * `before` is the key beat of the previous group, `issues` the project's motion issues.
+ */
+export function stepStills(
+  project: Project,
+  group: KeySnapshotGroup,
+  before: OutlineBeat | null,
+  label: string,
+  lines: Readonly<Record<string, string>>,
+  issues: readonly MotionIssue[],
+): StepStill[] {
+  const stills: StepStill[] = [];
+  let previous = before ? stillSignature(project, stopTime(before)) : null;
+  group.interim.forEach((beat, index) => {
+    const timeSeconds = stopTime(beat);
+    const signature = stillSignature(project, timeSeconds);
+    if (signature === previous) return;
+    previous = signature;
+    const name = `${label}${stepLetter(index + 1)}`;
+    stills.push({ label: name, timeSeconds, caption: [name, lines[beat.beatId]].filter(Boolean).join(' ') });
+  });
+  const from = before ? before.startSeconds + before.durationSeconds : 0;
+  const worst = issues
+    .filter((issue) => issue.kind === 'crossing' && issue.seconds >= from && issue.seconds < group.key.startSeconds)
+    .reduce<MotionIssue | null>((best, issue) => ((issue.overlap ?? 0) > (best?.overlap ?? 0) ? issue : best), null);
+  if (worst) {
+    const name = `${label}x`;
+    stills.push({ label: name, timeSeconds: worst.seconds, caption: `${name} ${describeMotionIssue(project, worst)}` });
+  }
+  return stills;
 }

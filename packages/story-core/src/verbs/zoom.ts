@@ -1,26 +1,36 @@
 import { isStrokeContent } from '../kinds';
 import { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, bounds, center, type Arrangement, type Box, type Size } from './arrange';
-import { commitStill, isVisible, requireElement, requireStill, returnTo, type Still, type StoryDraft } from './builder';
+import { commitStill, isVisible, requireElement, requireStill, returnTo, spoken, withView, type Still, type StoryDraft } from './builder';
+import { assertCarried, carried, lineage, looseOthers, shownPart, type CarryFields } from './carry';
 import { assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
-import type { Camera, ElementState, Frame } from '../types';
+import type { Camera, ElementState, Frame, TimingWindow } from '../types';
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
+import { BAND_GAP, largestBand, overlaps } from './free-space';
 
 /**
  * The camera zooms into one element. Nothing is re-laid: the element keeps its
  * box. Detail can appear inside the view once the camera lands, and the audience
- * can be brought back to the picture they left. Formerly named `drill`.
+ * can be brought back to the picture they left, in this step (`return`) or later
+ * (`back`). Formerly named `drill`.
  *
  * Compare `focus`, which moves the element itself (to a header or rail) and
  * clears the rest, to start the next topic.
  */
-export interface ZoomStep extends EnterFields, FadeFirstFields {
+export interface ZoomStep extends EnterFields, FadeFirstFields, CarryFields {
   into: string;
+  /**
+   * The share of the view the element fills, in its width or its height. The view
+   * gets wider only to keep clear of what is in `carry`, and at most 4× closer. With `fadeFirst` the others fade as the
+   * camera starts, in the same move. Not together with `reveal`.
+   */
+  fill?: number;
   /** Detail shown inside the zoomed view, below the element. Enters with `enterFrom` / `enterStyle` (default: fade in place). */
   reveal?: string[];
   /** Omitted means `row`. */
   arrange?: Exclude<Arrangement, 'cycle'>;
   size?: Size;
-  line: string;
+  /** Omitted means silent: the next step speaks. */
+  line?: string;
   title?: string;
   seconds?: number;
   /** Go back to the still before the drill, with a new line. Reuses that snapshot. */
@@ -41,10 +51,13 @@ const DETAIL_MARGIN_BOTTOM = 0.08;
 const DETAIL_MARGIN_X = 0.08;
 /** Detail starts this many element-heights below the element's top. */
 const DETAIL_GAP = 1.25;
+/** With `fill`, the others are gone before the camera gets far: a curve that starts slowly. */
+const FADE_WHILE_LEAVING: TimingWindow = { start: 0, end: 0.4 };
 
 export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDraft {
   const overview = requireStill(start, verb);
   requireElement(start, step.into);
+  if (step.fill !== undefined || step.carry !== undefined) return zoomToFill(start, step, verb);
   if (!isVisible(overview, step.into)) throw new Error(`"${verb}": "${step.into}" is not on screen`);
   // The overview the zoom leaves (and `return` comes back to) is the picture before any fade.
   const overviewId = overview.snapshotId;
@@ -71,7 +84,7 @@ export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDra
   if (reveal.length === 0) {
     next = commitStill(draft, {
       title,
-      line: step.line,
+      ...spoken(step.line),
       states: still.states,
       camera: window,
       parentSnapshotId: overviewId,
@@ -88,7 +101,7 @@ export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDra
     const park = named ? entryBoxes(reveal, placed, enter, { camera: window, boxOf: (id) => still.states[id] }) : {};
     next = commitStill(draft, {
       title,
-      line: step.line,
+      ...spoken(step.line),
       states: { ...hideNeighbours(draft, still, step.into, window), ...placed },
       camera: window,
       parentSnapshotId: overviewId,
@@ -96,12 +109,80 @@ export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDra
       move: { seconds: DETAIL_SECONDS, ease: 'settle', path: 'straight' },
     });
   }
-  if (!step.return) return next;
-  return returnTo(next, overviewId, step.return.line, {
+  return thenReturn(start, next, step, seconds);
+}
+
+/** The step's own `return`, or the zoomed picture with the overview remembered for `back`. */
+function thenReturn(start: StoryDraft, zoomed: StoryDraft, step: ZoomStep, seconds: number): StoryDraft {
+  if (!step.return) return { ...zoomed, views: withView(start).views };
+  return returnTo(zoomed, requireStill(start, 'return').snapshotId, step.return.line, {
     seconds: step.return.seconds ?? seconds,
     ease: 'settle',
     path: 'straight',
   });
+}
+
+/**
+ * A zoom that makes room for a picture: the element fills a share of the view,
+ * `carry` keeps its place on the frame, and the others are gone before the camera
+ * is close. What a box holds and the zoom names stands on its own by now, so the
+ * box fades like the rest.
+ */
+function zoomToFill(start: StoryDraft, step: ZoomStep, verb: string): StoryDraft {
+  if (step.reveal) throw new Error(`"${verb}": "reveal" does not go with "fill" or "carry"; show the detail in the next step`);
+  const into = shownPart(start, step.into);
+  if (into === undefined) throw new Error(`"${verb}": "${step.into}" is not on screen`);
+  const carry = step.carry ?? [];
+  assertCarried(start, carry, verb);
+  if (carry.includes(step.into)) throw new Error(`"${verb}": "${step.into}" cannot be in "carry": the camera moves to it`);
+  const still = requireStill(start, verb);
+  const target = still.states[into] as ElementState;
+  const close = step.fill === undefined ? zoomWindow(target, still.camera, start.frame, false) : fillWindow(target, still.camera, start.frame, step.fill);
+  // What the box itself holds moves as it does, so it is in nobody's way.
+  const beside = carry.filter((id) => !lineage(start, id).includes(step.into)).flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []);
+  const window = clearWindow(target, still.camera, close, beside);
+  const others = step.fadeFirst ? looseOthers(start, [step.into, ...carry]) : [];
+  // A box whose item comes along moves with it, and fades like the rest.
+  const moved = { ...still.states, ...carried(start, carry, still.camera, window, lineage(start, step.into)) };
+  const faded = others.map((id) => [id, { ...(moved[id] as ElementState), opacity: 0 }]);
+  const seconds = step.seconds ?? 1.4;
+  const next = commitStill(start, {
+    title: stillTitle(start, [step.into], start.title, step.title),
+    ...spoken(step.line),
+    states: { ...moved, ...Object.fromEntries(faded) },
+    camera: assertZoom(still.camera, window, verb),
+    parentSnapshotId: still.snapshotId,
+    timing: Object.fromEntries(others.map((id) => [id, FADE_WHILE_LEAVING])),
+    move: { seconds, ease: 'glide', path: 'straight' },
+  });
+  return thenReturn(start, next, step, seconds);
+}
+
+/** A window of the frame's shape, centred on the element, which fills `share` of its width or height. Never wider than the view it leaves. */
+function fillWindow(target: Box, from: Camera, frame: Frame, share: number): Camera {
+  const aspect = frame.designWidth / frame.designHeight;
+  const width = Math.min(from.width, Math.max(target.width / share, (target.height / share) * aspect, from.width / MAX_ZOOM_PER_MOVE));
+  const middle = center(target);
+  return { x: middle.x - width / 2, y: middle.y - width / aspect / 2, width, height: width / aspect };
+}
+
+/** The window moved aside, and wider if need be, so the element lands clear of what is carried: next to a logo in a corner, not under it. Unchanged when nothing is in the way, or no place is clear. */
+function clearWindow(target: Box, from: Camera, window: Camera, carriedBoxes: readonly Box[]): Camera {
+  const landing = ({ x, y, width }: Camera): Box => {
+    const by = from.width / width;
+    return { x: from.x + (target.x - x) * by, y: from.y + (target.y - y) * by, width: target.width * by, height: target.height * by };
+  };
+  const inWay = carriedBoxes.filter((box) => overlaps(landing(window), box));
+  const taken = bounds(inWay);
+  const band = taken && largestBand(from, taken, from.height * BAND_GAP)?.stage;
+  if (!band) return window;
+  // Already close from an earlier zoom, the element may be larger than the band: the view then widens for it.
+  const scale = Math.min(from.width / window.width, band.width / target.width, band.height / target.height);
+  // A band so narrow that the view would have to open too far for one move is no place either.
+  if (scale * MAX_ZOOM_PER_MOVE < 1) return window;
+  const [middle, to] = [center(target), center(band)];
+  const aside = { x: middle.x - (to.x - from.x) / scale, y: middle.y - (to.y - from.y) / scale, width: from.width / scale, height: from.height / scale };
+  return carriedBoxes.some((box) => overlaps(landing(aside), box)) ? window : aside;
 }
 
 /** Legacy name of `zoom`. Scripts may still say `drill`. */

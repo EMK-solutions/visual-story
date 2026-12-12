@@ -1,4 +1,5 @@
 import { layoutEntry } from '../layouts/catalogue';
+import { viaName } from '../layouts/via';
 import { bodyItems, bodyLists, layoutOf } from '../storyboard-spec';
 import type { CastMention, CastPicture, CastRest } from './spec-cast';
 import type { CastLook } from './spec-content';
@@ -18,15 +19,17 @@ interface Shown {
   holds: readonly string[];
 }
 
-/** Everything the audience sees and hears in a key snapshot, by the name a message gives it. */
-function facts(picture: CastPicture): Record<string, unknown> {
+/** Everything the audience sees and hears in a key snapshot, by the name a message gives it. A `back` that lists nothing shows what its overview does. */
+function facts(written: CastPicture): Record<string, unknown> {
+  const picture = written.again ?? written;
   const { snapshot } = picture;
   const defaults = layoutEntry(snapshot)?.defaults ?? {};
   return {
-    layout: snapshot.pattern ?? layoutOf(snapshot),
+    via: viaName(written.snapshot.via).toLowerCase(),
+    layout: layoutOf(snapshot),
     title: picture.title.map(shown),
     main: picture.main && shown(picture.main),
-    items: picture.items.map((item) => ({ ...shown(item), holds: item.holds })),
+    items: picture.items.map((item) => ({ ...shown(item), holds: item.holds.map((label, index) => `${label} as ${item.holdsDrawn[index]}`) })),
     columns: bodyLists(snapshot).map((list) => list.length),
     titleLayout: snapshot.titleLayout ?? 'row',
     gridColumns: snapshot.gridColumns,
@@ -34,10 +37,11 @@ function facts(picture: CastPicture): Record<string, unknown> {
     heights: snapshot.heights,
     at: (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort(),
     size: snapshot.size ?? defaults.size,
-    reveal: snapshot.reveal ?? defaults.reveal,
+    bigger: snapshot.bigger?.toLowerCase(),
+    reveal: written.again ? null : (snapshot.reveal ?? defaults.reveal),
     lines: snapshot.lines ?? defaults.lines ?? false,
     'the elements that stay': picture.rest.map(restKey),
-    say: snapshot.say,
+    say: written.snapshot.say,
   };
 }
 
@@ -48,7 +52,7 @@ function restKey({ label, look, from }: CastRest): unknown[] {
   if (!from) return [label, look];
   const { snapshot, region, index } = from;
   const cell = snapshot.at?.find((each) => each.label.toLowerCase() === label.toLowerCase())?.cell;
-  return [label, look, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.widths, snapshot.heights];
+  return [label, look, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.bigger, snapshot.widths, snapshot.heights];
 }
 
 const text = (value: unknown): string => JSON.stringify(value ?? null);
@@ -61,9 +65,14 @@ export function pictureChanges(before: CastPicture, after: CastPicture): string[
   return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]) && !(key === 'reveal' && isOneBeat));
 }
 
-/** Items that are drawn as a box now and were not, or the other way round, in the same look: another key snapshot asks for it. */
+/** Items and sub-items that are drawn in another way now, such as a box, in the same look: another key snapshot asks for it. */
 export function otherShapes(before: CastPicture, after: CastPicture): string[] {
-  return mentionsOf(before).flatMap(({ item, look, drawn }) => (mentionsOf(after).some((each) => each.item.label === item.label && each.look === look && each.drawn !== drawn) ? [item.label] : []));
+  const shapes = mentionsOf(before).flatMap(({ item, look, drawn }) => (mentionsOf(after).some((each) => each.item.label === item.label && each.look === look && each.drawn !== drawn) ? [item.label] : []));
+  const held = before.items.flatMap(({ item, holds, holdsDrawn }) => {
+    const now = after.items.find((each) => each.item.label === item.label);
+    return holds.filter((label, index) => now?.holds.includes(label) && now.holdsDrawn[now.holds.indexOf(label)] !== holdsDrawn[index]);
+  });
+  return [...new Set([...shapes, ...held])];
 }
 
 const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];

@@ -60,7 +60,24 @@ describe('cards and boxes fill their cells', () => {
 
   it('keeps a card that is also a title on one line', () => {
     const [, second] = pictures(`layout: row\nitems: Connect your data (plug), Invite your team (users), See first report (chart-bar), Sign up (user)\n${SAY}`, `title: Connect your data\nlayout: row\nitems: Files (file), Tables (table)\n${SAY}`);
-    expect(second!.element('connect-your-data-title').content).not.toHaveProperty('lines');
+    const box = second!.world['connect-your-data-title']!;
+    expect(box.width).toBeGreaterThan('Connect your data'.length * second!.font('connect-your-data-title') * 0.5);
+  });
+
+  it('leaves the cards of a picture as they were when a later one adds cards', () => {
+    for (const look of ['icon-label', 'icon-top', 'text']) {
+      const three = `layout: row\nitems: Sign up (user), Connect your data (plug), Invite your team (users)\nlook: ${look}\n${SAY}`;
+      const five = `layout: row\nitems: Sign up, Connect your data, Invite your team, See first report (chart-bar), Share (share)\nlook: ${look}\n${SAY}`;
+      const [alone] = pictures(three);
+      const [first, second] = pictures(three, five);
+      for (const id of look === 'text' ? ['connect-your-data'] : ['sign-up', 'connect-your-data', 'invite-your-team', 'connect-your-data-icon']) {
+        for (const side of ['x', 'y', 'width', 'height'] as const) expect(first!.world[id]![side]).toBeCloseTo(alone!.world[id]![side]);
+      }
+      const label = look === 'text' ? 'connect-your-data' : 'connect-your-data-title';
+      expect(first!.font(label)).toBeCloseTo(alone!.font(label));
+      expect(second!.font(label)).toBeLessThanOrEqual(first!.font(label));
+      expect(second!.issues).toEqual([]);
+    }
   });
 
   it('gives a box with a long title the width it needs', () => {

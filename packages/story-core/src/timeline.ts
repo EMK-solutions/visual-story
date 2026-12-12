@@ -286,13 +286,15 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   if (located.segment.kind === 'hold') {
     const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
     const world = resolveWorldStates(project.story.elements, snapshot.states);
-    const letters = Math.min(1, located.progress / TYPING_SHARE);
+    // A still that shows again (`back`, `return`) keeps its text whole.
+    const letters = isShownBefore(timeline, located) ? 1 : Math.min(1, located.progress / TYPING_SHARE);
     return project.story.elements.map((element) =>
       typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters),
     );
   }
 
   const segment = located.segment;
+  const isAgain = isShownBefore(timeline, located);
   const from = requireSnapshot(project.story, segment.fromSnapshotId);
   const to = requireSnapshot(project.story, segment.toSnapshotId);
   const world = blendNested(project.story.elements, {
@@ -302,9 +304,15 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     motion: { ease: segment.ease, path: segment.path },
   });
   return project.story.elements.map((element) => {
-    const entering = to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
+    const entering = !isAgain && to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
     return typed(sampleElement(element, world[element.id], time), entering, 0);
   });
+}
+
+/** Whether the still being held or entered was held earlier in the story. */
+function isShownBefore(timeline: Timeline, { index, segment }: LocatedSegment): boolean {
+  const id = segment.kind === 'hold' ? segment.snapshotId : segment.toSnapshotId;
+  return timeline.segments.slice(0, index).some((earlier) => earlier.kind === 'hold' && earlier.snapshotId === id);
 }
 
 /** A typed text is complete at this share of its still's hold, before the line ends. */

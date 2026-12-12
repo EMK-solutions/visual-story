@@ -154,7 +154,7 @@ Steps:
 
 ### KL2: Spec v2: title region and universal layouts
 
-- Status: in review
+- Status: done
 - Phase file: `P2-spec-v2.md`
 - Delivery: branch `feat/story-ks-layouts-p2`, PR "feat(story): spec v2 with title region and atomic layouts (KL2)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -176,7 +176,7 @@ Steps (the phase file has the detail; KL1's demo notes and baseline findings 1�
 
 ### KL3: Transitions as atoms (`via`)
 
-- Status: todo
+- Status: in review
 - Phase file: `P3-via.md`
 - Delivery: branch `feat/story-ks-layouts-p3`, PR "feat(story): via zoom, move on and back to overview (KL3)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -278,3 +278,10 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · KL2 round 4: one regression of the K1 fix, corrected by the lead (KL2.fix7); re-check before the merge
 - 2026-12-12 · KL2 round 5: KL2.fix7 clean; same fault in other layouts fixed (KL2.fix8); the user decides about the merge
 - 2026-12-12 · User: faults that show only during movement don't block merges
+- 2026-12-12 · KL2 done: PR #28 merged (e70ef3b), last re-check clean; KL3 in progress on `feat/story-ks-layouts-p3`. For KL3.6: small overlaps (under 40 px) while box items move
+- 2026-12-12 · KL3.1–KL3.6 committed (3b37aca … e5babc0), plus KL3.5b for what the motion check found (3cde9d1: empty screen between pictures 16 → 0, silences over 2.5 s 3 → 0 in the KL2 sets); test round and code review running
+- 2026-12-12 · KL3 fix rounds 1 and 2 committed (22f8273, fa326f8, 465921f, a6e6aff, c870260), final re-review running
+- 2026-12-12 · Lead decision after the user's question about speed: KL4 and KL5 are planned together now; a short foundation step first, then 2 to 3 implementers at once, each in its own worktree with its own files; one owner for guide, catalogue and vocabulary; branches join one at a time with `pnpm check`. KL3 took about 80 min to build and more than 100 min to test, review and fix, so only the first part gets faster
+- 2026-12-12 · KL3 final re-review: 5 blocking cases left after two fix rounds (H1 to H5). User decision: one short third round (KL3.fix6), then a check of only those cases and the automated tests, then merge; newly found rare cases go on a list for KL6
+- 2026-12-12 · KL4 and KL5 planned with parallel tracks ([P4-tier1.md](./P4-tier1.md), [P5-tier2.md](./P5-tier2.md)); the planner's deviations accepted by the lead (auto-accept). Estimate about 435 min one after another, 345 min with tracks
+- 2026-12-12 · KL3 fix round 3 (3df05c6), limited check of H1 to H5 clean; pull request next. Rare open cases are listed in P3-via.md for KL6; a status that changes during a story goes to the roadmap (KL7)

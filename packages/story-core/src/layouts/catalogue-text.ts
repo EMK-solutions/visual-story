@@ -1,6 +1,7 @@
 import { compactSnapshot } from '../spec-draft';
 import { parseStoryboardSpec, type SpecKeySnapshot } from '../storyboard-spec';
-import { SHARED_FIELDS, SPEC_LAYOUTS, SPEC_PATTERNS, type SpecFieldKey, type SpecLayoutEntry } from './catalogue';
+import { SPEC_VIAS } from './via';
+import { SHARED_FIELDS, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry } from './catalogue';
 
 /** The layouts as the spec guide shows them to a model, in the JSON it answers in. */
 export function layoutCatalogueText(): string {
@@ -9,22 +10,30 @@ export function layoutCatalogueText(): string {
     '|---|---|',
     ...SPEC_LAYOUTS.map((entry) => `| ${entry.name} | ${entry.briefWords.join(' · ')} |`),
     '',
-    `Every layout but ${SPEC_PATTERNS.join(' and ')} also reads ${fieldNames(SHARED_FIELDS)}.`,
+    `Every layout also reads ${fieldNames(SHARED_FIELDS)}.`,
     '',
     SPEC_LAYOUTS.map(entryText).join('\n\n'),
+  ].join('\n');
+}
+
+/** The camera moves as the guide shows them: the JSON value of `via`, the words that ask for it and the picture. */
+export function viaTableText(): string {
+  return [
+    '| `via` | words in the brief | what it does |',
+    '|---|---|---|',
+    ...SPEC_VIAS.map(({ name, briefWords, picture }) => `| \`${name.replace(' ', '-')}\` | ${briefWords.map((words) => `"${words}"`).join(', ')} | ${picture} |`),
   ].join('\n');
 }
 
 const fieldNames = (fields: readonly SpecFieldKey[]): string => fields.map((name) => `\`${name}\``).join(', ');
 
 function entryText(entry: SpecLayoutEntry): string {
-  const isPattern = SPEC_PATTERNS.some((name) => name === entry.name);
-  const own = isPattern ? entry.reads : entry.reads.filter((name) => !SHARED_FIELDS.includes(name));
-  const defaults = Object.entries(entry.defaults).map(([name, value]) => `\`${name}\` ${JSON.stringify(value)}${name === 'mainLook' ? ' (a new main)' : ''}`);
+  const own = entry.reads.filter((name) => !SHARED_FIELDS.includes(name));
+  const defaults = Object.entries(entry.defaults).map(([name, value]) => `\`${name}\` ${JSON.stringify(value)}${name === 'mainLook' ? ' (a new main)' : name === 'size' && entry.largeFor ? ` (with ${entry.largeFor.join(' to ')} items "large")` : ''}`);
   return [
     `### ${entry.name}`,
     entry.picture,
-    `Reads: ${isPattern ? 'only ' : ''}${fieldNames(own)}. Defaults: ${defaults.join(', ')}.`,
+    `Reads: ${fieldNames(own)}. Defaults: ${defaults.join(', ')}.`,
     ...(entry.insteadUse ? [entry.insteadUse] : []),
     ...entry.examples.map(({ brief, spec }) => `- "${brief}" → ${exampleSnapshots(spec).map((snapshot) => `\`${compactSnapshot(snapshot)}\``).join(', then ')}`),
   ].join('\n');

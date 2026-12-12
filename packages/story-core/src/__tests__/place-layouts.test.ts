@@ -346,6 +346,33 @@ describe('size', () => {
     expect(scaleOf({ layout: 'row', items: names(4), size })).toBeCloseTo(tight, 2);
   });
 
+  it('lets loose texts, icons and icons over labels grow with their cell, up to a label of 56 or 72 px and an icon of 360 px', () => {
+    const specs: Record<string, ItemSpec> = { i1: { size: { width: 200, height: 110 }, min: 0.3, name: 'A', font: 40, isOpen: true }, i2: { size: { width: 120, height: 120 }, min: 0.3, name: 'B', icon: 120, isOpen: true } };
+    const scaleIn = (id: string, body: Partial<PlaceBody>): number => place({ layout: 'row', items: [id], ...body }, FULL, specs)[id]!.height / specs[id]!.size.height;
+    expect(scaleIn('i1', {})).toBeCloseTo(1);
+    expect(scaleIn('i1', { size: 'normal' })).toBeCloseTo(1.5);
+    expect(scaleIn('i1', { size: 'large' })).toBeCloseTo(1.8);
+    expect(scaleIn('i1', { size: 'small' })).toBeCloseTo(0.9);
+    expect(scaleIn('i2', { size: 'normal' })).toBeCloseTo(3);
+    expect(scaleIn('i2', { size: 'hero' })).toBeCloseTo(3);
+  });
+
+  it('gives each row of uneven rows its own scale', () => {
+    const open = (id: string): [string, ItemSpec] => [id, { size: { width: 420, height: 64 }, min: 0.3, name: id, font: 33, isOpen: true }];
+    const specs = Object.fromEntries(names(5).map(open));
+    const boxes = place({ layout: 'grid', rows: [['i1'], ['i2', 'i3', 'i4', 'i5']], size: 'large' }, FULL, specs);
+    expect((boxes.i1!.height / 64) * 33).toBeCloseTo(72);
+    expect(boxes.i2!.height).toBeLessThan(boxes.i1!.height);
+  });
+
+  it('makes one of several icons over labels at least 1.3 times as large in a wider column', () => {
+    const specs = Object.fromEntries(names(4).map((id): [string, ItemSpec] => [id, { size: { width: 175, height: 268 }, min: 0.3, name: id, font: 33, icon: 120, isOpen: true }]));
+    for (const size of ['normal', 'large', 'hero'] as const) {
+      const boxes = place({ layout: 'row', items: names(4), widths: [20, 40, 20, 20], size }, FULL, specs);
+      expect(boxes.i2!.height / boxes.i1!.height).toBeGreaterThan(size === 'normal' ? 1.28 : 1);
+    }
+  });
+
   it('grows two cards in a row to one and a half times their size', () => {
     const boxes = place({ layout: 'row', items: names(2), size: 'normal' });
     expect(boxes.i1!.width).toBeCloseTo(NATURAL * 1.5);
@@ -369,7 +396,10 @@ describe('size', () => {
   it('makes the main element of a sidebar large whatever the size, unless mainScale says otherwise', () => {
     const specs = { ...specsOf(cards(names(3)), 'icon'), ...specsOf(cards(['i2', 'i3'])) };
     const main = (extra: Partial<PlaceBody>) => place({ layout: 'sidebar', main: 'i1', items: ['i2', 'i3'], ...extra }, BODY, specs).i1!.width;
-    expect(main({ size: 'small' })).toBeCloseTo(350);
+    // An icon without a label fills its column, a quarter of the body, up to 440 px.
+    expect(main({ size: 'small' })).toBeCloseTo(422);
+    expect(main({ size: 'small', widths: [20, 80] })).toBeCloseTo(337.6);
+    expect(main({ size: 'small', widths: [40, 60] })).toBeCloseTo(440);
     expect(main({ size: 'small', mainScale: 1.1 })).toBeCloseTo(220);
     expect(main({})).toBeCloseTo(250);
   });

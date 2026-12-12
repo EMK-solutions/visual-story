@@ -8,9 +8,12 @@
  *   pnpm --filter @visual-flow/story run-briefs draft <caseId|all> [options]
  *   pnpm --filter @visual-flow/story run-briefs revise <caseId> <notes.json> [options]
  *   pnpm --filter @visual-flow/story run-briefs show <caseId> [options]
- *   pnpm --filter @visual-flow/story run-briefs measure <caseId|all> --set <set>
+ *   pnpm --filter @visual-flow/story run-briefs measure <caseId|all> --set <set> [--recompile]
  * `measure` reads the saved runs of a set (no server needed) and reports per case the key
- * snapshots, the layouts used, the overlapping or cut-off elements and the lines off the frame.
+ * snapshots, the layouts and `via` names used, the overlapping or cut-off elements, the lines off
+ * the frame, the motion faults (crossings, empty views) and the silences over 2.5 s before a spoken word.
+ * `--recompile` compiles the stored spec text again with today's code (no model call), prints only the
+ * key snapshots whose boxes changed since the run was made, and says which specs no longer compile.
  * Options: --model <name> (default gpt-6-luna)  --provider <id> (default openai)
  *          --set <name>  --cases <file>  --host <url>
  * notes.json: { "notes": [{ "scene": 1, "snapshot": 2, "line"?: "…", "note": "…" }],
@@ -23,14 +26,20 @@ import { fileURLToPath } from 'node:url';
 import {
   compileScript,
   compileStoryboardSpec,
+  describeMotionIssue,
   layoutOf,
+  motionIssues,
   offFrameConnectors,
   parseStoryboardSpec,
   pictureIssues,
+  silences,
+  viaName,
+  type Project,
   type KeySnapshotRef,
   type NotApplied,
   type RevisionNote,
 } from '@visual-flow/story-core';
+import { changedKeys, keyBoxes, type KeyBoxes } from '../src/components/lab/key-boxes';
 import type { ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
 import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
 
@@ -64,6 +73,8 @@ interface Step {
   noChange: boolean;
   /** For a revision: notes the model said it could not carry out, with why. */
   notApplied?: NotApplied[];
+  /** Where everything stood in each key snapshot when the run was made. */
+  keyBoxes?: KeyBoxes[];
 }
 
 interface CaseResult {
@@ -86,7 +97,12 @@ interface Options {
   set: string;
   casesFile: string;
   host: URL;
+  /** `measure`: compile the stored spec text again with today's code. */
+  recompile: boolean;
 }
+
+/** Flags that take no value. */
+const SWITCHES: ReadonlySet<string> = new Set(['recompile']);
 
 /** POST or GET JSON with node:http, so a slow model is not cut off by fetch's header timeout. */
 function callJson(host: URL, method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
@@ -156,12 +172,12 @@ async function loadRun(options: Options, id: string): Promise<TestRun> {
   return run;
 }
 
-/** The compiled script of a spec text, or null when it does not parse and compile. */
-function compileSpec(text: string): unknown {
+/** The compiled script of a spec text and its key boxes, or null when it does not parse and compile. */
+function compileSpec(text: string): { script: unknown; keyBoxes: KeyBoxes[] } | null {
   const parsed = parseStoryboardSpec(text);
   if (!parsed.ok) return null;
   const compiled = compileStoryboardSpec(parsed.spec, { id: 'spec' });
-  return compiled.ok ? compiled.script : null;
+  return compiled.ok ? { script: compiled.script, keyBoxes: keyBoxes(compiled.project) } : null;
 }
 
 /** The run id ends in the whole case id; `RUN_NAME` allows 64 characters, 20 of them the time. */
@@ -244,12 +260,10 @@ async function draft(options: Options, item: BriefCase): Promise<void> {
     review: EMPTY_REVIEW,
     feedback: '',
   };
-  if (!(result instanceof Error) && result.outline) {
-    const script = compileSpec(result.outline);
-    if (script) run.scripts.push(specAttempt(new Date(), result.outline, run.outline.text, script));
-  }
+  const compiled = result instanceof Error || !result.outline ? null : compileSpec(result.outline);
+  if (!(result instanceof Error) && result.outline && compiled) run.scripts.push(specAttempt(new Date(), result.outline, run.outline.text, compiled.script));
   await saveRun(options, run);
-  const step = stepFrom('draft', now, result, {});
+  const step = stepFrom('draft', now, result, compiled ? { keyBoxes: compiled.keyBoxes } : {});
   const saved: CaseResult = { id: item.id, title: item.title, brief: item.brief, runId: run.id, steps: [step] };
   await writeJson(resultFile(options, item.id), saved);
   await setIndex(options, item.id, run.id);
@@ -268,15 +282,16 @@ async function revise(options: Options, item: BriefCase, notesPath: string): Pro
   const now = new Date();
   const result = await agent(options, '/api/revise-agent', body);
   const revised = result instanceof Error || !result.ok ? null : result.outline;
-  const script = revised ? compileSpec(revised) : null;
+  const compiled = revised ? compileSpec(revised) : null;
   const run = await loadRun(options, saved.runId);
-  const attempt = revisionAttempt(now, { spec: before, notes: file.notes, approved }, result, script);
+  const attempt = revisionAttempt(now, { spec: before, notes: file.notes, approved }, result, compiled?.script ?? null);
   await saveRun(options, { ...run, scripts: [...run.scripts, attempt], updatedAt: new Date().toISOString() });
   const step = stepFrom('revision', now, result, {
     notes: file.notes,
     approved,
     specBefore: before,
     noChange: revised !== null && normalise(revised) === normalise(before),
+    ...(compiled ? { keyBoxes: compiled.keyBoxes } : {}),
   });
   await writeJson(resultFile(options, item.id), { ...saved, steps: [...saved.steps, step] });
   printStep(item.id, step);
@@ -299,11 +314,14 @@ interface CaseMeasure {
   crowded: string[];
   cutOff: string[];
   offFrame: string[];
+  /** Crossings and empty views while the picture moves, in words. */
+  motion: string[];
+  /** Stretches over 2.5 s without a spoken word. */
+  silent: string[];
 }
 
-/** Key snapshots, layouts and picture problems of a script; `spec` is the text it came from, for the layouts. */
-function measureScript(script: unknown, spec: string | null): CaseMeasure {
-  const project = compileScript(script);
+/** Key snapshots, layouts, `via` names and picture and motion problems of a project; `spec` is the text it came from. */
+function measureProject(project: Project, spec: string | null): CaseMeasure {
   const { story, frame } = project;
   const keys = story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
   const crowded: string[] = [];
@@ -316,14 +334,44 @@ function measureScript(script: unknown, spec: string | null): CaseMeasure {
     }
   }
   const parsed = spec ? parseStoryboardSpec(spec) : null;
-  const layouts = [...new Set((parsed?.spec.scenes ?? []).flatMap((scene) => scene.snapshots.map((snapshot) => snapshot.pattern ?? layoutOf(snapshot) ?? '-')))];
-  return { keySnapshots: keys.length, layouts, crowded, cutOff, offFrame: offFrameConnectors(project) };
+  const snapshots = (parsed?.ok ? parsed.spec.scenes : []).flatMap((scene) => scene.snapshots);
+  const layouts = [...new Set(snapshots.flatMap((snapshot) => [snapshot.pattern ?? layoutOf(snapshot) ?? '-', ...(snapshot.via ? [viaName(snapshot.via)] : [])]))];
+  const titleOf = (id: string) => story.snapshots.find((snapshot) => snapshot.id === id)?.title || id;
+  return {
+    keySnapshots: keys.length,
+    layouts,
+    crowded,
+    cutOff,
+    offFrame: offFrameConnectors(project),
+    motion: motionIssues(project).map((issue) => `${describeMotionIssue(project, issue)} (${titleOf(issue.fromSnapshotId)} -> ${titleOf(issue.toSnapshotId)})`),
+    silent: silences(project).map((item) => `${item.length.toFixed(1)} s before "${titleOf(item.snapshotId)}" at ${item.seconds.toFixed(1)} s`),
+  };
 }
 
 /** The latest stored script of a run with the spec text it came from. */
 function latestScript(run: TestRun): { script: unknown; spec: string } | null {
   for (const attempt of [...run.scripts].reverse()) if (attempt.script != null) return { script: attempt.script, spec: attempt.outline };
   return null;
+}
+
+type Recompiled = { ok: true; project: Project } | { ok: false; reason: string };
+
+/** A spec text compiled with today's code: a plain reason when it no longer parses or compiles. */
+function recompiled(spec: string): Recompiled {
+  try {
+    const parsed = parseStoryboardSpec(spec);
+    if (!parsed.ok) return { ok: false, reason: parsed.issues[0] ?? 'does not parse' };
+    const compiled = compileStoryboardSpec(parsed.spec, { id: 'spec' });
+    return compiled.ok ? { ok: true, project: compiled.project } : { ok: false, reason: compiled.issues[0] ?? 'does not compile' };
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** The key boxes as they were when the run was made. Runs before KL3.fix1 have none. */
+async function storedBoxes(options: Options, id: string, spec: string): Promise<KeyBoxes[] | undefined> {
+  const steps = (await readJson<CaseResult>(resultFile(options, id)))?.steps ?? [];
+  return [...steps].reverse().find((step) => step.keyBoxes !== undefined && step.spec !== null && normalise(step.spec) === normalise(spec))?.keyBoxes;
 }
 
 async function measure(options: Options, id: string): Promise<CaseMeasure | null> {
@@ -335,18 +383,34 @@ async function measure(options: Options, id: string): Promise<CaseMeasure | null
     console.log(`${id}: no stored script`);
     return null;
   }
-  let result: CaseMeasure;
+  let project: Project;
+  let changed: string[] = [];
   try {
-    result = measureScript(latest.script, latest.spec);
+    project = compileScript(latest.script);
   } catch (error) {
     console.log(`${id}: the stored script does not compile (${error instanceof Error ? error.message : String(error)})`);
     return null;
   }
-  const flags = [`crowded ${result.crowded.length}`, `cut off ${result.cutOff.length}`, `off-frame lines ${result.offFrame.length}`];
-  console.log(`${id}: ${result.keySnapshots} key snapshots · layouts ${result.layouts.join(', ') || '-'} · ${flags.join(' · ')}`);
+  if (options.recompile) {
+    const again = recompiled(latest.spec);
+    if (!again.ok) {
+      console.log(`${id}: no longer compiles (${again.reason})`);
+      return null;
+    }
+    const before = await storedBoxes(options, id, latest.spec);
+    if (!before) console.log(`${id}: saved without its key boxes, so only changes of the compiler show, not those of the engine`);
+    changed = changedKeys(before ?? keyBoxes(project), keyBoxes(again.project));
+    project = again.project;
+  }
+  const result = measureProject(project, latest.spec);
+  const flags = [`crowded ${result.crowded.length}`, `cut off ${result.cutOff.length}`, `off-frame lines ${result.offFrame.length}`, `motion ${result.motion.length}`, `silent ${result.silent.length}`];
+  console.log(`${id}: ${result.keySnapshots} key snapshots · layouts ${result.layouts.join(', ') || '-'} · ${flags.join(' · ')}${options.recompile ? ` · changed ${changed.length}` : ''}`);
+  for (const title of changed) console.log(`    changed  ${title}`);
   for (const text of result.crowded) console.log(`    overlap  ${text}`);
   for (const text of result.cutOff) console.log(`    cut-off  ${text}`);
   for (const text of result.offFrame) console.log(`    off-frame line  ${text}`);
+  for (const text of result.motion) console.log(`    motion: ${text}`);
+  for (const text of result.silent) console.log(`    silence: ${text}`);
   return result;
 }
 
@@ -361,7 +425,7 @@ async function measureCases(options: Options, target: string): Promise<void> {
   }
   const count = (pick: (item: CaseMeasure) => unknown[]) => measured.filter((item) => pick(item).length > 0).length;
   console.log(
-    `\n${options.set}: ${measured.length} of ${ids.length} cases measured · ${count((i) => i.crowded)} with overlaps · ${count((i) => i.cutOff)} with cut-offs · ${count((i) => i.offFrame)} with off-frame lines`,
+    `\n${options.set}: ${measured.length} of ${ids.length} cases measured · ${count((i) => i.crowded)} with overlaps · ${count((i) => i.cutOff)} with cut-offs · ${count((i) => i.offFrame)} with off-frame lines · ${measured.reduce((sum, i) => sum + i.motion.length, 0)} motion faults in ${count((i) => i.motion)} cases · ${measured.reduce((sum, i) => sum + i.silent.length, 0)} silences over 2.5 s in ${count((i) => i.silent)} cases`,
   );
 }
 
@@ -371,8 +435,12 @@ function parseArgs(argv: string[]): { positional: string[]; options: Options } {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] ?? '';
     if (arg.startsWith('--')) {
-      flags.set(arg.slice(2), argv[index + 1] ?? '');
-      index += 1;
+      const name = arg.slice(2);
+      if (SWITCHES.has(name)) flags.set(name, 'true');
+      else {
+        flags.set(name, argv[index + 1] ?? '');
+        index += 1;
+      }
     } else positional.push(arg);
   }
   const options: Options = {
@@ -381,6 +449,7 @@ function parseArgs(argv: string[]): { positional: string[]; options: Options } {
     set: flags.get('set') ?? DEFAULT_SET,
     casesFile: flags.get('cases') ?? join(HERE, 'briefs', 'cases.json'),
     host: new URL(flags.get('host') ?? 'http://localhost:3001'),
+    recompile: flags.has('recompile'),
   };
   return { positional, options };
 }
@@ -389,7 +458,7 @@ async function main(): Promise<void> {
   const { positional, options } = parseArgs(process.argv.slice(2));
   const [command, target, notesPath] = positional;
   if (!command || !target || !['draft', 'revise', 'show', 'measure'].includes(command)) {
-    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId> | measure <caseId|all> --set <set>');
+    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId> | measure <caseId|all> --set <set> [--recompile]');
   }
   if (command === 'measure') return measureCases(options, target);
   const cases = await readJson<BriefCase[]>(options.casesFile);

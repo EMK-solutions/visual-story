@@ -167,7 +167,7 @@ const beat = z.object({ id, snapshotId: id, speechSegmentId: id });
 
 const scene = z.object({ id, title: z.string().optional(), beats: z.array(beat), menu: storyMenu.optional() });
 
-const ease = z.enum(['linear', 'arrive', 'settle', 'depart']);
+const ease = z.enum(['linear', 'arrive', 'settle', 'depart', 'glide']);
 
 const transition = z.object({
   id,

@@ -70,6 +70,13 @@ describe('checkSpecDraft', () => {
     expect(checkSpecDraft(JSON.stringify(idle), undefined, 'revision').issues).toContain('1.2 (grid): "mainLook" does nothing in layout grid; leave it out, or use sidebar or ring');
   });
 
+  it('drops "bigger" of the only element from a new draft, and names it in a revision', () => {
+    const alone = draft(['One.'], { layout: 'center', title: [], columns: null, items: [item('Faces', 'scan-face')], bigger: 'Faces' });
+    expect(check(alone).issues).toEqual([]);
+    expect(check(alone).text).not.toContain('bigger');
+    expect(checkSpecDraft(JSON.stringify(alone), undefined, 'revision').issues).toEqual([expect.stringContaining('bigger: nothing else is on this picture')]);
+  });
+
   it('keeps a field whose loss would show', () => {
     const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
     const issues = (change: Partial<DraftSnapshot>) => check(draft(['One.', 'Two.'], { ...row, ...change })).issues;
@@ -94,9 +101,44 @@ describe('checkSpecDraft', () => {
     expect(say({ layout: 'center', title: [], items: [item('AI Media Library', 'layers')], size: 'small' })).toEqual(['AI Media Library']);
   });
 
+  it('keeps a goal in its corner when the next part lists it there again', () => {
+    const goal = { ...none, name: 'goal', layout: 'grid', items: [item('Plant 10,000 trees')], at: [{ label: 'Plant 10,000 trees', cell: 'top-left' }], look: 'text', size: 'small', say: ['Our goal.'] };
+    const sources = { ...none, name: 'sources', via: 'move-on', zoomInto: null, layout: 'grid', gridColumns: 2, at: goal.at, items: [item('Plant 10,000 trees'), item('Schools'), item('Companies'), item('Donors')], say: ['Schools.', 'Companies.', 'Donors.'] };
+    const last = (...snapshots: unknown[]) => {
+      const result = check({ ...draft([]), scenes: [{ title: 'Goal', snapshots }] });
+      expect(result.issues).toEqual([]);
+      return result.spec?.scenes[0]?.snapshots.at(-1);
+    };
+    const kept = last(goal, sources);
+    expect(kept?.items.map(({ label }) => label)).toEqual(['Schools', 'Companies', 'Donors']);
+    expect(kept).not.toHaveProperty('at');
+    // A tile of the next picture: it was no small thing in a corner, it goes elsewhere, or nothing is to stay.
+    expect(last({ ...goal, size: 'normal' }, sources)?.items).toHaveLength(4);
+    expect(last(goal, { ...sources, at: [{ label: 'Plant 10,000 trees', cell: 'bottom-right' }] })?.items).toHaveLength(4);
+    expect(last(goal, { ...sources, others: 'leave' })?.items).toHaveLength(4);
+  });
+
+  it('takes a back without a say line as a silent one', () => {
+    const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
+    const zoom = { ...none, name: 'faces', via: 'zoom-into', zoomInto: 'Faces', layout: 'center', say: ['Faces.'] };
+    const back = { ...none, name: 'again', via: 'back', zoomInto: null, layout: 'row', say: [] };
+    const first = draft(['One.', 'Two.'], row);
+    const replyWith = (last: object) => ({ ...first, scenes: [{ title: 'All', snapshots: [...first.scenes[0]!.snapshots, zoom, last] }] });
+    for (const last of [back, { ...back, items: row.items }]) {
+      const result = check(replyWith(last));
+      expect(result.issues).toEqual([]);
+      expect(result.spec?.scenes[0]?.snapshots.at(-1)?.say).toEqual([]);
+    }
+  });
+
   it('asks in plain words for the say lines of several new things', () => {
     expect(check(draft([])).issues).toEqual(['1.2 (columns): 0 say lines for 2 new items; write one each, in this order: "Faces", "Search"']);
-    expect(check(draft([], { reveal: 'together' })).issues).toEqual(['1.2 (columns): reveal together takes 1 say line, not 0']);
+  });
+
+  it('names the new things when they come together without a say line', () => {
+    expect(check(draft([], { reveal: 'together' })).spec?.scenes[0]?.snapshots[1]?.say).toEqual(['Faces and Search.']);
+    const row = { layout: 'row', columns: null, reveal: 'together', items: [item('Assembly'), item('Painting'), item('Packaging')] };
+    expect(check(draft([], row)).spec?.scenes[0]?.snapshots[1]?.say).toEqual(['Assembly, Painting and Packaging.']);
   });
 
   it('takes a title alone, whatever its layout', () => {

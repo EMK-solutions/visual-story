@@ -4,9 +4,9 @@
 
 Decision: [ADR-003](../../../../technical-architecture/adr-003-key-snapshot-picture.md) · Plan: [master plan](./master-plan.md) · Today's spec: [spec guide](../../storyboard-spec-guide.md)
 
-This is the reference for spec v2. KL1–KL5 implement these names; **KL1 and KL2 are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
+This is the reference for spec v2. KL1–KL5 implement these names; **KL1 to KL3 are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
 
-A field, layout, look or `others` value that a later phase delivers (`via`, `headers`, `numbers`, `direction`, `sequence`, `timeline`, `tree`, `compare`, `sides`, `cycle`, `stat`, `dim`) is read by the parser as such and answered with `"via" arrives in KL3` (or KL4, KL5). The examples below that use one are marked.
+A field, layout, look or `others` value that a later phase delivers (`headers`, `numbers`, `direction`, `sequence`, `timeline`, `tree`, `compare`, `sides`, `cycle`, `stat`, `dim`) is read by the parser as such and answered with `"headers" arrives in KL4` (or KL5). The examples below that use one are marked.
 
 ## 1. Spec v2 at a glance
 
@@ -29,7 +29,7 @@ A key snapshot is **the whole picture**. What it lists is on screen. What it doe
   - And it pulls out the data you need.
 ```
 
-`AI Media Library` was the opening element, so it moves up into the title band and keeps its size. The `via:` line is KL3: until then the parser answers it with `"via" arrives in KL3`, so leave it out (`others: leave` is the default).
+`AI Media Library` was the opening element, so it moves up into the title band and keeps its size. `via: in place` and `others: leave` are the defaults, so that line may be left out.
 
 The four title forms:
 
@@ -84,7 +84,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 |---|---|---|---|
 | `title` / `title` | `none` [none]. One item: a label on screen moves into the title band and keeps its size (scaled down only to fit the band); a new label becomes a title text (`icon-label` when it has an icon). 2+ items: laid out by `title-layout` | all | KL2 (done) |
 | `title-layout` / `titleLayout` | `row` [row]: natural sizes, centred · `columns`: equal tracks · `grid`: 2 columns | title with 2+ items | KL2 (done) |
-| `layout` / `layout` | a layout from section 6 [`center` for 1 item, `row` for 2–4, `grid` for 5+] | — | KL2 (done): 7 layouts and the two zoom patterns; KL4, KL5: the rest |
+| `layout` / `layout` | a layout from section 6 [`center` for 1 item, `row` for 2–4, `grid` for 5+] | — | KL2 (done): 7 layouts; KL4, KL5: the rest |
 | `main` / `main` | one item: ring hub, sidebar rail, tree root, sides system | ring, sidebar; tree, sides KL5 | KL2 (done), KL5 |
 | `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top-circle`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2 (done; tree and sides KL5) |
 | `items` / `items` | body items, in reveal order | all but columns, compare, sides | KL2 (done) |
@@ -95,17 +95,18 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row); sidebar 2 values [25%, 75%] | row, columns, grid, sidebar, compare | KL2 (done; compare KL5) |
 | `heights` / `heights` | percentages, one per grid row or `column` item | grid, column | KL2 (done) |
 | `at` / `at: [{label, cell}]` | `Label cell, …` (section 9) | grid | KL2 (done) |
-| `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 (the parser refuses it until then) |
+| `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 (done). JSON: `via` (`in-place`, `zoom-into`, `move-on`, `back`) and `zoomInto`, the label |
 | `others` / `others` | `leave` [default] · `keep` · `dim` | all | KL2 (keep, done), KL4 (dim) |
 | `look` / `look` | as today, for body items; also re-looks a kept element, within the limits of the forms table below (icon-label → icon, text → box). New looks: `stat` (KL4), `box` (label centred in a box), `container` (label as the box title, contents below) | all | KL1/KL2 (done), KL4 |
-| `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today; default `normal` (`center`: `hero`), see section 9 |
+| `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today; default `normal` (`center`: `hero`; a `row` of 3 to 5 items: `large`), see section 9 |
+| `bigger` / `bigger` | one label on this picture: an item, `main` or a title item. It and all it holds is drawn about 1.5 times as large as it would be among its peers, which make room | all, with at least two elements | KL3 (done) |
 | `reveal` / `reveal` | `one by one` [default] · `together` · `typing` (a `center` item with look `text`) | all | KL2 (done) |
 | `lines` / `lines` | yes/no. Defaults: ring [yes], tree [yes, elbow], sequence [yes, arrows], sidebar [no], sides [yes, arrows] | ring, tree, sequence, sidebar, sides | KL2 (ring, sidebar; done), KL4–KL5 |
 | `numbers` / `numbers` | yes/no [no]: number badges | sequence, column | KL4 |
 | `direction` / `direction` | `across` [default] · `down` | sequence, timeline (`across` only in KL5) | KL4 |
 | `say` / `say` | one line per beat (section 4) | all | KL2 (done) |
 
-**Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label`; without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top-circle`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a kept title item that showed only its icon, which shows its label again. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
+**Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label`; without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top-circle`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a title item that showed only its icon, which shows its label again, and the element of a `zoom into` as the `main` of a sidebar, which shows its icon alone (`main-look` says otherwise). An element that becomes the title keeps its icon, beside its label also when it was `icon-top`; `look: text` in that key snapshot shows its words only. A box becomes its label. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
 
 **One element, one icon and tone.** The first icon or tone given counts everywhere. A different one while the element stays on screen is an issue; a missing one on a later mention is fine.
 
@@ -124,17 +125,17 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 
 **Say lines** for a key snapshot:
 
-- 1 line if `via` is `zoom into` or `move on` (KL3; the two zoom patterns until then: `zoom-into` takes exactly 1, `rail-detail` 1 for the move plus one per new item, or 1 with `reveal: together`);
-- plus 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
+- 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
 - a new `main` (ring, sidebar) may have a line of its own before those; it then enters by itself;
-- at least 1 line in total (a picture with nothing new takes 1). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
-- `via: back` takes exactly 1 line.
+- at least 1 line in total (a picture with nothing new takes 1; a `back` that shows the earlier picture as it was may have none). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
+- with `zoom into`, `move on` or `back`, one more line may come first: it is spoken during the camera move. Without it the move is silent and the first line starts as the first item appears. A new `main` takes that line itself;
+- `via: back` that lists nothing takes exactly 1 line.
 
 An element is **on screen** only if it is visible and inside the current view. A listed element that is still on the canvas but outside the view (the camera has moved on) counts as new: it enters at its place and needs its own line. Example: `a, b`, the camera moves right, then `a, c`: two lines.
 
 Kept elements move in the first beat. A key snapshot that only repeats the one before it is an issue, and so are two or more in a row that each add one item to the same picture (put all items in one key snapshot; boxes are exempt).
 
-**Opening.** The first key snapshot may use any layout (KS6 item 9). An opening `center` with one item at `hero` size is today's intro. The old "open with an intro" check is gone (KL2); only the two zoom patterns need something on screen.
+**Opening.** The first key snapshot may use any layout (KS6 item 9). An opening `center` with one item at `hero` size is today's intro. The old "open with an intro" check is gone (KL2). Only a `via` needs an earlier picture.
 
 ## 5. Regions and geometry
 
@@ -153,6 +154,11 @@ Fixed by KL1 (`place`, see [motion verbs](../../motion-verbs.md#place-the-whole-
 | `ITEM_GAP_MIN` / `ITEM_GAP_MAX` (items stacked in a column) | 24 / 64 |
 | `MIN_TEXT` / `MIN_ICON` (smallest font / icon on the frame) | 20 / 48 |
 | `DIM_OPACITY` | 0.3 |
+| `LOOSE_LABEL` (with a `size`: largest label of a loose text or an `icon-top` card) | 56 with `normal`, 72 with `large` and `hero` |
+| `LARGEST_LABEL` (largest label of a tile) | 72 |
+| `LARGEST_ICON` (largest icon with a `size`) | 360 |
+| `WIDE_TRACK` (a column of `widths` this much wider than the narrowest: an item in it may take the 72 px label) | 1.3 |
+| `ALONE_FILL` (share of the frame an element alone after a zoom fills) | 0.35 `small`, 0.5 `normal`, 0.65 `large`, 0.8 `hero` (the default) |
 | Overlap and cut-off tolerance (`pictureIssues`) | 5% of the smaller box / of a box |
 
 Phase: KL1 (regions in `place`), KL2 (spec fields).
@@ -179,16 +185,17 @@ Tier 1 layouts arrive in KL2 and KL4 (the seven of KL2 are built). Tier 2 layout
 
 ## 7. `via`
 
-Phase: KL3. `via` moves the camera only. What follows is the key snapshot's normal layout.
+Phase: KL3 (done). `via` moves the camera only. One rule holds for every value: listed and on screen stays, without a say line; not listed leaves; listed and not on screen is new, with a say line. What follows is the key snapshot's normal layout.
 
 - `in place` [default]: the camera stays.
-- `zoom into X`: the others fade first, then the camera zooms onto X (`zoom`, `fadeFirst`). The layout is placed in the zoomed view.
-- `move on`: the camera travels to fresh canvas on the right (`travel`). Listed elements on screen fly along. Unlisted ones stay behind on the canvas.
-- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (`zoom.return`, overview recall). Only `say` is allowed.
+- `zoom into X`: the camera moves close to X while the others fade, in one move (`zoom` with `fill`). The layout is placed in the zoomed view. Not listed, X is the title. With nothing listed at all, X shows alone: the zoom itself is the key snapshot, X fills the frame (`ALONE_FILL`), and all say lines are spoken over it. It takes a second step only when X has to look different.
+- `move on`: the camera travels to fresh canvas on the right (`travel`). Listed elements on screen fly along (`carry`). Unlisted ones stay behind on the canvas. It needs something to show. With one more say line and nothing on screen that comes along, the line waits for the title or `main`; without those the first item enters with it and goes on with its own line.
+- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (the `back` verb). With only `say`, that picture is shown as it was; without a line too, in silence: 1.5 s at the end of a story, else so short that the next word comes after about 2.5 s, at most 3. With a body, it lists the whole picture, changed. With only `say`, a `title`, `look`, `size` or other field that asks for another picture is refused, as it would do nothing. After a zoom inside a zoom, each `back` returns one step.
+- A pinned element goes along with every move (`zoom into`, `move on`, `back`) and need not be listed, until a picture removes it: `others: leave` written out on the move, or a picture without a move that does not say `others: keep`. Pinned is what one key snapshot placed alone in a named cell of a `grid`, other than `center`, such as a logo in a corner. Where nothing is pinned, `others: keep` is refused on `zoom into` and `move on`.
 
-**After a zoom**, the ordinary fields give four variants. The examples leave out `say`: each needs 1 line for the zoom plus 1 per new item (1 with `reveal: together`).
+**After a zoom**, the ordinary fields give four variants. The examples leave out `say`: 1 line per new item (1 with `reveal: together`), and 1 more if the zoom has a line of its own.
 
-Details inside: X is not listed, so it stays and the layout fills the free space below it.
+Details inside: X is not listed, so it becomes the title and the layout fills the space below it.
 
 ```
 ### Key snapshot: face detection
@@ -197,7 +204,7 @@ Details inside: X is not listed, so it stays and the layout fills the free space
 - items: Find faces (scan-face), Group people (users), Name them (tag)
 ```
 
-X as the title:
+The same, with the title written out:
 
 ```
 ### Key snapshot: face detection
@@ -217,7 +224,7 @@ X alone (emphasis):
 - size: hero
 ```
 
-X to the sidebar (today's `rail-detail`):
+X to the sidebar (the old `rail-detail`):
 
 ```
 ### Key snapshot: face detection
@@ -226,6 +233,10 @@ X to the sidebar (today's `rail-detail`):
 - main: Face detection
 - items: Find faces (scan-face), Group people (users), Name them (tag)
 ```
+
+X alone needs no `layout` either: `via: zoom into Face detection` and a say line.
+
+When X is a box, its sub-items may be listed next to it: X then shows as its label, as the title or as `main`. A sub-item that is drawn in another way here than in its box (with sub-items of its own, as a box, over its label) is another element with the same icon and tone, so the overview keeps its picture.
 
 Back to the overview:
 
@@ -242,7 +253,7 @@ What happens to elements on screen that the key snapshot does not list.
 
 | Value | Effect | Phase |
 |---|---|---|
-| `leave` [default] | they leave. This fixes the c02 overlap | KL1/KL2 |
+| `leave` [default] | they leave. With a `via`, a pinned element stays unless `leave` is written out | KL1/KL2 |
 | `keep` | they stay put; the layout uses the free space | KL2 |
 | `dim` | they stay put at low opacity | KL4 |
 
@@ -277,22 +288,26 @@ bottom-left bottom  bottom-right
 
 Corner names only → a 2×2 grid. Any other name → a 3×3 grid. Unplaced items fill the free cells in order. `top left` with a space is accepted. Two items in one cell, an unknown label, and `at` together with `rows` or `grid` are refused.
 
-**The corner rule.** A `grid` with `at` that holds exactly one item puts it against the edges its cell names: `top-left` the top and left edge of the body area, `top` the top edge, centred. With more items each stays centred in its cell. This is how "the logo shrinks into the bottom-right corner" works: a grid with one item, then a key snapshot with `others: keep`.
+**The corner rule.** A `grid` with `at` that holds exactly one item puts it against the edges its cell names: `top-left` the top and left edge of the body area, `top` the top edge, centred. With more items each stays centred in its cell. This is how "the logo shrinks into the bottom-right corner" works: a grid with one item, then a key snapshot with `others: keep`, or one with a `via`. A draft that lists a `small` element of a corner again in its cell after a camera move would make it a tile; it is read as staying in its corner (`withKeptCorners` in `verbs/spec-tidy.ts`).
 
 **Size.** `size` (`small`, `normal`, `large`, `hero`) gives the items a share of the largest scale that fits, within limits. Without it nothing grows over its natural size. The room always decides when it is tight, and `size` and `scale` do not go together.
 
 | `size` | Share of the largest that fits | Smallest | Largest | Default of |
 |---|---|---|---|---|
 | `small` | 0.5 | 0.7 | 0.9 | |
-| `normal` | 0.92 | 1 | 1.5 | every layout except `center` |
-| `large` | 1 | 1 | 1.75 | |
+| `normal` | 0.92 | 1 | 1.5 | every layout except `center` and a `row` of 3 to 5 items |
+| `large` | 1 | 1 | 1.75 | a `row` of 3 to 5 items |
 | `hero` | 0.85 in `center`, else 1 | 1 | 2 | `center` |
 
-A sidebar's `main` follows the `large` row whatever the size; a ring's hub follows its items (1.7 or 1.5 times their scale while they keep their natural size, else 1.3 or less). The title does not read `size`: it keeps its size from picture to picture. It is never smaller than the largest label below it, except below a `hero`: new in its band it grows for them, and once there it limits them. The same table is `SIZE_RULES` in `verbs/place-layouts.ts`.
+A sidebar's `main` follows the `large` row whatever the size, and one that is an icon alone fills its column up to 440 px; a ring's hub follows its items (1.7 or 1.5 times their scale while they keep their natural size, else 1.3 or less). The title does not read `size`: it keeps its size from picture to picture. It is never smaller than the largest label below it, except below a `hero`: new in its band it grows for them, and once there it limits them. The same table is `SIZE_RULES` in `verbs/place-layouts.ts`. In a `row`, `grid` or `columns` loose texts, icons and `icon-top` cards may grow over the largest scale, up to the sizes of section 5. Each row of `rows` of different lengths takes its own scale. An icon with its label as a title with nothing below it is as large as a title in words.
 
-**Shape.** Cards and boxes get the shape of their cells (`verbs/spec-fit.ts`), so a row or a block of columns fills about 88% of the frame's width and its type is as large as the labels allow. For elements that ever stand together in cells of one size, whenever they entered, the compiler looks for the largest scale (`normal` aims at 1.25 and stops at 1.5, `large` 1.5 and 1.75) at which every label fits on one line. When one line stays under the aim, labels of several words take two lines. Tiles in a `row` or `grid` are up to 0.55 times as high as wide, cards in a box up to 0.42; a tile without an icon centres its label. An element that is also the title or stands alone in another picture stays on one line. In a large cell the content of a tile or a box grows with it as long as every label fits on one line: up to a type size of 72 px (57 px under a title), the icon in proportion, before the share of the table above is taken. Cells of another size, such as a row with fewer items, have their own size. One item in the first of several `rows` is a strip: as wide as the longer row below it, and as flat as its content, so the type fills about 30% of its height. A box and what it holds are shaped anew in every key snapshot, for the sub-items it shows by the end of that one, so a sub-item added later never changes an earlier picture; the box grows or shrinks on the way. Cards in a `column` are at least 560 px wide. `size: small` keeps the natural shape below. A grid centres a last row that is not full.
+**One bigger.** `bigger` names one element. Its column and row get 1.5 times the share (in a list its own part of the height), and it is drawn 1.5 times as large as an item with its natural shape would be; the others keep one common size and give up room only when they must. When a peer could not be read any more, it is 1.35 or 1.2 times; when that does not fit either, the checker says so. In a ring the items make room for a larger hub, down to 0.6 of their size. A title grows in its band, and what is below stays as it was. It is no property of the element: the next key snapshot without the field shows it in its ordinary size, as a move. The code is `verbs/place-lead.ts`. That holds for a title too: a title that stays goes back to its ordinary size, and one large item does not make the title above it larger.
 
-**Card width.** Cards with no cell to fill keep their natural shape: cards of one kind that enter in the same picture, or ever stand together, share a width chosen from the widest label: one-row cards `168 + text` (without an icon `56 + text`), between 440 and 690 px; icon-top cards `48 + text`, between 320 and 530 px. A label over 25 letters (icon-top: 23) is refused (`"…" is too long for a card; use at most 25 letters, or look text`).
+**A label that left and comes back.** It is the same element only when it is drawn the same way (kind and text size); otherwise it is a new one with the same icon and tone, so that a later key snapshot does not change the picture the label left. A text that stays on screen keeps its element, and is as large as the texts beside it, in a list or a row, whatever other key snapshots make of it.
+
+**Shape.** Cards and boxes get the shape of their cells (`verbs/spec-fit.ts`), so a row or a block of columns fills about 88% of the frame's width and its type is as large as the labels allow. For elements that stand together in cells of one size, the compiler looks for the largest scale (`normal` aims at 1.25 and stops at 1.5, `large` 1.5 and 1.75) at which every label fits on one line. When one line stays under the aim, labels of several words take two lines. Tiles in a `row` or `grid` are up to 0.55 times as high as wide, cards in a box up to 0.42; a tile without an icon centres its label. In a large cell the content of a tile or a box grows with it as long as every label fits on one line: up to a type size of 72 px (57 px under a title), the icon in proportion, before the share of the table above is taken. Cells of another size, such as a row with fewer items, have their own size. One item in the first of several `rows` is a strip: as wide as the longer row below it, and as flat as its content, so the type fills about 30% of its height. Cards and boxes are shaped anew in every key snapshot, from what that one shows (a box: the sub-items it has by its end), so what a later one adds never changes the size, type or line breaks of an earlier picture; the card or box changes shape on the way. A loose text has its line breaks from the first picture it shows in, unless a later one could not be read on one line. Cards in a `column` are at least 560 px wide. `size: small` keeps the natural shape below. A grid centres a last row that is not full.
+
+**Card width.** Cards with no cell to fill keep their natural shape: cards of one kind that stand together share a width chosen from the widest label: one-row cards `168 + text` (without an icon `56 + text`), between 440 and 690 px; icon-top cards `48 + text`, between 320 and 530 px. A label over 25 letters (icon-top: 23) is refused (`"…" is too long for a card; use at most 25 letters, or look text`).
 
 Example, the c02 quadrants (big icons, no text, one by one):
 
@@ -312,7 +327,7 @@ Example, the c02 quadrants (big icons, no text, one by one):
 
 ## 10. Old patterns and what replaces them
 
-`pattern:` is not part of v2 (user decision, 2026-12-11). This table was used to rewrite the committed specs (done in KL2.6) and is the source of the checker's message (`pattern "title-and-columns" is gone; use title: … with layout: columns`, in `GONE_PATTERNS` in `verbs/spec-check.ts`). `<main>` and `<items>` are the old fields. Until KL3, `zoom-into` and `rail-detail` keep working as they do today (the only values `pattern:` still takes); then they go too.
+`pattern:` is not part of v2 (user decision, 2026-12-11). This table was used to rewrite the committed specs (done in KL2.6) and is the source of the checker's message (`pattern "title-and-columns" is gone; use title: … with layout: columns`, in `GONE_PATTERNS` in `verbs/spec-check.ts`). `<main>` and `<items>` are the old fields. Since KL3 no pattern is left: the checker answers `the pattern zoom-into is gone; write "via: zoom into <X>" and a layout`.
 
 | Pattern | v2 fields | Phase |
 |---|---|---|
@@ -324,8 +339,8 @@ Example, the c02 quadrants (big icons, no text, one by one):
 | `text-boxes` | `layout: row` · `look: box` · `items` · `size: large` · `reveal: together` | KL2 (done) |
 | `text-to-containers` | `layout: row` · `look: container` · `items: <the boxes>` · `reveal: together` | KL2 (done) |
 | `boxes-side-by-side` | `layout: row` · `look: container` · `items: <boxes on screen, with their sub-items>, <main> [<items>]` | KL2 (done) |
-| `zoom-into` | `via: zoom into <main>` · `layout: row` · `items` · `reveal: together` | KL3 |
-| `rail-detail` | `via: zoom into <main>` · `layout: sidebar` · `main: <main>` · `items` · `lines: no` | KL3 |
+| `zoom-into` | `via: zoom into <main>` · `layout: row` · `items` · `reveal: together` | KL3 (done) |
+| `rail-detail` | `via: zoom into <main>` · `layout: sidebar` · `main: <main>` · `items` · `lines: no` | KL3 (done) |
 
 ## 11. Roadmap (KL7)
 
@@ -345,7 +360,7 @@ Not in spec v2. KL7 writes these as roadmap entries:
 |---|---|
 | KL1 (done) | the `place` verb; title and body regions; derived motion (move, enter, leave, keep, dim); look change on kept elements; containers (`inside`, `box`, `container`); the overlap and cut-off lint |
 | KL2 (done) | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below; values under 10% in `widths` and `heights` are refused; revisions: `notApplied` entries carry `partly`, and a failed attempt's issues are kept per attempt |
-| KL3 | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
+| KL3 (KL3.1 to KL3.4 done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
 | KL4 | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
 | KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets |
 
@@ -357,6 +372,7 @@ Phase: KL2 (done). `reviseStoryboardSpec` (`verbs/revise-spec.ts`) works on the 
 - When the field a note needs is in an approved key snapshot, the note goes to `notApplied`. The check asks once about an element that only stays from an approved key snapshot (`others: keep`) and is then listed among the items of the noted one; the same answer again stands, as the note may ask for it.
 - The check refuses a key snapshot that changed although all its notes are in `notApplied` with `partly: false`, and a revision that changed nothing although an entry says `partly: true`. A change of its say lines does not count when an earlier key snapshot changed what is new in it, and a part may be carried out in another key snapshot.
 - A spec that does not compile is refused before the model is called. Audience and takeaway are carried over.
+- `via` is compared like the other fields. A `back` that lists nothing shows its overview, so a note on the overview changes it too: the revision is not refused, and the lab asks for a new approval of that `back`. A note on the picture of a `back` lists the whole picture there; the overview stays.
 - A key snapshot whose items changed order must move its say lines with them (`staleLineIssues`).
 - Writing a default out (`size: normal`, `others: leave`, a layout's default `reveal`) is no change, except `main-look`: its default is for a new main. The defaults come from the registry (`layoutEntry(...).defaults`).
 - Every failed attempt of a draft or a revision keeps its issues (`attemptIssues`), so a test report can group them by message.

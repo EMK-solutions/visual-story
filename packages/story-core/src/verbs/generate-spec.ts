@@ -2,7 +2,7 @@ import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
-import { withDefaultLines, withoutIdleFields } from './spec-tidy';
+import { withDefaultLines, withJoinedLines, withKeptCorners, withoutIdleFields } from './spec-tidy';
 
 /**
  * Brief → storyboard spec. The model answers in JSON, so it never has to get the
@@ -72,7 +72,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
   const written = toSpec(shape.data);
-  const spec = withDefaultLines(kind === 'draft' ? withoutIdleFields(written) : written);
+  const spec = withDefaultLines(kind === 'draft' ? withJoinedLines(withoutIdleFields(withKeptCorners(written))) : written);
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
@@ -98,6 +98,7 @@ function snapshotIssues(label: string, snapshot: SpecKeySnapshot): string[] {
   const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
   return [
     ...nameIssues(`${label} name`, snapshot.name ?? ''),
+    ...(snapshot.via?.move === 'zoom' ? nameIssues(label, snapshot.via.into) : []),
     ...[...new Set(items.map((item) => item.label))].flatMap((each) => nameIssues(label, each)),
     ...snapshot.say.flatMap((line, index) => (LINE_BREAK.test(line) ? [`${label}: say line ${index + 1} has a line break; write it as one line`] : [])),
   ];

@@ -31,6 +31,19 @@ This is a fixed set of everyday briefs for testing the storyboard spec agent (br
 - **vocabulary:** no layout, look or field can express it.
 - **engine:** the compiled storyboard renders wrongly.
 
+## Reading `measure` and the contact sheet
+
+`pnpm --filter @visual-flow/story run-briefs measure <caseId|all> --set <set> [--recompile]` needs no server and no model call. Per case it prints one line: key snapshots, the layouts and `via` names used (`row, zoom into, back`), and the counts of crowded, cut-off, off-frame-line, motion and silence findings. Below it, one line per finding:
+
+- `overlap` / `cut-off` / `off-frame line`: faults of a still.
+- `motion: crossing Triage × Beds 41% at 12.4 s (From -> To)`: two seen elements pass through each other on the move, and do not overlap in the still before or after. Thin overlaps (under about 15 px), faint elements (opacity under 0.3), parts and their own parent, lines and backdrops do not count. Check the picture at that time on the sheet (`1.2x`).
+- `motion: empty view at 5.4 s`: nothing shows in the middle of a move, as when the old picture is gone before the new one comes in. A move that carries the camera far away may be empty and is not reported.
+- `silence: 2.8 s before "Title" at 10.4 s`: nothing is said for over 2.5 s before the picture speaks (2.7 s is the accepted worst case).
+
+The motion findings only report; they never fail a draft. `--recompile` compiles the stored spec text again with today's code: it prints only key snapshots whose boxes changed (`changed  Title`) and says `no longer compiles (reason)` for a spec with a removed pattern or a v1 spec, then goes on. The last line counts all findings.
+
+The contact sheet `/lab/storyboard?set=<set>[&run=<text>]` shows every key still. Add `&steps=1` for a row of small stills under each: its interim stills in order (`1.2a`, `1.2b`; ones that look like the still before are left out) and the worst crossing moment (`1.2x`) with its caption.
+
 ## Cases
 
 Snapshot numbers in the notes are the expected ones. Adapt them to the draft you actually get.
@@ -43,8 +56,8 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
   - then `title: AI Media Library` over `layout: columns` with `columns: Face detection, Search | Analysis, Data extraction`, one by one, 4 say lines (the opening element moves up into the title band);
   - the title stays larger than the items.
 - **Scene 2:**
-  - `pattern: zoom-into` Face detection (`via: zoom into` from KL3);
-  - then `pattern: rail-detail` (`layout: sidebar` after KL3) with 3 items as text, one by one.
+  - `via: zoom into` Face detection;
+  - `layout: sidebar` with 3 items as text, one by one.
 
 **Check:**
 - big icons with the label below and no fill: `look: icon-top`;

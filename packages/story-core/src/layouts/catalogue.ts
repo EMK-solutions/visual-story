@@ -1,4 +1,4 @@
-import { layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecPattern, type SpecReveal, type SpecSize } from '../storyboard-spec';
+import { bodyItems, layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecReveal, type SpecSize } from '../storyboard-spec';
 
 /**
  * The layout registry of the storyboard spec: what each layout looks like, the
@@ -7,10 +7,10 @@ import { layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type Sp
  * one entry here.
  */
 
-export type SpecFieldKey = Exclude<keyof SpecKeySnapshot, 'name' | 'layout' | 'pattern'>;
+export type SpecFieldKey = Exclude<keyof SpecKeySnapshot, 'name' | 'via' | 'layout' | 'pattern'>;
 
 export interface SpecLayoutEntry {
-  name: SpecLayout | SpecPattern;
+  name: SpecLayout;
   /** What the audience sees, in one sentence. */
   picture: string;
   /** Words of a brief that ask for this layout. No word belongs to two layouts. */
@@ -24,12 +24,14 @@ export interface SpecLayoutEntry {
   items: { min: number; max?: number };
   /** `mainLook` is for a main that enters; one already on screen keeps its look. */
   defaults: { size?: SpecSize; reveal?: SpecReveal; lines?: boolean; mainLook?: SpecLook };
+  /** With this many items, from and to, the default size is `large`: they fill the room. */
+  largeFor?: readonly [from: number, to: number];
   /** The user's words → key snapshots in spec text (`### Key snapshot: …` and its fields). */
   examples: ReadonlyArray<{ brief: string; spec: string }>;
 }
 
-/** What every layout reads. The two zoom patterns read less. */
-export const SHARED_FIELDS: readonly SpecFieldKey[] = ['title', 'titleLayout', 'others', 'look', 'size', 'reveal', 'say'];
+/** What every layout reads. */
+export const SHARED_FIELDS: readonly SpecFieldKey[] = ['title', 'titleLayout', 'others', 'look', 'size', 'bigger', 'reveal', 'say'];
 
 const CENTER: SpecLayoutEntry = {
   name: 'center',
@@ -61,17 +63,26 @@ const ROW: SpecLayoutEntry = {
   needsMain: false,
   items: { min: 1 },
   defaults: { size: 'normal', reveal: 'one-by-one' },
+  largeFor: [3, 5],
   examples: [
     {
-      brief: 'Three big icons side by side, no heading.',
-      spec: `### Key snapshot: promises
+      brief: 'Three pillars with icons. Zoom into Growth, then back to all, Growth larger than the rest.',
+      spec: `### Key snapshot: pillars
 - layout: row
-- items: Speed (zap), Safety (shield), Support (headset)
-- look: icon · size: large
-- say:
-  - We are fast.
-  - We are safe.
-  - And we are there for you.`,
+- items: Hiring (users), Growth (sprout), Pay (wallet)
+- look: icon-top · reveal: together
+- say: Three pillars.
+### Key snapshot: growth
+- via: zoom into Growth
+- layout: center
+- items: Growth (sprout)
+- say: This one is growth.
+### Key snapshot: growth first
+- via: back
+- layout: row
+- items: Hiring (users), Growth (sprout), Pay (wallet)
+- look: icon-top · bigger: Growth
+- say: Remember growth.`,
     },
   ],
 };
@@ -131,9 +142,9 @@ const COLUMNS: SpecLayoutEntry = {
 - columns: Now [Food drive, Weekend cleanup] | Next [Coat collection] | Later [Summer fair]
 - look: container
 - say:
-  - The food drive and the weekend cleanup are running now.
+  - Two things run now.
   - Next is the coat collection.
-  - And the summer fair comes later.`,
+  - And the fair comes later.`,
     },
   ],
 };
@@ -148,15 +159,6 @@ const GRID: SpecLayoutEntry = {
   items: { min: 1 },
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
-    {
-      brief: 'Two big topics above a row of four.',
-      spec: `### Key snapshot: topics
-- layout: grid
-- rows: Product (package), Service (headset) | Price (tag), Design (palette), Speed (zap), Quality (award)
-- heights: 60%, 40%
-- look: icon-top · reveal: together
-- say: Product and service, and the four things people ask about.`,
-    },
     {
       brief: 'A thin strip with our name across the top, three tiles below that fill the rest.',
       spec: `### Key snapshot: release
@@ -182,20 +184,21 @@ const GRID: SpecLayoutEntry = {
   - And the goals.`,
     },
     {
-      brief: 'The logo shrinks into the bottom-right corner and stays there.',
-      spec: `### Key snapshot: logo
+      brief: 'The goal shrinks into the top-left corner and stays there while we move on to the three sources.',
+      spec: `### Key snapshot: goal
 - layout: grid
-- items: Acme (hexagon)
-- at: Acme bottom-right
-- look: icon · size: small
-- say: This is Acme.
-### Key snapshot: next steps
+- items: Plant 10,000 trees
+- at: Plant 10,000 trees top-left
+- look: text · size: small
+- say: That is our goal.
+### Key snapshot: sources
+- via: move on
 - layout: row
-- items: Pilot (flask-conical), Rollout (rocket)
-- others: keep
+- items: Schools (graduation-cap), Companies (building-2), Donors (heart)
 - say:
-  - First a pilot.
-  - Then the rollout.`,
+  - Schools help.
+  - So do local companies.
+  - And our donors.`,
     },
   ],
 };
@@ -251,68 +254,13 @@ const RING: SpecLayoutEntry = {
   ],
 };
 
-const ZOOM_INTO: SpecLayoutEntry = {
-  name: 'zoom-into',
-  picture: 'The camera moves into one element on screen, and its items appear inside the view.',
-  briefWords: ['zoom into', 'look inside', 'closer look'],
-  insteadUse: 'When the brief does not ask for a zoom, use sidebar.',
-  reads: ['main', 'items', 'look', 'size', 'reveal', 'say'],
-  needsMain: true,
-  items: { min: 0 },
-  defaults: { size: 'normal', reveal: 'together' },
-  examples: [
-    {
-      brief: 'Zoom into payments: checkout and refunds.',
-      spec: `### Key snapshot: pillars
-- layout: row
-- items: Payments (wallet), Search (search)
-- reveal: together
-- say: We have two pillars.
-### Key snapshot: payments
-- pattern: zoom-into
-- main: Payments
-- items: Checkout (shopping-cart), Refunds (undo-2)
-- say: Payments covers checkout and refunds.`,
-    },
-  ],
-};
+export const SPEC_LAYOUTS: readonly SpecLayoutEntry[] = [CENTER, ROW, COLUMN, COLUMNS, GRID, SIDEBAR, RING];
 
-const RAIL_DETAIL: SpecLayoutEntry = {
-  name: 'rail-detail',
-  picture: 'One element on screen goes to the left as its icon, the rest leaves, and its items appear on the right, one by one.',
-  briefWords: ['zoom in and explain', 'zoom in and list'],
-  insteadUse: 'When the brief does not ask for a zoom, use sidebar.',
-  reads: ['main', 'items', 'lines', 'look', 'size', 'reveal', 'say'],
-  needsMain: true,
-  items: { min: 1 },
-  defaults: { size: 'normal', reveal: 'one-by-one', lines: false },
-  examples: [
-    {
-      brief: 'Zoom in on face detection and list what it does.',
-      spec: `### Key snapshot: features
-- layout: row
-- items: Face detection (scan-face), Search (search)
-- reveal: together
-- say: Two features do the work.
-### Key snapshot: face detection
-- pattern: rail-detail
-- main: Face detection
-- items: Find faces (scan-search), Group people (users)
-- say:
-  - Let's look at face detection.
-  - It finds every face.
-  - And it groups the same person.`,
-    },
-  ],
-};
-
-export const SPEC_LAYOUTS: readonly SpecLayoutEntry[] = [CENTER, ROW, COLUMN, COLUMNS, GRID, SIDEBAR, RING, ZOOM_INTO, RAIL_DETAIL];
-
-/** The zoom patterns: a choice among the layouts for the model, `pattern` in the spec. */
-export const SPEC_PATTERNS: readonly SpecPattern[] = ['zoom-into', 'rail-detail'];
-
-/** The registry entry of a key snapshot, by its pattern, its layout, or the layout its content asks for. */
+/** The registry entry of a key snapshot, by its layout, or the one its content asks for, with the defaults for its number of items. */
 export function layoutEntry(snapshot: SpecKeySnapshot): SpecLayoutEntry | undefined {
-  const name = snapshot.pattern ?? layoutOf(snapshot);
-  return SPEC_LAYOUTS.find((entry) => entry.name === name);
+  const name = layoutOf(snapshot);
+  const entry = SPEC_LAYOUTS.find((each) => each.name === name);
+  const count = bodyItems(snapshot).length;
+  const isLarge = entry?.largeFor !== undefined && count >= entry.largeFor[0] && count <= entry.largeFor[1];
+  return entry && isLarge ? { ...entry, defaults: { ...entry.defaults, size: 'large' } } : entry;
 }

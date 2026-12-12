@@ -33,10 +33,12 @@ describe('castSpec: identity', () => {
     expect(picture(result, 1).units).toEqual([]);
   });
 
-  it('gives a label that comes back its element, or a new one when the look does not fit', () => {
+  it('gives a label that comes back its element, or a new one when it is drawn in another way', () => {
     const away = 'layout: row\nitems: Other (star), Another (star)';
-    const same = cast('layout: row\nitems: Search (search), Sort (filter)', away, 'layout: center\nitems: Search\nlook: icon');
-    expect(picture(same, 2).items).toMatchObject([{ id: 'search', item: { label: 'Search', icon: 'lucide:search' }, isNew: true, shows: 'icon', form: 'icon', newChildren: [] }]);
+    const same = cast('layout: row\nitems: Search (search), Sort (filter)', away, 'layout: center\nitems: Search (search)');
+    expect(picture(same, 2).items).toMatchObject([{ id: 'search', item: { label: 'Search', icon: 'lucide:search' }, isNew: true, shows: 'whole', newChildren: [] }]);
+    const icon = cast('layout: row\nitems: Search (search), Sort (filter)', away, 'layout: center\nitems: Search (search)\nlook: icon');
+    expect(ids(picture(icon, 2).items)).toEqual(['search-2']);
     const other = cast('layout: row\nitems: Search (search), Sort (filter)', away, 'layout: row\nitems: Search (search), Sort (filter)\nlook: icon-top');
     expect(ids(picture(other, 2).items)).toEqual(['search-2', 'sort-2']);
     expect(other.issues).toEqual([]);
@@ -60,7 +62,7 @@ describe('castSpec: identity', () => {
 
   it('brings a box that held items back empty, as a new element', () => {
     const result = cast('items: Frontend [Web app], Backend', 'layout: center\nitems: Pause', 'items: Frontend, Backend\nlook: box');
-    expect(ids(picture(result, 2).items)).toEqual(['frontend-2', 'backend']);
+    expect(ids(picture(result, 2).items)).toEqual(['frontend-2', 'backend-2']);
   });
 
   it.each([
@@ -96,28 +98,19 @@ describe('castSpec: say lines and the screen', () => {
     const kept = cast(logo, 'items: A, B\nothers: keep', 'items: Acme, C');
     expect(picture(kept, 2).items[0]).toMatchObject({ id: 'acme', isNew: false });
     const left = cast(logo, 'items: A, B', 'items: Acme, C');
-    expect(picture(left, 2).items[0]).toMatchObject({ id: 'acme', isNew: true });
+    expect(picture(left, 2).items[0]).toMatchObject({ id: 'acme-2', isNew: true });
   });
 
-  it('knows what the zoom patterns leave on screen', () => {
+  it('knows what a zoom leaves on screen', () => {
     const open = 'items: A (star), B (star)';
-    const zoom = cast(open, 'pattern: zoom-into\nmain: A\nitems: X (star), Y (star)', 'items: A, B, X');
+    const zoom = cast(open, 'via: zoom into A\nitems: X (star), Y (star)', 'items: A, B, X');
     expect(picture(zoom, 2).units).toEqual(['b']);
-    const rail = cast(open, 'pattern: rail-detail\nmain: A\nitems: X (star), Y (star)', 'layout: sidebar\nmain: A\nitems: X, Z (star)');
+    const rail = cast(open, 'via: zoom into A\nlayout: sidebar\nmain: A\nitems: X (star), Y (star)', 'layout: sidebar\nmain: A\nitems: X, Z (star)');
     expect(picture(rail, 2).units).toEqual(['z']);
-    // It shows as its icon already, so nothing has to be asked for.
+    // It shows as it did, so nothing has to be asked for.
     expect(picture(rail, 2).main).toMatchObject({ id: 'a', item: { label: 'A', icon: 'lucide:star' }, isNew: false, shows: 'icon' });
     expect(picture(rail, 2).main).not.toHaveProperty('form');
     expect(rail.issues).toEqual([]);
-  });
-
-  it('refuses a rail-detail on an icon, and a zoom item that shows in part', () => {
-    const rail = cast('items: A (star), B (star)\nlook: icon', 'pattern: rail-detail\nmain: A\nitems: X (star)');
-    expect(rail.issues).toEqual(['1.2 (rail-detail): "A" shows only its icon already; use layout sidebar']);
-    const part = cast('items: A (star), B (star)', 'pattern: zoom-into\nmain: A\nitems: X (star)\nlook: icon', 'items: A, X (star)\nlook: icon-label');
-    expect(part.issues).toEqual(['1.2 (zoom-into): "X" shows only its icon here and more of it in another key snapshot; give it one look in both']);
-    const box = cast('items: A (star), B (star)', 'pattern: zoom-into\nmain: A\nitems: X [Y]');
-    expect(box.issues).toEqual(['1.2 (zoom-into): "X" can\'t be a box here; show its sub-items as items, or use another layout']);
   });
 });
 

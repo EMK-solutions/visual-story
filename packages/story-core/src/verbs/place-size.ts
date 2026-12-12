@@ -6,12 +6,15 @@ import { requireElement, type StoryDraft } from './builder';
 import { roomSize } from './boxes';
 import { compositeLayout, displayName, naturalSize, partId, roomElements, textFont, textSize } from './children';
 import { shownId } from './place-forms';
-import type { PlaceForm } from './place-types';
+import type { PlaceForm, PlaceSize } from './place-types';
 
 /** Smallest font on the frame, in design pixels. */
 export const MIN_TEXT = 20;
 /** Largest font of a label in a tile, in design pixels. */
 export const LARGEST_LABEL = 72;
+/** Largest label of a loose text or an `icon-top` card with a `size`, and largest icon, in design pixels. */
+export const LOOSE_LABEL: Readonly<Record<Exclude<PlaceSize, 'small'>, number>> = { normal: 56, large: 72, hero: 72 };
+export const LARGEST_ICON = 360;
 /** Smallest icon on the frame, in design pixels. */
 export const MIN_ICON = 48;
 /** Smallest scale of an element with nothing to read: a shape, a plate, an empty composite. */
@@ -19,6 +22,10 @@ const MIN_PLAIN = 0.3;
 /** Box height of a text at natural size. */
 const STATEMENT_HEIGHT = kindSpec('text').baseSize.height;
 const TITLE_HEIGHT = 64;
+/** A text at the size of a line in a list, as a share of its size at large. */
+export const LIST_TEXT = TITLE_HEIGHT / STATEMENT_HEIGHT;
+/** Font size of a text as a title. */
+export const TITLE_LABEL = textFont(STATEMENT_HEIGHT);
 /** The player gives these kinds a fixed type size, whatever their box, so their text would not shrink with it. */
 const FIXED_TYPE: ReadonlySet<string> = new Set(['stat', 'chip', 'detail', 'copy', 'chapter', 'lane', 'icon-label']);
 
@@ -36,6 +43,10 @@ export interface ItemSpec {
   font?: number;
   /** A tile, shaped for its cell: the scale at which its label is as large as a label gets. */
   most?: number;
+  /** A text, an icon or an icon over its label: no shape of its own to fill a cell, so with a `size` it grows with the cell (`LOOSE_LABEL`, `LARGEST_ICON`). */
+  isOpen?: true;
+  /** Its column is clearly wider than the narrowest (`isWideTrack`): it is the one to notice, so its label may be as large as with `large`. */
+  isWide?: true;
 }
 
 /**
@@ -52,6 +63,7 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
     name: displayName(draft.elements, id),
     ...iconWidth(shown, draft.elements, unit),
     ...labelFont(shown, roomElements(draft, shown), natural, unit),
+    ...(isOpen(shown) ? { isOpen: true as const } : {}),
     ...tileMost(shown, roomElements(draft, shown), natural),
   };
 }
@@ -74,9 +86,11 @@ function labelFont(element: Element, elements: readonly Element[], size: Size, u
   return part && box ? labelFont(part, elements, box, unit) : {};
 }
 
+const isOpen = ({ content }: Element): boolean => content.kind === 'icon' || (content.kind === 'text' && content.style !== 'body') || (content.kind === 'card' && content.variant === 'icon-top');
+
 function tileMost(element: Element, elements: readonly Element[], size: Size): Pick<ItemSpec, 'most'> {
   const { content } = element;
-  if ((content.kind !== 'card' && content.kind !== 'group') || content.height === undefined) return {};
+  if ((content.kind !== 'card' && content.kind !== 'group') || content.height === undefined || isOpen(element)) return {};
   const { font } = labelFont(element, elements, size, 1);
   return font ? { most: LARGEST_LABEL / font } : {};
 }

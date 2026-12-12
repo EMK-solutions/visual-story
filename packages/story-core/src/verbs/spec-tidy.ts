@@ -1,12 +1,16 @@
 import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
-import { bodyLists, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { castSpec, type CastPicture } from './spec-cast';
+import { isPlainReturn } from './spec-check';
+import { isPinning } from './spec-views';
 
 /**
  * Slips of a drafted spec that need no second try: a field that does nothing where
- * it stands, and a key snapshot without a say line that has one thing to say. A
- * field that carries content or asks for a place is not dropped: the model has to
- * hear that the layout cannot do it.
+ * it stands, a key snapshot without a say line that has one thing to say, several
+ * lines where one beat has room for one, and a small element in a corner that is
+ * listed again at its corner after a camera move, which would make it a tile. A field that
+ * carries content or asks for a place is not dropped: the model has to hear that
+ * the layout cannot do it.
  */
 
 /** Percentages this close share the room equally, as a layout does without them. */
@@ -30,16 +34,25 @@ function idleFields(snapshot: SpecKeySnapshot): SpecFieldKey[] {
   const isUnread = (key: SpecFieldKey): boolean => entry !== undefined && !entry.reads.includes(key);
   const areEqual = (values: readonly number[] = []): boolean => Math.max(...values) - Math.min(...values) <= EQUAL_PERCENT;
   const longest = Math.max(0, ...(snapshot.rows ?? []).map((row) => row.length));
+  const isUneven = snapshot.rows?.some((row) => row.length !== longest) === true;
   const checks: Array<[SpecFieldKey, boolean]> = [
-    ['gridColumns', (isUnread('gridColumns') && snapshot.gridColumns === columnsOf(snapshot)) || longest > (snapshot.gridColumns ?? Infinity)],
+    // With it, the short row of two uneven ones would stand in the first columns.
+    ['gridColumns', (isUnread('gridColumns') && snapshot.gridColumns === columnsOf(snapshot)) || longest > (snapshot.gridColumns ?? Infinity) || isUneven],
     ['widths', isUnread('widths') && areEqual(snapshot.widths)],
     ['heights', isUnread('heights') && areEqual(snapshot.heights)],
     ['mainLook', isUnread('mainLook')],
     ['lines', isUnread('lines') && snapshot.lines === false],
     ['others', isUnread('others')],
+    ['bigger', isOnlyElement(snapshot)],
     ['titleLayout', isUnread('titleLayout') || (snapshot.title?.length ?? 0) < 2],
   ];
   return checks.filter(([, isIdle]) => isIdle).map(([key]) => key);
+}
+
+/** `bigger` names the one thing the key snapshot lists. */
+function isOnlyElement({ title = [], main, bigger, ...lists }: SpecKeySnapshot): boolean {
+  const listed = [...title, ...(main ? [main] : []), ...bodyItems(lists)];
+  return bigger !== undefined && listed.length === 1 && listed[0]?.label.toLowerCase() === bigger.toLowerCase();
 }
 
 /** The columns a layout other than a grid shows. */
@@ -48,21 +61,68 @@ function columnsOf(snapshot: SpecKeySnapshot): number {
   return layout === 'row' ? snapshot.items.length : layout === 'columns' ? bodyLists(snapshot).length : 1;
 }
 
-/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. */
+/** The spec where a small element that a camera move brings along in its corner, and that is listed there once more, just stays in its corner. */
+export function withKeptCorners(spec: StoryboardSpec): StoryboardSpec {
+  const places = spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.map((_, index) => [sceneIndex, index] as const));
+  return places.reduce((known, [scene, index]) => {
+    const snapshot = known.scenes[scene]?.snapshots[index];
+    const changed = snapshot && withoutCorner(snapshot);
+    if (!changed) return known;
+    const next = eachSnapshot(known, (each) => (each === snapshot ? changed : each));
+    return staysSmall(castSpec(next).pictures[scene]?.[index], snapshot.at?.[0]) ? next : known;
+  }, spec);
+}
+
+/** The picture after a camera move without the one item that it places in a cell. Undefined when the item is to be there itself: with sub-items or as the larger one, or in tracks of a given size. */
+function withoutCorner(snapshot: SpecKeySnapshot): SpecKeySnapshot | undefined {
+  const { at = [], gridColumns: _columns, ...rest } = snapshot;
+  const isPlaced = ({ label }: { label: string }): boolean => label.toLowerCase() === at[0]?.label.toLowerCase();
+  const items = bodyItems(snapshot);
+  const isMove = snapshot.via !== undefined && snapshot.via.move !== 'back' && snapshot.others === undefined;
+  const isWanted = items.some((item) => isPlaced(item) && item.subItems?.length) || isPlaced({ label: snapshot.bigger ?? '' }) || snapshot.widths !== undefined || snapshot.heights !== undefined;
+  if (!isMove || isWanted || at.length !== 1 || items.length < 2 || !snapshot.items.some(isPlaced)) return undefined;
+  return { ...rest, items: snapshot.items.filter((item) => !isPlaced(item)) };
+}
+
+/** It still stands in that corner, small, with nothing said about it. */
+function staysSmall(picture: CastPicture | undefined, corner: NonNullable<SpecKeySnapshot['at']>[number] | undefined): boolean {
+  const pinned = picture?.rest.find(({ label }) => label.toLowerCase() === corner?.label.toLowerCase())?.from?.snapshot;
+  return pinned !== undefined && isPinning(pinned) && pinned.size === 'small' && pinned.at?.[0]?.cell === corner?.cell;
+}
+
+/** Several lines for a picture that comes in one beat are one line. After a camera move the first stays apart. */
+export function withJoinedLines(spec: StoryboardSpec): StoryboardSpec {
+  if (spec.scenes.every((scene) => scene.snapshots.every((snapshot) => snapshot.say.length < 2))) return spec;
+  const { pictures } = castSpec(spec);
+  return eachSnapshot(spec, (snapshot, scene, index) => {
+    const picture = pictures[scene]?.[index];
+    if (!picture || snapshot.say.length < 2 || !isOneBeat(picture)) return snapshot;
+    const [first = '', ...rest] = snapshot.say;
+    const takesMoveLine = picture.camera !== undefined && picture.camera.isPlain !== true;
+    return { ...snapshot, say: takesMoveLine ? [first, rest.join(' ')] : [snapshot.say.join(' ')] };
+  });
+}
+
+const isTogether = ({ snapshot }: CastPicture): boolean => (snapshot.reveal ?? layoutEntry(snapshot)?.defaults.reveal) === 'together';
+/** It has one thing to say: a single item in the center, or all at once. */
+const isOneBeat = (picture: CastPicture): boolean => isTogether(picture) || (layoutOf(picture.snapshot) === 'center' && picture.units.length <= 1);
+
+/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. With `together` it names all its new items. A `back` to the picture as it was stays silent. */
 export function withDefaultLines(spec: StoryboardSpec): StoryboardSpec {
   if (spec.scenes.every((scene) => scene.snapshots.every((snapshot) => snapshot.say.length > 0))) return spec;
   const { pictures } = castSpec(spec);
   return eachSnapshot(spec, (snapshot, scene, index) => {
-    const line = snapshot.say.length === 0 ? defaultLine(pictures[scene]?.[index]) : undefined;
+    const picture = pictures[scene]?.[index];
+    const line = snapshot.say.length === 0 && picture && !isPlainReturn(picture, pictures.flat()) ? defaultLine(picture) : undefined;
     return line ? { ...snapshot, say: [line] } : snapshot;
   });
 }
 
-function defaultLine(picture: CastPicture | undefined): string | undefined {
-  if (!picture || picture.snapshot.pattern === 'rail-detail') return undefined;
-  const { title, main, items, arrivals, snapshot } = picture;
-  if (snapshot.pattern === 'zoom-into') return main?.item.label;
+function defaultLine(picture: CastPicture): string | undefined {
+  const { title, main, items, arrivals } = picture;
   const first = [...title, ...(main ? [main] : [])];
   const added = [...first.filter((mention) => mention.isNew).map(({ item }) => item.label), ...arrivals.filter(({ isNew, children }) => isNew || children.length > 0).map(({ owner }) => owner)];
+  const fresh = arrivals.filter(({ isNew }) => isNew).map(({ owner }) => owner);
+  if (isTogether(picture) && fresh.length > 1) return `${fresh.slice(0, -1).join(', ')} and ${fresh.at(-1)}.`;
   return added.length > 1 ? undefined : (added[0] ?? [...first, ...items][0]?.item.label);
 }

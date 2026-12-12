@@ -3,7 +3,7 @@ import type { ScriptElement } from './cards';
 import type { PlaceForm, PlaceShape } from './place-types';
 import { cardWidth, contentFor, isLoose, letterLimit, scriptElements, type CastLook, type ElementShape } from './spec-content';
 import type { Stay } from './spec-cast';
-import { fitBoxPictures, fitShapes, peerGroups, type FitRole, type Fitted, type Spot } from './spec-fit';
+import { fitBoxPictures, fitCardPictures, fitShapes, peerGroups, stateBefore, type FitRole, type Fitted, type Spot } from './spec-fit';
 
 /**
  * The elements of a storyboard, from the stays on screen of its labels: stays that
@@ -33,19 +33,19 @@ interface Role {
   formOf: CastElement['formOf'];
 }
 
-/** The element of every stay, by its number, the script elements, and what cannot be drawn. */
-export function castElements(stays: readonly Stay[]): { elements: CastElement[]; script: ScriptElement[]; labelOf: Map<string, string>; shapes: Map<number, Record<string, PlaceShape>>; issues: string[] } {
+/** The element of every stay, by its number, the script elements, and what cannot be drawn. `comesFrom`: for every picture, the number of the one it is compared with. */
+export function castElements(stays: readonly Stay[], comesFrom: readonly number[]): { elements: CastElement[]; script: ScriptElement[]; labelOf: Map<string, string>; shapes: Map<number, Record<string, PlaceShape>>; issues: string[] } {
   const roles = stays.reduce<readonly Role[]>((known, stay, number) => joinStay(known, stay, number, stays), []);
   const ids = roles.reduce<readonly string[]>((known, role) => [...known, uniqueId(role.label, known)], []);
   const roleOf = (stay: number): number => roles.findIndex((role) => role.stays.includes(stay));
-  const { fits, pictures } = elementFits(roles, stays);
+  const { fits, pictures } = elementFits(roles, stays, comesFrom);
   const script = roles.flatMap((role, index) =>
     scriptElements({
       id: ids[index] as string,
       item: role.item,
       shape: role.shape,
       ...(role.parent !== undefined ? { parentId: ids[roleOf(role.parent)] as string } : {}),
-      changesShape: role.parent !== undefined && [...pictures.values()].some((shapes) => shapes.has(index)),
+      changesShape: role.shape.kind === 'card' && [...pictures.values()].some((shapes) => shapes.has(index)),
       fit: fits[index] ?? {},
     }),
   );
@@ -62,13 +62,13 @@ export function castElements(stays: readonly Stay[]): { elements: CastElement[];
   };
 }
 
-/** Adds a stay to the first element that was off screen by then and can show in every look of both, else as a new element. */
+/** Adds a stay to the first element that was off screen by then and would be drawn the same way for both, else as a new element: a label that comes back in another look must not change the picture it left. */
 function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: readonly Stay[]): readonly Role[] {
   const holdsChildren = (each: number): boolean => stays.some((child) => child.parent === each);
   // What a box held shows with it, so a box that comes back starts empty, as a new one.
   const canReturn = (role: Role): boolean =>
-    role.parent === stay.parent && role.to < stay.from && role.label.toLowerCase() === stay.label.toLowerCase() && !role.stays.some(holdsChildren) && sharesItem(role, stay);
-  const index = roles.findIndex((role) => canReturn(role) && showsWhole([...role.uses, ...stay.uses]));
+    role.parent === stay.parent && role.to < stay.from && role.label.toLowerCase() === stay.label.toLowerCase() && !role.stays.some(holdsChildren) && sharesItem(role, stay) && isDrawnAlike(role.uses, stay.uses);
+  const index = roles.findIndex(canReturn);
   const before = roles[index];
   const uses = [...(before?.uses ?? []), ...stay.uses];
   const content = contentFor(uses);
@@ -76,7 +76,7 @@ function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: rea
   if ('conflict' in content) throw new Error(`"${stay.label}" has looks no element can show in`);
   const role: Role = {
     label: before?.label ?? stay.label,
-    item: { ...stay.item, ...before?.item },
+    item: before ? { ...stay.item, ...before.item } : { ...earlierMarks(roles, stay), ...stay.item },
     ...(stay.parent !== undefined ? { parent: stay.parent } : {}),
     stays: [...(before?.stays ?? []), number],
     uses,
@@ -86,12 +86,16 @@ function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: rea
   return before ? roles.map((each, at) => (at === index ? role : each)) : [...roles, role];
 }
 
-/** One element can show in every look, and whole in the zoom patterns that bring it in and before: they cannot put back the parts it lost. */
-function showsWhole(uses: Stay['uses']): boolean {
-  const content = contentFor(uses);
-  if ('conflict' in content) return false;
-  const zooms = uses.map((use) => use.entersByZoom === true).lastIndexOf(true);
-  return uses.slice(0, zooms + 1).every(({ look }) => content.formOf(look) === 'whole');
+/** The icon and tone of the latest element of this label that left: a label that comes back in another look keeps them, so they need not be repeated. */
+function earlierMarks(roles: readonly Role[], { label, from }: Stay): Pick<SpecItem, 'icon' | 'tone'> {
+  const { icon, tone } = roles.filter((role) => role.to < from && role.label.toLowerCase() === label.toLowerCase()).at(-1)?.item ?? {};
+  return { ...(icon ? { icon } : {}), ...(tone ? { tone } : {}) };
+}
+
+/** One element can show in all these looks, and both parts by themselves ask for the same one: the same kind, and the same size of type. */
+function isDrawnAlike(earlier: Stay['uses'], later: Stay['uses']): boolean {
+  const [all, ...parts] = [[...earlier, ...later], earlier, later].map((uses) => contentFor(uses)).map((content) => ('shape' in content ? JSON.stringify(content.shape) : undefined));
+  return all !== undefined && parts.every((part) => part === all);
 }
 
 /** The icon and tone of an element that comes back are its own, or not mentioned. An icon nobody has seen yet may still come. */
@@ -113,8 +117,8 @@ function uniqueId(label: string, known: readonly string[]): string {
   return id;
 }
 
-/** The shape of every element: the one its cells call for, and for a card without a cell the width of its label. A box and its sub-items have the one of the first picture they show in; `pictures` holds the later changes, by role. */
-function elementFits(roles: readonly Role[], stays: readonly Stay[]): { fits: Fitted[]; pictures: Map<number, Map<number, PlaceShape>> } {
+/** The shape of every element: the one its cells call for, and for a card without a cell the width of its label. A card, a box and its sub-items have the one of the first picture they show in; `pictures` holds the later changes, by role. */
+function elementFits(roles: readonly Role[], stays: readonly Stay[], comesFrom: readonly number[]): { fits: Fitted[]; pictures: Map<number, Map<number, PlaceShape>> } {
   const ownerOf = (role: Role): number | undefined => {
     const index = roles.findIndex((each) => role.parent !== undefined && each.stays.includes(role.parent));
     return index < 0 ? undefined : index;
@@ -122,30 +126,38 @@ function elementFits(roles: readonly Role[], stays: readonly Stay[]): { fits: Fi
   const spotsOf = (role: Role): Spot[] => role.uses.flatMap((use) => (use.spot ? [use.spot] : []));
   const fitRoles = roles.map((role): FitRole => {
       const parent = ownerOf(role);
-      return { item: role.item, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, ...(parent !== undefined ? { shownIn: role.stays.map((stay) => stays[stay] as Stay) } : {}) };
+      return { item: role.item, shape: role.shape, spots: spotsOf(role), ...(parent !== undefined ? { parent } : {}), from: stays[role.stays[0] ?? 0]?.from ?? 0, ...(parent !== undefined ? { shownIn: role.stays.flatMap((stay) => stays[stay]?.spans ?? []) } : {}) };
   });
   const widths = cardWidths(roles, stays, peerGroups(fitRoles));
   const widened = (fit: Fitted, index: number): Fitted => (widths[index] !== undefined && fit.width === undefined ? { ...fit, width: widths[index] } : fit);
-  const boxes = [...fitBoxPictures(fitRoles)].map(([picture, changes]) => [picture, changes.map(([index, fit]): [number, Fitted] => [index, widened(fit, index)])] as const);
+  const [boxFits, cardFits] = [fitBoxPictures(fitRoles, comesFrom), fitCardPictures(fitRoles)];
+  const boxes = [...new Set([...boxFits.keys(), ...cardFits.keys()])]
+    .sort((a, b) => a - b)
+    .map((picture) => [picture, [...(boxFits.get(picture) ?? []), ...(cardFits.get(picture) ?? [])].map(([index, fit]): [number, Fitted] => [index, widened(fit, index)])] as const);
   const all = boxes.flatMap(([, changes]) => changes);
   const fits = fitShapes(fitRoles).map((fit, index): Fitted => {
     const own = all.filter(([role]) => role === index).map(([, each]) => each);
     return own[0] ? { ...own[0], ...(own.some(({ lines }) => lines) ? { lines: 2 } : {}) } : widened(fit, index);
   });
-  return { fits, pictures: shapeChanges(boxes, (index) => roles[index]?.shape.kind === 'group') };
+  return { fits, pictures: shapeChanges(boxes, comesFrom, (index) => roles[index]?.shape.kind === 'group') };
 }
 
-/** For every picture, the shapes that differ from those the element had before. */
-function shapeChanges(boxes: ReadonlyArray<readonly [picture: number, changes: ReadonlyArray<readonly [index: number, fit: Fitted]>]>, isGroup: (index: number) => boolean): Map<number, Map<number, PlaceShape>> {
-  const last = new Map<number, string>();
+/** For every picture, the shapes that differ from those the element had in the picture it is compared with, or else from its first one. */
+function shapeChanges(boxes: ReadonlyArray<readonly [picture: number, changes: ReadonlyArray<readonly [index: number, fit: Fitted]>]>, comesFrom: readonly number[], isGroup: (index: number) => boolean): Map<number, Map<number, PlaceShape>> {
+  const first = new Map<number, string>();
+  const after = new Map<number, ReadonlyMap<number, string>>();
   return new Map(
     boxes.map(([picture, changes]) => {
-      const changed = changes.flatMap(([index, { width, height, layout }]): Array<[number, PlaceShape]> => {
-        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
-        const before = last.get(index);
-        last.set(index, JSON.stringify(shape));
-        return before === undefined || before === last.get(index) ? [] : [[index, shape]];
+      const last = new Map(stateBefore(after, comesFrom, picture));
+      const changed = changes.flatMap(([index, { width, height, layout, variant }]): Array<[number, PlaceShape]> => {
+        const shape: PlaceShape = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}), ...(variant ? { variant } : {}), ...(isGroup(index) ? { layout: layout ?? 'column' } : {}) };
+        const now = JSON.stringify(shape);
+        const before = last.get(index) ?? first.get(index);
+        last.set(index, now);
+        if (!first.has(index)) first.set(index, now);
+        return before === undefined || before === now ? [] : [[index, shape]];
       });
+      after.set(picture, last);
       return [picture, new Map(changed)];
     }),
   );

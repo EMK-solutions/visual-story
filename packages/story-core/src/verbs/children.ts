@@ -254,10 +254,12 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       const whole = content?.width ?? ICON_TOP_WIDTH;
       put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
       const added = titleHeight - 64;
-      put(titleId, { x: 24, y: 176, width: whole - 48, height: titleHeight });
+      // A label that may take two lines but has one here: the card is as high as for one.
+      const spare = bodyId || content?.height === undefined ? 0 : Math.min(added, Math.max(0, 268 + added - content.height));
+      put(titleId, { x: 24, y: 176 - spare / 2, width: whole - 48, height: titleHeight });
       put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
       put(flagId, { x: whole + 16 - FLAG_SIZE.width, y: 20, ...FLAG_SIZE });
-      return { size: { width: whole, height: Math.max((bodyId ? 392 : 268) + added, content?.height ?? 0) }, boxes };
+      return { size: { width: whole, height: Math.max((bodyId ? 392 : 268) + added - spare, content?.height ?? 0) }, boxes };
     }
     case 'icon-title-body':
       put(iconId, { x: 40, y: 40, width: 110, height: 110 });

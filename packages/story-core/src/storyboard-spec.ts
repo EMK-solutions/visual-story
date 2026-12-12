@@ -54,8 +54,6 @@ export interface SpecCell {
 
 /** How the body is laid out. */
 export type SpecLayout = PlaceLayout;
-/** Key snapshots that move the camera; they stand in for `via` until it arrives. */
-export type SpecPattern = 'zoom-into' | 'rail-detail';
 
 /**
  * How an item is drawn. `icon-label`: a card, icon left of the label (default).
@@ -81,13 +79,17 @@ export type SpecSize = 'hero' | 'large' | 'normal' | 'small';
 export type SpecReveal = 'together' | 'one-by-one' | 'typing';
 /** What happens to the elements on screen that a key snapshot does not list. */
 export type SpecOthers = 'leave' | 'keep';
+/** How the camera gets to a key snapshot: close to an element on screen, to empty space, or to the picture before the last of those two. */
+export type SpecVia = { move: 'zoom'; into: string } | { move: 'move-on' } | { move: 'back' };
 
 export interface SpecKeySnapshot {
   /** Short name of the key snapshot, for the author. */
   name?: string;
+  /** Omitted: in place, the camera does not move. `layouts/via.ts` says what each one does. */
+  via?: SpecVia;
   /** Omitted: `layoutOf` picks it from the content. */
   layout?: SpecLayout;
-  /** Instead of `layout`: a `SpecPattern`. The text may hold another name, which the checker answers. */
+  /** A pattern of the first spec format. Only kept so the checker can name what replaces it. */
   pattern?: string;
   /** The title region. Omitted: none. */
   title?: SpecItem[];
@@ -113,6 +115,8 @@ export interface SpecKeySnapshot {
   /** Look of the body items. */
   look?: SpecLook;
   size?: SpecSize;
+  /** The label of one item, of `main` or of a title item that is drawn about 1.5 times as large as the others. */
+  bigger?: string;
   reveal?: SpecReveal;
   /** Draw lines from the main element to the items; each layout has its own default. */
   lines?: boolean;
@@ -126,10 +130,10 @@ const GRID_FROM = 5;
 /**
  * The layout of a key snapshot: the one it names, else the one its content asks
  * for. Undefined when the content does not say: a `main` could be the rail of a
- * sidebar or the hub of a ring, and a zoom pattern has no layout.
+ * sidebar or the hub of a ring.
  */
 export function layoutOf(snapshot: SpecKeySnapshot): SpecLayout | undefined {
-  if (snapshot.layout || snapshot.pattern) return snapshot.layout;
+  if (snapshot.layout) return snapshot.layout;
   if (snapshot.columns) return 'columns';
   if (snapshot.rows || snapshot.gridColumns || snapshot.at) return 'grid';
   if (snapshot.main || snapshot.items.length === 0) return undefined;

@@ -4,9 +4,10 @@ import type { SpecItem, SpecKeySnapshot, StoryboardSpec } from '../storyboard-sp
 
 const item = (label: string, icon?: string): SpecItem => ({ label, ...(icon ? { icon: `lucide:${icon}` } : {}) });
 
-/** Every field the JSON has; `pattern` has no property of its own. */
+/** Every field the JSON has; `pattern` has none. */
 const EVERY: Required<Omit<SpecKeySnapshot, 'pattern'>> = {
   name: 'everything',
+  via: { move: 'zoom', into: 'Sales' },
   layout: 'grid',
   title: [{ ...item('Plan, build', 'hammer'), tone: 'accent' }, item('Run')],
   titleLayout: 'columns',
@@ -22,6 +23,7 @@ const EVERY: Required<Omit<SpecKeySnapshot, 'pattern'>> = {
   others: 'keep',
   look: 'container',
   size: 'hero',
+  bigger: 'Reports',
   reveal: 'typing',
   lines: false,
   say: ['First.', 'Second.'],
@@ -41,11 +43,36 @@ describe('draft and spec', () => {
     expect(toSpec(draft)).toStrictEqual(spec);
   });
 
-  it('maps the zoom patterns both ways', () => {
-    for (const pattern of ['zoom-into', 'rail-detail']) {
-      const spec = specOf({ name: 'closer', pattern, main: item('a'), items: [item('b')], say: ['Go.'] });
-      expect(toDraft(spec).scenes[0]?.snapshots[0]?.layout).toBe(pattern);
-      expect(toSpec(toDraft(spec))).toStrictEqual(spec);
+  const opening: SpecKeySnapshot = { name: 'open', layout: 'row', items: [item('Sales'), item('b')], say: ['Go.', 'On.'] };
+
+  it.each<[string, SpecKeySnapshot, Partial<DraftSnapshot>]>([
+    ['a zoom', { via: { move: 'zoom', into: 'Sales' }, layout: 'row', items: [item('c')], say: ['In.'] }, { via: 'zoom-into', zoomInto: 'Sales', layout: 'row' }],
+    ['a zoom alone', { via: { move: 'zoom', into: 'Sales' }, items: [], say: ['In.'] }, { via: 'zoom-into', zoomInto: 'Sales' }],
+    ['move on', { via: { move: 'move-on' }, layout: 'center', items: [item('c')], say: ['On.'] }, { via: 'move-on', zoomInto: null, layout: 'center' }],
+    ['back', { via: { move: 'back' }, items: [], say: ['Back.'] }, { via: 'back', zoomInto: null }],
+  ])('maps via both ways: %s', (_name, fields, written) => {
+    const spec = specOf(opening, { name: 'next', ...fields });
+    expect(toDraft(spec).scenes[0]!.snapshots[1]).toMatchObject(written);
+    expect(toSpec(toDraft(spec))).toStrictEqual(spec);
+  });
+
+  it('reads zoomInto without via as a zoom, and asks for a missing zoomInto', () => {
+    const second = (fields: Partial<DraftSnapshot>): SpecDraft => ({ title: 'T', scenes: [{ title: 'S', snapshots: [{ ...EMPTY, items: bare('a') }, { ...EMPTY, items: bare('b'), ...fields }] }] });
+    expect(toSpec(second({ zoomInto: ' a ' })).scenes[0]!.snapshots[1]!.via).toEqual({ move: 'zoom', into: 'a' });
+    expect(toSpec(second({ via: 'in-place', zoomInto: 'a' })).scenes[0]!.snapshots[1]).not.toHaveProperty('via');
+    const result = specDraftSchema.safeParse(second({ via: 'zoom-into' }));
+    expect(result.success ? [] : draftShapeIssues(result.error)).toEqual(['1.2 zoomInto: name the element on screen that the camera zooms into']);
+  });
+
+  it('drops a move on at the start of the story, and only there', () => {
+    const start: SpecDraft = { title: 'T', scenes: ['S', 'R'].map((title) => ({ title, snapshots: [{ ...EMPTY, via: 'move-on', items: bare(title) }] })) };
+    expect(toSpec(start).scenes.map((scene) => scene.snapshots[0]!.via)).toEqual([undefined, { move: 'move-on' }]);
+  });
+
+  it('ignores the layout and its fields when a zoom or back lists nothing', () => {
+    for (const via of ['zoom-into', 'back'] as const) {
+      const snapshot = toSpec(draftOf({ via, zoomInto: via === 'back' ? null : 'a', layout: 'grid', gridColumns: 2, widths: [50, 50], lines: false })).scenes[0]!.snapshots[0]!;
+      expect(Object.keys(snapshot).sort()).toEqual(['items', 'name', 'say', 'via']);
     }
   });
 
@@ -67,10 +94,11 @@ describe('JSON Schema', () => {
   const schema = specDraftJsonSchema() as Schema;
   const snapshot = schema.properties!.scenes!.items!.properties!.snapshots!.items!;
 
-  it('asks for the layout second, as one choice of nine', () => {
+  it('asks for the camera, then the layout, then the rest', () => {
     expect(Object.keys(snapshot.properties!)).toEqual(Object.keys(toDraft(specOf(EVERY)).scenes[0]!.snapshots[0]!));
-    expect(Object.keys(snapshot.properties!)[1]).toBe('layout');
-    expect(snapshot.properties!.layout!.enum).toEqual(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring', 'zoom-into', 'rail-detail']);
+    expect(Object.keys(snapshot.properties!).slice(0, 4)).toEqual(['name', 'via', 'zoomInto', 'layout']);
+    expect(snapshot.properties!.layout!.enum).toEqual(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring']);
+    expect(JSON.stringify(snapshot.properties!.via)).toContain('["in-place","zoom-into","move-on","back"]');
   });
 
   it('requires every property of every object', () => {

@@ -1,6 +1,7 @@
 import { interpolateElementState } from '../interpolate';
 import { childrenOf, resolveWorldStates, toWorld } from '../nesting';
 import type { Element, ElementState } from '../types';
+import type { Box } from './arrange';
 import { fullStates, type StoryDraft } from './builder';
 import { childLayout, roomElements } from './children';
 import { overlaps } from './free-space';
@@ -19,6 +20,7 @@ export function withShapes(elements: readonly Element[], shapes: Readonly<Record
     const { kind } = element.content;
     if (kind !== 'card' && kind !== 'group') throw new Error(`"place": "${id}" is a ${kind}, and only a card or a group takes a shape`);
     if (kind === 'card' && shapes[id]?.layout !== undefined) throw new Error(`"place": "${id}" is a card, and only a group has a "layout" for its children`);
+    if (kind === 'group' && shapes[id]?.variant !== undefined) throw new Error(`"place": "${id}" is a group, and only a card has a "variant"`);
   }
   return Object.keys(shapes).length === 0 ? elements : elements.map((element) => (shapes[element.id] ? { ...element, content: reshaped(element.content, shapes[element.id] as PlaceShape) } : element));
 }
@@ -31,7 +33,8 @@ function reshaped(content: Element['content'], shape: PlaceShape): Element['cont
   }
   if (content.kind !== 'group') return content;
   const { width: _width, height: _height, layout: _layout, ...rest } = content;
-  return { ...rest, ...shape };
+  const { variant: _variant, ...own } = shape;
+  return { ...rest, ...own };
 }
 
 /** With `room: 'picture'`: the children of the listed groups that come in a later picture, so there is no place for them yet. */
@@ -42,11 +45,12 @@ export function laterChildren(draft: StoryDraft, picture: PlacePicture, forms: R
   );
 }
 
-/** What shows in the groups that stay and gets another place in them, because the group has another shape or other children. `target`: the draft of the finished picture. */
+/** What shows in the groups and cards that stay and gets another place in them, because the group has another shape or other children. `target`: the draft of the finished picture. */
 export function shiftedParts(draft: StoryDraft, target: StoryDraft, forms: Readonly<Record<string, FormChange>>): string[] {
   const now = fullStates(draft);
   return Object.entries(forms).flatMap(([id, { from, to }]) => {
-    if (from === null || (to !== 'container' && to !== 'box')) return [];
+    const isCard = to === 'whole' && from === 'whole' && target.elements.find((each) => each.id === id)?.content.kind === 'card';
+    if (from === null || (to !== 'container' && to !== 'box' && !isCard)) return [];
     return [id, ...descendants(draft, [id])].flatMap((owner) => {
       const parent = target.elements.find((each) => each.id === owner);
       if (!parent || childrenOf(target.elements, owner).length === 0) return [];
@@ -68,11 +72,11 @@ export function crossingParts(draft: StoryDraft, target: StoryDraft, shifted: re
   const groups = [...new Set(shifted.flatMap((id) => parentOf(id) ?? []))].filter((id) => world[id] && boxes[id]);
   return groups.flatMap((id) => {
     const parent = target.elements.find((each) => each.id === id);
+    if (parent?.content.kind === 'card') return [];
     const next = parent ? childLayout(parent, roomElements(target, parent), undefined, target.gone) : {};
     const staying = Object.keys(next).filter((child) => (now[child]?.opacity ?? 0) > 0 && !now[child]?.detached);
     const at = (child: string, t: number): ElementState => toWorld(interpolateElementState(now[child] as ElementState, next[child] as ElementState, t), interpolateElementState(world[id] as ElementState, boxes[id] as ElementState, t));
-    const steps = Array.from({ length: CROSSING_STEPS }, (_, step) => (step + 1) / (CROSSING_STEPS + 1));
-    const meets = steps.some((t) => {
+    const meets = CROSSING_TIMES.some((t) => {
       const shown = staying.map((child) => shrunk(at(child, t)));
       return shown.some((box, index) => shown.slice(index + 1).some((other) => overlaps(box, other)));
     });
@@ -81,13 +85,46 @@ export function crossingParts(draft: StoryDraft, target: StoryDraft, shifted: re
   });
 }
 
+/**
+ * The elements that would pass through another one on the way to their new places,
+ * such as one of two boxes that swap sides. As few as it takes: the others move.
+ */
+export function swappingElements(draft: StoryDraft, boxes: Readonly<Record<string, ElementState>>): string[] {
+  const now = draft.current?.states ?? {};
+  const ids = Object.keys(boxes).filter((id) => (now[id]?.opacity ?? 0) > 0);
+  const at = (id: string, t: number): ElementState => interpolateElementState(now[id] as ElementState, boxes[id] as ElementState, t);
+  const moves = (id: string): boolean => isShiftedBy(at(id, 0), at(id, 1), CROSSING_SLACK);
+  const isOver = (a: string, b: string, t: number): boolean => coverage(at(a, t), at(b, t)) > CROSSING_SHARE;
+  const pairs = ids.flatMap((a, index) =>
+    ids.slice(index + 1).flatMap((b): Array<[string, string]> => (!isOver(a, b, 0) && !isOver(a, b, 1) && CROSSING_TIMES.some((t) => isOver(a, b, t)) ? [[a, b]] : [])),
+  );
+  const chosen: string[] = [];
+  for (let left = pairs; left.length > 0; left = left.filter((pair) => !pair.includes(chosen.at(-1) as string))) {
+    const meets = (id: string): number => left.filter((pair) => pair.includes(id)).length;
+    chosen.push(left.flat().filter(moves).reduce((best, id) => (meets(id) >= meets(best) ? id : best)));
+  }
+  return chosen;
+}
+
+/** How much of the smaller box the two share. */
+function coverage(a: Box, b: Box): number {
+  const across = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const down = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  return across > 0 && down > 0 ? (across * down) / Math.min(a.width * a.height, b.width * b.height) : 0;
+}
+
 /** Moments of a move looked at, and the overlap that does not count, in design pixels. */
 const CROSSING_STEPS = 24;
 const CROSSING_SLACK = 1;
+const CROSSING_TIMES = Array.from({ length: CROSSING_STEPS }, (_, step) => (step + 1) / (CROSSING_STEPS + 1));
+/** Elements that cover more of the smaller one than this pass through each other. */
+const CROSSING_SHARE = 0.25;
 
 const shrunk = (box: ElementState): ElementState => ({ ...box, width: box.width - CROSSING_SLACK, height: box.height - CROSSING_SLACK });
 
 function isShifted(before: ElementState | undefined, after: ElementState | undefined): boolean {
   if (!before || !after || before.detached || before.opacity === 0) return false;
-  return (['x', 'y', 'width', 'height'] as const).some((side) => Math.abs(before[side] - after[side]) > SAME_SHARE);
+  return isShiftedBy(before, after, SAME_SHARE);
 }
+
+const isShiftedBy = (before: Box, after: Box, slack: number): boolean => (['x', 'y', 'width', 'height'] as const).some((side) => Math.abs(before[side] - after[side]) > slack);

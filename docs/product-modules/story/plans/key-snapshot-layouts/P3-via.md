@@ -1,6 +1,6 @@
 # KL3 — Transitions as atoms (`via`)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in progress (KL3.1 to KL3.6 and KL3.5b done; fix round 1 under way)
 
 ## Context
 
@@ -134,7 +134,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 
 ## Steps
 
-### [ ] KL3.1 Engine: zoom fill, carry, back, stay
+### [x] KL3.1 Engine: zoom fill, carry, back, stay
 
 - Model: opus.
 - Files: `verbs/carry.ts`, `verbs/back.ts` (new); `zoom.ts`, `travel.ts`, `builder.ts` (`views`, start value `[]`), `place.ts`, `place-plan.ts`, `place-types.ts`, `script.ts` (schemas, `BackStep` in `VerbStep`, `actedOn`: `carry`), `index.ts`, as under Engine.
@@ -151,7 +151,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green. `fixtures/verb-demos.ts` gets a `camera-moves` demo: overview, zoom with the title carried, details, back, travel with the title carried. Seen by hand in the lab: nothing jumps or pops.
 - Commit: `feat(story): zoom fill, carried elements and the back verb (KL3.1)`. Parallel: no.
 
-### [ ] KL3.2 The words: `via` in the spec text
+### [x] KL3.2 The words: `via` in the spec text
 
 - Model: sonnet.
 - Files: `storyboard-spec.ts` (`SpecVia`, `via`), `spec-fields.ts` (a `via` entry first in `SPEC_FIELDS`; out of `LATER`), `layouts/via.ts`, `layouts/via-picture.ts` (new), `index.ts`, `verbs/spec-check.ts` (a temporary rule: `via` is not compiled yet; KL3.3 removes it). The JSON schema and the guide do not change yet.
@@ -159,7 +159,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; no committed spec compiles differently.
 - Commit: `feat(story): via in the storyboard spec text (KL3.2)`. Parallel: no.
 
-### [ ] KL3.3 Cast, checker and compiler for `via`
+### [x] KL3.3 Cast, checker and compiler for `via`
 
 - Model: opus.
 - Files: `spec-cast.ts` (views, spans, pins, X by `shownSnapshot`, X as title → `text`), `spec-elements.ts`, `spec-fit.ts`, `from-spec.ts` (steps as in the table; issues of the camera step map to the same key snapshot; `specMessage` strips `travel` and `back` too), `spec-check.ts` (messages, say-line counts). `spec-cast.ts` is near 420 lines: put views and pins in `verbs/spec-views.ts` (new). The two old patterns still work.
@@ -174,7 +174,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green. All 10 expected specs of kl3-briefs.md, written by hand as fixtures in `__tests__/brief-specs.ts`, compile without issues (captions of 05 and 08 left out: KL4).
 - Commit: `feat(story): compile zoom into, move on and back (KL3.3)`. Parallel: no.
 
-### [ ] KL3.4 The switch: patterns out, JSON, revision and guide
+### [x] KL3.4 The switch: patterns out, JSON, revision and guide
 
 - Model: opus.
 - Delete: `layouts/zoom-patterns.ts`, `SPEC_PATTERNS`, `SpecPattern`, the entries `zoom-into` and `rail-detail`, and the code only they need (`isZoom`, `entersByZoom`, the zoom part of `showsWhole`, `zoomItemIssues`, the rail issues, `patternIssues`, `zoomIssues`, the rail-detail case in `linesBefore`). `pattern` stays only as text the reader keeps for the checker's message.
@@ -194,7 +194,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; `grep -rn "zoom-into\|rail-detail" packages apps` finds only the checker's messages and their tests, the JSON value `zoom-into`, and `preset-shrink-rail-detail`. Lab: the three migrated specs play; the guide shows `via`.
 - Commit: `feat(story)!: via replaces the zoom patterns in specs and guide (KL3.4)`. Parallel: no.
 
-### [ ] KL3.5 Open points of KL2: sizes and draft clean-up
+### [x] KL3.5 Open points of KL2: sizes and draft clean-up
 
 - Model: sonnet. Each point is one small fix:
 
@@ -212,7 +212,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; the stored kl2-12, kl2-18, c02 and c07 drafts, compiled from their spec text, show the fix.
 - Commit: `fix(story): sizes of texts and icons, tidier drafts (KL3.5)`. Parallel: yes, with KL3.6.
 
-### [ ] KL3.6 See the motion: check, `measure`, contact sheet
+### [x] KL3.6 See the motion: check, `measure`, contact sheet
 
 - Model: sonnet.
 - Files: `packages/story-core/src/motion-lint.ts` (new), `index.ts`; `apps/story/scripts/run-briefs.ts`; `apps/story/src/components/lab/StoryboardSheet.tsx`, `test-runs.ts`, `app/lab/storyboard/page.tsx`.
@@ -223,7 +223,50 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; `measure all --set kl2-final --recompile` runs offline; the sheet of a spec with a zoom shows fade, zoom and settle.
 - Commit: `feat(story): motion check, steps on the contact sheet (KL3.6)`. Parallel: yes, with KL3.5.
 
-### [ ] KL3.7 Test round, docs, report
+### [x] KL3.5b No empty screen between pictures
+- Added after the first run of the motion check (KL3.6): a picture that replaces everything cross-fades, box pictures settle faster, boxes that swap sides fade. `place` option `pace: 'steady'`; old scripts keep their timing. Commit 3cde9d1.
+
+### [x] KL3.fix1 Review fixes
+
+- A zoom leaves the overview as it was (sub-items drawn in another way are new elements, the size of a list's text does not count the zoom into it); both count in `spec-compare`. `others: keep` keeps items a zoom took out of their box. Pinned elements come along on every camera move until `others: leave`. A box at the side of its own items shows as its label.
+- `back` without items names the fields it would ignore. A second zoom keeps clear of a pinned logo. `motionIssues` sees items of one box that stand by themselves. `run-briefs` stores the key boxes of a run, so `measure --recompile` also sees changes of the engine.
+
+### [x] KL3.fix2 One element bigger
+
+- New field `bigger` (JSON `bigger`): one item, `main` or title item is drawn about 1.5 times its peers, in every layout and look (`verbs/place-lead.ts`). `place` reads it in the body and in the title. A changed `bigger` animates as one move and goes back to the ordinary size.
+- The checker names the elements of the picture for an unknown label, the box for a sub-item, and `size` when nothing else is there. Guide: "make X bigger" is `bigger`, "everything bigger" is `size`, and a note about one element never changes the whole picture.
+
+### [x] KL3.fix3 First pictures and fewer retries
+
+- A `row` of 3 to 5 items without `size` fills the room like `large`; `size: normal` written out keeps the old size. `layoutEntry` gives the defaults for the number of items.
+- A `back` that shows the earlier picture as it was needs no say line: it rests there for 1.5 s in silence (`verbs/back.ts`). A changed picture still needs one.
+- A small element in a corner that a draft lists there again after `move on` or `zoom into` stays in its corner instead of becoming a tile. Catalogue examples: a pinned goal with a row, and a `back` with one item `bigger`. Guide: icons without words only when the brief asks for them or the labels were on screen before.
+
+### [x] KL3.fix4 Review fixes, round 2
+
+- A zoom into a box may list the box's own sub-items without a logo or with one: they do not count as being in the way.
+- `withKeptCorners` asks the cast whether the corner still stands there. An item with sub-items, one named in `bigger`, and a grid with `widths` or `heights` stay as written.
+- A ring of three leaves room for a larger `main`: the hub moves up or down into the area (1.2 times, its items shrink).
+- After `bigger` a title goes back to its ordinary size (`StoryDraft.ordinary`). `titleFrom` and "the size of the title" in `spec-compare.ts`: an approved picture whose title only takes another size from an earlier one is reviewed again, not refused.
+- A label that left and comes back is the same element only when kind and text size are the same. In a list a text has the size of its peers (`asList`), whatever later key snapshots make of it.
+- A zoomed box that shows as its title again keeps the sub-items that `others: keep` keeps.
+
+### [x] KL3.fix5 Pauses and sizes from the test round
+
+- A silent `back` in the middle of a story: the move takes 1 s, the picture rests 0.4 s (0.1 s when the next picture needs time of its own before its first word), and the next camera move is shorter (`SILENT_RETURN` in `from-spec.ts`, `rest` on the `back` verb). From word to word that is about 2.5 s, at most 3.
+- `bigger` on the only element of a key snapshot is dropped from a draft; a revision still hears about it.
+- A sidebar `main` that is an icon alone fills its column, up to 440 px (it was 350).
+- Left open: cards in a row of 4 or 5 stay small. Their column's width is the limit, as the icon stands beside the label. An icon over the label gives labels about 1.5 times as large, but then the default look depends on the number of items and on what is on screen, which needs a decision; two of the three drafts asked for `look: icon-label` by name.
+
+### [x] KL3.fix6 Review fixes, round 3
+
+- `bigger` on the only item below a title no longer shrinks the title. `bigger` on a title is forgotten also after a picture that only keeps the title.
+- A label that comes back in another look keeps its icon and tone.
+- A zoom whose element has no clear place beside what comes along uses the plain window instead of opening the view too far.
+- `unchangedKeySnapshots` compares how high the title is drawn (2% counts as the same) instead of guessing it from the fields: an approval is lost only when the title really changes. `titleFrom` and its fact from KL3.fix4 are gone.
+- A card or a box that shows as its label is as large as the texts beside it (`asText`, `asList`).
+
+### [x] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.
 - Run on `openai` / `gpt-6-luna`, story app from this worktree on port 3011, as in KL2.11. Stop only the server that was started.
@@ -263,7 +306,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - **X as a title loses its icon.** It is readable and predictable. If the judges miss the icon, use `named` for X with an icon.
 - **Very deep zooms** (4× twice and more) make tiny coordinates; rounding in stills stays below 0.1% of the view. One test with three nested zooms.
 - **Left behind by `move on`:** elements stay on the canvas, one empty gap away. No zoom widens the view, so they cannot come into view again except by `back`.
-- **A hub "bigger" or a heading size in the sidebar** (notes 07, 10) may have no field. `notApplied` is then the right answer.
+- **A hub "bigger" or a heading size in the sidebar** (notes 07, 10) had no field; since KL3.fix2 it is `bigger`.
 - Captions (kl3-05, 08) are KL4, so those two briefs can lose a Content point.
 
 ## Deviations from the master plan
@@ -281,8 +324,23 @@ Each is decided; the lead may overrule it before KL3.1 starts.
 7. **Steps are cut differently:** engine, words, compile, switch, open points, motion check, test round. KL3.1–3.4 of the master plan are all covered. The motion check is new (the lead asked for it).
 8. **Implementer: Opus for KL3.1, KL3.3 and KL3.4**, not Sonnet. These three carry the identity and camera logic, where KL1 and KL2 had their blocking findings.
 9. **Guide limit 23,000 characters** (22,000), and up to **8 key snapshots per scene** (6).
-10. **One item larger than its neighbours stays `widths`.** No new size-per-item field.
+10. **One item larger than its neighbours stays `widths`.** No new size-per-item field. Overruled after the live round (KL3.fix2): `bigger` names one element.
 
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+- **Round 1** (04c5166..3cde9d1): 5 blocking (B1 to B5), fixed in 22f8273. From the live round: `bigger` (fa326f8), larger first rows, silent plain `back`, pinned corners (465921f).
+- **Round 2** (cd739f7..465921f): 6 blocking (F1 to F6) and a rest of B2, fixed in a6e6aff; pauses and sizes in c870260.
+- **Round 3** (fabbb5b..c870260): 5 blocking (H1 to H5). User: one short third round, then a check of only those. Fixed in 3df05c6, limited check clean.
+
+Open, for KL6:
+- `bigger` on the only item below a title: the next title can still change by up to 1.37x; the approval is reported as lost
+- `bigger` can end up smaller than a filled box beside it
+- Two silent stretches over 3 s: a plain `back` before an in-place picture (3.3 s), two in a row (3.7 s)
+- Cards in a row of 4 to 5 stay small (icon beside the label); cards in uneven `widths` get uneven labels
+- `columns`, `look: text`, `size: hero` with a former card can be refused ("overlap by 6%")
+- Key snapshots with the same name lose an approval on every revision
+- A plain `via: zoom into X` follows the size of the picture it zooms from, with the approval kept
+- Guide: a sub-item listed after a zoom in another look needs its own say line
+- Motion only: a pinned logo or sub-item crosses the zoomed element; short empty view on some moves

@@ -31,6 +31,8 @@ export interface PlaceTitle {
   layout?: TitleLayout;
   /** Scale of the items that are new in this form, of their natural size. Omitted: 1. One already on screen keeps its size. */
   scale?: number;
+  /** One item that is about 1.5 times as large as it would be, as far as the band allows. */
+  bigger?: string;
 }
 
 /** The body region. `LAYOUT_RULES` says which fields each layout reads. */
@@ -56,6 +58,8 @@ export interface PlaceBody {
   connect?: boolean;
   /** Grows or shrinks the items with the room they have, instead of `scale`. Omitted: never above natural size. */
   size?: PlaceSize;
+  /** One item, or `main`, that is about 1.5 times as large as the others, which make room for it. */
+  bigger?: string;
   /** Largest item scale, of natural size. Omitted: 1. Not together with `size`. */
   scale?: number;
   /** Largest scale of `main`. Omitted: 1.25 for `sidebar`, or `large` with `size`; for `ring` 1.3 times the items, with an icon no smaller than theirs. */
@@ -68,6 +72,8 @@ export interface PlaceBody {
 export interface PlaceShape {
   width?: number;
   height?: number;
+  /** A card: its icon beside its label, or over it. */
+  variant?: 'icon-left' | 'icon-top';
   /** A group: how it lays out its children. */
   layout?: GroupLayout;
 }
@@ -84,12 +90,20 @@ export interface PlacePicture {
   room?: 'picture';
   /** Element id → its natural shape from this picture on. */
   shapes?: Record<string, PlaceShape>;
+  /** The title is sized like a new one, also when it is on screen: after a zoom it stands there as large as the camera made it. Without a body, an icon with its label is as large as a title in words. */
+  titleSize?: 'new';
+  /** Listed texts, and groups in the form `title`, that are drawn at the size of a line in a list here, although other pictures show them large. */
+  asList?: string[];
+  /** Listed cards in the form `title` that are as large as a text of their own, so they match the texts beside them. */
+  asText?: string[];
 }
 
 export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
   picture: PlacePicture;
   /** Omitted means `leave`. */
   others?: OthersRule;
+  /** Elements on screen that stay put at full opacity, whatever `others` says. */
+  stay?: string[];
   /** Omitted means `one-by-one`. */
   reveal?: PlaceReveal;
   /** One per beat: one per new body item, or a single one with `together` or when nothing is new. */
@@ -98,6 +112,15 @@ export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
   keys?: RevealKeys;
   /** Snapshot titles, one per line. */
   titles?: string[];
+  /**
+   * `quick`, after a silent camera move: the fade is short and the rest moves as the first new item comes, so the audience does not wait for it.
+   * `steady`, for a picture that follows another in the same view: the stills before the first word have no hold and the first word comes
+   * within 2.5 s. When nothing stays, the new picture comes in as the old one fades out. Elements that would pass through each other change
+   * places with a fade.
+   */
+  pace?: 'quick' | 'steady';
+  /** A line spoken before the body items come, over the title and `main`. */
+  opening?: string;
   seconds?: number;
   ease?: TransitionEase;
 }

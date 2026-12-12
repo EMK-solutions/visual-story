@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { layoutEntry, SPEC_PATTERNS } from './layouts/catalogue';
+import { layoutEntry } from './layouts/catalogue';
+import { VIA_KEYS, type ViaKey } from './layouts/via';
 import { MAX_GRID_COLUMNS, MIN_GRID_COLUMNS, SPEC_CELLS, SPEC_LAYOUT_NAMES, SPEC_LOOKS, SPEC_OTHERS, SPEC_REVEALS, SPEC_SIZES, SPEC_TITLE_LAYOUTS } from './spec-fields';
-import { layoutOf, specLabel, type SpecCell, type SpecItem, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecOthers, type SpecPattern, type SpecReveal, type SpecSize, type StoryboardSpec } from './storyboard-spec';
+import { layoutOf, specLabel, type SpecCell, type SpecItem, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecOthers, type SpecReveal, type SpecSize, type SpecVia, type StoryboardSpec } from './storyboard-spec';
 import { TONE_ROLES, type ToneRole } from './types';
 import type { TitleLayout } from './verbs/place-types';
 
@@ -12,7 +13,8 @@ import type { TitleLayout } from './verbs/place-types';
  */
 
 const MAX_SCENES = 3;
-const MAX_SNAPSHOTS_PER_SCENE = 6;
+/** Three zooms, each with its way back, and the pictures around them. */
+const MAX_SNAPSHOTS_PER_SCENE = 8;
 const MAX_LABEL = 80;
 const MAX_NAME = 40;
 const MAX_TITLE_ITEMS = 4;
@@ -37,8 +39,12 @@ export interface DraftBodyItem extends DraftItem {
 
 export interface DraftSnapshot {
   name: string;
-  /** One choice from one list: the last two become `pattern` in the spec. */
-  layout: SpecLayout | SpecPattern;
+  /** None is the same as `in-place`. */
+  via?: ViaKey | None;
+  /** For `zoom-into`: the label of the element on screen the camera moves into. */
+  zoomInto?: string | None;
+  /** With `zoom-into` or `back` and nothing listed, it lays out nothing. */
+  layout: SpecLayout;
   title: DraftItem[];
   titleLayout?: TitleLayout | None;
   main?: DraftItem | None;
@@ -53,6 +59,8 @@ export interface DraftSnapshot {
   others?: SpecOthers | None;
   look?: SpecLook | None;
   size?: SpecSize | None;
+  /** The label of one element of the picture. */
+  bigger?: string | None;
   reveal?: SpecReveal | None;
   lines?: boolean | None;
   say: string[];
@@ -78,7 +86,9 @@ function snapshotSchema(optional: Optionality, minLines: number) {
   const percents = optional(z.array(z.number().min(0).max(100)).max(MAX_ITEMS));
   return z.object({
     name: z.string().min(1).max(MAX_NAME),
-    layout: oneOf([...SPEC_LAYOUT_NAMES, ...SPEC_PATTERNS]),
+    via: optional(oneOf(VIA_KEYS)),
+    zoomInto: optional(z.string().max(MAX_LABEL)),
+    layout: oneOf(SPEC_LAYOUT_NAMES),
     title: z.array(item).max(MAX_TITLE_ITEMS),
     titleLayout: optional(oneOf(SPEC_TITLE_LAYOUTS)),
     main: optional(item),
@@ -93,6 +103,7 @@ function snapshotSchema(optional: Optionality, minLines: number) {
     others: optional(oneOf(SPEC_OTHERS)),
     look: optional(oneOf(SPEC_LOOKS)),
     size: optional(oneOf(SPEC_SIZES)),
+    bigger: optional(z.string().max(MAX_LABEL)),
     reveal: optional(oneOf(SPEC_REVEALS)),
     lines: optional(z.boolean()),
     say: say.max(MAX_SAY),
@@ -120,7 +131,14 @@ export const notAppliedReplySchema = z
   .array(notAppliedEntry.extend({ partly: z.boolean().nullish() }).transform((entry) => ({ ...entry, partly: entry.partly ?? false })))
   .max(60);
 
-export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0);
+export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0).superRefine((draft, context) => {
+  draft.scenes.forEach((scene, sceneIndex) =>
+    scene.snapshots.forEach(({ via, zoomInto }, index) => {
+      if (via !== 'zoom-into' || zoomInto?.trim()) return;
+      context.addIssue({ code: 'custom', path: ['scenes', sceneIndex, 'snapshots', index, 'zoomInto'], message: 'name the element on screen that the camera zooms into' });
+    }),
+  );
+});
 
 /** The draft's JSON Schema for models that constrain output to one. Every property is required; null means none. */
 export function specDraftJsonSchema(): Record<string, unknown> {
@@ -166,6 +184,8 @@ function normaliseSnapshot(draft: DraftSnapshot): DraftSnapshot {
   return withoutRepeats({
     ...draft,
     name: draft.name.trim(),
+    zoomInto: draft.zoomInto?.trim() || null,
+    bigger: draft.bigger?.trim() || null,
     title: draft.title.map(tidyItem),
     main: draft.main ? tidyItem(draft.main) : null,
     items: draft.items.map(tidyBodyItem),
@@ -218,19 +238,37 @@ export function toSpec(draft: SpecDraft): StoryboardSpec {
     title: tidy.title,
     ...(tidy.style ? { style: tidy.style } : {}),
     ...(tidy.lengthSeconds != null ? { lengthSeconds: tidy.lengthSeconds } : {}),
-    scenes: tidy.scenes.map((scene) => ({ title: scene.title, snapshots: scene.snapshots.map(toSnapshot) })),
+    scenes: tidy.scenes.map((scene, sceneIndex) => ({
+      title: scene.title,
+      // The story starts on an empty frame, so there is nothing to move on from.
+      snapshots: scene.snapshots.map((snapshot, index) => toSnapshot(sceneIndex + index === 0 && snapshot.via === 'move-on' ? { ...snapshot, via: null } : snapshot)),
+    })),
   };
 }
 
-const isPattern = (name: string | undefined): name is SpecPattern => SPEC_PATTERNS.some((pattern) => pattern === name);
+/** `zoomInto` alone is a zoom too. */
+function draftVia({ via, zoomInto }: DraftSnapshot): SpecVia | undefined {
+  if (via === 'move-on' || via === 'back') return { move: via };
+  return via !== 'in-place' && zoomInto ? { move: 'zoom', into: zoomInto } : undefined;
+}
 
 /** A title alone has no body to lay out, but a draft must name a layout. */
-const isTitleOnly = (draft: DraftSnapshot): boolean => draft.title.length > 0 && !draft.main && draft.items.length === 0 && !draft.columns && !draft.rows;
+const isTitleOnly = (draft: DraftSnapshot): boolean => draft.title.length > 0 && isEmpty(draft);
 
-function toSnapshot(draft: DraftSnapshot): SpecKeySnapshot {
+const isEmpty = (draft: DraftSnapshot): boolean => !draft.main && draft.items.length === 0 && !draft.columns && !draft.rows;
+
+/** A zoom shows its element alone, and back the earlier picture: there is nothing to lay out. */
+const isCameraOnly = (draft: DraftSnapshot, via: SpecVia | undefined): boolean => isEmpty(draft) && (via?.move === 'zoom' || via?.move === 'back');
+
+const withoutLayoutFields = (draft: DraftSnapshot): DraftSnapshot => ({ ...draft, mainLook: null, gridColumns: null, widths: null, heights: null, at: null, lines: null });
+
+function toSnapshot(written: DraftSnapshot): SpecKeySnapshot {
+  const via = draftVia(written);
+  const draft = isCameraOnly(written, via) ? withoutLayoutFields(written) : written;
   return {
     name: draft.name,
-    ...(isPattern(draft.layout) ? { pattern: draft.layout } : isTitleOnly(draft) ? {} : { layout: draft.layout }),
+    ...(via ? { via } : {}),
+    ...(isTitleOnly(draft) || isCameraOnly(draft, via) ? {} : { layout: draft.layout }),
     ...(draft.title.length > 0 ? { title: draft.title.map(toItem) } : {}),
     ...(draft.titleLayout ? { titleLayout: draft.titleLayout } : {}),
     ...(draft.main ? { main: toItem(draft.main) } : {}),
@@ -245,6 +283,7 @@ function toSnapshot(draft: DraftSnapshot): SpecKeySnapshot {
     ...(draft.others ? { others: draft.others } : {}),
     ...(draft.look ? { look: draft.look } : {}),
     ...(draft.size ? { size: draft.size } : {}),
+    ...(draft.bigger ? { bigger: draft.bigger } : {}),
     ...(draft.reveal ? { reveal: draft.reveal } : {}),
     ...(draft.lines != null ? { lines: draft.lines } : {}),
     say: draft.say,
@@ -266,14 +305,17 @@ export function toDraft(spec: StoryboardSpec): SpecDraft {
 }
 
 /** The layout a draft must name. A `main` alone does not say which, so it reads as a ring. */
-function draftLayout(snapshot: SpecKeySnapshot): SpecLayout | SpecPattern {
-  if (isPattern(snapshot.pattern)) return snapshot.pattern;
+function draftLayout(snapshot: SpecKeySnapshot): SpecLayout {
   return layoutOf(snapshot) ?? (snapshot.main ? 'ring' : 'center');
 }
+
+const viaKey = (via: SpecVia | undefined): ViaKey | null => (via?.move === 'zoom' ? 'zoom-into' : (via?.move ?? null));
 
 function draftSnapshot(snapshot: SpecKeySnapshot): DraftSnapshot {
   return {
     name: snapshot.name ?? '',
+    via: viaKey(snapshot.via),
+    zoomInto: snapshot.via?.move === 'zoom' ? snapshot.via.into : null,
     layout: draftLayout(snapshot),
     title: (snapshot.title ?? []).map(draftItem),
     titleLayout: snapshot.titleLayout ?? null,
@@ -289,6 +331,7 @@ function draftSnapshot(snapshot: SpecKeySnapshot): DraftSnapshot {
     others: snapshot.others ?? null,
     look: snapshot.look ?? null,
     size: snapshot.size ?? null,
+    bigger: snapshot.bigger ?? null,
     reveal: snapshot.reveal ?? null,
     lines: snapshot.lines ?? null,
     say: snapshot.say,

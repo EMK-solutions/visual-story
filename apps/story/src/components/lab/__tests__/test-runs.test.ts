@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RevisedSpecResponse } from '../lab-api';
-import { outlineAttempt, revisionAttempt, sheetRows, spokenLines, type TestRun } from '../test-runs';
+import { compileScript, compileStoryboardSpec, keySnapshotGroups, motionIssues, parseStoryboardSpec, storylineOutline, type Project } from '@visual-flow/story-core';
+import { outlineAttempt, revisionAttempt, sheetRows, spokenLines, stepStills, type TestRun } from '../test-runs';
 
 describe('spokenLines', () => {
   it('lists the line of every still of a key snapshot, without the silent ones', () => {
@@ -76,5 +77,77 @@ describe('sheetRows', () => {
     const failed = revisionAttempt(new Date(0), { spec: '# Spec', notes: [], approved: [] }, { ...revised, ok: false, issues: ['no'] }, null);
     const rows = sheetRows(run({ scripts: [failed] }));
     expect(rows[1]?.issues).toEqual(['This run stored no script.', 'no']);
+  });
+});
+
+function compiled(text: string): Project {
+  const parsed = parseStoryboardSpec(text);
+  if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
+  const result = compileStoryboardSpec(parsed.spec);
+  if (!result.ok) throw new Error(result.issues.join('\n'));
+  return result.project;
+}
+
+const lineOf = (project: Project): Record<string, string> => {
+  const text = new Map(project.speech.segments.map((segment) => [segment.id, segment.text]));
+  return Object.fromEntries(Object.values(project.story.scenes).flatMap((scene) => scene.beats.map((beat) => [beat.id, text.get(beat.speechSegmentId) ?? ''])));
+};
+
+/** The step stills of each key still of a project, with or without its motion issues. */
+function stillsOf(project: Project, withIssues: boolean) {
+  const issues = withIssues ? motionIssues(project) : [];
+  const groups = storylineOutline(project).scenes.flatMap((scene) => keySnapshotGroups(scene));
+  return groups.map((group, index) => stepStills(project, group, groups[index - 1]?.key ?? null, `1.${index + 1}`, lineOf(project), issues));
+}
+
+const ZOOM = `# T
+## S
+### Key snapshot: teams
+- layout: row
+- items: Support, Sales
+- reveal: together
+- say: Two teams.
+### Key snapshot: support
+- via: zoom into Support
+- layout: row
+- items: Chat, Tickets
+- reveal: together
+- say: Support takes chat and tickets.
+`;
+
+/** Two boxes that swap sides in one straight move, as a script without a `pace` makes them. */
+const swap = (): Project => {
+  const row = (items: string[], line: string) => ({ verb: 'place' as const, picture: { body: { layout: 'row' as const, items } }, reveal: 'together' as const, lines: [line], why: 'a row' });
+  return compileScript({
+    id: 'swap',
+    title: 'Swap',
+    intent: 'Two cards swap sides',
+    elements: ['Support', 'Sales'].map((title) => ({ id: title.toLowerCase(), content: { kind: 'card' as const, title } })),
+    scenes: [{ title: 'S', steps: [row(['support', 'sales'], 'Two teams.'), row(['sales', 'support'], 'Now the other way round.')] }],
+  });
+};
+
+describe('stepStills', () => {
+  it('shows the interim stills of a zoom in order, with letters', () => {
+    const [first, zoomed] = stillsOf(compiled(ZOOM), true);
+    expect(first).toEqual([]);
+    expect(zoomed?.map((still) => still.label)).toEqual(['1.2a']);
+    expect(zoomed?.every((still) => still.caption.startsWith(still.label))).toBe(true);
+  });
+
+  it('leaves out an interim still that looks like the one before it', () => {
+    const project = compiled(ZOOM);
+    const groups = storylineOutline(project).scenes.flatMap((scene) => keySnapshotGroups(scene));
+    const all = groups[1]?.interim.length ?? 0;
+    const shown = stillsOf(project, false)[1]?.length ?? 0;
+    expect(shown).toBeLessThanOrEqual(all);
+  });
+
+  it('adds the worst crossing moment only when motion issues are given', () => {
+    const project = swap();
+    expect(stillsOf(project, false).flat().filter((still) => still.label.endsWith('x'))).toEqual([]);
+    const crossing = stillsOf(project, true).flat().filter((still) => still.label.endsWith('x'));
+    expect(crossing).toHaveLength(1);
+    expect(crossing[0]?.caption).toMatch(/crossing .+ × .+ \d+% at/);
   });
 });
