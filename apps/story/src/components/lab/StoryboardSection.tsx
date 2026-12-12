@@ -1,8 +1,7 @@
 'use client';
 
-import { keySnapshotGroups, stopTime, type OutlineScene, type Project } from '@visual-flow/story-core';
-import { Stage } from '../Stage';
-import { InterimSnapshots } from './InterimSnapshots';
+import { useMemo } from 'react';
+import { keySnapshotGroups, type OutlineScene, type Project } from '@visual-flow/story-core';
 import { frameKey, frameStatus, summarise, type FrameRef, type FrameReview, type SectionReview, type StoryReview } from './review';
 import { STATUS_LOOK, StoryboardFrame } from './StoryboardFrame';
 
@@ -13,15 +12,13 @@ interface StoryboardSectionProps {
   lines: Record<string, string>;
   hash: string | undefined;
   review: StoryReview;
-  /** Fold every interim snapshot list open. */
-  showInterim: boolean;
   /** Entries to set (an entry) or clear (null, by key); omitted on a read-only board. */
   onReview?: (changes: { key: FrameRef; entry: FrameReview | null }[]) => void;
 }
 
-/** One section of the storyboard: its key snapshots, each with its review and the interim snapshots leading to it. */
-export function StoryboardSection({ project, index, scene, lines, hash, review, showInterim, onReview }: StoryboardSectionProps) {
-  const groups = keySnapshotGroups(scene);
+/** One section of the storyboard: its key snapshots, each with its review and its interim snapshots as thumbnails. */
+export function StoryboardSection({ project, index, scene, lines, hash, review, onReview }: StoryboardSectionProps) {
+  const groups = useMemo(() => keySnapshotGroups(scene), [scene]);
   const entries = groups.map((_, frameIndex) => review.frames[frameKey(scene.title, frameIndex + 1)]);
   const statuses = entries.map((entry) => frameStatus(entry, hash));
   const summary = STATUS_LOOK[summarise(statuses)];
@@ -68,49 +65,28 @@ export function StoryboardSection({ project, index, scene, lines, hash, review, 
       <ol className="storyboard-frames flex flex-col gap-6">
         {groups.map((group, frameIndex) => {
           const frame = frameIndex + 1;
-          const label = `${index + 1}.${frame}`;
-          const key = { section: scene.title, frame };
-          const notes = Object.fromEntries(
-            group.interim.map((_, stepIndex) => [stepIndex + 1, review.frames[frameKey(scene.title, frame, stepIndex + 1)]]),
-          );
           return (
             <StoryboardFrame
               key={group.key.beatId}
-              label={label}
-              line={lines[group.key.beatId] ?? ''}
-              joined={group.key.joined}
+              project={project}
+              group={group}
+              section={scene.title}
+              frame={frame}
+              label={`${index + 1}.${frame}`}
+              lines={lines}
               status={statuses[frameIndex] ?? 'unreviewed'}
-              entry={entries[frameIndex]}
+              review={review}
               {...(onReview && hash
                 ? {
-                    onReview: (verdict: FrameReview['verdict'] | null, note: string) =>
-                      onReview([{ key, entry: verdict ? entryFor(key, keyLine(frame), verdict, note) : null }]),
+                    onReview: (step: number | undefined, verdict: FrameReview['verdict'] | null, note: string) => {
+                      const key: FrameRef = { section: scene.title, frame, ...(step ? { step } : {}) };
+                      const beat = step ? group.interim[step - 1] : group.key;
+                      const line = beat ? (lines[beat.beatId] ?? '') : '';
+                      onReview([{ key, entry: verdict ? entryFor(key, line, verdict, note) : null }]);
+                    },
                   }
                 : {})}
-              after={
-                group.interim.length > 0 ? (
-                  <InterimSnapshots
-                    project={project}
-                    label={label}
-                    beats={group.interim}
-                    lines={lines}
-                    notes={notes}
-                    expandAll={showInterim}
-                    {...(onReview && hash
-                      ? {
-                          onNote: (step: number, note: string) => {
-                            const beat = group.interim[step - 1];
-                            const ref = { ...key, step };
-                            onReview([{ key: ref, entry: note.trim() ? entryFor(ref, beat ? (lines[beat.beatId] ?? '') : '', 'changes', note) : null }]);
-                          },
-                        }
-                      : {})}
-                  />
-                ) : null
-              }
-            >
-              <Stage project={project} timeSeconds={stopTime(group.key)} wholeText />
-            </StoryboardFrame>
+            />
           );
         })}
       </ol>
