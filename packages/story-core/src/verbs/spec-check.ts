@@ -193,7 +193,7 @@ function tracksOf(snapshot: SpecKeySnapshot): { columns?: Tracks; rows?: Tracks 
     case 'row':
       return { columns: { word: 'item', names: items, count: items.length } };
     case 'column':
-      return { rows: { word: 'item', names: items, count: items.length } };
+      return { columns: { word: 'side', names: ['the list', 'the empty side'], count: 2 }, rows: { word: 'item', names: items, count: items.length } };
     case 'columns': {
       const names = (snapshot.columns ?? [snapshot.items]).map((column) => column[0]?.label ?? '');
       return { columns: { word: 'column', names, count: names.length } };
@@ -373,7 +373,7 @@ function shapeOf(picture: CastPicture): string {
   const size = snapshot.size ?? entry?.defaults.size;
   const at = (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort();
   const marks = mentionsOf(picture).map(({ caption, status, number }) => [caption, status, number]);
-  const state = [snapshot.direction ?? 'across', picture.headers.map(({ id }) => id), marks, picture.dimmed, snapshot.others === 'dim' && picture.rest.length > 0];
+  const state = [snapshot.direction ?? 'across', picture.headers.map(({ id }) => id), marks, picture.dimmed, snapshot.others === 'dim' && picture.rest.some(({ isPinned }) => !isPinned)];
   return JSON.stringify([entry?.name, size, groups, at, ...state, picture.title.map((mention) => mention.id), mentionsOf(picture).map((mention) => mention.id), picture.items.map((item) => item.holds), PICTURE_FIELDS.map((key) => snapshot[key] ?? null)]);
 }
 

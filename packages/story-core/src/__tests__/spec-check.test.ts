@@ -25,7 +25,7 @@ describe('field checks', () => {
     ['a full center', 'layout: center\nitems: A, B, C\nreveal: together', 1, '1.1 (center): center shows exactly one item, not 3; use row or column'],
     ['an empty row', 'layout: row\ntitle: T', 1, '1.1 (row): row needs items'],
     ['both lists', 'layout: columns\ncolumns: A | B\nitems: C\nreveal: together', 1, '1.1 (columns): give columns or items, not both'],
-    ['a field not read', `${RING}\nwidths: 50%, 50%`, 1, '1.1 (ring): "widths" does nothing in layout ring; leave it out, or use row, columns, grid or sidebar'],
+    ['a field not read', `${RING}\nwidths: 50%, 50%`, 1, '1.1 (ring): "widths" does nothing in layout ring; leave it out, or use row, column, columns, grid or sidebar'],
     ['a count of widths', 'layout: columns\ncolumns: A | B, C | D\nwidths: 50%, 50%\nreveal: together', 1, '1.1 (columns): widths has 2 values for 3 columns ("A", "B", "D"); give one per column'],
     ['a sum of widths', 'layout: row\nitems: A, B\nwidths: 50%, 40%\nreveal: together', 1, '1.1 (row): widths add up to 90%, not 100%'],
     ['a small height', 'layout: grid\nrows: A | B, C\nheights: 5%, 95%\nreveal: together', 1, '1.1 (grid): 5% in heights is too small; give every row at least 10%'],

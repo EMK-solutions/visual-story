@@ -294,7 +294,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests: `place-sequence.test.ts`: 2, 4 and 6 across; 5 down; the free room between two boxes is at least 80 px across and 50 px down in the frame; no line crosses a box; the same at a zoomed camera. `spec-sequence.test.ts`: kl4-07, kl4-08 (without numbers), kl4-09 (`look: box`); an arrow appears in the still of the later step; a step added in the middle in the next picture: the old arrow goes, two come; `lines: no`; sequence → row with the same items: the arrows leave.
 - Parallel: yes, with tracks A, C and D; inside the track in order
 
-### [ ] KL4.9 Headers, and an empty side — track B, Opus
+### [x] KL4.9 Headers, and an empty side — track B, Opus
 
 - `place-headed.ts`. Columns: a band at the top of the body, 84 × unit high plus a gap of 24; each header centred over its column. Grid with `rows`: a strip of 20% on the left; each header left-aligned, centred on its row. All headers share one scale: at most 48 px type, never smaller than 20 px, and smaller than the title. The items get the rest of the area, and `cells` too.
 - `features/headers.ts`: as many headers as columns or rows; `headers` in a grid needs `rows`; a header with an icon, caption or sub-items drops them in a draft and is an issue in text. A message when a header is also an item: `repeatIssues`.

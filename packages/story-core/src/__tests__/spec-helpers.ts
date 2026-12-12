@@ -30,7 +30,7 @@ export function keysOf(...snapshots: string[]) {
       });
       return { shown, smallest: (Math.min(...fonts) * 1920) / (still.camera?.width ?? 1920) };
     });
-  return { keys, contentOf, script: result.script, stills, elements };
+  return { keys, contentOf, script: result.script, stills, elements, frame: result.project.frame };
 }
 export type Shown = ReturnType<typeof keysOf>['keys'][number]['shown'];
 export const boxesOf = (shown: Shown) => Object.fromEntries(Object.entries(shown).map(([id, box]) => [id, boxOf(box)]));

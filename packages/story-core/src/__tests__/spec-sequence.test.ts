@@ -155,3 +155,26 @@ describe('the layout entry', () => {
     expect(anyStill(project, 'order-placed--packed')).toBeDefined();
   });
 });
+
+describe('what the steps carry', () => {
+  const marked = (more: string): string => `layout: sequence\nitems: Order (shopping-cart, done) — on our site, Packed (package, in-progress) — in a day, Sent (truck, todo) — by noon\nreveal: together\n${more}\nsay: x`;
+
+  it.each(['across', 'down'])('numbers the steps %s', (direction) => {
+    const project = projectOf(sequence(4, `direction: ${direction}\nnumbers: yes`));
+    const badges = project.story.elements.flatMap(({ content, parentId }) => (content.kind === 'chip' ? [[parentId, content.text]] : []));
+    expect(badges).toEqual([['order-placed', '1'], ['packed', '2'], ['on-the-truck', '3'], ['at-your-door', '4']]);
+    const { world, snapshot } = stills(project).at(-1)!;
+    for (const [id] of badges) expect(world[id!]!.opacity).toBe(1);
+    expect(pictureIssues(project.story.elements, snapshot, project.frame)).toEqual([]);
+  });
+
+  it.each(['direction: across', 'direction: down', 'look: icon-top\nnumbers: yes'])('shows captions and statuses, %s', (more) => {
+    const project = projectOf(marked(more));
+    const { elements } = project.story;
+    expect(elements.filter(({ content }) => content.kind === 'text' && ['on our site', 'in a day', 'by noon'].includes(content.text))).toHaveLength(3);
+    expect(elements.filter(({ content }) => content.kind === 'chip' && /[a-z]/i.test(content.text))).toHaveLength(3);
+    const { snapshot } = stills(project).at(-1)!;
+    expect(pictureIssues(elements, snapshot, project.frame)).toEqual([]);
+    expect(arrowsIn(project, project.story.snapshots.indexOf(snapshot))).toHaveLength(2);
+  });
+});

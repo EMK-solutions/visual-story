@@ -26,8 +26,7 @@ describe('words of the place step that are not built yet', () => {
     expect(refusal({})).toBe('');
   });
 
-  it('refuses headers where a layout reads them, and a field its layout does not read', () => {
-    expect(refusal({ layout: 'columns', items: undefined, columns: [['a'], ['b']], headers: ['c', 'd'] })).toBe('"place": "headers" arrives in KL4');
+  it('refuses a field its layout does not read', () => {
     expect(refusal({ direction: 'down' })).toMatch(/^"place": the layout "row" does not read "direction"/);
   });
 });

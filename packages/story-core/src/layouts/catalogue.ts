@@ -77,7 +77,7 @@ const COLUMN: SpecLayoutEntry = {
   picture: 'Elements one under another, lined up on the left, as one block in the middle.',
   briefWords: ['list', 'bullets', 'one under another', 'top to bottom'],
   insteadUse: 'For more than six elements, use columns or grid.',
-  reads: ['items', 'heights', 'numbers', ...SHARED_FIELDS],
+  reads: ['items', 'widths', 'heights', 'numbers', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: 1 },
   isList: true,

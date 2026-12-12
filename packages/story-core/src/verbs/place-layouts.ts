@@ -24,7 +24,7 @@ const MAX_TRACKS = 4;
 export const LAYOUT_RULES: Readonly<Record<TrackLayout, { reads: readonly (keyof PlaceBody)[]; needsMain: boolean }>> = {
   center: { reads: ['items'], needsMain: false },
   row: { reads: ['items', 'widths'], needsMain: false },
-  column: { reads: ['items', 'heights'], needsMain: false },
+  column: { reads: ['items', 'widths', 'heights'], needsMain: false },
   columns: { reads: ['columns', 'headers', 'widths'], needsMain: false },
   grid: { reads: ['items', 'rows', 'headers', 'widths', 'heights', 'gridColumns', 'at'], needsMain: false },
   sidebar: { reads: ['items', 'main', 'widths', 'connect', 'mainScale'], needsMain: true },
@@ -63,8 +63,18 @@ function assertTracks(body: PlaceBody, items: readonly string[]): void {
   if (asked !== undefined && longest > asked) throw new Error(`"place": a row of ${longest} items does not fit "gridColumns": ${asked}`);
   // The tracks the items ask for, whatever the percentages say.
   const { columns, rows } = trackPlan({ ...asTracks(body), widths: undefined, ...(body.layout === 'grid' ? { heights: undefined } : {}) });
-  assertPercents('widths', body.widths, columns.length);
+  // The list of a column, and the side that stays empty.
+  assertPercents('widths', body.widths, body.layout === 'column' ? 2 : columns.length);
+  assertHeaders(body);
   assertPercents('heights', body.heights, rows.length);
+}
+
+/** One header for each column, or for each row of a grid. */
+function assertHeaders({ layout, headers, columns, rows }: PlaceBody): void {
+  if (!headers) return;
+  if (layout === 'grid' && !rows) throw new Error('"place": the "headers" of a grid name its "rows"; give the items as "rows"');
+  const [word, count] = layout === 'grid' ? ['row', rows?.length] : ['column', columns?.length];
+  if (headers.length !== count) throw new Error(`"place": "headers" has ${headers.length} values for ${count ?? 0} ${word}s; give one per ${word}`);
 }
 
 function assertCells(body: PlaceBody, at: Readonly<Record<string, GridCell>>, items: readonly string[]): void {

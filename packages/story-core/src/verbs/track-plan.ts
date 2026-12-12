@@ -48,8 +48,9 @@ export function trackPlan(body: PlaceBody & { layout: TrackLayout }): TrackPlan 
     case 'row':
       return { columns: body.widths ?? equal(items.length), rows: [1], slots: items.map((id, column) => ({ ids: [id], column, row: 0 })) };
     case 'column':
-      if (!body.heights) return { columns: [1], rows: [1], slots: [{ ids: items, column: 0, row: 0 }] };
-      return { columns: [1], rows: items.length === body.heights.length ? body.heights : equal(items.length), slots: items.map((id, row) => ({ ids: [id], column: 0, row })) };
+      // With `widths` the list has the first share; the second stays empty.
+      if (!body.heights) return { columns: body.widths ?? [1], rows: [1], slots: [{ ids: items, column: 0, row: 0 }] };
+      return { columns: body.widths ?? [1], rows: items.length === body.heights.length ? body.heights : equal(items.length), slots: items.map((id, row) => ({ ids: [id], column: 0, row })) };
     case 'columns': {
       const columns = body.columns ?? [];
       return { columns: body.widths ?? equal(columns.length), rows: [1], slots: columns.map((ids, column) => ({ ids, column, row: 0 })) };

@@ -100,7 +100,8 @@ export function trackCells(body: PlaceBody, tracks: TrackPlan, area: Size, unit:
   );
 }
 
-function trackSizes(tracks: readonly number[], total: number, gap: number): number[] {
+/** The sizes of tracks that share out `total`, with `gap` between them. */
+export function trackSizes(tracks: readonly number[], total: number, gap: number): number[] {
   const sum = tracks.reduce((all, track) => all + track, 0);
   const room = Math.max(0, total - gap * (tracks.length - 1));
   return tracks.map((track) => (room * track) / sum);
