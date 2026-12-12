@@ -231,7 +231,7 @@ const isSameByItself = (old: CastPicture, revised: CastPicture | undefined): boo
 /** The fields of a key snapshot that change its picture. Other say lines do not count when an earlier key snapshot changed what is new in it. */
 function ownChanges(old: CastPicture, revised: CastPicture): string[] {
   if (pictureChanges(old, revised).length === 0) return [];
-  return changedFields(old.snapshot, revised.snapshot).filter((field) => (field !== 'say' || bringsSame(old, revised)) && (field !== 'name' || Boolean(old.snapshot.name)));
+  return changedFields(old.written ?? old.snapshot, revised.written ?? revised.snapshot).filter((field) => (field !== 'say' || bringsSame(old, revised)) && (field !== 'name' || Boolean(old.snapshot.name)));
 }
 
 /** Why an approved picture is another one now, and how to keep it. */
@@ -406,7 +406,7 @@ function sansDefaults(snapshot: SpecKeySnapshot): SpecKeySnapshot {
   // The default of `mainLook` is for a new main: one on screen keeps its look, so writing it out may change it.
   const { mainLook: _mainLook, ...layoutDefaults } = layoutEntry(snapshot)?.defaults ?? {};
   // With a camera move, `others: leave` drops what is pinned.
-  const defaults: Partial<SpecKeySnapshot> = { ...(snapshot.via ? {} : { others: 'leave' as const }), titleLayout: 'row', lines: false, ...layoutDefaults };
+  const defaults: Partial<SpecKeySnapshot> = { ...(snapshot.via ? {} : { others: 'leave' as const }), titleLayout: 'row', lines: false, numbers: false, direction: 'across', ...layoutDefaults };
   const given = Object.entries(snapshot).filter(([key, value]) => value !== defaults[key as keyof SpecKeySnapshot]);
   const layout = layoutOf(snapshot);
   // The entries are the snapshot's own; `items` and `say` are lists, so they always stay.

@@ -1,0 +1,2 @@
+# The guides go to a model as they are, with a length limit: CRLF would add characters on Windows.
+docs/product-modules/story/*-guide.md text eol=lf
