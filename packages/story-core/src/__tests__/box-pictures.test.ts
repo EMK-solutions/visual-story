@@ -104,6 +104,21 @@ describe('the way to a box of another size', () => {
     expect(crossings(projectOf(box(from), box(to)))).toEqual([]);
   });
 
+  it.each([[2, 4], [3, 4], [4, 3], [5, 3]])('never does so when a title enters too, from %i to %i', (from, to) => {
+    expect(crossings(projectOf(box(from), `title: Our teams this year\n${box(to)}`))).toEqual([]);
+  });
+
+  it('does not show a sub-item before its own key snapshot', () => {
+    const [first, second] = pictures(
+      projectOf(
+        `title: Our teams\nlayout: row\nitems: Sales\nlook: box\n${TOGETHER}`,
+        `title: Product\nlayout: row\nitems: Sales [Email archive]\nothers: keep\n${TOGETHER}`,
+      ),
+    );
+    expect(Object.keys(first!)).not.toContain('email-archive');
+    expect(Object.keys(second!)).toContain('email-archive');
+  });
+
   it('moves them without a fade when they stay clear of each other', () => {
     const isFade = ({ title }: { title?: string }): boolean => title?.endsWith('· fade') ?? false;
     expect(projectOf(box(1), box(2)).story.snapshots.some(isFade)).toBe(false);

@@ -330,17 +330,25 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     for (const [id, box] of Object.entries({ ...park, ...links })) {
       if (!snapshot.states[id]) added[id] = box;
     }
-    return Object.keys(added).length === 0
-      ? snapshot
-      : {
-          ...snapshot,
-          states: withValues(
-            draft.elements,
-            withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone),
-            draft.values,
-          ),
-        };
+    if (Object.keys(added).length === 0) return snapshot;
+    const filled = withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone);
+    return { ...snapshot, states: withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), draft.values) };
   });
+}
+
+/**
+ * Without the children that the still lacks of a box it already has: they may have
+ * been taken out of it on purpose, to fade before they move.
+ */
+function onlyEntering(
+  elements: readonly Element[],
+  filled: Record<string, ElementState>,
+  before: Record<string, ElementState>,
+  added: Record<string, ElementState>,
+): Record<string, ElementState> {
+  const parentOf = new Map(elements.map(({ id, parentId }) => [id, parentId]));
+  const enters = (id: string | undefined): boolean => id != null && !before[id] && (added[id] != null || enters(parentOf.get(id)));
+  return Object.fromEntries(Object.entries(filled).filter(([id]) => before[id] || enters(id)));
 }
 
 /**

@@ -521,3 +521,12 @@ R1 to R6 and the nits of round 2 are fixed. Fix commit of this round: KL2.fix6.
 | nit | An extra say line in a ring or sidebar is always read as the line for `main`, also when it is a closing line | Fixed (KL2.fix6): one guide sentence |
 | nit | Removing a later key snapshot can be refused, because an approved earlier picture would change | Documented in `vocabulary.md` (KL2.fix6); the behaviour stays |
 | nit | A title can be smaller than a `center` label below it (random specs only) | Open |
+
+### Round 4 (re-review of 986f1f9)
+
+K1 and `hero` are fixed. One regression of that fix:
+
+| Kind | Finding | Outcome |
+|---|---|---|
+| blocking T1 | With a new title or `main`, sub-items that should fade slid over each other, because entering elements put the children of every box back on the fade still | fixed (KL2.fix7) as the reviewer tried it: only boxes that enter there get their children; tests with a title, and for a sub-item that showed one picture too early |
+| nit | An approved row of cards can change its type size and line breaks when a later picture adds cards (one line at 59 px becomes two at 72 px); box labels are caught | KL3.5: cards get a shape per picture too |

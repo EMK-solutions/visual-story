@@ -186,7 +186,7 @@ Steps (detail in the phase file):
 - KL3.2 `via` in the spec text and the registry
 - KL3.3 Cast, checker and compiler for `via`
 - KL3.4 The switch: `zoom-into` and `rail-detail` deleted, specs migrated, revision rules, guide
-- KL3.5 Open points of [kl2-report.md](./tests/kl2-report.md) marked KL3 (sizes of text and icons, draft clean-up)
+- KL3.5 Cards get a shape per picture, as boxes do (an approved row keeps its type size when a later picture adds cards); open points of [kl2-report.md](./tests/kl2-report.md) marked KL3 (sizes of text and icons, draft clean-up)
 - KL3.6 Motion check between stills (also: boxes that swap sides pass through each other), `measure --recompile`, steps on the contact sheet
 - KL3.7 Test round, docs, `tests/kl3-report.md`
 
@@ -274,3 +274,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · KL2 last re-review: R1–R6 fixed; 1 blocking (K1, boxes keep room for later items) and 4 nits open; waiting for the user
 - 2026-12-12 · User: fix K1, then merge (third fix round approved); KL3 planning started
 - 2026-12-12 · K1 fixed (986f1f9), re-review running; KL3 phase file written, deviations 1–10 accepted (auto-accept), plus a limit on silence after a zoom
+- 2026-12-12 · KL2 round 4: one regression of the K1 fix, corrected by the lead (KL2.fix7); re-check before the merge
