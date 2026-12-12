@@ -1,3 +1,4 @@
+import type { Size } from './arrange';
 import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
@@ -32,6 +33,7 @@ export interface View {
   rooms: StoryDraft['rooms'];
   gone: StoryDraft['gone'];
   held: StoryDraft['held'];
+  ordinary: StoryDraft['ordinary'];
   /** The content of every element then: boxes and cards may take another shape later, and lines may be added. */
   contents: Readonly<Record<string, Element['content']>>;
 }
@@ -64,6 +66,8 @@ export interface StoryDraft {
   values: Readonly<Record<string, number>>;
   /** How much room each box (a group the `boxes` verb placed) takes: see `BoxRoom`. Its children are laid out by it in every new still. */
   rooms: Readonly<Record<string, BoxRoom>>;
+  /** The ordinary size on the frame of title elements that show larger now (`bigger`): the next picture starts from it. */
+  ordinary: Readonly<Record<string, Size>>;
   /** The pictures before each zoom and travel that `back` has not returned to yet, the latest last. */
   views: readonly View[];
 }
@@ -136,6 +140,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     gone: new Set(),
     values: {},
     rooms: {},
+    ordinary: {},
     views: [],
   };
 }
@@ -303,7 +308,7 @@ export function goTo(
 export function withView(draft: StoryDraft): StoryDraft {
   const { snapshotId } = requireStill(draft, 'back');
   const contents = Object.fromEntries(draft.elements.map(({ id, content }) => [id, content]));
-  return { ...draft, views: [...draft.views, { snapshotId, rooms: draft.rooms, gone: draft.gone, held: draft.held, contents }] };
+  return { ...draft, views: [...draft.views, { snapshotId, rooms: draft.rooms, gone: draft.gone, held: draft.held, ordinary: draft.ordinary, contents }] };
 }
 
 /** What is still held back on a still that shows again: not the lines it draws. */

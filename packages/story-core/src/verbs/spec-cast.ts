@@ -35,6 +35,8 @@ export interface CastMention {
 }
 
 export interface CastBodyItem extends CastMention {
+  /** A text in a list that other pictures show large: here it is as large as any line. */
+  isListLine: boolean;
   /** The sub-items that appear in this picture. */
   newChildren: string[];
   /** All sub-items that show in it, by label. */
@@ -64,6 +66,8 @@ export interface CastPicture {
   /** A `back` that lists nothing: the earlier picture it shows. */
   again?: CastPicture;
   title: CastMention[];
+  /** The earlier picture that set the size of the title, when that stays as it is. */
+  titleFrom?: CastPicture;
   main?: CastMention;
   items: CastBodyItem[];
   /** Ids of the pinned elements that stay while the others leave. Omitted: `others` holds for all. */
@@ -189,9 +193,16 @@ export function castSpec(spec: StoryboardSpec): Cast {
   const cast = castElements(walk.stays, scenes.flat().map(({ from }) => from));
   let number = 0;
   const read = scenes.map((scene) => scene.map((picture) => castPicture(picture, cast, number++)));
-  const pictures = read.map((scene) => scene.map((picture) => (picture.camera?.isPlain ? withAgain(picture, read.flat()[picture.from]) : picture)));
+  const sized = read.flat().reduce<readonly CastPicture[]>((known, picture) => [...known, withTitleFrom(picture, known[picture.from])], []);
+  const pictures = read.map((scene) => scene.map((picture) => sized.find(({ label }) => label === picture.label) ?? picture)).map((scene) => scene.map((picture) => (picture.camera?.isPlain ? withAgain(picture, sized[picture.from]) : picture)));
   const issues = [...walk.issues, ...cast.issues];
   return { elements: cast.script, pictures, labelOf: cast.labelOf, issues: [...new Set(issues)] };
+}
+
+/** A title that stays keeps its size, unless the camera moved into it. */
+function withTitleFrom(picture: CastPicture, before: CastPicture | undefined): CastPicture {
+  const isKept = picture.title.some(({ id, isNew }) => !isNew && id !== picture.camera?.into && before?.title.some((each) => each.id === id));
+  return before && isKept ? { ...picture, titleFrom: before.titleFrom ?? before } : picture;
 }
 
 const withAgain = (picture: CastPicture, again: CastPicture | undefined): CastPicture => (again ? { ...picture, again } : picture);
@@ -479,7 +490,13 @@ function castPicture(picture: Picture, { elements, shapes }: Pick<ReturnType<typ
   };
   const idOf = (stay: number): string => (elements[stay] as CastElement).id;
   const labelOf = (stay: number): string => (elements[stay] as CastElement).item.label;
-  const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf), holdsDrawn: item.holds.map((stay) => drawnAs((elements[stay] as CastElement).shape, 'whole')), holdIds: item.holds.map(idOf) }));
+  const bodyItem = (item: Mention): CastMention & Pick<CastBodyItem, 'isListLine'> => {
+    const { shape } = elements[item.stay] as CastElement;
+    const isListLine = shape.kind === 'text' && !shape.isTitle && isList(picture.snapshot);
+    const read = mention(item);
+    return { ...read, isListLine, ...(isListLine ? { drawn: drawnAs({ ...shape, isTitle: true }, read.shows) } : {}) };
+  };
+  const items = picture.items.map((item) => ({ ...bodyItem(item), newChildren: item.newChildren.map(idOf), holds: item.holds.map(labelOf), holdsDrawn: item.holds.map((stay) => drawnAs((elements[stay] as CastElement).shape, 'whole')), holdIds: item.holds.map(idOf) }));
   const losing = [...picture.title, ...(picture.main ? [picture.main] : []), ...picture.items].filter((each) => each.goneChildren.length > 0);
   const added = picture.items.flatMap((item) => [...(item.before === undefined ? [item.stay] : []), ...item.newChildren]).map((stay) => elements[stay] as CastElement);
   return {

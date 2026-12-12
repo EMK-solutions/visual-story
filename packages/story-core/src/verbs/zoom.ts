@@ -138,7 +138,8 @@ function zoomToFill(start: StoryDraft, step: ZoomStep, verb: string): StoryDraft
   const still = requireStill(start, verb);
   const target = still.states[into] as ElementState;
   const close = step.fill === undefined ? zoomWindow(target, still.camera, start.frame, false) : fillWindow(target, still.camera, start.frame, step.fill);
-  const beside = carry.flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []);
+  // What the box itself holds moves as it does, so it is in nobody's way.
+  const beside = carry.filter((id) => !lineage(start, id).includes(step.into)).flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []);
   const window = clearWindow(target, still.camera, close, beside);
   const others = step.fadeFirst ? looseOthers(start, [step.into, ...carry]) : [];
   // A box whose item comes along moves with it, and fades like the rest.

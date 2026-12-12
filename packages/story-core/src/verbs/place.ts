@@ -136,7 +136,7 @@ function withPicture(draft: StoryDraft, plan: PicturePlan): StoryDraft {
   const linked = plan.links.reduce((next, [from, to]) => addLinks(next, from, [to]), { ...draft, elements: plan.elements });
   const held = new Set([...draft.held, ...plan.outgoing, ...unwantedLinks(linked, plan)]);
   for (const [from, to] of plan.links) held.delete(linkId(from, to));
-  return { ...linked, held, gone: plan.gone, rooms: plan.rooms };
+  return { ...linked, held, gone: plan.gone, rooms: plan.rooms, ordinary: plan.ordinary };
 }
 
 /** With a fade still, the others fade in it too, unless the step sends them off its own way. */

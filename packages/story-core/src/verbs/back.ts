@@ -59,6 +59,7 @@ function restoredDraft(draft: StoryDraft, view: View): StoryDraft {
     views: draft.views.slice(0, -1),
     rooms: view.rooms,
     gone: view.gone,
+    ordinary: view.ordinary,
     held: new Set([...view.held, ...added]),
     elements: draft.elements.map((element) => {
       const content = view.contents[element.id];

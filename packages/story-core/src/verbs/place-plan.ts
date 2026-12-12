@@ -5,16 +5,17 @@ import type { Camera, Element, ElementState } from '../types';
 import type { Box, Size } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
 import { lineage } from './carry';
-import { displayName } from './children';
+import { displayName, splitLines, textFont } from './children';
 import { assertDistinct } from './common';
 import { linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
+import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
 import { crossingParts, laterChildren, shiftedParts, swappingElements, withShapes } from './place-shapes';
 import { LEADS } from './place-lead';
 import { assertBody, bodyIds, placeBody, type PlacedBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
-import { TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
+import { LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
 import { descendants } from './regroup';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
 import { beatsPerUnit, type Arrival } from './reveal-beats';
@@ -81,6 +82,8 @@ export interface PicturePlan {
   faded: string[];
   /** Lines the picture shows, from element to element. */
   links: PlacedBody['links'];
+  /** The sizes a larger title would have had (`StoryDraft.ordinary`). */
+  ordinary: StoryDraft['ordinary'];
 }
 
 export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
@@ -137,13 +140,14 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     gone,
     outside: listed.filter((id) => isNew(id) && [id, ...descendants(draft, [id])].some((part) => behind.includes(part))).map(shown),
     behind,
-    leaving: [...others.filter((id) => !staying[id]), ...parts.leaving],
+    leaving: [...others.filter((id) => !staying[id]), ...parts.leaving.filter((id) => !staying[id])],
     staying,
     ...keptChanges(target, forms, placed.boxes, staying, parts.returning),
     fading: parts.fading,
     detaching: parts.detaching,
     returning: parts.returning,
     links: placed.links,
+    ordinary: placed.ordinary,
   };
 }
 
@@ -268,14 +272,14 @@ function stayingStates(draft: StoryDraft, ids: readonly string[], rule: Exclude<
 }
 
 /** Boxes of the title and the body, by the id that shows, each in its area or in the room left beside the elements that stay. `before`: the draft with the shapes elements have now. */
-function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, camera: Camera, staying: Readonly<Record<string, ElementState>>, before: StoryDraft): PlacedBody {
+function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, camera: Camera, staying: Readonly<Record<string, ElementState>>, before: StoryDraft): PlacedBody & Pick<StoryDraft, 'ordinary'> {
   const { title, body } = picture;
   const unit = camera.width / draft.frame.designWidth;
   const areas = regionAreas(camera, title !== undefined);
   const beside = <Placed>(area: Box, lay: (room: Box) => Placed): Placed => placeBeside(draft, area, camera, staying, lay);
   const specs = title ? titleSpecs(draft, title, forms, unit, picture.titleSize === 'new', before) : {};
   // One that grew in an earlier picture keeps its size in this one.
-  const isGrownNow = title !== undefined && title.scale === undefined && picture.titleSize !== 'new' && title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title) && (draft.current?.states[forms[id]?.shown ?? id]?.height ?? 0) > areas.title.height + SAME_BOX);
+  const isGrownNow = title !== undefined && title.scale === undefined && picture.titleSize !== 'new' && title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title) && (titleNow(draft, forms[id]?.shown ?? id, unit)?.height ?? 0) > areas.title.height + SAME_BOX);
   const layTitle = (scale: number, isLed = false): Record<string, ElementState> => {
     if (!title) return {};
     const lead = isLed ? title.bigger : undefined;
@@ -288,17 +292,45 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
     Object.entries(boxes).flatMap(([id, box]) => (own[id]?.font ? [(own[id].font * box.height) / own[id].size.height] : []));
   // The labels are no larger than the title can be, and the title then grows as far as they need.
   const limit = body?.size === 'hero' ? Infinity : Math.min(Infinity, ...fontOf(layTitle(canGrow ? MAX_TITLE_GROWTH : 1), specs));
-  const items = body ? bodySpecs(draft, body, forms, unit) : {};
-  const placed = body ? beside(areas.body, (room) => placeBody(body, room, items, unit, limit)) : { boxes: {}, links: [] };
+  const items = body ? bodySpecs(draft, body, forms, unit, picture.asList) : {};
+  const layBody = (own: PlaceBody): PlacedBody => beside(areas.body, (room) => placeBody(own, room, items, unit, limit));
+  const placed = body ? layBody(body) : { boxes: {}, links: [] };
+  const plainBoxes = body ? withoutBigger(body, placed, items, layBody) : {};
   // A title with nothing below it: an icon with a small label grows to the size of a title in words.
-  const wanted = body ? Math.max(0, ...fontOf(placed.boxes, items)) * TITLE_LEAD : TITLE_LABEL;
+  const wanted = body ? Math.max(0, ...fontOf(plainBoxes, items)) * TITLE_LEAD : TITLE_LABEL;
   const own = Math.min(Infinity, ...fontOf(layTitle(1), specs));
-  const titleBoxes = layTitle(canGrow ? Math.max(1, wanted / own) : 1, true);
+  const titleScale = canGrow ? Math.max(1, wanted / own) : 1;
+  const titleBoxes = layTitle(titleScale, true);
   const shown = (id: string): string => forms[id]?.shown ?? id;
+  const lines = Object.fromEntries((picture.asList ?? []).flatMap((id) => (placed.boxes[id] ? [[id, startingAtLeft(draft, id, placed.boxes[id])] as const] : [])));
   return {
-    boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes }).map(([id, box]) => [shown(id), box])),
+    boxes: Object.fromEntries(Object.entries({ ...titleBoxes, ...placed.boxes, ...lines }).map(([id, box]) => [shown(id), box])),
     links: placed.links.map(([from, to]) => [shown(from), shown(to)]),
+    ordinary: title?.bigger === undefined ? {} : Object.fromEntries(Object.entries(layTitle(titleScale)).map(([id, { width, height }]) => [shown(id), { width: width / unit, height: height / unit }])),
   };
+}
+
+/** The player centres a large text in its box, which is a little wider than the words. In a list its words start where those of the others do. */
+function startingAtLeft(draft: StoryDraft, id: string, box: ElementState): ElementState {
+  const { content } = requireElement(draft, id);
+  if (content.kind !== 'text') return box;
+  const widthOf = (line: string): number => lineEms(line) * textFont(box.height, content.lines);
+  const words = Math.max(...(content.lines === 2 ? splitLines(content.text, widthOf) : [content.text]).map(widthOf));
+  return { ...box, x: box.x - Math.max(0, box.width - words) / 2 };
+}
+
+/** The boxes the title is sized after. One larger item does not make it larger, as it would stay so in the next pictures: tiles are shaped for their picture, so their peers tell; a text or an icon is drawn as in the plain layout. */
+function withoutBigger({ bigger, ...plain }: PlaceBody, { boxes }: PlacedBody, items: Readonly<Record<string, ItemSpec>>, lay: (body: PlaceBody) => PlacedBody): PlacedBody['boxes'] {
+  if (bigger === undefined) return boxes;
+  const isOpen = Object.values(items).some((item) => item.isOpen);
+  return isOpen ? lay(plain).boxes : Object.fromEntries(Object.entries(boxes).filter(([id]) => id !== bigger));
+}
+
+/** A title element as it stands on screen; one that was drawn larger there (`bigger`) in its ordinary size. */
+function titleNow(draft: StoryDraft, id: string, unit: number): ElementState | undefined {
+  const box = draft.current?.states[id];
+  const size = draft.ordinary[id];
+  return box && size ? { ...box, width: size.width * unit, height: size.height * unit } : box;
 }
 
 /** What a title grows to at most when it is new, before its band limits it. */
@@ -368,9 +400,10 @@ function listNames(draft: StoryDraft, ids: readonly string[]): string {
   return names.length > 0 ? `${names.join(', ')} and ${last}` : `${last}`;
 }
 
-function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number): Record<string, ItemSpec> {
+function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number, asList: readonly string[] = []): Record<string, ItemSpec> {
   const { main, items } = bodyIds(body);
-  return Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
+  const specs = Object.fromEntries([...(main ? [main] : []), ...items].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
+  return grownSpecs(specs, (id) => (asList.includes(id) ? LIST_TEXT : 1));
 }
 
 /** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size, and so does any with `isNew`. */
@@ -379,7 +412,7 @@ function titleSpecs(draft: StoryDraft, title: PlaceTitle, forms: Forms, unit: nu
     title.items.map((id) => {
       const { from, to, shown } = forms[id] as FormChange;
       const spec = itemSpec(draft, id, to, unit);
-      const now = from === to && !isNew ? draft.current?.states[shown] : undefined;
+      const now = from === to && !isNew ? titleNow(draft, shown, unit) : undefined;
       // A card that takes another shape here keeps its scale, not its box.
       const sizeNow = (box: ElementState, { size }: ItemSpec): Size => {
         if (requireElement(before, id).content === requireElement(draft, id).content) return box;

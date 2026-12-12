@@ -242,6 +242,15 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - A `back` that shows the earlier picture as it was needs no say line: it rests there for 1.5 s in silence (`verbs/back.ts`). A changed picture still needs one.
 - A small element in a corner that a draft lists there again after `move on` or `zoom into` stays in its corner instead of becoming a tile. Catalogue examples: a pinned goal with a row, and a `back` with one item `bigger`. Guide: icons without words only when the brief asks for them or the labels were on screen before.
 
+### [x] KL3.fix4 Review fixes, round 2
+
+- A zoom into a box may list the box's own sub-items without a logo or with one: they do not count as being in the way.
+- `withKeptCorners` asks the cast whether the corner still stands there. An item with sub-items, one named in `bigger`, and a grid with `widths` or `heights` stay as written.
+- A ring of three leaves room for a larger `main`: the hub moves up or down into the area (1.2 times, its items shrink).
+- After `bigger` a title goes back to its ordinary size (`StoryDraft.ordinary`). `titleFrom` and "the size of the title" in `spec-compare.ts`: an approved picture whose title only takes another size from an earlier one is reviewed again, not refused.
+- A label that left and comes back is the same element only when kind and text size are the same. In a list a text has the size of its peers (`asList`), whatever later key snapshots make of it.
+- A zoomed box that shows as its title again keeps the sub-items that `others: keep` keeps.
+
 ### [ ] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.

@@ -350,6 +350,7 @@ const placeStep = z.object({
     room: z.literal('picture').optional(),
     shapes: z.record(id, z.strictObject({ width: z.number().positive().optional(), height: z.number().positive().optional(), variant: z.enum(['icon-left', 'icon-top']).optional(), layout: z.enum(['column', 'row', 'grid']).optional() })).optional(),
     titleSize: z.literal('new').optional(),
+    asList: ids.optional(),
   }),
   others: z.enum(['leave', 'keep', 'dim']).optional(),
   stay: ids.optional(),

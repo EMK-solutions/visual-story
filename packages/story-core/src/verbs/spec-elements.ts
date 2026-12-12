@@ -62,13 +62,13 @@ export function castElements(stays: readonly Stay[], comesFrom: readonly number[
   };
 }
 
-/** Adds a stay to the first element that was off screen by then and can show in every look of both, else as a new element. */
+/** Adds a stay to the first element that was off screen by then and would be drawn the same way for both, else as a new element: a label that comes back in another look must not change the picture it left. */
 function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: readonly Stay[]): readonly Role[] {
   const holdsChildren = (each: number): boolean => stays.some((child) => child.parent === each);
   // What a box held shows with it, so a box that comes back starts empty, as a new one.
   const canReturn = (role: Role): boolean =>
-    role.parent === stay.parent && role.to < stay.from && role.label.toLowerCase() === stay.label.toLowerCase() && !role.stays.some(holdsChildren) && sharesItem(role, stay);
-  const index = roles.findIndex((role) => canReturn(role) && !('conflict' in contentFor([...role.uses, ...stay.uses])));
+    role.parent === stay.parent && role.to < stay.from && role.label.toLowerCase() === stay.label.toLowerCase() && !role.stays.some(holdsChildren) && sharesItem(role, stay) && isDrawnAlike(role.uses, stay.uses);
+  const index = roles.findIndex(canReturn);
   const before = roles[index];
   const uses = [...(before?.uses ?? []), ...stay.uses];
   const content = contentFor(uses);
@@ -84,6 +84,12 @@ function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: rea
     ...content,
   };
   return before ? roles.map((each, at) => (at === index ? role : each)) : [...roles, role];
+}
+
+/** One element can show in all these looks, and both parts by themselves ask for the same one: the same kind, and the same size of type. */
+function isDrawnAlike(earlier: Stay['uses'], later: Stay['uses']): boolean {
+  const [all, ...parts] = [[...earlier, ...later], earlier, later].map((uses) => contentFor(uses)).map((content) => ('shape' in content ? JSON.stringify(content.shape) : undefined));
+  return all !== undefined && parts.every((part) => part === all);
 }
 
 /** The icon and tone of an element that comes back are its own, or not mentioned. An icon nobody has seen yet may still come. */

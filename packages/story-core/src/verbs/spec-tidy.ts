@@ -2,7 +2,7 @@ import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { castSpec, type CastPicture } from './spec-cast';
 import { isPlainReturn } from './spec-check';
-import { isPinning, keepsPins } from './spec-views';
+import { isPinning } from './spec-views';
 
 /**
  * Slips of a drafted spec that need no second try: a field that does nothing where
@@ -54,31 +54,33 @@ function columnsOf(snapshot: SpecKeySnapshot): number {
   return layout === 'row' ? snapshot.items.length : layout === 'columns' ? bodyLists(snapshot).length : 1;
 }
 
-/** A small element that stands in a corner. */
-type Corner = NonNullable<SpecKeySnapshot['at']>[number];
-const isAt = (corner: Corner, { label, cell }: Corner): boolean => label.toLowerCase() === corner.label.toLowerCase() && cell === corner.cell;
-
-/** The spec where a small element in a corner that comes along on a camera move, and is listed there once more, just stays in its corner. */
+/** The spec where a small element that a camera move brings along in its corner, and that is listed there once more, just stays in its corner. */
 export function withKeptCorners(spec: StoryboardSpec): StoryboardSpec {
-  let corner: Corner | undefined;
-  return eachSnapshot(spec, (snapshot) => {
-    if (snapshot.via?.move === 'back') return snapshot;
-    if (isPinning(snapshot)) {
-      corner = snapshot.size === 'small' ? snapshot.at?.[0] : undefined;
-      return snapshot;
-    }
-    const kept = corner;
-    if (kept && snapshot.via && snapshot.others !== 'leave' && bodyItems(snapshot).length > 1 && snapshot.at?.length === 1 && snapshot.at.every((each) => isAt(kept, each))) return withoutCorner(snapshot, kept);
-    if (kept && !keepsPins(snapshot, new Set([0]))) corner = undefined;
-    return snapshot;
-  });
+  const places = spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.map((_, index) => [sceneIndex, index] as const));
+  return places.reduce((known, [scene, index]) => {
+    const snapshot = known.scenes[scene]?.snapshots[index];
+    const changed = snapshot && withoutCorner(snapshot);
+    if (!changed) return known;
+    const next = eachSnapshot(known, (each) => (each === snapshot ? changed : each));
+    return staysSmall(castSpec(next).pictures[scene]?.[index], snapshot.at?.[0]) ? next : known;
+  }, spec);
 }
 
-/** The others of a grid, in a grid of their own. */
-function withoutCorner(snapshot: SpecKeySnapshot, { label }: Corner): SpecKeySnapshot {
-  const { at: _at, gridColumns: _columns, widths: _widths, heights: _heights, others: _others, ...rest } = snapshot;
-  const isOther = (item: { label: string }): boolean => item.label.toLowerCase() !== label.toLowerCase();
-  return { ...rest, items: snapshot.items.filter(isOther), ...(snapshot.rows ? { rows: snapshot.rows.map((row) => row.filter(isOther)).filter((row) => row.length > 0) } : {}) };
+/** The picture after a camera move without the one item that it places in a cell. Undefined when the item is to be there itself: with sub-items or as the larger one, or in tracks of a given size. */
+function withoutCorner(snapshot: SpecKeySnapshot): SpecKeySnapshot | undefined {
+  const { at = [], gridColumns: _columns, ...rest } = snapshot;
+  const isPlaced = ({ label }: { label: string }): boolean => label.toLowerCase() === at[0]?.label.toLowerCase();
+  const items = bodyItems(snapshot);
+  const isMove = snapshot.via !== undefined && snapshot.via.move !== 'back' && snapshot.others === undefined;
+  const isWanted = items.some((item) => isPlaced(item) && item.subItems?.length) || isPlaced({ label: snapshot.bigger ?? '' }) || snapshot.widths !== undefined || snapshot.heights !== undefined;
+  if (!isMove || isWanted || at.length !== 1 || items.length < 2 || !snapshot.items.some(isPlaced)) return undefined;
+  return { ...rest, items: snapshot.items.filter((item) => !isPlaced(item)) };
+}
+
+/** It still stands in that corner, small, with nothing said about it. */
+function staysSmall(picture: CastPicture | undefined, corner: NonNullable<SpecKeySnapshot['at']>[number] | undefined): boolean {
+  const pinned = picture?.rest.find(({ label }) => label.toLowerCase() === corner?.label.toLowerCase())?.from?.snapshot;
+  return pinned !== undefined && isPinning(pinned) && pinned.size === 'small' && pinned.at?.[0]?.cell === corner?.cell;
 }
 
 /** Several lines for a picture that comes in one beat are one line. After a camera move the first stays apart. */

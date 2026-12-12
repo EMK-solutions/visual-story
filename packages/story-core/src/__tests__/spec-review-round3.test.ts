@@ -87,10 +87,10 @@ describe('what a comparison of two pictures sees', () => {
     expect(otherShapes(before, after)).toEqual(['Inbound']);
   });
 
-  it('the type size of a text', () => {
+  it('nothing in a list when a later key snapshot shows one of its texts large', () => {
     const list: Picture = ['layout: column / items: Sales, Support / look: text / reveal: together', 'Teams.'];
     const row: Picture = ['layout: row / items: Sales, Growth / reveal: together', 'Growth.'];
-    expect(otherShapes(first(list), first(list, row))).toEqual(['Sales']);
+    expect(pictureChanges(first(list), first(list, row))).toEqual([]);
   });
 });
 

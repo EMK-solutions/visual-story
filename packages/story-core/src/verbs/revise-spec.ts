@@ -7,7 +7,7 @@ import { revealBeats, withMainBeat } from './reveal-beats';
 import { compileStoryboardSpec } from './from-spec';
 import { linesOf } from './spec-check';
 import { castSpec, lookWord, type CastPicture } from './spec-cast';
-import { bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf } from './spec-compare';
+import { TITLE_SIZE, bringsSame, otherLooks, otherShapes, pictureChanges, revisedOf } from './spec-compare';
 
 /**
  * Storyboard spec + review notes → revised spec (KS5). The model gets the spec as
@@ -239,6 +239,8 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string): 
   const own = ownChanges(old, revised);
   // It shows its overview again, so it changes with it, and is reviewed again (`unchangedKeySnapshots`).
   if (own.length === 0 && old.again && revised.again) return [];
+  // The same picture with a larger or smaller title is not refused either, only reviewed again.
+  if (own.length === 0 && changes.every((change) => change === TITLE_SIZE)) return [];
   if (own.length > 0) return [`${where} is approved; return it exactly as it was (it changed: ${own.join(', ')})`];
   const shapes = otherShapes(old, revised);
   if (shapes.length > 0) {

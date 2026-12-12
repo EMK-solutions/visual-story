@@ -22,6 +22,8 @@ const MIN_PLAIN = 0.3;
 /** Box height of a text at natural size. */
 const STATEMENT_HEIGHT = kindSpec('text').baseSize.height;
 const TITLE_HEIGHT = 64;
+/** A text at the size of a line in a list, as a share of its size at large. */
+export const LIST_TEXT = TITLE_HEIGHT / STATEMENT_HEIGHT;
 /** Font size of a text as a title. */
 export const TITLE_LABEL = textFont(STATEMENT_HEIGHT);
 /** The player gives these kinds a fixed type size, whatever their box, so their text would not shrink with it. */
