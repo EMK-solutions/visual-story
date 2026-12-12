@@ -9,7 +9,7 @@ import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, type StoryDraf
  * changes something in it. Unlike `zoom.return`, other steps may stand in between.
  */
 export interface BackStep {
-  /** Spoken on the picture. Needed without `copy`; omitted with it: silent. */
+  /** Spoken on the picture. Omitted: silent, and without `copy` the picture rests for a moment. */
   line?: string;
   /** Return to a new still like the earlier one, which then stays as it was. */
   copy?: true;
@@ -18,6 +18,8 @@ export interface BackStep {
 }
 
 const BACK_SECONDS = 1.4;
+/** How long a picture that shows again without a word stays. */
+const REST_SECONDS = 1.5;
 const VISIBLE = 0.01;
 /** What only the picture we leave has is gone before the camera is far; what only the earlier one has comes as it lands. */
 const LEAVING: TimingWindow = { start: 0, end: 0.45 };
@@ -27,7 +29,6 @@ export function back(draft: StoryDraft, step: BackStep): StoryDraft {
   const still = requireStill(draft, 'back');
   const view = draft.views.at(-1);
   if (!view) throw new Error('"back" needs an earlier "zoom" or "travel" to come back from');
-  if (!step.copy && step.line === undefined) throw new Error('"back" needs a "line" for the picture it shows again, or "copy"');
   const restored = restoredDraft(draft, view);
   const overview = requireSnapshot(restored, view.snapshotId);
   const target = step.copy ? copyOf(restored, overview, step) : overview;
@@ -35,7 +36,7 @@ export function back(draft: StoryDraft, step: BackStep): StoryDraft {
   const ends = withEachOther(restored, from, target);
   const others = restored.snapshots.filter(({ id }) => id !== target.id);
   return goTo({ ...restored, snapshots: step.copy ? [...others.map(swap(ends.from)), ends.to] : restored.snapshots.map(swap(ends.from)).map(swap(ends.to)) }, ends.to, {
-    ...spoken(step.line),
+    ...(step.copy || step.line !== undefined ? spoken(step.line) : { line: '', hold: REST_SECONDS }),
     move: { seconds: step.seconds ?? BACK_SECONDS, ease: 'glide', path: 'straight' },
     timing: backTiming(restored.elements, ends.from.states, ends.to.states),
   });

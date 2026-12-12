@@ -67,7 +67,8 @@ function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions)
 }
 
 function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
-  if (isPlainReturn(picture, cast.pictures.flat())) return [{ verb: 'back', line: picture.snapshot.say[0] ?? '', why: whyOf(picture) }];
+  const [line] = picture.snapshot.say;
+  if (isPlainReturn(picture, cast.pictures.flat())) return [{ verb: 'back', ...(line === undefined ? {} : { line }), why: whyOf(picture) }];
   const alone = zoomAlone(picture);
   if (alone) return [alone];
   return [...cameraSteps(picture), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture), cast.pictures.flat()[picture.from]) }];

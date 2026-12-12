@@ -94,6 +94,36 @@ describe('checkSpecDraft', () => {
     expect(say({ layout: 'center', title: [], items: [item('AI Media Library', 'layers')], size: 'small' })).toEqual(['AI Media Library']);
   });
 
+  it('keeps a goal in its corner when the next part lists it there again', () => {
+    const goal = { ...none, name: 'goal', layout: 'grid', items: [item('Plant 10,000 trees')], at: [{ label: 'Plant 10,000 trees', cell: 'top-left' }], look: 'text', size: 'small', say: ['Our goal.'] };
+    const sources = { ...none, name: 'sources', via: 'move-on', zoomInto: null, layout: 'grid', gridColumns: 2, at: goal.at, items: [item('Plant 10,000 trees'), item('Schools'), item('Companies'), item('Donors')], say: ['Schools.', 'Companies.', 'Donors.'] };
+    const last = (...snapshots: unknown[]) => {
+      const result = check({ ...draft([]), scenes: [{ title: 'Goal', snapshots }] });
+      expect(result.issues).toEqual([]);
+      return result.spec?.scenes[0]?.snapshots.at(-1);
+    };
+    const kept = last(goal, sources);
+    expect(kept?.items.map(({ label }) => label)).toEqual(['Schools', 'Companies', 'Donors']);
+    expect(kept).not.toHaveProperty('at');
+    // A tile of the next picture: it was no small thing in a corner, it goes elsewhere, or nothing is to stay.
+    expect(last({ ...goal, size: 'normal' }, sources)?.items).toHaveLength(4);
+    expect(last(goal, { ...sources, at: [{ label: 'Plant 10,000 trees', cell: 'bottom-right' }] })?.items).toHaveLength(4);
+    expect(last(goal, { ...sources, others: 'leave' })?.items).toHaveLength(4);
+  });
+
+  it('takes a back without a say line as a silent one', () => {
+    const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
+    const zoom = { ...none, name: 'faces', via: 'zoom-into', zoomInto: 'Faces', layout: 'center', say: ['Faces.'] };
+    const back = { ...none, name: 'again', via: 'back', zoomInto: null, layout: 'row', say: [] };
+    const first = draft(['One.', 'Two.'], row);
+    const replyWith = (last: object) => ({ ...first, scenes: [{ title: 'All', snapshots: [...first.scenes[0]!.snapshots, zoom, last] }] });
+    for (const last of [back, { ...back, items: row.items }]) {
+      const result = check(replyWith(last));
+      expect(result.issues).toEqual([]);
+      expect(result.spec?.scenes[0]?.snapshots.at(-1)?.say).toEqual([]);
+    }
+  });
+
   it('asks in plain words for the say lines of several new things', () => {
     expect(check(draft([])).issues).toEqual(['1.2 (columns): 0 say lines for 2 new items; write one each, in this order: "Faces", "Search"']);
   });

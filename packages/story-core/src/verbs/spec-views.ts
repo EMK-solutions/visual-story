@@ -100,7 +100,7 @@ export function openingOf(before: Before, snapshot: SpecKeySnapshot, where: stri
 export const keepsPins = ({ others, via }: SpecKeySnapshot, pins: ReadonlySet<number>): boolean => pins.size > 0 && (others === 'keep' || (via !== undefined && others === undefined));
 
 /** The picture has one element, in a named cell at a side: a logo in a corner. */
-const isPinning = (snapshot: SpecKeySnapshot): boolean => layoutOf(snapshot) === 'grid' && snapshot.at?.length === 1 && snapshot.at[0]?.cell !== 'center' && bodyItems(snapshot).length === 1;
+export const isPinning = (snapshot: SpecKeySnapshot): boolean => layoutOf(snapshot) === 'grid' && snapshot.at?.length === 1 && snapshot.at[0]?.cell !== 'center' && bodyItems(snapshot).length === 1;
 
 /** What is pinned after a picture: what it pins, and what was pinned, still shows and is not listed elsewhere. */
 export function pinsAfter(pins: ReadonlySet<number>, snapshot: SpecKeySnapshot, listed: { all: readonly number[]; body: readonly number[] }, screen: Screen): ReadonlySet<number> {

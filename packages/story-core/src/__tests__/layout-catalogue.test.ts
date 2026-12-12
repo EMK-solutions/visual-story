@@ -30,7 +30,7 @@ describe('layout registry', () => {
       expect(snapshots.map((snapshot) => snapshot.layout)).toContain(name);
       for (const snapshot of snapshots) {
         const own = layoutEntry(snapshot)!;
-        expect(fieldsOf(snapshot).filter((field) => !own.reads.some((read) => read === field))).toEqual([]);
+        expect(fieldsOf(snapshot).filter((field) => field !== 'via' && !own.reads.some((read) => read === field))).toEqual([]);
         expect(snapshot.main !== undefined).toBe(own.needsMain);
         expect(bodyItems(snapshot).length).toBeGreaterThanOrEqual(own.items.min);
         expect(bodyItems(snapshot).length).toBeLessThanOrEqual(own.items.max ?? Infinity);

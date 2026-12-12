@@ -86,10 +86,16 @@ describe('back', () => {
     expect(resolveTimeline(project).segments.at(-1)).toMatchObject({ snapshotId: snapshots[0]!.id });
   });
 
-  it('needs a view to go back to, and a line without copy', () => {
+  it('needs a view to go back to', () => {
     expect(() => compile(ELEMENTS, [row(['a']), BACK])).toThrow('"back" needs an earlier "zoom" or "travel"');
     expect(() => compile(ELEMENTS, [...steps, BACK])).toThrow('"back" needs an earlier');
-    expect(() => compile(ELEMENTS, [...steps.slice(0, 3), { verb: 'back' }])).toThrow('needs a "line"');
+  });
+
+  it('rests on the earlier picture for a moment when it has no line', () => {
+    const { project, snapshots } = compile(ELEMENTS, [...steps.slice(0, 3), { verb: 'back' }]);
+    const last = resolveTimeline(project).segments.at(-1)!;
+    expect(last).toMatchObject({ kind: 'hold', snapshotId: snapshots[0]!.id, durationSeconds: 1.5 });
+    expect(project.speech.segments.at(-1)?.text).toBe('');
   });
 
   it('does not type a text in again', () => {

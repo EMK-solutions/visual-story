@@ -98,7 +98,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 (done). JSON: `via` (`in-place`, `zoom-into`, `move-on`, `back`) and `zoomInto`, the label |
 | `others` / `others` | `leave` [default] · `keep` · `dim` | all | KL2 (keep, done), KL4 (dim) |
 | `look` / `look` | as today, for body items; also re-looks a kept element, within the limits of the forms table below (icon-label → icon, text → box). New looks: `stat` (KL4), `box` (label centred in a box), `container` (label as the box title, contents below) | all | KL1/KL2 (done), KL4 |
-| `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today; default `normal` (`center`: `hero`), see section 9 |
+| `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today; default `normal` (`center`: `hero`; a `row` of 3 to 5 items: `large`), see section 9 |
 | `bigger` / `bigger` | one label on this picture: an item, `main` or a title item. It and all it holds is drawn about 1.5 times as large as it would be among its peers, which make room | all, with at least two elements | KL3 (done) |
 | `reveal` / `reveal` | `one by one` [default] · `together` · `typing` (a `center` item with look `text`) | all | KL2 (done) |
 | `lines` / `lines` | yes/no. Defaults: ring [yes], tree [yes, elbow], sequence [yes, arrows], sidebar [no], sides [yes, arrows] | ring, tree, sequence, sidebar, sides | KL2 (ring, sidebar; done), KL4–KL5 |
@@ -127,7 +127,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 
 - 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
 - a new `main` (ring, sidebar) may have a line of its own before those; it then enters by itself;
-- at least 1 line in total (a picture with nothing new takes 1). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
+- at least 1 line in total (a picture with nothing new takes 1; a `back` that shows the earlier picture as it was may have none). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
 - with `zoom into`, `move on` or `back`, one more line may come first: it is spoken during the camera move. Without it the move is silent and the first line starts as the first item appears. A new `main` takes that line itself;
 - `via: back` that lists nothing takes exactly 1 line.
 
@@ -190,7 +190,7 @@ Phase: KL3 (done). `via` moves the camera only. One rule holds for every value: 
 - `in place` [default]: the camera stays.
 - `zoom into X`: the camera moves close to X while the others fade, in one move (`zoom` with `fill`). The layout is placed in the zoomed view. Not listed, X is the title. With nothing listed at all, X shows alone: the zoom itself is the key snapshot, X fills the frame (`ALONE_FILL`), and all say lines are spoken over it. It takes a second step only when X has to look different.
 - `move on`: the camera travels to fresh canvas on the right (`travel`). Listed elements on screen fly along (`carry`). Unlisted ones stay behind on the canvas. It needs something to show. With one more say line and nothing on screen that comes along, the line waits for the title or `main`; without those the first item enters with it and goes on with its own line.
-- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (the `back` verb). With only `say`, that picture is shown as it was. With a body, it lists the whole picture, changed. With only `say`, a `title`, `look`, `size` or other field that asks for another picture is refused, as it would do nothing. After a zoom inside a zoom, each `back` returns one step.
+- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (the `back` verb). With only `say`, that picture is shown as it was; without a line too, in silence for 1.5 s. With a body, it lists the whole picture, changed. With only `say`, a `title`, `look`, `size` or other field that asks for another picture is refused, as it would do nothing. After a zoom inside a zoom, each `back` returns one step.
 - A pinned element goes along with every move (`zoom into`, `move on`, `back`) and need not be listed, until a picture removes it: `others: leave` written out on the move, or a picture without a move that does not say `others: keep`. Pinned is what one key snapshot placed alone in a named cell of a `grid`, other than `center`, such as a logo in a corner. Where nothing is pinned, `others: keep` is refused on `zoom into` and `move on`.
 
 **After a zoom**, the ordinary fields give four variants. The examples leave out `say`: 1 line per new item (1 with `reveal: together`), and 1 more if the zoom has a line of its own.
@@ -288,15 +288,15 @@ bottom-left bottom  bottom-right
 
 Corner names only → a 2×2 grid. Any other name → a 3×3 grid. Unplaced items fill the free cells in order. `top left` with a space is accepted. Two items in one cell, an unknown label, and `at` together with `rows` or `grid` are refused.
 
-**The corner rule.** A `grid` with `at` that holds exactly one item puts it against the edges its cell names: `top-left` the top and left edge of the body area, `top` the top edge, centred. With more items each stays centred in its cell. This is how "the logo shrinks into the bottom-right corner" works: a grid with one item, then a key snapshot with `others: keep`.
+**The corner rule.** A `grid` with `at` that holds exactly one item puts it against the edges its cell names: `top-left` the top and left edge of the body area, `top` the top edge, centred. With more items each stays centred in its cell. This is how "the logo shrinks into the bottom-right corner" works: a grid with one item, then a key snapshot with `others: keep`, or one with a `via`. A draft that lists a `small` element of a corner again in its cell after a camera move would make it a tile; it is read as staying in its corner (`withKeptCorners` in `verbs/spec-tidy.ts`).
 
 **Size.** `size` (`small`, `normal`, `large`, `hero`) gives the items a share of the largest scale that fits, within limits. Without it nothing grows over its natural size. The room always decides when it is tight, and `size` and `scale` do not go together.
 
 | `size` | Share of the largest that fits | Smallest | Largest | Default of |
 |---|---|---|---|---|
 | `small` | 0.5 | 0.7 | 0.9 | |
-| `normal` | 0.92 | 1 | 1.5 | every layout except `center` |
-| `large` | 1 | 1 | 1.75 | |
+| `normal` | 0.92 | 1 | 1.5 | every layout except `center` and a `row` of 3 to 5 items |
+| `large` | 1 | 1 | 1.75 | a `row` of 3 to 5 items |
 | `hero` | 0.85 in `center`, else 1 | 1 | 2 | `center` |
 
 A sidebar's `main` follows the `large` row whatever the size; a ring's hub follows its items (1.7 or 1.5 times their scale while they keep their natural size, else 1.3 or less). The title does not read `size`: it keeps its size from picture to picture. It is never smaller than the largest label below it, except below a `hero`: new in its band it grows for them, and once there it limits them. The same table is `SIZE_RULES` in `verbs/place-layouts.ts`. In a `row`, `grid` or `columns` loose texts, icons and `icon-top` cards may grow over the largest scale, up to the sizes of section 5. Each row of `rows` of different lengths takes its own scale. An icon with its label as a title with nothing below it is as large as a title in words.

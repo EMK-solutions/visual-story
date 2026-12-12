@@ -83,8 +83,8 @@ Ask in this order:
 - Use a `via` only when the brief asks for one; otherwise `null`.
 - `zoom-into` needs `zoomInto`, word for word. The element becomes the heading by itself, with its icon. To keep it at the side, also use `sidebar` with it as `main`: it shows as a large icon. With nothing listed it shows alone and fills the frame.
 - `move-on` lists all that is there, also what comes along from before.
-- `back` needs nothing more: use `"items": []`, and code shows the earlier picture as it was. List the whole picture only when it changes. After a zoom inside a zoom, one `back` returns one step.
-- `"others": "keep"` does not work with `zoom-into` and `move-on`: list what comes along. Only an element placed in a corner comes along by itself.
+- `back` needs nothing more: use `"items": []`, and code shows the earlier picture as it was, in silence when `say` is `[]`. List the whole picture only when it changes. After a zoom inside a zoom, one `back` is one step.
+- `"others": "keep"` does not work with `zoom-into` and `move-on`: list what comes along. Only an element placed in a corner comes along unlisted.
 
 ## Title
 
@@ -96,7 +96,7 @@ Ask in this order:
 
 - `icon-label`: a card, the icon left of the label. The default for an element with an icon.
 - `icon-top`: a big icon, its label below, no card. `icon-top-circle`, `icon-top-outline`: the same in a coloured circle or ring.
-- `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone.
+- `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone. Both only when the brief wants icons without words, or the labels were on screen before: else nobody knows what they mean. "Big icons" is `icon-top`.
 - `text`: words only. The default for a label without an icon in `center` and `title`.
 - `box`: the label in an empty box. `container`: a box that holds `subItems`. With an icon, a box shows it next to its label.
 
@@ -107,7 +107,7 @@ An element keeps its look while it stays on screen. It may become `icon`, or go 
 | The brief says | Field |
 |---|---|
 | "a narrow strip", "a fifth of the width", "two thirds" | `widths`: `[20, 80]`, `[33, 67]` |
-| "Growth bigger than the others", "the hub larger" | `bigger`: `"Growth"`. One element only |
+| "Growth bigger than the others" | `bigger`: `"Growth"`. One element only |
 | "a strip across the top", "taking up most of the height" | `heights`, with `rows`: the strip is the first row, not the `title` |
 | "the boss on top, the team below" | the boss as `title` with a `row`, or the first of two `rows`; never a `ring` |
 | "top-left", "in the corner", "in the very centre" | `at`. The cells: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` |
@@ -119,7 +119,7 @@ When the brief says nothing, use `null`: code fills the space, and a long label 
 
 - To keep an element, list it again with the same label, word for word. It moves to its new place and gets no say line.
 - A box lists all its `subItems` again: one it no longer lists leaves. Listed without any `subItems`, it keeps what it holds.
-- For a logo that stays in a corner: one key snapshot puts it there (`grid`, `at`, `size` "small"), and each later one has `"others": "keep"`. With a `via` it comes along by itself; `"others": "leave"` drops it there.
+- For a logo that stays in a corner: one key snapshot puts it there (`grid`, `at`, `size` "small"), and each later one has `"others": "keep"`. With a `via` it stays too; `"others": "leave"` drops it there. Never list it again: it would become one of the items and grow.
 
 ## Say lines
 
@@ -159,7 +159,7 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 | "icons only", "label under the icon" | `look` |
 | "all at once" | `reveal` "together", and one say line |
 
-- **A note about one element never changes the `size` or the `layout` of the whole picture.**
+- A note about one element never changes the `size` or `layout` of the whole picture.
 - Keep names and say lines word for word. A line changes only when its item is added, removed, renamed or moved: an item in a new place takes its line and its `subItems` with it.
 - `via` and `zoomInto` stay when a note is not about the camera. A note on the picture of a `back` ("make X bigger here") lists the whole picture there, with the change; the earlier one stays as it is.
 - Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when the spec has no field for the note, or when it is already so; leave the key snapshot as it is and give a reason the person can act on. When you could do a part of it, do that, set `partly` to `true` and name what is missing.
@@ -186,15 +186,15 @@ Brief: *"Informal, about 45 seconds. Scene 1: AI Media Library appears in the ce
     { "name": "capabilities", "layout": "columns", "title": [{ "label": "AI Media Library", "icon": "layers" }], "items": [],
       "columns": [[{ "label": "Face detection", "icon": "scan-face" }, { "label": "Search", "icon": "search" }], [{ "label": "Analysis", "icon": "chart-bar" }, { "label": "Data extraction", "icon": "database" }]],
       "look": "icon-top",
-      "say": ["It spots faces.", "It finds any file in seconds.", "It tells you what is in each one.", "And it pulls out the data you need."] }] },
+      "say": ["It spots faces.", "It finds any file in seconds.", "It tells you what is in each one.", "And it pulls out the data."] }] },
   { "title": "Face detection", "snapshots": [
     { "name": "face detection", "via": "zoom-into", "zoomInto": "Face detection", "layout": "sidebar", "title": [], "main": { "label": "Face detection", "icon": "scan-face" },
       "items": [{ "label": "Detects faces in photos and videos" }, { "label": "Tags people you know" }], "look": "text",
-      "say": ["Let's look at face detection.", "It finds every face, in photos and in videos.", "And it tags the people you know."] },
+      "say": ["Let's look at face detection.", "It finds every face.", "And it tags people you know."] },
     { "name": "whole library", "via": "back", "layout": "columns", "title": [], "items": [], "say": ["All of it in one library."] }] }] }
 ```
 
-Brief: *"Board meeting, formal. Our assessment as four quadrants: Strengths top-left, Weaknesses top-right, Opportunities bottom-left, Threats bottom-right. One short line each: loyal donors; small staff; new city grants; rising costs. Fill them in that order."* No opening and no title, because the brief asks for neither; a box per quadrant, because each has a heading with something under it; one line per box.
+Brief: *"Board meeting, formal. Our assessment as four quadrants: Strengths top-left, Weaknesses top-right, Opportunities bottom-left, Threats bottom-right. One short line each: loyal donors; small staff; new city grants; rising costs. Fill them in that order."* No opening, no title: the brief asks for neither. A box per quadrant, as each has a heading with something under it.
 
 ```json
 { "title": "Our assessment", "style": "formal", "lengthSeconds": null, "scenes": [

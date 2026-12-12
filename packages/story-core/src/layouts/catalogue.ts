@@ -1,4 +1,4 @@
-import { layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecReveal, type SpecSize } from '../storyboard-spec';
+import { bodyItems, layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecReveal, type SpecSize } from '../storyboard-spec';
 
 /**
  * The layout registry of the storyboard spec: what each layout looks like, the
@@ -24,6 +24,8 @@ export interface SpecLayoutEntry {
   items: { min: number; max?: number };
   /** `mainLook` is for a main that enters; one already on screen keeps its look. */
   defaults: { size?: SpecSize; reveal?: SpecReveal; lines?: boolean; mainLook?: SpecLook };
+  /** With this many items, from and to, the default size is `large`: they fill the room. */
+  largeFor?: readonly [from: number, to: number];
   /** The user's words → key snapshots in spec text (`### Key snapshot: …` and its fields). */
   examples: ReadonlyArray<{ brief: string; spec: string }>;
 }
@@ -61,17 +63,26 @@ const ROW: SpecLayoutEntry = {
   needsMain: false,
   items: { min: 1 },
   defaults: { size: 'normal', reveal: 'one-by-one' },
+  largeFor: [3, 5],
   examples: [
     {
-      brief: 'Three big icons side by side, no heading.',
-      spec: `### Key snapshot: promises
+      brief: 'Three pillars with icons. Zoom into Growth, then back to all, Growth larger than the rest.',
+      spec: `### Key snapshot: pillars
 - layout: row
-- items: Speed (zap), Safety (shield), Support (headset)
-- look: icon · size: large
-- say:
-  - We are fast.
-  - We are safe.
-  - And we are there for you.`,
+- items: Hiring (users), Growth (sprout), Pay (wallet)
+- look: icon-top · reveal: together
+- say: Three pillars.
+### Key snapshot: growth
+- via: zoom into Growth
+- layout: center
+- items: Growth (sprout)
+- say: This one is growth.
+### Key snapshot: growth first
+- via: back
+- layout: row
+- items: Hiring (users), Growth (sprout), Pay (wallet)
+- look: icon-top · bigger: Growth
+- say: Remember growth.`,
     },
   ],
 };
@@ -131,9 +142,9 @@ const COLUMNS: SpecLayoutEntry = {
 - columns: Now [Food drive, Weekend cleanup] | Next [Coat collection] | Later [Summer fair]
 - look: container
 - say:
-  - The food drive and the weekend cleanup are running now.
+  - Two things run now.
   - Next is the coat collection.
-  - And the summer fair comes later.`,
+  - And the fair comes later.`,
     },
   ],
 };
@@ -148,15 +159,6 @@ const GRID: SpecLayoutEntry = {
   items: { min: 1 },
   defaults: { size: 'normal', reveal: 'one-by-one' },
   examples: [
-    {
-      brief: 'Two big topics above a row of four.',
-      spec: `### Key snapshot: topics
-- layout: grid
-- rows: Product (package), Service (headset) | Price (tag), Design (palette), Speed (zap), Quality (award)
-- heights: 60%, 40%
-- look: icon-top · reveal: together
-- say: Product and service, and the four things people ask about.`,
-    },
     {
       brief: 'A thin strip with our name across the top, three tiles below that fill the rest.',
       spec: `### Key snapshot: release
@@ -182,20 +184,21 @@ const GRID: SpecLayoutEntry = {
   - And the goals.`,
     },
     {
-      brief: 'The logo shrinks into the bottom-right corner and stays there.',
-      spec: `### Key snapshot: logo
+      brief: 'The goal shrinks into the top-left corner and stays there while we move on to the three sources.',
+      spec: `### Key snapshot: goal
 - layout: grid
-- items: Acme (hexagon)
-- at: Acme bottom-right
-- look: icon · size: small
-- say: This is Acme.
-### Key snapshot: next steps
+- items: Plant 10,000 trees
+- at: Plant 10,000 trees top-left
+- look: text · size: small
+- say: That is our goal.
+### Key snapshot: sources
+- via: move on
 - layout: row
-- items: Pilot (flask-conical), Rollout (rocket)
-- others: keep
+- items: Schools (graduation-cap), Companies (building-2), Donors (heart)
 - say:
-  - First a pilot.
-  - Then the rollout.`,
+  - Schools help.
+  - So do local companies.
+  - And our donors.`,
     },
   ],
 };
@@ -253,8 +256,11 @@ const RING: SpecLayoutEntry = {
 
 export const SPEC_LAYOUTS: readonly SpecLayoutEntry[] = [CENTER, ROW, COLUMN, COLUMNS, GRID, SIDEBAR, RING];
 
-/** The registry entry of a key snapshot, by its layout, or the one its content asks for. */
+/** The registry entry of a key snapshot, by its layout, or the one its content asks for, with the defaults for its number of items. */
 export function layoutEntry(snapshot: SpecKeySnapshot): SpecLayoutEntry | undefined {
   const name = layoutOf(snapshot);
-  return SPEC_LAYOUTS.find((entry) => entry.name === name);
+  const entry = SPEC_LAYOUTS.find((each) => each.name === name);
+  const count = bodyItems(snapshot).length;
+  const isLarge = entry?.largeFor !== undefined && count >= entry.largeFor[0] && count <= entry.largeFor[1];
+  return entry && isLarge ? { ...entry, defaults: { ...entry.defaults, size: 'large' } } : entry;
 }

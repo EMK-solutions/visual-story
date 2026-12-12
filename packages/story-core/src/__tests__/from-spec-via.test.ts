@@ -196,7 +196,17 @@ describe('back', () => {
       expect(each.steps.at(-1)).toMatchObject({ verb: 'back', line: 'All.' });
       expect(each.keys[2]?.snapshotId).toBe(overview(each));
     }
-    expect(issuesOf(ROOMS, ZOOM, ['via: back', 'One.', 'Two.'])).toEqual(['1.3 (back): nothing is new here, so it takes 1 say line, not 2']);
+    expect(issuesOf(ROOMS, ZOOM, ['via: back', 'One.', 'Two.'])).toEqual(['1.3 (back): nothing is new here, so it takes 1 say line, not 2; a plain back may also have none']);
+  });
+
+  it('may show the earlier picture without a word', () => {
+    const plain = story(ROOMS, ZOOM, ['via: back'], ['via: zoom into Beds / layout: column / items: Free, Taken', 'Beds.', 'Free.', 'Taken.']);
+    const listed = story(ROOMS, ZOOM, ['via: back / items: Arrival, Triage, Beds']);
+    for (const each of [plain, listed]) {
+      expect(each.keys[2]?.snapshotId).toBe(overview(each));
+      expect(each.steps.filter(({ verb }) => verb === 'back')).toEqual([{ verb: 'back', why: 'via back' }]);
+    }
+    expect(issuesOf(ROOMS, ZOOM, ['via: back / items: Arrival, Triage'])).toEqual([expect.stringContaining('nothing is new here, so it takes 1 say line, not 0')]);
   });
 
   it('brings one more item into the earlier picture, and leaves that one as it was', () => {

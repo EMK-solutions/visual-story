@@ -236,6 +236,12 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - New field `bigger` (JSON `bigger`): one item, `main` or title item is drawn about 1.5 times its peers, in every layout and look (`verbs/place-lead.ts`). `place` reads it in the body and in the title. A changed `bigger` animates as one move and goes back to the ordinary size.
 - The checker names the elements of the picture for an unknown label, the box for a sub-item, and `size` when nothing else is there. Guide: "make X bigger" is `bigger`, "everything bigger" is `size`, and a note about one element never changes the whole picture.
 
+### [x] KL3.fix3 First pictures and fewer retries
+
+- A `row` of 3 to 5 items without `size` fills the room like `large`; `size: normal` written out keeps the old size. `layoutEntry` gives the defaults for the number of items.
+- A `back` that shows the earlier picture as it was needs no say line: it rests there for 1.5 s in silence (`verbs/back.ts`). A changed picture still needs one.
+- A small element in a corner that a draft lists there again after `move on` or `zoom into` stays in its corner instead of becoming a tile. Catalogue examples: a pinned goal with a row, and a `back` with one item `bigger`. Guide: icons without words only when the brief asks for them or the labels were on screen before.
+
 ### [ ] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.

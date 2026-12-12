@@ -279,9 +279,9 @@ const hasMoveLine = (picture: CastPicture): boolean => {
   return lineIssues(picture, snapshot.say.length).length > 0 && lineIssues(picture, snapshot.say.length - 1).length === 0;
 };
 
-/** As many lines as the picture takes, or one more before them with a camera move. */
-function sayIssues(picture: CastPicture): string[] {
-  if (hasMoveLine(picture)) return [];
+/** As many lines as the picture takes, or one more before them with a camera move. A plain `back` may be silent. */
+function sayIssues(picture: CastPicture, before?: CastPicture): string[] {
+  if (hasMoveLine(picture) || (picture.snapshot.say.length === 0 && isReturnTo(picture, before))) return [];
   const issues = lineIssues(picture, picture.snapshot.say.length);
   const { camera } = picture;
   return camera && !camera.isPlain && !hasMainLine(picture) ? issues.map((issue) => `${issue}. One more line may come first, for the camera move`) : issues;
@@ -293,7 +293,7 @@ function lineIssues(picture: CastPicture, lines: number): string[] {
   const count = `${lines} say line${lines === 1 ? '' : 's'}`;
   const isTogether = (snapshot.reveal ?? layoutEntry(snapshot)?.defaults.reveal) === 'together';
   const units = picture.unitLabels;
-  if (units.length === 0) return lines === 1 ? [] : [`nothing is new here, so it takes 1 say line, not ${lines}`];
+  if (units.length === 0) return lines === 1 ? [] : [`nothing is new here, so it takes 1 say line, not ${lines}${picture.camera?.isPlain ? '; a plain back may also have none' : ''}`];
   if (isTogether) return lines === 1 ? [] : [`reveal together takes 1 say line, not ${lines}`];
   if (withMainBeat(picture.main?.isNew === true, lines, (count) => revealBeats(picture.arrivals, count))) return [];
   if (hasWays(picture.arrivals)) return [boxLinesIssue(picture, count)];
@@ -322,9 +322,12 @@ function repeatIssues(picture: CastPicture, before: CastPicture | undefined): st
 
 /** A `back` that shows the earlier picture as it was: it lists nothing, or exactly that. */
 export function isPlainReturn(picture: CastPicture, all: readonly CastPicture[]): boolean {
-  const { camera, from } = picture;
-  const earlier = all[from];
-  return camera?.move === 'back' && (camera.isPlain === true || (picture.snapshot.say.length === 1 && earlier !== undefined && isSamePicture(picture, earlier)));
+  return picture.snapshot.say.length < 2 && isReturnTo(picture, all[picture.from]);
+}
+
+function isReturnTo(picture: CastPicture, earlier: CastPicture | undefined): boolean {
+  const { camera } = picture;
+  return camera?.move === 'back' && (camera.isPlain === true || (earlier !== undefined && isSamePicture(picture, earlier)));
 }
 
 /** Nothing new, nothing gone, and all in the same places. */
