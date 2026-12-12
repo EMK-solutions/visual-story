@@ -1,6 +1,6 @@
 # KL5 — Timeline, tree, compare, inputs and outputs, cycle, sub-bullets
 
-Master plan: [master-plan.md](./master-plan.md) · Status: planned · Built on: [P4-tier1.md](./P4-tier1.md), KL4.1 to KL4.4 (foundation)
+Master plan: [master-plan.md](./master-plan.md) · Status: in progress · Built on: [P4-tier1.md](./P4-tier1.md), KL4.1 to KL4.4 (foundation)
 
 ## Context
 

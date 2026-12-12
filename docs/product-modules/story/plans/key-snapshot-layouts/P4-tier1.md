@@ -1,6 +1,6 @@
 # KL4 — Numbers, captions, steps with arrows, highlight
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review · Next: [P5-tier2.md](./P5-tier2.md), which builds on the foundation steps below (KL4.1 to KL4.4)
+Master plan: [master-plan.md](./master-plan.md) · Status: done · Next: [P5-tier2.md](./P5-tier2.md), which builds on the foundation steps below (KL4.1 to KL4.4)
 
 ## Context
 
