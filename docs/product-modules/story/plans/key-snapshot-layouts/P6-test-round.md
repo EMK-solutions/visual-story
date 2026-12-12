@@ -23,11 +23,30 @@ The 18 KL5 and 12 KS6 drafts of 2026-12-12 (`kl5-r2`, `kl5-r2-ks6`) and the KL5 
 
 - Sonnet, with the checklist of the earlier rounds; `tests/kl6-report.md`: first-try validity, matches, notes applied, seconds and tokens, compared with the report of each phase.
 
-### [ ] KL6.3 Tune
+### [x] KL6.3 Tune
 
 - Guide, draft hints and small code fixes, picked by how often the case occurs in ordinary briefs and notes. Rare points go to the roadmap (KL7).
 - A replay set: the specs of this round as fixtures with the expected layouts, so that a change of the engine shows without a model call.
 - Tests: `pnpm check`; stored sets measure the same apart from what the step names.
+
+As built:
+
+- **Zoom into what left** (kl3-04): the message says after which key snapshot the element left and how to have it on screen again (list it in the key snapshot before, go `back` first, or no `via`). It offers no other element (`spec-views.ts`).
+- **Silence**: a key snapshot without say lines that only shows what is there again takes 0.6 to 0.8 s, and the picture after it changes in one move (`SILENT_PLACE`, `promptPlace` in `from-spec.ts`). kl4-10: 3.3 → 1.95 s between words; kl3-08 and c02: 2.2 s, as things move there. After a silent `back` with a camera move nothing changes.
+- **Lost texts** (kl2-05): a title, heading or caption that is gone while its items stay is told once, never on the last attempt, and not when the note asks to remove something (`lostTextIssues`). One hit in 57 stored revisions, the right one.
+- **Guide and prompt**: places in notes (kl4-03, kl2-17, kl3-07, kl3-10), the one on top of a tree first (kl5-04), nothing the brief does not name, a sentence instead of a name. 26,896 of 26,900 characters.
+- **Words alone grow with the room** (`isTextAlone`, `textColumns` in `place-tracks.ts`, `ALONE_GROWTH` in `place-size.ts`): see "Words alone" in [motion-verbs.md](../../motion-verbs.md). `hero` grows in these lists too, or `large` would be larger.
+- **A row of four or five with icons** and no look or `widths`: `icon-top`. A draft that lists four or more of them in one list later gets `look: icon-label` in the row (`withListCards`); a revision does not.
+- **The icon of a title**: an `icon-top` whose icon the title writes again keeps it over a list of words.
+- **Cycle**: labels of cards without icons in the middle.
+- **Replay set**: 70 specs in `packages/story-core/src/__tests__/replay-specs/`, checked by `replay.test.ts`. Seven are put right by hand, see `index.ts` there.
+
+For the roadmap (KL7.1), no code:
+
+- A funnel that narrows
+- A band across the whole frame (kl2-12)
+- A smaller size for one item (kl3-06)
+- The middle of `sides` bigger (kl5-11)
 
 ### [ ] KL7.1 Roadmap entries
 

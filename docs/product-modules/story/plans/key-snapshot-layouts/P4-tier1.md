@@ -374,11 +374,11 @@ Open, for KL6:
 - The chip of a status under a label with `look: text`
 - Labels on one line in one picture and on two in another
 - Boxes, then a new item without a look: a white card beside them
-- kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
+- Done (KL6.1): kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
 - Steps that pass through two sequences before a list get no advice about the look
 - A draft with 12 lists that don't fit takes about 6 s to check (one list 30 ms): apply all changes of `stepCards` at once
 - An identical second tree for a closing remark (kl5-05)
-- A person at the top of a tree without a spoken line (kl5-04)
+- Done (KL6.3, a guide line): a person at the top of a tree without a spoken line (kl5-04)
 - An element that comes from `center` as text beside cards (kl5-18): a draft hint since KL5.fix2, the look rules stay
 - Captions that repeat the label (kl5-08)
 - A `compare` with few items leaves the lower part empty (kl5-09)
@@ -388,7 +388,8 @@ Open, for KL6:
 - A timeline swap whose new name is forgotten in a later picture
 - The fingerprint of the server does not cover prompts and hints
 - A sequence, zoom into a step, then a `column` of the same steps without `via: back` mixes looks
-- Cards without icons in a `cycle` have their labels on the left; row, tree, sides and compare centre them
+- Done (KL6.3): cards without icons in a `cycle` have their labels on the left; row, tree, sides and compare centre them
+- A label with room for two lines that the browser sets on one stands a little lower than those beside it (`icon-top`, "Connect data"): the width of words is estimated with room to spare. Seen more often since a row of four has the icons on top (KL6.3)
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
 
