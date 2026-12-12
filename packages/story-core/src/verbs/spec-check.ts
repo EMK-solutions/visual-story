@@ -332,7 +332,7 @@ function lineIssues(picture: CastPicture, lines: number): string[] {
   if (hasWays(picture.arrivals)) return [boxLinesIssue(picture, count)];
   const kept = items.filter((item) => !item.isNew && item.newChildren.length === 0);
   const aside = kept.length > 0 ? `. ${labels(kept)} ${kept.length === 1 ? 'is' : 'are'} already on screen and ${kept.length === 1 ? 'gets' : 'get'} no line` : '';
-  return [`${count} for ${units.length} new item${units.length === 1 ? '' : 's'}; write one ${units.length === 1 ? `for ${quoted(units)}` : `each, in this order: ${quoted(units)}`}${aside}`];
+  return [`${count} for ${units.length} new item${units.length === 1 ? '' : 's'}; write a short spoken sentence ${units.length === 1 ? `about ${quoted(units)}` : `about each, in this order: ${quoted(units)}`}${aside}`];
 }
 
 /** The two ways to speak boxes, each with its count and its order. */

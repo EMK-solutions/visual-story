@@ -111,7 +111,7 @@ describe('compileStoryboardSpec', () => {
   it('names the key snapshot behind each issue', () => {
     const wrongLines = compileStoryboardSpec(parsed(edit(MEDIA_LIBRARY_SPEC, '  - And it pulls out the data you need.\n', '')));
     expect(wrongLines.issues).toEqual([
-      '1.2 (columns): 3 say lines for 4 new items; write one each, in this order: "Face detection", "Search", "Analysis", "Data extraction"',
+      '1.2 (columns): 3 say lines for 4 new items; write a short spoken sentence about each, in this order: "Face detection", "Search", "Analysis", "Data extraction"',
     ]);
     const notShown = compileStoryboardSpec(parsed(edit(PLATFORM_SPEC, '- via: zoom into Payments\n', '- via: zoom into Billing\n')));
     expect(notShown.issues).toContain('1.3: via: "Billing" is not on screen; zoom into one of: Platform, Payments, Search, Mobile');
@@ -127,7 +127,7 @@ describe('compileStoryboardSpec', () => {
   - And billing.
 `;
     const text = edit(PLATFORM_SPEC, '### Key snapshot: payments\n', `${again}### Key snapshot: payments\n`);
-    expect(compileStoryboardSpec(parsed(text)).issues).toEqual(['1.3 (ring): 2 say lines for 1 new item; write one for "Billing". "Payments" is already on screen and gets no line']);
+    expect(compileStoryboardSpec(parsed(text)).issues).toEqual(['1.3 (ring): 2 say lines for 1 new item; write a short spoken sentence about "Billing". "Payments" is already on screen and gets no line']);
     expect(compileStoryboardSpec(parsed(edit(text, '  - Payments again.\n', ''))).issues).toEqual([]);
   });
 

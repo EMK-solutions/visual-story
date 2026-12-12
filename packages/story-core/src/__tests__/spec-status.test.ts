@@ -130,7 +130,7 @@ describe('a status an item gets later', () => {
   });
 
   it('is named by its word in the messages', () => {
-    expect(issuesOf(first('icon-top'), recap('icon-top', 'Done. / Going.'))).toEqual(['1.2 (row): 2 say lines for 3 new items; write one each, in this order: "Done", "In progress", "To do"']);
+    expect(issuesOf(first('icon-top'), recap('icon-top', 'Done. / Going.'))).toEqual(['1.2 (row): 2 say lines for 3 new items; write a short spoken sentence about each, in this order: "Done", "In progress", "To do"']);
     expect(issuesOf(first('icon-top'), recap('icon-top', 'All of them.'))).toEqual([]);
     const picture = castSpec(specOf(first('icon-top'), recap('icon-top', 'x'))).pictures[0]![1]!;
     expect(picture.unitLabels).toEqual(['Done', 'In progress', 'To do']);

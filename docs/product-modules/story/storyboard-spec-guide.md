@@ -58,10 +58,10 @@ Return **one JSON object** only: no prose, no Markdown fences. Write every field
 ## From the brief to key snapshots
 
 1. **Find the pictures.** Each "then we see…" or "now show…" is one key snapshot. A remark is a say line, not a picture.
-2. **A build-up is one key snapshot.** Four things that arrive one by one are one key snapshot with four items and four say lines. Never make one key snapshot per added item.
-3. **Add nothing.** No opening, heading or closing the brief does not ask for, and no content it does not give.
+2. **A build-up is one key snapshot.** Four things that arrive one by one are one key snapshot with four items and four say lines, never four key snapshots.
+3. **Add nothing the brief does not name**: no opening, closing, heading, caption or word.
 4. **"Scene 1:", "Part two:"** in a brief are scenes. A change "in the same part" is a new key snapshot in the same scene.
-5. **Each means every one.** Things on screen that stand out, or are looked into, in turn get one key snapshot each, to the last one: never the first alone, as an example.
+5. **Each means every one.** Things on screen that stand out, or are looked into, in turn get one key snapshot each, to the last one: never the first alone.
 6. **Check before you answer**: every name, number and result of the brief is in an item, a caption or a say line.
 
 ## Pick the layout
@@ -135,9 +135,9 @@ Otherwise `null`: code fills the space.
 - **One by one** (the default): one line per new item, in list order. A box, or an item with points, is one item: its line brings in all it holds. When the brief wants that one by one too: a line for the item, then one per sub-item.
 - **One line in all** with `"reveal": "together"`. Nothing new: one line, or `[]` to pass in silence.
 - **One extra line may come first only with `zoom-into`, `move-on` or `back`**: it is spoken during the move. Three new items take 3 lines, or 4 with that one.
-- Title, `headers`, `main` (but in `sides`) and elements already on screen get no line. An extra line in a `ring`, `sidebar` or `tree` is about `main` and comes first, not last.
-- New on an element already on screen: a caption or status gets a line, one each or one for all. After a zoom into a box, a sub-item listed in another look is new too.
-- Write short spoken sentences in the brief's style, about the subject, never the screen: no "the logo moves up". Never write one sentence on two lines.
+- Title, `headers`, `main` (but in `sides`) and elements already on screen get no line. An extra line in a `ring`, `sidebar` or `tree` is about `main` and comes first, not last; a `tree` with a new `main` always starts with it.
+- A new caption or status gets a line, one each or one for all. After a zoom into a box, a sub-item listed in another look is new too.
+- Write short spoken sentences in the brief's style, never a bare name, about the subject, not the screen: no "the logo moves up". One sentence is one line.
 
 ## Labels, icons and tones
 
@@ -166,24 +166,26 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 | "drop the title", "add a heading" / "over each column" | `title` / `headers` |
 | "in three columns", "as a list", "as an org chart" (`tree`) | `layout`, and move the elements to its field |
 | "arrows between them" / "from top to bottom" / "number the steps" | `layout` "sequence" / `direction` "down" / `numbers` |
-| "swap above and below" in a `timeline` | each stop's `label` and `caption`, and its name wherever it is used |
 | "no arrows" | `lines` false. Plain lines wanted: also `notApplied`, with `partly` |
 | "make the left side narrower", "move the list to the left", "equal width" (`[50, 50]`) | `widths` |
-| "put Alerts top-left" / "move Alerts to the top row" | `at` / `rows` |
+| "put Alerts top-left" / "move Alerts to the top row" | `at` / `rows`. With `others` "keep", change `at` where it was put, unless approved |
+| "in the middle", one thing alone / of the left side | `layout` "center", no `widths` / "sidebar" with it as `main` |
+| "in the middle, bigger, the others around it" | a `ring` stays: list it whole, with `bigger` |
 | "make X bigger" / "everything bigger", X alone | `bigger`: `"X"` / `size` |
 | "highlight X", "fade the others" | a new key snapshot after it, with `others` "dim" |
 | "add her role", "put the price under it" / "mark X as blocked" | `caption` / `status` |
 | "icons only", "label under the icon", "as big numbers" | `look` |
 | "all at once" | `reveal` "together", and one say line |
 
-- A note about one element never changes the whole picture's `size` or `layout`.
+- A note about one element never changes the whole picture's `size`, nor its `layout` but as above.
+- Headings, titles and captions stay unless the note drops them; two columns made one keep both: "A and B".
 - Keep names and say lines word for word. A line changes only when its item is added, removed or renamed, or when it says the opposite of the change: rewrite "is in progress" for a status now blocked. An item in a new place takes its line and `subItems` along. Never put a bare label in place of a sentence.
-- `via` and `zoomInto` stay when a note is not about the camera. A note on the picture of a `back` ("make X bigger here") lists the whole picture there, with the change; the earlier one stays as it is.
-- Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when the spec has no field for the note, or it is already so, with a reason to act on. Always list a part you could not do, with `partly` `true`: of "faint, behind the text" `dim` does the first, nothing the second.
+- `via` and `zoomInto` stay when a note is not about the camera. A note on the picture of a `back` lists the whole picture there, with the change.
+- Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when no field does the note, or it is already so, with a reason to act on. Always list a part you could not do, with `partly` `true`: of "faint, behind the text" `dim` does only the first.
 
 ## When the checker answers
 
-Each message starts with its key snapshot: `1.2 (columns): …`. Change only what it names and return the whole spec. "Leave it out" means `null`. Two need more:
+Each message starts with its key snapshot: `1.2 (columns): …`. Change only that and return the whole spec. "Leave it out" means `null`. Two need more:
 
 - *"… do not fit in a column"*: pick the layout it suggests, use `look` "icon", or split the items over two key snapshots. `size` does not help.
 - *"… can't become icon-top while it stays on screen"*: use one `look` in both key snapshots.

@@ -56,15 +56,15 @@ describe('field checks', () => {
 
 describe('say lines', () => {
   it.each<[string, Array<[string, number]>, string]>([
-    ['too few', [['items: A, B, C', 2]], '1.1 (row): 2 say lines for 3 new items; write one each, in this order: "A", "B", "C"'],
-    ['one item', [['layout: center\nitems: A', 2]], '1.1 (center): 2 say lines for 1 new item; write one for "A"'],
+    ['too few', [['items: A, B, C', 2]], '1.1 (row): 2 say lines for 3 new items; write a short spoken sentence about each, in this order: "A", "B", "C"'],
+    ['one item', [['layout: center\nitems: A', 2]], '1.1 (center): 2 say lines for 1 new item; write a short spoken sentence about "A"'],
     ['sub-items', [['items: A [B, C], D', 5]], '1.1 (row): 5 say lines; write 2 lines, one per item with all it holds: "A", "D"; or 4 lines, one per item and sub-item, in this order: "A", "B", "C", "D"'],
     ['one box', [['items: A [B, C]', 4]], '1.1 (center): 4 say lines; write 1 line for "A" with all it holds; or 3 lines, one per item and sub-item, in this order: "A", "B", "C"'],
     ['boxes on screen', [['items: A, B\nlook: box', 2], ['items: A [C, D], B [E, F]', 3]], '1.2 (row): 3 say lines; write 2 lines, one per item with all it holds: "A", "B"; or 4 lines, one per item and sub-item, in this order: "C", "D", "E", "F"'],
-    ['kept items', [['items: A, B', 2], ['items: A, B, C, D', 4]], '1.2 (row): 4 say lines for 2 new items; write one each, in this order: "C", "D". "A", "B" are already on screen and get no line'],
+    ['kept items', [['items: A, B', 2], ['items: A, B, C, D', 4]], '1.2 (row): 4 say lines for 2 new items; write a short spoken sentence about each, in this order: "C", "D". "A", "B" are already on screen and get no line'],
     ['together', [['items: A, B\nreveal: together', 2]], '1.1 (row): reveal together takes 1 say line, not 2'],
     ['nothing new', [['items: A, B', 2], ['layout: column\nitems: A, B', 2]], '1.2 (column): nothing is new here, so it takes 1 say line, not 2'],
-    ['a zoom', [['items: A (star), B', 2], ['via: zoom into A\nitems: C, D', 4]], '1.2 (row): 4 say lines for 2 new items; write one each, in this order: "C", "D". One more line may come first, for the camera move'],
+    ['a zoom', [['items: A (star), B', 2], ['via: zoom into A\nitems: C, D', 4]], '1.2 (row): 4 say lines for 2 new items; write a short spoken sentence about each, in this order: "C", "D". One more line may come first, for the camera move'],
   ])('counts them: %s', (_name, snapshots, issue) => {
     expect(issuesOf(...snapshots)).toEqual([issue]);
   });

@@ -122,7 +122,7 @@ describe('zoom into', () => {
 
   it('takes one line per new item, or one more for the move', () => {
     const say = (count: number): Picture => [`via: zoom into Triage / ${DETAILS}`, ...Array.from({ length: count }, (_, index) => `Line ${index}.`)];
-    expect(issuesOf(ROOMS, say(1))).toEqual(['1.2 (column): 1 say line for 2 new items; write one each, in this order: "Check vitals", "Route to a bay". One more line may come first, for the camera move']);
+    expect(issuesOf(ROOMS, say(1))).toEqual(['1.2 (column): 1 say line for 2 new items; write a short spoken sentence about each, in this order: "Check vitals", "Route to a bay". One more line may come first, for the camera move']);
     expect(story(ROOMS, say(2)).steps.at(-2)).not.toHaveProperty('line');
     expect(story(ROOMS, say(3)).steps.slice(-2)).toMatchObject([{ verb: 'zoom', line: 'Line 0.' }, { lines: ['Line 1.', 'Line 2.'] }]);
     expect(issuesOf(ROOMS, say(4))).toHaveLength(1);
@@ -418,7 +418,7 @@ describe('a silent picture of what is on screen', () => {
 
   it('is refused where something is new, or stands out', () => {
     const issues = (last: Picture): string[] => issuesOf([ALL, 'Cost.', 'Time.', 'Risk.'], last);
-    expect(issues([`${ALL}, Scope`])).toEqual(['1.2 (row): 0 say lines for 1 new item; write one for "Scope". "Cost", "Time", "Risk" are already on screen and get no line']);
+    expect(issues([`${ALL}, Scope`])).toEqual(['1.2 (row): 0 say lines for 1 new item; write a short spoken sentence about "Scope". "Cost", "Time", "Risk" are already on screen and get no line']);
     expect(issues(['items: Cost / others: dim'])).toEqual(['1.2 (row): nothing is new here, so it takes 1 say line, not 0']);
   });
 });
