@@ -209,7 +209,7 @@ Steps (each with its briefs run and judged before the next):
 
 ### KL5: Tier 2 capabilities
 
-- Status: in progress
+- Status: in review
 - Phase file: `P5-tier2.md`
 - Delivery: branch `feat/story-ks-layouts-p5`, PR "feat(story): timeline, tree, compare, inputs-outputs (KL5)"
 - Detail: needed · Review: opus · Implementer: sonnet (opus for timeline if it needs new geometry)
@@ -288,3 +288,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · KL3 done: [PR 29](https://github.com/EMK-solutions/visual-story/pull/29) squash-merged into `dev` (b9ecc58), CI green. KL4 started on `feat/story-ks-layouts-p4`
 - 2026-12-12 · KL4 in review: steps KL4.1 to KL4.14 and four fix steps committed, [report](./tests/kl4-report.md), all 33 planned OpenAI calls used. Two fix rounds left one blocking case (steps shown again as a list); user decision: fix, then merge. Its check found one more of the same change (a new item in `columns`), fixed with a test. "Highlight each in turn" (kl4-10) is not reliable with the model: KL5 guide, KL6
 - 2026-12-12 · KL4 done: [PR 31](https://github.com/EMK-solutions/visual-story/pull/31) squash-merged into `dev` (c513760), CI green; the user approved the merge after the fourth review round. KL5 in progress on `feat/story-ks-layouts-p5`: track D (tree, cycle, sides) joined; tracks E (timeline, compare) and F (sub-bullets) start at the same time
+- 2026-12-12 · KL5 in review: all steps and three fix rounds committed, [report](./tests/kl5-report.md). 18 of 18 KL5 briefs and 12 of 12 KS6 briefs valid with the current code; a first round of 33 calls ran on a server with old code and doesn't count, `run-briefs` now checks that. Two Opus reviews: four blocking findings, all fixed; the last small fix (7ae6272) was read by the lead, not reviewed again. The user approved 30 extra OpenAI calls, 27 used
