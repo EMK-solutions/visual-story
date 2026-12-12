@@ -227,6 +227,7 @@ const backStep = z.object({
   copy: z.literal(true).optional(),
   title: z.string().optional(),
   seconds: seconds.optional(),
+  rest: seconds.optional(),
 });
 
 const decomposeStep = z.object({

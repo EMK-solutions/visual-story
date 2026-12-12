@@ -67,11 +67,15 @@ function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions)
 }
 
 function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
+  const all = cast.pictures.flat();
+  const at = all.indexOf(picture);
   const [line] = picture.snapshot.say;
-  if (isPlainReturn(picture, cast.pictures.flat())) return [{ verb: 'back', ...(line === undefined ? {} : { line }), why: whyOf(picture) }];
-  const alone = zoomAlone(picture);
+  if (isPlainReturn(picture, all)) return [{ verb: 'back', ...(line === undefined ? silentReturn(all[at + 1]) : { line }), why: whyOf(picture) }];
+  const before = all[at - 1];
+  const isAfterSilence = before !== undefined && isPlainReturn(before, all) && before.snapshot.say.length === 0;
+  const alone = zoomAlone(picture, isAfterSilence);
   if (alone) return [alone];
-  return [...cameraSteps(picture), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
+  return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
 }
 
 /** The element a zoom moves into fills this share of the view. */
@@ -81,23 +85,33 @@ const ALONE_FILL: Readonly<Record<SpecSize, number>> = { small: 0.35, normal: 0.
 /** A camera move nobody speaks over is shorter: with the beat after it, the first word comes within 2.5 s. */
 const SILENT_MOVE_SECONDS = 1.1;
 
+/** The move back to a picture nobody speaks over, the rest there, and the next camera move: with them the next word comes after about 2.5 s, at most 3. */
+const SILENT_RETURN = { seconds: 1, rest: 0.4, shortRest: 0.1, spokenMove: 1.1, silentMove: 0.8 };
+
+/** A silent `back`. What follows may take its time too before the first word: then the picture hardly rests. The last picture of a story stays a little longer. */
+function silentReturn(next: CastPicture | undefined): { seconds?: number; rest?: number } {
+  if (!next) return {};
+  const speaksOnLanding = zoomAlone(next) !== undefined || cameraSteps(next).some((step) => 'line' in step);
+  return { seconds: SILENT_RETURN.seconds, rest: speaksOnLanding ? SILENT_RETURN.rest : SILENT_RETURN.shortRest };
+}
+
 /** A zoom that shows its element alone, as it looks already: the camera move is the whole picture, and all its lines are spoken over it. */
-function zoomAlone(picture: CastPicture): VerbStep | undefined {
+function zoomAlone(picture: CastPicture, isAfterSilence = false): VerbStep | undefined {
   const { camera, snapshot, title, main, items, leaving, shapes } = picture;
   const [item] = items;
   if (camera?.move !== 'zoom' || camera.into === undefined || layoutOf(snapshot) !== 'center' || title.length > 0 || main || item?.id !== camera.into) return undefined;
   const isChanged = item.form !== undefined || item.newChildren.length > 0 || Object.keys(leaving).length + Object.keys(shapes).length > 0;
   if (isChanged) return undefined;
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
-  return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, line: snapshot.say.join(' '), why: whyOf(picture) };
+  return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: snapshot.say.join(' '), why: whyOf(picture) };
 }
 
 /** The camera move before a picture, as an interim snapshot. It takes along what stays. */
-function cameraSteps(picture: CastPicture): VerbStep[] {
+function cameraSteps(picture: CastPicture, isAfterSilence = false): VerbStep[] {
   const { camera } = picture;
   if (!camera) return [];
   const line = landsOnNothing(picture) ? undefined : linesOf(picture).move;
-  const shared = { ...(line === undefined ? { seconds: SILENT_MOVE_SECONDS } : { line }), interim: true, why: whyOf(picture) };
+  const shared = { ...(line === undefined ? { seconds: isAfterSilence ? SILENT_RETURN.silentMove : SILENT_MOVE_SECONDS } : { line, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}) }), interim: true, why: whyOf(picture) };
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
   switch (camera.move) {
     case 'zoom':

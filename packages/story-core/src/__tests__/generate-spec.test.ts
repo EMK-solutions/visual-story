@@ -70,6 +70,13 @@ describe('checkSpecDraft', () => {
     expect(checkSpecDraft(JSON.stringify(idle), undefined, 'revision').issues).toContain('1.2 (grid): "mainLook" does nothing in layout grid; leave it out, or use sidebar or ring');
   });
 
+  it('drops "bigger" of the only element from a new draft, and names it in a revision', () => {
+    const alone = draft(['One.'], { layout: 'center', title: [], columns: null, items: [item('Faces', 'scan-face')], bigger: 'Faces' });
+    expect(check(alone).issues).toEqual([]);
+    expect(check(alone).text).not.toContain('bigger');
+    expect(checkSpecDraft(JSON.stringify(alone), undefined, 'revision').issues).toEqual([expect.stringContaining('bigger: nothing else is on this picture')]);
+  });
+
   it('keeps a field whose loss would show', () => {
     const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
     const issues = (change: Partial<DraftSnapshot>) => check(draft(['One.', 'Two.'], { ...row, ...change })).issues;

@@ -202,10 +202,9 @@ describe('back', () => {
   it('may show the earlier picture without a word', () => {
     const plain = story(ROOMS, ZOOM, ['via: back'], ['via: zoom into Beds / layout: column / items: Free, Taken', 'Beds.', 'Free.', 'Taken.']);
     const listed = story(ROOMS, ZOOM, ['via: back / items: Arrival, Triage, Beds']);
-    for (const each of [plain, listed]) {
-      expect(each.keys[2]?.snapshotId).toBe(overview(each));
-      expect(each.steps.filter(({ verb }) => verb === 'back')).toEqual([{ verb: 'back', why: 'via back' }]);
-    }
+    for (const each of [plain, listed]) expect(each.keys[2]?.snapshotId).toBe(overview(each));
+    expect(plain.steps.filter(({ verb }) => verb === 'back')).toEqual([{ verb: 'back', seconds: 1, rest: 0.4, why: 'via back' }]);
+    expect(listed.steps.filter(({ verb }) => verb === 'back')).toEqual([{ verb: 'back', why: 'via back' }]);
     expect(issuesOf(ROOMS, ZOOM, ['via: back / items: Arrival, Triage'])).toEqual([expect.stringContaining('nothing is new here, so it takes 1 say line, not 0')]);
   });
 
@@ -344,6 +343,29 @@ describe('silence', () => {
     });
     expect(first).toHaveLength(3);
     for (const { id } of first) expect(silenceFrom(one.project, id)).toBeLessThanOrEqual(2.5 + 1e-9);
+  });
+});
+
+describe('a silent back', () => {
+  const ZOOM: Picture = ['via: zoom into Triage', 'Triage.'];
+  /** Seconds from the last word before the camera goes back to the first one after it. */
+  const quiet = (...next: Picture[]): number => {
+    const { project } = story(ROOMS, ZOOM, ['via: back'], ...next);
+    const { segments } = resolveTimeline(project);
+    const isSpoken = (id: string): boolean => Boolean(project.speech.segments.find((each) => each.id === id)?.text);
+    const from = segments.findIndex((segment) => segment.kind === 'hold' && segment.snapshotId === story(ROOMS, ZOOM).keys[1]?.snapshotId);
+    const until = segments.findIndex((segment, index) => index > from && segment.kind === 'hold' && isSpoken(segment.speechSegmentId));
+    return segments.slice(from + 1, until < 0 ? undefined : until).reduce((sum, { durationSeconds }) => sum + durationSeconds, 0);
+  };
+
+  it.each<[string, number, Picture[]]>([
+    ['a zoom into one element', 2.5, [['via: zoom into Triage', 'Triage.']]],
+    ['a zoom with a line of its own', 2.5, [['via: zoom into Triage / layout: column / items: Vitals, Bay', 'Inside.', 'Vitals.', 'Bay.']]],
+    ['a zoom whose first item speaks first', 3, [['via: zoom into Triage / layout: column / items: Vitals, Bay', 'Vitals.', 'Bay.']]],
+    ['a move on', 3, [['via: move on / items: Staff, Rent', 'Staff.', 'Rent.']]],
+    ['the end', 2.9, []],
+  ])('is short before %s', (_name, most, next) => {
+    expect(quiet(...next)).toBeLessThanOrEqual(most + 0.001);
   });
 });
 

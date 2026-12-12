@@ -251,6 +251,13 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - A label that left and comes back is the same element only when kind and text size are the same. In a list a text has the size of its peers (`asList`), whatever later key snapshots make of it.
 - A zoomed box that shows as its title again keeps the sub-items that `others: keep` keeps.
 
+### [x] KL3.fix5 Pauses and sizes from the test round
+
+- A silent `back` in the middle of a story: the move takes 1 s, the picture rests 0.4 s (0.1 s when the next picture needs time of its own before its first word), and the next camera move is shorter (`SILENT_RETURN` in `from-spec.ts`, `rest` on the `back` verb). From word to word that is about 2.5 s, at most 3.
+- `bigger` on the only element of a key snapshot is dropped from a draft; a revision still hears about it.
+- A sidebar `main` that is an icon alone fills its column, up to 440 px (it was 350).
+- Left open: cards in a row of 4 or 5 stay small. Their column's width is the limit, as the icon stands beside the label. An icon over the label gives labels about 1.5 times as large, but then the default look depends on the number of items and on what is on screen, which needs a decision; two of the three drafts asked for `look: icon-label` by name.
+
 ### [ ] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.

@@ -396,7 +396,10 @@ describe('size', () => {
   it('makes the main element of a sidebar large whatever the size, unless mainScale says otherwise', () => {
     const specs = { ...specsOf(cards(names(3)), 'icon'), ...specsOf(cards(['i2', 'i3'])) };
     const main = (extra: Partial<PlaceBody>) => place({ layout: 'sidebar', main: 'i1', items: ['i2', 'i3'], ...extra }, BODY, specs).i1!.width;
-    expect(main({ size: 'small' })).toBeCloseTo(350);
+    // An icon without a label fills its column, a quarter of the body, up to 440 px.
+    expect(main({ size: 'small' })).toBeCloseTo(422);
+    expect(main({ size: 'small', widths: [20, 80] })).toBeCloseTo(337.6);
+    expect(main({ size: 'small', widths: [40, 60] })).toBeCloseTo(440);
     expect(main({ size: 'small', mainScale: 1.1 })).toBeCloseTo(220);
     expect(main({})).toBeCloseTo(250);
   });

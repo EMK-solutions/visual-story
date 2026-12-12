@@ -15,6 +15,8 @@ export interface BackStep {
   copy?: true;
   title?: string;
   seconds?: number;
+  /** Seconds the picture rests when nothing is said on it. Omitted: 1.5. */
+  rest?: number;
 }
 
 const BACK_SECONDS = 1.4;
@@ -36,7 +38,7 @@ export function back(draft: StoryDraft, step: BackStep): StoryDraft {
   const ends = withEachOther(restored, from, target);
   const others = restored.snapshots.filter(({ id }) => id !== target.id);
   return goTo({ ...restored, snapshots: step.copy ? [...others.map(swap(ends.from)), ends.to] : restored.snapshots.map(swap(ends.from)).map(swap(ends.to)) }, ends.to, {
-    ...(step.copy || step.line !== undefined ? spoken(step.line) : { line: '', hold: REST_SECONDS }),
+    ...(step.copy || step.line !== undefined ? spoken(step.line) : { line: '', hold: step.rest ?? REST_SECONDS }),
     move: { seconds: step.seconds ?? BACK_SECONDS, ease: 'glide', path: 'straight' },
     timing: backTiming(restored.elements, ends.from.states, ends.to.states),
   });

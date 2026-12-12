@@ -43,9 +43,16 @@ function idleFields(snapshot: SpecKeySnapshot): SpecFieldKey[] {
     ['mainLook', isUnread('mainLook')],
     ['lines', isUnread('lines') && snapshot.lines === false],
     ['others', isUnread('others')],
+    ['bigger', isOnlyElement(snapshot)],
     ['titleLayout', isUnread('titleLayout') || (snapshot.title?.length ?? 0) < 2],
   ];
   return checks.filter(([, isIdle]) => isIdle).map(([key]) => key);
+}
+
+/** `bigger` names the one thing the key snapshot lists. */
+function isOnlyElement({ title = [], main, bigger, ...lists }: SpecKeySnapshot): boolean {
+  const listed = [...title, ...(main ? [main] : []), ...bodyItems(lists)];
+  return bigger !== undefined && listed.length === 1 && listed[0]?.label.toLowerCase() === bigger.toLowerCase();
 }
 
 /** The columns a layout other than a grid shows. */

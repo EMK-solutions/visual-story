@@ -15,6 +15,8 @@ export const ITEM_GAP_MIN = 24;
 export const ITEM_GAP_MAX = 64;
 const SIDEBAR_WIDTHS: readonly number[] = [25, 75];
 const SIDEBAR_MAIN_SCALE = 1.25;
+/** A sidebar's `main` that is an icon alone fills its column up to this width, in design pixels. */
+const LARGEST_MAIN_ICON = 440;
 const MAX_TRACKS = 4;
 const MIN_PERCENT = 10;
 const PERCENT_SLACK = 1;
@@ -331,13 +333,17 @@ function trackScales(body: PlaceBody, plan: LedPlan, area: Box, specs: Readonly<
     const own = isWide ? { ...specs, ...Object.fromEntries(ids.map((id) => [id, { ...specOf(specs, id), isWide: true as const }])) } : specs;
     const fits = slots.map((slot) => fitScale(slot.ids, { width: widthOf(slot) / plan.across(slot), height: (heights[slot.row] ?? 0) / plan.down(slot) }, specs, unit, plan.by));
     const strip = slots.length === 1 && slots[0]?.own && isStrip(body.rows ?? [], slots[0].row);
-    const scale = strip ? stripScale(body, ids, Math.min(...fits), specs, textLimit) : groupScale(body, ids, holdsMain(ids), Math.min(...fits), own, textLimit);
+    const icon = holdsMain(ids) && body.size !== undefined && body.mainScale === undefined ? iconAlone(specOf(specs, body.main ?? '')) : undefined;
+    const scale = icon !== undefined ? Math.min(...fits, (LARGEST_MAIN_ICON * unit) / icon) : strip ? stripScale(body, ids, Math.min(...fits), specs, textLimit) : groupScale(body, ids, holdsMain(ids), Math.min(...fits), own, textLimit);
     for (const id of ids) scales[id] = scale * plan.by(id);
     if (body.bigger !== undefined && body.bigger !== body.main && ids.includes(body.bigger)) most = scale * PEER_MOST;
   }
   // One in a larger cell than the item that stands out stays clearly smaller than it.
   return Object.fromEntries(Object.entries(scales).map(([id, scale]) => [id, id === body.bigger || id === body.main ? scale : Math.min(scale, most)]));
 }
+
+/** The width of an icon without a label. */
+const iconAlone = ({ icon, font }: ItemSpec): number | undefined => (font === undefined ? icon : undefined);
 
 /** The scale of a strip over longer rows: its edges line up with those of the items below, which take a share of their cells. */
 function stripScale(body: PlaceBody, ids: readonly string[], fit: number, specs: Readonly<Record<string, ItemSpec>>, textLimit: number): number {
