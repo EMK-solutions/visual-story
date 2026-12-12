@@ -3,6 +3,7 @@ import { crowdedSnapshots } from '../lint';
 import { resolveWorldStates } from '../nesting';
 import { keySnapshotGroups, storylineOutline, type OutlineBeat } from '../outline';
 import { parseStoryboardSpec } from '../storyboard-spec';
+import { silences as silencesOver } from '../motion-lint';
 import { resolveTimeline, stateAt } from '../timeline';
 import type { ElementState, Project, Snapshot } from '../types';
 import { compileStoryboardSpec, type SpecCompileResult } from '../verbs/from-spec';
@@ -121,7 +122,7 @@ describe('zoom into', () => {
 
   it('takes one line per new item, or one more for the move', () => {
     const say = (count: number): Picture => [`via: zoom into Triage / ${DETAILS}`, ...Array.from({ length: count }, (_, index) => `Line ${index}.`)];
-    expect(issuesOf(ROOMS, say(1))).toEqual(['1.2 (column): 1 say line for 2 new items; write one each, in this order: "Check vitals", "Route to a bay". One more line may come first, for the camera move']);
+    expect(issuesOf(ROOMS, say(1))).toEqual(['1.2 (column): 1 say line for 2 new items; write a short spoken sentence about each, in this order: "Check vitals", "Route to a bay". One more line may come first, for the camera move']);
     expect(story(ROOMS, say(2)).steps.at(-2)).not.toHaveProperty('line');
     expect(story(ROOMS, say(3)).steps.slice(-2)).toMatchObject([{ verb: 'zoom', line: 'Line 0.' }, { lines: ['Line 1.', 'Line 2.'] }]);
     expect(issuesOf(ROOMS, say(4))).toHaveLength(1);
@@ -326,6 +327,23 @@ describe('what the checker says about via', () => {
     expect(issuesOf(...pictures)).toEqual([issue]);
   });
 
+  it('never offers another element for one that left, and its advice works (kl3-04)', () => {
+    const one = (label: string): Picture => [`layout: center / items: ${label} (star)`, `Now ${label}.`];
+    const closer: Picture = ['via: zoom into Genetics / layout: sidebar / main: Genetics (star) / items: Genes, Mutations / look: text', 'Closer.', 'Genes.', 'Mutations.'];
+    const [first, ...more] = issuesOf(one('Cells'), one('Genetics'), one('Evolution'), closer);
+    expect(more).toEqual([]);
+    expect(first).toBe('1.4: via: "Genetics" is not on screen; it left after 1.2. Do not zoom into anything else: list "Genetics" in the key snapshot before this one too (several things in a row, with reveal together and one say line), or leave "via" out');
+    const row: Picture = ['layout: row / items: Cells (star), Genetics (star), Evolution (star) / reveal: together', 'All three.'];
+    expect(issuesOf(one('Cells'), one('Genetics'), row, closer)).toEqual([]);
+    expect(issuesOf(one('Cells'), one('Genetics'), one('Evolution'), [closer[0].replace('via: zoom into Genetics / ', ''), ...closer.slice(1)] as Picture)).toEqual([]);
+  });
+
+  it('asks to go back first when the element waits in the view the camera left', () => {
+    const inside = issuesOf(ROOMS, ['via: zoom into Triage', 'Triage.'], ['via: zoom into Beds', 'Beds.']);
+    expect(inside).toEqual(['1.3: via: "Beds" is not on screen; it was in 1.1; go back first: put a key snapshot with "via: back" before this one, or leave "via" out']);
+    expect(issuesOf(ROOMS, ['via: zoom into Triage', 'Triage.'], ['via: back'], ['via: zoom into Beds', 'Beds.'])).toEqual([]);
+  });
+
   it('says what does not fit in the words of the spec', () => {
     const items = Array.from({ length: 14 }, (_, index) => `A rather long name ${index}`);
     const [issue, ...more] = issuesOf(ROOMS, [`via: zoom into Triage / layout: row / items: ${items.join(', ')}`, ...items]);
@@ -373,15 +391,23 @@ describe('a silent picture of what is on screen', () => {
   const ALL = 'layout: row / items: Cost, Time, Risk';
   const said = (...pictures: Picture[]) => story([ALL, 'Cost.', 'Time.', 'Risk.'], ['items: Cost / others: dim', 'Cost it is.'], ...pictures);
 
-  it('is one step without a line, and the next word comes within 3 s', () => {
-    const one = said([ALL], ['items: Time / others: dim', 'Now time.']);
-    expect(one.keys).toHaveLength(4);
-    expect(one.steps.at(-2)).toMatchObject({ verb: 'place', lines: [], seconds: 1, rest: 0.1 });
-    const { segments } = resolveTimeline(one.project);
-    const textOf = (id: string): string => one.project.speech.segments.find((each) => each.id === id)?.text ?? '';
-    const spoken = segments.filter((segment) => segment.kind === 'hold' && textOf(segment.speechSegmentId) !== '');
-    const [before, after] = spoken.slice(-2);
-    expect(after!.startSeconds - (before!.startSeconds + before!.durationSeconds)).toBeLessThanOrEqual(3);
+  it('is one step without a line, and the next word comes within 2 s, also with a caption (kl4-10)', () => {
+    for (const next of ['items: Time', 'items: Time — Saved / bigger: Time']) {
+      const one = said([ALL], [`${next} / others: dim`, 'Now time.']);
+      expect(one.keys).toHaveLength(4);
+      expect(one.steps.at(-2)).toMatchObject({ verb: 'place', lines: [], seconds: 0.6, rest: 0.45 });
+      const { segments } = resolveTimeline(one.project);
+      const textOf = (id: string): string => one.project.speech.segments.find((each) => each.id === id)?.text ?? '';
+      const spoken = segments.filter((segment) => segment.kind === 'hold' && textOf(segment.speechSegmentId) !== '');
+      const [before, after] = spoken.slice(-2);
+      expect(after!.startSeconds - (before!.startSeconds + before!.durationSeconds)).toBeLessThan(2);
+    }
+  });
+
+  it('that moves something takes its time, and what follows comes in one move', () => {
+    const one = story([ALL, 'Cost.', 'Time.', 'Risk.'], ['layout: column / title: Cost / items: Time, Risk'], ['layout: column / title: Cost / items: Time, Risk, Scope', 'And scope.']);
+    expect(one.steps.slice(-2)).toEqual([expect.objectContaining({ seconds: 0.8, rest: 0.3 }), expect.objectContaining({ pace: 'quick' })]);
+    expect(silencesOver(one.project)).toEqual([]);
   });
 
   it('rests for a moment at the end', () => {
@@ -392,7 +418,7 @@ describe('a silent picture of what is on screen', () => {
 
   it('is refused where something is new, or stands out', () => {
     const issues = (last: Picture): string[] => issuesOf([ALL, 'Cost.', 'Time.', 'Risk.'], last);
-    expect(issues([`${ALL}, Scope`])).toEqual(['1.2 (row): 0 say lines for 1 new item; write one for "Scope". "Cost", "Time", "Risk" are already on screen and get no line']);
+    expect(issues([`${ALL}, Scope`])).toEqual(['1.2 (row): 0 say lines for 1 new item; write a short spoken sentence about "Scope". "Cost", "Time", "Risk" are already on screen and get no line']);
     expect(issues(['items: Cost / others: dim'])).toEqual(['1.2 (row): nothing is new here, so it takes 1 say line, not 0']);
   });
 });

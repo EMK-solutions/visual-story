@@ -67,6 +67,46 @@ describe('Stage', () => {
     expect(partOf(stage([card('icon-top'), text('title', 2)]), 'title')).toContain('justify-content:center');
   });
 
+  it('draws a label under an icon from the top of its box, and its caption after the lines it takes', () => {
+    const text = (id: string, words: string, style: 'title' | 'caption', lines?: 2): Element => ({ id, parentId: 'card', content: { kind: 'text', text: words, style, ...(lines ? { lines } : {}) } });
+    const parts = (lines?: 2): Element[] => [
+      { id: 'card', content: { kind: 'card', variant: 'icon-top', iconId: 'icon', titleId: 'title', captionId: 'caption' } },
+      { id: 'icon', parentId: 'card', content: { kind: 'icon', icon: 'lucide:database' } },
+      text('title', 'Connect data', 'title', lines),
+      text('caption', 'Two weeks', 'caption'),
+    ];
+    const below = (y: number) => {
+      const project = projectOf(parts(2));
+      const states = project.story.snapshots[0]!.states;
+      return { ...project, story: { ...project.story, snapshots: [{ ...project.story.snapshots[0]!, states: { ...states, title: { ...PART, y }, caption: { ...PART, y: y + 0.2 } } }] } };
+    };
+    const html = renderToStaticMarkup(createElement(Stage, { project: below(0.4), timeSeconds: 0.5 }));
+    expect(partOf(html, 'title')).toMatch(/justify-content:flex-start;padding-top:0\.38\d*em/);
+    // The label once more, unseen, takes as many lines as the browser gives the real one.
+    expect(partOf(html, 'caption')).toMatch(/<span aria-hidden="true" style="visibility:hidden[^>]*margin-top:-2\.3em[^>]*>Connect data<\/span>/);
+    expect(partOf(html, 'caption')).toContain('overflow:visible');
+    const beside = renderToStaticMarkup(createElement(Stage, { project: below(0.1), timeSeconds: 0.5 }));
+    expect(partOf(beside, 'title')).toContain('justify-content:center');
+    expect(partOf(beside, 'caption')).not.toContain('aria-hidden');
+    expect(partOf(stage(parts()), 'title')).toContain('justify-content:center');
+  });
+
+  it('slides the words from the middle to the left as the icon goes from over them to beside them', () => {
+    const elements: Element[] = [
+      { id: 'card', content: { kind: 'card', variant: 'icon-left', iconId: 'icon', titleId: 'title' } },
+      { id: 'icon', parentId: 'card', content: { kind: 'icon', icon: 'lucide:database' } },
+      { id: 'title', parentId: 'card', content: { kind: 'text', text: 'Connect data', style: 'title' } },
+    ];
+    const titleAt = (y: number): string => {
+      const project = projectOf(elements);
+      const [still] = project.story.snapshots;
+      return partOf(renderToStaticMarkup(createElement(Stage, { project: { ...project, story: { ...project.story, snapshots: [{ ...still!, states: { ...still!.states, title: { ...PART, y } } }] } }, timeSeconds: 0.5 })), 'title');
+    };
+    expect(titleAt(0.4)).toContain('text-align:center');
+    expect(titleAt(0.1)).toContain('text-align:left');
+    expect(titleAt(0.25)).toMatch(/align-items:flex-start[^]*left:25\.?\d*%;transform:translateX\(-25\.?\d*%\)/);
+  });
+
   it('shows how far a number has counted, and all of it in a still at rest', () => {
     const elements: Element[] = [{ id: 'sum', content: { kind: 'stat', value: 1200, label: 'Orders' } }];
     const real = stateAt(projectOf(elements), 0.5);

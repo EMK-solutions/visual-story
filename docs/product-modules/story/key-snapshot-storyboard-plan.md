@@ -400,7 +400,7 @@ Model ids and prices change often, so the report records the date and the model 
   - When the patterns or their examples outgrow it, move to a `get_pattern(name)` tool or retrieval. This is mechanical, because the prompt is already generated from the registry.
 - **Motion review per scene.** Today only stills are reviewed.
 - **Text effects** ([roadmap, TX](./roadmap.md#text-effects)): key words that flash up during speech and may stay (the better use of the word-by-word reveal KS4e dropped), and the usual text effects.
-- Layout entries (footer region, free placement, pacing in the spec, bars, funnel) are written by KL7 of the [KL plan](./plans/key-snapshot-layouts/master-plan.md).
+- Layouts the spec can't say yet: [roadmap, Layouts, later](./roadmap.md#layouts-later).
 
 ## Critical files
 

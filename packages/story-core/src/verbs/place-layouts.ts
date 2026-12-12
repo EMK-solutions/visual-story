@@ -10,7 +10,7 @@ import { assertPercents, assertReadable, bodyIds, counted, groupScale, placeTrac
 import type { GridCell, PlaceBody } from './place-types';
 import { asTracks, namedCells, rulesOf, trackPlan, WORDS, type TrackLayout } from './track-plan';
 
-export { bodyIds, isStrip, isWideTrack } from './place-tracks';
+export { bodyIds, isStrip, isTextAlone, isWideTrack } from './place-tracks';
 
 /**
  * Body geometry: one picture's items → boxes. Pure, and the same for the same input.

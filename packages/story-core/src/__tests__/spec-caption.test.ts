@@ -148,7 +148,7 @@ describe('a caption an item gets later', () => {
     const revealOf = (say: string) => keysOf(first('icon-top'), recap('icon-top', say)).script.scenes[0]!.steps.at(-1);
     expect(revealOf('Busy. / Slow. / Fine.')).toMatchObject({ reveal: 'one-by-one', picture: { body: { inside: { assembly: ['assembly-caption'] } } } });
     expect(revealOf('Busy, slow, fine.')).toMatchObject({ reveal: 'together', lines: ['Busy, slow, fine.'] });
-    expect(issuesOf(first('icon-top'), recap('icon-top', 'Busy. / Slow.'))).toEqual(['1.2 (row): 2 say lines for 3 new items; write one each, in this order: "busy", "slow", "fine"']);
+    expect(issuesOf(first('icon-top'), recap('icon-top', 'Busy. / Slow.'))).toEqual(['1.2 (row): 2 say lines for 3 new items; write a short spoken sentence about each, in this order: "busy", "slow", "fine"']);
     // Next to a new item, which has a line too.
     expect(issuesOf(first('icon-top'), 'layout: row\nitems: Assembly — busy, Painting, Shipping (truck)\nsay: Busy. / And shipping.')).toEqual([]);
   });

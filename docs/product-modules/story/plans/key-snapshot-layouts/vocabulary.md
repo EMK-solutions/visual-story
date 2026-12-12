@@ -106,7 +106,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `direction` / `direction` | `across` [default] · `down` | sequence | KL4 (done) |
 | `say` / `say` | one line per beat (section 4) | all | KL2 (done) |
 
-**Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label`; without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top-circle`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a title item that showed only its icon, which shows its label again, and the element of a `zoom into` as the `main` of a sidebar, which shows its icon alone (`main-look` says otherwise). An element that becomes the title keeps its icon, beside its label also when it was `icon-top`; `look: text` in that key snapshot shows its words only. A box becomes its label. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
+**Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label` (four or more in a `row` without `widths`, five or more in a `tree` and the steps of a `sequence` across, when all have one, labels have at most 23 letters and none of them becomes a box or `icon-label` while it stays: `icon-top`, with the icon beside the label in a later list or where the label is larger by it, as no look is written); without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top-circle`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a title item that showed only its icon, which shows its label again, and the element of a `zoom into` as the `main` of a sidebar, which shows its icon alone (`main-look` says otherwise). An element that becomes the title keeps its icon, beside its label also when it was `icon-top`; `look: text` in that key snapshot shows its words only, unless it was `icon-top` and the title writes its icon again. A box becomes its label. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
 
 **One element, one icon and tone.** The first icon or tone given counts everywhere. A different one while the element stays on screen is an issue; a missing one on a later mention is fine.
 
@@ -345,7 +345,7 @@ Example, the c02 quadrants (big icons, no text, one by one):
 
 ## 11. Roadmap (KL7)
 
-Not in spec v2. KL7 writes these as roadmap entries:
+Not in spec v2; see [Layouts, later](../../roadmap.md#layouts-later) in the roadmap:
 
 - a footer region (the same region mechanism as title and body);
 - free placement by coordinates;
@@ -361,9 +361,9 @@ Not in spec v2. KL7 writes these as roadmap entries:
 |---|---|
 | KL1 (done) | the `place` verb; title and body regions; derived motion (move, enter, leave, keep, dim); look change on kept elements; containers (`inside`, `box`, `container`); the overlap and cut-off lint |
 | KL2 (done) | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below; values under 10% in `widths` and `heights` are refused; revisions: `notApplied` entries carry `partly`, and a failed attempt's issues are kept per attempt |
-| KL3 (KL3.1 to KL3.4 done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
-| KL4 (KL4.14, the brief runs, is open) | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
-| KL5 (KL5.8, the brief runs, is open) | `timeline`, `tree`, `compare`, `sides`, `cycle`; points under an item |
+| KL3 (done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
+| KL4 (done) | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
+| KL5 (done) | `timeline`, `tree`, `compare`, `sides`, `cycle`; points under an item |
 
 ## 13. Revisions from notes
 

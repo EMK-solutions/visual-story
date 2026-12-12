@@ -25,6 +25,8 @@ const STATEMENT_HEIGHT = kindSpec('text').baseSize.height;
 const TITLE_HEIGHT = 64;
 /** A text at the size of a line in a list, as a share of its size at large. */
 export const LIST_TEXT = TITLE_HEIGHT / STATEMENT_HEIGHT;
+/** How much larger the texts of a list are drawn when they have the body to themselves: there is room. */
+export const ALONE_GROWTH = 1.5;
 /** Font size of a text as a title. */
 export const TITLE_LABEL = textFont(STATEMENT_HEIGHT);
 /** The player gives these kinds a fixed type size, whatever their box, so their text would not shrink with it. A `stat` or `chip` with `sizedBy: 'box'` is not one of them. */
@@ -49,6 +51,8 @@ export interface ItemSpec {
   most?: number;
   /** A text, an icon or an icon over its label: no shape of its own to fill a cell, so with a `size` it grows with the cell (`LOOSE_LABEL`, `LARGEST_ICON`). */
   isOpen?: true;
+  /** Words and nothing else: no card, icon, caption or mark. */
+  isText?: true;
   /** Its column is clearly wider than the narrowest (`isWideTrack`): it is the one to notice, so its label may be as large as with `large`. */
   isWide?: true;
 }
@@ -68,6 +72,7 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
     ...iconWidth(shown, draft.elements, unit),
     ...labelFont(shown, roomElements(draft, shown), natural, unit),
     ...(isOpen(shown) ? { isOpen: true as const } : {}),
+    ...(isTextOnly(shown, roomElements(draft, shown)) ? { isText: true as const } : {}),
     ...tileMost(shown, roomElements(draft, shown), natural),
   };
 }
@@ -95,7 +100,16 @@ function labelFont(element: Element, elements: readonly Element[], size: Size, u
   return part && box ? labelFont(part, elements, box, unit) : {};
 }
 
-const isOpen = ({ content }: Element): boolean => content.kind === 'icon' || (content.kind === 'text' && content.style !== 'body') || (content.kind === 'card' && (content.variant === 'icon-top' || content.variant === 'text'));
+/** Words alone: a text, or one whose caption and marks come later. */
+function isTextOnly(element: Element, elements: readonly Element[]): boolean {
+  const { content } = element;
+  if (content.kind === 'card' && content.variant === 'text') return childrenOf(elements, element.id).every(({ id }) => id === content.titleId);
+  return isPlainText(element);
+}
+
+const isPlainText = ({ content }: Element): boolean => content.kind === 'text' && content.style !== 'body';
+const isOpen = (element: Element): boolean =>
+  element.content.kind === 'icon' || isPlainText(element) || (element.content.kind === 'card' && (element.content.variant === 'icon-top' || element.content.variant === 'text'));
 
 function tileMost(element: Element, elements: readonly Element[], size: Size): Pick<ItemSpec, 'most'> {
   const { content } = element;

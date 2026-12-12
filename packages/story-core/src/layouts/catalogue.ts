@@ -5,7 +5,7 @@ import { SEQUENCE } from './entries/sequence';
 import { SIDES } from './entries/sides';
 import { TIMELINE } from './entries/timeline';
 import { TREE } from './entries/tree';
-import { SHARED_FIELDS, type SpecLayoutEntry } from './types';
+import { SHARED_FIELDS, haveIconsOnTop, type SpecLayoutEntry } from './types';
 
 export { SHARED_FIELDS } from './types';
 export type { SpecFieldKey, SpecLayoutEntry, Tracks } from './types';
@@ -55,6 +55,8 @@ const ROW: SpecLayoutEntry = {
   isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one' },
   largeFor: [3, 5],
+  // Four cards or more side by side are narrow: beside its icon a label would be small.
+  itemLook: ({ items, widths }) => (items.length >= 4 && !widths && haveIconsOnTop(items) ? 'icon-top' : undefined),
   examples: [
     {
       brief: 'Three speakers side by side, the topic in small text under each name.',

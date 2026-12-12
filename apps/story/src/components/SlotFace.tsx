@@ -4,7 +4,7 @@ import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';
 
 /** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. */
-const DESCENDERS = '0.12em';
+export const DESCENDERS = 0.12;
 /** The second line of a card is this much of its title's ink. */
 const CAPTION_INK = 80;
 
@@ -19,6 +19,7 @@ export function SlotFace({
   height,
   marker,
   align = 'left',
+  slide,
   iconShape = 'circle',
   ink: ownInk,
 }: {
@@ -38,6 +39,8 @@ export function SlotFace({
   marker?: string;
   /** How a card's title or body lines up. */
   align?: TextAlign;
+  /** The words of a card's title or caption on their way between the left (0) and the middle (1) of their box. */
+  slide?: number;
   /** The backdrop behind an icon. */
   iconShape?: IconShape;
   /** Colour of the words, for a text with a tone. Omitted: light or dark by `tone`. */
@@ -82,13 +85,13 @@ export function SlotFace({
     return (
       <span
         style={{
-          width: '100%',
+          ...(slide === undefined ? { width: '100%' } : { maxWidth: '100%', boxSizing: 'border-box' as const, position: 'relative' as const, left: `${slide * 50}%`, transform: `translateX(${slide * -50}%)` }),
           fontSize: 'inherit',
           fontWeight: isCaption ? 500 : 700,
           color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,
           textAlign: align,
           lineHeight: 1.15,
-          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS} 0` }),
+          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS}em 0` }),
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}

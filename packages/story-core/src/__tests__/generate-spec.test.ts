@@ -189,7 +189,7 @@ describe('checkSpecDraft', () => {
   });
 
   it('asks in plain words for the say lines of several new things', () => {
-    expect(check(draft([])).issues).toEqual(['1.2 (columns): 0 say lines for 2 new items; write one each, in this order: "Faces", "Search"']);
+    expect(check(draft([])).issues).toEqual(['1.2 (columns): 0 say lines for 2 new items; write a short spoken sentence about each, in this order: "Faces", "Search"']);
   });
 
   it('names the new things when they come together without a say line', () => {
@@ -223,7 +223,7 @@ describe('generateStoryboardSpec', () => {
     });
     expect(result.ok).toBe(true);
     expect(result.attempts).toBe(2);
-    expect(seen[1]?.at(-1)?.content).toContain('1.2 (columns): 1 say line for 2 new items; write one each, in this order: "Faces", "Search"');
+    expect(seen[1]?.at(-1)?.content).toContain('1.2 (columns): 1 say line for 2 new items; write a short spoken sentence about each, in this order: "Faces", "Search"');
   });
 
   it('keeps the issues of each failed attempt', async () => {

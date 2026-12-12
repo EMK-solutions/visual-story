@@ -1,7 +1,7 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { shownSnapshot } from '../layouts/via-picture';
 import { bodyItems, bodyLists, everyItem, layoutOf, mainOf, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
-import type { Ask, Cast, CastBodyItem, CastCamera, CastMention, CastPicture, CastRest, Mention, Picture, Region, Restated, Stay, StayUse, Walk } from './spec-cast-types';
+import type { Ask, Cast, CastBodyItem, CastCamera, CastMention, CastPicture, CastRest, LookClash, Mention, Picture, Region, Restated, Stay, StayUse, Walk } from './spec-cast-types';
 import { castElements, type CastElement } from './spec-elements';
 import { BOX_LOOKS, HOLDER_LOOKS, ICON_LOOKS, contentFor, drawnAs, type CastLook, type LookUse } from './spec-content';
 import { hasMarks, marksOf, pictureMarks, type MarkedMention, type MarkKey, type Marks, type PictureMarks } from './spec-marks';
@@ -23,8 +23,13 @@ export type { CastMention, CastBodyItem, CastRest, CastPicture, CastCamera, Cast
 
 const sameLabel = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
-export function castSpec(spec: StoryboardSpec): Cast {
-  let walk: Walk = { stays: [], screen: new Map(), views: [], pins: new Set(), shown: -1, snapshots: [], issues: [], restated: [] };
+interface WalkedSpec {
+  walk: Walk;
+  scenes: Picture[][];
+}
+
+function walkSpec(spec: StoryboardSpec, cards: ReadonlySet<number>): WalkedSpec {
+  let walk: Walk = { cards, clashes: [], stays: [], screen: new Map(), views: [], pins: new Set(), shown: -1, snapshots: [], issues: [], restated: [] };
   let index = 0;
   const scenes = spec.scenes.map((scene, sceneIndex) =>
     scene.snapshots.map((snapshot, snapshotIndex) => {
@@ -34,10 +39,38 @@ export function castSpec(spec: StoryboardSpec): Cast {
       return read.picture;
     }),
   );
+  return { walk, scenes };
+}
+
+/**
+ * An icon over its label by default is no reason to refuse a look that is asked for later: the
+ * items of that picture are cards from the start then, all of them alike.
+ */
+function walkWithCards(spec: StoryboardSpec): WalkedSpec & { cardsFor: ReadonlyMap<number, LookClash> } {
+  const cardsFor = new Map<number, LookClash>();
+  let walked = walkSpec(spec, new Set());
+  for (let clashes = walked.walk.clashes; clashes.length > 0; clashes = clashes.slice(1)) {
+    const clash = clashes[0] as LookClash;
+    const source = walked.scenes.flat().map(({ snapshot, written }, index) => (!written && snapshot.look === undefined && index <= clash.from && !cardsFor.has(index) && layoutEntry(snapshot)?.itemLook?.(snapshot) !== undefined ? index : -1)).reduce((a, b) => Math.max(a, b), -1);
+    if (source < 0) continue;
+    const next = walkSpec(spec, new Set([...cardsFor.keys(), source]));
+    if (next.walk.clashes.length >= walked.walk.clashes.length) continue;
+    cardsFor.set(source, clash);
+    walked = next;
+    clashes = [clash, ...next.walk.clashes];
+  }
+  return { ...walked, cardsFor };
+}
+
+export function castSpec(spec: StoryboardSpec): Cast {
+  const { walk, scenes, cardsFor } = walkWithCards(spec);
   const cast = castElements(walk.stays, scenes.flat().map(({ from }) => from));
   const marks = pictureMarks(scenes.flat().map((picture) => markedMentions(picture, cast.elements)), scenes.flat().map(({ from }) => from));
   let number = 0;
-  const read = scenes.map((scene) => scene.map((picture) => castPicture(picture, { ...cast, marks }, number++)));
+  const read = scenes.map((scene) => scene.map((picture): CastPicture => {
+    const clash = cardsFor.get(number);
+    return { ...castPicture(picture, { ...cast, marks }, number++), ...(clash ? { cardsFor: clash } : {}) };
+  }));
   const pictures = read.map((scene) => scene.map((picture) => (picture.camera?.isPlain ? withAgain(picture, read.flat()[picture.from]) : picture)));
   const issues = [...walk.issues, ...cast.issues];
   return { elements: cast.script, pictures, labelOf: cast.labelOf, issues: [...new Set(issues)], restated: walk.restated };
@@ -47,7 +80,8 @@ const withAgain = (picture: CastPicture, again: CastPicture | undefined): CastPi
 
 /** One key snapshot: what its `via` does, who every label is, then what is on screen after it. */
 function readPicture(before: Walk, given: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
-  const opening = openingOf(before, given, where, (stay) => before.stays[stay]?.label ?? '');
+  const lastIn = (label: string): string | undefined => before.stays.filter((stay) => sameLabel(stay.label, label)).at(-1)?.uses.at(-1)?.where;
+  const opening = openingOf(before, given, where, (stay) => before.stays[stay]?.label ?? '', lastIn);
   const { snapshot, written, next, issues } = readAs(before, opening, shownSnapshot(given));
   const start: Walk = { ...before, screen: opening.screen, views: opening.views, pins: opening.pins, snapshots: [...before.snapshots, next], issues: [...before.issues, ...opening.issues, ...issues.map((issue) => `${where}: ${issue}`)] };
   if (opening.camera?.isPlain) return plainBack(start, opening, snapshot, where, index);
@@ -179,7 +213,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
     const { number: numberBefore, ...earlier } = known === undefined ? marksBefore(walk, ask) : { ...walk.stays[known]?.item };
     const item = { ...earlier, ...plain(ask.item) };
     const marks = marksOf({ ...item, number: numberOf(ask) ?? numberBefore });
-    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, standingLooks(walk, ask.snapshot), hadIcon(walk, ask));
+    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, standingLooks(walk, ask.snapshot), { hadIcon: hadIcon(walk, ask), isCard: walk.cards.has(ask.index) });
     const stay: Stay = { label: ask.item.label, item, ...marksOf({ number: marks.number }), uses: [{ look, ...stands, ...inBody(marks), spot: { ...ask.spot, ...marks } }], from: ask.index, to: ask.index, spans: [] };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN, marks } };
   }
@@ -194,7 +228,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const kept = keepStay(walk.stays[found] as Stay, givenIn(ask), before, use);
   const own: Stay = { ...marksOf({ number: marks.number }), ...kept.stay };
   const stays = walk.stays.map((stay, number) => (number === found ? own : stay));
-  return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues], restated: [...walk.restated, ...kept.restated] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN, marks, ...(isMarkNew('caption') ? { isCaptionNew: true as const } : {}), ...(isMarkNew('status') ? { isStatusNew: true as const } : {}) } };
+  return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues], clashes: [...walk.clashes, ...(kept.hasClash ? [{ label: own.label, look, where: ask.where, from: own.from }] : [])], restated: [...walk.restated, ...kept.restated] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN, marks, ...(isMarkNew('caption') ? { isCaptionNew: true as const } : {}), ...(isMarkNew('status') ? { isStatusNew: true as const } : {}) } };
 }
 
 /** What the key snapshot itself says of it. A highlight repeats the rest from the picture before it, so what is wrong with that is told there. */
@@ -267,14 +301,14 @@ const standingLooks = ({ screen, stays }: Walk, snapshot: SpecKeySnapshot): Cast
     return look ? [look] : [];
   });
 
-/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `standing`: the looks of the items it stands beside, which it has to match. `hadIcon`: it comes back with an icon that this picture does not repeat. */
-function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[], hadIcon: boolean): CastLook {
+/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `standing`: the looks of the items it stands beside, which it has to match. `hadIcon`: it comes back with an icon that this picture does not repeat. `isCard`: not the icon over the label its layout has by default. */
+function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[], { hadIcon, isCard }: { hadIcon: boolean; isCard: boolean }): CastLook {
   const asked = askedLook(item, region, snapshot);
   if (asked) return asked;
   const layout = layoutOf(snapshot);
   if (region === 'main' && item.icon) return layout === 'sidebar' ? 'icon-only' : (layoutEntry(snapshot)?.defaults.mainLook ?? 'icon-label');
   if (region === 'main' && endsLines(snapshot) && isBesideCards(snapshot, standing)) return 'icon-label';
-  const own = region === 'body' && standing.length === 0 ? layoutEntry(snapshot)?.itemLook?.(snapshot) : undefined;
+  const own = region === 'body' && standing.length === 0 && !isCard ? layoutEntry(snapshot)?.itemLook?.(snapshot) : undefined;
   if (own) return own;
   // A box has a shape of its own and says nothing about the cards beside it.
   const cards = standing.filter((look) => !HOLDER_LOOKS.has(look));
@@ -314,7 +348,9 @@ function keptLook({ item, region, snapshot }: Ask, before: CastLook, { uses }: S
   if (region === 'title') {
     if (ICON_LOOKS.has(before)) return 'named';
     const movesUp = uses.at(-1)?.spot?.region !== 'title';
-    return before === 'container' || before === 'list' || (snapshot.look === 'text' && movesUp && !BOX_LOOKS.has(before)) ? 'text' : before;
+    // `look` is for the items: the icon written again in the title stays over them, where no card comes with it.
+    const keepsIcon = item.icon !== undefined && before.startsWith('icon-top');
+    return before === 'container' || before === 'list' || (snapshot.look === 'text' && movesUp && !keepsIcon && !BOX_LOOKS.has(before)) ? 'text' : before;
   }
   const asked = askedLook(item, region, snapshot);
   if (before === 'list' && asked === 'text' && region === 'body' && isList(snapshot)) return 'list';
@@ -338,7 +374,7 @@ const isPointsBuilt = (): boolean => specialFor([{ look: 'list', isStacked: true
 const partLook = (owner: CastLook): CastLook => (owner === 'list' ? 'text' : 'icon-label');
 
 /** The stay with one more look, or what is wrong with asking for it while the element is on screen. */
-function keepStay(stay: Stay, item: SpecItem, before: CastLook, use: StayUse): { stay: Stay; look: CastLook; issues: string[]; restated: Restated[] } {
+function keepStay(stay: Stay, item: SpecItem, before: CastLook, use: StayUse): { stay: Stay; look: CastLook; issues: string[]; restated: Restated[]; hasClash?: true } {
   const { where } = use;
   const name = `"${stay.label}"`;
   const last = stay.uses.at(-1)?.where ?? where;
@@ -357,7 +393,7 @@ function keepStay(stay: Stay, item: SpecItem, before: CastLook, use: StayUse): {
   const restated: Restated[] = [...(isOtherIcon ? [{ label: stay.label, key: 'icon' as const }] : []), ...(isOtherTone ? [{ label: stay.label, key: 'tone' as const }] : [])];
   const merged: SpecItem = { ...stay.item, ...(item.icon && !stay.item.icon && !isOtherIcon ? { icon: item.icon } : {}), ...(item.caption !== undefined && stay.item.caption === undefined ? { caption: item.caption } : {}), ...(item.status && !stay.item.status ? { status: item.status } : {}) };
   const clash = lookIssue(stay, before, use);
-  if (clash) return { stay: { ...stay, item: merged }, look: before, issues: [...issues, `${where}: ${clash}`], restated };
+  if (clash) return { stay: { ...stay, item: merged }, look: before, issues: [...issues, `${where}: ${clash}`], restated, hasClash: true };
   return { stay: { ...stay, item: merged, uses: [...stay.uses, use] }, look: use.look, issues, restated };
 }
 

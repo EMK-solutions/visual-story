@@ -56,6 +56,8 @@ export async function POST(request: NextRequest) {
       attemptIssues: result.attemptIssues,
       spec: result.text,
       notApplied: result.notApplied,
+      removed: result.removed,
+      moved: result.moved,
       unchanged: result.unchanged,
       guideVersion: guideVersion(guide),
       ...modelReport(choice, usage, started),

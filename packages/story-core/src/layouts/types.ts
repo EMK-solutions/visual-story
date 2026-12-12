@@ -1,4 +1,4 @@
-import type { SpecKeySnapshot, SpecLayout, SpecLook, SpecReveal, SpecSize } from '../storyboard-spec';
+import type { SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecReveal, SpecSize } from '../storyboard-spec';
 import type { CastPicture } from '../verbs/spec-cast';
 
 /**
@@ -16,6 +16,12 @@ export interface Tracks {
   names?: readonly string[];
   count: number;
 }
+
+/** A label with more letters has no room under its icon; a card takes 25. */
+const LETTERS_UNDER_ICON = 23;
+
+/** All items have an icon, and labels that fit under one. */
+export const haveIconsOnTop = (items: readonly SpecItem[]): boolean => items.every(({ icon, label }) => icon !== undefined && [...label].length <= LETTERS_UNDER_ICON);
 
 export interface SpecLayoutEntry {
   name: SpecLayout;

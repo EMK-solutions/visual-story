@@ -40,9 +40,9 @@ describe('a caption of a card', () => {
     const one = layoutOf(card(top));
     expect([one.size.height, middle(one.boxes['c-caption'])]).toEqual([323, 245]);
     expect(layoutOf(card({ ...top, titleLines: 2 })).size.height).toBe(387);
-    // A label that takes two lines in another picture has one here: everything is where it is for one.
+    // A label that takes two lines in another picture has one here. Its box starts at the same place, and that of the caption is under two lines: the player draws both as the browser breaks the label.
     const short = layoutOf(card({ ...top, titleLines: 2, height: 323 }));
-    expect([short.size.height, middle(short.boxes['c-title']), middle(short.boxes['c-caption'])]).toEqual([323, 208, 245]);
+    expect([short.size.height, short.boxes['c-title']!.y, middle(short.boxes['c-caption'])]).toEqual([323, one.boxes['c-title']!.y, 245 + 38.272]);
   });
 
   it('is never smaller than 20 px', () => {
@@ -61,7 +61,7 @@ describe('words without a card', () => {
   it('are as large as a loose text until they have a caption, or room for one', () => {
     const loose = specsOf([{ id: 'c', content: { kind: 'text', text: 'Basic' } }]).c!;
     const { name: _name, ...plain } = specsOf(words()).c!;
-    expect(plain).toEqual({ size: loose.size, min: loose.min, font: loose.font, isOpen: true });
+    expect(plain).toEqual({ size: loose.size, min: loose.min, font: loose.font, isOpen: true, isText: true });
     const [captioned, beside] = [compositeLayout(words('5 dollars')[0]!, words('5 dollars')), compositeLayout(words(undefined, 140)[0]!, words(undefined, 140))];
     expect([captioned.size.height, beside.size.height]).toEqual([140, 140]);
     expect(beside.boxes['c-title']).toMatchObject({ y: captioned.boxes['c-title']!.y, height: 64 });

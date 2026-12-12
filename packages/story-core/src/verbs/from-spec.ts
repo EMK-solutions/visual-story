@@ -9,7 +9,6 @@ import { castSpec, type Cast, type CastBodyItem, type CastMention, type CastPict
 import { checkPictures, isPlainReturn, isSilent, linesOf, oldPatternIssues, originOf } from './spec-check';
 import { withoutMarks } from './spec-marks';
 import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
-import { stepCards } from './step-cards';
 
 /**
  * Compiles a storyboard spec into a story script, deterministically. Each key
@@ -30,20 +29,6 @@ export type SpecCompileResult =
   | { ok: false; script: StoryScript | null; issues: string[] };
 
 export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
-  const result = compileSpec(spec, options);
-  if (result.ok) return result;
-  const cards = stepCards(spec, result.issues, (changed) => compileSpec(changed, options).issues);
-  return { ...result, issues: result.issues.map((issue) => `${issue}${cards.filter((each) => each.issue === issue).map(({ places }) => `, or use look icon-label in ${places}`).join('')}`) };
-}
-
-/** The spec with `look: icon-label` on the steps that are shown again in a list, where that gives the list the room it lacks. */
-export function withStepCards(spec: StoryboardSpec, options: CompileSpecOptions = {}): StoryboardSpec {
-  const issuesOf = (each: StoryboardSpec): readonly string[] => compileSpec(each, options).issues;
-  const [first] = stepCards(spec, issuesOf(spec), issuesOf);
-  return first ? withStepCards(first.spec, options) : spec;
-}
-
-function compileSpec(spec: StoryboardSpec, options: CompileSpecOptions): SpecCompileResult {
   const early = [...shapeIssues(spec), ...eachSnapshot(spec, oldPatternIssues)];
   if (early.length > 0) return failed(early);
   const cast = withDivider(castSpec(spec));
@@ -98,7 +83,7 @@ function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
   const isAfterSilence = before !== undefined && isSilent(before, all);
   const alone = zoomAlone(picture, before, isAfterSilence);
   if (alone) return [alone];
-  return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)), ...(isSilent(picture, all) ? silentReturn(picture, all[at + 1]) : {}) }];
+  return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)), ...(isAfterSilence ? promptPlace(picture) : {}), ...(isSilent(picture, all) ? silentReturn(picture, all[at + 1], before) : {}) }];
 }
 
 /** The element a zoom moves into fills this share of the view. */
@@ -108,12 +93,25 @@ const ALONE_FILL: Readonly<Record<SpecSize, number>> = { small: 0.35, normal: 0.
 /** A camera move nobody speaks over is shorter: with the beat after it, the first word comes within 2.5 s. */
 const SILENT_MOVE_SECONDS = 1.1;
 
-/** The move back to a picture nobody speaks over, the rest there, and the next camera move: with them the next word comes after about 2.5 s, at most 3. */
+/** The move back to a picture nobody speaks over, the rest there, and the next camera move: with them the next word comes after about 2.5 s. */
 const SILENT_RETURN = { seconds: 1, rest: 0.4, shortRest: 0.1, spokenMove: 1.1, silentMove: 0.8 };
+/** The same where the camera stays before and after it. `bright`: all that was faded is as it was again, which is quickly done; with the next highlight the pause is under 2 s. */
+const SILENT_PLACE = { seconds: 0.8, rest: 0.3, bright: { seconds: 0.6, rest: 0.45 }, highlight: 0.9 };
+
+/** A picture after a silent one, with the camera where it was, does all in its first beat where something stays: the audience has waited already. */
+function promptPlace({ camera, snapshot, title, main, items }: CastPicture): { pace?: 'quick'; seconds?: number } {
+  const stays = [...title, ...(main ? [main] : []), ...items].some(({ isNew }) => !isNew);
+  if (camera || !stays) return {};
+  return { pace: 'quick', ...(snapshot.others === 'dim' && snapshot.say.length === 1 ? { seconds: SILENT_PLACE.highlight } : {}) };
+}
 
 /** A silent `back`, or a silent picture of what is on screen. What follows may take its time too before the first word: then the picture hardly rests. The last picture of a story stays a little longer. */
-function silentReturn(picture: CastPicture, next: CastPicture | undefined): { seconds?: number; rest?: number } {
+function silentReturn(picture: CastPicture, next: CastPicture | undefined, before?: CastPicture): { seconds?: number; rest?: number } {
   if (!next) return {};
+  if (!picture.camera && !next.camera) {
+    const { seconds, rest } = before?.snapshot.others === 'dim' ? SILENT_PLACE.bright : SILENT_PLACE;
+    return { seconds, rest };
+  }
   const speaksOnLanding = zoomAlone(next, picture) !== undefined || cameraSteps(next).some((step) => 'line' in step);
   return { seconds: SILENT_RETURN.seconds, rest: speaksOnLanding ? SILENT_RETURN.rest : SILENT_RETURN.shortRest };
 }

@@ -11,13 +11,13 @@ import { isEngineLink, linkId } from './explain';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
-import { crossingParts, laterChildren, shiftedParts, swappingElements, withShapes } from './place-shapes';
+import { crossingParts, laterChildren, reshapedInPlace, shiftedParts, swappingElements, withShapes } from './place-shapes';
 import { LEADS } from './place-lead';
 import { LAYOUT_GEOMETRY } from './geometry';
 import type { PlacedBody } from './geometry/types';
-import { assertBody, bodyIds, placeBody } from './place-layouts';
+import { assertBody, bodyIds, isTextAlone, placeBody } from './place-layouts';
 import { freeArea, grownBand, placeTitle, regionAreas } from './place-regions';
-import { LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
+import { ALONE_GROWTH, LIST_TEXT, TITLE_LABEL, itemSpec, type ItemSpec } from './place-size';
 import { assertDimmed, assertQuiet, dimOpacity, silentIds, silentLeads, withDimmed } from './place-silent';
 import { descendants } from './regroup';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
@@ -57,7 +57,7 @@ export interface PicturePlan {
   outgoing: string[];
   /** What stays in a kept group and gets another place in it, when the picture sizes its groups itself (`room`, `shapes`). */
   shifted: string[];
-  /** What stays in a kept group but would pass over its neighbours on the way, and with `pace: 'steady'` an element that would pass through another: it fades where it is, and appears in its new place. With its parts. */
+  /** What stays in a kept group but would pass over its neighbours on the way, and with a `pace` an element that would pass through another: it fades where it is, and appears in its new place. With its parts. */
   crossing: string[];
   /** The elements with their shapes from this picture on. */
   elements: readonly Element[];
@@ -118,13 +118,16 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const others = othersInView(draft, [...listed, ...children]);
   const rule = step.others ?? 'leave';
   const pinned = stayingIds(draft, others, step.stay ?? []);
-  const staying = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
+  const kept = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
+  const compact = reshapedInPlace(draft, target, kept, step.picture.shapes);
+  const staying = { ...kept, ...compact };
+  const stayingForms = Object.fromEntries(Object.keys(compact).map((id): [string, FormChange] => [id, { from: 'whole', to: 'whole', shown: id }]));
   const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
   const boxes = withDimmed(placed.boxes, (step.picture.dimmed ?? []).map((id) => forms[id]?.shown ?? id), (id) => dimOpacity(requireElement(draft, id)));
   // A card grows with the part it gets, and its others make room.
   const isCardFilled = Object.keys(inside).some((id) => requireElement(draft, id).content.kind === 'card');
-  const shifted = step.picture.room === 'picture' || step.picture.shapes || isCardFilled ? shiftedParts(draft, target, forms) : [];
-  const crossing = [...crossingParts(draft, target, shifted, placed.boxes), ...(step.pace === 'steady' ? swappingElements(draft, placed.boxes) : [])];
+  const shifted = step.picture.room === 'picture' || step.picture.shapes || isCardFilled ? shiftedParts(draft, target, { ...forms, ...stayingForms }) : [];
+  const crossing = [...crossingParts(draft, target, shifted, placed.boxes), ...(step.pace !== undefined ? swappingElements(draft, placed.boxes) : [])];
   const hidden = new Set([...crossing, ...descendants(draft, crossing)]);
   const isNew = (id: string): boolean => forms[id]?.from === null;
   const shown = (id: string): string => forms[id]?.shown ?? id;
@@ -157,7 +160,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     behind,
     leaving: [...others.filter((id) => !staying[id]), ...parts.leaving.filter((id) => !staying[id])],
     staying,
-    ...keptChanges(target, forms, boxes, staying, parts.returning),
+    ...withMoved(keptChanges(target, forms, boxes, staying, parts.returning), Object.keys(compact)),
     fading: parts.fading,
     detaching: parts.detaching,
     returning: parts.returning,
@@ -252,6 +255,8 @@ function keptChanges(
   };
 }
 
+const withMoved = <Changes extends Pick<PicturePlan, 'moved'>>(changes: Changes, ids: readonly string[]): Changes => ({ ...changes, moved: [...changes.moved, ...ids] });
+
 /** Refuses a picture with nothing in it, or a body its layout cannot read. */
 function assertPicture(picture: PlacePicture): void {
   if (!picture.title && !picture.body) throw new Error('"place" needs a "title" or a "body" in its "picture"');
@@ -317,18 +322,20 @@ function placeRegions(draft: StoryDraft, picture: PlacePicture, forms: Forms, ca
     const area = lead !== undefined || scale > 1 || isGrownNow ? grownBand(camera, lead !== undefined || title.items.every((id) => isBareCard(draft, id))) : areas.title;
     return beside(area, (room) => placeTitle(title, room, grownSpecs(specs, (id) => (id === lead ? scale * (LEADS[0] ?? 1) : scale)), unit));
   };
-  // A hero is meant to be larger than everything else.
-  const canGrow = title !== undefined && title.scale === undefined && (body ? body.size !== undefined && body.size !== 'hero' : picture.titleSize === 'new') && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
+  const items = body ? bodySpecs(draft, body, forms, unit, picture) : {};
+  // A hero is meant to be larger than everything else, but a list of words stays near its title.
+  const isHero = body?.size === 'hero';
+  const isHeroList = isHero && body !== undefined && bodyIds(body).items.length > 1 && isTextAlone(body, items);
+  const canGrow = title !== undefined && title.scale === undefined && (body ? body.size !== undefined && (!isHero || isHeroList) : picture.titleSize === 'new') && (picture.titleSize === 'new' || !title.items.some((id) => isTitleNow(draft, forms[id]?.shown ?? id, areas.title)));
   const fontOf = (boxes: Readonly<Record<string, ElementState>>, own: Readonly<Record<string, ItemSpec>>): number[] =>
     Object.entries(boxes).flatMap(([id, box]) => (own[id]?.font ? [(own[id].font * box.height) / own[id].size.height] : []));
   // The labels are no larger than the title can be, and the title then grows as far as they need.
-  const limit = body?.size === 'hero' ? Infinity : Math.min(Infinity, ...fontOf(layTitle(canGrow ? MAX_TITLE_GROWTH : 1), specs));
-  const items = body ? bodySpecs(draft, body, forms, unit, picture) : {};
+  const limit = isHero && !isHeroList ? Infinity : Math.min(Infinity, ...fontOf(layTitle(canGrow ? MAX_TITLE_GROWTH : 1), specs)) * (isHeroList ? HERO_LEAD : 1);
   const layBody = (own: PlaceBody): PlacedBody => beside(areas.body, (room) => placeBody(own, room, items, unit, limit));
   const placed = body ? layBody(body) : { boxes: {}, links: [] };
   const plainBoxes = body ? withoutBigger(body, placed, items, layBody) : {};
   // A title with nothing below it: an icon with a small label grows to the size of a title in words.
-  const wanted = body ? Math.max(0, ...fontOf(plainBoxes, items)) * TITLE_LEAD : TITLE_LABEL;
+  const wanted = body ? Math.max(0, ...fontOf(plainBoxes, items)) * (isHeroList ? 1 / HERO_LEAD : TITLE_LEAD) : TITLE_LABEL;
   const own = Math.min(Infinity, ...fontOf(layTitle(1), specs));
   const titleScale = canGrow ? Math.max(1, wanted / own) : 1;
   const titleBoxes = layTitle(titleScale, true);
@@ -370,6 +377,8 @@ function titleNow(draft: StoryDraft, id: string, unit: number): ElementState | u
 const MAX_TITLE_GROWTH = 3;
 /** A title reads a little larger than the largest label below it, where its band has room. */
 const TITLE_LEAD = 1.1;
+/** The words of a `hero` list are at most this much larger than their title. */
+const HERO_LEAD = 1.4;
 
 const grownSpecs = (specs: Readonly<Record<string, ItemSpec>>, byOf: (id: string) => number): Record<string, ItemSpec> =>
   Object.fromEntries(
@@ -436,7 +445,13 @@ function listNames(draft: StoryDraft, ids: readonly string[]): string {
 function bodySpecs(draft: StoryDraft, body: PlaceBody, forms: Forms, unit: number, { asList = [], asText = [] }: Pick<PlacePicture, 'asList' | 'asText'>): Record<string, ItemSpec> {
   const { main, items } = bodyIds(body);
   const specs = Object.fromEntries([...(main ? [main] : []), ...items, ...silentIds(body)].map((id) => [id, itemSpec(draft, id, forms[id]?.to ?? 'whole', unit)]));
-  return grownSpecs(specs, (id) => (asList.includes(id) ? LIST_TEXT : asText.includes(id) ? 1 / LIST_TEXT : 1));
+  const isLine = (id: string): boolean => {
+    const { content: own } = requireElement(draft, forms[id]?.shown ?? id);
+    const { content } = own.kind === 'card' && own.titleId ? requireElement(draft, own.titleId) : { content: own };
+    return asList.includes(id) || (content.kind === 'text' && content.style === 'title' && !asText.includes(id));
+  };
+  const growth = isTextAlone(body, specs) && items.every(isLine) ? ALONE_GROWTH : 1;
+  return grownSpecs(specs, (id) => growth * (asList.includes(id) ? LIST_TEXT : asText.includes(id) ? 1 / LIST_TEXT : 1));
 }
 
 /** A title item on screen in the same form starts from its box now, so it looks the same from picture to picture; it only grows when a wider view made it unreadable. A new one starts from its natural size, and so does any with `isNew`. */

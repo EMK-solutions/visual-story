@@ -5,7 +5,7 @@ import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, Text
 import type { Size } from './arrange';
 import { bareListLayout } from './bare-list';
 import { CHIP_HEIGHT, CHIP_MARGIN, NUMBER_BEFORE_ICON, NUMBER_CORNER, NUMBER_OVER_ICON, NUMBER_ROOM, NUMBER_SIZE, TOP_CHIP, TOP_CHIP_ROOM, UNDER_CHIP_GAP, UNDER_CHIP_ROOM, flagRoomFor } from './card-marks';
-import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, captionUnderIcon, rowHeight, rowText } from './card-text';
+import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, LABEL_LINE, captionUnderIcon, rowHeight, rowText } from './card-text';
 import { lineEms, splitLines } from './letters';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
@@ -290,8 +290,9 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       // A label that may take two lines but has one here: the card is as high as for one.
       const wanted = content?.height === undefined ? undefined : content.height - (isChip ? TOP_CHIP_ROOM : 0);
       const spare = bodyId || wanted === undefined ? 0 : Math.min(added, Math.max(0, below.height + below.added - wanted));
-      put(titleId, { x: 24, y: 176 - spare / 2, width: whole - 48, height: titleHeight });
-      putCaption(24, whole - 48, below.y + added - spare);
+      // Both are drawn from the top of their box, the caption where the label has two lines (`icon-top-text.ts`).
+      put(titleId, { x: 24, y: 176, width: whole - 48, height: titleHeight });
+      put(captionId, { x: 24, y: below.y + (added > 0 ? LABEL_LINE : 0), width: whole - 48, height: captionBox });
       put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
       const own = (bodyId ? 392 + added : below.height + (spare > 0 ? added - spare : below.added)) + (isChip ? TOP_CHIP_ROOM : 0);
       const height = Math.max(own, content?.height ?? 0);

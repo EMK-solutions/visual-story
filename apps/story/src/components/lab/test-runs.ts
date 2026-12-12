@@ -1,4 +1,4 @@
-import { describeMotionIssue, stateAt, stopTime, type KeySnapshotGroup, type KeySnapshotRef, type MotionIssue, type NotApplied, type OutlineBeat, type Project, type RevisionNote } from '@visual-flow/story-core';
+import { describeMotionIssue, stateAt, stopTime, type KeySnapshotGroup, type KeySnapshotRef, type MotionIssue, type MovedSnapshot, type NotApplied, type OutlineBeat, type Project, type RemovedSnapshot, type RevisionNote } from '@visual-flow/story-core';
 import type { DraftKind, DraftOutlineResponse, GenerateResponse, ModelChoice, ModelReport, ModelUsage, ProviderId, ReviseSpecRequest, RevisedSpecResponse } from './lab-api';
 import { reviewFrom, stepLetter, type StoryReview } from './review';
 
@@ -51,8 +51,8 @@ export interface ScriptAttempt {
   guideVersion?: string;
   script: unknown;
   error?: string;
-  /** For a revision: the spec it revised, the notes and approvals it was sent, and the notes the model could not carry out. */
-  revision?: { from: string; notes: RevisionNote[]; approved: KeySnapshotRef[]; notApplied?: NotApplied[]; unchanged?: boolean };
+  /** For a revision: the spec it revised, the notes and approvals it was sent, the notes the model could not carry out, and the key snapshots that are gone. */
+  revision?: { from: string; notes: RevisionNote[]; approved: KeySnapshotRef[]; notApplied?: NotApplied[]; removed?: RemovedSnapshot[]; moved?: MovedSnapshot[]; unchanged?: boolean };
 }
 
 export type RunRating = 'good' | 'ok' | 'bad';
@@ -178,7 +178,7 @@ export function revisionAttempt(
     ...modelFields(result),
     guideVersion: result.guideVersion,
     script,
-    revision: { ...base.revision, notApplied: result.notApplied, unchanged: result.unchanged },
+    revision: { ...base.revision, notApplied: result.notApplied, removed: result.removed, moved: result.moved, unchanged: result.unchanged },
   };
 }
 

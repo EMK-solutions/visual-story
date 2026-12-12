@@ -297,13 +297,13 @@ describe('the look of a tree and of sides', () => {
     expect(typeOf(tree(6))).toBeGreaterThan(typeOf(tree(6, 'look: icon-label')) * 1.25);
   });
 
-  it('makes cards of them in a draft when a later list has no room, and says so in a revision', () => {
+  it('gives them the icon beside the label in a later list, so it has room', () => {
     const list = snapshot('list', 'title: Our teams', 'layout: column', `items: ${TEAMS.map((team) => team.replace(/ \(.*/, '')).join(', ')}`, 'reveal: together', say('All.'));
     const spec = parse([tree(6), list].join('\n'));
-    const checked = (kind: 'draft' | 'revision') => checkSpecDraft(JSON.stringify(toDraft(spec)), undefined, kind);
-    expect(checked('revision').issues).toEqual([expect.stringMatching(/^1\.2 \(column\): 6 items do not fit .*, or use look icon-label in 1\.1$/)]);
-    const { ok, issues, spec: tidied } = checked('draft');
-    expect({ ok, issues }).toEqual({ ok: true, issues: [] });
-    expect(tidied?.scenes[0]?.snapshots[0]).toMatchObject({ look: 'icon-label' });
+    for (const kind of ['draft', 'revision'] as const) {
+      const { ok, issues, spec: checked } = checkSpecDraft(JSON.stringify(toDraft(spec)), undefined, kind);
+      expect({ ok, issues }).toEqual({ ok: true, issues: [] });
+      expect(checked?.scenes[0]?.snapshots[0]?.look).toBeUndefined();
+    }
   });
 });

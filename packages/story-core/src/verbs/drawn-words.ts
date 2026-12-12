@@ -2,11 +2,12 @@ import { resolveWorldStates } from '../nesting';
 import { keySnapshotGroups, storylineOutline } from '../outline';
 import type { StoryboardSpec } from '../storyboard-spec';
 import type { Element, ElementState, SlotContent, Snapshot, Project } from '../types';
-import { elementTitle, textAlignOf } from './element-parts';
+import { elementTitle } from './element-parts';
 import { textFont } from './children';
 import { compileStoryboardSpec } from './from-spec';
 import { lineEms } from './letters';
 import { statHeight } from './stat-size';
+import { drawnAlignOf, firstLine } from './icon-top-text';
 import { nearLine } from './stop-card';
 
 /**
@@ -50,8 +51,8 @@ function wordsOf({ story: { elements }, frame }: Project, { states, camera }: Sn
     const box = world[element.id];
     const font = box && box.opacity > VISIBLE ? fontOf(element.content, box) : undefined;
     if (!box || font === undefined) return [];
-    const middle = nearLine(elements, element, box, font) ?? box.y + box.height / 2;
-    const [x, y] = [(startOf(elements, element, box) - view.x) / view.width, (middle - view.y) / view.height];
+    const middle = nearLine(elements, element, box, font) ?? firstLine(elements, element, world, font) ?? box.y + box.height / 2;
+    const [x, y] = [(startOf(elements, element, world) - view.x) / view.width, (middle - view.y) / view.height];
     return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? [{ text: elementTitle(elements, element), type: font / view.height, lines: linesOf(element.content, font, box), x, y }] : [];
   });
 }
@@ -68,5 +69,7 @@ function fontOf(content: SlotContent, { height }: ElementState): number | undefi
 const linesOf = (content: SlotContent, font: number, { width }: ElementState): 1 | 2 => (content.kind === 'text' && content.lines === 2 && lineEms(content.text) * font > width ? 2 : 1);
 
 /** A label of a card that starts at the left is where it starts, also in a wider card; other words are where their middle is. */
-const startOf = (elements: readonly Element[], element: Element, { x, width }: ElementState): number =>
-  element.content.kind === 'text' && element.content.style !== undefined && textAlignOf(elements, element) === 'left' ? x : x + width / 2;
+function startOf(elements: readonly Element[], element: Element, world: Readonly<Record<string, ElementState>>): number {
+  const { x, width } = world[element.id] as ElementState;
+  return element.content.kind === 'text' && element.content.style !== undefined && drawnAlignOf(elements, element, world) === 'left' ? x : x + width / 2;
+}

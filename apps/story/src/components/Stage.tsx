@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  FIRST_LINE_MARGIN,
   STOP_TEXT_MARGIN,
   blendSnapshots,
   blendedMenuOpacity,
@@ -13,9 +14,11 @@ import {
   resolveWorldStates,
   snapshotsAt,
   iconShapeOf,
-  textAlignOf,
+  drawnAlignOf,
+  shareUnderIcon,
   textFont,
   towardsDot,
+  underIcon,
   cameraView,
   stateAt,
   type Element,
@@ -27,7 +30,8 @@ import {
 } from '@visual-flow/story-core';
 import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
-import { SlotFace } from './SlotFace';
+import { LabelGhost } from './LabelGhost';
+import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
 import { boxColors, elementColor, isLightColor, toneColor } from './theme';
 
@@ -72,6 +76,7 @@ export function Stage({
     : stateAt(project, timeSeconds);
   const drawn = { elements: frame.elements, stills: pose ? [pose.fromSnapshotId, pose.toSnapshotId].flatMap((id) => project.story.snapshots.filter((still) => still.id === id)) : snapshotsAt(project, timeSeconds) };
   const resting = restingBoxes(project);
+  const boxes = Object.fromEntries(frame.elements.map((item) => [item.elementId, item]));
   const depths = nestingDepths(project.story.elements);
   const view = cameraView(frame.camera, project.frame);
 
@@ -95,7 +100,7 @@ export function Stage({
         <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
         <Strokes project={project} frame={frame} />
         {project.story.elements.map((element, index) => {
-          const box = frame.elements.find((item) => item.elementId === element.id);
+          const box = boxes[element.id];
           const rest = resting[element.id];
           if (!box || !rest) return null;
           const kind = element.content.kind;
@@ -117,7 +122,12 @@ export function Stage({
           const textStyle = content.kind === 'text' ? content.style : undefined;
           // Also as the heading of a zoom into its stop, so its words do not hop when the move starts.
           const side = towardsDot(project.story.elements, element);
-          const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
+          // The same for a label under an icon, and the caption under it.
+          const under = underIcon(project.story.elements, element, boxes);
+          const textAlign = textStyle ? drawnAlignOf(project.story.elements, element, boxes) : undefined;
+          // While its icon goes from over it to beside it, its words go from the middle to the left.
+          const middle = textStyle === 'title' || textStyle === 'caption' ? shareUnderIcon(project.story.elements, element, boxes) : undefined;
+          const slide = middle !== undefined && middle > 0 && middle < 1 ? middle : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
           const inRail = !rearrange || (box.width <= 280 && box.height <= 320);
@@ -173,25 +183,26 @@ export function Stage({
                             ? '#eef2f7'
                             : '#f8fafc',
                 border: group ? `3px solid ${boxColors(color).edge}` : undefined,
-                boxSizing: group || side ? 'border-box' : undefined,
+                boxSizing: group || side || under ? 'border-box' : undefined,
                 borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
                 boxShadow: shape
                   ? shape.shadow
                   : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
-                overflow: 'hidden',
+                overflow: under?.label ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems:
                   kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' || textStyle === 'body'
                     ? 'stretch'
                     : textStyle === 'title' || textStyle === 'caption'
-                      ? FLEX_ALIGN[textAlign ?? 'left']
+                      ? FLEX_ALIGN[slide !== undefined ? 'left' : (textAlign ?? 'left')]
                       : 'center',
-                justifyContent: kind === 'lane' || textStyle === 'body' || side === 'top' ? 'flex-start' : side === 'bottom' ? 'flex-end' : 'center',
+                justifyContent: kind === 'lane' || textStyle === 'body' || side === 'top' || under ? 'flex-start' : side === 'bottom' ? 'flex-end' : 'center',
                 ...(side ? { padding: `${STOP_TEXT_MARGIN}em 0` } : {}),
-                gap: 28,
+                ...(under ? { paddingTop: `${under.share * (FIRST_LINE_MARGIN - (lines === 2 ? 0 : DESCENDERS))}em` } : {}),
+                gap: under ? 0 : 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
                 fontSize:
@@ -202,6 +213,7 @@ export function Stage({
                       : undefined,
               }}
             >
+              {under ? <LabelGhost under={under} /> : null}
               <SlotFace
                 content={content}
                 accent={bareList ? bulletColor(project, element, bareList) : color}
@@ -220,10 +232,12 @@ export function Stage({
                 {...(box.counted != null && !wholeText ? { counted: box.counted } : {})}
                 height={element.fit === 'reflow' ? box.height : rest.height}
                 {...(textAlign ? { align: textAlign } : {})}
+                {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
+              {under && under.share < 1 ? <span style={{ flexGrow: 1 }} /> : null}
             </article>
           );
         })}

@@ -370,27 +370,34 @@ What it changes of the steps above:
 
 Open, for KL6:
 - A step without an icon that joins steps with the icon on top is a white card beside them
-- `look: icon-label` on a later picture of such a sequence is refused once per element, under the label of the later picture
+- Done (KL6.fix2): `look: icon-label` on a later picture of such a sequence is refused once per element, under the label of the later picture
 - The chip of a status under a label with `look: text`
 - Labels on one line in one picture and on two in another
 - Boxes, then a new item without a look: a white card beside them
-- kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
-- Steps that pass through two sequences before a list get no advice about the look
-- A draft with 12 lists that don't fit takes about 6 s to check (one list 30 ms): apply all changes of `stepCards` at once
+- Done (KL6.1): kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
+- Done (KL6.fix1): steps that pass through two sequences before a list get no advice about the look; a draft with 12 lists that don't fit takes about 6 s to check
 - An identical second tree for a closing remark (kl5-05)
-- A person at the top of a tree without a spoken line (kl5-04)
+- Done (KL6.3, a guide line): a person at the top of a tree without a spoken line (kl5-04)
 - An element that comes from `center` as text beside cards (kl5-18): a draft hint since KL5.fix2, the look rules stay
 - Captions that repeat the label (kl5-08)
 - A `compare` with few items leaves the lower part empty (kl5-09)
 - Swapping the two sides of a `compare` when both hold the same labels (kl5-07)
+- Done (KL6.fix3): a default icon row that stays unlisted beside a large item has too little room. Left: a tree of 5 or 6 that stays dim beside a `compare` (2 of 15,721 generated pairs)
+- Rare refusals since KL6: 5 status cards, then `sides`; `hero` with a title and `bigger`, then one more item beside the kept ones; a cycle of 7 with `bigger`
+- Words jump 90 to 120 px in one frame where a label changes between one and two lines during a move
 - A `compare` with `size: small` and icons on some cards only: the rows drift
 - Zoom into a stop, then `ring`, then a highlight: the ring grows 10%
 - A timeline swap whose new name is forgotten in a later picture
 - The fingerprint of the server does not cover prompts and hints
+- The advice for a zoom into what left is wrong two zooms deep
+- One caption or status makes a whole list of words small
 - A sequence, zoom into a step, then a `column` of the same steps without `via: back` mixes looks
-- Cards without icons in a `cycle` have their labels on the left; row, tree, sides and compare centre them
+- Done (KL6.3): cards without icons in a `cycle` have their labels on the left; row, tree, sides and compare centre them
+- Done (KL6.3): a label with room for two lines that the browser sets on one stands a little lower than those beside it (`icon-top`, "Connect data")
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
+
+Replaced in KL6.fix1: the icons go beside the labels there, so the message and the tidy below are gone.
 
 - **Message**: steps across have the icon on top by default and keep it in a later `column`, `sequence` down or `sidebar`, where they may not fit. The "do not fit" message then ends with "or use look icon-label in 1.1". It is tried first: no advice where the look is written, or where it would not fit either (`step-cards.ts`).
 - **Draft tidy**: the same change is made in a new draft (`withStepCards`), never in a revision.

@@ -149,9 +149,11 @@ Every layout also reads `size` or `scale` (the largest item scale, default 1) an
 | `large` | 1 | 1 | 1.75 |
 | `hero` | 0.85 | 1 | 2 |
 
+**Words alone.** With a `size` other than `small`, a body of plain words (no card, icon, caption, mark or heading; beside a `main` only when that is an icon alone) grows with the room. The lines of a `column`, `columns` or `sidebar` are drawn 1.5 times as large: up to 75, 88 and 100 px of type for `normal`, `large` and `hero`. Under a title, `hero` words are at most 1.4 times as large as it, and the title grows first. In a `row` or a `sequence` across whose equal columns would keep the longest word below 1.25 times its natural size, each word gets a column of its own width, with the same room around it. The limit of the title still holds.
+
 **One larger.** `bigger` (an id of the body, or of the title in `title`) draws one element about 1.5 times as large as its peers, with all it holds. Its track gets that much more room; with too little, it is 1.35 or 1.2 times, so the others can still be read. It may go with `size` or `scale`.
 
-With a `size`, the `main` of a `sidebar` is always `large`; `mainScale` still wins. The title does not read `size`, but with one it reads at least as large as the labels below it (`hero` aside, which is meant to stand out): a title that is new in its band and has no `scale` grows to 1.1 times their type, as far as about a fifth of the view's height allows; one that stays in the band keeps its box, and the labels grow no larger than it.
+With a `size`, the `main` of a `sidebar` is always `large`; `mainScale` still wins. The title does not read `size`, but with one it reads at least as large as the labels below it (`hero` aside, which is meant to stand out, see also "Words alone"): a title that is new in its band and has no `scale` grows to 1.1 times their type, as far as about a fifth of the view's height allows; one that stays in the band keeps its box, and the labels grow no larger than it.
 
 **Last row.** A `grid` filled in order (no `at`, `rows` or `widths`) centres a last row that is not full, in cells of the same width.
 

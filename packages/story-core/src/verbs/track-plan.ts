@@ -37,6 +37,7 @@ export function rulesOf({ layout }: { layout: TrackLayout }): TrackRules {
   return {
     words: WORDS[layout],
     isTiled: TILE_LAYOUTS.has(layout),
+    ...(layout === 'row' ? { isRow: true as const } : {}),
     isStacked: (slot) => layout === 'column' || layout === 'columns' || (layout === 'sidebar' && slot.column === 1),
   };
 }

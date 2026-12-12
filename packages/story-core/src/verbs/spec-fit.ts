@@ -13,6 +13,7 @@ import { cardNeed, cardWidth, isLoose, labelNeed, partsRoom, type CardShape, typ
 import { itemWith, type MarkedItem, type Marks } from './spec-marks';
 import { isSpecial, specialOf } from './spec-special';
 import { stateBefore } from './spec-views';
+import { besideFits, hasWrittenLook } from './step-cards';
 
 /**
  * The natural shape of cards and boxes, from the room each has in its pictures.
@@ -61,7 +62,7 @@ export interface FitRole {
   spots: readonly Spot[];
   /** Its box, as an index in the list of roles. */
   parent?: number;
-  /** A sub-item: the pictures it shows in, as first and last numbers. */
+  /** The pictures it shows in, as first and last numbers. */
   shownIn?: ReadonlyArray<{ from: number; to: number }>;
   /** The picture it enters in. */
   from: number;
@@ -192,7 +193,10 @@ function cardPictures(roles: readonly FitRole[], cards: readonly number[]): Map<
       const standing = roles.map((role, index): FitRole => (cards.includes(index) ? standingIn(role, picture) : { ...role, spots: [] }));
       const isHere = (index: number): boolean => (standing[index] as FitRole).spots.length > 0;
       const groups = peerGroups(standing).filter((peers) => peers.some((index) => cards.includes(index) && isHere(index)));
-      return [picture, groups.flatMap((peers) => wholeFits(standing, peers, evenIn(standing, groups, peers)))];
+      return [picture, groups.flatMap((peers) => {
+        const isOwn = peers.some((index) => hasWrittenLook(roles[index] as FitRole, picture));
+        return (isOwn ? undefined : besideFits(peers, standing)) ?? wholeFits(standing, peers, evenIn(standing, groups, peers));
+      })];
     }),
   );
   const wrapped = new Set([...fits.values()].flat().flatMap(([index, fit]) => (fit.lines ? [index] : [])));
@@ -222,11 +226,11 @@ function cellFits(roles: readonly FitRole[], peers: readonly number[], even?: Ev
   const isOwn = isLoose((roles[peers[0] as number] as FitRole).shape as CardShape);
   const widest = Math.max(...peers.map(widthOf));
   const height = captionedHeight(peers.map((index) => roles[index] as FitRole), () => false);
-  return peers.map((index) => [index, { width: (isOwn ? widthOf(index) : widest) - partsRoom((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item), ...height, ...(isBareTop(roles[index] as FitRole) ? { isCentred: true } : {}) }]);
+  return peers.map((index) => [index, { width: (isOwn ? widthOf(index) : widest) - partsRoom((roles[index] as FitRole).shape as CardShape, (roles[index] as FitRole).item), ...height, ...(isBareCentred(roles[index] as FitRole) ? { isCentred: true } : {}) }]);
 }
 
-/** The card at the top of a tree without an icon: its label stands in the middle, as in the cards below. */
-const isBareTop = ({ item, spots }: FitRole): boolean => !item.icon && item.number === undefined && spots.length > 0 && spots.every(({ region, snapshot }) => region === 'main' && layoutOf(snapshot) === 'tree');
+/** A card without an icon at the top of a tree or in a cycle: its label stands in the middle, as in the cards of a layout with cells. */
+const isBareCentred = ({ item, spots }: FitRole): boolean => !item.icon && item.number === undefined && spots.length > 0 && spots.every(({ region, snapshot }) => (region === 'main' && layoutOf(snapshot) === 'tree') || (region === 'body' && layoutOf(snapshot) === 'cycle'));
 
 /** Elements of one kind that ever stand together in cells of one size: they share a shape. A sub-item is fitted with its box. */
 export function peerGroups(roles: readonly FitRole[]): number[][] {
@@ -313,7 +317,7 @@ interface CardRoom {
   isInRing: boolean;
 }
 
-const neededBy = (shape: CardShape, members: readonly FitRole[]) => (lines: 1 | 2): number => Math.max(...members.map(({ item }) => cardNeed(shape, item, lines)));
+export const neededBy = (shape: CardShape, members: readonly FitRole[]) => (lines: 1 | 2): number => Math.max(...members.map(({ item }) => cardNeed(shape, item, lines)));
 
 /** The height the cards share with a label of one line or two. */
 function sharedHeight(members: readonly FitRole[], { shape, isOverRows }: CardRoom, lines: 1 | 2): number {
@@ -359,7 +363,7 @@ interface CardPeers {
   scale: number;
 }
 
-function cardPeers(given: readonly FitRole[]): CardPeers | undefined {
+export function cardPeers(given: readonly FitRole[]): CardPeers | undefined {
   const shape = given[0]?.shape as CardShape;
   const rooms = given.flatMap((role) => roomOf(role) ?? []);
   const aim = aimOf(given);
@@ -421,7 +425,7 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[], even?: Ev
 }
 
 /** The fit of every card, of one `width` and `height`. Omitted `height`: what its words take. `isCentred`: labels without an icon stand in the middle, but for a picture with numbers: there they line up beside the badges. */
-function shapedFits(peers: readonly number[], members: readonly FitRole[], shape: CardShape, { width, height: given, isCentred = false }: { width: number; height?: number; isCentred?: boolean }): Fits {
+export function shapedFits(peers: readonly number[], members: readonly FitRole[], shape: CardShape, { width, height: given, isCentred = false }: { width: number; height?: number; isCentred?: boolean }): Fits {
   const wraps = ({ item }: FitRole): boolean => labelNeed(shape, item, 1) > width;
   const height = given ?? captionedHeight(members, wraps).height;
   const isNumbered = members.some(({ item }) => item.number !== undefined);

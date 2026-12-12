@@ -12,7 +12,7 @@ This is the master plan from the motion engine to a product a business user can 
 | M2 | Element library v1 and nesting | nested elements: composites that move as one and can decompose; titled group box; kind registry and renderer registry; card family; `stat` with count-up; elbow connectors; verbs `decompose`, `recompose`, `count` | a lab script per element | `Done` |
 | M3 | Outline → storyboard | outline guide and example in the lab; agent: outline → script; storyboard tab (static key frames per section, approve per section); static or print export of key frames | `/lab` (`q4-platform`), `/lab/storyboard` | `Done` |
 | KS | Key-snapshot storyboard | [master plan](./key-snapshot-storyboard-plan.md): model providers (Anthropic, OpenAI, Google, Ollama) and a model comparison report, interim snapshots under each key snapshot, storyboard spec compiled by code (the first format, with its pattern catalogue, was replaced by spec v2 in KL2), engine capabilities for four example briefs, revision loop from notes | `/lab` | `InProgress` |
-| KL | Key-snapshot layouts | [master plan](./plans/key-snapshot-layouts/master-plan.md): spec v2 with a title region, atomic layouts, `via`, `others`, widths and cells; the `place` verb; tier 1 and 2 layouts; brief sets on OpenAI ([vocabulary](./plans/key-snapshot-layouts/vocabulary.md)). KL1 (the `place` verb) and KL2 (spec v2: title region, the seven tier 1 layouts, sizes, `at`, `others: keep`, the compiler, the guide, revisions with `partly`) are built; the KL2 test round is next (KL2.11), then `via` (KL3) | `/lab` | `InProgress` |
+| KL | Key-snapshot layouts | [master plan](./plans/key-snapshot-layouts/master-plan.md): spec v2 with a title region, atomic layouts, `via`, `others`, widths and cells; the `place` verb; tier 1 and 2 layouts; brief sets on OpenAI ([vocabulary](./plans/key-snapshot-layouts/vocabulary.md)). 13 layouts, numbers, captions, status and highlights; 70 of 70 test briefs valid in the [last round](./plans/key-snapshot-layouts/tests/kl6-report.md). Later: [Layouts, later](#layouts-later) | `/lab` | `Done` |
 | M4 | Animate per section, review mode | motion pass per section; approve and lock; regenerate one section with alternatives; rollback (script versions); D1 presenter notes; D1r fixed-hold review | `/lab` | `ToDo` |
 | M5 | Editor prototype | projects and scripts stored in **localStorage** (Supabase with RLS later); opened in the editor; a step-list editor instead of raw JSON; content edits on the frame, such as a status list kept current in two clicks ([UC-LIST-010](./use-cases/lists-and-bullets.md#uc-list-010-edit-a-status-list-in-place)) | editor | `ToDo` |
 | M6 | Voice | D2 TTS with captions; then D3 recorded voice or video with alignment; D3.1 rehearse → record | player | `ToDo` |
@@ -73,6 +73,29 @@ Text that moves *during* a line, rather than between stills. Built on the hold s
 | **Count-up in text** | A number inside a sentence counts up | Numbers in a sentence rather than a `stat` card | Reuses `ElementState.value` |
 
 Rules for all of them: the effect never changes the text's box (no reflow, no layout jump); it finishes before the line ends; a still in step mode and the storyboard show the finished text.
+
+## Layouts, later
+
+What the [storyboard spec](./plans/key-snapshot-layouts/vocabulary.md) can't say yet, from the KL plan and its [test round](./plans/key-snapshot-layouts/tests/kl6-report.md). In the order of use expected; nothing is planned yet. All `ToDo`.
+
+| Topic | What the author could ask for | Notes |
+|---|---|---|
+| **Size of one item** | "Make the goal smaller and put it in the corner", "the warehouse in the middle is the biggest" | `bigger` names one item today; a `smaller`, and `bigger` for the middle of `sides` |
+| **Status that changes** | "When I say it, mark Applications as done" | A status is fixed for the story today; needs a status per key snapshot |
+| **Footer region** | A source line, a date or a page topic at the bottom of every picture | The same mechanism as the title region |
+| **Band across the frame** | "A thin strip at the top with the release name" | A title with a full-width surface |
+| **Bars** | Three to six values compared by length | DATA-003; a new element kind |
+| **Funnel** | Stages that narrow | A `sequence` down with falling widths |
+| **Pacing and entrances** | "Let this one drop in", "hold it for five seconds" | The engine has both; the spec would name a few styles, not seconds |
+| **Sidebar on the right** | "The picture on the right, the list on the left" | `sidebar` with a side |
+| **Plain lines in `sides`** | "Lines without arrows" | Today arrows or no lines |
+| **`via: back` with a new title** | Back to the overview under another heading | Today `move on`, or `back` with the old title |
+| **More than one level in the title** | Columns or a grid inside the title | The engine can nest regions |
+| **Free placement** | Exact positions | Rare: briefs ask for grid cells, which `at` covers. Anchors before coordinates |
+| **Badges** | "New", "Most popular" on a card | Beside the status chip |
+| **Other providers** | The same briefs on Anthropic, Google and Ollama | The runner takes `--provider`; only `gpt-6-luna` was measured |
+
+Open technical points of the KL plan: "Open, for KL6" in [P4-tier1.md](./plans/key-snapshot-layouts/P4-tier1.md) and [P3-via.md](./plans/key-snapshot-layouts/P3-via.md), without those marked as done.
 
 ## Notes on order
 

@@ -65,8 +65,16 @@ export function stayOf(screen: Screen, label: string, labelOf: (stay: number) =>
   return matches.find((stay) => screen.get(stay)?.inside === undefined) ?? matches[0];
 }
 
+/** What to do about a zoom into something that is not on screen. An element that was shown before is the one that is meant, so no other is offered in its place. `lastIn`: the last key snapshot that showed it. */
+function absentAdvice({ screen, views }: Before, label: string, labelOf: (stay: number) => string, lastIn: string | undefined): string {
+  if (views.some((view) => stayOf(view.screen, label, labelOf) !== undefined)) return `${lastIn ? `it was in ${lastIn}; ` : ''}go back first: put a key snapshot with "via: back" before this one, or leave "via" out`;
+  if (lastIn) return `it left after ${lastIn}. Do not zoom into anything else: list "${label}" in the key snapshot before this one too (several things in a row, with reveal together and one say line), or leave "via" out`;
+  const names = [...new Set([...screen.keys()].map(labelOf))];
+  return names.length > 0 ? `zoom into one of: ${names.join(', ')}` : 'nothing is, so leave "via" out';
+}
+
 /** What is on screen once the camera has moved, before the picture changes it. A move that cannot be made is an issue and counts as none. */
-export function openingOf(before: Before, snapshot: SpecKeySnapshot, where: string, labelOf: (stay: number) => string): Opening {
+export function openingOf(before: Before, snapshot: SpecKeySnapshot, where: string, labelOf: (stay: number) => string, lastIn: (label: string) => string | undefined): Opening {
   const { screen, views, pins, shown } = before;
   const stay = { screen, views, pins, from: shown };
   const { via } = snapshot;
@@ -78,8 +86,7 @@ export function openingOf(before: Before, snapshot: SpecKeySnapshot, where: stri
     case 'zoom': {
       const into = stayOf(screen, via.into, labelOf);
       if (into !== undefined) return { ...stay, views: [...views, { ...left, into }], camera: { move: 'zoom', into }, issues: [] };
-      const names = [...new Set([...screen.keys()].map(labelOf))];
-      return refuse(`via: "${via.into}" is not on screen; ${names.length > 0 ? `zoom into one of: ${names.join(', ')}` : 'nothing is, so leave "via" out'}`);
+      return refuse(`via: "${via.into}" is not on screen; ${absentAdvice(before, via.into, labelOf, lastIn(via.into))}`);
     }
     case 'move-on':
       return { ...stay, views: [...views, left], camera: { move: 'move-on' }, issues: hasBody(snapshot) || snapshot.title?.length ? [] : [`${where}: via: move on goes to empty space; list what is there`] };

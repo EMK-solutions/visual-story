@@ -54,6 +54,8 @@ export interface TrackRules {
   isStacked?: (slot: Slot) => boolean;
   /** Space between the items of a stack, in design pixels. Omitted: 24 to 64, as the room allows. */
   stackGap?: { min: number; max: number };
+  /** One row of items: texts alone may get columns of their own width. */
+  isRow?: true;
   /** All items share one scale, also in columns of different widths. */
   isOneScale?: true;
 }
@@ -111,10 +113,37 @@ export function trackSizes(tracks: readonly number[], total: number, gap: number
   return tracks.map((track) => (room * track) / sum);
 }
 
+/** Whether the body holds words and nothing else, so with a `size` they grow with the room: no cards, icons, captions or headings, and no `main` whose label they could outgrow. */
+export function isTextAlone(body: PlaceBody, specs: Readonly<Record<string, ItemSpec>>): boolean {
+  const { main, items } = bodyIds(body);
+  return body.size !== undefined && body.size !== 'small' && !body.headers && items.every((id) => specOf(specs, id).isText) && (main === undefined || specOf(specs, main).font === undefined);
+}
+
+/** The least room beside a text in a row of its own columns, in design pixels, besides the gap. */
+const TEXT_ROOM = 40;
+/** Equal columns that allow texts this scale are wide enough: they stand where the cards or boxes of the next picture do. */
+const ENOUGH_SCALE = 1.25;
+
+/** Texts side by side too long for equal columns: each gets its own width and the same room around it, so the longest one does not keep all of them small. The item of `bigger` counts with the width it has there. */
+function textColumns(body: PlaceBody, tracks: TrackPlan, width: number, { specs, unit, factor }: GeometryContext, gap: number): TrackPlan {
+  const { items } = bodyIds(body);
+  if (body.widths || items.length < 2 || !isTextAlone(body, specs)) return tracks;
+  const by = items.map((id) => (id === body.bigger ? factor : 1));
+  const widths = items.map((id, index) => specOf(specs, id).size.width * (by[index] ?? 1));
+  const room = width - gap * unit * (items.length - 1);
+  if (room / items.length >= ENOUGH_SCALE * Math.max(...widths)) return tracks;
+  const total = widths.reduce((sum, each) => sum + each, 0);
+  const scale = Math.min(SIZE_RULES[body.size ?? 'normal'].max, (room - TEXT_ROOM * unit * items.length) / total);
+  const spare = (room - scale * total) / items.length;
+  return scale > 0 ? { ...tracks, columns: widths.map((each, index) => (each * scale + spare) / (by[index] ?? 1)) } : tracks;
+}
+
 /** The boxes of the items in `tracks`, all as large as the tightest cell allows. Throws when one could not be read. */
-export function placeTracks(body: PlaceBody, tracks: TrackPlan, area: Box, context: GeometryContext, rules: TrackRules): Record<string, ElementState> {
+export function placeTracks(body: PlaceBody, given: TrackPlan, area: Box, context: GeometryContext, givenRules: TrackRules): Record<string, ElementState> {
   const { specs, unit } = context;
-  const gaps = gapOf(rules);
+  const gaps = gapOf(givenRules);
+  const tracks = givenRules.isRow ? textColumns(body, given, area.width, context, gaps.across) : given;
+  const rules: TrackRules = tracks === given ? givenRules : { ...givenRules, isOneScale: true };
   const plan = ledPlan(tracks, body, context.factor);
   const scales = trackScales(body, plan, area, context, rules);
   assertReadable(rules.words, bodyIds(body).items.length, scales, specs);

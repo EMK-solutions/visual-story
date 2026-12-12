@@ -1,4 +1,4 @@
-import { SHARED_FIELDS, type SpecLayoutEntry } from '../types';
+import { SHARED_FIELDS, haveIconsOnTop, type SpecLayoutEntry } from '../types';
 
 const MIN_STEPS = 2;
 /** `widths` of a column of steps: the list, and the empty side. */
@@ -15,7 +15,7 @@ export const SEQUENCE: SpecLayoutEntry = {
   isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true },
   // Side by side a step is narrow, so the icon stands over its label.
-  itemLook: ({ direction, items }) => (direction !== 'down' && items.every(({ icon }) => icon !== undefined) ? 'icon-top' : undefined),
+  itemLook: ({ direction, items }) => (direction !== 'down' && haveIconsOnTop(items) ? 'icon-top' : undefined),
   tracks: ({ direction, items }) => (direction === 'down' ? { columns: { word: 'share', names: ['the list', 'the empty side'], count: SIDES } } : { columns: { word: 'step', names: items.map(({ label }) => label), count: items.length } }),
   examples: [
     {

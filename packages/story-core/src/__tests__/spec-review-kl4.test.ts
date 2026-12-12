@@ -43,13 +43,13 @@ describe('1: a caption on two lines in one picture', () => {
     expect(isDrawnSame(first(before), first(before, `items: ${lead}\nbigger: ${lead}\nothers: dim\nsay: D.`))).toBe(true);
   });
 
-  it('is reviewed again when a later picture still moves a word of it', () => {
-    // The label takes two lines in the larger card, which moves it in the picture before.
+  it('keeps its approval when its label takes two lines in the larger card of a later one', () => {
+    // In the picture before the label stands on one line, from the top of its box, and its caption right under it.
     const team = 'layout: row\nlook: icon-top\nitems: Payroll (shield) — Done in two weeks, Customer success (tag) — Owner: Anna, Security review (bell) — CEO\nreveal: together\nsay: A.';
     const lead = 'items: Security review\nbigger: Security review\nothers: dim\nsay: D.';
     const [was, now] = [specOf(team), specOf(team, lead)];
-    expect(isDrawnSame(drawnWords(was)[0], drawnWords(now)[0])).toBe(false);
-    expect([...unchangedKeySnapshots(was, now).keys()]).toEqual([]);
+    expect(isDrawnSame(drawnWords(was)[0], drawnWords(now)[0])).toBe(true);
+    expect([...unchangedKeySnapshots(was, now).keys()]).toEqual(['1.1']);
     expect(keptIssues(was, now, { notes: [], approved: [{ scene: 1, snapshot: 1 }] }).filter((issue) => issue.includes('approved'))).toEqual([]);
   });
 
@@ -63,7 +63,7 @@ describe('2: a status in a narrow card', () => {
   const four = 'Payments (credit-card, blocked), Search (search), Reports (chart-bar), Mobile app (smartphone)';
 
   it('stands under the label, at its left end', () => {
-    const { keys: [key], contentOf } = keysOf(`layout: row\nitems: ${four}\nreveal: together\nsay: A.`);
+    const { keys: [key], contentOf } = keysOf(`layout: row\nlook: icon-label\nitems: ${four}\nreveal: together\nsay: A.`);
     const { payments, 'payments-flag': chip, 'payments-title': title, search, 'search-title': other } = key!.shown;
     expect(contentOf('payments')).toMatchObject({ isFlagUnder: true });
     expect(chip!.x).toBeCloseTo(title!.x);
@@ -86,7 +86,7 @@ describe('2: a status in a narrow card', () => {
   });
 
   it('comes into a row that is on screen, and goes back to the right end where there is room', () => {
-    const row = `layout: row\nitems: ${four.replace(', blocked', '')}\nreveal: together\nsay: A.`;
+    const row = `layout: row\nlook: icon-label\nitems: ${four.replace(', blocked', '')}\nreveal: together\nsay: A.`;
     const { keys } = keysOf(row, `layout: row\nitems: ${four}\nsay: Blocked.`, 'layout: row\nitems: Payments, Search\nsay: Two.');
     expect(keys[0]!.shown).toEqual(keysOf(row).keys[0]!.shown);
     const isUnder = (at: number): boolean => midY(keys[at]!.shown['payments-flag']) > midY(keys[at]!.shown['payments-title']) + 1;

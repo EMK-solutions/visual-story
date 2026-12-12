@@ -26,6 +26,8 @@ const revised: RevisedSpecResponse = {
   outline: '# Spec v2',
   guideVersion: 'abc',
   notApplied: [],
+  removed: [{ where: '1.2', name: 'end', labels: ['Thanks'], lines: [] }],
+  moved: [{ where: '2.1', name: 'facts', to: '1.2' }],
   unchanged: false,
   ...report,
 };
@@ -48,6 +50,7 @@ describe('attempt issues in the test log', () => {
     expect(outlineAttempt(new Date(0), revised).attemptIssues).toEqual([['1.1: too many items']]);
     const attempt = revisionAttempt(new Date(0), { spec: '# Spec', notes: [], approved: [] }, revised, { title: 'x' });
     expect(attempt.attemptIssues).toEqual([['1.1: too many items']]);
+    expect(attempt.revision).toMatchObject({ removed: revised.removed, moved: revised.moved });
   });
 
   it('leaves attemptIssues out when the response has none, so older runs load the same', () => {
