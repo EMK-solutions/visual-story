@@ -127,7 +127,8 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 
 - 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
 - a new `main` (ring, sidebar) may have a line of its own before those; it then enters by itself;
-- at least 1 line in total (a picture with nothing new takes 1; a `back` that shows the earlier picture as it was may have none). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
+- at least 1 line in total (a picture with nothing new takes 1, or none, see below; so does a `back` that shows the earlier picture as it was). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
+- a picture of what is on screen already (no `via`, nothing new, not `others: dim`) may have no say line: it passes in about a second, as a plain `back` does;
 - with `zoom into`, `move on` or `back`, one more line may come first: it is spoken during the camera move. Without it the move is silent and the first line starts as the first item appears. A new `main` takes that line itself;
 - `via: back` that lists nothing takes exactly 1 line.
 
@@ -176,7 +177,7 @@ Tier 1 layouts arrive in KL2 and KL4 (the eight of them are built). Tier 2 layou
 | `grid` | C×R tracks (`grid` or `rows`, `widths`, `heights`); `at` cells | "grid", "2 by 2", "quadrants", "tiles", "top-left", "corners" | KL2 (done) |
 | `sidebar` | grid of 2 tracks [25/75]: `main` centred on the left, large; items as a column on the right | "X on the left, details on the right", "keep X at the side", "rail" | KL2 (done) |
 | `ring` | `main` at the centre, items on an ellipse that follows the frame, the hub 1.3 to 1.7 times their scale, lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 (done) |
-| `sequence` | a row (or a stack with `direction: down`), arrows between neighbours, optional numbers; about 5 steps across, 6 down | "steps", "process", "flow", "arrows", "pipeline", "numbered" | KL4 (done) |
+| `sequence` | a row (or a stack with `direction: down`), arrows between neighbours, optional numbers; without a `look`, items that all have icons are `icon-top` across and `icon-label` down; about 5 steps across, 6 down | "steps", "process", "flow", "arrows", "pipeline", "numbered" | KL4 (done) |
 | `timeline` | a horizontal line across the middle of the body; items evenly spaced, caption above, label below | "timeline", "roadmap", "milestones", "quarters", "dates" | arrives in KL5 |
 | `tree` | `main` top centre, items in a row below, elbow lines (`explain below`, `route: elbow`); one level | "org chart", "reports to", "hierarchy", "breaks down into" | arrives in KL5 |
 | `compare` | 2 headed columns, a vertical divider, the left column revealed first | "before and after", "vs", "compared with", "pros and cons", "old way / new way" | arrives in KL5 |

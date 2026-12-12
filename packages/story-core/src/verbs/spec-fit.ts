@@ -361,13 +361,14 @@ function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
   return shapedFits(peers, members, shape, { width, ...(isInRing ? {} : { height: Math.floor(clamp(room.height / scale, lowest, Math.max(lowest, width * TILE_ASPECT))), isCentred: true }) });
 }
 
-/** The fit of every card, of one `width` and `height`. Omitted `height`: what its words take. `isCentred`: labels without an icon stand in the middle. */
+/** The fit of every card, of one `width` and `height`. Omitted `height`: what its words take. `isCentred`: labels without an icon stand in the middle, but for a picture with numbers: there they line up beside the badges. */
 function shapedFits(peers: readonly number[], members: readonly FitRole[], shape: CardShape, { width, height: given, isCentred = false }: { width: number; height?: number; isCentred?: boolean }): Fits {
   const wraps = ({ item }: FitRole): boolean => labelNeed(shape, item, 1) > width;
   const height = given ?? captionedHeight(members, wraps).height;
+  const isNumbered = members.some(({ item }) => item.number !== undefined);
   return peers.map((index, at) => {
     const { item } = members[at] as FitRole;
-    return [index, { width: width - partsRoom(shape, item), ...(height !== undefined ? { height } : {}), ...(wraps(members[at] as FitRole) ? { lines: 2 as const } : {}), ...(item.captionLines ? { captionLines: item.captionLines } : {}), ...(isCentred && !item.icon ? { isCentred } : {}) }];
+    return [index, { width: width - partsRoom(shape, item), ...(height !== undefined ? { height } : {}), ...(wraps(members[at] as FitRole) ? { lines: 2 as const } : {}), ...(item.captionLines ? { captionLines: item.captionLines } : {}), ...(isCentred && !isNumbered && !item.icon ? { isCentred } : {}) }];
   });
 }
 

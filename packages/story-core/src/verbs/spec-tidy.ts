@@ -1,8 +1,8 @@
 import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
-import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, bodyLists, everyItem, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
 import { FEATURES } from './features';
 import { castSpec, type CastPicture } from './spec-cast';
-import { isPlainReturn } from './spec-check';
+import { bringsNothing, isPlainReturn } from './spec-check';
 import { isPinning } from './spec-views';
 
 /**
@@ -68,6 +68,46 @@ function isOnlyElement({ title = [], main, bigger, ...lists }: SpecKeySnapshot):
   return bigger !== undefined && listed.length === 1 && listed[0]?.label.toLowerCase() === bigger.toLowerCase();
 }
 
+const LARGER: Partial<Record<SpecSize, SpecSize>> = { small: 'normal', normal: 'large', large: 'hero' };
+
+/** A revision where `bigger` names the only element of a picture: it gets the next size. One at the largest stays as it is, and the checker answers. */
+export function withLargerAlone(spec: StoryboardSpec): StoryboardSpec {
+  if (!spec.scenes.some(({ snapshots }) => snapshots.some(isOnlyElement))) return spec;
+  const { pictures } = castSpec(spec);
+  return eachSnapshot(spec, (snapshot, scene, index) => {
+    const picture = pictures[scene]?.[index];
+    const { bigger: _bigger, ...rest } = snapshot;
+    const size = LARGER[snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal'];
+    // A spotlight lists one element and shows the others dim; `size` is for items, not for a title.
+    const isAlone = isOnlyElement(snapshot) && bodyItems(snapshot).length === 1 && snapshot.others !== 'dim' && picture?.camera?.isPlain !== true;
+    return isAlone && size ? { ...rest, size } : snapshot;
+  });
+}
+
+/** An icon or a tone that one picture gives and another leaves out, or gives differently: the element has the first one of the story everywhere. */
+export function withOneMark(spec: StoryboardSpec): StoryboardSpec {
+  const { restated } = castSpec(spec);
+  return restated.reduce((known, { label, key }) => {
+    const isIt = (item: SpecItem): boolean => item.label.toLowerCase() === label.toLowerCase();
+    const given = known.scenes.flatMap(({ snapshots }) => snapshots.flatMap(everyItem)).find((item) => isIt(item) && item[key] !== undefined)?.[key];
+    return given === undefined ? known : eachSnapshot(known, (snapshot) => withItems(snapshot, (item) => (isIt(item) ? { ...item, [key]: given } : item)));
+  }, spec);
+}
+
+/** The key snapshot with every element and sub-item changed. Headers are labels only. */
+function withItems(snapshot: SpecKeySnapshot, change: (item: SpecItem) => SpecItem): SpecKeySnapshot {
+  const all = (items: readonly SpecItem[]): SpecItem[] => items.map((item) => change(item.subItems ? { ...item, subItems: item.subItems.map(change) } : item));
+  const { title, main, items, columns, rows } = snapshot;
+  return {
+    ...snapshot,
+    ...(title ? { title: all(title) } : {}),
+    ...(main ? { main: all([main])[0] as SpecItem } : {}),
+    items: all(items),
+    ...(columns ? { columns: columns.map(all) } : {}),
+    ...(rows ? { rows: rows.map(all) } : {}),
+  };
+}
+
 /** The columns a layout other than a grid shows. */
 function columnsOf(snapshot: SpecKeySnapshot): number {
   const layout = layoutOf(snapshot);
@@ -120,13 +160,13 @@ const isTogether = ({ snapshot }: CastPicture): boolean => (snapshot.reveal ?? l
 /** It has one thing to say: a single item in the center, or all at once. */
 const isOneBeat = (picture: CastPicture): boolean => isTogether(picture) || (layoutOf(picture.snapshot) === 'center' && picture.units.length <= 1);
 
-/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. With `together` it names all its new items. A `back` to the picture as it was stays silent. */
+/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. With `together` it names all its new items. One with nothing new stays silent, as does a `back` to the picture as it was. */
 export function withDefaultLines(spec: StoryboardSpec): StoryboardSpec {
   if (spec.scenes.every((scene) => scene.snapshots.every((snapshot) => snapshot.say.length > 0))) return spec;
   const { pictures } = castSpec(spec);
   return eachSnapshot(spec, (snapshot, scene, index) => {
     const picture = pictures[scene]?.[index];
-    const line = snapshot.say.length === 0 && picture && !isPlainReturn(picture, pictures.flat()) ? defaultLine(picture) : undefined;
+    const line = snapshot.say.length === 0 && picture && !isPlainReturn(picture, pictures.flat()) && !bringsNothing(picture) ? defaultLine(picture) : undefined;
     return line ? { ...snapshot, say: [line] } : snapshot;
   });
 }

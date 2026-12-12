@@ -21,8 +21,8 @@ const MIN_STEPS = 2;
 const SIDES = 2;
 
 /** Across, every step has a cell of its own. */
-const ACROSS_RULES: TrackRules = { words: { in: 'a sequence', advice: 'direction: down or a grid' }, isTiled: true, gap: GAP };
-const DOWN_RULES: TrackRules = { ...ACROSS_RULES, words: { in: 'a sequence', advice: 'a grid, or fewer steps' }, isStacked: () => true, stackGap: { min: TIGHT_GAP, max: GAP.down } };
+const ACROSS_RULES: TrackRules = { words: { in: 'a sequence', advice: 'direction: down or a grid' }, isTiled: true, isFull: true, gap: GAP };
+const DOWN_RULES: TrackRules = { isTiled: true, gap: GAP, words: { in: 'a sequence', advice: 'a grid, or fewer steps' }, isStacked: () => true, stackGap: { min: TIGHT_GAP, max: GAP.down } };
 
 const isDown = ({ direction }: PlaceBody): boolean => direction === 'down';
 const rulesOf = (body: PlaceBody): TrackRules => (isDown(body) ? DOWN_RULES : ACROSS_RULES);

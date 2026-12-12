@@ -21,7 +21,7 @@ export interface BackStep {
 
 const BACK_SECONDS = 1.4;
 /** How long a picture that shows again without a word stays. */
-const REST_SECONDS = 1.5;
+export const REST_SECONDS = 1.5;
 const VISIBLE = 0.01;
 /** What only the picture we leave has is gone before the camera is far; what only the earlier one has comes as it lands. */
 const LEAVING: TimingWindow = { start: 0, end: 0.45 };

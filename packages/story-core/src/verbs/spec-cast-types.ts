@@ -118,6 +118,14 @@ export interface Cast {
   /** The label of every id, parts of elements included. */
   labelOf: ReadonlyMap<string, string>;
   issues: string[];
+  /** The icons and tones that differ from picture to picture, each also an issue. */
+  restated: readonly Restated[];
+}
+
+/** An element that is given an icon or a tone after it showed with another one, or with none. */
+export interface Restated {
+  label: string;
+  key: 'icon' | 'tone';
 }
 
 /** A look the spec asks for, and the key snapshot that does. */
@@ -189,6 +197,7 @@ export interface Walk {
   /** The key snapshots so far as a spotlight on them repeats them, by number. */
   snapshots: readonly SpecKeySnapshot[];
   issues: readonly string[];
+  restated: readonly Restated[];
 }
 
 export type Region = Spot['region'];

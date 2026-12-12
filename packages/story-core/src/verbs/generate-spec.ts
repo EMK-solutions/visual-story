@@ -4,7 +4,7 @@ import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { withSpotlightLeads } from './features/highlight';
 import { draftHints } from './spec-hints';
-import { withDefaultLines, withJoinedLines, withKeptCorners, withTidyFeatures, withoutIdleFields } from './spec-tidy';
+import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
 /**
  * Brief → storyboard spec. The model answers in JSON, so it never has to get the
@@ -77,7 +77,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
   const written = toSpec(shape.data);
-  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written) : written);
+  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written) : withLargerAlone(written));
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
@@ -89,7 +89,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
 
 /** A new draft without the slips that need no second try. */
 function withoutSlips(written: StoryboardSpec): StoryboardSpec {
-  const tidy = withKeptCorners(withTidyFeatures(written));
+  const tidy = withKeptCorners(withTidyFeatures(withOneMark(written)));
   return withJoinedLines(withSpotlightLeads(withoutIdleFields(tidy), tidy));
 }
 

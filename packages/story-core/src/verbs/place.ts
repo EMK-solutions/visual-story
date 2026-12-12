@@ -1,6 +1,7 @@
 import { describeIssue, pictureIssues } from '../lint';
 import { resolveWorldStates } from '../nesting';
 import type { ElementState, TimingWindow } from '../types';
+import { REST_SECONDS } from './back';
 import { commitStill, fullStates, requireElement, type StoryDraft } from './builder';
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLink, linkId } from './explain';
@@ -92,6 +93,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
       commitPicture(next, step, plan, {
         title: stillTitle(draft, beatSubject(plan, index === 0 && spoken !== undefined ? [spoken] : groups.length > 1 ? units.slice(0, 1) : units), draft.title, step.titles?.[index]),
         line: step.lines[index] ?? '',
+        ...(step.lines.length === 0 ? { hold: step.rest ?? REST_SECONDS } : {}),
         waiting: new Set(withSilent(plan, groups.slice(index + 1).flat())),
         arriving: [...(index === 0 ? opening : []), ...withSilent(plan, units)],
         typed: units,
@@ -119,7 +121,8 @@ function assertLines(step: PlaceStep, plan: PicturePlan): void {
   const units = plan.units.length;
   const together = step.reveal === 'together';
   const beats = beatGroups(step, plan).length;
-  if (step.lines.length === beats) return;
+  const isRest = units === 0 && step.lines.length === 0;
+  if (step.lines.length === beats || isRest) return;
   const advice = together ? 'with "together" it is one beat; give one line' : hasWays(plan.arrivals) ? `give one line per body item (${beatsPerItem(plan.arrivals).length}) or one per body item and child (${units})` : units > 1 ? 'give one line per new item' : 'give one line';
   throw new Error(`"place" brings in ${units} new body item${units === 1 ? '' : 's'}${plan.units.some((id) => plan.children.includes(id)) ? ' (those inside a box count)' : ''} and has ${step.lines.length} line${step.lines.length === 1 ? '' : 's'}; ${advice}`);
 }

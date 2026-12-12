@@ -304,9 +304,9 @@ const hasMoveLine = (picture: CastPicture): boolean => {
   return lineIssues(picture, snapshot.say.length).length > 0 && lineIssues(picture, snapshot.say.length - 1).length === 0;
 };
 
-/** As many lines as the picture takes, or one more before them with a camera move. A plain `back` may be silent. */
+/** As many lines as the picture takes, or one more before them with a camera move. A plain `back`, and a picture that brings nothing, may be silent. */
 function sayIssues(picture: CastPicture, before?: CastPicture): string[] {
-  if (hasMoveLine(picture) || (picture.snapshot.say.length === 0 && isReturnTo(picture, before))) return [];
+  if (hasMoveLine(picture) || (picture.snapshot.say.length === 0 && (isReturnTo(picture, before) || bringsNothing(picture)))) return [];
   const issues = lineIssues(picture, picture.snapshot.say.length);
   const { camera } = picture;
   return camera && !camera.isPlain && !hasMainLine(picture) ? issues.map((issue) => `${issue}. One more line may come first, for the camera move`) : issues;
@@ -344,6 +344,13 @@ function repeatIssues(picture: CastPicture, before: CastPicture | undefined): st
   const isAgain = isSamePicture(picture, before);
   return isAgain ? [`this is the same picture as ${before.label}; remove it, or change what it shows`] : [];
 }
+
+/** It shows only what is on screen already, as the highlight it follows is over, so it may pass without a word, as a plain `back` may. A spotlight is there to be looked at: it has a line. */
+export const bringsNothing = (picture: CastPicture): boolean =>
+  picture.from >= 0 && picture.camera === undefined && picture.snapshot.others !== 'dim' && picture.units.length === 0 && mentionsOf(picture).every(({ isNew }) => !isNew);
+
+/** Nobody speaks over it, and that is as it should be. */
+export const isSilent = (picture: CastPicture, all: readonly CastPicture[]): boolean => picture.snapshot.say.length === 0 && (isPlainReturn(picture, all) || bringsNothing(picture));
 
 /** A `back` that shows the earlier picture as it was: it lists nothing, or exactly that. */
 export function isPlainReturn(picture: CastPicture, all: readonly CastPicture[]): boolean {

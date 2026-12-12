@@ -98,7 +98,64 @@ describe('checkSpecDraft', () => {
     expect(say({ layout: 'row', items: [item('Faces')] })).toEqual(['Faces']);
     expect(say({ layout: 'row', items: [{ ...item('Faces'), subItems: [item('Find'), item('Tag')] }] })).toEqual(['Faces']);
     expect(say({ layout: 'row', title: [item('Why')], items: [item('AI Media Library', 'layers')] })).toEqual(['Why']);
-    expect(say({ layout: 'center', title: [], items: [item('AI Media Library', 'layers')], size: 'small' })).toEqual(['AI Media Library']);
+    expect(say({ layout: 'center', title: [], items: [item('AI Media Library', 'layers')], size: 'small' })).toEqual([]);
+  });
+
+  it('leaves a picture of what is on screen silent: the whole row between two highlights', () => {
+    const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
+    const highlight = (label: string) => ({ ...none, name: label, layout: 'row', items: [item(label)], others: 'dim', say: [`${label} first.`] });
+    const first = draft(['One.', 'Two.'], row);
+    const between = { ...none, ...row, name: 'all', reveal: 'together', say: [] };
+    const result = check({ ...first, scenes: [{ title: 'All', snapshots: [...first.scenes[0]!.snapshots, highlight('Faces'), between, highlight('Search'), between] }] });
+    expect(result.issues).toEqual([]);
+    expect(result.spec?.scenes[0]?.snapshots.map(({ say }) => say.length)).toEqual([1, 2, 1, 0, 1, 0]);
+    // A highlight is there to be looked at, so it gets a line.
+    const wordless = check({ ...first, scenes: [{ title: 'All', snapshots: [...first.scenes[0]!.snapshots, { ...highlight('Faces'), say: [] }] }] });
+    expect(wordless.spec?.scenes[0]?.snapshots.at(-1)?.say).toEqual(['Faces']);
+  });
+
+  describe('an icon or a tone of one picture only', () => {
+    const accent = (label: string) => ({ ...item(label), tone: 'accent' });
+    const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
+    const highlight = { ...none, name: 'faces', layout: 'row', items: [accent('Faces')], others: 'dim', say: ['Faces first.'] };
+    const first = draft(['One.', 'Two.'], row);
+    const reply = { ...first, scenes: [{ title: 'All', snapshots: [...first.scenes[0]!.snapshots, highlight] }] };
+    const tones = (result: ReturnType<typeof check>) => result.spec?.scenes[0]?.snapshots.slice(1).map(({ items }) => items.map(({ tone }) => tone));
+
+    it('goes to every picture of a draft', () => {
+      const result = check(reply);
+      expect(result.issues).toEqual([]);
+      expect(tones(result)).toEqual([['accent', undefined], ['accent']]);
+    });
+
+    it('is the first one where two pictures differ', () => {
+      const risk = { ...none, ...row, name: 'risk', items: [{ ...item('Faces'), tone: 'warning' }, item('Search')], say: ['Both.'] };
+      expect(tones(check({ ...reply, scenes: [{ title: 'All', snapshots: [...reply.scenes[0]!.snapshots, risk] }] }))).toEqual([['accent', undefined], ['accent'], ['accent', undefined]]);
+    });
+
+    it('is an issue in a revision', () => {
+      expect(checkSpecDraft(JSON.stringify(reply), undefined, 'revision').issues.join()).toContain('had no tone accent');
+    });
+
+    it('leaves a text alone that gets its icon later', () => {
+      const text = { ...none, name: 'name', layout: 'center', items: [item('Faces')], say: ['Faces.'] };
+      const result = check({ ...first, scenes: [{ title: 'All', snapshots: [text, { ...none, name: 'card', layout: 'row', items: [item('Faces', 'scan-face'), item('Search', 'search')], look: 'icon-label', say: ['Search.'] }] }] });
+      expect(result.issues).toEqual([]);
+      expect(result.spec?.scenes[0]?.snapshots[0]?.items[0]?.icon).toBeUndefined();
+    });
+  });
+
+  it('reads bigger on the only element of a revision as the next size, up to the largest', () => {
+    const alone = (size: string | null, more: object = {}) =>
+      checkSpecDraft(JSON.stringify({ ...draft([]), scenes: [{ title: 'One', snapshots: [{ ...none, name: 'one', layout: 'row', items: [item('14 minutes')], size, bigger: '14 minutes', say: ['Fourteen.'], ...more }] }] }), undefined, 'revision');
+    for (const [size, next] of [['small', 'normal'], ['normal', 'large'], ['large', 'hero']]) {
+      const shot = alone(size!).spec?.scenes[0]?.snapshots[0];
+      expect(shot).toMatchObject({ size: next });
+      expect(shot).not.toHaveProperty('bigger');
+    }
+    expect(alone(null).spec?.scenes[0]?.snapshots[0]?.size).toBe('large');
+    expect(alone('hero').issues).toEqual(['1.1 (row): bigger: nothing else is on this picture; use size for "14 minutes"']);
+    expect(alone(null, { items: [item('14 minutes'), item('22 before')], say: ['One.', 'Two.'] }).spec?.scenes[0]?.snapshots[0]?.bigger).toBe('14 minutes');
   });
 
   it('keeps a goal in its corner when the next part lists it there again', () => {

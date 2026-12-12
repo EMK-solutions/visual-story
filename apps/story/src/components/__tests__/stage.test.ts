@@ -28,6 +28,12 @@ const stage = (elements: Element[], wholeText = false): string => renderToStatic
 const partOf = (html: string, id: string): string => html.split('<article ').find((part) => part.includes(`data-element-id="${id}"`)) ?? '';
 
 describe('Stage', () => {
+  it('draws the edge of a box lighter than its palette colour, so a blue one stands off the dark stage', () => {
+    const box: Element = { id: 'box', tone: 'primary', content: { kind: 'group', titleId: 'box-title' } };
+    const title: Element = { id: 'box-title', parentId: 'box', content: { kind: 'text', text: 'Sensors' } };
+    expect(partOf(stage([box, title]), 'box')).toMatch(/border:3px solid color-mix\(in srgb, color-mix\(in srgb, #2563eb \d+%, white\)/);
+  });
+
   it('draws a caption lighter than the title above it', () => {
     const html = stage([
       { id: 'card', content: { kind: 'card', titleId: 'title', captionId: 'caption' } },

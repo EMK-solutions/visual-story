@@ -7,13 +7,15 @@ const SIDES = 2;
 export const SEQUENCE: SpecLayoutEntry = {
   name: 'sequence',
   picture: 'Steps side by side or one under another, with an arrow from each to the next.',
-  insteadUse: 'Up to about five steps across, six down. For a list in no order, use column.',
+  insteadUse: 'Up to about five steps across, six down. With icons: `look` "icon-top" across, "icon-label" down. For a list in no order, use column.',
   briefWords: ['steps', 'process', 'flow', 'arrows', 'pipeline', 'numbered'],
   reads: ['items', 'widths', 'direction', 'numbers', 'lines', ...SHARED_FIELDS],
   needsMain: false,
   items: { min: MIN_STEPS },
   isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true },
+  // Side by side a step is narrow, so the icon stands over its label.
+  itemLook: ({ direction, items }) => (direction !== 'down' && items.every(({ icon }) => icon !== undefined) ? 'icon-top' : undefined),
   tracks: ({ direction, items }) => (direction === 'down' ? { columns: { word: 'share', names: ['the list', 'the empty side'], count: SIDES } } : { columns: { word: 'step', names: items.map(({ label }) => label), count: items.length } }),
   examples: [
     {
@@ -21,7 +23,6 @@ export const SEQUENCE: SpecLayoutEntry = {
       spec: `### Key snapshot: article
 - layout: sequence
 - items: Write (pen), Review (search), Publish (send)
-- look: icon-top
 - say:
   - You write it.
   - Someone reviews it.

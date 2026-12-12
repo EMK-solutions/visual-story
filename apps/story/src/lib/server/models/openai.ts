@@ -1,8 +1,11 @@
 import OpenAI from 'openai';
 import { toOpenAiSchema, withoutNulls } from './schema';
+import type { ChatMessage } from '@visual-flow/story-core';
 import { addUsage, JSON_ONLY, ModelError, type ChatFactory } from './types';
 
 const MAX_TOKENS = 16_000;
+/** A reply without text is rare, and the same request again gets one. */
+const EMPTY_REPLY_TRIES = 2;
 
 /** Maps SDK errors to `ModelError`, most specific first. */
 export function openAiError(error: unknown): ModelError {
@@ -20,32 +23,40 @@ export function openAiError(error: unknown): ModelError {
  * Chat Completions with a strict JSON Schema response format when the schema
  * is closed. Strict mode needs every property required, so optional ones are
  * sent as nullable and the nulls are dropped from the reply. An open schema
- * falls back to JSON mode, and story-core's checker holds the shape.
+ * falls back to JSON mode, and story-core's checker holds the shape. An empty
+ * reply is asked for once more.
  */
 export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
   const client = new OpenAI();
   const strict = toOpenAiSchema(schema);
-  return async (messages) => {
+  const ask = async (messages: ChatMessage[]): Promise<OpenAI.Chat.Completions.ChatCompletion.Choice | undefined> => {
     const withJsonNote = strict ? messages : [...messages, { role: 'system' as const, content: JSON_ONLY }];
+    const response = await client.chat.completions.create({
+      model,
+      max_completion_tokens: MAX_TOKENS,
+      messages: withJsonNote,
+      response_format: strict
+        ? { type: 'json_schema', json_schema: { name: 'reply', schema: strict, strict: true } }
+        : { type: 'json_object' },
+    });
+    addUsage(usage, {
+      inputTokens: response.usage?.prompt_tokens,
+      outputTokens: response.usage?.completion_tokens,
+      cachedInputTokens: response.usage?.prompt_tokens_details?.cached_tokens ?? 0,
+    });
+    return response.choices[0];
+  };
+  return async (messages) => {
     try {
-      const response = await client.chat.completions.create({
-        model,
-        max_completion_tokens: MAX_TOKENS,
-        messages: withJsonNote,
-        response_format: strict
-          ? { type: 'json_schema', json_schema: { name: 'reply', schema: strict, strict: true } }
-          : { type: 'json_object' },
-      });
-      addUsage(usage, {
-        inputTokens: response.usage?.prompt_tokens,
-        outputTokens: response.usage?.completion_tokens,
-        cachedInputTokens: response.usage?.prompt_tokens_details?.cached_tokens ?? 0,
-      });
-      const choice = response.choices[0];
-      if (choice?.message.refusal) throw new ModelError('refused', 'The OpenAI model declined this request.');
-      const text = choice?.message.content;
-      if (!text) throw new ModelError('bad-reply', 'The OpenAI model replied without text.');
-      return strict ? withoutNulls(text) : text;
+      let isCutOff = false;
+      for (let attempt = 1; attempt <= EMPTY_REPLY_TRIES; attempt += 1) {
+        const choice = await ask(messages);
+        if (choice?.message.refusal) throw new ModelError('refused', 'The OpenAI model declined this request.');
+        const text = choice?.message.content;
+        if (text) return strict ? withoutNulls(text) : text;
+        isCutOff = choice?.finish_reason === 'length';
+      }
+      throw new ModelError('bad-reply', isCutOff ? `The OpenAI model used all ${MAX_TOKENS} tokens before it wrote its reply.` : 'The OpenAI model replied without text.');
     } catch (error) {
       throw openAiError(error);
     }

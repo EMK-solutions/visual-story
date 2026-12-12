@@ -6,7 +6,7 @@ import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
 import { castSpec, type Cast, type CastBodyItem, type CastMention, type CastPicture } from './spec-cast';
-import { arrivalIssues, checkPictures, isPlainReturn, linesOf, oldPatternIssues, originOf } from './spec-check';
+import { arrivalIssues, checkPictures, isPlainReturn, isSilent, linesOf, oldPatternIssues, originOf } from './spec-check';
 import { withoutMarks } from './spec-marks';
 import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
 
@@ -82,10 +82,10 @@ function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
   const [line] = picture.snapshot.say;
   if (isPlainReturn(picture, all)) return [{ verb: 'back', ...(line === undefined ? silentReturn(picture, all[at + 1]) : { line }), why: whyOf(picture) }];
   const before = all[at - 1];
-  const isAfterSilence = before !== undefined && isPlainReturn(before, all) && before.snapshot.say.length === 0;
+  const isAfterSilence = before !== undefined && isSilent(before, all);
   const alone = zoomAlone(picture, before, isAfterSilence);
   if (alone) return [alone];
-  return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
+  return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)), ...(isSilent(picture, all) ? silentReturn(picture, all[at + 1]) : {}) }];
 }
 
 /** The element a zoom moves into fills this share of the view. */
@@ -98,7 +98,7 @@ const SILENT_MOVE_SECONDS = 1.1;
 /** The move back to a picture nobody speaks over, the rest there, and the next camera move: with them the next word comes after about 2.5 s, at most 3. */
 const SILENT_RETURN = { seconds: 1, rest: 0.4, shortRest: 0.1, spokenMove: 1.1, silentMove: 0.8 };
 
-/** A silent `back`. What follows may take its time too before the first word: then the picture hardly rests. The last picture of a story stays a little longer. */
+/** A silent `back`, or a silent picture of what is on screen. What follows may take its time too before the first word: then the picture hardly rests. The last picture of a story stays a little longer. */
 function silentReturn(picture: CastPicture, next: CastPicture | undefined): { seconds?: number; rest?: number } {
   if (!next) return {};
   const speaksOnLanding = zoomAlone(next, picture) !== undefined || cameraSteps(next).some((step) => 'line' in step);

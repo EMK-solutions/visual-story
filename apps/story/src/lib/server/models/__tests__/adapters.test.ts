@@ -111,6 +111,26 @@ describe('openAiChat', () => {
   it('reports a refusal as a ModelError', async () => {
     openAiCreate.mockResolvedValue({ choices: [{ message: { content: null, refusal: 'No' } }] });
     await expect(openAiChat({ model: 'gpt-x', schema, usage: emptyUsage() })(messages)).rejects.toBeInstanceOf(ModelError);
+    expect(openAiCreate).toHaveBeenCalledTimes(1);
+  });
+
+  const empty = (finish_reason: string) => ({ choices: [{ finish_reason, message: { content: '', refusal: null } }], usage: { prompt_tokens: 80, completion_tokens: 10 } });
+
+  it('asks once more after an empty reply, and counts both calls', async () => {
+    openAiCreate.mockResolvedValueOnce(empty('stop')).mockResolvedValueOnce({ choices: [{ message: { content: '{"title":"A","note":null}', refusal: null } }], usage: { prompt_tokens: 80, completion_tokens: 30 } });
+    const usage = emptyUsage();
+    expect(JSON.parse(await openAiChat({ model: 'gpt-x', schema, usage })(messages))).toEqual({ title: 'A' });
+    expect(openAiCreate.mock.calls[1]).toEqual(openAiCreate.mock.calls[0]);
+    expect(usage).toMatchObject({ calls: 2, inputTokens: 160, outputTokens: 40 });
+  });
+
+  it.each([
+    ['stop', 'The OpenAI model replied without text.'],
+    ['length', 'The OpenAI model used all 16000 tokens before it wrote its reply.'],
+  ])('gives up after two empty replies and says why (%s)', async (reason, message) => {
+    openAiCreate.mockResolvedValue(empty(reason));
+    await expect(openAiChat({ model: 'gpt-x', schema, usage: emptyUsage() })(messages)).rejects.toMatchObject({ kind: 'bad-reply', message });
+    expect(openAiCreate).toHaveBeenCalledTimes(2);
   });
 });
 

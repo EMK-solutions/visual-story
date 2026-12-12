@@ -27,7 +27,7 @@ import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-import { elementColor, isLightColor } from './theme';
+import { boxColors, elementColor, isLightColor } from './theme';
 
 interface StageProps {
   project: Project;
@@ -156,7 +156,7 @@ export function Stage({
                   : lane
                     ? 'rgba(148, 163, 184, 0.16)'
                     : group
-                      ? `color-mix(in srgb, ${color} 14%, transparent)`
+                      ? boxColors(color).background
                       : chip
                         ? color
                         : bare
@@ -164,7 +164,7 @@ export function Stage({
                           : onList
                             ? '#eef2f7'
                             : '#f8fafc',
-                border: group ? `3px solid color-mix(in srgb, ${color} 55%, transparent)` : undefined,
+                border: group ? `3px solid ${boxColors(color).edge}` : undefined,
                 boxSizing: group ? 'border-box' : undefined,
                 borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
                 boxShadow: shape

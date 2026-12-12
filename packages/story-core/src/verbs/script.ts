@@ -362,7 +362,9 @@ const placeStep = z.object({
   others: z.enum(['leave', 'keep', 'dim']).optional(),
   stay: ids.optional(),
   reveal: z.enum(['one-by-one', 'together']).optional(),
-  lines: z.array(line).min(1),
+  // `place` says how many it needs. None: the picture brings nothing new, and rests in silence.
+  lines: z.array(line),
+  rest: seconds.optional(),
   keys: revealKeys.optional(),
   titles: z.array(z.string().min(1)).optional(),
   typing: z.boolean().optional(),

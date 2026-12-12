@@ -46,6 +46,8 @@ export interface TrackRules {
   words: LayoutWords;
   /** Its items fill cells of their own, so with a `size` a label grows to the largest there is. */
   isTiled: boolean;
+  /** With `size` "normal" too, an item is as wide as its cell: the space between the cells is wide already. */
+  isFull?: true;
   /** Space between the columns and between the rows, in design pixels. Omitted: `TRACK_GAP` both ways. */
   gap?: { across: number; down: number };
   /** The items of a cell stand one under another and share their left edge. Omitted: each cell holds one item, centred. */
@@ -193,7 +195,7 @@ function trackScales(body: PlaceBody, plan: LedPlan, area: Box, { specs, unit, t
     holdsMain(slot.ids) ? 'main' : `${slot.own ? `${slot.own.length} in a row` : trackGroup(plan.plain.columns, slot.column)}/${trackGroup(plan.plain.rows, slot.row)}`;
   const groups = new Map<string, Slot[]>();
   for (const slot of plan.slots) groups.set(groupOf(slot), [...(groups.get(groupOf(slot)) ?? []), slot]);
-  const options: ScaleOptions = { textLimit, isTiled: rules.isTiled };
+  const options: ScaleOptions = { textLimit, isTiled: rules.isTiled, ...(rules.isFull ? { isFull: rules.isFull } : {}) };
   const scales: Record<string, number> = {};
   let most = Infinity;
   for (const slots of groups.values()) {
@@ -245,7 +247,7 @@ function labelLimit(size: PlaceSize, ids: readonly string[], specs: Readonly<Rec
   return Math.min(Math.max(max, Math.min(...tiles)), textLimit / Math.max(EPSILON, ...ids.map((id) => specOf(specs, id).font ?? 0)));
 }
 
-export interface ScaleOptions extends Pick<GeometryContext, 'textLimit'>, Pick<TrackRules, 'isTiled'> {
+export interface ScaleOptions extends Pick<GeometryContext, 'textLimit'>, Pick<TrackRules, 'isTiled' | 'isFull'> {
   /** The scale of `main`: `mainScale`, not `scale`, speaks of it. */
   isMain?: boolean;
 }
@@ -257,7 +259,7 @@ export function groupScale(body: PlaceBody, ids: readonly string[], fit: number,
   if (body.size === undefined || asked !== undefined) return Math.min(fit, largestScale(asked, ids, specs, isMain ? MAIN_SCALE : 1));
   const size = isMain ? 'large' : body.size;
   const { min } = SIZE_RULES[size];
-  const part = shareOf(body, size);
+  const part = options.isFull && size !== 'small' ? 1 : shareOf(body, size);
   const most = labelLimit(size, ids, specs, options);
   return Math.min(fit, largestScale(undefined, ids, specs, Math.min(most, Math.max(min, part * fit))));
 }

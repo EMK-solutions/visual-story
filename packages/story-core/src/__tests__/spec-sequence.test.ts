@@ -40,6 +40,31 @@ const drawn = (world: Record<string, ElementState>, id: string): number => world
 const arrowsIn = (project: Project, still: number): string[] => Object.entries(project.story.snapshots[still]!.states).filter(([id, state]) => id.includes('--') && (state.draw ?? 0) > 0.99).map(([id]) => id);
 const anyStill = (project: Project, id: string): ElementState => project.story.snapshots.map(({ states }) => states[id]).find((state) => state !== undefined)!;
 
+describe('the look nobody asked for', () => {
+  const contentOf = (id: string, ...snapshots: string[]) => projectOf(...snapshots).story.elements.find((element) => element.id === id)!.content;
+
+  it('is the icon over the label across, and beside it down', () => {
+    expect(contentOf('packed', sequence(4))).toMatchObject({ variant: 'icon-top', surface: 'none' });
+    expect(contentOf('packed', sequence(4, 'direction: down'))).not.toHaveProperty('variant');
+    expect(contentOf('packed', sequence(4, 'look: icon-label'))).not.toHaveProperty('variant');
+    // A step without an icon can't have it over its label, so no step has.
+    expect(contentOf('order-placed', `layout: sequence\nitems: Order placed (shopping-cart), Packed, On the truck\n${says(3)}`)).not.toHaveProperty('variant');
+  });
+
+  it('is that of the steps on screen already', () => {
+    const row = `layout: row\nitems: ${withIcons(2)}\n${says(2)}`;
+    const after = `layout: sequence\nitems: ${withIcons(3)}\nsay: On the truck.`;
+    expect(contentOf('on-the-truck', row, after)).not.toHaveProperty('variant');
+    expect(issuesOf(row, after)).toEqual([]);
+  });
+
+  it('fills the cells between the arrows', () => {
+    const [still] = stills(projectOf(sequence(4, 'look: box')));
+    const boxes = Object.entries(still!.world).filter(([id]) => ['order-placed', 'packed', 'on-the-truck', 'at-your-door'].includes(id)).map(([, box]) => box);
+    expect(boxes[1]!.x - (boxes[0]!.x + boxes[0]!.width)).toBeCloseTo(110, 0);
+  });
+});
+
 describe('the layout entry', () => {
   it('is built: nothing says it arrives later, and its cards take the shape of their cells', () => {
     expect(SEQUENCE.arrivesIn).toBeUndefined();

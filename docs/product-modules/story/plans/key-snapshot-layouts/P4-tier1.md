@@ -340,6 +340,16 @@ What it changes of the steps above:
 - **Dim**: opacity 0.4; with a fill 0.55 (`dimOpacity`).
 - **Highlight**: `bigger` of the picture it repeats stays, one written in an earlier highlight does not, and its own wins. A caption names its element when nothing on screen has that label; two with one caption are refused.
 
+### [x] KL4.fix1 Findings of the first test round — Opus
+
+- **Silent pictures**: a key snapshot without `via` that lists only what is on screen, and is no highlight, gets no line of its own (`bringsNothing`); it passes in about a second. A highlight without a line still says its label.
+- **`sequence`**: items that all have icons and no `look` are `icon-top` across, `icon-label` down (`itemLook` of the registry), unless a step is on screen already. Across, steps fill their cells also at `size: normal`.
+- **Numbers without icons**: labels of one-row cards start at one line beside the badges, not in the middle.
+- **Boxes** of every story: fill 22% of the colour, edge the colour lightened and at 80% (`boxColors`).
+- **Drafts**: an icon or tone that the pictures state differently is the first one stated, everywhere (`withOneMark`). Revisions still hear of it.
+- **Revisions**: `bigger` on the only element is the next `size` (`withLargerAlone`); at `hero` the checker answers as before.
+- **OpenAI**: an empty reply is asked for once more; the error says when the tokens ran out.
+
 ### [x] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: `docs/product-modules/story/storyboard-spec-guide.md`, `layouts/catalogue.ts`, `catalogue-text.ts`, `layouts/released.ts` (the KL4 words), `index.ts`, `revise-spec.ts`, `guide.test.ts`, `vocabulary.md`, `packages/story-core/AGENTS.md`, `AGENTS.md` (feature map), `story/README.md`, `apps/story/scripts/` (one demo spec with every KL4 feature).

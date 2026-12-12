@@ -126,8 +126,10 @@ export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
   stay?: string[];
   /** Omitted means `one-by-one`. */
   reveal?: PlaceReveal;
-  /** One per beat: one per new body item, or a single one with `together` or when nothing is new. */
+  /** One per beat: one per new body item, or a single one with `together` or when nothing is new. Empty: nothing is new, and nobody speaks. */
   lines: string[];
+  /** Seconds the picture rests when nobody speaks over it. Omitted: 1.5. */
+  rest?: number;
   /** Which beats are key snapshots. Omitted: only the last. */
   keys?: RevealKeys;
   /** Snapshot titles, one per line. */

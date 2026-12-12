@@ -369,6 +369,34 @@ describe('a silent back', () => {
   });
 });
 
+describe('a silent picture of what is on screen', () => {
+  const ALL = 'layout: row / items: Cost, Time, Risk';
+  const said = (...pictures: Picture[]) => story([ALL, 'Cost.', 'Time.', 'Risk.'], ['items: Cost / others: dim', 'Cost it is.'], ...pictures);
+
+  it('is one step without a line, and the next word comes within 3 s', () => {
+    const one = said([ALL], ['items: Time / others: dim', 'Now time.']);
+    expect(one.keys).toHaveLength(4);
+    expect(one.steps.at(-2)).toMatchObject({ verb: 'place', lines: [], seconds: 1, rest: 0.1 });
+    const { segments } = resolveTimeline(one.project);
+    const textOf = (id: string): string => one.project.speech.segments.find((each) => each.id === id)?.text ?? '';
+    const spoken = segments.filter((segment) => segment.kind === 'hold' && textOf(segment.speechSegmentId) !== '');
+    const [before, after] = spoken.slice(-2);
+    expect(after!.startSeconds - (before!.startSeconds + before!.durationSeconds)).toBeLessThanOrEqual(3);
+  });
+
+  it('rests for a moment at the end', () => {
+    const one = said([ALL]);
+    expect(one.steps.at(-1)).not.toHaveProperty('rest');
+    expect(one.project.speech.segments.at(-1)).toMatchObject({ text: '', durationSeconds: 1.5 });
+  });
+
+  it('is refused where something is new, or stands out', () => {
+    const issues = (last: Picture): string[] => issuesOf([ALL, 'Cost.', 'Time.', 'Risk.'], last);
+    expect(issues([`${ALL}, Scope`])).toEqual(['1.2 (row): 0 say lines for 1 new item; write one for "Scope". "Cost", "Time", "Risk" are already on screen and get no line']);
+    expect(issues(['items: Cost / others: dim'])).toEqual(['1.2 (row): nothing is new here, so it takes 1 say line, not 0']);
+  });
+});
+
 describe('a move on to an empty place', () => {
   it('speaks the extra line over the first item when nothing else enters with it', () => {
     const one = story(ROOMS, ['via: move on / items: Costs (coins), Staff (users)', 'Now the money.', 'Costs.', 'Staff.']);

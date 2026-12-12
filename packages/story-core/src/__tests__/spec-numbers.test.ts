@@ -33,6 +33,14 @@ describe('a number on an item', () => {
     expect(key!.smallest).toBeGreaterThanOrEqual(20);
   });
 
+  it('has the labels of cards without an icon in one line beside the badges', () => {
+    for (const layout of ['sequence\ndirection: down', 'sequence', 'grid']) {
+      const { elements } = keysOf(`layout: ${layout}${layout === 'grid' ? '' : '\nnumbers: yes'}\nitems: Create an account, Pay\nsay: One. / Two.`);
+      const aligned = elements.filter(({ content }) => content.kind === 'card' && content.align === 'center').length;
+      expect(aligned).toBe(layout === 'grid' ? 2 : 0);
+    }
+  });
+
   it('goes with captions and with a status', () => {
     const { keys: [key] } = keysOf(column('', 'Plan (map) — first, Build (hammer, done), Pay (wallet) — third').replace('A. / B. / C. / D. / E.', 'A. / B. / C.'));
     expect(numbersIn(key!.shown)).toHaveLength(3);

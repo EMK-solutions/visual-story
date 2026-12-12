@@ -42,6 +42,8 @@ export interface SpecLayoutEntry {
   items: { min: number; max?: number };
   /** `mainLook` is for a main that enters; one already on screen keeps its look. */
   defaults: { size?: SpecSize; reveal?: SpecReveal; lines?: boolean; mainLook?: SpecLook };
+  /** The look of items that enter when none is asked for. Omitted or undefined: `icon-label`. */
+  itemLook?(snapshot: SpecKeySnapshot): SpecLook | undefined;
   /** With this many items, from and to, the default size is `large`: they fill the room. */
   largeFor?: readonly [from: number, to: number];
   /** The items stand one under another, each as a line of a list. */
