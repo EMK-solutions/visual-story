@@ -42,7 +42,7 @@ As built:
 - **A row of four or five with icons** and no look or `widths`: `icon-top`. What they look like in a later list changed in KL6.fix1, see there.
 - **The icon of a title**: an `icon-top` whose icon the title writes again keeps it over a list of words.
 - **Cycle**: labels of cards without icons in the middle.
-- **Replay set**: 70 specs in `packages/story-core/src/__tests__/replay-specs/`, checked by `replay.test.ts`. Seven are put right by hand, see `index.ts` there.
+- **Replay set**: 70 specs in `packages/story-core/src/fixtures/replay-specs/`, checked by `replay.test.ts`. Seven are put right by hand, see `index.ts` there.
 
 For the roadmap (KL7.1), no code:
 
