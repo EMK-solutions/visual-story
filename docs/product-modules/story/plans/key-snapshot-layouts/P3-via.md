@@ -1,6 +1,6 @@
 # KL3 — Transitions as atoms (`via`)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress (KL3.1 to KL3.6 and KL3.5b done; fix round 1 under way)
+Master plan: [master-plan.md](./master-plan.md) · Status: done (PR #29)
 
 ## Context
 
