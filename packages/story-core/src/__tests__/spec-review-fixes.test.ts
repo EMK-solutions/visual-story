@@ -33,16 +33,16 @@ function shown(spec: StoryboardSpec) {
 }
 const issuesOf = (spec: StoryboardSpec): string[] => compileStoryboardSpec(spec).issues;
 
-describe('an element that comes back under a zoom pattern (B1)', () => {
+describe('an element that comes back under a zoom (B1)', () => {
   it('is a new element when it showed only a part of itself before', () => {
     const faces = shown(
-      specOf(`layout: row\nitems: Faces (scan-face), Search (search), Tags (tag)\nlook: icon\n${TOGETHER}`, 'layout: center\nitems: Faces\nlook: icon-label\nsay: Faces.', 'pattern: zoom-into\nmain: Faces\nitems: Search (search)\nsay: Search.'),
+      specOf(`layout: row\nitems: Faces (scan-face), Search (search), Tags (tag)\nlook: icon\n${TOGETHER}`, 'layout: center\nitems: Faces\nlook: icon-label\nsay: Faces.', 'via: zoom into Faces\nlayout: row\nitems: Search (search)\nsay: Search.'),
     );
     const search = faces[2]!.visible.filter((id) => id.startsWith('search'));
     expect(search.some((id) => id.endsWith('-title'))).toBe(true);
     expect(search.some((id) => id.endsWith('-icon'))).toBe(true);
     const gamma = shown(
-      specOf(`title: Gamma\nlayout: row\nitems: Alpha One (star), Beta (zap)\n${TOGETHER}`, 'layout: row\nitems: Alpha One, Beta\nsay: Two.', 'pattern: zoom-into\nmain: Alpha One\nitems: Gamma, Delta\nsay: In.'),
+      specOf(`title: Gamma\nlayout: row\nitems: Alpha One (star), Beta (zap)\n${TOGETHER}`, 'layout: row\nitems: Alpha One, Beta\nsay: Two.', 'via: zoom into Alpha One\nlayout: row\nitems: Gamma, Delta\nreveal: together\nsay: In.'),
     );
     expect(gamma[2]!.visible.filter((id) => id.startsWith('gamma')).some((id) => id.endsWith('-title'))).toBe(true);
   });

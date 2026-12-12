@@ -43,8 +43,8 @@ Snapshot numbers in the notes are the expected ones. Adapt them to the draft you
   - then `title: AI Media Library` over `layout: columns` with `columns: Face detection, Search | Analysis, Data extraction`, one by one, 4 say lines (the opening element moves up into the title band);
   - the title stays larger than the items.
 - **Scene 2:**
-  - `pattern: zoom-into` Face detection (`via: zoom into` from KL3);
-  - then `pattern: rail-detail` (`layout: sidebar` after KL3) with 3 items as text, one by one.
+  - `via: zoom into` Face detection;
+  - `layout: sidebar` with 3 items as text, one by one.
 
 **Check:**
 - big icons with the label below and no fill: `look: icon-top`;

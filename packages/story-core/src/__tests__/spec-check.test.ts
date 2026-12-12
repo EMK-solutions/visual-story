@@ -26,7 +26,6 @@ describe('field checks', () => {
     ['an empty row', 'layout: row\ntitle: T', 1, '1.1 (row): row needs items'],
     ['both lists', 'layout: columns\ncolumns: A | B\nitems: C\nreveal: together', 1, '1.1 (columns): give columns or items, not both'],
     ['a field not read', `${RING}\nwidths: 50%, 50%`, 1, '1.1 (ring): "widths" does nothing in layout ring; leave it out, or use row, columns, grid or sidebar'],
-    ['a layout and a pattern', 'layout: row\npattern: zoom-into\nmain: A\nitems: B', 1, '1.1 (zoom-into): give layout: row or pattern: zoom-into, not both'],
     ['a count of widths', 'layout: columns\ncolumns: A | B, C | D\nwidths: 50%, 50%\nreveal: together', 1, '1.1 (columns): widths has 2 values for 3 columns ("A", "B", "D"); give one per column'],
     ['a sum of widths', 'layout: row\nitems: A, B\nwidths: 50%, 40%\nreveal: together', 1, '1.1 (row): widths add up to 90%, not 100%'],
     ['a small height', 'layout: grid\nrows: A | B, C\nheights: 5%, 95%\nreveal: together', 1, '1.1 (grid): 5% in heights is too small; give every row at least 10%'],
@@ -40,7 +39,7 @@ describe('field checks', () => {
     ['typing in a row', 'items: A, B\nreveal: typing\nlook: text', 2, '1.1 (row): reveal typing needs layout center, look text and one new item; leave reveal out'],
     ['sub-items without a box', 'items: A [B], C\nlook: text', 3, '1.1 (row): "A" has sub-items, which only a box can hold; use look container, or leave look out'],
     ['a look without an icon', 'items: Sales, B (star)\nlook: icon-bare\nreveal: together', 1, '1.1 (row): "Sales" has look icon-bare but no icon'],
-    ['an element to zoom into that is not there', 'pattern: zoom-into\nmain: A (star)\nitems: B', 1, '1.1 (zoom-into): "A" is not on screen; main names an element of the key snapshot before'],
+    ['an element to zoom into that is not there', 'via: zoom into A\nitems: B', 1, '1.1: via: the story starts here; leave "via" out'],
   ])('refuses %s', (_name, fields, say, issue) => {
     expect(issuesOf([fields, say])[0]).toEqual(issue);
   });
@@ -49,9 +48,9 @@ describe('field checks', () => {
     expect(issuesOf('items: A, B\nlines: no\nothers: leave\nsize: normal\nreveal: together')).toEqual([]);
   });
 
-  it('refuses a zoom that brings in what is there, or keeps an icon that is not', () => {
-    expect(issuesOf(['items: A (star), B', 2], 'pattern: zoom-into\nmain: A\nitems: B')).toEqual(['1.2 (zoom-into): "B" is already on screen; zoom-into brings in new items']);
-    expect(issuesOf(['items: A, B', 2], ['pattern: rail-detail\nmain: A\nitems: C', 2])).toEqual(['1.2 (rail-detail): "A" has no icon to keep at the side; use layout sidebar']);
+  it('names what replaces a zoom pattern, before anything else', () => {
+    expect(issuesOf(['items: A (star), B', 2], 'pattern: zoom-into\nmain: A\nitems: C')).toEqual(['1.2: the pattern zoom-into is gone; write "via: zoom into A" and a layout']);
+    expect(issuesOf(['items: A, B', 2], 'layout: row\npattern: rail-detail\nitems: C')).toEqual(['1.2: the pattern rail-detail is gone; write "via: zoom into <X>", "layout: sidebar" and "main: <X>"']);
   });
 });
 
@@ -65,8 +64,7 @@ describe('say lines', () => {
     ['kept items', [['items: A, B', 2], ['items: A, B, C, D', 4]], '1.2 (row): 4 say lines for 2 new items; write one each, in this order: "C", "D". "A", "B" are already on screen and get no line'],
     ['together', [['items: A, B\nreveal: together', 2]], '1.1 (row): reveal together takes 1 say line, not 2'],
     ['nothing new', [['items: A, B', 2], ['layout: column\nitems: A, B', 2]], '1.2 (column): nothing is new here, so it takes 1 say line, not 2'],
-    ['zoom-into', [['items: A (star), B', 2], ['pattern: zoom-into\nmain: A\nitems: C, D', 2]], '1.2 (zoom-into): zoom-into takes 1 say line, not 2'],
-    ['rail-detail', [['items: A (star), B', 2], ['pattern: rail-detail\nmain: A\nitems: C, D', 2]], '1.2 (rail-detail): 2 say lines, but rail-detail takes 3: one for the move, then one each for "C", "D"'],
+    ['a zoom', [['items: A (star), B', 2], ['via: zoom into A\nitems: C, D', 4]], '1.2 (row): 4 say lines for 2 new items; write one each, in this order: "C", "D". One more line may come first, for the camera move'],
   ])('counts them: %s', (_name, snapshots, issue) => {
     expect(issuesOf(...snapshots)).toEqual([issue]);
   });

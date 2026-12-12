@@ -20,7 +20,8 @@ Style: informal · Length: 45 s
 
 ## Face detection
 ### Key snapshot: face detection
-- pattern: rail-detail
+- via: zoom into Face detection
+- layout: sidebar
 - main: Face detection
 - items: Finds every face, Groups the same person, Puts a name on each
 - look: text

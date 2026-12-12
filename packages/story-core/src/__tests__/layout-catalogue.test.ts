@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPEC_LAYOUTS, SPEC_PATTERNS, layoutEntry } from '../layouts/catalogue';
+import { SPEC_LAYOUTS, layoutEntry } from '../layouts/catalogue';
 import { exampleSnapshots, layoutCatalogueText } from '../layouts/catalogue-text';
 import { compactSnapshot } from '../spec-draft';
 import { SPEC_LAYOUT_NAMES } from '../spec-fields';
@@ -11,12 +11,12 @@ const entries = SPEC_LAYOUTS.map((entry) => [entry.name, entry] as const);
 /** The fields an example sets, without its name and layout. */
 const fieldsOf = (snapshot: SpecKeySnapshot): string[] =>
   Object.entries(snapshot)
-    .filter(([key, value]) => !['name', 'layout', 'pattern'].includes(key) && !(Array.isArray(value) && value.length === 0))
+    .filter(([key, value]) => !['name', 'layout'].includes(key) && !(Array.isArray(value) && value.length === 0))
     .map(([key]) => key);
 
 describe('layout registry', () => {
-  it('has one entry per layout and zoom pattern', () => {
-    expect(SPEC_LAYOUTS.map((entry) => entry.name)).toEqual([...SPEC_LAYOUT_NAMES, ...SPEC_PATTERNS]);
+  it('has one entry per layout', () => {
+    expect(SPEC_LAYOUTS.map((entry) => entry.name)).toEqual([...SPEC_LAYOUT_NAMES]);
   });
 
   it.each(SPEC_LAYOUT_NAMES)('%s agrees with the place verb on main', (name) => {
@@ -27,7 +27,7 @@ describe('layout registry', () => {
     expect(entry.examples.length).toBeGreaterThan(0);
     for (const { spec } of entry.examples) {
       const snapshots = exampleSnapshots(spec);
-      expect(snapshots.map((snapshot) => snapshot.pattern ?? snapshot.layout)).toContain(name);
+      expect(snapshots.map((snapshot) => snapshot.layout)).toContain(name);
       for (const snapshot of snapshots) {
         const own = layoutEntry(snapshot)!;
         expect(fieldsOf(snapshot).filter((field) => !own.reads.some((read) => read === field))).toEqual([]);
@@ -45,8 +45,7 @@ describe('layout registry', () => {
 
   it('finds the entry of a key snapshot without a layout', () => {
     expect(layoutEntry({ items: [{ label: 'One' }], say: [] })?.name).toBe('center');
-    expect(layoutEntry({ pattern: 'rail-detail', items: [], say: [] })?.name).toBe('rail-detail');
-    expect(layoutEntry({ pattern: 'intro', items: [], say: [] })).toBeUndefined();
+    expect(layoutEntry({ via: { move: 'back' }, items: [], say: [] })).toBeUndefined();
   });
 
   it.each(entries)('shows %s in the text with its words, fields and examples', (name, entry) => {

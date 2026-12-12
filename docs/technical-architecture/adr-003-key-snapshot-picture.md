@@ -59,7 +59,7 @@ Option C.
 - **Sizes are percentages** (`widths`, `heights`), mapped to `fr` tracks. Positions are **named cells** (`at: Marketing top-left`).
 - **Layout names describe geometry in plain words** (`center`, `row`, `columns`, `grid`, `sidebar`, `ring`, …). Each layout lists the brief words that map to it.
 - **The spec compiles to a new engine verb, `place`.** It takes the regions, measures them into boxes and emits the moves, entrances and exits.
-- **Old pattern names are dropped** (user decision, 2026-12-11; an earlier draft kept them as presets). `pattern:` is no longer read; the checker names the layout that replaces it. `zoom-into` and `rail-detail` go last, when `via` exists (KL3).
+- **Old pattern names are dropped** (user decision, 2026-12-11; an earlier draft kept them as presets). `pattern:` is no longer read; the checker names the layout that replaces it. `zoom-into` and `rail-detail` went last, with `via` (KL3.4): both are gone.
 
 The full grammar is in the [vocabulary](../product-modules/story/plans/key-snapshot-layouts/vocabulary.md). The phases are in the [key-snapshot layouts master plan](../product-modules/story/plans/key-snapshot-layouts/master-plan.md).
 

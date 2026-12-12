@@ -85,7 +85,7 @@ const BOX_COLUMN_MAX = 3;
 const TEXT_ROOMY = 1;
 
 const tileLayouts: ReadonlySet<string> = new Set(['row', 'grid', 'columns', 'ring']);
-const isTileSpot = ({ snapshot, region }: Spot): boolean => region === 'body' && !snapshot.pattern && tileLayouts.has(layoutOf(snapshot) ?? '');
+const isTileSpot = ({ snapshot, region }: Spot): boolean => region === 'body' && tileLayouts.has(layoutOf(snapshot) ?? '');
 const sizeOf = ({ snapshot }: Spot): SpecSize => snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal';
 
 /** The cell of a body item on the frame. Undefined when the fields of the key snapshot do not agree; the checker says so. */
@@ -246,8 +246,7 @@ export function fitBoxPictures(roles: readonly FitRole[], comesFrom: readonly nu
         };
         const due = boxes.filter((index) => {
           const spot = standing[index]?.spots[0];
-          // A zoom pattern takes its box as it is.
-          return spot !== undefined && (!spot.snapshot.pattern || !held.has(index)) && (isNew(index) || isTileSpot(spot));
+          return spot !== undefined && (isNew(index) || isTileSpot(spot));
         });
         return [picture, boxPeers(standing, due).flatMap((peers) => fitBoxes({ roles: standing, children: holds, canWrap: !peers.some((index) => standsAlone(roles[index] as FitRole)), wrapped }, peers))];
       }),

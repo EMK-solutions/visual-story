@@ -4,9 +4,9 @@
 
 Decision: [ADR-003](../../../../technical-architecture/adr-003-key-snapshot-picture.md) · Plan: [master plan](./master-plan.md) · Today's spec: [spec guide](../../storyboard-spec-guide.md)
 
-This is the reference for spec v2. KL1–KL5 implement these names; **KL1 and KL2 are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
+This is the reference for spec v2. KL1–KL5 implement these names; **KL1 to KL3 are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
 
-A field, layout, look or `others` value that a later phase delivers (`via`, `headers`, `numbers`, `direction`, `sequence`, `timeline`, `tree`, `compare`, `sides`, `cycle`, `stat`, `dim`) is read by the parser as such and answered with `"via" arrives in KL3` (or KL4, KL5). The examples below that use one are marked.
+A field, layout, look or `others` value that a later phase delivers (`headers`, `numbers`, `direction`, `sequence`, `timeline`, `tree`, `compare`, `sides`, `cycle`, `stat`, `dim`) is read by the parser as such and answered with `"headers" arrives in KL4` (or KL5). The examples below that use one are marked.
 
 ## 1. Spec v2 at a glance
 
@@ -29,7 +29,7 @@ A key snapshot is **the whole picture**. What it lists is on screen. What it doe
   - And it pulls out the data you need.
 ```
 
-`AI Media Library` was the opening element, so it moves up into the title band and keeps its size. The `via:` line is KL3: until then the parser answers it with `"via" arrives in KL3`, so leave it out (`others: leave` is the default).
+`AI Media Library` was the opening element, so it moves up into the title band and keeps its size. `via: in place` and `others: leave` are the defaults, so that line may be left out.
 
 The four title forms:
 
@@ -84,7 +84,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 |---|---|---|---|
 | `title` / `title` | `none` [none]. One item: a label on screen moves into the title band and keeps its size (scaled down only to fit the band); a new label becomes a title text (`icon-label` when it has an icon). 2+ items: laid out by `title-layout` | all | KL2 (done) |
 | `title-layout` / `titleLayout` | `row` [row]: natural sizes, centred · `columns`: equal tracks · `grid`: 2 columns | title with 2+ items | KL2 (done) |
-| `layout` / `layout` | a layout from section 6 [`center` for 1 item, `row` for 2–4, `grid` for 5+] | — | KL2 (done): 7 layouts and the two zoom patterns; KL4, KL5: the rest |
+| `layout` / `layout` | a layout from section 6 [`center` for 1 item, `row` for 2–4, `grid` for 5+] | — | KL2 (done): 7 layouts; KL4, KL5: the rest |
 | `main` / `main` | one item: ring hub, sidebar rail, tree root, sides system | ring, sidebar; tree, sides KL5 | KL2 (done), KL5 |
 | `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top-circle`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2 (done; tree and sides KL5) |
 | `items` / `items` | body items, in reveal order | all but columns, compare, sides | KL2 (done) |
@@ -95,7 +95,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row); sidebar 2 values [25%, 75%] | row, columns, grid, sidebar, compare | KL2 (done; compare KL5) |
 | `heights` / `heights` | percentages, one per grid row or `column` item | grid, column | KL2 (done) |
 | `at` / `at: [{label, cell}]` | `Label cell, …` (section 9) | grid | KL2 (done) |
-| `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 (the parser refuses it until then) |
+| `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 (done). JSON: `via` (`in-place`, `zoom-into`, `move-on`, `back`) and `zoomInto`, the label |
 | `others` / `others` | `leave` [default] · `keep` · `dim` | all | KL2 (keep, done), KL4 (dim) |
 | `look` / `look` | as today, for body items; also re-looks a kept element, within the limits of the forms table below (icon-label → icon, text → box). New looks: `stat` (KL4), `box` (label centred in a box), `container` (label as the box title, contents below) | all | KL1/KL2 (done), KL4 |
 | `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today; default `normal` (`center`: `hero`), see section 9 |
@@ -124,17 +124,17 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 
 **Say lines** for a key snapshot:
 
-- 1 line if `via` is `zoom into` or `move on` (KL3; the two zoom patterns until then: `zoom-into` takes exactly 1, `rail-detail` 1 for the move plus one per new item, or 1 with `reveal: together`);
-- plus 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
+- 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
 - a new `main` (ring, sidebar) may have a line of its own before those; it then enters by itself;
 - at least 1 line in total (a picture with nothing new takes 1). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
-- `via: back` takes exactly 1 line.
+- with `zoom into`, `move on` or `back`, one more line may come first: it is spoken during the camera move. Without it the move is silent and the first line starts as the first item appears. A new `main` takes that line itself;
+- `via: back` that lists nothing takes exactly 1 line.
 
 An element is **on screen** only if it is visible and inside the current view. A listed element that is still on the canvas but outside the view (the camera has moved on) counts as new: it enters at its place and needs its own line. Example: `a, b`, the camera moves right, then `a, c`: two lines.
 
 Kept elements move in the first beat. A key snapshot that only repeats the one before it is an issue, and so are two or more in a row that each add one item to the same picture (put all items in one key snapshot; boxes are exempt).
 
-**Opening.** The first key snapshot may use any layout (KS6 item 9). An opening `center` with one item at `hero` size is today's intro. The old "open with an intro" check is gone (KL2); only the two zoom patterns need something on screen.
+**Opening.** The first key snapshot may use any layout (KS6 item 9). An opening `center` with one item at `hero` size is today's intro. The old "open with an intro" check is gone (KL2). Only a `via` needs an earlier picture.
 
 ## 5. Regions and geometry
 
@@ -179,16 +179,17 @@ Tier 1 layouts arrive in KL2 and KL4 (the seven of KL2 are built). Tier 2 layout
 
 ## 7. `via`
 
-Phase: KL3. `via` moves the camera only. What follows is the key snapshot's normal layout.
+Phase: KL3 (done). `via` moves the camera only. One rule holds for every value: listed and on screen stays, without a say line; not listed leaves; listed and not on screen is new, with a say line. What follows is the key snapshot's normal layout.
 
 - `in place` [default]: the camera stays.
-- `zoom into X`: the others fade first, then the camera zooms onto X (`zoom`, `fadeFirst`). The layout is placed in the zoomed view.
-- `move on`: the camera travels to fresh canvas on the right (`travel`). Listed elements on screen fly along. Unlisted ones stay behind on the canvas.
-- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (`zoom.return`, overview recall). Only `say` is allowed.
+- `zoom into X`: the camera moves close to X while the others fade, in one move (`zoom` with `fill`). The layout is placed in the zoomed view. Not listed, X is the title. With nothing listed at all, X shows alone.
+- `move on`: the camera travels to fresh canvas on the right (`travel`). Listed elements on screen fly along (`carry`). Unlisted ones stay behind on the canvas. It needs something to show.
+- `back`: the camera returns to the picture before the latest `zoom into` or `move on` (the `back` verb). With only `say`, that picture is shown as it was. With a body, it lists the whole picture, changed. A `title` alone is refused. After a zoom inside a zoom, each `back` returns one step.
+- A pinned logo (`others: keep`) goes along with every move and need not be listed. `others: keep` itself is refused on `zoom into` and `move on`.
 
-**After a zoom**, the ordinary fields give four variants. The examples leave out `say`: each needs 1 line for the zoom plus 1 per new item (1 with `reveal: together`).
+**After a zoom**, the ordinary fields give four variants. The examples leave out `say`: 1 line per new item (1 with `reveal: together`), and 1 more if the zoom has a line of its own.
 
-Details inside: X is not listed, so it stays and the layout fills the free space below it.
+Details inside: X is not listed, so it becomes the title and the layout fills the space below it.
 
 ```
 ### Key snapshot: face detection
@@ -197,7 +198,7 @@ Details inside: X is not listed, so it stays and the layout fills the free space
 - items: Find faces (scan-face), Group people (users), Name them (tag)
 ```
 
-X as the title:
+The same, with the title written out:
 
 ```
 ### Key snapshot: face detection
@@ -217,7 +218,7 @@ X alone (emphasis):
 - size: hero
 ```
 
-X to the sidebar (today's `rail-detail`):
+X to the sidebar (the old `rail-detail`):
 
 ```
 ### Key snapshot: face detection
@@ -226,6 +227,8 @@ X to the sidebar (today's `rail-detail`):
 - main: Face detection
 - items: Find faces (scan-face), Group people (users), Name them (tag)
 ```
+
+X alone needs no `layout` either: `via: zoom into Face detection` and a say line.
 
 Back to the overview:
 
@@ -312,7 +315,7 @@ Example, the c02 quadrants (big icons, no text, one by one):
 
 ## 10. Old patterns and what replaces them
 
-`pattern:` is not part of v2 (user decision, 2026-12-11). This table was used to rewrite the committed specs (done in KL2.6) and is the source of the checker's message (`pattern "title-and-columns" is gone; use title: … with layout: columns`, in `GONE_PATTERNS` in `verbs/spec-check.ts`). `<main>` and `<items>` are the old fields. Until KL3, `zoom-into` and `rail-detail` keep working as they do today (the only values `pattern:` still takes); then they go too.
+`pattern:` is not part of v2 (user decision, 2026-12-11). This table was used to rewrite the committed specs (done in KL2.6) and is the source of the checker's message (`pattern "title-and-columns" is gone; use title: … with layout: columns`, in `GONE_PATTERNS` in `verbs/spec-check.ts`). `<main>` and `<items>` are the old fields. Since KL3 no pattern is left: the checker answers `the pattern zoom-into is gone; write "via: zoom into <X>" and a layout`.
 
 | Pattern | v2 fields | Phase |
 |---|---|---|
@@ -324,8 +327,8 @@ Example, the c02 quadrants (big icons, no text, one by one):
 | `text-boxes` | `layout: row` · `look: box` · `items` · `size: large` · `reveal: together` | KL2 (done) |
 | `text-to-containers` | `layout: row` · `look: container` · `items: <the boxes>` · `reveal: together` | KL2 (done) |
 | `boxes-side-by-side` | `layout: row` · `look: container` · `items: <boxes on screen, with their sub-items>, <main> [<items>]` | KL2 (done) |
-| `zoom-into` | `via: zoom into <main>` · `layout: row` · `items` · `reveal: together` | KL3 |
-| `rail-detail` | `via: zoom into <main>` · `layout: sidebar` · `main: <main>` · `items` · `lines: no` | KL3 |
+| `zoom-into` | `via: zoom into <main>` · `layout: row` · `items` · `reveal: together` | KL3 (done) |
+| `rail-detail` | `via: zoom into <main>` · `layout: sidebar` · `main: <main>` · `items` · `lines: no` | KL3 (done) |
 
 ## 11. Roadmap (KL7)
 
@@ -345,7 +348,7 @@ Not in spec v2. KL7 writes these as roadmap entries:
 |---|---|
 | KL1 (done) | the `place` verb; title and body regions; derived motion (move, enter, leave, keep, dim); look change on kept elements; containers (`inside`, `box`, `container`); the overlap and cut-off lint |
 | KL2 (done) | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below; values under 10% in `widths` and `heights` are refused; revisions: `notApplied` entries carry `partly`, and a failed attempt's issues are kept per attempt |
-| KL3 | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
+| KL3 (KL3.1 to KL3.4 done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
 | KL4 | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
 | KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets |
 
@@ -357,6 +360,7 @@ Phase: KL2 (done). `reviseStoryboardSpec` (`verbs/revise-spec.ts`) works on the 
 - When the field a note needs is in an approved key snapshot, the note goes to `notApplied`. The check asks once about an element that only stays from an approved key snapshot (`others: keep`) and is then listed among the items of the noted one; the same answer again stands, as the note may ask for it.
 - The check refuses a key snapshot that changed although all its notes are in `notApplied` with `partly: false`, and a revision that changed nothing although an entry says `partly: true`. A change of its say lines does not count when an earlier key snapshot changed what is new in it, and a part may be carried out in another key snapshot.
 - A spec that does not compile is refused before the model is called. Audience and takeaway are carried over.
+- `via` is compared like the other fields. A `back` that lists nothing shows its overview, so a note on the overview changes it too: the revision is not refused, and the lab asks for a new approval of that `back`. A note on the picture of a `back` lists the whole picture there; the overview stays.
 - A key snapshot whose items changed order must move its say lines with them (`staleLineIssues`).
 - Writing a default out (`size: normal`, `others: leave`, a layout's default `reveal`) is no change, except `main-look`: its default is for a new main. The defaults come from the registry (`layoutEntry(...).defaults`).
 - Every failed attempt of a draft or a revision keeps its issues (`attemptIssues`), so a test report can group them by message.

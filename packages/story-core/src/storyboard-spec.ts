@@ -54,8 +54,6 @@ export interface SpecCell {
 
 /** How the body is laid out. */
 export type SpecLayout = PlaceLayout;
-/** Key snapshots that move the camera; they stand in for `via` until it arrives. */
-export type SpecPattern = 'zoom-into' | 'rail-detail';
 
 /**
  * How an item is drawn. `icon-label`: a card, icon left of the label (default).
@@ -91,7 +89,7 @@ export interface SpecKeySnapshot {
   via?: SpecVia;
   /** Omitted: `layoutOf` picks it from the content. */
   layout?: SpecLayout;
-  /** Instead of `layout`: a `SpecPattern`. The text may hold another name, which the checker answers. */
+  /** A pattern of the first spec format. Only kept so the checker can name what replaces it. */
   pattern?: string;
   /** The title region. Omitted: none. */
   title?: SpecItem[];
@@ -130,10 +128,10 @@ const GRID_FROM = 5;
 /**
  * The layout of a key snapshot: the one it names, else the one its content asks
  * for. Undefined when the content does not say: a `main` could be the rail of a
- * sidebar or the hub of a ring, and a zoom pattern has no layout.
+ * sidebar or the hub of a ring.
  */
 export function layoutOf(snapshot: SpecKeySnapshot): SpecLayout | undefined {
-  if (snapshot.layout || snapshot.pattern) return snapshot.layout;
+  if (snapshot.layout) return snapshot.layout;
   if (snapshot.columns) return 'columns';
   if (snapshot.rows || snapshot.gridColumns || snapshot.at) return 'grid';
   if (snapshot.main || snapshot.items.length === 0) return undefined;

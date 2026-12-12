@@ -150,20 +150,20 @@ describe('pictures', () => {
   });
 });
 
-describe('zoom patterns between layouts', () => {
+describe('a zoom between layouts', () => {
   const OPEN: [string, number] = ['title: Features\nitems: Faces (scan-face), Search (search)', 2];
 
   it('goes into an element and on to the next layout', () => {
-    const project = compile(snapshots(OPEN, ['pattern: zoom-into\nmain: Faces\nitems: Find (star), Group (users)', 1], ['title: Faces\nitems: Find, Group, Name (tag)', 1]));
-    expect(Object.keys(shown(project, 2))).toEqual(expect.arrayContaining(['faces', 'find', 'group', 'name']));
+    const project = compile(snapshots(OPEN, ['via: zoom into Faces\nitems: Find (star), Group (users)', 2], ['title: Faces\nitems: Find, Group, Name (tag)', 1]));
+    expect(Object.keys(shown(project, 2))).toEqual(expect.arrayContaining(['faces-title', 'find', 'group', 'name']));
   });
 
   it('goes into an element that shows as its icon', () => {
-    compile(snapshots(['items: Faces (scan-face), Search (search)\nlook: icon', 2], ['pattern: zoom-into\nmain: Faces', 1], ['title: Faces\nlayout: column\nitems: Find, Group', 2]));
+    compile(snapshots(['items: Faces (scan-face), Search (search)\nlook: icon', 2], ['via: zoom into Faces', 1], ['title: Faces\nlayout: column\nitems: Find, Group', 2]));
   });
 
   it('moves an element to the side and on to a sidebar', () => {
-    const project = compile(snapshots(OPEN, ['pattern: rail-detail\nmain: Faces\nitems: Find (star), Group (users)', 3], ['layout: sidebar\nmain: Faces\nitems: Find, Group, Name (tag)', 1]));
+    const project = compile(snapshots(OPEN, ['via: zoom into Faces\nlayout: sidebar\nmain: Faces\nitems: Find (star), Group (users)', 3], ['layout: sidebar\nmain: Faces\nitems: Find, Group, Name (tag)', 1]));
     expect(shown(project, 1)['faces-icon']).toBeDefined();
     expect(shown(project, 2)['faces-icon']).toBeDefined();
   });

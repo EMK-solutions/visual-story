@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MEDIA_LIBRARY_SPEC } from '../fixtures/specs';
-import { toDraft, type DraftSnapshot, type SpecDraft } from '../spec-draft';
+import { toDraft, type DraftBodyItem, type DraftSnapshot, type SpecDraft } from '../spec-draft';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
 import type { ChatMessage } from '../verbs/generate';
 import { reviseStoryboardSpec, unchangedKeySnapshots, type RevisionNote } from '../verbs/revise-spec';
@@ -58,7 +58,7 @@ describe('reviseStoryboardSpec', () => {
     expect(request).toContain('- 1.2 (line: "It spots faces in photos and videos."): Show the capabilities all at once');
     expect(request).toContain('approved key snapshots: 1.1;');
     expect(request).toContain('scenes without notes: 2.');
-    expect(request).toContain('"layout":"rail-detail"');
+    expect(request).toContain('"via":"zoom-into","zoomInto":"Face detection","layout":"sidebar"');
   });
 
   it('sends back a revision that changes an approved key snapshot or a scene without notes', async () => {
@@ -224,6 +224,80 @@ describe('a revision by one field', () => {
     if (field === 'title') expect(changed.title).toBeUndefined();
     else expect(changed[field as 'widths']).toBeDefined();
     expect(changed.say).toEqual(lines);
+  });
+});
+
+describe('a revision of camera moves', () => {
+  const PLAN = `# T
+## S
+### Key snapshot: overview
+- layout: columns
+- columns: Sales (coins) [Online, Shops] | Support (headphones)
+- say:
+  - Sales sells.
+  - Support helps.
+### Key snapshot: sales
+- via: zoom into Sales
+- layout: row
+- items: Leads (star), Deals (flag)
+- say:
+  - A closer look at sales.
+  - First leads.
+  - Then deals.
+### Key snapshot: again
+- via: back
+- say: And that is the whole plan.
+`;
+  const plan = spec(PLAN);
+  const ref = (snapshot: number) => ({ scene: 1, snapshot });
+  /** A revision that changes the key snapshots by their place, answered once. */
+  const revise = (noted: number, approved: number[], changes: Record<number, Partial<DraftSnapshot>>) => {
+    const next = toDraft(plan);
+    for (const [at, change] of Object.entries(changes)) Object.assign(next.scenes[0]!.snapshots[Number(at) - 1]!, change);
+    return reviseStoryboardSpec({ spec: plan, notes: [{ ...ref(noted), note: 'x' }], approved: approved.map(ref), guide: 'G', chat: scripted({ ...next, notApplied: [] }).chat, maxAttempts: 1 });
+  };
+  const overview = toDraft(plan).scenes[0]!.snapshots[0]!;
+
+  it('lets an approved back change with its overview, and asks for a new review of it', async () => {
+    const result = await revise(1, [3], { 1: { widths: [70, 30] } });
+    expect(result).toMatchObject({ ok: true, issues: [] });
+    expect([...unchangedKeySnapshots(plan, result.spec!).keys()]).toEqual(['1.2']);
+  });
+
+  it('keeps an approved overview when the back that shows it gets its own content', async () => {
+    const result = await revise(3, [1, 2], { 3: { layout: 'columns', columns: overview.columns!, widths: [70, 30] } });
+    expect(result).toMatchObject({ ok: true, issues: [] });
+    expect([...unchangedKeySnapshots(plan, result.spec!).keys()]).toEqual(['1.1', '1.2']);
+    expect((await revise(3, [1], { 1: { widths: [70, 30] } })).issues).toEqual(['Key snapshot 1.1 "overview" is approved; return it exactly as it was (it changed: widths)']);
+  });
+
+  it('keeps an approved overview when the zoomed picture after it changes', async () => {
+    const result = await revise(2, [1, 3], { 2: { layout: 'column', look: 'text' } });
+    expect(result).toMatchObject({ ok: true, issues: [] });
+    expect([...unchangedKeySnapshots(plan, result.spec!).keys()]).toEqual(['1.1', '1.3']);
+  });
+
+  it('refuses another via where nothing asked for it', async () => {
+    const result = await revise(1, [2], { 1: { size: 'large' }, 2: { via: 'move-on', zoomInto: null } });
+    // The zoom shows its element as the title, so without it that is gone too.
+    expect(result.issues).toEqual(['Key snapshot 1.2 "sales" is approved; return it exactly as it was (it changed: title, via)']);
+    const scenes = spec(`${PLAN}## Next\n### Key snapshot: next\n- via: move on\n- items: Goals\n- say: Goals.\n`);
+    const changed = toDraft(scenes);
+    changed.scenes[1]!.snapshots[0]!.via = null;
+    const reply = await reviseStoryboardSpec({ spec: scenes, notes: [{ ...ref(1), note: 'x' }], guide: 'G', chat: scripted({ ...changed, notApplied: [] }).chat, maxAttempts: 1 });
+    expect(reply.issues).toEqual(['Scene 2 "Next" has no notes; return it exactly as it was']);
+  });
+
+  it('takes an item to another column with its sub-items and its line', async () => {
+    const [[sales], [support]] = overview.columns as [[DraftBodyItem], [DraftBodyItem]];
+    const columns = [[support], [sales]];
+    expect((await revise(1, [2], { 1: { columns } })).issues).toEqual(['1.1: the items changed order but the say lines did not; line 1 is spoken when "Support" appears']);
+    expect(await revise(1, [2], { 1: { columns, say: ['Support helps.', 'Sales sells.'] } })).toMatchObject({ ok: true, issues: [] });
+  });
+
+  it('names the line after the one of the zoom when its items change order', async () => {
+    const items = [...toDraft(plan).scenes[0]!.snapshots[1]!.items].reverse();
+    expect((await revise(2, [1], { 2: { items } })).issues).toEqual(['1.2: the items changed order but the say lines did not; line 2 is spoken when "Deals" appears']);
   });
 });
 

@@ -1,4 +1,5 @@
 import { layoutEntry } from '../layouts/catalogue';
+import { viaName } from '../layouts/via';
 import { bodyItems, bodyLists, layoutOf } from '../storyboard-spec';
 import type { CastMention, CastPicture, CastRest } from './spec-cast';
 import type { CastLook } from './spec-content';
@@ -18,12 +19,14 @@ interface Shown {
   holds: readonly string[];
 }
 
-/** Everything the audience sees and hears in a key snapshot, by the name a message gives it. */
-function facts(picture: CastPicture): Record<string, unknown> {
+/** Everything the audience sees and hears in a key snapshot, by the name a message gives it. A `back` that lists nothing shows what its overview does. */
+function facts(written: CastPicture): Record<string, unknown> {
+  const picture = written.again ?? written;
   const { snapshot } = picture;
   const defaults = layoutEntry(snapshot)?.defaults ?? {};
   return {
-    layout: snapshot.pattern ?? layoutOf(snapshot),
+    via: viaName(written.snapshot.via).toLowerCase(),
+    layout: layoutOf(snapshot),
     title: picture.title.map(shown),
     main: picture.main && shown(picture.main),
     items: picture.items.map((item) => ({ ...shown(item), holds: item.holds })),
@@ -34,10 +37,10 @@ function facts(picture: CastPicture): Record<string, unknown> {
     heights: snapshot.heights,
     at: (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort(),
     size: snapshot.size ?? defaults.size,
-    reveal: snapshot.reveal ?? defaults.reveal,
+    reveal: written.again ? null : (snapshot.reveal ?? defaults.reveal),
     lines: snapshot.lines ?? defaults.lines ?? false,
     'the elements that stay': picture.rest.map(restKey),
-    say: snapshot.say,
+    say: written.snapshot.say,
   };
 }
 

@@ -24,9 +24,9 @@ describe('storyboard spec text', () => {
   it('reads scenes, key snapshots and their fields', () => {
     const spec = parsed(MEDIA_LIBRARY_SPEC);
     expect(spec).toMatchObject({ title: 'AI Media Library', style: 'informal', lengthSeconds: 45 });
-    expect(spec.scenes.map((scene) => scene.snapshots.map((snapshot) => snapshot.pattern ?? snapshot.layout))).toEqual([
+    expect(spec.scenes.map((scene) => scene.snapshots.map((snapshot) => snapshot.layout))).toEqual([
       ['center', 'columns'],
-      ['rail-detail'],
+      ['sidebar'],
     ]);
     const columns = spec.scenes[0]?.snapshots[1];
     expect(columns?.columns?.map((column) => column.map((item) => item.label))).toEqual([
@@ -72,8 +72,8 @@ describe('compileStoryboardSpec', () => {
     const [overview, face] = storylineOutline(result.project).scenes.map(keySnapshotGroups);
     // The opening card settling as the title, then the first three items, lead to the capabilities key snapshot.
     expect(overview?.map((group) => group.interim.length)).toEqual([0, 4]);
-    // The fade-first interim, the rail move and the first two items lead to the face-detection key snapshot.
-    expect(face?.map((group) => group.interim.length)).toEqual([4]);
+    // The zoom with its line, then the first two items, lead to the face-detection key snapshot.
+    expect(face?.map((group) => group.interim.length)).toEqual([3]);
   });
 
   it('draws lines in a ring only, and shows each picture with one place step', () => {
@@ -113,8 +113,8 @@ describe('compileStoryboardSpec', () => {
     expect(wrongLines.issues).toEqual([
       '1.2 (columns): 3 say lines for 4 new items; write one each, in this order: "Face detection", "Search", "Analysis", "Data extraction"',
     ]);
-    const notShown = compileStoryboardSpec(parsed(edit(PLATFORM_SPEC, '- main: Payments\n', '- main: Billing\n')));
-    expect(notShown.issues).toContain('1.3 (zoom-into): "Billing" is not on screen; main names an element of the key snapshot before');
+    const notShown = compileStoryboardSpec(parsed(edit(PLATFORM_SPEC, '- via: zoom into Payments\n', '- via: zoom into Billing\n')));
+    expect(notShown.issues).toContain('1.3: via: "Billing" is not on screen; zoom into one of: Platform, Payments, Search, Mobile');
   });
 
   it('takes items listed again as the ones on screen, and asks for lines for the new ones only', () => {

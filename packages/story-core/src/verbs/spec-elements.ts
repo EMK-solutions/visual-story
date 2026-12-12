@@ -68,7 +68,7 @@ function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: rea
   // What a box held shows with it, so a box that comes back starts empty, as a new one.
   const canReturn = (role: Role): boolean =>
     role.parent === stay.parent && role.to < stay.from && role.label.toLowerCase() === stay.label.toLowerCase() && !role.stays.some(holdsChildren) && sharesItem(role, stay);
-  const index = roles.findIndex((role) => canReturn(role) && showsWhole([...role.uses, ...stay.uses]));
+  const index = roles.findIndex((role) => canReturn(role) && !('conflict' in contentFor([...role.uses, ...stay.uses])));
   const before = roles[index];
   const uses = [...(before?.uses ?? []), ...stay.uses];
   const content = contentFor(uses);
@@ -84,14 +84,6 @@ function joinStay(roles: readonly Role[], stay: Stay, number: number, stays: rea
     ...content,
   };
   return before ? roles.map((each, at) => (at === index ? role : each)) : [...roles, role];
-}
-
-/** One element can show in every look, and whole in the zoom patterns that bring it in and before: they cannot put back the parts it lost. */
-function showsWhole(uses: Stay['uses']): boolean {
-  const content = contentFor(uses);
-  if ('conflict' in content) return false;
-  const zooms = uses.map((use) => use.entersByZoom === true).lastIndexOf(true);
-  return uses.slice(0, zooms + 1).every(({ look }) => content.formOf(look) === 'whole');
 }
 
 /** The icon and tone of an element that comes back are its own, or not mentioned. An icon nobody has seen yet may still come. */

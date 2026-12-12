@@ -98,6 +98,7 @@ function snapshotIssues(label: string, snapshot: SpecKeySnapshot): string[] {
   const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
   return [
     ...nameIssues(`${label} name`, snapshot.name ?? ''),
+    ...(snapshot.via?.move === 'zoom' ? nameIssues(label, snapshot.via.into) : []),
     ...[...new Set(items.map((item) => item.label))].flatMap((each) => nameIssues(label, each)),
     ...snapshot.say.flatMap((line, index) => (LINE_BREAK.test(line) ? [`${label}: say line ${index + 1} has a line break; write it as one line`] : [])),
   ];

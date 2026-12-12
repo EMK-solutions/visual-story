@@ -1,6 +1,5 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { viaName } from '../layouts/via';
-import { zoomSteps } from '../layouts/zoom-patterns';
 import { keySnapshotGroups, storylineOutline } from '../outline';
 import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
@@ -68,7 +67,6 @@ function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions)
 }
 
 function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
-  if (picture.snapshot.pattern) return zoomSteps(picture, cast.elements);
   if (isPlainReturn(picture, cast.pictures.flat())) return [{ verb: 'back', line: picture.snapshot.say[0] ?? '', why: whyOf(picture) }];
   return [...cameraSteps(picture), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
 }
@@ -195,7 +193,7 @@ function compiled(spec: StoryboardSpec, script: StoryScript, cast: Cast, origins
   if ('issues' in result) {
     const broken = result.issues.map((issue) => ({ issue, picture: pictureAt(issue, origins) }));
     const known = new Set(broken.map(({ picture }) => picture));
-    const others = cast.pictures.flat().filter((picture) => !known.has(picture) && !picture.snapshot.pattern && !picture.camera?.isPlain);
+    const others = cast.pictures.flat().filter((picture) => !known.has(picture) && !picture.camera?.isPlain);
     const alone = others.flatMap((picture) => aloneIssues(picture, script, cast).map((issue) => ({ issue, picture })));
     const all = [...broken, ...alone].sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
     return failed(all.map(({ issue, picture }) => specMessage(issue, cast, picture)), script);

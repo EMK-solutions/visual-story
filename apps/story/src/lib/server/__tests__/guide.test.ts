@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { SPEC_LAYOUTS, SPEC_LOOKS, checkSpecDraft, specDraftJsonSchema } from '@visual-flow/story-core';
+import { SPEC_LAYOUTS, SPEC_LOOKS, VIA_KEYS, checkSpecDraft, specDraftJsonSchema } from '@visual-flow/story-core';
 import { loadSpecGuide } from '../guide';
 
-const MAX_CHARACTERS = 22_000;
+const MAX_CHARACTERS = 23_000;
 /** The guide read as one prompt; every chapter must earn its place. */
 const guide = await loadSpecGuide();
 
@@ -22,6 +22,10 @@ describe('the storyboard spec guide', () => {
 
   it.each([...new Set(propertyNames(specDraftJsonSchema()))])('names the field %s', (name) => {
     expect(guide).toMatch(new RegExp(`["\`]${name}["\`]`));
+  });
+
+  it('names every via', () => {
+    for (const name of VIA_KEYS) expect(guide).toContain(`| \`${name}\` |`);
   });
 
   it('names every layout and look', () => {

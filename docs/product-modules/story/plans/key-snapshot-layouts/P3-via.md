@@ -174,7 +174,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green. All 10 expected specs of kl3-briefs.md, written by hand as fixtures in `__tests__/brief-specs.ts`, compile without issues (captions of 05 and 08 left out: KL4).
 - Commit: `feat(story): compile zoom into, move on and back (KL3.3)`. Parallel: no.
 
-### [ ] KL3.4 The switch: patterns out, JSON, revision and guide
+### [x] KL3.4 The switch: patterns out, JSON, revision and guide
 
 - Model: opus.
 - Delete: `layouts/zoom-patterns.ts`, `SPEC_PATTERNS`, `SpecPattern`, the entries `zoom-into` and `rail-detail`, and the code only they need (`isZoom`, `entersByZoom`, the zoom part of `showsWhole`, `zoomItemIssues`, the rail issues, `patternIssues`, `zoomIssues`, the rail-detail case in `linesBefore`). `pattern` stays only as text the reader keeps for the checker's message.

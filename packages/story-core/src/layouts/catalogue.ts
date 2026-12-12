@@ -1,4 +1,4 @@
-import { layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecPattern, type SpecReveal, type SpecSize } from '../storyboard-spec';
+import { layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecReveal, type SpecSize } from '../storyboard-spec';
 
 /**
  * The layout registry of the storyboard spec: what each layout looks like, the
@@ -10,7 +10,7 @@ import { layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type Sp
 export type SpecFieldKey = Exclude<keyof SpecKeySnapshot, 'name' | 'via' | 'layout' | 'pattern'>;
 
 export interface SpecLayoutEntry {
-  name: SpecLayout | SpecPattern;
+  name: SpecLayout;
   /** What the audience sees, in one sentence. */
   picture: string;
   /** Words of a brief that ask for this layout. No word belongs to two layouts. */
@@ -28,7 +28,7 @@ export interface SpecLayoutEntry {
   examples: ReadonlyArray<{ brief: string; spec: string }>;
 }
 
-/** What every layout reads. The two zoom patterns read less. */
+/** What every layout reads. */
 export const SHARED_FIELDS: readonly SpecFieldKey[] = ['title', 'titleLayout', 'others', 'look', 'size', 'reveal', 'say'];
 
 const CENTER: SpecLayoutEntry = {
@@ -251,68 +251,10 @@ const RING: SpecLayoutEntry = {
   ],
 };
 
-const ZOOM_INTO: SpecLayoutEntry = {
-  name: 'zoom-into',
-  picture: 'The camera moves into one element on screen, and its items appear inside the view.',
-  briefWords: ['zoom into', 'look inside', 'closer look'],
-  insteadUse: 'When the brief does not ask for a zoom, use sidebar.',
-  reads: ['main', 'items', 'look', 'size', 'reveal', 'say'],
-  needsMain: true,
-  items: { min: 0 },
-  defaults: { size: 'normal', reveal: 'together' },
-  examples: [
-    {
-      brief: 'Zoom into payments: checkout and refunds.',
-      spec: `### Key snapshot: pillars
-- layout: row
-- items: Payments (wallet), Search (search)
-- reveal: together
-- say: We have two pillars.
-### Key snapshot: payments
-- pattern: zoom-into
-- main: Payments
-- items: Checkout (shopping-cart), Refunds (undo-2)
-- say: Payments covers checkout and refunds.`,
-    },
-  ],
-};
+export const SPEC_LAYOUTS: readonly SpecLayoutEntry[] = [CENTER, ROW, COLUMN, COLUMNS, GRID, SIDEBAR, RING];
 
-const RAIL_DETAIL: SpecLayoutEntry = {
-  name: 'rail-detail',
-  picture: 'One element on screen goes to the left as its icon, the rest leaves, and its items appear on the right, one by one.',
-  briefWords: ['zoom in and explain', 'zoom in and list'],
-  insteadUse: 'When the brief does not ask for a zoom, use sidebar.',
-  reads: ['main', 'items', 'lines', 'look', 'size', 'reveal', 'say'],
-  needsMain: true,
-  items: { min: 1 },
-  defaults: { size: 'normal', reveal: 'one-by-one', lines: false },
-  examples: [
-    {
-      brief: 'Zoom in on face detection and list what it does.',
-      spec: `### Key snapshot: features
-- layout: row
-- items: Face detection (scan-face), Search (search)
-- reveal: together
-- say: Two features do the work.
-### Key snapshot: face detection
-- pattern: rail-detail
-- main: Face detection
-- items: Find faces (scan-search), Group people (users)
-- say:
-  - Let's look at face detection.
-  - It finds every face.
-  - And it groups the same person.`,
-    },
-  ],
-};
-
-export const SPEC_LAYOUTS: readonly SpecLayoutEntry[] = [CENTER, ROW, COLUMN, COLUMNS, GRID, SIDEBAR, RING, ZOOM_INTO, RAIL_DETAIL];
-
-/** The zoom patterns: a choice among the layouts for the model, `pattern` in the spec. */
-export const SPEC_PATTERNS: readonly SpecPattern[] = ['zoom-into', 'rail-detail'];
-
-/** The registry entry of a key snapshot, by its pattern, its layout, or the layout its content asks for. */
+/** The registry entry of a key snapshot, by its layout, or the one its content asks for. */
 export function layoutEntry(snapshot: SpecKeySnapshot): SpecLayoutEntry | undefined {
-  const name = snapshot.pattern ?? layoutOf(snapshot);
+  const name = layoutOf(snapshot);
   return SPEC_LAYOUTS.find((entry) => entry.name === name);
 }

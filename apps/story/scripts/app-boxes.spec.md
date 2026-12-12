@@ -36,6 +36,5 @@ Style: informal · Length: 45 s
   - And background jobs do the slow work.
 
 ### Key snapshot: closer look
-- pattern: zoom-into
-- main: Backend
+- via: zoom into Backend
 - say: Let's look closer at the backend.

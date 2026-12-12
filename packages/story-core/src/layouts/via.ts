@@ -16,6 +16,10 @@ export interface SpecViaEntry {
   example?: string;
 }
 
+/** The `via` a draft may name, as one word. */
+export const VIA_KEYS = ['in-place', 'zoom-into', 'move-on', 'back'] as const;
+export type ViaKey = (typeof VIA_KEYS)[number];
+
 export const SPEC_VIAS: readonly SpecViaEntry[] = [
   {
     name: 'in place',

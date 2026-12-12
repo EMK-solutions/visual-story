@@ -59,6 +59,8 @@ export interface CastPicture {
   camera?: CastCamera;
   /** Number of the picture it is compared with, over the whole story: the one before it, or the one the camera comes back to. -1 for the first. */
   from: number;
+  /** A `back` that lists nothing: the earlier picture it shows. */
+  again?: CastPicture;
   title: CastMention[];
   main?: CastMention;
   items: CastBodyItem[];
@@ -104,8 +106,6 @@ export interface StayUse extends LookUse {
   where: string;
   /** Where it stands there. A sub-item stands in its box. */
   spot?: Spot;
-  /** It enters there in a zoom pattern, which brings in whole elements only. */
-  entersByZoom?: boolean;
 }
 
 /** One unbroken time on screen of one element. */
@@ -172,7 +172,6 @@ interface Ask {
 }
 
 const sameLabel = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
-const isZoom = (snapshot: SpecKeySnapshot): boolean => snapshot.pattern === 'zoom-into' || snapshot.pattern === 'rail-detail';
 
 export function castSpec(spec: StoryboardSpec): Cast {
   let walk: Walk = { stays: [], screen: new Map(), views: [], pins: new Set(), shown: -1, issues: [] };
@@ -187,10 +186,13 @@ export function castSpec(spec: StoryboardSpec): Cast {
   );
   const cast = castElements(walk.stays, scenes.flat().map(({ from }) => from));
   let number = 0;
-  const pictures = scenes.map((scene) => scene.map((picture) => castPicture(picture, cast, number++)));
-  const issues = [...walk.issues, ...cast.issues, ...pictures.flat().flatMap((picture) => zoomItemIssues(picture))];
+  const read = scenes.map((scene) => scene.map((picture) => castPicture(picture, cast, number++)));
+  const pictures = read.map((scene) => scene.map((picture) => (picture.camera?.isPlain ? withAgain(picture, read.flat()[picture.from]) : picture)));
+  const issues = [...walk.issues, ...cast.issues];
   return { elements: cast.script, pictures, labelOf: cast.labelOf, issues: [...new Set(issues)] };
 }
+
+const withAgain = (picture: CastPicture, again: CastPicture | undefined): CastPicture => (again ? { ...picture, again } : picture);
 
 /** One key snapshot: what its `via` does, who every label is, then what is on screen after it. */
 function readPicture(before: Walk, written: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
@@ -292,7 +294,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const isStacked = ask.region === 'body' && isList(ask.snapshot);
   if (found === undefined) {
     const look = newLook(ask);
-    const stay: Stay = { label: ask.item.label, item: plain(ask.item), uses: [{ look, isStacked, where: ask.where, spot: ask.spot, ...(isZoom(ask.snapshot) ? { entersByZoom: true } : {}) }], from: ask.index, to: ask.index, spans: [] };
+    const stay: Stay = { label: ask.item.label, item: plain(ask.item), uses: [{ look, isStacked, where: ask.where, spot: ask.spot }], from: ask.index, to: ask.index, spans: [] };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN } };
   }
   const before = walk.screen.get(found)?.look ?? 'icon-label';
@@ -300,9 +302,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const use: StayUse = { look: isOwn ? ownLook(ask, before) : keptLook(ask, before), isStacked, where: ask.where, ...(isOwn ? {} : { spot: ask.spot }) };
   const kept = keepStay(walk.stays[found] as Stay, ask.item, before, use);
   const stays = walk.stays.map((stay, number) => (number === found ? kept.stay : stay));
-  const isIconToRail = ask.region === 'main' && ask.snapshot.pattern === 'rail-detail' && ICON_LOOKS.has(before);
-  const railIssues = isIconToRail ? [`${ask.where} (rail-detail): "${ask.item.label}" shows only its icon already; use layout sidebar`] : [];
-  return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues, ...railIssues] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN } };
+  return { walk: { ...walk, stays, issues: [...walk.issues, ...kept.issues] }, mention: { stay: found, look: kept.look, before, ...NO_CHILDREN } };
 }
 
 /**
@@ -342,7 +342,6 @@ const ownLook = (ask: Ask, before: CastLook): CastLook => (ask.region === 'title
 /** The look of an element that stays: the one asked for, else the one it has. A title shows its label. */
 function keptLook({ item, region, snapshot }: Ask, before: CastLook): CastLook {
   if (region === 'title') return ICON_LOOKS.has(before) ? 'named' : before === 'container' ? 'text' : before;
-  if (snapshot.pattern === 'rail-detail' && region === 'main') return 'icon-only';
   return askedLook(item, region, snapshot) ?? before;
 }
 
@@ -424,7 +423,7 @@ interface Listed {
 
 /** What is on screen after a picture: what it lists, the contents of its boxes, and with `others: keep` the rest. */
 function screenAfter(before: Screen, snapshot: SpecKeySnapshot, { pins, listed, children, gone }: Listed): Screen {
-  const keepsRest = snapshot.others === 'keep' && !isZoom(snapshot);
+  const keepsRest = snapshot.others === 'keep';
   const rest = [...before].filter(([stay, shown]) => (shown.inside !== undefined ? !gone.includes(stay) : keepsRest && (pins?.has(stay) ?? true)));
   const next = new Map<number, Shown>([
     ...rest,
@@ -475,14 +474,4 @@ function castCamera({ title, main, items, pinned = [] }: Picture, { move, into, 
     carry: [...kept, ...pinned].filter((stay) => stay !== into).map(idOf),
     ...(isPlain ? { isPlain } : {}),
   };
-}
-
-/** The zoom patterns bring in whole elements only. */
-function zoomItemIssues({ label, snapshot, items }: CastPicture): string[] {
-  if (!isZoom(snapshot)) return [];
-  return items.flatMap(({ item, form, newChildren }) => {
-    if (form === undefined && newChildren.length === 0) return [];
-    if (form === 'icon' || form === 'title') return [`${label} (${snapshot.pattern}): "${item.label}" shows only its ${form === 'icon' ? 'icon' : 'text'} here and more of it in another key snapshot; give it one look in both`];
-    return [`${label} (${snapshot.pattern}): "${item.label}" can't be a box here; show its sub-items as items, or use another layout`];
-  });
 }

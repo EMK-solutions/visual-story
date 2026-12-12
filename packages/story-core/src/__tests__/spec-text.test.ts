@@ -226,7 +226,7 @@ describe('layoutOf and bodyItems', () => {
     ['four items', { items: some(4) }, 'row'],
     ['five items', { items: some(5) }, 'grid'],
     ['a main element', { main: item('Hub'), items: some(3) }, undefined],
-    ['a zoom pattern', { pattern: 'zoom-into', items: some(3) }, undefined],
+    ['a zoom that lists nothing', { via: { move: 'zoom', into: 'I0' } }, undefined],
     ['nothing', {}, undefined],
   ])('picks the layout from %s', (_name, fields, layout) => {
     expect(layoutOf({ ...base, ...fields })).toBe(layout);

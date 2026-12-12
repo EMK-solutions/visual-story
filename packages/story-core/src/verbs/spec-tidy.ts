@@ -59,9 +59,8 @@ export function withDefaultLines(spec: StoryboardSpec): StoryboardSpec {
 }
 
 function defaultLine(picture: CastPicture | undefined): string | undefined {
-  if (!picture || picture.snapshot.pattern === 'rail-detail') return undefined;
-  const { title, main, items, arrivals, snapshot } = picture;
-  if (snapshot.pattern === 'zoom-into') return main?.item.label;
+  if (!picture) return undefined;
+  const { title, main, items, arrivals } = picture;
   const first = [...title, ...(main ? [main] : [])];
   const added = [...first.filter((mention) => mention.isNew).map(({ item }) => item.label), ...arrivals.filter(({ isNew, children }) => isNew || children.length > 0).map(({ owner }) => owner)];
   return added.length > 1 ? undefined : (added[0] ?? [...first, ...items][0]?.item.label);

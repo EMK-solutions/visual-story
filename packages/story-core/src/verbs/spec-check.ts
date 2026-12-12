@@ -1,4 +1,4 @@
-import { layoutEntry, SPEC_LAYOUTS, SPEC_PATTERNS, type SpecFieldKey, type SpecLayoutEntry } from '../layouts/catalogue';
+import { layoutEntry, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry } from '../layouts/catalogue';
 import { SPEC_FIELDS, SPEC_LAYOUT_NAMES } from '../spec-fields';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
 import type { GridCell } from './place-types';
@@ -24,9 +24,15 @@ const GONE_PATTERNS: Readonly<Record<string, string>> = {
   'boxes-side-by-side': 'layout: row with look: container, and write what each box holds as Box [Item, Item]',
 };
 
+/** The two that moved the camera, with the element they were about. */
+const GONE_ZOOMS: Readonly<Record<string, (into: string) => string>> = {
+  'zoom-into': (into) => `"via: zoom into ${into}" and a layout`,
+  'rail-detail': (into) => `"via: zoom into ${into}", "layout: sidebar" and "main: ${into}"`,
+};
+
 type Rule = (picture: CastPicture, before: CastPicture | undefined) => string[];
 
-const RULES: readonly Rule[] = [patternIssues, viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, zoomIssues, sayIssues, repeatIssues];
+const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues];
 
 /** What is wrong with the fields of one key snapshot. `before`: the key snapshot before it. */
 export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined): string[] {
@@ -40,28 +46,25 @@ export function checkPictures(scenes: readonly CastPicture[][]): string[] {
   return [...pictures.flatMap((picture) => checkSnapshot(picture, pictures[picture.from])), ...scenes.flatMap(staircaseIssues)];
 }
 
-/** The patterns of the first spec format that a spec still names. Nothing else can be checked while there are any. */
+/** The patterns of the first spec formats that a spec still names. Nothing else can be checked while there are any. */
 export function oldPatternIssues(label: string, snapshot: SpecKeySnapshot): string[] {
   const { pattern } = snapshot;
-  if (pattern === undefined || SPEC_PATTERNS.some((name) => name === pattern)) return [];
+  if (pattern === undefined) return [];
+  const into = GONE_ZOOMS[pattern];
+  if (into) return [`${label}: the pattern ${pattern} is gone; write ${into(snapshot.main?.label ?? '<X>')}`];
   const instead = GONE_PATTERNS[pattern];
   return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${SPEC_LAYOUT_NAMES.join(', ')}`}`];
 }
 
 /** `1.2 (columns)`: a key snapshot and what it is. */
 export function originOf({ label, snapshot, camera }: CastPicture): string {
-  const name = camera?.isPlain ? 'back' : (snapshot.pattern ?? layoutOf(snapshot));
+  const name = camera?.isPlain ? 'back' : layoutOf(snapshot);
   return name ? `${label} (${name})` : label;
 }
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(', ');
 const labels = (mentions: readonly CastMention[]): string => quoted(mentions.map(({ item }) => item.label));
 const orList = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : (names[0] ?? ''));
-const isZoom = (snapshot: SpecKeySnapshot): boolean => snapshot.pattern !== undefined;
-
-function patternIssues({ snapshot }: CastPicture): string[] {
-  return snapshot.pattern && snapshot.layout ? [`give layout: ${snapshot.layout} or pattern: ${snapshot.pattern}, not both`] : [];
-}
 
 /** What stays through a camera move is what the picture lists, and what is pinned to a corner. */
 function viaIssues({ snapshot, camera, pinned }: CastPicture): string[] {
@@ -78,9 +81,9 @@ function layoutIssues(picture: CastPicture): string[] {
   return [...needsMain, ...countIssues(entry, items.length)];
 }
 
-const kindOf = (entry: SpecLayoutEntry): string => (SPEC_PATTERNS.some((name) => name === entry.name) ? entry.name : `layout ${entry.name}`);
+const kindOf = (entry: SpecLayoutEntry): string => `layout ${entry.name}`;
 const mainWord = ({ name }: SpecLayoutEntry): string =>
-  name === 'ring' ? 'the element in the centre' : name === 'sidebar' ? 'the element on the left' : 'the element on screen it moves into';
+  name === 'ring' ? 'the element in the centre' : 'the element on the left';
 
 function countIssues({ name, items: { min } }: SpecLayoutEntry, count: number): string[] {
   if (name === 'center' && count !== 1) return [`center shows exactly one item, not ${count}; use row or column`];
@@ -111,7 +114,7 @@ function unreadFields({ snapshot }: CastPicture): string[] {
   return unread.map((key) => {
     // Another layout would draw another picture, and the brief did not ask for it.
     if (key === 'lines') return `lines between the items of ${kindOf(entry)} can't be drawn yet; leave "lines" out and keep the layout`;
-    const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key) && !SPEC_PATTERNS.some((name) => name === each.name)).map((each) => each.name);
+    const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key)).map((each) => each.name);
     return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
 }
@@ -234,17 +237,6 @@ function iconIssues({ snapshot, main, items }: CastPicture): string[] {
   return [...missing(main ? [main] : [], snapshot.mainLook), ...missing(items, snapshot.look)];
 }
 
-/** The zoom patterns move into an element on screen and bring in new ones. */
-function zoomIssues({ snapshot, main, items }: CastPicture): string[] {
-  if (!isZoom(snapshot)) return [];
-  const isRail = snapshot.pattern === 'rail-detail';
-  return [
-    ...(main?.isNew ? [`"${main.item.label}" is not on screen; main names an element of the key snapshot before`] : []),
-    ...(main && !main.isNew && isRail && !main.item.icon ? [`"${main.item.label}" has no icon to keep at the side; use layout sidebar`] : []),
-    ...items.filter((item) => !item.isNew).map(({ item }) => `"${item.label}" is already on screen; ${snapshot.pattern} brings in new items`),
-  ];
-}
-
 /** The say lines of a picture: those of the place step, and before them the one spoken while the camera moves, when there is one more. */
 export function linesOf(picture: CastPicture): { move?: string; lines: string[] } {
   const { say } = picture.snapshot;
@@ -275,11 +267,6 @@ function lineIssues(picture: CastPicture, lines: number): string[] {
   const count = `${lines} say line${lines === 1 ? '' : 's'}`;
   const isTogether = (snapshot.reveal ?? layoutEntry(snapshot)?.defaults.reveal) === 'together';
   const units = picture.unitLabels;
-  if (snapshot.pattern === 'zoom-into') return lines === 1 ? [] : [`zoom-into takes 1 say line, not ${lines}`];
-  if (snapshot.pattern === 'rail-detail') {
-    const needed = 1 + (isTogether ? 1 : units.length);
-    return lines === needed ? [] : [`${count}, but rail-detail takes ${needed}: one for the move, then ${isTogether ? 'one for the items' : `one each for ${quoted(units)}`}`];
-  }
   if (units.length === 0) return lines === 1 ? [] : [`nothing is new here, so it takes 1 say line, not ${lines}`];
   if (isTogether) return lines === 1 ? [] : [`reveal together takes 1 say line, not ${lines}`];
   if (withMainBeat(picture.main?.isNew === true, lines, (count) => revealBeats(picture.arrivals, count))) return [];
@@ -302,7 +289,7 @@ const PICTURE_FIELDS: readonly SpecFieldKey[] = ['titleLayout', 'gridColumns', '
 
 /** The same picture as the one before, with nothing new and nothing gone. */
 function repeatIssues(picture: CastPicture, before: CastPicture | undefined): string[] {
-  if (!before || picture.camera || isZoom(picture.snapshot) || isZoom(before.snapshot)) return [];
+  if (!before || picture.camera) return [];
   const isAgain = isSamePicture(picture, before);
   return isAgain ? [`this is the same picture as ${before.label}; remove it, or change what it shows`] : [];
 }
@@ -353,7 +340,7 @@ function staircaseIssues(pictures: readonly CastPicture[]): string[] {
 function addsOneItem(before: CastPicture, picture: CastPicture): boolean {
   const old = before.items.map((item) => item.id);
   const isBox = picture.items.some((item) => item.shows === 'box' || item.shows === 'container');
-  const isSame = layoutOf(before.snapshot) === layoutOf(picture.snapshot) && !isZoom(picture.snapshot) && String(before.title.map((item) => item.id)) === String(picture.title.map((item) => item.id));
+  const isSame = layoutOf(before.snapshot) === layoutOf(picture.snapshot) && String(before.title.map((item) => item.id)) === String(picture.title.map((item) => item.id));
   const fresh = picture.items.filter((item) => !old.includes(item.id));
   return isSame && !isBox && fresh.length === 1 && fresh[0]?.isNew === true && old.length === picture.items.length - 1 && before.main?.id === picture.main?.id;
 }
