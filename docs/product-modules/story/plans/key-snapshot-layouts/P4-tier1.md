@@ -321,7 +321,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-highlight.test.ts`: kl4-11 (one of three bright, the same boxes); kl4-10 (2×2, each bigger in turn, then all again at full opacity); highlight after highlight; a ring and its lines; a box with sub-items goes dim with them; `back` with `dim`; a new closing sentence beside dimmed items (kl4-12); `bigger` alone lists one item; a title listed and nothing else.
 - Parallel: as KL4.10
 
-### [ ] KL4.12 Hints for a draft — track C, Sonnet
+### [x] KL4.12 Hints for a draft — track C, Sonnet
 
 - `spec-hints.ts`: `draftHints(spec: StoryboardSpec): string[]`. `generate-spec.ts` adds them to the issues of the **first** attempt of a new draft only, like `pulledInIssues` in `revise-spec.ts`. The same answer again stands; a stored spec always compiles.
 - The same sentence, whatever its case and spaces, on two or more say lines of one key snapshot: `1.2: say lines 1 to 3 are the same sentence; write what is said about each item`.

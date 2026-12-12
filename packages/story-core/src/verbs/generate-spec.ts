@@ -3,6 +3,7 @@ import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type S
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { withSpotlightLeads } from './features/highlight';
+import { draftHints } from './spec-hints';
 import { withDefaultLines, withJoinedLines, withKeptCorners, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
 /**
@@ -43,7 +44,10 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const checked = checkSpecDraft(reply, options.isKnownIcon);
-    last = { ...checked, attempts: attempt, attemptIssues: checked.ok ? last.attemptIssues : [...last.attemptIssues, checked.issues] };
+    // Hints are told once: the same answer again stands, so a hint never refuses a draft for good.
+    const found = [...checked.issues, ...(checked.spec && attempt === 1 && maxAttempts > 1 ? draftHints(checked.spec) : [])];
+    const isOk = checked.ok && found.length === 0;
+    last = { ...checked, ok: isOk, issues: found, attempts: attempt, attemptIssues: isOk ? last.attemptIssues : [...last.attemptIssues, found] };
     if (last.ok) return last;
     messages.push(
       { role: 'assistant', content: reply },
