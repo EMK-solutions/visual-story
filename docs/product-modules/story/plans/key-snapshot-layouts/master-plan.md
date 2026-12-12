@@ -153,7 +153,7 @@ Steps:
 
 ### KL2: Spec v2: title region and universal layouts
 
-- Status: blocked: one blocking review finding (K1) left after two fix rounds; the user decides
+- Status: in review
 - Phase file: `P2-spec-v2.md`
 - Delivery: branch `feat/story-ks-layouts-p2`, PR "feat(story): spec v2 with title region and atomic layouts (KL2)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -271,3 +271,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · KL1 done: PR #27 merged (9a0b8d7); KL2 in progress on `feat/story-ks-layouts-p2`
 - 2026-12-12 · KL2.1–KL2.11 done (fbfbe2f … 596e0a8), two fix rounds; final run: 30 of 30 valid, 27 first try (baseline 26), placement 16 of 18 (4) and 7 of 12 (5), 0 overlaps; report `tests/kl2-report.md`; last code re-review running
 - 2026-12-12 · KL2 last re-review: R1–R6 fixed; 1 blocking (K1, boxes keep room for later items) and 4 nits open; waiting for the user
+- 2026-12-12 · User: fix K1, then merge (third fix round approved); KL3 planning started
