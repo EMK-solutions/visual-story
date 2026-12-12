@@ -72,6 +72,16 @@ describe('tree', () => {
     for (const id of ['platform', 'auth', 'billing', 'search', 'notifications']) expect(world(tall!)[id]!.opacity, id).toBe(1);
   });
 
+  it('shapes the cards to their cells, so that six fit and the top one stays the largest', () => {
+    const six = snapshot('a', 'layout: tree', 'main: Platform (cpu)', 'items: Auth (lock), Billing (wallet), Search (search), Notifications (bell), Files (folder), Teams (users)', 'reveal: together', say('All.'));
+    const two = snapshot('a', 'layout: tree', 'main: Platform (cpu)', 'items: Auth (lock), Billing (wallet)', 'reveal: together', say('Both.'));
+    for (const text of [six, two]) {
+      const { platform, auth, billing } = build(text).world(-1);
+      expect(platform!.width * platform!.height).toBeGreaterThan(auth!.width * auth!.height * 1.3);
+      expect(billing!.height).toBeCloseTo(auth!.height);
+    }
+  });
+
   it('turns a ring into a tree with the same elements: the arrows go, plain elbows come, nothing is new', () => {
     const ring = snapshot('ring', 'layout: ring', 'main: Dana (user)', 'items: Ben (user), Chi (user)', 'reveal: together', say('The team.'));
     const tree = snapshot('tree', 'layout: tree', 'main: Dana (user)', 'items: Ben (user), Chi (user)', 'reveal: together', say('As an org chart.'));

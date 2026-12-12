@@ -9,6 +9,7 @@ export const TREE: SpecLayoutEntry = {
   mainWord: 'the element at the top',
   // The rule is in `check`, which says what to do; a lower minimum keeps the general "needs items" for an empty one only.
   items: { min: 1, max: 6 },
+  isTiled: true,
   defaults: { size: 'normal', reveal: 'one-by-one', lines: true, mainLook: 'icon-label' },
   check: ({ items }) => (items.length === 1 ? ['a tree needs at least two items below main; use column for one'] : items.length > 6 ? [`a tree takes at most six items below main, not ${items.length}; use grid, or fewer items`] : []),
   examples: [

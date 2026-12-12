@@ -1,9 +1,8 @@
-import type { ElementState } from '../../types';
-import { boxEdgePoint } from '../../stroke';
 import type { Box, Size } from '../arrange';
-import type { ItemSpec } from '../place-size';
+import { axis, directions, largestFit, TOP } from '../place-ring';
 import { assertReadable, bodyIds, counted, groupScale, specOf, type GeometryContext, type LayoutWords } from '../place-tracks';
 import type { PlaceBody } from '../place-types';
+import { arrowBetween, crosses } from './arrows';
 import type { LayoutGeometry, PlaceLink, PlacedBody } from './types';
 
 /**
@@ -18,34 +17,9 @@ const MOST_ITEMS = 8;
 const ARROW_MIN = 60;
 /** Free space between two items, in design pixels. */
 const ITEM_GAP = 32;
-/** The items do not spread further than this beyond their own size, in design pixels, in a wide area. */
-const SPREAD_MAX = 360;
-const TOP = -Math.PI / 2;
-const FULL_TURN = 2 * Math.PI;
-const MAX_SCALE = 3;
-const SCALE_STEP = 0.98;
-const MIN_SCALE = 0.3;
 const EPSILON = 1e-6;
 const WORDS: LayoutWords = { in: 'a cycle', advice: 'fewer items, or a grid' };
 
-type Specs = Readonly<Record<string, ItemSpec>>;
-interface Point {
-  x: number;
-  y: number;
-}
-
-/** Where the items stand on a circle of radius 1: evenly and clockwise from the top. */
-const directions = (count: number): Point[] =>
-  Array.from({ length: count }, (_, index) => ({ x: Math.cos(TOP + (index * FULL_TURN) / count), y: Math.sin(TOP + (index * FULL_TURN) / count) }));
-
-/** The radius along one axis, and how far the circle moves from the middle so that the items are centred in the area. */
-function axis(spots: readonly number[], room: number, cell: number, unit: number): { radius: number; shift: number } {
-  const [low, high] = [Math.min(...spots), Math.max(...spots)];
-  const radius = high - low > EPSILON ? Math.min(cell + SPREAD_MAX * unit, Math.max(0, room - cell) / (high - low)) : 0;
-  return { radius, shift: (-(low + high) / 2) * radius };
-}
-
-const centreOf = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
 const isInside = (box: Box, area: Box): boolean => box.x >= area.x - EPSILON && box.y >= area.y - EPSILON && box.x + box.width <= area.x + area.width + EPSILON && box.y + box.height <= area.y + area.height + EPSILON;
 
 function isApart(a: Box, b: Box, gap: number): boolean {
@@ -54,31 +28,13 @@ function isApart(a: Box, b: Box, gap: number): boolean {
   return Math.max(across, down) >= gap - EPSILON;
 }
 
-/** Whether the segment touches the box (Liang-Barsky). */
-function crosses(from: Point, to: Point, box: Box): boolean {
-  let [low, high] = [0, 1];
-  for (const [delta, start, min, max] of [[to.x - from.x, from.x, box.x, box.x + box.width], [to.y - from.y, from.y, box.y, box.y + box.height]] as const) {
-    if (Math.abs(delta) < EPSILON) {
-      if (start < min || start > max) return false;
-      continue;
-    }
-    const [near, far] = [(min - start) / delta, (max - start) / delta].sort((a, b) => a - b) as [number, number];
-    low = Math.max(low, near);
-    high = Math.min(high, far);
-    if (low > high) return false;
-  }
-  return true;
-}
-
-/** The visible part of the arrow from one box to the next: from edge to edge, on the line through their centres. */
-const arrowBetween = (from: Box, to: Box): [Point, Point] => [boxEdgePoint(from as ElementState, centreOf(to)), boxEdgePoint(to as ElementState, centreOf(from))];
-
 /** The boxes at one scale, or null when two are too close, an arrow is too short or runs over a box, or something sticks out. */
 function ringAt(ids: readonly string[], area: Box, sizes: readonly Size[], unit: number, isLinked: boolean): Box[] | null {
   const cell = { width: Math.max(...sizes.map(({ width }) => width)), height: Math.max(...sizes.map(({ height }) => height)) };
-  const spots = directions(ids.length);
-  const across = axis(spots.map(({ x }) => x), area.width, cell.width, unit);
-  const down = axis(spots.map(({ y }) => y), area.height, cell.height, unit);
+  const spots = directions(ids.length, TOP);
+  // Without a hub, its place is as large as an item.
+  const across = axis(spots.map(({ x }) => x), area.width, cell.width, cell.width, unit);
+  const down = axis(spots.map(({ y }) => y), area.height, cell.height, cell.height, unit);
   const middle = { x: area.x + area.width / 2 + across.shift, y: area.y + area.height / 2 + down.shift };
   const boxes = spots.map((spot, index) => {
     const size = sizes[index] as Size;
@@ -89,17 +45,12 @@ function ringAt(ids: readonly string[], area: Box, sizes: readonly Size[], unit:
   if (!isLinked) return boxes;
   const arrowsFit = boxes.every((box, index) => {
     const next = (index + 1) % boxes.length;
-    const [start, end] = arrowBetween(box, boxes[next] as Box);
+    const arrow = arrowBetween(box, boxes[next] as Box);
+    const [start, end] = arrow;
     const isLong = Math.hypot(end.x - start.x, end.y - start.y) >= ARROW_MIN * unit - EPSILON;
-    return isLong && boxes.every((other, at) => at === index || at === next || !crosses(start, end, other));
+    return isLong && boxes.every((other, at) => at === index || at === next || !crosses(arrow, other));
   });
   return arrowsFit ? boxes : null;
-}
-
-/** The largest scale at which the ring fits, or 0. */
-function largestFit(at: (scale: number) => unknown): number {
-  for (let scale = MAX_SCALE; scale >= MIN_SCALE; scale *= SCALE_STEP) if (at(scale)) return scale;
-  return 0;
 }
 
 function place(body: PlaceBody, area: Box, { specs, unit, textLimit, factor }: GeometryContext): PlacedBody {
