@@ -159,6 +159,7 @@ describe('fields', () => {
 
   it('gives back every field it writes', () => {
     const every: Required<SpecKeySnapshot> = {
+      via: { move: 'zoom', into: 'Sales' },
       name: 'everything',
       layout: 'grid',
       pattern: 'zoom-into',
@@ -193,7 +194,9 @@ describe('issues', () => {
     ['an unclosed bracket', '- items: Findings [Slow, Unclear', /^line 5: items a "\[" in "Findings \[Slow, Unclear" has no "\]"$/],
     ['an unclosed bracket in a column', '- columns: Now (clock | Later', /^line 5: columns a "\(" in .* has no "\)"$/],
     ['an unknown field', '- colour: red', /^line 5: unknown field "colour"$/],
-    ['a later field', '- via: zoom into Sales', /^line 5: "via" arrives in KL3$/],
+    ['a later field', '- headers: Q1, Q2', /^line 5: "headers" arrives in KL4$/],
+    ['an unknown via', '- via: fly over', /^line 5: via "fly over" is not one of in place, zoom into <label>, move on, back$/],
+    ['a zoom without a label', '- via: zoom into', /^line 5: via "zoom into" is not one of/],
     ['a later layout', '- layout: timeline', /^line 5: layout "timeline" arrives in KL5$/],
     ['a later look', '- look: stat', /^line 5: look "stat" arrives in KL4$/],
     ['a later value of others', '- others: dim', /^line 5: others "dim" arrives in KL4$/],

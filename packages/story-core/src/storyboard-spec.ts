@@ -81,10 +81,14 @@ export type SpecSize = 'hero' | 'large' | 'normal' | 'small';
 export type SpecReveal = 'together' | 'one-by-one' | 'typing';
 /** What happens to the elements on screen that a key snapshot does not list. */
 export type SpecOthers = 'leave' | 'keep';
+/** How the camera gets to a key snapshot: close to an element on screen, to empty space, or to the picture before the last of those two. */
+export type SpecVia = { move: 'zoom'; into: string } | { move: 'move-on' } | { move: 'back' };
 
 export interface SpecKeySnapshot {
   /** Short name of the key snapshot, for the author. */
   name?: string;
+  /** Omitted: in place, the camera does not move. `layouts/via.ts` says what each one does. */
+  via?: SpecVia;
   /** Omitted: `layoutOf` picks it from the content. */
   layout?: SpecLayout;
   /** Instead of `layout`: a `SpecPattern`. The text may hold another name, which the checker answers. */

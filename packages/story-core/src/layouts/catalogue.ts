@@ -7,7 +7,7 @@ import { layoutOf, type SpecKeySnapshot, type SpecLayout, type SpecLook, type Sp
  * one entry here.
  */
 
-export type SpecFieldKey = Exclude<keyof SpecKeySnapshot, 'name' | 'layout' | 'pattern'>;
+export type SpecFieldKey = Exclude<keyof SpecKeySnapshot, 'name' | 'via' | 'layout' | 'pattern'>;
 
 export interface SpecLayoutEntry {
   name: SpecLayout | SpecPattern;

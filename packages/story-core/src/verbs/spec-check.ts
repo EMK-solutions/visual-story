@@ -41,7 +41,8 @@ export function checkPictures(scenes: readonly CastPicture[][]): string[] {
 
 /** The patterns of the first spec format that a spec still names. Nothing else can be checked while there are any. */
 export function oldPatternIssues(label: string, snapshot: SpecKeySnapshot): string[] {
-  const { pattern } = snapshot;
+  const { pattern, via } = snapshot;
+  if (via !== undefined) return [`${label}: "via" can be written, but is not compiled yet`];
   if (pattern === undefined || SPEC_PATTERNS.some((name) => name === pattern)) return [];
   const instead = GONE_PATTERNS[pattern];
   return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${SPEC_LAYOUT_NAMES.join(', ')}`}`];
@@ -98,8 +99,8 @@ function unreadFields({ snapshot }: CastPicture): string[] {
     const isDefault = (key === 'others' && value === 'leave') || (key === 'lines' && value === false) || value === entry.defaults[key as keyof SpecLayoutEntry['defaults']];
     return isEmpty || isDefault;
   };
-  const unread = SPEC_FIELDS.map((field) => field.key as SpecFieldKey | 'layout' | 'pattern')
-    .filter((key): key is SpecFieldKey => key !== 'layout' && key !== 'pattern')
+  const unread = SPEC_FIELDS.map((field) => field.key as SpecFieldKey | 'via' | 'layout' | 'pattern')
+    .filter((key): key is SpecFieldKey => key !== 'via' && key !== 'layout' && key !== 'pattern')
     .filter((key) => !entry.reads.includes(key) && !isIdle(key));
   return unread.map((key) => {
     // Another layout would draw another picture, and the brief did not ask for it.

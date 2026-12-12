@@ -151,7 +151,7 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green. `fixtures/verb-demos.ts` gets a `camera-moves` demo: overview, zoom with the title carried, details, back, travel with the title carried. Seen by hand in the lab: nothing jumps or pops.
 - Commit: `feat(story): zoom fill, carried elements and the back verb (KL3.1)`. Parallel: no.
 
-### [ ] KL3.2 The words: `via` in the spec text
+### [x] KL3.2 The words: `via` in the spec text
 
 - Model: sonnet.
 - Files: `storyboard-spec.ts` (`SpecVia`, `via`), `spec-fields.ts` (a `via` entry first in `SPEC_FIELDS`; out of `LATER`), `layouts/via.ts`, `layouts/via-picture.ts` (new), `index.ts`, `verbs/spec-check.ts` (a temporary rule: `via` is not compiled yet; KL3.3 removes it). The JSON schema and the guide do not change yet.

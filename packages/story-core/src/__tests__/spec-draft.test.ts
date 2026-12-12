@@ -5,7 +5,7 @@ import type { SpecItem, SpecKeySnapshot, StoryboardSpec } from '../storyboard-sp
 const item = (label: string, icon?: string): SpecItem => ({ label, ...(icon ? { icon: `lucide:${icon}` } : {}) });
 
 /** Every field the JSON has; `pattern` has no property of its own. */
-const EVERY: Required<Omit<SpecKeySnapshot, 'pattern'>> = {
+const EVERY: Required<Omit<SpecKeySnapshot, 'pattern' | 'via'>> = {
   name: 'everything',
   layout: 'grid',
   title: [{ ...item('Plan, build', 'hammer'), tone: 'accent' }, item('Run')],

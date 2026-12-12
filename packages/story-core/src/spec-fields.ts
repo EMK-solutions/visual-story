@@ -1,5 +1,6 @@
+import { viaName } from './layouts/via';
 import { formatLabel, formatSpecItem, parseSpecItem, parseSpecItems, splitOutside, unclosedIssue, type ItemsResult } from './spec-items';
-import type { SpecCell, SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecOthers, SpecReveal, SpecSize } from './storyboard-spec';
+import type { SpecCell, SpecItem, SpecKeySnapshot, SpecLayout, SpecLook, SpecOthers, SpecReveal, SpecSize, SpecVia } from './storyboard-spec';
 import type { GridCell, TitleLayout } from './verbs/place-types';
 
 /**
@@ -19,7 +20,7 @@ export const MAX_GRID_COLUMNS = 4;
 
 /** Words of the spec that a later phase brings. Each phase removes its own. */
 const LATER: Readonly<Record<'field' | 'layout' | 'look' | 'others', Readonly<Record<string, string>>>> = {
-  field: { via: 'KL3', headers: 'KL4', numbers: 'KL4', direction: 'KL4' },
+  field: { headers: 'KL4', numbers: 'KL4', direction: 'KL4' },
   layout: { sequence: 'KL4', timeline: 'KL5', tree: 'KL5', compare: 'KL5', sides: 'KL5', cycle: 'KL5' },
   look: { stat: 'KL4' },
   others: { dim: 'KL4' },
@@ -54,6 +55,7 @@ const words = (value: string): string => value.replace(/-/g, ' ');
 const same = (value: string): string => value;
 
 export const SPEC_FIELDS: readonly SpecField[] = [
+  field('via', 'via', OWN_LINE, readVia, viaName),
   field('pattern', 'pattern', OWN_LINE, (value) => ({ value: value.toLowerCase() }), same),
   field('layout', 'layout', OWN_LINE, (value) => oneOf(value, SPEC_LAYOUT_NAMES, LATER.layout), same),
   field('title', 'title', OWN_LINE, (value) => (/^none$/i.test(value) ? { value: undefined } : plainItems(value)), writeItems),
@@ -93,6 +95,19 @@ function oneOf<Value extends string>(value: string, allowed: readonly Value[], l
 }
 
 const asValue = (result: ItemsResult): FieldResult<SpecItem[]> => ('issue' in result ? result : { value: result.items });
+
+/** `zoom into Sales`, `move on`, `back`. `in place` is the default and stays out. */
+function readVia(value: string): FieldResult<SpecVia> {
+  const label = /^zoom\s+(?:into|in\s+on|to)\s+(.+)$/i.exec(value)?.[1];
+  if (label !== undefined) {
+    const result = parseSpecItem(label);
+    return 'issue' in result ? result : { value: { move: 'zoom', into: result.item.label } };
+  }
+  if (/^in[\s-]+place$/i.test(value)) return { value: undefined };
+  if (/^move[\s-]+on$/i.test(value)) return { value: { move: 'move-on' } };
+  if (/^(?:(?:go\s+)?back(?:\s+to\s+(?:the\s+)?overview)?|zoom[\s-]+out)$/i.test(value)) return { value: { move: 'back' } };
+  return { issue: `"${value}" is not one of in place, zoom into <label>, move on, back` };
+}
 
 /** Items of the title: they hold no sub-items. */
 function plainItems(value: string): FieldResult<SpecItem[]> {
