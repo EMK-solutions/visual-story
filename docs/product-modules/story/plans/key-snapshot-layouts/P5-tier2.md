@@ -165,6 +165,15 @@ Revisions, from six live notes:
 - **A sentence never becomes a bare label** (`verbs/revised-lines.ts`): told once, never on the last attempt. Points beside their item are not possible.
 - Tests: `revised-lines.test.ts`.
 
+### [x] KL5.fix2 Review findings — Opus
+
+- **Texts of a timeline stand at one height** whether the browser needs one line or two. A text with room for two is drawn from the side of the dot (`towardsDot` in `stop-card.ts`, used by `Stage.tsx`), and its box no longer depends on an estimate. A heading after a zoom into a stop is drawn the same way, so it does not hop when the move starts. Measured in Chrome, the drawn text of 115 pictures of 4 to 7 stops: 73 uneven before (up to 19 px), none after (at most 0.4 px).
+- **A stop that was the title of its inside is whole again** in any body, with its dot and the caption it has by then. An icon given earlier counts when the steps around it come back, so a sequence shown again has one look.
+- **New items match the one step that stays** wherever two lists stand side by side (`compare`, `columns`), not only in `columns`.
+- **Advice that was tried**: the key snapshot and the look that keep an approved picture (`verbs/old-look.ts`); `via: zoom into X` for a stop alone in the next picture; `lines: no` where the arrows of `sides` have no room.
+- **Draft hint**: an element alone as words, then among cards. Only where `look: icon-label` in both key snapshots compiles and makes all items cards.
+- Tests: `spec-review-kl5.test.ts`, `spec-hints.test.ts`, `stage.test.ts`.
+
 ### [ ] KL5.8 Briefs and report — Haiku runs, Opus judges
 
 - The only paid step of the phase, after all joins.

@@ -16,6 +16,26 @@ function specOf(...pictures: Array<[fields: string, ...say: string[]]>): Storybo
 const hints = (...pictures: Array<[string, ...string[]]>): string[] => draftHints(specOf(...pictures));
 const ROW = 'layout: row / reveal: one-by-one';
 
+describe('words that then stand beside cards', () => {
+  const alone: [string, string] = ['layout: center / items: Donors', 'Donors start it all.'];
+  const among = (fields: string): [string, string] => [`${fields} / reveal: together`, 'And these go with them.'];
+
+  it('names the look and both key snapshots, where that works', () => {
+    const told = ['1.2: "Donors" stands as words beside cards; write look "icon-label" in both 1.1 and 1.2'];
+    for (const fields of ['layout: cycle / items: Donors, Programs, Stories', 'layout: row / items: Donors, Programs', 'layout: tree / main: Hub / items: Donors, Programs', 'layout: columns / columns: Donors, Programs | Stories']) {
+      expect(hints(alone, among(fields)), fields).toEqual(told);
+      const look = `${fields} / look: icon-label`;
+      expect(hints([`${alone[0]} / look: icon-label`, alone[1]], among(look)), look).toEqual([]);
+    }
+  });
+
+  it('is silent where all are words, a look is written, or the words are the title', () => {
+    expect(hints(alone, among('layout: row / look: text / items: Donors, Programs'))).toEqual([]);
+    expect(hints(alone, among('layout: row / title: Donors / items: Programs, Stories'))).toEqual([]);
+    expect(hints(alone, among('layout: center / items: Donors'))).toEqual([]);
+  });
+});
+
 describe('the same sentence on several say lines', () => {
   it('names the lines, whatever the case and spaces', () => {
     expect(hints([`${ROW} / items: A (box), B (box), C (box)`, 'It does a lot.', 'it  does a LOT.', ' It does a lot. '])).toEqual(['1.1: say lines 1 to 3 are the same sentence; write what is said about each item']);

@@ -179,7 +179,7 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
     const { number: numberBefore, ...earlier } = known === undefined ? marksBefore(walk, ask) : { ...walk.stays[known]?.item };
     const item = { ...earlier, ...plain(ask.item) };
     const marks = marksOf({ ...item, number: numberOf(ask) ?? numberBefore });
-    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, standingLooks(walk, ask.snapshot));
+    const look = newLook({ ...ask, item: { ...ask.item, ...item } }, standingLooks(walk, ask.snapshot), hadIcon(walk, ask));
     const stay: Stay = { label: ask.item.label, item, ...marksOf({ number: marks.number }), uses: [{ look, ...stands, ...inBody(marks), spot: { ...ask.spot, ...marks } }], from: ask.index, to: ask.index, spans: [] };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, ...NO_CHILDREN, marks } };
   }
@@ -216,6 +216,9 @@ function marksBefore({ stays, screen }: Walk, { item, index }: Ask): Marks {
   const last = stays.filter((stay, number) => stay.to < index && !screen.has(number) && sameLabel(stay.label, item.label)).at(-1);
   return marksOf({ ...last?.item, number: last?.number });
 }
+
+/** The label left with an icon, which it has again when it comes back. */
+const hadIcon = ({ stays, screen }: Walk, { item, index }: Ask): boolean => stays.some((stay, number) => stay.to < index && !screen.has(number) && stay.item.icon !== undefined && sameLabel(stay.label, item.label));
 
 /**
  * A sub-item asked for as a box of its own is another element: as one, it would be an
@@ -262,8 +265,8 @@ const standingLooks = ({ screen, stays }: Walk, snapshot: SpecKeySnapshot): Cast
     return look ? [look] : [];
   });
 
-/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `standing`: the looks of the items it stands beside, which it has to match. */
-function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[]): CastLook {
+/** The look of an element that enters: the one asked for, else the one its place and its icon call for. `standing`: the looks of the items it stands beside, which it has to match. `hadIcon`: it comes back with an icon that this picture does not repeat. */
+function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[], hadIcon: boolean): CastLook {
   const asked = askedLook(item, region, snapshot);
   if (asked) return asked;
   const layout = layoutOf(snapshot);
@@ -274,9 +277,9 @@ function newLook({ item, region, snapshot }: Ask, standing: readonly CastLook[])
   // A box has a shape of its own and says nothing about the cards beside it.
   const cards = standing.filter((look) => !HOLDER_LOOKS.has(look));
   const [shared, ...others] = new Set(cards);
-  // Below each other, icons on top take the room of two cards: one element alone does not ask that of the others. In `columns` it stands beside them, so they match.
-  const isOneInList = cards.length === 1 && ((isList(snapshot) && layout !== 'columns') || snapshot.direction === 'down');
-  if (region === 'body' && item.icon && shared?.startsWith('icon-top') && others.length === 0 && !isOneInList) return shared;
+  // Below each other, icons on top take the room of two cards: one element alone does not ask that of the others. With a second list beside it they match, as in any layout where they stand side by side.
+  const isOneInList = cards.length === 1 && ((isList(snapshot) && bodyLists(snapshot).length === 1) || snapshot.direction === 'down');
+  if (region === 'body' && (item.icon || hadIcon) && shared?.startsWith('icon-top') && others.length === 0 && !isOneInList) return shared;
   return item.icon || (region === 'body' && layout !== 'center') ? 'icon-label' : 'text';
 }
 
@@ -313,6 +316,8 @@ function keptLook({ item, region, snapshot }: Ask, before: CastLook, { uses }: S
   }
   const asked = askedLook(item, region, snapshot);
   if (before === 'list' && asked === 'text' && region === 'body' && isList(snapshot)) return 'list';
+  // A stop that was a title shows whole again, with its dot and its caption.
+  if (before === 'named' && specialFor(uses)?.kind === 'stop') return asked ?? 'icon-label';
   return asked ?? before;
 }
 
@@ -360,6 +365,9 @@ export const lookWord = (look: CastLook): string => LOOK_WORDS[look] ?? look;
 /** What a message calls an element by one of its uses: its look, or the special thing that use makes of it. */
 const useWord = (use: LookUse): string => specialFor([use])?.name ?? lookWord(use.look);
 
+/** The picture lists this one element and nothing else, and the camera stays. */
+const standsAlone = ({ spot }: StayUse): boolean => spot?.region === 'body' && spot.snapshot.via === undefined && everyItem(spot.snapshot).length === 1;
+
 /** Why an element on screen can't take this look. */
 function lookIssue(stay: Stay, before: CastLook, use: StayUse): string | undefined {
   const name = `"${stay.label}"`;
@@ -370,7 +378,8 @@ function lookIssue(stay: Stay, before: CastLook, use: StayUse): string | undefin
   const other = stay.uses.find((earlier) => 'conflict' in contentFor([earlier, use])) ?? stay.uses.at(-1);
   // A stop is asked for by its layout, so no look would help.
   const isStop = other && [other, use].some((each) => specialFor([each])?.kind === 'stop');
-  const advice = isStop ? 'show it in a timeline in both, or let it leave first' : 'use one look for both';
+  const zoom = isStop && standsAlone(use) ? `, or show it alone and large with via: zoom into ${stay.label}` : '';
+  const advice = isStop ? `show it in a timeline in both, or let it leave first${zoom}` : 'use one look for both';
   return other && `${name} is ${useWord(other)} in ${other.where} and can't become ${useWord(use)} while it stays on screen; ${advice}`;
 }
 

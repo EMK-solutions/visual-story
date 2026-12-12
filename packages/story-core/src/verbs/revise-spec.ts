@@ -4,6 +4,7 @@ import { bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLab
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
 import { revealBeats, withMainBeat } from './reveal-beats';
+import { oldLookAdvice } from './old-look';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
 import { bareLabelIssues, draftedSpec } from './revised-lines';
@@ -137,7 +138,7 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'Keep exactly as they are, word for word:',
     `- approved key snapshots: ${approved.length > 0 ? approved.join(', ') : 'none'};`,
     `- scenes without notes: ${untouched.length > 0 ? untouched.join(', ') : 'none'}.`,
-    'An element keeps its look, so a new look in one key snapshot also shows in the next ones. When one of those is approved, write the old look out in it.',
+    'An element keeps its look, so a new look in one key snapshot also shows in the next ones. When one of those is approved, write the old look out in it, or where the element gets the new one.',
     'A note may change the fields of its key snapshot, add a key snapshot next to it or remove it. Keep the names of the key snapshots you keep.',
     'A note such as "zoom in", "go back to the overview" or "give this its own space" is about via. When a note is not about the camera, via and zoomInto stay as they are.',
     'A key snapshot with via back and nothing listed shows its overview again: a note about the picture there ("make the hub bigger here") lists the whole overview in it, with the change. The overview itself stays as it is.',
@@ -214,6 +215,14 @@ function requestIssues(spec: StoryboardSpec, options: Pick<ReviseSpecOptions, 'n
  * out is fine; a look that comes in from an earlier key snapshot is not.
  */
 export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved'>): string[] {
+  const isKept = (spec: StoryboardSpec): boolean => compileStoryboardSpec(spec).ok && changedKept(before, spec, options, () => undefined).length === 0;
+  return changedKept(before, after, options, (pictures, approved, looks) => oldLookAdvice(after, pictures, approved, looks, isKept));
+}
+
+/** How to keep the old looks of an approved picture, when there is a way. */
+type LookAdvice = (pictures: readonly CastPicture[][], approved: CastPicture, looks: ReturnType<typeof otherLooks>) => string | undefined;
+
+function changedKept(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved'>, advise: LookAdvice): string[] {
   const noted = notedScenes(options.notes);
   const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
   const scenes = before.scenes.flatMap((scene, index) => {
@@ -228,7 +237,7 @@ export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, option
     const name = old.snapshot.name ? ` "${old.snapshot.name}"` : '';
     const match = revisedOf(old, was[ref.scene - 1] ?? [], now[ref.scene - 1] ?? []);
     if (!match) return [`Key snapshot ${old.label}${name} is approved; keep it${name ? ', under the same name' : ''}`];
-    return approvedIssues(old, match, `Key snapshot ${old.label}${name}`);
+    return approvedIssues(old, match, `Key snapshot ${old.label}${name}`, (looks) => advise(now, match, looks));
   });
   return [...scenes, ...approved];
 }
@@ -244,7 +253,7 @@ function ownChanges(old: CastPicture, revised: CastPicture): string[] {
 }
 
 /** Why an approved picture is another one now, and how to keep it. */
-function approvedIssues(old: CastPicture, revised: CastPicture, where: string): string[] {
+function approvedIssues(old: CastPicture, revised: CastPicture, where: string, advise: (looks: ReturnType<typeof otherLooks>) => string | undefined): string[] {
   const changes = pictureChanges(old, revised);
   if (changes.length === 0) return [];
   const own = ownChanges(old, revised);
@@ -256,9 +265,11 @@ function approvedIssues(old: CastPicture, revised: CastPicture, where: string): 
     const names = shapes.map((label) => `"${label}"`).join(', ');
     return [`${where} is approved, and ${names} ${shapes.length === 1 ? 'is' : 'are'} drawn in another way there because of what another key snapshot makes of ${shapes.length === 1 ? 'it' : 'them'}. An element has one shape for the whole story: undo that change and list its note in notApplied, with the reason that ${old.label} is approved`];
   }
-  const looks = otherLooks(old, revised).map(({ label, was, now }) => `"${label}" is ${lookWord(now)} now and was ${lookWord(was)}`);
+  const others = otherLooks(old, revised);
+  const looks = others.map(({ label, was, now }) => `"${label}" is ${lookWord(now)} now and was ${lookWord(was)}`);
+  const advice = looks.length > 0 ? advise(others) : 'Keep what it takes over from there';
   const what = looks.length > 0 ? looks.join(', ') : `it changed: ${changes.join(', ')}`;
-  return [`${where} is approved, and a change in an earlier key snapshot changes its picture too (${what}). ${looks.length > 0 ? 'Write the old look out in it' : 'Keep what it takes over from there'}, or undo the earlier change and list its note in notApplied`];
+  return [`${where} is approved, and a change in an earlier key snapshot changes its picture too (${what}). ${advice ? `${advice}, or undo` : 'Undo'} the earlier change and list its note in notApplied`];
 }
 
 /** What a revision got wrong against the notes, beyond what a fresh draft is checked for. */

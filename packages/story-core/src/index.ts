@@ -127,6 +127,7 @@ export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
 export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont } from './verbs/children';
 export type { CompositeLayout } from './verbs/children';
+export { STOP_TEXT_MARGIN, towardsDot } from './verbs/stop-card';
 export { cardElements, expandCards } from './verbs/cards';
 export { listElements, STATUS_LOOK } from './verbs/cards';
 export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';

@@ -52,7 +52,7 @@ function place(body: PlaceBody, area: Box, context: GeometryContext): PlacedBody
     const boxes = { ...items, ...mainBox(main, area, context, Math.min(mainFit, mainScale(specOf(specs, main).size, peer, scale, mainFit, own))) };
     if (!links.some((link) => runsOver(link, boxes, ARROW_CLEAR * context.unit))) return { boxes, links };
     // With many items an arrow would touch the next one on its way; smaller ones leave it room.
-    if (scale * SCALE_STEP < least) throw new Error(`"place": ${counted(bodyIds(body).items.length)} in ${WORDS.in} with their arrows. Use ${WORDS.advice}`);
+    if (scale * SCALE_STEP < least) throw new Error(`"place": ${counted(bodyIds(body).items.length)} in ${WORDS.in} with their arrows. Use ${WORDS.advice}, or leave the arrows out with lines: no`);
     scale *= SCALE_STEP;
   }
 }

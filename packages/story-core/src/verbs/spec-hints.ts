@@ -1,4 +1,6 @@
 import { bodyItems, everyItem, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { compileStoryboardSpec } from './from-spec';
+import { castSpec } from './spec-cast';
 import { eachSnapshot, withItems } from './spec-tidy';
 
 /**
@@ -13,10 +15,30 @@ const SHORT_LINE_WORDS = 3;
 const ICONLESS_LOOKS: ReadonlySet<string | undefined> = new Set(['text', 'box', 'stat', 'container']);
 /** Fewer items than this cannot be told from a choice. */
 const LEAST_ICON_PEERS = 3;
+const CARD_LOOK = 'icon-label';
 
 /** `brief`: what the draft was made from, when it is known. */
 export function draftHints(spec: StoryboardSpec, brief = ''): string[] {
-  return [...spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => hintsOf(specLabel(sceneIndex, index), snapshot, asksForOneIcon(brief)))), ...onlyFirstStandsOut(spec, brief)];
+  return [...spec.scenes.flatMap((scene, sceneIndex) => scene.snapshots.flatMap((snapshot, index) => hintsOf(specLabel(sceneIndex, index), snapshot, asksForOneIcon(brief)))), ...onlyFirstStandsOut(spec, brief), ...wordsBesideCards(spec)];
+}
+
+/**
+ * An element that stood alone as words and then stands as words among cards. The advice is
+ * tried first: with it the spec compiles, and all items of the second picture look alike.
+ */
+function wordsBesideCards(spec: StoryboardSpec): string[] {
+  const pictures = castSpec(spec).pictures.flat();
+  return pictures.flatMap((picture, number) => {
+    const { snapshot, items, label } = picture;
+    const [word, ...others] = items.filter(({ look }) => look === 'text');
+    const isAmongCards = items.length > 1 && items.every((item) => item === word || item.drawn.startsWith('card '));
+    const alone = pictures.slice(0, number).find((each) => each.items.length === 1 && each.items[0]?.id === word?.id && each.items[0]?.isNew === true);
+    if (!word || word.isNew || others.length > 0 || !isAmongCards || !alone || snapshot.look || alone.snapshot.look || alone.written || picture.written) return [];
+    const places = [alone.label, label];
+    const changed = eachSnapshot(spec, (each, scene, index) => (places.includes(specLabel(scene, index)) ? { ...each, look: CARD_LOOK } : each));
+    const isAlike = compileStoryboardSpec(changed).ok && castSpec(changed).pictures.flat()[number]?.items.every(({ drawn }) => drawn.startsWith('card ')) === true;
+    return isAlike ? [`${label}: "${word.item.label}" stands as words beside cards; write look "${CARD_LOOK}" in both ${alone.label} and ${label}`] : [];
+  });
 }
 
 /**

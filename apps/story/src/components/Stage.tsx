@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  STOP_TEXT_MARGIN,
   blendSnapshots,
   blendedMenuOpacity,
   choiceForTrigger,
@@ -14,6 +15,7 @@ import {
   iconShapeOf,
   textAlignOf,
   textFont,
+  towardsDot,
   cameraView,
   stateAt,
   type Element,
@@ -113,6 +115,8 @@ export function Stage({
           const bareList = parent && isSurfaceless(parent) && !hasLeft && listMarker(project, parent, element) !== undefined ? parent : undefined;
           const content = bareList && element.content.kind === 'text' ? { ...element.content, style: 'caption' as const } : element.content;
           const textStyle = content.kind === 'text' ? content.style : undefined;
+          // Also as the heading of a zoom into its stop, so its words do not hop when the move starts.
+          const side = towardsDot(project.story.elements, element);
           const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
           const rearrange = menu?.presentation === 'rearrange';
@@ -169,7 +173,7 @@ export function Stage({
                             ? '#eef2f7'
                             : '#f8fafc',
                 border: group ? `3px solid ${boxColors(color).edge}` : undefined,
-                boxSizing: group ? 'border-box' : undefined,
+                boxSizing: group || side ? 'border-box' : undefined,
                 borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
                 boxShadow: shape
                   ? shape.shadow
@@ -185,7 +189,8 @@ export function Stage({
                     : textStyle === 'title' || textStyle === 'caption'
                       ? FLEX_ALIGN[textAlign ?? 'left']
                       : 'center',
-                justifyContent: kind === 'lane' || textStyle === 'body' ? 'flex-start' : 'center',
+                justifyContent: kind === 'lane' || textStyle === 'body' || side === 'top' ? 'flex-start' : side === 'bottom' ? 'flex-end' : 'center',
+                ...(side ? { padding: `${STOP_TEXT_MARGIN}em 0` } : {}),
                 gap: 28,
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',

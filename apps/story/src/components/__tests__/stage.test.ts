@@ -56,6 +56,17 @@ describe('Stage', () => {
     expect(partOf(stage(list('none')), 'name')).toContain('color:#f8fafc');
   });
 
+  it('draws a text of a stop that may take two lines from the side of its dot, so one line alone stands next to it', () => {
+    const text = (id: string, lines?: 2): Element => ({ id, parentId: 'stop', content: { kind: 'text', text: 'Review with the team', style: 'title', ...(lines ? { lines } : {}) } });
+    const card = (variant: 'stop' | 'icon-top'): Element => ({ id: 'stop', content: { kind: 'card', variant, titleId: 'title', captionId: 'caption' } });
+    const html = stage([card('stop'), text('title', 2), text('caption', 2)]);
+    expect(partOf(html, 'title')).toMatch(/justify-content:flex-start;padding:0\.29\d*em 0/);
+    expect(partOf(html, 'caption')).toMatch(/justify-content:flex-end;padding:0\.29\d*em 0/);
+    expect(partOf(html, 'title')).toContain('box-sizing:border-box');
+    expect(partOf(stage([card('stop'), text('title')]), 'title')).toContain('justify-content:center');
+    expect(partOf(stage([card('icon-top'), text('title', 2)]), 'title')).toContain('justify-content:center');
+  });
+
   it('shows how far a number has counted, and all of it in a still at rest', () => {
     const elements: Element[] = [{ id: 'sum', content: { kind: 'stat', value: 1200, label: 'Orders' } }];
     const real = stateAt(projectOf(elements), 0.5);

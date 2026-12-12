@@ -379,9 +379,14 @@ Open, for KL6:
 - A draft with 12 lists that don't fit takes about 6 s to check (one list 30 ms): apply all changes of `stepCards` at once
 - An identical second tree for a closing remark (kl5-05)
 - A person at the top of a tree without a spoken line (kl5-04)
-- An element that comes from `center` as text beside cards (kl5-18)
+- An element that comes from `center` as text beside cards (kl5-18): a draft hint since KL5.fix2, the look rules stay
 - Captions that repeat the label (kl5-08)
 - A `compare` with few items leaves the lower part empty (kl5-09)
+- Swapping the two sides of a `compare` when both hold the same labels (kl5-07)
+- A `compare` with `size: small` and icons on some cards only: the rows drift
+- Zoom into a stop, then `ring`, then a highlight: the ring grows 10%
+- A timeline swap whose new name is forgotten in a later picture
+- The fingerprint of the server does not cover prompts and hints
 
 ### [x] KL4.fix4 Steps shown again as a list — Opus
 
