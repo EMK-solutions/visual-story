@@ -82,7 +82,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Acceptance: `pnpm --filter @visual-flow/story-core test`.
 - Parallel: yes, with the KL4 tracks, E and F; inside the track in order
 
-### [ ] KL5.2 Cycle — track D, Sonnet
+### [x] KL5.2 Cycle — track D, Sonnet
 
 - Files: `verbs/place-ring.ts` (exports `directions`, `axis`, `TOP` and `largestFit`; no other change), `verbs/geometry/cycle.ts` (`CYCLE`), `layouts/entries/cycle.ts` (defaults `lines: true`; example "Plan, do, check, act as a loop").
 - The largest scale at which no two boxes are closer than needed for a 60 px arrow, and all are inside the area. `bigger` enlarges one and keeps the angles.

@@ -6,7 +6,7 @@ import { compileStoryboardSpec } from '../verbs/from-spec';
 import { midX, midY } from './place-helpers';
 
 /**
- * The layouts that show how things relate (`tree`) as the spec writes them, through the whole
+ * The layouts that show how things relate (`tree`, `cycle`) as the spec writes them, through the whole
  * compile: what each key snapshot shows, which lines it draws, and what a revision may keep.
  */
 
@@ -115,5 +115,69 @@ describe('tree', () => {
     const row = ['a', 'b', 'c', 'd'].map((id) => world(-1)[id]!);
     expect(midX(world(-1).dana)).toBeCloseTo((midX(row[0]) + midX(row[3])) / 2, 0);
     expect(midY(world(-1).dana)).toBeLessThan(midY(row[0]));
+  });
+});
+
+describe('cycle', () => {
+  const FEEDBACK = snapshot('loop', 'layout: cycle', 'items: Listen (ear), Share (share-2), Fix (wrench), Tell (megaphone)', say('We listen.', 'We share it.', 'We fix it.', 'We tell customers, and listen again.'));
+
+  it('brings its steps in one by one, each arrow with its step, the last one back to the first (kl5-16)', () => {
+    const { story, drawn, shown } = build(FEEDBACK);
+    const beats = story.snapshots.map((_, index) => [shown(index).length, drawn(index).length]);
+    expect(beats.filter(([count]) => count > 0)).toEqual([[1, 0], [2, 1], [3, 2], [4, 4]]);
+    expect(drawn(-1)).toEqual(['listen--share', 'share--fix', 'fix--tell', 'tell--listen']);
+  });
+
+  it('puts Plan at the top, Do on the right, Check at the bottom and Act on the left, large (kl5-17)', () => {
+    const { world, drawn } = build(snapshot('pdca', 'layout: cycle', 'items: Plan, Do, Check, Act', say('Plan.', 'Do.', 'Check.', 'Act.')));
+    const [plan, doIt, check, act] = ['plan', 'do', 'check', 'act'].map((id) => world(-1)[id]!);
+    expect(midX(plan)).toBeCloseTo(midX(check));
+    expect(midY(doIt)).toBeCloseTo(midY(act));
+    expect(midY(plan)).toBeLessThan(midY(doIt));
+    expect(midY(doIt)).toBeLessThan(midY(check));
+    expect(midX(act)).toBeLessThan(midX(plan));
+    expect(midX(plan)).toBeLessThan(midX(doIt));
+    expect(midX(doIt) - midX(act)).toBeGreaterThan(900);
+    expect(drawn(-1)).toEqual(['plan--do', 'do--check', 'check--act', 'act--plan']);
+  });
+
+  it('lets the opening item stay and move into the ring (kl5-18)', () => {
+    const { story, world, drawn, parts, shown } = build(
+      snapshot('first', 'layout: center', 'items: Donors (heart)', say('It starts with donors.')),
+      snapshot('loop', 'layout: cycle', 'items: Donors (heart), Programs (layers), Stories (book-open)', say('Donors fund programs.', 'Programs make stories.')),
+    );
+    expect(parts).toEqual(['donors', 'programs', 'stories']);
+    expect(shown(-1)).toEqual(['donors', 'programs', 'stories']);
+    // Two new items, each with its arrows: one, then the other two.
+    const counts = story.snapshots.map((_, index) => drawn(index).length).filter((count, index, all) => index === 0 || count !== all[index - 1]);
+    expect(counts.slice(-2)).toEqual([1, 3]);
+    expect(world(-1).donors!.y).toBeLessThan(world(-1).programs!.y);
+  });
+
+  it('moves the closing arrow when a cycle of three gets a fourth item', () => {
+    const three = snapshot('three', 'layout: cycle', 'items: A, B, C', 'reveal: together', say('Three.'));
+    const four = snapshot('four', 'layout: cycle', 'items: A, B, C, D', say('And a fourth.'));
+    const { drawn, story } = build(three, four);
+    expect(drawn(0)).toEqual(['a--b', 'b--c', 'c--a']);
+    expect(drawn(-1)).toEqual(['a--b', 'b--c', 'c--d', 'd--a']);
+    expect(story.elements.map(({ id }) => id)).toContain('c--a');
+  });
+
+  it('keeps no line with lines: no', () => {
+    expect(build(snapshot('a', 'layout: cycle', 'items: A, B, C', 'lines: no', 'reveal: together', say('Three.'))).drawn(-1)).toEqual([]);
+  });
+
+  it('refuses too few and too many items, a main element and numbers, in words of the spec', () => {
+    expect(issuesOf(snapshot('a', 'layout: cycle', 'items: A, B', 'reveal: together', say('Two.')))).toEqual(['1.1 (cycle): a cycle needs at least three items; use sequence for two']);
+    expect(issuesOf(snapshot('a', 'layout: cycle', 'items: A, B, C, D, E, F, G, H, I', 'reveal: together', say('Nine.')))).toEqual(['1.1 (cycle): a cycle takes at most eight items, not 9; use grid, or fewer items']);
+    expect(issuesOf(snapshot('a', 'layout: cycle', 'main: Hub', 'items: A, B, C', 'reveal: together', say('Three.')))).toContain('1.1 (cycle): "main" does nothing in layout cycle; for something in the middle use ring');
+    expect(issuesOf(snapshot('a', 'layout: cycle', 'items: A, B, C', 'numbers: yes', 'reveal: together', say('Three.')))).toEqual([expect.stringContaining('numbers')]);
+  });
+
+  it('keeps an approved picture of a cycle, and names what changed', () => {
+    const [before, same, other] = ['A, B, C', 'A, B, C', 'A, B, D'].map((items) => parse(snapshot('loop', 'layout: cycle', `items: ${items}`, 'reveal: together', say('Round.'))));
+    const options = { notes: [], approved: [{ scene: 1, snapshot: 1 }] };
+    expect(keptIssues(before!, same!, options)).toEqual([]);
+    expect(keptIssues(before!, other!, options)).toContainEqual(expect.stringContaining('is approved'));
   });
 });
