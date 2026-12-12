@@ -1,7 +1,9 @@
 import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
-import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, bodyLists, everyItem, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
+import { FEATURES } from './features';
+import { asksForBox, markedBoxes } from './features/box-source';
 import { castSpec, type CastPicture } from './spec-cast';
-import { isPlainReturn } from './spec-check';
+import { bringsNothing, isPlainReturn } from './spec-check';
 import { isPinning } from './spec-views';
 
 /**
@@ -20,6 +22,49 @@ const eachSnapshot = (spec: StoryboardSpec, change: (snapshot: SpecKeySnapshot, 
   ...spec,
   scenes: spec.scenes.map((scene, sceneIndex) => ({ ...scene, snapshots: scene.snapshots.map((snapshot, index) => change(snapshot, sceneIndex, index)) })),
 });
+
+/** The spec without the slips that the features know of in the key snapshots that use them (`SpecFeature.tidy`). Each sees what those before it left. */
+export function withTidyFeatures(spec: StoryboardSpec): StoryboardSpec {
+  return FEATURES.reduce((known, feature) => {
+    if (!feature.tidy || !known.scenes.some((scene) => scene.snapshots.some((snapshot) => feature.isUsed(snapshot)))) return known;
+    const { pictures } = castSpec(known);
+    return eachSnapshot(known, (snapshot, scene, index) => {
+      const picture = pictures[scene]?.[index];
+      return picture && feature.isUsed(snapshot) ? (feature.tidy?.(snapshot, picture) ?? snapshot) : snapshot;
+    });
+  }, spec);
+}
+
+/**
+ * Boxes that hold nothing and are given a caption, status or number, here or in another
+ * key snapshot, are cards: the key snapshots that ask for the boxes lose their `look`, so
+ * all items without sub-items there are cards of one kind.
+ */
+export function withMarkedCards(spec: StoryboardSpec): StoryboardSpec {
+  if (!spec.scenes.some(({ snapshots }) => snapshots.some((snapshot) => [snapshot.look, snapshot.mainLook].some((look) => look === 'box' || look === 'container')))) return spec;
+  const { pictures } = castSpec(spec);
+  const all = pictures.flat();
+  const ids = markedBoxes(all);
+  if (ids.size === 0) return spec;
+  const asks = (id: string, picture: CastPicture): boolean => asksForBox(id, picture);
+  // The items beside them become cards too, and then have to be cards everywhere.
+  for (let size = 0; size !== ids.size; ) {
+    size = ids.size;
+    for (const picture of all.filter((each) => [...ids].some((id) => asks(id, each)))) for (const { id } of picture.items) if (asks(id, picture)) ids.add(id);
+  }
+  const wasText = (id: string, picture: CastPicture): boolean => all.slice(0, all.indexOf(picture)).flatMap(({ items }) => items).filter((item) => item.id === id).at(-1)?.look === 'text';
+  return eachSnapshot(spec, (snapshot, scene, index) => {
+    const picture = pictures[scene]?.[index];
+    if (!picture || ![...ids].some((id) => asks(id, picture))) return snapshot;
+    const isMain = (id: string): boolean => picture.main?.id === id || picture.items.some((item) => item.id === id && item.isMain === true);
+    const { look, mainLook, ...rest } = snapshot;
+    const isMainCard = [...ids].some((id) => isMain(id) && asks(id, picture));
+    const isBodyCard = [...ids].some((id) => !isMain(id) && asks(id, picture));
+    // Without a look an element keeps the one it has, and a text has no room for a mark.
+    const own = picture.items.some(({ id }) => wasText(id, picture)) && !picture.items.some(({ holds }) => holds.length > 0) ? { look: 'icon-label' as const } : {};
+    return { ...rest, ...(isBodyCard ? own : look ? { look } : {}), ...(mainLook && !isMainCard ? { mainLook } : {}) };
+  });
+}
 
 /** The spec without the fields that change nothing in their key snapshot. */
 export function withoutIdleFields(spec: StoryboardSpec): StoryboardSpec {
@@ -53,6 +98,46 @@ function idleFields(snapshot: SpecKeySnapshot): SpecFieldKey[] {
 function isOnlyElement({ title = [], main, bigger, ...lists }: SpecKeySnapshot): boolean {
   const listed = [...title, ...(main ? [main] : []), ...bodyItems(lists)];
   return bigger !== undefined && listed.length === 1 && listed[0]?.label.toLowerCase() === bigger.toLowerCase();
+}
+
+const LARGER: Partial<Record<SpecSize, SpecSize>> = { small: 'normal', normal: 'large', large: 'hero' };
+
+/** A revision where `bigger` names the only element of a picture: it gets the next size. One at the largest stays as it is, and the checker answers. */
+export function withLargerAlone(spec: StoryboardSpec): StoryboardSpec {
+  if (!spec.scenes.some(({ snapshots }) => snapshots.some(isOnlyElement))) return spec;
+  const { pictures } = castSpec(spec);
+  return eachSnapshot(spec, (snapshot, scene, index) => {
+    const picture = pictures[scene]?.[index];
+    const { bigger: _bigger, ...rest } = snapshot;
+    const size = LARGER[snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal'];
+    // A spotlight lists one element and shows the others dim; `size` is for items, not for a title.
+    const isAlone = isOnlyElement(snapshot) && bodyItems(snapshot).length === 1 && snapshot.others !== 'dim' && picture?.camera?.isPlain !== true;
+    return isAlone && size ? { ...rest, size } : snapshot;
+  });
+}
+
+/** An icon or a tone that one picture gives and another leaves out, or gives differently: the element has the first one of the story everywhere. */
+export function withOneMark(spec: StoryboardSpec): StoryboardSpec {
+  const { restated } = castSpec(spec);
+  return restated.reduce((known, { label, key }) => {
+    const isIt = (item: SpecItem): boolean => item.label.toLowerCase() === label.toLowerCase();
+    const given = known.scenes.flatMap(({ snapshots }) => snapshots.flatMap(everyItem)).find((item) => isIt(item) && item[key] !== undefined)?.[key];
+    return given === undefined ? known : eachSnapshot(known, (snapshot) => withItems(snapshot, (item) => (isIt(item) ? { ...item, [key]: given } : item)));
+  }, spec);
+}
+
+/** The key snapshot with every element and sub-item changed. Headers are labels only. */
+function withItems(snapshot: SpecKeySnapshot, change: (item: SpecItem) => SpecItem): SpecKeySnapshot {
+  const all = (items: readonly SpecItem[]): SpecItem[] => items.map((item) => change(item.subItems ? { ...item, subItems: item.subItems.map(change) } : item));
+  const { title, main, items, columns, rows } = snapshot;
+  return {
+    ...snapshot,
+    ...(title ? { title: all(title) } : {}),
+    ...(main ? { main: all([main])[0] as SpecItem } : {}),
+    items: all(items),
+    ...(columns ? { columns: columns.map(all) } : {}),
+    ...(rows ? { rows: rows.map(all) } : {}),
+  };
 }
 
 /** The columns a layout other than a grid shows. */
@@ -104,22 +189,23 @@ export function withJoinedLines(spec: StoryboardSpec): StoryboardSpec {
 }
 
 const isTogether = ({ snapshot }: CastPicture): boolean => (snapshot.reveal ?? layoutEntry(snapshot)?.defaults.reveal) === 'together';
-/** It has one thing to say: a single item in the center, or all at once. */
-const isOneBeat = (picture: CastPicture): boolean => isTogether(picture) || (layoutOf(picture.snapshot) === 'center' && picture.units.length <= 1);
+/** It has one thing to say: one new thing at most, or all at once. A new `main` beside a new item has a line of its own. */
+const isOneBeat = (picture: CastPicture): boolean => isTogether(picture) || picture.units.length === 0 || (picture.units.length === 1 && picture.main?.isNew !== true);
 
-/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. With `together` it names all its new items. A `back` to the picture as it was stays silent. */
+/** A key snapshot without a say line speaks the label of the one thing that is new in it, or of what it is about. With `together` it names all its new items. One with nothing new stays silent, as does a `back` to the picture as it was. */
 export function withDefaultLines(spec: StoryboardSpec): StoryboardSpec {
   if (spec.scenes.every((scene) => scene.snapshots.every((snapshot) => snapshot.say.length > 0))) return spec;
   const { pictures } = castSpec(spec);
   return eachSnapshot(spec, (snapshot, scene, index) => {
     const picture = pictures[scene]?.[index];
-    const line = snapshot.say.length === 0 && picture && !isPlainReturn(picture, pictures.flat()) ? defaultLine(picture) : undefined;
+    const line = snapshot.say.length === 0 && picture && !isPlainReturn(picture, pictures.flat()) && !bringsNothing(picture) ? defaultLine(picture) : undefined;
     return line ? { ...snapshot, say: [line] } : snapshot;
   });
 }
 
 function defaultLine(picture: CastPicture): string | undefined {
-  const { title, main, items, arrivals } = picture;
+  const { title, main, arrivals } = picture;
+  const items = picture.items.filter(({ id }) => !picture.dimmed.includes(id));
   const first = [...title, ...(main ? [main] : [])];
   const added = [...first.filter((mention) => mention.isNew).map(({ item }) => item.label), ...arrivals.filter(({ isNew, children }) => isNew || children.length > 0).map(({ owner }) => owner)];
   const fresh = arrivals.filter(({ isNew }) => isNew).map(({ owner }) => owner);

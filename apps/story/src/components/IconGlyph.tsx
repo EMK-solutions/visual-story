@@ -5,9 +5,12 @@ import { icons as lucideIcons } from 'lucide-react';
 import type { CustomIcon } from '@visual-flow/story-core';
 import { LegacyIcon } from './icons';
 
+/** `true`: it takes the share of its box that a backdrop leaves it. `whole`: all of its box. */
+type Fit = boolean | 'whole';
+
 interface GlyphProps {
   name: string;
-  fit: boolean;
+  fit: Fit;
   color: string;
 }
 
@@ -20,8 +23,8 @@ export function CustomIconsProvider({ icons, children }: { icons?: Record<string
   return <CustomIconsContext.Provider value={icons ?? {}}>{children}</CustomIconsContext.Provider>;
 }
 
-function size(fit: boolean): string | number {
-  return fit ? '46%' : 72;
+function size(fit: Fit): string | number {
+  return fit === 'whole' ? '100%' : fit ? '46%' : 72;
 }
 
 function LucideGlyph({ name, fit, color }: GlyphProps) {
@@ -71,9 +74,9 @@ const ICON_SETS: Record<string, IconSet> = {
 };
 
 /** Draw an icon reference: `lucide:users`, `custom:slide-cut`, or a bare legacy name. */
-export function IconGlyph({ icon, fit = false, color = 'white' }: { icon: string; fit?: boolean; color?: string }) {
+export function IconGlyph({ icon, fit = false, color = 'white' }: { icon: string; fit?: Fit; color?: string }) {
   const split = icon.indexOf(':');
-  if (split < 0) return <LegacyIcon name={icon} fit={fit} />;
+  if (split < 0) return <LegacyIcon name={icon} fit={fit !== false} />;
   const Set = ICON_SETS[icon.slice(0, split)];
   const name = icon.slice(split + 1);
   return Set ? <Set name={name} fit={fit} color={color} /> : <MissingGlyph fit={fit} color={color} />;

@@ -1,10 +1,9 @@
-import { isStrokeContent } from './kinds';
 import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
 import { windowProgress } from './interpolate';
+import { COUNTING_SHARE, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
 import { segmentSeconds } from './speech';
-import { flowPhase } from './stroke';
 import type {
   Camera,
   Element,
@@ -35,9 +34,6 @@ interface OrderedBeat {
   snapshotId: string;
   speechSegmentId: string;
 }
-
-const HIDDEN_BOX: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 0 };
-const VISIBLE_OPACITY = 0.001;
 
 /**
  * Walk scenes and beats in order.
@@ -287,9 +283,11 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
     const world = resolveWorldStates(project.story.elements, snapshot.states);
     // A still that shows again (`back`, `return`) keeps its text whole.
-    const letters = isShownBefore(timeline, located) ? 1 : Math.min(1, located.progress / TYPING_SHARE);
+    const isAgain = isShownBefore(timeline, located);
+    const letters = isAgain ? 1 : Math.min(1, located.progress / TYPING_SHARE);
+    const counted = isAgain ? 1 : located.progress / COUNTING_SHARE;
     return project.story.elements.map((element) =>
-      typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters),
+      counting(typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters), snapshot.states[element.id]?.counting === true, counted),
     );
   }
 
@@ -305,7 +303,8 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   });
   return project.story.elements.map((element) => {
     const entering = !isAgain && to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
-    return typed(sampleElement(element, world[element.id], time), entering, 0);
+    const isCounting = !isAgain && to.states[element.id]?.counting === true && from.states[element.id]?.counting !== true;
+    return counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0);
   });
 }
 
@@ -313,13 +312,6 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
 function isShownBefore(timeline: Timeline, { index, segment }: LocatedSegment): boolean {
   const id = segment.kind === 'hold' ? segment.snapshotId : segment.toSnapshotId;
   return timeline.segments.slice(0, index).some((earlier) => earlier.kind === 'hold' && earlier.snapshotId === id);
-}
-
-/** A typed text is complete at this share of its still's hold, before the line ends. */
-const TYPING_SHARE = 0.85;
-
-function typed(frame: ElementFrameState, isTyping: boolean, letters: number): ElementFrameState {
-  return isTyping && letters < 1 ? { ...frame, letters } : frame;
 }
 
 function cameraAt(project: Project, timeline: Timeline, time: number): Camera {
@@ -444,29 +436,6 @@ function locate(timeline: Timeline, time: number): LocatedSegment | null {
   const last = segments[lastIndex];
   if (!last) return null;
   return { index: lastIndex, segment: last, progress: 1 };
-}
-
-function sampleElement(element: Element, state: ElementState | undefined, time: number): ElementFrameState {
-  const stroke = isStrokeContent(element.content);
-  const frame = frameFromState(element.id, state, stroke);
-  if (element.content.kind === 'connector' && element.content.flow === 'forward') {
-    return { ...frame, flowPhase: flowPhase(time) };
-  }
-  return frame;
-}
-
-function frameFromState(elementId: string, state: ElementState | undefined, stroke = false): ElementFrameState {
-  if (!state) return hiddenFrame(elementId);
-  const drawn = (state.draw ?? 1) > 0.001;
-  return {
-    elementId,
-    ...state,
-    visible: state.opacity > VISIBLE_OPACITY && (stroke ? drawn : state.width > 0 && state.height > 0),
-  };
-}
-
-function hiddenFrame(elementId: string): ElementFrameState {
-  return { elementId, ...HIDDEN_BOX, visible: false };
 }
 
 function requireSnapshot(story: Story, snapshotId: string): Snapshot {

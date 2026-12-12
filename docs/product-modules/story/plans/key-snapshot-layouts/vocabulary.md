@@ -1,12 +1,12 @@
 # Spec v2 vocabulary (key-snapshot layouts)
 
-> Status: InProgress — KL1 and KL2 are built; each section names the phase that delivers the rest
+> Status: InProgress — KL1 to KL4 are built; each section names the phase that delivers the rest
 
 Decision: [ADR-003](../../../../technical-architecture/adr-003-key-snapshot-picture.md) · Plan: [master plan](./master-plan.md) · Today's spec: [spec guide](../../storyboard-spec-guide.md)
 
-This is the reference for spec v2. KL1–KL5 implement these names; **KL1 to KL3 are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
+This is the reference for spec v2. KL1–KL5 implement these names; **KL1 to KL4 are built**, and the parser, the checker and the layout registry (`packages/story-core/src/layouts/catalogue.ts`) follow this file. The guide the model reads is [storyboard-spec-guide.md](../../storyboard-spec-guide.md). A later change to a name is a plan deviation, not an implementer choice.
 
-A field, layout, look or `others` value that a later phase delivers (`headers`, `numbers`, `direction`, `sequence`, `timeline`, `tree`, `compare`, `sides`, `cycle`, `stat`, `dim`) is read by the parser as such and answered with `"headers" arrives in KL4` (or KL5). The examples below that use one are marked.
+A layout that a later phase delivers (`timeline`, `tree`, `compare`, `sides`, `cycle`) is read by the parser as such and answered with `"timeline" arrives in KL5`. What a model is shown is in `layouts/released.ts`. The examples below that use one are marked.
 
 ## 1. Spec v2 at a glance
 
@@ -68,8 +68,8 @@ Label (icon, tone, status) — caption [sub, sub]
 | `Label` | 1 to 3 words (a sentence is allowed in `center` or the title; at most 80 characters, and a card holds about 25 letters). A label stands for one element: the same label twice is allowed only in different columns, rows or boxes, otherwise it is an issue. An element on screen is named word for word, without regard to case | today |
 | `icon` | a Lucide name, as today | today |
 | `tone` | `accent`, `warning`, `negative`, `positive`, as today | today |
-| `status` | `done`, `in-progress`, `todo`, `blocked`: card status. A `warning` or `negative` tone on a status item adds the flag icon | KL4 |
-| ` — caption` | a smaller second line: a role, a date, a value label | KL4 |
+| `status` | `done`, `in-progress`, `todo`, `blocked`, also as the chip shows them (`In progress`, `To do`): a chip with that word. A `warning` or `negative` tone on the item gives the chip a flag in that tone. It stands at the right end of a card, and under the label in a card too narrow for that. Not in a box or a title, nor on a `stat`. It holds for the whole story; one given in a later key snapshot comes with a say line of its own | KL4 (done) |
+| ` — caption` | a smaller second line of at most 40 letters: a role, a price, a date, what a number counts. With `icon-label`, `icon-top`, `text` and `stat`, not in a box or a title. One caption for the whole story; it may come in a later key snapshot, with one say line per new caption or one for all. A caption with a comma stands in quotes | KL4 (done) |
 | `[a, b]` | sub-items: children inside a `box` or `container` (one level deep, at most 6). A sub-item its box no longer lists leaves; a box listed without any keeps what it holds, and one that shrinks to its title (a container in the title, or `look: text`) loses it for good. A sub-item that is later a box by itself is a new element | KL2 (done); sub-bullets in `column` or `columns` KL5 |
 
 **Quotes.** A label that holds `( ) [ ] | , — ·`, starts with `#` or is the word `none` is written in double quotes: `"Faster, cheaper" (zap)`. The formatter adds quotes only where needed, and a `"` inside a label is not supported. A comma inside a number (`10,000 visitors`) splits nothing. ` · ` separates fields only outside quotes, and a `say:` line is taken as it stands. `at: "Faster, cheaper" left` accepts a quoted label too. The old rule that a label may hold no syntax characters is gone. (KL2.)
@@ -89,21 +89,21 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top-circle`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2 (done; tree and sides KL5) |
 | `items` / `items` | body items, in reveal order | all but columns, compare, sides | KL2 (done) |
 | `columns` / `columns` | items per column, columns split by `\|`; 1–4 columns | columns, compare (2), sides (inputs \| outputs) | KL2 (done; compare and sides KL5) |
-| `headers` / `headers` | one label per column | columns, compare | KL4 |
+| `headers` / `headers` | one label per column, or per row of a `grid` with `rows`: a label alone, without icon or caption. A header has no say line; it comes with the first new item of its column or row | columns, grid; compare | KL4 (done; compare KL5) |
 | `rows` / `rows` | items per grid row, rows split by `\|` (uneven allowed: each row is centred and shares out the whole width, so a short row has larger items; with `grid` or `widths` the rows share their columns) | grid | KL2 (done) |
 | `grid` / `gridColumns` | `N columns`, N 2–4 [by item count: 2→2, 3→3, 4→2, 5–6→3, 7–8→4] | grid | KL2 (done) |
-| `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row); sidebar 2 values [25%, 75%] | row, columns, grid, sidebar, compare | KL2 (done; compare KL5) |
+| `widths` / `widths` | percentages, one per column track (grid, columns, compare) or per item (row, sequence); sidebar 2 values [25%, 75%]; `column`, and `sequence` with `direction: down`, 2 values: the list and the empty side | row, column, columns, grid, sidebar, sequence, compare | KL2, KL4 (done; compare KL5) |
 | `heights` / `heights` | percentages, one per grid row or `column` item | grid, column | KL2 (done) |
 | `at` / `at: [{label, cell}]` | `Label cell, …` (section 9) | grid | KL2 (done) |
 | `via` / `via` | `in place` [default] · `zoom into <label on screen>` · `move on` · `back` | all | KL3 (done). JSON: `via` (`in-place`, `zoom-into`, `move-on`, `back`) and `zoomInto`, the label |
-| `others` / `others` | `leave` [default] · `keep` · `dim` | all | KL2 (keep, done), KL4 (dim) |
-| `look` / `look` | as today, for body items; also re-looks a kept element, within the limits of the forms table below (icon-label → icon, text → box). New looks: `stat` (KL4), `box` (label centred in a box), `container` (label as the box title, contents below) | all | KL1/KL2 (done), KL4 |
+| `others` / `others` | `leave` [default] · `keep` · `dim` | all | KL2, KL4 (done) |
+| `look` / `look` | as today, for body items; also re-looks a kept element, within the limits of the forms table below (icon-label → icon, text → box). `stat`: the label is a number and counts up while its line is spoken (`1.2M`, `$40`, `14 min`), the caption says what it counts; it mixes with no other look while it is on screen. Two equal numbers in one picture need a word in the label (`12 hires`). `box` (label centred in a box), `container` (label as the box title, contents below) | all | KL1, KL2, KL4 (done) |
 | `size` / `size` | `hero`, `large`, `normal`, `small`, as today | all | today; default `normal` (`center`: `hero`; a `row` of 3 to 5 items: `large`), see section 9 |
 | `bigger` / `bigger` | one label on this picture: an item, `main` or a title item. It and all it holds is drawn about 1.5 times as large as it would be among its peers, which make room | all, with at least two elements | KL3 (done) |
 | `reveal` / `reveal` | `one by one` [default] · `together` · `typing` (a `center` item with look `text`) | all | KL2 (done) |
-| `lines` / `lines` | yes/no. Defaults: ring [yes], tree [yes, elbow], sequence [yes, arrows], sidebar [no], sides [yes, arrows] | ring, tree, sequence, sidebar, sides | KL2 (ring, sidebar; done), KL4–KL5 |
-| `numbers` / `numbers` | yes/no [no]: number badges | sequence, column | KL4 |
-| `direction` / `direction` | `across` [default] · `down` | sequence, timeline (`across` only in KL5) | KL4 |
+| `lines` / `lines` | yes/no. Defaults: ring [yes], tree [yes, elbow], sequence [yes, arrows], sidebar [no], sides [yes, arrows] | ring, tree, sequence, sidebar, sides | KL2, KL4 (ring, sidebar, sequence; done), KL5 |
+| `numbers` / `numbers` | yes/no [no]: a round badge with the place in the list, on `icon-label`, `icon-top` and `text`, not on a box. An item that stays keeps its number, so the order stays too | sequence, column | KL4 (done) |
+| `direction` / `direction` | `across` [default] · `down` | sequence, timeline (`across` only in KL5) | KL4 (done) |
 | `say` / `say` | one line per beat (section 4) | all | KL2 (done) |
 
 **Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label`; without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top-circle`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a title item that showed only its icon, which shows its label again, and the element of a `zoom into` as the `main` of a sidebar, which shows its icon alone (`main-look` says otherwise). An element that becomes the title keeps its icon, beside its label also when it was `icon-top`; `look: text` in that key snapshot shows its words only. A box becomes its label. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
@@ -127,7 +127,8 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 
 - 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
 - a new `main` (ring, sidebar) may have a line of its own before those; it then enters by itself;
-- at least 1 line in total (a picture with nothing new takes 1; a `back` that shows the earlier picture as it was may have none). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
+- at least 1 line in total (a picture with nothing new takes 1, or none, see below; so does a `back` that shows the earlier picture as it was). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
+- a picture of what is on screen already (no `via`, nothing new, not `others: dim`) may have no say line: it passes in about a second, as a plain `back` does;
 - with `zoom into`, `move on` or `back`, one more line may come first: it is spoken during the camera move. Without it the move is silent and the first line starts as the first item appears. A new `main` takes that line itself;
 - `via: back` that lists nothing takes exactly 1 line.
 
@@ -153,7 +154,7 @@ Fixed by KL1 (`place`, see [motion verbs](../../motion-verbs.md#place-the-whole-
 | `TRACK_GAP` (between grid and column tracks, and title items) | 40 |
 | `ITEM_GAP_MIN` / `ITEM_GAP_MAX` (items stacked in a column) | 24 / 64 |
 | `MIN_TEXT` / `MIN_ICON` (smallest font / icon on the frame) | 20 / 48 |
-| `DIM_OPACITY` | 0.3 |
+| `DIM_OPACITY` | 0.4 (`DIM_SURFACE_OPACITY` 0.55 for cards, numbers, lists and boxes, whose words stand on a fill) |
 | `LOOSE_LABEL` (with a `size`: largest label of a loose text or an `icon-top` card) | 56 with `normal`, 72 with `large` and `hero` |
 | `LARGEST_LABEL` (largest label of a tile) | 72 |
 | `LARGEST_ICON` (largest icon with a `size`) | 360 |
@@ -165,18 +166,18 @@ Phase: KL1 (regions in `place`), KL2 (spec fields).
 
 ## 6. Layouts
 
-Tier 1 layouts arrive in KL2 and KL4 (the seven of KL2 are built). Tier 2 layouts arrive in KL5. The registry in `layouts/catalogue.ts` holds, per layout, the picture, these brief words, the fields it reads and its defaults.
+Tier 1 layouts arrive in KL2 and KL4 (the eight of them are built). Tier 2 layouts arrive in KL5. The registry in `layouts/catalogue.ts` holds, per layout, the picture, these brief words, the fields it reads and its defaults.
 
 | Layout | Geometry | Brief words that map here | Phase |
 |---|---|---|---|
 | `center` | one item centred in the body [size `hero`] | "one big", "alone", "in the middle", "headline", "the one thing to remember" | KL2 (done) |
 | `row` | grid 1×N, `widths` or equal, items centred in their cells | "side by side", "in a row", "left to right", "next to each other" | KL2 (done) |
 | `column` | grid N×1, `heights` or equal, a left-aligned block centred | "list", "bullets", "one under another", "top to bottom" | KL2 (done) |
-| `columns` | grid 1×N tracks (`widths`); each a nested flex column, top-aligned; an optional header first | "two/three columns", "left side … right side", "split into", "now, next, later" | KL2 (done); `headers` KL4 |
+| `columns` | grid 1×N tracks (`widths`); each a nested flex column, top-aligned; an optional band of headers on top | "two/three columns", "left side … right side", "split into", "now, next, later" | KL2, `headers` KL4 (done) |
 | `grid` | C×R tracks (`grid` or `rows`, `widths`, `heights`); `at` cells | "grid", "2 by 2", "quadrants", "tiles", "top-left", "corners" | KL2 (done) |
 | `sidebar` | grid of 2 tracks [25/75]: `main` centred on the left, large; items as a column on the right | "X on the left, details on the right", "keep X at the side", "rail" | KL2 (done) |
 | `ring` | `main` at the centre, items on an ellipse that follows the frame, the hub 1.3 to 1.7 times their scale, lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 (done) |
-| `sequence` | a row (or a column with `direction: down`), arrows between neighbours, optional numbers | "steps", "process", "then", "arrows", "pipeline", "numbered" | KL4 |
+| `sequence` | a row (or a stack with `direction: down`), arrows between neighbours, optional numbers; without a `look`, items that all have icons are `icon-top` across and `icon-label` down; about 5 steps across, 6 down | "steps", "process", "flow", "arrows", "pipeline", "numbered" | KL4 (done) |
 | `timeline` | a horizontal line across the middle of the body; items evenly spaced, caption above, label below | "timeline", "roadmap", "milestones", "quarters", "dates" | arrives in KL5 |
 | `tree` | `main` top centre, items in a row below, elbow lines (`explain below`, `route: elbow`); one level | "org chart", "reports to", "hierarchy", "breaks down into" | arrives in KL5 |
 | `compare` | 2 headed columns, a vertical divider, the left column revealed first | "before and after", "vs", "compared with", "pros and cons", "old way / new way" | arrives in KL5 |
@@ -255,7 +256,7 @@ What happens to elements on screen that the key snapshot does not list.
 |---|---|---|
 | `leave` [default] | they leave. With a `via`, a pinned element stays unless `leave` is written out | KL1/KL2 |
 | `keep` | they stay put; the layout uses the free space | KL2 |
-| `dim` | they stay put at low opacity | KL4 |
+| `dim` | they stay put at low opacity. **A highlight**: when all that is listed is on screen already, the picture before shows again as it was, and what is not listed goes dim. It takes one say line; of the other fields only `bigger` works. A caption can name its element. To show all bright again, list the whole picture. With something new listed it is a picture of its own, and what was there stays dim beside it | KL4 (done) |
 
 Example: keep a logo in its corner while the rest changes.
 
@@ -305,7 +306,7 @@ A sidebar's `main` follows the `large` row whatever the size, and one that is an
 
 **A label that left and comes back.** It is the same element only when it is drawn the same way (kind and text size); otherwise it is a new one with the same icon and tone, so that a later key snapshot does not change the picture the label left. A text that stays on screen keeps its element, and is as large as the texts beside it, in a list or a row, whatever other key snapshots make of it.
 
-**Shape.** Cards and boxes get the shape of their cells (`verbs/spec-fit.ts`), so a row or a block of columns fills about 88% of the frame's width and its type is as large as the labels allow. For elements that stand together in cells of one size, the compiler looks for the largest scale (`normal` aims at 1.25 and stops at 1.5, `large` 1.5 and 1.75) at which every label fits on one line. When one line stays under the aim, labels of several words take two lines. Tiles in a `row` or `grid` are up to 0.55 times as high as wide, cards in a box up to 0.42; a tile without an icon centres its label. In a large cell the content of a tile or a box grows with it as long as every label fits on one line: up to a type size of 72 px (57 px under a title), the icon in proportion, before the share of the table above is taken. Cells of another size, such as a row with fewer items, have their own size. One item in the first of several `rows` is a strip: as wide as the longer row below it, and as flat as its content, so the type fills about 30% of its height. Cards and boxes are shaped anew in every key snapshot, from what that one shows (a box: the sub-items it has by its end), so what a later one adds never changes the size, type or line breaks of an earlier picture; the card or box changes shape on the way. A loose text has its line breaks from the first picture it shows in, unless a later one could not be read on one line. Cards in a `column` are at least 560 px wide. `size: small` keeps the natural shape below. A grid centres a last row that is not full.
+**Shape.** Cards and boxes get the shape of their cells (`verbs/spec-fit.ts`), so a row or a block of columns fills about 88% of the frame's width and its type is as large as the labels allow. For elements that stand together in cells of one size, the compiler looks for the largest scale (`normal` aims at 1.25 and stops at 1.5, `large` 1.5 and 1.75) at which every label fits on one line. When one line stays under the aim, labels of several words take two lines. Tiles in a `row` or `grid` are up to 0.55 times as high as wide, cards in a box up to 0.42; a tile without an icon centres its label. In a large cell the content of a tile or a box grows with it as long as every label fits on one line: up to a type size of 72 px (57 px under a title), the icon in proportion, before the share of the table above is taken. Cells of another size, such as a row with fewer items, have their own size. One item in the first of several `rows` is a strip: as wide as the longer row below it, and as flat as its content, so the type fills about 30% of its height. Cards and boxes are shaped anew in every key snapshot, from what that one shows (a box: the sub-items it has by its end), so what a later one adds never changes the size, type or line breaks of an earlier picture; the card or box changes shape on the way. A caption has one line or two in each picture by itself. A loose text has its line breaks from the first picture it shows in, unless a later one could not be read on one line. Cards in a `column` are at least 560 px wide. `size: small` keeps the natural shape below. A grid centres a last row that is not full.
 
 **Card width.** Cards with no cell to fill keep their natural shape: cards of one kind that stand together share a width chosen from the widest label: one-row cards `168 + text` (without an icon `56 + text`), between 440 and 690 px; icon-top cards `48 + text`, between 320 and 530 px. A label over 25 letters (icon-top: 23) is refused (`"…" is too long for a card; use at most 25 letters, or look text`).
 
@@ -361,7 +362,7 @@ Not in spec v2. KL7 writes these as roadmap entries:
 | KL1 (done) | the `place` verb; title and body regions; derived motion (move, enter, leave, keep, dim); look change on kept elements; containers (`inside`, `box`, `container`); the overlap and cut-off lint |
 | KL2 (done) | parser, formatter, layout registry, compiler, guide and revisions for the tier 1 layouts (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`); `title`, `title-layout`, `widths`, `heights`, `rows`, `grid`, `at`, `others: keep`; the old patterns go, except the two below; values under 10% in `widths` and `heights` are refused; revisions: `notApplied` entries carry `partly`, and a failed attempt's issues are kept per attempt |
 | KL3 (KL3.1 to KL3.4 done) | `via`: `zoom into`, `move on`, `back`; the old `zoom-into` and `rail-detail` go |
-| KL4 | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
+| KL4 (KL4.14, the brief runs, is open) | `look: stat`; item caption and status; `layout: sequence`, `numbers`, `direction`; `others: dim`; `headers`; one takeaway |
 | KL5 | `timeline`, `tree`, `compare`, `sides`, `cycle`; sub-bullets |
 
 ## 13. Revisions from notes

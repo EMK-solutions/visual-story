@@ -16,6 +16,7 @@ import {
   type EnterFields,
   type RevealKeys,
 } from './common';
+import type { LinkStyle, PlaceLink } from './geometry/types';
 import type { Camera, ConnectorRoute, Element, ElementState, TimingWindow, TransitionEase } from '../types';
 
 /**
@@ -150,9 +151,18 @@ function settleMain(draft: StoryDraft, mainId: string, main: ElementState, move:
   });
 }
 
-/** Connector ids `explain` adds, one per child. */
-export function linkId(mainId: string, childId: string): string {
-  return `${mainId}--${childId}`;
+/**
+ * The id of a line the engine adds. An arrow, the default, has none of the suffixes, so a
+ * plain line and an arrow between the same two elements are two lines, and one leaves as
+ * the other comes.
+ */
+export function linkId(fromId: string, toId: string, { arrow = 'end', route }: LinkStyle = {}): string {
+  return `${fromId}--${toId}${route === 'elbow' ? '--elbow' : ''}${arrow === 'none' ? '--line' : ''}`;
+}
+
+/** Whether the engine added this line: its id says where it goes. The elbows of `explain` have the id of an arrow. */
+export function isEngineLink({ id, content }: Element): boolean {
+  return content.kind === 'connector' && (id === linkId(content.fromId, content.toId) || id === linkId(content.fromId, content.toId, { arrow: content.arrow ?? 'none', ...(content.route === 'elbow' ? { route: 'elbow' } : {}) }));
 }
 
 /** With `together`, one line; `lines` holding exactly one sentence means the same. */
@@ -313,6 +323,15 @@ export function addLinks(before: StoryDraft, mainId: string, children: readonly 
     .filter((child) => !known.has(linkId(mainId, child)))
     .map((child) => ({ id: linkId(mainId, child), content: { kind: 'connector', fromId: mainId, toId: child, arrow: 'end', ...(route === 'elbow' ? { route } : {}) } }));
   return links.length === 0 ? draft : { ...draft, elements: [...draft.elements, ...links] };
+}
+
+/** The draft with one line of a picture, if it has none of that style yet. */
+export function addLink(before: StoryDraft, link: PlaceLink): StoryDraft {
+  const { from, to, arrow, route } = link;
+  const id = linkId(from, to, link);
+  const draft = releaseDrawn(before, [id]);
+  if (draft.elements.some((element) => element.id === id)) return draft;
+  return { ...draft, elements: [...draft.elements, { id, content: { kind: 'connector', fromId: from, toId: to, arrow, ...(route ? { route } : {}) } }] };
 }
 
 /** Lines among `ids` that `place` took away may draw again. One that never drew waits for its `connect` step. */

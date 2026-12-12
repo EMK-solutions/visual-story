@@ -322,10 +322,13 @@ const gridCell = z.enum(['top-left', 'top', 'top-right', 'left', 'center', 'righ
 
 /** Strict, so a misspelled field is an issue instead of a picture that ignores it. `assertBody` checks which fields a layout reads. */
 const placeBody = z.strictObject({
-  layout: z.enum(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring']),
+  layout: z.enum(['center', 'row', 'column', 'columns', 'grid', 'sidebar', 'ring', 'sequence', 'timeline', 'tree', 'compare', 'sides', 'cycle']),
   items: ids.optional(),
   columns: z.array(z.array(id)).min(1).optional(),
   rows: z.array(z.array(id)).min(1).optional(),
+  headers: ids.optional(),
+  direction: z.enum(['across', 'down']).optional(),
+  divider: id.optional(),
   main: id.optional(),
   widths: percents.optional(),
   heights: percents.optional(),
@@ -349,18 +352,23 @@ const placeStep = z.object({
     as: z.record(id, z.enum(['whole', 'icon', 'title', 'box', 'container'])).optional(),
     leaving: z.record(id, ids).optional(),
     room: z.literal('picture').optional(),
-    shapes: z.record(id, z.strictObject({ width: z.number().positive().optional(), height: z.number().positive().optional(), variant: z.enum(['icon-left', 'icon-top']).optional(), layout: z.enum(['column', 'row', 'grid']).optional() })).optional(),
+    shapes: z.record(id, z.strictObject({ width: z.number().positive().optional(), height: z.number().positive().optional(), variant: z.enum(['icon-left', 'icon-top']).optional(), isCaptionOneLine: z.literal(true).optional(), isFlagUnder: z.literal(true).optional(), layout: z.enum(['column', 'row', 'grid']).optional() })).optional(),
     titleSize: z.literal('new').optional(),
     asList: ids.optional(),
     asText: ids.optional(),
+    dimmed: ids.optional(),
+    quiet: ids.optional(),
   }),
   others: z.enum(['leave', 'keep', 'dim']).optional(),
   stay: ids.optional(),
   reveal: z.enum(['one-by-one', 'together']).optional(),
-  lines: z.array(line).min(1),
+  // `place` says how many it needs. None: the picture brings nothing new, and rests in silence.
+  lines: z.array(line),
+  rest: seconds.optional(),
   keys: revealKeys.optional(),
   titles: z.array(z.string().min(1)).optional(),
   typing: z.boolean().optional(),
+  counting: z.boolean().optional(),
   pace: z.enum(['quick', 'steady']).optional(),
   opening: z.string().optional(),
   ...enterFields,
@@ -432,7 +440,7 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
-  inlineCardContent.omit({ width: true, height: true, titleLines: true }).extend({ icon: icon.optional() }),
+  inlineCardContent.omit({ width: true, height: true, titleLines: true, caption: true, captionLines: true, isCaptionOneLine: true, number: true, flagWidth: true, isFlagUnder: true }).extend({ icon: icon.optional() }),
   inlineListContent,
   z.object({
     kind: z.literal('stat'),
@@ -570,6 +578,7 @@ export function compileScript(value: unknown): Project {
     id: script.id,
     elements,
     revealLater: [...revealedByGrow(script, elements), ...drawnByConnect(script)],
+    withoutRoom: cardParts(script, elements),
     ...(script.title ? { title: script.title } : {}),
     ...(script.theme ? { theme: script.theme } : {}),
     ...(script.assets ? { assets: script.assets } : {}),
@@ -595,6 +604,12 @@ function revealedByGrow(script: StoryScript, elements: readonly Element[]): stri
       step.verb === 'grow' ? step.group.filter((member) => nested.has(member)) : step.verb === 'boxes' ? (step.add ?? []) : step.verb === 'place' ? Object.values(step.picture.body?.inside ?? {}).flat() : [],
     ),
   );
+}
+
+/** Parts of a card that the `inside` of a picture names: until then the card has the size it has without them. */
+function cardParts(script: StoryScript, elements: readonly Element[]): string[] {
+  const cards = new Set(elements.filter(({ content }) => content.kind === 'card').map(({ id }) => id));
+  return script.scenes.flatMap((scene) => scene.steps.flatMap((step) => (step.verb === 'place' ? Object.entries(step.picture.body?.inside ?? {}) : []))).flatMap(([id, parts]) => (cards.has(id) ? parts : []));
 }
 
 /** Connectors a `connect` step draws wait for that step. */

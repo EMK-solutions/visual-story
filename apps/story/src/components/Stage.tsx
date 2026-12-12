@@ -27,7 +27,7 @@ import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-import { elementColor, isLightColor } from './theme';
+import { boxColors, elementColor, isLightColor } from './theme';
 
 interface StageProps {
   project: Project;
@@ -107,6 +107,7 @@ export function Stage({
           const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
           // A card that is a row of a list sits flat on the list's paper.
           const listRow = parent?.content.kind === 'list';
+          const onList = listRow && parent !== undefined && !isSurfaceless(parent);
           const textStyle = element.content.kind === 'text' ? element.content.style : undefined;
           const textAlign = textStyle ? textAlignOf(project.story.elements, element) : undefined;
           const choice = menu ? choiceForTrigger(menu, element.id) : undefined;
@@ -155,20 +156,20 @@ export function Stage({
                   : lane
                     ? 'rgba(148, 163, 184, 0.16)'
                     : group
-                      ? `color-mix(in srgb, ${color} 14%, transparent)`
+                      ? boxColors(color).background
                       : chip
                         ? color
                         : bare
                           ? 'transparent'
-                          : listRow
+                          : onList
                             ? '#eef2f7'
                             : '#f8fafc',
-                border: group ? `3px solid color-mix(in srgb, ${color} 55%, transparent)` : undefined,
+                border: group ? `3px solid ${boxColors(color).edge}` : undefined,
                 boxSizing: group ? 'border-box' : undefined,
-                borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : listRow ? 20 : 28,
+                borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
                 boxShadow: shape
                   ? shape.shadow
-                  : lane || bare || group || chip || listRow
+                  : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
                 overflow: 'hidden',
@@ -177,7 +178,7 @@ export function Stage({
                 alignItems:
                   kind === 'detail' || kind === 'copy' || kind === 'chapter' || kind === 'lane' || textStyle === 'body'
                     ? 'stretch'
-                    : textStyle === 'title'
+                    : textStyle === 'title' || textStyle === 'caption'
                       ? FLEX_ALIGN[textAlign ?? 'left']
                       : 'center',
                 justifyContent: kind === 'lane' || textStyle === 'body' ? 'flex-start' : 'center',
@@ -207,6 +208,8 @@ export function Stage({
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
                 {...(box.value != null ? { value: box.value } : {})}
                 {...(box.letters != null && !wholeText ? { letters: box.letters } : {})}
+                {...(box.counted != null && !wholeText ? { counted: box.counted } : {})}
+                height={element.fit === 'reflow' ? box.height : rest.height}
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(ink ? { ink } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}

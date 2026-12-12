@@ -2,8 +2,8 @@ import { measureLayout } from '../layout';
 import type { Camera, ElementState, FrameLayout, LayoutTrack } from '../types';
 import { bounds, type Box, type Size } from './arrange';
 import { largestBand, overlaps } from './free-space';
-import { TRACK_GAP, assertReadable, specOf } from './place-layouts';
 import type { ItemSpec } from './place-size';
+import { TRACK_GAP, assertReadable, specOf, type LayoutWords } from './place-tracks';
 import type { PlaceTitle } from './place-types';
 
 /** The regions of a picture, as shares of the camera window. */
@@ -17,6 +17,7 @@ const GROWN_TITLE = 0.19;
 const GROWN_BARE_TITLE = 0.22;
 /** Columns of a title laid out as a grid. */
 const TITLE_GRID_COLUMNS = 2;
+const TITLE_WORDS: LayoutWords = { in: 'the title', advice: 'a shorter text' };
 
 /** The title band and the body area. Without a title the body starts where the band would. */
 export function regionAreas(camera: Camera, hasTitle: boolean): { title: Box; body: Box } {
@@ -52,7 +53,7 @@ export function placeTitle(title: PlaceTitle, area: Box, specs: Readonly<Record<
   const across = layout === 'row' ? roomX / sizes.reduce((sum, size) => sum + size.width, 0) : roomX / columns / Math.max(...sizes.map((size) => size.width));
   const down = (area.height - gap * (rows - 1)) / rows / Math.max(...sizes.map((size) => size.height));
   const scale = Math.min(1, across, down);
-  assertReadable('title', items.length, Object.fromEntries(items.map((id) => [id, scale])), specs);
+  assertReadable(TITLE_WORDS, items.length, Object.fromEntries(items.map((id) => [id, scale])), specs);
   const children = items.map((id, index) => ({ id, ...scaled(sizes[index] as Size, scale) }));
   const tracks = (count: number): LayoutTrack[] => Array.from({ length: count }, () => ({ fr: 1 }));
   const frame: FrameLayout =

@@ -1,6 +1,7 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { viaName } from '../layouts/via';
 import { bodyItems, bodyLists, layoutOf } from '../storyboard-spec';
+import { FEATURES } from './features';
 import type { CastMention, CastPicture, CastRest } from './spec-cast';
 import type { CastLook } from './spec-content';
 
@@ -16,16 +17,19 @@ interface Shown {
   drawn: string;
   icon?: string;
   tone?: string;
+  caption?: string;
+  status?: string;
+  number?: number;
   holds: readonly string[];
 }
 
-/** Everything the audience sees and hears in a key snapshot, by the name a message gives it. A `back` that lists nothing shows what its overview does. */
-function facts(written: CastPicture): Record<string, unknown> {
-  const picture = written.again ?? written;
+/** Everything the audience sees and hears in a key snapshot, by the name a message gives it. A `back` that lists nothing shows what its overview does. A feature adds what only it knows (`SpecFeature.facts`). */
+function facts(key: CastPicture): Record<string, unknown> {
+  const picture = key.again ?? key;
   const { snapshot } = picture;
   const defaults = layoutEntry(snapshot)?.defaults ?? {};
   return {
-    via: viaName(written.snapshot.via).toLowerCase(),
+    via: viaName(key.snapshot.via).toLowerCase(),
     layout: layoutOf(snapshot),
     title: picture.title.map(shown),
     main: picture.main && shown(picture.main),
@@ -38,21 +42,41 @@ function facts(written: CastPicture): Record<string, unknown> {
     at: (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort(),
     size: snapshot.size ?? defaults.size,
     bigger: snapshot.bigger?.toLowerCase(),
-    reveal: written.again ? null : (snapshot.reveal ?? defaults.reveal),
+    reveal: key.again ? null : (snapshot.reveal ?? defaults.reveal),
     lines: snapshot.lines ?? defaults.lines ?? false,
     'the elements that stay': picture.rest.map(restKey),
-    say: written.snapshot.say,
+    headers: picture.headers.map(shown),
+    direction: snapshot.direction ?? 'across',
+    'what is dim': dimLabels(picture),
+    say: key.snapshot.say,
+    ...Object.assign({}, ...FEATURES.map((feature) => feature.facts?.(picture) ?? {})),
   };
 }
 
-const shown = ({ item, look, drawn }: CastMention): Shown => ({ label: item.label, look, drawn, ...(item.icon ? { icon: item.icon } : {}), ...(item.tone ? { tone: item.tone } : {}), holds: [] });
+const shown = ({ item, look, drawn, caption, status, number }: CastMention): Shown => ({
+  label: item.label,
+  look,
+  drawn,
+  ...(item.icon ? { icon: item.icon } : {}),
+  ...(item.tone ? { tone: item.tone } : {}),
+  ...(caption !== undefined ? { caption } : {}),
+  ...(status ? { status } : {}),
+  ...(number !== undefined ? { number } : {}),
+  holds: [],
+});
 
-/** An element that stays unlisted stands where an earlier key snapshot put it. */
-function restKey({ label, look, from }: CastRest): unknown[] {
-  if (!from) return [label, look];
+/** What a spotlight leaves dim, and what stays unlisted with `others: dim`, unless it is pinned. */
+const dimLabels = ({ snapshot, main, items, dimmed, rest }: CastPicture): string[] => [
+  ...[...(main ? [main] : []), ...items].filter(({ id }) => dimmed.includes(id)).map(({ item }) => item.label),
+  ...(snapshot.others === 'dim' ? rest.filter(({ isPinned }) => !isPinned).map(({ label }) => label) : []),
+];
+
+/** An element that stays unlisted stands where an earlier key snapshot put it, with the marks it has from there. */
+function restKey({ label, look, from, marks, icon, tone }: CastRest): unknown[] {
+  if (!from) return [label, look, marks, icon, tone];
   const { snapshot, region, index } = from;
   const cell = snapshot.at?.find((each) => each.label.toLowerCase() === label.toLowerCase())?.cell;
-  return [label, look, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.bigger, snapshot.widths, snapshot.heights];
+  return [label, look, marks, icon, tone, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.bigger, snapshot.widths, snapshot.heights];
 }
 
 const text = (value: unknown): string => JSON.stringify(value ?? null);
@@ -62,7 +86,7 @@ export function pictureChanges(before: CastPicture, after: CastPicture): string[
   const [a, b] = [facts(before), facts(after)];
   // With one new thing at most, one by one and together are the same.
   const isOneBeat = [before, after].every(({ unitLabels, snapshot }) => unitLabels.length <= 1 && snapshot.reveal !== 'typing');
-  return Object.keys(a).filter((key) => text(a[key]) !== text(b[key]) && !(key === 'reveal' && isOneBeat));
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((key) => text(a[key]) !== text(b[key]) && !(key === 'reveal' && isOneBeat));
 }
 
 /** Items and sub-items that are drawn in another way now, such as a box, in the same look: another key snapshot asks for it. */
@@ -75,7 +99,7 @@ export function otherShapes(before: CastPicture, after: CastPicture): string[] {
   return [...new Set([...shapes, ...held])];
 }
 
-const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];
+const mentionsOf = ({ title, main, headers, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...headers, ...items];
 
 /** Items that show in another look than before, with that look. */
 export function otherLooks(before: CastPicture, after: CastPicture): Array<{ label: string; was: CastLook; now: CastLook }> {

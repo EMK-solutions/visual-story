@@ -6,7 +6,7 @@ import type { CardSurface, CardVariant, Element, ElementFit, IconShape, ListMark
  * inline. `expandCards` turns each into the composite element and one child
  * element per part, so the parts can later move on their own.
  *
- * - A card's parts: `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`.
+ * - A card's parts: `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`, `<id>-caption`.
  * - A list's parts: `<id>-title`, and one row per item, `<id>-1`, `<id>-2`, …
  */
 
@@ -31,7 +31,8 @@ export interface InlineCardContent {
   icon?: string;
   title: string;
   body?: string;
-  variant?: CardVariant;
+  /** A `stop` and a `text` have parts an inline card can't name; they are written as elements. */
+  variant?: Exclude<CardVariant, 'stop' | 'text'>;
   /** Sets the icon and tone from the status vocabulary, unless they are given. */
   status?: CardStatus;
   /** A small tag at the card's right end. A string is its text, in the `warning` tone. */
@@ -48,10 +49,22 @@ export interface InlineCardContent {
   height?: number;
   /** The title may wrap onto two lines. Omitted: one line. */
   titleLines?: 2;
+  /** A second line under the title: the part `<id>-caption`. Not together with a `body`. */
+  caption?: string;
+  /** The caption may wrap onto two lines. Omitted: one line. */
+  captionLines?: 2;
+  /** With `captionLines`: it has one line here, and may take two in a later picture (`shapes`). */
+  isCaptionOneLine?: true;
+  /** The number on its badge: the part `<id>-number`, a round chip of 56 px that follows its box in size. */
+  number?: number;
+  /** Width of the flag, in design pixels; its chip then follows its box in size (`sizedBy`), and stands under the label of an `icon-top` card. Omitted: 140. */
+  flagWidth?: number;
+  /** With `flagWidth`, on a one-row card: the chip stands under the words, which makes the card narrower and higher. Omitted: at the right end. */
+  isFlagUnder?: true;
 }
 
 /** A list item: plain text, or a one-row card (icon, status, flag). */
-export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines'>;
+export type InlineListItem = string | Omit<InlineCardContent, 'kind' | 'body' | 'variant' | 'align' | 'width' | 'height' | 'titleLines' | 'caption' | 'captionLines' | 'isCaptionOneLine' | 'number' | 'flagWidth' | 'isFlagUnder'>;
 
 export interface InlineListContent {
   kind: 'list';
@@ -98,6 +111,12 @@ export const inlineCardContent = z.object({
   width: z.number().positive().optional(),
   height: z.number().positive().optional(),
   titleLines: z.literal(2).optional(),
+  caption: z.string().min(1).optional(),
+  captionLines: z.literal(2).optional(),
+  isCaptionOneLine: z.literal(true).optional(),
+  number: z.number().int().positive().optional(),
+  flagWidth: z.number().positive().optional(),
+  isFlagUnder: z.literal(true).optional(),
 });
 
 const listItem = z.union([
@@ -158,6 +177,7 @@ function cardAlias(element: Element): InlineCardElement | null {
 /** A card element and its part elements. The icon takes the card's tone. */
 export function cardElements(card: InlineCardElement): Element[] {
   const { content } = card;
+  if (content.caption !== undefined && content.body !== undefined) throw new Error(`"${card.id}": a card has a "caption" or a "body", not both`);
   const look = content.status ? STATUS_LOOK[content.status] : undefined;
   const icon = content.icon ?? look?.icon;
   const cardTone = card.tone ?? look?.tone;
@@ -165,7 +185,9 @@ export function cardElements(card: InlineCardElement): Element[] {
   const iconId = icon ? `${card.id}-icon` : undefined;
   const titleId = `${card.id}-title`;
   const bodyId = content.body ? `${card.id}-body` : undefined;
+  const captionId = content.caption !== undefined ? `${card.id}-caption` : undefined;
   const flagId = flagContent ? `${card.id}-flag` : undefined;
+  const numberId = content.number !== undefined ? `${card.id}-number` : undefined;
   const frame: Element = {
     id: card.id,
     content: {
@@ -175,6 +197,10 @@ export function cardElements(card: InlineCardElement): Element[] {
       titleId,
       ...(bodyId ? { bodyId } : {}),
       ...(flagId ? { flagId } : {}),
+      ...(flagId && content.flagWidth !== undefined ? { flagWidth: content.flagWidth, ...(content.isFlagUnder ? { isFlagUnder: true as const } : {}) } : {}),
+      ...(captionId ? { captionId } : {}),
+      ...(numberId ? { numberId } : {}),
+      ...(captionId && content.isCaptionOneLine ? { isCaptionOneLine: true as const } : {}),
       ...(content.align ? { align: content.align } : {}),
       ...(content.iconShape ? { iconShape: content.iconShape } : {}),
       ...(content.surface ? { surface: content.surface } : {}),
@@ -191,11 +217,17 @@ export function cardElements(card: InlineCardElement): Element[] {
   if (bodyId && content.body) {
     parts.push({ id: bodyId, parentId: card.id, content: { kind: 'text', text: content.body, tone: 'dark', style: 'body' } });
   }
+  if (captionId && content.caption !== undefined) {
+    parts.push({ id: captionId, parentId: card.id, content: { kind: 'text', text: content.caption, tone: 'dark', style: 'caption', ...(content.captionLines ? { lines: content.captionLines } : {}) } });
+  }
+  if (numberId && content.number !== undefined) {
+    parts.push({ id: numberId, parentId: card.id, content: { kind: 'chip', text: String(content.number), sizedBy: 'box' }, tone: 'primary' });
+  }
   if (flagId && flagContent) {
     parts.push({
       id: flagId,
       parentId: card.id,
-      content: { kind: 'chip', text: flagContent.text, ...(flagContent.icon ? { icon: flagContent.icon } : {}) },
+      content: { kind: 'chip', text: flagContent.text, ...(flagContent.icon ? { icon: flagContent.icon } : {}), ...(content.flagWidth !== undefined ? { sizedBy: 'box' as const } : {}) },
       tone: flagContent.tone ?? 'warning',
     });
   }

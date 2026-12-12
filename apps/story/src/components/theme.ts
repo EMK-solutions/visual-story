@@ -29,6 +29,15 @@ export function elementColor(project: Project, element: Element, index: number):
   return LEGACY_PALETTE[paletteIndex % LEGACY_PALETTE.length] ?? '#334155';
 }
 
+/** How much of its colour, made lighter, the fill and the edge of a box have. The palette is for fills with white words, and its blue is hardly seen as a thin edge on the dark stage. */
+const BOX_COLOR = { light: 65, fill: 22, edge: 80 };
+
+/** The fill and the edge of a box in its colour. */
+export function boxColors(color: string): { background: string; edge: string } {
+  const light = `color-mix(in srgb, ${color} ${BOX_COLOR.light}%, white)`;
+  return { background: `color-mix(in srgb, ${color} ${BOX_COLOR.fill}%, transparent)`, edge: `color-mix(in srgb, ${light} ${BOX_COLOR.edge}%, transparent)` };
+}
+
 /** True for a pale hex fill, where text on it should be dark. */
 export function isLightColor(hex: string): boolean {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex);

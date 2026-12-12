@@ -1,18 +1,20 @@
 import { compactSnapshot } from '../spec-draft';
 import { parseStoryboardSpec, type SpecKeySnapshot } from '../storyboard-spec';
 import { SPEC_VIAS } from './via';
+import { isReleasedField, RELEASED_LAYOUTS } from './released';
 import { SHARED_FIELDS, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry } from './catalogue';
 
-/** The layouts as the spec guide shows them to a model, in the JSON it answers in. */
+/** The released layouts as the spec guide shows them to a model, in the JSON it answers in. */
 export function layoutCatalogueText(): string {
+  const layouts = SPEC_LAYOUTS.filter(({ name }) => RELEASED_LAYOUTS.includes(name));
   return [
     '| layout | words in the brief |',
     '|---|---|',
-    ...SPEC_LAYOUTS.map((entry) => `| ${entry.name} | ${entry.briefWords.join(' · ')} |`),
+    ...layouts.map((entry) => `| ${entry.name} | ${entry.briefWords.join(' · ')} |`),
     '',
-    `Every layout also reads ${fieldNames(SHARED_FIELDS)}.`,
+    `Every layout also reads ${fieldNames(SHARED_FIELDS)}. Defaults, unless a layout names another: ${defaultsText(SHARED_DEFAULTS)}.`,
     '',
-    SPEC_LAYOUTS.map(entryText).join('\n\n'),
+    layouts.map(entryText).join('\n\n'),
   ].join('\n');
 }
 
@@ -27,15 +29,25 @@ export function viaTableText(): string {
 
 const fieldNames = (fields: readonly SpecFieldKey[]): string => fields.map((name) => `\`${name}\``).join(', ');
 
-function entryText(entry: SpecLayoutEntry): string {
-  const own = entry.reads.filter((name) => !SHARED_FIELDS.includes(name));
-  const defaults = Object.entries(entry.defaults).map(([name, value]) => `\`${name}\` ${JSON.stringify(value)}${name === 'mainLook' ? ' (a new main)' : name === 'size' && entry.largeFor ? ` (with ${entry.largeFor.join(' to ')} items "large")` : ''}`);
+/** What nearly every layout starts from, said once. */
+const SHARED_DEFAULTS: SpecLayoutEntry['defaults'] = { size: 'normal', reveal: 'one-by-one' };
+
+/** `size` "large", `lines` true. `largeFor`: the numbers of items that are large without a word. */
+function defaultsText(defaults: SpecLayoutEntry['defaults'], largeFor?: SpecLayoutEntry['largeFor']): string {
+  const values = Object.entries(defaults).map(([name, value]) => `\`${name}\` ${JSON.stringify(value)}${name === 'mainLook' ? ' (a new main)' : ''}`);
+  return [...values, ...(largeFor ? [`\`size\` "large" with ${largeFor.join(' to ')} items`] : [])].join(', ');
+}
+
+/** A layout in one line of rules and its examples. */
+function entryText({ name, picture, reads, defaults, largeFor, insteadUse, examples }: SpecLayoutEntry): string {
+  const own = reads.filter((field) => !SHARED_FIELDS.includes(field) && isReleasedField(field));
+  const special = Object.fromEntries(Object.entries(defaults).filter(([key, value]) => SHARED_DEFAULTS[key as keyof typeof SHARED_DEFAULTS] !== value));
+  const rules = defaultsText(special, largeFor);
   return [
-    `### ${entry.name}`,
-    entry.picture,
-    `Reads: ${fieldNames(own)}. Defaults: ${defaults.join(', ')}.`,
-    ...(entry.insteadUse ? [entry.insteadUse] : []),
-    ...entry.examples.map(({ brief, spec }) => `- "${brief}" → ${exampleSnapshots(spec).map((snapshot) => `\`${compactSnapshot(snapshot)}\``).join(', then ')}`),
+    `### ${name}`,
+    picture,
+    [`Reads ${fieldNames(own)}.`, ...(rules ? [`Default ${rules}.`] : []), ...(insteadUse ? [insteadUse] : [])].join(' '),
+    ...examples.map(({ brief, spec }) => `- "${brief}" → ${exampleSnapshots(spec).map((snapshot) => `\`${compactSnapshot(snapshot)}\``).join(', then ')}`),
   ].join('\n');
 }
 

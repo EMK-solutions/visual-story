@@ -21,7 +21,7 @@ export interface BackStep {
 
 const BACK_SECONDS = 1.4;
 /** How long a picture that shows again without a word stays. */
-const REST_SECONDS = 1.5;
+export const REST_SECONDS = 1.5;
 const VISIBLE = 0.01;
 /** What only the picture we leave has is gone before the camera is far; what only the earlier one has comes as it lands. */
 const LEAVING: TimingWindow = { start: 0, end: 0.45 };
@@ -70,9 +70,9 @@ function restoredDraft(draft: StoryDraft, view: View): StoryDraft {
   };
 }
 
-/** A silent still that looks like the earlier one. Its texts are not typed in again. */
+/** A silent still that looks like the earlier one. Its texts are not typed in again, and its numbers do not count again. */
 function copyOf(draft: StoryDraft, snapshot: Snapshot, step: BackStep): Snapshot {
-  const untyped = ({ typing: _typing, ...state }: ElementState): ElementState => state;
+  const untyped = ({ typing: _typing, counting: _counting, ...state }: ElementState): ElementState => state;
   return {
     id: `${draft.id}-s${draft.snapshots.length + 1}`,
     title: step.title ?? `${snapshot.title} · back`,
@@ -100,7 +100,7 @@ function withEachOther(draft: StoryDraft, from: Snapshot, to: Snapshot): { from:
 
 function hiddenLike(states: Readonly<Record<string, ElementState>>, isWanted: (id: string) => boolean): Record<string, ElementState> {
   return Object.fromEntries(
-    Object.entries(states).flatMap(([id, { typing: _typing, ...state }]) => (isWanted(id) ? [[id, state.draw === undefined ? { ...state, opacity: 0 } : { ...state, draw: 0 }]] : [])),
+    Object.entries(states).flatMap(([id, { typing: _typing, counting: _counting, ...state }]) => (isWanted(id) ? [[id, state.draw === undefined ? { ...state, opacity: 0 } : { ...state, draw: 0 }]] : [])),
   );
 }
 

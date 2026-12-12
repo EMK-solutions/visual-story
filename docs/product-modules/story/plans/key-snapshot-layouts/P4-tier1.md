@@ -1,6 +1,6 @@
 # KL4 — Numbers, captions, steps with arrows, highlight
 
-Master plan: [master-plan.md](./master-plan.md) · Status: planned · Next: [P5-tier2.md](./P5-tier2.md), which builds on the foundation steps below (KL4.1 to KL4.4)
+Master plan: [master-plan.md](./master-plan.md) · Status: in review · Next: [P5-tier2.md](./P5-tier2.md), which builds on the foundation steps below (KL4.1 to KL4.4)
 
 ## Context
 
@@ -210,7 +210,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 
 ## Steps
 
-### [ ] KL4.1 Words and types — Opus, alone
+### [x] KL4.1 Words and types — Opus, alone
 
 - Files: `storyboard-spec.ts` (types above, `mainOf`, `bodyLists` for `sides`), `spec-fields.ts` (names; fields `headers`, `direction`, `numbers`; delete `LATER` and `laterField`), `spec-items.ts` (`parseSpecItem` and `formatSpecItem` with status and caption), `spec-draft.ts` (zod: `caption` and `status` on every item, `headers`, `numbers`, `direction`; `toSpec`, `toDraft`, `normaliseDraft`, `compactSnapshot`), `layouts/released.ts` (today's lists), `types.ts`, `validate.ts`, `verbs/place-types.ts`, `verbs/script.ts` (zod for the new `place` fields, card, stat and chip content, and `counting`), `layouts/catalogue-text.ts` (released entries only), `index.ts` (types only), `apps/story/src/lib/server/__tests__/guide.test.ts` (reads the released lists).
 - `layouts/catalogue.ts` and `layouts/entries/{sequence,timeline,tree,compare,sides,cycle}.ts`: entry stubs with `arrivesIn`, `picture`, `briefWords` from vocabulary §6, `reads`, `needsMain`, `items`, `defaults`, `examples: []`. In `SPEC_LAYOUTS`. The reads: sequence `items, widths, heights, direction, numbers, lines`; timeline `items, widths`; tree `main, mainLook, items, lines`; compare `columns, headers, widths`; sides `main, mainLook, columns, lines`; cycle `items, lines`; all with `SHARED_FIELDS`. The default `lines: true` for sequence, tree, sides and cycle.
@@ -221,7 +221,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm check`. `layoutCatalogueText()` and both JSON schemas are byte for byte as before. The three measures listed under Joins show no change.
 - Parallel: no
 
-### [ ] KL4.2 Engine: geometry registry and lines — Opus, after KL4.1
+### [x] KL4.2 Engine: geometry registry and lines — Opus, after KL4.1
 
 - Files: `verbs/place-tracks.ts` (split out), `verbs/place-layouts.ts` (rules, asserts, dispatch), `verbs/geometry/types.ts`, `index.ts` and six stubs whose `place` throws `"place": the layout "tree" arrives in KL5`, `verbs/place-headed.ts` (stub: `placeHeaded(body, area, context)` and `headedCells(body, area, unit)`), `verbs/place-plan.ts` and `place.ts` (links as `PlaceLink`), `verbs/builder.ts` (`addLinks(draft, from, to, style?: Pick<PlaceLink, 'arrow' | 'route'>)`; `linkId(from, to, style?)` adds a suffix only for a style other than the default, so today's ids stay), `place-ring.ts` and `place-lead.ts` (imports).
 - `unwantedLinks` compares the full id, style included.
@@ -229,7 +229,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm check`; no file over 500 lines; the compiled JSON of every script in `apps/story/scripts` is the same before and after.
 - Parallel: with KL4.4
 
-### [ ] KL4.3 Engine: pictures with dim, waiting and silent elements — Opus, after KL4.2
+### [x] KL4.3 Engine: pictures with dim, waiting and silent elements — Opus, after KL4.2
 
 - Files: `verbs/place-plan.ts`, `place.ts`, `place-forms.ts` (`insideChildren` takes a card), `place-shapes.ts` (`laterChildren` also for a whole card, without `room`), `place-size.ts` (`sizedBy: 'box'` is not fixed type), `children.ts` (`naturalSize` of such a stat from `stat-size.ts`, stub: today's size; the card variant `stop` from `stop-card.ts` and a list with `surface: 'none'` from `bare-list.ts`, stubs that throw `arrives in KL5`), `apps/story/src/components/`: split `StatFace.tsx` and `ChipFace.tsx` out of `SlotFace.tsx`; `Stage.tsx` passes `counted` (not with `wholeText`), draws text style `caption` at 80% ink, and draws a list with `surface: 'none'` without paper.
 - `PicturePlan` gains `silent: string[]` and `leads: Readonly<Record<string, readonly string[]>>` (body item → the silent elements that enter with it). The arrivals get `canJoinNext` from the geometry's `joinsNext`.
@@ -238,7 +238,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: as KL4.2. A script with `headers` fails with `arrives in KL4`.
 - Parallel: with KL4.4
 
-### [ ] KL4.4 Spec: cast, checks, fit and compile hooks — Opus, after KL4.1
+### [x] KL4.4 Spec: cast, checks, fit and compile hooks — Opus, after KL4.1
 
 - Files: `verbs/spec-special.ts`, `spec-stat.ts`, `spec-stop.ts`, `spec-list.ts` (stubs), `spec-content.ts` (asks `SPECIAL_CONTENT` first; `ElementShape` gains `stat`, `stop`, `list`), `spec-elements.ts`, `spec-fit.ts` (special elements fit themselves; `isTiled` from the entry), `spec-cast.ts`, `spec-check.ts` (`tracks`, `check`, `mainWord` and the features' `issues`), `spec-tidy.ts` (features' `tidy`), `spec-compare.ts` (features' `facts`, and caption, status and number of every mention), `spec-views.ts`, `from-spec.ts`, `spotlight.ts` (stub: `spotlightOf(snapshot, before): SpecKeySnapshot | undefined`, always undefined), `spec-divider.ts` (stub: `dividerElements(cast): ScriptElement[]`, empty), `generate-spec.ts` (line breaks and quotes in a caption and a header).
 - Cast: region `header`; `CastPicture.headers: CastMention[]` and `.dimmed: string[]`; `CastMention.caption?`, `.status?`, `.number?`, `.isCaptionNew?`. `Stay.item` keeps the first caption and status. `readPicture` uses `mainOf`, and asks `spotlightOf` before it reads the picture.
@@ -249,7 +249,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm check`; every spec in `fixtures/specs.ts`, `brief-specs.ts` and `apps/story/scripts` gives the same script JSON as before.
 - Parallel: with KL4.2 and KL4.3 (no shared file: KL4.4 owns `spec-*`, `from-spec.ts`, `generate-spec.ts`, `spotlight.ts`; KL4.2 and 4.3 own `place*`, `geometry/`, `builder.ts`, `children.ts`, `stop-card.ts`, `bare-list.ts`, `stat-size.ts`, `apps/story`)
 
-### [ ] KL4.5 Caption — track A, Opus
+### [x] KL4.5 Caption — track A, Opus
 
 - A caption part: text, style `caption`, 50 px high (type 26 px at scale 1, smallest scale 0.77), directly under the label, the two centred as one block.
 
@@ -268,7 +268,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm --filter @visual-flow/story-core test`.
 - Parallel: yes, with tracks B, C and D; inside the track in order
 
-### [ ] KL4.6 Status — track A, Sonnet
+### [x] KL4.6 Status — track A, Sonnet
 
 - The card's `flagId` is a `chip` with `sizedBy: 'box'`: 52 high, type half the box height, `flagWidth` = text + icon + 20 each side. Icon and tone come from `STATUS_LOOK` in `cards.ts`, the words from a table in `features/status.ts`: Done, In progress, To do, Blocked. The status changes neither the icon nor the tone of the item itself. With the item tone `warning` or `negative` the chip has `lucide:flag` in that tone.
 - Place: the right end of a one-row card; centred under label and caption of an `icon-top` card, 64 px more height. `text` becomes a card as with a caption. `icon` looks don't show it. In a box: the message of the caption, with `status`.
@@ -277,7 +277,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-status.test.ts`: kl4-05 (four states, `Databases (database, blocked, warning)`); the four widths; status and caption together; status on one of four peers; the old inline card flag (`card-look.test.ts`) unchanged.
 - Parallel: as KL4.5
 
-### [ ] KL4.7 Number badges — track A, Sonnet
+### [x] KL4.7 Number badges — track A, Sonnet
 
 - `numberId`: a `chip` with the number alone, round, 56 px, `sizedBy: 'box'`, left of the icon; a one-row card gets 72 px wider. `icon-top`: at the top left of the icon. `text`: a card, as with a caption. `icon` looks don't show it. `box` and `container`: an issue, `numbers need look icon-label or icon-top, not box`.
 - The number is the place in the list, over all columns. Shown in pictures with `numbers: yes`; a kept item that gets one later: `inside` with `quiet`. Once there it stays, as a caption does.
@@ -286,7 +286,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-numbers.test.ts`: a column of 5 with one line each; with captions; a box is an issue; numbers that come later are quiet and take no line; the place that changes. The case `sequence` with numbers is KL4.13.
 - Parallel: as KL4.5
 
-### [ ] KL4.8 Sequence — track B, Sonnet
+### [x] KL4.8 Sequence — track B, Sonnet
 
 - `geometry/sequence.ts`: `across`: one row, tracks from `widths` or equal, gap 110 across. `down`: one stack of equal width, gap 72. Scales, `size` and `bigger` through `placeTracks`. Links: each item to the next, arrow `end`, straight; none with `connect: false`. At least 2 items; more than 6 across is the readable limit of `assertReadable`, with the advice `direction: down or a grid`.
 - `widths` with `down`: exactly two values. The list takes the first share, left-aligned in it; the second stays empty.
@@ -294,7 +294,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests: `place-sequence.test.ts`: 2, 4 and 6 across; 5 down; the free room between two boxes is at least 80 px across and 50 px down in the frame; no line crosses a box; the same at a zoomed camera. `spec-sequence.test.ts`: kl4-07, kl4-08 (without numbers), kl4-09 (`look: box`); an arrow appears in the still of the later step; a step added in the middle in the next picture: the old arrow goes, two come; `lines: no`; sequence → row with the same items: the arrows leave.
 - Parallel: yes, with tracks A, C and D; inside the track in order
 
-### [ ] KL4.9 Headers, and an empty side — track B, Opus
+### [x] KL4.9 Headers, and an empty side — track B, Opus
 
 - `place-headed.ts`. Columns: a band at the top of the body, 84 × unit high plus a gap of 24; each header centred over its column. Grid with `rows`: a strip of 20% on the left; each header left-aligned, centred on its row. All headers share one scale: at most 48 px type, never smaller than 20 px, and smaller than the title. The items get the rest of the area, and `cells` too.
 - `features/headers.ts`: as many headers as columns or rows; `headers` in a grid needs `rows`; a header with an icon, caption or sub-items drops them in a draft and is an issue in text. A message when a header is also an item: `repeatIssues`.
@@ -302,7 +302,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-headers.test.ts`: three headed columns with 2, 3, 1 items one by one: headers have no line and come with the first item; a fourth item later: the headers stay; two rows with headers; a header that was a title before moves and is not new; the headers with `others: dim` stay bright; counts that don't match; a long header wraps no line but shrinks. Widths: 35/65 in a column of 4; one item, 50/50.
 - Parallel: as KL4.8
 
-### [ ] KL4.10 Stat — track C, Sonnet
+### [x] KL4.10 Stat — track C, Sonnet
 
 - `stat-value.ts`: `parseStat(label): { value: number; prefix?: string; suffix?: string; decimals?: number } | undefined` and `formatStat`. It reads the first number: `12,400` · `1.2M` · `$5` · `14 min` · `2.1%` · `+8%` · `-3` · `3 of 5`. What `formatStat` would write in another way than the label (`12 400`, `2024`, which the player would write as `2,024`) sets `text: label` on the parsed value: the number is shown as written and does not count.
 - `spec-stat.ts` and `stat-size.ts`: natural height 200, with a caption 270; number 112 px, caption 34 px; width from the letters of the wider one. All peers share one scale. `hero` may reach 300 px type. The icon is not drawn.
@@ -312,7 +312,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests: `spec-stat.test.ts`: all forms above; kl4-01 (an opening number, hero), kl4-02 (title and 4 stats), kl4-03; stat next to a card in one picture is an issue only through the one `look` per picture. `counting.test.ts`: value at the start, at 30%, at 60%, at the end, in the first still of the story, after `back`; `wholeText` shows the end value.
 - Parallel: yes, with tracks A, B and D; inside the track in order
 
-### [ ] KL4.11 Highlight with `others: dim` — track C, Opus
+### [x] KL4.11 Highlight with `others: dim` — track C, Opus
 
 - `spotlight.ts`: `spotlightOf(snapshot, before)`. With `others: dim`, no `via` or `back`, and every item, `main` and title item on screen: the earlier picture again, with `bigger`, `say` and `name` of this one, `dimmed` = its body items and `main` that are not listed, and one line. Title and headers are never dimmed. Nothing moves, except to make room for `bigger`.
 - In such a picture `layout`, `widths`, `heights`, `size`, `look`, `grid`, `at` do nothing. A draft drops them (`tidy`); in text: `others: dim keeps every element in its place, so "layout" does nothing; leave it out`.
@@ -321,7 +321,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-highlight.test.ts`: kl4-11 (one of three bright, the same boxes); kl4-10 (2×2, each bigger in turn, then all again at full opacity); highlight after highlight; a ring and its lines; a box with sub-items goes dim with them; `back` with `dim`; a new closing sentence beside dimmed items (kl4-12); `bigger` alone lists one item; a title listed and nothing else.
 - Parallel: as KL4.10
 
-### [ ] KL4.12 Hints for a draft — track C, Sonnet
+### [x] KL4.12 Hints for a draft — track C, Sonnet
 
 - `spec-hints.ts`: `draftHints(spec: StoryboardSpec): string[]`. `generate-spec.ts` adds them to the issues of the **first** attempt of a new draft only, like `pulledInIssues` in `revise-spec.ts`. The same answer again stands; a stored spec always compiles.
 - The same sentence, whatever its case and spaces, on two or more say lines of one key snapshot: `1.2: say lines 1 to 3 are the same sentence; write what is said about each item`.
@@ -329,7 +329,63 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Tests `spec-hints.test.ts`: both hints and their reverse; two items give none; two equal lines in two key snapshots give none; a model that repeats its draft gets it accepted on attempt 2; a revision gets no hint.
 - Parallel: as KL4.10
 
-### [ ] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
+### [x] KL4.12b After a look at the pictures — Opus
+
+What it changes of the steps above:
+
+- **Numbers** (KL4.8): natural type 150 px with a caption of 56, box 268, 350 with a caption, 414 with room for one of two lines; twice that is the 300 px of a hero. Numbers side by side share the width of the widest (`SpecialContent.shared`); when a caption on one line would keep them all small, all get room for two.
+- **Captions**: two lines (`captionLines`) when one line would keep the cards of a picture smaller than they aim for and two make all at least 10% larger. Holds for `icon-top`, one-row cards and loose texts.
+- **Chips**: In progress is `primary`, Blocked `negative`; a warning or negative tone of the item still wins. The card `status` of other scripts keeps `STATUS_LOOK`. Under an `icon-top` label the chip is 44 high.
+- **Numbers on items**: the badge of an `icon-top` card stands at the top left of its icon. A loose text without a caption in its picture stands level with its badge.
+- **Dim**: opacity 0.4; with a fill 0.55 (`dimOpacity`).
+- **Highlight**: `bigger` of the picture it repeats stays, one written in an earlier highlight does not, and its own wins. A caption names its element when nothing on screen has that label; two with one caption are refused.
+
+### [x] KL4.fix1 Findings of the first test round — Opus
+
+- **Silent pictures**: a key snapshot without `via` that lists only what is on screen, and is no highlight, gets no line of its own (`bringsNothing`); it passes in about a second. A highlight without a line still says its label.
+- **`sequence`**: items that all have icons and no `look` are `icon-top` across, `icon-label` down (`itemLook` of the registry), unless a step is on screen already. Across, steps fill their cells also at `size: normal`.
+- **Numbers without icons**: labels of one-row cards start at one line beside the badges, not in the middle.
+- **Boxes** of every story: fill 22% of the colour, edge the colour lightened and at 80% (`boxColors`).
+- **Drafts**: an icon or tone that the pictures state differently is the first one stated, everywhere (`withOneMark`). Revisions still hear of it.
+- **Revisions**: `bigger` on the only element is the next `size` (`withLargerAlone`); at `hero` the checker answers.
+- **OpenAI**: an empty reply is asked for once more; the error says when the tokens ran out.
+
+### [x] KL4.fix2 Findings of the review — Opus
+
+- **Captions**: one line or two is decided per picture (`isCaptionOneLine` of a card's shape), so a highlight with `bigger` leaves the picture before it as it was. A revision compares size, lines and place of every drawn word (`drawn-words.ts`, 2%), not only of the title: what differs is reviewed again.
+- **Status in narrow cards**: a one-row card whose chip could not be read at the right end has it under the label (`isFlagUnder`). Four and five cards in a `row` fit with any status, and four in a `sequence` across. Cards that had room keep it at the right. `look: text` keeps the chip at its end.
+- **Approvals**: the caption, status and number of what only stays count as part of a picture.
+- **Marks and looks**: a card with a status or number can't become `text` while it stays, as with a caption. A mark given only where the icon alone shows has no part in the other pictures.
+- **Messages**: no more `"quiet" is not in "inside"`; two equal numbers are told to take a word; a status on a `stat` is refused; `bigger` on an only element at `hero` is told it has the largest size. A revision's highlight may name any `layout`: it is dropped.
+- Tests: `spec-review-kl4.test.ts`.
+
+### [x] KL4.fix3 Findings of the live rerun — Opus
+
+- **Marks on boxes** (kl4-10): in a draft, a box without sub-items that is given a caption, status or number in any key snapshot is a card: the key snapshots that ask for the box lose their `look` (`withMarkedCards`, `features/box-source.ts`). Where the checker still says it, it says it once per element, with the key snapshot that sets the box.
+- **Highlights**: what is wrong with the picture a highlight repeats is told there only. No room for `bigger` names the picture to change; a changed status or caption names where it was given.
+- **Say lines** (kl4-03): several lines for one new item are joined in every layout.
+- **Added steps**: an item with an icon that joins items with the icon on top gets their look, also after a highlight and in a `row`. Boxes beside them do not count.
+- **OpenAI**: an empty reply that ran out of tokens is not asked for again.
+- Tests: `spec-later-marks.test.ts`, `adapters.test.ts`.
+
+Open, for KL6:
+- A step without an icon that joins steps with the icon on top is a white card beside them
+- `look: icon-label` on a later picture of such a sequence is refused once per element, under the label of the later picture
+- The chip of a status under a label with `look: text`
+- Labels on one line in one picture and on two in another
+- Boxes, then a new item without a look: a white card beside them
+- kl4-10 (highlight each team in turn) left out three of the four teams in one of three live runs: run it several times
+- Steps that pass through two sequences before a list get no advice about the look
+- A draft with 12 lists that don't fit takes about 6 s to check (one list 30 ms): apply all changes of `stepCards` at once
+
+### [x] KL4.fix4 Steps shown again as a list — Opus
+
+- **Message**: steps across have the icon on top by default and keep it in a later `column`, `sequence` down or `sidebar`, where they may not fit. The "do not fit" message then ends with "or use look icon-label in 1.1". It is tried first: no advice where the look is written, or where it would not fit either (`step-cards.ts`).
+- **Draft tidy**: the same change is made in a new draft (`withStepCards`), never in a revision.
+- **New items in a list** (not in `columns`, where they stand beside it) no longer take the icon on top from one element that stays. From two or more they still do, so the list has one look; where that does not fit, the message and the tidy above apply.
+- Tests: `step-cards.test.ts`.
+
+### [x] KL4.13 Guide, catalogue, vocabulary, exports — Sonnet, alone, after all joins
 
 - Files: `docs/product-modules/story/storyboard-spec-guide.md`, `layouts/catalogue.ts`, `catalogue-text.ts`, `layouts/released.ts` (the KL4 words), `index.ts`, `revise-spec.ts`, `guide.test.ts`, `vocabulary.md`, `packages/story-core/AGENTS.md`, `AGENTS.md` (feature map), `story/README.md`, `apps/story/scripts/` (one demo spec with every KL4 feature).
 - **The catalogue stays in the guide text.** The model must see all layouts to choose one; a second call would cost more than the 1,700 tokens.
@@ -340,7 +396,7 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 - Acceptance: `pnpm check`. The page `/lab/storyboard` shows the demo spec. By hand: 5 numbered steps down, a KPI row counting up, a highlighted price.
 - Parallel: no
 
-### [ ] KL4.14 Briefs and report — Haiku runs, Opus judges
+### [x] KL4.14 Briefs and report — Haiku runs, Opus judges
 
 - The only paid step of the phase. Model as in the Execution block. Story app on port 3011 from the plan worktree.
 
@@ -383,4 +439,11 @@ Based on KL3: about 12 minutes of building per step, and 100 minutes to test, re
 
 ## Review
 
-<!-- Written by the reviewer after the phase: findings, fixes, what is left open. -->
+Test round: [kl4-report](./tests/kl4-report.md).
+
+| Round | Range | Blocking findings | Fixed in |
+|---|---|---|---|
+| 1 | b9ecc58..8096f6c | A highlight with `bigger` changes the approved picture before it; a status refused in a row of four; approvals miss a changed caption, status or number; marks lost or early when the look changes | KL4.fix2 (c9c06ff, 074b7cc) |
+| 2 | 8096f6c..074b7cc | A step added to a `sequence` gets another look | KL4.fix3 (b454fec) |
+| 3 | 074b7cc..b454fec | Steps shown again as a list are refused. Two fix rounds were used up; the user approved a third, short one | KL4.fix4 (e04fae9) |
+| 4 | b454fec..e04fae9 | A new item in `columns` beside one icon on top is a white card | the commit after e04fae9, with a test |

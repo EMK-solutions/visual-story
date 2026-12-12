@@ -1,8 +1,10 @@
 import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
-import { compileStoryboardSpec } from './from-spec';
+import { compileStoryboardSpec, withStepCards } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
-import { withDefaultLines, withJoinedLines, withKeptCorners, withoutIdleFields } from './spec-tidy';
+import { withSpotlightLeads, withoutSpotlightLayouts } from './features/highlight';
+import { draftHints } from './spec-hints';
+import { withDefaultLines, withJoinedLines, withKeptCorners, withLargerAlone, withMarkedCards, withOneMark, withTidyFeatures, withoutIdleFields } from './spec-tidy';
 
 /**
  * Brief → storyboard spec. The model answers in JSON, so it never has to get the
@@ -42,7 +44,10 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const checked = checkSpecDraft(reply, options.isKnownIcon);
-    last = { ...checked, attempts: attempt, attemptIssues: checked.ok ? last.attemptIssues : [...last.attemptIssues, checked.issues] };
+    // Hints are told once: the same answer again stands, so a hint never refuses a draft for good.
+    const found = [...checked.issues, ...(checked.spec && attempt === 1 && maxAttempts > 1 ? draftHints(checked.spec) : [])];
+    const isOk = checked.ok && found.length === 0;
+    last = { ...checked, ok: isOk, issues: found, attempts: attempt, attemptIssues: isOk ? last.attemptIssues : [...last.attemptIssues, found] };
     if (last.ok) return last;
     messages.push(
       { role: 'assistant', content: reply },
@@ -58,7 +63,8 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
 /**
  * Parse the reply, check its shape, render it as spec text, and compile it. In a
  * new draft, fields that do nothing go without a word; in a `revision` one may be
- * an attempt at a note, so the model hears about it.
+ * an attempt at a note, so the model hears about it. The `layout` of a highlight goes
+ * in both: a reply has to name one, so it cannot leave it out.
  */
 export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean, kind: 'draft' | 'revision' = 'draft'): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
   let json: unknown;
@@ -72,17 +78,28 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
   const written = toSpec(shape.data);
-  const spec = withDefaultLines(kind === 'draft' ? withJoinedLines(withoutIdleFields(withKeptCorners(written))) : written);
+  const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written) : withLargerAlone(withoutSpotlightLayouts(written)));
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
   const reread = parseStoryboardSpec(text);
   if (!reread.ok) return { ok: false, text, issues: reread.issues };
-  const compiled = compileStoryboardSpec(reread.spec, isKnownIcon ? { isKnownIcon } : {});
-  return compiled.ok ? { ok: true, spec: reread.spec, text, issues: [] } : { ok: false, text, issues: compiled.issues };
+  const options = isKnownIcon ? { isKnownIcon } : {};
+  const compiled = compileStoryboardSpec(reread.spec, options);
+  if (compiled.ok) return { ok: true, spec: reread.spec, text, issues: [] };
+  const fitted = kind === 'draft' ? withStepCards(reread.spec, options) : reread.spec;
+  if (fitted === reread.spec) return { ok: false, text, issues: compiled.issues };
+  const { ok, issues } = compileStoryboardSpec(fitted, options);
+  return { ok, ...(ok ? { spec: fitted } : {}), text: formatStoryboardSpec(fitted), issues };
 }
 
-/** What the spec text cannot hold: a line break anywhere, and a double quote in a label. */
+/** A new draft without the slips that need no second try. */
+function withoutSlips(written: StoryboardSpec): StoryboardSpec {
+  const tidy = withKeptCorners(withMarkedCards(withTidyFeatures(withOneMark(written))));
+  return withJoinedLines(withSpotlightLeads(withoutIdleFields(tidy), tidy));
+}
+
+/** What the spec text cannot hold: a line break anywhere, and a double quote in a label or a caption. */
 function syntaxIssues(spec: StoryboardSpec): string[] {
   return [
     ...nameIssues('title', spec.title),
@@ -95,19 +112,26 @@ function syntaxIssues(spec: StoryboardSpec): string[] {
 
 function snapshotIssues(label: string, snapshot: SpecKeySnapshot): string[] {
   const body = [...bodyItems(snapshot), ...snapshot.items];
-  const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
+  const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...(snapshot.headers ?? []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
   return [
     ...nameIssues(`${label} name`, snapshot.name ?? ''),
     ...(snapshot.via?.move === 'zoom' ? nameIssues(label, snapshot.via.into) : []),
     ...[...new Set(items.map((item) => item.label))].flatMap((each) => nameIssues(label, each)),
+    ...[...new Set(items.flatMap(({ caption }) => caption ?? []))].flatMap((caption) => captionIssues(label, caption)),
     ...snapshot.say.flatMap((line, index) => (LINE_BREAK.test(line) ? [`${label}: say line ${index + 1} has a line break; write it as one line`] : [])),
   ];
 }
 
 const LINE_BREAK = /[\r\n]/;
 
+function captionIssues(where: string, caption: string): string[] {
+  const shown = caption.replace(/\s+/g, ' ');
+  if (LINE_BREAK.test(caption)) return [`${where}: the caption "${shown}" has a line break; write it as one line`];
+  return caption.includes('"') ? [`${where}: the caption ${shown} has a double quote; leave it out`] : [];
+}
+
 function nameIssues(where: string, value: string): string[] {
   const shown = value.replace(/\s+/g, ' ');
-  if (LINE_BREAK.test(value)) return [`${where}: "${shown}" has a line break; write it as one line (an element has no second line of text)`];
+  if (LINE_BREAK.test(value)) return [`${where}: "${shown}" has a line break; write it as one line, with a second line of text as its caption`];
   return value.includes('"') ? [`${where}: ${shown} has a double quote; leave it out`] : [];
 }

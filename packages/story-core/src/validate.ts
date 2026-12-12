@@ -22,6 +22,7 @@ const elementState = box.extend({
   detached: z.boolean().optional(),
   value: finite.optional(),
   typing: z.boolean().optional(),
+  counting: z.boolean().optional(),
 });
 
 const point = z.object({ x: finite, y: finite });
@@ -41,7 +42,7 @@ const slotContent = z.discriminatedUnion('kind', [
     kind: z.literal('text'),
     text: z.string(),
     tone: z.enum(['dark', 'light']).optional(),
-    style: z.enum(['title', 'body']).optional(),
+    style: z.enum(['title', 'body', 'caption']).optional(),
     align: textAlign.optional(),
     lines: z.literal(2).optional(),
   }),
@@ -68,14 +69,20 @@ const slotContent = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('card'),
-    variant: z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only']).optional(),
+    variant: z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only', 'stop', 'text']).optional(),
     iconId: id.optional(),
     titleId: id.optional(),
     bodyId: id.optional(),
     flagId: id.optional(),
+    captionId: id.optional(),
+    numberId: id.optional(),
+    dotId: id.optional(),
+    flagWidth: z.number().positive().optional(),
     align: textAlign.optional(),
     iconShape: iconShape.optional(),
     surface: z.enum(['card', 'none']).optional(),
+    isCaptionOneLine: z.literal(true).optional(),
+    isFlagUnder: z.literal(true).optional(),
     width: z.number().positive().optional(),
     height: z.number().positive().optional(),
   }),
@@ -86,9 +93,12 @@ const slotContent = z.discriminatedUnion('kind', [
     prefix: z.string().optional(),
     suffix: z.string().optional(),
     decimals: z.number().int().min(0).max(6).optional(),
+    sizedBy: z.literal('box').optional(),
+    width: z.number().positive().optional(),
+    labelLines: z.literal(2).optional(),
   }),
-  z.object({ kind: z.literal('list'), titleId: id.optional(), marker: z.enum(['bullet', 'number', 'none']).optional() }),
-  z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional() }),
+  z.object({ kind: z.literal('list'), titleId: id.optional(), marker: z.enum(['bullet', 'number', 'none']).optional(), surface: z.literal('none').optional() }),
+  z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),
 ]);
 
 export const elementSchema = z.object({
@@ -351,7 +361,7 @@ function nestingIssues(elements: readonly Element[], snapshots: readonly Snapsho
   return issues;
 }
 
-/** The parts a composite names by id: a group's title, a card's icon, title and body. */
+/** The parts a composite names by id: a group's title, a card's icon, title, body and marks. */
 function partIds(element: Element): Record<string, string> {
   const { content } = element;
   const parts: Record<string, string> = {};
@@ -362,6 +372,9 @@ function partIds(element: Element): Record<string, string> {
     if (content.titleId) parts.title = content.titleId;
     if (content.bodyId) parts.body = content.bodyId;
     if (content.flagId) parts.flag = content.flagId;
+    if (content.captionId) parts.caption = content.captionId;
+    if (content.numberId) parts.number = content.numberId;
+    if (content.dotId) parts.dot = content.dotId;
   }
   return parts;
 }

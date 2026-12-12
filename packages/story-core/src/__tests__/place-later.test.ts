@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { compositeLayout } from '../verbs/children';
+import type { PlacePicture, PlaceStep } from '../verbs/place-types';
+import { agentScriptJsonSchema, storyScriptSchema, type VerbStep } from '../verbs/script';
+import { cards, compile } from './place-helpers';
+
+const ITEMS = cards(['a', 'b', 'c', 'd']);
+
+/** The error of a `place` step with these fields, after the script schema has read it. */
+function refusal(body: Partial<NonNullable<PlacePicture['body']>>, picture: Partial<PlacePicture> = {}, step: Partial<PlaceStep> = {}): string {
+  const written: VerbStep = { verb: 'place', picture: { body: { layout: 'row', items: ['a', 'b'], ...body }, ...picture }, lines: ['One.', 'Two.'], ...step };
+  const script = storyScriptSchema.safeParse({ id: 'test', elements: ITEMS, scenes: [{ title: 'Scene', steps: [written] }] });
+  expect(script.error?.issues ?? []).toEqual([]);
+  try {
+    compile(ITEMS, [written]);
+  } catch (error) {
+    // Behind the place of the step: `scenes.0.steps.0: "place": …`.
+    return String(error).replace(/^[^]*steps\.0[^:]*:\s/, '');
+  }
+  return '';
+}
+
+describe('words of the place step that are not built yet', () => {
+  it('places a picture with and without a number that counts up', () => {
+    expect(refusal({}, {}, { counting: true })).toBe('');
+    expect(refusal({})).toBe('');
+  });
+
+  it('refuses a field its layout does not read', () => {
+    expect(refusal({ direction: 'down' })).toMatch(/^"place": the layout "row" does not read "direction"/);
+  });
+});
+
+describe('card parts that are not built yet', () => {
+  it('shows no model their names', () => {
+    const { properties } = JSON.parse(JSON.stringify(agentScriptJsonSchema())) as { properties: object };
+    for (const name of ['caption', 'flagWidth', 'headers', 'dimmed']) expect(JSON.stringify(properties)).not.toContain(`"${name}"`);
+  });
+
+  it('refuses to lay out a stop', () => {
+    expect(() => compositeLayout({ id: 'q1', content: { kind: 'card', variant: 'stop' } }, [])).toThrow('"q1": the card variant "stop" arrives in KL5');
+  });
+});
+
+describe('a list without paper', () => {
+  it('is refused by name', () => {
+    const list = { id: 'causes', content: { kind: 'list', surface: 'none' } } as const;
+    expect(() => compositeLayout(list, [list])).toThrow('a list with the surface "none" arrives in KL5');
+  });
+});

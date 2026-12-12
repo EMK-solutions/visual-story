@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { layoutEntry } from './layouts/catalogue';
+import { RELEASED_LAYOUTS, RELEASED_LOOKS, RELEASED_OTHERS, isReleasedField, type ReleasableField } from './layouts/released';
 import { VIA_KEYS, type ViaKey } from './layouts/via';
-import { MAX_GRID_COLUMNS, MIN_GRID_COLUMNS, SPEC_CELLS, SPEC_LAYOUT_NAMES, SPEC_LOOKS, SPEC_OTHERS, SPEC_REVEALS, SPEC_SIZES, SPEC_TITLE_LAYOUTS } from './spec-fields';
-import { layoutOf, specLabel, type SpecCell, type SpecItem, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecOthers, type SpecReveal, type SpecSize, type SpecVia, type StoryboardSpec } from './storyboard-spec';
+import { MAX_GRID_COLUMNS, MIN_GRID_COLUMNS, SPEC_CELLS, SPEC_DIRECTIONS, SPEC_LAYOUT_NAMES, SPEC_LOOKS, SPEC_OTHERS, SPEC_REVEALS, SPEC_SIZES, SPEC_TITLE_LAYOUTS } from './spec-fields';
+import { SPEC_STATUSES } from './spec-items';
+import { layoutOf, specLabel, type SpecCell, type SpecDirection, type SpecItem, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecOthers, type SpecReveal, type SpecSize, type SpecStatus, type SpecVia, type StoryboardSpec } from './storyboard-spec';
 import { TONE_ROLES, type ToneRole } from './types';
 import type { TitleLayout } from './verbs/place-types';
 
@@ -10,6 +12,9 @@ import type { TitleLayout } from './verbs/place-types';
  * The storyboard spec as the JSON a model answers in. Property order is the order
  * the model writes in, so it picks the layout before the content. Every property
  * is there; null or an empty array means none.
+ *
+ * A reply is read with every word of the spec. The JSON Schema a model gets, and the
+ * drafts it is shown, hold the released ones (`layouts/released.ts`).
  */
 
 const MAX_SCENES = 3;
@@ -23,6 +28,8 @@ const MAX_SUB_ITEMS = 6;
 const MAX_GROUPS = 4;
 const MAX_SAY = 18;
 const MAX_LINE = 240;
+/** Longer than a caption may be, so the checker can say by how much. */
+const MAX_CAPTION = 120;
 
 /** None. A model reply may also leave the property out: some providers drop nulls. */
 type None = null | undefined;
@@ -31,6 +38,8 @@ export interface DraftItem {
   label: string;
   icon?: string | None;
   tone?: ToneRole | None;
+  status?: SpecStatus | None;
+  caption?: string | None;
 }
 
 export interface DraftBodyItem extends DraftItem {
@@ -52,10 +61,13 @@ export interface DraftSnapshot {
   items: DraftBodyItem[];
   columns?: DraftBodyItem[][] | None;
   rows?: DraftBodyItem[][] | None;
+  headers?: DraftBodyItem[] | None;
   gridColumns?: number | None;
   widths?: number[] | None;
   heights?: number[] | None;
   at?: SpecCell[] | None;
+  direction?: SpecDirection | None;
+  numbers?: boolean | None;
   others?: SpecOthers | None;
   look?: SpecLook | None;
   size?: SpecSize | None;
@@ -77,42 +89,64 @@ type Optionality = <T extends z.ZodType>(schema: T) => z.ZodType<z.output<T> | n
 
 const oneOf = <Value extends string>(values: readonly Value[]) => z.enum(values as readonly [Value, ...Value[]]);
 
-function snapshotSchema(optional: Optionality, minLines: number) {
+/** Which words a schema knows: all of them, to read a reply, or the released ones, for a model. */
+interface SchemaWords {
+  layouts: readonly SpecLayout[];
+  looks: readonly SpecLook[];
+  others: readonly SpecOthers[];
+  has: (field: ReleasableField) => boolean;
+}
+
+const ALL_WORDS: SchemaWords = { layouts: SPEC_LAYOUT_NAMES, looks: SPEC_LOOKS, others: SPEC_OTHERS, has: () => true };
+const RELEASED_WORDS: SchemaWords = { layouts: RELEASED_LAYOUTS, looks: RELEASED_LOOKS, others: RELEASED_OTHERS, has: isReleasedField };
+
+/** A mask for `omit`: the fields these words leave out. The type drops all of `fields`, so a schema reads them as fields that may be missing. */
+function leftOut<Field extends ReleasableField>({ has }: SchemaWords, fields: readonly Field[]): Record<Field, true> {
+  return Object.fromEntries(fields.filter((field) => !has(field)).map((field) => [field, true])) as Record<Field, true>;
+}
+
+function snapshotSchema(optional: Optionality, minLines: number, words: SchemaWords) {
   const say = z.array(z.string().max(MAX_LINE)).min(minLines);
   const label = z.string().min(1).max(MAX_LABEL);
-  const item = z.object({ label, icon: optional(z.string().max(MAX_NAME)), tone: optional(oneOf(TONE_ROLES)) });
+  const item = z
+    .object({ label, icon: optional(z.string().max(MAX_NAME)), tone: optional(oneOf(TONE_ROLES)), status: optional(oneOf(SPEC_STATUSES)), caption: optional(z.string().max(MAX_CAPTION)) })
+    .omit(leftOut(words, ['status', 'caption']));
   const bodyItems = z.array(item.extend({ subItems: optional(z.array(item).max(MAX_SUB_ITEMS)) })).max(MAX_ITEMS);
   const groups = optional(z.array(bodyItems).max(MAX_GROUPS));
   const percents = optional(z.array(z.number().min(0).max(100)).max(MAX_ITEMS));
-  return z.object({
+  const snapshot = z.object({
     name: z.string().min(1).max(MAX_NAME),
     via: optional(oneOf(VIA_KEYS)),
     zoomInto: optional(z.string().max(MAX_LABEL)),
-    layout: oneOf(SPEC_LAYOUT_NAMES),
+    layout: oneOf(words.layouts),
     title: z.array(item).max(MAX_TITLE_ITEMS),
     titleLayout: optional(oneOf(SPEC_TITLE_LAYOUTS)),
     main: optional(item),
-    mainLook: optional(oneOf(SPEC_LOOKS)),
+    mainLook: optional(oneOf(words.looks)),
     items: bodyItems,
     columns: groups,
     rows: groups,
+    headers: optional(bodyItems),
     gridColumns: optional(z.number().int().min(MIN_GRID_COLUMNS).max(MAX_GRID_COLUMNS)),
     widths: percents,
     heights: percents,
     at: optional(z.array(z.object({ label, cell: oneOf(SPEC_CELLS) })).max(MAX_ITEMS)),
-    others: optional(oneOf(SPEC_OTHERS)),
-    look: optional(oneOf(SPEC_LOOKS)),
+    direction: optional(oneOf(SPEC_DIRECTIONS)),
+    numbers: optional(z.boolean()),
+    others: optional(oneOf(words.others)),
+    look: optional(oneOf(words.looks)),
     size: optional(oneOf(SPEC_SIZES)),
     bigger: optional(z.string().max(MAX_LABEL)),
     reveal: optional(oneOf(SPEC_REVEALS)),
     lines: optional(z.boolean()),
     say: say.max(MAX_SAY),
   });
+  return snapshot.omit(leftOut(words, ['headers', 'direction', 'numbers']));
 }
 
 /** `minLines`: a reply without say lines is read all the same, so the checker can fill in or ask for them in plain words. */
-function draftSchema(optional: Optionality, minLines: number) {
-  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(optional, minLines)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
+function draftSchema(optional: Optionality, minLines: number, words: SchemaWords) {
+  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(optional, minLines, words)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
   return z.object({
     title: z.string().min(1).max(MAX_LABEL),
     style: optional(z.string().max(60)),
@@ -131,7 +165,7 @@ export const notAppliedReplySchema = z
   .array(notAppliedEntry.extend({ partly: z.boolean().nullish() }).transform((entry) => ({ ...entry, partly: entry.partly ?? false })))
   .max(60);
 
-export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0).superRefine((draft, context) => {
+export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0, ALL_WORDS).superRefine((draft, context) => {
   draft.scenes.forEach((scene, sceneIndex) =>
     scene.snapshots.forEach(({ via, zoomInto }, index) => {
       if (via !== 'zoom-into' || zoomInto?.trim()) return;
@@ -150,7 +184,7 @@ export function revisionDraftJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(strictDraft().extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
 }
 
-const strictDraft = () => draftSchema((schema) => schema.nullable(), 1);
+const strictDraft = () => draftSchema((schema) => schema.nullable(), 1, RELEASED_WORDS);
 
 /** What is wrong with a draft's shape, naming the key snapshot: `1.2 widths: …`. */
 export function draftShapeIssues(error: z.ZodError): string[] {
@@ -191,6 +225,7 @@ function normaliseSnapshot(draft: DraftSnapshot): DraftSnapshot {
     items: draft.items.map(tidyBodyItem),
     columns: tidyGroups(draft.columns),
     rows: tidyGroups(draft.rows),
+    headers: draft.headers?.length ? draft.headers.map(tidyBodyItem) : null,
     widths: percentages(draft.widths),
     heights: percentages(draft.heights),
     at: draft.at?.length ? draft.at.map(({ label, cell }) => ({ label: label.trim(), cell })) : null,
@@ -198,9 +233,14 @@ function normaliseSnapshot(draft: DraftSnapshot): DraftSnapshot {
   });
 }
 
-function tidyItem({ label, icon, tone }: DraftItem): DraftItem {
+function tidyItem({ label, icon, tone, status, caption }: DraftItem): DraftItem {
   const name = icon?.trim().toLowerCase();
-  return { label: label.trim(), icon: name ? (name.includes(':') ? name : `lucide:${name}`) : null, tone: tone ?? null };
+  return { label: label.trim(), icon: name ? (name.includes(':') ? name : `lucide:${name}`) : null, tone: tone ?? null, ...given('status', status), ...given('caption', caption?.trim()) };
+}
+
+/** A field that may not be released yet: the draft then has it only when the spec does, so a model is not shown a name its schema lacks. */
+function given<Field extends ReleasableField, Value>(field: Field, value: Value | None): Partial<Record<Field, Value | null>> {
+  return value || value === false || isReleasedField(field) ? ({ [field]: value ?? null } as Partial<Record<Field, Value | null>>) : {};
 }
 
 function tidyBodyItem(item: DraftBodyItem): DraftBodyItem {
@@ -260,7 +300,7 @@ const isEmpty = (draft: DraftSnapshot): boolean => !draft.main && draft.items.le
 /** A zoom shows its element alone, and back the earlier picture: there is nothing to lay out. */
 const isCameraOnly = (draft: DraftSnapshot, via: SpecVia | undefined): boolean => isEmpty(draft) && (via?.move === 'zoom' || via?.move === 'back');
 
-const withoutLayoutFields = (draft: DraftSnapshot): DraftSnapshot => ({ ...draft, mainLook: null, gridColumns: null, widths: null, heights: null, at: null, lines: null });
+const withoutLayoutFields = (draft: DraftSnapshot): DraftSnapshot => ({ ...draft, mainLook: null, gridColumns: null, widths: null, heights: null, at: null, headers: null, direction: null, numbers: null, lines: null });
 
 function toSnapshot(written: DraftSnapshot): SpecKeySnapshot {
   const via = draftVia(written);
@@ -276,10 +316,13 @@ function toSnapshot(written: DraftSnapshot): SpecKeySnapshot {
     items: draft.items.map(toItem),
     ...(draft.columns ? { columns: draft.columns.map((column) => column.map(toItem)) } : {}),
     ...(draft.rows ? { rows: draft.rows.map((row) => row.map(toItem)) } : {}),
+    ...(draft.headers ? { headers: draft.headers.map(toItem) } : {}),
     ...(draft.gridColumns != null ? { gridColumns: draft.gridColumns } : {}),
     ...(draft.widths ? { widths: draft.widths } : {}),
     ...(draft.heights ? { heights: draft.heights } : {}),
     ...(draft.at ? { at: draft.at } : {}),
+    ...(draft.direction ? { direction: draft.direction } : {}),
+    ...(draft.numbers != null ? { numbers: draft.numbers } : {}),
     ...(draft.others ? { others: draft.others } : {}),
     ...(draft.look ? { look: draft.look } : {}),
     ...(draft.size ? { size: draft.size } : {}),
@@ -290,11 +333,11 @@ function toSnapshot(written: DraftSnapshot): SpecKeySnapshot {
   };
 }
 
-function toItem({ label, icon, tone, subItems }: DraftBodyItem): SpecItem {
-  return { label, ...(icon ? { icon } : {}), ...(tone ? { tone } : {}), ...(subItems?.length ? { subItems: subItems.map(toItem) } : {}) };
+function toItem({ label, icon, tone, status, caption, subItems }: DraftBodyItem): SpecItem {
+  return { label, ...(icon ? { icon } : {}), ...(tone ? { tone } : {}), ...(status ? { status } : {}), ...(caption ? { caption } : {}), ...(subItems?.length ? { subItems: subItems.map(toItem) } : {}) };
 }
 
-/** The spec in the draft's JSON shape: every property present, null for none. A layout the spec leaves out is written out. */
+/** The spec in the draft's JSON shape: every released property present, null for none. A layout the spec leaves out is written out. */
 export function toDraft(spec: StoryboardSpec): SpecDraft {
   return {
     title: spec.title,
@@ -324,10 +367,13 @@ function draftSnapshot(snapshot: SpecKeySnapshot): DraftSnapshot {
     items: snapshot.items.map(draftBodyItem),
     columns: snapshot.columns?.map((column) => column.map(draftBodyItem)) ?? null,
     rows: snapshot.rows?.map((row) => row.map(draftBodyItem)) ?? null,
+    ...given('headers', snapshot.headers?.map(draftBodyItem)),
     gridColumns: snapshot.gridColumns ?? null,
     widths: snapshot.widths ?? null,
     heights: snapshot.heights ?? null,
     at: snapshot.at ?? null,
+    ...given('direction', snapshot.direction),
+    ...given('numbers', snapshot.numbers),
     others: snapshot.others ?? null,
     look: snapshot.look ?? null,
     size: snapshot.size ?? null,
@@ -338,8 +384,8 @@ function draftSnapshot(snapshot: SpecKeySnapshot): DraftSnapshot {
   };
 }
 
-function draftItem({ label, icon, tone }: SpecItem): DraftItem {
-  return { label, icon: icon?.replace(/^lucide:/, '') ?? null, tone: tone ?? null };
+function draftItem({ label, icon, tone, status, caption }: SpecItem): DraftItem {
+  return { label, icon: icon?.replace(/^lucide:/, '') ?? null, tone: tone ?? null, ...given('status', status), ...given('caption', caption) };
 }
 
 function draftBodyItem(item: SpecItem): DraftBodyItem {

@@ -158,7 +158,7 @@ describe('place: containers it refuses', () => {
     ['a child that already shows', { body: { layout: 'row', items: ['a'], inside: { a: ['a1'] } } }, '"place": "a1" is already on screen; list only the children that appear in this picture in "inside"'],
     ['the title of a box', { body: { layout: 'row', items: ['c'], inside: { c: ['c-title'] } } }, '"place": "c-title" is the title of "c" and shows with it; leave it out of "inside"'],
     ['a box that is not in the body', { body: { layout: 'row', items: ['x'], inside: { a: ['a2'] } } }, '"place": "a" in "inside" is not in the body; list it there too'],
-    ['a card with items inside', { body: { layout: 'row', items: ['x'], inside: { x: ['x-icon'] } } }, '"place": "x" is a card, and only a group or a list can show items inside'],
+    ['the icon of a card, as a part that comes later', { body: { layout: 'row', items: ['x'], inside: { x: ['x-icon'] } } }, '"place": "x-icon" is the icon of "x" and shows with it; leave it out of "inside"'],
     ['a card as a container', { body: { layout: 'row', items: ['x'] }, as: { x: 'container' } }, '"place": "x" is a card, and only a group can show as a container'],
     ['a box, which hides its children, with items inside', { body: { layout: 'row', items: ['c'], inside: { c: ['c1'] } }, as: { c: 'box' } }, '"place": "c" cannot show items inside as a box; use "container"'],
   ])('%s', (_name, picture, message) => {

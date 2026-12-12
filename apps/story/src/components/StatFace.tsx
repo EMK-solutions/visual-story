@@ -1,0 +1,58 @@
+import { STAT_CAPTION_FONT, STAT_NUMBER_FONT, STAT_SIDE, formatStat, statHeight, type StatContent } from '@visual-flow/story-core';
+
+/** Space between the number and its caption, at the natural size of a stat that follows its box. */
+const GAP = 8;
+const CAPTION_LINE = 1.15;
+/** Type sizes of one that does not. */
+const FIXED = { number: 112, caption: 34, side: 44, gap: 8 };
+
+/**
+ * A large number and its label. With `content.sizedBy` the type follows `height`, the box
+ * the number is drawn in (`measureStat` in story-core gives the proportions), and the
+ * number counts up from 0 while `counted` runs from 0 to 1; without it the sizes are fixed.
+ */
+export function StatFace({
+  content,
+  accent,
+  muted,
+  value,
+  counted = 1,
+  height,
+}: {
+  content: StatContent;
+  accent: string;
+  /** Colour of the label. */
+  muted: string;
+  /** The number on this frame. Omitted: the one of the content. */
+  value?: number;
+  /** Share of the number it has counted up to. */
+  counted?: number;
+  /** Height of the box in design pixels, before the box is scaled on its way to another one. */
+  height?: number;
+}) {
+  const final = value ?? content.value;
+  const shown = formatStat(content, final * counted);
+  if (content.sizedBy !== 'box' || height === undefined) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: FIXED.gap, width: '100%', padding: `0 ${FIXED.side}px`, boxSizing: 'border-box' }}>
+        <span style={{ fontSize: FIXED.number, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
+        <span style={{ fontSize: FIXED.caption, fontWeight: 600, color: muted }}>{content.label}</span>
+      </div>
+    );
+  }
+  const scale = height / statHeight(content);
+  const caption = STAT_CAPTION_FONT * scale;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: GAP * scale, width: '100%', height: '100%', padding: `0 ${STAT_SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
+      {/* The number in its final width sets the box, so the digits that come do not move it. */}
+      <span style={{ display: 'grid', fontSize: STAT_NUMBER_FONT * scale, fontWeight: 750, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+        <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{formatStat(content, final)}</span>
+        <span style={{ gridArea: '1 / 1', color: accent }}>{shown}</span>
+      </span>
+      {/* With room for two lines a caption of one keeps it too, so the numbers of a row stand on one line. */}
+      {content.label || content.labelLines ? (
+        <span style={{ fontSize: caption, lineHeight: CAPTION_LINE, fontWeight: 600, color: muted, ...(content.labelLines ? { minHeight: caption * CAPTION_LINE * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }) }}>{content.label}</span>
+      ) : null}
+    </div>
+  );
+}

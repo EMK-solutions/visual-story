@@ -20,6 +20,7 @@ export function withShapes(elements: readonly Element[], shapes: Readonly<Record
     const { kind } = element.content;
     if (kind !== 'card' && kind !== 'group') throw new Error(`"place": "${id}" is a ${kind}, and only a card or a group takes a shape`);
     if (kind === 'card' && shapes[id]?.layout !== undefined) throw new Error(`"place": "${id}" is a card, and only a group has a "layout" for its children`);
+    if (kind === 'group' && (shapes[id]?.isCaptionOneLine || shapes[id]?.isFlagUnder)) throw new Error(`"place": "${id}" is a group, and only a card has a caption or a flag`);
     if (kind === 'group' && shapes[id]?.variant !== undefined) throw new Error(`"place": "${id}" is a group, and only a card has a "variant"`);
   }
   return Object.keys(shapes).length === 0 ? elements : elements.map((element) => (shapes[element.id] ? { ...element, content: reshaped(element.content, shapes[element.id] as PlaceShape) } : element));
@@ -27,13 +28,13 @@ export function withShapes(elements: readonly Element[], shapes: Readonly<Record
 
 function reshaped(content: Element['content'], shape: PlaceShape): Element['content'] {
   if (content.kind === 'card') {
-    const { width: _width, height: _height, ...rest } = content;
+    const { width: _width, height: _height, isCaptionOneLine: _isCaptionOneLine, isFlagUnder: _isFlagUnder, ...rest } = content;
     const { layout: _layout, ...size } = shape;
     return { ...rest, ...size };
   }
   if (content.kind !== 'group') return content;
   const { width: _width, height: _height, layout: _layout, ...rest } = content;
-  const { variant: _variant, ...own } = shape;
+  const { variant: _variant, isCaptionOneLine: _isCaptionOneLine, isFlagUnder: _isFlagUnder, ...own } = shape;
   return { ...rest, ...own };
 }
 

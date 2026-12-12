@@ -64,6 +64,7 @@ export type SlotContent =
       /**
        * Omitted: a centred statement scaled to its box. `title`: left-aligned, scaled to
        * its box (a card's title). `body`: left-aligned running text at a fixed size.
+       * `caption`: like `title`, smaller and lighter, the second line of a card.
        */
       style?: TextStyle;
       /** Alignment of a `title` or `body` text. Omitted: its card's `align`, else by the card's variant. */
@@ -117,12 +118,24 @@ export type SlotContent =
       bodyId?: string;
       /** A small tag at the card's right end (a `chip` child), e.g. a warning flag. */
       flagId?: string;
+      /** A second line under the title (a `text` child with the style `caption`). */
+      captionId?: string;
+      /** A round badge with the card's number (a `chip` child). */
+      numberId?: string;
+      /** Variant `stop`: the mark on the line (a `shape` or `icon` child). */
+      dotId?: string;
+      /** Width of the flag, in design pixels. Omitted: 140. */
+      flagWidth?: number;
       /** Alignment of the title and body. Omitted: `center` for `icon-top`, else `left`. */
       align?: TextAlign;
       /** The icon's backdrop. Omitted: `circle`. */
       iconShape?: IconShape;
       /** `none`: no fill or shadow, only the icon and title show. Omitted: `card`. */
       surface?: CardSurface;
+      /** The caption may take two lines, in another picture, and has one here: it stands where a caption of one line does. */
+      isCaptionOneLine?: true;
+      /** A one-row card, or the variant `text`: its status chip (`flagWidth`) stands under the words, not at the right end. */
+      isFlagUnder?: true;
       /** Natural width of a one-row or `icon-top` card, in design pixels, for a long title. Omitted: 440, or 320 for `icon-top`. */
       width?: number;
       /** Natural height of a one-row card, in design pixels, its parts centred in it. Omitted: 140, or 120 without an icon. Of an `icon-top` card: its least height, the parts at the top. */
@@ -140,6 +153,12 @@ export type SlotContent =
       suffix?: string;
       /** Digits after the decimal point. Omitted means 0. */
       decimals?: number;
+      /** `box`: the type follows the height of the box, as in a title. Omitted: a fixed size. */
+      sizedBy?: 'box';
+      /** With `sizedBy`: its natural width is at least this, in design pixels, so numbers side by side have cards of one width. */
+      width?: number;
+      /** With `sizedBy`: there is room for a label of two lines, also when it needs one, so numbers side by side stand on one line. Omitted: one line. */
+      labelLines?: 2;
     }
   | {
       /**
@@ -149,13 +168,21 @@ export type SlotContent =
       kind: 'list';
       titleId?: string;
       marker?: ListMarker;
+      /** `none`: no paper, shadow or padding, only the title and the rows show. Omitted: a sheet. */
+      surface?: 'none';
     }
-  | { kind: 'chip'; text: string; icon?: string };
+  | {
+      kind: 'chip';
+      text: string;
+      icon?: string;
+      /** `box`: the type follows the height of the box. Omitted: a fixed size. */
+      sizedBy?: 'box';
+    };
 
 export type ConnectorRoute = 'straight' | 'elbow';
 export type ListMarker = 'bullet' | 'number' | 'none';
 
-export type TextStyle = 'title' | 'body';
+export type TextStyle = 'title' | 'body' | 'caption';
 export type TextAlign = 'left' | 'center' | 'right';
 /**
  * The backdrop behind an icon: `circle` (filled disc), `rounded` (filled square
@@ -165,11 +192,11 @@ export type TextAlign = 'left' | 'center' | 'right';
  */
 export type IconShape = 'circle' | 'rounded' | 'square' | 'outline' | 'plain';
 
-/** How a card arranges its parts. */
 /** A card's backdrop: the filled card, or none (its parts alone). */
 export type CardSurface = 'card' | 'none';
 
-export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only';
+/** How a card arranges its parts. `stop`: a stop of a timeline, its caption over its dot and its title below. `text`: a title as large as a loose text, or one the size of a card's with room for a caption under it. */
+export type CardVariant = 'icon-left' | 'icon-top' | 'icon-title-body' | 'title-only' | 'stop' | 'text';
 
 /** How a group lays out its children below the title. */
 export type GroupLayout = 'column' | 'row' | 'grid';
@@ -282,6 +309,12 @@ export interface ElementState {
    * move into the still and is complete before the line ends.
    */
   typing?: boolean;
+  /**
+   * A `stat` that counts up from 0 while this still's line is spoken. Set it on the
+   * still where the number first shows: it stays 0 during the move into the still and
+   * has its value before the line ends. What `typing` is for a text.
+   */
+  counting?: boolean;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */
@@ -510,6 +543,8 @@ export interface ElementFrameState extends ElementState {
   flowPhase?: number;
   /** Share of a typed text's letters shown, 0 to 1. Omitted means all. */
   letters?: number;
+  /** Share of its value a counting stat has reached, 0 to 1. Omitted means all. */
+  counted?: number;
 }
 
 /** Every story element's box at one instant. Absent elements are hidden. */

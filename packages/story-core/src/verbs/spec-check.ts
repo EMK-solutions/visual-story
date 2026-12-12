@@ -1,6 +1,9 @@
-import { layoutEntry, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry } from '../layouts/catalogue';
-import { SPEC_FIELDS, SPEC_LAYOUT_NAMES } from '../spec-fields';
+import { layoutEntry, SPEC_LAYOUTS, type SpecFieldKey, type SpecLayoutEntry, type Tracks } from '../layouts/catalogue';
+import { RELEASED_LAYOUTS } from '../layouts/released';
+import { SPEC_FIELDS } from '../spec-fields';
 import { bodyItems, bodyLists, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
+import { FEATURES } from './features';
+import { HIGHLIGHT } from './features/highlight';
 import type { GridCell } from './place-types';
 import type { CastMention, CastPicture } from './spec-cast';
 import { beatsPerItem, hasWays, revealBeats, withMainBeat } from './reveal-beats';
@@ -30,20 +33,29 @@ const GONE_ZOOMS: Readonly<Record<string, (into: string) => string>> = {
   'rail-detail': (into) => `"via: zoom into ${into}", "layout: sidebar" and "main: ${into}"`,
 };
 
-type Rule = (picture: CastPicture, before: CastPicture | undefined) => string[];
+/** `all`: every picture of the story. */
+type Rule = (picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[]) => string[];
 
-const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, biggerIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues];
+const RULES: readonly Rule[] = [viaIssues, layoutIssues, contentIssues, unreadFields, trackIssues, biggerIssues, cellIssues, titleIssues, typingIssues, subItemIssues, iconIssues, sayIssues, repeatIssues, entryIssues, featureIssues, highlightIssues];
 
-/** What is wrong with the fields of one key snapshot. `before`: the key snapshot before it. */
-export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined): string[] {
+/** What is wrong with the fields of one key snapshot. `before`: the picture it is compared with, the one before it or the one the camera comes back to. */
+export function checkSnapshot(picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[] = [picture]): string[] {
   const rules: readonly Rule[] = picture.camera?.isPlain ? [plainBackIssues, sayIssues] : RULES;
-  return rules.flatMap((rule) => rule(picture, before)).map((issue) => `${originOf(picture)}: ${issue}`);
+  const told = new Set(picture.written && before ? repeatedIssues(picture.written, before, all) : []);
+  return rules.flatMap((rule) => rule(picture, before, all).filter((issue) => !told.has(issue) || OWN_RULES.has(rule))).map((issue) => `${originOf(picture)}: ${issue}`);
 }
+
+/** What a highlight says itself: its lines and its own fields. All else it repeats from the picture before it. */
+const OWN_RULES: ReadonlySet<Rule> = new Set<Rule>([sayIssues, repeatIssues, highlightIssues]);
+
+/** What is wrong with the picture that a highlight repeats: it can only be changed there, where it is told. */
+const repeatedIssues = (written: SpecKeySnapshot, before: CastPicture, all: readonly CastPicture[]): string[] =>
+  RULES.filter((rule) => !OWN_RULES.has(rule) && !(rule === biggerIssues && written.bigger !== undefined)).flatMap((rule) => rule(before, all[before.from], all));
 
 /** All key snapshots of a story, in order, and the chains among them. */
 export function checkPictures(scenes: readonly CastPicture[][]): string[] {
   const pictures = scenes.flat();
-  return [...pictures.flatMap((picture) => checkSnapshot(picture, pictures[picture.from])), ...scenes.flatMap(staircaseIssues)];
+  return [...pictures.flatMap((picture) => checkSnapshot(picture, pictures[picture.from], pictures)), ...scenes.flatMap(staircaseIssues)];
 }
 
 /** The patterns of the first spec formats that a spec still names. Nothing else can be checked while there are any. */
@@ -53,13 +65,39 @@ export function oldPatternIssues(label: string, snapshot: SpecKeySnapshot): stri
   const into = GONE_ZOOMS[pattern];
   if (into) return [`${label}: the pattern ${pattern} is gone; write ${into(snapshot.main?.label ?? '<X>')}`];
   const instead = GONE_PATTERNS[pattern];
-  return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${SPEC_LAYOUT_NAMES.join(', ')}`}`];
+  return [`${label}: ${instead ? `pattern "${pattern}" is gone; use ${instead}` : `pattern "${pattern}" does not exist; use layout: ${RELEASED_LAYOUTS.join(', ')}`}`];
 }
+
+/**
+ * Words of the spec that are not built yet (`arrivesIn` of a layout or a feature). Like an
+ * old pattern they are answered before anything is cast: a layout that is not built is the
+ * only issue of its key snapshot, else there is one per word.
+ */
+export function arrivalIssues(label: string, snapshot: SpecKeySnapshot): string[] {
+  const entry = layoutEntry(snapshot);
+  const later = entry?.arrivesIn ? [entry] : FEATURES.filter((feature) => feature.arrivesIn && feature.isUsed(snapshot));
+  return later.map(({ name, arrivesIn }) => `${withKind(label, layoutOf(snapshot))}: "${name}" arrives in ${arrivesIn}`);
+}
+
+const withKind = (label: string, kind: string | undefined): string => (kind ? `${label} (${kind})` : label);
 
 /** `1.2 (columns)`: a key snapshot and what it is. */
 export function originOf({ label, snapshot, camera }: CastPicture): string {
-  const name = camera?.isPlain ? 'back' : layoutOf(snapshot);
-  return name ? `${label} (${name})` : label;
+  return withKind(label, camera?.isPlain ? 'back' : layoutOf(snapshot));
+}
+
+/** What the layout has to say itself (`SpecLayoutEntry.check`). */
+function entryIssues(picture: CastPicture): string[] {
+  return layoutEntry(picture.snapshot)?.check?.(picture) ?? [];
+}
+
+/** What the words that several layouts read have to say (`SpecFeature.issues`). */
+function featureIssues(picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[]): string[] {
+  return FEATURES.filter((feature) => feature !== HIGHLIGHT).flatMap((feature) => feature.issues?.(picture, before, all) ?? []);
+}
+
+function highlightIssues(picture: CastPicture, before: CastPicture | undefined, all: readonly CastPicture[]): string[] {
+  return HIGHLIGHT.issues?.(picture, before, all) ?? [];
 }
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(', ');
@@ -69,20 +107,24 @@ const orList = (names: readonly string[]): string => (names.length > 1 ? `${name
 /** What stays through a camera move is what the picture lists, and what is pinned to a corner. */
 function viaIssues({ snapshot, camera, pinned }: CastPicture): string[] {
   const isLeft = camera?.move === 'zoom' || camera?.move === 'move-on';
-  return isLeft && snapshot.others === 'keep' && pinned === undefined ? ['others: keep does not work with a camera move; list what should come along'] : [];
+  const staysPut = snapshot.others === 'keep' || snapshot.others === 'dim';
+  return isLeft && staysPut && pinned === undefined ? [`others: ${snapshot.others} does not work with a camera move; list what should come along`] : [];
 }
 
 /** Fields that change a picture. */
-const CHANGING_FIELDS = ['titleLayout', 'widths', 'heights', 'gridColumns', 'look', 'mainLook', 'size', 'bigger', 'lines'] as const;
+const CHANGING_FIELDS = ['titleLayout', 'widths', 'heights', 'gridColumns', 'look', 'mainLook', 'size', 'bigger', 'lines', 'direction', 'numbers'] as const;
+
+/** What such a field is when neither the key snapshot nor its layout says. */
+const PLAIN_VALUES: Partial<SpecKeySnapshot> = { titleLayout: 'row', lines: false, direction: 'across', numbers: false };
 
 /** A `back` that lists nothing shows the earlier picture as it was, so a field that asks for another one would do nothing. */
 function plainBackIssues({ snapshot, again }: CastPicture): string[] {
   if (!again) return [];
   const defaults: Partial<SpecKeySnapshot> = layoutEntry(again.snapshot)?.defaults ?? {};
-  const isOther = (key: (typeof CHANGING_FIELDS)[number]): boolean => snapshot[key] !== undefined && JSON.stringify(snapshot[key]) !== JSON.stringify(again.snapshot[key] ?? defaults[key] ?? (key === 'lines' ? false : key === 'titleLayout' ? 'row' : undefined));
-  const titles = again.title.map(({ item }) => item.label.toLowerCase());
-  const isOtherTitle = (snapshot.title ?? []).some(({ label }) => !titles.includes(label.toLowerCase()));
-  const other = [...(isOtherTitle ? ['title'] : []), ...CHANGING_FIELDS.filter(isOther)];
+  const isOther = (key: (typeof CHANGING_FIELDS)[number]): boolean => snapshot[key] !== undefined && JSON.stringify(snapshot[key]) !== JSON.stringify(again.snapshot[key] ?? defaults[key] ?? PLAIN_VALUES[key]);
+  const isShown = (key: 'title' | 'headers'): boolean => (snapshot[key] ?? []).every(({ label }) => again[key].some(({ item }) => item.label.toLowerCase() === label.toLowerCase()));
+  const isOtherDim = snapshot.others === 'dim' && again.snapshot.others !== 'dim';
+  const other = [...(['title', 'headers'] as const).filter((key) => !isShown(key)), ...CHANGING_FIELDS.filter(isOther), ...(isOtherDim ? ['others'] : [])];
   if (other.length === 0) return [];
   return [`${quoted(other)} ${other.length === 1 ? 'does' : 'do'} nothing in a back without items, which shows ${again.label} as it was; list the whole picture with the change, or leave ${other.length === 1 ? 'it' : 'them'} out`];
 }
@@ -92,13 +134,11 @@ function layoutIssues(picture: CastPicture): string[] {
   const { snapshot, items } = picture;
   const entry = layoutEntry(snapshot);
   if (!entry) return snapshot.main ? ['say where main goes: layout sidebar (left) or ring (centre)'] : [];
-  const needsMain = entry.needsMain && !snapshot.main ? [`${kindOf(entry)} needs main: ${mainWord(entry)}`] : [];
+  const needsMain = entry.needsMain && !snapshot.main ? [`${kindOf(entry)} needs main: ${entry.mainWord}`] : [];
   return [...needsMain, ...countIssues(entry, items.length)];
 }
 
 const kindOf = (entry: SpecLayoutEntry): string => `layout ${entry.name}`;
-const mainWord = ({ name }: SpecLayoutEntry): string =>
-  name === 'ring' ? 'the element in the centre' : 'the element on the left';
 
 function countIssues({ name, items: { min } }: SpecLayoutEntry, count: number): string[] {
   if (name === 'center' && count !== 1) return [`center shows exactly one item, not ${count}; use row or column`];
@@ -113,6 +153,9 @@ function contentIssues({ snapshot }: CastPicture): string[] {
   return lists.length > 1 ? [`give ${orList(lists)}, not both`] : [];
 }
 
+/** What a field says that asks for nothing, in any layout. */
+const IDLE_VALUES: Partial<SpecKeySnapshot> = { others: 'leave', lines: false, numbers: false, direction: 'across' };
+
 /** Fields the layout does not act on. One that only repeats the default, or asks for no lines, does no harm. */
 function unreadFields({ snapshot }: CastPicture): string[] {
   const entry = layoutEntry(snapshot);
@@ -120,7 +163,7 @@ function unreadFields({ snapshot }: CastPicture): string[] {
   const isIdle = (key: SpecFieldKey): boolean => {
     const value = snapshot[key];
     const isEmpty = value === undefined || (Array.isArray(value) && value.length === 0);
-    const isDefault = (key === 'others' && value === 'leave') || (key === 'lines' && value === false) || value === entry.defaults[key as keyof SpecLayoutEntry['defaults']];
+    const isDefault = value === IDLE_VALUES[key] || value === entry.defaults[key as keyof SpecLayoutEntry['defaults']];
     return isEmpty || isDefault;
   };
   const unread = SPEC_FIELDS.map((field) => field.key as SpecFieldKey | 'via' | 'layout' | 'pattern')
@@ -129,18 +172,24 @@ function unreadFields({ snapshot }: CastPicture): string[] {
   return unread.map((key) => {
     // Another layout would draw another picture, and the brief did not ask for it.
     if (key === 'lines') return `lines between the items of ${kindOf(entry)} can't be drawn yet; leave "lines" out and keep the layout`;
-    const readers = SPEC_LAYOUTS.filter((each) => each.reads.includes(key)).map((each) => each.name);
+    // Only a layout the model may see is worth naming.
+    const readers = SPEC_LAYOUTS.filter((each) => !each.arrivesIn && RELEASED_LAYOUTS.includes(each.name) && each.reads.includes(key)).map((each) => each.name);
     return `"${key}" does nothing in ${kindOf(entry)}; leave it out${readers.length > 0 ? `, or use ${orList(readers)}` : ''}`;
   });
 }
 
 /** One element of the picture itself is larger than the others in it. */
-function biggerIssues({ snapshot, title, main, items }: CastPicture): string[] {
+function biggerIssues({ snapshot, written, title, main, items }: CastPicture): string[] {
   const { bigger } = snapshot;
   if (bigger === undefined) return [];
   const listed = [...title, ...(main ? [main] : []), ...items];
   const isNamed = (label: string): boolean => label.toLowerCase() === bigger.toLowerCase();
-  if (listed.some(({ item }) => isNamed(item.label))) return listed.length > 1 ? [] : [`bigger: nothing else is on this picture; use size for "${bigger}"`];
+  if (listed.some(({ item }) => isNamed(item.label))) {
+    if (listed.length > 1) return [];
+    const isLargest = (snapshot.size ?? layoutEntry(snapshot)?.defaults.size) === 'hero';
+    const size = isLargest ? `, and "${bigger}" has the largest size already` : '';
+    return [`bigger: nothing else is on this picture${size}; ${isLargest || written ? 'leave "bigger" out' : `use size for "${bigger}"`}`];
+  }
   const box = items.find(({ holds }) => holds.some(isNamed));
   return [box ? `bigger: "${bigger}" is inside "${box.item.label}"; name the box, or list "${bigger}" as an item of its own` : `bigger: "${bigger}" is not in this picture; name one of ${labels(listed)}`];
 }
@@ -154,22 +203,16 @@ const CORNERS: readonly GridCell[] = ['top-left', 'top-right', 'bottom-left', 'b
 /** Columns and rows of a grid with named cells: corners alone make 2 by 2. */
 const cellSide = (at: ReadonlyArray<{ cell: GridCell }>): number => (at.every(({ cell }) => CORNERS.includes(cell)) ? 2 : 3);
 
-interface Tracks {
-  /** What a message calls one of them. */
-  word: string;
-  /** Their names, when each has one. */
-  names?: readonly string[];
-  count: number;
-}
-
-/** The columns and rows of a layout that `widths` and `heights` speak of. */
+/** The columns and rows of a layout that `widths` and `heights` speak of: its entry says, or the rule for it here. */
 function tracksOf(snapshot: SpecKeySnapshot): { columns?: Tracks; rows?: Tracks } {
+  const own = layoutEntry(snapshot)?.tracks?.(snapshot);
+  if (own) return own;
   const items = bodyItems(snapshot).map((item) => item.label);
   switch (layoutOf(snapshot)) {
     case 'row':
       return { columns: { word: 'item', names: items, count: items.length } };
     case 'column':
-      return { rows: { word: 'item', names: items, count: items.length } };
+      return { columns: { word: 'side', names: ['the list', 'the empty side'], count: 2 }, rows: { word: 'item', names: items, count: items.length } };
     case 'columns': {
       const names = (snapshot.columns ?? [snapshot.items]).map((column) => column[0]?.label ?? '');
       return { columns: { word: 'column', names, count: names.length } };
@@ -260,7 +303,8 @@ function subItemIssues({ snapshot }: CastPicture): string[] {
 function iconIssues({ snapshot, main, items }: CastPicture): string[] {
   const missing = (mentions: readonly CastMention[], look: CastLook | undefined): string[] =>
     look !== undefined && NEEDS_ICON.has(look) ? mentions.filter(({ item }) => !item.icon).map(({ item }) => `"${item.label}" has look ${look} but no icon`) : [];
-  return [...missing(main ? [main] : [], snapshot.mainLook), ...missing(items, snapshot.look)];
+  const mains = main ? [main] : items.filter(({ isMain }) => isMain);
+  return [...missing(mains, snapshot.mainLook), ...missing(items.filter(({ isMain }) => !isMain), snapshot.look)];
 }
 
 /** The say lines of a picture: those of the place step, and before them the one spoken while the camera moves, when there is one more. */
@@ -279,9 +323,9 @@ const hasMoveLine = (picture: CastPicture): boolean => {
   return lineIssues(picture, snapshot.say.length).length > 0 && lineIssues(picture, snapshot.say.length - 1).length === 0;
 };
 
-/** As many lines as the picture takes, or one more before them with a camera move. A plain `back` may be silent. */
+/** As many lines as the picture takes, or one more before them with a camera move. A plain `back`, and a picture that brings nothing, may be silent. */
 function sayIssues(picture: CastPicture, before?: CastPicture): string[] {
-  if (hasMoveLine(picture) || (picture.snapshot.say.length === 0 && isReturnTo(picture, before))) return [];
+  if (hasMoveLine(picture) || (picture.snapshot.say.length === 0 && (isReturnTo(picture, before) || bringsNothing(picture)))) return [];
   const issues = lineIssues(picture, picture.snapshot.say.length);
   const { camera } = picture;
   return camera && !camera.isPlain && !hasMainLine(picture) ? issues.map((issue) => `${issue}. One more line may come first, for the camera move`) : issues;
@@ -320,6 +364,13 @@ function repeatIssues(picture: CastPicture, before: CastPicture | undefined): st
   return isAgain ? [`this is the same picture as ${before.label}; remove it, or change what it shows`] : [];
 }
 
+/** It shows only what is on screen already, as the highlight it follows is over, so it may pass without a word, as a plain `back` may. A spotlight is there to be looked at: it has a line. */
+export const bringsNothing = (picture: CastPicture): boolean =>
+  picture.from >= 0 && picture.camera === undefined && picture.snapshot.others !== 'dim' && picture.units.length === 0 && mentionsOf(picture).every(({ isNew }) => !isNew);
+
+/** Nobody speaks over it, and that is as it should be. */
+export const isSilent = (picture: CastPicture, all: readonly CastPicture[]): boolean => picture.snapshot.say.length === 0 && (isPlainReturn(picture, all) || bringsNothing(picture));
+
 /** A `back` that shows the earlier picture as it was: it lists nothing, or exactly that. */
 export function isPlainReturn(picture: CastPicture, all: readonly CastPicture[]): boolean {
   return picture.snapshot.say.length < 2 && isReturnTo(picture, all[picture.from]);
@@ -338,16 +389,18 @@ function isSamePicture(picture: CastPicture, before: CastPicture): boolean {
   return isStill && keepsAll && shapeOf(picture) === shapeOf(before);
 }
 
-const mentionsOf = ({ title, main, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...items];
+const mentionsOf = ({ title, main, headers, items }: CastPicture): CastMention[] => [...title, ...(main ? [main] : []), ...headers, ...items];
 
-/** Everything that decides where the elements of a picture stand, as one text. */
+/** Everything that decides where the elements of a picture stand and what is marked on them, as one text. */
 function shapeOf(picture: CastPicture): string {
   const { snapshot } = picture;
   const entry = layoutEntry(snapshot);
   const groups = bodyLists(snapshot).map((group) => group.length);
   const size = snapshot.size ?? entry?.defaults.size;
   const at = (snapshot.at ?? []).map(({ label, cell }) => `${label.toLowerCase()} ${cell}`).sort();
-  return JSON.stringify([entry?.name, size, groups, at, picture.title.map((mention) => mention.id), mentionsOf(picture).map((mention) => mention.id), picture.items.map((item) => item.holds), PICTURE_FIELDS.map((key) => snapshot[key] ?? null)]);
+  const marks = mentionsOf(picture).map(({ caption, status, number }) => [caption, status, number]);
+  const state = [snapshot.direction ?? 'across', picture.headers.map(({ id }) => id), marks, picture.dimmed, snapshot.others === 'dim' && picture.rest.some(({ isPinned }) => !isPinned)];
+  return JSON.stringify([entry?.name, size, groups, at, ...state, picture.title.map((mention) => mention.id), mentionsOf(picture).map((mention) => mention.id), picture.items.map((item) => item.holds), PICTURE_FIELDS.map((key) => snapshot[key] ?? null)]);
 }
 
 /** Key snapshots in a row that each add one item to the same picture: one build-up, cut up. Boxes fill in steps of their own. */

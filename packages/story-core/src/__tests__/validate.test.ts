@@ -209,4 +209,26 @@ describe('validateProject: nested elements', () => {
     expect(issues).toContain('element "box": title "logo" is not a child of this group');
     expect(issues).toContain('snapshot "a": child "dot" is attached but its parent "box" has no state');
   });
+
+  it('accepts the marks of a card, and reports one that is not its child', () => {
+    const card = (dotId: string): Project['story']['elements'] => [
+      { id: 'box', content: { kind: 'card', variant: 'stop', titleId: 'name', captionId: 'when', numberId: 'no', dotId, flagWidth: 200 } },
+      { id: 'name', parentId: 'box', content: { kind: 'text', text: 'Launch' } },
+      { id: 'when', parentId: 'box', content: { kind: 'text', text: 'Q1', style: 'caption' } },
+      { id: 'no', parentId: 'box', content: { kind: 'chip', text: '1', sizedBy: 'box' } },
+      { id: 'dot', parentId: 'box', content: { kind: 'shape', shape: 'circle' } },
+      { id: 'logo', content: { kind: 'icon', icon: 'lucide:users' } },
+    ];
+    expect(issuesOf({ elements: card('dot'), snapshots: snapshots({ box }) })).toEqual([]);
+    expect(issuesOf({ elements: card('logo'), snapshots: snapshots({ box }) })).toContain('element "box": dot "logo" is not a child of this card');
+  });
+
+  it('keeps a counting number, a bare list and a type size that follows its box', () => {
+    const elements: Project['story']['elements'] = [
+      { id: 'sum', content: { kind: 'stat', value: 12, label: 'Apps', sizedBy: 'box' } },
+      { id: 'rows', content: { kind: 'list', surface: 'none' } },
+    ];
+    const value = project({ elements, snapshots: snapshots({ sum: { ...box, counting: true }, rows: box }) });
+    expect(loadProject(JSON.stringify(value))).toEqual(value);
+  });
 });

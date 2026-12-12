@@ -1,12 +1,15 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { viaName } from '../layouts/via';
 import { keySnapshotGroups, storylineOutline } from '../outline';
-import { bodyItems, layoutOf, specLabel, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, bodyLists, layoutOf, specLabel, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
 import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
-import { castSpec, type Cast, type CastMention, type CastPicture } from './spec-cast';
-import { checkPictures, isPlainReturn, linesOf, oldPatternIssues, originOf } from './spec-check';
+import { castSpec, type Cast, type CastBodyItem, type CastMention, type CastPicture } from './spec-cast';
+import { arrivalIssues, checkPictures, isPlainReturn, isSilent, linesOf, oldPatternIssues, originOf } from './spec-check';
+import { withoutMarks } from './spec-marks';
+import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
+import { stepCards } from './step-cards';
 
 /**
  * Compiles a storyboard spec into a story script, deterministically. Each key
@@ -27,9 +30,25 @@ export type SpecCompileResult =
   | { ok: false; script: StoryScript | null; issues: string[] };
 
 export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpecOptions = {}): SpecCompileResult {
+  const result = compileSpec(spec, options);
+  if (result.ok) return result;
+  const cards = stepCards(spec, result.issues, (changed) => compileSpec(changed, options).issues);
+  return { ...result, issues: result.issues.map((issue) => `${issue}${cards.filter((each) => each.issue === issue).map(({ places }) => `, or use look icon-label in ${places}`).join('')}`) };
+}
+
+/** The spec with `look: icon-label` on the steps that are shown again in a list, where that gives the list the room it lacks. */
+export function withStepCards(spec: StoryboardSpec, options: CompileSpecOptions = {}): StoryboardSpec {
+  const issuesOf = (each: StoryboardSpec): readonly string[] => compileSpec(each, options).issues;
+  const [first] = stepCards(spec, issuesOf(spec), issuesOf);
+  return first ? withStepCards(first.spec, options) : spec;
+}
+
+function compileSpec(spec: StoryboardSpec, options: CompileSpecOptions): SpecCompileResult {
   const early = [...shapeIssues(spec), ...eachSnapshot(spec, oldPatternIssues)];
   if (early.length > 0) return failed(early);
-  const cast = castSpec(spec);
+  const later = eachSnapshot(spec, arrivalIssues);
+  if (later.length > 0) return failed(later);
+  const cast = withDivider(castSpec(spec));
   const issues = [...cast.issues, ...unknownIcons(spec, options), ...checkPictures(cast.pictures)];
   if (issues.length > 0) return failed(issues);
   const steps = cast.pictures.map((scene) => scene.map((picture) => stepsOf(picture, cast)));
@@ -42,6 +61,12 @@ export function compileStoryboardSpec(spec: StoryboardSpec, options: CompileSpec
   };
   const origins = cast.pictures.map((scene, sceneIndex) => scene.flatMap((picture, index) => (steps[sceneIndex]?.[index] ?? []).map(() => picture)));
   return compiled(spec, script, cast, origins);
+}
+
+/** The cast with the one element no spec names. */
+function withDivider(cast: Cast): Cast {
+  const elements = dividerElements(cast);
+  return elements.length === 0 ? cast : { ...cast, elements: [...cast.elements, ...elements], labelOf: new Map([...cast.labelOf, ...elements.map(({ id }): [string, string] => [id, DIVIDER_LABEL])]) };
 }
 
 /** Every issue once, in order. */
@@ -61,7 +86,7 @@ function shapeIssues(spec: StoryboardSpec): string[] {
 function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions): string[] {
   if (!isKnownIcon) return [];
   return eachSnapshot(spec, (label, snapshot) => {
-    const items = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...bodyItems(snapshot).flatMap((item) => [item, ...(item.subItems ?? [])])];
+    const items = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...(snapshot.headers ?? []), ...bodyItems(snapshot).flatMap((item) => [item, ...(item.subItems ?? [])])];
     return items.flatMap((item) => (item.icon && !isKnownIcon(item.icon) ? [`${label}: icon "${item.icon.replace(/^lucide:/, '')}" of "${item.label}" does not exist`] : []));
   });
 }
@@ -70,12 +95,12 @@ function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
   const all = cast.pictures.flat();
   const at = all.indexOf(picture);
   const [line] = picture.snapshot.say;
-  if (isPlainReturn(picture, all)) return [{ verb: 'back', ...(line === undefined ? silentReturn(all[at + 1]) : { line }), why: whyOf(picture) }];
+  if (isPlainReturn(picture, all)) return [{ verb: 'back', ...(line === undefined ? silentReturn(picture, all[at + 1]) : { line }), why: whyOf(picture) }];
   const before = all[at - 1];
-  const isAfterSilence = before !== undefined && isPlainReturn(before, all) && before.snapshot.say.length === 0;
-  const alone = zoomAlone(picture, isAfterSilence);
+  const isAfterSilence = before !== undefined && isSilent(before, all);
+  const alone = zoomAlone(picture, before, isAfterSilence);
   if (alone) return [alone];
-  return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
+  return [...cameraSteps(picture, isAfterSilence), { verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)), ...(isSilent(picture, all) ? silentReturn(picture, all[at + 1]) : {}) }];
 }
 
 /** The element a zoom moves into fills this share of the view. */
@@ -88,20 +113,28 @@ const SILENT_MOVE_SECONDS = 1.1;
 /** The move back to a picture nobody speaks over, the rest there, and the next camera move: with them the next word comes after about 2.5 s, at most 3. */
 const SILENT_RETURN = { seconds: 1, rest: 0.4, shortRest: 0.1, spokenMove: 1.1, silentMove: 0.8 };
 
-/** A silent `back`. What follows may take its time too before the first word: then the picture hardly rests. The last picture of a story stays a little longer. */
-function silentReturn(next: CastPicture | undefined): { seconds?: number; rest?: number } {
+/** A silent `back`, or a silent picture of what is on screen. What follows may take its time too before the first word: then the picture hardly rests. The last picture of a story stays a little longer. */
+function silentReturn(picture: CastPicture, next: CastPicture | undefined): { seconds?: number; rest?: number } {
   if (!next) return {};
-  const speaksOnLanding = zoomAlone(next) !== undefined || cameraSteps(next).some((step) => 'line' in step);
+  const speaksOnLanding = zoomAlone(next, picture) !== undefined || cameraSteps(next).some((step) => 'line' in step);
   return { seconds: SILENT_RETURN.seconds, rest: speaksOnLanding ? SILENT_RETURN.rest : SILENT_RETURN.shortRest };
 }
 
+/** An element on screen, or what holds it, is dim in this picture: a camera move alone would show it so. */
+function isDimIn(picture: CastPicture | undefined, id: string): boolean {
+  if (!picture) return false;
+  const { snapshot, title, main, headers, items, dimmed, pinned = [] } = picture;
+  const owner = [...title, ...(main ? [main] : []), ...headers, ...items].find((mention) => mention.id === id)?.id ?? items.find(({ holdIds }) => holdIds.includes(id))?.id;
+  return owner === undefined ? snapshot.others === 'dim' && !pinned.includes(id) : dimmed.includes(owner);
+}
+
 /** A zoom that shows its element alone, as it looks already: the camera move is the whole picture, and all its lines are spoken over it. */
-function zoomAlone(picture: CastPicture, isAfterSilence = false): VerbStep | undefined {
+function zoomAlone(picture: CastPicture, before: CastPicture | undefined, isAfterSilence = false): VerbStep | undefined {
   const { camera, snapshot, title, main, items, leaving, shapes } = picture;
   const [item] = items;
   if (camera?.move !== 'zoom' || camera.into === undefined || layoutOf(snapshot) !== 'center' || title.length > 0 || main || item?.id !== camera.into) return undefined;
-  const isChanged = item.form !== undefined || item.newChildren.length > 0 || Object.keys(leaving).length + Object.keys(shapes).length > 0;
-  if (isChanged) return undefined;
+  const isChanged = item.form !== undefined || item.isCaptionNew === true || item.isStatusNew === true || item.newChildren.length > 0 || picture.marks.quiet[item.id] !== undefined || Object.keys(leaving).length + Object.keys(shapes).length > 0;
+  if (isChanged || isDimIn(before?.again ?? before, camera.into)) return undefined;
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
   return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: snapshot.say.join(' '), why: whyOf(picture) };
 }
@@ -135,16 +168,19 @@ function landingLines(picture: CastPicture): Pick<PlaceStep, 'lines' | 'opening'
 
 const whyOf = ({ snapshot }: CastPicture): string => `via ${viaName(snapshot.via)}${snapshot.name ? ` (${snapshot.name})` : ''}`;
 
+/** What appears in it, without the caption or status it gets. */
+const newSubItems = ({ newChildren, holdIds }: CastBodyItem): string[] => newChildren.filter((id) => holdIds.includes(id));
+
 /** A later key snapshot puts more in one of its boxes. */
 function bringsMoreLater(picture: CastPicture, { pictures }: Cast): boolean {
   const all = pictures.flat();
   const boxes = new Set(picture.items.map(({ id }) => id));
-  return all.slice(all.indexOf(picture) + 1).some(({ items }) => items.some((item) => boxes.has(item.id) && item.newChildren.length > 0));
+  return all.slice(all.indexOf(picture) + 1).some(({ items }) => items.some((item) => boxes.has(item.id) && newSubItems(item).length > 0));
 }
 
 /** A box that stays gains or loses sub-items here, so those that stay may have to cross. */
 const changesABox = ({ items, leaving }: CastPicture): boolean =>
-  items.some((item) => !item.isNew && (item.newChildren.length > 0 || (leaving[item.id]?.length ?? 0) > 0));
+  items.some((item) => !item.isNew && (newSubItems(item).length > 0 || (leaving[item.id]?.length ?? 0) > 0));
 
 /** The zoom made the title large: it gets the size of any other. And an icon with its label that becomes the title alone gets it at once, as later pictures keep it. */
 function isSizedAnew({ camera, title, main, items }: CastPicture): boolean {
@@ -155,7 +191,15 @@ function isSizedAnew({ camera, title, main, items }: CastPicture): boolean {
 /** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. */
 function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: string } {
   const { snapshot, title, items } = picture;
-  const inside = Object.fromEntries(items.flatMap((item) => (item.newChildren.length > 0 ? [[item.id, item.newChildren] as const] : [])));
+  const { told, quiet } = picture.marks;
+  const inside = Object.fromEntries(
+    [...(picture.main ? [picture.main] : []), ...items].flatMap(({ id }) => {
+      const children = [...(quiet[id] ?? []), ...(items.find((item) => item.id === id)?.newChildren ?? told[id]?.map((mark) => mark.id) ?? [])];
+      return children.length > 0 ? [[id, children] as const] : [];
+    }),
+  );
+  const silent = Object.values(quiet).flat();
+  const said = landingLines(picture);
   const as = formsOf(picture, (mention) => mention.form);
   const body = items.length > 0 ? bodyOf(picture) : undefined;
   const asList = items.filter((item) => item.isListLine).map(({ id }) => id);
@@ -171,25 +215,32 @@ function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: st
       ...(isSizedAnew(picture) ? { titleSize: 'new' as const } : {}),
       ...(asList.length > 0 ? { asList } : {}),
       ...(asText.length > 0 ? { asText } : {}),
+      ...(picture.dimmed.length > 0 ? { dimmed: picture.dimmed } : {}),
+      ...(silent.length > 0 ? { quiet: silent } : {}),
     },
     ...othersOf(picture),
-    reveal: snapshot.reveal === 'together' ? 'together' : 'one-by-one',
-    ...landingLines(picture),
+    reveal: snapshot.reveal === 'together' || isToldInOne(picture, said.lines) ? 'together' : 'one-by-one',
+    ...said,
     ...(picture.camera ? { pace: 'quick' as const } : picture.from < 0 ? {} : { pace: 'steady' as const }),
     ...(snapshot.reveal === 'typing' ? { typing: true } : {}),
+    ...(snapshot.look === 'stat' || snapshot.mainLook === 'stat' ? { counting: true } : {}),
     why: `layout ${layoutOf(snapshot) ?? 'title'}${snapshot.name ? ` (${snapshot.name})` : ''}`,
   };
 }
 
+/** One line for all captions or statuses that items on screen get, and what else is new. */
+const isToldInOne = ({ marks, units }: CastPicture, lines: readonly string[]): boolean => lines.length === 1 && units.length > 1 && Object.keys(marks.told).length > 0;
+
 /** What happens to the rest. When all of it is pinned, keeping the pinned elements is keeping all. */
 function othersOf({ snapshot, pinned, hasUnpinned }: CastPicture): Pick<PlaceStep, 'others' | 'stay'> {
+  if (snapshot.others === 'dim') return { others: 'dim', ...(pinned?.length ? { stay: pinned } : {}) };
   if (pinned === undefined || (!hasUnpinned && snapshot.via === undefined)) return { others: snapshot.others ?? 'leave' };
   return { others: 'leave', ...(pinned.length > 0 ? { stay: pinned } : {}) };
 }
 
-function formsOf({ title, main, items }: CastPicture, formOf: (mention: CastMention) => PlaceForm | undefined): Record<string, PlaceForm> {
+function formsOf({ title, main, headers, items }: CastPicture, formOf: (mention: CastMention) => PlaceForm | undefined): Record<string, PlaceForm> {
   return Object.fromEntries(
-    [...title, ...(main ? [main] : []), ...items].flatMap((mention) => {
+    [...title, ...(main ? [main] : []), ...headers, ...items].flatMap((mention) => {
       const form = formOf(mention);
       return form ? [[mention.id, form] as const] : [];
     }),
@@ -202,26 +253,34 @@ function biggerOf({ bigger }: Pick<SpecKeySnapshot, 'bigger'>, mentions: readonl
   return found ? { bigger: found.id } : {};
 }
 
-function bodyOf({ snapshot, main, items }: CastPicture): PlaceBody {
+function bodyOf({ snapshot, main, headers, items }: CastPicture): PlaceBody {
   const layout = layoutOf(snapshot) ?? 'row';
   const ids = items.map(({ id }) => id);
+  const entry = layoutEntry(snapshot);
   return {
     layout,
     ...listOf(snapshot, layout, ids),
     ...(main ? { main: main.id } : {}),
+    ...(headers.length > 0 ? { headers: headers.map(({ id }) => id) } : {}),
+    ...(snapshot.direction && entry?.reads.includes('direction') ? { direction: snapshot.direction } : {}),
+    ...(layout === 'compare' ? { divider: DIVIDER_ID } : {}),
     ...(snapshot.widths ? { widths: snapshot.widths } : {}),
     ...(snapshot.heights ? { heights: snapshot.heights } : {}),
     ...(snapshot.gridColumns && !snapshot.at ? { gridColumns: snapshot.gridColumns } : {}),
     ...(snapshot.at ? { at: cellsOf(snapshot, ids) } : {}),
-    ...(main && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
+    ...(entry?.reads.includes('lines') && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
     ...biggerOf(snapshot, [...(main ? [main] : []), ...items]),
-    size: snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal',
+    size: snapshot.size ?? entry?.defaults.size ?? 'normal',
   };
 }
 
-/** The ids in the list the layout reads: one per column, one per row, or a single one. */
-function listOf(snapshot: SpecKeySnapshot, layout: PlaceBody['layout'], ids: readonly string[]): Pick<PlaceBody, 'items' | 'columns' | 'rows'> {
-  if (layout === 'columns') return { columns: grouped(snapshot.columns ?? [snapshot.items], ids) };
+/** The ids in the list the layout reads: one per column, one per row, or a single one. The middle of `sides` stands between its two columns in the order of the body, and is their `main`. */
+function listOf(snapshot: SpecKeySnapshot, layout: PlaceBody['layout'], ids: readonly string[]): Pick<PlaceBody, 'items' | 'columns' | 'rows' | 'main'> {
+  if (layout === 'sides') {
+    const [inputs = [], [middle] = [], outputs = []] = grouped(bodyLists(snapshot), ids);
+    return { columns: [inputs, outputs], ...(middle === undefined ? {} : { main: middle }) };
+  }
+  if (layout === 'columns' || layout === 'compare') return { columns: grouped(snapshot.columns ?? [snapshot.items], ids) };
   return snapshot.rows ? { rows: grouped(snapshot.rows, ids) } : { items: [...ids] };
 }
 
@@ -246,7 +305,10 @@ function compiled(spec: StoryboardSpec, script: StoryScript, cast: Cast, origins
     const known = new Set(broken.map(({ picture }) => picture));
     const others = cast.pictures.flat().filter((picture) => !known.has(picture) && !picture.camera?.isPlain);
     const alone = others.flatMap((picture) => aloneIssues(picture, script, cast).map((issue) => ({ issue, picture })));
-    const all = [...broken, ...alone].sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
+    const told = [...broken, ...alone];
+    // A highlight repeats the picture before it, and its faults with it.
+    const isRepeated = ({ issue, picture }: (typeof told)[number]): boolean => picture?.written !== undefined && told.some((each) => each.picture === cast.pictures.flat()[picture.from] && withoutStep(each.issue) === withoutStep(issue));
+    const all = told.filter((each) => !isRepeated(each)).sort((a, b) => order(a.picture, cast) - order(b.picture, cast));
     return failed(all.map(({ issue, picture }) => specMessage(issue, cast, picture)), script);
   }
   const issues = storylineOutline(result.project).scenes.flatMap((scene, index) => {
@@ -272,12 +334,12 @@ function tryCompile(script: StoryScript): { project: Project } | { issues: strin
 
 /** What is wrong with a picture by itself: the script stops at its first problem, so the pictures after it are tried alone. */
 function aloneIssues(picture: CastPicture, script: StoryScript, { pictures }: Cast): string[] {
-  const { picture: { leaving: _leaving, ...shown }, stay: _stay, pace: _pace, opening: _opening, ...step } = placeStep(picture, false);
+  const { picture: { leaving: _leaving, quiet: _quiet, ...shown }, stay: _stay, pace: _pace, opening: _opening, ...step } = placeStep(picture, false);
   const all = pictures.flat();
-  const held = new Set([...picture.title, ...(picture.main ? [picture.main] : []), ...picture.items].map(({ id }) => id).concat(picture.items.flatMap(({ holdIds }) => holdIds)));
+  const held = new Set([...picture.title, ...(picture.main ? [picture.main] : []), ...picture.headers, ...picture.items].map(({ id }) => id).concat(picture.items.flatMap(({ holdIds }) => holdIds)));
   // Only the sub-items of this picture, and those that stand by themselves in it: its boxes have no room for others.
-  const absent = new Set(all.flatMap(({ items }) => items.flatMap(({ newChildren }) => newChildren)).filter((id) => !held.has(id)));
-  const elements = script.elements.filter(({ id }) => !absent.has(id));
+  const absent = new Set(all.flatMap(({ items }) => items.flatMap(newSubItems)).filter((id) => !held.has(id)));
+  const elements = withoutMarks(script.elements, new Set([...absent, ...picture.marks.waiting]));
   const changes = [...comesFrom(picture, all), picture].flatMap(({ shapes }) => Object.entries(shapes));
   const shapes: Record<string, PlaceShape> = Object.fromEntries(changes.filter(([id]) => elements.some((element) => element.id === id)));
   const { inside: _inside, ...body } = shown.body ?? {};
@@ -306,9 +368,19 @@ function pictureAt(issue: string, origins: readonly CastPicture[][]): CastPictur
   return match ? origins[Number(match[1])]?.[Number(match[2])] : undefined;
 }
 
+const withoutStep = (issue: string): string => STEP_ISSUE.exec(issue)?.[3] ?? issue;
+
+/** A highlight draws the picture before it, so only `bigger` can be changed in it. */
+function changeThere({ written, from }: CastPicture, { pictures }: Cast): string {
+  const all = pictures.flat();
+  let repeated = all[from];
+  while (repeated?.written) repeated = all[repeated.from];
+  return written ? `. This highlight repeats ${repeated?.label}: change it there${written.bigger === undefined ? '' : ', or leave "bigger" out here'}` : '';
+}
+
 /** An issue of the engine in the words of the spec: the key snapshot instead of the step, labels instead of ids. */
 function specMessage(issue: string, cast: Cast, picture: CastPicture | undefined): string {
-  const text = (STEP_ISSUE.exec(issue)?.[3] ?? issue).replace(/^"(?:place|zoom|travel|back|explain|decompose)":?\s*/, '');
+  const text = withoutStep(issue).replace(/^"(?:place|zoom|travel|back|explain|decompose)":?\s*/, '');
   const named = text.replace(/"([^"]+)"/g, (whole, id: string) => (cast.labelOf.has(id) ? `"${cast.labelOf.get(id)}"` : whole));
-  return picture ? `${originOf(picture)}: ${named}` : named;
+  return picture ? `${originOf(picture)}: ${named}${changeThere(picture, cast)}` : named;
 }
