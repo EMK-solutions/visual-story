@@ -154,7 +154,7 @@ Steps:
 
 ### KL2: Spec v2: title region and universal layouts
 
-- Status: in review
+- Status: done
 - Phase file: `P2-spec-v2.md`
 - Delivery: branch `feat/story-ks-layouts-p2`, PR "feat(story): spec v2 with title region and atomic layouts (KL2)"
 - Detail: needed 路 Review: opus 路 Implementer: opus
@@ -176,7 +176,7 @@ Steps (the phase file has the detail; KL1's demo notes and baseline findings 1鈥
 
 ### KL3: Transitions as atoms (`via`)
 
-- Status: todo
+- Status: in progress
 - Phase file: `P3-via.md`
 - Delivery: branch `feat/story-ks-layouts-p3`, PR "feat(story): via zoom, move on and back to overview (KL3)"
 - Detail: needed 路 Review: opus 路 Implementer: sonnet
@@ -278,3 +278,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 路 KL2 round 4: one regression of the K1 fix, corrected by the lead (KL2.fix7); re-check before the merge
 - 2026-12-12 路 KL2 round 5: KL2.fix7 clean; same fault in other layouts fixed (KL2.fix8); the user decides about the merge
 - 2026-12-12 路 User: faults that show only during movement don't block merges
+- 2026-12-12 路 KL2 done: PR #28 merged (e70ef3b), last re-check clean; KL3 in progress on `feat/story-ks-layouts-p3`. For KL3.6: small overlaps (under 40 px) while box items move
