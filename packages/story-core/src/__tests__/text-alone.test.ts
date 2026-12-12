@@ -37,6 +37,18 @@ describe('words that have the body to themselves', () => {
     }
   });
 
+  it.each([
+    ['a row', ROW, 'pro', PLANS],
+    ['a sequence', 'layout: sequence\nitems: Plan, Build, Test, Ship, Learn', 'build', ['plan', 'build', 'test', 'ship', 'learn']],
+    ['a row with one long name', 'layout: row\nitems: Customer retention, Growth, Pricing', 'growth', ['customer-retention', 'growth', 'pricing']],
+  ])('make the one that stands out larger in %s, and the others hardly smaller', (_name, fields, lead, ids) => {
+    const label = lead[0]!.toUpperCase() + lead.slice(1);
+    const { keys } = keysOf(`${fields}\nlook: text\nreveal: together\nsay: A.`, `items: ${label}\nothers: dim\nbigger: ${label}\nsay: B.`);
+    const [was, now] = keys.map(({ shown }) => (id: string) => textFont(shown[id]!.height)) as [(id: string) => number, (id: string) => number];
+    expect(now(lead)).toBeGreaterThan(1.1 * was(lead));
+    for (const id of ids.filter((each) => each !== lead)) expect(now(id)).toBeGreaterThan(0.79 * was(id));
+  });
+
   it('keep equal columns where these are wide enough, so they stand where their cards do next', () => {
     const { shown } = keysOf('layout: row\nitems: Plan, Build, Ship\nlook: text\nsay: A. / B. / C.').keys[0]!;
     const middles = ['plan', 'build', 'ship'].map((id) => shown[id]!.x + shown[id]!.width / 2);

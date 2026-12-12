@@ -124,17 +124,18 @@ const TEXT_ROOM = 40;
 /** Equal columns that allow texts this scale are wide enough: they stand where the cards or boxes of the next picture do. */
 const ENOUGH_SCALE = 1.25;
 
-/** Texts side by side too long for equal columns: each gets its own width and the same room around it, so the longest one does not keep all of them small. */
-function textColumns(body: PlaceBody, tracks: TrackPlan, width: number, { specs, unit }: GeometryContext, gap: number): TrackPlan {
+/** Texts side by side too long for equal columns: each gets its own width and the same room around it, so the longest one does not keep all of them small. The item of `bigger` counts with the width it has there. */
+function textColumns(body: PlaceBody, tracks: TrackPlan, width: number, { specs, unit, factor }: GeometryContext, gap: number): TrackPlan {
   const { items } = bodyIds(body);
-  if (body.widths || body.bigger !== undefined || items.length < 2 || !isTextAlone(body, specs)) return tracks;
-  const widths = items.map((id) => specOf(specs, id).size.width);
+  if (body.widths || items.length < 2 || !isTextAlone(body, specs)) return tracks;
+  const by = items.map((id) => (id === body.bigger ? factor : 1));
+  const widths = items.map((id, index) => specOf(specs, id).size.width * (by[index] ?? 1));
   const room = width - gap * unit * (items.length - 1);
   if (room / items.length >= ENOUGH_SCALE * Math.max(...widths)) return tracks;
   const total = widths.reduce((sum, each) => sum + each, 0);
   const scale = Math.min(SIZE_RULES[body.size ?? 'normal'].max, (room - TEXT_ROOM * unit * items.length) / total);
   const spare = (room - scale * total) / items.length;
-  return scale > 0 ? { ...tracks, columns: widths.map((each) => each * scale + spare) } : tracks;
+  return scale > 0 ? { ...tracks, columns: widths.map((each, index) => (each * scale + spare) / (by[index] ?? 1)) } : tracks;
 }
 
 /** The boxes of the items in `tracks`, all as large as the tightest cell allows. Throws when one could not be read. */
