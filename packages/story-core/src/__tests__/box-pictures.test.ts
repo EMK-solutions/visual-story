@@ -108,6 +108,11 @@ describe('the way to a box of another size', () => {
     expect(crossings(projectOf(box(from), `title: Our teams this year\n${box(to)}`))).toEqual([]);
   });
 
+  it.each(['center', 'column'].flatMap((layout) => [[4, 5], [4, 6], [5, 4], [6, 4]].map(([from, to]) => [layout, from!, to!] as const)))('never does so in a %s, from %i to %i', (layout, from, to) => {
+    const alone = (count: number): string => `layout: ${layout}\nitems: Support [${Array.from({ length: count }, (_, index) => `Item ${index + 1}`).join(', ')}]\n${TOGETHER}`;
+    expect(crossings(projectOf(alone(from), alone(to)))).toEqual([]);
+  });
+
   it('does not show a sub-item before its own key snapshot', () => {
     const [first, second] = pictures(
       projectOf(

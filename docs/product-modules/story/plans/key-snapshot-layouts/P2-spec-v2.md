@@ -530,3 +530,11 @@ K1 and `hero` are fixed. One regression of that fix:
 |---|---|---|
 | blocking T1 | With a new title or `main`, sub-items that should fade slid over each other, because entering elements put the children of every box back on the fade still | fixed (KL2.fix7) as the reviewer tried it: only boxes that enter there get their children; tests with a title, and for a sub-item that showed one picture too early |
 | nit | An approved row of cards can change its type size and line breaks when a later picture adds cards (one line at 59 px becomes two at 72 px); box labels are caught | KL3.5: cards get a shape per picture too |
+
+### Round 5 (re-review of 5e528bb)
+
+T1 is fixed. The wider test found the same fault elsewhere, also from KL2.fix6:
+
+| Kind | Finding | Outcome |
+|---|---|---|
+| blocking T2 | A box that stays and goes from 4 to 5 or 6 sub-items (or back) in `center`, `column` or `sidebar`: its sub-items slide over each other on the way; both key snapshots are right | fixed (KL2.fix8) as the reviewer tried it: the crossing check runs for every box that gains or loses sub-items; tests for 4 to 5, 4 to 6, 5 to 4 and 6 to 4 |

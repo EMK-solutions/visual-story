@@ -66,7 +66,7 @@ function unknownIcons(spec: StoryboardSpec, { isKnownIcon }: CompileSpecOptions)
 }
 
 function stepsOf(picture: CastPicture, cast: Cast): VerbStep[] {
-  return picture.snapshot.pattern ? zoomSteps(picture, cast.elements) : [{ verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast)) }];
+  return picture.snapshot.pattern ? zoomSteps(picture, cast.elements) : [{ verb: 'place', ...placeStep(picture, bringsMoreLater(picture, cast) || changesABox(picture)) }];
 }
 
 /** A later key snapshot puts more in one of its boxes. */
@@ -75,6 +75,10 @@ function bringsMoreLater(picture: CastPicture, { pictures }: Cast): boolean {
   const boxes = new Set(picture.items.map(({ id }) => id));
   return all.slice(all.indexOf(picture) + 1).some(({ items }) => items.some((item) => boxes.has(item.id) && item.newChildren.length > 0));
 }
+
+/** A box that stays gains or loses sub-items here, so those that stay may have to cross. */
+const changesABox = ({ items, leaving }: CastPicture): boolean =>
+  items.some((item) => !item.isNew && (item.newChildren.length > 0 || (leaving[item.id]?.length ?? 0) > 0));
 
 /** A layout key snapshot as the `place` step that shows it. `isSnug`: its boxes have no room yet for what comes later. */
 function placeStep(picture: CastPicture, isSnug: boolean): PlaceStep & { why: string } {

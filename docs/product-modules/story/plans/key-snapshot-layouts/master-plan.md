@@ -275,3 +275,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · User: fix K1, then merge (third fix round approved); KL3 planning started
 - 2026-12-12 · K1 fixed (986f1f9), re-review running; KL3 phase file written, deviations 1–10 accepted (auto-accept), plus a limit on silence after a zoom
 - 2026-12-12 · KL2 round 4: one regression of the K1 fix, corrected by the lead (KL2.fix7); re-check before the merge
+- 2026-12-12 · KL2 round 5: KL2.fix7 clean; same fault in other layouts fixed (KL2.fix8); the user decides about the merge
