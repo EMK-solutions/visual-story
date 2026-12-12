@@ -85,6 +85,7 @@ Frequency comes from the use-case catalogue (`docs/product-modules/story/use-cas
 - Pull requests: title `feat(story): <phase name> (KL<n>)`, body: summary, changes, test plan (incl. brief run results), attribution. Procedure as in `.claude/skills/ship-to-dev/SKILL.md` steps 3–6 (`gh pr create --base dev`, `gh pr checks --watch`, `gh pr merge --squash --delete-branch`, remote branch check, sync `dev`)
 - Merge: squash into `dev` as the auto-merge answer says; never into `main`
 - Checkpoints: none for questions and plan deviations: the lead takes its own recommendation and logs it here (user, 2026-12-11: "continue with auto-accepted mode of your recommendations. I will fine-tune later during manual tests if needed"). No trial pauses after KL2 and KL4; the user tests by hand later. Still stop for red CI, or for blocking review findings left after two fix rounds
+- Blocking findings (user, 2026-12-12, KL2 and later): a wrong key picture, a crash, a correct request refused, or an approved picture that changes unnoticed. A fault that shows only while things move doesn't block a merge; it goes on the list of the phase that handles motion (KL3.6)
 - Release: `dev` → `main` is a separate request
 - Docs per phase: the `feature-docs` skill rules (status in `docs/product-modules/story/`, roll-up to `roadmap.md`, Feature map in `AGENTS.md`)
 
@@ -276,3 +277,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · K1 fixed (986f1f9), re-review running; KL3 phase file written, deviations 1–10 accepted (auto-accept), plus a limit on silence after a zoom
 - 2026-12-12 · KL2 round 4: one regression of the K1 fix, corrected by the lead (KL2.fix7); re-check before the merge
 - 2026-12-12 · KL2 round 5: KL2.fix7 clean; same fault in other layouts fixed (KL2.fix8); the user decides about the merge
+- 2026-12-12 · User: faults that show only during movement don't block merges
