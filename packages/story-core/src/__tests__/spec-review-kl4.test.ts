@@ -105,6 +105,8 @@ describe('3: what only stays on screen and has another mark now', () => {
 
   it.each([
     ['status', columns('bug, todo'), columns('bug, blocked')],
+    ['icon', columns('bug'), columns('user')],
+    ['tone', columns('bug'), columns('bug, warning')],
     ['a new status', columns('bug'), columns('bug, blocked')],
     ['caption', columns('bug').replace('(bug)', '(bug) — 12 a day'), columns('bug').replace('(bug)', '(bug) — 20 a day')],
   ])('makes another picture of it: %s', (_name, before, after) => {

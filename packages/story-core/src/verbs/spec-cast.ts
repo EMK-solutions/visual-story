@@ -124,9 +124,9 @@ const heldBy = (screen: Screen, box: number): number[] => [...screen].filter(([,
 function unlisted(walk: Walk, screen: Screen, listed: readonly Mention[], pins: ReadonlySet<number>): CastRest[] {
   return [...screen].flatMap(([stay, { look, inside, marks }]) => {
     if (inside !== undefined || listed.some((mention) => mention.stay === stay)) return [];
-    const { label, uses } = walk.stays[stay] as Stay;
+    const { label, uses, item } = walk.stays[stay] as Stay;
     const from = uses.at(-1)?.spot;
-    return [{ label, look, ...(marks && hasMarks(marks) ? { marks } : {}), ...(from ? { from } : {}), ...(pins.has(stay) ? { isPinned: true as const } : {}) }];
+    return [{ label, look, ...(marks && hasMarks(marks) ? { marks } : {}), ...(item.icon ? { icon: item.icon } : {}), ...(item.tone ? { tone: item.tone } : {}), ...(from ? { from } : {}), ...(pins.has(stay) ? { isPinned: true as const } : {}) }];
   });
 }
 

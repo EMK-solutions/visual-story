@@ -72,11 +72,11 @@ const dimLabels = ({ snapshot, main, items, dimmed, rest }: CastPicture): string
 ];
 
 /** An element that stays unlisted stands where an earlier key snapshot put it, with the marks it has from there. */
-function restKey({ label, look, from, marks }: CastRest): unknown[] {
-  if (!from) return [label, look, marks];
+function restKey({ label, look, from, marks, icon, tone }: CastRest): unknown[] {
+  if (!from) return [label, look, marks, icon, tone];
   const { snapshot, region, index } = from;
   const cell = snapshot.at?.find((each) => each.label.toLowerCase() === label.toLowerCase())?.cell;
-  return [label, look, marks, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.bigger, snapshot.widths, snapshot.heights];
+  return [label, look, marks, icon, tone, layoutOf(snapshot), region, index, bodyItems(snapshot).length, cell, snapshot.size, snapshot.bigger, snapshot.widths, snapshot.heights];
 }
 
 const text = (value: unknown): string => JSON.stringify(value ?? null);

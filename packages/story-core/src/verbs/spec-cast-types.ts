@@ -57,6 +57,8 @@ export interface CastRest {
   look: CastLook;
   /** Its caption, status and number, when it has any. */
   marks?: Marks;
+  icon?: string;
+  tone?: string;
   from?: Spot;
   /** It is pinned, so it stays bright with `others: dim`. */
   isPinned?: true;
