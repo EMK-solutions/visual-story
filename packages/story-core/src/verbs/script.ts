@@ -402,7 +402,7 @@ const agentContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('detail'), icon, title: z.string().min(1), body: z.string().min(1) }),
   z.object({ kind: z.literal('connector'), fromId: id, toId: id, arrow: z.enum(['end', 'none']).optional(), flow: z.literal('forward').optional() }),
   z.object({ kind: z.literal('group'), titleId: id.optional(), layout: z.enum(['column', 'row', 'grid']).optional() }),
-  inlineCardContent.omit({ width: true }).extend({ icon: icon.optional() }),
+  inlineCardContent.omit({ width: true, height: true, titleLines: true }).extend({ icon: icon.optional() }),
   inlineListContent,
   z.object({
     kind: z.literal('stat'),

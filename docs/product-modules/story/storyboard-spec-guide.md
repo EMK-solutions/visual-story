@@ -51,7 +51,7 @@ Return **one JSON object** and nothing else: no prose, no Markdown fences. Write
 ## From the brief to key snapshots
 
 1. **Find the pictures.** Each "then we see…" or "now show…" is one key snapshot. A remark that is only spoken is a say line, not a picture.
-2. **A build-up is one key snapshot.** Four things that arrive one by one are one key snapshot with four items and four say lines. Never make one key snapshot per added item.
+2. **A build-up is one key snapshot.** Four things that arrive one by one are one key snapshot with four items and four say lines. Never make one key snapshot per added item, nor one that only shows the first part of the next.
 3. **Add nothing.** Start with what the brief starts with. Add no opening, heading or closing it does not ask for, and no content it does not give.
 4. **"Scene 1:", "Part two:"** in a brief are scenes. A change "in the same part" is a new key snapshot in the same scene.
 
@@ -84,7 +84,7 @@ Use `zoom-into` or `rail-detail` only when the brief asks for a zoom.
 - `icon-top`: a big icon, its label below, no card. `icon-top-circle`, `icon-top-outline`: the same in a coloured circle or ring.
 - `icon`: the icon in a coloured circle, no label. `icon-bare`: the icon alone.
 - `text`: words only. The default for a label without an icon in `center` and `title`.
-- `box`: the label in an empty box. `container`: a box that holds `subItems`.
+- `box`: the label in an empty box. `container`: a box that holds `subItems`. With an icon, a box shows it next to its label.
 
 An element keeps its look while it stays on screen. It may become `icon`, or go back to its label.
 
@@ -93,11 +93,12 @@ An element keeps its look while it stays on screen. It may become `icon`, or go 
 | The brief says | Field |
 |---|---|
 | "a narrow strip", "a fifth of the width", "two thirds" | `widths`: `[20, 80]`, `[33, 67]` |
-| "a thin band on top", "taking up most of the height" | `heights`, with `rows` |
+| "a strip across the top", "taking up most of the height" | `heights`, with `rows`: the strip is the first row, not the `title` |
+| "the boss on top, the team below" | the boss as `title` with a `row`, or the first of two `rows`; never a `ring` |
 | "top-left", "in the corner", "in the very centre" | `at`. The cells: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` |
 | "big", "small" | `size`. It changes the items, not the title |
 
-When the brief says nothing, use `null`: code fills the space.
+When the brief says nothing, use `null`: code fills the space, and a long label takes two lines.
 
 ## What stays, leaves and comes back
 
@@ -112,7 +113,7 @@ When the brief says nothing, use `null`: code fills the space.
 - **One line in all** with `"reveal": "together"`, when nothing is new, and for `zoom-into`.
 - `rail-detail`: one line for the move, then one per item.
 - Title, `main` and elements already on screen get no line.
-- Write short spoken sentences in the brief's style.
+- Write short spoken sentences in the brief's style, about the subject, never about the screen: no "the logo moves to the corner".
 
 ## Labels, icons and tones
 

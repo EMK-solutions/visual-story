@@ -4,7 +4,7 @@ import type { Element } from '../types';
 import type { Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
 import { roomSize } from './boxes';
-import { STATEMENT_FONT, compositeLayout, displayName, naturalSize, partId, roomElements, textWidth } from './children';
+import { compositeLayout, displayName, naturalSize, partId, roomElements, textFont, textSize } from './children';
 import { shownId } from './place-forms';
 import type { PlaceForm } from './place-types';
 
@@ -30,8 +30,8 @@ export interface ItemSpec {
   name: string;
   /** Width of its icon at `size`, when it shows one. */
   icon?: number;
-  /** A whole card whose label stands beside its icon, so cards like it compare by scale. */
-  isRowCard?: boolean;
+  /** Font size of its label at `size`, when it shows one that scales. */
+  font?: number;
 }
 
 /**
@@ -47,7 +47,7 @@ export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: n
     min: smallestScale(shown, roomElements(draft, shown), natural, unit),
     name: displayName(draft.elements, id),
     ...iconWidth(shown, draft.elements, unit),
-    ...(shown.content.kind === 'card' && shown.content.variant !== 'icon-top' ? { isRowCard: true } : {}),
+    ...labelFont(shown, roomElements(draft, shown), natural, unit),
   };
 }
 
@@ -57,6 +57,16 @@ function iconWidth(element: Element, elements: readonly Element[], unit: number)
   const part = partId(elements, element, 'icon');
   const box = part ? compositeLayout(element, elements).boxes[part] : undefined;
   return box ? { icon: box.width * unit } : {};
+}
+
+/** Font size of the label of a text, a card or a group drawn at `size`. */
+function labelFont(element: Element, elements: readonly Element[], size: Size, unit: number): Pick<ItemSpec, 'font'> {
+  const { content } = element;
+  if (content.kind === 'text') return content.style === 'body' ? {} : { font: textFont(size.height, content.lines) * unit };
+  const title = content.kind === 'card' || content.kind === 'group' ? partId(elements, element, 'title') : undefined;
+  const part = title ? elements.find((each) => each.id === title) : undefined;
+  const box = title ? compositeLayout(element, elements).boxes[title] : undefined;
+  return part && box ? labelFont(part, elements, box, unit) : {};
 }
 
 /** The element itself, or the part of it that the form shows. */
@@ -69,14 +79,14 @@ function placedSize(element: Element, elements: readonly Element[]): Size {
   const { content } = element;
   if (content.kind !== 'text' || content.style === 'body') return naturalSize(element, elements);
   const height = content.style === 'title' ? TITLE_HEIGHT : STATEMENT_HEIGHT;
-  return { width: textWidth(content.text, height), height };
+  return textSize(content.text, height, content.lines);
 }
 
 /** The smallest share of `size` at which the element and each of its parts can still be read. */
 export function smallestScale(element: Element, elements: readonly Element[], size: Size, unit: number): number {
   const { content } = element;
   if (FIXED_TYPE.has(content.kind) || (content.kind === 'text' && content.style === 'body')) return 1 / Math.min(unit, 1);
-  if (content.kind === 'text') return MIN_TEXT / (STATEMENT_FONT * size.height);
+  if (content.kind === 'text') return MIN_TEXT / textFont(size.height, content.lines);
   if (content.kind === 'icon') return MIN_ICON / size.width;
   const parts = canHaveChildren(content) ? childrenOf(elements, element.id) : [];
   if (parts.length === 0) return MIN_PLAIN;

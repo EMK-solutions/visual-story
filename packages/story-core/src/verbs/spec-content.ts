@@ -1,7 +1,9 @@
 import type { SpecItem, SpecLook } from '../storyboard-spec';
 import type { IconShape } from '../types';
 import type { ScriptElement } from './cards';
+import { splitLines } from './children';
 import type { PlaceForm } from './place-types';
+import type { Fitted } from './spec-fit';
 
 /**
  * What an element of a storyboard is made of, from every look the spec asks it
@@ -101,11 +103,18 @@ export function letterLimit(shape: CardShape, label: string): number | undefined
   return [...label].length > letters ? letters : undefined;
 }
 
-/** The natural width a card needs to show its whole title. */
+const titleWidth = (text: string): number => Math.ceil([...text].reduce((sum, letter) => sum + (GLYPHS.find(({ pattern }) => pattern.test(letter))?.em ?? GLYPH), 0) * TITLE_FONT * TITLE_SLACK);
+
+/** The natural width a card needs for its title on one line, or shared out over two. */
+export function cardNeed(shape: CardShape, item: SpecItem, lines: 1 | 2): number {
+  const beside = shape.variant === 'icon-left' && !item.icon ? NO_ICON_BESIDE : CARD_WIDTHS[shape.variant].beside;
+  return Math.max(...(lines === 1 ? [item.label] : splitLines(item.label, titleWidth)).map(titleWidth)) + beside;
+}
+
+/** The natural width of a card that has no cell to fill: its whole title on one line, within the limits. */
 export function cardWidth(shape: CardShape, item: SpecItem): number {
-  const { beside, min, max } = CARD_WIDTHS[shape.variant];
-  const ems = [...item.label].reduce((sum, letter) => sum + (GLYPHS.find(({ pattern }) => pattern.test(letter))?.em ?? GLYPH), 0);
-  const need = Math.ceil(ems * TITLE_FONT * TITLE_SLACK) + (shape.variant === 'icon-left' && !item.icon ? NO_ICON_BESIDE : beside);
+  const { min, max } = CARD_WIDTHS[shape.variant];
+  const need = cardNeed(shape, item, 1);
   // Nothing is drawn behind such a card, so spare room would push it off centre.
   return isLoose(shape) ? Math.min(max, need) : Math.min(max, Math.max(min, need));
 }
@@ -114,43 +123,44 @@ export function cardWidth(shape: CardShape, item: SpecItem): number {
 export const isLoose = (shape: CardShape): boolean => shape.variant === 'icon-left' && shape.surface === 'none';
 
 const FALLBACK_ICON = 'lucide:circle';
-/** A box with more children than this lays them out in a grid instead of a column. */
-const BOX_COLUMN_MAX = 3;
 
 export interface DrawnElement {
   id: string;
   item: SpecItem;
   shape: ElementShape;
   parentId?: string;
-  /** Natural width of a card. */
-  width?: number;
-  /** How many children a group holds. */
-  children: number;
+  /** The shape that fits its pictures. */
+  fit: Fitted;
 }
 
 /** The script elements that draw it: one, or a group and its title. */
-export function scriptElements({ id, item, shape, parentId, width, children }: DrawnElement): ScriptElement[] {
+export function scriptElements({ id, item, shape, parentId, fit }: DrawnElement): ScriptElement[] {
   const { label, icon = FALLBACK_ICON } = item;
   const shared = { ...(item.tone ? { tone: item.tone } : {}), ...(parentId ? { parentId } : {}) };
   switch (shape.kind) {
     case 'group': {
       const titleId = `${id}-title`;
-      const layout = children > BOX_COLUMN_MAX ? 'grid' : 'column';
+      const iconId = `${id}-icon`;
+      const { width, height, layout = 'column' } = fit;
+      const sized = { ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}) };
       return [
-        { id, content: { kind: 'group', titleId, layout }, ...shared },
-        { id: titleId, parentId: id, content: { kind: 'text', text: label } },
+        { id, content: { kind: 'group', titleId, layout, ...(item.icon ? { iconId } : {}), ...sized }, ...shared },
+        ...(item.icon ? [{ id: iconId, parentId: id, content: { kind: 'icon' as const, icon }, ...(item.tone ? { tone: item.tone } : {}) }] : []),
+        { id: titleId, parentId: id, content: { kind: 'text', text: label, ...linesOf(fit) } },
       ];
     }
     case 'text':
-      return [{ id, content: { kind: 'text', text: label, ...(shape.isTitle ? { style: 'title' as const } : {}) }, ...shared }];
+      return [{ id, content: { kind: 'text', text: label, ...(shape.isTitle ? { style: 'title' as const } : {}), ...linesOf(fit) }, ...shared }];
     case 'icon':
       return [{ id, content: { kind: 'icon', icon, ...(shape.iconShape === 'circle' ? {} : { shape: shape.iconShape }) }, ...shared }];
     case 'card':
-      return [{ id, content: cardContent(shape, item, width), ...shared }];
+      return [{ id, content: cardContent(shape, item, fit), ...shared }];
   }
 }
 
-function cardContent(shape: CardShape, { label, icon }: SpecItem, width: number | undefined) {
+const linesOf = ({ lines }: Fitted): { lines?: 2 } => (lines ? { lines } : {});
+
+function cardContent(shape: CardShape, { label, icon }: SpecItem, { width, height, lines, isCentred }: Fitted) {
   const isTop = shape.variant === 'icon-top';
   const natural = CARD_WIDTHS[shape.variant].min;
   return {
@@ -160,6 +170,9 @@ function cardContent(shape: CardShape, { label, icon }: SpecItem, width: number 
     ...(isTop ? { variant: 'icon-top' as const } : {}),
     ...(shape.surface === 'none' ? { surface: 'none' as const } : {}),
     ...(shape.iconShape === 'circle' ? {} : { iconShape: shape.iconShape }),
+    ...(isCentred ? { align: 'center' as const } : {}),
     ...(width !== undefined && width !== natural ? { width } : {}),
+    ...(height !== undefined && height !== (icon ? 140 : 120) ? { height } : {}),
+    ...(lines ? { titleLines: lines } : {}),
   };
 }

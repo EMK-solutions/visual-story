@@ -31,7 +31,7 @@ Delivered in [roadmap](./roadmap.md) M2. The [use-case catalogue](./use-cases/RE
 | `lane` | `title` | Titled band |
 | `connector` | `fromId`, `toId`, `arrow`, `flow` | Line between two elements' edges |
 | `path` | `points` | Fixed polyline |
-| `group` | optional `titleId`, `layout` (`column`, `row`, `grid`) | A titled box that holds its children and moves with them (M2a) |
+| `group` | optional `titleId`, `layout` (`column`, `row`, `grid`), `iconId` (a child shown beside the title), `width` (least natural width), `height` (least natural height while it shows no children) | A titled box that holds its children and moves with them (M2a) |
 | `card` | `variant`, `iconId`, `titleId`, `bodyId` | A card whose parts are children (M2b). Scripts write it inline (`icon`, `title`, `body`) |
 
 `lane` and `plate` only *look* like containers. They are independent elements: nothing inside them moves with them. Card kinds never shrink below their base size (`verbs/common.ts`).

@@ -8,9 +8,11 @@ import {
   menuOpacity,
   nestingDepths,
   placeElement,
+  restInShapeOf,
   resolveWorldStates,
   iconShapeOf,
   textAlignOf,
+  textFont,
   cameraView,
   stateAt,
   type Element,
@@ -23,7 +25,7 @@ import {
 import { CustomIconsProvider } from './IconGlyph';
 import { SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-import { elementColor, isLightColor } from './theme';
+import { elementColor, isLightColor, toneColor } from './theme';
 
 interface StageProps {
   project: Project;
@@ -112,7 +114,11 @@ export function Stage({
           const opacity = pose
             ? authored
             : panelOpacity(menu, menuChoiceId, menuBlendFromChoiceId, menuBlend, menuEase, element.id, authored);
-          const placed = placeElement({ ...box, opacity }, rest, element.fit);
+          const isLabel = kind === 'text' && textStyle !== 'body';
+          // A box that gets room for its items changes shape: its frame is laid out anew, its title only scaled.
+          const placed = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
+          const lines = element.content.kind === 'text' ? element.content.lines : undefined;
+          const ink = element.content.kind === 'text' && textStyle !== 'body' ? labelColor(project, frame.elements, element) : undefined;
           return (
             <article
               key={element.id}
@@ -176,8 +182,8 @@ export function Stage({
                 cursor: canSelect ? 'pointer' : 'default',
                 pointerEvents: canSelect ? 'auto' : 'none',
                 fontSize:
-                  kind === 'text' && textStyle !== 'body'
-                    ? (element.fit === 'reflow' ? box.height : rest.height) * 0.52
+                  isLabel
+                    ? textFont(element.fit === 'reflow' ? box.height : rest.height, lines)
                     : kind === 'shape'
                       ? Math.min(rest.height * 0.36, 56)
                       : undefined,
@@ -199,6 +205,7 @@ export function Stage({
                 {...(box.value != null ? { value: box.value } : {})}
                 {...(box.letters != null && !wholeText ? { letters: box.letters } : {})}
                 {...(textAlign ? { align: textAlign } : {})}
+                {...(ink ? { ink } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
@@ -244,6 +251,19 @@ function onPaper(project: Project, boxes: readonly { elementId: string; opacity:
   if (isSurfaceless(parent)) return false;
   const box = boxes.find((item) => item.elementId === parent.id);
   return (box?.opacity ?? 0) >= 0.5;
+}
+
+/** Tones that mean something. The others are backgrounds and plain ink. */
+const TELLING_TONES: ReadonlySet<string> = new Set(['primary', 'accent', 'positive', 'warning', 'negative']);
+/** A palette colour for fills is this much lighter as text, to read well on the dark stage. */
+const TONED_TEXT = 70;
+
+/** The colour of words that carry a tone: their own, or that of the card they are the only part left of. Words on a card keep its ink. */
+function labelColor(project: Project, boxes: readonly { elementId: string; opacity: number }[], element: Element): string | undefined {
+  const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
+  if (parent && parent.content.kind !== 'group' && onPaper(project, boxes, element)) return undefined;
+  const tone = element.tone ?? (parent?.content.kind === 'card' ? parent.tone : undefined);
+  return tone && TELLING_TONES.has(tone) ? `color-mix(in srgb, ${toneColor(project, tone)} ${TONED_TEXT}%, white)` : undefined;
 }
 
 /** The marker before a text row of a list: a bullet, its number, or none. Card rows carry their own icon. */

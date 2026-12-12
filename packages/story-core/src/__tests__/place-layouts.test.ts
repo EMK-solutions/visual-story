@@ -100,11 +100,25 @@ describe('column', () => {
 });
 
 describe('grid', () => {
-  const columnsOf = (body: PlaceBody) => new Set(Object.values(place(body)).map((box) => Math.round(midX(box)))).size;
+  /** Items in the first row. */
+  const columnsOf = (body: PlaceBody): number => {
+    const boxes = Object.values(place(body));
+    return boxes.filter((box) => Math.abs(midY(box) - midY(boxes[0])) < 1).length;
+  };
 
   it('picks its columns by the number of items', () => {
     expect([2, 3, 4, 5, 6, 7, 8].map((count) => columnsOf({ layout: 'grid', items: names(count) }))).toEqual([2, 3, 2, 3, 3, 4, 4]);
     expect(columnsOf({ layout: 'grid', items: names(6), gridColumns: 2 })).toBe(2);
+  });
+
+  it('centres a last row that is not full, in cells of the same width', () => {
+    const boxes = place({ layout: 'grid', items: names(5) });
+    const step = midX(boxes.i2) - midX(boxes.i1);
+    expect(boxes.i4!.width).toBeCloseTo(boxes.i1!.width);
+    expect((midX(boxes.i4) + midX(boxes.i5)) / 2).toBeCloseTo(960);
+    expect(midX(boxes.i5) - midX(boxes.i4)).toBeCloseTo(step);
+    const given = place({ layout: 'grid', items: names(3), gridColumns: 2, widths: [30, 70] });
+    expect(midX(given.i3)).toBeCloseTo(midX(given.i1));
   });
 
   it('centres every row of an uneven grid, and gives a short one larger items', () => {
@@ -323,8 +337,8 @@ describe('size', () => {
   // The largest scale that fits: 3.93 in the center, 1.25 in a row of three, 0.91 in a row of four.
   it.each<[PlaceSize, number, number, number]>([
     ['small', 0.9, 0.7, 0.7],
-    ['normal', 1.5, 1.061, 0.914],
-    ['large', 1.75, 1.186, 0.914],
+    ['normal', 1.5, 1.149, 0.914],
+    ['large', 1.75, 1.248, 0.914],
     ['hero', 2, 1.061, 0.914],
   ])('%s takes its share of the room, within its limits', (size, roomy, between, tight) => {
     expect(scaleOf({ layout: 'center', items: ['i1'], size })).toBeCloseTo(roomy, 2);
@@ -340,7 +354,7 @@ describe('size', () => {
 
   it('gives each track of another width its own size, and peers one', () => {
     const boxes = place({ layout: 'columns', columns: [['i1'], ['i2', 'i3']], widths: [30, 70], size: 'normal' });
-    expect(boxes.i1!.width).toBeCloseTo(NATURAL);
+    expect(boxes.i1!.width).toBeCloseTo(506.4 * 0.92);
     expect(boxes.i2!.width).toBeCloseTo(NATURAL * 1.5);
     expect(boxes.i3!.width).toBeCloseTo(boxes.i2!.width);
   });
@@ -360,12 +374,13 @@ describe('size', () => {
     expect(main({})).toBeCloseTo(250);
   });
 
-  it('grows cards no larger than the card in the title, and never under their natural size for it', () => {
+  it('sets no label larger than the title, and never under what is readable for it', () => {
     const specs = specsOf(cards(names(2)));
-    const width = (size: PlaceSize, limit?: number) => placeBody({ layout: 'row', items: names(2), size }, BODY, specs, 1, limit).boxes.i1!.width / specs.i1!.size.width;
-    expect(width('large')).toBeGreaterThan(1.5);
-    expect(width('large', 1.2)).toBeCloseTo(1.2);
-    expect(width('normal', 0.8)).toBeCloseTo(1);
+    const font = (size: PlaceSize, limit?: number) => (placeBody({ layout: 'row', items: names(2), size }, BODY, specs, 1, limit).boxes.i1!.width / specs.i1!.size.width) * specs.i1!.font!;
+    expect(specs.i1!.font).toBeCloseTo(33.28);
+    expect(font('large')).toBeGreaterThan(50);
+    expect(font('large', 40)).toBeCloseTo(40);
+    expect(font('normal', 5)).toBeCloseTo(20);
     const icons = specsOf(cards(names(2)), 'icon');
     expect(placeBody({ layout: 'row', items: names(2), size: 'large' }, BODY, icons, 1, 1.2).boxes.i1!.width / icons.i1!.size.width).toBeGreaterThan(1.5);
   });

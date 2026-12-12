@@ -131,13 +131,15 @@ Every layout also reads `size` or `scale` (the largest item scale, default 1) an
 | `size` | Share of the largest that fits | Smallest | Largest |
 |---|---|---|---|
 | `small` | 0.5 | 0.7 | 0.9 |
-| `normal` | 0.85 | 1 | 1.5 |
-| `large` | 0.95 | 1 | 1.75 |
+| `normal` | 0.92 | 1 | 1.5 |
+| `large` | 1 | 1 | 1.75 |
 | `hero` | 0.85 | 1 | 2 |
 
-With a `size`, the `main` of a `sidebar` is always `large`; `mainScale` still wins. The title does not read `size`, but one-row cards below a card in the title grow no larger than it.
+With a `size`, the `main` of a `sidebar` is always `large`; `mainScale` still wins. The title does not read `size`, but with one it reads at least as large as the labels below it (`hero` aside, which is meant to stand out): a title that is new in its band and has no `scale` grows to 1.1 times their type, as far as about a fifth of the view's height allows; one that stays in the band keeps its box, and the labels grow no larger than it.
 
-**A ring** is an ellipse as wide and as high as the body area allows, with at least 64 px between the hub and each item. The hub is 1.3 times the items' scale (less in a crowded ring), and its icon is never smaller than theirs. The first item stands at the top; when a ring turned by half a step has room for clearly larger items, it is turned (four items in the corners).
+**Last row.** A `grid` filled in order (no `at`, `rows` or `widths`) centres a last row that is not full, in cells of the same width.
+
+**A ring** is an ellipse as wide and as high as the body area allows, with at least 64 px between the hub and each item. The hub is 1.3 times the items' scale (less in a crowded ring; with a `size` 1.7 or 1.5 times, while the items keep at least their natural size), and its icon is never smaller than theirs. The first item stands at the top; when a ring turned by half a step has room for clearly larger items, it is turned (four items in the corners).
 
 **Corner.** A `grid` with `at` and exactly one item puts it against the edges of the body that its cell names (`top-left`: the top and the left edge; `top`: the top edge, centred). With more items each is centred in its cell.
 

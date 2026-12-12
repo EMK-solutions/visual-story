@@ -11,6 +11,9 @@ const GROUP_GAP = 20;
 const TITLE_BAND = 72;
 /** A group is never narrower than this, so its title has room. */
 const GROUP_MIN_WIDTH = 360;
+/** A group's icon, beside its title. */
+const GROUP_ICON = 64;
+const GROUP_ICON_GAP = 16;
 const LIST_MIN_WIDTH = 520;
 const LIST_GAP = 14;
 /** Natural widths of a one-row card (`icon-left`, `title-only`) and of an `icon-top` card without a `width` of their own. */
@@ -24,6 +27,8 @@ const TEXT_STYLE_SIZES: Record<'title' | 'body', Size> = {
 };
 /** A statement's font is this share of its box height (the player's rule). */
 export const STATEMENT_FONT = 0.52;
+/** The box of a text of two lines is this much higher than that of one line in the same font. */
+export const TWO_LINE_BOX = 1.5;
 /** Average glyph width of a statement, in ems, with room to spare. */
 const STATEMENT_GLYPH = 0.56;
 /** Side padding of a statement, as a share of its height. */
@@ -52,8 +57,11 @@ export interface CompositeLayout {
  */
 export function naturalSize(element: Element, elements: readonly Element[]): Size {
   const { content } = element;
-  if (content.kind === 'text' && content.style) return TEXT_STYLE_SIZES[content.style];
-  if (content.kind === 'text') return statementSize(content.text);
+  if (content.kind === 'text' && content.style) {
+    const { width, height } = TEXT_STYLE_SIZES[content.style];
+    return { width, height: height * boxLines(content) };
+  }
+  if (content.kind === 'text') return content.lines === 2 ? textSize(content.text, kindSpec('text').baseSize.height, 2) : statementSize(content.text);
   const children = childrenOf(elements, element.id);
   if (!canHaveChildren(element.content) || children.length === 0) return kindSpec(element.content.kind).baseSize;
   return compositeLayout(element, elements).size;
@@ -73,36 +81,57 @@ export function textWidth(text: string, height: number): number {
   return Math.ceil(text.length * STATEMENT_FONT * STATEMENT_GLYPH * height + STATEMENT_PADDING * height);
 }
 
+/** The box of a text whose one line is `height` high: the words on one line, or shared out over two. */
+export function textSize(text: string, height: number, lines: 1 | 2 = 1): Size {
+  if (lines === 1) return { width: textWidth(text, height), height };
+  return { width: Math.max(...splitLines(text, (line) => textWidth(line, height)).map((line) => textWidth(line, height))), height: height * TWO_LINE_BOX };
+}
+
+/** The text on two lines, split where the longer one is shortest, or on one when it is a single word. */
+export function splitLines(text: string, widthOf: (line: string) => number): string[] {
+  const words = text.split(' ');
+  const widest = (lines: readonly string[]): number => Math.max(...lines.map(widthOf));
+  return words.slice(1).reduce<string[]>((best, _word, index) => {
+    const lines = [words.slice(0, index + 1).join(' '), words.slice(index + 1).join(' ')];
+    return best.length === 1 || widest(lines) < widest(best) ? lines : best;
+  }, [text]);
+}
+
+/** Font size of a text in a box `height` high. */
+export const textFont = (height: number, lines?: 2): number => (height * STATEMENT_FONT) / (lines === 2 ? TWO_LINE_BOX : 1);
+
+/** How many times higher than one line's the box of a text is. */
+const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);
+
 /** A composite's natural size and the boxes of its children inside it. */
 export function compositeLayout(parent: Element, elements: readonly Element[], width?: number): CompositeLayout {
   const children = childrenOf(elements, parent.id);
   if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children, width);
   if (parent.content.kind === 'list') return listLayout(children, parent.content.titleId, elements);
-  const titleId = parent.content.kind === 'group' ? parent.content.titleId : undefined;
-  const layout = parent.content.kind === 'group' ? (parent.content.layout ?? 'column') : 'column';
-  return groupLayout(children, titleId, layout, elements);
+  return groupLayout(children, parent.content.kind === 'group' ? parent.content : { kind: 'group' }, elements);
 }
 
-function groupLayout(
-  children: readonly Element[],
-  titleId: string | undefined,
-  layout: GroupLayout,
-  elements: readonly Element[],
-): CompositeLayout {
-  const title = children.find((child) => child.id === titleId);
-  const body = children.filter((child) => child !== title);
+type GroupContent = Extract<Element['content'], { kind: 'group' }>;
+
+function groupLayout(children: readonly Element[], group: GroupContent, elements: readonly Element[]): CompositeLayout {
+  const layout: GroupLayout = group.layout ?? 'column';
+  const title = children.find((child) => child.id === group.titleId);
+  const icon = children.find((child) => child.id === group.iconId);
+  const body = children.filter((child) => child !== title && child !== icon);
   const sizes = body.map((child) => naturalSize(child, elements));
-  const columns = layout === 'column' ? 1 : layout === 'row' ? Math.max(body.length, 1) : Math.max(Math.ceil(Math.sqrt(body.length)), 1);
+  const columns = groupColumns(body.length, layout);
   const rows = Math.max(Math.ceil(body.length / columns), body.length > 0 ? 1 : 0);
   const cellWidth = Math.max(0, ...sizes.map((size) => size.width));
   const cellHeight = Math.max(0, ...sizes.map((size) => size.height));
   const bodyWidth = columns * cellWidth + Math.max(0, columns - 1) * GROUP_GAP;
   const bodyHeight = rows * cellHeight + Math.max(0, rows - 1) * GROUP_GAP;
-  const innerWidth = Math.max(bodyWidth, GROUP_MIN_WIDTH - GROUP_PADDING * 2);
-  const band = title ? TITLE_BAND + (body.length > 0 ? GROUP_GAP : 0) : 0;
-  const size = { width: innerWidth + GROUP_PADDING * 2, height: GROUP_PADDING * 2 + band + bodyHeight };
+  const innerWidth = Math.max(bodyWidth, (group.width ?? GROUP_MIN_WIDTH) - GROUP_PADDING * 2);
+  const titleHeight = TITLE_BAND * boxLines(title?.content);
+  const band = title ? titleHeight + (body.length > 0 ? GROUP_GAP : 0) : 0;
+  const natural = GROUP_PADDING * 2 + band + bodyHeight;
+  const size = { width: innerWidth + GROUP_PADDING * 2, height: body.length === 0 ? Math.max(natural, group.height ?? 0) : natural };
   const boxes: Record<string, Box> = {};
-  if (title) boxes[title.id] = { x: GROUP_PADDING, y: GROUP_PADDING, width: innerWidth, height: TITLE_BAND };
+  if (title) Object.assign(boxes, headerBoxes(title, icon, { x: GROUP_PADDING, y: GROUP_PADDING + (size.height - natural) / 2, width: innerWidth, height: titleHeight }));
   if (body.length > 0) {
     const grid: FrameLayout = {
       display: 'grid',
@@ -118,6 +147,35 @@ function groupLayout(
   }
   return { size, boxes };
 }
+
+/** A group's title, centred in its band, with the icon right before its words. */
+function headerBoxes(title: Element, icon: Element | undefined, band: Box): Record<string, Box> {
+  if (!icon) return { [title.id]: band };
+  const beside = GROUP_ICON + GROUP_ICON_GAP;
+  const words = title.content.kind === 'text' ? textSize(title.content.text, TITLE_BAND, title.content.lines).width : band.width;
+  const width = Math.min(words, band.width - beside);
+  const x = band.x + (band.width - beside - width) / 2;
+  return { [icon.id]: { x, y: band.y + (band.height - GROUP_ICON) / 2, width: GROUP_ICON, height: GROUP_ICON }, [title.id]: { ...band, x: x + beside, width } };
+}
+
+/** Natural width a group needs for its title on one line or two, with its icon. */
+export function groupWidthFor(title: string, lines: 1 | 2, hasIcon: boolean): number {
+  return textSize(title, TITLE_BAND, lines).width + (hasIcon ? GROUP_ICON + GROUP_ICON_GAP : 0) + GROUP_PADDING * 2;
+}
+
+/** The natural box of one child of a group that is `size` large and lays `count` of them out in `layout`. */
+export function groupCell(size: Size, count: number, layout: GroupLayout, titleLines: 1 | 2): Size {
+  const columns = groupColumns(count, layout);
+  const rows = Math.max(1, Math.ceil(count / columns));
+  const band = TITLE_BAND * (titleLines === 2 ? TWO_LINE_BOX : 1) + GROUP_GAP;
+  return {
+    width: (size.width - GROUP_PADDING * 2 - GROUP_GAP * (columns - 1)) / columns,
+    height: (size.height - GROUP_PADDING * 2 - band - GROUP_GAP * (rows - 1)) / rows,
+  };
+}
+
+const groupColumns = (count: number, layout: GroupLayout): number =>
+  layout === 'column' ? 1 : layout === 'row' ? Math.max(count, 1) : Math.max(Math.ceil(Math.sqrt(count)), 1);
 
 /** A list: the title band, then each row at its natural height, all as wide as the widest. */
 function listLayout(children: readonly Element[], titleId: string | undefined, elements: readonly Element[]): CompositeLayout {
@@ -142,7 +200,8 @@ function listLayout(children: readonly Element[], titleId: string | undefined, e
 
 /**
  * Natural card sizes and part boxes per variant, in design pixels. The content's
- * own `width` replaces the default of a one-row or `icon-top` card.
+ * own `width` replaces the default of a one-row or `icon-top` card, its `height` that
+ * of a one-row card.
  *
  * A one-row card (`icon-left`, `title-only`) given more `width` than it needs (a
  * row of a list as wide as its widest row) keeps its icon round: the title takes
@@ -162,22 +221,25 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
   const put = (id: string | undefined, box: Box): void => {
     if (id) boxes[id] = box;
   };
+  const titleHeight = 64 * boxLines(children.find((child) => child.id === titleId)?.content);
   switch (chosen) {
     case 'icon-left': {
       const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom, width ?? 0);
       const titleX = iconId ? 144 : 32;
-      put(iconId, { x: 20, y: 20, width: 100, height: 100 });
-      put(titleId, { x: titleX, y: 38, width: whole - titleX - 24 - flagRoom, height: 64 });
-      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: 70 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
-      return { size: { width: whole, height: 140 }, boxes };
+      const height = content?.height ?? 140;
+      put(iconId, { x: 20, y: (height - 100) / 2, width: 100, height: 100 });
+      put(titleId, { x: titleX, y: (height - titleHeight) / 2, width: whole - titleX - 24 - flagRoom, height: titleHeight });
+      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: height / 2 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
+      return { size: { width: whole, height }, boxes };
     }
     case 'icon-top': {
       const whole = content?.width ?? ICON_TOP_WIDTH;
       put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
-      put(titleId, { x: 24, y: 176, width: whole - 48, height: 64 });
-      put(bodyId, { x: 24, y: 248, width: whole - 48, height: 120 });
+      const added = titleHeight - 64;
+      put(titleId, { x: 24, y: 176, width: whole - 48, height: titleHeight });
+      put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
       put(flagId, { x: whole + 16 - FLAG_SIZE.width, y: 20, ...FLAG_SIZE });
-      return { size: { width: whole, height: bodyId ? 392 : 268 }, boxes };
+      return { size: { width: whole, height: (bodyId ? 392 : 268) + added }, boxes };
     }
     case 'icon-title-body':
       put(iconId, { x: 40, y: 40, width: 110, height: 110 });
@@ -187,9 +249,10 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       return { size: { width: 960, height: 460 }, boxes };
     case 'title-only': {
       const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom, width ?? 0);
-      put(titleId, { x: 32, y: 28, width: whole - 56 - flagRoom, height: 64 });
-      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: 60 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
-      return { size: { width: whole, height: 120 }, boxes };
+      const height = content?.height ?? 120;
+      put(titleId, { x: 32, y: (height - titleHeight) / 2, width: whole - 56 - flagRoom, height: titleHeight });
+      put(flagId, { x: whole - 20 - FLAG_SIZE.width, y: height / 2 - FLAG_SIZE.height / 2, ...FLAG_SIZE });
+      return { size: { width: whole, height }, boxes };
     }
   }
 }
@@ -319,7 +382,9 @@ export function partId(elements: readonly Element[], composite: Element, part: s
   const roles: Record<string, string | undefined> =
     content.kind === 'card'
       ? { icon: content.iconId, title: content.titleId, body: content.bodyId, flag: content.flagId }
-      : content.kind === 'group' || content.kind === 'list'
+      : content.kind === 'group'
+        ? { title: content.titleId, icon: content.iconId }
+        : content.kind === 'list'
         ? { title: content.titleId }
         : {};
   const named = roles[part];

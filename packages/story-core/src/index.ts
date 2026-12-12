@@ -53,7 +53,7 @@ export type {
 export { STORY_PRESETS, presetById } from './catalog';
 export { compileSequence } from './sequence';
 export type { SequenceBox, SequenceRecipe, SequenceSlot } from './sequence';
-export { cssTransform, easeProgress, interpolateElementState, placeElement, transformFromRestingBox, windowProgress } from './interpolate';
+export { cssTransform, easeProgress, interpolateElementState, placeElement, restInShapeOf, transformFromRestingBox, windowProgress } from './interpolate';
 export type { PlacedBox } from './interpolate';
 export { measureLayout } from './layout';
 export type { MotionSample } from './interpolate';
@@ -125,7 +125,7 @@ export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
-export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf } from './verbs/children';
+export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont } from './verbs/children';
 export type { CompositeLayout } from './verbs/children';
 export { cardElements, expandCards } from './verbs/cards';
 export { listElements, STATUS_LOOK } from './verbs/cards';

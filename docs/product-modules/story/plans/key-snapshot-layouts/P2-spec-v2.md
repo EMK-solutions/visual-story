@@ -395,6 +395,16 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - Revisions: a note whose field sits in an approved key snapshot goes to `notApplied` (guide, request, `pulledInIssues`).
 - Commit: `fix(story): fewer needless retries (KL2.fix1)`.
 
+### [x] KL2.fix2 Pictures that fill the frame
+- New `verbs/spec-fit.ts`: cards and boxes of a spec get the shape of their cells, so their type is as large as the labels allow; labels of several words take two lines when one line would be small. `cellSizes` in `place-layouts.ts` gives the cells.
+- Model, additive: text `lines: 2`; card `height`; group `iconId`, `width`, `height`. Old scripts compile to the same JSON.
+- `place` with a `size`: `normal` takes 0.92 and `large` all of the room; the title is never smaller than the labels below it (`hero` aside); a hub stands out 1.7 or 1.5 times while the items keep their natural size. A grid centres a last row that is not full.
+- Stage: text with a telling tone is coloured; a box title that gets a wider box is scaled evenly, not stretched (it was placed from its first, narrow box); groups are laid out at their real size.
+- A box shows its icon beside its title. A new ring hub is `icon-top-circle`.
+- Guide and catalogue: a strip on top is the first of two `rows`; a boss and a team are a title and a row, never a ring; one picture is one key snapshot; say lines are never about the screen.
+- Tests: `spec-fit.test.ts`, `place-layouts.test.ts`, `place-ring.test.ts`, `spec-cast.test.ts`.
+- Commit: `fix(story): pictures that fill the frame (KL2.fix2)`.
+
 ## Risks and edge cases
 
 - **The draft has 19 fields per key snapshot** (12 today). Small models may fill fields they don't need. Nulls are cheap, defaults pass the checker, and the messages say "leave it out". If first-try validity drops, the next lever is taking `titleLayout`, `mainLook` and `heights` out of the schema (they stay in the text).

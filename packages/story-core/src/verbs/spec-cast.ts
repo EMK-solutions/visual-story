@@ -4,6 +4,7 @@ import type { PlaceForm } from './place-types';
 import { castElements, type CastElement } from './spec-elements';
 import type { Arrival } from './reveal-beats';
 import { BOX_LOOKS, ICON_LOOKS, contentFor, type CastLook, type LookUse } from './spec-content';
+import type { Spot } from './spec-fit';
 
 /**
  * The cast of a storyboard: which element every label of the spec means, what is
@@ -58,6 +59,8 @@ export interface Cast {
 /** A look the spec asks for, and the key snapshot that does. */
 export interface StayUse extends LookUse {
   where: string;
+  /** Where it stands there. A sub-item stands in its box. */
+  spot?: Spot;
 }
 
 /** One unbroken time on screen of one element. */
@@ -112,6 +115,7 @@ interface Ask {
   snapshot: SpecKeySnapshot;
   where: string;
   index: number;
+  spot: Spot;
   /** Stays this picture already lists. */
   taken: ReadonlySet<number>;
 }
@@ -140,15 +144,15 @@ export function castSpec(spec: StoryboardSpec): Cast {
 function readPicture(start: Walk, snapshot: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
   let walk: Walk = { ...start, issues: [...start.issues, ...repeatIssues(snapshot, where)] };
   const taken = new Set<number>();
-  const mention = (item: SpecItem, region: Region): Mention => {
-    const read = readMention(walk, { item, region, snapshot, where, index, taken });
+  const mention = (item: SpecItem, region: Region, place = 0): Mention => {
+    const read = readMention(walk, { item, region, snapshot, where, index, taken, spot: { snapshot, region, index: place } });
     walk = read.walk;
     taken.add(read.mention.stay);
     return read.mention;
   };
   const title = (snapshot.title ?? []).map((item) => mention(item, 'title'));
   const main = snapshot.main && mention(snapshot.main, 'main');
-  const owners = bodyItems(snapshot).map((item) => ({ item, mention: mention(item, 'body') }));
+  const owners = bodyItems(snapshot).map((item, place) => ({ item, mention: mention(item, 'body', place) }));
   const listed = [...title, ...(main ? [main] : []), ...owners.map((owner) => owner.mention)];
   walk = { ...walk, issues: [...walk.issues, ...insideIssues(walk, listed, where)] };
   const items = owners.map(({ item, mention: owner }) => {
@@ -193,11 +197,11 @@ function readMention(walk: Walk, ask: Ask): { walk: Walk; mention: Mention } {
   const isStacked = ask.region === 'body' && isList(ask.snapshot);
   if (found === undefined) {
     const look = newLook(ask);
-    const stay: Stay = { label: ask.item.label, item: plain(ask.item), uses: [{ look, isStacked, where: ask.where }], from: ask.index, to: ask.index };
+    const stay: Stay = { label: ask.item.label, item: plain(ask.item), uses: [{ look, isStacked, where: ask.where, spot: ask.spot }], from: ask.index, to: ask.index };
     return { walk: { ...walk, stays: [...walk.stays, stay] }, mention: { stay: walk.stays.length, look, newChildren: [] } };
   }
   const before = walk.screen.get(found)?.look ?? 'icon-label';
-  const use: StayUse = { look: keptLook(ask, before), isStacked, where: ask.where };
+  const use: StayUse = { look: keptLook(ask, before), isStacked, where: ask.where, spot: ask.spot };
   const kept = keepStay(walk.stays[found] as Stay, ask.item, before, use);
   const stays = walk.stays.map((stay, number) => (number === found ? kept.stay : stay));
   const isIconToRail = ask.region === 'main' && ask.snapshot.pattern === 'rail-detail' && ICON_LOOKS.has(before);

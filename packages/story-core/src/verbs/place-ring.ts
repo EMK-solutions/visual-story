@@ -9,6 +9,9 @@ import type { ItemSpec } from './place-size';
 
 /** The hub's scale, as a multiple of the items'. Crowded rings step down, so their items stay readable. */
 const HUB_RATIOS: readonly number[] = [1.3, 1.15, 1];
+/** With a `size`, the hub stands out further as long as the items stay this large. */
+const PROMINENT_RATIOS: readonly number[] = [1.7, 1.5];
+const COMFORTABLE_SCALE = 1;
 /** Free space between the hub and each item, in design pixels: enough for a line to show. */
 const HUB_GAP_MIN = 64;
 /** A wide or tall area does not push the items further than this from the hub. */
@@ -31,22 +34,29 @@ export interface RingOptions {
   itemScale: (fit: number) => number;
   /** The hub's own scale when the ring has room for it. Omitted: it follows the items. */
   hubScale?: number;
+  /** The hub may stand out further than its usual ratio. */
+  isProminent?: boolean;
+  /** Largest font size of a label in the ring. */
+  textLimit?: number;
 }
 
 /** The boxes of the hub and the items, or null when they do not fit at any scale. */
 export function placeRing(main: string, items: readonly string[], area: Box, specs: Readonly<Record<string, ItemSpec>>, options: RingOptions): Record<string, ElementState> | null {
   const crowded: Array<Record<string, ElementState>> = [];
-  for (const ratio of HUB_RATIOS) {
+  const limit = (options.textLimit ?? Infinity) / (specs[main]?.font ?? 1);
+  for (const ratio of [...(options.isProminent ? PROMINENT_RATIOS : []), ...HUB_RATIOS]) {
     const at = (scale: number, start: number) => ringAt(main, items, area, specs, { item: scale, hub: hubScale(main, items, specs, scale, ratio, options) }, start, options.unit);
     const turned = TOP - FULL_TURN / items.length / 2;
     const [fitTop, fitTurned] = [TOP, turned].map((start) => largestFit((scale) => at(scale, start))) as [number, number];
     const start = fitTurned > fitTop * TURN_GAIN ? turned : TOP;
     const fit = Math.max(fitTop, start === turned ? fitTurned : 0);
     if (fit === 0) continue;
-    const scale = Math.min(fit, options.itemScale(fit));
+    const smallest = Math.max(0, ...items.map((id) => specs[id]?.min ?? 0));
+    const scale = Math.min(fit, options.itemScale(fit), specs[main]?.font ? Math.max(smallest, limit / ratio) : Infinity);
     const boxes = at(scale, start);
     if (!boxes) continue;
-    if (items.every((id) => scale >= (specs[id]?.min ?? 0))) return boxes;
+    const needed = PROMINENT_RATIOS.includes(ratio) ? Math.max(smallest, COMFORTABLE_SCALE) : smallest;
+    if (scale >= needed) return boxes;
     crowded.push(boxes);
   }
   // Nothing readable: the caller names the item that is too small.
@@ -110,8 +120,6 @@ function areApart(a: Box, b: Box, gap: number): boolean {
   const down = Math.max(a.y, b.y) - Math.min(a.y + a.height, b.y + b.height);
   return Math.max(across, down) >= gap - EPSILON;
 }
-
-
 
 function isInside(box: Box, area: Box): boolean {
   return box.x >= area.x - EPSILON && box.y >= area.y - EPSILON && box.x + box.width <= area.x + area.width + EPSILON && box.y + box.height <= area.y + area.height + EPSILON;

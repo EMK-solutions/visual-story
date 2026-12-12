@@ -1,0 +1,229 @@
+import { layoutEntry } from '../layouts/catalogue';
+import { bodyItems, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize } from '../storyboard-spec';
+import type { GroupLayout } from '../types';
+import type { Size } from './arrange';
+import { groupCell, groupWidthFor, textSize } from './children';
+import { cellSizes } from './place-layouts';
+import { regionAreas } from './place-regions';
+import type { PlaceBody } from './place-types';
+import { cardNeed, type CardShape, type ElementShape } from './spec-content';
+
+/**
+ * The natural shape of cards and boxes, from the room each has in its pictures.
+ * `place` scales an element to its cell and never changes its shape, so a card much
+ * wider than its label keeps the type small. Here cards get the shape of their
+ * cell at the scale that gives the largest type; a label of several words may
+ * take two lines for it. Elements that enter together share one shape.
+ */
+
+/** Where an element stands in one picture. */
+export interface Spot {
+  snapshot: SpecKeySnapshot;
+  region: 'title' | 'main' | 'body';
+  /** Its place among the body items. */
+  index: number;
+}
+
+export interface Fitted {
+  width?: number;
+  height?: number;
+  /** The label may take two lines. */
+  lines?: 2;
+  /** How a box lays out what it holds. */
+  layout?: GroupLayout;
+  /** Its label stands in the middle of a tile. */
+  isCentred?: boolean;
+}
+
+/** An element as the fit sees it. `spots`: where it stands, or for a sub-item where its box does. */
+export interface FitRole {
+  item: SpecItem;
+  shape: ElementShape;
+  spots: readonly Spot[];
+  /** Its box, as an index in the list of roles. */
+  parent?: number;
+  /** The picture it enters in. */
+  from: number;
+}
+
+const FRAME = { x: 0, y: 0, width: 1920, height: 1080 };
+/** The scale a size aims for, with two lines if it must, and the largest it uses. The type of a card is 33 px at scale 1. */
+const AIMS: Readonly<Record<Exclude<SpecSize, 'small'>, { target: number; most: number }>> = {
+  normal: { target: 1.25, most: 1.5 },
+  large: { target: 1.5, most: 1.75 },
+  hero: { target: 1.75, most: 2 },
+};
+const LEAST_SCALE = 0.4;
+const SCALE_STEP = 0.02;
+/** A card is at most this high, as a share of its width: a tile, or a row in a box. */
+const TILE_ASPECT = 0.55;
+const ROW_ASPECT = 0.42;
+/** Natural heights: a one-row card with and without an icon, and an `icon-top` card with one line or two. */
+const ROW_HEIGHT = { icon: 140, plain: 120 };
+const TOP_HEIGHT = { one: 268, two: 300 };
+/** Width of a ring's card, as a share of the body. */
+const RING_SHARE = 0.22;
+/** Cards in a column: wider than their cell asks, so the list does not look lost. */
+const COLUMN_WIDTH = 560;
+const MAX_WIDTH = 900;
+/** More children than this may stand in a grid in their box. */
+const BOX_COLUMN_MAX = 3;
+/** A text this much under its natural size takes two lines when it can. */
+const TEXT_ROOMY = 1;
+
+const tileLayouts: ReadonlySet<string> = new Set(['row', 'grid', 'columns', 'ring']);
+const isTileSpot = ({ snapshot, region }: Spot): boolean => region === 'body' && !snapshot.pattern && tileLayouts.has(layoutOf(snapshot) ?? '');
+const sizeOf = ({ snapshot }: Spot): SpecSize => snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal';
+
+/** The cell of a body item on the frame. Undefined when the fields of the key snapshot do not agree; the checker says so. */
+function cellOf({ snapshot, index }: Spot): Size | undefined {
+  const area = regionAreas(FRAME, (snapshot.title?.length ?? 0) > 0).body;
+  if (layoutOf(snapshot) === 'ring') return { width: area.width * RING_SHARE, height: area.height / 3 };
+  let next = 0;
+  const idsOf = (list: readonly unknown[]): string[] => list.map(() => String(next++));
+  const { columns, rows, at, gridColumns, widths, heights } = snapshot;
+  const lists: Pick<PlaceBody, 'items' | 'columns' | 'rows'> = columns ? { columns: columns.map(idsOf) } : rows ? { rows: rows.map(idsOf) } : layoutOf(snapshot) === 'columns' ? { columns: [idsOf(snapshot.items)] } : { items: idsOf(snapshot.items) };
+  const labels = bodyItems(snapshot).map(({ label }) => label.toLowerCase());
+  const cells = at && Object.fromEntries(at.map(({ label, cell }) => [String(labels.indexOf(label.toLowerCase())), cell]));
+  const cell = cellSizes({ layout: layoutOf(snapshot) ?? 'row', ...lists, ...(cells ? { at: cells } : gridColumns ? { gridColumns } : {}), ...(widths ? { widths } : {}), ...(heights ? { heights } : {}) }, area, 1)[String(index)];
+  return cell && cell.width > 0 && cell.height > 0 ? cell : undefined;
+}
+
+/** The tightest cell of an element over its pictures. */
+function roomOf(role: FitRole): Size | undefined {
+  const cells = role.spots.filter(isTileSpot).flatMap((spot) => cellOf(spot) ?? []);
+  return cells.length > 0 ? { width: Math.min(...cells.map((cell) => cell.width)), height: Math.min(...cells.map((cell) => cell.height)) } : undefined;
+}
+
+/** The shape of every element that gets one; the others keep the natural shape of their kind. */
+export function fitShapes(roles: readonly FitRole[]): Fitted[] {
+  const fitted: Fitted[] = roles.map(() => ({}));
+  const set = (index: number, fit: Fitted): void => {
+    fitted[index] = fit;
+  };
+  for (const peers of peerGroups(roles)) {
+    const first = roles[peers[0] as number] as FitRole;
+    const fits = first.shape.kind === 'group' ? fitBoxes(roles, peers) : first.shape.kind === 'card' ? fitCards(roles, peers) : fitTexts(roles, peers);
+    for (const [index, fit] of fits) set(index, fit);
+  }
+  return fitted;
+}
+
+/** Elements of one kind that enter together and have equally wide cells. A sub-item is fitted with its box. */
+function peerGroups(roles: readonly FitRole[]): number[][] {
+  const groups = new Map<string, number[]>();
+  roles.forEach((role, index) => {
+    if (role.parent !== undefined || role.shape.kind === 'icon') return;
+    const { shape } = role;
+    const look = shape.kind === 'card' ? `${shape.variant} ${shape.surface}` : shape.kind;
+    const key = `${role.from} ${look} ${Math.round((roomOf(role)?.width ?? 0) / 20)}`;
+    groups.set(key, [...(groups.get(key) ?? []), index]);
+  });
+  return [...groups.values()];
+}
+
+type Fits = Array<[index: number, fit: Fitted]>;
+
+/** The largest scale up to `most` that `fits`, or the smallest there is. */
+function largestScale(most: number, fits: (scale: number) => boolean): number {
+  for (let scale = most; scale > LEAST_SCALE; scale -= SCALE_STEP) if (fits(scale)) return scale;
+  return LEAST_SCALE;
+}
+
+/** One line where that reaches the aim, else two as far as the aim. */
+function aimedScale(aim: { target: number; most: number }, canWrap: boolean, fits: (scale: number, lines: 1 | 2) => boolean): number {
+  const one = largestScale(aim.most, (scale) => fits(scale, 1));
+  if (one >= aim.target || !canWrap) return one;
+  return Math.max(one, Math.min(aim.target, largestScale(aim.target, (scale) => fits(scale, 2))));
+}
+
+/** What the sizes of all pictures allow. A small picture asks for no room at all. */
+function aimOf(members: readonly FitRole[]): { target: number; most: number } | undefined {
+  const sizes = members.flatMap((role) => role.spots.filter(isTileSpot).map(sizeOf));
+  const aims = sizes.flatMap((size) => (size === 'small' ? [] : [AIMS[size]]));
+  if (sizes.length === 0 || aims.length < sizes.length) return undefined;
+  return { target: Math.min(...aims.map((aim) => aim.target)), most: Math.min(...aims.map((aim) => aim.most)) };
+}
+
+/** It also stands as a title, or alone: a tile or two lines would look wrong there. */
+const standsAlone = (role: FitRole): boolean => role.spots.some((spot) => spot.region === 'title' || layoutOf(spot.snapshot) === 'center');
+
+const rowHeight = (item: SpecItem): number => (item.icon ? ROW_HEIGHT.icon : ROW_HEIGHT.plain);
+const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));
+
+function fitCards(roles: readonly FitRole[], peers: readonly number[]): Fits {
+  const members = peers.map((index) => roles[index] as FitRole);
+  const shape = members[0]?.shape as CardShape;
+  const rooms = members.flatMap((role) => roomOf(role) ?? []);
+  const aim = aimOf(members);
+  if (shape.surface === 'none' && shape.variant === 'icon-left') return [];
+  const need = (lines: 1 | 2): number => Math.max(...members.map(({ item }) => cardNeed(shape, item, lines)));
+  const fit = (width: number, height?: number, isCentred = false): Fits =>
+    peers.map((index, at) => {
+      const { item } = members[at] as FitRole;
+      return [index, { width, ...(height !== undefined ? { height } : {}), ...(cardNeed(shape, item, 1) > width ? { lines: 2 as const } : {}), ...(isCentred && !item.icon ? { isCentred } : {}) }];
+    });
+  if (rooms.length === 0 || !aim) {
+    const isList = members.some((role) => role.spots.some((spot) => spot.region === 'body' && layoutOf(spot.snapshot) === 'column' && sizeOf(spot) !== 'small'));
+    return shape.variant === 'icon-left' && isList ? fit(Math.max(COLUMN_WIDTH, need(1))) : [];
+  }
+  const room = { width: Math.min(...rooms.map((each) => each.width)), height: Math.min(...rooms.map((each) => each.height)) };
+  const isAlone = members.some(standsAlone);
+  const isTop = shape.variant === 'icon-top';
+  const least = Math.max(...members.map(({ item }) => rowHeight(item)));
+  const heightOf = (lines: 1 | 2): number => (isTop ? (lines === 2 ? TOP_HEIGHT.two : TOP_HEIGHT.one) : least);
+  const scale = aimedScale(aim, !isAlone, (by, lines) => need(lines) <= room.width / by && heightOf(lines) <= room.height / by);
+  if (isTop) return fit(Math.ceil(Math.max(need(2), Math.min(need(1), room.width / scale))));
+  const width = Math.floor(clamp(room.width / scale, need(2), Math.max(need(2), MAX_WIDTH)));
+  const isTile = !isAlone && members.every((role) => role.spots.filter(isTileSpot).every((spot) => layoutOf(spot.snapshot) !== 'ring'));
+  return fit(width, isTile ? Math.floor(clamp(room.height / scale, least, Math.max(least, width * TILE_ASPECT))) : undefined, isTile);
+}
+
+/** Boxes share their width, and what they hold the shape of its row. */
+function fitBoxes(roles: readonly FitRole[], peers: readonly number[]): Fits {
+  const members = peers.map((index) => roles[index] as FitRole);
+  const rooms = members.flatMap((role) => roomOf(role) ?? []);
+  const children = peers.map((index) => roles.flatMap((role, at) => (role.parent === index ? [at] : [])));
+  const items = children.flat().map((index) => (roles[index] as FitRole).item);
+  const titleNeed = (lines: 1 | 2): number => Math.max(...members.map(({ item }) => groupWidthFor(item.label, lines, item.icon !== undefined)));
+  const aim = aimOf(members);
+  const most = Math.max(...children.map((each) => each.length));
+  if (rooms.length === 0 || !aim) return peers.map((index, at) => [index, { layout: (children[at]?.length ?? 0) > BOX_COLUMN_MAX ? 'grid' : 'column', ...(titleNeed(1) > 360 ? { width: titleNeed(1) } : {}) }]);
+  const room = { width: Math.min(...rooms.map((each) => each.width)), height: Math.min(...rooms.map((each) => each.height)) };
+  const least = Math.max(0, ...items.map(rowHeight));
+  const rowShape: CardShape = { kind: 'card', variant: 'icon-left', surface: 'card', iconShape: 'circle' };
+  const need = (lines: 1 | 2): number => Math.max(0, ...items.map((item) => cardNeed(rowShape, item, lines)));
+  const inner = (by: number, layout: GroupLayout, lines: 1 | 2, count = most): Size => groupCell({ width: room.width / by, height: room.height / by }, count, layout, lines);
+  const fits = (layout: GroupLayout) => (by: number, lines: 1 | 2): boolean => {
+    const cell = inner(by, layout, lines);
+    return titleNeed(lines) <= room.width / by && (most === 0 || (need(lines) <= cell.width && least <= cell.height));
+  };
+  const options = (most > BOX_COLUMN_MAX ? (['grid', 'column'] as const) : (['column'] as const)).map((layout) => ({ layout, scale: aimedScale(aim, !members.some(standsAlone), fits(layout)) }));
+  const { layout, scale } = options.reduce((best, option) => (option.scale > best.scale ? option : best));
+  const width = Math.floor(Math.max(room.width / scale, titleNeed(2)));
+  const titleLines = (item: SpecItem): 1 | 2 => (groupWidthFor(item.label, 1, item.icon !== undefined) > width ? 2 : 1);
+  const lines = members.some(({ item }) => titleLines(item) === 2) ? 2 : 1;
+  const cell = inner(scale, layout, lines);
+  const row = { width: Math.floor(Math.max(cell.width, need(2))), height: Math.floor(clamp(cell.height, least, Math.max(least, cell.width * ROW_ASPECT))) };
+  const tile = Math.floor(Math.min(room.height / scale, width * TILE_ASPECT));
+  return peers.flatMap((index, at): Fits => {
+    const { item } = members[at] as FitRole;
+    const own = children[at] ?? [];
+    const box: Fitted = { width, height: tile, layout: own.length > 1 ? layout : 'column', ...(titleLines(item) === 2 ? { lines: 2 } : {}) };
+    return [[index, box], ...own.map((child): [number, Fitted] => [child, { ...row, ...(cardNeed(rowShape, (roles[child] as FitRole).item, 1) > row.width ? { lines: 2 } : {}) }])];
+  });
+}
+
+/** Words without a card take two lines when one would be smaller than natural. */
+function fitTexts(roles: readonly FitRole[], peers: readonly number[]): Fits {
+  return peers.flatMap((index): Fits => {
+    const role = roles[index] as FitRole;
+    const room = roomOf(role);
+    const isWrapped = role.shape.kind === 'text' && !role.shape.isTitle && room !== undefined && aimOf([role]) !== undefined && role.spots.every(isTileSpot);
+    const natural = textSize(role.item.label, TEXT_HEIGHT).width;
+    return isWrapped && (room.width / natural) < TEXT_ROOMY && role.item.label.includes(' ') ? [[index, { lines: 2 }]] : [];
+  });
+}
+
+/** Natural box height of a text. */
+const TEXT_HEIGHT = 110;

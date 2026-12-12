@@ -11,6 +11,7 @@ export function SlotFace({
   marker,
   align = 'left',
   iconShape = 'circle',
+  ink: ownInk,
 }: {
   content: SlotContent;
   accent: string;
@@ -26,8 +27,10 @@ export function SlotFace({
   align?: TextAlign;
   /** The backdrop behind an icon. */
   iconShape?: IconShape;
+  /** Colour of the words, for a text with a tone. Omitted: light or dark by `tone`. */
+  ink?: string;
 }) {
-  const ink = tone === 'light' ? '#f8fafc' : '#0f172a';
+  const ink = ownInk ?? (tone === 'light' ? '#f8fafc' : '#0f172a');
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
   // A group draws only its frame (Stage); its title and parts are child elements.
   if (
@@ -89,9 +92,7 @@ export function SlotFace({
           color: ink,
           textAlign: align,
           lineHeight: 1.15,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
+          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis' }),
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
@@ -108,7 +109,7 @@ export function SlotFace({
   }
   if (content.kind === 'text') {
     return (
-      <span style={{ fontSize: 'inherit', fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.15 }}>
+      <span style={{ fontSize: 'inherit', fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.15, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );

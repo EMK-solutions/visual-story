@@ -41,7 +41,8 @@ describe.each([false, true])('a ring, with a title: %s', (hasTitle) => {
     const { area, boxes, hubScale, itemScale } = ring(count, { hasTitle });
     insideArea(boxes, area);
     noOverlap(boxes);
-    expect(hubScale / itemScale).toBeCloseTo(1.3);
+    expect(hubScale / itemScale).toBeGreaterThan(1.29);
+    if (hubScale / itemScale > 1.31) expect(itemScale).toBeGreaterThanOrEqual(1);
     for (const id of names(count)) expect(gap(boxes[id]!, boxes.hub!)).toBeGreaterThan(63.9);
   });
 
@@ -74,9 +75,16 @@ describe('the shape of a ring', () => {
   it('draws a large ring larger than a normal one, and a small one smaller, where there is room', () => {
     for (const count of [2, 3, 4, 5, 6]) {
       const [small, normal, large] = (['small', 'normal', 'large'] as const).map((size) => ring(count, { body: { size } }).itemScale);
-      expect(large!).toBeGreaterThan(normal! * 1.03);
+      expect(large!).toBeGreaterThan(normal! * 1.02);
       expect(small!).toBeLessThan(normal! * 0.95);
     }
+  });
+
+  it('makes the hub stand out further only with a size, while the items stay comfortable', () => {
+    const { hubScale, itemScale } = ring(3, { hub: iconTop });
+    expect(hubScale / itemScale).toBeGreaterThanOrEqual(1.5);
+    const plain = ring(3, { hub: iconTop, body: { size: undefined } });
+    expect(plain.hubScale / plain.itemScale).toBeCloseTo(1.3);
   });
 
   it('takes a scale of its own for the hub', () => {
@@ -100,7 +108,7 @@ describe('in a storyboard spec', () => {
     expect(boxIn(MEDIA_QUESTION_SPEC, 2, 'media-library-icon').width).toBeGreaterThanOrEqual(boxIn(MEDIA_QUESTION_SPEC, 2, 'upload-icon').width - 0.01);
   });
 
-  it('keeps the title card of example 1 as large as the cards below it', () => {
-    expect(boxIn(MEDIA_LIBRARY_SPEC, 1, 'ai-media-library').height).toBeGreaterThanOrEqual(boxIn(MEDIA_LIBRARY_SPEC, 1, 'search').height - 0.01);
+  it('keeps the title of example 1 as large as the labels below it', () => {
+    expect(boxIn(MEDIA_LIBRARY_SPEC, 1, 'ai-media-library-title').height).toBeGreaterThanOrEqual(boxIn(MEDIA_LIBRARY_SPEC, 1, 'search-title').height - 0.01);
   });
 });

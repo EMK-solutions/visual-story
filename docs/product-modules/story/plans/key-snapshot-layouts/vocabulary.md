@@ -86,7 +86,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `title-layout` / `titleLayout` | `row` [row]: natural sizes, centred · `columns`: equal tracks · `grid`: 2 columns | title with 2+ items | KL2 (done) |
 | `layout` / `layout` | a layout from section 6 [`center` for 1 item, `row` for 2–4, `grid` for 5+] | — | KL2 (done): 7 layouts and the two zoom patterns; KL4, KL5: the rest |
 | `main` / `main` | one item: ring hub, sidebar rail, tree root, sides system | ring, sidebar; tree, sides KL5 | KL2 (done), KL5 |
-| `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2 (done; tree and sides KL5) |
+| `main-look` / `mainLook` | a look [sidebar: `icon-bare` at large size; ring: its own look, a new hub `icon-top-circle`; tree, sides: `icon-label`] | ring, sidebar, tree, sides | KL2 (done; tree and sides KL5) |
 | `items` / `items` | body items, in reveal order | all but columns, compare, sides | KL2 (done) |
 | `columns` / `columns` | items per column, columns split by `\|`; 1–4 columns | columns, compare (2), sides (inputs \| outputs) | KL2 (done; compare and sides KL5) |
 | `headers` / `headers` | one label per column | columns, compare | KL4 |
@@ -105,7 +105,7 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 | `direction` / `direction` | `across` [default] · `down` | sequence, timeline (`across` only in KL5) | KL4 |
 | `say` / `say` | one line per beat (section 4) | all | KL2 (done) |
 
-**Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label`; without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a kept title item that showed only its icon, which shows its label again. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
+**Default looks.** Without `look`, a new item gets a look from its icon and its place: with an icon, `icon-label`; without one, `text` in `center`, in the title and as `main`, and a card without an icon in other body places (never a made-up circle). A new `main` of a sidebar shows its icon alone, bare (without an icon, its text); a new `main` of a ring is `icon-top-circle`; a kept `main` keeps its form. A kept item without `look` keeps its form, except a kept title item that showed only its icon, which shows its label again. The ring and sidebar defaults are in the registry (`defaults.mainLook`). `icon-label-left` is gone. Looks beyond the first three exist: `icon-top`, `icon-top-circle`, `icon-top-outline` (big icon, label below), `icon-bare` (the icon alone). A look that needs an icon is refused for an item without one (`"Sales" has look icon-bare but no icon`).
 
 **One element, one icon and tone.** The first icon or tone given counts everywhere. A different one while the element stays on screen is an issue; a missing one on a later mention is fine.
 
@@ -168,7 +168,7 @@ Tier 1 layouts arrive in KL2 and KL4 (the seven of KL2 are built). Tier 2 layout
 | `columns` | grid 1×N tracks (`widths`); each a nested flex column, top-aligned; an optional header first | "two/three columns", "left side … right side", "split into", "now, next, later" | KL2 (done); `headers` KL4 |
 | `grid` | C×R tracks (`grid` or `rows`, `widths`, `heights`); `at` cells | "grid", "2 by 2", "quadrants", "tiles", "top-left", "corners" | KL2 (done) |
 | `sidebar` | grid of 2 tracks [25/75]: `main` centred on the left, large; items as a column on the right | "X on the left, details on the right", "keep X at the side", "rail" | KL2 (done) |
-| `ring` | `main` at the centre, items on an ellipse that follows the frame, the hub 1.3 times their scale, lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 (done) |
+| `ring` | `main` at the centre, items on an ellipse that follows the frame, the hub 1.3 to 1.7 times their scale, lines from `main` | "around", "hub", "at the centre", "ecosystem", "connected to" | KL2 (done) |
 | `sequence` | a row (or a column with `direction: down`), arrows between neighbours, optional numbers | "steps", "process", "then", "arrows", "pipeline", "numbered" | KL4 |
 | `timeline` | a horizontal line across the middle of the body; items evenly spaced, caption above, label below | "timeline", "roadmap", "milestones", "quarters", "dates" | arrives in KL5 |
 | `tree` | `main` top centre, items in a row below, elbow lines (`explain below`, `route: elbow`); one level | "org chart", "reports to", "hierarchy", "breaks down into" | arrives in KL5 |
@@ -283,13 +283,15 @@ Corner names only → a 2×2 grid. Any other name → a 3×3 grid. Unplaced item
 | `size` | Share of the largest that fits | Smallest | Largest | Default of |
 |---|---|---|---|---|
 | `small` | 0.5 | 0.7 | 0.9 | |
-| `normal` | 0.85 | 1 | 1.5 | every layout except `center` |
-| `large` | 0.95 | 1 | 1.75 | |
+| `normal` | 0.92 | 1 | 1.5 | every layout except `center` |
+| `large` | 1 | 1 | 1.75 | |
 | `hero` | 0.85 | 1 | 2 | `center` |
 
-A sidebar's `main` follows the `large` row whatever the size; a ring's hub follows its items (1.3 times their scale). The title does not read `size`: it keeps its size from picture to picture, so a title that comes from a small card stays small. The same table is `SIZE_RULES` in `verbs/place-layouts.ts`.
+A sidebar's `main` follows the `large` row whatever the size; a ring's hub follows its items (1.7 or 1.5 times their scale while they keep their natural size, else 1.3 or less). The title does not read `size`: it keeps its size from picture to picture. It is never smaller than the largest label below it, except below a `hero`: new in its band it grows for them, and once there it limits them. The same table is `SIZE_RULES` in `verbs/place-layouts.ts`.
 
-**Card width.** Cards of one kind that enter in the same picture share a width chosen from the widest label: one-row cards `168 + text` (without an icon `56 + text`), between 440 and 690 px; icon-top cards `48 + text`, between 320 and 530 px. A label over 25 letters (icon-top: 23) is refused (`"…" is too long for a card; use at most 25 letters, or look text`).
+**Shape.** Cards and boxes get the shape of their cells (`verbs/spec-fit.ts`), so a row or a block of columns fills about 88% of the frame's width and its type is as large as the labels allow. For elements that enter together with equally wide cells, the compiler looks for the largest scale (`normal` aims at 1.25 and stops at 1.5, `large` 1.5 and 1.75) at which every label fits on one line. When one line stays under the aim, labels of several words take two lines. Tiles in a `row` or `grid` are up to 0.55 times as high as wide, cards in a box up to 0.42; a tile without an icon centres its label. An element that is also the title or stands alone in another picture stays on one line. Cards in a `column` are at least 560 px wide. `size: small` keeps the natural shape below. A grid centres a last row that is not full.
+
+**Card width.** Cards with no cell to fill keep their natural shape: cards of one kind that enter in the same picture share a width chosen from the widest label: one-row cards `168 + text` (without an icon `56 + text`), between 440 and 690 px; icon-top cards `48 + text`, between 320 and 530 px. A label over 25 letters (icon-top: 23) is refused (`"…" is too long for a card; use at most 25 letters, or look text`).
 
 Example, the c02 quadrants (big icons, no text, one by one):
 

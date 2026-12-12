@@ -140,7 +140,7 @@ const COLUMNS: SpecLayoutEntry = {
 const GRID: SpecLayoutEntry = {
   name: 'grid',
   picture: 'Elements in rows and columns of equal cells, or each in a named cell such as top-left.',
-  briefWords: ['grid', '2 by 2', 'quadrants', 'tiles', 'top-left', 'corners'],
+  briefWords: ['grid', '2 by 2', 'quadrants', 'tiles', 'top-left', 'corners', 'a strip across the top'],
   insteadUse: 'For two to four elements without a position, use row.',
   reads: ['items', 'rows', 'gridColumns', 'widths', 'heights', 'at', ...SHARED_FIELDS],
   needsMain: false,
@@ -155,6 +155,18 @@ const GRID: SpecLayoutEntry = {
 - heights: 60%, 40%
 - look: icon-top · reveal: together
 - say: Product and service, and the four things people ask about.`,
+    },
+    {
+      brief: 'A thin strip with our name across the top, three tiles below that fill the rest.',
+      spec: `### Key snapshot: release
+- layout: grid
+- rows: Acme (hexagon) | Search (search), Dark mode (moon), Sharing (share-2)
+- heights: 20%, 80%
+- say:
+  - This is Acme.
+  - Search is faster.
+  - There is a dark mode.
+  - And you can share.`,
     },
     {
       brief: 'Four tiles, with the alerts in the top-right corner.',
@@ -216,11 +228,11 @@ const RING: SpecLayoutEntry = {
   name: 'ring',
   picture: 'One element in the middle, the others on a circle around it, each joined to it by a line.',
   briefWords: ['around', 'hub', 'at the centre', 'ecosystem', 'connected to'],
-  insteadUse: 'For one element next to its details, use sidebar.',
+  insteadUse: 'For one element next to its details, use sidebar. For a boss and a team, or any top and below, use row with the top as its title.',
   reads: ['main', 'mainLook', 'items', 'lines', ...SHARED_FIELDS],
   needsMain: true,
   items: { min: 2 },
-  defaults: { size: 'normal', reveal: 'one-by-one', lines: true, mainLook: 'icon-top' },
+  defaults: { size: 'normal', reveal: 'one-by-one', lines: true, mainLook: 'icon-top-circle' },
   examples: [
     {
       brief: 'The platform in the middle, five integrations around it.',

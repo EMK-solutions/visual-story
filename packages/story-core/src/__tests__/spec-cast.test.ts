@@ -123,7 +123,7 @@ describe('castSpec: say lines and the screen', () => {
 describe('castSpec: content and forms', () => {
   it('draws a text that becomes a container as a group from the start', () => {
     const result = cast('layout: center\nitems: Frontend', 'items: Frontend, Backend\nlook: box', 'items: Frontend [Web app], Backend\nlook: container');
-    expect(content(result, 'frontend')).toEqual({ kind: 'group', titleId: 'frontend-title', layout: 'column' });
+    expect(content(result, 'frontend')).toMatchObject({ kind: 'group', titleId: 'frontend-title', layout: 'column' });
     expect([0, 1, 2].map((index) => picture(result, index).items[0]?.form)).toEqual(['title', 'box', 'container']);
     expect(result.elements.find((element) => element.id === 'web-app')?.parentId).toBe('frontend');
   });
@@ -142,7 +142,7 @@ describe('castSpec: content and forms', () => {
 
   it('shows cards as their icons around a new hub', () => {
     const result = cast('items: Faces (scan-face), Search (search)', 'layout: ring\nmain: Library (library)\nitems: Faces, Search\nlook: icon');
-    expect(content(result, 'faces')).toEqual({ kind: 'card', icon: 'lucide:scan-face', title: 'Faces' });
+    expect(content(result, 'faces')).toMatchObject({ kind: 'card', icon: 'lucide:scan-face', title: 'Faces' });
     expect(picture(result, 1).items.map((item) => item.form)).toEqual(['icon', 'icon']);
     expect(content(result, 'library')).toMatchObject({ kind: 'card', variant: 'icon-top', surface: 'none' });
     expect(picture(result, 1).main?.form).toBeUndefined();
@@ -156,7 +156,8 @@ describe('castSpec: content and forms', () => {
 
   it('draws a label without an icon as a card without one, and alone or as the title as text', () => {
     const result = cast('title: Shifts\nitems: Morning, Night', 'layout: center\nitems: The end');
-    expect(content(result, 'morning')).toEqual({ kind: 'card', title: 'Morning' });
+    expect(content(result, 'morning')).toMatchObject({ kind: 'card', title: 'Morning', align: 'center' });
+    expect(content(result, 'morning')).not.toHaveProperty('icon');
     expect(content(result, 'shifts')).toEqual({ kind: 'text', text: 'Shifts' });
     expect(content(result, 'the-end')).toEqual({ kind: 'text', text: 'The end' });
   });
@@ -165,7 +166,7 @@ describe('castSpec: content and forms', () => {
     const sidebar = 'layout: sidebar\nmain: Inbox (inbox)\nitems: Sort (filter)';
     expect(content(cast(sidebar), 'inbox')).toEqual({ kind: 'icon', icon: 'lucide:inbox', shape: 'plain' });
     const named = cast(sidebar, 'items: Inbox, Sort\nlook: icon-label');
-    expect(content(named, 'inbox')).toEqual({ kind: 'card', icon: 'lucide:inbox', title: 'Inbox' });
+    expect(content(named, 'inbox')).toMatchObject({ kind: 'card', icon: 'lucide:inbox', title: 'Inbox' });
     expect(picture(named, 0).main?.form).toBe('icon');
     expect(content(cast('layout: sidebar\nmain: Rules\nitems: A'), 'rules')).toEqual({ kind: 'text', text: 'Rules' });
   });
@@ -175,7 +176,7 @@ describe('castSpec: content and forms', () => {
     ['icon-top-circle', { variant: 'icon-top', surface: 'none' }],
     ['icon-top-outline', { variant: 'icon-top', surface: 'none', iconShape: 'outline' }],
   ])('draws look %s', (look, rest) => {
-    expect(content(cast(`items: A (star), B (star)\nlook: ${look}`), 'a')).toEqual({ kind: 'card', icon: 'lucide:star', title: 'A', ...rest });
+    expect(content(cast(`items: A (star), B (star)\nlook: ${look}`), 'a')).toMatchObject({ kind: 'card', icon: 'lucide:star', title: 'A', ...rest });
   });
 
   it('asks only for forms that change', () => {
@@ -200,7 +201,8 @@ describe('castSpec: card widths', () => {
     const widths = ['recommended-improvements', 'search', 'sort'].map((id) => (content(result, id) as { width?: number } | undefined)?.width);
     expect(widths[0]).toBeGreaterThan(168 + 469);
     expect(widths[0]).toBeLessThanOrEqual(690);
-    expect(widths).toEqual([widths[0], widths[0], undefined]);
+    // A new card in a list is wider than its label asks, so the list does not look lost.
+    expect(widths).toEqual([widths[0], widths[0], 560]);
   });
 
   it('makes a card without a surface as wide as its own label', () => {
