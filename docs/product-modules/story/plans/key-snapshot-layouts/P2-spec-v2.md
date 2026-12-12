@@ -387,6 +387,14 @@ Every step leaves `pnpm check` green. The old path stays in use until KL2.6, so 
 - **Fix loop**, at most 2 rounds. Take the cause that hits most cases first, and the cheapest lever that fits: guide or catalogue example → checker message → size rule or default → compiler. Tests first for code; guide and compiler fixes by opus, the rest by sonnet. After a round rerun the failed cases and 3 that passed; after the last one rerun both sets in full. One run is chance: rerun a case once before calling it a regression. What stays open goes into the report with the phase that takes it.
 - Commit: `test(story): KL2 test round on OpenAI (KL2.11)`; fixes `fix(story): … (KL2.fix<n>)`. Parallel: no.
 
+### [x] KL2.fix1 Fewer needless retries
+- From the live round: 30 of 30 drafts valid, but only 17 on the first try (baseline 26).
+- Say lines of boxes: three counts are accepted (per item with all it holds, per item and sub-item, per sub-item with the box entering with its first); new `verbs/reveal-beats.ts`, read by `place`, the checker and the revision rules.
+- New `verbs/spec-tidy.ts`: a draft without say lines speaks the label of the one new thing; fields that do nothing (`gridColumns`, `lines`, `mainLook`, `titleLayout`, `others`, equal `widths`/`heights`) are dropped from a new draft without a retry. A revision still hears about them, and both hear about `at`, uneven `widths`/`heights` and content the layout does not read.
+- `gridColumns` next to `at` passes when it says what the cells say. A title alone needs no layout. The OpenAI schema keeps `minItems`.
+- Revisions: a note whose field sits in an approved key snapshot goes to `notApplied` (guide, request, `pulledInIssues`).
+- Commit: `fix(story): fewer needless retries (KL2.fix1)`.
+
 ## Risks and edge cases
 
 - **The draft has 19 fields per key snapshot** (12 today). Small models may fill fields they don't need. Nulls are cheap, defaults pass the checker, and the messages say "leave it out". If first-try validity drops, the next lever is taking `titleLayout`, `mainLook` and `heights` out of the schema (they stay in the text).

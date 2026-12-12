@@ -59,7 +59,9 @@ describe('say lines', () => {
   it.each<[string, Array<[string, number]>, string]>([
     ['too few', [['items: A, B, C', 2]], '1.1 (row): 2 say lines for 3 new items; write one each, in this order: "A", "B", "C"'],
     ['one item', [['layout: center\nitems: A', 2]], '1.1 (center): 2 say lines for 1 new item; write one for "A"'],
-    ['sub-items', [['items: A [B, C], D', 2]], '1.1 (row): 2 say lines for 4 new items; write one each, in this order: "A", "B", "C", "D"'],
+    ['sub-items', [['items: A [B, C], D', 5]], '1.1 (row): 5 say lines; write 2 lines, one per item with all it holds: "A", "D"; or 4 lines, one per item and sub-item, in this order: "A", "B", "C", "D"'],
+    ['one box', [['items: A [B, C]', 4]], '1.1 (center): 4 say lines; write 1 line for "A" with all it holds; or 3 lines, one per item and sub-item, in this order: "A", "B", "C"'],
+    ['boxes on screen', [['items: A, B\nlook: box', 2], ['items: A [C, D], B [E, F]', 3]], '1.2 (row): 3 say lines; write 2 lines, one per item with all it holds: "A", "B"; or 4 lines, one per item and sub-item, in this order: "C", "D", "E", "F"'],
     ['kept items', [['items: A, B', 2], ['items: A, B, C, D', 4]], '1.2 (row): 4 say lines for 2 new items; write one each, in this order: "C", "D". "A", "B" are already on screen and get no line'],
     ['together', [['items: A, B\nreveal: together', 2]], '1.1 (row): reveal together takes 1 say line, not 2'],
     ['nothing new', [['items: A, B', 2], ['layout: column\nitems: A, B', 2]], '1.2 (column): nothing is new here, so it takes 1 say line, not 2'],
@@ -67,6 +69,26 @@ describe('say lines', () => {
     ['rail-detail', [['items: A (star), B', 2], ['pattern: rail-detail\nmain: A\nitems: C, D', 2]], '1.2 (rail-detail): 2 say lines, but rail-detail takes 3: one for the move, then one each for "C", "D"'],
   ])('counts them: %s', (_name, snapshots, issue) => {
     expect(issuesOf(...snapshots)).toEqual([issue]);
+  });
+});
+
+describe('say lines of boxes', () => {
+  it.each([
+    ['a line per box', 2],
+    ['a line per sub-item', 4],
+    ['a line per box and sub-item', 6],
+  ])('takes %s', (_name, lines) => {
+    expect(issuesOf(['columns: A [B, C] | D [E, F]', lines])).toEqual([]);
+  });
+});
+
+describe('at with gridColumns', () => {
+  const tiles = (cells: string, columns: number): string[] => issuesOf(`layout: grid\nitems: A, B, C\nat: ${cells}\ngrid: ${columns}\nreveal: together`);
+
+  it('lets a number of columns pass that says what the cells say, and refuses another', () => {
+    expect(tiles('A top-right', 2)).toEqual([]);
+    expect(tiles('A center', 3)).toEqual([]);
+    expect(tiles('A top-right', 4)).toEqual(['1.1 (grid): at places the items itself; leave out gridColumns']);
   });
 });
 

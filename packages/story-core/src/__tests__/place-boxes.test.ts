@@ -122,6 +122,34 @@ describe('place: containers in a picture', () => {
   });
 });
 
+describe('place: boxes with fewer lines than items', () => {
+  const body = { layout: 'row' as const, items: ['a', 'b', 'x'], inside: fill('a', 'b') };
+  const shownIn = (lines: number, more: VerbStep[] = []) => {
+    const story = compile(ELEMENTS, [...more, place({ body }, lines)]);
+    return story.snapshots.slice(-lines).map((_, index) => story.visible(story.snapshots.length - lines + index).filter((id) => /^([ab]\d?|x)$/.test(id)));
+  };
+
+  it('brings in a box with all its items on one line', () => {
+    expect(shownIn(3)).toEqual([['a', 'a1', 'a2'], ['a', 'b', 'a1', 'a2', 'b1', 'b2', 'b3'], ['a', 'b', 'x', 'a1', 'a2', 'b1', 'b2', 'b3']].map((ids) => expect.arrayContaining(ids)));
+    expect(shownIn(3).map((ids) => ids.length)).toEqual([3, 7, 8]);
+  });
+
+  it('brings in a box with its first item when there is one line per item', () => {
+    expect(shownIn(6).map((ids) => ids.length)).toEqual([2, 3, 5, 6, 7, 8]);
+  });
+
+  it('gives a box that is already there one line for its items', () => {
+    const boxes = place({ body: { layout: 'row', items: ['a', 'b', 'x'] }, as: { a: 'box', b: 'box' } }, 3);
+    expect(shownIn(2, [boxes]).map((ids) => ids.length)).toEqual([5, 8]);
+  });
+
+  it('names each still after its box and gives it time', () => {
+    const story = compile(ELEMENTS, [place({ body }, 3)]);
+    expect(story.snapshots.map(({ title: name }) => name)).toEqual(['Box a', 'Box b', expect.any(String)]);
+    story.snapshots.forEach((_, index) => noOverlap(Object.fromEntries(Object.entries(story.world(index)).filter(([id, box]) => ['a', 'b', 'x'].includes(id) && box.opacity > 0))));
+  });
+});
+
 describe('place: containers it refuses', () => {
   const filled = place({ body: { layout: 'row', items: ['a', 'b'], inside: { a: ['a1'] } } }, 3);
 
@@ -138,7 +166,7 @@ describe('place: containers it refuses', () => {
   });
 
   it('a line count that forgets the children', () => {
-    expect(() => compile(ELEMENTS, [place({ body: { layout: 'row', items: ['a'], inside: fill('a') } }, 1)])).toThrow('"place" brings in 3 new body items (those inside a box count) and has 1 line; give one line per new item');
+    expect(() => compile(ELEMENTS, [place({ body: { layout: 'row', items: ['a', 'x'], inside: fill('a') } }, 1)])).toThrow('"place" brings in 4 new body items (those inside a box count) and has 1 line; give one line per body item (2) or one per body item and child (4)');
   });
 });
 

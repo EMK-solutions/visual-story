@@ -8,13 +8,14 @@ import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { descendants } from './regroup';
+import { beatsPerItem, hasWays, revealBeats } from './reveal-beats';
 import { typedInside, withTyping } from './typing';
 
 /**
  * `place` describes a whole picture: a title region and a body region. It computes
  * every box once, compares the picture with what is on screen, and derives the
  * motion: listed elements move to their place or enter, the others leave, stay or
- * dim. New body items appear one per beat, each in its final place, so nothing
+ * dim. New body items appear one per beat (a box with or before its children, as the lines count), each in its final place, so nothing
  * shifts during the reveal. It never moves the camera, and refuses a picture that would not be readable.
  */
 
@@ -70,23 +71,24 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   return groups.reduce(
     (next, units, index) =>
       commitPicture(next, step, plan, {
-        title: stillTitle(draft, beatSubject(plan, units), draft.title, step.titles?.[index]),
+        title: stillTitle(draft, beatSubject(plan, groups.length > 1 ? units.slice(0, 1) : units), draft.title, step.titles?.[index]),
         line: step.lines[index] ?? '',
         waiting: new Set(groups.slice(index + 1).flat()),
         arriving: index === 0 ? [...opening, ...units] : units,
         typed: units,
         isLeaving: index === 0 && !isSettled && !isFaded,
         timing: beatTiming(plan, units, index === 0 ? opening : [], isSettled),
-        seconds: step.seconds ?? beatSeconds(step, plan, isSettled),
+        seconds: step.seconds ?? beatSeconds(step, plan, units, isSettled),
         kind: revealKind(step.keys, index, groups.length),
       }),
     isSettled ? settle(ready, step, plan) : ready,
   );
 }
 
-/** The new body items each beat brings in: one each, or all in one. One empty group when nothing is new. */
+/** The new body items each beat brings in: as many at once as the lines ask for, or all in one. One empty group when nothing is new. */
 function beatGroups(step: PlaceStep, plan: PicturePlan): string[][] {
-  return step.reveal === 'together' || plan.units.length === 0 ? [plan.units] : plan.units.map((id) => [id]);
+  if (step.reveal === 'together' || plan.units.length === 0) return [plan.units];
+  return revealBeats(plan.arrivals, step.lines.length) ?? plan.units.map((id) => [id]);
 }
 
 function assertLines(step: PlaceStep, plan: PicturePlan): void {
@@ -94,7 +96,7 @@ function assertLines(step: PlaceStep, plan: PicturePlan): void {
   const together = step.reveal === 'together';
   const beats = beatGroups(step, plan).length;
   if (step.lines.length === beats) return;
-  const advice = together ? 'with "together" it is one beat; give one line' : units > 1 ? 'give one line per new item' : 'give one line';
+  const advice = together ? 'with "together" it is one beat; give one line' : hasWays(plan.arrivals) ? `give one line per body item (${beatsPerItem(plan.arrivals).length}) or one per body item and child (${units})` : units > 1 ? 'give one line per new item' : 'give one line';
   throw new Error(`"place" brings in ${units} new body item${units === 1 ? '' : 's'}${plan.children.length > 0 ? ' (those inside a box count)' : ''} and has ${step.lines.length} line${step.lines.length === 1 ? '' : 's'}; ${advice}`);
 }
 
@@ -171,9 +173,9 @@ function pictureTitle(draft: StoryDraft, step: PlaceStep, plan: PicturePlan): st
   return stillTitle(draft, beatSubject(plan, plan.units), draft.title, step.titles?.at(-1));
 }
 
-function beatSeconds(step: PlaceStep, plan: PicturePlan, isSettled: boolean): number {
+function beatSeconds(step: PlaceStep, plan: PicturePlan, units: readonly string[], isSettled: boolean): number {
   if (plan.units.length === 0) return isSettled ? BEAT_SECONDS : REARRANGE_SECONDS;
-  return step.reveal === 'together' ? TOGETHER_SECONDS : BEAT_SECONDS;
+  return step.reveal === 'together' || units.length > 1 ? TOGETHER_SECONDS : BEAT_SECONDS;
 }
 
 /** `opening`: the title items and `main` this beat also brings in, before its items. */

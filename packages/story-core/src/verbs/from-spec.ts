@@ -107,7 +107,7 @@ function bodyOf({ snapshot, main, items }: CastPicture): PlaceBody {
     ...(main ? { main: main.id } : {}),
     ...(snapshot.widths ? { widths: snapshot.widths } : {}),
     ...(snapshot.heights ? { heights: snapshot.heights } : {}),
-    ...(snapshot.gridColumns ? { gridColumns: snapshot.gridColumns } : {}),
+    ...(snapshot.gridColumns && !snapshot.at ? { gridColumns: snapshot.gridColumns } : {}),
     ...(snapshot.at ? { at: cellsOf(snapshot, ids) } : {}),
     ...(main && snapshot.lines !== undefined ? { connect: snapshot.lines } : {}),
     size: snapshot.size ?? layoutEntry(snapshot)?.defaults.size ?? 'normal',

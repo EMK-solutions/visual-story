@@ -107,7 +107,8 @@ When the brief says nothing, use `null`: code fills the space.
 
 ## Say lines
 
-- **One by one** (the default): one line per new item and per new sub-item, in the order they are listed. A box comes before its sub-items, with a line of its own.
+- **One by one** (the default): one line per new item, in the order they are listed. A box is one item: its line brings in all it holds.
+- When the brief wants what a box holds one by one too: a line for the box, then one per sub-item.
 - **One line in all** with `"reveal": "together"`, when nothing is new, and for `zoom-into`.
 - `rail-detail`: one line for the move, then one per item.
 - Title, `main` and elements already on screen get no line.
@@ -144,6 +145,7 @@ You get the spec as JSON and notes by key snapshot (`1.2` is scene 1, key snapsh
 - Keep names and say lines word for word. A line changes only when its item is added, removed, renamed or moved: items in a new order take their lines with them.
 - Each note is either carried out or in `notApplied`, never both: `{ "where": "1.2", "partly": false, "reason": "…" }`. Use it when the spec has no field for the note, or when it is already so; leave the key snapshot as it is and give a reason the person can act on. When you could do a part of it, do that, set `partly` to `true` and name what is missing.
 - Never make another change in place of the one asked.
+- When the field a note needs is in an approved key snapshot, list the note in `notApplied` and name that key snapshot. Never add the element to another key snapshot to get a similar effect.
 
 ## When the checker answers
 
@@ -171,7 +173,7 @@ Brief: *"Informal, about 45 seconds. Scene 1: AI Media Library appears in the ce
       "say": ["Let's look at face detection.", "It finds every face, in photos and in videos.", "And it tags the people you know."] }] }] }
 ```
 
-Brief: *"Board meeting, formal. Our assessment as four quadrants: Strengths top-left, Weaknesses top-right, Opportunities bottom-left, Threats bottom-right. One short line each: loyal donors; small staff; new city grants; rising costs. Fill them in that order."* No opening and no title, because the brief asks for neither; a box per quadrant, because each has a heading with something under it.
+Brief: *"Board meeting, formal. Our assessment as four quadrants: Strengths top-left, Weaknesses top-right, Opportunities bottom-left, Threats bottom-right. One short line each: loyal donors; small staff; new city grants; rising costs. Fill them in that order."* No opening and no title, because the brief asks for neither; a box per quadrant, because each has a heading with something under it; one line per box.
 
 ```json
 { "title": "Our assessment", "style": "formal", "lengthSeconds": null, "scenes": [
@@ -179,5 +181,5 @@ Brief: *"Board meeting, formal. Our assessment as four quadrants: Strengths top-
     { "name": "quadrants", "layout": "grid", "title": [],
       "items": [{ "label": "Strengths", "subItems": [{ "label": "Loyal donors" }] }, { "label": "Weaknesses", "subItems": [{ "label": "Small staff" }] }, { "label": "Opportunities", "subItems": [{ "label": "New city grants" }] }, { "label": "Threats", "subItems": [{ "label": "Rising costs" }] }],
       "at": [{ "label": "Strengths", "cell": "top-left" }, { "label": "Weaknesses", "cell": "top-right" }, { "label": "Opportunities", "cell": "bottom-left" }, { "label": "Threats", "cell": "bottom-right" }],
-      "say": ["We start with our strengths.", "Our donors are loyal.", "Next, our weaknesses.", "The staff is small.", "There are opportunities.", "The city offers new grants.", "And there are threats.", "Costs are rising."] }] }] }
+      "say": ["Our strength is loyal donors.", "Our weakness is a small staff.", "New city grants are an opportunity.", "And rising costs are a threat."] }] }] }
 ```

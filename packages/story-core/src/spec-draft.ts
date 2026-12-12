@@ -69,7 +69,8 @@ type Optionality = <T extends z.ZodType>(schema: T) => z.ZodType<z.output<T> | n
 
 const oneOf = <Value extends string>(values: readonly Value[]) => z.enum(values as readonly [Value, ...Value[]]);
 
-function snapshotSchema(optional: Optionality) {
+function snapshotSchema(optional: Optionality, minLines: number) {
+  const say = z.array(z.string().max(MAX_LINE)).min(minLines);
   const label = z.string().min(1).max(MAX_LABEL);
   const item = z.object({ label, icon: optional(z.string().max(MAX_NAME)), tone: optional(oneOf(TONE_ROLES)) });
   const bodyItems = z.array(item.extend({ subItems: optional(z.array(item).max(MAX_SUB_ITEMS)) })).max(MAX_ITEMS);
@@ -94,12 +95,13 @@ function snapshotSchema(optional: Optionality) {
     size: optional(oneOf(SPEC_SIZES)),
     reveal: optional(oneOf(SPEC_REVEALS)),
     lines: optional(z.boolean()),
-    say: z.array(z.string().min(1).max(MAX_LINE)).min(1).max(MAX_SAY),
+    say: say.max(MAX_SAY),
   });
 }
 
-function draftSchema(optional: Optionality) {
-  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(optional)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
+/** `minLines`: a reply without say lines is read all the same, so the checker can fill in or ask for them in plain words. */
+function draftSchema(optional: Optionality, minLines: number) {
+  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(optional, minLines)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
   return z.object({
     title: z.string().min(1).max(MAX_LABEL),
     style: optional(z.string().max(60)),
@@ -118,7 +120,7 @@ export const notAppliedReplySchema = z
   .array(notAppliedEntry.extend({ partly: z.boolean().nullish() }).transform((entry) => ({ ...entry, partly: entry.partly ?? false })))
   .max(60);
 
-export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish());
+export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0);
 
 /** The draft's JSON Schema for models that constrain output to one. Every property is required; null means none. */
 export function specDraftJsonSchema(): Record<string, unknown> {
@@ -130,7 +132,7 @@ export function revisionDraftJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(strictDraft().extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
 }
 
-const strictDraft = () => draftSchema((schema) => schema.nullable());
+const strictDraft = () => draftSchema((schema) => schema.nullable(), 1);
 
 /** What is wrong with a draft's shape, naming the key snapshot: `1.2 widths: …`. */
 export function draftShapeIssues(error: z.ZodError): string[] {
@@ -222,10 +224,13 @@ export function toSpec(draft: SpecDraft): StoryboardSpec {
 
 const isPattern = (name: string | undefined): name is SpecPattern => SPEC_PATTERNS.some((pattern) => pattern === name);
 
+/** A title alone has no body to lay out, but a draft must name a layout. */
+const isTitleOnly = (draft: DraftSnapshot): boolean => draft.title.length > 0 && !draft.main && draft.items.length === 0 && !draft.columns && !draft.rows;
+
 function toSnapshot(draft: DraftSnapshot): SpecKeySnapshot {
   return {
     name: draft.name,
-    ...(isPattern(draft.layout) ? { pattern: draft.layout } : { layout: draft.layout }),
+    ...(isPattern(draft.layout) ? { pattern: draft.layout } : isTitleOnly(draft) ? {} : { layout: draft.layout }),
     ...(draft.title.length > 0 ? { title: draft.title.map(toItem) } : {}),
     ...(draft.titleLayout ? { titleLayout: draft.titleLayout } : {}),
     ...(draft.main ? { main: toItem(draft.main) } : {}),

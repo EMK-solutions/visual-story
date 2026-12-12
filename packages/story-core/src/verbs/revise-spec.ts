@@ -1,8 +1,9 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { notAppliedReplySchema, toDraft } from '../spec-draft';
-import { formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
+import { bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
+import { revealBeats } from './reveal-beats';
 import { castSpec, type CastPicture } from './spec-cast';
 
 /**
@@ -80,7 +81,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
     const { draft, notApplied } = splitReply(reply);
-    const checked = checkSpecDraft(draft, options.isKnownIcon);
+    const checked = checkSpecDraft(draft, options.isKnownIcon, 'revision');
     const unchanged = checked.spec ? sameSpec(before, checked.spec) : false;
     const found = [
       ...checked.issues,
@@ -120,6 +121,7 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'Change only the fields a note names: the guide says which field a note is about. A note about how things look (size, icons, labels) never changes the layout.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved: the line goes with its item.',
     'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a second line of text, arrows, a speed) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
+    'When the field a note needs is in an approved key snapshot, list the note in notApplied and say which one is approved. Never add the element to another key snapshot to get a similar effect.',
     'Each note is either carried out or in notApplied, never both. When you carried out only a part of it, set partly to true and name the part that is missing; otherwise partly is false. Use [] when every note was carried out.',
     '',
     'The current spec, as JSON in the shape you answer in:',
@@ -194,7 +196,7 @@ export function keptIssues(before: StoryboardSpec, after: StoryboardSpec, option
 
 /** What a revision got wrong against the notes, beyond what a fresh draft is checked for. */
 function revisionIssues(before: StoryboardSpec, after: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved'>, notApplied: readonly NotApplied[]): string[] {
-  return [...keptIssues(before, after, options), ...bothIssues(before, after, options.notes, notApplied), ...staleLineIssues(before, after)];
+  return [...keptIssues(before, after, options), ...bothIssues(before, after, options.notes, notApplied), ...pulledInIssues(before, after, options), ...staleLineIssues(before, after)];
 }
 
 /** A key snapshot whose notes are all refused must be unchanged, and one whose note is partly done must not be. */
@@ -220,28 +222,67 @@ export function bothIssues(before: StoryboardSpec, after: StoryboardSpec, notes:
   });
 }
 
+/**
+ * A note about an element that only stays from an approved key snapshot cannot be
+ * carried out where the note stands. Listing the element among the items there
+ * moves it into their row, which nobody asked for.
+ */
+export function pulledInIssues(before: StoryboardSpec, after: StoryboardSpec, { notes, approved = [] }: Pick<ReviseSpecOptions, 'notes' | 'approved'>): string[] {
+  const isApproved = (ref: KeySnapshotRef): boolean => approved.some((each) => each.scene === ref.scene && each.snapshot === ref.snapshot);
+  const refs = before.scenes.flatMap((scene, index) => scene.snapshots.map((_, at) => ({ scene: index + 1, snapshot: at + 1 })));
+  return refs.flatMap((ref, index) => {
+    const old = snapshotAt(before, ref);
+    if (!old || old.others !== 'keep' || isApproved(ref) || !notes.some((note) => note.scene === ref.scene && note.snapshot === ref.snapshot)) return [];
+    // Latest first, back to the key snapshot that cleared the screen.
+    const earlier = refs.slice(0, index).reverse();
+    const cleared = earlier.findIndex((each) => snapshotAt(before, each)?.others !== 'keep');
+    const sources = earlier.slice(0, cleared + 1).filter(isApproved);
+    const revised = after.scenes[ref.scene - 1]?.snapshots.find((snapshot) => snapshot.name === old.name);
+    const placed = (revised?.at ?? []).map(({ label }) => label.toLowerCase());
+    const added = (revised ? bodyItems(revised) : []).filter(({ label }) => !lists(old, label) && !placed.includes(label.toLowerCase()));
+    return added.flatMap(({ label }) => {
+      const source = sources.find((each) => lists(snapshotAt(before, each), label));
+      if (!source) return [];
+      const [here, there] = [ref, source].map((each) => specLabel(each.scene - 1, each.snapshot - 1));
+      return [`${here}: "${label}" stays from ${there}, which is approved, and listing it here moves it in among the items. Take it out again and list the note in notApplied, with the reason that ${there} is approved`];
+    });
+  });
+}
+
+/** The key snapshot names the label itself, in its title, as main or among its items. */
+function lists(snapshot: SpecKeySnapshot | undefined, label: string): boolean {
+  const items = snapshot ? [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...bodyItems(snapshot)] : [];
+  return items.some((item) => item.label.toLowerCase() === label.toLowerCase());
+}
+
 /** One by one, each line is spoken as its item appears: when the items move, their lines move with them. */
 export function staleLineIssues(before: StoryboardSpec, after: StoryboardSpec): string[] {
   const old = castSpec(before).pictures;
   return castSpec(after).pictures.flatMap((scene, sceneIndex) =>
     scene.flatMap((picture) => {
       const match = old[sceneIndex]?.find((each) => each.snapshot.name === picture.snapshot.name);
-      const line = match ? staleLine(match, picture) : -1;
-      if (line < 0) return [];
-      // `rail-detail` speaks one line before its items.
-      const offset = picture.snapshot.say.length - picture.unitLabels.length;
-      return [`${picture.label}: the items changed order but the say lines did not; line ${line + offset + 1} is spoken when "${picture.unitLabels[line]}" appears`];
+      const stale = match && staleLine(match, picture);
+      return stale ? [`${picture.label}: the items changed order but the say lines did not; line ${stale.line} is spoken when "${stale.label}" appears`] : [];
     }),
   );
 }
 
-/** The first item that now appears with another one's line, or -1. */
-function staleLine(before: CastPicture, after: CastPicture): number {
-  const isTogether = [before, after].some((picture) => picture.snapshot.reveal === 'together');
-  const hasSameLines = canonical(before.snapshot.say) === canonical(after.snapshot.say);
-  const hasSameItems = canonical([...before.unitLabels].sort()) === canonical([...after.unitLabels].sort());
-  if (isTogether || !hasSameLines || !hasSameItems || after.snapshot.say.length < after.unitLabels.length) return -1;
-  return after.unitLabels.findIndex((label, index) => label !== before.unitLabels[index]);
+/** `rail-detail` speaks one line before its items. */
+const linesBefore = ({ snapshot }: CastPicture): number => (snapshot.pattern === 'rail-detail' ? 1 : 0);
+
+/** The labels each line brings in, when they come one by one. */
+function spokenLabels(picture: CastPicture): string[] | undefined {
+  if (picture.snapshot.reveal === 'together') return undefined;
+  return revealBeats(picture.arrivals, picture.snapshot.say.length - linesBefore(picture))?.map((labels) => canonical(labels));
+}
+
+/** The first line (from 1) that is now spoken with another item, and that item. */
+function staleLine(before: CastPicture, after: CastPicture): { line: number; label: string } | undefined {
+  const [was, now] = [spokenLabels(before), spokenLabels(after)];
+  if (!was || !now || canonical(before.snapshot.say) !== canonical(after.snapshot.say)) return undefined;
+  if (canonical([...was].sort()) !== canonical([...now].sort())) return undefined;
+  const at = now.findIndex((labels, index) => labels !== was[index]);
+  return at < 0 ? undefined : { line: at + linesBefore(after) + 1, label: (JSON.parse(now[at] ?? '[]') as string[])[0] ?? '' };
 }
 
 /** For each key snapshot of `after`, the key snapshot of `before` it equals, if any (same scene, same name, same content). */

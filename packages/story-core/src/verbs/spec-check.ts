@@ -3,6 +3,7 @@ import { SPEC_FIELDS, SPEC_LAYOUT_NAMES } from '../spec-fields';
 import { bodyItems, layoutOf, type SpecKeySnapshot } from '../storyboard-spec';
 import type { GridCell } from './place-types';
 import type { CastMention, CastPicture } from './spec-cast';
+import { beatsPerItem, hasWays, revealBeats } from './reveal-beats';
 import { NEEDS_ICON, type CastLook } from './spec-content';
 
 /**
@@ -112,6 +113,8 @@ const PERCENT_SLACK = 1;
 /** A grid without `rows`, `grid` or `at` picks its columns by the number of items. */
 const gridColumnsFor = (count: number): number => (count <= 3 ? count : count === 4 ? 2 : count <= 6 ? 3 : MAX_COLUMNS);
 const CORNERS: readonly GridCell[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+/** Columns and rows of a grid with named cells: corners alone make 2 by 2. */
+const cellSide = (at: ReadonlyArray<{ cell: GridCell }>): number => (at.every(({ cell }) => CORNERS.includes(cell)) ? 2 : 3);
 
 interface Tracks {
   /** What a message calls one of them. */
@@ -136,7 +139,7 @@ function tracksOf(snapshot: SpecKeySnapshot): { columns?: Tracks; rows?: Tracks 
     case 'sidebar':
       return { columns: { word: 'side', names: [snapshot.main?.label ?? 'main', 'items'], count: 2 } };
     case 'grid': {
-      const side = (snapshot.at ?? []).every(({ cell }) => CORNERS.includes(cell)) ? 2 : 3;
+      const side = cellSide(snapshot.at ?? []);
       const longest = Math.max(1, ...(snapshot.rows ?? []).map((row) => row.length));
       const columns = snapshot.at ? side : (snapshot.gridColumns ?? (snapshot.rows ? longest : gridColumnsFor(items.length)));
       const rows = snapshot.at ? side : (snapshot.rows?.length ?? Math.ceil(items.length / columns));
@@ -172,15 +175,16 @@ function percentIssues(field: 'widths' | 'heights', values: readonly number[] | 
   return Math.abs(sum - 100) > PERCENT_SLACK ? [`${field} add up to ${sum}%, not 100%`] : [];
 }
 
-/** `at`: labels of this key snapshot, one per cell, with a cell for every item. */
+/** `at`: labels of this key snapshot, one per cell, with a cell for every item. `gridColumns` may say what the cells say. */
 function cellIssues({ snapshot }: CastPicture): string[] {
   const { at } = snapshot;
   if (!at) return [];
   const items = bodyItems(snapshot).map((item) => item.label);
   const key = (label: string): string => label.toLowerCase();
   const isListed = (label: string): boolean => items.some((item) => key(item) === key(label));
-  const other = snapshot.rows ? 'rows' : snapshot.gridColumns ? 'gridColumns' : undefined;
-  const cells = at.every(({ cell }) => CORNERS.includes(cell)) ? CORNERS.length : 9;
+  const side = cellSide(at);
+  const cells = side * side;
+  const other = snapshot.rows ? 'rows' : snapshot.gridColumns !== undefined && snapshot.gridColumns !== side ? 'gridColumns' : undefined;
   return [
     ...(other ? [`at places the items itself; leave out ${other}`] : []),
     ...at.filter(({ label }) => !isListed(label)).map(({ label }) => `"${label}" in at is not in items; use one of ${quoted(items)}`),
@@ -232,7 +236,7 @@ function zoomIssues({ snapshot, main, items }: CastPicture): string[] {
   ];
 }
 
-/** One say line per new item and per new sub-item, one for all with `together`, and one when nothing is new. */
+/** One say line per new item, or per new item and sub-item (`revealBeats`); one for all with `together`, and one when nothing is new. */
 function sayIssues(picture: CastPicture): string[] {
   const { snapshot, items } = picture;
   const lines = snapshot.say.length;
@@ -246,10 +250,19 @@ function sayIssues(picture: CastPicture): string[] {
   }
   if (units.length === 0) return lines === 1 ? [] : [`nothing is new here, so it takes 1 say line, not ${lines}`];
   if (isTogether) return lines === 1 ? [] : [`reveal together takes 1 say line, not ${lines}`];
-  if (lines === units.length) return [];
+  if (revealBeats(picture.arrivals, lines)) return [];
+  if (hasWays(picture.arrivals)) return [boxLinesIssue(picture, count)];
   const kept = items.filter((item) => !item.isNew && item.newChildren.length === 0);
   const aside = kept.length > 0 ? `. ${labels(kept)} ${kept.length === 1 ? 'is' : 'are'} already on screen and ${kept.length === 1 ? 'gets' : 'get'} no line` : '';
   return [`${count} for ${units.length} new item${units.length === 1 ? '' : 's'}; write one ${units.length === 1 ? `for ${quoted(units)}` : `each, in this order: ${quoted(units)}`}${aside}`];
+}
+
+/** The two ways to speak boxes, each with its count and its order. */
+function boxLinesIssue({ arrivals, unitLabels }: CastPicture, count: string): string {
+  const owners = arrivals.filter((arrival) => arrival.isNew || arrival.children.length > 0).map(({ owner }) => owner);
+  const perItem = beatsPerItem(arrivals).length;
+  const one = perItem === 1 ? `1 line for ${quoted(owners)} with all it holds` : `${perItem} lines, one per item with all it holds: ${quoted(owners)}`;
+  return `${count}; write ${one}; or ${unitLabels.length} lines, one per item and sub-item, in this order: ${quoted(unitLabels)}`;
 }
 
 /** Fields that change the picture when its elements stay the same. */

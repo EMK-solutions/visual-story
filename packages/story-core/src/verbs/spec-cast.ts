@@ -2,6 +2,7 @@ import { bodyItems, layoutOf, specLabel, type SpecItem, type SpecKeySnapshot, ty
 import type { ScriptElement } from './cards';
 import type { PlaceForm } from './place-types';
 import { castElements, type CastElement } from './spec-elements';
+import type { Arrival } from './reveal-beats';
 import { BOX_LOOKS, ICON_LOOKS, contentFor, type CastLook, type LookUse } from './spec-content';
 
 /**
@@ -37,7 +38,9 @@ export interface CastPicture {
   title: CastMention[];
   main?: CastMention;
   items: CastBodyItem[];
-  /** The ids that take a say line, in order: each new item, and each new sub-item right after it. */
+  /** What each item brings in, by label, for the say lines. */
+  arrivals: Arrival[];
+  /** The ids that are new, in order: each new item, and each new sub-item right after it. */
   units: string[];
   /** Their labels. */
   unitLabels: string[];
@@ -313,6 +316,7 @@ function castPicture(picture: Picture, elements: readonly CastElement[]): CastPi
     return { id, item, isNew: before === undefined, shows: form, ...(form === now ? {} : { form }) };
   };
   const items = picture.items.map((item) => ({ ...mention(item), newChildren: item.newChildren.map((child) => (elements[child] as CastElement).id) }));
+  const labelOf = (stay: number): string => (elements[stay] as CastElement).item.label;
   const added = picture.items.flatMap((item) => [...(item.before === undefined ? [item.stay] : []), ...item.newChildren]).map((stay) => elements[stay] as CastElement);
   return {
     label: picture.label,
@@ -320,6 +324,7 @@ function castPicture(picture: Picture, elements: readonly CastElement[]): CastPi
     title: picture.title.map(mention),
     ...(picture.main ? { main: mention(picture.main) } : {}),
     items,
+    arrivals: picture.items.map((item) => ({ owner: labelOf(item.stay), isNew: item.before === undefined, children: item.newChildren.map(labelOf) })),
     units: added.map(({ id }) => id),
     unitLabels: added.map(({ item }) => item.label),
   };

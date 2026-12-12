@@ -14,6 +14,7 @@ import { freeArea, placeTitle, regionAreas } from './place-regions';
 import { itemSpec, type ItemSpec } from './place-size';
 import { descendants } from './regroup';
 import type { OthersRule, PlaceBody, PlacePicture, PlaceStep, PlaceTitle } from './place-types';
+import { beatsPerUnit, type Arrival } from './reveal-beats';
 
 /** Opacity of the elements a picture keeps in the background. */
 export const DIM_OPACITY = 0.3;
@@ -37,7 +38,9 @@ export interface PicturePlan {
   kept: string[];
   /** Title items and `main` that are not on screen yet. They enter without a line of their own. */
   entering: string[];
-  /** What is worth a beat, in reveal order: each new body item, and each child that appears in a body item, right after it. */
+  /** What each body item brings in, in reveal order, `main` first. */
+  arrivals: Arrival[];
+  /** The same in one list: each new body item, and each child that appears in a body item, right after it. */
   units: string[];
   /** The children among `units`. They wait, hidden in their place, until their beat. */
   children: string[];
@@ -91,6 +94,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const arriving = items.filter(isNew);
   const behind = leftBehind(draft, [...listed.filter(isNew), ...children]);
   const parts = partChanges(draft, forms, arriving, behind);
+  const arrivals = [...(main ? [{ owner: shown(main), isNew: false, children: inside[main] ?? [] }] : []), ...items.map((id) => ({ owner: shown(id), isNew: isNew(id), children: inside[id] ?? [] }))];
   return {
     camera,
     boxes: placed.boxes,
@@ -100,7 +104,8 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     items: items.map(shown),
     kept: listed.filter((id) => !isNew(id)).map(shown),
     entering: first.filter(isNew).map(shown),
-    units: [...(main ? (inside[main] ?? []) : []), ...items.flatMap((id) => [...(isNew(id) ? [shown(id)] : []), ...(inside[id] ?? [])])],
+    arrivals,
+    units: beatsPerUnit(arrivals).flat(),
     children,
     rooms,
     outside: listed.filter((id) => isNew(id) && [id, ...descendants(draft, [id])].some((part) => behind.includes(part))).map(shown),

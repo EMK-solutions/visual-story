@@ -2,6 +2,7 @@ import { draftShapeIssues, specDraftSchema, toSpec } from '../spec-draft';
 import { bodyItems, formatStoryboardSpec, parseStoryboardSpec, specLabel, type SpecItem, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { compileStoryboardSpec } from './from-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
+import { withDefaultLines, withoutIdleFields } from './spec-tidy';
 
 /**
  * Brief → storyboard spec. The model answers in JSON, so it never has to get the
@@ -54,8 +55,12 @@ export async function generateStoryboardSpec(options: GenerateSpecOptions): Prom
   return last;
 }
 
-/** Parse the reply, check its shape, render it as spec text, and compile it. */
-export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
+/**
+ * Parse the reply, check its shape, render it as spec text, and compile it. In a
+ * new draft, fields that do nothing go without a word; in a `revision` one may be
+ * an attempt at a note, so the model hears about it.
+ */
+export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => boolean, kind: 'draft' | 'revision' = 'draft'): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
   let json: unknown;
   try {
     json = JSON.parse(stripFence(reply));
@@ -66,7 +71,8 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   if (!shape.success) {
     return { ok: false, text: null, issues: draftShapeIssues(shape.error) };
   }
-  const spec = toSpec(shape.data);
+  const written = toSpec(shape.data);
+  const spec = withDefaultLines(kind === 'draft' ? withoutIdleFields(written) : written);
   const text = formatStoryboardSpec(spec);
   const syntax = syntaxIssues(spec);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };

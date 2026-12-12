@@ -88,7 +88,8 @@ describe('toOpenAiSchema', () => {
     expect(isClosed(result)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('{"type":"null"},{"type":"null"}');
     const keys = keysIn(result);
-    for (const dropped of ['minLength', 'minItems', 'maxItems', 'minimum', 'oneOf', '$ref']) expect(keys.has(dropped)).toBe(false);
+    for (const dropped of ['minLength', 'maxItems', 'minimum', 'oneOf', '$ref']) expect(keys.has(dropped)).toBe(false);
+    expect(JSON.stringify(result)).toContain('"say":{"minItems":1,');
   });
 });
 

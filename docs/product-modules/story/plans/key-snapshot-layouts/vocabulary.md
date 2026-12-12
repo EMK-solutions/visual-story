@@ -125,8 +125,8 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 **Say lines** for a key snapshot:
 
 - 1 line if `via` is `zoom into` or `move on` (KL3; the two zoom patterns until then: `zoom-into` takes exactly 1, `rail-detail` 1 for the move plus one per new item, or 1 with `reveal: together`);
-- plus 1 line if `reveal: together`, else one line per new body item, sub-items included;
-- at least 1 line in total (a picture with nothing new takes 1);
+- plus 1 line if `reveal: together`, else one line per new body item, where a box brings in all its sub-items at once. Two more counts are accepted: one per item and per sub-item, and one per sub-item where a new box enters with its first;
+- at least 1 line in total (a picture with nothing new takes 1). A draft without lines gets the label of the one new thing as its line; with several new things it is sent back;
 - `via: back` takes exactly 1 line.
 
 An element is **on screen** only if it is visible and inside the current view. A listed element that is still on the canvas but outside the view (the camera has moved on) counts as new: it enters at its place and needs its own line. Example: `a, b`, the camera moves right, then `a, c`: two lines.
@@ -351,6 +351,7 @@ Not in spec v2. KL7 writes these as roadmap entries:
 Phase: KL2 (done). `reviseStoryboardSpec` (`verbs/revise-spec.ts`) works on the JSON draft and keeps the rules of the [spec guide](../../storyboard-spec-guide.md).
 
 - A note is either carried out or listed in `notApplied`, never both. An entry is `{ where, partly, reason }`. `partly: true` means the rest of the note was carried out and the reason names what was not; `partly: false` means nothing of it was done.
+- When the field a note needs is in an approved key snapshot, the note goes to `notApplied`. The check refuses an element that only stays from an approved key snapshot (`others: keep`) and is then listed among the items of the noted one.
 - The check refuses a key snapshot that changed although all its notes are in `notApplied` with `partly: false`, and one that did not change although an entry says `partly: true`.
 - A key snapshot whose items changed order must move its say lines with them (`staleLineIssues`).
 - Writing a default out (`size: normal`, `others: leave`, a layout's default `reveal`) is no change: the defaults come from the registry (`layoutEntry(...).defaults`).

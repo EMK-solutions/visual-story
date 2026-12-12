@@ -67,9 +67,13 @@ function isObjectSchema(schema: Json): boolean {
  * Returns null when the schema has an open object (a record), which a strict mode cannot express.
  */
 export function toAnthropicSchema(schema: Json): Json | null {
+  return toStrictSchema(schema, STRICT_DROPPED);
+}
+
+function toStrictSchema(schema: Json, dropped: readonly string[]): Json | null {
   if (!isClosed(schema)) return null;
   return mapSchema(schema, (node) => {
-    const next = withoutKeys(node, STRICT_DROPPED);
+    const next = withoutKeys(node, dropped);
     if ('oneOf' in next) {
       next.anyOf = next.oneOf;
       delete next.oneOf;
@@ -89,11 +93,11 @@ function nullable(schema: Json): Json {
 }
 
 /**
- * OpenAI strict mode: as for Anthropic, and every property must be required.
+ * OpenAI strict mode: as for Anthropic, but it enforces `minItems`, and every property must be required.
  * Optional properties become required but nullable; `dropNulls` removes the nulls from the reply.
  */
 export function toOpenAiSchema(schema: Json): Json | null {
-  const base = toAnthropicSchema(schema);
+  const base = toStrictSchema(schema, STRICT_DROPPED.filter((key) => key !== 'minItems'));
   if (!base) return null;
   return mapSchema(base, (node) => {
     if (!isObject(node.properties)) return node;

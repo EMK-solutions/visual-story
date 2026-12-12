@@ -130,13 +130,9 @@ const COLUMNS: SpecLayoutEntry = {
 - columns: Now [Food drive, Weekend cleanup] | Next [Coat collection] | Later [Summer fair]
 - look: container
 - say:
-  - Two things are running now.
-  - The food drive.
-  - And the weekend cleanup.
-  - One thing is next.
-  - The coat collection.
-  - And one comes later.
-  - The summer fair.`,
+  - The food drive and the weekend cleanup are running now.
+  - Next is the coat collection.
+  - And the summer fair comes later.`,
     },
   ],
 };

@@ -114,6 +114,37 @@ describe('notes and notApplied', () => {
     expect(await run([NOTE, other], reply([refused, { ...refused, where: '1.2b' }], { size: 'normal' }))).toMatchObject({ ok: false });
   });
 
+  it('sends back an element pulled into the items from an approved key snapshot', async () => {
+    const logo = spec(`# T
+## S
+### Key snapshot: logo
+- layout: grid
+- items: Northwind
+- at: Northwind bottom-right
+- look: text · size: small
+- say: Northwind.
+### Key snapshot: upgrades
+- layout: row
+- items: New press, Sensors
+- others: keep · look: text
+- say:
+  - A new press.
+  - Sensors.
+`);
+    const notes = [{ scene: 1, snapshot: 2, note: 'Move the logo to the top-left corner' }];
+    const revise = async (approved: boolean, notApplied: unknown[], change: Partial<DraftSnapshot>) => {
+      const next = toDraft(logo);
+      Object.assign(next.scenes[0]!.snapshots[1]!, change);
+      return reviseStoryboardSpec({ spec: logo, notes, approved: approved ? [{ scene: 1, snapshot: 1 }] : [], guide: 'G', chat: scripted({ ...next, notApplied }).chat, maxAttempts: 1 });
+    };
+    const pulled = { items: ['Northwind', 'New press', 'Sensors'].map((label) => ({ label })) };
+    const message = '1.2: "Northwind" stays from 1.1, which is approved, and listing it here moves it in among the items. Take it out again and list the note in notApplied, with the reason that 1.1 is approved';
+    expect((await revise(true, [], pulled)).issues).toEqual([message]);
+    expect((await revise(false, [], pulled)).issues).toEqual([]);
+    expect(await revise(true, [], { title: [{ label: 'Northwind' }] })).toMatchObject({ ok: true });
+    expect(await revise(true, [{ ...refused, reason: '1.1 is approved.' }], {})).toMatchObject({ ok: true, unchanged: true });
+  });
+
   it('reads an entry without partly as refused', async () => {
     expect((await run([NOTE], reply([{ where: '1.2', reason: 'No field for it.' }]))).notApplied).toEqual([refused]);
   });
@@ -157,6 +188,13 @@ describe('a revision by one field', () => {
     expect((await revise({ items, at: null }, grid)).issues).toEqual(['1.1: the items changed order but the say lines did not; line 1 is spoken when "Alerts" appears']);
     expect(await revise({ items, at: null, say: [lines[3]!, ...lines.slice(0, 3)] }, grid)).toMatchObject({ ok: true });
     expect(await revise({ items, at: null, reveal: 'together', say: ['All of them.'] }, grid)).toMatchObject({ ok: true });
+  });
+
+  it('takes the lines along when boxes with one line each change order', async () => {
+    const boxes = spec('# T\n## S\n### Key snapshot: plan\n- columns: Now [A, B] | Next [C, D]\n- say:\n  - Now.\n  - Next.\n');
+    const columns = [...toDraft(boxes).scenes[0]!.snapshots[0]!.columns!].reverse();
+    expect((await revise({ columns }, boxes)).issues).toEqual(['1.1: the items changed order but the say lines did not; line 1 is spoken when "Next" appears']);
+    expect(await revise({ columns, say: ['Next.', 'Now.'] }, boxes)).toMatchObject({ ok: true });
   });
 
   it('takes new cells without a new order', async () => {

@@ -61,10 +61,39 @@ describe('checkSpecDraft', () => {
     ]);
   });
 
-  it('refuses a field the layout does not read, but lets "lines: no" pass', () => {
+  it('drops a field that does nothing from a new draft, and names it in a revision', () => {
     const grid = { layout: 'grid', title: [], columns: null, items: [item('Faces', 'scan-face'), item('Search', 'search')] };
-    expect(check(draft(['One.', 'Two.'], { ...grid, lines: true })).issues).toEqual(['1.2 (grid): "lines" does nothing in layout grid; leave it out, or use sidebar or ring']);
+    const idle = draft(['One.', 'Two.'], { ...grid, lines: true, titleLayout: 'grid', mainLook: 'icon' });
+    expect(check(idle).issues).toEqual([]);
+    expect(check(idle).text).not.toMatch(/lines|title-layout|main-look/);
+    expect(checkSpecDraft(JSON.stringify(idle), undefined, 'revision').issues).toContain('1.2 (grid): "lines" does nothing in layout grid; leave it out, or use sidebar or ring');
     expect(check(draft(['One.', 'Two.'], { ...grid, lines: false })).issues).toEqual([]);
+  });
+
+  it('keeps the message for a field that asks for a place', () => {
+    const row = { layout: 'row', title: [], columns: null, items: [item('Faces'), item('Search')] };
+    expect(check(draft(['One.', 'Two.'], { ...row, heights: [50, 50] })).issues).toEqual([]);
+    expect(check(draft(['One.', 'Two.'], { ...row, heights: [20, 80] })).issues).toEqual(['1.2 (row): "heights" does nothing in layout row; leave it out, or use column or grid']);
+    expect(check(draft(['One.', 'Two.'], { ...row, at: [{ label: 'Faces', cell: 'top-left' }] })).issues).toEqual(['1.2 (row): "at" does nothing in layout row; leave it out, or use grid']);
+  });
+
+  it('speaks the label when a key snapshot with one new thing has no say line', () => {
+    const say = (capabilities: Record<string, unknown>) => check(draft([], { columns: null, ...capabilities })).spec?.scenes[0]?.snapshots[1]?.say;
+    expect(say({ layout: 'row', items: [item('Faces')] })).toEqual(['Faces']);
+    expect(say({ layout: 'row', items: [{ ...item('Faces'), subItems: [item('Find'), item('Tag')] }] })).toEqual(['Faces']);
+    expect(say({ layout: 'row', title: [item('Why')], items: [item('AI Media Library', 'layers')] })).toEqual(['Why']);
+    expect(say({ layout: 'center', title: [], items: [item('AI Media Library', 'layers')], size: 'small' })).toEqual(['AI Media Library']);
+  });
+
+  it('asks in plain words for the say lines of several new things', () => {
+    expect(check(draft([])).issues).toEqual(['1.2 (columns): 0 say lines for 2 new items; write one each, in this order: "Faces", "Search"']);
+    expect(check(draft([], { reveal: 'together' })).issues).toEqual(['1.2 (columns): reveal together takes 1 say line, not 0']);
+  });
+
+  it('takes a title alone, whatever its layout', () => {
+    const result = check(draft(['Just the name.'], { layout: 'row', columns: null }));
+    expect(result.issues).toEqual([]);
+    expect(result.text).toMatch(/capabilities\n- title: AI Media Library\n- say/);
   });
 
   it('names the key snapshot of a wrong shape', () => {
