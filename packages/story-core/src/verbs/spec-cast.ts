@@ -47,7 +47,8 @@ const withAgain = (picture: CastPicture, again: CastPicture | undefined): CastPi
 
 /** One key snapshot: what its `via` does, who every label is, then what is on screen after it. */
 function readPicture(before: Walk, given: SpecKeySnapshot, where: string, index: number): { walk: Walk; picture: Picture } {
-  const opening = openingOf(before, given, where, (stay) => before.stays[stay]?.label ?? '');
+  const lastIn = (label: string): string | undefined => before.stays.filter((stay) => sameLabel(stay.label, label)).at(-1)?.uses.at(-1)?.where;
+  const opening = openingOf(before, given, where, (stay) => before.stays[stay]?.label ?? '', lastIn);
   const { snapshot, written, next, issues } = readAs(before, opening, shownSnapshot(given));
   const start: Walk = { ...before, screen: opening.screen, views: opening.views, pins: opening.pins, snapshots: [...before.snapshots, next], issues: [...before.issues, ...opening.issues, ...issues.map((issue) => `${where}: ${issue}`)] };
   if (opening.camera?.isPlain) return plainBack(start, opening, snapshot, where, index);

@@ -373,15 +373,23 @@ describe('a silent picture of what is on screen', () => {
   const ALL = 'layout: row / items: Cost, Time, Risk';
   const said = (...pictures: Picture[]) => story([ALL, 'Cost.', 'Time.', 'Risk.'], ['items: Cost / others: dim', 'Cost it is.'], ...pictures);
 
-  it('is one step without a line, and the next word comes within 3 s', () => {
-    const one = said([ALL], ['items: Time / others: dim', 'Now time.']);
-    expect(one.keys).toHaveLength(4);
-    expect(one.steps.at(-2)).toMatchObject({ verb: 'place', lines: [], seconds: 1, rest: 0.1 });
-    const { segments } = resolveTimeline(one.project);
-    const textOf = (id: string): string => one.project.speech.segments.find((each) => each.id === id)?.text ?? '';
-    const spoken = segments.filter((segment) => segment.kind === 'hold' && textOf(segment.speechSegmentId) !== '');
-    const [before, after] = spoken.slice(-2);
-    expect(after!.startSeconds - (before!.startSeconds + before!.durationSeconds)).toBeLessThanOrEqual(3);
+  it('is one step without a line, and the next word comes within 2 s, also with a caption (kl4-10)', () => {
+    for (const next of ['items: Time', 'items: Time — Saved / bigger: Time']) {
+      const one = said([ALL], [`${next} / others: dim`, 'Now time.']);
+      expect(one.keys).toHaveLength(4);
+      expect(one.steps.at(-2)).toMatchObject({ verb: 'place', lines: [], seconds: 0.6, rest: 0.45 });
+      const { segments } = resolveTimeline(one.project);
+      const textOf = (id: string): string => one.project.speech.segments.find((each) => each.id === id)?.text ?? '';
+      const spoken = segments.filter((segment) => segment.kind === 'hold' && textOf(segment.speechSegmentId) !== '');
+      const [before, after] = spoken.slice(-2);
+      expect(after!.startSeconds - (before!.startSeconds + before!.durationSeconds)).toBeLessThan(2);
+    }
+  });
+
+  it('that moves something takes its time, and what follows comes in one move', () => {
+    const one = story([ALL, 'Cost.', 'Time.', 'Risk.'], ['layout: column / title: Cost / items: Time, Risk'], ['layout: column / title: Cost / items: Time, Risk, Scope', 'And scope.']);
+    expect(one.steps.slice(-2)).toEqual([expect.objectContaining({ seconds: 0.8, rest: 0.3 }), expect.objectContaining({ pace: 'quick' })]);
+    expect(silencesOver(one.project)).toEqual([]);
   });
 
   it('rests for a moment at the end', () => {
