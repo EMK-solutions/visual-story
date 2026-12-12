@@ -1,7 +1,7 @@
 # Key-snapshot layouts (KL): master plan
 
 Plan folder: `docs/product-modules/story/plans/key-snapshot-layouts/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (each PR squash-merged into `dev` when CI is green; user answer 2026-12-11)
 
 ## Context
@@ -224,7 +224,7 @@ Steps:
 
 ### KL6: Full test round and tuning
 
-- Status: in progress
+- Status: done
 - Phase file: `P6-test-round.md`
 - Delivery: branch `feat/story-ks-layouts-p6`, PR "docs(story): KL test round and guide tuning (KL6)"
 - Detail: ready · Review: verify-only · Implementer: sonnet
@@ -237,8 +237,8 @@ Steps:
 
 ### KL7: Roadmap entries (no code)
 
-- Status: todo
-- Phase file: `P7-roadmap.md`
+- Status: done
+- Phase file: none, step KL7.1 in `P6-test-round.md`
 - Delivery: same PR as KL6 (small, docs only)
 - Detail: ready · Review: verify-only · Implementer: haiku
 - Blocking questions: none
@@ -290,3 +290,4 @@ None that block the whole plan. OpenAI runs cost money; each report records the 
 - 2026-12-12 · KL4 done: [PR 31](https://github.com/EMK-solutions/visual-story/pull/31) squash-merged into `dev` (c513760), CI green; the user approved the merge after the fourth review round. KL5 in progress on `feat/story-ks-layouts-p5`: track D (tree, cycle, sides) joined; tracks E (timeline, compare) and F (sub-bullets) start at the same time
 - 2026-12-12 · KL5 in review: all steps and three fix rounds committed, [report](./tests/kl5-report.md). 18 of 18 KL5 briefs and 12 of 12 KS6 briefs valid with the current code; a first round of 33 calls ran on a server with old code and doesn't count, `run-briefs` now checks that. Two Opus reviews: four blocking findings, all fixed; the last small fix (7ae6272) was read by the lead, not reviewed again. The user approved 30 extra OpenAI calls, 27 used
 - 2026-12-12 · KL5 done: [PR 32](https://github.com/EMK-solutions/visual-story/pull/32) squash-merged into `dev` (88e48fd), CI green. KL6 started on `feat/story-ks-layouts-p6`
+- 2026-12-12 · KL6 and KL7 done, merged with one pull request: [report](./tests/kl6-report.md), [Layouts, later](../../roadmap.md#layouts-later). 70 of 70 briefs valid. Three Opus reviews and four fix rounds (user decision for the last one: fix, then merge); the last fix (e8ebd35) was checked by the lead with the tests and three live notes, not reviewed again. 69 of 70 planned OpenAI calls used

@@ -1,6 +1,6 @@
 # KL6: Full test round and tuning
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 

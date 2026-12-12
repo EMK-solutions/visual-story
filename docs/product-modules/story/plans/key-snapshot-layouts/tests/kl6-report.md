@@ -11,9 +11,10 @@ Date: 2026-12-12 · OpenAI `gpt-6-luna` · phase: [P6-test-round.md](../P6-test-
 | `kl6-r2` | 3 drafts (kl3-04, kl3-05, kl4-10), 5 notes (kl2-05, kl2-17, kl3-07, kl3-10, kl4-03) | after the tuning |
 | `kl6-r3` | 2 drafts (kl3-10, kl4-03) | after the tuning |
 | `kl6-r4` | 1 note (kl2-17) | after KL6.fix1 |
+| `kl6-r5a`, `kl6-r5b`, `kl6-r5c` | 3 notes (kl4-12, moves) | after KL6.fix4 |
 | `kl5-r2`, `kl5-r2-ks6` | 18 and 12 drafts | reused from KL5 |
 
-66 of at most 70 planned calls. After the fixes of the review only kl2-17 was run with the model again.
+69 of at most 70 planned calls. After the fixes of the review only these four notes were run with the model again.
 
 ## Drafts
 
@@ -48,6 +49,10 @@ The judge called some texts smaller than 24 px by eye. No measurement confirmed 
 After the tuning the five weak ones ran again: kl2-05, kl3-07, kl3-10 and kl4-03 are right. **kl2-17 moved the logo and dropped the next key snapshot with its three items, and the checks accepted it.** Since then the model is asked once whether the note meant that, and the person always reads what is gone ("Removed: 2.2 upgrades (New press, Sensors, Safety gates)"). Nothing is put back by code: when the model gives the same answer again, it stands. The live repeat (`kl6-r4`) is right: the logo is top-left and the three upgrades are kept. The model added the say line "Northwind?" to the silent picture.
 
 The five repeated drafts were right too: kl3-04 zooms into Genetics, kl3-10 and kl4-03 pass at once, kl3-05 has no invented captions. kl4-10 keeps its three "back to normal" pictures, which the brief asks for, and leaves the results only in the voice.
+
+### Moves (set `kl6-r5a` to `kl6-r5c`, after KL6.fix4)
+
+Three notes on kl4-12, all on the first attempt: "This should come first" on the last part moved it to the front with both other pictures approved and unchanged; "Put this in the safer habits part, before the habits" moved it there, and the emptied part went. "Move this to the top" changed nothing: the model took it as the top of its own part, and said so.
 
 ## Replay set
 
