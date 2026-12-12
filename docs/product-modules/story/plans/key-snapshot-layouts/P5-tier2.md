@@ -110,7 +110,7 @@ Time: the table in [P4](./P4-tier1.md), "Time (estimate)".
 - Acceptance also: the dot and the line look right in the player at 1920 px (check by hand in `/lab/storyboard`, done by the lead after the join).
 - Parallel: yes, with F; inside the track in order
 
-### [ ] KL5.5 Compare — track E, Sonnet
+### [x] KL5.5 Compare — track E, Sonnet
 
 - Files: `verbs/geometry/compare.ts` (`COMPARE`), `layouts/entries/compare.ts` (`isList: true`; `check`; example "Before and after"), `verbs/spec-divider.ts` (`dividerElements`: one `shape: line` element, id `compare-divider`, when a picture has this layout).
 - The divider comes with the first beat, stays from one `compare` to the next, and leaves with the picture. It is never dimmed and no highlight can list it. `pictureIssues` must not count it as an overlap (`BACKDROPS`, if it does, through its gap).
