@@ -223,6 +223,9 @@ Today 21,768 of 22,000 characters. The two patterns take about 1,650 in the cata
 - Acceptance: `pnpm check` is green; `measure all --set kl2-final --recompile` runs offline; the sheet of a spec with a zoom shows fade, zoom and settle.
 - Commit: `feat(story): motion check, steps on the contact sheet (KL3.6)`. Parallel: yes, with KL3.5.
 
+### [x] KL3.5b No empty screen between pictures
+- Added after the first run of the motion check (KL3.6): a picture that replaces everything cross-fades, box pictures settle faster, boxes that swap sides fade. `place` option `pace: 'steady'`; old scripts keep their timing. Commit 3cde9d1.
+
 ### [ ] KL3.7 Test round, docs, report
 
 - Model: haiku for the runs; two sonnet visual judges; opus for fixes in engine, compiler or guide; sonnet for docs and report.
