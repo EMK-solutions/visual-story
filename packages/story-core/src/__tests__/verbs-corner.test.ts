@@ -113,6 +113,33 @@ describe('the way to the corner', () => {
   });
 });
 
+describe('a canton from inside its opened country', () => {
+  const steps: VerbStep[] = [zoomTo('ch'), { verb: 'open', region: 'europe-ch', into: 'cantons', line: 'Its cantons.' }, light('cantons-be')];
+  const inCorner = (at: Corner): VerbStep => ({ verb: 'decompose', from: 'cantons', keep: ['cantons-be'], into: 'corner', at, line: 'Bern.' });
+  const inside = (more: VerbStep[]): Compiled => mapStory([...steps, ...more], ['CH', 'DE'], [{ id: 'cantons', content: { kind: 'map', map: 'ch/cantons', regions: ['BE', 'ZH', 'AI'] } }, ...FIGURES]);
+
+  it.each(CORNERS)('stands in the corner of the whole frame, with no map left: %s', (at) => {
+    const { world, visible, snapshots } = inside([inCorner(at)]);
+    expectInCorner([world(-1)['cantons-be'], world(-1)['cantons-be-name']], at);
+    expect(snapshots.at(-1)!.camera).toEqual(FRAME);
+    expect(visible(-1)).toEqual(['cantons-be', 'cantons-be-name']);
+  });
+
+  it('keeps its proportions on the way, and goes back to its place', () => {
+    const compiled = inside([inCorner('top-right'), { verb: 'recompose', into: 'cantons', line: 'Back.' }]);
+    const { box } = getMap('ch/cantons')!.regions.find(({ code }) => code === 'BE')!;
+    for (const move of [-2, -1]) {
+      for (const { 'cantons-be': canton } of moments(compiled, move)) {
+        expect((canton!.width * box.height) / (canton!.height * box.width)).toBeCloseTo(1, 5);
+        expect(canton!.opacity).toBeCloseTo(1);
+      }
+    }
+    const shown = (index: number) => Object.fromEntries(Object.entries(compiled.world(index)).filter(([, { opacity }]) => opacity > 0.01));
+    expect(shown(-1)).toEqual(shown(3));
+    expect(compiled.snapshots.at(-1)!.camera).toEqual(compiled.snapshots[3]!.camera);
+  });
+});
+
 describe('numbers beside a country in a corner', () => {
   const place = (hasTitle: boolean): VerbStep => ({ verb: 'place', picture: { ...(hasTitle ? { title: { items: ['title'] } } : {}), body: { layout: 'row', items: STATS } }, stay: ['europe-fr'], counting: true, lines: ['Revenue.', 'Margin.', 'Growth.'] });
   const grow: VerbStep = { verb: 'grow', group: STATS, lines: ['Revenue.', 'Margin.', 'Growth.'] };

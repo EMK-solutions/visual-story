@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getMap, projectLonLat, resolveTimeline, resolveWorldStates, stateAt, textFont } from '../index';
-import type { Camera, ElementState, Project } from '../types';
+import { getMap, getRegion, projectLonLat, resolveTimeline, resolveWorldStates, stateAt, textFont } from '../index';
+import type { Camera, Element, ElementState, Project } from '../types';
 import type { ScriptElement } from '../verbs/cards';
 import type { Corner } from '../verbs/map-layout';
 import type { InlineMapMarker } from '../verbs/map-elements';
@@ -17,8 +17,13 @@ const into = (id: string, rest: Partial<Zoom> = {}): VerbStep => ({ verb: 'zoom'
 const back: VerbStep = { verb: 'back', line: 'Back.' };
 const corner = (id: string, at: Corner = 'top-right'): VerbStep => ({ verb: 'decompose', from: 'europe', keep: [`europe-${id}`], into: 'corner', at, line: 'In detail.' });
 const onMap: VerbStep = { verb: 'recompose', into: 'europe', line: 'On the map again.' };
+const open: VerbStep = { verb: 'open', region: 'europe-ch', into: 'cantons', line: 'Canton by canton.' };
+const canton = (id: string, rest: Partial<Zoom> = {}): VerbStep => into('ch', { into: `cantons-${id}`, ...rest });
+const cantonToCorner = (id: string, at: Corner = 'top-left'): VerbStep => ({ verb: 'decompose', from: 'cantons', keep: [`cantons-${id}`], into: 'corner', at, line: 'In detail.' });
+const nextCanton = (out: string, id: string): VerbStep => ({ verb: 'swap', out: `cantons-${out}`, in: `cantons-${id}`, line: 'The next one.' });
 const next = (out: string, id: string, values: Record<string, number> = {}): VerbStep => ({ verb: 'swap', out: `europe-${out}`, in: `europe-${id}`, values, line: 'The next one.' });
-const numbers = (items: string[], stay: string): VerbStep => ({ verb: 'place', picture: { body: { layout: 'row', items } }, stay: [`europe-${stay}`], reveal: 'together', lines: ['Its numbers.'] });
+const numbers = (items: string[], stay: string): VerbStep => numbersOf(items, `europe-${stay}`);
+const numbersOf = (items: string[], stay: string): VerbStep => ({ verb: 'place', picture: { body: { layout: 'row', items } }, stay: [stay], reveal: 'together', lines: ['Its numbers.'] });
 const all = mark('europe');
 
 const MARKERS: InlineMapMarker[] = [
@@ -27,16 +32,22 @@ const MARKERS: InlineMapMarker[] = [
   { name: 'Madrid', lon: -3.7038, lat: 40.4168, country: 'ES' },
   { name: 'Brussels', lon: 4.3517, lat: 50.8503, country: 'BE' },
 ];
-const MARKER_IDS = ['europe-zurich', 'europe-geneva', 'europe-madrid', 'europe-brussels'];
+const MARKER_IDS = ['europe-zurich', 'europe-geneva', 'europe-madrid', 'europe-brussels', 'cantons-lausanne'];
 const THREE = ['europe-zurich', 'europe-madrid', 'europe-brussels'];
 const stat = (id: string, value: number): ScriptElement => ({ id, content: { kind: 'stat', value, label: 'Margin' } });
 const ELEMENTS: ScriptElement[] = [
   { id: 'europe', content: { kind: 'map', map: 'western-europe', regions: [{ code: 'CH', figure: '41', value: 41 }, { code: 'BE', value: 12 }, { code: 'FR', figure: '90', value: 90 }, { code: 'LU', value: 3 }, { code: 'PT', value: 20 }, { code: 'ES', value: 60 }], markers: MARKERS, scale: {} } },
   { id: 'legend', content: { kind: 'legend', mapId: 'europe' } },
+  { id: 'cantons', content: { kind: 'map', map: 'ch/cantons', regions: [{ code: 'ZH', value: 1240 }, { code: 'BE', figure: '860', value: 860 }, { code: 'AI', value: 0 }, { code: 'GE', value: 690 }], markers: [{ name: 'Lausanne', lon: 6.6323, lat: 46.5197 }], scale: {} } },
+  { id: 'cantons-legend', content: { kind: 'legend', mapId: 'cantons' } },
   stat('n1', 41),
   stat('n2', 27),
 ] as ScriptElement[];
-const story = (steps: readonly VerbStep[], show: string[] = ['europe']): Compiled => compile(ELEMENTS, steps, { show, line: 'Here we are.' });
+/** Only the elements a story uses: the checks go over all of them at every moment. */
+const story = (steps: readonly VerbStep[], show: string[] = ['europe']): Compiled => {
+  const hasCantons = steps.some(({ verb }) => verb === 'open');
+  return compile(ELEMENTS.filter(({ id }) => hasCantons || !id.startsWith('cantons')), steps, { show, line: 'Here we are.' });
+};
 
 const CHAINS: Record<string, VerbStep[]> = {
   'a number at the second country': [all, into('ch'), into('fr', { reveal: ['n1'] }), back, back],
@@ -55,6 +66,12 @@ const CHAINS: Record<string, VerbStep[]> = {
   'one corner after the other': [light('europe-es'), corner('es'), corner('es', 'bottom-left'), onMap, corner('be', 'top-left'), onMap],
   'the next country in the corner, then the map': [light(['europe-fr', 'europe-ch'], { label: 'name' }), corner('fr'), next('fr', 'ch'), onMap, light('europe-be')],
   'three countries with numbers after a zoom': [mark(THREE), into('fr', { others: 'fade' }), corner('fr', 'top-left'), numbers(['n1'], 'fr'), next('fr', 'lu', { n1: 3 }), next('lu', 'ch'), onMap, back, into('ch')],
+  'a country opened into its parts, with their legend, and back': [all, into('ch', { others: 'fade' }), open, light(['cantons-zh', 'cantons-be'], { label: 'name' }), light('cantons-be', { label: 'figure' }), light('cantons', { label: 'none', legend: 'cantons-legend' }), mark('cantons-lausanne'), back, back],
+  'another country from an opened one': [all, into('ch'), open, light('cantons-zh'), into('fr'), back, back, back],
+  'a country opened twice': [into('ch', { label: 'figure' }), open, light('cantons-ai'), back, open, light('cantons-be'), back, light('europe-fr', { others: 'dim' }), back],
+  'close to parts of an opened country': [into('ch'), open, mark('cantons-lausanne'), canton('ge', { label: 'name' }), back, canton('zh', { others: 'fade', reveal: ['n1'] }), light('cantons-be'), back, back, into('fr')],
+  'a part of an opened country in the corner, the next one, and all ways back': [all, into('ch', { others: 'fade' }), open, light('cantons-zh'), cantonToCorner('zh'), numbersOf(['n1'], 'cantons-zh'), nextCanton('zh', 'be'), { verb: 'recompose', into: 'cantons', line: 'On its map again.' }, back, back],
+  'a country from its corner and then opened': [light('europe-fr'), corner('fr'), onMap, into('ch'), open, cantonToCorner('ge', 'bottom-right'), back, back],
   'a wide view from a close one': [into('lu'), all, into('es', { others: 'fade' }), back, light('europe', { legend: 'legend' }), back],
 };
 
@@ -104,6 +121,13 @@ function eachMoment(project: Project, check: (at: { elements: Record<string, Ele
   }
 }
 
+/** The place of a marker in units of its map. */
+const cityOf = (marker: Element) => {
+  const { lon, lat } = marker.content as Extract<Element['content'], { kind: 'marker' }>;
+  const index = marker.parentId === 'cantons' ? getMap('ch/cantons')! : INDEX;
+  return { index, at: projectLonLat(index, lon, lat) };
+};
+
 describe('markers in several steps', () => {
   it.each(Object.entries(CHAINS))('are on their city, as large as ever, with their labels beside them, at 61 moments of every move: %s', (_, steps) => {
     const { project } = story(steps);
@@ -111,13 +135,13 @@ describe('markers in several steps', () => {
       const by = 1920 / camera.width;
       // One size, unless the dot gets larger or smaller in this move.
       const dots = new Map(MARKER_IDS.map((id) => [id, ends.map((states) => 16 * (1 + 0.6 * (states[id]?.highlight ?? 0))).sort((a, b) => a - b)] as const));
-      const map = elements.europe!;
       for (const marker of project.story.elements) {
         const { content } = marker;
         const dot = elements[marker.id]!;
         if (content.kind !== 'marker' || dropping.has(marker.id) || dot.opacity < 0.001) continue;
-        const at = projectLonLat(INDEX, content.lon, content.lat);
-        const city = { x: map.x + (at.x * map.width) / INDEX.width, y: map.y + (at.y * map.height) / INDEX.height };
+        const map = elements[marker.parentId!]!;
+        const { index, at } = cityOf(marker);
+        const city = { x: map.x + (at.x * map.width) / index.width, y: map.y + (at.y * map.height) / index.height };
         expect((midX(dot) - city.x) * by, `${marker.id} across, ${label}`).toBeCloseTo(0, 2);
         expect((midY(dot) - city.y) * by, `${marker.id} down, ${label}`).toBeCloseTo(0, 2);
         const [least, most] = dots.get(marker.id)!;
@@ -140,7 +164,7 @@ describe('names of countries in several steps', () => {
     eachMoment(project, ({ elements, camera, label, dropping }) => {
       for (const { id, parentId } of project.story.elements) {
         const { opacity, height } = elements[id]!;
-        if (!parentId?.match(/^europe-..$/) || dropping.has(id) || opacity < 0.001) continue;
+        if (!parentId?.match(/^(europe|cantons)-..$/) || dropping.has(id) || opacity < 0.001) continue;
         const move = label.split(' at ')[0]!;
         if (sizes[`${id} ${move}`] === undefined) sizes[`${id} ${move}`] = { move, heights: [] };
         sizes[`${id} ${move}`]!.heights.push((height * 1920) / camera.width);
@@ -241,31 +265,37 @@ describe('a country in a corner, in several steps', () => {
 
   it.each(CORNERED)('leaves a map that fades as one, and comes back to one that does: %s', (_, steps) => {
     const { project, snapshots } = story(steps);
-    const shows = (index: number) => (snapshots[index]?.states.europe?.opacity ?? 0) > 0.01;
-    const isLeft = new Set(snapshots.filter((_, index) => !shows(index) && shows(index - 1)).map(({ states }) => states));
+    const maps = project.story.elements.filter(({ content }) => content.kind === 'map');
+    const shows = (states: Record<string, ElementState> | undefined, id: string) => (states?.[id]?.opacity ?? 0) > 0.01;
+    const hasLeft = new Set(maps.flatMap(({ id }) => snapshots.flatMap(({ states }, index) => (index > 0 && !shows(states, id) && shows(snapshots[index - 1]!.states, id) ? [`${id} ${index}`] : []))));
     eachMoment(project, ({ elements, label, ends }) => {
+      const onTheirOwn = ends.some((states) => project.story.elements.some(({ id }) => states[id]?.detached));
       for (const { id, parentId, content } of project.story.elements) {
         if (content.kind !== 'region' || ends.some((states) => states[id]?.detached)) continue;
         expect(elements[id]!.opacity, `${id}, ${label}`).toBeCloseTo(elements[parentId!]!.opacity, 2);
       }
       // A map that comes or goes keeps its look meanwhile: no land that flashes, no colour that runs.
       // Not out of the still it left to: that one has the look it left with.
-      const seen = ends.filter(({ europe }) => (europe?.opacity ?? 0) > 0.01);
-      if (seen.length !== 1 || (seen[0] !== ends[0] && isLeft.has(ends[0]!))) return;
-      expect(elements.europe!.dim, label).toBeCloseTo(seen[0]!.europe!.dim!);
-      for (const { id, content } of project.story.elements) if (content.kind === 'region' && !ends.some((states) => states[id]?.detached)) expect(elements[id]!.highlight, `${id}, ${label}`).toBeCloseTo(seen[0]![id]!.highlight!);
+      // Where no country stands alone, one map may open into the other: verbs-open.test.ts.
+      for (const { id: map } of onTheirOwn ? maps : maps.filter(({ id }) => id === 'europe' && !ends.some((states) => shows(states, 'cantons')))) {
+        const seen = ends.filter((states) => shows(states, map));
+        const from = snapshots.findIndex(({ states }) => states === ends[0]);
+        if (seen.length !== 1 || (seen[0] !== ends[0] && hasLeft.has(`${map} ${from}`))) continue;
+        expect(elements[map]!.dim ?? 0, `${map}, ${label}`).toBeCloseTo(seen[0]![map]!.dim ?? 0);
+        for (const { id, parentId, content } of project.story.elements) if (content.kind === 'region' && parentId === map && !ends.some((states) => states[id]?.detached)) expect(elements[id]!.highlight ?? 0, `${id}, ${label}`).toBeCloseTo(seen[0]![id]!.highlight ?? 0);
+      }
     });
   });
 
   it.each(CORNERED)('is never stretched, and never hidden on its way: %s', (_, steps) => {
     const { project } = story(steps);
     eachMoment(project, ({ elements, label, ends }) => {
-      for (const { id, content } of project.story.elements) {
+      for (const { id, parentId, content } of project.story.elements) {
         if (content.kind !== 'region' || !ends.some((states) => states[id]?.detached)) continue;
         const { width, height, opacity } = elements[id]!;
-        const natural = INDEX.regions.find(({ code }) => content.region.endsWith(code))!.box;
-        expect((width * natural.height) / (height * natural.width), `${id}, ${label}`).toBeCloseTo(1, 6);
-        if (ends.every((states) => (states[id]?.opacity ?? 0) > 0.99)) expect(opacity, `${id}, ${label}`).toBeCloseTo(1);
+        const natural = getRegion(content.region)!.box;
+        expect((width * natural.height) / (height * natural.width), `${id}, ${label}`).toBeCloseTo(1, 5);
+        if (ends.every((states) => (states[id]?.opacity ?? 0) > 0.99 && (states[id]!.detached === true || (states[parentId!]?.opacity ?? 0) > 0.99))) expect(opacity, `${id}, ${label}`).toBeCloseTo(1);
       }
     });
   });

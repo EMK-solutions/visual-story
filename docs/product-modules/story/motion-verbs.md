@@ -40,6 +40,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `highlight` | "We started in France, then Germany" | Countries of a map light up in their own colour, together; nothing moves. `on` names regions (or markers) of one map, or the map for all its regions. Earlier ones stay lit, or step back with `others: 'dim'`. Details: [`highlight` on a map](#highlight-on-a-map) | 1 |
 | `mark` | "We have five offices" | Markers drop onto their map one after the other, each with its name; nothing else moves. `markers` names them in the order they appear, or the map for all its markers. Details: [`mark` on a map](#mark-on-a-map) | 1 |
 | `swap` | "Germany is larger, but less profitable" | Another country takes the place of the one [in the corner](#the-next-country), and the numbers count to its values | 1 |
+| `open` | "Let's look at it canton by canton" | A country of a map [opens into the map of its parts](#open-a-region), while the camera goes closer | 1 |
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. `stay` keeps single elements while the others leave. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit. `carry` takes elements along at their place on the frame, without widening the view | 1 |
@@ -165,6 +166,22 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - The new country has its own proportions and its name beside it, as if it had come there with `decompose`.
 - The same way back with a second `swap`. `recompose` brings back the map as the first country left it, and the one in the corner travels to its place.
 - For countries in a corner only; other elements are refused.
+
+<a id="open-a-region"></a>**`open`: a country opens into its regions.** The map of the parts lies on the country from the start, and the camera comes closer until it fills the view. The country itself seems to split. An authoring model does not get this verb.
+
+```json
+{ "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "Let's look at Switzerland." }
+{ "verb": "open", "region": "europe-ch", "into": "cantons", "line": "We count our customers canton by canton." }
+```
+
+- `region`: a region in its place on a map on screen. `into`: a map element of the story that is not on screen; its map must lie on that region ([which maps do](./maps.md#built-in-maps)). Maps can be nested: one that was opened can be opened again in one of its regions.
+- Afterwards the new map fills the view. Its regions are quiet, without names, and its markers wait, until `highlight` and `mark` ask for them. The map below stays around it, nearly gone (`dim` 0.92), but its names and markers are gone, and so is everything else on screen.
+- It takes 1.8 s (`seconds`) on the curve `glide`. The country keeps its colour until its parts cover it (30 to 70% of the way), so it is never see-through.
+- Where two maps have different projections, as the world and Western Europe, coasts don't lie on each other exactly. Then one map changes into the other while both are small and quiet, and the outer one goes. It takes 2.4 s.
+- `back` closes the map again and shows the picture before. The regions of the inner map get quiet first.
+- On the opened map `highlight` (also with a legend, which stands in a corner of the view), `mark`, `zoom` and `decompose` into a corner work as on every map. `place` and `grow` don't fit, as the view is narrow: send a region to a corner first, then the camera shows the whole frame again.
+- `open` comes at most 8× closer. From the whole of Western Europe to the cantons is more, so `zoom` into Switzerland comes first.
+- Refused, each with what to do instead: a region that is far away, has left its map or has no map of its parts; an `into` on screen already, or one that stood elsewhere in an earlier picture.
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 

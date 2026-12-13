@@ -35,6 +35,17 @@ export const markStep = z.strictObject({
   ease: ease.optional(),
 });
 
+export const openStep = z.strictObject({
+  verb: z.literal('open'),
+  why,
+  interim,
+  region: id,
+  into: id,
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+});
+
 export const swapStep = z.strictObject({
   verb: z.literal('swap'),
   why,

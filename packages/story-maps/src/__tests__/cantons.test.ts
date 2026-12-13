@@ -65,6 +65,20 @@ describe('ch/cantons', () => {
     }
   });
 
+  it('ends where Switzerland ends on every side, within 3 px of a frame that it fills', async () => {
+    const { box } = cantons.place!;
+    const scale = box.width / cantons.width;
+    const sides = (paths: string[]): number[] => {
+      const points = paths.flatMap((path) => ringsOf(path).flat());
+      const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    };
+    const country = sides([(await loadOutlines('western-europe', 'fine')).regions.CH!]);
+    const parts = sides(Object.values((await loadOutlines('ch/cantons')).regions)).map((each, index) => (index % 2 === 0 ? box.x : box.y) + each * scale);
+    // The cantons are as wide as the frame there, so one unit of their map is one px.
+    for (const [index, side] of parts.entries()) expect(Math.abs(side - country[index]!) / scale).toBeLessThan(3);
+  });
+
   // Countries and cantons are two files of the source. 0.17 units are 2 px when the cantons fill the view.
   it.each(['coarse', 'fine'] as const)('has the outline of Switzerland (%s)', async (detail) => {
     const { box } = cantons.place!;

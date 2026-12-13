@@ -4,6 +4,7 @@ import type { Element, ElementState, Snapshot, TimingWindow } from '../types';
 import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, type StoryDraft, type View } from './builder';
 import { FADE_WHILE_LEAVING, LEAVING } from './common';
 import { partsInPlace } from './map-sizes';
+import { closingTiming } from './open-map';
 
 /**
  * The camera goes back to the picture before the latest zoom or travel, and
@@ -42,7 +43,7 @@ export function back(draft: StoryDraft, step: BackStep): StoryDraft {
   return goTo({ ...restored, snapshots: step.copy ? [...others.map(swap(ends.from)), ends.to] : restored.snapshots.map(swap(ends.from)).map(swap(ends.to)) }, ends.to, {
     ...(step.copy || step.line !== undefined ? spoken(step.line) : { line: '', hold: step.rest ?? REST_SECONDS }),
     move: { seconds: step.seconds ?? view.seconds ?? BACK_SECONDS, ease: 'glide', path: 'straight' },
-    timing: backTiming(restored.elements, ends.from.states, ends.to.states),
+    timing: { ...backTiming(restored.elements, ends.from.states, ends.to.states), ...closingTiming(restored.elements, ends.from.states, ends.to.states) },
   });
 }
 

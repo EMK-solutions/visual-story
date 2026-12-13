@@ -1,4 +1,5 @@
 import { canHaveChildren, isStrokeContent } from '../kinds';
+import { mapsUnder } from '../maps/stack';
 import { resolveWorldStates } from '../nesting';
 import { cameraOrFrame } from '../camera';
 import type { Camera, ElementState, Snapshot, TimingWindow, TransitionEase } from '../types';
@@ -229,10 +230,11 @@ interface MapBefore {
 /**
  * A map as it was in an earlier picture: its regions, markers and labels with their looks, also
  * when pictures without the map came in between. `park`: it waits hidden in its place where it
- * comes from, so that it fades in as one.
+ * comes from, so that it fades in as one. The maps that showed under it come with it.
  */
 function mapAsBefore(draft: StoryDraft, mapId: string, { id: targetId, states }: Snapshot): MapBefore {
-  const on = new Set([mapId, ...descendants(draft, [mapId])]);
+  const maps = [mapId, ...mapsUnder(draft.elements, mapId).filter((id) => (states[id]?.opacity ?? 0) > VISIBLE)];
+  const on = new Set([...maps, ...descendants(draft, maps)]);
   const before = Object.fromEntries(Object.entries(states).filter(([id]) => on.has(id)));
   const left = draft.departures[mapId]?.snapshotId === targetId ? draft.departures[mapId] : undefined;
   const others = (ids: Iterable<string>): string[] => [...ids].filter((id) => !on.has(id));
@@ -241,14 +243,13 @@ function mapAsBefore(draft: StoryDraft, mapId: string, { id: targetId, states }:
     held: new Set([...others(draft.held), ...[...left.held].filter((id) => on.has(id))]),
     faint: Object.fromEntries([...Object.entries(draft.faint).filter(([id]) => !on.has(id)), ...Object.entries(left.faint).filter(([id]) => on.has(id))]),
   };
-  const map = before[mapId];
   return {
     draft: restored ?? draft,
-    inside: Object.fromEntries(Object.entries(before).filter(([id, state]) => id !== mapId && state.detached !== true)),
+    inside: Object.fromEntries(Object.entries(before).filter(([id, state]) => !maps.includes(id) && state.detached !== true)),
     looks: Object.fromEntries(
       Object.entries(before).flatMap(([id, { highlight, dim, opacity }]): Array<[string, MapLook]> => (highlight !== undefined ? [[id, { highlight }]] : dim !== undefined ? [[id, { dim }]] : restored?.held.has(id) ? [] : [[id, { opacity }]])),
     ),
-    park: map ? { [mapId]: { ...map, opacity: 0 } } : {},
+    park: Object.fromEntries(maps.flatMap((id) => (states[id] ? [[id, { ...states[id], opacity: 0 }]] : []))),
   };
 }
 
