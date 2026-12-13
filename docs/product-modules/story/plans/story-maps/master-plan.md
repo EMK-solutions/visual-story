@@ -66,21 +66,24 @@ Steps:
 
 ### MP1 — Maps that highlight and colour (option B)
 
-- Status: todo
-- Phase file: `P1-highlight-and-colour.md` (written when the phase starts)
+- Status: in progress
+- Phase file: [P1-highlight-and-colour.md](./P1-highlight-and-colour.md)
 - Delivery: branch `feat/story-maps-p1`, PR "feat(story): maps, highlight and colour by value (MP1)", one commit per step
-- Detail: needed · Review: opus · Implementer: opus (new domain model)
+- Detail: ready · Review: opus · Implementer: opus (new domain model)
 - Use cases: 011, 001, 002
-- Blocking questions:
-  1. May I download the Natural Earth country and region files (naturalearthdata.com, about 10 MB or less, public domain) and add geo libraries from npm as build-time dependencies? Options: A yes, B you supply the files. Recommended: A. Exact files and sizes are stated when asking.
+- Blocking questions: none (answered 2026-12-13: download and packages yes; four colour steps with limits in the natural gaps of the data; new criterion AC-MAP-011-13)
 
 Steps:
-- MP1.1 `packages/story-maps`: build script, `western-europe` outlines, source and licence notes; generated index in `story-core/src/maps/`. Tests: each anchor is inside its outline; France's box excludes overseas parts; both outputs list the same regions
-- MP1.2 Engine: kinds `map` and `region`, child boxes from the index, validation, script syntax
-- MP1.3 Engine: `highlight` and `dim` in `interpolate.ts`; overlapping boxes of neighbouring countries are not a fault in `lint.ts` and `motion-lint.ts`
-- MP1.4 Player: `MapFace.tsx`, `RegionFace.tsx`, region label (name and optional value) at the anchor, even borders, outlines loaded before playback; add `story-maps` to `transpilePackages`. **Preview before the commit**
-- MP1.5 Colour by value: colour steps, "no data" colour, scale legend. **Preview before the commit**
-- MP1.6 Demos `uc-map-011`, `-001`, `-002`; tests named by criterion ID; cases → `Supported`; *eye* criteria checked with screenshots
+- MP1.1a Package `packages/story-maps`: source list, fetch and build scripts
+- MP1.1b `western-europe`: outlines, index in `story-core/src/maps/`, `projectLonLat`, tests in CI without the source
+- MP1.2 Engine: kinds `map`, `region`, `legend`; child boxes from the index, validation, script form
+- MP1.3 Engine: `highlight` and `dim` over time, the verb `highlight`, map colours, lint
+- MP1.4a Player, lab and slide editor wait for the outlines
+- MP1.4b Map, countries and labels drawn; demos `uc-map-001`, `-002`. **Preview before the commit**
+- MP1.5a Colour steps, "no data", legend model
+- MP1.5b Coloured countries and legend drawn; demo `uc-map-011`. **Preview before the commit**
+- MP1.6a One test per *auto* criterion
+- MP1.6b *Eye* criteria with screenshots; cases → `Supported`; docs
 
 ### MP2 — Markers, zoom and numbers (option B)
 
@@ -177,3 +180,5 @@ None that block the whole plan.
 - 2026-12-13 MP0: review round 2: 2 blocking findings, fixed in the commit that adds this line; waiting for the PM at MP0.6
 - 2026-12-13 MP0: the PM accepted the core cases, criteria, data sets and ADR-004 details (MP0.6); UC-MAP-011 base is a stepped scale; cases `Defined`; MP0 in review
 - 2026-12-13 MP0: review round 3: no blocking findings; PR opened, merged when CI is green; MP0 done
+- 2026-12-13 MP0: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/36 (b7c0af5)
+- 2026-12-13 MP1: phase file written; questions answered and deviations approved by the user; in progress

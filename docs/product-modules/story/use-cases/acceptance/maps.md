@@ -43,6 +43,7 @@ Use case: [Regions coloured by value, with a legend](../maps.md#uc-map-011-regio
 | AC-MAP-011-10 | Neighbouring colour steps can be told apart on the projector | eye |
 | AC-MAP-011-11 | The same steps can still be told apart when the picture is shown in greyscale | eye |
 | AC-MAP-011-12 | The legend and the two labels are readable from the back of a room, and the labels do not hide a neighbouring country | eye |
+| AC-MAP-011-13 | Each step of the demo's scale is used by at least one country | auto |
 
 ### UC-MAP-001
 
