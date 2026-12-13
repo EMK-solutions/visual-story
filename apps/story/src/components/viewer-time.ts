@@ -1,4 +1,4 @@
-import { stopTime, type OutlineBeat, type StorylineOutline } from '@visual-flow/story-core';
+import { previousStop, stopTime, type OutlineBeat, type StorylineOutline } from '@visual-flow/story-core';
 
 /** When a beat's time starts: with a voice its move, else its hold. */
 const beatStart = (beat: OutlineBeat): number => beat.enterSeconds ?? beat.startSeconds;
@@ -9,6 +9,14 @@ export function timeInOther(from: StorylineOutline, to: StorylineOutline, second
   const current = beatsOf(from).filter((beat) => beatStart(beat) <= seconds).at(-1);
   const same = beatsOf(to).find((beat) => beat.beatId === current?.beatId);
   return same ? stopTime(same) : 0;
+}
+
+/** Where a step back goes. With a voice a step rests at the end of its line, so from the first line it goes to the start. */
+export function backTime(outline: StorylineOutline, seconds: number): number | null {
+  const stop = previousStop(outline, seconds);
+  if (!stop) return null;
+  const rest = stopTime(stop);
+  return stop.enterSeconds !== undefined && rest >= seconds - 1e-6 ? 0 : rest;
 }
 
 /**

@@ -111,6 +111,15 @@ describe('a story with its recording', () => {
     expect(sound().paused).toBe(true);
   });
 
+  it('goes back line by line, and from the first line to the start', () => {
+    show(VOICED, SOUND);
+    goTo(voice.stops[1].restSeconds ?? 0);
+    press('Previous key snapshot');
+    expect(sound().currentTime).toBe(voice.stops[0].restSeconds);
+    press('Previous key snapshot');
+    expect(sound().currentTime).toBe(0);
+  });
+
   it('jumps to the end of a line, and to its first word when the whole story plays', () => {
     show(VOICED, SOUND);
     const third = screen.getAllByTestId('storyline-stop')[2];

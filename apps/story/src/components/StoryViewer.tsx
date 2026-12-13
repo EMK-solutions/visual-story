@@ -10,7 +10,6 @@ import {
   heldSnapshotId,
   menuForSnapshot,
   nextStop,
-  previousStop,
   projectDuration,
   stopTime,
   storylineOutline,
@@ -26,7 +25,7 @@ import { ViewerControls } from './ViewerControls';
 import { useMapOutlines } from './use-map-outlines';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
-import { jumpTime, timeInOther } from './viewer-time';
+import { backTime, jumpTime, timeInOther } from './viewer-time';
 
 /**
  * Plays one project: the stage, the storyline strip, and the controls.
@@ -95,8 +94,8 @@ export function StoryViewer({ project, soundUrl = null }: { project: Project; so
   }, [outline, timeSeconds, playTo, duration]);
 
   const stepBack = useCallback(() => {
-    const stop = previousStop(outline, timeSeconds);
-    if (stop) pauseAt(stopTime(stop));
+    const back = backTime(outline, timeSeconds);
+    if (back !== null) pauseAt(back);
   }, [outline, timeSeconds, pauseAt]);
 
   const returnToStart = useCallback(() => {
