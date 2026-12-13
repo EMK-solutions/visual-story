@@ -394,6 +394,8 @@ export interface ElementState {
   highlight?: number;
   /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */
   dim?: number;
+  /** Only for a `region`: its labels keep the size of the close view a zoom gave them, although its look says nothing of a zoom any more. Set as long as the camera stays there. */
+  closeUp?: boolean;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */

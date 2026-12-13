@@ -506,4 +506,26 @@ Found while building:
 
 ## Review
 
-To be filled after the review.
+### Round 1 (2026-12-13)
+
+Reviewed: the phase up to `41ee8c9`. 2 blocking findings and 7 nits. Fixed in the commit that adds this record (MP2.fix). Each was first shown by a failing test, most of them in `map-chains.test.ts` (create): stories of several steps, checked at 61 moments of every move.
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | A step that brings something in (a number, a legend) laid out the still before it again with its own labels, so the name or the figure of the country in that close view vanished | Fixed: a still keeps the markers and labels it has, and only what is added gets a box. Tested for every step of nine stories: whatever an earlier still shows stays as it was |
+| B2 | With two zooms and two steps back, hidden markers took the box of the other still, which is right for its camera only: Madrid came back 88 px large instead of 16 | Fixed: what one still shows and the other hides is measured for the camera of each, so it has its size and its place all the way. The same for names of countries. A marker shown only close up (`mark` after a zoom) used to rise from its city on the way back; it now fades on it |
+| N1 | A number that showed in an earlier picture changed its look there when a zoom revealed it | Refused, with a message. A number that an earlier zoom revealed is fine |
+| N2 | A number revealed a second time slid in from its first place | Fixed, not by moving the box where it waits, as the review proposed: that still is also an end of the first zoom, whose number would then slide. The still has no box for the number instead, and in each move it comes and goes in its place |
+| N3 | Without a `line` a number showed 0 and then jumped to its value | Fixed: it counts only while a line is spoken |
+| N4 | `drill` dropped `others`, `label`, `revealAt`, `fill` and `carry` without a word | Fixed: in a script it takes all fields of `zoom`. The schema for an authoring model is unchanged |
+| N5 | `exactlyPlaced` joined a place with `none`, which is not valid CSS | Fixed |
+| N6 | With `return` the numbers faded all the way, with `back` only at its start | Fixed: both in the first 45% |
+| N7 | A highlight after a zoom made the name of the country smaller (France 40 → 28 px) although the camera stood still | Fixed: the name keeps its size and place while the camera stays. The still says so with `closeUp` on the region, which the player reads for the ink of the name too |
+
+**Random stories.** 2400 stories of 4 to 8 steps (`mark`, `zoom`, `drill`, `back`, `highlight`, `reveal`, `return`), 16,001 moves, made by a script that is not kept. No step changed what an earlier still shows; every marker had its size and lay on its city at 61 moments of every move, and so did its labels (left out: markers that `mark` is just dropping in, which start 40 px higher); no number slid. Of 15,975 names on the stills, 16 were cut at the edge of the view, none of them that of the country zoomed into: see Open.
+
+**What looks different:** only the ways back in `map-zoom`. The project, the states and the markup of all other stories are identical, and so are 22 pictures of `uc-map-003` and `uc-map-012` on both backgrounds, to the pixel.
+
+Open: a script can light a country that a close view shows only in part, such as France close to Switzerland. Its name is then cut at the edge of the view. `compile-script` reports it (`"France" is 31% outside the view`); the script has to leave that name out.
+
+Also worth knowing: a marker that was shown only close up and is marked again on the overview, after `back`, fades in on its city there instead of dropping in. Its box on that still has to be right for the way back.

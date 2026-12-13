@@ -150,5 +150,7 @@ describe('validation of maps', () => {
     expect(issuesOf(withState('europe', { dim: -0.1 }))[0]).toContain('dim must be between 0 and 1');
     expect(issuesOf(withState('europe', { highlight: 1 }))[0]).toContain('"europe" has a "highlight" but is not a region');
     expect(issuesOf(withState('europe-fr', { dim: 1 }))[0]).toContain('"europe-fr" has a "dim" but is not a map');
+    expect(issuesOf(withState('europe', { closeUp: true }))[0]).toContain('"europe" has a "closeUp" but is not a region');
+    expect(issuesOf(withState('europe-fr', { closeUp: true }))).toEqual([]);
   });
 });

@@ -347,3 +347,5 @@ export function assertDistinct(ids: readonly string[], verb: string): void {
 
 /** In a zoom that clears the picture the others are gone before the camera gets far: a curve that starts slowly. */
 export const FADE_WHILE_LEAVING: TimingWindow = { start: 0, end: 0.4 };
+/** When the camera goes back: what only the picture it leaves has is gone before it is far. */
+export const LEAVING: TimingWindow = { start: 0, end: 0.45 };

@@ -1,7 +1,9 @@
+import { cameraOrFrame } from '../camera';
 import { resolveWorldStates } from '../nesting';
 import type { Element, ElementState, Snapshot, TimingWindow } from '../types';
 import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, type StoryDraft, type View } from './builder';
-import { FADE_WHILE_LEAVING } from './common';
+import { FADE_WHILE_LEAVING, LEAVING } from './common';
+import { partsInPlace } from './map-sizes';
 
 /**
  * The camera goes back to the picture before the latest zoom or travel, and
@@ -24,8 +26,7 @@ const BACK_SECONDS = 1.4;
 /** How long a picture that shows again without a word stays. */
 export const REST_SECONDS = 1.5;
 const VISIBLE = 0.01;
-/** What only the picture we leave has is gone before the camera is far; what only the earlier one has comes as it lands. */
-const LEAVING: TimingWindow = { start: 0, end: 0.45 };
+/** What only the earlier picture has comes as the camera lands. */
 const RETURNING: TimingWindow = { start: 0.45, end: 1 };
 
 export function back(draft: StoryDraft, step: BackStep): StoryDraft {
@@ -87,17 +88,50 @@ function copyOf(draft: StoryDraft, snapshot: Snapshot, step: BackStep): Snapshot
 /**
  * Both stills with every element of the other one, hidden at its own box, so it
  * fades where it stands. One that is hidden here already waits at the other's box,
- * unless the still before shows it: then it is still on its way out.
+ * unless a still next to this one shows it: then it is on its way out or in there. What is sized for the
+ * camera (markers, labels on a map) has its place from the still itself, as the other's box
+ * is right for the other's camera only.
  */
 function withEachOther(draft: StoryDraft, from: Snapshot, to: Snapshot): { from: Snapshot; to: Snapshot } {
-  const before = draft.transitions.filter(({ toSnapshotId }) => toSnapshotId === from.id).at(-1)?.fromSnapshotId;
-  const earlier = draft.snapshots.find(({ id }) => id === before);
-  const seen = earlier ? resolveWorldStates(draft.elements, earlier.states) : {};
-  const isWaiting = (id: string): boolean => (from.states[id]?.opacity ?? 0) <= VISIBLE && (seen[id]?.opacity ?? 0) <= VISIBLE;
+  // A still may be an end of several moves: what any of them shows keeps its box here.
+  const near = neighbours(draft, from.id).map(({ states }) => resolveWorldStates(draft.elements, states));
+  const isWaiting = (id: string): boolean => (from.states[id]?.opacity ?? 0) <= VISIBLE && near.every((world) => (world[id]?.opacity ?? 0) <= VISIBLE);
+  const fromStates = { ...from.states, ...hiddenLike(to.states, (id) => (from.states[id] ? isWaiting(id) : !comesElsewhere(draft, from.id, id, to.states[id]))) };
+  const toStates = { ...to.states, ...hiddenLike(from.states, (id) => !to.states[id] && !comesElsewhere(draft, to.id, id, from.states[id])) };
+  // The name of a region goes to where it waits, a little below its place. A marker would leave its city.
+  const regionLabels = new Set(draft.elements.flatMap(({ content }) => (content.kind === 'region' ? [content.nameId, content.figureId] : [])));
+  const moved = (id: string): boolean => !to.states[id] || !regionLabels.has(id);
   return {
-    from: { ...from, states: { ...from.states, ...hiddenLike(to.states, (id) => !from.states[id] || isWaiting(id)) } },
-    to: { ...to, states: { ...to.states, ...hiddenLike(from.states, (id) => !to.states[id]) } },
+    from: { ...from, states: { ...fromStates, ...sizedHere(draft, from, fromStates, to.states) } },
+    to: { ...to, states: { ...toStates, ...Object.fromEntries(Object.entries(sizedHere(draft, to, toStates, from.states)).filter(([id]) => moved(id))) } },
   };
+}
+
+/** What is hidden on a still and sized for its camera, in its place there: what it does not have itself, and what the other still shows. */
+function sizedHere(draft: StoryDraft, still: Snapshot, states: Record<string, ElementState>, other: Readonly<Record<string, ElementState>>): Record<string, ElementState> {
+  const boxes = partsInPlace(draft, states, cameraOrFrame(draft.frame, still.camera));
+  return Object.fromEntries(
+    Object.entries(boxes).flatMap(([id, box]): Array<[string, ElementState]> => {
+      const state = states[id];
+      const isWanted = state && state.opacity <= VISIBLE && other[id]?.detached !== true && (!still.states[id] || (other[id]?.opacity ?? 0) > VISIBLE);
+      return isWanted ? [[id, { ...state, ...box }]] : [];
+    }),
+  );
+}
+
+/**
+ * Whether another move into or out of a still shows an element at another box. Without a box
+ * on the still it comes and goes in its place in both moves; with one it would slide in the other.
+ */
+function comesElsewhere(draft: StoryDraft, stillId: string, id: string, box: ElementState | undefined): boolean {
+  const isSame = (other: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => other[side] === box?.[side]);
+  return neighbours(draft, stillId).some(({ states: { [id]: other } }) => other !== undefined && other.opacity > VISIBLE && !isSame(other));
+}
+
+/** The stills that a move goes to from this one, or comes from. */
+function neighbours({ transitions, snapshots }: StoryDraft, stillId: string): Snapshot[] {
+  const ids = new Set(transitions.flatMap(({ fromSnapshotId, toSnapshotId }) => (fromSnapshotId === stillId ? [toSnapshotId] : toSnapshotId === stillId ? [fromSnapshotId] : [])));
+  return snapshots.filter(({ id }) => ids.has(id));
 }
 
 function hiddenLike(states: Readonly<Record<string, ElementState>>, isWanted: (id: string) => boolean): Record<string, ElementState> {

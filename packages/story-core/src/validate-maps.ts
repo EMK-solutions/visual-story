@@ -104,6 +104,7 @@ function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): strin
       return [
         ...(state.highlight !== undefined && kind !== 'region' && kind !== 'marker' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region or a marker`] : []),
         ...(state.dim !== undefined && kind !== 'map' ? [`snapshot "${still.id}": "${id}" has a "dim" but is not a map`] : []),
+        ...(state.closeUp !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "closeUp" but is not a region`] : []),
       ];
     }),
   );

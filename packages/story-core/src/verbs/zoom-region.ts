@@ -6,7 +6,7 @@ import type { Camera, Element, ElementState, Frame, TimingWindow } from '../type
 import { MAX_MAP_ZOOM, center, type Box } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, returnTo, spoken, withView, type StoryDraft } from './builder';
 import { assertCarried, carried, lineage, shownPart } from './carry';
-import { FADE_WHILE_LEAVING, assertDistinct, stillTitle } from './common';
+import { FADE_WHILE_LEAVING, LEAVING, assertDistinct, stillTitle } from './common';
 import { withCounting } from './counting';
 import { faintElsewhere, markersOn } from './highlight-markers';
 import type { MapLook } from './map-look';
@@ -68,7 +68,8 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
   }
   const level = step.others ?? 'dim';
   if (level === 'keep' && step.label !== undefined) throw new Error(`"${verb}": "label" does not go with "others": "keep", which changes nothing on the map; use "highlight" to show a label`);
-  const start = withNumbers(before, step, verb);
+  const start = withoutWaiting(withNumbers(before, step, verb), step.reveal ?? []);
+  const isUsedBefore = (id: string): boolean => before.snapshots.some(({ states }) => states[id] !== undefined);
   const still = requireStill(start, verb);
   const region = requireElement(start, step.into);
   const world = resolveWorldStates(start.elements, fullStates(start));
@@ -93,14 +94,17 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
     parentSnapshotId: still.snapshotId,
     looks,
     timing: { ...timing, ...Object.fromEntries(Object.keys(beside?.states ?? {}).map((id) => [id, NUMBERS_COME])) },
-    // They wait where they will stand, so they come up in their place.
-    ...(beside ? { park: Object.fromEntries(Object.entries(beside.states).map(([id, { counting: _counting, ...state }]) => [id, { ...state, opacity: 0 }])) } : {}),
+    // They wait where they will stand, so they come up in their place. One of an earlier zoom has no box there (`withoutWaiting`), and comes up in its place by that.
+    ...(beside ? { park: Object.fromEntries(Object.entries(beside.states).flatMap(([id, { counting: _counting, ...state }]) => (isUsedBefore(id) ? [] : [[id, { ...state, opacity: 0 }]]))) } : {}),
     // Markers and names keep their size and their place only when box and camera follow one curve.
     move: { seconds, ease: 'glide', path: 'straight' },
   });
   if (!step.return) return { ...next, views: withView(start, seconds).views };
   // What waits and what is faint belongs to the picture on screen, so it goes back with it.
-  return returnTo({ ...next, held: start.held, faint: start.faint }, still.snapshotId, step.return.line, { seconds: step.return.seconds ?? seconds, ease: 'glide', path: 'straight' }, namesLeave(next, region, still.snapshotId));
+  return returnTo({ ...next, held: start.held, faint: start.faint }, still.snapshotId, step.return.line, { seconds: step.return.seconds ?? seconds, ease: 'glide', path: 'straight' }, {
+    ...namesLeave(next, region, still.snapshotId),
+    ...Object.fromEntries((step.reveal ?? []).map((id) => [id, LEAVING])),
+  });
 }
 
 /** The draft with the numbers of `reveal` drawn as large as their boxes. Refuses what can't stand beside a region. */
@@ -118,13 +122,31 @@ function withNumbers(draft: StoryDraft, { into, reveal, revealAt, others, carry 
     if (content.kind !== 'stat') throw new Error(`"${verb}": "${id}" is a ${content.kind}; only numbers ("stat") can stand beside a region`);
     if (parentId !== undefined) throw new Error(`"${verb}": "${id}" is a part of "${parentId}"; a number beside a region stands on its own`);
     if (isVisible(draft.current, id)) throw new Error(`"${verb}": "${id}" is already on screen`);
+    // Its type follows its box from now on, in every picture.
+    if (content.sizedBy !== 'box' && draft.snapshots.some(({ states }) => (states[id]?.opacity ?? 0) > VISIBLE)) throw new Error(`"${verb}": "${id}" shows in an earlier picture, and would look different there; use a number of its own beside "${into}"`);
   }
   const elements = draft.elements.map((element) => (reveal.includes(element.id) && element.content.kind === 'stat' ? { ...element, content: { ...element.content, sizedBy: 'box' as const } } : element));
   return { ...draft, elements };
 }
 
-/** The view with the region and its numbers side by side, and the numbers, which count up. */
-function revealed(draft: StoryDraft, { into, reveal = [], revealAt }: ZoomStep, { target, window }: { target: Box; window: Camera }): { window: Camera; states: Record<string, ElementState> } {
+/**
+ * The draft without the boxes at which hidden numbers wait on the current still, for an
+ * earlier zoom. They would slide in from there. Other boxes would not do either: the still
+ * is an end of the earlier moves too, and without a box a number is in its place in all.
+ */
+function withoutWaiting(draft: StoryDraft, ids: readonly string[]): StoryDraft {
+  const { current } = draft;
+  if (!current || !ids.some((id) => fullStates(draft)[id])) return draft;
+  const without = (states: Record<string, ElementState>): Record<string, ElementState> => Object.fromEntries(Object.entries(states).filter(([id]) => !ids.includes(id)));
+  return {
+    ...draft,
+    snapshots: draft.snapshots.map((snapshot) => (snapshot.id === current.snapshotId ? { ...snapshot, states: without(snapshot.states) } : snapshot)),
+    current: { ...current, states: without(current.states) },
+  };
+}
+
+/** The view with the region and its numbers side by side, and the numbers, which count up while the line is spoken. Without a line there is no time for it. */
+function revealed(draft: StoryDraft, { into, reveal = [], revealAt, line }: ZoomStep, { target, window }: { target: Box; window: Camera }): { window: Camera; states: Record<string, ElementState> } {
   const sizes = reveal.flatMap((id) => {
     const { content } = requireElement(draft, id);
     return content.kind === 'stat' ? [measureStat(content).size] : [];
@@ -132,7 +154,7 @@ function revealed(draft: StoryDraft, { into, reveal = [], revealAt }: ZoomStep, 
   const placed = numbersBeside({ target, window, frame: draft.frame, sizes, side: revealAt ?? 'right' });
   if (!placed) throw new Error(`"${into}" leaves too little room for its numbers; use a smaller "fill"`);
   const states = Object.fromEntries(reveal.map((id, index): [string, ElementState] => [id, { ...(placed.boxes[index] as Box), opacity: 1 }]));
-  return { window: placed.window, states: withCounting(draft, states, reveal, true) };
+  return { window: placed.window, states: withCounting(draft, states, reveal, !!line?.trim()) };
 }
 
 /** The windows of the labels of a region that the earlier picture does not show. */

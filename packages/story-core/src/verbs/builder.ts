@@ -3,7 +3,7 @@ import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
-import { withMapSizes } from './map-sizes';
+import { sizedIds, withCloseUps, withMapSizes } from './map-sizes';
 import { carriedLooks, faintLooks, mergedLooks, withLooks, withQuietLabels, type MapLook } from './map-look';
 import {
   DEMO_FRAME,
@@ -277,7 +277,7 @@ export function commitStill(before: StoryDraft, options: CommitOptions): StoryDr
 
 /** The states with the looks of maps and their parts, and with what is as large on the frame at every zoom sized for this camera. */
 const onMaps = (draft: StoryDraft, states: Record<string, ElementState>, looks: Readonly<Record<string, MapLook>>, camera: Camera): Record<string, ElementState> =>
-  withMapSizes(draft.elements, withLooks(draft.elements, states, looks), draft.held, camera, draft.frame);
+  withMapSizes(draft.elements, withCloseUps(draft.elements, withLooks(draft.elements, states, looks), previousStill(draft), camera, draft.frame), draft.held, camera, draft.frame);
 
 /** How maps and their parts look until a step changes it: as on the still before, and faint where `faint` says so. */
 const standingLooks = (draft: StoryDraft): Record<string, MapLook> =>
@@ -396,14 +396,14 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     const filled = withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone);
     const valued = withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), draft.values);
     const placed = onMaps(draft, valued, carriedLooks(draft.elements, snapshot.states, draft.held), cameraOrFrame(draft.frame, snapshot.camera));
-    return { ...snapshot, states: { ...placed, ...markersOf(draft.elements, snapshot.states) } };
+    return { ...snapshot, states: { ...placed, ...ownOnMaps(draft.elements, snapshot.states) } };
   });
 }
 
-/** The states of markers and their labels: a still keeps its own, as one that this step shows still waits there. */
-function markersOf(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
-  const ids = elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [id, content.nameId, content.figureId] : []));
-  return Object.fromEntries(ids.flatMap((id) => (id !== undefined && states[id] ? [[id, states[id]]] : [])));
+/** The states a still has of markers and of the labels on its maps. It keeps them: what waits and what shows there is not up to the step that comes after it. */
+function ownOnMaps(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+  const sized = sizedIds(elements);
+  return Object.fromEntries(Object.entries(states).filter(([id]) => sized.has(id)));
 }
 
 /**
@@ -487,10 +487,10 @@ function linkTiming(draft: StoryDraft, states: Record<string, ElementState>): Re
 
 /** Every state of the still being left, children included. */
 function previousStates(draft: StoryDraft): Record<string, ElementState> | undefined {
-  const id = draft.current?.snapshotId;
-  if (!id) return undefined;
-  return draft.snapshots.find((snapshot) => snapshot.id === id)?.states ?? draft.current?.states;
+  return previousStill(draft)?.states ?? draft.current?.states;
 }
+
+const previousStill = (draft: StoryDraft): Snapshot | undefined => draft.snapshots.find(({ id }) => id === draft.current?.snapshotId);
 
 function linkEntries(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
   const entries: Record<string, ElementState> = {};

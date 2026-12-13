@@ -159,13 +159,15 @@ const drillStep = z.object({ verb: z.literal('drill'), ...zoomFields });
 
 /** The fields of a camera move that makes room for a picture. An authoring model does not get them. */
 const cameraFields = { carry: ids.optional(), line: line.optional() };
-const scriptZoomStep = zoomStep.extend({
+const scriptZoomFields = {
   ...cameraFields,
   fill: z.number().min(0.1).max(1).optional(),
   others: z.enum(['keep', 'dim', 'faint', 'fade']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
   revealAt: z.enum(['right', 'left']).optional(),
-});
+};
+const scriptZoomStep = zoomStep.extend(scriptZoomFields);
+const scriptDrillStep = drillStep.extend(scriptZoomFields);
 
 const explainStep = z.object({
   verb: z.literal('explain'),
@@ -446,7 +448,7 @@ const startStep = z.object({
   interim,
 });
 
-const commonSteps = [growStep, reshapeStep, drillStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
+const commonSteps = [growStep, reshapeStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 /** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. Nor are `highlight` and `mark`. */
 const agentSteps = [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 
@@ -460,7 +462,7 @@ export const storyScriptSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptZoomStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep])),
+        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptZoomStep, scriptDrillStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep])),
       }),
     )
     .min(1),

@@ -53,7 +53,9 @@ export function goesClose(project: Project, stills: readonly SeenStill[]): boole
  * up to 4 px beside those of the map.
  */
 export function exactlyPlaced(placed: PlacedBox): PlacedBox {
-  return { ...placed, left: 0, top: 0, transform: `translate(${placed.left}px, ${placed.top}px) ${placed.transform}` };
+  const place = `translate(${placed.left}px, ${placed.top}px)`;
+  // `none` cannot stand in a list of transforms: the browser would ignore them all.
+  return { ...placed, left: 0, top: 0, transform: placed.transform === 'none' ? place : `${place} ${placed.transform}` };
 }
 
 /** The outer part of a map that fades when the map ends inside the view, as a share of the map or of the view, whichever is smaller. */

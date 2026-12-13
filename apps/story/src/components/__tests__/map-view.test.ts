@@ -78,4 +78,8 @@ describe('a story that goes close', () => {
   it('places its elements by the transform alone, at the same place', () => {
     expect(exactlyPlaced({ left: 10.4, top: 3.2, width: 5, height: 6, opacity: 1, transform: 'scale(2)' })).toEqual({ left: 0, top: 0, width: 5, height: 6, opacity: 1, transform: 'translate(10.4px, 3.2px) scale(2)' });
   });
+
+  it('leaves out `none`, which is not allowed in a list of transforms', () => {
+    expect(exactlyPlaced({ left: 10.4, top: 3.2, width: 5, height: 6, opacity: 1, transform: 'none' }).transform).toBe('translate(10.4px, 3.2px)');
+  });
 });

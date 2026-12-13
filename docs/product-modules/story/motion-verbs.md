@@ -102,7 +102,7 @@ Every other verb keeps the look of the map, and `back` and `return` go on from t
 
 Every other verb keeps the markers as they are, also how faint they are; `back` brings back the size and strength they had. A marker and its labels can't leave their map: a verb that would move them says so.
 
-<a id="zoom-into-a-region"></a>**`zoom` into a country of a map.** The camera goes close to a country in its place on a map that shows. An authoring model does not get `others`, `label` and `fill`.
+<a id="zoom-into-a-region"></a>**`zoom` into a country of a map.** The camera goes close to a country in its place on a map that shows. An authoring model does not get `others`, `label`, `fill`, `revealAt` and `carry`. In a script, `drill` takes the same fields.
 
 ```json
 { "verb": "zoom", "into": "europe-ch", "line": "Let's look at Switzerland." }
@@ -126,7 +126,7 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - `reveal`: one to three numbers (`stat`) beside the country, in a column on its `right` (default) or `left` (`revealAt`). See below.
 - Refused: `fadeFirst` (use `others`), `arrange`, `size` and the entrance fields; the map or a part of it in `carry`. A country that has left its map (`focus`, `decompose`) is zoomed like every other element.
 
-**Numbers beside the country.** They come in the last 40% of the way and count up from 0 while the line is spoken, up to 60% of it:
+**Numbers beside the country.** They come in the last 40% of the way and count up from 0 while the line is spoken, up to 60% of it. Without a `line` they show their value at once:
 
 ```json
 { "verb": "zoom", "into": "europe-ch", "reveal": ["revenue", "margin"], "line": "One of our smaller markets, but the most profitable." }
@@ -135,8 +135,8 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - The country and the column stand together in the middle of the view, 96 px apart, so the country itself is off centre. The country is as large as without numbers.
 - Every number is as wide as the widest, and its type follows its box (`sizedBy: 'box'`, set by the verb). Beside a wide country the numbers get smaller; under half their size the verb refuses and asks for a smaller `fill`.
 - Their colours: a `tone` on the number, as on every element ([example](./maps.md#how-much-of-the-map-stays-in-a-zoom)).
-- `back`, `return` and a zoom into another country take them away.
-- Refused: an element that is not a `stat`, is part of another element or shows already; `carry`; `others: "keep"`.
+- `back`, `return` and a zoom into another country take them away. A later zoom may show the same number again; it comes up beside its new country.
+- Refused: an element that is not a `stat`, is part of another element or shows already; one that showed in an earlier picture other than beside a country, as it would look different there; `carry`; `others: "keep"`.
 - The demo is `uc-map-003` in the [script lab](#script-lab).
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.

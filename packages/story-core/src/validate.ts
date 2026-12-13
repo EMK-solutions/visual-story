@@ -29,6 +29,7 @@ const elementState = box.extend({
   counting: z.boolean().optional(),
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
+  closeUp: z.boolean().optional(),
 });
 
 const point = z.object({ x: finite, y: finite });

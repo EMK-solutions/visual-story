@@ -1,9 +1,10 @@
+import { cameraOrFrame } from '../camera';
 import { MAP_CLOSE } from '../maps/colors';
 import { MARKER } from '../maps/marker-labels';
 import { isAttached, resolveWorldStates, toRelative } from '../nesting';
-import type { Camera, Element, ElementState, Frame } from '../types';
+import type { Camera, Element, ElementState, Frame, Snapshot } from '../types';
 import type { Box } from './arrange';
-import { HELD_DROP } from './children';
+import { HELD_DROP, withChildren, type BoxRoom } from './children';
 import { mapSize, markerBoxes, regionBox, regionLayout } from './map-layout';
 
 /** How far over its place a marker waits, in frame pixels, so that it drops in. */
@@ -12,10 +13,30 @@ const DROP = 40;
 /** Width of the whole map on the frame over the frame's width: 1 when it fills the view, 6.5 close to Switzerland. */
 export const mapZoom = (map: Pick<Box, 'width'>, camera: Pick<Camera, 'width'>): number => map.width / camera.width;
 
-/** Whether a still shows a region as a zoom into it leaves it: lit, with the rest of its map as faint as `zoom` makes it, and the camera closer than a view of the whole map. After `others: 'keep'` no region is. */
-export function isCloseUp(region: Pick<ElementState, 'highlight'> | undefined, map: Pick<ElementState, 'dim'> | undefined, zoom: number): boolean {
-  return zoom > 1 && region?.highlight === 1 && (map?.dim ?? 0) >= Math.min(...Object.values(MAP_CLOSE));
+/** Whether a still shows a region as a zoom into it leaves it: lit, with the rest of its map as faint as `zoom` makes it, and the camera closer than a view of the whole map. After `others: 'keep'` no region is. Later steps may change both looks while the camera stays; the still then says so itself (`closeUp`). */
+export function isCloseUp(region: Pick<ElementState, 'highlight' | 'closeUp'> | undefined, map: Pick<ElementState, 'dim'> | undefined, zoom: number): boolean {
+  return zoom > 1 && (region?.closeUp === true || (region?.highlight === 1 && (map?.dim ?? 0) >= Math.min(...Object.values(MAP_CLOSE))));
 }
+
+/**
+ * The states with the region marked that the camera is still close to: it was on the still
+ * before, the camera has not moved, and the new looks no longer tell. Without the mark its
+ * name would get smaller, or go back under a marker, while nothing else moves.
+ */
+export function withCloseUps(elements: readonly Element[], states: Record<string, ElementState>, before: Pick<Snapshot, 'states' | 'camera'> | undefined, camera: Camera, frame: Frame): Record<string, ElementState> {
+  if (!before || !isSameView(cameraOrFrame(frame, before.camera), camera)) return states;
+  const regions = elements.filter(({ id, content, parentId }) => content.kind === 'region' && parentId !== undefined && states[id]);
+  if (regions.length === 0) return states;
+  const worlds = { before: resolveWorldStates(elements, before.states), now: resolveWorldStates(elements, states) };
+  const isClose = (world: Readonly<Record<string, ElementState>>, { id, parentId }: Element): boolean => {
+    const map = world[parentId as string];
+    return map !== undefined && isCloseUp(world[id], map, mapZoom(map, camera));
+  };
+  const kept = regions.filter((region) => isClose(worlds.before, region) && !isClose(worlds.now, region));
+  return kept.length === 0 ? states : { ...states, ...Object.fromEntries(kept.map(({ id }) => [id, { ...(states[id] as ElementState), closeUp: true }])) };
+}
+
+const isSameView = (one: Camera, other: Camera): boolean => one.x === other.x && one.y === other.y && one.width === other.width && one.height === other.height;
 
 /**
  * The states with the boxes of markers, of their labels and, when the camera is closer than
@@ -24,7 +45,7 @@ export function isCloseUp(region: Pick<ElementState, 'highlight'> | undefined, m
  * has a size that reads. All are in proportion to the width of the camera, so in a move whose
  * boxes and camera follow one curve (`glide`) a marker is exact at every moment.
  *
- * Computed from content, `highlight`, `dim`, `held` and camera only, never from the boxes that
+ * Computed from content, `highlight`, `dim`, `closeUp`, `held` and camera only, never from the boxes that
  * are there, so a second run changes nothing. A story without a map gets its own states back.
  */
 export function withMapSizes(
@@ -45,6 +66,36 @@ export function withMapSizes(
     const zoom = mapZoom(whole, camera);
     return zoom > 1 ? { ...next, ...regionLabelStates(part, elements, states, held, zoom, isCloseUp(states[part.id], states[map.id], zoom)) } : next;
   }, states);
+}
+
+/** Ids of what is sized for the camera: markers, their labels, and the labels of regions. */
+export function sizedIds(elements: readonly Element[]): ReadonlySet<string> {
+  return new Set(
+    elements.flatMap(({ id, content }) => {
+      if (content.kind !== 'marker' && content.kind !== 'region') return [];
+      return [...(content.kind === 'marker' ? [id] : []), content.nameId, content.figureId].filter((each) => each !== undefined);
+    }),
+  );
+}
+
+/**
+ * The boxes of markers and labels in their place on a still, as large as its camera asks for,
+ * with nothing that waits beside its place. For what another still shows: it then comes and
+ * goes in one size and on its city, wherever the camera is.
+ */
+export function partsInPlace(
+  { elements, rooms, gone, frame }: { elements: readonly Element[]; rooms: Readonly<Record<string, BoxRoom>>; gone: ReadonlySet<string>; frame: Frame },
+  states: Readonly<Record<string, ElementState>>,
+  camera: Camera,
+): Record<string, Box> {
+  const ids = sizedIds(elements);
+  if (ids.size === 0) return {};
+  const rest = Object.fromEntries(Object.entries(states).filter(([id, { detached }]) => detached || !ids.has(id)));
+  const laid = withChildren(elements, rest, undefined, rooms, gone);
+  const grown = Object.fromEntries(Object.entries(laid).map(([id, state]) => [id, states[id]?.highlight === undefined ? state : { ...state, highlight: states[id].highlight }]));
+  return Object.fromEntries(
+    Object.entries(withMapSizes(elements, grown, new Set(), camera, frame)).flatMap(([id, { x, y, width, height, detached }]) => (ids.has(id) && !detached ? [[id, { x, y, width, height }]] : [])),
+  );
 }
 
 /** The state of an element that is attached to its parent. A step may have taken it elsewhere. */
