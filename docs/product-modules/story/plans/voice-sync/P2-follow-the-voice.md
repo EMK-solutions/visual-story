@@ -524,6 +524,9 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Parallel: no
 
 ### [ ] VS2.7 ⏸ Test round of the product manager
+
+**Moved:** one round for VS2 and VS3 comes after VS3, see the phase file of VS3 (VS3.4).
+
 - Before: the agent starts the app and sends the address with the [instructions](#instructions-for-the-test-round)
 - Files: `docs/product-modules/story/plans/voice-sync/tests/vs2-follow-the-voice.md` (create): date, pace, length, lines found, weak or missing; every *eye* criterion with yes, no and remark; what to change; the decision about VS3. No recording, and nothing that was said outside the script
 - After a yes: `use-cases/voice.md`, cases 001 and 002: `Engine` `Supported`, `Gaps` `—`, `Verbs` `place`, `zoom`, `Elements` `icon`, `card`, `text`, `group`, `connector` (`planned:caption` goes); index regenerated. `roadmap.md` row VS2 `Done`; `voice.md`; `docs/product-modules/story/README.md`; `AGENTS.md` Feature map
@@ -617,3 +620,12 @@ All fixed in the `VS2.fix` commit.
 | `motion-verbs.md`: lines draw one after another also in a `place` with a spoken line | nit | Corrected |
 
 Left as it is: where the next thing after a line is another spoken line and the speaker makes no pause, a step ends up to 0.25 s before the last word does, because the next picture starts 0.2 s before its first word. A number that is read with a pause or a comma inside ("one thousand, two hundred") is matched as two numbers; at the very start of a line the picture then starts on the second one.
+
+### Round 2 (2026-12-13): no blocking findings, 4 nits
+
+| Finding | Result |
+|---|---|
+| N4. Numbers side by side in one line ("Three, two, one.") were only partly matched when the transcript has no commas, and the notice said "Only partly heard" | Fixed: a joined number is cut between any two neighbouring numbers of the story, and where only one side fits when both don't |
+| N5. The same over the end of a line, when one of the two numbers is heard differently | Fixed by the same change |
+| N6. When a line was not heard and its still is interim, the step before it can end before its own last word | Accepted: the notice names the missing line. The other choice would play several lines in one step |
+| N7. Deleting a recording that has no transcript shows "Transcribing your recording…" for a moment | Accepted: harmless |

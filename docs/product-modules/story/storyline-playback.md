@@ -69,6 +69,8 @@ Two kinds of key snapshot are no stops with a voice, because a step would rest t
 - a camera move without a line (a silent `zoom` or `travel`): it is passed while the next line is spoken;
 - a line that a picture without words follows with no pause: that picture takes its time from the end of the line, so the last word is spoken over it. The step rests on that picture.
 
+One limit: when a line was not heard in the recording and its picture is interim, the step before it can end before its own last word. The notice in the lab names such a line.
+
 `withoutVoice(project)` gives the story on estimated time. The checks for silences and crossings (`silences`, `motionIssues`) look at the story as written, so they run on that.
 
 ## Playing with a voice

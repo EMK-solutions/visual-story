@@ -83,7 +83,7 @@ export function alignWords(lines: readonly string[], words: readonly SpokenWord[
   };
 }
 
-// ---- Numbers at the end of a line ---------------------------------------------
+// ---- Numbers said side by side ---------------------------------------------
 
 interface FirstAlignment {
   spoken: WordUnit[];
@@ -91,9 +91,9 @@ interface FirstAlignment {
 }
 
 /**
- * "…in 2026" and "Three things…" read in one breath give one spoken number. It is
- * cut where both parts are the numbers on both sides of a line's end, so that the
- * second line does not start on the year.
+ * "…in 2026" and "Three things…" read in one breath give one spoken number, and so
+ * do "three, two, one". It is cut where its parts are two numbers that stand side by
+ * side in the story, so that the second line does not start on the year.
  */
 function firstAlignment(story: readonly StoryUnit[], words: readonly SpokenWord[]): FirstAlignment {
   const texts = words.map((word) => word.text);
@@ -102,27 +102,28 @@ function firstAlignment(story: readonly StoryUnit[], words: readonly SpokenWord[
   for (;;) {
     const spoken = wordUnits(texts, (word) => isPause(word) || cuts.has(word));
     const matches = bestMatches(story, spoken);
-    const more = matches.flatMap(([i, j]) => cutAtLineEnd(story, i, spoken[j], texts));
+    const more = matches.flatMap(([i, j]) => cutBetweenNumbers(story, i, spoken[j], texts));
     if (more.length === 0) return { spoken, matches };
     // Every cut is a new one, because no unit goes on after a cut: this ends.
     more.forEach((word) => cuts.add(word));
   }
 }
 
-/** The word after which this spoken number must be cut; none when it is the story's number, or fits no line end. */
-function cutAtLineEnd(story: readonly StoryUnit[], i: number, { key, isNumber, from, to }: WordUnit, texts: readonly string[]): number[] {
+/** The word after which this spoken number must be cut: where both sides fit the story, else where one does. None when it is the story's number, or nothing fits. */
+function cutBetweenNumbers(story: readonly StoryUnit[], i: number, { key, isNumber, from, to }: WordUnit, texts: readonly string[]): number[] {
   if (!isNumber || from === to || numberValue(key) === numberValue(story[i].key)) return [];
   const valueOf = (first: number, last: number): number | null => {
     const numbers = wordUnits(texts.slice(first, last + 1)).filter((unit) => unit.isNumber);
     return numbers.length === 1 ? numberValue(numbers[0].key) : null;
   };
-  const lineEnds = [i - 1, i].filter((end) => {
-    const [last, first] = [story[end], story[end + 1]];
-    return last !== undefined && first !== undefined && last.line !== first.line && last.isNumber && first.isNumber;
-  });
-  return range(from, to)
-    .filter((word) => lineEnds.some((end) => valueOf(from, word) === numberValue(story[end].key) && valueOf(word + 1, to) === numberValue(story[end + 1].key)))
-    .slice(0, 1);
+  const pairs = [i - 1, i].filter((before) => story[before]?.isNumber && story[before + 1]?.isNumber);
+  const sidesThatFit = (word: number): number => {
+    const [left, right] = [valueOf(from, word), valueOf(word + 1, to)];
+    return Math.max(0, ...pairs.map((before) => Number(left === numberValue(story[before].key)) + Number(right === numberValue(story[before + 1].key))));
+  };
+  const fits = range(from, to).map((word) => ({ word, sides: sidesThatFit(word) }));
+  const cut = fits.find(({ sides }) => sides === 2) ?? fits.find(({ sides }) => sides === 1);
+  return cut ? [cut.word] : [];
 }
 
 function statusOf(share: number): LineStatus {

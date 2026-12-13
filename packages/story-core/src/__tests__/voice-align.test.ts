@@ -143,6 +143,28 @@ describe('the same thing said differently', () => {
     expectRising(alignment);
   });
 
+  it.each([
+    ['In 2026, three teams shipped it.', 'in 2026 three teams shipped it'],
+    ['Are you ready? Three, two, one.', 'are you ready three two one'],
+    ['One, two, three and you are done.', 'one two three and you are done'],
+  ])('gives each number of "%s" its own time, with no comma heard', (line, heard) => {
+    const said = say(heard);
+    const { status, words } = alignWords([line], said).lines[0];
+    expect(status).toBe('found');
+    expect(words.map((word) => word.startSeconds)).toEqual(said.map((word) => word.startSeconds));
+  });
+
+  it.each([
+    [['We changed it in 2026.', 'One, two, three and done.'], ['we changed it in 2026', 'one two three and done']],
+    [['We began in 2005.', 'Three people joined.'], ['we began in two thousand and five', 'three people joined']],
+    [['We changed it in 2026.', 'Three people joined.'], ['we changed it in 2025', 'three people joined']],
+  ])('starts the second line of %j on its own number, in one breath', (lines, heard) => {
+    const firstOfSecond = heard[0].split(' ').length;
+    const alignment = alignWords(lines, say(heard.join(' ')));
+    expect(statusesOf(alignment)).toEqual(['found', 'found']);
+    expect(alignment.lines[1].words[0].startSeconds).toBe(say(heard.join(' '))[firstOfSecond].startSeconds);
+  });
+
   it('gives each word of a spelled number its part of the spoken one', () => {
     const { words } = alignWords(['We sold 2.4 million phones'], say('we sold two point four million phones')).lines[0];
     expect(words[2]).toEqual({ index: 2, startSeconds: 1, endSeconds: 1.9 });

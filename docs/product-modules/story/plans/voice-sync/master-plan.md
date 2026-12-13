@@ -126,7 +126,7 @@ Steps:
 
 ### VS2 — Pictures and captions follow the voice
 
-- Status: in progress
+- Status: done
 - Phase file: [P2-follow-the-voice.md](./P2-follow-the-voice.md)
 - Delivery: branch `feat/story-voice-p2`, PR "feat(story): pictures and captions follow the voice (VS2)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus (timeline and matching)
@@ -202,3 +202,4 @@ None that block the whole plan.
 - 2026-12-13 First preview with sound, with the product manager's own recording of VS1.1: captions and animation are in sync with the voice ("this looks ok"). Not judged: the icons and the animation itself, which are "not what I expect, but in the right direction". VS2.5a done, VS2.5b starts
 - 2026-12-13 VS2.5b: notices and *Match again* agreed by the product manager. VS2.7 (recording test in the app) is next; the code review runs meanwhile
 - 2026-12-13 The product manager asked to run the plan to its end without approval stops and will test then. `origin/dev` with MP2 merged into the branch (28a75b4); review of VS2 running
+- 2026-12-13 VS2 reviewed (opus, two rounds): two blocking findings fixed (f23dc8f), second round without any, number matching improved further. Done with the merge of its pull request. The test round of VS2.7 moves behind VS3
