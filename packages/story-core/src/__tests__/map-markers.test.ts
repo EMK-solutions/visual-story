@@ -101,7 +101,7 @@ describe('the size of a marker on the frame', () => {
       expect(large[id]!.width).toBeCloseTo(25.6);
       expect([midX(large[id]), midY(large[id])]).toEqual([expect.closeTo(midX(normal[id]), 6), expect.closeTo(midY(normal[id]), 6)]);
       expect(large[`${id}-name`]).toEqual(normal[`${id}-name`]);
-      expect(large[id]!.x + large[id]!.width).toBeLessThan(large[`${id}-name`]!.x);
+      expect(large[`${id}-name`]!.x - (large[id]!.x + large[id]!.width)).toBeCloseTo(6);
     }
   });
 

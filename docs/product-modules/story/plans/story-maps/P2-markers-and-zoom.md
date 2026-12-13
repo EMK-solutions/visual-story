@@ -104,7 +104,7 @@ New file `maps/marker-labels.ts`, pure:
 
 ```ts
 export type MarkerSide = 'right' | 'left' | 'above' | 'below';
-export const MARKER_LABEL = { nameFont: 22, figureFont: 28, gap: 2, overlap: 6 } as const;
+export const MARKER_LABEL = { nameFont: 22, figureFont: 28, gap: 6, overlap: 6 } as const;
 export interface MarkerLabel {
   at: { x: number; y: number };
   /** The largest the dot gets. */
@@ -348,7 +348,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: the messages for maps without markers are unchanged
 - Parallel: no
 
-### [ ] MP2.1e Player: markers; demo `uc-map-012` — **Preview before the commit**
+### [x] MP2.1e Player: markers; demo `uc-map-012` — **Preview before the commit**
 - Files: `apps/story/src/components/`: `MarkerFace.tsx` (create), `Stage.tsx`, `SlotFace.tsx`, `map-layer.ts`, `label-color.ts`; `apps/story/scripts/uc-map-012.script.json` (create); `packages/story-core/src/__tests__/acceptance/maps-helpers.ts` (`DEMO_SCRIPTS`)
 - Demo: a map with `regions: []` and the five offices in data order, Zurich with the figure `180 people`. Start: "This is where we work."; `mark` all: "We have five offices."; `highlight` Zurich with `label: 'figure'`: "Zurich is the largest."
 - Tests: `map-stage.test.ts`: a marker is one circle in its box; the ring is 2 px on the frame at zoom 1 and 4; labels have the ink of the stage on both backgrounds; layers from below: region, region name, marker, marker label, title; the smaller of two markers is on top
@@ -451,6 +451,7 @@ All approved by the product owner on 2026-12-13.
 Found while building, not yet seen by the product owner:
 
 - MP2.1a: a label keeps clear of the grown dot for every marker, not only for those with a figure. Otherwise a grown dot covers the first letter of its name.
+- MP2.1e, asked for by the product owner after the preview (2026-12-13): 6 px instead of 2 between a grown dot and its name. Sizes, dots and colours stay.
 - MP2.1c: `highlight` on a map with markers has the default ease `glide` instead of `settle`, under which sizes lag behind and a growing dot leaves its city for a moment. Maps without markers keep `settle`.
 - MP2.1c: marker labels set no limit to how small `place` may draw a map (`place-size.ts`), as they don't shrink with it. Before, such a map did not fit under a title.
 

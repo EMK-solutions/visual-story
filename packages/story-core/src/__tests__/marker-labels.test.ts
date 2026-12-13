@@ -29,10 +29,10 @@ describe('the boxes around a marker', () => {
   it('put the name level with the marker and the figure under it, beside the marker', () => {
     const { name, figure } = markerLabelBoxes(label, 'right');
     expect(name!.y + name!.height / 2).toBeCloseTo(300);
-    expect([name!.x, figure!.x]).toEqual([500 + 12.8 + 2, 500 + 12.8 + 2]);
+    expect([name!.x, figure!.x]).toEqual([500 + 12.8 + 6, 500 + 12.8 + 6]);
     expect(figure!.y).toBeCloseTo(name!.y + name!.height - 6);
     const left = markerLabelBoxes(label, 'left');
-    for (const box of [left.name!, left.figure!]) expect(box.x + box.width).toBeCloseTo(500 - 12.8 - 2);
+    for (const box of [left.name!, left.figure!]) expect(box.x + box.width).toBeCloseTo(500 - 12.8 - 6);
   });
 
   it('put the name over the figure, also above the marker, both centred', () => {
@@ -40,8 +40,8 @@ describe('the boxes around a marker', () => {
       const { name, figure } = markerLabelBoxes(label, side);
       expect(name!.y).toBeLessThan(figure!.y);
       for (const box of [name!, figure!]) expect(box.x + box.width / 2).toBeCloseTo(500);
-      if (side === 'above') expect(figure!.y + figure!.height).toBeCloseTo(300 - 12.8 - 2);
-      else expect(name!.y).toBeCloseTo(300 + 12.8 + 2);
+      if (side === 'above') expect(figure!.y + figure!.height).toBeCloseTo(300 - 12.8 - 6);
+      else expect(name!.y).toBeCloseTo(300 + 12.8 + 6);
     }
   });
 });

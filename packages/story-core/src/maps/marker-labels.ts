@@ -6,10 +6,10 @@ export const MARKER = { size: 16, growth: 0.6 } as const;
 
 /**
  * The labels of a marker, in frame pixels: type of its name and its figure, the space
- * between the marker and its labels, and what the boxes of name and figure share, as
+ * between the marker at its largest and its labels, and what the boxes of name and figure share, as
  * neither fills its own.
  */
-export const MARKER_LABEL = { nameFont: 22, figureFont: 28, gap: 2, overlap: 6 } as const;
+export const MARKER_LABEL = { nameFont: 22, figureFont: 28, gap: 6, overlap: 6 } as const;
 
 export interface MarkerLabel {
   /** The place of the marker. */

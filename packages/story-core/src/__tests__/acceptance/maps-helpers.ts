@@ -2,11 +2,12 @@ import { expect } from 'vitest';
 import valueDemo from '../../../../../apps/story/scripts/uc-map-011.script.json';
 import lightUpDemo from '../../../../../apps/story/scripts/uc-map-001.script.json';
 import focusDemo from '../../../../../apps/story/scripts/uc-map-002.script.json';
+import officesDemo from '../../../../../apps/story/scripts/uc-map-012.script.json';
 import { compileScript, getDataSet, getRegion, projectDuration, resolveTimeline, stateAt } from '../../index';
 import type { Element, ElementFrameState, FrameState, Project, TransitionSegment } from '../../types';
 
 /** The demo script of each map case, as the player shows it. `common.test.ts` checks that none is missing. */
-export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo } as const;
+export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo } as const;
 export type DemoId = keyof typeof DEMO_SCRIPTS;
 export const DEMO_IDS = Object.keys(DEMO_SCRIPTS) as DemoId[];
 

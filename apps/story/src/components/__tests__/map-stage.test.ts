@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import lightUp from '../../../scripts/uc-map-001.script.json';
 import inFocus from '../../../scripts/uc-map-002.script.json';
 import byValue from '../../../scripts/uc-map-011.script.json';
+import offices from '../../../scripts/uc-map-012.script.json';
 import { borderWidth } from '../map-border';
 import { RegionFace } from '../RegionFace';
 import { Stage } from '../Stage';
@@ -271,6 +272,68 @@ describe('the theme of a map', () => {
     const html = stage(onLight(IN_FOCUS), timesOf(IN_FOCUS, 2).end);
     expect(partOf(html, 'europe-fr-name')).toMatch(/color:#0f172a.*text-shadow:0 0 2px rgba\(248, 250, 252, 1\)/);
     expect(partOf(html, 'europe-de-name')).toContain('color:#ffffff');
+  });
+});
+
+describe('offices as markers', () => {
+  const OFFICES = compileScript(offices);
+  const IDS = ['zurich', 'frankfurt-am-main', 'madrid', 'brussels', 'antwerp'].map((city) => `europe-${city}`);
+  const AMBER = '#f59e0b';
+  const circleOf = (html: string, id: string) => {
+    const part = partOf(html, id);
+    expect(part.match(/<circle/g)).toHaveLength(1);
+    const value = (name: string) => numberIn(part, new RegExp(`<circle[^>]* ${name}="([\\d.]+)"`));
+    return { view: numberIn(part, /viewBox="0 0 ([\d.]+)/), r: value('r'), ring: value('stroke-width'), fill: /fill="([^"]+)"/.exec(part)?.[1], stroke: /stroke="([^"]+)"/.exec(part)?.[1] };
+  };
+  /** The story with every still seen through one camera. The markers keep the boxes they have. */
+  const seenBy = (width: number): Project => ({ ...OFFICES, story: { ...OFFICES.story, snapshots: OFFICES.story.snapshots.map((still) => ({ ...still, camera: { x: 900, y: 400, width, height: (width * 9) / 16 } })) } });
+
+  it('are one amber circle each that fills its box, with the stage as ring', () => {
+    const html = stage(OFFICES, timesOf(OFFICES, 1).end);
+    for (const id of IDS) {
+      const { view, r, ring, fill, stroke } = circleOf(html, id);
+      expect(view).toBeCloseTo(16);
+      expect(r + ring / 2).toBeCloseTo(view / 2);
+      expect([fill, stroke]).toEqual([AMBER, '#0b1220']);
+      expect(partOf(html, id)).toContain('background:transparent');
+    }
+  });
+
+  it('have a ring of 2 px on the frame at zoom 1 and 4', () => {
+    for (const zoom of [1, 4]) {
+      const { view, ring } = circleOf(stage(seenBy(1920 / zoom), timesOf(OFFICES, 1).end), 'europe-zurich');
+      // The svg is as wide as its box, and one of its units is a pixel of the frame.
+      expect(view).toBeCloseTo(16 * zoom);
+      expect(ring).toBe(2);
+    }
+  });
+
+  it('have labels in the ink of the stage with a halo, on both backgrounds', () => {
+    const time = timesOf(OFFICES, 2).end;
+    const light: Project = { ...OFFICES, theme: { palette: {}, background: '#f8fafc' } };
+    for (const [project, ink, halo] of [[OFFICES, '#f8fafc', '#0b1220'], [light, '#0f172a', 'rgba(248, 250, 252, 1)']] as const) {
+      for (const id of ['europe-zurich-name', 'europe-zurich-figure', 'europe-madrid-name']) {
+        const label = partOf(stage(project, time), id);
+        expect(label).toContain(`color:${ink}`);
+        expect(label).toMatch(new RegExp(`text-shadow:[^"]*${halo.replace(/[()]/g, '\\$&')}`));
+        expect(label).not.toContain('overflow:hidden');
+      }
+    }
+    expect(circleOf(stage(light, time), 'europe-zurich').stroke).toBe('#0f172a');
+  });
+
+  it('lie over the names of countries and under a title, with their labels on top, and the small one of two above the large', () => {
+    const [map] = offices.elements;
+    const project = compileScript({
+      ...offices,
+      elements: [{ ...map, content: { ...map!.content, regions: ['CH'] } }, { id: 'title', content: { kind: 'text', text: 'Our offices' } }],
+      start: { ...offices.start, show: ['europe', 'title'] },
+      scenes: [{ title: 'Offices', steps: [{ verb: 'highlight', on: ['europe-ch'], line: 'Switzerland.' }, ...offices.scenes[0]!.steps] }],
+    });
+    const html = stage(project, projectDuration(project));
+    const layers = ['europe', 'europe-ch', 'europe-ch-name', 'europe-zurich', 'europe-antwerp', 'europe-zurich-name', 'title'].map((id) => layerOf(html, id));
+    expect(layers).toEqual([...layers].sort((a, b) => a - b));
+    expect(new Set(layers).size).toBe(layers.length);
   });
 });
 
