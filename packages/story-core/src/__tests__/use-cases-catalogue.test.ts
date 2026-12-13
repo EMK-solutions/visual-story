@@ -6,7 +6,7 @@ import {
   validateUseCase,
   type CatalogueContext,
 } from '../../scripts/use-cases/catalogue';
-import { buildIndex, currentIndex, parseCategories, parseKinds, parseVerbs, withIndex } from '../../scripts/use-cases/sources';
+import { buildIndex, currentIndex, parseCategories, parseKinds, parseMilestones, parseVerbs, withIndex } from '../../scripts/use-cases/sources';
 
 const FILE = 'docs/use-cases/lists.md';
 
@@ -130,5 +130,10 @@ describe('use-case catalogue', () => {
     expect(parseCategories(readme)).toEqual([{ code: 'LIST', name: 'Lists', file: 'lists.md' }]);
     expect([...parseVerbs("verb: z.literal('grow'), verb: z.literal('zoom')")]).toEqual(['grow', 'zoom', 'start']);
     expect([...parseKinds("export type SlotContent =\n  | { kind: 'icon' }\n  | { kind: 'text' };\n\nkind: 'hold'")]).toEqual(['icon', 'text']);
+  });
+
+  it('reads milestones of the roadmap, including the map milestones', () => {
+    const roadmap = '| M2 | Name | x |\n| M2a | Sub | x |\n| MP0 | Maps | x |\n| MP12 | y | x |\n| Later | z | x |';
+    expect([...parseMilestones(roadmap)]).toEqual(['M2', 'MP0', 'MP12', 'Later']);
   });
 });

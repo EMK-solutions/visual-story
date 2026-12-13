@@ -13,7 +13,7 @@ Defines the typical map use cases before any engine work, and sets up acceptance
 - Files: this plan folder; `docs/technical-architecture/adr-004-story-maps.md` (create: design decisions above, options and licence notes folded in from the raw input), `architecture-decisions.md` (row); `docs/product-modules/story/maps.md` (create, `ToDo`); `roadmap.md` (a "Maps" table with rows `| MP1 | …` to `| MP5 | …`)
 - Acceptance: links resolve; the licence statements in the ADR are checked on the source pages (done 2026-12-13; the swissBOUNDARIES3D dataset page was unreadable and is marked not confirmed)
 
-### [ ] MP0.2 Checker and acceptance pattern
+### [x] MP0.2 Checker and acceptance pattern
 - Files: `packages/story-core/scripts/use-cases/acceptance.ts` (create: parse and check, pure functions over text), `sources.ts` (`parseMilestones` accepts `MP\d+`; `buildIndex` adds *Acceptance*), `check-use-cases.ts` (reads the acceptance folder, data sets and test names); `use-cases/acceptance/` with `README.md`, `_template.md`, `common.md`; `packages/story-core/src/fixtures/data-sets/index.ts` (create: typed loader, Zod schema); `use-cases/README.md` (the pattern, regenerated index)
 - Tests: `use-cases-catalogue.test.ts` (milestones, new column); new `use-cases-acceptance.test.ts`: unknown case, bad or duplicate ID, unknown data set, `Defined` map case without criteria is an error, the same in another category is a warning, `Supported` case whose *auto* ID has no test is an error; `data-sets.test.ts`: every set parses
 - Acceptance: `pnpm check` passes; existing categories give warnings only, and these are printed as one line per category

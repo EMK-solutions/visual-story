@@ -9,7 +9,16 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ScriptError, compileScript } from '../src/index';
+import { DATA_SETS, ScriptError, compileScript } from '../src/index';
+import {
+  checkAcceptance,
+  criteriaCounts,
+  parseAcceptanceFile,
+  parseCommonFile,
+  testNames,
+  type AcceptanceSection,
+  type Criterion,
+} from './use-cases/acceptance';
 import {
   duplicateIds,
   parseCategoryFile,
@@ -35,6 +44,9 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const CATALOGUE = join(ROOT, 'docs/product-modules/story/use-cases');
 const README = join(CATALOGUE, 'README.md');
+const ACCEPTANCE = join(CATALOGUE, 'acceptance');
+const COMMON = join(ACCEPTANCE, 'common.md');
+const TESTS = join(ROOT, 'packages/story-core/src/__tests__');
 const SCRIPTS = join(ROOT, 'apps/story/scripts');
 const CORE = join(ROOT, 'packages/story-core/src');
 
@@ -84,8 +96,8 @@ function compileDemos(cases: UseCase[]): Issue[] {
   return issues;
 }
 
-function checkIndex(readme: string, cases: UseCase[], ctx: CatalogueContext, write: boolean): Issue[] {
-  const index = buildIndex(cases, ctx.categories);
+function checkIndex(readme: string, cases: UseCase[], ctx: CatalogueContext, criteria: Map<string, number>, write: boolean): Issue[] {
+  const index = buildIndex(cases, ctx.categories, criteria);
   const current = currentIndex(readme);
   if (current === undefined) return [{ file: repoPath(README), line: 1, severity: 'error', message: 'Index markers are missing' }];
   if (current === index) return [];
@@ -95,6 +107,40 @@ function checkIndex(readme: string, cases: UseCase[], ctx: CatalogueContext, wri
     return [];
   }
   return [{ file: repoPath(README), line: 1, severity: 'error', message: 'Index is out of date: run with --write-index' }];
+}
+
+function testFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return testFiles(path);
+    return entry.name.endsWith('.test.ts') ? [path] : [];
+  });
+}
+
+/** Acceptance files: one per category, not the README, `_` files or `common.md`. */
+function loadAcceptance(cases: UseCase[], ctx: CatalogueContext): { issues: Issue[]; counts: Map<string, number> } {
+  const issues: Issue[] = [];
+  const sections: AcceptanceSection[] = [];
+  const names = existsSync(ACCEPTANCE) ? readdirSync(ACCEPTANCE).filter((n) => n.endsWith('.md') && n !== 'README.md' && n !== 'common.md' && !n.startsWith('_')) : [];
+  for (const name of names) {
+    const path = join(ACCEPTANCE, name);
+    const text = read(path);
+    const parsed = parseAcceptanceFile(repoPath(path), text);
+    sections.push(...parsed.sections);
+    issues.push(...parsed.issues, ...checkLinks(path, text));
+    if (!ctx.categories.some((category) => category.file === name)) {
+      issues.push({ file: repoPath(path), line: 1, severity: 'error', message: 'File is not in the README Categories table' });
+    }
+  }
+  let common: Criterion[] = [];
+  if (existsSync(COMMON)) {
+    const parsed = parseCommonFile(repoPath(COMMON), read(COMMON));
+    common = parsed.criteria;
+    issues.push(...parsed.issues);
+  }
+  const testNameList = testFiles(TESTS).flatMap((path) => testNames(read(path)));
+  issues.push(...checkAcceptance(sections, common, { cases, dataSets: new Set(DATA_SETS.map((set) => set.id)), testNames: testNameList }));
+  return { issues, counts: criteriaCounts(sections) };
 }
 
 function report(issues: Issue[], cases: UseCase[]): number {
@@ -126,8 +172,10 @@ function main(): number {
     }
   }
   issues.push(...cases.flatMap((uc) => validateUseCase(uc, ctx)), ...duplicateIds(cases), ...checkLinks(README, readme));
+  const acceptance = loadAcceptance(cases, ctx);
+  issues.push(...acceptance.issues);
   if (args.has('--compile')) issues.push(...compileDemos(cases));
-  issues.push(...checkIndex(readme, cases, ctx, args.has('--write-index')));
+  issues.push(...checkIndex(readme, cases, ctx, acceptance.counts, args.has('--write-index')));
   return report(issues, cases);
 }
 
