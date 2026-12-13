@@ -7,7 +7,7 @@ import { OFFICES } from './map-helpers';
 import { noOverlap } from './place-helpers';
 
 const MAP = { width: 1920, height: 1080 };
-const HEIGHT = MARKER_LABEL.nameFont / 0.52;
+const HEIGHT = MARKER_LABEL.fonts.normal.name / 0.52;
 const at = (x: number, y: number, words = 'City', side?: MarkerSide): MarkerLabel => ({ at: { x, y }, radius: 12.8, name: textSize(words, HEIGHT), ...(side ? { side } : {}) });
 
 /** The sides of the markers of an inline map, in their order. */
@@ -59,8 +59,7 @@ describe('chooseSides', () => {
 
   it('keeps a side the author sets, and the neighbour makes room', () => {
     const offices = OFFICES.map((office) => (office.name === 'Antwerp' ? { ...office, labelAt: 'left' as const } : office));
-    // Below and not on the right, where its name would reach the marker of Frankfurt.
-    expect(sidesOf(offices)).toEqual(['right', 'right', 'right', 'below', 'left']);
+    expect(sidesOf(offices)).toEqual(['right', 'right', 'right', 'right', 'left']);
   });
 
   it('turns to the left at the right edge of the map', () => {
@@ -76,7 +75,7 @@ describe('chooseSides', () => {
   it('keeps off the name of a region when another side is free, and prefers it to another marker', () => {
     const region = { x: 985, y: 480, width: 120, height: 40 };
     expect(chooseSides([at(960, 500)], [region], MAP)).toEqual(['left']);
-    const crowd = [at(880, 500, 'A', 'right'), at(960, 440, 'Long name', 'below'), at(960, 560, 'Long name', 'above')];
+    const crowd = [at(880, 500, 'A', 'right'), at(960, 440, 'Long name', 'above'), at(960, 560, 'Long name', 'below')];
     expect(chooseSides([at(960, 500), ...crowd], [region], MAP)[0]).toBe('right');
     const zurich = OFFICES.slice(0, 1);
     expect(sidesOf(zurich)).toEqual(['right']);

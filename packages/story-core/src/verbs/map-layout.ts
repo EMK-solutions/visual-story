@@ -52,13 +52,15 @@ export function markerLabel(marker: Element, elements: readonly Element[]): Mark
     const label = elements.find((each) => each.id === id)?.content;
     return label?.kind === 'text' ? textSize(label.text, font / STATEMENT_FONT) : undefined;
   };
-  const name = sizeOf(content.nameId, MARKER_LABEL.nameFont);
-  const figure = sizeOf(content.figureId, MARKER_LABEL.figureFont);
+  const fonts = MARKER_LABEL.fonts[content.nameSize ?? 'normal'];
+  const name = sizeOf(content.nameId, fonts.name);
+  const figure = sizeOf(content.figureId, fonts.figure);
   return {
     at: projectLonLat(index, content.lon, content.lat),
     radius: ((content.size ?? MARKER.size) * (1 + MARKER.growth)) / 2,
     ...(name ? { name } : {}),
     ...(figure ? { figure } : {}),
+    ...(content.nameSize ? { nameSize: content.nameSize } : {}),
     ...(content.labelAt ? { side: content.labelAt } : {}),
   };
 }
@@ -102,7 +104,7 @@ export function regionLayout(region: Element, elements: readonly Element[]): Com
   const isBelow = place.labelSide === 'below';
   const children = childrenOf(elements, region.id);
   const words = children.find(({ id }) => id === content.nameId)?.content;
-  const scale = words?.kind === 'text' ? regionNameFont(words.text, place, words.lines) / NAME_FONTS[0] : 1;
+  const scale = words?.kind === 'text' ? regionNameFont(words.text, place, words.lines, content.nameSize) / NAME_FONTS[0] : 1;
   const overlap = LABEL_OVERLAP * scale;
   const labels = [
     { id: content.nameId, height: NAME_HEIGHT },

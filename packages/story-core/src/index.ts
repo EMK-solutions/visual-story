@@ -1,6 +1,7 @@
 export {
   SCHEMA_VERSION,
   DEMO_FRAME,
+  NAME_SIZES,
   TONE_ROLES,
 } from './types';
 export type {
@@ -18,6 +19,7 @@ export type {
   ConnectorRoute,
   ListMarker,
   MarkerSide,
+  NameSize,
   GroupLayout,
   TextStyle,
   TextAlign,
@@ -243,7 +245,7 @@ export { projectMaps } from './maps/project-maps';
 export { MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
 export { regionInk } from './maps/label-ink';
 export type { RegionInk } from './maps/label-ink';
-export { NAME_FONTS, nameFit, nameFont, regionNameFit, regionNameFont } from './maps/label-size';
+export { NAME_FONTS, lettersBox, nameFit, nameFont, regionNameFit, regionNameFont } from './maps/label-size';
 export type { NameFit } from './maps/label-size';
 export { naturalBreaks, resolveScale, roundLimit, scaleStep } from './maps/scale';
 export type { ScaleSteps, ScaleWish } from './maps/scale';

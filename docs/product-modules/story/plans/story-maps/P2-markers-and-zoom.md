@@ -104,7 +104,7 @@ New file `maps/marker-labels.ts`, pure:
 
 ```ts
 export type MarkerSide = 'right' | 'left' | 'above' | 'below';
-export const MARKER_LABEL = { nameFont: 22, figureFont: 28, gap: 6, overlap: 6 } as const;
+export const MARKER_LABEL = { nameFont: 22, figureFont: 28, gap: 6, overlap: 6 } as const; // type by nameSize since MP2.1f
 export interface MarkerLabel {
   at: { x: number; y: number };
   /** The largest the dot gets. */
@@ -357,6 +357,16 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Preview: the five offices; Brussels and Antwerp enlarged; Zurich with its figure. Ask about: a dot rather than a pin, its size and colour, whether it is clear which name belongs to which dot
 - Parallel: no
 
+### [x] MP2.1f Engine: a size for names
+- Asked for by the product owner on 2026-12-13, after the preview: names keep their size, and it can be changed for all names or for one when a user says so
+- `nameSize: 'small' | 'normal' | 'large'` on the inline map, and on a region or a marker, which wins. Omitted or `normal`: exactly as before. In a project it is on the content of the region or marker, when it is not `normal`
+- Markers: 18/24, 22/28, 28/36 px. Countries: one step down or up from their own size in 18, 22, 28, 36, never under 18. Two lines when one does not fit the land at the new size. Figure and boxes scale along
+- Sides of marker labels and the lint test the letters (`lettersBox`: the middle 60% of a line's box), not the whole box
+- Files: `types.ts`, `validate.ts`, `maps/label-size.ts`, `maps/label-ink.ts`, `maps/marker-labels.ts`, `verbs/map-layout.ts`, `verbs/map-elements.ts`, `lint.ts`, `index.ts`
+- Tests: `name-size.test.ts` (create): `normal` equals omitted; all large; one large; one small in a large map; real overlaps are reported; codes; Luxembourg; light stage; unknown values with their path
+- Docs: `maps.md`, `vocabulary-and-theme.md`, `packages/story-core/AGENTS.md`
+- Acceptance: byte-identical. The schema for an authoring model is unchanged
+
 ### [ ] MP2.2a Engine: zoom into a region
 - Files: `verbs/zoom-region.ts` (create), `verbs/zoom.ts` (hands over to it; new fields; exports `clearWindow` and `FADE_WHILE_LEAVING`; `return` sets `held` and `faint` back), `verbs/arrange.ts` (`MAX_MAP_ZOOM`), `verbs/script.ts` (`others` and `label` in `scriptZoomStep` only, not in `zoomFields`; `applyVerb`), `maps/colors.ts` (`MAP_CLOSE`), `index.ts`
 - `drill` accepts a region too, with the defaults. `reveal` on a region is refused in this step
@@ -452,6 +462,7 @@ Found while building, not yet seen by the product owner:
 
 - MP2.1a: a label keeps clear of the grown dot for every marker, not only for those with a figure. Otherwise a grown dot covers the first letter of its name.
 - MP2.1e, asked for by the product owner after the preview (2026-12-13): 6 px instead of 2 between a grown dot and its name. Sizes, dots and colours stay.
+- MP2.1f, asked for by the product owner (2026-12-13): a new step, the setting `nameSize`. The close names of MP2.2b must take it into account.
 - MP2.1c: `highlight` on a map with markers has the default ease `glide` instead of `settle`, under which sizes lag behind and a growing dot leaves its city for a moment. Maps without markers keep `settle`.
 - MP2.1c: marker labels set no limit to how small `place` may draw a map (`place-size.ts`), as they don't shrink with it. Before, such a map did not fit under a title.
 

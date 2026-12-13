@@ -3,7 +3,7 @@ import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
-import { SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
+import { NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
 
 /**
  * Schema and reference checks for a project document. This is the contract an
@@ -109,7 +109,7 @@ const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),
   // Strict: a mistake in the `regions` of a script's inline map must not turn it into a map without them.
   z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional() }),
-  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), nameId: id.optional(), figureId: id.optional() }),
+  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
   z.strictObject({
     kind: z.literal('marker'),
     lon: finite,
@@ -118,6 +118,7 @@ const slotContent = z.discriminatedUnion('kind', [
     labelAt: z.enum(['right', 'left', 'above', 'below']).optional(),
     nameId: id.optional(),
     figureId: id.optional(),
+    nameSize: z.enum(NAME_SIZES).optional(),
   }),
   z.strictObject({
     kind: z.literal('legend'),

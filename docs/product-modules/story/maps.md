@@ -34,6 +34,7 @@ A map is written inline in a story script. `regions` lists the countries the sto
 | Field | What it does |
 |---|---|
 | `names` | `full` (default) or `code` for two letters. On the map, or on one region |
+| `nameSize` | `small`, `normal` (default) or `large`: the size of names and figures. On the map for all of them, or on one region or marker. [Larger or smaller names](#larger-or-smaller-names) |
 | `name`, `figure` | Your own words for a region's name; a figure to show under it. A figure is text of its own: it is not taken from `value` |
 | `value` | The number that gives the country its colour. `null` means no data |
 | `tone` | The colour of a country without a value. Omitted: `primary` |
@@ -54,7 +55,7 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 
 - **Size:** a marker is a dot of 16 px on a 1920 frame, in the whole map and close to a city. With `markerSize: "value"` its area follows each marker's `value`, from 14 to 48 px.
 - **Showing them:** markers wait hidden. The verb [`mark`](./motion-verbs.md#mark-on-a-map) lets them drop in, and `highlight` stresses some of them.
-- **Labels** stand beside their dot: name 22 px, figure 28 px. The engine picks the side: right if nothing is there, else left, above or below. It keeps labels off other markers, their labels and the edge of the map, and where it can also off the names of regions. So of two close cities such as Brussels and Antwerp, one has its name on the left and one on the right.
+- **Labels** stand beside their dot: name 22 px, figure 28 px ([`nameSize`](#larger-or-smaller-names) changes it). The engine picks the side: right if nothing is there, else left, above or below. It keeps labels off other markers, their labels and the edge of the map, and where it can also off the names of regions. So of two close cities such as Brussels and Antwerp, one has its name on the left and one on the right.
 - **Your own side:** `labelAt` (`right`, `left`, `above`, `below`) on a marker. The other labels make room for it.
 - The sides are chosen once, for a map that fills the frame and with every label shown. A label keeps its side in every picture and every zoom. On a much smaller map labels can overlap; `compile-script` warns about it.
 
@@ -110,6 +111,27 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 
 - Names (28 px), figures (36) and the legend (24 to 28) can be read from about six times the height of the screen. The numbers of the legend are the smallest and the first to go. Names of 22 and 18 px need a closer seat.
 - In a bright room with a weak projector the quiet land almost disappears behind a country in focus on the dark stage. The lit countries and their names stay clear. A light background may be the better choice there.
+
+## Larger or smaller names
+
+`nameSize` on the map changes all names, on one country or marker only that one, which wins over the map:
+
+```jsonc
+{ "kind": "map", "map": "western-europe", "regions": [], "nameSize": "large", "markers": ["…"] }   // make all names larger
+{ "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "figure": "180 people", "nameSize": "large" }   // make one name larger
+```
+
+| `nameSize` | Marker: name, figure | Country: name |
+|---|---|---|
+| `small` | 18, 24 px | one step down: 28 → 22, 22 → 18; 18 stays, as smaller type does not read |
+| `normal` | 22, 28 px | the size that fits its land: 28, 22 or 18 px |
+| `large` | 28, 36 px | one step up: 18 → 22, 22 → 28, 28 → 36 |
+
+- A country's figure keeps its ratio to the name (36 to 28). Dots keep their size.
+- A name of several words takes two lines when it does not fit its land on one at the new size. Luxembourg's name stays below the country.
+- The labels of markers find their sides for the new size. What then still covers something is reported by `compile-script`, like any overlap: use a smaller size, a two-letter name or another side (`labelAt`). Only letters count, not the air above and below them.
+- On a light background a larger name may no longer fit its country, and then it is dark instead of white.
+- **Feedback from users:** the values are words, so that a person or a model can act on "the names are too small" or "make Zurich larger" without pixels. When AI may write or revise maps (it may not yet), such feedback maps to this setting: about all names, on the map; about one, on that country or marker.
 
 ## How many names at once
 

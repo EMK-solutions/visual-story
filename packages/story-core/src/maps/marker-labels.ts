@@ -1,15 +1,20 @@
 import type { Box, Size } from '../verbs/arrange';
-import type { MarkerSide } from '../types';
+import type { MarkerSide, NameSize } from '../types';
+import { lettersBox } from './label-size';
 
 /** Size of a marker on the frame, in frame pixels at every zoom, and how much larger it is when it is emphasised (`highlight` 1). */
 export const MARKER = { size: 16, growth: 0.6 } as const;
 
 /**
- * The labels of a marker, in frame pixels: type of its name and its figure, the space
- * between the marker at its largest and its labels, and what the boxes of name and figure share, as
- * neither fills its own.
+ * The labels of a marker, in frame pixels: type of its name and its figure by `nameSize`, the space
+ * between the marker at its largest and its labels, and what the boxes of name and figure share at
+ * the normal size, as neither fills its own.
  */
-export const MARKER_LABEL = { nameFont: 22, figureFont: 28, gap: 6, overlap: 6 } as const;
+export const MARKER_LABEL = {
+  fonts: { small: { name: 18, figure: 24 }, normal: { name: 22, figure: 28 }, large: { name: 28, figure: 36 } },
+  gap: 6,
+  overlap: 6,
+} as const;
 
 export interface MarkerLabel {
   /** The place of the marker. */
@@ -18,6 +23,8 @@ export interface MarkerLabel {
   radius: number;
   name?: Size;
   figure?: Size;
+  /** Omitted: `normal`. */
+  nameSize?: NameSize;
   /** Set by the author. */
   side?: MarkerSide;
 }
@@ -27,9 +34,10 @@ export interface MarkerLabel {
  * is level with the marker and the figure stands under the name. Above and below it, both
  * are centred on it. The name is always the upper one.
  */
-export function markerLabelBoxes({ at, radius, name, figure }: MarkerLabel, side: MarkerSide): { name?: Box; figure?: Box } {
+export function markerLabelBoxes({ at, radius, name, figure, nameSize = 'normal' }: MarkerLabel, side: MarkerSide): { name?: Box; figure?: Box } {
+  const { fonts } = MARKER_LABEL;
   const away = radius + MARKER_LABEL.gap;
-  const overlap = name && figure ? MARKER_LABEL.overlap : 0;
+  const overlap = name && figure ? (MARKER_LABEL.overlap * fonts[nameSize].name) / fonts.normal.name : 0;
   const height = (name?.height ?? 0) + (figure?.height ?? 0) - overlap;
   const beside = at.y - ((name ?? figure)?.height ?? 0) / 2;
   const top = { right: beside, left: beside, above: at.y - away - height, below: at.y + away }[side];
@@ -50,16 +58,17 @@ const replaced = (sides: readonly MarkerSide[], at: number, side: MarkerSide): M
 const overlap = (a: Box, b: Box): boolean => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 const isInside = (box: Box, map: Size): boolean => box.x >= 0 && box.y >= 0 && box.x + box.width <= map.width && box.y + box.height <= map.height;
 const dotOf = ({ at, radius }: MarkerLabel): Box => ({ x: at.x - radius, y: at.y - radius, width: radius * 2, height: radius * 2 });
+/** The letters of the labels: their boxes may share air with others. */
 const labelBoxes = (label: MarkerLabel, side: MarkerSide): Box[] => {
   const { name, figure } = markerLabelBoxes(label, side);
-  return [name, figure].filter((box) => box !== undefined);
+  return [name, figure].filter((box) => box !== undefined).map((box) => lettersBox(box));
 };
 
 /**
  * The side of each marker its label stands on, in their order, so that labels of close
  * places keep apart. All begin on the right; then each in turn takes the side with the
  * least in its way, until none changes. A side set by the author stays, and the others
- * make room for it. `avoid`: labels of regions. `map`: the size of the map the places lie on.
+ * make room for it. `avoid`: the letters of the labels of regions. `map`: the size of the map the places lie on.
  */
 export function chooseSides(markers: readonly MarkerLabel[], avoid: readonly Box[], map: Size): MarkerSide[] {
   const dots = markers.map(dotOf);

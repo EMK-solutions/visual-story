@@ -47,7 +47,7 @@ export function regionInk(project: Pick<Project, 'story' | 'theme'>, regionId: s
   const place = content?.kind === 'region' ? getRegion(content.region) : undefined;
   if (content?.kind !== 'region' || !place) throw new Error(`"${regionId}" is not a region`);
   const labels = childrenOf(elements, regionId);
-  const canBeWhite = labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId)) && isStrong(regionPaint(project, regionId).color);
+  const canBeWhite = labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId), content.nameSize) && isStrong(regionPaint(project, regionId).color);
   const way = canBeWhite ? Math.min(1, Math.max(0, (highlight - TURNS_WHITE.from) / (TURNS_WHITE.to - TURNS_WHITE.from))) : 0;
   const white = way * way * (3 - 2 * way);
   return { color: mixColors(DEFAULT_PALETTE.ink, WHITE, white), edge: (1 - white) ** 2 };

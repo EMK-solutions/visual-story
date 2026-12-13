@@ -200,6 +200,8 @@ export type SlotContent =
       nameId?: string;
       /** The child that shows its figure, below the name. */
       figureId?: string;
+      /** Size of its name and figure. Omitted: `normal`. */
+      nameSize?: NameSize;
     }
   | {
       /** A place on a map, such as an office: a dot whose middle is on it, as large on the frame at every zoom. A child of the `map` element. */
@@ -216,6 +218,8 @@ export type SlotContent =
       nameId?: string;
       /** The `text` that shows its figure, also a child of the map. */
       figureId?: string;
+      /** Size of its name and figure. Omitted: `normal`. */
+      nameSize?: NameSize;
     }
   | {
       /** Explains the colour scale of a map. */
@@ -248,6 +252,10 @@ export type ConnectorRoute = 'straight' | 'elbow';
 export type ListMarker = 'bullet' | 'number' | 'none';
 
 export type TextStyle = 'title' | 'body' | 'caption';
+/** How large the name and the figure of a region or a marker are, against the size they get by themselves. */
+export const NAME_SIZES = ['small', 'normal', 'large'] as const;
+export type NameSize = (typeof NAME_SIZES)[number];
+
 export type TextAlign = 'left' | 'center' | 'right';
 /**
  * The backdrop behind an icon: `circle` (filled disc), `rounded` (filled square

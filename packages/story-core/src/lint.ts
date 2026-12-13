@@ -1,5 +1,6 @@
 import { cameraOrFrame } from './camera';
 import { isStrokeContent } from './kinds';
+import { lettersBox } from './maps/label-size';
 import { isAttached, resolveWorldStates } from './nesting';
 import type { Camera, Element, ElementState, Frame, Project, Snapshot } from './types';
 import { displayName } from './verbs/children';
@@ -58,7 +59,8 @@ export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape',
  * Elements of a still that overlap or are cut off by the view, judged by their boxes.
  * Lines and backdrops are fine anywhere, and so are an element and its own parts,
  * and one that covers the whole view (the camera zoomed into it). The boxes of a map's
- * regions overlap by nature and do not count, but their labels do, and so do markers and theirs.
+ * regions overlap by nature and do not count, but their labels do, and so do markers and
+ * theirs. Of a label on a map only the letters count: names of neighbours may share air.
  * `only`: report an issue only when it involves one of these ids.
  */
 export function pictureIssues(
@@ -130,11 +132,12 @@ function placedBoxes(elements: readonly Element[], states: Readonly<Record<strin
   const onMap = markerParts(elements);
   return elements.flatMap((element) => {
     const box = world[element.id];
-    const isFree = !isAttached(element, states[element.id]) || onMap.has(element.id) || labelledRegion(elements, element) !== undefined;
+    const isMapLabel = element.content.kind === 'text' && (onMap.has(element.id) || labelledRegion(elements, element) !== undefined);
+    const isFree = !isAttached(element, states[element.id]) || onMap.has(element.id) || isMapLabel;
     if (!box || !isFree || isStrokeContent(element.content) || BACKDROPS.has(element.content.kind)) return [];
     const inView = sharedArea(box, box, camera);
     const coversView = inView >= areaOf(camera) * (1 - 1e-6);
-    return box.opacity > VISIBLE && inView > 0 && !coversView ? [{ id: element.id, box }] : [];
+    return box.opacity > VISIBLE && inView > 0 && !coversView ? [{ id: element.id, box: isMapLabel && element.content.kind === 'text' ? lettersBox(box, element.content.lines) : box }] : [];
   });
 }
 
