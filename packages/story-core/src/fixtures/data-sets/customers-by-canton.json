@@ -1,0 +1,39 @@
+{
+  "id": "customers-by-canton",
+  "title": "Customers by canton, Switzerland",
+  "note": "Invented figures, not real company data. Awkward values: Appenzell Innerrhoden has no customers at all (0, a real value and not a missing one); Basel-Stadt, Geneva, Zug and the two Appenzells are very small cantons, and Basel-Stadt and Geneva have many customers all the same; Graubünden is the largest canton and has few; the two longest names belong to two of the smallest cantons.",
+  "isSample": true,
+  "columns": [
+    { "name": "canton", "type": "text" },
+    { "name": "code", "type": "text" },
+    { "name": "customers", "type": "number" }
+  ],
+  "rows": [
+    { "canton": "Zurich", "code": "ZH", "customers": 1240 },
+    { "canton": "Bern", "code": "BE", "customers": 860 },
+    { "canton": "Lucerne", "code": "LU", "customers": 340 },
+    { "canton": "Uri", "code": "UR", "customers": 12 },
+    { "canton": "Schwyz", "code": "SZ", "customers": 95 },
+    { "canton": "Obwalden", "code": "OW", "customers": 18 },
+    { "canton": "Nidwalden", "code": "NW", "customers": 21 },
+    { "canton": "Glarus", "code": "GL", "customers": 26 },
+    { "canton": "Zug", "code": "ZG", "customers": 210 },
+    { "canton": "Fribourg", "code": "FR", "customers": 190 },
+    { "canton": "Solothurn", "code": "SO", "customers": 175 },
+    { "canton": "Basel-Stadt", "code": "BS", "customers": 520 },
+    { "canton": "Basel-Landschaft", "code": "BL", "customers": 230 },
+    { "canton": "Schaffhausen", "code": "SH", "customers": 60 },
+    { "canton": "Appenzell Ausserrhoden", "code": "AR", "customers": 35 },
+    { "canton": "Appenzell Innerrhoden", "code": "AI", "customers": 0 },
+    { "canton": "St. Gallen", "code": "SG", "customers": 380 },
+    { "canton": "Graubünden", "code": "GR", "customers": 88 },
+    { "canton": "Aargau", "code": "AG", "customers": 560 },
+    { "canton": "Thurgau", "code": "TG", "customers": 205 },
+    { "canton": "Ticino", "code": "TI", "customers": 260 },
+    { "canton": "Vaud", "code": "VD", "customers": 740 },
+    { "canton": "Valais", "code": "VS", "customers": 225 },
+    { "canton": "Neuchâtel", "code": "NE", "customers": 130 },
+    { "canton": "Geneva", "code": "GE", "customers": 690 },
+    { "canton": "Jura", "code": "JU", "customers": 44 }
+  ]
+}

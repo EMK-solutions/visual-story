@@ -107,19 +107,20 @@ Steps:
 ### MP3 — Regions, continents and the country as legend (option B)
 
 - Status: in progress
-- Phase file: `P3-regions-and-legend.md` (written when the phase starts)
+- Phase file: [P3-regions-and-legend.md](./P3-regions-and-legend.md)
 - Delivery: branch `feat/story-maps-p3`, PR "feat(story): cantons, continents and country as legend (MP3)", one commit per step
-- Detail: needed · Review: opus · Implementer: sonnet
+- Detail: ready · Review: opus · Implementer: opus
 - Use cases: 007, 004, 005, 006
-- Blocking questions (answered by the PM, 2026-12-13): cantons from Natural Earth (public domain); switch to swissBOUNDARIES3D only if the outlines look poor in MP3.2. Every download needs the PM's yes first
+- Blocking questions (answered by the PM, 2026-12-13): cantons from Natural Earth (public domain); switch to swissBOUNDARIES3D only if the outlines look poor in MP3.2. The download for them is approved. On the world map Europe ends at the Urals; Cyprus is Europe, Turkey and the Caucasus are Asia
 
-Steps:
-- MP3.1 ⏸ Cases 007, 004, 005, 006 written in full with criteria and the data set `customers-by-canton`; PM accepts
-- MP3.2 `ch/cantons`: a country opens into its regions
-- MP3.3 A region leaves the map for a corner while the map fades (`corner` target in `verbs/decompose.ts`, reusing its fitting code); then the next country takes its place
-  - From MP2: use `others: 'fade'` by default here; first fix round 2, nits 1 and 2 in the P2 review (`closeUp` on a region that left its map, the ink of Luxembourg's name)
-- MP3.4 `world` (continents) and the move from continent to country map
-- MP3.5 Four demos, tests, *eye* check; cases → `Supported`
+Steps (order of work: 3.1, 3.2a, 3.3a–d, 3.2b–d, 3.4, 3.5):
+- MP3.1 ⏸ Cases 007, 004, 005, 006 written in full with criteria and the data set `customers-by-canton`; accepted by the PM
+- MP3.2a Two nits from MP2; room for new steps
+- MP3.2b–d `ch/cantons`: a country opens into its regions (verb `open`); demo `uc-map-007`. **Preview before the commit**
+- MP3.3a–b A region leaves the map for a corner while the map fades (`decompose … into: 'corner'`); demo `uc-map-004`. **Preview before the commit**
+- MP3.3c–d The next country takes its place (verb `swap`); demo `uc-map-005`. **Preview before the commit**
+- MP3.4a–c `world` (continents) and the flight from continent to country map; demo `uc-map-006`. **Preview before the commit**
+- MP3.5 One test per *auto* criterion, *eye* check, docs; cases → `Supported`
 
 ### MP4 — Angled view (option C, 2.5D)
 
@@ -193,3 +194,4 @@ None that block the whole plan.
 - 2026-12-13 MP2: review round 1: 2 blocking findings, fixed in 3fa43f1; round 2: none, four nits left open. PR opened, merged when CI is green; MP2 done. Open: both demos watched at real speed by the PM
 - 2026-12-13 MP2: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/41 (2111123)
 - 2026-12-13 MP3: in progress, started by the PM; cantons from Natural Earth
+- 2026-12-13 MP3: phase file written; the PM accepted the plan, the cases and 56 criteria, the canton download and the recommended answers (MP3.1)
