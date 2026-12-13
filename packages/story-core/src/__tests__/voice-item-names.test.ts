@@ -78,6 +78,40 @@ describe('several items in one line', () => {
   });
 });
 
+describe('names that small words are part of', () => {
+  it('takes a name of two or three capitals only for a word in capitals', () => {
+    const teams = [text('it', 'IT'), text('hr', 'HR'), text('finance', 'Finance')];
+    expect(named('It covers HR, finance and the whole of IT.', teams)).toEqual({ hr: 2, finance: 3, it: 8 });
+    const places = [text('us', 'US'), text('france', 'France'), text('germany', 'Germany')];
+    expect(named('Let us look at France, Germany and then the US.', places)).toEqual({ france: 4, germany: 5, us: 9 });
+    expect(named('Now it costs more.', [text('item', 'IT costs')])).toEqual({ item: 2 });
+  });
+
+  it.each([
+    ['a point after each letter', 'We let us sell in the U.S. now.', 'US', 6],
+    ['an ending', "With it we ask IT's team.", 'IT', 4],
+    ['a plural', 'No kpi, only new KPIs.', 'KPI', 4],
+    ['a longer name in capitals, said in small letters', 'All about saas tools.', 'SAAS', 2],
+  ])('knows capitals with %s', (_, line, name, at) => {
+    expect(named(line, [text('item', name)])).toEqual({ item: at });
+  });
+
+  it('looks for the whole name first, small words included', () => {
+    const items = [text('time', 'On time'), text('budget', 'On budget')];
+    expect(named('This time we will stay on budget and on time.', items)).toEqual({ budget: 5, time: 8 });
+    expect(named('We watch the budget and the time.', items)).toEqual({ budget: 3, time: 6 });
+  });
+});
+
+describe('numbers in a name', () => {
+  it('are the same as a digit and as a word', () => {
+    const phases = [1, 2, 3].map((number) => text(`p${number}`, `Phase ${number}`));
+    expect(named('We plan phase one, phase two and phase three.', phases)).toEqual({ p1: 2, p2: 4, p3: 7 });
+    expect(named('From twenty twenty six on.', [text('year', '2026')])).toEqual({ year: 1 });
+    expect(named('We plan phase four.', phases)).toEqual({});
+  });
+});
+
 describe('when a name is said', () => {
   it('has no time when none of its words was heard, also when it is said again later', () => {
     expect(named('First fraud and then fraud.', [text('fraud')], [1])).toEqual({});

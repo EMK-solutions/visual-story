@@ -1,7 +1,7 @@
 /** The move into a picture, stretched over its line: each item that waits arrives in its own time. */
 import type { Element, ElementState, Project, Snapshot, TimingWindow, TransitionSegment, VoiceCue } from '../types';
 import { arrivingItems, lineage } from './arrivals';
-import { LINE_DRAW_SECONDS } from './pacing';
+import { CUE_REST_SECONDS, LINE_DRAW_SECONDS } from './pacing';
 
 export interface CuedMove {
   project: Project;
@@ -33,7 +33,9 @@ export function stretched({ project, move, cues, lastSnapshotId, endSeconds }: C
   for (const [id, span] of lineSpans(project.story.elements, from, to, own)) own.set(id, span);
 
   const ends = [...own.values()].map((span) => span.endSeconds);
-  const lastEnd = Math.min(endSeconds, Math.max(startSeconds + move.durationSeconds, ...ends));
+  const ownEnd = startSeconds + move.durationSeconds;
+  // Whatever the cues say, a moment is left to hold the finished picture.
+  const lastEnd = Math.min(Math.max(ownEnd, endSeconds - CUE_REST_SECONDS), Math.max(ownEnd, ...ends));
   const durationSeconds = lastEnd - startSeconds;
   if (!(durationSeconds > 0)) return move;
   const share = (seconds: number): number => Math.min(1, Math.max(0, (seconds - startSeconds) / durationSeconds));

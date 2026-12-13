@@ -22,8 +22,12 @@ export function matchedCues(project: Project, voice: ProjectVoice): Map<string, 
     const move = lastMove(block);
     if (words.length === 0 || !before || !move) return;
     const items = arrivingItems(project, move, before.hold.snapshotId);
-    const names = namedItems(project.story.elements, items, texts.get(block.hold.speechSegmentId) ?? '', words);
-    const waiting = inArrivalOrder(waitingItems(items, names), move);
+    const line = texts.get(block.hold.speechSegmentId) ?? '';
+    // Each kind for itself: an icon and the text below it can have the same name.
+    const kinds = [...new Set(items.map(({ content }) => content.kind))].map((kind) => items.filter(({ content }) => content.kind === kind));
+    const names = new Map(kinds.flatMap((alike) => [...namedItems(project.story.elements, alike, line, words)]));
+    const waits = new Set(kinds.flatMap((alike) => waitingItems(inArrivalOrder(alike, move), names)));
+    const waiting = inArrivalOrder(items.filter((item) => waits.has(item)), move);
     if (waiting.length === 0) return;
     const endSeconds = blocks[index + 1]?.startSeconds ?? voice.durationSeconds;
     cues.set(block.hold.beatId, cuesOf({ project, move, waiting, names, words, endSeconds }));
@@ -31,12 +35,15 @@ export function matchedCues(project: Project, voice: ProjectVoice): Map<string, 
   return cues;
 }
 
-/** All items of each kind of which two or more are named, at different times. */
-function waitingItems(items: readonly Element[], names: ReadonlyMap<string, number>): Element[] {
-  return items.filter(({ content }) => {
-    const times = items.filter((item) => item.content.kind === content.kind).flatMap((item) => names.get(item.id) ?? []);
-    return new Set(times).size >= 2;
-  });
+/**
+ * Which items of one kind, in arrival order, wait: all of them when two or more
+ * are named, at different times. Only texts that arrive before the first named
+ * one do not: that is the title, and it comes with the line.
+ */
+function waitingItems(alike: readonly Element[], names: ReadonlyMap<string, number>): readonly Element[] {
+  const times = alike.flatMap(({ id }) => names.get(id) ?? []);
+  if (new Set(times).size < 2) return [];
+  return alike[0].content.kind === 'text' ? alike.slice(alike.findIndex(({ id }) => names.has(id))) : alike;
 }
 
 const windowStart = (move: TransitionSegment, id: string): number => move.timing?.[id]?.start ?? 0;
@@ -70,10 +77,13 @@ function cuesOf(beat: WaitingBeat): VoiceCue[] {
 
   const spans = new Map<string, Span>();
   let last: Span | null = null;
+  let lastName = -Infinity;
   const nameOf = ({ id }: Element): number => names.get(id) ?? Infinity;
   for (const item of waiting.filter(({ id }) => names.has(id)).sort((a, b) => nameOf(a) - nameOf(b))) {
-    if (last) last = arriving(Math.max(nameOf(item) - LEAD_SECONDS, last.startSeconds + NAME_STEP_SECONDS));
-    else last = arriving(isStageEmptyWithout(beat) ? free : nameOf(item) - LEAD_SECONDS);
+    if (!last) last = arriving(isStageEmptyWithout(beat) ? free : nameOf(item) - LEAD_SECONDS);
+    // Two kinds of items can have one name, such as an icon and its label: they come together.
+    else if (nameOf(item) !== lastName) last = arriving(Math.max(nameOf(item) - LEAD_SECONDS, last.startSeconds + NAME_STEP_SECONDS));
+    lastName = nameOf(item);
     spans.set(item.id, last);
   }
   const heardUntil = words[words.length - 1].endSeconds;

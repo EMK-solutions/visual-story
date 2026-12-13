@@ -111,13 +111,13 @@ export function stretched(cued: CuedMove): TransitionSegment;
 export function retimed(segments: readonly TimelineSegment[], voice: ProjectVoice, project: Project): Timeline;
 ```
 
-`timedBlock` works out the front exactly as today, with the 90% limit. Then, only when the beat has cues and the last front segment is a transition, that segment is replaced by `stretched(…)`, and the hold takes what is left of the block (0 is allowed).
+`timedBlock` works out the front exactly as today, with the 90% limit. Then, only when the beat has cues and the last front segment is a transition, that segment is replaced by `stretched(…)`, and the hold takes what is left of the block.
 
 In `stretched`, with the move lasting from `S` for `D` seconds:
 
 1. Keep the cues of elements in `arrivingItems`. None left, or no time: return `move`.
 2. Lines: a connector that is not drawn at the start and is drawn at the end, with an end that is a cued item or inside one, gets `[ready, ready + LINE_DRAW_SECONDS]`. `ready` is the latest end of the cues of its two ends.
-3. `E = min(endSeconds, max(S + D, all ends from 1 and 2))`. The move now lasts from `S` to `E`.
+3. `E = min(max(S + D, endSeconds − CUE_REST_SECONDS), max(S + D, all ends from 1 and 2))`, so a moment of hold is always left, whatever the cues say. The move now lasts from `S` to `E`.
 4. Windows, as shares of the new length, limited to 0…1: cued items and their lines get their own times. **Every other element of both snapshots gets its old window times `D / (E − S)`**, where no window means 0 to 1. So everything else moves at the same second and in the same way as in VS2.
 
 The camera stands still, so its progress does not matter. The parts of a cued card need no special care: their boxes are relative to the card, and their opacity is multiplied by the card's.
@@ -135,9 +135,10 @@ It searches the **story's line**, not the transcript. "Refund" said for "refunds
 
 - **Name of an item:** `elementTitle` (`verbs/element-parts.ts`). An icon alone has no words, and its title is a reference with a colon; it has two names, tried in this order: its element id, then the icon's name without the prefix (`lucide:video` → "video"). Other elements without a title have no name.
 - **Words to compare:** `wordUnits(lineWords(…))` on both sides, without the small words *a an the and or of to in on for with by at from as is are your our*.
-- **Same word:** equal keys; or, from 3 letters, one is the other with *s* or *es* added, or with *y* changed to *ies*.
+- **Same word:** equal keys; or, from 3 letters, one is the other with *s* or *es* added, or with *y* changed to *ies*. Two numbers are the same when they have the same value (`numberValue`): "Phase 1" is "phase one".
+- **Capitals:** a word of a name that is written with 2 or 3 capital letters (IT, HR, US) is only said by a word that the line writes in capitals too, so "it" does not name the IT card.
 
-1. Whole names first, items with the most words first, then story order: the first place in the line where all words of the name stand in a row. A word of the line is used once, so *Google Photos* and *Photos* do not share one.
+1. Whole names first, items with the most words first, then story order: the first place in the line where all words of the name stand in a row, first with the small words ("On time" is not "this time"), then without them. A word of the line is used once, so *Google Photos* and *Photos* do not share one.
 2. Then, for items without a match: the first single word of the name (no number, more than 3 letters) that the line still has free, and that is in no other item's name. So "Churn to 3%" is found in "churn down to three percent".
 3. The time is the start of the first of these words that has a time in `words`. When none has one, the item counts as not named.
 
@@ -150,8 +151,8 @@ export function matchedCues(project: Project, voice: ProjectVoice): Map<string, 
 
 It reads `resolveTimeline({ ...project, voice })`, the timeline of VS2. `matchVoice` calls it last and adds `cues` to the beats that have some. For each listed beat with words, after the first, whose hold follows a transition:
 
-1. `items = arrivingItems(…)`, `names = namedItems(…)`.
-2. A content kind (`card`, `icon`, `text`, …) **waits** when at least two of its items are named, at two different times. No kind waits: no cues. All items of a waiting kind get a cue, also those not named. Items of other kinds arrive with the line.
+1. `items = arrivingItems(…)`, `names = namedItems(…)`, called once per content kind: an icon and its label can have the same name, and then they get the same cue.
+2. A content kind (`card`, `icon`, `text`, …) **waits** when at least two of its items are named, at two different times. No kind waits: no cues. All items of a waiting kind get a cue, also those not named. **Exception, the title:** a `text` that is not named and arrives in VS2 before every named text gets no cue. It comes with the line, and counts as something that shows in point 6. Items of other kinds arrive with the line.
 3. `free` = the moment the first of the waiting items starts in VS2: start of the move + the smallest window start × its length. No cue starts before it, because until then the old picture is still leaving.
 4. `limit` = start of the next listed beat (or the end of the sound) − `CUE_REST_SECONDS`, and also − `LINE_DRAW_SECONDS` when a connector of the story has a waiting item at one end.
 5. A cue that should start at `x`: `start = max(free, x)`, `end = min(start + ARRIVAL_SECONDS, limit)`. Is it shorter than `SHORTEST_ARRIVAL_SECONDS`, `start` moves back to `end − SHORTEST_ARRIVAL_SECONDS`, but not before `free`. `end` is never before `start`.
@@ -369,7 +370,6 @@ When something does not work, stop there and say what you saw. Nothing can break
 | A name is the first word of its line | The card can start up to about 0.3 s after the word with pace `quick`. When the picture rearranges first (a settle still of up to 1.2 s), all names spoken until then come right after it, 0.1 s apart. Never earlier than in VS2, because the old picture is still there |
 | Nothing else on screen | The first card comes with the line, before its name. The other choice is an empty stage, up to several seconds |
 | Very fast speech (below 0.25 s per word) | Arrivals shrink to 0.25 s. Only when the next beat starts before the old picture has left, less is left for them, down to nothing: the item is then there at once. Not seen in any story at hand, from 0.16 to 0.6 s per word |
-| A stretched move that leaves a hold of 0 | The beat stays a stop, and the step rests with every item complete. But it rests at the very moment the next beat starts, so `currentStop` (`viewer-time.ts`) already gives the next stop, and the strip marks that one. Open: it needs cues written by hand up to the end of the beat, or an extremely short line whose items have connecting lines. Other matched cues leave at least 0.05 s. To be solved when authors can set cues |
 | A long line after the last name | Cards that are not named come at its end, also when that is many seconds later. This is what the case asks for; question 9 |
 | A wrong match: an ordinary word of the line is also a name ("plan", "act") | Needs two names of one kind in one line, so it is rare; the result is a card on another word of the same line |
 | Two texts of one kind that are not a list, such as a heading and an item | They follow their words, in the order they are said. Seen once in 505 lines ("On the downside, there are delivery costs") |
@@ -395,6 +395,20 @@ Deviations from this file, found while building:
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit; and the agent's checks in the browser -->
+
+### Round 1 (2026-12-14): no blocking finding, 6 nits, 1 point about the plan
+
+| Finding | Kind | Result |
+|---|---|---|
+| N1. A name in capitals matched small words: the IT card came on "It", the US on "Let us" | nit | Fixed: 2 or 3 capital letters need a word in capitals |
+| N2. Items of different kinds competed for one word: the icons waited, and their labels came with the line | nit | Fixed: names are searched once per kind. An icon and a label with the same name come together |
+| N3. A hold of 0 in a very short line whose items have connecting lines | nit | Fixed in `stretch.ts`: 0.05 s of the line are always kept, also for cues an author may set later. Two expectations of `voice-stretch.test.ts` changed (8 → 7.95 and 7.975) |
+| N4. With a voice, the dot on the storyline stood at the end of the stretched move, up to 4 s after the place a click with *Play all* goes to | nit | Fixed: dots and ticks stand where their line starts. A still that is only passed on the way starts with the next line, so its tick stays where it is held. Nothing changes without a voice |
+| N5. Small words were dropped also when they carry the name: "On time" came on "this time" | nit | Fixed: the whole name first, then without small words |
+| N6. "Phase 1" was not found in "phase one" | nit | Fixed: numbers are compared by value |
+| P1. A new title waited with the items of its list | plan | Decided: it comes with the line, see point 2 of [From names to cues](#from-names-to-cues-voicecuests). The VS2 order tells which text is the title: in a `place` picture its window starts before the items', or with them in a `steady` change of picture, where the story order decides |
+
+Checked again: the cues of the demo, all acceptance tests, and 101 stories (scripts and replay specs) at 0.16 to 0.6 s per word. 40 lines get cues, all the same as before the fixes.
 
 ### Checks in the browser (agent, 2026-12-13, invented sound)
 

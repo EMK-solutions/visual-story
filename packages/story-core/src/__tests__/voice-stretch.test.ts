@@ -145,9 +145,9 @@ describe('cues that do not fit', () => {
     }
   };
 
-  it('are cut at the end of the beat', () => {
+  it('are cut just before the end of the beat', () => {
     const project = onVoice(STORY, [cue('checkout', 5), cue('fraud', 7.8, 9), cue('invoices', 8.5, 9)]);
-    expect(endOf(moveOf(project))).toBeCloseTo(8, 9);
+    expect(endOf(moveOf(project))).toBeCloseTo(7.95, 9);
     finite(project);
     expect(segmentsOf(project).at(-1)).toEqual(segmentsOf(plain).at(-1));
     for (const id of CARDS) expect(opacityAt(project, id, 8)).toBeCloseTo(1, 9);
@@ -188,7 +188,7 @@ describe('steps over a stretched move', () => {
 
   it.each([
     ['after the last card', [...SPOKEN], 7.95],
-    ['right with the last card, so that no time is left to hold', [...SPOKEN.slice(0, 3), cue('invoices', 7.4, 8)], 8],
+    ['right after the last card, also when its cue lasts to the end of the line', [...SPOKEN.slice(0, 3), cue('invoices', 7.4, 8)], 7.975],
   ])('rest at the end of the line, %s', (_, cues, rest) => {
     const project = onVoice(STORY, cues);
     const outline = storylineOutline(project);

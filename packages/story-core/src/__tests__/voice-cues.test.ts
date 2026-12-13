@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { voiceTranscript } from '../fixtures/data-sets/voice';
+import { stopTime, storylineOutline } from '../outline';
 import { resolveTimeline, stateAt } from '../timeline';
 import type { Project, ProjectVoice, VoiceCue } from '../types';
 import { validateProject } from '../validate';
@@ -165,6 +166,59 @@ describe('a stage that would be empty', () => {
     const from = cuesOf(voice)[0].startSeconds;
     for (let seconds = from + 1 / 60; seconds < voice.durationSeconds; seconds += 1 / 30) {
       expect(stateAt(project, seconds).elements.some(({ opacity }) => opacity > 0), `at ${seconds} s`).toBe(true);
+    }
+  });
+});
+
+describe('two kinds of items with the same names', () => {
+  it('come together, each icon with its label', () => {
+    const line = 'Here you see every photo and every video.';
+    const pairs = ['photo', 'video'].flatMap((id): TestElement[] => [
+      { id, content: { kind: 'icon', icon: `lucide:${id}` } },
+      { id: `${id}-label`, content: { kind: 'text', text: id === 'photo' ? 'Photo' : 'Video' } },
+    ]);
+    const cued = times(voiceFor(storyWith(line, rowStep(line, pairs.map(({ id }) => id)), [HEADING, ...pairs]), twoLines(line)));
+    expect(cued.photo).toEqual(near(4.24, 4.84));
+    expect(cued.video).toEqual(near(5.32, 5.92));
+    expect(cued['photo-label']).toEqual(cued.photo);
+    expect(cued['video-label']).toEqual(cued.video);
+  });
+});
+
+describe('a title that comes with the items', () => {
+  const textOf = (id: string, words: string): TestElement => ({ id, content: { kind: 'text', text: words } });
+  const line = 'This year the team wants to be faster and cheaper.';
+  const GOALS = [textOf('goals', 'Our goals'), textOf('faster', 'Faster'), textOf('cheaper', 'Cheaper')];
+  const step = (pace: 'quick' | 'steady'): TestStep => ({ verb: 'place', pace, reveal: 'together', picture: { title: { items: ['goals'] }, body: { layout: 'row', items: ['faster', 'cheaper'] } }, lines: [line] });
+
+  it.each(['quick', 'steady'] as const)('does not wait, with the pace %s', (pace) => {
+    const story = storyWith(line, step(pace), [HEADING, ...GOALS]);
+    const words = twoLines(line);
+    const voice = voiceFor(story, words);
+    // Something shows, so the first item waits for its word too.
+    expect(times(voice)).toEqual({ faster: near(5.32, 5.92), cheaper: near(6.04, 6.64) });
+    const [cued, plain] = [voice, withoutCues(voice)].map((each) => withVoice(story, each));
+    for (let seconds = 2.8; seconds < 5.3; seconds += 0.1) expect(opacityAt(cued, 'goals', seconds)).toBeCloseTo(opacityAt(plain, 'goals', seconds), 9);
+    expect(opacityAt(cued, 'goals', 5.2)).toBeCloseTo(1, 9);
+    expect(opacityAt(cued, 'faster', 5.2)).toBe(0);
+  });
+});
+
+describe('a very short line whose items have connecting lines', () => {
+  it('still holds the finished picture', () => {
+    const items = ['refunds', 'fraud'];
+    const ring = (line: string): TestStep => ({ verb: 'place', pace: 'quick', reveal: 'together', picture: { body: { layout: 'ring', main: 'hub', items, connect: true } }, lines: [line] });
+    const hub: TestElement = { id: 'hub', content: { kind: 'text', text: 'Work' } };
+    const story = scriptStory([hub, ...PAYMENT_CARDS], [{ verb: 'place', picture: { body: { layout: 'center', items: ['hub'] } }, lines: [LINES[0]] }, ring('Refunds, fraud.'), ring(LINES[2])]);
+    const words = [...spokenLine(LINES[0], 0.45, 0.25), ...spokenLine('Refunds, fraud.', 1.7, 0.25), ...spokenLine(LINES[2], 2.2, 0.25)];
+    const project = withVoice(story, voiceFor(story, words));
+    expect(cuesOf(project.voice!)).toHaveLength(2);
+    const { stops } = storylineOutline(project);
+    expect(stops[1].durationSeconds).toBeGreaterThan(0.01);
+    const { elements } = stateAt(project, stopTime(stops[1]));
+    for (const id of items) {
+      expect(elements.find(({ elementId }) => elementId === id)?.opacity).toBeCloseTo(1, 9);
+      expect(elements.find(({ elementId }) => elementId === `hub--${id}`)?.draw ?? 1).toBeCloseTo(1, 9);
     }
   });
 });

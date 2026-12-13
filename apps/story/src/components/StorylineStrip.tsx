@@ -1,7 +1,7 @@
 'use client';
 
 import type { OutlineBeat, StorylineOutline } from '@visual-flow/story-core';
-import { currentStop } from './viewer-time';
+import { currentStop, markTime } from './viewer-time';
 
 interface StorylineStripProps {
   outline: StorylineOutline;
@@ -52,7 +52,7 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
                   title={interim.title}
                   onClick={() => onJump(interim)}
                   className="group absolute top-7 flex h-5 w-3 -translate-x-1/2 justify-center"
-                  style={{ left: percent(interim.startSeconds) }}
+                  style={{ left: percent(markTime(outline, interim)) }}
                 >
                   <span
                     className={`mt-1 h-3 w-0.5 rounded-full ${active ? 'bg-amber-500' : 'bg-slate-500 group-hover:bg-amber-400'}`}
@@ -75,7 +75,7 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
               className={`absolute top-[1.85rem] h-4 w-4 -translate-x-1/2 rounded-full border-2 ${
                 active ? 'border-slate-900 bg-amber-400' : 'border-slate-700 bg-white hover:bg-amber-200'
               }`}
-              style={{ left: percent(stop.startSeconds) }}
+              style={{ left: percent(markTime(outline, stop)) }}
             />
           );
         })}
@@ -96,9 +96,9 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
   );
 }
 
-/** The beat whose hold is playing, key or interim. */
+/** The beat that is playing, key or interim: its hold, with a voice its whole line. */
 function currentBeat(outline: StorylineOutline, timeSeconds: number): OutlineBeat | undefined {
   return outline.scenes
     .flatMap((scene) => scene.beats)
-    .find((beat) => timeSeconds >= beat.startSeconds && timeSeconds < beat.startSeconds + beat.durationSeconds + 1e-6);
+    .find((beat) => timeSeconds >= markTime(outline, beat) && timeSeconds < beat.startSeconds + beat.durationSeconds + 1e-6);
 }

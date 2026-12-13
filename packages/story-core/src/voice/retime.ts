@@ -75,7 +75,7 @@ function timedBlock({ front, hold, startSeconds }: VoiceBlock, endSeconds: numbe
   return [...moved, { ...hold, startSeconds: time, durationSeconds: endSeconds - time }];
 }
 
-/** The segments of a beat with its last move stretched. The hold takes what is left, also when that is nothing. */
+/** The segments of a beat with its last move stretched. The hold takes what is left. */
 function withCues(timed: readonly TimelineSegment[], cued: Omit<CuedMove, 'move'>): TimelineSegment[] {
   const [move, hold] = timed.slice(-2);
   if (move?.kind !== 'transition') return [...timed];
