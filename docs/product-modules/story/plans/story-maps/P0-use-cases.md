@@ -22,7 +22,7 @@ Defines the typical map use cases before any engine work, and sets up acceptance
 - Files: `use-cases/maps.md` (create), `use-cases/README.md` (category row). Until the kinds exist, entries use `planned:map` and `planned:region`, `Demo: —`
 - Acceptance: the checker passes; every entry is `Proposed`
 
-### [ ] MP0.4 ⏸ PM validates
+### [x] MP0.4 ⏸ PM validates
 - Run the three validation checks below; show each core case as still pictures with its spoken lines
 - The PM also confirms the **country list** of `western-europe`. Proposed: Portugal, Spain, France, Ireland, United Kingdom, Belgium, Netherlands, Luxembourg, Germany, Switzerland, Austria, Italy, Denmark. Other neighbours are drawn as plain land that can't be highlighted, so the map has no cut edges
 - Acceptance: core cases are `Confirmed`, changes and rejections recorded
@@ -164,7 +164,7 @@ Ranked by how often a business presentation is likely to need it. This is a judg
 
 #### UC-MAP-003: Zoom from the map into a country and show its numbers (`MP2`, High)
 
-- **Audience sees:** Western Europe. "Switzerland is our smallest market, but the most profitable": the camera moves in until Switzerland fills about half the view, its neighbours fade, and two numbers count up beside it. "Back to the whole picture": the camera returns.
+- **Audience sees:** Western Europe. "Switzerland is one of our smaller markets, but the most profitable": the camera moves in until Switzerland fills about half the view, its neighbours fade, and two numbers count up beside it. "Back to the whole picture": the camera returns.
 - **Author says:** "Start with Europe, zoom into Switzerland, show revenue and margin, then go back."
 - **Variants:** A large country (France), which needs little zoom.
 - **Avoid:** Numbers on top of the country; zooming so close that the country is unrecognisable.

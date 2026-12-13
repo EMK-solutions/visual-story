@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. All entries are `Proposed`; the product manager checks them in step MP0.4 of [P0](../plans/story-maps/P0-use-cases.md). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/README.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/README.md), not here.
 
 ## Highlight and colour
 
@@ -14,7 +14,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Highlight and colour |
 | Labels | `data`, `progressive`, `layout` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
+| Stage | `Confirmed (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
@@ -39,7 +39,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Highlight and colour |
 | Labels | `progressive` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
+| Stage | `Confirmed (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
@@ -64,7 +64,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Highlight and colour |
 | Labels | `progressive`, `recap` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
+| Stage | `Confirmed (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `S` |
@@ -91,7 +91,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Markers and zoom |
 | Labels | `progressive`, `data` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
+| Stage | `Confirmed (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
@@ -116,7 +116,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Markers and zoom |
 | Labels | `camera`, `data`, `recap` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
+| Stage | `Confirmed (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `L` |
@@ -125,7 +125,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Elements | `planned:map`, `planned:region` |
 | Demo | — |
 
-**Audience sees:** Western Europe. "Switzerland is our smallest market, but the most profitable": the camera moves in until Switzerland fills about half the view, its neighbours fade, and two numbers count up beside it. "Back to the whole picture": the camera returns.
+**Audience sees:** Western Europe. "Switzerland is one of our smaller markets, but the most profitable": the camera moves in until Switzerland fills about half the view, its neighbours fade, and two numbers count up beside it. "Back to the whole picture": the camera returns.
 
 **Author says:** "Start with Europe, zoom into Switzerland, show revenue and margin, then go back."
 
