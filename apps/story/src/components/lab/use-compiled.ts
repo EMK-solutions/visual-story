@@ -34,7 +34,8 @@ export function useCompiled(text: string): Compiled {
   }, [text]);
 }
 
-function hash(text: string): string {
+/** A short key of a text, the same for the same text. */
+export function hash(text: string): string {
   let value = 0;
   for (let index = 0; index < text.length; index += 1) value = (value * 31 + text.charCodeAt(index)) | 0;
   return `${text.length}-${value}`;

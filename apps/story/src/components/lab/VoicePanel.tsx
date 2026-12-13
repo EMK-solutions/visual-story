@@ -2,13 +2,14 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import type { StoryLine } from '@visual-flow/story-core';
+import { pauseOtherSounds } from '../single-sound';
 import { PanelSection } from './PanelSection';
 import type { RecordedSound } from './recording';
 import { LineList, PRIMARY_BUTTON, RecordingBar, SECONDARY_BUTTON } from './VoiceControls';
 import { SavedView, TakeView } from './VoiceViews';
 import { useObjectUrl } from './use-object-url';
 import { useRecorder } from './use-recorder';
-import { useSavedVoice } from './use-saved-voice';
+import type { SavedVoice } from './use-saved-voice';
 import { voiceMeta } from './voice-text';
 
 interface Take {
@@ -21,6 +22,8 @@ interface VoicePanelProps {
   name: string | null;
   /** `null` when the story does not compile. */
   lines: StoryLine[] | null;
+  /** The recording beside the story. The Play tab uses it too, so the lab loads it. */
+  saved: SavedVoice;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -34,13 +37,12 @@ function Hint({ children }: { children: ReactNode }) {
 }
 
 /** Step 4 of the lab's side panel: record the story's lines, listen, transcribe. */
-export function VoicePanel({ name, lines, open, onOpenChange }: VoicePanelProps) {
+export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePanelProps) {
   const texts = (lines ?? []).map((line) => line.text);
   const [take, setTake] = useState<Take | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const pressedRef = useRef<string[]>([]);
   const recorder = useRecorder((sound) => setTake({ sound, lines: pressedRef.current }));
-  const saved = useSavedVoice(name, open);
   const takeUrl = useObjectUrl(take?.sound.wav ?? null);
 
   const isRecording = recorder.state.kind === 'recording';
@@ -50,6 +52,8 @@ export function VoicePanel({ name, lines, open, onOpenChange }: VoicePanelProps)
 
   function record() {
     saved.clearProblem();
+    // The microphone would hear them.
+    pauseOtherSounds(document, null);
     pressedRef.current = texts;
     void recorder.start();
   }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { outlineBeatCounts, parseOutline, parseStoryboardSpec, storyLines, type StoryScript } from '@visual-flow/story-core';
+import { pauseOtherSounds } from '../single-sound';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
@@ -18,7 +19,9 @@ import { carriedReview, revisionRequest } from './revision';
 import { useSpecRevision } from './use-spec-revision';
 import { PanelSection } from './PanelSection';
 import { Storyboard } from './Storyboard';
-import { useCompiled } from './use-compiled';
+import { hash, useCompiled } from './use-compiled';
+import { useLabVoice } from './use-lab-voice';
+import { useSavedVoice } from './use-saved-voice';
 import { VoicePanel } from './VoicePanel';
 
 type LabTab = 'play' | 'storyboard';
@@ -55,6 +58,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const models = useModelChoice();
   const revision = useSpecRevision();
   const lines = useMemo(() => (compiled.ok ? storyLines(compiled.project) : null), [compiled]);
+  const savedVoice = useSavedVoice(name, open.voice || tab === 'play');
+  const voiced = useLabVoice(compiled.ok ? compiled.project : null, savedVoice).project;
   const parsedSpec = useMemo(() => parseStoryboardSpec(spec), [spec]);
   const revisionNotes = parsedSpec.ok ? revisionRequest(review, parsedSpec.spec).notes.length : 0;
 
@@ -149,6 +154,13 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     setReview(run.review);
     setTab('storyboard');
   }
+
+  // The recording in the panel and the one of the story: the one that starts last is heard.
+  useEffect(() => {
+    const onPlay = (event: Event) => pauseOtherSounds(document, event.target);
+    document.addEventListener('play', onPlay, true);
+    return () => document.removeEventListener('play', onPlay, true);
+  }, []);
 
   const selectRun = runs.select;
   const openScript = useCallback(async (next: string) => {
@@ -321,7 +333,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
             </button>
           </div>
         </PanelSection>
-        <VoicePanel key={name ?? ''} name={name} lines={lines} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
+        <VoicePanel key={name ?? ''} name={name} lines={lines} saved={savedVoice} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
         {note ? <p className="text-xs text-slate-600">{note}</p> : null}
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
@@ -356,8 +368,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
               </li>
             ))}
           </ul>
-        ) : tab === 'play' ? (
-          <StoryViewer key={compiled.key} project={compiled.project} />
+        ) : tab === 'play' && voiced ? (
+          <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} />
         ) : (
           <Storyboard project={compiled.project} script={compiled.script} review={review} onReview={(next) => void reviewChanged(next)} />
         )}

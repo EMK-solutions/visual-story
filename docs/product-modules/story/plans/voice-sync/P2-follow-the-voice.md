@@ -491,7 +491,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes, the agent's list is done
 - Parallel: no
 
-### [ ] VS2.5a The lab plays the story with the recording ⏸ preview with sound
+### [x] VS2.5a The lab plays the story with the recording ⏸ preview with sound
 - Files, in `apps/story/src/`:
   - `components/lab/use-saved-voice.ts` (change): state kept with the story's name; the second argument becomes `isWanted`
   - `components/lab/VoicePanel.tsx` (change): prop `saved`; starting a recording pauses all sounds

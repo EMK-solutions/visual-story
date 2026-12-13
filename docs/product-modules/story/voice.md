@@ -11,7 +11,7 @@ Today the timing of a story is a guess: each line lasts as long as its words tak
 
 Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
 
-Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). The engine can give a story the times of a voice; the player and the lab do not use it yet (VS2).
+Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2, in progress): the story plays with the recording in the lab, with captions (step 4).
 
 ## The three scenarios
 
@@ -28,7 +28,7 @@ The first plan builds the part they share, and the second half of S3: *record th
 1. Opens a saved story in the Script lab, unfolds *4 · Voice* and sees the story's lines, numbered, to read from. An unsaved story, or one that does not compile, has no recorder: the panel says why.
 2. Presses *Record*, reads the lines, presses *Stop* (or closes the section: the recording is kept), and listens in the player. The result is a **take**: it lives in the browser only, so a bad take never replaces a good recording. *Record again* or *Discard* leave the saved recording untouched.
 3. Presses *Transcribe*. The take is saved beside the story, with the lines that were read, and sent to Google; if the transcription fails, the recording stays saved and *Transcribe* can be pressed again. The words appear under the player: a click on a word plays from there, and its tooltip shows its times. *Delete* removes the recording and its words, after asking.
-4. *(VS2)* Plays the story with *My voice*. Pictures start as the speaker starts each line, and captions show the spoken sentence.
+4. Plays the story on the *Play* tab. Once the recording has its words, the story plays with *My voice*: pictures start as the speaker starts each line, and captions show the spoken sentence. *Estimated* plays it as before, and *Sound* turns the recording off ([how the player does it](./storyline-playback.md#playing-with-a-voice)). One sound plays at a time: the player of the panel and the story pause each other, and *Record* pauses both. When the story's words have changed since the recording, it plays on estimated time. The *Storyboard* tab and everything that is saved stay without the voice.
 5. *(VS2)* If the story changes later, the lab says so and offers to match the words again. Recording again replaces the voice and keeps the scenes.
 
 Opening another story or leaving the page throws away an unsaved take. Saving the story under another name makes a copy of the story only: the recording stays with the old name, and the new story has none.

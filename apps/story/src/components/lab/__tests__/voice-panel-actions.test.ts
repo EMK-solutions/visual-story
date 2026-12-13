@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import type { StoryLine } from '@visual-flow/story-core';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VoicePanel } from '../VoicePanel';
 import type { EndReason, RecordedSound, RecordingSession } from '../recording';
+import { useSavedVoice } from '../use-saved-voice';
 
 const recording = vi.hoisted(() => ({ openRecording: vi.fn() }));
 vi.mock('../recording', async (original) => ({ ...(await original<typeof import('../recording')>()), openRecording: recording.openRecording }));
@@ -19,7 +20,11 @@ const sound: RecordedSound = { wav, durationSeconds: 2, isSilent: false };
 let ended: (reason: EndReason) => void;
 let session: { [K in keyof RecordingSession]: ReturnType<typeof vi.fn> };
 
-const panel = (lines: StoryLine[] | null, open = true) => createElement(VoicePanel, { name: 'story', lines, open, onOpenChange: () => undefined });
+/** The panel with the hook that the lab gives it. */
+function Panel(props: Omit<ComponentProps<typeof VoicePanel>, 'saved'>) {
+  return createElement(VoicePanel, { ...props, saved: useSavedVoice(props.name, props.open) });
+}
+const panel = (lines: StoryLine[] | null, open = true) => createElement(Panel, { name: 'story', lines, open, onOpenChange: () => undefined });
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const button = (name: string) => screen.queryByRole('button', { name });
 
@@ -50,6 +55,18 @@ afterEach(() => {
 });
 
 describe('VoicePanel while recording', () => {
+  it('pauses every sound on the page first, because the microphone would hear it', async () => {
+    const playing = document.body.appendChild(document.createElement('audio'));
+    vi.spyOn(playing, 'paused', 'get').mockReturnValue(false);
+    const pause = vi.spyOn(playing, 'pause').mockImplementation(() => undefined);
+    recording.openRecording.mockImplementationOnce(async () => {
+      expect(pause).toHaveBeenCalledTimes(1);
+      return session;
+    });
+    await startRecording();
+    playing.remove();
+  });
+
   it('keeps Stop and the take when the script stops compiling', async () => {
     const view = await startRecording();
     view.rerender(panel(null));

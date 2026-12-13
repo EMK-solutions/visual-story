@@ -1,11 +1,17 @@
 import type { StoryLine } from '@visual-flow/story-core';
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { useSavedVoice } from '../use-saved-voice';
 import { VoicePanel } from '../VoicePanel';
 
+/** The panel with the hook that the lab gives it. */
+function Panel(props: Omit<ComponentProps<typeof VoicePanel>, 'saved'>) {
+  return createElement(VoicePanel, { ...props, saved: useSavedVoice(props.name, props.open) });
+}
+
 const panel = (name: string | null, lines: StoryLine[] | null): string =>
-  renderToStaticMarkup(createElement(VoicePanel, { name, lines, open: true, onOpenChange: () => undefined }));
+  renderToStaticMarkup(createElement(Panel, { name, lines, open: true, onOpenChange: () => undefined }));
 
 const line = (id: string, text: string): StoryLine => ({ beatId: id, text });
 
