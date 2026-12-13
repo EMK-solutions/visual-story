@@ -9,7 +9,7 @@ import type { Caption } from '@visual-flow/story-core';
  */
 export function Captions({ caption }: { caption: Caption | null }) {
   return (
-    <div data-testid="speech" className="flex h-16 items-center justify-center">
+    <div data-testid="speech" className="caption-band flex h-16 items-center justify-center">
       <p className="max-w-4xl text-balance text-center text-xl leading-8 text-slate-900">
         {caption?.words.map((word, index) => {
           const isCurrent = index === caption.current;

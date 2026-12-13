@@ -323,8 +323,8 @@ Elements, in this order:
 | `search`, `faces`, `similar`, `extract`, `speech`, `more` | card, `variant: icon-top`, `surface: none`. Icon and title: `lucide:search` "Search"; `lucide:scan-face` "Recognize"; `lucide:images` "Find similar"; `lucide:receipt-text` "Extract data"; `lucide:audio-lines` "Transcribe"; `lucide:ellipsis` "And more" |
 | `faces-label` | text "Recognize" |
 | `hub` | group, `layout: column` |
-| `check` | `parentId: hub`, icon `lucide:circle-check-big`, tone `positive` |
-| `name` | `parentId: hub`, text "Local AI\nMedia Library" |
+| `check` | `parentId: hub`, icon `lucide:check` (its backdrop is the circle), tone `positive` |
+| `name` | `parentId: hub`, text "Local AI Media Library", `lines: 2` |
 
 Steps, all `place` except the last. `six` is `["search", "similar", "faces", "extract", "speech", "more"]`, the order around the ring. It matters: in most other orders icons cross, or the last zoom cuts one off. `RING` is the picture with body `{ layout: "ring", main: "hub", items: six, size: "large", connect: false }` and `as: "icon"` for each of the six.
 

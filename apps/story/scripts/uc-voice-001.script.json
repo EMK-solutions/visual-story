@@ -14,8 +14,8 @@
     { "id": "more", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:ellipsis", "title": "And more" } },
     { "id": "faces-label", "content": { "kind": "text", "text": "Recognize" } },
     { "id": "hub", "content": { "kind": "group", "layout": "column" } },
-    { "id": "check", "parentId": "hub", "tone": "positive", "content": { "kind": "icon", "icon": "lucide:circle-check-big" } },
-    { "id": "name", "parentId": "hub", "content": { "kind": "text", "text": "Local AI\nMedia Library" } }
+    { "id": "check", "parentId": "hub", "tone": "positive", "content": { "kind": "icon", "icon": "lucide:check" } },
+    { "id": "name", "parentId": "hub", "content": { "kind": "text", "text": "Local AI Media Library", "lines": 2 } }
   ],
   "scenes": [
     {
