@@ -354,7 +354,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Preview: France at 0, 0.25, 0.5, 0.75 and 1 of the move; the last picture; Luxembourg in the corner; the name on a light stage during the move
 - Acceptance: one movement; the name is readable throughout; frame rate · Parallel: no
 
-### [ ] MP3.3c Engine: `swap`
+### [x] MP3.3c Engine: `swap`
 - Files: `verbs/swap.ts` (create), `verbs/count.ts` (`assertCounted`), `verbs/script-map-steps.ts`, `verbs/script.ts`, `index.ts`
 - Tests `verbs-swap.test.ts`: at 60 moments the two opacities add up to 1 within 0.1, the two names are never both over 0.2, and the boxes of the numbers don't change; Germany keeps its proportions and never lies outside the corner while it shows, also when the swap comes right after the landing; values; swap back; three countries in a row; `recompose` after a swap; a swap to a country of another map; errors (nothing in a corner, `in` on screen, not a region, unknown number)
 - Docs: `motion-verbs.md` (`swap` moves from "Later" to the verbs, for regions only), `maps.md`
@@ -442,6 +442,9 @@ Found while building:
 - MP3.3a: the corner from inside `ch/cantons` is not tested, as the cantons come with MP3.2b. Tests of the outlines are in `verbs-corner.test.ts`.
 - MP3.3b: the preview showed four faults, all fixed. (1) On a light stage the name turned dark in the first quarter of the way, grey and then dark on the blue country. The ink now goes by where the name is: white on the land, dark off it, changed in about a tenth of the move. This replaces "to 0 in the first 25%". (2) On the way back onto a map that was nearly gone, the land came in too strong and then faded again. A map that comes back now has its last look from the start. (3) "19.6 %" broke into two lines in its card; the demos let the type follow the card (`sizedBy: 'box'`). (4) Cards of different widths, and a number in the blue of the country; one width and one tone now.
 - MP3.3b: frame rate, median of 5 runs: to the corner 157 (France), 142 (Switzerland from a zoom), 253 (Luxembourg); back onto the map 468; the slowest move of both demos 87.
+- MP3.3c: the next country waits in the corner on a silent interim still of 0.1 s before the move, not on a `via` still: a `via` still would have the new numbers already. `recompose` has such a still too when a country has faded in the corner, so that it doesn't fly in from there.
+- MP3.3c: shorter windows than planned, after seeing them: the outlines change between 0.05 and 0.35 of the move, not 0 to 0.7, as two outlines over each other looked like a ghost for over half a second. The old name goes by 0.15, the new one comes from 0.3 to 0.55, when the old outline is gone from under it.
+- MP3.3c: the country that leaves keeps its `highlight` while it is hidden. Going to 0 in the move would have changed its colour while it fades. The map that returns has the looks of the picture before, or quiet countries, all the same.
 
 ## Review
 

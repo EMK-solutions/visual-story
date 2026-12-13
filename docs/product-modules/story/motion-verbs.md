@@ -39,6 +39,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `connect` | "Both apps call the API" | Lines draw on between elements already on screen; nothing moves. A connector named here waits for this beat instead of drawing as soon as both ends show | 1 |
 | `highlight` | "We started in France, then Germany" | Countries of a map light up in their own colour, together; nothing moves. `on` names regions (or markers) of one map, or the map for all its regions. Earlier ones stay lit, or step back with `others: 'dim'`. Details: [`highlight` on a map](#highlight-on-a-map) | 1 |
 | `mark` | "We have five offices" | Markers drop onto their map one after the other, each with its name; nothing else moves. `markers` names them in the order they appear, or the map for all its markers. Details: [`mark` on a map](#mark-on-a-map) | 1 |
+| `swap` | "Germany is larger, but less profitable" | Another country takes the place of the one [in the corner](#the-next-country), and the numbers count to its values | 1 |
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. `stay` keeps single elements while the others leave. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit. `carry` takes elements along at their place on the frame, without widening the view | 1 |
@@ -152,6 +153,18 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - The camera shows the whole frame afterwards, also after a zoom. So `place` (with the country in `stay`) and `grow` have all the room, and keep clear of the country and its name in all four corners.
 - After a zoom with `others: "fade"` the country is nearly alone already: the calmest start.
 - `recompose` with the map brings back the picture that the country left, with its camera, also after other pictures in between. What stood beside the country goes in the first 45%, and the map comes in the last 55%.
+
+<a id="the-next-country"></a>**`swap`: the next country in the corner.** "Germany is larger, but less profitable." Another country takes the place of the one in the corner, and the numbers count to its values. Nothing else changes, so the eye can compare. An authoring model does not get this verb.
+
+```json
+{ "verb": "swap", "out": "europe-fr", "in": "europe-de", "values": { "revenue": 412, "margin": 18.2, "growth": 4.1 }, "line": "Germany is larger, but less profitable." }
+```
+
+- `out`: the country in the corner. `in`: a country that is not on screen, of the same map or another. `values`: new values of numbers on screen, as in `count`; a number that is left out keeps its value.
+- It takes 2 s (`seconds`). One outline turns into the other within the first 0.7 s, in place; then the new name comes. The numbers count all the way.
+- The new country has its own proportions and its name beside it, as if it had come there with `decompose`.
+- The same way back with a second `swap`. `recompose` brings back the map as the first country left it, and the one in the corner travels to its place.
+- For countries in a corner only; other elements are refused.
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
@@ -350,7 +363,7 @@ See the [roadmap](./roadmap.md) for milestones. The [use-case catalogue](./use-c
 |---|---|
 | M1 (`Done`) | `explain`, `focus`, `zoom` (`drill` kept as an alias), `enterFrom`/`enterStyle`, `exitTo`/`exitStyle`, timing windows, `travel.drop`, line retract and edge anchoring |
 | M2 | `decompose` / `recompose` (`Done`, M2b: a card's icon or title leaves the card and becomes a header, then returns; needs [nested elements](./element-library.md)); every verb accepts nested ids (`Done`, M2b); `count` (`Done`, M2c: tween a stat's value) |
-| Later | `clear` (remove a set with an exit), `emphasize` (dim others / highlight), `swap` (replace in the same box), `connect` (explicit line draw as a beat), `compare` (two columns), `timeline` (items along a path); `reshape` with `mainAt` placement; elbow connectors |
+| Later | `clear` (remove a set with an exit), `emphasize` (dim others / highlight), `swap` for other elements than [countries in a corner](#the-next-country) (replace in the same box), `connect` (explicit line draw as a beat), `compare` (two columns), `timeline` (items along a path); `reshape` with `mainAt` placement; elbow connectors |
 
 ## Not in this feature
 
@@ -407,7 +420,7 @@ The guide is one source of truth for both agents, so the same intent can be comp
 
 | Kind | Path |
 |------|------|
-| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `highlight` (with `map-look`, `map-layout`, `map-elements`), `script`, `generate`, `back`, `carry`, `place` with `place-types`, `place-size`, `place-layouts`, `place-regions`, `place-plan`, `place-forms`) and `packages/story-core/src/lint.ts` (`pictureIssues`, `crowdedSnapshots`, `offFrameConnectors`); `packages/story-core/src/motion-lint.ts` (`motionIssues`: crossings and empty views while the picture moves, except items that pop out of their hub; `silences`: over 2.5 s without a spoken word; report only, run by `run-briefs measure` and the contact sheet's `&steps=1`) |
+| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `swap`, `highlight` (with `map-look`, `map-layout`, `map-elements`), `script`, `generate`, `back`, `carry`, `place` with `place-types`, `place-size`, `place-layouts`, `place-regions`, `place-plan`, `place-forms`) and `packages/story-core/src/lint.ts` (`pictureIssues`, `crowdedSnapshots`, `offFrameConnectors`); `packages/story-core/src/motion-lint.ts` (`motionIssues`: crossings and empty views while the picture moves, except items that pop out of their hub; `silences`: over 2.5 s without a spoken word; report only, run by `run-briefs measure` and the contact sheet's `&steps=1`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
 | Outline authoring guide (agent instructions) | `docs/product-modules/story/outline-authoring-guide.md` |
 | Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`, `outline-agent`, `test-runs`), `apps/story/src/lib/server/`, `apps/story/scripts/` |

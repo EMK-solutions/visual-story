@@ -54,6 +54,8 @@ const KEPT_WINDOW: TimingWindow = { start: 0.1, end: 1 };
 /** Back from a corner: what stood there leaves first, and the map comes as its region nears its place. */
 const MAP_RETURNS: TimingWindow = { start: 0.45, end: 1 };
 const CORNER_SECONDS = 1.6;
+/** For the still on which countries wait on their hidden map. */
+const WAITING_SECONDS = 0.1;
 
 /** Regions of the view the kept parts are fitted into, as shares of it. */
 const REGIONS: Record<Exclude<DecomposeTarget, 'corner'>, { x: number; y: number; width: number; height: number }> = {
@@ -177,7 +179,8 @@ export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
   const gone = exitStates(leaving, still.states, { to: 'place', style: 'fade' }, { camera: still.camera, boxOf: (id) => still.states[id] });
   const isFromCorner = [...parts].some((id) => isInCorner(draft.elements, fullStates(draft), id));
   const map = composite.content.kind === 'map' ? mapAsBefore(draft, composite.id, target) : undefined;
-  return commitStill(map?.draft ?? draft, {
+  const ready = map ? partsOnMap(draft, composite.id, map, step.title ?? target.title) : draft;
+  return commitStill(ready, {
     title: step.title ?? target.title,
     line: step.line,
     states: { ...gone, ...restored },
@@ -189,11 +192,46 @@ export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
 }
 
 /**
+ * The draft for a map that comes back. Countries that faded in a corner, such as one that
+ * another took the place of, first go to their places on the hidden map, in a moment without
+ * a word. Else they would fly in from the corner while they appear.
+ */
+function partsOnMap(draft: StoryDraft, mapId: string, { draft: restored, inside, looks, park }: MapBefore, title: string): StoryDraft {
+  const still = requireStill(draft, 'recompose');
+  const away = draft.elements.filter(({ id, parentId }) => parentId === mapId && still.states[id]?.detached === true);
+  const faded = away.filter(({ id }) => !isVisible(still, id)).map(({ id }) => id);
+  if (faded.length === 0) return restored;
+  const stays = new Set(away.flatMap(({ id }) => (faded.includes(id) ? [] : [id, ...descendants(draft, [id])])));
+  const others = <T,>(all: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([id]) => !stays.has(id)));
+  // The country in the corner keeps its name there, whether it shows on the map or waits.
+  const held = new Set([...[...restored.held].filter((id) => !stays.has(id)), ...[...draft.held].filter((id) => stays.has(id))]);
+  const prepared = commitStill({ ...restored, held }, {
+    title: `${title} · next`,
+    line: '',
+    hold: 0,
+    kind: 'interim',
+    states: { ...Object.fromEntries(Object.entries(still.states).filter(([id]) => !faded.includes(id))), ...park },
+    inside: others(inside),
+    looks: others(looks),
+    camera: still.camera,
+    move: { seconds: WAITING_SECONDS, ease: 'linear', path: 'straight' },
+  });
+  return { ...prepared, held: restored.held, faint: restored.faint };
+}
+
+interface MapBefore {
+  draft: StoryDraft;
+  inside: Record<string, ElementState>;
+  looks: Record<string, MapLook>;
+  park: Record<string, ElementState>;
+}
+
+/**
  * A map as it was in an earlier picture: its regions, markers and labels with their looks, also
  * when pictures without the map came in between. `park`: it waits hidden in its place where it
  * comes from, so that it fades in as one.
  */
-function mapAsBefore(draft: StoryDraft, mapId: string, { id: targetId, states }: Snapshot): { draft: StoryDraft; inside: Record<string, ElementState>; looks: Record<string, MapLook>; park: Record<string, ElementState> } {
+function mapAsBefore(draft: StoryDraft, mapId: string, { id: targetId, states }: Snapshot): MapBefore {
   const on = new Set([mapId, ...descendants(draft, [mapId])]);
   const before = Object.fromEntries(Object.entries(states).filter(([id]) => on.has(id)));
   const left = draft.departures[mapId]?.snapshotId === targetId ? draft.departures[mapId] : undefined;

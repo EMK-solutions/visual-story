@@ -17,6 +17,7 @@ const into = (id: string, rest: Partial<Zoom> = {}): VerbStep => ({ verb: 'zoom'
 const back: VerbStep = { verb: 'back', line: 'Back.' };
 const corner = (id: string, at: Corner = 'top-right'): VerbStep => ({ verb: 'decompose', from: 'europe', keep: [`europe-${id}`], into: 'corner', at, line: 'In detail.' });
 const onMap: VerbStep = { verb: 'recompose', into: 'europe', line: 'On the map again.' };
+const next = (out: string, id: string, values: Record<string, number> = {}): VerbStep => ({ verb: 'swap', out: `europe-${out}`, in: `europe-${id}`, values, line: 'The next one.' });
 const numbers = (items: string[], stay: string): VerbStep => ({ verb: 'place', picture: { body: { layout: 'row', items } }, stay: [`europe-${stay}`], reveal: 'together', lines: ['Its numbers.'] });
 const all = mark('europe');
 
@@ -52,6 +53,8 @@ const CHAINS: Record<string, VerbStep[]> = {
   'numbers beside a country in the corner': [mark(THREE), light('europe-fr', { label: 'figure', others: 'dim' }), corner('fr'), numbers(['n1', 'n2'], 'fr'), onMap, mark('europe-geneva'), into('ch')],
   'numbers in the corner after a zoom, and back': [all, into('lu'), corner('lu', 'bottom-right'), numbers(['n2'], 'lu'), back, light('europe-lu')],
   'one corner after the other': [light('europe-es'), corner('es'), corner('es', 'bottom-left'), onMap, corner('be', 'top-left'), onMap],
+  'the next country in the corner, then the map': [light(['europe-fr', 'europe-ch'], { label: 'name' }), corner('fr'), next('fr', 'ch'), onMap, light('europe-be')],
+  'three countries with numbers after a zoom': [mark(THREE), into('fr', { others: 'fade' }), corner('fr', 'top-left'), numbers(['n1'], 'fr'), next('fr', 'lu', { n1: 3 }), next('lu', 'ch'), onMap, back, into('ch')],
   'a wide view from a close one': [into('lu'), all, into('es', { others: 'fade' }), back, light('europe', { legend: 'legend' }), back],
 };
 
@@ -262,7 +265,7 @@ describe('a country in a corner, in several steps', () => {
         const { width, height, opacity } = elements[id]!;
         const natural = INDEX.regions.find(({ code }) => content.region.endsWith(code))!.box;
         expect((width * natural.height) / (height * natural.width), `${id}, ${label}`).toBeCloseTo(1, 6);
-        expect(opacity, `${id}, ${label}`).toBeCloseTo(1);
+        if (ends.every((states) => (states[id]?.opacity ?? 0) > 0.99)) expect(opacity, `${id}, ${label}`).toBeCloseTo(1);
       }
     });
   });

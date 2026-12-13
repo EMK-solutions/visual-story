@@ -159,6 +159,7 @@ export { carriedLooks, withLooks } from './verbs/map-look';
 export type { MapLook } from './verbs/map-look';
 export type { ConnectStep } from './verbs/connect';
 export { decompose, recompose } from './verbs/decompose';
+export { swap, type SwapStep } from './verbs/swap';
 export { CORNER_REGION, boxWithLabels, isInCorner, regionInCorner } from './verbs/map-corner';
 export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
 export { regroup } from './verbs/regroup';
