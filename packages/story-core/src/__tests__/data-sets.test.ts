@@ -183,3 +183,83 @@ describe('data set offices', () => {
     for (const word of ['Invented', 'Brussels', 'Antwerp', 'Frankfurt am Main']) expect(note).toContain(word);
   });
 });
+
+const LOCAL_AI_LINES = [
+  'Can your photo and video library be powered by local AI?',
+  'Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private?',
+  'Find a photo or video by describing it in plain language.',
+  'Detect faces automatically, and recognize family and friends in both photos and videos.',
+  'Find similar images.',
+  'Sort images into categories, and analyze each category in its own way: for example, extract the data from an invoice.',
+  'Transcribe speech to text, and then search it.',
+  'And even more.',
+  "That's the challenge I took on a few months ago, as a proof of concept.",
+  'And it worked!',
+  "Let's start with face detection and recognition.",
+];
+const PAYMENTS_LINES = [
+  'Payments come first this quarter.',
+  'The work covers checkout, refunds and fraud, and a few smaller topics.',
+  'Checkout gets the most time, because every customer sees it.',
+];
+
+/** The text of one line as it was transcribed. */
+function spokenLine(rows: Row[], line: number): string {
+  return rows.filter((row) => row.line === line).map((row) => row.word).join(' ');
+}
+
+/** The silence between the last word of `line` and the first word of the next one. */
+function silenceAfter(rows: Row[], line: number): number {
+  const end = Math.max(...rows.filter((row) => row.line === line).map((row) => Number(row.end)));
+  const next = Math.min(...rows.filter((row) => row.line === line + 1).map((row) => Number(row.start)));
+  return next - end;
+}
+
+describe.each([
+  ['voice-clean-read', LOCAL_AI_LINES, ['analyze', 'analyse']],
+  ['voice-pauses', LOCAL_AI_LINES, ['analyze', 'analyse']],
+  ['voice-quick-list', PAYMENTS_LINES, ['refunds', 'refund']],
+])('data set %s', (id, lines, [written, transcribed]) => {
+  const rows = rowsOf(id);
+
+  it('has words that rise in time and never overlap', () => {
+    rows.forEach((row, index) => {
+      expect(Number(row.end)).toBeGreaterThan(Number(row.start));
+      if (index > 0) expect(Number(row.start)).toBeGreaterThanOrEqual(Number(rows[index - 1].end));
+    });
+  });
+
+  it('holds every line of the story in order, with one word transcribed differently', () => {
+    const order = rows.filter((row) => row.line !== null).map((row) => Number(row.line));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(lines.map((_, index) => spokenLine(rows, index + 1))).toEqual(lines.map((line) => line.replace(written, transcribed)));
+    expect(lines.join(' ')).toContain(written);
+  });
+
+  it('says in its note that the times are invented', () => {
+    expect(getDataSet(id)?.note).toContain('Invented');
+  });
+});
+
+describe('awkward moments of the voice data sets', () => {
+  it('leaves about 2 s without words before the last line of the clean read', () => {
+    const rows = rowsOf('voice-clean-read');
+    expect(silenceAfter(rows, 10)).toBeCloseTo(2, 1);
+    expect(rows.every((row) => row.line !== null)).toBe(true);
+  });
+
+  it('has a late start, a 4 s pause, an "um" and a repeated word in the slow read', () => {
+    const rows = rowsOf('voice-pauses');
+    expect(rows[0].start).toBe(2);
+    expect(silenceAfter(rows, 6)).toBeCloseTo(4, 1);
+    expect(rows.filter((row) => row.line === null).map((row) => row.word)).toEqual(['um,', 'then']);
+  });
+
+  it('names three items 0.4 s apart and never names Invoices', () => {
+    const rows = rowsOf('voice-quick-list');
+    const start = (word: string) => Number(rows.find((row) => row.word === word)?.start);
+    expect(start('refund') - start('checkout,')).toBeCloseTo(0.4, 2);
+    expect(start('fraud,') - start('refund')).toBeCloseTo(0.4, 2);
+    expect(rows.some((row) => /invoice/i.test(String(row.word)))).toBe(false);
+  });
+});

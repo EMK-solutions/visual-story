@@ -50,7 +50,7 @@ Draft criteria, to be accepted by you in VS0. *auto* = a test reads it from the 
 | `voice-pauses` | Same story, slower | 2 s of silence at the start, a 4 s pause in the middle, one "um", one repeated word |
 | `voice-quick-list` | *Payments first* (text in [P0](./P0-use-cases.md#spoken-texts)) | Names 0.4 s apart; "refund" said for the card *Refunds*; one card never named |
 
-The existing demo `c03-onboarding-steps` was the first idea, but it has only four short lines (10 s), too little to judge sync. *Local AI Media Library*, written by the product manager, replaces it with about 47 s. The sets start with timings written by hand. In the test rounds you record the same texts, and real transcripts are added.
+The existing demo `c03-onboarding-steps` was the first idea, but it has only four short lines (10 s), too little to judge sync. *Local AI Media Library*, written by the product manager, replaces it with about 50 s. The sets start with timings written by hand. In the test rounds you record the same texts, and real transcripts are added.
 
 ## Transcription service
 
@@ -188,3 +188,6 @@ None that block the whole plan.
 
 <!-- one line per phase event: date, phase, status, commits, PR, review result -->
 - 2026-12-13 VS0: in progress
+- 2026-12-13 VS0.1 to VS0.3 done (7ead095, c7fe18b, 73daf6e)
+- 2026-12-13 VS0.4: cases and spoken texts confirmed by the product manager, with their own talk as the test story
+- 2026-12-13 VS0.5 done: criteria and data sets, waiting for acceptance (VS0.6)

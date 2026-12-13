@@ -8,6 +8,9 @@ import { z } from 'zod';
 import marketEntry from './market-entry.json';
 import offices from './offices.json';
 import salesByCountry from './sales-by-country.json';
+import voiceCleanRead from './voice-clean-read.json';
+import voicePauses from './voice-pauses.json';
+import voiceQuickList from './voice-quick-list.json';
 
 export const DATA_COLUMN_TYPES = ['text', 'number', 'year', 'percent'] as const;
 
@@ -50,7 +53,7 @@ export const dataSetSchema = z
 export type DataSet = z.infer<typeof dataSetSchema>;
 
 /** The raw documents; each new set is one `import` line and one entry here. */
-const RAW_DATA_SETS: readonly unknown[] = [marketEntry, salesByCountry, offices];
+const RAW_DATA_SETS: readonly unknown[] = [marketEntry, salesByCountry, offices, voiceCleanRead, voicePauses, voiceQuickList];
 
 export const DATA_SETS: readonly DataSet[] = RAW_DATA_SETS.map((raw) => dataSetSchema.parse(raw));
 
