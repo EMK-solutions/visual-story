@@ -1,6 +1,7 @@
 import { resolveWorldStates } from '../nesting';
 import type { Element, ElementState, Snapshot, TimingWindow } from '../types';
 import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, type StoryDraft, type View } from './builder';
+import { FADE_WHILE_LEAVING } from './common';
 
 /**
  * The camera goes back to the picture before the latest zoom or travel, and
@@ -39,7 +40,7 @@ export function back(draft: StoryDraft, step: BackStep): StoryDraft {
   const others = restored.snapshots.filter(({ id }) => id !== target.id);
   return goTo({ ...restored, snapshots: step.copy ? [...others.map(swap(ends.from)), ends.to] : restored.snapshots.map(swap(ends.from)).map(swap(ends.to)) }, ends.to, {
     ...(step.copy || step.line !== undefined ? spoken(step.line) : { line: '', hold: step.rest ?? REST_SECONDS }),
-    move: { seconds: step.seconds ?? BACK_SECONDS, ease: 'glide', path: 'straight' },
+    move: { seconds: step.seconds ?? view.seconds ?? BACK_SECONDS, ease: 'glide', path: 'straight' },
     timing: backTiming(restored.elements, ends.from.states, ends.to.states),
   });
 }
@@ -105,17 +106,30 @@ function hiddenLike(states: Readonly<Record<string, ElementState>>, isWanted: (i
   );
 }
 
-/** Markers and their labels get no window of their own, or their size would leave the curve of the camera. */
+/**
+ * Parts of a map keep their box on the curve of the camera, or their size on the frame would
+ * change: markers, their labels, and the names of regions that have another size close up.
+ * Such a name is gone first, as there is no room for it further away, and another comes last.
+ * Markers come back with the land, which has no window.
+ */
 function backTiming(elements: readonly Element[], from: Readonly<Record<string, ElementState>>, to: Readonly<Record<string, ElementState>>): Record<string, TimingWindow> {
   const before = resolveWorldStates(elements, from);
   const after = resolveWorldStates(elements, to);
-  const onCameraCurve = new Set(elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [id, content.nameId, content.figureId] : [])));
+  const isResized = (id: string): boolean => Math.abs((from[id]?.height ?? 0) - (to[id]?.height ?? 0)) > VISIBLE * (to[id]?.height ?? 0);
+  const onMap = new Map(
+    elements.flatMap(({ id, content }): Array<[string, 'marker' | 'name']> => {
+      if (content.kind !== 'marker' && content.kind !== 'region') return [];
+      const labels = [content.nameId, content.figureId].filter((each) => each !== undefined);
+      return content.kind === 'marker' ? [id, ...labels].map((each) => [each, 'marker']) : labels.filter(isResized).map((each) => [each, 'name']);
+    }),
+  );
   return Object.fromEntries(
     elements.flatMap(({ id, content }): Array<[string, TimingWindow]> => {
-      if (onCameraCurve.has(id)) return [];
       const isLine = content.kind === 'connector';
       const shows = (world: Readonly<Record<string, ElementState>>): boolean => (isLine ? (world[id]?.draw ?? 0) : (world[id]?.opacity ?? 0)) > VISIBLE;
       if (shows(before) === shows(after)) return [];
+      const part = onMap.get(id);
+      if (part) return shows(before) ? [[id, { ...FADE_WHILE_LEAVING, only: 'opacity' }]] : part === 'name' ? [[id, { ...RETURNING, only: 'opacity' }]] : [];
       return [[id, shows(before) ? (isLine ? RETRACT_WINDOW : LEAVING) : isLine ? DRAW_WINDOW : RETURNING]];
     }),
   );

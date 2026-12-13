@@ -7,18 +7,18 @@
   "height": 1080,
   "projection": {"type":"lambert-azimuthal-equal-area","centre":[4,48.5],"scale":2422.986,"translate":[948.329,548.47]},
   "regions": [
-    {"code":"PT","name":"Portugal","box":{"x":504,"y":786.8,"width":121.9,"height":217.6},"anchor":{"x":555.7,"y":892.6},"labelRoom":58.8},
-    {"code":"ES","name":"Spain","box":{"x":538.6,"y":720.7,"width":420.7,"height":335.3},"anchor":{"x":716.5,"y":880.4},"labelRoom":243.6},
-    {"code":"FR","name":"France","box":{"x":702.2,"y":438.7,"width":420.4,"height":405.5},"anchor":{"x":897.2,"y":629.5},"labelRoom":221.4},
-    {"code":"IE","name":"Ireland","box":{"x":575,"y":236.5,"width":122.6,"height":155.3},"anchor":{"x":650.9,"y":326.5},"labelRoom":78.4},
-    {"code":"GB","name":"United Kingdom","shownCode":"UK","box":{"x":650.3,"y":24,"width":240.6,"height":447.7},"anchor":{"x":801.7,"y":373.8},"labelRoom":131.2},
-    {"code":"BE","name":"Belgium","box":{"x":909.1,"y":421.7,"width":103.3,"height":84.3},"anchor":{"x":967.3,"y":458},"labelRoom":72.8},
-    {"code":"NL","name":"Netherlands","box":{"x":931.1,"y":337.5,"width":98.5,"height":115.2},"anchor":{"x":993.4,"y":388.4},"labelRoom":59.2},
-    {"code":"LU","name":"Luxembourg","box":{"x":995.1,"y":476.9,"width":21.5,"height":31.1},"anchor":{"x":1006.7,"y":494.2},"labelRoom":11.1,"labelSide":"below"},
-    {"code":"DE","name":"Germany","box":{"x":997.6,"y":269.2,"width":241.4,"height":324.2},"anchor":{"x":1108.8,"y":434.3},"labelRoom":207.4},
-    {"code":"CH","name":"Switzerland","box":{"x":1005.6,"y":574.4,"width":130.4,"height":82.9},"anchor":{"x":1076.2,"y":617},"labelRoom":101},
-    {"code":"AT","name":"Austria","box":{"x":1106.6,"y":505,"width":211.7,"height":112.2},"anchor":{"x":1253.9,"y":567.9},"labelRoom":102.6},
-    {"code":"IT","name":"Italy","box":{"x":1026,"y":595.9,"width":390,"height":435.3},"anchor":{"x":1193.5,"y":747.1},"labelRoom":104.1},
-    {"code":"DK","name":"Denmark","box":{"x":1044.6,"y":151,"width":172.7,"height":130.5},"anchor":{"x":1070.7,"y":217.8},"labelRoom":46.8}
+    {"code":"PT","name":"Portugal","box":{"x":504,"y":786.8,"width":121.9,"height":217.6},"anchor":{"x":555.7,"y":892.6},"labelRoom":58.8,"close":{"zoom":2.5,"y":885.4,"room":55,"smallRoom":58.1}},
+    {"code":"ES","name":"Spain","box":{"x":538.6,"y":720.7,"width":420.7,"height":335.3},"anchor":{"x":716.5,"y":880.4},"labelRoom":243.6,"close":{"zoom":1.6,"y":880.4,"room":229.1,"smallRoom":234.1}},
+    {"code":"FR","name":"France","box":{"x":702.2,"y":438.7,"width":420.4,"height":405.5},"anchor":{"x":897.2,"y":629.5},"labelRoom":221.4,"close":{"zoom":1.3,"y":629.5,"room":196.6,"smallRoom":196.5}},
+    {"code":"IE","name":"Ireland","box":{"x":575,"y":236.5,"width":122.6,"height":155.3},"anchor":{"x":650.9,"y":326.5},"labelRoom":78.4,"close":{"zoom":3.5,"y":326.5,"room":57.3,"smallRoom":58.2}},
+    {"code":"GB","name":"United Kingdom","shownCode":"UK","box":{"x":650.3,"y":24,"width":240.6,"height":447.7},"anchor":{"x":801.7,"y":373.8},"labelRoom":131.2,"close":{"zoom":1.2,"y":373.8,"room":92.1,"smallRoom":104.2}},
+    {"code":"BE","name":"Belgium","box":{"x":909.1,"y":421.7,"width":103.3,"height":84.3},"anchor":{"x":967.3,"y":458},"labelRoom":72.8,"close":{"zoom":6.4,"y":458,"room":75,"smallRoom":76.5}},
+    {"code":"NL","name":"Netherlands","box":{"x":931.1,"y":337.5,"width":98.5,"height":115.2},"anchor":{"x":993.4,"y":388.4},"labelRoom":59.2,"close":{"zoom":4.7,"y":388.4,"room":59.8,"smallRoom":63.1}},
+    {"code":"LU","name":"Luxembourg","box":{"x":995.1,"y":476.9,"width":21.5,"height":31.1},"anchor":{"x":1006.7,"y":494.2},"labelRoom":11.1,"close":{"zoom":8,"y":494.2,"room":14.2,"smallRoom":18.5},"labelSide":"below"},
+    {"code":"DE","name":"Germany","box":{"x":997.6,"y":269.2,"width":241.4,"height":324.2},"anchor":{"x":1108.8,"y":434.3},"labelRoom":207.4,"close":{"zoom":1.7,"y":434.3,"room":177.8,"smallRoom":188}},
+    {"code":"CH","name":"Switzerland","box":{"x":1005.6,"y":574.4,"width":130.4,"height":82.9},"anchor":{"x":1076.2,"y":617},"labelRoom":101,"close":{"zoom":6.5,"y":617,"room":113.4,"smallRoom":113.5}},
+    {"code":"AT","name":"Austria","box":{"x":1106.6,"y":505,"width":211.7,"height":112.2},"anchor":{"x":1253.9,"y":567.9},"labelRoom":102.6,"close":{"zoom":4.5,"y":567.9,"room":95.4,"smallRoom":95.4}},
+    {"code":"IT","name":"Italy","box":{"x":1026,"y":595.9,"width":390,"height":435.3},"anchor":{"x":1193.5,"y":747.1},"labelRoom":104.1,"close":{"zoom":1.2,"y":747.1,"room":67.5,"smallRoom":94.4}},
+    {"code":"DK","name":"Denmark","box":{"x":1044.6,"y":151,"width":172.7,"height":130.5},"anchor":{"x":1070.7,"y":217.8},"labelRoom":46.8,"close":{"zoom":4.1,"y":217.8,"room":49.1,"smallRoom":48.9}}
   ]
 }

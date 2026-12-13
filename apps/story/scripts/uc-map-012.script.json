@@ -10,11 +10,11 @@
         "map": "western-europe",
         "regions": [],
         "markers": [
-          { "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "figure": "180 people" },
-          { "name": "Frankfurt am Main", "lon": 8.6821, "lat": 50.1109 },
-          { "name": "Madrid", "lon": -3.7038, "lat": 40.4168 },
-          { "name": "Brussels", "lon": 4.3517, "lat": 50.8503 },
-          { "name": "Antwerp", "lon": 4.4025, "lat": 51.2194 }
+          { "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "country": "CH", "figure": "180 people" },
+          { "name": "Frankfurt am Main", "lon": 8.6821, "lat": 50.1109, "country": "DE" },
+          { "name": "Madrid", "lon": -3.7038, "lat": 40.4168, "country": "ES" },
+          { "name": "Brussels", "lon": 4.3517, "lat": 50.8503, "country": "BE" },
+          { "name": "Antwerp", "lon": 4.4025, "lat": 51.2194, "country": "BE" }
         ]
       }
     }

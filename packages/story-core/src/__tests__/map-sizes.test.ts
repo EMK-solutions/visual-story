@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_FRAME, mapZoom, resolveWorldStates, textFont, withMapSizes } from '../index';
+import { DEMO_FRAME, getMap, isCloseUp, mapZoom, resolveWorldStates, textFont, withMapSizes } from '../index';
 import type { NameSize } from '../types';
 import type { InlineMapRegion } from '../verbs/map-elements';
 import type { VerbStep } from '../verbs/script';
@@ -25,15 +25,29 @@ describe('the names of countries when the camera is close', () => {
   it('have a size that reads, chosen for the land as it is drawn', () => {
     expect(named({ code: 'CH' }).fonts).toEqual([22, 40]);
     expect(named({ code: 'DK' }).fonts).toEqual([18, 40]);
-    // Closer than the whole map by 1.3 times only: as before.
-    expect(named({ code: 'FR' }).fonts).toEqual([28, 28]);
-    expect(named({ code: 'LU' }).fonts).toEqual([18, 18]);
+    // Closer than the whole map by 1.3 times only, and still the country that is talked about.
+    expect(named({ code: 'FR' }).fonts).toEqual([28, 40]);
+    expect(named({ code: 'LU' }).fonts).toEqual([18, 23]);
   });
 
-  it('follow `nameSize`, one step up or down', () => {
+  it('follow `nameSize`, larger or smaller', () => {
     const close = (nameSize: NameSize): number => named({ code: 'CH', nameSize }).fonts[1]!;
     expect([close('small'), close('normal'), close('large')]).toEqual([28, 40, 52]);
-    expect(named({ code: 'LU', nameSize: 'large' }).fonts).toEqual([22, 22]);
+    expect(named({ code: 'LU', nameSize: 'large' }).fonts).toEqual([22, 30]);
+  });
+
+  it('have the close size for every country the camera goes into, or what fits on its land', () => {
+    const sizes = getMap('western-europe')!.regions.map(({ code }) => [code, named({ code }).fonts[1]]);
+    expect(Object.fromEntries(sizes)).toEqual({ PT: 32, ES: 40, FR: 40, IE: 40, GB: 25, BE: 40, NL: 40, LU: 23, DE: 40, CH: 40, AT: 40, IT: 32, DK: 40 });
+    expect(named({ code: 'FR' }, { fill: 0.45 }).fonts[1]).toBe(40);
+  });
+
+  it('follow the distance alone when only the camera moves, and for the neighbours', () => {
+    const { story, fonts } = named({ code: 'FR' }, { others: 'keep' });
+    expect(fonts).toEqual([28, 28]);
+    expect(isCloseUp(story.world(-1)['europe-fr'], story.world(-1).europe, 1.3)).toBe(false);
+    const both = mapStory([into('fr')], ['FR', 'DE']);
+    expect(Math.round(fontOn(both, -1, 'europe-de-name'))).toBe(28);
   });
 
   it('stay centred on the country', () => {

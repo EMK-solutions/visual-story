@@ -51,8 +51,8 @@ describe('the ink of a region on a light stage', () => {
   it('knows whether the labels fit at a zoom', () => {
     const project = story([{ code: 'CH' }, { code: 'LU' }, { code: 'BE', name: 'LU' }]);
     expect([1, 6.5].map((zoom) => regionLabelsFit(project, 'europe-ch', zoom))).toEqual([false, true]);
-    // On its country at 8 times, but the words still reach over the border.
-    expect([6, 8].map((zoom) => regionLabelsFit(project, 'europe-lu', zoom))).toEqual([false, false]);
+    // Only at 8 times, where its name lies on it.
+    expect([6, 8].map((zoom) => regionLabelsFit(project, 'europe-lu', zoom))).toEqual([false, true]);
     expect([6, 8].map((zoom) => regionLabelsFit(story([{ code: 'LU', names: 'code' }]), 'europe-lu', zoom))).toEqual([true, true]);
     expect(() => regionLabelsFit(project, 'europe')).toThrow('"europe" is not a region');
   });

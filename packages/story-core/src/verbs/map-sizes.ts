@@ -1,3 +1,4 @@
+import { MAP_CLOSE } from '../maps/colors';
 import { MARKER } from '../maps/marker-labels';
 import { isAttached, resolveWorldStates, toRelative } from '../nesting';
 import type { Camera, Element, ElementState, Frame } from '../types';
@@ -11,6 +12,11 @@ const DROP = 40;
 /** Width of the whole map on the frame over the frame's width: 1 when it fills the view, 6.5 close to Switzerland. */
 export const mapZoom = (map: Pick<Box, 'width'>, camera: Pick<Camera, 'width'>): number => map.width / camera.width;
 
+/** Whether a still shows a region as a zoom into it leaves it: lit, with the rest of its map as faint as `zoom` makes it, and the camera closer than a view of the whole map. After `others: 'keep'` no region is. */
+export function isCloseUp(region: Pick<ElementState, 'highlight'> | undefined, map: Pick<ElementState, 'dim'> | undefined, zoom: number): boolean {
+  return zoom > 1 && region?.highlight === 1 && (map?.dim ?? 0) >= Math.min(...Object.values(MAP_CLOSE));
+}
+
 /**
  * The states with the boxes of markers, of their labels and, when the camera is closer than
  * a view of the whole map, of the labels of regions at their size on the frame, as seen by
@@ -18,7 +24,7 @@ export const mapZoom = (map: Pick<Box, 'width'>, camera: Pick<Camera, 'width'>):
  * has a size that reads. All are in proportion to the width of the camera, so in a move whose
  * boxes and camera follow one curve (`glide`) a marker is exact at every moment.
  *
- * Computed from content, `highlight`, `held` and camera only, never from the boxes that
+ * Computed from content, `highlight`, `dim`, `held` and camera only, never from the boxes that
  * are there, so a second run changes nothing. A story without a map gets its own states back.
  */
 export function withMapSizes(
@@ -37,7 +43,7 @@ export function withMapSizes(
     if (map?.content.kind !== 'map' || !whole) return next;
     if (part.content.kind === 'marker') return { ...next, ...markerStates(part, elements, states, held, { whole, size: mapSize(map.content), unit: camera.width / frame.designWidth }) };
     const zoom = mapZoom(whole, camera);
-    return zoom > 1 ? { ...next, ...regionLabelStates(part, elements, states, held, zoom) } : next;
+    return zoom > 1 ? { ...next, ...regionLabelStates(part, elements, states, held, zoom, isCloseUp(states[part.id], states[map.id], zoom)) } : next;
   }, states);
 }
 
@@ -76,11 +82,11 @@ function markerStates(marker: Element, elements: readonly Element[], states: Rea
 }
 
 /** The labels of a region in its place on the map. One that has left it takes them along as they are. */
-function regionLabelStates(region: Element, elements: readonly Element[], states: Readonly<Record<string, ElementState>>, held: ReadonlySet<string>, zoom: number): Record<string, ElementState> {
+function regionLabelStates(region: Element, elements: readonly Element[], states: Readonly<Record<string, ElementState>>, held: ReadonlySet<string>, zoom: number, isZoomedInto: boolean): Record<string, ElementState> {
   if (region.content.kind !== 'region' || !attached(elements, states, region.id)) return {};
   const { width, height } = regionBox(region.content);
   return Object.fromEntries(
-    Object.entries(regionLayout(region, elements, zoom).boxes).flatMap(([id, box]): Array<[string, ElementState]> => {
+    Object.entries(regionLayout(region, elements, zoom, isZoomedInto).boxes).flatMap(([id, box]): Array<[string, ElementState]> => {
       const state = attached(elements, states, id);
       if (!state) return [];
       const inRegion = toRelative({ ...state, ...box }, { x: 0, y: 0, width, height });

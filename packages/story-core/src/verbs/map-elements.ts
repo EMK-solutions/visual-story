@@ -4,6 +4,7 @@ import type { MapIndex, MapRegion } from '../maps/types';
 import { lettersBox, regionNameFit } from '../maps/label-size';
 import { resolveScale, type ScaleWish } from '../maps/scale';
 import { chooseSides } from '../maps/marker-labels';
+import { countryCode, countryMistake } from '../maps/marker-country';
 import { isOnMap } from '../maps/projection';
 import { NAME_SIZES, TONE_ROLES, type ColorScale, type Element, type MarkerSide, type NameSize, type TextAlign, type ToneRole } from '../types';
 import { markerLabel, regionBox, regionLayout } from './map-layout';
@@ -56,6 +57,8 @@ export interface InlineMapMarker {
   labelAt?: MarkerSide;
   /** Size of its name and figure. Omitted: as the map's `nameSize`. */
   nameSize?: NameSize;
+  /** The code of its country, such as `CH`, also of one the map has no region for. A zoom into a country keeps its own markers only. Omitted: the smallest country on the map whose box holds the marker, which can be wrong near a border. */
+  country?: string;
 }
 
 /** All markers equally large, or as large as their values say. */
@@ -108,6 +111,7 @@ const inlineMapContent = z.strictObject({
         tone,
         labelAt: z.enum(['right', 'left', 'above', 'below']).optional(),
         nameSize,
+        country: countryCode.optional(),
       }),
     )
     .optional(),
@@ -179,6 +183,8 @@ function markerElements({ id, content }: InlineMapElement, index: MapIndex, othe
     const { name, lon, lat } = marker;
     const problem = (words: string): Error => new Error(`"${id}": the marker "${name}" ${words}`);
     if (!isOnMap(index, lon, lat)) throw problem(`is not on the map "${index.id}": ${lon} degrees east, ${lat} degrees north`);
+    const mistake = countryMistake(index, marker);
+    if (mistake) throw problem(mistake);
     const slug = marker.id ?? slugOf(name);
     if (slug === '') throw problem('needs an "id", as its name has no letters from a to z');
     const size = sizes?.[position];
@@ -250,7 +256,7 @@ const ALIGN_AT: Readonly<Record<MarkerSide, TextAlign>> = { right: 'left', left:
 /** A size other than the normal one, which is left out. */
 const sizeOther = (nameSize: NameSize | undefined): { nameSize?: NameSize } => (nameSize && nameSize !== 'normal' ? { nameSize } : {});
 
-function markerParts(mapId: string, slug: string, { name, lon, lat, figure, tone, labelAt, nameSize }: InlineMapMarker, size: number | undefined): Element[] {
+function markerParts(mapId: string, slug: string, { name, lon, lat, figure, tone, labelAt, nameSize, country }: InlineMapMarker, size: number | undefined): Element[] {
   const id = `${mapId}-${slug}`;
   const nameId = `${id}-name`;
   const figureId = figure === undefined ? undefined : `${id}-figure`;
@@ -258,7 +264,7 @@ function markerParts(mapId: string, slug: string, { name, lon, lat, figure, tone
     {
       id,
       parentId: mapId,
-      content: { kind: 'marker', lon, lat, ...(size === undefined ? {} : { size }), ...(labelAt ? { labelAt } : {}), nameId, ...(figureId ? { figureId } : {}), ...sizeOther(nameSize) },
+      content: { kind: 'marker', lon, lat, ...(size === undefined ? {} : { size }), ...(labelAt ? { labelAt } : {}), nameId, ...(figureId ? { figureId } : {}), ...sizeOther(nameSize), ...(country ? { country } : {}) },
       ...(tone ? { tone } : {}),
     },
     label(nameId, mapId, name),

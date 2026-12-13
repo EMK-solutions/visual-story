@@ -2,8 +2,8 @@ import { isStrokeContent } from '../kinds';
 import { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, bounds, center, type Arrangement, type Box, type Size } from './arrange';
 import { commitStill, isVisible, requireElement, requireStill, returnTo, spoken, withView, type Still, type StoryDraft } from './builder';
 import { assertCarried, carried, lineage, looseOthers, shownPart, type CarryFields } from './carry';
-import { assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
-import type { Camera, ElementState, Frame, TimingWindow, TransitionEase } from '../types';
+import { FADE_WHILE_LEAVING, assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
+import type { Camera, ElementState, Frame } from '../types';
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
 import { BAND_GAP, largestBand, overlaps } from './free-space';
 import { isRegionInPlace, zoomRegion, type RegionZoomFields } from './zoom-region';
@@ -53,8 +53,6 @@ const DETAIL_MARGIN_BOTTOM = 0.08;
 const DETAIL_MARGIN_X = 0.08;
 /** Detail starts this many element-heights below the element's top. */
 const DETAIL_GAP = 1.25;
-/** With `fill`, the others are gone before the camera gets far: a curve that starts slowly. */
-export const FADE_WHILE_LEAVING: TimingWindow = { start: 0, end: 0.4 };
 
 export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDraft {
   const overview = requireStill(start, verb);
@@ -118,12 +116,12 @@ export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDra
 }
 
 /** The step's own `return`, or the zoomed picture with the overview remembered for `back`. */
-export function thenReturn(start: StoryDraft, zoomed: StoryDraft, step: ZoomStep, seconds: number, ease: TransitionEase = 'settle'): StoryDraft {
+export function thenReturn(start: StoryDraft, zoomed: StoryDraft, step: ZoomStep, seconds: number): StoryDraft {
   if (!step.return) return { ...zoomed, views: withView(start).views };
   // What waits and what is faint belongs to the picture on screen, so it goes back with it.
   return returnTo({ ...zoomed, held: start.held, faint: start.faint }, requireStill(start, 'return').snapshotId, step.return.line, {
     seconds: step.return.seconds ?? seconds,
-    ease,
+    ease: 'settle',
     path: 'straight',
   });
 }

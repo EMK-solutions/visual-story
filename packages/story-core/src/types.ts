@@ -220,6 +220,8 @@ export type SlotContent =
       figureId?: string;
       /** Size of its name and figure. Omitted: `normal`. */
       nameSize?: NameSize;
+      /** Code of the country it is in, such as `CH`. Omitted: the smallest one on the map whose box holds it. */
+      country?: string;
     }
   | {
       /** Explains the colour scale of a map. */
@@ -544,6 +546,12 @@ export interface TransitionVia {
 export interface TimingWindow {
   start: number;
   end: number;
+  /**
+   * `opacity`: only how much of the element shows waits for the window; its box and all else
+   * take the whole move. For what is on a map: its size on the frame is right only as long
+   * as its box follows the curve of the camera. Omitted: everything.
+   */
+  only?: 'opacity';
 }
 
 /** Move shared elements from one snapshot to another, including across a scene boundary. */

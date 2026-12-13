@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { countryCode } from './maps/marker-country';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
@@ -119,6 +120,7 @@ const slotContent = z.discriminatedUnion('kind', [
     nameId: id.optional(),
     figureId: id.optional(),
     nameSize: z.enum(NAME_SIZES).optional(),
+    country: countryCode.optional(),
   }),
   z.strictObject({
     kind: z.literal('legend'),
@@ -221,7 +223,7 @@ const transition = z.object({
     .record(
       z.string(),
       z
-        .object({ start: z.number().min(0).max(1), end: z.number().min(0).max(1) })
+        .object({ start: z.number().min(0).max(1), end: z.number().min(0).max(1), only: z.literal('opacity').optional() })
         .refine((window) => window.start < window.end, { message: 'timing start must be before end' }),
     )
     .optional(),

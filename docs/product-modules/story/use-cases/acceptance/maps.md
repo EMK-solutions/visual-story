@@ -105,7 +105,7 @@ Use case: [Zoom from the map into a country and show its numbers](../maps.md#uc-
 | ID | Criterion | Check |
 |---|---|---|
 | AC-MAP-003-1 | In the zoom still, Switzerland's share of the view is 0.45 to 0.55 | auto |
-| AC-MAP-003-2 | In the zoom still, the map's `dim` is at least 0.9, every other country drawn as its own element has `opacity` at most 0.2, and Switzerland is at full strength | auto |
+| AC-MAP-003-2 | In the zoom still, the rest of the map is as faint as the zoom's `others` says: the map's `dim` is 0.7 when it is omitted and at least 0.9 with `fade`. Every other country drawn as its own element has the colour of the land around it, and Switzerland is at full strength | auto |
 | AC-MAP-003-3 | Switzerland stays fully inside the frame at every moment of the zoom in | auto |
 | AC-MAP-003-4 | The two numbers end at Switzerland's revenue (41) and margin (27.5%) from the data | auto |
 | AC-MAP-003-5 | Each number only rises while it counts up, and reaches its final value before its line ends | auto |

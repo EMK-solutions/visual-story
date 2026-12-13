@@ -162,7 +162,7 @@ const cameraFields = { carry: ids.optional(), line: line.optional() };
 const scriptZoomStep = zoomStep.extend({
   ...cameraFields,
   fill: z.number().min(0.1).max(1).optional(),
-  others: z.enum(['fade', 'keep']).optional(),
+  others: z.enum(['keep', 'dim', 'faint', 'fade']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
 });
 

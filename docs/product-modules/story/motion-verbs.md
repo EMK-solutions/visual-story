@@ -108,15 +108,20 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 { "verb": "zoom", "into": "europe-ch", "line": "Let's look at Switzerland." }
 ```
 
-| `others` | The country | The map and its other countries | Markers outside the country, and other elements |
+| `others` | The country | The map and its other countries | Markers of other countries, and other elements |
 |---|---|---|---|
-| `fade` (default) | full strength, with its label | nearly gone (`dim` 0.92, countries of the story at opacity 0.15), their names hidden | gone |
+| `dim` (default) | full strength, with its label | stepped back (`dim` 0.7), their names hidden | gone |
+| `faint` | the same | fainter (`dim` 0.8) | gone |
+| `fade` | the same | nearly gone (`dim` 0.92) | gone |
 | `keep` | as it was | as they were | as they were: only the camera moves |
 
+- [Which level when](./maps.md#how-much-of-the-map-stays-in-a-zoom). The other countries of the story always look like the land around them.
 - `fill`: the share of the view the country fills, in its width or its height. Omitted: 0.5. The map is drawn at most 8 times as wide as the frame, and a move comes at most 8× closer, so Luxembourg fills only about a quarter. The view may also get wider, so a story can go from Switzerland to France.
 - The view stays inside the map, so a country at its edge (Portugal) may stand off centre. Not with `carry`, where the country lands beside what is carried.
 - `label`: `name` (default), `figure` or `none`. A label that shows already stays. Not with `keep`.
-- The move takes 1.8 s (`seconds`) on the curve `glide`, also back with `return`. Markers keep their size and stay on their city.
+- The move takes 1.8 s (`seconds`) on the curve `glide`, also back with `return`. `back` takes as long as the zoom did. Markers keep their size and stay on their city.
+- Except with `keep`, the land, the other countries, the other markers and all their names go in the first 40% of the way, and the name of the country comes in the last 40%. On the way back the name goes in the first 40%, and the markers come back with the land.
+- [Which country a marker belongs to](./maps.md#places-as-markers): the smallest one whose box holds it, or its own `country`. So Brussels and Zurich go when the camera goes into France, whose box holds them both.
 - `back` and `return` show the earlier picture exactly. After a `highlight` or another zoom, the rest of the map is no longer faint.
 - Refused: `fadeFirst` (use `others`), `reveal`, `arrange`, `size` and the entrance fields; the map or a part of it in `carry`. A country that has left its map (`focus`, `decompose`) is zoomed like every other element.
 

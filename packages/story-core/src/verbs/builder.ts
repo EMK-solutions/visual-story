@@ -39,6 +39,8 @@ export interface View {
   faint: StoryDraft['faint'];
   /** The content of every element then: boxes and cards may take another shape later, and lines may be added. */
   contents: Readonly<Record<string, Element['content']>>;
+  /** Seconds the camera took to leave it, when `back` should take as long. Omitted: the usual time of `back`. */
+  seconds?: number;
 }
 
 /** The picture playback holds after the last beat so far. `states` holds top-level elements only; children follow their parent. */
@@ -285,12 +287,12 @@ const standingLooks = (draft: StoryDraft): Record<string, MapLook> =>
 export const spoken = (line: string | undefined): Pick<CommitOptions, 'line' | 'hold'> => (line === undefined ? { line: '', hold: 0 } : { line });
 
 /** A beat that goes back to an earlier still, reusing that snapshot rather than copying it. */
-export function returnTo(draft: StoryDraft, snapshotId: string, line: string, move: Required<Move>): StoryDraft {
+export function returnTo(draft: StoryDraft, snapshotId: string, line: string, move: Required<Move>, timing?: Record<string, TimingWindow>): StoryDraft {
   const from = requireStill(draft, 'return');
   const target = draft.snapshots.find((item) => item.id === snapshotId);
   if (!target) throw new Error(`Unknown snapshot "${snapshotId}"`);
   if (from.snapshotId === snapshotId) throw new Error(`Already on "${snapshotId}"`);
-  return goTo(draft, target, { line, move });
+  return goTo(draft, target, { line, move, ...(timing ? { timing } : {}) });
 }
 
 /** A beat on a still the draft has already, and the move into it. */
@@ -325,10 +327,10 @@ export function goTo(
 }
 
 /** The draft with the picture on screen remembered for `back`. Zoom and travel do this before anything fades. */
-export function withView(draft: StoryDraft): StoryDraft {
+export function withView(draft: StoryDraft, seconds?: number): StoryDraft {
   const { snapshotId } = requireStill(draft, 'back');
   const contents = Object.fromEntries(draft.elements.map(({ id, content }) => [id, content]));
-  return { ...draft, views: [...draft.views, { snapshotId, rooms: draft.rooms, gone: draft.gone, held: draft.held, ordinary: draft.ordinary, faint: draft.faint, contents }] };
+  return { ...draft, views: [...draft.views, { snapshotId, rooms: draft.rooms, gone: draft.gone, held: draft.held, ordinary: draft.ordinary, faint: draft.faint, contents, ...(seconds === undefined ? {} : { seconds }) }] };
 }
 
 /** What is still held back on a still that shows again: not the lines it draws. */

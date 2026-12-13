@@ -28,6 +28,10 @@ const contains = (outer: Box, inner: Box): boolean =>
 const opacityOf = (story: Compiled, index: number) => (id: string): number | undefined => story.snapshots.at(index)!.states[`europe-${id}`]?.opacity;
 
 describe('the view of a zoom into a region', () => {
+  it('is the one the map index measured names for', () => {
+    for (const { code, close } of getMap('western-europe')!.regions) expect(1920 / cameraOf(mapStory([into(code.toLowerCase())], CODES), -1).width, code).toBeCloseTo(close!.zoom, 0.5);
+  });
+
   const zoomTo = (code: string, fill?: number): Compiled => mapStory([into(code.toLowerCase(), fill === undefined ? {} : { fill })], CODES);
 
   it('is half filled by every country but Luxembourg, where the map is 8 times as wide as the frame', () => {
@@ -63,8 +67,8 @@ describe('the view of a zoom into a region', () => {
     const story = mapStory([into('ch'), into('fr'), into('ch')], ['CH', 'FR']);
     expect([-3, -2, -1].map((index) => shareOf(story, index === -2 ? 'europe-fr' : 'europe-ch', index))).toEqual([0.5, 0.5, 0.5].map((share) => expect.closeTo(share)));
     expect(cameraOf(story, -2).width).toBeGreaterThan(cameraOf(story, -3).width);
-    expect(opacityOf(story, -1)('fr')).toBe(MAP_CLOSE.others);
-    expect([opacityOf(story, -2)('fr'), opacityOf(story, -2)('ch'), opacityOf(story, -1)('ch')]).toEqual([1, MAP_CLOSE.others, 1]);
+    const lit = (index: number) => ['europe-fr', 'europe-ch'].map((id) => story.snapshots.at(index)!.states[id]!.highlight);
+    expect([lit(-2), lit(-1)]).toEqual([[1, 0], [0, 1]]);
   });
 
   it('comes on the curve of the boxes in 1.8 s, or in the seconds asked for, and is a part of the view it leaves', () => {
@@ -87,14 +91,28 @@ describe('the rest of the map in a zoom into a region', () => {
   const lit = [light(['europe-fr', 'europe-de']), light('europe-de', { label: 'figure' })];
   const states = (story: Compiled, index: number): Record<string, ElementState> => story.snapshots.at(index)!.states;
 
+  it('is as faint as `others` says: dim, faint or nearly faded', () => {
+    const last = (others?: Zoom['others']) => states(mapStory([...lit, into('es', others ? { others } : {})], REGIONS), -1);
+    expect([undefined, 'dim', 'faint', 'fade'].map((others) => last(others as Zoom['others']).europe!.dim)).toEqual([0.7, 0.7, 0.8, 0.92]);
+    for (const others of ['dim', 'faint', 'fade'] as const) {
+      expect(last(others)['europe-es']).toMatchObject({ highlight: 1, opacity: 1 });
+      // Quiet like the land, which the player draws as faint as the map.
+      for (const id of ['europe-fr', 'europe-de']) expect(last(others)[id]).toMatchObject({ highlight: 0, opacity: 1 });
+    }
+  });
+
   it('fades by default: the country is at full strength with its name', () => {
     const story = mapStory([...lit, into('es')], REGIONS);
     const last = states(story, -1);
-    expect(last.europe).toMatchObject({ dim: 0.92, opacity: 1 });
+    expect(last.europe).toMatchObject({ dim: 0.7, opacity: 1 });
     expect(last['europe-es']).toMatchObject({ highlight: 1, opacity: 1 });
-    for (const id of ['europe-fr', 'europe-de']) expect(last[id]).toMatchObject({ highlight: 0, opacity: 0.15 });
+    for (const id of ['europe-fr', 'europe-de']) expect(last[id]).toMatchObject({ highlight: 0, opacity: 1 });
     expect(['es-name', 'fr-name', 'de-name', 'de-figure'].map(opacityOf(story, -1))).toEqual([1, 0, 0, 0]);
-    expect(story.transitions.at(-1)!.timing).toEqual(Object.fromEntries(['europe', 'europe-fr', 'europe-de'].map((id) => [id, { start: 0, end: 0.4 }])));
+    expect(story.transitions.at(-1)!.timing).toEqual({
+      ...Object.fromEntries(['europe', 'europe-fr', 'europe-de'].map((id) => [id, { start: 0, end: 0.4 }])),
+      ...Object.fromEntries(['europe-fr-name', 'europe-de-name', 'europe-de-figure'].map((id) => [id, { start: 0, end: 0.4, only: 'opacity' }])),
+      'europe-es-name': { start: 0.6, end: 1, only: 'opacity' },
+    });
     expect(last['europe-es']!.detached).toBeUndefined();
   });
 
@@ -166,8 +184,16 @@ describe('markers in a zoom into a region', () => {
   it('inside the country stay with their names, the others go', () => {
     const story = officeStory([mark('europe'), into('be')], REGIONS);
     expect(['brussels', 'antwerp', 'zurich', 'madrid', 'brussels-name', 'zurich-name'].map(opacityOf(story, -1))).toEqual([1, 1, 0, 0, 1, 0]);
-    const { timing = {} } = story.transitions.at(-1)!;
-    expect(Object.keys(timing).sort()).toEqual(['europe', 'europe-ch', 'europe-fr']);
+  });
+
+  it('of other countries go although the box of the country holds them, and all go for a country with none', () => {
+    const others = (code: string): Array<number | undefined> => ['zurich', 'frankfurt-am-main', 'madrid', 'brussels', 'antwerp', 'zurich-name', 'brussels-name'].map(opacityOf(officeStory([mark('europe'), into(code)], REGIONS), -1));
+    expect(others('fr')).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(others('ch')).toEqual([1, 0, 0, 0, 0, 1, 0]);
+    // Its own `country` wins over the smallest box: the point lies in those of France and of Switzerland.
+    const basel: typeof OFFICES = [{ name: 'Zurich', lon: 7.5, lat: 47.3, country: 'FR' }];
+    expect(opacityOf(officeStory([mark('europe'), into('fr')], REGIONS, basel), -1)('zurich')).toBe(1);
+    expect(opacityOf(officeStory([mark('europe'), into('ch')], REGIONS, basel), -1)('zurich')).toBe(0);
   });
 
   it('come back with the next country that holds them, and with a highlight', () => {
@@ -176,12 +202,53 @@ describe('markers in a zoom into a region', () => {
     expect(['brussels', 'zurich', 'madrid', 'madrid-name'].map(opacityOf(story, -1))).toEqual([1, 1, 1, 1]);
   });
 
+  /** The opacity of parts of the map at 61 moments of the move before the last one or the last one itself. */
+  const during = (story: Compiled, index: number) => {
+    const move = resolveTimeline(story.project).segments.filter(({ kind }) => kind === 'transition').at(index)!;
+    const moments = Array.from({ length: 61 }, (_, step) => stateAt(story.project, move.startSeconds + (move.durationSeconds * step) / 60));
+    return { moments, opacity: (id: string) => moments.map(({ elements }) => elements.find(({ elementId }) => elementId === `europe-${id}`)?.opacity ?? 0) };
+  };
+
+  it('are gone before the map is empty under them, and the name of the country comes when there is room for it', () => {
+    const { opacity } = during(officeStory([mark('europe'), into('ch')], REGIONS), -1);
+    for (const id of ['brussels', 'brussels-name', 'frankfurt-am-main-name']) expect(opacity(id).findIndex((each) => each < 0.01), id).toBeLessThanOrEqual(24);
+    expect(Math.min(...opacity('zurich'), ...opacity('zurich-name'))).toBe(1);
+    expect(Math.max(...opacity('ch-name').slice(0, 37))).toBeLessThan(0.01);
+    expect(opacity('ch-name').at(-1)).toBe(1);
+  });
+
+  it('come back with the land, and the name of the country goes first', () => {
+    for (const steps of [[into('ch'), back], [into('ch', { return: { line: 'Back.' } })]]) {
+      const { moments, opacity } = during(officeStory([mark('europe'), ...steps], REGIONS), -1);
+      expect(opacity('ch-name')[0]).toBe(1);
+      expect(Math.max(...opacity('ch-name').slice(24))).toBeLessThan(0.01);
+      const land = moments.map(({ elements }) => 1 - (elements.find(({ elementId }) => elementId === 'europe')!.dim ?? 0) / MAP_CLOSE.dim);
+      opacity('brussels').forEach((each, moment) => expect(each, `moment ${moment}`).toBeCloseTo(land[moment]!, 5));
+    }
+  });
+
+  it('and names keep the size of both ends on the curve of the camera', () => {
+    const story = officeStory([mark('europe'), into('ch'), back], REGIONS);
+    for (const index of [-2, -1]) {
+      const heights = during(story, index).moments.map(({ camera, elements }) => (elements.find(({ elementId }) => elementId === 'europe-ch-name')!.height * 1920) / camera.width);
+      const [from, to] = [heights[0]!, heights.at(-1)!];
+      heights.slice(1).forEach((height, step) => expect(Math.sign(height - heights[step]!) * Math.sign(to - from), `moment ${step + 1}`).toBeGreaterThanOrEqual(0));
+    }
+  });
+
+  it('come back in the time the zoom took', () => {
+    const seconds = (steps: VerbStep[]): number => officeStory(steps, REGIONS).transitions.at(-1)!.durationSeconds;
+    expect(seconds([into('ch'), back])).toBe(1.8);
+    expect(seconds([into('ch', { seconds: 3 }), back])).toBe(3);
+    expect(seconds([into('ch'), { ...back, seconds: 1 } as VerbStep])).toBe(1);
+  });
+
   it('that still wait are not shown', () => {
     expect(opacityOf(officeStory([into('ch')], REGIONS), -1)('zurich')).toBe(0);
   });
 
   it('lie on their city and have one size at 60 moments of the way in and back', () => {
-    for (const others of ['keep', 'fade'] as const) {
+    for (const others of ['keep', 'dim'] as const) {
       const { project } = officeStory([mark('europe'), into('be', { others }), back], REGIONS);
       const index = getMap('western-europe')!;
       for (const move of resolveTimeline(project).segments.filter(({ kind }) => kind === 'transition').slice(1)) {

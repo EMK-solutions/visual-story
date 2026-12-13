@@ -1,14 +1,15 @@
-import { MAP_CLOSE } from '../maps/colors';
+import { getMap, splitRegionRef } from '../maps';
+import { MAP_CLOSE, type MapCloseLevel } from '../maps/colors';
+import { markerCountry } from '../maps/marker-country';
 import { childrenOf, isAttached, resolveWorldStates } from '../nesting';
 import type { Camera, Element, ElementState, Frame, TimingWindow } from '../types';
 import { MAX_MAP_ZOOM, center, type Box } from './arrange';
-import { commitStill, fullStates, isVisible, requireElement, requireStill, spoken, type StoryDraft } from './builder';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, returnTo, spoken, withView, type StoryDraft } from './builder';
 import { assertCarried, carried, lineage, shownPart } from './carry';
-import { stillTitle } from './common';
+import { FADE_WHILE_LEAVING, stillTitle } from './common';
 import { faintElsewhere, markersOn } from './highlight-markers';
-import { markerBoxes, regionBox } from './map-layout';
 import type { MapLook } from './map-look';
-import { FADE_WHILE_LEAVING, clearWindow, thenReturn, type ZoomStep } from './zoom';
+import { clearWindow, type ZoomStep } from './zoom';
 
 /**
  * The camera goes into a region that lies in its place on a map. Unlike a zoom into
@@ -16,16 +17,25 @@ import { FADE_WHILE_LEAVING, clearWindow, thenReturn, type ZoomStep } from './zo
  * wider view than the one it leaves, and the region stays a part of its map.
  */
 export interface RegionZoomFields {
-  /** What the rest does. `fade`: the map and everything on it but this region nearly go, and all other elements leave. `keep`: nothing changes but the camera. Omitted: `fade`. */
-  others?: 'fade' | 'keep';
+  /** How much of the rest of the map stays, from all to nearly nothing (`MAP_CLOSE`). `keep`: nothing changes but the camera. With the others the names and markers of other regions go, and all other elements leave. Omitted: `dim`. */
+  others?: 'keep' | MapCloseLevel;
   /** The labels of the region that appear: `figure` is name and figure. Not with `keep`. Omitted: `name`. */
   label?: 'none' | 'name' | 'figure';
 }
 
 const VISIBLE = 0.01;
-/** The share of the view that the region fills, in its width or its height. */
-const HALF = 0.5;
 const ZOOM_SECONDS = 1.8;
+/** The share of the view that the region fills, in its width or its height. The map index knows how large a name may be there (`MapRegion.close`). */
+const HALF = 0.5;
+/**
+ * The name of the country comes when the country is large enough for it, and is gone before
+ * that is over on the way back: further away it lies over the names of the markers there.
+ * Only the opacity, as for all names and markers: their size follows the camera.
+ */
+const NAME_COMES: TimingWindow = { start: 0.6, end: 1, only: 'opacity' };
+const NAME_LEAVES: TimingWindow = { start: 0, end: 0.4, only: 'opacity' };
+/** The other names and markers go along with the land under them. */
+const GOES_WITH_LAND: TimingWindow = { ...FADE_WHILE_LEAVING, only: 'opacity' };
 /** Fields of other zooms, with what to say about them. */
 const REFUSED = {
   fadeFirst: 'use "others"',
@@ -50,8 +60,8 @@ export function zoomRegion(start: StoryDraft, step: ZoomStep, verb: string): Sto
   for (const [field, advice] of Object.entries(REFUSED)) {
     if (step[field as keyof typeof REFUSED] !== undefined) throw new Error(`"${verb}": "${field}" does not go with "${step.into}", a region in its place on a map; ${advice}`);
   }
-  const isKept = step.others === 'keep';
-  if (isKept && step.label !== undefined) throw new Error(`"${verb}": "label" does not go with "others": "keep", which changes nothing on the map; use "highlight" to show a label`);
+  const level = step.others ?? 'dim';
+  if (level === 'keep' && step.label !== undefined) throw new Error(`"${verb}": "label" does not go with "others": "keep", which changes nothing on the map; use "highlight" to show a label`);
   const still = requireStill(start, verb);
   const region = requireElement(start, step.into);
   const world = resolveWorldStates(start.elements, fullStates(start));
@@ -63,7 +73,7 @@ export function zoomRegion(start: StoryDraft, step: ZoomStep, verb: string): Sto
   const close = regionWindow(target, map, still.camera, start.frame, step.fill ?? HALF);
   const window =
     carry.length === 0 ? insideMap(close, map) : clearWindow(target, still.camera, close, carry.flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []));
-  const { draft, looks, faded, timing } = isKept ? { draft: start, looks: {}, faded: [], timing: {} } : fading(start, region, step.label ?? 'name', carry, verb);
+  const { draft, looks, faded, timing } = level === 'keep' ? { draft: start, looks: {}, faded: [], timing: {} } : fading(start, region, { level, label: step.label ?? 'name', carry }, verb);
   const moved = { ...still.states, ...carried(start, carry, still.camera, window) };
   const seconds = step.seconds ?? ZOOM_SECONDS;
   const next = commitStill(draft, {
@@ -77,7 +87,16 @@ export function zoomRegion(start: StoryDraft, step: ZoomStep, verb: string): Sto
     // Markers and names keep their size and their place only when box and camera follow one curve.
     move: { seconds, ease: 'glide', path: 'straight' },
   });
-  return thenReturn(start, next, step, seconds, 'glide');
+  if (!step.return) return { ...next, views: withView(start, seconds).views };
+  // What waits and what is faint belongs to the picture on screen, so it goes back with it.
+  return returnTo({ ...next, held: start.held, faint: start.faint }, still.snapshotId, step.return.line, { seconds: step.return.seconds ?? seconds, ease: 'glide', path: 'straight' }, namesLeave(next, region, still.snapshotId));
+}
+
+/** The windows of the labels of a region that the earlier picture does not show. */
+function namesLeave({ snapshots }: StoryDraft, { content }: Element, earlierId: string): Record<string, TimingWindow> {
+  const earlier = snapshots.find(({ id }) => id === earlierId)?.states ?? {};
+  const labels = content.kind === 'region' ? [content.nameId, content.figureId] : [];
+  return Object.fromEntries(labels.flatMap((id) => (id === undefined || (earlier[id]?.opacity ?? 0) > VISIBLE ? [] : [[id, NAME_LEAVES]])));
 }
 
 /** On the map of the region as a part of it. A region that has left the map is not. */
@@ -102,6 +121,12 @@ function insideMap(window: Camera, map: Box): Camera {
   return { ...window, x: within(window.x, window.width, map.x, map.width), y: within(window.y, window.height, map.y, map.height) };
 }
 
+interface FadingChoice {
+  level: MapCloseLevel;
+  label: NonNullable<RegionZoomFields['label']>;
+  carry: readonly string[];
+}
+
 interface Fading {
   draft: StoryDraft;
   looks: Record<string, MapLook>;
@@ -110,8 +135,8 @@ interface Fading {
   timing: Record<string, TimingWindow>;
 }
 
-/** The region at full strength with its labels, and the rest nearly gone. */
-function fading(start: StoryDraft, region: Element, label: NonNullable<RegionZoomFields['label']>, carry: readonly string[], verb: string): Fading {
+/** The region at full strength with its labels, and the rest as faint as the level says. The other regions are quiet, and so look like the land. */
+function fading(start: StoryDraft, region: Element, { level, label, carry }: FadingChoice, verb: string): Fading {
   const { content } = region;
   const mapId = region.parentId as string;
   if (content.kind !== 'region') throw new Error(`"${region.id}" is not a region`);
@@ -123,31 +148,32 @@ function fading(start: StoryDraft, region: Element, label: NonNullable<RegionZoo
   const waiting = others.flatMap(({ content: each }) => (each.kind === 'region' ? [each.nameId, each.figureId].filter((id) => id !== undefined) : []));
   const held = new Set([...start.held, ...waiting].filter((id) => !shown.has(id)));
   const far = markersOutside(start, region, mapId);
-  const faint = { ...faintElsewhere(start, mapId), ...Object.fromEntries([...others.map(({ id }) => [id, MAP_CLOSE.others]), ...far.map((id) => [id, 0])]) };
+  const faint = { ...faintElsewhere(start, mapId), ...Object.fromEntries(far.map((id) => [id, 0])) };
   const faded = besides(start, [region.id, ...carry], lineage(start, region.id));
   return {
     draft: { ...start, held, faint },
     looks: {
-      [mapId]: { dim: MAP_CLOSE.dim },
+      [mapId]: { dim: MAP_CLOSE[level] },
       [region.id]: { highlight: 1 },
       ...Object.fromEntries(others.map(({ id }) => [id, { highlight: 0 }])),
       ...Object.fromEntries([content.nameId, content.figureId].flatMap((id) => (id !== undefined && !held.has(id) ? [[id, { opacity: 1 }]] : []))),
     },
     faded,
-    // Not for markers and labels: their size would leave the curve of the camera.
-    timing: Object.fromEntries([mapId, ...others.map(({ id }) => id), ...faded].map((id) => [id, FADE_WHILE_LEAVING])),
+    timing: Object.fromEntries([
+      ...[mapId, ...others.map(({ id }) => id), ...faded].map((id) => [id, FADE_WHILE_LEAVING]),
+      ...[...waiting, ...far].map((id) => [id, GOES_WITH_LAND]),
+      ...[content.nameId, content.figureId].flatMap((id) => (id === undefined ? [] : [[id, shown.has(id) ? NAME_COMES : NAME_LEAVES]])),
+    ]),
   };
 }
 
-/** The markers of the map that are not in the box of the region, with their labels. */
+/** The markers of the map that are not in the country of the region, with their labels. */
 function markersOutside(draft: StoryDraft, region: Element, mapId: string): string[] {
-  if (region.content.kind !== 'region') return [];
-  const { x, y, width, height } = regionBox(region.content);
-  return markersOn(draft, mapId).flatMap(({ id, content }) => {
-    const { at } = markerBoxes(requireElement(draft, id), draft.elements);
-    const isInside = at.x >= x && at.x <= x + width && at.y >= y && at.y <= y + height;
-    return isInside ? [] : [id, content.nameId, content.figureId].filter((each) => each !== undefined);
-  });
+  const map = requireElement(draft, mapId).content;
+  const index = map.kind === 'map' ? getMap(map.map) : undefined;
+  const code = region.content.kind === 'region' ? splitRegionRef(region.content.region)?.code : undefined;
+  if (!index || code === undefined) return [];
+  return markersOn(draft, mapId).flatMap(({ id, content }) => (markerCountry(index, content) === code ? [] : [id, content.nameId, content.figureId].filter((each) => each !== undefined)));
 }
 
 /** Everything that stands on its own on the still except `stay`, what belongs to them, and `holders`, the map and what holds it. Connectors go with their ends. */

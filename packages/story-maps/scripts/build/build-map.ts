@@ -2,7 +2,7 @@ import type { MapIndex, MapProjection, MapRegion } from '@visual-flow/story-core
 import type { MapOutlines } from '../../src/types';
 import type { MapConfig, RegionConfig } from './config';
 import { clippedProjection, d3Projection, fitProjection, mainPolygons, planarRings, regionFeatures, type CountryFeature, type Ring } from './geometry';
-import { labelAnchor, labelRoom } from './label-anchor';
+import { closeRoom, labelAnchor, labelRoom, narrowestRoom } from './label-anchor';
 import { largestRing, outlinesHash, simplifyTogether, toPath } from './outlines';
 
 export interface BuiltMap {
@@ -11,6 +11,19 @@ export interface BuiltMap {
 }
 
 const LAND = 'land';
+
+/**
+ * The close view of a region, as the story engine goes there (its tests compare the two; the
+ * build can't import it, as that reads the index written here): the share of the frame
+ * the region fills, the most times the map is as wide as the frame, and half the height of a
+ * line of the largest type that names have there (40 px, with its descenders) and of type
+ * of 24 px, in frame pixels: a small name passes a notch that cuts into a large one.
+ */
+const CLOSE = { share: 0.5, mostZoom: 8, letters: 18, smallLetters: 11 };
+
+function closeZoom(box: MapRegion['box'], { width, height }: MapConfig): number {
+  return Math.max(1, Math.min(CLOSE.mostZoom, CLOSE.share / Math.max(box.width / width, box.height / height)));
+}
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
 
@@ -51,7 +64,10 @@ export function buildMap(features: readonly CountryFeature[], config: MapConfig)
     const rings = shapes[region.code]!;
     const anchor = anchorOf(region, rings, projection);
     const { code, name, shownCode, labelSide } = region;
-    return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box: boxOf(rings), anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), ...(labelSide === undefined ? {} : { labelSide }) };
+    const box = boxOf(rings);
+    const zoom = round1(closeZoom(box, config));
+    const close = closeRoom(largestRing(rings), anchor, CLOSE.letters / zoom);
+    return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box, anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), close: { zoom, y: round1(close.y), room: round1(close.room), smallRoom: round1(narrowestRoom(largestRing(rings), { x: anchor.x, y: close.y }, CLOSE.smallLetters / zoom)) }, ...(labelSide === undefined ? {} : { labelSide }) };
   });
   const { id, title, source, attribution, width, height } = config;
   return {

@@ -344,3 +344,6 @@ export function assertDistinct(ids: readonly string[], verb: string): void {
     seen.add(id);
   }
 }
+
+/** In a zoom that clears the picture the others are gone before the camera gets far: a curve that starts slowly. */
+export const FADE_WHILE_LEAVING: TimingWindow = { start: 0, end: 0.4 };

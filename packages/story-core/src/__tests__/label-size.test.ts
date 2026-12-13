@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, getRegion, isLabelBelow, labelsFitLand, nameFit, nameFont, regionNameFit, regionNameFont, resolveWorldStates, textFont } from '../index';
+import { labelHeight } from '../maps/label-size';
 import { mapElements, type InlineMapRegion } from '../verbs/map-elements';
 import { withChildren } from '../verbs/children';
 import { regionLayout } from '../verbs/map-layout';
@@ -46,13 +47,28 @@ describe('the size of a name when the camera is close', () => {
   it('follows the land as it is drawn, up to 40 px from twice as close', () => {
     expect([1, 1.5, 1.99, 2, 6.5].map((zoom) => nameFont('Switzerland', placeOf('CH').labelRoom, 1, zoom))).toEqual([22, 28, 28, 40, 40]);
     const long = 'The Swiss Confederation and its cantons';
-    expect([1, 3, 6.5].map((zoom) => regionNameFont(long, placeOf('CH'), undefined, 'normal', zoom))).toEqual([18, 18, 40]);
+    expect([1, 3, 6.5].map((zoom) => regionNameFont(long, placeOf('CH'), undefined, 'normal', zoom))).toEqual([18, 18, 35]);
   });
 
   it('goes a step up or down with the size asked for, never under 18', () => {
     const close = (zoom: number) => (['small', 'normal', 'large'] as const).map((size) => regionNameFont('Switzerland', placeOf('CH'), undefined, size, zoom));
     expect([1.5, 6.5].map(close)).toEqual([[22, 28, 36], [28, 40, 52]]);
     expect(regionNameFont('Luxembourg', placeOf('LU'), undefined, 'small', 8)).toBe(18);
+  });
+
+  it('is as large as fits on the land in the close view of a region: every name but that of a country under 2 times lies on it', () => {
+    const close = getMap('western-europe')!.regions.filter((region) => region.close!.zoom >= 2);
+    expect(Object.fromEntries(close.map((region) => [region.code, regionNameFont(region.name, region, undefined, 'normal', region.close!.zoom)]))).toEqual({ PT: 32, IE: 40, BE: 40, NL: 40, LU: 23, CH: 40, AT: 40, DK: 40 });
+    for (const region of close) expect(labelsFitLand(region, { text: region.name }, undefined, undefined, region.close!.zoom), region.code).toBe(true);
+  });
+
+  it('keeps the label on its anchor, except where a step in the border leaves too little room', () => {
+    for (const region of getMap('western-europe')!.regions) {
+      expect(labelHeight(region), region.code).toBe(region.anchor.y);
+      if (region.code !== 'PT') expect(labelHeight(region, region.close!.zoom), region.code).toBeCloseTo(region.anchor.y);
+    }
+    const portugal = placeOf('PT');
+    expect((portugal.anchor.y - labelHeight(portugal, portugal.close!.zoom)) * portugal.close!.zoom).toBeCloseTo(18, 0);
   });
 
   it('brings the name of Luxembourg onto its country from where it fits', () => {
