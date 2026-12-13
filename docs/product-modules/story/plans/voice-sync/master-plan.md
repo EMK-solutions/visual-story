@@ -99,7 +99,7 @@ Nothing is built ahead for S1 and S2: these are choices about where the boundari
 
 ### VS0 — Scenarios, use cases, data sets
 
-- Status: in progress
+- Status: in review
 - Phase file: [P0-use-cases.md](./P0-use-cases.md)
 - Delivery: branch `feat/story-voice`, PR "docs(story): voice scenarios, use cases and data sets (VS0)", one commit per step
 - Detail: ready · Review: opus (data-set tests and checker change) · Implementer: sonnet
@@ -190,4 +190,5 @@ None that block the whole plan.
 - 2026-12-13 VS0: in progress
 - 2026-12-13 VS0.1 to VS0.3 done (7ead095, c7fe18b, 73daf6e)
 - 2026-12-13 VS0.4: cases and spoken texts confirmed by the product manager, with their own talk as the test story
-- 2026-12-13 VS0.5 done: criteria and data sets, waiting for acceptance (VS0.6)
+- 2026-12-13 VS0.5 done: criteria and data sets (2655f6b)
+- 2026-12-13 VS0.6: criteria accepted by the product manager; VS0 in review

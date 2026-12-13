@@ -1,6 +1,6 @@
 # VS0 — Scenarios, use cases, data sets
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -92,7 +92,7 @@ It has what a real talk has: long lines, very short lines ("Find similar images.
 - Acceptance: checker and tests pass
 - Parallel: no
 
-### [ ] VS0.6 ⏸ The product manager accepts
+### [x] VS0.6 ⏸ The product manager accepts
 - Cases and criteria together → `Defined (PM, <date>)`; index regenerated
 
 ## Risks and edge cases

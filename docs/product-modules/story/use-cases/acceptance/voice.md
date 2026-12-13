@@ -8,7 +8,7 @@ The line numbers are those of the [spoken texts](../../plans/voice-sync/P0-use-c
 
 ## Terms used in the criteria
 
-Proposed with the criteria (step VS0.5), to be accepted in VS0.6.
+The product manager accepted these values with the criteria on 2026-12-13 (step VS0.6). A later phase may change a number only by changing it here first.
 
 | Term | Meaning in the criteria |
 |---|---|
