@@ -1,0 +1,41 @@
+{
+  "id": "voice-quick-list",
+  "title": "Payments first, three names said quickly",
+  "note": "Invented word times in seconds, not a real recording. `line` is the line of the spoken text the word belongs to, from 1; null means said, but not in the story. Awkward values: checkout, refund and fraud start only 0.4 s apart; \"refund\" is said for the card Refunds; the card Invoices is never named.",
+  "isSample": true,
+  "columns": [
+    { "name": "word", "type": "text" },
+    { "name": "start", "type": "number", "unit": "s" },
+    { "name": "end", "type": "number", "unit": "s" },
+    { "name": "line", "type": "number" }
+  ],
+  "rows": [
+    { "word": "Payments", "start": 0.4, "end": 0.88, "line": 1 },
+    { "word": "come", "start": 0.93, "end": 1.22, "line": 1 },
+    { "word": "first", "start": 1.26, "end": 1.6, "line": 1 },
+    { "word": "this", "start": 1.64, "end": 1.94, "line": 1 },
+    { "word": "quarter.", "start": 1.98, "end": 2.42, "line": 1 },
+    { "word": "The", "start": 2.92, "end": 3.16, "line": 2 },
+    { "word": "work", "start": 3.2, "end": 3.5, "line": 2 },
+    { "word": "covers", "start": 3.54, "end": 3.93, "line": 2 },
+    { "word": "checkout,", "start": 3.98, "end": 4.34, "line": 2 },
+    { "word": "refund", "start": 4.38, "end": 4.64, "line": 2 },
+    { "word": "and", "start": 4.66, "end": 4.76, "line": 2 },
+    { "word": "fraud,", "start": 4.78, "end": 5.1, "line": 2 },
+    { "word": "and", "start": 5.33, "end": 5.58, "line": 2 },
+    { "word": "a", "start": 5.62, "end": 5.77, "line": 2 },
+    { "word": "few", "start": 5.81, "end": 6.06, "line": 2 },
+    { "word": "smaller", "start": 6.1, "end": 6.54, "line": 2 },
+    { "word": "topics.", "start": 6.58, "end": 6.97, "line": 2 },
+    { "word": "Checkout", "start": 7.47, "end": 7.95, "line": 3 },
+    { "word": "gets", "start": 7.99, "end": 8.29, "line": 3 },
+    { "word": "the", "start": 8.33, "end": 8.58, "line": 3 },
+    { "word": "most", "start": 8.62, "end": 8.91, "line": 3 },
+    { "word": "time,", "start": 8.95, "end": 9.25, "line": 3 },
+    { "word": "because", "start": 9.52, "end": 9.96, "line": 3 },
+    { "word": "every", "start": 10.0, "end": 10.34, "line": 3 },
+    { "word": "customer", "start": 10.38, "end": 10.86, "line": 3 },
+    { "word": "sees", "start": 10.91, "end": 11.2, "line": 3 },
+    { "word": "it.", "start": 11.24, "end": 11.44, "line": 3 }
+  ]
+}

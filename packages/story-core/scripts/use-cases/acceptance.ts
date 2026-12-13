@@ -8,7 +8,7 @@
 import { listValues, slug, stageOf, type Issue, type UseCase } from './catalogue';
 
 /** Categories whose Defined or Supported cases must carry criteria (an error elsewhere is a warning). */
-export const STRICT_CATEGORIES: readonly string[] = ['MAP'];
+export const STRICT_CATEGORIES: readonly string[] = ['MAP', 'VOICE'];
 
 export const CHECKS = ['auto', 'eye'] as const;
 export type CriterionCheck = (typeof CHECKS)[number];

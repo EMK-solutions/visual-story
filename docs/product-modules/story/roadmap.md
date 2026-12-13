@@ -15,10 +15,22 @@ This is the master plan from the motion engine to a product a business user can 
 | KL | Key-snapshot layouts | [master plan](./plans/key-snapshot-layouts/master-plan.md): spec v2 with a title region, atomic layouts, `via`, `others`, widths and cells; the `place` verb; tier 1 and 2 layouts; brief sets on OpenAI ([vocabulary](./plans/key-snapshot-layouts/vocabulary.md)). 13 layouts, numbers, captions, status and highlights; 70 of 70 test briefs valid in the [last round](./plans/key-snapshot-layouts/tests/kl6-report.md). Later: [Layouts, later](#layouts-later) | `/lab` | `Done` |
 | M4 | Animate per section, review mode | motion pass per section; approve and lock; regenerate one section with alternatives; rollback (script versions); D1 presenter notes; D1r fixed-hold review | `/lab` | `ToDo` |
 | M5 | Editor prototype | projects and scripts stored in **localStorage** (Supabase with RLS later); opened in the editor; a step-list editor instead of raw JSON; content edits on the frame, such as a status list kept current in two clicks ([UC-LIST-010](./use-cases/lists-and-bullets.md#uc-list-010-edit-a-status-list-in-place)) | editor | `ToDo` |
-| M6 | Voice | D2 TTS with captions; then D3 recorded voice or video with alignment; D3.1 rehearse → record | player | `ToDo` |
+| M6 | Voice | Split: voice sync (`VS0` to `VS3`), then text to speech, your own audio and your own video. See [Voice](#voice) and [Main scenarios](#main-scenarios) | player | `ToDo` |
 | M7 | Multi-topic projects | several storylines in one project (schema 3, `Project.stories[]`); topic menu; bridges between topics; replaces the hard-coded story groups | player, editor | `ToDo` |
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
+
+## Main scenarios
+
+The product will support three scenarios. All three need the same base: a voice with a time for every word drives the story. Details and the service comparison are in the [voice master plan](./plans/voice-sync/master-plan.md).
+
+| # | Scenario | Voice comes from |
+|---|---|---|
+| **S1** | **Bring your video**, typically a talking head. The product animates around it: beside the video, video in a corner, other modes | Sound extracted from the video |
+| **S2** | **Bring your audio** with its script; like S1 without a video, or using only the video's voice | An uploaded file |
+| **S3** | **Bring your text: the main focus.** The product animates a text script, possibly with AI help. The voice is generated while the content is tuned. At the end the user keeps it, or records the same script: the scenes stay, the timing follows the new voice | Text to speech, then optionally the user's recording |
+
+Order of work: voice sync (`VS0` to `VS3`, the second half of S3), more use cases if the tests show a need, text to speech (completes S3), your own audio (S2), your own video (S1).
 
 ## M2 increments
 
@@ -110,9 +122,37 @@ Master plan: [story maps](./plans/story-maps/master-plan.md). Decisions: [ADR-00
 | MP4 | Angled view | Tilted map, raised countries, upright labels (2.5D, still SVG) | `/lab` demos `uc-map-009`, `-010` | `ToDo` |
 | MP5 | Optional extras | Photo inside a country, a second country's regions | `/lab` demo `uc-map-008` | `ToDo` |
 
+## Voice
+
+Master plan: [voice-driven stories](./plans/voice-sync/master-plan.md). Decisions: [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md). Product doc: [voice](./voice.md).
+
+| M | Name | Delivers | Testable via | Status |
+|---|------|----------|--------------|--------|
+| VS0 | Scenarios, use cases, data sets | The three scenarios, voice use cases, acceptance criteria, transcripts as test data, ADR-005 | `pnpm check` (use-case checker) | `Done` |
+| VS1 | Record and transcribe | A recorder in the Script lab, cloud transcription, word times | `/lab` | `ToDo` |
+| VS2 | Pictures and captions follow the voice | Word matcher, optional `Project.voice`, the timeline reads it, captions, a media clock in the player | `/lab` | `ToDo` |
+| VS3 | Items follow words inside a sentence | Each entering element gets a time window around its word | `/lab` | `ToDo` |
+
+### Voice, later
+
+Not planned yet. All `ToDo`.
+
+| Topic | What it adds | Scenario | Notes |
+|---|---|---|---|
+| **Text to speech** | A generated voice read from the story's lines | S3 | Next after voice sync |
+| **Your recording replaces a generated voice** | The scenes stay, the timing follows the new voice | S3 | Mostly built by VS2 |
+| **Bring your audio** | Upload a file with its script | S2 | |
+| **Bring your video** | Video as an element, with placement modes | S1 | |
+| **A story from a transcript** | A story drafted from what was said | S1, S2 | |
+| **The speaker leaves the script** | Matching when the words differ a lot from the lines | all | |
+| **Text typed at speaking pace** | Text that appears as the voice speaks it | all | |
+| **Key-word flash** | Key words pop up as spoken | all | See [Text effects](#text-effects) |
+| **Re-recording a single line** | Replace one line of a recording | S3 | |
+| **Other languages** | Voice and transcript in languages other than English | all | |
+
 ## Notes on order
 
 - **Motion before elements:** M1 proves the explainer moves (structure, then focus on a part) with today's elements. M2 then adds the elements those moves need most: cards whose icon or title can leave the card.
 - **Storyboard before editor:** M3–M4 run in the lab with JSON underneath, so authoring is tuned before any editor UI is built (M5).
-- **Voice late:** the timing model already takes a duration per segment, so TTS and recordings (M6) do not change the schema.
+- **Voice before M4 and M5:** voice sync (`VS0` to `VS3`) comes before M4 and M5. The format gains an optional `Project.voice`; stories without it play as before. Text to speech, your own audio and your own video follow it (see [Voice](#voice)).
 - **Video export** (Hyperframes) stays parked until the web player flow is proven.

@@ -1,0 +1,53 @@
+# Feature: Voice
+
+> **Module:** Story playback
+> **Status:** `ToDo`
+> **Priority:** `P1-high`
+> **MVP:** Yes
+
+## Overview
+
+Today the timing of a story is a guess: each line lasts as long as its words take at 150 words per minute, and there is no sound. With a voice, the story follows a real speaker. The user records the story's lines in the Script lab. A cloud transcription service gives a time for every word. The pictures, the captions and single items within a sentence then follow those times.
+
+Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
+
+Nothing is built yet. This document says what will happen.
+
+## The three scenarios
+
+| # | Scenario | Voice comes from |
+|---|---|---|
+| **S1** | Bring your video, typically a talking head. The product animates around it | Sound extracted from the video |
+| **S2** | Bring your audio with its script | Uploaded file |
+| **S3** | Bring your text (the main focus). The voice is generated while the content is tuned; at the end the user keeps it or records the same script, and the scenes stay | Text to speech, then optionally the user's recording |
+
+The first plan builds the part they share, and the second half of S3: *record the same script, keep the scenes*. After it: a few more use cases if the tests show a need, then text to speech, then S2 and S1.
+
+## What the user does in the lab
+
+1. Opens a story in the Script lab and sees its lines to read from.
+2. Records the lines, stops, listens, discards or keeps the recording.
+3. Sends it to transcription. The words appear under the recorder; a click on a word plays from there.
+4. Plays the story with *My voice*. Pictures start as the speaker starts each line, and captions show the spoken sentence.
+5. If the story changes later, the lab says so and offers to match the words again. Recording again replaces the voice and keeps the scenes.
+
+## Use cases
+
+| ID | Case | Planned phase |
+|---|---|---|
+| UC-VOICE-001 | Pictures follow the voice | VS2 |
+| UC-VOICE-002 | Captions follow the voice | VS2 |
+| UC-VOICE-003 | Items appear as they are named | VS3 |
+
+## Links
+
+- Decisions, options and the service comparison: [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)
+- Plan and phases: [voice master plan](./plans/voice-sync/master-plan.md), [VS0 phase file](./plans/voice-sync/P0-use-cases.md)
+- Milestones VS0 to VS3: [roadmap](./roadmap.md#voice)
+- [Use cases](./use-cases/voice.md) and their [acceptance criteria](./use-cases/acceptance/voice.md)
+
+## Notes
+
+- **Privacy.** On Gemini's free tier Google may use the content to improve its products; on the paid tier it does not. The GitHub repository is public, so recordings are git-ignored and never committed. The key stays on the server, and the route is dev-only like the other lab routes.
+- **Limits of the first plan.** One recording per story, up to 5 minutes, one speaker, English, reading the story's lines.
+- **Not confirmed yet.** The timing precision and price of the chosen service are tested in VS1.1 before anything is built.

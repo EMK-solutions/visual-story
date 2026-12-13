@@ -24,6 +24,7 @@ The story engine is the product (see [Change 002](../../product-summary/key-prod
 | [Roadmap](./roadmap.md) | Milestones M0–M7 from motion verbs to multi-topic projects | `InProgress` |
 | [Use-case catalogue](./use-cases/README.md) | Presentation situations by category (lists, overview and details, structure, flow, timelines, comparison, data, relationships, emphasis, navigation), with review, engine support, demos and a checker | `InProgress` |
 | [Maps](./maps.md) | Maps drawn from geographic data. Built: Western Europe, countries that light up or step back, colour by value with a legend, light backgrounds. To come: markers, zoom, a country as legend, an angled view ([ADR-004](../../technical-architecture/adr-004-story-maps.md), [plan](./plans/story-maps/master-plan.md)) | `InProgress` |
+| [Voice](./voice.md) | A recorded voice with a time for every word drives the story: pictures and captions follow the voice; items appear as they are named ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md), [plan](./plans/voice-sync/master-plan.md)) | `ToDo` |
 | [Element library](./element-library.md) | Built-in elements, nested elements that move as one and decompose, titled group boxes, custom widgets | `ToDo` |
 | Delivery modes | Presenter notes, fixed-hold review, TTS, recorded voice ([authoring experience](./authoring-experience.md)) | `ToDo` |
 | Multi-topic projects | Several storylines in one project, with a topic menu ([roadmap](./roadmap.md) M7) | `ToDo` |

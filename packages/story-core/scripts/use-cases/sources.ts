@@ -27,7 +27,7 @@ export function parseLabels(readme: string): Set<string> {
 
 /** Milestone ids in the first column of the roadmap table. */
 export function parseMilestones(roadmap: string): Set<string> {
-  return new Set([...roadmap.matchAll(/^\| (MP?\d+|Later) \|/gm)].map((m) => m[1]));
+  return new Set([...roadmap.matchAll(/^\| (MP?\d+|VS\d+|Later) \|/gm)].map((m) => m[1]));
 }
 
 /** Story-script verbs: the step literals in `verbs/script.ts`, plus the opening `start`. */
