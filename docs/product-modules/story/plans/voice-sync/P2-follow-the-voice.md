@@ -86,6 +86,7 @@ It finds the best common sequence of all story units and all spoken units, in or
 | Nearly the same word: both at least 4 letters, at most 1 letter wrong, missing, added or swapped (2 from 8 letters) | 2.4 |
 | Anything else | no match |
 | Starting a run. A run is a row of matches with no unmatched unit between them, on either side | −2.5, so a lone small word ("the") is never matched |
+| Going on with a run inside the same line, instead of across the end of a line | +0.1, only to break ties: a line keeps its last word when a sentence added after it ends with the same word |
 
 With equal scores, take the **latest** spoken copy: trace back from the end, and skip a spoken unit only when that loses nothing. In "and then, then search it" the second "then" is the story's word.
 

@@ -115,6 +115,13 @@ describe('skipped lines and added sentences', () => {
     expect(new Set(statusesOf(alignment))).toEqual(new Set(['found']));
   });
 
+  it('keeps the last word of a line when an added sentence ends with the same word', () => {
+    const at = clean.findIndex((word) => word.line === 2);
+    const added = say('You can find a photo of your family in the library and it is private.');
+    const said = [...clean.slice(0, at), ...added, ...clean.slice(at)];
+    expect(alignWords(LOCAL_AI_LINES, said).lineOfWord).toEqual(linesOf(said));
+  });
+
   it('counts the second one when a whole line is said twice', () => {
     const line5 = clean.filter((word) => word.line === 4);
     const at = clean.indexOf(line5[0]);

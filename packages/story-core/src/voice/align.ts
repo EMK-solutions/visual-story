@@ -45,6 +45,8 @@ const SAME_WORD = 30;
 const SAME_SHORT_WORD = 20;
 const SIMILAR = 24;
 const RUN_START = -25;
+/** Only breaks ties: the last word of a line belongs to its line, not to the run of the next one. */
+const SAME_LINE = 1;
 const NO_MATCH = 0;
 const IMPOSSIBLE = -1_000_000;
 
@@ -126,16 +128,22 @@ interface Table {
   matched: Int32Array;
 }
 
-function fillTable(story: readonly WordUnit[], spoken: readonly WordUnit[]): Table {
+/** What it adds that story unit i goes on with the run of the unit before it. */
+function runOn(story: readonly StoryUnit[], i: number): number {
+  return i > 0 && story[i - 1].line === story[i].line ? SAME_LINE : 0;
+}
+
+function fillTable(story: readonly StoryUnit[], spoken: readonly WordUnit[]): Table {
   const width = spoken.length + 1;
   const best = new Int32Array((story.length + 1) * width);
   const matched = new Int32Array(best.length).fill(IMPOSSIBLE);
   for (let i = 1; i <= story.length; i += 1) {
+    const bonus = runOn(story, i - 1);
     for (let j = 1; j <= spoken.length; j += 1) {
       const cell = i * width + j;
       const diagonal = cell - width - 1;
       const gain = score(story[i - 1], spoken[j - 1]);
-      if (gain !== NO_MATCH) matched[cell] = gain + Math.max(matched[diagonal], best[diagonal] + RUN_START);
+      if (gain !== NO_MATCH) matched[cell] = gain + Math.max(matched[diagonal] + bonus, best[diagonal] + RUN_START);
       best[cell] = Math.max(matched[cell], best[cell - width], best[cell - 1]);
     }
   }
@@ -147,7 +155,7 @@ function fillTable(story: readonly WordUnit[], spoken: readonly WordUnit[]): Tab
  * only when that loses nothing, so of two equal copies the later one counts:
  * whoever repeats a word means the second.
  */
-function bestMatches(story: readonly WordUnit[], spoken: readonly WordUnit[]): Match[] {
+function bestMatches(story: readonly StoryUnit[], spoken: readonly WordUnit[]): Match[] {
   const { width, best, matched } = fillTable(story, spoken);
   const matches: Match[] = [];
   let i = story.length;
@@ -158,7 +166,7 @@ function bestMatches(story: readonly WordUnit[], spoken: readonly WordUnit[]): M
     if (isInRun || (best[cell] > 0 && matched[cell] === best[cell])) {
       matches.push([i - 1, j - 1]);
       const diagonal = cell - width - 1;
-      isInRun = matched[diagonal] >= best[diagonal] + RUN_START;
+      isInRun = matched[diagonal] + runOn(story, i - 1) >= best[diagonal] + RUN_START;
       i -= 1;
       j -= 1;
     } else if (best[cell - width] === best[cell]) {
