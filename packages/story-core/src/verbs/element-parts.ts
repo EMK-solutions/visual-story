@@ -13,6 +13,8 @@ export function partId(elements: readonly Element[], composite: Element, part: s
         ? { title: content.titleId, icon: content.iconId }
         : content.kind === 'list'
         ? { title: content.titleId }
+        : content.kind === 'marker'
+        ? { title: content.nameId }
         : {};
   const named = roles[part];
   if (named) return named;

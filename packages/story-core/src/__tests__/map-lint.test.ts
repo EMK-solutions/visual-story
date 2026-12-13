@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import smallCountry from '../../../../apps/story/scripts/map-small-country.script.json';
 import smallCountryCodes from '../../../../apps/story/scripts/map-small-country-codes.script.json';
-import { compileScript, getMap, resolveWorldStates } from '../index';
+import { DEMO_FRAME, cameraOrFrame, compileScript, getMap, resolveWorldStates, withMapSizes, type InlineMapMarker } from '../index';
 import { crowdedSnapshots, pictureIssues } from '../lint';
 import { motionIssues } from '../motion-lint';
-import { light, mapStory } from './map-helpers';
+import { OFFICES, light, mapStory } from './map-helpers';
 import { compile } from './place-helpers';
 
 describe('picture rules on a map', () => {
@@ -76,5 +76,31 @@ describe('picture rules on a map', () => {
     const elements = ['a', 'b'].map((id) => ({ id, content: { kind: 'text' as const, text: id } }));
     const box = { x: 100, y: 100, width: 400, height: 100, opacity: 1 };
     expect(pictureIssues(elements, { states: { a: box, b: box } }, { aspectRatio: '16:9', designWidth: 1920, designHeight: 1080 })).toEqual([{ kind: 'overlap', ids: ['a', 'b'], share: 1 }]);
+  });
+});
+
+describe('picture rules for markers', () => {
+  /** A still with every marker and label of the map shown. */
+  const issuesOf = (markers: InlineMapMarker[]) => {
+    const { elements, snapshots } = compileScript({ id: 'test', elements: [{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: [], markers } }], start: { show: ['europe'], line: 'Here.' }, scenes: [{ title: 'Only', steps: [] }] }).story;
+    const given = Object.fromEntries(Object.entries(snapshots[0]!.states).map(([id, state]) => [id, { ...state, opacity: 1 }]));
+    return pictureIssues(elements, { states: withMapSizes(elements, given, new Set(), cameraOrFrame(DEMO_FRAME, undefined), DEMO_FRAME) }, DEMO_FRAME).map(({ ids }) => ids);
+  };
+
+  it('find the labels of two close cities that are forced onto each other', () => {
+    const forced = OFFICES.filter(({ name }) => name === 'Brussels' || name === 'Antwerp').map((office) => ({ ...office, labelAt: 'right' as const }));
+    expect(issuesOf(forced)).toContainEqual(['europe-brussels-name', 'europe-antwerp-name']);
+  });
+
+  it('accept the five offices, whose dots in Belgium almost touch, each with its own name and figure', () => {
+    expect(issuesOf(OFFICES)).toEqual([]);
+    expect(issuesOf(OFFICES.map((office) => ({ ...office, figure: '22 people' })))).toEqual([]);
+  });
+
+  it('find a name that is under a title', () => {
+    const { project } = compile([{ id: 'title', content: { kind: 'text', text: 'Our offices' } }, { id: 'europe', content: { kind: 'map', map: 'western-europe', regions: [], markers: [{ name: 'Paris', lon: 2.35, lat: 48.86 }] } }], [], { show: ['europe', 'title'], line: 'Here.' });
+    const [still] = project.story.snapshots;
+    const shown = { ...still!, states: Object.fromEntries(Object.entries(still!.states).map(([id, state]) => [id, { ...state, opacity: 1 }])) };
+    expect(pictureIssues(project.story.elements, shown, project.frame).flatMap(({ ids }) => ids)).toContain('europe-paris-name');
   });
 });

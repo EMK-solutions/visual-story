@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ring } from '../geometry';
-import { labelAnchor, labelRoom } from '../label-anchor';
+import { closeRoom, labelAnchor, labelRoom, narrowestRoom } from '../label-anchor';
 
 const expectAnchor = (ring: Ring, [x, y]: [number, number]): void => {
   for (const each of [ring, [...ring].reverse()]) {
@@ -24,6 +24,28 @@ describe('labelAnchor', () => {
     // A U with a wide left arm. Its centre of area is in the hollow.
     const ring: Ring = [[0, 0], [4, 0], [4, 9], [8, 9], [8, 0], [10, 0], [10, 10], [0, 10]];
     expect(labelAnchor(ring)[0]).toBeCloseTo(2, 6);
+  });
+});
+
+describe('closeRoom', () => {
+  /** 100 wide above y = 50, and only 60 wide below it. */
+  const STEP: Ring = [[0, 0], [100, 0], [100, 50], [80, 50], [80, 100], [20, 100], [20, 50], [0, 50]];
+
+  it('counts the narrowest place along the line', () => {
+    expect(narrowestRoom(STEP, { x: 50, y: 20 }, 10)).toBeCloseTo(100);
+    expect(narrowestRoom(STEP, { x: 50, y: 45 }, 10)).toBeCloseTo(60);
+  });
+
+  it('moves the line off a step where that gives much more room, no further than needed', () => {
+    const { y, room } = closeRoom(STEP, { x: 50, y: 45 }, 10);
+    expect(room).toBeCloseTo(100);
+    expect(y).toBeLessThan(45);
+    expect(y).toBeGreaterThan(35);
+  });
+
+  it('stays on the anchor for a little more room', () => {
+    const slope: Ring = [[0, 0], [100, 0], [80, 100], [20, 100]];
+    expect(closeRoom(slope, { x: 50, y: 50 }, 10).y).toBe(50);
   });
 });
 

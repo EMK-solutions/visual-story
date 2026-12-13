@@ -111,6 +111,8 @@ export interface NestedMove {
   to: Readonly<Record<string, ElementState>>;
   /** Progress of one element inside the move, 0 to 1 (its timing window already applied). */
   progressOf: (element: Element) => number;
+  /** The same for its opacity alone, where that has a window of its own. */
+  opacityOf?: (element: Element) => number | undefined;
   motion: MotionSample;
   /** Replaces a top-level element's two ends, such as the `return` note slide. */
   endsOf?: (element: Element, from: ElementState | undefined, to: ElementState | undefined) => { from: ElementState; to: ElementState } | null;
@@ -136,26 +138,29 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     const to = move.to[element.id];
     if (!from && !to) continue;
     const t = move.progressOf(element);
+    const fade = move.opacityOf?.(element);
     if (element.parentId == null) {
       const custom = move.endsOf?.(element, from, to) ?? null;
-      world[element.id] = stripDetached(between(custom?.from ?? from, custom?.to ?? to, t, move.motion));
+      world[element.id] = stripDetached(between(custom?.from ?? from, custom?.to ?? to, t, move.motion, fade));
       continue;
     }
     if (from?.detached !== true && to?.detached !== true) {
       const parent = world[element.parentId];
-      if (parent) world[element.id] = toWorld(between(from, to, t, move.motion), parent);
+      if (parent) world[element.id] = toWorld(between(from, to, t, move.motion, fade), parent);
       continue;
     }
     const both = worldEnds();
     const start = both.from[element.id];
     const end = both.to[element.id];
-    if (start || end) world[element.id] = between(start, end, t, move.motion);
+    if (start || end) world[element.id] = between(start, end, t, move.motion, fade);
   }
   return world;
 }
 
-function between(from: ElementState | undefined, to: ElementState | undefined, t: number, motion: MotionSample): ElementState {
-  return interpolateElementState(from ?? hiddenLike(to), to ?? hiddenLike(from), t, motion);
+function between(from: ElementState | undefined, to: ElementState | undefined, t: number, motion: MotionSample, fade?: number): ElementState {
+  const [start, end] = [from ?? hiddenLike(to), to ?? hiddenLike(from)];
+  const state = interpolateElementState(start, end, t, motion);
+  return fade === undefined ? state : { ...state, opacity: interpolateElementState(start, end, fade, motion).opacity };
 }
 
 function hiddenLike(state: ElementState | undefined): ElementState {

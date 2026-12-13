@@ -7,7 +7,7 @@
 
 ## Overview
 
-Motion verbs are the vocabulary an authoring agent uses to write a story without coordinates. A verb is one thing the audience **sees happen while one sentence is spoken**: a list grows, an item is explained by its parts, a diagram reshapes, the camera zooms into a part, the story moves on to one child, or the camera travels to new canvas. The agent names elements, shapes and directions. The engine computes every box and camera window, following the camera rules in [competitive analysis §8](../../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools): 16:9, no rotation, and at most 4× zoom per move.
+Motion verbs are the vocabulary an authoring agent uses to write a story without coordinates. A verb is one thing the audience **sees happen while one sentence is spoken**: a list grows, an item is explained by its parts, a diagram reshapes, the camera zooms into a part, the story moves on to one child, or the camera travels to new canvas. The agent names elements, shapes and directions. The engine computes every box and camera window, following the camera rules in [competitive analysis §8](../../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools): 16:9, no rotation, and at most 4× zoom per move (8× into a country of a map).
 
 The agent writes a **story script**. `compileScript` turns it into an ordinary project that passes `validateProject`, and the player plays that project the same way as a hand-written one. The script is authoring input and is not stored on the project. The schema does not change.
 
@@ -37,7 +37,8 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `decompose` | "Let's open the EU launch" | The kept parts of a card or group (its icon and title, say) fly out and grow into the header, rail or centre, keeping their arrangement; the rest of the card and everything else leaves | 1 |
 | `count` | "We reached 2.4 million users" | A big number counts from the value it shows to the new one; nothing moves | 1 |
 | `connect` | "Both apps call the API" | Lines draw on between elements already on screen; nothing moves. A connector named here waits for this beat instead of drawing as soon as both ends show | 1 |
-| `highlight` | "We started in France, then Germany" | Countries of a map light up in their own colour, together; nothing moves. `on` names regions of one map, or the map for all its regions. Earlier ones stay lit, or step back with `others: 'dim'`. Details: [`highlight` on a map](#highlight-on-a-map) | 1 |
+| `highlight` | "We started in France, then Germany" | Countries of a map light up in their own colour, together; nothing moves. `on` names regions (or markers) of one map, or the map for all its regions. Earlier ones stay lit, or step back with `others: 'dim'`. Details: [`highlight` on a map](#highlight-on-a-map) | 1 |
+| `mark` | "We have five offices" | Markers drop onto their map one after the other, each with its name; nothing else moves. `markers` names them in the order they appear, or the map for all its markers. Details: [`mark` on a map](#mark-on-a-map) | 1 |
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. `stay` keeps single elements while the others leave. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit. `carry` takes elements along at their place on the frame, without widening the view | 1 |
@@ -74,9 +75,69 @@ Demo: *Camera moves* in the story player (`cameraMovesStory`).
 
 `legend` names a legend of this map, which fades in with the step in a corner of the view: `legendAt` is `bottom-left` (default), `bottom-right`, `top-left` or `top-right`. It stays for the steps after. To colour a map by value, give the regions a `value` ([map](./vocabulary-and-theme.md)) and light the whole map: `{ "verb": "highlight", "on": ["europe"], "label": "none", "legend": "legend", "line": "This is our revenue by country." }`.
 
-**How many names at once:** three or fewer is best, five the most; a two-letter name (`names: 'code'` on the map or a region) counts half, and names that have stepped back don't count. Use `label: 'none'` for countries you light but don't talk about. More is advice, not an error: [How many names at once](./maps.md#how-many-names-at-once).
+**Markers in `highlight`:** `on` may name markers that show already, alone or with regions. Naming the map still means its regions. Regions and the map follow the first table, also when the step names only markers.
 
-Every other verb keeps the look of the map, and `back` and `return` go on from the picture they show. A map that was taken out of the picture and that a later `place` brings back starts quiet, without names or figures. The step refuses an id that is neither a region nor a map, regions of two maps, a map that is not on screen or has no regions, a legend of another map or one that shows already, and an unknown field. Colours: `regionPaint`, `regionFill` and `scaleColors` in `packages/story-core/src/maps/`.
+| | Size | Opacity of the dot and its name | Figure |
+|---|---|---|---|
+| Named | 1.6 times, around the city | 1 | appears with `label: 'figure'` |
+| Others, `keep` | as they are | 1 | stays |
+| Others, `dim` | normal | 0.5 | hidden until a step asks for it again |
+
+With markers on the map the default ease is `glide`, so a growing dot stays exactly on its city.
+
+**How many names at once:** three or fewer is best, five the most; a two-letter name (`names: 'code'` on the map or a region) counts half, the name of a marker counts in full, and names that have stepped back don't count. Use `label: 'none'` for countries you light but don't talk about. More is advice, not an error: [How many names at once](./maps.md#how-many-names-at-once).
+
+Every other verb keeps the look of the map, and `back` and `return` go on from the picture they show. A map that was taken out of the picture and that a later `place` brings back starts quiet, without names or figures. The step refuses an id that is not a region, a marker or a map, a marker that does not show yet, regions of two maps, a map that is not on screen or has no regions, a legend of another map or one that shows already, and an unknown field. Colours: `regionPaint`, `regionFill` and `scaleColors` in `packages/story-core/src/maps/`.
+
+<a id="mark-on-a-map"></a>**`mark` on a map.** Markers fall 40 px onto their place and their labels fade in with them. The map and the camera stay as they are. An authoring model does not get this step.
+
+```json
+{ "verb": "mark", "markers": ["europe"], "line": "We have five offices." }
+```
+
+- `markers`: markers of one map in the order they appear, or the map for all its markers in their own order. A later `mark` adds to what shows.
+- `label`: `name` (default), `figure` (name and figure; every named marker needs one) or `none`.
+- `together: true` brings them in at once, in 0.8 s. Otherwise the move takes 0.5 s and 0.3 s per marker, at most 2.4 s. `seconds` and `ease` (`settle`) can be set.
+- It refuses an id that is neither a marker nor a map, markers of two maps, a map that is not on screen or has no markers, a marker that shows already, and a missing figure.
+
+Every other verb keeps the markers as they are, also how faint they are; `back` brings back the size and strength they had. A marker and its labels can't leave their map: a verb that would move them says so.
+
+<a id="zoom-into-a-region"></a>**`zoom` into a country of a map.** The camera goes close to a country in its place on a map that shows. An authoring model does not get `others`, `label`, `fill`, `revealAt` and `carry`. In a script, `drill` takes the same fields.
+
+```json
+{ "verb": "zoom", "into": "europe-ch", "line": "Let's look at Switzerland." }
+```
+
+| `others` | The country | The map and its other countries | Markers of other countries, and other elements |
+|---|---|---|---|
+| `dim` (default) | full strength, with its label | stepped back (`dim` 0.7), their names hidden | gone |
+| `faint` | the same | fainter (`dim` 0.8) | gone |
+| `fade` | the same | nearly gone (`dim` 0.92) | gone |
+| `keep` | as it was | as they were | as they were: only the camera moves |
+
+- [Which level when](./maps.md#how-much-of-the-map-stays-in-a-zoom). The other countries of the story always look like the land around them.
+- `fill`: the share of the view the country fills, in its width or its height. Omitted: 0.5. The map is drawn at most 8 times as wide as the frame, and a move comes at most 8× closer, so Luxembourg fills only about a quarter. The view may also get wider, so a story can go from Switzerland to France.
+- The view stays inside the map, so a country at its edge (Portugal) may stand off centre. Not with `carry`, where the country lands beside what is carried.
+- `label`: `name` (default), `figure` or `none`. A label that shows already stays. Not with `keep`.
+- The move takes 1.8 s (`seconds`) on the curve `glide`, also back with `return`. `back` takes as long as the zoom did. Markers keep their size and stay on their city.
+- Except with `keep`, the land, the other countries, the other markers and all their names go in the first 40% of the way, and the name of the country comes in the last 40%. On the way back the name goes in the first 40%, and the markers come back with the land.
+- [Which country a marker belongs to](./maps.md#places-as-markers): the smallest one whose box holds it, or its own `country`. So Brussels and Zurich go when the camera goes into France, whose box holds them both.
+- `back` and `return` show the earlier picture exactly. After a `highlight` or another zoom, the rest of the map is no longer faint.
+- `reveal`: one to three numbers (`stat`) beside the country, in a column on its `right` (default) or `left` (`revealAt`). See below.
+- Refused: `fadeFirst` (use `others`), `arrange`, `size` and the entrance fields; the map or a part of it in `carry`. A country that has left its map (`focus`, `decompose`) is zoomed like every other element.
+
+**Numbers beside the country.** They come in the last 40% of the way and count up from 0 while the line is spoken, up to 60% of it. Without a `line` they show their value at once:
+
+```json
+{ "verb": "zoom", "into": "europe-ch", "reveal": ["revenue", "margin"], "line": "One of our smaller markets, but the most profitable." }
+```
+
+- The country and the column stand together in the middle of the view, 96 px apart, so the country itself is off centre. The country is as large as without numbers.
+- Every number is as wide as the widest, and its type follows its box (`sizedBy: 'box'`, set by the verb). Beside a wide country the numbers get smaller; under half their size the verb refuses and asks for a smaller `fill`.
+- Their colours: a `tone` on the number, as on every element ([example](./maps.md#how-much-of-the-map-stays-in-a-zoom)).
+- `back`, `return` and a zoom into another country take them away. A later zoom may show the same number again; it comes up beside its new country.
+- Refused: an element that is not a `stat`, is part of another element or shows already; one that showed in an earlier picture other than beside a country, as it would look different there; `carry`; `others: "keep"`.
+- The demo is `uc-map-003` in the [script lab](#script-lab).
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
@@ -126,7 +187,7 @@ Lines run between the **edges** of the two boxes, on the line through their cent
 - `zoom`, `focus`, or an `explain` main item that is not on screen; an element origin (`enterFrom: <id>`) that is not on screen;
 - `explain` without one line per child (or `together` with one `line`);
 - `reshape` on an element that has never been placed. An element a zoom faded counts as placed: `reshape` moves it and fades it back in;
-- a move that would zoom more than 4×. A zoom clamps its own zoom to 4×.
+- a move that would zoom more than 4×. A zoom clamps its own zoom to 4×, or to 8× into [a country of a map](#zoom-into-a-region).
 
 ## `place`: the whole picture
 

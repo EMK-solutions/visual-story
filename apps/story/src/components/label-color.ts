@@ -20,8 +20,8 @@ export function onPaper(project: Project, drawn: Drawn, element: Element): boole
   if (element.parentId == null) return true;
   const parent = parentOf(project, element);
   if (!parent || parent.content.kind === 'group') return true;
-  // The label of a region lies on a map, which has the look of the stage.
-  if (parent.content.kind === 'region') return false;
+  // The label of a region or a marker lies on a map, which has the look of the stage.
+  if (parent.content.kind === 'region' || parent.content.kind === 'map') return false;
   if (isSurfaceless(parent)) return false;
   const box = drawn.elements.find((item) => item.elementId === parent.id);
   return (box?.opacity ?? 0) >= 0.5;

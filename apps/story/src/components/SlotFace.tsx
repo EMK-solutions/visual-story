@@ -75,6 +75,7 @@ export function SlotFace({
     content.kind === 'path' ||
     content.kind === 'map' ||
     content.kind === 'region' ||
+    content.kind === 'marker' ||
     content.kind === 'legend'
   ) {
     return null;

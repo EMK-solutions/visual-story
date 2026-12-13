@@ -49,7 +49,9 @@ describe('the demos of the cases with acceptance criteria', () => {
     for (const seconds of ends) {
       // The end of a hold is the start of the next move, so look also just before it.
       for (const at of [seconds - 1e-6, seconds]) {
-        expect(stateAt(project, at).elements.filter(({ letters, counted }) => (letters ?? 1) < 1 || (counted ?? 1) < 1)).toEqual([]);
+        // At the very end, a number that the move brings in is already there, at 0 and hidden.
+        const counts = ({ visible }: { visible: boolean }): boolean => visible || at < seconds;
+        expect(stateAt(project, at).elements.filter((element) => counts(element) && ((element.letters ?? 1) < 1 || (element.counted ?? 1) < 1))).toEqual([]);
       }
     }
   });

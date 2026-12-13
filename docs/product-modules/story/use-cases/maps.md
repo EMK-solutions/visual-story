@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Cases 011, 001 and 002 are supported since MP1; how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Cases 011, 001 and 002 are supported since MP1, 012 and 003 since MP2; how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
 
 ## Highlight and colour
 
@@ -95,13 +95,13 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `progressive`, `data` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
-| Complexity | `M` |
+| Complexity | `S` |
 | Milestone | `MP2` |
-| Gaps | Marker kind placed by longitude and latitude, with labels that avoid each other (MP2) |
-| Elements | `planned:map`, `planned:marker` |
-| Demo | — |
+| Verbs | `start`, `mark`, `highlight` |
+| Elements | `map`, `marker`, `text` |
+| Demo | `script:uc-map-012` |
 
 **Audience sees:** The map. "We have five offices": markers drop in one after the other, each with its city. "Zurich is the largest": its marker grows and shows the headcount.
 
@@ -109,7 +109,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 **Variants:** Marker size by headcount; all at once; the camera zooms towards Belgium, where two offices are close together.
 
-**Avoid:** More than about ten labelled markers.
+**Avoid:** More than about five labelled markers.
 
 ### UC-MAP-003: Zoom from the map into a country and show its numbers
 
@@ -120,13 +120,13 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `camera`, `data`, `recap` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
-| Complexity | `L` |
+| Complexity | `S` |
 | Milestone | `MP2` |
-| Gaps | Deep zoom into a country with a steady outline and border width; numbers placed beside the country (MP2) |
-| Elements | `planned:map`, `planned:region`, `stat` |
-| Demo | — |
+| Verbs | `start`, `zoom`, `back` |
+| Elements | `map`, `region`, `stat`, `text` |
+| Demo | `script:uc-map-003` |
 
 **Audience sees:** Western Europe. "Switzerland is one of our smaller markets, but the most profitable": the camera moves in until Switzerland fills about half the view, its neighbours fade, and two numbers count up beside it. "Back to the whole picture": the camera returns.
 

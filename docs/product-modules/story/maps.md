@@ -9,7 +9,7 @@
 
 A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, and a country that leaves the map and becomes the legend of a data picture. Later, the map tilts and countries rise out of it.
 
-**Built (MP1):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. **Not built yet:** markers and zooming into a country (MP2), regions and other maps (MP3), the angled view (MP4).
+**Built (MP1, MP2):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. Places as markers; a zoom into a country, with up to three numbers beside it. **Not built yet:** regions and other maps (MP3), the angled view (MP4).
 
 Maps are drawn as SVG from boundary data, not from finished pictures. The first map is Western Europe. The aim is to show the capability, not to cover the world.
 
@@ -19,7 +19,7 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
 - Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
-- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`
+- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`
 
 ## How to write a map
 
@@ -34,6 +34,7 @@ A map is written inline in a story script. `regions` lists the countries the sto
 | Field | What it does |
 |---|---|
 | `names` | `full` (default) or `code` for two letters. On the map, or on one region |
+| `nameSize` | `small`, `normal` (default) or `large`: the size of names and figures. On the map for all of them, or on one region or marker. [Larger or smaller names](#larger-or-smaller-names) |
 | `name`, `figure` | Your own words for a region's name; a figure to show under it. A figure is text of its own: it is not taken from `value` |
 | `value` | The number that gives the country its colour. `null` means no data |
 | `tone` | The colour of a country without a value. Omitted: `primary` |
@@ -41,9 +42,23 @@ A map is written inline in a story script. `regions` lists the countries the sto
 
 Show the map in `start`, where it fills the view. Then use the verb [`highlight`](./motion-verbs.md#highlight-on-a-map): countries light up with their names, `others: 'dim'` lets the rest step back, `label` chooses between no label, the name, or name and figure, and `legend` brings in the legend.
 
-**A country in other verbs:** `zoom` into one leaves it in its place, with its name on it and under a title above the map. `focus` takes it off the map together with its name; on its way it lies over the map and under titles.
+**A country in other verbs:** [`zoom`](./motion-verbs.md#zoom-into-a-region) into one takes the camera close to it, and the rest of the map steps back ([how far](#how-much-of-the-map-stays-in-a-zoom)); with `others: 'keep'` only the camera moves. `focus` takes it off the map together with its name; on its way it lies over the map and under titles.
 
 **Limits today:** one built-in map; the author writes the script by hand (an AI author may not write maps yet); the story editor has no map among its demos. Not built: a smooth colour scale, filling from the lowest to the highest value, an outline around the country in focus.
+
+## Places as markers
+
+```jsonc
+{ "id": "europe", "content": { "kind": "map", "map": "western-europe", "regions": [],
+  "markers": [{ "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "figure": "180 people" }, { "name": "Brussels", "lon": 4.3517, "lat": 50.8503 }, "…"] } }
+```
+
+- **Size:** a marker is a dot of 16 px on a 1920 frame, in the whole map and close to a city. With `markerSize: "value"` its area follows each marker's `value`, from 14 to 48 px.
+- **Showing them:** markers wait hidden. The verb [`mark`](./motion-verbs.md#mark-on-a-map) lets them drop in, and `highlight` stresses some of them.
+- **Labels** stand beside their dot: name 22 px, figure 28 px ([`nameSize`](#larger-or-smaller-names) changes it). The engine picks the side: right if nothing is there, else left, above or below. It keeps labels off other markers, their labels and the edge of the map, and where it can also off the names of regions. So of two close cities such as Brussels and Antwerp, one has its name on the left and one on the right.
+- **Its country:** a [zoom into a country](./motion-verbs.md#zoom-into-a-region) keeps the markers of that country only. Without a word about it, a marker belongs to the smallest country whose box holds it: right for the five offices, but near a border it can be wrong. `"country": "CH"` on the marker says it for sure, also for a country the map has no region for (`CZ`). A code whose country can't be at that place is refused, and so is `UK`, whose code is `GB`.
+- **Your own side:** `labelAt` (`right`, `left`, `above`, `below`) on a marker. The other labels make room for it.
+- The sides are chosen once, for a map that fills the frame and with every label shown. A label keeps its side in every picture and every zoom. On a much smaller map labels can overlap; `compile-script` warns about it.
 
 ## Colour by value
 
@@ -57,7 +72,7 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 - Borders are as Natural Earth draws them, including disputed areas, except Crimea, which is drawn as part of Ukraine (product owner, 2026-12-13). Variants may come later.
 - A country's name is centred at the height of the country's centre of area, halfway between its borders there. The United Kingdom's is set by hand, in its widest part.
 - The size of a name follows its country: 28, 22 or 18 px on a 1920 frame, the largest at which the words are at most about 1.25 times as wide as the land. 18 is the smallest that still reads, so the names of the Netherlands, Denmark and Portugal go over their borders a little. A name of several words may take two lines ("United / Kingdom"). A figure gets smaller along with its name.
-- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). Later (MP2): when the camera zooms close to a small country, its name sits on the country as usual.
+- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). When the camera is so close that the name fits (from about 7 times), it sits on the country.
 - `names: 'code'` on an inline map, or on one of its regions, shows two letters instead: FR, DE, CH, and UK for the United Kingdom (its ISO code, used in scripts, is GB). A `name` of your own wins.
 - Source credit is shown on the map where a data source requires it.
 
@@ -83,7 +98,8 @@ A map takes every colour from the story's [theme](./vocabulary-and-theme.md#tone
 | Borders, the edge around a name, the lines of "no data" | The stage's `background`, so a border looks like a cut |
 | Quiet land, "no data" | A grey for a dark or a light stage, in the tint of `neutral` |
 | Names, figures, legend | The ink of the stage: light on dark, dark on light |
-| Name and figure on a strong country, light stage | White, when white reads better there than the dark ink and both fit on the land (`labelRoom`). Names that reach over the border, or stand below their country, stay dark |
+| Name and figure on a strong country, light stage | White, when white reads better there than the dark ink and both fit on the land (`labelRoom`, and `close` when the camera is close). Names that reach over the border, or stand below their country, stay dark |
+| Name of a marker on a strong country, light stage | The same, when all its letters lie on that country, such as "Zurich" close to Switzerland. Elsewhere dark |
 
 On a light stage, a name turns white or dark along with its country's `highlight`, so nothing jumps when a country lights up or steps back (`regionInk`).
 
@@ -98,12 +114,66 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 - Names (28 px), figures (36) and the legend (24 to 28) can be read from about six times the height of the screen. The numbers of the legend are the smallest and the first to go. Names of 22 and 18 px need a closer seat.
 - In a bright room with a weak projector the quiet land almost disappears behind a country in focus on the dark stage. The lit countries and their names stay clear. A light background may be the better choice there.
 
+## How much of the map stays in a zoom
+
+`others` on the [zoom into a country](./motion-verbs.md#zoom-into-a-region):
+
+| `others` | When | The rest of the map |
+|---|---|---|
+| `dim` (default) | The country stays in the centre and is explained further | Stepped back, but its neighbours can be seen |
+| `faint` | The same, when the neighbours should draw less attention | Fainter |
+| `fade` | The country then travels to the top-right corner and becomes a legend (that move comes with MP3) | Nearly gone |
+| `keep` | Only the camera moves, as towards two close offices | As it was |
+
+To show numbers of the country beside it, name them in the zoom's [`reveal`](./motion-verbs.md#zoom-into-a-region). Each takes the next colour of the player, or the one its [`tone`](./vocabulary-and-theme.md) names; the theme's `palette` says which colour that is:
+
+```json
+{ "id": "margin", "tone": "positive", "content": { "kind": "stat", "value": 27.5, "label": "Margin" } }
+"theme": { "palette": { "positive": "#be123c" } }
+```
+
+## Larger or smaller names
+
+`nameSize` on the map changes all names, on one country or marker only that one, which wins over the map:
+
+```jsonc
+{ "kind": "map", "map": "western-europe", "regions": [], "nameSize": "large", "markers": ["…"] }   // make all names larger
+{ "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "figure": "180 people", "nameSize": "large" }   // make one name larger
+```
+
+| `nameSize` | Marker: name, figure | Country: name |
+|---|---|---|
+| `small` | 18, 24 px | one step down: 28 → 22, 22 → 18; 18 stays, as smaller type does not read. [Close up](#names-when-the-camera-is-close) 28 px, or 0.7 times the size that fits |
+| `normal` | 22, 28 px | the size that fits its land: 28, 22 or 18 px. Close up 40 px, or less where the country is narrow |
+| `large` | 28, 36 px | one step up: 18 → 22, 22 → 28, 28 → 36. Close up 52 px, or 1.3 times the size that fits |
+
+- A country's figure keeps its ratio to the name (36 to 28). Dots keep their size.
+- A name of several words takes two lines when it does not fit its land on one at the new size. Luxembourg's name stays below the country until the camera is close.
+- Labels of markers keep their size close up, like the dots.
+- The labels of markers find their sides for the new size. What then still covers something is reported by `compile-script`, like any overlap: use a smaller size, a two-letter name or another side (`labelAt`). Only letters count, not the air above and below them.
+- On a light background a larger name may no longer fit its country, and then it is dark instead of white.
+- **Feedback from users:** the values are words, so that a person or a model can act on "the names are too small" or "make Zurich larger" without pixels. When AI may write or revise maps (it may not yet), such feedback maps to this setting: about all names, on the map; about one, on that country or marker.
+
+## Names when the camera is close
+
+When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), names don't grow with the land, which would make them huge. They get the size that suits the land as large as it is drawn, in pixels of a 1920 frame:
+
+- Names of other countries, and all names in a zoom with `others: "keep"`, go by the distance alone: from twice as close as a view of the whole map, a name that fits its land has 40 px. One that does not fit has 28, 22 or 18 px, chosen as in the whole map. Switzerland goes from 22 to 40 px. A figure gets larger along with the name.
+- `nameSize` counts here too: 28 px with `small`, 52 px with `large`, for the whole map or for one country.
+- The name of the country a zoom goes into is as large as fits on the land, up to 40 px, however near the camera comes: Luxembourg 23, United Kingdom 25 on two lines, Italy and Portugal 32, the others 40. Every letter then lies on the country. In Portugal a step in the border cuts the line of the name, so there it stands 18 px higher than in the whole map. The map index holds what is needed for this (`close`).
+- It keeps that size and place as long as the camera stays there, also when a later step highlights another country or makes the rest of the map normal again.
+- Luxembourg's name moves from below the country onto it.
+- When a marker of that country, or its label, stands where the name would be, the name goes to the nearest free place on the land: "Spain" stands under "Madrid". It gets smaller only if it fits nowhere at its size. Markers that still wait count too, so the name does not move when they appear. Checked with the capitals of all 13 countries: only Spain and the Netherlands need it; with `nameSize: "large"` also Ireland and Switzerland. If nothing is free, the name stays and `compile-script` reports the overlap, as in Luxembourg when its capital has a figure too.
+- The name comes in the last 40% of the way, when the country is large enough for it. Before, it would lie over the names of the offices there. On the way back it goes first.
+- On a light background a name that fits its country at the end is white there.
+
 ## How many names at once
 
 For authors, and for the AI guide once AI may author maps (it may not yet).
 
-- **Three names or fewer** on one picture is best. **Five is the most** people take in. A two-letter name counts half, so ten of those are the most.
-- Only names at full strength count. A country may be lit without a name, and the names of countries that have stepped back don't count. So a map with 13 coloured countries and two names is fine.
+- **Three names or fewer** on one picture is best. **Five is the most** people take in. A two-letter name of a country counts half, so ten of those are the most.
+- **Markers count with the countries, in full:** five offices with their names are fine, six are not, and neither are five countries and one office. Ten labelled markers is the hard limit of the use case.
+- Only names at full strength count. A country may be lit without a name, and the names of countries and markers that have stepped back don't count. So a map with 13 coloured countries and two names is fine.
 - With more to say: name only the countries you are talking about, use two-letter names, let the others step back (`others: 'dim'`), or split it into two pictures.
 
 This is advice, not an error. `nameAdvice` in `story-core` finds the pictures over the limit and says what to do; `compile-script` prints it. The numbers are `NAME_LIMITS` in `packages/story-core/src/name-advice.ts`.

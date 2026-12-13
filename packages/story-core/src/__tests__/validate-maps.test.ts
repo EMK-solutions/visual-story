@@ -34,6 +34,14 @@ function issuesOf(value: Project): string[] {
   return result.ok ? [] : result.issues;
 }
 
+/** The same project with a marker on the map, and its labels. */
+const withOffice = (extra: Partial<Extract<Element['content'], { kind: 'marker' }>> = {}): Project => {
+  const base = project();
+  const label = (id: string, text: string): Element => ({ id, parentId: 'europe', content: { kind: 'text', text, style: 'title' } });
+  const office: Element = { id: 'zurich', parentId: 'europe', content: { kind: 'marker', lon: 8.5417, lat: 47.3769, nameId: 'zurich-name', figureId: 'zurich-figure', ...extra } };
+  return withElements(base, [...base.story.elements, office, label('zurich-name', 'Zurich'), label('zurich-figure', '180 people')]);
+};
+
 /** Content for the region `europe-de`, which holds its name. */
 const region = (code: string, extra = {}): Element['content'] => ({ kind: 'region', region: `western-europe/${code}`, nameId: 'europe-de-name', ...extra });
 const scaled = (scale: Partial<ColorScale>): Project => changed(project(), 'europe', { kind: 'map', map: 'western-europe', scale: { ...SCALE, ...scale } });
@@ -102,8 +110,30 @@ describe('validation of maps', () => {
   it('reports a child that a map or a region gives no place to', () => {
     const base = project();
     const note = (parentId: string): Element => ({ id: 'note', parentId, content: { kind: 'text', text: 'Our oldest market' } });
-    expect(issuesOf(withElements(base, [...base.story.elements, note('europe')]))).toEqual(['element "note": a map holds only regions, and this is a text; leave out "parentId" to place it over the map']);
+    expect(issuesOf(withElements(base, [...base.story.elements, note('europe')]))).toEqual(['element "note": a map holds only regions and markers with their labels, and this is a text; leave out "parentId" to place it over the map']);
     expect(issuesOf(withElements(base, [...base.story.elements, note('europe-fr')]))).toEqual(['element "note": a region holds only its name ("nameId") and its figure ("figureId"); leave out "parentId" to place it over the map']);
+  });
+
+  it('accepts a marker with a name and a figure on the map', () => {
+    expect(issuesOf(withOffice())).toEqual([]);
+    expect(issuesOf(withOffice({ size: 24, labelAt: 'above' }))).toEqual([]);
+    const onState = withOffice();
+    const [still] = onState.story.snapshots;
+    const box: ElementState = { x: 0.5, y: 0.5, width: 0.01, height: 0.015, opacity: 1, highlight: 1 };
+    expect(issuesOf({ ...onState, story: { ...onState.story, snapshots: [{ ...still!, states: { ...still!.states, zurich: box } }] } })).toEqual([]);
+  });
+
+  it('wants a marker on a map, inside its edges, with a size above 0', () => {
+    const loose = project();
+    const { parentId: _parentId, ...alone } = withOffice().story.elements.find(({ id }) => id === 'zurich')!;
+    expect(issuesOf(withElements(loose, [...loose.story.elements, { ...alone, content: { kind: 'marker', lon: 8.5, lat: 47.4 } }]))).toEqual(['element "zurich": a marker must be the child of a map']);
+    expect(issuesOf(withOffice({ lon: -74, lat: 40.7 }))).toEqual(['element "zurich": its place (-74 degrees east, 40.7 degrees north) is not on the map "western-europe"']);
+    expect(issuesOf(withOffice({ size: 0 }))[0]).toContain('content.size');
+  });
+
+  it('wants labels of a marker that are text children of its map', () => {
+    expect(issuesOf(withOffice({ nameId: 'europe-fr-name' }))).toContain('element "zurich": name "europe-fr-name" is not a text child of the map of this marker');
+    expect(issuesOf(withOffice({ figureId: 'europe-fr' }))).toContain('element "zurich": figure "europe-fr" is not a text child of the map of this marker');
   });
 
   it('reports decimals of a legend that write a limit as another number', () => {
@@ -120,5 +150,7 @@ describe('validation of maps', () => {
     expect(issuesOf(withState('europe', { dim: -0.1 }))[0]).toContain('dim must be between 0 and 1');
     expect(issuesOf(withState('europe', { highlight: 1 }))[0]).toContain('"europe" has a "highlight" but is not a region');
     expect(issuesOf(withState('europe-fr', { dim: 1 }))[0]).toContain('"europe-fr" has a "dim" but is not a map');
+    expect(issuesOf(withState('europe', { closeUp: true }))[0]).toContain('"europe" has a "closeUp" but is not a region');
+    expect(issuesOf(withState('europe-fr', { closeUp: true }))).toEqual([]);
   });
 });

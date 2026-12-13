@@ -1,0 +1,33 @@
+{
+  "id": "uc-map-003",
+  "title": "Zoom into a country and show its numbers",
+  "intent": "Start with Europe, zoom into Switzerland, show revenue and margin, then go back",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    { "id": "revenue", "content": { "kind": "stat", "value": 41, "label": "Revenue, M EUR" } },
+    { "id": "margin", "content": { "kind": "stat", "value": 27.5, "label": "Margin", "suffix": " %", "decimals": 1 } }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Switzerland",
+      "steps": [
+        {
+          "verb": "zoom",
+          "into": "europe-ch",
+          "reveal": ["revenue", "margin"],
+          "line": "Switzerland is one of our smaller markets, but the most profitable.",
+          "title": "Switzerland"
+        },
+        { "verb": "back", "line": "Back to the whole picture." }
+      ]
+    }
+  ]
+}

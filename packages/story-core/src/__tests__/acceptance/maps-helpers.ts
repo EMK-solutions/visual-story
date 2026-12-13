@@ -1,16 +1,22 @@
 import { expect } from 'vitest';
+import zoomDemo from '../../../../../apps/story/scripts/uc-map-003.script.json';
 import valueDemo from '../../../../../apps/story/scripts/uc-map-011.script.json';
 import lightUpDemo from '../../../../../apps/story/scripts/uc-map-001.script.json';
 import focusDemo from '../../../../../apps/story/scripts/uc-map-002.script.json';
+import officesDemo from '../../../../../apps/story/scripts/uc-map-012.script.json';
 import { compileScript, getDataSet, getRegion, projectDuration, resolveTimeline, stateAt } from '../../index';
 import type { Element, ElementFrameState, FrameState, Project, TransitionSegment } from '../../types';
+import type { Box } from '../../verbs/arrange';
 
 /** The demo script of each map case, as the player shows it. `common.test.ts` checks that none is missing. */
-export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo } as const;
+export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo, 'uc-map-003': zoomDemo } as const;
 export type DemoId = keyof typeof DEMO_SCRIPTS;
 export const DEMO_IDS = Object.keys(DEMO_SCRIPTS) as DemoId[];
 
 export const demo = (id: DemoId): Project => compileScript(DEMO_SCRIPTS[id]);
+
+/** The criteria measure in px of a frame this wide. */
+const FRAME_WIDTH = 1920;
 
 /** One look per frame of a video. */
 export const FRAME_SECONDS = 1 / 60;
@@ -110,6 +116,40 @@ export const placesOf = (project: Project, frame: FrameState, parts: 'map' | 'ma
   camera: frame.camera,
   boxes: ['europe', ...(parts === 'map' ? [] : regionsOf(project).map(({ id }) => id))].map((id) => boxOf(stateOf(frame, id))),
 });
+
+/** Where an element is on the frame, in px of a 1920 frame. */
+export function onFrame(frame: FrameState, id: string): Box {
+  const { x, y, width, height } = stateOf(frame, id);
+  const { camera } = frame;
+  const scale = FRAME_WIDTH / camera.width;
+  return { x: (x - camera.x) * scale, y: (y - camera.y) * scale, width: width * scale, height: height * scale };
+}
+
+/** "Share of the view" in the criteria: the larger of the shares in width and in height. */
+export function shareOfView({ camera, elements }: FrameState, id: string): number {
+  const box = elements.find(({ elementId }) => elementId === id);
+  if (!box) throw new Error(`"${id}" is not in the picture`);
+  return Math.max(box.width / camera.width, box.height / camera.height);
+}
+
+/** The offices of the data set, in its order, with the ids they have in the demo. */
+export interface Office {
+  id: string;
+  city: string;
+  code: string;
+  lon: number;
+  lat: number;
+  headcount: number;
+}
+export const officesOf = (): Office[] =>
+  rowsOf('offices').map(({ city, code, longitude, latitude, headcount }) => ({
+    id: `europe-${String(city).toLowerCase().replaceAll(' ', '-')}`,
+    city: String(city),
+    code: String(code),
+    lon: Number(longitude),
+    lat: Number(latitude),
+    headcount: Number(headcount),
+  }));
 
 /** The rows of a data set, by country code. */
 export function rowsOf(dataSet: string): Array<Record<string, string | number | null>> {

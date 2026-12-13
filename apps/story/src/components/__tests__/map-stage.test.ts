@@ -1,11 +1,13 @@
 import { MAP_COLORS, compileScript, legendModel, mapColors, projectDuration, regionFill, resolveTimeline, stateAt, type Element, type Project } from '@visual-flow/story-core';
-import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
+import { bordersOf, loadOutlines, outlinesOf } from '@visual-flow/story-maps';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import lightUp from '../../../scripts/uc-map-001.script.json';
 import inFocus from '../../../scripts/uc-map-002.script.json';
+import mapZoom from '../../../scripts/map-zoom.script.json';
 import byValue from '../../../scripts/uc-map-011.script.json';
+import offices from '../../../scripts/uc-map-012.script.json';
 import { borderWidth } from '../map-border';
 import { RegionFace } from '../RegionFace';
 import { Stage } from '../Stage';
@@ -35,7 +37,7 @@ function timesOf(project: Project, index: number): { middle: number; end: number
 }
 
 beforeAll(async () => {
-  await loadOutlines('western-europe');
+  await Promise.all([loadOutlines('western-europe'), loadOutlines('western-europe', 'fine')]);
 });
 
 describe('a map on the stage', () => {
@@ -123,7 +125,7 @@ describe('a country a verb acts on', () => {
   const layersAt = (project: Project, time: number) => (id: string) => layerOf(stage(project, time), id);
 
   it('stays in its place on the map when the camera zooms into it: under its name, the neighbours\' names and the title', () => {
-    const project = story([{ verb: 'zoom', into: 'europe-de', line: 'A closer look.' }]);
+    const project = story([{ verb: 'zoom', into: 'europe-de', others: 'keep', line: 'A closer look.' }]);
     const { middle, end } = timesOf(project, STEP);
     const before = layersAt(project, timesOf(project, STEP - 1).end);
     for (const time of [middle, end]) {
@@ -274,6 +276,196 @@ describe('the theme of a map', () => {
   });
 });
 
+describe('offices as markers', () => {
+  const OFFICES = compileScript(offices);
+  const IDS = ['zurich', 'frankfurt-am-main', 'madrid', 'brussels', 'antwerp'].map((city) => `europe-${city}`);
+  const AMBER = '#f59e0b';
+  const circleOf = (html: string, id: string) => {
+    const part = partOf(html, id);
+    expect(part.match(/<circle/g)).toHaveLength(1);
+    const value = (name: string) => numberIn(part, new RegExp(`<circle[^>]* ${name}="([\\d.]+)"`));
+    return { view: numberIn(part, /viewBox="0 0 ([\d.]+)/), r: value('r'), ring: value('stroke-width'), fill: /fill="([^"]+)"/.exec(part)?.[1], stroke: /stroke="([^"]+)"/.exec(part)?.[1] };
+  };
+  /** The story with every still seen through one camera. The markers keep the boxes they have. */
+  const seenBy = (width: number): Project => ({ ...OFFICES, story: { ...OFFICES.story, snapshots: OFFICES.story.snapshots.map((still) => ({ ...still, camera: { x: 900, y: 400, width, height: (width * 9) / 16 } })) } });
+
+  it('are one amber circle each that fills its box, with the stage as ring', () => {
+    const html = stage(OFFICES, timesOf(OFFICES, 1).end);
+    for (const id of IDS) {
+      const { view, r, ring, fill, stroke } = circleOf(html, id);
+      expect(view).toBeCloseTo(16);
+      expect(r + ring / 2).toBeCloseTo(view / 2);
+      expect([fill, stroke]).toEqual([AMBER, '#0b1220']);
+      expect(partOf(html, id)).toContain('background:transparent');
+    }
+  });
+
+  it('have a ring of 2 px on the frame at zoom 1 and 4', () => {
+    for (const zoom of [1, 4]) {
+      const { view, ring } = circleOf(stage(seenBy(1920 / zoom), timesOf(OFFICES, 1).end), 'europe-zurich');
+      // The svg is as wide as its box, and one of its units is a pixel of the frame.
+      expect(view).toBeCloseTo(16 * zoom);
+      expect(ring).toBe(2);
+    }
+  });
+
+  it('have labels in the ink of the stage with a halo, on both backgrounds', () => {
+    const time = timesOf(OFFICES, 2).end;
+    const light: Project = { ...OFFICES, theme: { palette: {}, background: '#f8fafc' } };
+    for (const [project, ink, halo] of [[OFFICES, '#f8fafc', '#0b1220'], [light, '#0f172a', 'rgba(248, 250, 252, 1)']] as const) {
+      for (const id of ['europe-zurich-name', 'europe-zurich-figure', 'europe-madrid-name']) {
+        const label = partOf(stage(project, time), id);
+        expect(label).toContain(`color:${ink}`);
+        expect(label).toMatch(new RegExp(`text-shadow:[^"]*${halo.replace(/[()]/g, '\\$&')}`));
+        expect(label).not.toContain('overflow:hidden');
+      }
+    }
+    expect(circleOf(stage(light, time), 'europe-zurich').stroke).toBe('#0f172a');
+  });
+
+  it('lie over the names of countries and under a title, with their labels on top, and the small one of two above the large', () => {
+    const [map] = offices.elements;
+    const project = compileScript({
+      ...offices,
+      elements: [{ ...map, content: { ...map!.content, regions: ['CH'] } }, { id: 'title', content: { kind: 'text', text: 'Our offices' } }],
+      start: { ...offices.start, show: ['europe', 'title'] },
+      scenes: [{ title: 'Offices', steps: [{ verb: 'highlight', on: ['europe-ch'], line: 'Switzerland.' }, ...offices.scenes[0]!.steps] }],
+    });
+    const html = stage(project, projectDuration(project));
+    const layers = ['europe', 'europe-ch', 'europe-ch-name', 'europe-zurich', 'europe-antwerp', 'europe-zurich-name', 'title'].map((id) => layerOf(html, id));
+    expect(layers).toEqual([...layers].sort((a, b) => a - b));
+    expect(new Set(layers).size).toBe(layers.length);
+  });
+});
+
+describe('close to a country', () => {
+  const CLOSE = compileScript(mapZoom);
+  /** The zoom into Switzerland: 61 moments from the whole map to the close view. */
+  const { segments } = resolveTimeline(CLOSE);
+  const move = segments.filter(({ kind }) => kind === 'transition')[1]!;
+  const moments = Array.from({ length: 61 }, (_, step) => move.startSeconds + (move.durationSeconds * step) / 60);
+  const mapWidth = (project: Project, time: number): number => {
+    const { camera, elements } = stateAt(project, time);
+    return (elements.find(({ elementId }) => elementId === 'europe')!.width * 1920) / camera.width;
+  };
+
+  it('keeps every border 1.5 px thick at both ends and half-way', () => {
+    for (const time of [moments[0]!, moments[30]!, moments[60]!]) {
+      const html = stage(CLOSE, time);
+      for (const id of ['europe', 'europe-ch', 'europe-fr']) expect((numberIn(partOf(html, id), /stroke-width="([\d.]+)"/) * mapWidth(CLOSE, time)) / 1920, `${id} ${time}`).toBeCloseTo(1.5);
+    }
+    expect(mapWidth(CLOSE, moments[60]!) / 1920).toBeGreaterThan(6);
+  });
+
+  it('draws the fine outlines from the first picture on, also of the land and the borders', () => {
+    const [fine, coarse] = [outlinesOf('western-europe', 'fine')!, outlinesOf('western-europe')!];
+    for (const time of [0, moments[0]!, moments[30]!, moments[60]!]) {
+      const html = stage(CLOSE, time);
+      expect(partOf(html, 'europe-ch')).toContain(`d="${fine.regions.CH}"`);
+      expect(partOf(html, 'europe-ch')).toContain(`d="${bordersOf(fine, 'CH')}"`);
+      expect(partOf(html, 'europe')).toContain(fine.land);
+      expect(html).not.toContain(coarse.land);
+    }
+  });
+
+  it('gives the map, its countries and its offices their place by the transform alone', () => {
+    const html = stage(CLOSE, moments[60]!);
+    for (const id of ['europe', 'europe-ch', 'europe-zurich', 'europe-ch-name']) expect(partOf(html, id)).toMatch(/left:0;top:0;.*transform:translate\(/);
+  });
+
+  it('changes the ink of a name on a light stage without a jump', () => {
+    const light: Project = { ...CLOSE, theme: { palette: {}, background: '#f8fafc' } };
+    const inks = moments.map((time) => {
+      const hex = /[;"]color:#([0-9a-f]{6})/.exec(partOf(stage(light, time), 'europe-ch-name'))?.[1] ?? expect.fail(`no ink at ${time}`);
+      return [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+    });
+    expect([inks[0], inks[60]]).toEqual([[15, 23, 42], [255, 255, 255]]);
+    // A curve: from one moment to the next it goes on by an eighth of the way at most, and never much faster than just before.
+    const steps = inks.slice(1).map((ink, index) => ink[0]! - inks[index]![0]!);
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...steps)).toBeLessThan(240 / 8);
+    steps.slice(1).forEach((step, index) => expect(Math.abs(step - steps[index]!), `moment ${index + 2}`).toBeLessThan(12));
+  });
+
+  /** The colour of the land on the map, and of a country that is an element of its own. */
+  const landFill = (html: string): string => /<g fill="(#[0-9a-f]{6})"/.exec(partOf(html, 'europe'))?.[1] ?? expect.fail('no land');
+  const LIGHT_STAGE: Project = { ...CLOSE, theme: { palette: {}, background: '#f8fafc' } };
+
+  it('draws a quiet country just like the land around it, in the way in, close up and in the way back', () => {
+    const way = segments.filter(({ kind }) => kind === 'transition')[2]!;
+    const times = [0, 0.1, 0.25, 0.4, 0.7, 1].flatMap((share) => [move, way].map((each) => each.startSeconds + each.durationSeconds * share));
+    for (const project of [CLOSE, LIGHT_STAGE]) {
+      const seen = times.map((time) => {
+        const html = stage(project, time);
+        for (const id of ['europe-fr', 'europe-be']) {
+          expect(/<path[^>]* fill="(#[0-9a-f]{6})"/.exec(partOf(html, id))?.[1], `${id} ${time}`).toBe(landFill(html));
+          expect(articleOpacity(html, id), `${id} ${time}`).toBe(1);
+        }
+        return landFill(html);
+      });
+      expect(new Set(seen).size).toBeGreaterThan(3);
+    }
+  });
+
+  it('draws the other countries just like the land at every level of `others`', () => {
+    const script = (others: string) => ({ ...mapZoom, scenes: [{ title: 'One', steps: [{ verb: 'zoom', into: 'europe-ch', others, line: 'Here.' }] }] });
+    const lands = (['dim', 'faint', 'fade'] as const).flatMap((others) =>
+      [compileScript(script(others)).theme, LIGHT_STAGE.theme].map((theme) => {
+        const story: Project = { ...compileScript(script(others)), theme };
+        const html = stage(story, timesOf(story, 1).end);
+        for (const id of ['europe-fr', 'europe-be']) expect(/<path[^>]* fill="(#[0-9a-f]{6})"/.exec(partOf(html, id))?.[1], `${others} ${id}`).toBe(landFill(html));
+        expect(partOf(html, 'europe-ch')).toContain(`fill="${PRIMARY}"`);
+        return landFill(html);
+      }),
+    );
+    expect(new Set(lands).size).toBe(6);
+  });
+
+  it('draws the land in one colour and every border once, with no coasts', () => {
+    const map = partOf(stage(CLOSE, moments[30]!), 'europe');
+    expect(map.match(/data-borders=""/g)).toHaveLength(1);
+    expect(map.match(/stroke-width=/g)).toHaveLength(1);
+    expect(map).not.toMatch(/<g[^>]* opacity=/);
+  });
+
+  it('writes the name of an office white on its strong country on a light stage, and dark before that and beside it', () => {
+    const inkAt = (time: number, id: string): string | undefined => /[;"]color:(#[0-9a-f]{6})/.exec(partOf(stage(LIGHT_STAGE, time), id))?.[1];
+    expect([moments[0]!, moments[60]!].map((time) => inkAt(time, 'europe-zurich-name'))).toEqual(['#0f172a', '#ffffff']);
+    const belgium = timesOf(LIGHT_STAGE, 5).end;
+    expect(inkAt(belgium, 'europe-brussels-name')).toBe('#0f172a');
+    const steps = moments.map((time) => parseInt(inkAt(time, 'europe-zurich-name')!.slice(1, 3), 16));
+    steps.slice(1).forEach((red, index) => expect(red - steps[index]!, `moment ${index + 1}`).toBeGreaterThanOrEqual(0));
+  });
+
+  it('shows a title and a number that first appear there at their usual type size', () => {
+    const [map] = mapZoom.elements;
+    const project = compileScript({
+      id: 'first-close',
+      elements: [map, { id: 'title', content: { kind: 'text', text: 'Switzerland' } }, { id: 'stat', content: { kind: 'stat', value: 41, label: 'Revenue' } }],
+      start: { show: ['europe', 'title', 'stat'], line: 'Two of them.' },
+      scenes: [{ title: 'One', steps: [{ verb: 'highlight', on: ['europe-ch'], line: 'Here.' }] }],
+    });
+    const sizes = (story: Project): number[][] => ['title', 'stat'].map((id) => [...partOf(stage(story, 0), id).matchAll(/font-size:([\d.]+)/g)].map(([, size]) => Number(size)));
+    /** The same picture through a camera 6.5 times as close, with both elements as large on the frame. */
+    const by = 6.5;
+    const close: Project = {
+      ...project,
+      story: {
+        ...project.story,
+        snapshots: project.story.snapshots.map((still) => ({
+          ...still,
+          camera: { x: 800, y: 400, width: 1920 / by, height: 1080 / by },
+          states: Object.fromEntries(Object.entries(still.states).map(([id, state]) => [id, id === 'title' || id === 'stat' ? { ...state, x: 800 + state.x / by, y: 400 + state.y / by, width: state.width / by, height: state.height / by } : state])),
+        })),
+      },
+    };
+    const [usual, seenClose] = [sizes(project).flat(), sizes(close).flat()];
+    expect(usual.length).toBeGreaterThan(1);
+    expect(seenClose).toHaveLength(usual.length);
+    seenClose.forEach((size, index) => expect(size).toBeCloseTo(usual[index]!, 3));
+  });
+});
+
 describe('borderWidth', () => {
   const MAP = { width: 1920 };
 
@@ -293,7 +485,7 @@ describe('borderWidth', () => {
 
 describe('a region without data', () => {
   const region = (key: string, highlight: number) =>
-    createElement(RegionFace, { key, content: { kind: 'region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: NO_DATA, isNoData: true }, colors: mapColors({}), highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
+    createElement(RegionFace, { key, content: { kind: 'region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: NO_DATA, isNoData: true }, colors: mapColors({}), detail: 'coarse', highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
 
   it('has lines over it once it is lit, with a pattern of its own in every stage', () => {
     const html = renderToStaticMarkup(createElement(Fragment, null, region('one', 1), region('two', 1)));

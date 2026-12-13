@@ -7,16 +7,18 @@ import { commitStill, fullStates, isVisible, requireElement, requireStill, type 
 import { assertDistinct, stillTitle } from './common';
 import { cornerBox, legendSize, type Corner } from './map-layout';
 import type { MapLook } from './map-look';
+import { faintElsewhere, isMarker, markerLooks, markersOn, type Marker } from './highlight-markers';
 
 /**
- * Regions of a map light up in their own colour, together, while the map, its regions
- * and the camera stay where they are. `others` says what the regions lit before do.
+ * Regions of a map light up in their own colour, and markers get larger, together, while the
+ * map, its parts and the camera stay where they are. `others` says what those that were
+ * lit or shown before do.
  */
 export interface HighlightStep {
-  /** Regions of one map, or the map itself: all its regions. */
+  /** Regions and markers of one map, or the map itself: all its regions. A marker must show already (`mark`). */
   on: string[];
   /**
-   * `keep`: regions lit before are at full strength, and the map looks normal.
+   * `keep`: regions lit and markers shown before are at full strength, and the map looks normal.
    * `dim`: they step back, with fainter names and without figures, and the map dims.
    * Omitted: `keep`.
    */
@@ -43,14 +45,15 @@ interface Region {
 export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
   const still = requireStill(draft, 'highlight');
   assertDistinct(step.on, 'highlight');
-  const { mapId, named } = namedRegions(draft, step.on);
+  const { mapId, named, markers } = namedParts(draft, step.on);
   if (!isVisible(still, mapId)) throw new Error(`"highlight": the map "${mapId}" is not on screen`);
   const states = fullStates(draft);
   const namedIds = new Set(named.map(({ id }) => id));
   const lit = regionsOf(draft, mapId).filter(({ id }) => !namedIds.has(id) && (states[id]?.highlight ?? 0) > 0);
   const isDimmed = step.others === 'dim';
-  const shown = named.flatMap((region) => labelsToShow(region, step.label ?? 'name'));
-  const hidden = isDimmed ? lit.flatMap(({ content }) => content.figureId ?? []) : [];
+  const onMarkers = markerLooks(draft, mapId, markers, step);
+  const shown = [...named.flatMap((region) => labelsToShow(region, step.label ?? 'name')), ...onMarkers.shown];
+  const hidden = [...(isDimmed ? lit.flatMap(({ content }) => content.figureId ?? []) : []), ...onMarkers.hidden];
   const held = new Set([...draft.held, ...hidden].filter((id) => !shown.includes(id)));
   /** Opacity for the labels of a region that show in this still. */
   const labelLooks = ({ content }: Region, opacity: number): Array<[string, MapLook]> =>
@@ -59,11 +62,12 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
     [mapId]: { dim: isDimmed ? MAP_FOCUS.dim : 0 },
     ...Object.fromEntries(lit.flatMap((region) => [[region.id, { highlight: isDimmed ? MAP_FOCUS.steppedBack : 1 }], ...labelLooks(region, isDimmed ? MAP_FOCUS.labelOpacity : 1)])),
     ...Object.fromEntries(named.flatMap((region) => [[region.id, { highlight: 1 }], ...labelLooks(region, 1)])),
+    ...onMarkers.looks,
   };
   const legend = legendBox(draft, step, mapId);
   const entering = (opacity: number) => (legend && step.legend !== undefined ? { [step.legend]: { ...legend, opacity } } : {});
   return commitStill(
-    { ...draft, held },
+    { ...draft, held, faint: { ...faintElsewhere(draft, mapId), ...onMarkers.faint } },
     {
       title: stillTitle(draft, step.on, draft.title, step.title),
       line: step.line,
@@ -71,7 +75,8 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
       park: entering(0),
       camera: still.camera,
       looks,
-      move: { seconds: step.seconds ?? 1, ease: step.ease ?? 'settle', path: 'straight' },
+      // A marker that grows stays on its place only when its box and its size follow one curve.
+      move: { seconds: step.seconds ?? 1, ease: step.ease ?? (markersOn(draft, mapId).length > 0 ? 'glide' : 'settle'), path: 'straight' },
     },
   );
 }
@@ -79,20 +84,22 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
 const isRegion = (element: Element): element is Element & Region => element.content.kind === 'region';
 const regionsOf = (draft: StoryDraft, mapId: string): Region[] => childrenOf(draft.elements, mapId).filter(isRegion);
 
-/** The map a step is about, and the regions it names, each once. */
-function namedRegions(draft: StoryDraft, on: readonly string[]): { mapId: string; named: Region[] } {
+/** The map a step is about, and the regions and markers it names, each once. */
+function namedParts(draft: StoryDraft, on: readonly string[]): { mapId: string; named: Region[]; markers: Marker[] } {
   const found = on.map((id) => {
     const element = requireElement(draft, id);
-    if (element.content.kind === 'map') return { mapId: id, regions: regionsOf(draft, id) };
+    if (element.content.kind === 'map') return { mapId: id, regions: regionsOf(draft, id), markers: [] };
+    if (isMarker(element) && element.parentId !== undefined) return { mapId: element.parentId, regions: [], markers: [element] };
     if (!isRegion(element) || element.parentId === undefined) throw new Error(`"highlight": "${id}" is a ${element.content.kind}, not a region of a map or a map`);
-    return { mapId: element.parentId, regions: [element] };
+    return { mapId: element.parentId, regions: [element], markers: [] };
   });
   const maps = [...new Set(found.map(({ mapId }) => mapId))];
   const [mapId] = maps;
   if (mapId === undefined || maps.length > 1) throw new Error(`"highlight" names regions of ${maps.length} maps (${maps.map((id) => `"${id}"`).join(', ')}); use one step per map`);
   const named = [...new Map(found.flatMap(({ regions }) => regions).map((region) => [region.id, region])).values()];
-  if (named.length === 0) throw new Error(`"highlight": the map "${mapId}" has no regions; list them in its "regions"`);
-  return { mapId, named };
+  const markers = found.flatMap((each) => each.markers);
+  if (named.length === 0 && markers.length === 0) throw new Error(`"highlight": the map "${mapId}" has no regions; list them in its "regions"`);
+  return { mapId, named, markers };
 }
 
 /** Where the step's legend appears, as large as its words need in this view. */

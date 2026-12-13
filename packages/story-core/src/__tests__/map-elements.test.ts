@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { projectMaps } from '../index';
 import type { Element } from '../types';
-import { mapElements, regionLabels, type InlineMapRegion } from '../verbs/map-elements';
+import { mapElements, mapLabels, type InlineMapRegion } from '../verbs/map-elements';
 import { ScriptError, compileScript, parseScript } from '../verbs/script';
 
 const inline = (regions: Array<string | InlineMapRegion>): Element[] => mapElements({ id: 'europe', content: { kind: 'map', map: 'western-europe', regions } });
@@ -91,7 +91,7 @@ describe('a map written inline', () => {
 
   it('keeps the labels hidden until a step shows them', () => {
     const project = compileScript(script({ regions: ['FR', { code: 'DE', figure: '412' }] }));
-    expect(regionLabels(project.story.elements)).toEqual(['europe-fr-name', 'europe-de-name', 'europe-de-figure']);
+    expect(mapLabels(project.story.elements)).toEqual(['europe-fr-name', 'europe-de-name', 'europe-de-figure']);
     const { states } = project.story.snapshots[0]!;
     expect([states['europe-fr']?.opacity, states['europe-fr-name']?.opacity, states['europe-de-figure']?.opacity]).toEqual([1, 0, 0]);
   });
