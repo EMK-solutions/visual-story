@@ -359,7 +359,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes
 - Parallel: no
 
-### [ ] VS2.1b The matcher
+### [x] VS2.1b The matcher
 - Files: `voice/align.ts` (create), `index.ts` (change): export `alignWords` and its types
 - Tests: `src/__tests__/voice-align.test.ts`. The texts of the two stories are constants in the test, copied from P0
   - each of the three data sets: `lineOfWord` equals the `line` column (minus 1) for every word; all lines `found`; "Analyse" belongs to "Analyze"
