@@ -1,0 +1,69 @@
+{
+  "id": "uc-map-005",
+  "title": "Same picture, next country",
+  "intent": "Keep the picture and show the same three figures for Germany, then go back to France",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    { "id": "revenue", "tone": "positive", "content": { "kind": "stat", "value": 368, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "margin", "tone": "positive", "content": { "kind": "stat", "value": 19.6, "label": "Margin", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } },
+    { "id": "growth", "tone": "positive", "content": { "kind": "stat", "value": 3.2, "label": "Growth", "prefix": "+", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } }
+  ],
+  "start": {
+    "show": ["europe"],
+    "line": "These are our markets in Western Europe.",
+    "title": "Western Europe"
+  },
+  "scenes": [
+    {
+      "title": "France",
+      "steps": [
+        {
+          "verb": "highlight",
+          "on": ["europe-fr"],
+          "line": "France is one of our largest markets.",
+          "title": "France"
+        },
+        {
+          "verb": "decompose",
+          "from": "europe",
+          "keep": ["europe-fr"],
+          "into": "corner",
+          "line": "Let's look at it in detail.",
+          "title": "France in detail"
+        },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "row", "items": ["revenue", "margin", "growth"] } },
+          "stay": ["europe-fr"],
+          "reveal": "together",
+          "counting": true,
+          "lines": ["We made 368 million euros there, with a margin of 19.6 per cent, and we grew by 3.2 per cent."],
+          "title": "France in numbers"
+        },
+        {
+          "verb": "swap",
+          "out": "europe-fr",
+          "in": "europe-de",
+          "values": { "revenue": 412, "margin": 18.2, "growth": 4.1 },
+          "line": "Germany is larger, but less profitable.",
+          "title": "Germany in numbers"
+        },
+        {
+          "verb": "swap",
+          "out": "europe-de",
+          "in": "europe-fr",
+          "values": { "revenue": 368, "margin": 19.6, "growth": 3.2 },
+          "line": "And France once more.",
+          "title": "France again"
+        }
+      ]
+    }
+  ]
+}

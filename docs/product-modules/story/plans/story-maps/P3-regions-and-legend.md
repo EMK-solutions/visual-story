@@ -360,7 +360,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `motion-verbs.md` (`swap` moves from "Later" to the verbs, for regions only), `maps.md`
 - Acceptance: byte-identical; the AI's schema unchanged · Parallel: no
 
-### [ ] MP3.3d Demo `uc-map-005` — **Preview before the commit**
+### [x] MP3.3d Demo `uc-map-005` — **Preview before the commit**
 - Files: `apps/story/scripts/uc-map-005.script.json`: as `uc-map-004` with all three numbers in one line (`reveal: 'together'`), then Germany, then France again
 - Preview: the change at 0.2, 0.35 and 0.5; both last pictures
 - Acceptance: no ghost, no empty corner; frame rate · Parallel: no
@@ -445,6 +445,7 @@ Found while building:
 - MP3.3c: the next country waits in the corner on a silent interim still of 0.1 s before the move, not on a `via` still: a `via` still would have the new numbers already. `recompose` has such a still too when a country has faded in the corner, so that it doesn't fly in from there.
 - MP3.3c: shorter windows than planned, after seeing them: the outlines change between 0.05 and 0.35 of the move, not 0 to 0.7, as two outlines over each other looked like a ghost for over half a second. The old name goes by 0.15, the new one comes from 0.3 to 0.55, when the old outline is gone from under it.
 - MP3.3c: the country that leaves keeps its `highlight` while it is hidden. Going to 0 in the move would have changed its colour while it fades. The map that returns has the looks of the picture before, or quiet countries, all the same.
+- MP3.3d: frame rate, median of 5 runs: the change of country 813 and 793; the two moments of 0.1 s before it 66 and 57, which are only a few frames each; to the corner 161; the numbers 182.
 
 ## Review
 
@@ -459,5 +460,7 @@ Choices of taste, made as recommended. Each is a small change if you want it oth
 | `uc-map-004`, `map-corner` | All numbers in one colour of the theme (`positive`, green), so the country is the only blue | A colour per number, as in `uc-map-003` |
 | The same | Numbers on cards, equally wide, in one row in the middle of the free band | Smaller cards; a column |
 | Corner | Country at most 260 × 200 px, name 40 px beside it, 54 px from the edges | Larger names with `nameSize: "large"` (52 px) |
+| `uc-map-005` | The outlines change within about 0.6 s, the new name comes after that, the numbers count for 2 s | A slower change, with two outlines over each other for longer |
+| The same | One sentence brings all three French numbers at once | One by one, as in `uc-map-004` |
 | Way to the corner | 1.6 s; the map is gone before the middle of the way | `seconds` on the step |
 | Name on a light stage | Changes from white to dark in about 0.15 s while it crosses the border of the country; grey for a moment | A name that is dark throughout, harder to read on the blue |

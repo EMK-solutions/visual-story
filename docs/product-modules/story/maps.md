@@ -19,7 +19,7 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
 - Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
-- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`, `uc-map-004`, `map-corner`
+- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`, `uc-map-004`, `uc-map-005`, `map-corner`
 
 ## How to write a map
 
@@ -175,7 +175,7 @@ When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), nam
 - The name has 40 px, 28 with `nameSize: "small"` and 52 with `"large"`.
 - The numbers take their colours from the theme, not from the country: give them one `tone`, so the country is the only other colour. With `"sizedBy": "box"` the type follows the card, and the same `width` (660 for "19.6 %") makes the cards equally wide.
 - On a light background the name turns from white to dark as it leaves the land.
-- Demos: `uc-map-004` (France and three numbers), `map-corner` (Switzerland after a zoom and back onto the map, then Luxembourg).
+- Demos: `uc-map-004` (France and three numbers), `map-corner` (Switzerland after a zoom and back onto the map, then Luxembourg), `uc-map-005` (France, Germany, France).
 - The next country: [`swap`](./motion-verbs.md#the-next-country) puts Germany in the place of France while the same numbers count to its values. Up to about four countries in a row; for more, a comparison side by side is better.
 - A small country is drawn much larger there than on the map (Luxembourg about 13 times), so the story loads the fine outlines.
 - Don't put a title into the same corner: `place` and `grow` would keep clear of it, but the country names the picture already.
