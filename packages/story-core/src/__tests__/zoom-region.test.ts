@@ -269,9 +269,72 @@ describe('markers in a zoom into a region', () => {
   });
 });
 
+describe('numbers beside a region', () => {
+  const stat = (id: string, value: number) => ({ id, content: { kind: 'stat' as const, value, label: 'Margin' } });
+  const NUMBERS = [stat('one', 41), stat('two', 27), stat('three', 5), stat('four', 9)];
+  const story = (...steps: VerbStep[]): Compiled => mapStory(steps, ['FR', 'DE', 'ES', 'CH'], NUMBERS);
+  const opacity = (compiled: Compiled, index: number, id: string): number => compiled.world(index)[id]?.opacity ?? 0;
+
+  it('come as the camera lands and count from 0 to their value while the line is spoken', () => {
+    const { project } = story(into('ch', { reveal: ['one', 'two'], line: 'One of our smaller markets, but the most profitable.' }));
+    const [, move, hold] = resolveTimeline(project).segments;
+    const at = (seconds: number) => stateAt(project, seconds).elements.find(({ elementId }) => elementId === 'one')!;
+    const during = (segment: typeof move, share: number) => at(segment!.startSeconds + segment!.durationSeconds * share);
+    expect(during(move, 0.59).opacity).toBe(0);
+    expect(during(move, 0.9)).toMatchObject({ counted: 0 });
+    expect(during(move, 0.9).opacity).toBeGreaterThan(0);
+    const counted = Array.from({ length: 61 }, (_, step) => during(hold, (0.999 * step) / 60).counted ?? 1);
+    expect(counted[0]).toBeCloseTo(0);
+    counted.slice(1).forEach((share, index) => expect(share).toBeGreaterThanOrEqual(counted[index]!));
+    expect(during(hold, 0.61).counted).toBeUndefined();
+  });
+
+  it('do not move in the world, and go with every level of the rest of the map but `keep`', () => {
+    for (const others of ['dim', 'faint', 'fade'] as const) {
+      const compiled = story(into('ch', { reveal: ['one'], others }));
+      const [before, after] = [compiled.world(0).one!, compiled.world(-1).one!];
+      expect([before.x, before.y, before.width, before.height]).toEqual([after.x, after.y, after.width, after.height]);
+      expect([before.opacity, after.opacity]).toEqual([0, 1]);
+      expect(compiled.snapshots.at(-1)!.states.europe?.dim).toBe(MAP_CLOSE[others]);
+    }
+  });
+
+  it('are gone after `back`, and another zoom shows others', () => {
+    const compiled = story(into('ch', { reveal: ['one', 'two'] }), back, into('fr', { reveal: ['three'] }));
+    expect(resolveTimeline(compiled.project).segments.filter((segment) => segment.kind === 'hold').at(2)?.snapshotId).toBe(compiled.snapshots[0]!.id);
+    for (const id of ['one', 'two', 'three']) expect(opacity(compiled, 0, id)).toBe(0);
+    expect(['one', 'two', 'three'].map((id) => opacity(compiled, -1, id))).toEqual([0, 0, 1]);
+  });
+
+  it('keep a `tone` of their own, and a script with an unknown one is refused', () => {
+    const coloured = (tone: string) => mapStory([into('ch', { reveal: ['one', 'two'] })], ['CH'], [{ ...stat('one', 41), tone } as ReturnType<typeof stat>, stat('two', 27)]);
+    expect(coloured('warning').project.story.elements.filter(({ content }) => content.kind === 'stat').map(({ tone }) => tone)).toEqual(['warning', undefined]);
+    expect(() => coloured('blue')).toThrow(/not valid:\nelements\.1/);
+  });
+
+  it('leave when the camera goes on to another region', () => {
+    const compiled = story(into('ch', { reveal: ['one'] }), into('fr', { reveal: ['two'] }));
+    expect(['one', 'two'].map((id) => opacity(compiled, -1, id))).toEqual([0, 1]);
+  });
+
+  it('refuse what cannot stand there', () => {
+    const tries: Array<[Partial<Zoom>, RegExp]> = [
+      [{ reveal: ['europe-fr'] }, /"europe-fr" is a region; only numbers/],
+      [{ reveal: ['one', 'two', 'three', 'four'] }, /takes one to 3 numbers beside a region, not 4/],
+      [{ reveal: ['one', 'one'] }, /one/],
+      [{ reveal: ['one'], others: 'keep' }, /does not go with "others": "keep"/],
+      [{ reveal: ['one'], carry: ['two'] }, /does not go with "carry"/],
+      [{ revealAt: 'left' }, /"revealAt" says where the numbers of "reveal" stand/],
+    ];
+    for (const [rest, message] of tries) expect(() => story(into('ch', rest)), JSON.stringify(rest)).toThrow(message);
+    expect(() => mapStory([into('at', { reveal: ['one'], fill: 1 })], ['AT'], NUMBERS)).toThrow('"europe-at" leaves too little room for its numbers; use a smaller "fill"');
+    expect(() => story(into('ch', { reveal: ['one'] }), into('fr', { reveal: ['one'] }))).toThrow('"one" is already on screen');
+  });
+});
+
 describe('a zoom into a region refuses', () => {
   it('the fields of other zooms', () => {
-    const fields: Array<Partial<Zoom>> = [{ fadeFirst: true }, { reveal: ['europe-fr'] }, { arrange: 'row' }, { size: { width: 10, height: 10 } }, { enterFrom: 'left' }, { enterStyle: 'fade' }, { entrance: 'fade' }];
+    const fields: Array<Partial<Zoom>> = [{ fadeFirst: true }, { arrange: 'row' }, { size: { width: 10, height: 10 } }, { enterFrom: 'left' }, { enterStyle: 'fade' }, { entrance: 'fade' }];
     for (const field of fields) expect(() => mapStory([into('de', field)]), Object.keys(field)[0]).toThrow(`"${Object.keys(field)[0]}" does not go with "europe-de", a region in its place on a map`);
   });
 
@@ -285,6 +348,7 @@ describe('a zoom into a region refuses', () => {
     const steps = (rest: Partial<Zoom>): VerbStep[] => [{ verb: 'zoom', into: 'europe', line: 'Closer.', ...rest }];
     expect(() => mapStory(steps({ others: 'keep' }))).toThrow('"others" is only for a region in its place on a map');
     expect(() => mapStory(steps({ label: 'none' }))).toThrow('"label" is only for a region in its place on a map');
+    expect(() => mapStory(steps({ revealAt: 'left' }))).toThrow('"revealAt" is only for a region in its place on a map');
     const small = compile([europe(['FR']), { id: 'dot', content: { kind: 'icon', icon: 'lucide:box' } }], [{ verb: 'zoom', into: 'dot', fill: 1, line: 'Closer.' }], { show: ['europe', 'dot'], line: 'Both.' });
     expect(zoomBetween(cameraOf(small, 0), cameraOf(small, 1))).toBeLessThanOrEqual(4 + 1e-9);
   });

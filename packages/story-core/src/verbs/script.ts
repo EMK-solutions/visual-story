@@ -164,6 +164,7 @@ const scriptZoomStep = zoomStep.extend({
   fill: z.number().min(0.1).max(1).optional(),
   others: z.enum(['keep', 'dim', 'faint', 'fade']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
+  revealAt: z.enum(['right', 'left']).optional(),
 });
 
 const explainStep = z.object({

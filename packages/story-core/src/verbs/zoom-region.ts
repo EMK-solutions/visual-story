@@ -6,9 +6,12 @@ import type { Camera, Element, ElementState, Frame, TimingWindow } from '../type
 import { MAX_MAP_ZOOM, center, type Box } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, returnTo, spoken, withView, type StoryDraft } from './builder';
 import { assertCarried, carried, lineage, shownPart } from './carry';
-import { FADE_WHILE_LEAVING, stillTitle } from './common';
+import { FADE_WHILE_LEAVING, assertDistinct, stillTitle } from './common';
+import { withCounting } from './counting';
 import { faintElsewhere, markersOn } from './highlight-markers';
 import type { MapLook } from './map-look';
+import { REGION_NUMBERS, numbersBeside, type NumbersSide } from './region-numbers';
+import { measureStat } from './stat-size';
 import { clearWindow, type ZoomStep } from './zoom';
 
 /**
@@ -21,6 +24,8 @@ export interface RegionZoomFields {
   others?: 'keep' | MapCloseLevel;
   /** The labels of the region that appear: `figure` is name and figure. Not with `keep`. Omitted: `name`. */
   label?: 'none' | 'name' | 'figure';
+  /** The side of the region on which the numbers in `reveal` stand. Omitted: `right`. */
+  revealAt?: NumbersSide;
 }
 
 const VISIBLE = 0.01;
@@ -33,13 +38,14 @@ const HALF = 0.5;
  * Only the opacity, as for all names and markers: their size follows the camera.
  */
 const NAME_COMES: TimingWindow = { start: 0.6, end: 1, only: 'opacity' };
+/** Numbers fade in beside the country as the camera lands. Then they count up while the line is spoken. */
+const NUMBERS_COME: TimingWindow = { start: 0.6, end: 1 };
 const NAME_LEAVES: TimingWindow = { start: 0, end: 0.4, only: 'opacity' };
 /** The other names and markers go along with the land under them. */
 const GOES_WITH_LAND: TimingWindow = { ...FADE_WHILE_LEAVING, only: 'opacity' };
 /** Fields of other zooms, with what to say about them. */
 const REFUSED = {
   fadeFirst: 'use "others"',
-  reveal: 'show the detail in the next step',
   arrange: 'nothing is laid out',
   size: 'nothing is laid out',
   enterFrom: 'nothing enters',
@@ -56,12 +62,13 @@ export function isRegionInPlace(draft: StoryDraft, id: string): boolean {
   return isAttached(element, states[id]) && map !== undefined && map.opacity > VISIBLE;
 }
 
-export function zoomRegion(start: StoryDraft, step: ZoomStep, verb: string): StoryDraft {
+export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): StoryDraft {
   for (const [field, advice] of Object.entries(REFUSED)) {
     if (step[field as keyof typeof REFUSED] !== undefined) throw new Error(`"${verb}": "${field}" does not go with "${step.into}", a region in its place on a map; ${advice}`);
   }
   const level = step.others ?? 'dim';
   if (level === 'keep' && step.label !== undefined) throw new Error(`"${verb}": "label" does not go with "others": "keep", which changes nothing on the map; use "highlight" to show a label`);
+  const start = withNumbers(before, step, verb);
   const still = requireStill(start, verb);
   const region = requireElement(start, step.into);
   const world = resolveWorldStates(start.elements, fullStates(start));
@@ -71,10 +78,12 @@ export function zoomRegion(start: StoryDraft, step: ZoomStep, verb: string): Sto
   if (onMap !== undefined) throw new Error(`"${verb}": "${onMap}" cannot be in "carry": it belongs to the map the camera moves over`);
   assertCarried(start, carry, verb);
   const close = regionWindow(target, map, still.camera, start.frame, step.fill ?? HALF);
-  const window =
-    carry.length === 0 ? insideMap(close, map) : clearWindow(target, still.camera, close, carry.flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []));
+  const beside = step.reveal && revealed(start, step, { target, window: close });
+  const window = beside
+    ? beside.window
+    : carry.length === 0 ? insideMap(close, map) : clearWindow(target, still.camera, close, carry.flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []));
   const { draft, looks, faded, timing } = level === 'keep' ? { draft: start, looks: {}, faded: [], timing: {} } : fading(start, region, { level, label: step.label ?? 'name', carry }, verb);
-  const moved = { ...still.states, ...carried(start, carry, still.camera, window) };
+  const moved = { ...still.states, ...carried(start, carry, still.camera, window), ...beside?.states };
   const seconds = step.seconds ?? ZOOM_SECONDS;
   const next = commitStill(draft, {
     title: stillTitle(start, [step.into], start.title, step.title),
@@ -83,13 +92,47 @@ export function zoomRegion(start: StoryDraft, step: ZoomStep, verb: string): Sto
     camera: window,
     parentSnapshotId: still.snapshotId,
     looks,
-    timing,
+    timing: { ...timing, ...Object.fromEntries(Object.keys(beside?.states ?? {}).map((id) => [id, NUMBERS_COME])) },
+    // They wait where they will stand, so they come up in their place.
+    ...(beside ? { park: Object.fromEntries(Object.entries(beside.states).map(([id, { counting: _counting, ...state }]) => [id, { ...state, opacity: 0 }])) } : {}),
     // Markers and names keep their size and their place only when box and camera follow one curve.
     move: { seconds, ease: 'glide', path: 'straight' },
   });
   if (!step.return) return { ...next, views: withView(start, seconds).views };
   // What waits and what is faint belongs to the picture on screen, so it goes back with it.
   return returnTo({ ...next, held: start.held, faint: start.faint }, still.snapshotId, step.return.line, { seconds: step.return.seconds ?? seconds, ease: 'glide', path: 'straight' }, namesLeave(next, region, still.snapshotId));
+}
+
+/** The draft with the numbers of `reveal` drawn as large as their boxes. Refuses what can't stand beside a region. */
+function withNumbers(draft: StoryDraft, { into, reveal, revealAt, others, carry }: ZoomStep, verb: string): StoryDraft {
+  if (reveal === undefined) {
+    if (revealAt !== undefined) throw new Error(`"${verb}": "revealAt" says where the numbers of "reveal" stand; there are none`);
+    return draft;
+  }
+  const refused = others === 'keep' ? '"others": "keep", which changes nothing but the camera' : carry && carry.length > 0 ? '"carry"; show one of them in another step' : undefined;
+  if (refused) throw new Error(`"${verb}": "reveal" into "${into}" does not go with ${refused}`);
+  assertDistinct(reveal, verb);
+  if (reveal.length === 0 || reveal.length > REGION_NUMBERS.most) throw new Error(`"${verb}": "reveal" takes one to ${REGION_NUMBERS.most} numbers beside a region, not ${reveal.length}`);
+  for (const id of reveal) {
+    const { content, parentId } = requireElement(draft, id);
+    if (content.kind !== 'stat') throw new Error(`"${verb}": "${id}" is a ${content.kind}; only numbers ("stat") can stand beside a region`);
+    if (parentId !== undefined) throw new Error(`"${verb}": "${id}" is a part of "${parentId}"; a number beside a region stands on its own`);
+    if (isVisible(draft.current, id)) throw new Error(`"${verb}": "${id}" is already on screen`);
+  }
+  const elements = draft.elements.map((element) => (reveal.includes(element.id) && element.content.kind === 'stat' ? { ...element, content: { ...element.content, sizedBy: 'box' as const } } : element));
+  return { ...draft, elements };
+}
+
+/** The view with the region and its numbers side by side, and the numbers, which count up. */
+function revealed(draft: StoryDraft, { into, reveal = [], revealAt }: ZoomStep, { target, window }: { target: Box; window: Camera }): { window: Camera; states: Record<string, ElementState> } {
+  const sizes = reveal.flatMap((id) => {
+    const { content } = requireElement(draft, id);
+    return content.kind === 'stat' ? [measureStat(content).size] : [];
+  });
+  const placed = numbersBeside({ target, window, frame: draft.frame, sizes, side: revealAt ?? 'right' });
+  if (!placed) throw new Error(`"${into}" leaves too little room for its numbers; use a smaller "fill"`);
+  const states = Object.fromEntries(reveal.map((id, index): [string, ElementState] => [id, { ...(placed.boxes[index] as Box), opacity: 1 }]));
+  return { window: placed.window, states: withCounting(draft, states, reveal, true) };
 }
 
 /** The windows of the labels of a region that the earlier picture does not show. */

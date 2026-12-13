@@ -123,7 +123,21 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - Except with `keep`, the land, the other countries, the other markers and all their names go in the first 40% of the way, and the name of the country comes in the last 40%. On the way back the name goes in the first 40%, and the markers come back with the land.
 - [Which country a marker belongs to](./maps.md#places-as-markers): the smallest one whose box holds it, or its own `country`. So Brussels and Zurich go when the camera goes into France, whose box holds them both.
 - `back` and `return` show the earlier picture exactly. After a `highlight` or another zoom, the rest of the map is no longer faint.
-- Refused: `fadeFirst` (use `others`), `reveal`, `arrange`, `size` and the entrance fields; the map or a part of it in `carry`. A country that has left its map (`focus`, `decompose`) is zoomed like every other element.
+- `reveal`: one to three numbers (`stat`) beside the country, in a column on its `right` (default) or `left` (`revealAt`). See below.
+- Refused: `fadeFirst` (use `others`), `arrange`, `size` and the entrance fields; the map or a part of it in `carry`. A country that has left its map (`focus`, `decompose`) is zoomed like every other element.
+
+**Numbers beside the country.** They come in the last 40% of the way and count up from 0 while the line is spoken, up to 60% of it:
+
+```json
+{ "verb": "zoom", "into": "europe-ch", "reveal": ["revenue", "margin"], "line": "One of our smaller markets, but the most profitable." }
+```
+
+- The country and the column stand together in the middle of the view, 96 px apart, so the country itself is off centre. The country is as large as without numbers.
+- Every number is as wide as the widest, and its type follows its box (`sizedBy: 'box'`, set by the verb). Beside a wide country the numbers get smaller; under half their size the verb refuses and asks for a smaller `fill`.
+- Their colours: a `tone` on the number, as on every element ([example](./maps.md#how-much-of-the-map-stays-in-a-zoom)).
+- `back`, `return` and a zoom into another country take them away.
+- Refused: an element that is not a `stat`, is part of another element or shows already; `carry`; `others: "keep"`.
+- The demo is `uc-map-003` in the [script lab](#script-lab).
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 

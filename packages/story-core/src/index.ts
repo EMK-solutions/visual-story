@@ -182,6 +182,7 @@ export { reshape } from './verbs/reshape';
 export type { ReshapeStep } from './verbs/reshape';
 export { drill, drillWindow, zoom, zoomWindow } from './verbs/zoom';
 export type { DrillStep, ZoomStep } from './verbs/zoom';
+export type { NumbersSide } from './verbs/region-numbers';
 export { isRegionInPlace, zoomRegion } from './verbs/zoom-region';
 export type { RegionZoomFields } from './verbs/zoom-region';
 export { explain, linkId } from './verbs/explain';

@@ -125,6 +125,13 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 | `fade` | The country then travels to the top-right corner and becomes a legend (that move comes with MP3) | Nearly gone |
 | `keep` | Only the camera moves, as towards two close offices | As it was |
 
+To show numbers of the country beside it, name them in the zoom's [`reveal`](./motion-verbs.md#zoom-into-a-region). Each takes the next colour of the player, or the one its [`tone`](./vocabulary-and-theme.md) names; the theme's `palette` says which colour that is:
+
+```json
+{ "id": "margin", "tone": "positive", "content": { "kind": "stat", "value": 27.5, "label": "Margin" } }
+"theme": { "palette": { "positive": "#be123c" } }
+```
+
 ## Larger or smaller names
 
 `nameSize` on the map changes all names, on one country or marker only that one, which wins over the map:

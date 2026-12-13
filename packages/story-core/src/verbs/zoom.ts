@@ -26,7 +26,7 @@ export interface ZoomStep extends EnterFields, FadeFirstFields, CarryFields, Reg
    * camera starts, in the same move. Not together with `reveal`. For a region on its map see `zoomRegion`; omitted is then 0.5.
    */
   fill?: number;
-  /** Detail shown inside the zoomed view, below the element. Enters with `enterFrom` / `enterStyle` (default: fade in place). */
+  /** Detail shown inside the zoomed view, below the element; beside a region on its map, one to three numbers (`stat`). Enters with `enterFrom` / `enterStyle` (default: fade in place). */
   reveal?: string[];
   /** Omitted means `row`. */
   arrange?: Exclude<Arrangement, 'cycle'>;
@@ -58,7 +58,7 @@ export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDra
   const overview = requireStill(start, verb);
   requireElement(start, step.into);
   if (isRegionInPlace(start, step.into)) return zoomRegion(start, step, verb);
-  const field = (['others', 'label'] as const).find((each) => step[each] !== undefined);
+  const field = (['others', 'label', 'revealAt'] as const).find((each) => step[each] !== undefined);
   if (field) throw new Error(`"${verb}": "${field}" is only for a region in its place on a map, and "${step.into}" is none`);
   if (step.fill !== undefined || step.carry !== undefined) return zoomToFill(start, step, verb);
   if (!isVisible(overview, step.into)) throw new Error(`"${verb}": "${step.into}" is not on screen`);
