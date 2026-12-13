@@ -34,7 +34,9 @@ const INITIAL_OPEN: Record<SectionKey, boolean> = { runs: true, describe: true, 
  */
 export function ScriptLab({ initialName }: { initialName: string | null }) {
   const [names, setNames] = useState<string[]>([]);
-  const [name, setName] = useState<string | null>(initialName);
+  const [name, setName] = useState<string | null>(null);
+  /** The saved script being loaded. Anything else shown meanwhile clears it, so a late answer can't replace that. */
+  const openingRef = useRef<string | null>(null);
   const [text, setText] = useState('');
   const [outline, setOutline] = useState('');
   const [spec, setSpec] = useState('');
@@ -59,6 +61,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   function showScript(result: GenerateResponse | Error, suggested: string) {
     if (result instanceof Error || result.script == null) return;
     setText(JSON.stringify(result.script, null, 2));
+    openingRef.current = null;
     setName(null);
     setSaveAs(suggested);
     setReview(EMPTY_REVIEW);
@@ -77,6 +80,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   /** Show a spec's compiled script, and log it on the run it belongs to. */
   function showSpecScript(script: StoryScript, specText: string, run: TestRun | null) {
     setText(JSON.stringify(script, null, 2));
+    openingRef.current = null;
     setName(null);
     setSaveAs(slug(outlineTitle(specText)));
     setReview(EMPTY_REVIEW);
@@ -102,6 +106,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     if (revised && script && carried) {
       setSpec(revised);
       setText(JSON.stringify(script, null, 2));
+      openingRef.current = null;
       setName(null);
       setReview(carried);
       setTab('storyboard');
@@ -138,6 +143,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     else setOutline(run.outline.text ?? '');
     const last = [...run.scripts].reverse().find((attempt) => attempt.script != null);
     setText(last ? JSON.stringify(last.script, null, 2) : '');
+    openingRef.current = null;
     setName(null);
     setSaveAs(slug(outlineTitle(run.outline.text ?? run.brief)));
     setReview(run.review);
@@ -145,7 +151,6 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   }
 
   const selectRun = runs.select;
-  const openingRef = useRef<string | null>(null);
   const openScript = useCallback(async (next: string) => {
     openingRef.current = next;
     try {

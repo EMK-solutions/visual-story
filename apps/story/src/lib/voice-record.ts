@@ -4,7 +4,7 @@ import { z } from 'zod';
 /** What `<name>.voice.json` holds once the recording is transcribed: the words with their times, and the story's lines they were made for. */
 export interface VoiceRecord {
   service: string;
-  /** The story's lines when the recording was made, '' for a beat without words. VS2.5 compares them to spot a changed story. */
+  /** The story's lines when the recording was made, '' for a beat without words; an empty list when they are not known. VS2.5 compares them to spot a changed story. */
   lines: string[];
   transcript: Transcript;
 }

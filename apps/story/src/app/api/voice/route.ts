@@ -54,7 +54,7 @@ export async function PUT(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const file = form?.get('sound');
   const lines = parseLines(form?.get('lines') ?? null);
-  if (!(file instanceof Blob) || lines === null) return NextResponse.json({ error: 'Send a recording and its lines.' }, { status: 400 });
+  if (!(file instanceof Blob) || lines === null) return NextResponse.json({ error: `Send a recording and its lines (at most ${MAX_LINES}, each up to ${MAX_LINE_CHARS} characters).` }, { status: 400 });
   if (file.size > MAX_VOICE_BYTES) return NextResponse.json({ error: TOO_LONG }, { status: 413 });
   const bytes = new Uint8Array(await file.arrayBuffer());
   const read = readVoiceWav(bytes);

@@ -109,7 +109,7 @@ Steps:
 
 ### VS1 — Record and transcribe
 
-- Status: in progress
+- Status: done
 - Phase file: [P1-record-and-transcribe.md](./P1-record-and-transcribe.md)
 - Delivery: branch `feat/story-voice-p1`, PR "feat(story): record a story and transcribe it (VS1)", one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -191,3 +191,5 @@ None that block the whole plan.
 - 2026-12-13 VS0 merged (PR 39, 475a074)
 - 2026-12-13 VS1 in progress. VS1.1: trial passed, `gemini-transcribe-1` confirmed ([report](./tests/vs1-1-word-times.md)); the product manager reworded the test story and chose its opening pictures
 - 2026-12-13 VS1 planned in detail; `store: false` tried and accepted
+- 2026-12-13 VS1.4b: the voice panel agreed by the product manager after a preview
+- 2026-12-13 VS1 reviewed (opus, two rounds): six blocking findings fixed (e39cbdb), second round without any. Done with the merge of its pull request

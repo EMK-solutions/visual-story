@@ -1,6 +1,6 @@
 # VS1 — Record and transcribe
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -403,4 +403,10 @@ All six blocking findings are fixed in the `VS1.fix` commit:
 
 Nits fixed: strict reading of word times, steps of other types, a connection that breaks in the middle of the answer, *Try again* when loading fails, a story's name and text change together in the lab, the panel's key, the state after a hot reload, a lost space. `apps/story` now has `jsdom` and Testing Library, so the panel is tested with clicks.
 
-Left: `openRecording` and `useRecorder` are longer than 50 lines; splitting them would spread one life cycle over several places.
+Left: `openRecording`, `useRecorder`, `useSavedVoice` and `VoicePanel` are longer than 50 lines; splitting them would spread one life cycle over several places.
+
+The fixes changed three signatures and the body of two routes. Design above is current; the steps VS1.3 and VS1.4b still name the first version.
+
+### Round 2 (2026-12-13, opus, `77c7224..e39cbdb`): no blocking findings, 5 nits
+
+All fixed: the lab sets a story's name only once it is loaded, a story that loads late no longer replaces a test run, a clearer message for lines that are too long, the meaning of an empty `lines`, this section. VS2.5 must treat an empty `lines` as "not known", not as a changed story.
