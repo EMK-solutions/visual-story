@@ -376,7 +376,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Tests in `verbs-open.test.ts`: the windows at 60 moments, forward and back; the capitals on both maps as in AC-MAP-006-7; the view only gets narrower; world → Western Europe → Switzerland → cantons and three times `back` gives the first still; a country in a corner from there; the world needs only the coarse outlines
 - Acceptance: byte-identical · Parallel: no
 
-### [ ] MP3.4c Demo `uc-map-006` — **Preview before the commit**
+### [x] MP3.4c Demo `uc-map-006` — **Preview before the commit**
 - Files: `apps/story/scripts/uc-map-006.script.json` (the lines of the case; six continents, 13 countries), `map-world-to-canton.script.json` (world → Western Europe → Switzerland → cantons → back); `CHANGE_OVER.near` if the preview asks for it
 - Preview: the world; Europe lit; the flight at 0.15, 0.3, 0.4, 0.5, 0.62, 0.8 and 1, as stills and played; the same on a light stage
 - If the change-over is seen: first move both windows 0.05 earlier, then make the first one 0.05 longer. If that isn't enough, report it with the stills; the point-by-point way under [`open`](#the-verb-open) is the product owner's choice then
@@ -458,6 +458,10 @@ Found while building:
 - MP3.4a: not only St. Lawrence Island but all land of the USA beyond 169° W is left out, so also the far Aleutians. They are under the least size anyway.
 - MP3.4a: the line of the Urals crosses the mainland at 67.7° E, 68.6° N and at 58.8° E, 50.7° N.
 - MP3.4b: `open` and `back` needed no change for the world. The motion lint called a map that opens over another one a `crossing`; it now knows such maps by their `place` (`mapsUnder`). Two stories about the world are in `map-chains.test.ts`.
+- MP3.4c: preview, dark and light. The continents are clear and whole, and the flight is one movement. The change-over stays as planned (`CHANGE_OVER.near`): while the world fades, its coasts are a faint shadow of at most about 20 px beside the new ones, for less than half a second. Both windows earlier would have made that smaller, but Europe would have stood alone for longer.
+- MP3.4c: one fault in the preview, fixed. From 0.6 to 0.9 of the way Western Europe stands alone and ended at the right in a straight line through Russia and Turkey. Its sides now fade over 16% instead of 6% (`opensAlone` in `map-view.ts`), only in a story that has the world too. So `Stage.tsx` and `map-view.ts` changed as well.
+- MP3.4c: frame rate, medians. `uc-map-006`: the flight 192 (5 runs). `map-world-to-canton`, which has the fine outlines of Europe (3 runs): the flight 170 and back 78, into Switzerland 66 and back 66, its cantons 61 and back 87. The lowest single run was 49.
+- MP3.4c: stills of both demos agree with AC-MAP-006-1 to -4 and -8 to -10 (Switzerland takes 0.50 of the view); -5 to -7 are in `verbs-open.test.ts`.
 - MP3.3.fix (2026-12-13): the product owner likes a colour per number, so the one tone of MP3.3b is gone. Without a `tone` the third or fourth number can get the blue of the country, by its place in the story; documented in `maps.md`.
 - MP3.3c: the next country waits in the corner on a silent interim still of 0.1 s before the move, not on a `via` still: a `via` still would have the new numbers already. `recompose` has such a still too when a country has faded in the corner, so that it doesn't fly in from there.
 - MP3.3c: shorter windows than planned, after seeing them: the outlines change between 0.05 and 0.35 of the move, not 0 to 0.7, as two outlines over each other looked like a ghost for over half a second. The old name goes by 0.15, the new one comes from 0.3 to 0.55, when the old outline is gone from under it.
@@ -484,3 +488,6 @@ Choices of taste, made as recommended. Each is a small change if you want it oth
 | `map-cantons-value` | Legend at the top left, in the free corner; only the three highest cantons have a name | Names of more cantons |
 | Way to the corner | 1.6 s; the map is gone before the middle of the way | `seconds` on the step |
 | Name on a light stage | Changes from white to dark in about 0.15 s while it crosses the border of the country; grey for a moment | A name that is dark throughout, harder to read on the blue |
+| `uc-map-006` | The flight from the world to the 13 countries: 2.4 s. The world is gone a little after the middle, and Europe stands alone on the stage for about 0.7 s while it grows | Slower with `seconds`; the world gone later, with coasts that show double for longer |
+| The same | All 13 countries are quiet grey, as the neighbours are, until a line lights one up | Light all 13 up with the line "in these 13 countries" |
+| `world` | No borders of countries, one line along the Urals, no Antarctica | — |

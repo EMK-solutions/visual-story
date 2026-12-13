@@ -1,0 +1,35 @@
+{
+  "id": "uc-map-006",
+  "title": "From continent to country",
+  "intent": "Show the world, light up Europe, fly into it, and light up the two countries we entered first",
+  "elements": [
+    {
+      "id": "world",
+      "content": {
+        "kind": "map",
+        "map": "world",
+        "regions": ["AF", "AS", "EU", "NA", "OC", "SA"]
+      }
+    },
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    }
+  ],
+  "start": { "show": ["world"], "line": "We sell on three continents.", "title": "The world" },
+  "scenes": [
+    {
+      "title": "From the world to Europe",
+      "steps": [
+        { "verb": "highlight", "on": ["world-eu"], "line": "Most of our business is in Europe.", "title": "Europe" },
+        { "verb": "open", "region": "world-eu", "into": "europe", "line": "And there, in these 13 countries.", "title": "13 countries" },
+        { "verb": "highlight", "on": ["europe-fr"], "line": "We started in France,", "title": "France" },
+        { "verb": "highlight", "on": ["europe-de"], "line": "then Germany.", "title": "Germany" }
+      ]
+    }
+  ]
+}

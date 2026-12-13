@@ -41,7 +41,7 @@ import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
 import { mapLayer } from './map-layer';
-import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow } from './map-view';
+import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow, opensAlone } from './map-view';
 import { markerInk } from './marker-ink';
 import { MarkerFace } from './MarkerFace';
 import { RegionFace } from './RegionFace';
@@ -270,7 +270,7 @@ function StageView({
             >
               {under ? <LabelGhost under={under} /> : null}
               {element.content.kind === 'map' ? (
-                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera)} isLight={isLightMap} />
+                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera, opensAlone(project.story.elements, element.content.map))} isLight={isLightMap} />
               ) : null}
               {element.content.kind === 'region' ? (
                 <RegionFace

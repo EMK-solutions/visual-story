@@ -1,4 +1,4 @@
-import { cameraOrFrame, childrenOf, isCloseUp, mapZoom, regionLabelsFit, type Camera, type Element, type ElementState, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
+import { cameraOrFrame, childrenOf, getMap, isCloseUp, mapZoom, regionLabelsFit, type Camera, type Element, type ElementState, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
 
 /** How a map is seen: how close the camera is, and how much of its edge shows. */
 
@@ -129,8 +129,19 @@ export function exactlyPlaced(placed: PlacedBox): PlacedBox {
 
 /** The outer part of a map that fades when the map ends inside the view, as a share of the map or of the view, whichever is smaller. */
 const EDGE_SHARE = 0.06;
-/** An edge this far inside the view, as a share of the view, has the whole fade. Nearer to the edge of the view it grows, so it does not jump while a map moves. */
-const FULL_EDGE_AT = 0.05;
+/**
+ * The same for a map that opens out of another one with a different projection. It stands alone
+ * for a while before it fills the view, and with a narrow fade its land would end in a straight line.
+ */
+const OPENING_EDGE_SHARE = 0.16;
+/** An edge this far inside the view, as a multiple of its fade, has the whole of it. Nearer to the edge of the view it grows, so it does not jump while a map moves. */
+const FULL_EDGE_AT = 5 / 6;
+
+/** Whether a map lies nearly, but not exactly, on another one of the story, so that the one goes when the other comes. */
+export function opensAlone(elements: readonly Element[], mapId: string): boolean {
+  const place = getMap(mapId)?.place;
+  return place !== undefined && !place.isExact && elements.some(({ content, parentId }) => parentId == null && content.kind === 'map' && content.map === place.map);
+}
 
 /** How much of a map fades at each of its sides, as a share of its width or height. */
 export interface EdgeFades {
@@ -140,10 +151,11 @@ export interface EdgeFades {
   bottom: number;
 }
 
-/** A side of the map fades when it lies inside the view, where the map would look cut off. */
-export function edgeFades(map: Box, camera: Camera): EdgeFades {
+/** A side of the map fades when it lies inside the view, where the map would look cut off. `isOpening`: see `opensAlone`. */
+export function edgeFades(map: Box, camera: Camera, isOpening = false): EdgeFades {
+  const share = isOpening ? OPENING_EDGE_SHARE : EDGE_SHARE;
   const fade = (gap: number, length: number, view: number): number => {
-    const width = EDGE_SHARE * Math.min(length, view) * Math.min(1, Math.max(0, gap) / (FULL_EDGE_AT * view));
+    const width = share * Math.min(length, view) * Math.min(1, Math.max(0, gap) / (FULL_EDGE_AT * share * view));
     return length > 0 ? width / length : 0;
   };
   return {
