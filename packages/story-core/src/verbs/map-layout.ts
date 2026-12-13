@@ -1,5 +1,6 @@
 import type { ContentOf } from '../kinds';
 import { getMap, getRegion } from '../maps';
+import { NAME_FONTS, regionNameFont } from '../maps/label-size';
 import { childrenOf } from '../nesting';
 import type { Element } from '../types';
 import { center, type Box, type Size } from './arrange';
@@ -11,11 +12,13 @@ import { textSize, type CompositeLayout } from './children';
  * neighbours overlap; that is expected.
  */
 
-/** Box heights of a region's name and figure, in map units: their type is 28 and 36. */
+/** Box heights of a region's name (one line) and figure, in map units, at the largest size: their type is 28 and 36. */
 const NAME_HEIGHT = 54;
 const FIGURE_HEIGHT = 70;
 /** The boxes of a name and the figure below it share this much, as neither fills its own. */
 const LABEL_OVERLAP = 8;
+/** Space between a region and the labels under it, in map units. Small, as a name's box has air above its letters. */
+const BELOW_GAP = 2;
 const MAP_ASPECT = 16 / 9;
 
 export function mapSize({ map }: ContentOf<'map'>): Size {
@@ -43,28 +46,36 @@ export function mapLayout(map: Element, elements: readonly Element[]): Composite
 }
 
 /**
- * A region at its natural size, and the boxes of its labels, centred on its anchor. A
+ * A region at its natural size, and the boxes of its labels, centred on its anchor, or
+ * under the region for one that is set so (`labelSide`). A
  * region that has a figure keeps the room for it while it is hidden, so its name does not
- * move when the figure appears. Labels may be larger than the region.
+ * move when the figure appears. The type gets smaller with the land around the anchor, the
+ * figure along with the name; labels may still be larger than the region.
  */
 export function regionLayout(region: Element, elements: readonly Element[]): CompositeLayout {
   const { content } = region;
   if (content.kind !== 'region') throw new Error(`"${region.id}" is not a region`);
-  const { box, anchor } = indexOf(content);
+  const place = indexOf(content);
+  const { box, anchor } = place;
+  const isBelow = place.labelSide === 'below';
   const children = childrenOf(elements, region.id);
+  const words = children.find(({ id }) => id === content.nameId)?.content;
+  const scale = words?.kind === 'text' ? regionNameFont(words.text, place, words.lines) / NAME_FONTS[0] : 1;
+  const overlap = LABEL_OVERLAP * scale;
   const labels = [
     { id: content.nameId, height: NAME_HEIGHT },
     { id: content.figureId, height: FIGURE_HEIGHT },
   ].flatMap(({ id, height }) => {
     const label = children.find((child) => child.id === id);
-    return label?.content.kind === 'text' ? [{ id: label.id, ...textSize(label.content.text, height) }] : [];
+    return label?.content.kind === 'text' ? [{ id: label.id, ...textSize(label.content.text, height * scale, label.content.lines) }] : [];
   });
   const boxes: Record<string, Box> = {};
-  const block = labels.reduce((sum, { height }) => sum + height, 0) - LABEL_OVERLAP * Math.max(0, labels.length - 1);
-  let y = anchor.y - box.y - block / 2;
+  const block = labels.reduce((sum, { height }) => sum + height, 0) - overlap * Math.max(0, labels.length - 1);
+  const middle = isBelow ? box.width / 2 : anchor.x - box.x;
+  let y = isBelow ? box.height + BELOW_GAP : anchor.y - box.y - block / 2;
   for (const { id, width, height } of labels) {
-    boxes[id] = { x: anchor.x - box.x - width / 2, y, width, height };
-    y += height - LABEL_OVERLAP;
+    boxes[id] = { x: middle - width / 2, y, width, height };
+    y += height - overlap;
   }
   return { size: { width: box.width, height: box.height }, boxes };
 }

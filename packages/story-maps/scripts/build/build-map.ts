@@ -1,8 +1,8 @@
-import polylabel from 'polylabel';
 import type { MapIndex, MapProjection, MapRegion } from '@visual-flow/story-core';
 import type { MapOutlines } from '../../src/types';
 import type { MapConfig, RegionConfig } from './config';
 import { clippedProjection, d3Projection, fitProjection, mainPolygons, planarRings, regionFeatures, type CountryFeature, type Ring } from './geometry';
+import { labelAnchor, labelRoom } from './label-anchor';
 import { largestRing, outlinesHash, simplifyTogether, toPath } from './outlines';
 
 export interface BuiltMap {
@@ -11,7 +11,6 @@ export interface BuiltMap {
 }
 
 const LAND = 'land';
-const ANCHOR_PRECISION = 0.5;
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
 
@@ -26,10 +25,8 @@ function boxOf(rings: readonly Ring[]): MapRegion['box'] {
 }
 
 function anchorOf(region: RegionConfig, rings: readonly Ring[], projection: MapProjection): MapRegion['anchor'] {
-  const [x, y] = region.anchor
-    ? d3Projection(projection)(region.anchor)!
-    : polylabel([largestRing(rings)], ANCHOR_PRECISION);
-  return { x: round1(x!), y: round1(y!) };
+  const [x, y] = region.anchor ? d3Projection(projection)(region.anchor)! : labelAnchor(largestRing(rings));
+  return { x: round1(x), y: round1(y) };
 }
 
 /** Turns source features into the two generated files of one map. Pure: the same input gives the same output. */
@@ -52,7 +49,9 @@ export function buildMap(features: readonly CountryFeature[], config: MapConfig)
   const hash = outlinesHash(drawn);
   const regions = config.regions.map((region): MapRegion => {
     const rings = shapes[region.code]!;
-    return { code: region.code, name: region.name, box: boxOf(rings), anchor: anchorOf(region, rings, projection) };
+    const anchor = anchorOf(region, rings, projection);
+    const { code, name, shownCode, labelSide } = region;
+    return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box: boxOf(rings), anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), ...(labelSide === undefined ? {} : { labelSide }) };
   });
   const { id, title, source, attribution, width, height } = config;
   return {

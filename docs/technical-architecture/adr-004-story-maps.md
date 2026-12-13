@@ -104,7 +104,7 @@ Licence status was checked on the source pages on 2026-12-13. Nothing was downlo
 
 Rules that follow: use Natural Earth first; do not ship GADM or GISCO data; if swissBOUNDARIES3D or any geoBoundaries file is used, re-read its page or record at that time and show the credit on the map. The source and licence of every shipped file go into a notes file in `packages/story-maps`.
 
-Disputed borders: Natural Earth draws who controls the territory. Business users will notice, so `maps.md` documents the choice. Variants may come later.
+Disputed borders: we follow Natural Earth, which draws who controls the territory, except for Crimea: it is drawn as part of Ukraine (product owner, 2026-12-13). The build moves it before any map is made. Business users will notice, so `maps.md` documents the choice. Variants may come later.
 
 ## Consequences
 

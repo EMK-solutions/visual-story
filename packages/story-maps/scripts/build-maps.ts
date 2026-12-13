@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import sources from '../sources.json';
 import { buildMap } from './build/build-map';
 import { COUNTRIES_FILE, MAP_CONFIGS, MAX_INDEX_BYTES, MAX_OUTLINE_BYTES, type MapConfig } from './build/config';
+import { applyCorrections, CORRECTIONS } from './build/corrections';
 import { formatIndex, formatOutlines } from './build/format';
 import { countryFeatures, type CountryFeature } from './build/geometry';
 import { readSource } from './build/sources';
@@ -27,7 +28,7 @@ async function readCountries(): Promise<CountryFeature[]> {
   const source = sources.find(({ name }) => name === COUNTRIES_FILE);
   if (!source) throw new Error(`${COUNTRIES_FILE} is not in sources.json`);
   const content = await readSource(source, pathOf('../sources'));
-  return countryFeatures(JSON.parse(new TextDecoder().decode(content)));
+  return applyCorrections(countryFeatures(JSON.parse(new TextDecoder().decode(content))), CORRECTIONS);
 }
 
 function outputsOf(features: readonly CountryFeature[], config: MapConfig): Output[] {

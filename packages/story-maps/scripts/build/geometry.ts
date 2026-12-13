@@ -46,7 +46,8 @@ function wound(polygon: Position[][]): Position[][] {
   });
 }
 
-function isIn(ring: readonly Position[], [west, south, east, north]: DegreeBox): boolean {
+/** The centre of a ring's box lies in a box. */
+export function isIn(ring: readonly Position[], [west, south, east, north]: DegreeBox): boolean {
   const lons = ring.map(([lon]) => lon!);
   const lats = ring.map(([, lat]) => lat!);
   const lon = (Math.min(...lons) + Math.max(...lons)) / 2;
@@ -54,11 +55,13 @@ function isIn(ring: readonly Position[], [west, south, east, north]: DegreeBox):
   return lon >= west && lon <= east && lat >= south && lat <= north;
 }
 
+export function polygonsOf({ geometry }: CountryFeature): Position[][][] {
+  return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+}
+
 /** The polygons to draw, wound for d3. Never empty. */
 export function mainPolygons(feature: CountryFeature, mainPart?: DegreeBox): MultiPolygon {
-  const { geometry } = feature;
-  const all = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-  const kept = all.filter((polygon) => mainPart === undefined || isIn(polygon[0]!, mainPart)).map(wound);
+  const kept = polygonsOf(feature).filter((polygon) => mainPart === undefined || isIn(polygon[0]!, mainPart)).map(wound);
   const name = feature.properties.ADM0_A3;
   if (kept.length === 0) throw new Error(`${name}: no polygon lies in the main part`);
   for (const polygon of kept) {

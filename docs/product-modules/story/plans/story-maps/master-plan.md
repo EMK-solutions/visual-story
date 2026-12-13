@@ -16,7 +16,7 @@ This plan adds maps built from geographic data, drawn as SVG (option B), then an
   - Maps, in this order: `western-europe` (countries), `world` (continents only), `ch/cantons`. Optional: `fr/regions` or `de/laender`.
   - Highlight, dim, colour by value with a legend, markers, zoom, a region that leaves the map, tilt, raised regions.
   - Acceptance criteria and data sets as a pattern for **all** use cases; filled in now for maps only.
-- **Out of scope:** routes between places (UC-MAP-013), AI-authored maps (a `map` layout in the storyboard spec), real 3D, live map tiles, all other countries, video export of maps, criteria for existing use cases.
+- **Out of scope:** routes between places (UC-MAP-013), AI-authored maps (a `map` layout in the storyboard spec; when they come, the text [How many names at once](../../maps.md#how-many-names-at-once) goes into the AI guide), real 3D, live map tiles, all other countries, video export of maps, criteria for existing use cases.
 
 ## Execution
 

@@ -54,7 +54,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 **Variants:** Several at once as one market (Germany, Austria, Switzerland).
 
-**Avoid:** Naming every country on the map; more than about six highlights.
+**Avoid:** Naming every country on the map; more than five countries lit and named at once, and three or fewer is better ([How many names at once](../maps.md#how-many-names-at-once)).
 
 ### UC-MAP-002: One country in focus, the others step back
 

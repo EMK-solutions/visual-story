@@ -31,6 +31,9 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
           name: z.string().min(1),
           box: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }),
           anchor: z.object({ x: z.number(), y: z.number() }),
+          labelRoom: z.number().nonnegative(),
+          labelSide: z.literal('below').optional(),
+          shownCode: z.string().min(1).optional(),
         }),
       )
       .min(1),

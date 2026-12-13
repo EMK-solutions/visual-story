@@ -20,6 +20,8 @@ export function onPaper(project: Project, drawn: Drawn, element: Element): boole
   if (element.parentId == null) return true;
   const parent = parentOf(project, element);
   if (!parent || parent.content.kind === 'group') return true;
+  // The label of a region lies on a map, whose land is dark.
+  if (parent.content.kind === 'region') return false;
   if (isSurfaceless(parent)) return false;
   const box = drawn.elements.find((item) => item.elementId === parent.id);
   return (box?.opacity ?? 0) >= 0.5;

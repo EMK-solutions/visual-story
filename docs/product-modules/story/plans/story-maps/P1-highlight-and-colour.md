@@ -58,10 +58,9 @@ This is Natural Earth's own repository at a fixed tag. The zip on naturalearthda
 | `d3-geo` | 3.1.2 | ISC | Projection and clipping |
 | `topojson-server`, `topojson-client` | 3.0.1, 3.1.0 | ISC | Shared borders |
 | `topojson-simplify` | 3.0.3 | ISC | Simplifying without gaps between neighbours |
-| `polylabel` | 2.1.0 | ISC | Label anchor |
-| `@types/d3-geo`, `@types/topojson-server`, `@types/topojson-client`, `@types/topojson-simplify`, `@types/topojson-specification`, `@types/geojson`, `@types/polylabel` | 3.1.1, 3.0.4, 3.1.5, 3.0.3, 1.0.5, 7946.0.16, 2.0.0 | MIT | Types |
+| `@types/d3-geo`, `@types/topojson-server`, `@types/topojson-client`, `@types/topojson-simplify`, `@types/topojson-specification`, `@types/geojson` | 3.1.1, 3.0.4, 3.1.5, 3.0.3, 1.0.5, 7946.0.16 | MIT | Types |
 
-Together about 0.6 MB unpacked. They bring `d3-array`, `internmap`, `tinyqueue` (ISC) and `commander` 2 (MIT). `tsx`, `typescript`, `vitest`, `@types/node` are already in the workspace; use the same ranges as `story-core` and `apps/story`.
+Together about 0.6 MB unpacked. They bring `d3-array`, `internmap` (ISC) and `commander` 2 (MIT). `tsx`, `typescript`, `vitest`, `@types/node` are already in the workspace; use the same ranges as `story-core` and `apps/story`.
 
 **Where the source lives:** `packages/story-maps/sources/`, ignored by git. Committed: `sources.json` (per file: name, url, bytes, gitBlob, licence) and `SOURCES.md` (source and licence in words). `fetch:sources` downloads only what is missing and refuses a file whose size or blob hash is different.
 
@@ -75,10 +74,11 @@ Together about 0.6 MB unpacked. They bring `d3-array`, `internmap`, `tinyqueue` 
 4. Projection: Lambert azimuthal equal-area (`geoAzimuthalEqualArea`, `precision(0)`), sphere. Fit the box of all main parts into the map minus `margin`, centred. Expected scale about 2.6 km per unit; Western Europe takes the middle half of the width, with open Atlantic on the left for the legend.
 5. Clip to the map plus 40 units on each side. The map has the shape of the frame, so a full-size map has no cut edges.
 6. Every other country in the window is "land": plain, can't be highlighted.
-7. Project first, then build the topology, then simplify in the plane: minimum triangle area 0.8 units² (planned 0.35; raised for the budget of rule 10), drop rings under 4 units², but never a region's largest ring. Round to 0.1. Rings as `M x y L x y … Z`, absolute, one path per region, fill rule `evenodd`.
+7. Project first, then build the topology, then simplify in the plane: minimum triangle area 0.8 units² (planned 0.35; raised for the budget of rule 11), drop rings under 4 units², but never a region's largest ring. Round to 0.1. Rings as `M x y L x y … Z`, absolute, one path per region, fill rule `evenodd`.
 8. `geoPath(projection).context(collector)` gives planar rings with no extra package.
-9. Anchor: `polylabel` of the region's largest ring (precision 0.5), or the projected `anchor` of the config.
-10. Budget: outlines file at most 200 KB, index at most 10 KB. Over it: raise the triangle area, not the budget.
+9. Anchor, on the region's largest ring: at the height of its centre of area, the middle of the longest piece of land there, or the projected `anchor` of the config.
+10. Before any map: the corrections of `corrections.ts` move land between countries of the source (Crimea to Ukraine, product owner 2026-12-13).
+11. Budget: outlines file at most 200 KB, index at most 10 KB. Over it: raise the triangle area, not the budget.
 
 **Generated formats** (JSON, one region per line, marked `linguist-generated=true -diff` in `.gitattributes`):
 
@@ -94,7 +94,7 @@ interface MapIndex {
   projection: { type: 'lambert-azimuthal-equal-area'; centre: [number, number]; scale: number; translate: [number, number] };
   regions: MapRegion[];
 }
-interface MapRegion { code: string; name: string; box: Box; anchor: { x: number; y: number } }  // map units
+interface MapRegion { code: string; name: string; shownCode?: string /* 'UK' for GB */; box: Box; anchor: { x: number; y: number }; labelRoom: number /* width of land at the anchor */; labelSide?: 'below' /* labels under the region; Luxembourg only */ }  // map units
 
 // story-maps/src/index.ts
 interface MapOutlines { id: string; detail: 'coarse'; hash: string; regions: Record<string, string>; land: string }
@@ -143,7 +143,7 @@ export function cornerBox(size: Size, view: Camera, corner: Corner): Box; // 5% 
 ```
 
 - A region's box is its index box as fractions of the map. Boxes of neighbours overlap; that is expected.
-- Label: name box 54 units high (font 28), figure box 70 high (font 36), both as wide as `textSize` says, centred across on the anchor. Name alone: centred on the anchor. A region that has a figure: name above figure, overlapping by 8, the pair centred on the anchor, **also while the figure is hidden**, so the name does not move when it appears. Label boxes may be larger than the region's.
+- Label: name box 54 units high (font 28), figure box 70 high (font 36), both as wide as `textSize` says, centred across on the anchor. The font of a name is 28, 22 or 18 (`maps/label-size.ts`): the largest at which the estimated words are at most 1.4 × `labelRoom`, else 18. A name of several words takes two lines (`lines: 2`) when that makes it larger or when it does not fit. Boxes, figure and overlap scale with the font. With `labelSide: 'below'` the font is 18 and the labels start 2 units under the region's box, centred on that box. Name alone: centred on the anchor. A region that has a figure: name above figure, overlapping by 8, the pair centred on the anchor, **also while the figure is hidden**, so the name does not move when it appears. Label boxes may be larger than the region's.
 - `start`: a map fills the view (`mapBoxIn(camera)`), without the 10% margin. Other shown elements are arranged over it as today. The camera is fitted to those others only; otherwise it would zoom out. Two maps in one `start` is an error.
 - Other verbs treat a map as an ordinary element of 1920×1080.
 
@@ -224,6 +224,7 @@ Inline form, expanded like inline cards (`verbs/map-elements.ts`, called from `e
 interface InlineMapContent {
   kind: 'map'; map: string;
   regions: Array<string | { code: string; name?: string; figure?: string; value?: number | null; tone?: ToneRole }>;
+  names?: 'full' | 'code';   // omitted: full; also on one region; a region's own `name` wins
   scale?: { steps?: 3 | 4 | 5; breaks?: number[]; tone?: ToneRole };  // omitted: default scale when a region has a value
 }
 ```
@@ -310,6 +311,7 @@ export function useMapOutlines(project: Project | null): { status: 'ready' | 'lo
 ### Lints, and existing stories
 
 - `lint.ts`: `map` joins `BACKDROPS`. Attached regions are not checked already. New: labels of regions **are** checked (a child of a region counts as standing on its own), so two country names on top of each other, or a name under the legend, are found. The name and the figure of one region are not compared with each other: they overlap by design.
+- `name-advice.ts`: `nameAdvice(project)` reports key pictures with more than five names at full strength (a two-letter name counts half) with suggestions. Report only, printed by `compile-script`; nothing else reads it. Limits: `NAME_LIMITS`.
 - `motion-lint.ts`: no code change needed. A region's and a label's root is its map, so they never cross each other. Tests prove it.
 - Nothing changes for stories without a map: new fields are optional, `withLooks` touches only maps and regions, `BACKDROPS` and the new lint rule name only the new kinds, `Stage` passes straight through. Proof: `replay.test.ts` snapshots and all present tests unchanged.
 
@@ -356,7 +358,7 @@ export function useMapOutlines(project: Project | null): { status: 'ready' | 'lo
 - Acceptance: both apps start. With the network slowed in the browser tools, open a quiet-map script in `/lab` and seek at once: the loading text, then the frame at that time (the map itself is drawn from MP1.4b on). Story frames in the slide editor play as before
 - Parallel: yes, together with MP1.5a (no file in common except `pnpm-lock.yaml`, which MP1.5a does not touch). In one worktree: one after the other
 
-### [ ] MP1.4b Player: map, countries, labels. **Preview before the commit**
+### [x] MP1.4b Player: map, countries, labels. **Preview before the commit**
 - Files in `apps/story/src/components/`: `MapFace.tsx`, `RegionFace.tsx`, `map-layer.ts`, `map-border.ts` (`borderWidth(map, drawnWidth, cameraScale)`) (create), `Stage.tsx`, `label-color.ts`; `apps/story/scripts/uc-map-001.script.json`, `uc-map-002.script.json` (create)
 - Tests: `map-stage.test.ts`: the backdrop has no path for a region with its own element; fill of a region at 0, half-way and 1; dim 0.55 is on the backdrop and not on the region or the label; order map < region < label < stroke < title, and a lit region above a quiet one; border width halves at twice the camera scale; pattern ids differ between two stages; an inset map has the edge mask, a full one has not. `picture-lint.test.ts` picks up both scripts by itself
 - Preview: `/lab?script=uc-map-001` and `uc-map-002`, tab Play, also seeking back and forth. Screenshots of each key snapshot and the middle of each move. The product manager sees them before the commit and looks at: quiet land visible enough, lit against quiet, dimmed map still recognisable, label halo

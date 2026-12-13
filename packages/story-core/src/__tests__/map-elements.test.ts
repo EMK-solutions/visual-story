@@ -40,6 +40,19 @@ describe('a map written inline', () => {
     expect(figure).toMatchObject({ id: 'europe-de-figure', parentId: 'europe-de', content: { text: '412' } });
   });
 
+  it('names regions in full or by two letters, for the map or one region, and lets your own name win', () => {
+    const namesOf = (regions: Array<string | InlineMapRegion>, names?: 'full' | 'code') =>
+      mapElements({ id: 'europe', content: { kind: 'map', map: 'western-europe', regions, ...(names ? { names } : {}) } }).flatMap(({ content }) => (content.kind === 'text' ? [content.text] : []));
+    expect(namesOf(['FR', 'CH'], 'full')).toEqual(['France', 'Switzerland']);
+    expect(namesOf(['FR', 'GB', { code: 'DE', names: 'full' }, { code: 'NL', name: 'Holland' }], 'code')).toEqual(['FR', 'UK', 'Germany', 'Holland']);
+    expect(namesOf(['FR', { code: 'LU', names: 'code' }])).toEqual(['France', 'LU']);
+  });
+
+  it('reports a form of names it does not know', () => {
+    expect(issuesOf(script({ regions: ['FR'], names: 'short' }))[0]).toMatch(/^elements\.0\.content\.names: .*"full"\|"code"/);
+    expect(issuesOf(script({ regions: [{ code: 'FR', names: 'iso' }] }))[0]).toMatch(/^elements\.0\.content\.regions\.0\.names: .*"full"\|"code"/);
+  });
+
   it('names the map in the message for an unknown code, and refuses an unknown map and a code listed twice', () => {
     expect(() => inline(['XX'])).toThrow('the map "western-europe" has no region "XX"; it has PT, ES, FR');
     expect(() => inline(['FR', { code: 'FR' }])).toThrow('region "FR" is listed twice');

@@ -9,10 +9,17 @@ export interface RegionConfig {
   /** Matched with the property `ADM0_A3` (`ISO_A2` is missing for some countries in the source). */
   adm0: string;
   name: string;
+  /** Its two-letter name on a picture, when that is not `code`. */
+  shownCode?: string;
   /** Only polygons whose box centre lies in here are drawn. Omitted: all. */
   mainPart?: DegreeBox;
-  /** Where the label goes. Omitted: computed. */
+  /**
+   * Where the middle of the name goes, set by hand. Omitted: computed (`labelAnchor`).
+   * Only for a country where the computed place looks wrong, with a comment saying why.
+   */
   anchor?: LonLat;
+  /** `below`: the name stands under the country. Only for one so small that its name would cover it. */
+  labelSide?: 'below';
 }
 
 export interface MapConfig {
@@ -49,10 +56,11 @@ const WESTERN_EUROPE: MapConfig = {
     { code: 'ES', adm0: 'ESP', name: 'Spain', mainPart: [-10, 35.95, 4.6, 44] },
     { code: 'FR', adm0: 'FRA', name: 'France', mainPart: [-5.5, 41.2, 10, 51.3] },
     { code: 'IE', adm0: 'IRL', name: 'Ireland' },
-    { code: 'GB', adm0: 'GBR', name: 'United Kingdom', mainPart: [-9, 49.5, 2, 61] },
+    // The computed place is in the narrow north of England, where the name would be the smallest of all. This is the widest part.
+    { code: 'GB', adm0: 'GBR', name: 'United Kingdom', mainPart: [-9, 49.5, 2, 61], anchor: [-1.7, 52.5], shownCode: 'UK' },
     { code: 'BE', adm0: 'BEL', name: 'Belgium' },
     { code: 'NL', adm0: 'NLD', name: 'Netherlands', mainPart: [3, 50.5, 7.5, 53.8] },
-    { code: 'LU', adm0: 'LUX', name: 'Luxembourg' },
+    { code: 'LU', adm0: 'LUX', name: 'Luxembourg', labelSide: 'below' },
     { code: 'DE', adm0: 'DEU', name: 'Germany' },
     { code: 'CH', adm0: 'CHE', name: 'Switzerland' },
     { code: 'AT', adm0: 'AUT', name: 'Austria' },

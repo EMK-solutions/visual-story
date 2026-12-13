@@ -21,6 +21,7 @@ import {
   underIcon,
   cameraView,
   stateAt,
+  regionPaint,
   type Element,
   type ElementState,
   type Project,
@@ -31,6 +32,9 @@ import {
 import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
+import { MapFace } from './MapFace';
+import { mapLayer } from './map-layer';
+import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
 import { boxColors, elementColor, isLightColor, toneColor } from './theme';
@@ -127,13 +131,15 @@ function StageView({
           if (!box || !rest) return null;
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
-          const bare = kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
+          const onMap = kind === 'map' || kind === 'region';
+          const bare = onMap || kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
           const group = kind === 'group';
           const chip = kind === 'chip';
           const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
+          const isRegionLabel = parent?.content.kind === 'region';
           // A card that is a row of a list sits flat on the list's paper.
           const listRow = parent?.content.kind === 'list';
           const onList = listRow && parent !== undefined && !isSurfaceless(parent);
@@ -190,7 +196,7 @@ function StageView({
                 opacity,
                 transform: placed.transform,
                 transformOrigin: 'center center',
-                zIndex: (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
+                zIndex: (hasLeft ? undefined : mapLayer(project.story.elements, element, box.highlight)) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
                 background: shape
                   ? shape.background
                   : lane
@@ -212,7 +218,7 @@ function StageView({
                   : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
-                overflow: under?.label ? 'visible' : 'hidden',
+                overflow: under?.label || kind === 'region' || isRegionLabel ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems:
@@ -236,6 +242,19 @@ function StageView({
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
+              {element.content.kind === 'map' ? (
+                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} frameWidth={project.frame.designWidth} />
+              ) : null}
+              {element.content.kind === 'region' ? (
+                <RegionFace
+                  content={element.content}
+                  paint={regionPaint(project, element.id)}
+                  highlight={box.highlight ?? 0}
+                  dim={(parent && boxes[parent.id]?.dim) ?? 0}
+                  drawnWidth={box.width}
+                  cameraScale={view.scale}
+                />
+              ) : null}
               <SlotFace
                 content={content}
                 accent={bareList ? bulletColor(project, element, bareList) : color}
@@ -256,6 +275,7 @@ function StageView({
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
+                {...(isRegionLabel ? { hasHalo: true } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />

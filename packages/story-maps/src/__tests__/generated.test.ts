@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { MAP_IDS, getMap, projectLonLat } from '@visual-flow/story-core';
 import { MAP_CONFIGS, MAX_INDEX_BYTES, MAX_OUTLINE_BYTES } from '../../scripts/build/config';
 import { loadOutlines } from '../index';
-import { boxOfPath, isInside } from './path-rings';
+import { boxOfPath, isInside, ringsOf } from './path-rings';
 
 const CITIES: ReadonlyArray<[name: string, lon: number, lat: number]> = [
   ['Lisbon', -9.14, 38.72],
@@ -73,6 +73,23 @@ describe('western-europe', () => {
     expect(isInside(regions.FR!, projectLonLat(europe, 2.35, 48.86))).toBe(true);
     expect(isInside(regions.AT!, projectLonLat(europe, 16.37, 48.21))).toBe(true);
     expect(isInside(regions.AT!, projectLonLat(europe, 2.35, 48.86))).toBe(false);
+  });
+
+  it('draws Crimea as part of Ukraine, with no border at the isthmus', async () => {
+    const rings = ringsOf((await loadOutlines('western-europe')).land);
+    const pathAround = (lon: number, lat: number): string => {
+      const around = rings.map((ring) => `M${ring.map((point) => point.join(' ')).join('L')}Z`).filter((path) => isInside(path, projectLonLat(europe, lon, lat)));
+      expect(around, `${lon} ${lat}`).toHaveLength(1);
+      return around[0]!;
+    };
+    const ukraine = pathAround(31, 49);
+    expect(pathAround(34.1, 45.3)).toBe(ukraine);
+    expect(pathAround(38, 52)).not.toBe(ukraine);
+    // From the middle of Crimea over the isthmus to the mainland, every step is inside the one ring and crosses nothing.
+    for (let lat = 45.3; lat < 46.7; lat += 0.02) {
+      const { x, y } = projectLonLat(europe, 33.75, lat);
+      expect(isInside(ukraine, { x, y }), `${lat}`).toBe(true);
+    }
   });
 
   it('gives France a box with Brittany, the Riviera and Corsica, but no overseas part', () => {

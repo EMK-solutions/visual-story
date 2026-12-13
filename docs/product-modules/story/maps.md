@@ -20,7 +20,11 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 
 ## Notes
 
-- Borders are as Natural Earth draws them, including disputed areas. Variants may come later.
+- Borders are as Natural Earth draws them, including disputed areas, except Crimea, which is drawn as part of Ukraine (product owner, 2026-12-13). Variants may come later.
+- A country's name is centred at the height of the country's centre of area, halfway between its borders there. The United Kingdom's is set by hand, in its widest part.
+- The size of a name follows its country: 28, 22 or 18 px on a 1920 frame, the largest at which the words are at most about 1.25 times as wide as the land. 18 is the smallest that still reads, so the names of the Netherlands, Denmark and Portugal go over their borders a little. A name of several words may take two lines ("United / Kingdom"). A figure gets smaller along with its name.
+- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). Later (MP2): when the camera zooms close to a small country, its name sits on the country as usual.
+- `names: 'code'` on an inline map, or on one of its regions, shows two letters instead: FR, DE, CH, and UK for the United Kingdom (its ISO code, used in scripts, is GB). A `name` of your own wins.
 - Source credit is shown on the map where a data source requires it.
 
 ## Countries of `western-europe`
@@ -34,6 +38,16 @@ Each country is drawn with its main part only, so that far-away parts don't stre
 | Corsica; the Balearics; Shetland, Orkney and the Hebrides; Northern Ireland; Sardinia, Sicily and Pantelleria; Bornholm | Overseas parts of France and the Netherlands; the Canaries, Ceuta and Melilla; the Azores and Madeira; Lampedusa |
 
 Islands under about 30 km² are left out everywhere. The Isle of Man, Jersey, Andorra, San Marino and Liechtenstein are land of their own, not part of a neighbour. Source and rebuild: [`packages/story-maps/SOURCES.md`](../../../packages/story-maps/SOURCES.md).
+
+## How many names at once
+
+For authors, and for the AI guide once AI may author maps (it may not yet).
+
+- **Three names or fewer** on one picture is best. **Five is the most** people take in. A two-letter name counts half, so ten of those are the most.
+- Only names at full strength count. A country may be lit without a name, and the names of countries that have stepped back don't count. So a map with 13 coloured countries and two names is fine.
+- With more to say: name only the countries you are talking about, use two-letter names, let the others step back (`others: 'dim'`), or split it into two pictures.
+
+This is advice, not an error. `nameAdvice` in `story-core` finds the pictures over the limit and says what to do; `compile-script` prints it. The numbers are `NAME_LIMITS` in `packages/story-core/src/name-advice.ts`.
 
 ## Core use cases
 

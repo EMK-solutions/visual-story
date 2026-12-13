@@ -22,7 +22,7 @@ The values are the planned numbers for `highlight` and `dim` (both 0 to 1, see [
 | Step | A value's place on the stepped colour scale of UC-MAP-011, computed in `story-core`; a higher step is meant to be darker |
 | Share of the view | The larger of box width / frame width and box height / frame height, from the element's box and the camera. "About half" means 0.45 to 0.55 |
 | Size on screen | Box size times camera scale. "The same" means within 2% |
-| Label on its country | The middle of the label lies inside the country's box, both from `stateAt` (the stricter check against the outline is a test of MP1.1) |
+| Label on its country | The middle of the label lies inside the country's box, both from `stateAt` (the stricter check against the outline is a test of MP1.1). Exception: a name set to sit below its country stands directly under it, centred |
 | Data order | The order of the rows in the data set |
 
 ### UC-MAP-011
@@ -56,8 +56,8 @@ Use case: [Countries light up one by one](../maps.md#uc-map-001-countries-light-
 | AC-MAP-001-3 | A country that is lit stays lit (`highlight` 1) in every later still | auto |
 | AC-MAP-001-4 | The map and the camera are identical in every still and never move during the demo | auto |
 | AC-MAP-001-5 | Each lit country shows its name, and a quiet country shows none; the name starts within 0.3 s of the country lighting up | auto |
-| AC-MAP-001-6 | In every still, each name label is on its country | auto |
-| AC-MAP-001-7 | At most six countries are lit in any still | auto |
+| AC-MAP-001-6 | In every still, each name label is on its country. Exception: a country whose name is set to sit below it (`labelSide` in the map index) has its label directly under it, centred | auto |
+| AC-MAP-001-7 | At most five countries are lit and named in any still | auto |
 | AC-MAP-001-8 | Variant: Germany, Austria and Switzerland, as one market, start lighting up at the same moment (start times within 0.05 s) and are lit after that line together with France, four in all | auto |
 | AC-MAP-001-9 | A lit country is told apart from a quiet one at once, without reading the label | eye |
 | AC-MAP-001-10 | Labels are readable and borders look even all over the map | eye |

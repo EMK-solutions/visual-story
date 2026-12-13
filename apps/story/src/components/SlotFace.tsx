@@ -5,6 +5,8 @@ import { StatFace } from './StatFace';
 
 /** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. */
 export const DESCENDERS = 0.12;
+/** Dark around the words, close and then wide, so that a label reads on quiet land and on every colour of a region. */
+const HALO = '0 0 3px #0b1220, 0 0 6px #0b1220, 0 1px 14px rgba(11, 18, 32, 0.85)';
 /** The second line of a card is this much of its title's ink. */
 const CAPTION_INK = 80;
 
@@ -22,6 +24,7 @@ export function SlotFace({
   slide,
   iconShape = 'circle',
   ink: ownInk,
+  hasHalo = false,
 }: {
   content: SlotContent;
   accent: string;
@@ -45,6 +48,8 @@ export function SlotFace({
   iconShape?: IconShape;
   /** Colour of the words, for a text with a tone. Omitted: light or dark by `tone`. */
   ink?: string;
+  /** A dark edge around the words, for a label that lies on any colour of a map. */
+  hasHalo?: boolean;
 }) {
   const ink = ownInk ?? (tone === 'light' ? '#f8fafc' : '#0f172a');
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
@@ -95,6 +100,8 @@ export function SlotFace({
           textAlign: align,
           lineHeight: 1.15,
           ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS}em 0` }),
+          // Not clipped: the halo is larger than the words.
+          ...(hasHalo ? { textShadow: HALO, overflow: 'visible' } : {}),
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}

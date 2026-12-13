@@ -133,7 +133,7 @@ export { FIRST_LINE_MARGIN, SECOND_LINE, drawnAlignOf, shareUnderIcon, underIcon
 export type { UnderIcon } from './verbs/icon-top-text';
 export { cardElements, expandCards } from './verbs/cards';
 export { mapElements } from './verbs/map-elements';
-export type { InlineMapContent, InlineMapElement, InlineMapRegion } from './verbs/map-elements';
+export type { InlineMapContent, InlineMapElement, InlineMapRegion, NameForm } from './verbs/map-elements';
 export { mapBoxIn, mapLayout, regionBox, regionLayout } from './verbs/map-layout';
 export { listElements, STATUS_LOOK } from './verbs/cards';
 export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';
@@ -225,6 +225,8 @@ export { crowdedSnapshots, offFrameConnectors, pictureIssues } from './lint';
 export type { PictureIssue } from './lint';
 export { SILENCE_LIMIT_SECONDS, describeMotionIssue, motionIssues, silences } from './motion-lint';
 export type { MotionIssue, Silence } from './motion-lint';
+export { NAME_LIMITS, nameAdvice } from './name-advice';
+export type { NameAdvice, NameSuggestion } from './name-advice';
 export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtures/data-sets';
 export type { DataSet } from './fixtures/data-sets';
 export type { MapIndex, MapProjection, MapRegion } from './maps/types';
@@ -232,6 +234,8 @@ export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './ma
 export { projectLonLat } from './maps/projection';
 export { projectMaps } from './maps/project-maps';
 export { MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance } from './maps/colors';
+export { NAME_FONTS, nameFit, nameFont, regionNameFit, regionNameFont } from './maps/label-size';
+export type { NameFit } from './maps/label-size';
 export { regionPaint } from './maps/paint';
 export type { RegionPaint } from './maps/paint';
 export { DEFAULT_PALETTE } from './theme';

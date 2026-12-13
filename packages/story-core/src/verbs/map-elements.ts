@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { MAP_IDS, getMap } from '../maps';
+import type { MapRegion } from '../maps/types';
+import { regionNameFit } from '../maps/label-size';
 import { TONE_ROLES, type Element, type ToneRole } from '../types';
 
 /**
@@ -8,11 +10,17 @@ import { TONE_ROLES, type Element, type ToneRole } from '../types';
  * and the region's labels, `<region>-name` and `<region>-figure`.
  */
 
+/** Full names, or two-letter names such as `FR`. */
+const NAME_FORMS = ['full', 'code'] as const;
+export type NameForm = (typeof NAME_FORMS)[number];
+
 export interface InlineMapRegion {
   /** The region's code on the map, such as `CH`. */
   code: string;
-  /** Omitted: its name on the map. */
+  /** Its name in your own words; it wins over `names`. Omitted: its name on the map. */
   name?: string;
+  /** Omitted: as the map's `names`. */
+  names?: NameForm;
   /** Shown below the name when a step asks for it. */
   figure?: string;
   /** Its colour when it is highlighted. Omitted: `primary`. */
@@ -24,6 +32,8 @@ export interface InlineMapContent {
   map: string;
   /** The regions the story acts on. A string is a code. All others are part of the backdrop. */
   regions: Array<string | InlineMapRegion>;
+  /** How the regions are named. Omitted: `full`. */
+  names?: NameForm;
 }
 
 export interface InlineMapElement {
@@ -40,8 +50,9 @@ const inlineMapContent = z.strictObject({
   kind: z.literal('map'),
   map: text,
   regions: z.array(
-    z.union([text, z.strictObject({ code: text, name: text.optional(), figure: text.optional(), tone: z.enum(TONE_ROLES as [ToneRole, ...ToneRole[]]).optional(), value: notYet('value') })]),
+    z.union([text, z.strictObject({ code: text, name: text.optional(), names: z.enum(NAME_FORMS).optional(), figure: text.optional(), tone: z.enum(TONE_ROLES as [ToneRole, ...ToneRole[]]).optional(), value: notYet('value') })]),
   ),
+  names: z.enum(NAME_FORMS).optional(),
   scale: notYet('scale'),
 });
 
@@ -86,23 +97,25 @@ export function mapElements({ id, content }: InlineMapElement): Element[] {
     if (!region) throw new Error(`"${id}": the map "${index.id}" has no region "${wanted.code}"; it has ${index.regions.map(({ code }) => code).join(', ')}`);
     if (seen.has(region.code)) throw new Error(`"${id}": region "${region.code}" is listed twice`);
     seen.add(region.code);
-    return regionElements(id, index.id, { ...wanted, name: wanted.name ?? region.name });
+    const isCode = (wanted.names ?? content.names) === 'code';
+    const name = wanted.name ?? (isCode ? (region.shownCode ?? region.code) : region.name);
+    return regionElements(id, index.id, { ...wanted, name }, region);
   });
   return [{ id, content: { kind: 'map', map: index.id } }, ...regions];
 }
 
-function regionElements(parentId: string, mapId: string, { code, name, figure, tone }: InlineMapRegion & { name: string }): Element[] {
+function regionElements(parentId: string, mapId: string, { code, name, figure, tone }: InlineMapRegion & { name: string }, region: MapRegion): Element[] {
   const id = `${parentId}-${code.toLowerCase()}`;
   const nameId = `${id}-name`;
   const figureId = figure === undefined ? undefined : `${id}-figure`;
   return [
     { id, parentId, content: { kind: 'region', region: `${mapId}/${code}`, nameId, ...(figureId ? { figureId } : {}) }, ...(tone ? { tone } : {}) },
-    label(nameId, id, name),
+    label(nameId, id, name, regionNameFit(name, region).lines),
     ...(figureId && figure !== undefined ? [label(figureId, id, figure)] : []),
   ];
 }
 
-const label = (id: string, parentId: string, words: string): Element => ({ id, parentId, content: { kind: 'text', text: words, tone: 'light', style: 'title', align: 'center' } });
+const label = (id: string, parentId: string, words: string, lines?: 2): Element => ({ id, parentId, content: { kind: 'text', text: words, tone: 'light', style: 'title', align: 'center', ...(lines ? { lines } : {}) } });
 
 /** The labels of every region. They wait hidden until a step shows them. */
 export function regionLabels(elements: readonly Element[]): string[] {

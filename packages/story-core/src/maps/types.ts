@@ -34,4 +34,10 @@ export interface MapRegion {
   box: Box;
   /** Where the label is centred; always inside the region. */
   anchor: { x: number; y: number };
+  /** Width of the land around the anchor, over the height of a line of letters. The size of the name follows it. */
+  labelRoom: number;
+  /** `below`: its labels stand under it, for a region that they would cover. Omitted: on the region. */
+  labelSide?: 'below';
+  /** Its two-letter name on a picture. Omitted: `code`. The United Kingdom is `GB` in the standard and `UK` to readers. */
+  shownCode?: string;
 }

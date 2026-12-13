@@ -1,0 +1,19 @@
+{
+  "id": "map-small-country-codes",
+  "title": "The name of a small country, two letters",
+  "intent": "Lab test, not a use case: the same pictures with two-letter names: how LU fits on the map, alone, among its lit neighbours, and in focus",
+  "elements": [
+    { "id": "europe", "content": { "kind": "map", "map": "western-europe", "regions": ["LU", "BE", "NL", "DE"], "names": "code" } }
+  ],
+  "start": { "show": ["europe"], "line": "This is Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "A small market",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-lu"], "line": "We started small, in Luxembourg." },
+        { "verb": "highlight", "on": ["europe-be", "europe-nl", "europe-de"], "line": "Then Belgium, the Netherlands and Germany joined.", "title": "The neighbours join" },
+        { "verb": "highlight", "on": ["europe-lu"], "others": "dim", "line": "Back to Luxembourg, where it began.", "title": "Luxembourg in focus" }
+      ]
+    }
+  ]
+}
