@@ -97,6 +97,19 @@ What the [storyboard spec](./plans/key-snapshot-layouts/vocabulary.md) can't say
 
 Open technical points of the KL plan: "Open, for KL6" in [P4-tier1.md](./plans/key-snapshot-layouts/P4-tier1.md) and [P3-via.md](./plans/key-snapshot-layouts/P3-via.md), without those marked as done.
 
+## Maps
+
+Master plan: [story maps](./plans/story-maps/master-plan.md). Decisions: [ADR-004](../../technical-architecture/adr-004-story-maps.md). Product doc: [maps](./maps.md).
+
+| M | Name | Delivers | Testable via | Status |
+|---|------|----------|--------------|--------|
+| MP0 | Use cases and decisions | Map use cases, acceptance pattern, data sets, ADR-004 | `pnpm check` (use-case checker) | `InProgress` |
+| MP1 | Highlight and colour | Kinds `map` and `region`, `western-europe`, highlight and dim, colour by value with a legend | `/lab` demos `uc-map-011`, `-001`, `-002` | `ToDo` |
+| MP2 | Markers, zoom and numbers | Markers by longitude and latitude, deep zoom into a country, numbers beside it | `/lab` demos `uc-map-012`, `-003` | `ToDo` |
+| MP3 | Regions, continents, country as legend | `ch/cantons`, `world`, a country leaves the map and becomes the legend | `/lab` demos `uc-map-007`, `-004`, `-005`, `-006` | `ToDo` |
+| MP4 | Angled view | Tilted map, raised countries, upright labels (2.5D, still SVG) | `/lab` demos `uc-map-009`, `-010` | `ToDo` |
+| MP5 | Optional extras | Photo inside a country, a second country's regions | `/lab` demo `uc-map-008` | `ToDo` |
+
 ## Notes on order
 
 - **Motion before elements:** M1 proves the explainer moves (structure, then focus on a part) with today's elements. M2 then adds the elements those moves need most: cards whose icon or title can leave the card.
