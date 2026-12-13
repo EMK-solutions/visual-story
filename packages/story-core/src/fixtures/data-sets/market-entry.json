@@ -1,0 +1,18 @@
+{
+  "id": "market-entry",
+  "title": "Market entry",
+  "note": "Invented figures, not real company data. Awkward value: Germany, Austria and Switzerland all entered in the same year (2022), so the order of the story France, Germany, Spain still holds but three countries light up together as one market. Spain entered in 2026, the year of the story (\"this year\").",
+  "isSample": true,
+  "columns": [
+    { "name": "country", "type": "text" },
+    { "name": "code", "type": "text" },
+    { "name": "year", "type": "year" }
+  ],
+  "rows": [
+    { "country": "France", "code": "FR", "year": 2019 },
+    { "country": "Germany", "code": "DE", "year": 2022 },
+    { "country": "Austria", "code": "AT", "year": 2022 },
+    { "country": "Switzerland", "code": "CH", "year": 2022 },
+    { "country": "Spain", "code": "ES", "year": 2026 }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "sales-by-country",
+  "title": "Sales by country, Western Europe",
+  "note": "Invented figures, not real company data. Awkward values: Ireland has no data at all (null, not zero); Italy has negative growth; Luxembourg is tiny (revenue 6) but has the highest growth; Switzerland is one of the smaller markets but has the highest margin.",
+  "isSample": true,
+  "columns": [
+    { "name": "country", "type": "text" },
+    { "name": "code", "type": "text" },
+    { "name": "revenue", "type": "number", "unit": "M EUR" },
+    { "name": "margin", "type": "percent", "unit": "%" },
+    { "name": "growth", "type": "percent", "unit": "%" }
+  ],
+  "rows": [
+    { "country": "Portugal", "code": "PT", "revenue": 52, "margin": 15.8, "growth": 6.4 },
+    { "country": "Spain", "code": "ES", "revenue": 214, "margin": 17.1, "growth": 9.7 },
+    { "country": "France", "code": "FR", "revenue": 368, "margin": 19.6, "growth": 3.2 },
+    { "country": "Ireland", "code": "IE", "revenue": null, "margin": null, "growth": null },
+    { "country": "United Kingdom", "code": "GB", "revenue": 176, "margin": 16.2, "growth": 1.5 },
+    { "country": "Belgium", "code": "BE", "revenue": 88, "margin": 18.0, "growth": 4.8 },
+    { "country": "Netherlands", "code": "NL", "revenue": 121, "margin": 20.3, "growth": 5.9 },
+    { "country": "Luxembourg", "code": "LU", "revenue": 6, "margin": 14.1, "growth": 38.0 },
+    { "country": "Germany", "code": "DE", "revenue": 412, "margin": 18.2, "growth": 4.1 },
+    { "country": "Switzerland", "code": "CH", "revenue": 41, "margin": 27.5, "growth": 7.3 },
+    { "country": "Austria", "code": "AT", "revenue": 74, "margin": 17.6, "growth": 3.9 },
+    { "country": "Italy", "code": "IT", "revenue": 187, "margin": 13.4, "growth": -2.4 },
+    { "country": "Denmark", "code": "DK", "revenue": 45, "margin": 21.9, "growth": 8.2 }
+  ]
+}

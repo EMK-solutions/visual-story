@@ -217,3 +217,5 @@ export { crowdedSnapshots, offFrameConnectors, pictureIssues } from './lint';
 export type { PictureIssue } from './lint';
 export { SILENCE_LIMIT_SECONDS, describeMotionIssue, motionIssues, silences } from './motion-lint';
 export type { MotionIssue, Silence } from './motion-lint';
+export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtures/data-sets';
+export type { DataSet } from './fixtures/data-sets';

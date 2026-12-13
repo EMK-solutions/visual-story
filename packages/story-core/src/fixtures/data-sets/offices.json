@@ -1,0 +1,21 @@
+{
+  "id": "offices",
+  "title": "Offices",
+  "note": "Invented headcounts, not real company data; the coordinates are real city centres. Awkward values: Brussels and Antwerp are about 41 km apart, so their markers and labels crowd each other on a map of Western Europe; \"Frankfurt am Main\" is a long label. Zurich has the largest headcount.",
+  "isSample": true,
+  "columns": [
+    { "name": "city", "type": "text" },
+    { "name": "country", "type": "text" },
+    { "name": "code", "type": "text" },
+    { "name": "latitude", "type": "number", "unit": "deg N" },
+    { "name": "longitude", "type": "number", "unit": "deg E" },
+    { "name": "headcount", "type": "number", "unit": "people" }
+  ],
+  "rows": [
+    { "city": "Zurich", "country": "Switzerland", "code": "CH", "latitude": 47.3769, "longitude": 8.5417, "headcount": 180 },
+    { "city": "Frankfurt am Main", "country": "Germany", "code": "DE", "latitude": 50.1109, "longitude": 8.6821, "headcount": 120 },
+    { "city": "Madrid", "country": "Spain", "code": "ES", "latitude": 40.4168, "longitude": -3.7038, "headcount": 65 },
+    { "city": "Brussels", "country": "Belgium", "code": "BE", "latitude": 50.8503, "longitude": 4.3517, "headcount": 40 },
+    { "city": "Antwerp", "country": "Belgium", "code": "BE", "latitude": 51.2194, "longitude": 4.4025, "headcount": 22 }
+  ]
+}

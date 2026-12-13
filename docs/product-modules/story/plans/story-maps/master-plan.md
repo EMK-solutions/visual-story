@@ -1,0 +1,179 @@
+# Story maps (MP): master plan
+
+Plan folder: `docs/product-modules/story/plans/story-maps/` (this file is `master-plan.md`)
+Status: in progress
+Auto-merge: all automatically (each PR squash-merged into `dev` when CI is green; user answer 2026-12-13). The ⏸ PM gates still stop
+
+## Context
+
+Business presentations often show a map: countries coloured by value, countries lit in turn, a zoom into one country, a country that becomes the legend of a data picture. The story engine has no map element.
+
+This plan adds maps built from geographic data, drawn as SVG (option B), then an angled 2.5D view, still SVG (option C). The goal is to demonstrate the capability on Western Europe, not to cover the world. Typical use cases are defined first and then serve as the test cases.
+
+## Scope
+
+- **In scope:**
+  - Maps, in this order: `western-europe` (countries), `world` (continents only), `ch/cantons`. Optional: `fr/regions` or `de/laender`.
+  - Highlight, dim, colour by value with a legend, markers, zoom, a region that leaves the map, tilt, raised regions.
+  - Acceptance criteria and data sets as a pattern for **all** use cases; filled in now for maps only.
+- **Out of scope:** routes between places (UC-MAP-013), AI-authored maps (a `map` layout in the storyboard spec), real 3D, live map tiles, all other countries, video export of maps, criteria for existing use cases.
+
+## Execution
+
+- Base: `dev`
+- Branch: `feat/story-maps` (MP0); later phases `feat/story-maps-p<n>`, cut from the updated `dev` in the same worktree
+- Worktree: yes, `C:\EMK-Dev\VisualStory-maps` (`git worktree add -b feat/story-maps ../VisualStory-maps origin/dev`, then `pnpm install`)
+- Check: `pnpm check` (runs the use-case checker and compiles every demo script)
+- Commits: Conventional Commits, `feat(story): <what> (MP<n>.<m>)`; the body says why; session attribution lines
+- Pull requests: one per phase into `dev`, title `feat(story): <phase name> (MP<n>)`, procedure as in `.claude/skills/ship-to-dev/SKILL.md` steps 3–6. `dev` is checked out in the main folder, so sync it there, not in the worktree
+- Merge: squash when CI is green, as the auto-merge answer says; never into `main`
+- Checkpoints: blocking findings, blocking questions, and the **product manager (PM) gates** marked ⏸ below
+- Release: `dev` → `main` is a separate request
+- Docs per phase: status in `docs/product-modules/story/`, roll-up to `roadmap.md`, Feature map in `AGENTS.md`
+
+## Design decisions (recorded in ADR-004)
+
+| Topic | Decision |
+|---|---|
+| Elements | Kind `map` `{ map: 'western-europe' }` draws all regions as one quiet backdrop. Kind `region` `{ region: 'western-europe/CH' }` is a child of the map, made only for regions the story acts on, so 20 countries don't mean 20 boxes per snapshot |
+| Emphasis | Two new tweened values on `ElementState`: `highlight` (0–1, quiet → the region's colour) and `dim` (0–1, backdrop only). Fading the map itself would fade its countries, because a child's opacity is multiplied by its parent's |
+| Data in two places | Light index in `packages/story-core/src/maps/` (ids, names, boxes, label anchors, projection settings), so layout and `stateAt` stay pure. Outlines in a new package `packages/story-maps`, loaded only when a story uses that map |
+| Build | A script in `packages/story-maps` turns source data into both outputs. Geo libraries are build-time only. Only generated files and source notes are committed |
+| Projection | Equal-area, one per map. Markers convert longitude and latitude with one small pure function in `story-core` |
+| Borders | Line width divided by the camera scale, so borders stay even during a zoom |
+| Tilt | Belongs to the map, not the story camera, so titles stay flat. A region that leaves blends its tilt back to 0 |
+
+**Places every new kind must be handled:** `types.ts`, `kinds.ts`, `validate.ts`, `lint.ts` (`BACKDROPS`) and `verbs/place-size.ts` in `story-core`; `Stage.tsx` and `SlotFace.tsx` in `apps/story`; `components/dev/story-structure.ts` in `apps/web`; `hyperframes/seek.ts` (skip list only, export is parked).
+
+## Phases
+
+### MP0 — Use cases, acceptance pattern, decisions
+
+- Status: done
+- Phase file: [P0-use-cases.md](./P0-use-cases.md)
+- Delivery: branch `feat/story-maps`, plan worktree, PR "docs(story): map use cases and acceptance pattern (MP0)", one commit per step
+- Detail: ready · Review: opus (the checker is code) · Implementer: sonnet
+- Blocking questions: none
+- Done when: the five core cases are `Defined` with criteria and data sets, and `pnpm check` passes. **MP1 does not start before this**
+
+Steps:
+- MP0.1 Plan files, ADR-004 and its decision-log row, `docs/product-modules/story/maps.md`, roadmap rows `MP1`–`MP5`
+- MP0.2 Checker: milestones `MP<n>`, acceptance files, data sets, *Acceptance* column in the index; tests
+- MP0.3 Category `MAP`: five core cases in full, seven in brief, 013 as summary, all `Proposed`
+- MP0.4 ⏸ PM validates the cases, their priority and the country list → `Confirmed`
+- MP0.5 Criteria for the core cases, common criteria, data sets `market-entry`, `sales-by-country`, `offices`
+- MP0.6 ⏸ PM accepts cases and criteria together → `Defined`; regenerate the index
+
+### MP1 — Maps that highlight and colour (option B)
+
+- Status: todo
+- Phase file: `P1-highlight-and-colour.md` (written when the phase starts)
+- Delivery: branch `feat/story-maps-p1`, PR "feat(story): maps, highlight and colour by value (MP1)", one commit per step
+- Detail: needed · Review: opus · Implementer: opus (new domain model)
+- Use cases: 011, 001, 002
+- Blocking questions:
+  1. May I download the Natural Earth country and region files (naturalearthdata.com, about 10 MB or less, public domain) and add geo libraries from npm as build-time dependencies? Options: A yes, B you supply the files. Recommended: A. Exact files and sizes are stated when asking.
+
+Steps:
+- MP1.1 `packages/story-maps`: build script, `western-europe` outlines, source and licence notes; generated index in `story-core/src/maps/`. Tests: each anchor is inside its outline; France's box excludes overseas parts; both outputs list the same regions
+- MP1.2 Engine: kinds `map` and `region`, child boxes from the index, validation, script syntax
+- MP1.3 Engine: `highlight` and `dim` in `interpolate.ts`; overlapping boxes of neighbouring countries are not a fault in `lint.ts` and `motion-lint.ts`
+- MP1.4 Player: `MapFace.tsx`, `RegionFace.tsx`, region label (name and optional value) at the anchor, even borders, outlines loaded before playback; add `story-maps` to `transpilePackages`. **Preview before the commit**
+- MP1.5 Colour by value: colour steps, "no data" colour, scale legend. **Preview before the commit**
+- MP1.6 Demos `uc-map-011`, `-001`, `-002`; tests named by criterion ID; cases → `Supported`; *eye* criteria checked with screenshots
+
+### MP2 — Markers, zoom and numbers (option B)
+
+- Status: todo
+- Phase file: `P2-markers-and-zoom.md` (written when the phase starts)
+- Delivery: branch `feat/story-maps-p2`, PR "feat(story): map markers, zoom and numbers (MP2)", one commit per step
+- Detail: needed · Review: opus · Implementer: sonnet
+- Use cases: 012, 003
+- Blocking questions: none
+
+Steps:
+- MP2.1 Markers at longitude and latitude, constant size on screen, labels of close cities kept apart
+- MP2.2 Zoom into a region beyond today's 4× per move (`MAX_ZOOM_PER_MOVE` in `verbs/arrange.ts`): a higher limit for map regions only, other stories unchanged
+- MP2.3 Fine outline for the zoomed country, cross-faded during the zoom
+- MP2.4 `stat` elements beside a region, clear of its outline box
+- MP2.5 Demos `uc-map-012`, `-003`, tests, *eye* check; cases → `Supported`
+
+### MP3 — Regions, continents and the country as legend (option B)
+
+- Status: todo
+- Phase file: `P3-regions-and-legend.md` (written when the phase starts)
+- Delivery: branch `feat/story-maps-p3`, PR "feat(story): cantons, continents and country as legend (MP3)", one commit per step
+- Detail: needed · Review: opus · Implementer: sonnet
+- Use cases: 007, 004, 005, 006
+- Blocking questions:
+  1. Source for the cantons? Options: A Natural Earth (public domain, coarser), B swissBOUNDARIES3D (sharper, source must be named on the map). Recommended: A; switch to B only if the outlines look poor in MP3.2.
+
+Steps:
+- MP3.1 ⏸ Cases 007, 004, 005, 006 written in full with criteria and the data set `customers-by-canton`; PM accepts
+- MP3.2 `ch/cantons`: a country opens into its regions
+- MP3.3 A region leaves the map for a corner while the map fades (`corner` target in `verbs/decompose.ts`, reusing its fitting code); then the next country takes its place
+- MP3.4 `world` (continents) and the move from continent to country map
+- MP3.5 Four demos, tests, *eye* check; cases → `Supported`
+
+### MP4 — Angled view (option C, 2.5D)
+
+- Status: todo
+- Phase file: `P4-angled-view.md` (written when the phase starts)
+- Delivery: branch `feat/story-maps-p4`, PR "feat(story): angled map view and raised countries (MP4)", one commit per step
+- Detail: needed · Review: opus · Implementer: opus (projection and drawing order)
+- Use cases: 009, 010
+- Blocking questions:
+  1. Tilt by CSS or computed by the engine? Options: A CSS `perspective`, B projection in the engine. Recommended: decide from MP4.2. A is simpler but may blur when enlarged, and upright labels need the projected anchors anyway.
+
+Steps:
+- MP4.1 ⏸ Cases 009 and 010 written in full with criteria; PM accepts
+- MP4.2 Trial of both ways at the deepest zoom, with screenshots; the choice goes into ADR-004. **You see the trial before the commit**
+- MP4.3 `tilt` on the map, 0 to about 55°; labels and markers stay upright; a leaving region straightens
+- MP4.4 Raised regions with side walls and shadow, drawn back to front
+- MP4.5 Demos, tests, *eye* check; cases → `Supported`; note in ADR-004 when real 3D would be justified
+
+### MP5 — Optional extras
+
+- Status: todo (starts only if you ask for it)
+- Phase file: `P5-extras.md` (written when the phase starts)
+- Delivery: branch `feat/story-maps-p5`, PR "feat(story): photo in a country, more regions (MP5)", one commit per step
+- Detail: needed · Review: opus · Implementer: sonnet
+- Use cases: 008
+- Blocking questions:
+  1. Which second country? Options: A `de/laender`, B `fr/regions`. Recommended: A; it needs no overseas handling.
+
+Steps:
+- MP5.1 ⏸ Case 008 written in full with criteria; PM accepts
+- MP5.2 Photo clipped to a country outline, with slow drift
+- MP5.3 The second country's regions
+
+## Verification
+
+Each phase is done when:
+1. `pnpm check` passes, including the test named after each *auto* criterion of its cases.
+2. The demos are played in the player (`pnpm dev:story`, `/lab`), also seeking back and forth, with screenshots at each key snapshot and mid-move for the *eye* criteria.
+3. All demos of earlier map phases still pass, and existing stories look unchanged.
+
+## Risks
+
+| Risk | Handling |
+|---|---|
+| Outlines load late, so a seek shows an empty map | The player waits for outlines before it starts; MP1.4 tests a seek right after opening |
+| MP1 is the largest phase | Its steps are separate commits; if review shows it's too big, MP1.5 and case 011 can move to their own PR |
+| Disputed borders | Natural Earth draws who controls the territory; documented in `maps.md`, no variants now |
+| Blurry layers or slow drawing when enlarged | Checked at MP2.3 and MP4.2, before later steps depend on them |
+
+## Open questions
+
+None that block the whole plan.
+
+## Progress log
+
+<!-- one line per phase event: date, phase, status, commits, PR, review result -->
+- 2026-12-13 MP0: in progress
+- 2026-12-13 MP0: MP0.1 (383d601), MP0.2 (a84117a), MP0.3 (cad4166) committed, `pnpm check` green; waiting for the PM at MP0.4. For the MP0 fix step: the checker must not count `it.skip` as a test of a criterion
+- 2026-12-13 MP0: the PM confirmed the core cases, MP0.4 (5d66e1c); criteria and data sets, MP0.5 (41762b7)
+- 2026-12-13 MP0: review round 1: 6 blocking findings, fixed in 025f2f7 and 009d853
+- 2026-12-13 MP0: review round 2: 2 blocking findings, fixed in the commit that adds this line; waiting for the PM at MP0.6
+- 2026-12-13 MP0: the PM accepted the core cases, criteria, data sets and ADR-004 details (MP0.6); UC-MAP-011 base is a stepped scale; cases `Defined`; MP0 in review
+- 2026-12-13 MP0: review round 3: no blocking findings; PR opened, merged when CI is green; MP0 done

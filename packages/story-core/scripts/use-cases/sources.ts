@@ -27,7 +27,7 @@ export function parseLabels(readme: string): Set<string> {
 
 /** Milestone ids in the first column of the roadmap table. */
 export function parseMilestones(roadmap: string): Set<string> {
-  return new Set([...roadmap.matchAll(/^\| (M\d+|Later) \|/gm)].map((m) => m[1]));
+  return new Set([...roadmap.matchAll(/^\| (MP?\d+|Later) \|/gm)].map((m) => m[1]));
 }
 
 /** Story-script verbs: the step literals in `verbs/script.ts`, plus the opening `start`. */
@@ -87,21 +87,23 @@ function countTable(cases: UseCase[], categories: Category[]): string[] {
   return lines;
 }
 
-/** The generated index: counts per category, then one row per use case. */
-export function buildIndex(cases: UseCase[], categories: Category[]): string {
+/** The generated index: counts per category, then one row per use case. `criteria` is the number of acceptance criteria per use case id. */
+export function buildIndex(cases: UseCase[], categories: Category[], criteria: ReadonlyMap<string, number> = new Map()): string {
   const order = new Map(categories.map((c, i) => [c.code, i]));
   const sorted = [...cases].sort((a, b) => (order.get(a.code) ?? 99) - (order.get(b.code) ?? 99) || a.id.localeCompare(b.id));
   const rows = sorted.map((uc) => {
     const file = uc.file.split('/').pop();
     const field = (key: string) => plain(uc.fields.get(key)?.value);
     const link = `[${uc.id}](./${file}#${slug(`${uc.id}: ${uc.title}`)})`;
-    return `| ${link} | ${uc.title} | ${stageOf(uc)} | ${field('Engine')} | ${field('Frequency')} | ${field('Complexity')} | ${field('Milestone')} | ${demoCell(uc)} |`;
+    const count = criteria.get(uc.id) ?? 0;
+    const acceptance = count > 0 ? `[${count}](./acceptance/${file}#${uc.id.toLowerCase()})` : '—';
+    return `| ${link} | ${uc.title} | ${stageOf(uc)} | ${field('Engine')} | ${field('Frequency')} | ${field('Complexity')} | ${field('Milestone')} | ${demoCell(uc)} | ${acceptance} |`;
   });
   return [
     ...countTable(cases, categories),
     '',
-    '| ID | Use case | Stage | Engine | Frequency | Complexity | Milestone | Demo |',
-    '|---|---|---|---|---|---|---|---|',
+    '| ID | Use case | Stage | Engine | Frequency | Complexity | Milestone | Demo | Acceptance |',
+    '|---|---|---|---|---|---|---|---|---|',
     ...rows,
   ].join('\n');
 }
