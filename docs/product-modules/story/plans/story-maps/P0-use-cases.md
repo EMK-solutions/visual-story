@@ -18,7 +18,7 @@ Defines the typical map use cases before any engine work, and sets up acceptance
 - Tests: `use-cases-catalogue.test.ts` (milestones, new column); new `use-cases-acceptance.test.ts`: unknown case, bad or duplicate ID, unknown data set, `Defined` map case without criteria is an error, the same in another category is a warning, `Supported` case whose *auto* ID has no test is an error; `data-sets.test.ts`: every set parses
 - Acceptance: `pnpm check` passes; existing categories give warnings only, and these are printed as one line per category
 
-### [ ] MP0.3 Write the cases
+### [x] MP0.3 Write the cases
 - Files: `use-cases/maps.md` (create), `use-cases/README.md` (category row). Until the kinds exist, entries use `planned:map` and `planned:region`, `Demo: —`
 - Acceptance: the checker passes; every entry is `Proposed`
 
