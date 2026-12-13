@@ -414,7 +414,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Preview: the whole demo, now with the smooth outline. Ask about: place and size of the numbers, the pace
 - Parallel: no
 
-### [ ] MP2.5a One test per *auto* criterion
+### [x] MP2.5a One test per *auto* criterion
 - Files: `packages/story-core/src/__tests__/acceptance/maps-markers-zoom.test.ts` (create), `acceptance/maps-helpers.ts` (readers of the two data sets; size and position on the frame)
 - Tests: AC-MAP-012-1 to -10 and AC-MAP-003-1 to -8, each named by its ID, with expected values read from the data sets. "Every moment" is every 1/60 s (`moments`). Variants are small scripts in the test: 012-8 with `markerSize: 'value'` and the headcounts; 012-9 and -10 with `regions: ['BE']`, `fill: 0.5`, `others: 'keep'`; 003-8 with France
 - Docs: none
