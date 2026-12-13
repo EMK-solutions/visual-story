@@ -1,6 +1,6 @@
 # P1 — Maps that highlight and colour (MP1)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -497,3 +497,11 @@ Reviewed: `87de775`. 1 blocking finding and 4 nits. Fixed in the commit that add
 | N4 | A negative number that rounds to zero read "-0", and next to a very large value a limit of 17.5 read 18 | Fixed: zero has no sign, and what counts as left over from calculating is measured by each number itself |
 
 Also checked: a map loads in `apps/web` in dev mode (Turbopack), also after a failed request.
+
+### Round 3 (2026-12-13)
+
+Reviewed: `87de775..4331664`. No blocking findings, 1 nit.
+
+| # | Finding | Result |
+|---|---|---|
+| N1 | `maps/scale.ts`: a lowest or highest data value that differs from a round limit only beyond six decimals (for example 0.6000000238 next to 0.6) is refused, and the advice to round the `breaks` does not help | Open, rare: accept it, or say "round the values" |

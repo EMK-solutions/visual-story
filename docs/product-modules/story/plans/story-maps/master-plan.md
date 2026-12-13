@@ -66,7 +66,7 @@ Steps:
 
 ### MP1 — Maps that highlight and colour (option B)
 
-- Status: in progress
+- Status: done
 - Phase file: [P1-highlight-and-colour.md](./P1-highlight-and-colour.md)
 - Delivery: branch `feat/story-maps-p1`, PR "feat(story): maps, highlight and colour by value (MP1)", one commit per step
 - Detail: ready · Review: opus · Implementer: opus (new domain model)
@@ -82,6 +82,7 @@ Steps:
 - MP1.4b Map, countries and labels drawn; demos `uc-map-001`, `-002`. **Preview before the commit**
 - MP1.5a Colour steps, "no data", legend model
 - MP1.5b Coloured countries and legend drawn; demo `uc-map-011`. **Preview before the commit**
+- MP1.5c Maps on light backgrounds (`theme.background`), greyscale example; asked for by the PM at the preview
 - MP1.6a One test per *auto* criterion
 - MP1.6b *Eye* criteria with screenshots; cases → `Supported`; docs
 
@@ -182,3 +183,5 @@ None that block the whole plan.
 - 2026-12-13 MP0: review round 3: no blocking findings; PR opened, merged when CI is green; MP0 done
 - 2026-12-13 MP0: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/36 (b7c0af5)
 - 2026-12-13 MP1: phase file written; questions answered and deviations approved by the user; in progress
+- 2026-12-13 MP1: the PM saw the previews and asked for name centring and sizes, two-letter names, advice above five names, Luxembourg's name below it, Crimea as Ukraine, the softer colour range and light backgrounds; all built (39b2266, ccb7c63, a1636b6)
+- 2026-12-13 MP1: review round 1: 3 blocking findings, fixed in 87de775; round 2: 1 blocking, fixed in 4331664; round 3: none. PR opened, merged when CI is green; MP1 done. Open: slow-network check (put off by the PM), AC-MAP-002-9 and 011-12 seen on a real projector
