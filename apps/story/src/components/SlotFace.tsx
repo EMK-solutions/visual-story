@@ -241,33 +241,36 @@ const ICON_RADIUS: Record<IconShape, string> = { circle: '50%', rounded: '24%', 
 /**
  * An icon on its backdrop. Filled shapes put a white glyph on the tone colour;
  * `outline` and `plain` draw the glyph in the tone colour (a plain glyph fills
- * more of its box, since no backdrop frames it).
+ * more of its box, since no backdrop frames it). In a box that is not square, such as
+ * a row of a group, the icon is the largest square in its middle, so a circle stays round.
  */
 function IconFace({ icon, accent, shape }: { icon: string; accent: string; shape: IconShape }) {
   const filled = shape === 'circle' || shape === 'rounded' || shape === 'square';
   return (
-    <span
-      style={{
-        width: '100%',
-        height: '100%',
-        borderRadius: ICON_RADIUS[shape],
-        background: filled ? accent : 'transparent',
-        border: shape === 'outline' ? `6px solid ${accent}` : undefined,
-        boxSizing: 'border-box',
-        display: 'grid',
-        placeItems: 'center',
-      }}
-    >
+    <span style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', containerType: 'size' }}>
       <span
         style={{
-          width: '100%',
-          height: '100%',
+          width: 'min(100cqw, 100cqh)',
+          height: 'min(100cqw, 100cqh)',
+          borderRadius: ICON_RADIUS[shape],
+          background: filled ? accent : 'transparent',
+          border: shape === 'outline' ? `6px solid ${accent}` : undefined,
+          boxSizing: 'border-box',
           display: 'grid',
           placeItems: 'center',
-          transform: shape === 'plain' ? `scale(${PLAIN_SCALE})` : undefined,
         }}
       >
-        <IconGlyph icon={icon} fit {...(filled ? {} : { color: accent })} />
+        <span
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'grid',
+            placeItems: 'center',
+            transform: shape === 'plain' ? `scale(${PLAIN_SCALE})` : undefined,
+          }}
+        >
+          <IconGlyph icon={icon} fit {...(filled ? {} : { color: accent })} />
+        </span>
       </span>
     </span>
   );

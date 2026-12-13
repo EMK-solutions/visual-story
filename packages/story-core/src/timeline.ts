@@ -4,6 +4,7 @@ import { assertFrameParents } from './frames';
 import { windowed } from './interpolate';
 import { COUNTING_SHARE, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
 import { segmentSeconds } from './speech';
+import { retimed } from './voice/retime';
 import type {
   Camera,
   Element,
@@ -43,6 +44,8 @@ interface OrderedBeat {
  * scene's last beat, that hold is not replayed: playback stays on the picture
  * already held. A later beat that references the snapshot again (after another
  * snapshot) emits a new transition and a new hold.
+ *
+ * With `Project.voice` the same segments get the times of the voice.
  */
 export interface FrameAt {
   snapshot: Snapshot;
@@ -89,7 +92,7 @@ export function resolveTimeline(project: Project): Timeline {
     previous = current;
   }
 
-  return { segments, durationSeconds: time };
+  return project.voice ? retimed(segments, project.voice) : { segments, durationSeconds: time };
 }
 
 export function projectDuration(project: Project): number {

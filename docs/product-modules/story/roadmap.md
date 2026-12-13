@@ -145,6 +145,7 @@ Not planned yet. All `ToDo`.
 | **Bring your video** | Video as an element, with placement modes | S1 | |
 | **A story from a transcript** | A story drafted from what was said | S1, S2 | |
 | **The speaker leaves the script** | Matching when the words differ a lot from the lines | all | |
+| **Choose what plays during which words** | The author says which part of the animation plays during which phrase or words, and what stays on screen afterwards. Example: the photo, video and question icons all appear during line 1 and stay while line 2 is spoken | all | Asked by the product manager on 2026-12-13. Today a `place` step needs one spoken line for each new item, so several pictures in one line, or one picture over two lines, can't be written. See the question for VS3 in the [voice plan](./plans/voice-sync/master-plan.md) |
 | **Text typed at speaking pace** | Text that appears as the voice speaks it | all | |
 | **Key-word flash** | Key words pop up as spoken | all | See [Text effects](#text-effects) |
 | **Re-recording a single line** | Replace one line of a recording | S3 | |

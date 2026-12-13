@@ -1,6 +1,7 @@
 'use client';
 
 import type { OutlineBeat, StorylineOutline } from '@visual-flow/story-core';
+import { currentStop } from './viewer-time';
 
 interface StorylineStripProps {
   outline: StorylineOutline;
@@ -93,10 +94,6 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
       </p>
     </div>
   );
-}
-
-function currentStop(outline: StorylineOutline, timeSeconds: number): OutlineBeat | undefined {
-  return outline.stops.find((stop) => timeSeconds >= stop.startSeconds && timeSeconds < stop.startSeconds + stop.durationSeconds + 1e-6);
 }
 
 /** The beat whose hold is playing, key or interim. */

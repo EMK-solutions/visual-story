@@ -9,13 +9,18 @@ body {
   font-family: 'Segoe UI', sans-serif;
 }
 
+/* The strip, the controls and the title fit the screen below and above the stage; so does the caption band. */
 .stage-frame {
-  width: min(100%, calc((100dvh - 11rem) * 16 / 9));
+  width: min(100%, calc((100dvh - 14rem) * 16 / 9));
   aspect-ratio: 16 / 9;
   position: relative;
   overflow: hidden;
   background: #0b1220;
   margin: 0 auto;
+}
+
+main:has(.caption-band) .stage-frame {
+  width: min(100%, calc((100dvh - 19rem) * 16 / 9));
 }
 
 .stage-canvas {

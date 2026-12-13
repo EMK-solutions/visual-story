@@ -29,6 +29,7 @@ export type {
   LayoutTrack,
   HoldSegment,
   Project,
+  ProjectVoice,
   ProjectAssets,
   RestingTransform,
   Scene,
@@ -51,6 +52,8 @@ export type {
   TransitionSegment,
   TransitionVia,
   TimingWindow,
+  VoiceBeat,
+  VoiceWord,
   Camera,
 } from './types';
 
@@ -239,6 +242,7 @@ export { NAME_LIMITS, nameAdvice } from './name-advice';
 export type { NameAdvice, NameSuggestion } from './name-advice';
 export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtures/data-sets';
 export type { DataSet } from './fixtures/data-sets';
+export { voiceTranscript } from './fixtures/data-sets/voice';
 export type { MapIndex, MapProjection, MapRegion } from './maps/types';
 export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
 export { MARKER, MARKER_LABEL, chooseSides, markerLabelBoxes } from './maps/marker-labels';
@@ -261,3 +265,11 @@ export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
 export { storyLines } from './voice/lines';
 export type { StoryLine } from './voice/lines';
+export { hasSameWords, lineWords } from './voice/word-units';
+export { alignWords } from './voice/align';
+export type { AlignedLine, AlignedWord, Alignment, LineStatus } from './voice/align';
+export { projectVoiceSchema, withoutVoice } from './voice/project-voice';
+export { matchVoice } from './voice/match';
+export type { LineReport, VoiceMatch } from './voice/match';
+export { captionAt, captionParts, MAX_CAPTION_WORDS } from './voice/captions';
+export type { Caption } from './voice/captions';

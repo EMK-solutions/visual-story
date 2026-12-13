@@ -11,7 +11,7 @@ Today the timing of a story is a guess: each line lasts as long as its words tak
 
 Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
 
-Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). The story itself does not follow the voice yet: that is VS2 and VS3.
+Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2, in progress): the story plays with the recording in the lab, with captions (step 4).
 
 ## The three scenarios
 
@@ -28,10 +28,22 @@ The first plan builds the part they share, and the second half of S3: *record th
 1. Opens a saved story in the Script lab, unfolds *4 · Voice* and sees the story's lines, numbered, to read from. An unsaved story, or one that does not compile, has no recorder: the panel says why.
 2. Presses *Record*, reads the lines, presses *Stop* (or closes the section: the recording is kept), and listens in the player. The result is a **take**: it lives in the browser only, so a bad take never replaces a good recording. *Record again* or *Discard* leave the saved recording untouched.
 3. Presses *Transcribe*. The take is saved beside the story, with the lines that were read, and sent to Google; if the transcription fails, the recording stays saved and *Transcribe* can be pressed again. The words appear under the player: a click on a word plays from there, and its tooltip shows its times. *Delete* removes the recording and its words, after asking.
-4. *(VS2)* Plays the story with *My voice*. Pictures start as the speaker starts each line, and captions show the spoken sentence.
-5. *(VS2)* If the story changes later, the lab says so and offers to match the words again. Recording again replaces the voice and keeps the scenes.
+4. Plays the story on the *Play* tab. Once the recording has its words, the story plays with *My voice*: pictures start as the speaker starts each line, and captions show the spoken sentence. *Estimated* plays it as before, and *Sound* turns the recording off ([how the player does it](./storyline-playback.md#playing-with-a-voice)). One sound plays at a time: the player of the panel and the story pause each other, and *Record* pauses both. When the story's words have changed since the recording, it plays on estimated time. The *Storyboard* tab and everything that is saved stay without the voice.
+5. Changes the story later. The *Play* tab then names the changed lines and plays on estimated time. *Match again* takes the lines of now as the ones that were read and matches the same words with them, so the voice plays again; the recording and its words stay as they are. That suits a small correction. Recording again replaces the voice and keeps the scenes. Another comma or a new picture without words is no change.
+
+   Lines that were not heard, or only in part, are listed above the stage while the voice plays: a line left out while reading, or a changed one after *Match again*.
 
 Opening another story or leaving the page throws away an unsaved take. Saving the story under another name makes a copy of the story only: the recording stays with the old name, and the new story has none.
+
+## How the beats get their times
+
+`matchVoice` (`packages/story-core/src/voice/match.ts`) matches the spoken words to the lines and gives each beat the moment its move starts. How the timeline uses it: [Timing from a voice](./storyline-playback.md#timing-from-a-voice).
+
+- **A line that was heard** starts 0.2 s before its first word, so the picture is already moving when the word comes. The first spoken line starts exactly on its word: nothing moves before the speaker starts.
+- **A picture without words** shows in the pause: it starts when the line before it ends. When there is no pause, it starts early enough for its move and takes that time from the end of the line before, at most half of it. The lines around it stay on their words.
+- **A still on the way** (an interim snapshot without words, as some verbs create) is not a picture of its own. It belongs to the move into the next picture.
+- **A line that was not heard** gets a time between its neighbours, like a picture without words, and is reported. When something else was said in its place, it starts with those words, because it is probably the line in other words.
+- **Words outside the story** ("um", a sentence added) change nothing: the picture holds.
 
 ## Use cases
 

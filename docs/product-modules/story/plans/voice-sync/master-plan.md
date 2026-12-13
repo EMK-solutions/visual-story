@@ -89,6 +89,8 @@ Nothing is built ahead for S1 and S2: these are choices about where the boundari
 - Release: `dev` → `main` is a separate request
 - Docs per phase: feature doc `docs/product-modules/story/voice.md`, roadmap, Feature map in `AGENTS.md`
 
+**Since 2026-12-13:** the product manager asked to continue through the whole plan without their approval, and tests at the end. Gates (⏸) and previews no longer stop the work: the recommended option is taken, and what needs the product manager's eyes or voice is collected for one test round after VS3 (the round of VS2.7 moves there). *Eye* criteria stay unanswered, and cases stay below `Supported`, until that round. A permanent deletion, a new paid service or a new package still needs a yes.
+
 ## Phases
 
 ### VS0 — Scenarios, use cases, data sets
@@ -124,22 +126,23 @@ Steps:
 
 ### VS2 — Pictures and captions follow the voice
 
-- Status: todo
-- Phase file: `P2-follow-the-voice.md`
+- Status: done
+- Phase file: [P2-follow-the-voice.md](./P2-follow-the-voice.md)
 - Delivery: branch `feat/story-voice-p2`, PR "feat(story): pictures and captions follow the voice (VS2)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus (timeline and matching)
 - Use cases: 001, 002
-- Blocking questions:
-  1. Two additions to the criteria, found in the VS0 review. (a) AC-VOICE-002-2 also says that no word is marked while a word outside the script ("um") is spoken. (b) A variant for UC-VOICE-001: without a pause after line 11, the picture without words still shows and lines 11 and 12 still start on their words. Recommended: add both.
+- Blocking questions: none. The two additions to the criteria (AC-VOICE-002-2 and AC-VOICE-001-15) were agreed by the product manager on 2026-12-13
 
-Steps:
-- VS2.1 Matcher `packages/story-core/src/voice/align.ts`: `alignWords(lines, words)` → beat starts, matched words, weak lines. Tests against the `line` column of every data set, plus one skipped line and one added sentence that must not throw off the lines after them
-- VS2.2 `Project.voice` in `types.ts` and `validate.ts`; `resolveTimeline` reads it. Tests: scene joins (a joined beat has no hold of its own), reused transitions, moves with `via`, a move longer than its beat, voice replaced by another; without `voice` the result is unchanged
-- VS2.3 `captionAt(project, t)` in `story-core`, `Captions.tsx` in the player. **Preview before the commit**
-- VS2.4 Media element as the clock (`use-media-playhead.ts`, same interface as `usePlayhead`); play, pause, seek and step mode with sound; *Estimated / My voice* switch in `StoryViewer`
-- VS2.5 Lab: transcript attached to the compiled story; weak lines listed; "the story changed since this recording" notice with *Match again*; recording again replaces the voice and keeps the scenes
-- VS2.6 Player demos `uc-voice-001` and `-002` on the data sets (silent); tests named by criterion ID in `src/__tests__/acceptance/`
-- VS2.7 ⏸ **Your test round:** you record `clean-read` twice, at normal and slow pace, and judge the *eye* criteria. Report in the plan's `tests/` folder; real transcripts (words only) added as data sets if you agree; cases → `Supported`. Your verdict decides whether VS3 goes ahead as planned
+Steps, in build order (the demo comes before the screens):
+- VS2.1 (a, b) Words made comparable; matcher `packages/story-core/src/voice/align.ts`: spoken words to lines, with weak and missing lines
+- VS2.2 (a, b, c) `Project.voice` and `resolveTimeline`; step mode with a voice (a step rests at the end of its line); from a transcript to `Project.voice`
+- VS2.3a Captions in the engine: `captionAt(project, t)`
+- VS2.6 (a, b, c) Lines that draw one after another; the demo script and a test per *auto* criterion; demos `uc-voice-001` and `-002` in the player (silent)
+- VS2.3b Captions in the player
+- VS2.4 (a, b) The sound as the clock; the viewer with sound, the switch *Estimated / My voice* and a switch to turn the sound off
+- VS2.5a The lab plays the story with the recording ⏸ **Preview with sound: captions, player and the user's own voice**
+- VS2.5b Notices for a changed story and for lines not heard, *Match again*. **Preview before the commit**
+- VS2.7 ⏸ **Your test round:** you record the story twice, at normal and slow pace, and judge the *eye* criteria. Report in the plan's `tests/` folder; real transcripts (words only) added as data sets if you agree; cases → `Supported`. Your verdict decides whether VS3 goes ahead as planned
 
 ### VS3 — Items follow words inside a sentence
 
@@ -149,7 +152,7 @@ Steps:
 - Detail: needed · Review: opus · Implementer: opus
 - Use cases: 003
 - Blocking questions:
-  1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. The answer changes VS3.1, VS3.2 and the row in ADR-005.
+  1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. **Taken: A** (2026-12-13, the product manager tests at the end). The answer changes VS3.1, VS3.2 and the row in ADR-005. New input, 2026-12-13: the product manager later wants to say which parts of the animation play during which words (example in the [roadmap](../../roadmap.md#voice-later)). So VS3 should leave room for C: cues set by the author win over those found by matching.
 
 Steps:
 - VS3.1 `voice/cues.ts`: match each entering element's label to a word of its line (singular and plural, several words, first mention wins); no match → arrives with the next matched item, or at the end of the line
@@ -193,3 +196,10 @@ None that block the whole plan.
 - 2026-12-13 VS1 planned in detail; `store: false` tried and accepted
 - 2026-12-13 VS1.4b: the voice panel agreed by the product manager after a preview
 - 2026-12-13 VS1 reviewed (opus, two rounds): six blocking findings fixed (e39cbdb), second round without any. Done with the merge of its pull request
+- 2026-12-13 VS1 merged (PR 40, 9cd06f0)
+- 2026-12-13 VS2 planned in detail; the deviations are listed in its phase file. The product manager judges the new step mode in preview B
+- 2026-12-13 The product manager asked to test with sound from the first preview, and for a switch to turn it off: one preview with sound after VS2.5a replaces those of VS2.3b and VS2.4b
+- 2026-12-13 First preview with sound, with the product manager's own recording of VS1.1: captions and animation are in sync with the voice ("this looks ok"). Not judged: the icons and the animation itself, which are "not what I expect, but in the right direction". VS2.5a done, VS2.5b starts
+- 2026-12-13 VS2.5b: notices and *Match again* agreed by the product manager. VS2.7 (recording test in the app) is next; the code review runs meanwhile
+- 2026-12-13 The product manager asked to run the plan to its end without approval stops and will test then. `origin/dev` with MP2 merged into the branch (28a75b4); review of VS2 running
+- 2026-12-13 VS2 reviewed (opus, two rounds): two blocking findings fixed (f23dc8f), second round without any, number matching improved further. Done with the merge of its pull request. The test round of VS2.7 moves behind VS3

@@ -84,6 +84,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
   const isFaded = fadesOthers(step, plan);
   const ready = withPicture(hasFadeStill(plan) ? fadeParts(draft, step, plan) : draft, plan);
   const groups = beatGroups(step, plan);
+  const drawing = isSettled ? {} : lineTiming(draft, ready, plan);
   // Lines enough for a beat of its own: `main` then waits for it.
   const spoken = plan.units.length > 0 && groups[0]?.length === 0 ? plan.main : undefined;
   // The title and `main` enter in the settle still, or else in the first beat, before its items.
@@ -99,7 +100,7 @@ export function place(draft: StoryDraft, step: PlaceStep): StoryDraft {
         typed: units,
         counted: [...(index === 0 ? opening : []), ...units],
         isLeaving: index === 0 && !isSettled && !isFaded,
-        timing: isHurried && index === 0 ? quickTiming(step, plan, units) : beatTiming(plan, units, [...(index === 0 ? opening : []), ...silentWith(plan, units)], isSettled),
+        timing: { ...(isHurried && index === 0 ? quickTiming(step, plan, units) : beatTiming(plan, units, [...(index === 0 ? opening : []), ...silentWith(plan, units)], isSettled)), ...drawing },
         seconds: step.seconds ?? (isHurried && index === 0 ? (isSwap(step, plan) ? SWAP_SECONDS : QUICK_BEAT_SECONDS) : beatSeconds(step, plan, units, isSettled, index === 0)),
         kind: revealKind(step.keys, index, groups.length),
       }),
@@ -245,6 +246,19 @@ function beatTiming(plan: PicturePlan, units: readonly string[], opening: readon
   const span = follows ? AFTER_OPENING : WHOLE_MOVE;
   const windows = units.length > 1 ? staggerWindows(units, { from: span.start, to: span.end }) : follows ? windowsFor(units, span) : {};
   return { ...(follows ? windowsFor(opening, OPENING_WINDOW) : {}), ...windows };
+}
+
+/**
+ * A picture that brings nothing but lines draws them one after another, over the
+ * whole move. Beside anything else that changes, lines draw together at its end.
+ */
+function lineTiming(draft: StoryDraft, ready: StoryDraft, plan: PicturePlan): Record<string, TimingWindow> {
+  const states = fullStates(draft);
+  const isDrawn = (id: string): boolean => (states[id]?.draw ?? 0) > VISIBLE;
+  const isStill = [plan.units, plan.entering, plan.leaving, plan.outgoing, plan.moved, plan.shifted, plan.faded, plan.crossing, plan.fading, plan.returning].every((ids) => ids.length === 0);
+  const lines = plan.links.map((link) => linkId(link.from, link.to, link)).filter((id) => !isDrawn(id));
+  if (!isStill || lines.length < 2 || unwantedLinks(ready, plan).some(isDrawn)) return {};
+  return staggerWindows(lines, { from: 0, to: 1 });
 }
 
 function moveTiming(plan: PicturePlan, windows: MoveWindows): Record<string, TimingWindow> {

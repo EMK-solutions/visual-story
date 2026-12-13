@@ -33,6 +33,12 @@ export async function transcribeVoice(name: string): Promise<VoiceRecord> {
   return (await json<{ record: VoiceRecord }>(response)).record;
 }
 
+/** Saves the lines the recording is matched with from now on. Sound and transcript stay. */
+export async function saveVoiceLines(name: string, lines: readonly string[]): Promise<VoiceRecord> {
+  const response = await fetch(voiceUrl(name), { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ lines }) });
+  return (await json<{ record: VoiceRecord }>(response)).record;
+}
+
 /** Removes the recording and its record. */
 export async function deleteVoice(name: string): Promise<void> {
   await json(await fetch(voiceUrl(name), { method: 'DELETE' }));
