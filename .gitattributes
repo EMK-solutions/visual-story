@@ -1,2 +1,5 @@
 # The guides go to a model as they are, with a length limit: CRLF would add characters on Windows.
 docs/product-modules/story/*-guide.md text eol=lf
+# Written by the map build in packages/story-maps
+packages/story-core/src/maps/generated/*.json linguist-generated=true -diff
+packages/story-maps/src/generated/*.json linguist-generated=true -diff

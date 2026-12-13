@@ -21,6 +21,11 @@ import {
   underIcon,
   cameraView,
   stateAt,
+  mapColors,
+  regionInk,
+  regionPaint,
+  stageBackground,
+  stageLook,
   type Element,
   type ElementState,
   type Project,
@@ -31,9 +36,14 @@ import {
 import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
+import { LegendFace } from './LegendFace';
+import { MapFace } from './MapFace';
+import { mapLayer } from './map-layer';
+import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-import { boxColors, elementColor, isLightColor, toneColor } from './theme';
+import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
+import { useMapOutlines } from './use-map-outlines';
 
 interface StageProps {
   project: Project;
@@ -57,7 +67,32 @@ interface StageProps {
   onSelect?: (elementId: string) => void;
 }
 
-export function Stage({
+/** The picture at a time. A story with a map waits for its outlines: the picture is never shown without its map. */
+export function Stage(props: StageProps) {
+  const { status, retry } = useMapOutlines(props.project);
+  return status === 'ready' ? <StageView {...props} /> : <WaitingStage project={props.project} hasFailed={status === 'failed'} onRetry={retry} />;
+}
+
+/** Without a background in the theme, the stylesheet's dark stage shows. */
+const stageStyle = ({ theme }: Project) => (theme?.background ? { background: theme.background } : undefined);
+
+function WaitingStage({ project, hasFailed, onRetry }: { project: Project; hasFailed: boolean; onRetry: () => void }) {
+  const ink = stageInk(project);
+  return (
+    <div className="stage-frame" data-testid="stage" style={stageStyle(project)}>
+      <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: ink.muted, fontSize: 16 }}>
+        <span>{hasFailed ? 'The map could not be loaded.' : 'Loading the map…'}</span>
+        {hasFailed ? (
+          <button type="button" onClick={onRetry} style={{ padding: '6px 12px', borderRadius: 6, background: ink.strong, color: stageBackground(project), fontSize: 14, cursor: 'pointer' }}>
+            Try again
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function StageView({
   project,
   timeSeconds,
   menu,
@@ -77,8 +112,12 @@ export function Stage({
   const drawn = { elements: frame.elements, stills: pose ? [pose.fromSnapshotId, pose.toSnapshotId].flatMap((id) => project.story.snapshots.filter((still) => still.id === id)) : snapshotsAt(project, timeSeconds) };
   const resting = restingBoxes(project);
   const boxes = Object.fromEntries(frame.elements.map((item) => [item.elementId, item]));
+  const ends = drawn.stills.map((still) => ({ states: still.states, world: worldStatesOf(project, still) }));
   const depths = nestingDepths(project.story.elements);
   const view = cameraView(frame.camera, project.frame);
+  const colors = mapColors(project);
+  // Words that don't lie on paper lie on the stage.
+  const stageTone = stageLook(project) === 'light' ? 'dark' : 'light';
 
   useEffect(() => {
     const element = frameRef.current;
@@ -95,7 +134,7 @@ export function Stage({
 
   return (
     <CustomIconsProvider icons={project.assets?.icons}>
-    <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined}>
+    <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined} style={stageStyle(project)}>
       <div className="stage-canvas" style={{ transform: `scale(${scale})` }}>
         <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
         <Strokes project={project} frame={frame} />
@@ -105,13 +144,15 @@ export function Stage({
           if (!box || !rest) return null;
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
-          const bare = kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
+          const onMap = kind === 'map' || kind === 'region';
+          const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
           const group = kind === 'group';
           const chip = kind === 'chip';
           const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
+          const isRegionLabel = parent?.content.kind === 'region';
           // A card that is a row of a list sits flat on the list's paper.
           const listRow = parent?.content.kind === 'list';
           const onList = listRow && parent !== undefined && !isSurfaceless(parent);
@@ -140,7 +181,8 @@ export function Stage({
           // A box that gets room for its items changes shape: its frame is laid out anew, its title only scaled.
           const placed = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
-          const ink = element.content.kind === 'text' && textStyle !== 'body' ? labelColor(project, drawn, element) : undefined;
+          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0) : undefined;
+          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? onRegion?.color) : undefined;
           return (
             <article
               key={element.id}
@@ -168,7 +210,7 @@ export function Stage({
                 opacity,
                 transform: placed.transform,
                 transformOrigin: 'center center',
-                zIndex: (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
+                zIndex: mapLayer(project.story.elements, element, boxes, ends) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
                 background: shape
                   ? shape.background
                   : lane
@@ -190,7 +232,7 @@ export function Stage({
                   : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
-                overflow: under?.label ? 'visible' : 'hidden',
+                overflow: under?.label || kind === 'region' || isRegionLabel ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems:
@@ -214,6 +256,21 @@ export function Stage({
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
+              {element.content.kind === 'map' ? (
+                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} frameWidth={project.frame.designWidth} />
+              ) : null}
+              {element.content.kind === 'region' ? (
+                <RegionFace
+                  content={element.content}
+                  paint={regionPaint(project, element.id)}
+                  colors={colors}
+                  highlight={box.highlight ?? 0}
+                  dim={(parent && boxes[parent.id]?.dim) ?? 0}
+                  drawnWidth={box.width}
+                  cameraScale={view.scale}
+                />
+              ) : null}
+              {kind === 'legend' ? <LegendFace project={project} element={element} /> : null}
               <SlotFace
                 content={content}
                 accent={bareList ? bulletColor(project, element, bareList) : color}
@@ -223,7 +280,7 @@ export function Stage({
                       ? 'light'
                       : 'dark'
                     : kind === 'text' && element.content.kind === 'text' && (element.content.tone !== 'dark' || !onPaper(project, drawn, element))
-                      ? 'light'
+                      ? stageTone
                       : 'dark'
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
@@ -234,6 +291,7 @@ export function Stage({
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
+                {...(isRegionLabel ? { haloColor: stageBackground(project), haloStrength: onRegion?.edge ?? 1 } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
@@ -275,8 +333,8 @@ function listMarker(project: Project, list: Element, row: Element): string | und
   return `${rows.indexOf(row) + 1}.`;
 }
 
-/** A bullet on the dark stage: the tone of its point or its list, made lighter, else one colour for all points. */
-const bulletColor = (project: Project, point: Element, list: Element): string => `color-mix(in srgb, ${toneColor(project, point.tone ?? list.tone ?? 'primary')} 70%, white)`;
+/** A bullet on the stage: the tone of its point or its list as a word, else one colour for all points. */
+const bulletColor = (project: Project, point: Element, list: Element): string => wordColor(project, toneColor(project, point.tone ?? list.tone ?? 'primary'));
 
 const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { left: 'flex-start', center: 'center', right: 'flex-end' };
 

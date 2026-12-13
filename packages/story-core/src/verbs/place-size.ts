@@ -30,7 +30,7 @@ export const ALONE_GROWTH = 1.5;
 /** Font size of a text as a title. */
 export const TITLE_LABEL = textFont(STATEMENT_HEIGHT);
 /** The player gives these kinds a fixed type size, whatever their box, so their text would not shrink with it. A `stat` or `chip` with `sizedBy: 'box'` is not one of them. */
-const FIXED_TYPE: ReadonlySet<string> = new Set(['stat', 'chip', 'detail', 'copy', 'chapter', 'lane', 'icon-label']);
+const FIXED_TYPE: ReadonlySet<string> = new Set(['stat', 'chip', 'detail', 'copy', 'chapter', 'lane', 'icon-label', 'legend']);
 
 /** The type of a chip with `sizedBy: 'box'`, as a share of its height. The player draws it so. */
 export const CHIP_FONT = 0.5;

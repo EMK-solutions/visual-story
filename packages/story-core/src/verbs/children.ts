@@ -7,6 +7,7 @@ import { bareListLayout } from './bare-list';
 import { CHIP_HEIGHT, CHIP_MARGIN, NUMBER_BEFORE_ICON, NUMBER_CORNER, NUMBER_OVER_ICON, NUMBER_ROOM, NUMBER_SIZE, TOP_CHIP, TOP_CHIP_ROOM, UNDER_CHIP_GAP, UNDER_CHIP_ROOM, flagRoomFor } from './card-marks';
 import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, LABEL_LINE, captionUnderIcon, rowHeight, rowText } from './card-text';
 import { lineEms, splitLines } from './letters';
+import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
 
@@ -77,6 +78,12 @@ export function naturalSize(element: Element, elements: readonly Element[]): Siz
   }
   if (content.kind === 'text') return content.lines === 2 ? textSize(content.text, kindSpec('text').baseSize.height, 2) : statementSize(content.text);
   if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
+  if (content.kind === 'map') return mapSize(content);
+  if (content.kind === 'legend') return legendSize(element, elements);
+  if (content.kind === 'region') {
+    const { width, height } = regionBox(content);
+    return { width, height };
+  }
   const children = childrenOf(elements, element.id);
   if (!canHaveChildren(element.content) || children.length === 0) return kindSpec(element.content.kind).baseSize;
   return compositeLayout(element, elements).size;
@@ -116,6 +123,8 @@ const boxLines = (content: Element['content'] | undefined): number => (content?.
 
 /** A composite's natural size and the boxes of its children inside it. */
 export function compositeLayout(parent: Element, elements: readonly Element[], width?: number): CompositeLayout {
+  if (parent.content.kind === 'map') return mapLayout(parent, elements);
+  if (parent.content.kind === 'region') return regionLayout(parent, elements);
   const children = childrenOf(elements, parent.id);
   if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children, width);
   if (parent.content.kind === 'list' && parent.content.surface === 'none') return bareListLayout(children, parent.content.titleId, elements);

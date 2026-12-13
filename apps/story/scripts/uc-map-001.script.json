@@ -1,0 +1,19 @@
+{
+  "id": "uc-map-001",
+  "title": "Countries light up one by one",
+  "intent": "A map of Western Europe; our three markets light up in the order we entered them: France, Germany, and this year Spain",
+  "elements": [
+    { "id": "europe", "content": { "kind": "map", "map": "western-europe", "regions": ["FR", "DE", "ES"] } }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Our markets",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-fr"], "line": "We started in France." },
+        { "verb": "highlight", "on": ["europe-de"], "line": "Then Germany." },
+        { "verb": "highlight", "on": ["europe-es"], "line": "And this year, Spain." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+import type { Box } from '../verbs/arrange';
+
+/**
+ * The light part of a map: what layout and `stateAt` need, without outlines.
+ * Written by the map build in `packages/story-maps`. All lengths are map units.
+ */
+export interface MapIndex {
+  id: string;
+  title: string;
+  /** Data source with its version. */
+  source: string;
+  /** Text that must be shown on the map, when the source asks for it. */
+  attribution?: string;
+  /** Identity of the outlines this index was built with: first 16 hex digits of their SHA-256. */
+  hash: string;
+  width: number;
+  height: number;
+  projection: MapProjection;
+  regions: MapRegion[];
+}
+
+/** Lambert azimuthal equal-area on a sphere; `centre` is longitude, latitude. */
+export interface MapProjection {
+  type: 'lambert-azimuthal-equal-area';
+  centre: [number, number];
+  scale: number;
+  translate: [number, number];
+}
+
+export interface MapRegion {
+  /** For countries ISO 3166-1 alpha-2. */
+  code: string;
+  name: string;
+  box: Box;
+  /** Where the label is centred; always inside the region. */
+  anchor: { x: number; y: number };
+  /** Width of the land around the anchor, over the height of a line of letters. The size of the name follows it. */
+  labelRoom: number;
+  /** `below`: its labels stand under it, for a region that they would cover. Omitted: on the region. */
+  labelSide?: 'below';
+  /** Its two-letter name on a picture. Omitted: `code`. The United Kingdom is `GB` in the standard and `UK` to readers. */
+  shownCode?: string;
+}

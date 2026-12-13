@@ -83,7 +83,14 @@ Accepted by the product manager on 2026-12-13 (step MP0.6), together with the [a
 | Stepped-back country | With a `highlight` between 0 and 1, a country's colour blends towards the quiet colour as dimmed at that moment, not towards the normal one. So it never looks brighter than the land around it |
 | More elements | A `marker` (an office or site, MP2) and a `legend` (the scale of a map coloured by value, MP1). Only the names are set here; their shape is decided in MP1 and MP2. A test must be able to read the position of every label from `stateAt` |
 | Colour by value | `story-core` turns a value into a step of the colour scale, and holds the colour of each step and the "no data" colour, so a test can compare steps and colours without a browser (AC-MAP-011-2 to 011-4) |
-| Stepped scale | The base of UC-MAP-011 is a stepped scale of three to five steps, light to dark, with a stepped legend. A smooth scale is a variant (AC-MAP-011-7) |
+| Stepped scale | The base of UC-MAP-011 is a stepped scale of three to five steps, light to dark, with a stepped legend. A smooth scale is a variant (AC-MAP-011-7). Four steps by default, with rounded limits in the natural gaps of the data; the author may choose three or five, or give the limits (PM, 2026-12-13) |
+| Steps and limits | The values are split where the spread inside the groups is smallest (Jenks natural breaks), and each limit is the roundest number in the gap, so every step is used. A value on a limit belongs to the higher step. Three different values are the fewest; with exactly three there are three steps. For `sales-by-country`: 60, 150 and 300. Rejected: equal widths (an empty step for this data) and equal counts (Spain would share the step of Germany and France) |
+| Colours of the steps | Made from one brand colour in OKLab: lightness goes down evenly from 0.86 to 0.54 (softened after the preview of 2026-12-13: the palest countries glowed on the dark stage), so the steps get darker for every colour, also in greyscale (`scaleColors`). On a light stage from 0.79 to 0.54 |
+| Dark and light stage | A map takes its colours from the theme (`mapColors`): borders are the stage's `background`, quiet land and "no data" are greys in the tint of `neutral`, with one set for a dark and one for a light stage (`MAP_COLORS`) |
+| Legend and labels | A `legend` is an element of its own that names its map (`mapId`). It shows a title, one cell per step with the lowest value, the limits and the highest value under the edges, and a row "No data" when a region has the value `null` (`legendModel`). Names and figures are ordinary `text` elements, children of their region |
+| Emphasis in numbers | Built in MP1: a country that steps back has `highlight` 0.35 and its name opacity 0.5, the map gets `dim` 0.55 (`MAP_FOCUS`); a step takes 1 s |
+| Names | A name is 28, 22 or 18 px on a 1920 frame, to fit its country, on one or two lines; a figure is 36 at the largest name. `labelSide: 'below'` puts the labels under a country smaller than any readable name (Luxembourg). `names: 'code'` shows two letters. On a light stage, names that stay on a strongly coloured country are white. More than five names at once gets advice (`nameAdvice`), never an error |
+| Borders in numbers | 1.5 px on the frame, divided by the camera scale |
 
 ### Built-in assets
 
@@ -100,9 +107,11 @@ Licence status was checked on the source pages on 2026-12-13. Nothing was downlo
 | [GADM](https://gadm.org/license.html) | **Avoid** | Free for academic and other non-commercial use. Redistribution or commercial use is not allowed without prior permission (Austria is an exception: CC BY-SA 2.0) | Confirmed; the Austria exception was added |
 | [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) | **Avoid** | Not for commercial use under these terms (for that, contact EuroGeographics). The notice "© EuroGeographics for the administrative boundaries" must be visible | Confirmed; the required notice was added |
 
+**Source file of `western-europe`:** `ne_10m_admin_0_countries.geojson`, Natural Earth `v5.1.2`, from Natural Earth's own repository at that tag (public domain, no credit required). Size and hash are fixed in `packages/story-maps/sources.json`, and the build refuses any other file. All detail levels are simplified from this one file, so a country does not jump when they cross-fade.
+
 Rules that follow: use Natural Earth first; do not ship GADM or GISCO data; if swissBOUNDARIES3D or any geoBoundaries file is used, re-read its page or record at that time and show the credit on the map. The source and licence of every shipped file go into a notes file in `packages/story-maps`.
 
-Disputed borders: Natural Earth draws who controls the territory. Business users will notice, so `maps.md` documents the choice. Variants may come later.
+Disputed borders: we follow Natural Earth, which draws who controls the territory, except for Crimea: it is drawn as part of Ukraine (product owner, 2026-12-13). The build moves it before any map is made. Business users will notice, so `maps.md` documents the choice. Variants may come later.
 
 ## Consequences
 

@@ -2,9 +2,20 @@ import type { IconShape, SlotContent, TextAlign } from '@visual-flow/story-core'
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';
+import { INK } from './theme';
 
 /** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. */
 export const DESCENDERS = 0.12;
+/**
+ * The colour of the stage around the words, so that a label reads on quiet land, on every colour
+ * of a region and over the sea. Around light words: close and then wide. Around dark words a wide
+ * one would glow on a strong colour, so it is a tight edge, laid over itself until it is solid.
+ */
+function halo(color: string, around: 'light' | 'dark', strength: number): string {
+  const channels = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16)).join(', ');
+  if (around === 'dark') return [2, 2, 2, 3, 5].map((blur) => `0 0 ${blur}px rgba(${channels}, ${Number(strength.toFixed(3))})`).join(', ');
+  return `0 0 3px ${color}, 0 0 6px ${color}, 0 1px 14px rgba(${channels}, 0.85)`;
+}
 /** The second line of a card is this much of its title's ink. */
 const CAPTION_INK = 80;
 
@@ -22,6 +33,8 @@ export function SlotFace({
   slide,
   iconShape = 'circle',
   ink: ownInk,
+  haloColor,
+  haloStrength = 1,
 }: {
   content: SlotContent;
   accent: string;
@@ -45,17 +58,24 @@ export function SlotFace({
   iconShape?: IconShape;
   /** Colour of the words, for a text with a tone. Omitted: light or dark by `tone`. */
   ink?: string;
+  /** A soft edge of this colour (`#rrggbb`) around the words, for a label that lies on any colour of a map. */
+  haloColor?: string;
+  /** 0 to 1: how strong the edge around dark words is. White ones on a strong colour have none. */
+  haloStrength?: number;
 }) {
-  const ink = ownInk ?? (tone === 'light' ? '#f8fafc' : '#0f172a');
-  const muted = tone === 'light' ? '#e2e8f0' : '#334155';
-  // A group draws only its frame (Stage); its title and parts are child elements.
+  const { strong, muted } = INK[tone === 'light' ? 'dark' : 'light'];
+  const ink = ownInk ?? strong;
+  // A group draws only its frame (Stage); its title and parts are child elements. A map, its regions and its legend have faces of their own.
   if (
     content.kind === 'plate' ||
     content.kind === 'group' ||
     content.kind === 'card' ||
     content.kind === 'list' ||
     content.kind === 'connector' ||
-    content.kind === 'path'
+    content.kind === 'path' ||
+    content.kind === 'map' ||
+    content.kind === 'region' ||
+    content.kind === 'legend'
   ) {
     return null;
   }
@@ -92,6 +112,8 @@ export function SlotFace({
           textAlign: align,
           lineHeight: 1.15,
           ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS}em 0` }),
+          // Not clipped: the halo is larger than the words.
+          ...(haloColor ? { textShadow: haloStrength > 0 ? halo(haloColor, tone, haloStrength) : undefined, overflow: 'visible' } : {}),
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}

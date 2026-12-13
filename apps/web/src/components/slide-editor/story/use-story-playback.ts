@@ -16,6 +16,7 @@ import {
   type Snapshot,
   type StoryMenu,
 } from '@visual-flow/story-core';
+import { useMapOutlines } from '../../../../../story/src/components/use-map-outlines';
 import { storyDemo, type StoryDemoId } from './story-demos';
 import {
   BRIDGE_SECONDS,
@@ -112,9 +113,15 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
   }, [activeStoryKey, project]);
 
   const bridging = bridge != null;
+  const stageProject = useMemo(() => {
+    if (!bridge || !project) return project;
+    return bridgeProject(project, storyDemo(bridge.to).project) ?? project;
+  }, [bridge, project]);
+  // This player starts by itself, so its clock waits until the stage has the outlines of its maps.
+  const running = useMapOutlines(stageProject).status === 'ready' && playing;
 
   useEffect(() => {
-    if (!playing || !project || bridging) return;
+    if (!running || !project || bridging) return;
     let handle = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -125,7 +132,7 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
     };
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
-  }, [playing, duration, project, bridging]);
+  }, [running, duration, project, bridging]);
 
   useEffect(() => {
     if (suppressEnd.current) {
@@ -144,7 +151,7 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
   }, [playing, bridging, project, duration, timeSeconds, scope, storyId]);
 
   useEffect(() => {
-    if (!playing || !bridge) return;
+    if (!running || !bridge) return;
     let handle = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -162,7 +169,7 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
     };
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
-  }, [playing, bridge?.to]);
+  }, [running, bridge?.to]);
 
   const heldId = project ? heldSnapshotId(project, timeSeconds) : null;
   const menu: StoryMenu | undefined = project && heldId ? menuForSnapshot(project.story, heldId) : undefined;
@@ -350,10 +357,6 @@ export function useStoryPlayback(storyId: StoryDemoId | null, onStoryChange?: (i
     [arrangementByStory, project, menu, menuLive, choiceByStory, blend],
   );
 
-  const stageProject = useMemo(() => {
-    if (!bridge || !project) return project;
-    return bridgeProject(project, storyDemo(bridge.to).project) ?? project;
-  }, [bridge, project]);
   const fromId = stageProject?.story.snapshots[0]?.id;
   const toId = stageProject?.story.snapshots[1]?.id;
   const stagePose =

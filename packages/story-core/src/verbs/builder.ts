@@ -3,6 +3,7 @@ import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
+import { carriedLooks, withLooks, withQuietLabels, type MapLook } from './map-look';
 import {
   DEMO_FRAME,
   SCHEMA_VERSION,
@@ -110,6 +111,8 @@ export interface CommitOptions {
   via?: { title: string; states: Record<string, ElementState>; camera: Camera; seconds: number };
   /** Per-element windows inside the move. Lines that retract or draw get defaults; these win. */
   timing?: Record<string, TimingWindow>;
+  /** New looks of maps, regions and their labels. The others look as on the still before. */
+  looks?: Readonly<Record<string, MapLook>>;
 }
 
 const VISIBLE = 0.01;
@@ -220,12 +223,17 @@ function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Rec
   return next;
 }
 
-export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
+export function commitStill(before: StoryDraft, options: CommitOptions): StoryDraft {
+  const draft = { ...before, held: withQuietLabels(before.elements, options.states, previousStates(before), before.held) };
   const sceneId = lastSceneId(draft);
-  const placed = withValues(
+  const placed = withLooks(
     draft.elements,
-    withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms, draft.gone),
-    draft.values,
+    withValues(
+      draft.elements,
+      withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms, draft.gone),
+      draft.values,
+    ),
+    { ...carriedLooks(draft.elements, previousStates(draft), draft.held), ...options.looks },
   );
   const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
@@ -374,7 +382,8 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     }
     if (Object.keys(added).length === 0) return snapshot;
     const filled = withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone);
-    return { ...snapshot, states: withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), draft.values) };
+    const valued = withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), draft.values);
+    return { ...snapshot, states: withLooks(draft.elements, valued, carriedLooks(draft.elements, snapshot.states, draft.held)) };
   });
 }
 
@@ -483,7 +492,11 @@ function viaSnapshot(
     kind: 'interim',
     states: withLinks(
       draft.elements,
-      withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held, draft.rooms, draft.gone), draft.values),
+      withLooks(
+        draft.elements,
+        withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held, draft.rooms, draft.gone), draft.values),
+        carriedLooks(draft.elements, previousStates(draft), draft.held),
+      ),
       draft.held,
       via.camera,
     ),

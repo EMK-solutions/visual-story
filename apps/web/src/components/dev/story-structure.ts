@@ -89,6 +89,12 @@ export function contentDetail(content: SlotContent): string {
       return [content.marker, content.titleId].filter(Boolean).join(' · ');
     case 'chip':
       return content.text;
+    case 'map':
+      return content.map;
+    case 'region':
+      return content.region;
+    case 'legend':
+      return `legend of ${content.mapId}`;
   }
 }
 

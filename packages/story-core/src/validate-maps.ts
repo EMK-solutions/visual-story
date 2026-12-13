@@ -1,0 +1,93 @@
+import type { ContentOf } from './kinds';
+import { getMap, getRegion, splitRegionRef } from './maps';
+import { decimalsIssue } from './maps/scale';
+import type { ColorScale, Element, Project } from './types';
+
+/** Reference checks of maps, their regions and their legends. Part of `validateProject`. */
+export function mapIssues({ story }: Project): string[] {
+  const byId = new Map(story.elements.map((element) => [element.id, element]));
+  const issues = story.elements.flatMap((element) => {
+    const { content } = element;
+    const found =
+      content.kind === 'map'
+        ? [...(getMap(content.map) ? [] : [`unknown map "${content.map}"`]), ...(content.scale ? scaleIssues(content.scale) : [])]
+        : content.kind === 'region'
+          ? regionIssues(element, content, byId)
+          : content.kind === 'legend'
+            ? legendIssues(content, byId)
+            : [];
+    return found.map((issue) => `element "${element.id}": ${issue}`);
+  });
+  return [...issues, ...strangeChildren(story.elements, byId), ...repeatedRegions(story.elements), ...lookIssues(story.snapshots, byId)];
+}
+
+type ById = ReadonlyMap<string, Element>;
+
+/** Every step holds a value that can occur: the first starts at `min`, and `max` may be the start of the last. */
+function scaleIssues({ min, max, breaks }: ColorScale): string[] {
+  if (breaks.some((limit, index) => index > 0 && limit <= (breaks[index - 1] as number))) return ['the "breaks" of its scale must go up'];
+  return breaks.some((limit) => limit <= min || limit > max) ? [`the "breaks" of its scale must be above ${min} and at most ${max}`] : [];
+}
+
+function regionIssues(element: Element, content: ContentOf<'region'>, byId: ById): string[] {
+  const issues: string[] = [];
+  if (!getRegion(content.region)) issues.push(`unknown region "${content.region}"`);
+  const parent = element.parentId == null ? undefined : byId.get(element.parentId)?.content;
+  const mapId = splitRegionRef(content.region)?.mapId;
+  if (parent?.kind !== 'map') issues.push('a region must be the child of a map');
+  else if (parent.map !== mapId) issues.push(`region "${content.region}" is not on the map "${parent.map}" it is a child of`);
+  if (parent?.kind === 'map') issues.push(...valueIssues(element, content, parent.scale));
+  for (const [role, id] of [['name', content.nameId], ['figure', content.figureId]] as const) {
+    const label = id === undefined ? undefined : byId.get(id);
+    if (id !== undefined && (label?.parentId !== element.id || label.content.kind !== 'text')) issues.push(`${role} "${id}" is not a text child of this region`);
+  }
+  return issues;
+}
+
+/** A value and a scale go together, or the region would have a colour that says something else. */
+function valueIssues({ tone }: Element, { value }: ContentOf<'region'>, scale: ColorScale | undefined): string[] {
+  if (!scale) return value === undefined ? [] : ['it has a "value", but its map has no colour scale; give the map a "scale", or leave the value out'];
+  if (value === undefined) return tone ? [] : ['it has no "value" on a map that is coloured by value, so it would look like the highest step; give it a value, "value": null for no data, or a "tone" of its own'];
+  return value !== null && (value < scale.min || value > scale.max) ? [`its "value" ${value} is outside the colour scale of its map, which goes from ${scale.min} to ${scale.max}`] : [];
+}
+
+/** A map gives a place to its regions only, and a region to its name and figure only: any other child would wait without a box until a step places it. */
+function strangeChildren(elements: readonly Element[], byId: ById): string[] {
+  return elements.flatMap(({ id, parentId, content }) => {
+    const parent = parentId == null ? undefined : byId.get(parentId)?.content;
+    if (parent?.kind === 'map' && content.kind !== 'region') return [`element "${id}": a map holds only regions, and this is a ${content.kind}; leave out "parentId" to place it over the map`];
+    if (parent?.kind === 'region' && id !== parent.nameId && id !== parent.figureId) return [`element "${id}": a region holds only its name ("nameId") and its figure ("figureId"); leave out "parentId" to place it over the map`];
+    return [];
+  });
+}
+
+function legendIssues({ mapId, decimals }: ContentOf<'legend'>, byId: ById): string[] {
+  const map = byId.get(mapId)?.content;
+  if (map?.kind !== 'map') return [`"mapId" names "${mapId}", which is not a map`];
+  if (!map.scale) return [`the map "${mapId}" has no colour scale to explain`];
+  const issue = decimalsIssue(map.scale, decimals);
+  return issue ? [issue] : [];
+}
+
+function repeatedRegions(elements: readonly Element[]): string[] {
+  const seen = new Set<string>();
+  return elements.flatMap(({ id, parentId, content }) => {
+    if (content.kind !== 'region') return [];
+    const key = `${parentId ?? ''}|${content.region}`;
+    if (seen.has(key)) return [`element "${id}": region "${content.region}" is on this map already`];
+    seen.add(key);
+    return [];
+  });
+}
+
+function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): string[] {
+  return snapshots.flatMap((still) =>
+    Object.entries(still.states).flatMap(([id, state]) => {
+      const kind = byId.get(id)?.content.kind;
+      return [
+        ...(state.highlight !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region`] : []),
+        ...(state.dim !== undefined && kind !== 'map' ? [`snapshot "${still.id}": "${id}" has a "dim" but is not a map`] : []),
+      ];
+    }),
+  );
+}

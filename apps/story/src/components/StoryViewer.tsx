@@ -19,11 +19,13 @@ import {
 } from '@visual-flow/story-core';
 import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
+import { useMapOutlines } from './use-map-outlines';
 import { usePlayhead } from './use-playhead';
 
 /**
  * Plays one project: the stage, the storyline strip, and the controls.
  * It starts paused. Play goes to the next key snapshot, or to the end when "Play all" is on.
+ * Its controls and keys wait until the outlines of the story's maps are loaded; a jump on the strip before that keeps its time.
  * Give it a `key` per project so a new story starts from the beginning.
  */
 export function StoryViewer({ project }: { project: Project }) {
@@ -37,6 +39,7 @@ export function StoryViewer({ project }: { project: Project }) {
   /** Where a paused story starts: on its first picture, so the first step makes a visible move. */
   const restSeconds = firstStop?.startSeconds === 0 ? stopTime(firstStop) : 0;
   const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = usePlayhead(duration, restSeconds);
+  const isWaiting = useMapOutlines(project).status !== 'ready';
   const speech = speechAt(project, timeSeconds);
   const frame = frameAt(project, timeSeconds);
   const heldId = heldSnapshotId(project, timeSeconds);
@@ -96,6 +99,7 @@ export function StoryViewer({ project }: { project: Project }) {
   }, [playAll, playing, stepForward, returnToStart, timeSeconds, duration, setPlaying]);
 
   useEffect(() => {
+    if (isWaiting) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
@@ -109,7 +113,7 @@ export function StoryViewer({ project }: { project: Project }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [stepForward, stepBack, togglePlay]);
+  }, [isWaiting, stepForward, stepBack, togglePlay]);
 
   useEffect(() => {
     if (!pose || pose.progress >= 1 || pose.fromSnapshotId === pose.toSnapshotId) return;
@@ -170,18 +174,19 @@ export function StoryViewer({ project }: { project: Project }) {
           />
           Play all
         </label>
-        <button type="button" aria-label="Previous key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm" onClick={stepBack}>
+        <button type="button" aria-label="Previous key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={stepBack}>
           ←
         </button>
-        <button type="button" className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white" onClick={togglePlay}>
+        <button type="button" className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-50" disabled={isWaiting} onClick={togglePlay}>
           {playing ? 'Pause' : 'Play'}
         </button>
-        <button type="button" aria-label="Next key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm" onClick={stepForward}>
+        <button type="button" aria-label="Next key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={stepForward}>
           →
         </button>
         <button
           type="button"
-          className="rounded-md bg-white px-3 py-1.5 text-sm"
+          className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50"
+          disabled={isWaiting}
           onClick={() => {
             setMenuChoiceByStory((current) => {
               const next = { ...current };
@@ -200,6 +205,7 @@ export function StoryViewer({ project }: { project: Project }) {
           max={duration}
           step={0.01}
           value={timeSeconds}
+          disabled={isWaiting}
           onChange={(event) => {
             setPlaying(false);
             setPose(null);
