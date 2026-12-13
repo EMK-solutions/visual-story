@@ -150,7 +150,7 @@ Steps, in build order (the demo comes before the screens):
 - Detail: needed · Review: opus · Implementer: opus
 - Use cases: 003
 - Blocking questions:
-  1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. The answer changes VS3.1, VS3.2 and the row in ADR-005.
+  1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. The answer changes VS3.1, VS3.2 and the row in ADR-005. New input, 2026-12-13: the product manager later wants to say which parts of the animation play during which words (example in the [roadmap](../../roadmap.md#voice-later)). So VS3 should leave room for C: cues set by the author win over those found by matching.
 
 Steps:
 - VS3.1 `voice/cues.ts`: match each entering element's label to a word of its line (singular and plural, several words, first mention wins); no match → arrives with the next matched item, or at the end of the line
@@ -197,3 +197,4 @@ None that block the whole plan.
 - 2026-12-13 VS1 merged (PR 40, 9cd06f0)
 - 2026-12-13 VS2 planned in detail; the deviations are listed in its phase file. The product manager judges the new step mode in preview B
 - 2026-12-13 The product manager asked to test with sound from the first preview, and for a switch to turn it off: one preview with sound after VS2.5a replaces those of VS2.3b and VS2.4b
+- 2026-12-13 First preview with sound, with the product manager's own recording of VS1.1: captions and animation are in sync with the voice ("this looks ok"). Not judged: the icons and the animation itself, which are "not what I expect, but in the right direction". VS2.5a done, VS2.5b starts
