@@ -12,13 +12,34 @@ The exact files, with address, size and hash, are in [`sources.json`](./sources.
 | Downloaded | 2026-12-13 |
 | Licence | Public domain, any use including commercial ([terms](https://www.naturalearthdata.com/about/terms-of-use/)) |
 | Credit | Not required. Suggested text: "Made with Natural Earth" |
-| Used for | `western-europe` |
+| Used for | `western-europe`, `world` |
 
 **Disputed borders** are drawn as Natural Earth draws them, by who controls the territory, not by who claims it, with one exception:
 
 | Land | Natural Earth | Our maps | Decided |
 |---|---|---|---|
 | Crimea | Russia | Ukraine, with no border between them | Product owner, 2026-12-13 |
+
+### Continents
+
+`world` draws six continents, made from the same file by `scripts/build/continents.ts`: no second download. A country goes to the continent in its field `CONTINENT`, with these exceptions:
+
+| Land | Our map | Why |
+|---|---|---|
+| Russia | Split along the Urals and the river Ural (`URAL_LINE`). Islands from Kaliningrad to Novaya Zemlya and Franz Josef Land are Europe | Product owner, 2026-12-13. The source has all of Russia in Europe |
+| Cyprus, Northern Cyprus, the zone between them, the British bases there | Europe | Product owner, 2026-12-13. The source has them in Asia |
+| Turkey, Georgia, Armenia, Azerbaijan, Kazakhstan | Asia, whole | As in the source, confirmed by the product owner, 2026-12-13 |
+| Crimea | Ukraine, so Europe | See above |
+| French Guiana; Guadeloupe and Martinique; Réunion and Mayotte | South America; North America; Africa | Parts of France in the source |
+| Canary Islands, Ceuta, Melilla | Africa | Parts of Spain in the source |
+| Hawaii | Oceania | Part of the USA in the source |
+| Mauritius, Seychelles, Saint Helena; Maldives, British Indian Ocean Territory | Africa; Asia | The source calls them "Seven seas (open ocean)" |
+| St. Lawrence Island, the far Aleutians | Not drawn | They lie beyond 169° W, where the map ends, and would stand at its other edge |
+| Antarctica, and the other islands of the "Seven seas" | Not drawn | |
+
+Islands under about 1,300 km² are left out (4 square map units, as on every map). The lines between countries are taken away after the projection (`dissolvedRings`), so no border inside a continent shows, disputed or not. The projection is Equal Earth, centred on 11° E: areas are true, and no country is cut at the edge.
+
+`western-europe` lies on Europe of this map only nearly, as the two have different projections: its `place` is the box with the least distance over all corners (`isExact: false`).
 
 ## Natural Earth: regions of countries
 
@@ -42,7 +63,7 @@ Corrections of borders are listed in `scripts/build/corrections.ts`. The build m
 
 ## Levels of detail
 
-Both are made from the source in one build and each is a complete map: `<map>.coarse.json`, and `<map>.fine.json` for a story that goes more than twice as close as a view of the whole map. The fine one keeps corners from 0.05 instead of 0.8 square map units, only on the lines of the regions (`simplifyDetailed` in `scripts/build/outlines.ts`). Neighbours share their corners in both. Boxes, names and land in the index come from the coarse level. How detailed each map is and the limits on its file sizes are in `scripts/build/config.ts`. `ch/cantons` has the same numbers, but its units are 11.5 times smaller on the ground, so even its coarse level has more detail than the fine one of `western-europe`.
+Both are made from the source in one build and each is a complete map: `<map>.coarse.json`, and `<map>.fine.json` for a story that goes more than twice as close as a view of the whole map. `world` has only a coarse level, with corners from 0.4: a camera is close to it only until the map of the countries has taken over. The fine one keeps corners from 0.05 instead of 0.8 square map units, only on the lines of the regions (`simplifyDetailed` in `scripts/build/outlines.ts`). Neighbours share their corners in both. Boxes, names and land in the index come from the coarse level. How detailed each map is and the limits on its file sizes are in `scripts/build/config.ts`. `ch/cantons` has the same numbers, but its units are 11.5 times smaller on the ground, so even its coarse level has more detail than the fine one of `western-europe`.
 
 ## Where a name sits
 

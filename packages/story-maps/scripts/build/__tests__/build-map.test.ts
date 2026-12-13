@@ -35,6 +35,7 @@ const CONFIG: MapConfig = {
   id: 'test',
   title: 'Test',
   from: 'countries',
+  projection: 'lambert-azimuthal-equal-area',
   land: 'others',
   detail: { coarse: 0.8, fine: 0.05 },
   maxBytes: { index: 1000, coarse: 1000, fine: 1000 },

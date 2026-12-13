@@ -80,10 +80,13 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 
 | Map | Regions | Outlines, KB | Lies on |
 |---|---|---|---|
-| `western-europe` | [13 countries](#countries-of-western-europe) | 198, close up 401 | — |
+| `world` | Six continents: `AF` Africa, `AS` Asia, `EU` Europe, `NA` North America, `OC` Oceania, `SA` South America | 150 | — |
+| `western-europe` | [13 countries](#countries-of-western-europe) | 198, close up 401 | Europe of `world`, nearly: the two have different projections |
 | `ch/cantons` | The 26 cantons of Switzerland, by their two letters (`ZH`, `BE`), with English names | 47, close up 69 | Switzerland of `western-europe`, exactly |
 
 A region's code belongs to its map: `BE` is Belgium on one and Bern on the other. `ch/cantons` shows no land around Switzerland.
+
+On `world`, Europe ends at the Urals and the river Ural. Cyprus belongs to Europe; Turkey, Georgia, Armenia and Azerbaijan belong to Asia (product owner, 2026-12-13). Antarctica is not drawn. [Every rule](../../../packages/story-maps/SOURCES.md#continents).
 
 A map that lies on another one is its region in detail: [`open`](./motion-verbs.md#open-a-region) goes from one to the other, and `back` returns. Demos: `uc-map-007` (Switzerland and its three cantons with the most customers) and `map-cantons-value` (the cantons coloured by customers, and both ways back).
 

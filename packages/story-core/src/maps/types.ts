@@ -33,16 +33,17 @@ export interface MapPlace {
   isExact: boolean;
 }
 
-/** Lambert azimuthal equal-area on a sphere; `centre` is longitude, latitude. */
+/** Both on a sphere, with true areas: Lambert for a part of the world, Equal Earth for all of it. */
 export interface MapProjection {
-  type: 'lambert-azimuthal-equal-area';
+  type: 'lambert-azimuthal-equal-area' | 'equal-earth';
+  /** Longitude, latitude. Equal Earth uses the longitude; its latitude is 0. */
   centre: [number, number];
   scale: number;
   translate: [number, number];
 }
 
 export interface MapRegion {
-  /** For countries ISO 3166-1 alpha-2. */
+  /** For countries ISO 3166-1 alpha-2, for the regions of a country ISO 3166-2 without the country, for continents two letters. */
   code: string;
   name: string;
   box: Box;

@@ -1,5 +1,5 @@
 /** Geographic side of the build: source features → main parts → plane. */
-import { geoArea, geoAzimuthalEqualArea, geoPath, type GeoContext, type GeoProjection } from 'd3-geo';
+import { geoArea, geoAzimuthalEqualArea, geoEqualEarth, geoPath, type GeoContext, type GeoProjection } from 'd3-geo';
 import type { Feature, MultiPolygon, Polygon, Position } from 'geojson';
 import type { MapProjection } from '@visual-flow/story-core';
 import type { DegreeBox, MapConfig, RegionConfig } from './config';
@@ -90,22 +90,22 @@ const round3 = (value: number): number => Math.round(value * 1000) / 1000;
 
 /** The projection that fits the main parts into the map. Rounded, so the index holds exactly what was drawn. */
 export function fitProjection(config: MapConfig, parts: readonly MultiPolygon[]): MapProjection {
-  const { centre, width, height, margin } = config;
-  const fitted = unfittedProjection(centre).fitExtent(
+  const { projection: type, centre, width, height, margin } = config;
+  const fitted = unfittedProjection({ type, centre }).fitExtent(
     [[margin, margin], [width - margin, height - margin]],
     { type: 'GeometryCollection', geometries: [...parts] },
   );
   const [x, y] = fitted.translate();
-  return { type: 'lambert-azimuthal-equal-area', centre, scale: round3(fitted.scale()), translate: [round3(x), round3(y)] };
+  return { type, centre, scale: round3(fitted.scale()), translate: [round3(x), round3(y)] };
 }
 
-function unfittedProjection([lon, lat]: [number, number]): GeoProjection {
-  return geoAzimuthalEqualArea().rotate([-lon, -lat]).precision(0);
+function unfittedProjection({ type, centre: [lon, lat] }: Pick<MapProjection, 'type' | 'centre'>): GeoProjection {
+  return type === 'equal-earth' ? geoEqualEarth().rotate([-lon, 0]).precision(0) : geoAzimuthalEqualArea().rotate([-lon, -lat]).precision(0);
 }
 
 /** The d3 projection of an index. */
-export function d3Projection({ centre, scale, translate }: MapProjection): GeoProjection {
-  return unfittedProjection(centre).scale(scale).translate(translate);
+export function d3Projection({ type, centre, scale, translate }: MapProjection): GeoProjection {
+  return unfittedProjection({ type, centre }).scale(scale).translate(translate);
 }
 
 /** The projection, cut off a little outside the map. */

@@ -1,6 +1,6 @@
 /** Planar side of the build: rings → shared borders → fewer points → SVG paths. */
 import { createHash } from 'node:crypto';
-import { feature } from 'topojson-client';
+import { feature, merge } from 'topojson-client';
 import { topology } from 'topojson-server';
 import { presimplify, simplify } from 'topojson-simplify';
 import type { GeometryObject, MultiPolygon as TopoMultiPolygon, Topology } from 'topojson-specification';
@@ -36,6 +36,16 @@ function toShape(rings: readonly Ring[]): MultiPolygon {
   // Each ring is a polygon of its own: the fill rule is evenodd, so holes need no marking.
   const closed = rings.map((ring) => [...ring, ring[0]!].map(([x, y]) => [snap(x), snap(y)]));
   return { type: 'MultiPolygon', coordinates: closed.map((ring) => [ring]) };
+}
+
+/** Coarser than `snap`: two pieces of one land that a projection brings together, such as Chukotka at 180°, then have the same corners. */
+const snapToJoin = (value: number): number => Math.round(value * 1e3) / 1e3;
+
+/** The outline of rings that lie beside each other, without the lines between them. Holes, such as a lake, stay rings of their own. */
+export function dissolvedRings(rings: readonly Ring[]): Ring[] {
+  const land = { type: 'MultiPolygon' as const, coordinates: rings.map((ring) => [rounded(ring, snapToJoin)]).filter(([ring]) => ring!.length >= 3).map(([ring]) => [[...ring!, ring![0]!]]) };
+  const shared = topology({ land }) as Topology<{ land: TopoMultiPolygon }>;
+  return merge(shared, [shared.objects.land]).coordinates.flat().map((ring) => ring.slice(0, -1) as Ring);
 }
 
 /** Closed and without neighbours that became equal. */

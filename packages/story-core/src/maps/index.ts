@@ -7,6 +7,7 @@ import { z } from 'zod';
 import type { MapIndex, MapRegion } from './types';
 import cantons from './generated/ch/cantons.index.json';
 import westernEurope from './generated/western-europe.index.json';
+import world from './generated/world.index.json';
 
 const pairSchema = z.tuple([z.number(), z.number()]);
 const boxSchema = z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() });
@@ -22,7 +23,7 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
     width: z.number().positive(),
     height: z.number().positive(),
     projection: z.object({
-      type: z.literal('lambert-azimuthal-equal-area'),
+      type: z.enum(['lambert-azimuthal-equal-area', 'equal-earth']),
       centre: pairSchema,
       scale: z.number().positive(),
       translate: pairSchema,
@@ -47,7 +48,7 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
   .refine(({ regions }) => new Set(regions.map(({ code }) => code)).size === regions.length, { message: 'duplicate region code', path: ['regions'] });
 
 /** The generated files; each new map is one `import` line and one entry here. */
-const RAW_MAPS: readonly unknown[] = [westernEurope, cantons];
+const RAW_MAPS: readonly unknown[] = [world, westernEurope, cantons];
 
 const MAPS: ReadonlyMap<string, MapIndex> = new Map(
   RAW_MAPS.map((raw) => {

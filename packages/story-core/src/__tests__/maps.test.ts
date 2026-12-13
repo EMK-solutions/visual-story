@@ -75,4 +75,17 @@ describe('projectLonLat', () => {
     expect(berlin.x).toBeGreaterThan(paris.x);
     expect(berlin.y).toBeLessThan(paris.y);
   });
+
+  it('draws the world with Equal Earth: straight latitudes, the middle where the index says, and both sides of 180° beside each other', () => {
+    const world = getMap('world')!;
+    const { centre, scale, translate } = world.projection;
+    const middle = projectLonLat(world, centre[0], 0);
+    expect([middle.x, middle.y]).toEqual([expect.closeTo(translate[0], 6), expect.closeTo(translate[1], 6)]);
+    expect(projectLonLat(world, -100, 45).y).toBeCloseTo(projectLonLat(world, 120, 45).y, 9);
+    expect(projectLonLat(world, 179.999, 10).x).toBeCloseTo(projectLonLat(world, -179.999, 10).x, 1);
+    expect(projectLonLat(world, -179, 10).x).toBeGreaterThan(projectLonLat(world, 179, 10).x);
+    // The published width and height of the whole earth on a sphere of radius 1.
+    expect((projectLonLat(world, centre[0] + 179.9999, 0).x - translate[0]) / scale).toBeCloseTo(2.7066, 3);
+    expect((translate[1] - projectLonLat(world, 0, 90).y) / scale).toBeCloseTo(1.3173, 3);
+  });
 });

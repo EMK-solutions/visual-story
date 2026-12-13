@@ -15,6 +15,9 @@ export type { MapOutlines } from './types';
  * reloaded, without asking the server again.
  */
 const FILES: Readonly<Record<string, Readonly<Partial<Record<OutlineDetail, () => URL>>>>> = {
+  world: {
+    coarse: () => new URL('./generated/world.coarse.json', import.meta.url),
+  },
   'western-europe': {
     coarse: () => new URL('./generated/western-europe.coarse.json', import.meta.url),
     fine: () => new URL('./generated/western-europe.fine.json', import.meta.url),

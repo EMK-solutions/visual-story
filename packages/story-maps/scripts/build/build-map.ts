@@ -4,7 +4,7 @@ import type { LonLat, MapConfig, RegionConfig } from './config';
 import { clippedProjection, d3Projection, fitProjection, mainPolygons, planarRings, regionShapes, type Ring, type SourceShape } from './geometry';
 import { closeRoom, labelAnchor, labelRoom, narrowestRoom } from './label-anchor';
 import { landStrips, landWithHoles } from './land-strips';
-import { largestRing, outlinesHash, simplifyDetailed, simplifyTogether, toPath } from './outlines';
+import { dissolvedRings, largestRing, outlinesHash, simplifyDetailed, simplifyTogether, toPath } from './outlines';
 
 export interface BuiltMap {
   index: MapIndex;
@@ -64,8 +64,9 @@ export function buildMap(source: readonly SourceShape[], config: MapConfig): Bui
 
   const others = source.filter((shape) => !chosen.includes(shape));
   if (config.land === 'none' && others.length > 0) throw new Error(`${config.id} has no region for ${others.map(({ key }) => key).join(', ')}`);
+  const ringsOf = (part: (typeof parts)[number]): Ring[] => (config.isDissolved ? dissolvedRings(planarRings(part, clipped)) : planarRings(part, clipped));
   const drawn = {
-    ...Object.fromEntries(config.regions.map(({ code }, index) => [code, planarRings(parts[index]!, clipped)])),
+    ...Object.fromEntries(config.regions.map(({ code }, index) => [code, ringsOf(parts[index]!)])),
     [LAND]: others.flatMap((shape) => planarRings(mainPolygons(shape), clipped)),
   };
   // Boxes, anchors and land come from the coarse outlines, so a story lies the same with both.

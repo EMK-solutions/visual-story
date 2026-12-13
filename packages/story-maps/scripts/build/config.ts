@@ -1,3 +1,5 @@
+import type { MapProjection } from '@visual-flow/story-core';
+
 /** `[west, south, east, north]` in degrees. */
 export type DegreeBox = [number, number, number, number];
 /** `[longitude, latitude]` in degrees. */
@@ -22,15 +24,18 @@ export interface RegionConfig {
   labelSide?: 'below';
 }
 
-/** Where the shapes of a map come from, and what their key is: countries `ADM0_A3` (`ISO_A2` is missing for some), cantons `iso_3166_2`. */
-export type MapSource = 'countries' | 'cantons';
+/** Where the shapes of a map come from, and what their key is: countries `ADM0_A3` (`ISO_A2` is missing for some), cantons `iso_3166_2`, continents their two letters (`continents.ts`). */
+export type MapSource = 'countries' | 'cantons' | 'continents';
 
 export interface MapConfig {
   id: string;
   title: string;
   from: MapSource;
+  projection: MapProjection['type'];
   /** What is drawn besides the regions: every other shape of the source, or nothing. With `none`, a shape of the source that is no region is an error. */
   land: 'others' | 'none';
+  /** Draws each region as one shape, without the lines between the pieces it is made of. */
+  isDissolved?: true;
   /** The map and its region that this map shows in detail. The build finds out where it lies there. */
   place?: { map: string; region: string };
   /** Square map units. A corner whose triangle is smaller is left out. `fine`: on the lines of the regions, for a camera close to one. Omitted: the map has no fine outlines. */
@@ -41,6 +46,7 @@ export interface MapConfig {
   source: string;
   /** Text that must be shown on the map. */
   attribution?: string;
+  /** Equal Earth uses the longitude only: its latitude is 0. */
   centre: LonLat;
   width: number;
   height: number;
@@ -48,11 +54,42 @@ export interface MapConfig {
   regions: RegionConfig[];
 }
 
+/**
+ * The six continents. Centred on 11° E, so that the map ends in the Bering Strait and cuts no
+ * country. Only coarse: a camera is close to it only until the map of its countries has taken over.
+ */
+const WORLD: MapConfig = {
+  id: 'world',
+  title: 'World',
+  from: 'continents',
+  projection: 'equal-earth',
+  land: 'none',
+  isDissolved: true,
+  detail: { coarse: 0.4 },
+  maxBytes: { index: 5_000, coarse: 200_000 },
+  source: 'Natural Earth v5.1.2, ne_10m_admin_0_countries',
+  centre: [11, 0],
+  width: 1920,
+  height: 1080,
+  margin: 24,
+  regions: [
+    { code: 'AF', match: 'AF', name: 'Africa' },
+    { code: 'AS', match: 'AS', name: 'Asia' },
+    // The computed place is in Belarus, as Russia up to the Urals belongs to it.
+    { code: 'EU', match: 'EU', name: 'Europe', anchor: [19, 50] },
+    { code: 'NA', match: 'NA', name: 'North America' },
+    { code: 'OC', match: 'OC', name: 'Oceania' },
+    { code: 'SA', match: 'SA', name: 'South America' },
+  ],
+};
+
 const WESTERN_EUROPE: MapConfig = {
   id: 'western-europe',
   title: 'Western Europe',
   from: 'countries',
+  projection: 'lambert-azimuthal-equal-area',
   land: 'others',
+  place: { map: 'world', region: 'EU' },
   // 0.8 is what the budget allows. With 0.05, a corner left out is under 2 px high at 8 times the size.
   detail: { coarse: 0.8, fine: 0.05 },
   maxBytes: { index: 10_000, coarse: 200_000, fine: 420_000 },
@@ -89,6 +126,7 @@ const CH_CANTONS: MapConfig = {
   id: 'ch/cantons',
   title: 'Cantons of Switzerland',
   from: 'cantons',
+  projection: 'lambert-azimuthal-equal-area',
   land: 'none',
   place: { map: 'western-europe', region: 'CH' },
   detail: { coarse: 0.8, fine: 0.05 },
@@ -131,4 +169,4 @@ const CH_CANTONS: MapConfig = {
 };
 
 /** A map comes after the one it has its `place` on. */
-export const MAP_CONFIGS: readonly MapConfig[] = [WESTERN_EUROPE, CH_CANTONS];
+export const MAP_CONFIGS: readonly MapConfig[] = [WORLD, WESTERN_EUROPE, CH_CANTONS];

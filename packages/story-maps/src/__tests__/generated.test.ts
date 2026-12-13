@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { geoAzimuthalEqualArea } from 'd3-geo';
+import { geoAzimuthalEqualArea, geoEqualEarth } from 'd3-geo';
 import { describe, expect, it } from 'vitest';
 import { MAP_IDS, getMap, projectLonLat } from '@visual-flow/story-core';
 import { MAP_CONFIGS } from '../../scripts/build/config';
@@ -71,7 +71,8 @@ describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxB
     for (const { code, box, land = [] } of index.regions) {
       const path = withoutTiny(regions[code]!);
       const height = box.height / land.length;
-      expect(land.filter(([left, right]) => right > left).length, code).toBeGreaterThan(land.length * 0.6);
+      // Oceania is mostly sea.
+      expect(land.filter(([left, right]) => right > left).length, code).toBeGreaterThan(land.length * (id === 'world' && code === 'OC' ? 0.3 : 0.6));
       land.forEach(([left, right], strip) => {
         if (left === right) return;
         for (const down of [0.1, 0.5, 0.9]) {
@@ -91,6 +92,66 @@ describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxB
 
   it('lie on the map and the region that the config says', () => {
     expect(index.place && { map: index.place.map, region: index.place.region }).toEqual(place);
+  });
+});
+
+/** By continent. A place or two for each rule in `scripts/build/continents.ts`. */
+const ON_CONTINENT: ReadonlyArray<[continent: string, places: ReadonlyArray<[name: string, lon: number, lat: number]>]> = [
+  ['EU', [['Moscow', 37.62, 55.75], ['Kyiv', 30.52, 50.45], ['Simferopol', 34.1, 44.95], ['middle of Iceland', -18.5, 64.9], ['Nicosia', 33.36, 35.17], ['Kaliningrad', 21.2, 54.6], ['Perm', 56.25, 58.01], ['Novaya Zemlya', 56.5, 73.3], ['Madrid', -3.7, 40.42]]],
+  ['AS', [['Yekaterinburg', 60.61, 56.84], ['Ankara', 32.85, 39.93], ['Edirne', 26.9, 41.5], ['Tbilisi', 44.79, 41.72], ['Yerevan', 44.51, 40.18], ['Atyrau', 53, 48], ['inland of Jakarta', 106.9, -6.6], ['Chukotka', 179.9, 67.5], ['Chukotka, east', -175, 66.8]]],
+  ['AF', [['Cairo', 31.24, 30.04], ['Gran Canaria', -15.6, 27.95], ['Maseru', 27.9, -29.5], ['Réunion', 55.53, -21.12]]],
+  ['SA', [['inland of Cayenne', -53, 4], ['Brasília', -47.9, -15.8]]],
+  ['NA', [['inland of Nuuk', -48, 65], ['Anchorage', -149.5, 61.6], ['Panama', -80.5, 8.4]]],
+  ['OC', [['Hilo', -155.4, 19.6], ['inland of Port Moresby', 147.6, -9], ['Alice Springs', 133.88, -23.7]]],
+];
+
+describe('world', () => {
+  const world = getMap('world')!;
+
+  it.each(ON_CONTINENT)('draws the places of %s there and on no other continent', async (continent, places) => {
+    const { regions } = await loadOutlines('world');
+    for (const [name, lon, lat] of places) {
+      const place = projectLonLat(world, lon, lat);
+      expect(Object.keys(regions).filter((code) => isInside(regions[code]!, place)), name).toEqual([continent]);
+    }
+  });
+
+  it('draws no line inside a continent: no outline lies within another of the same continent', async () => {
+    const { regions, land } = await loadOutlines('world');
+    expect(land).toBe('');
+    for (const [code, path] of Object.entries(regions)) {
+      const rings = ringsOf(path).map((ring) => `M${ring.map((point) => point.join(' ')).join('L')}Z`);
+      for (const ring of rings) {
+        const [x, y] = ringsOf(ring)[0]![0]!;
+        expect(rings.filter((other) => other !== ring && isInside(other, { x, y })), `${code} at ${x} ${y}`).toEqual([]);
+      }
+    }
+  });
+
+  it('ends above Antarctica and inside its margin', () => {
+    const south = projectLonLat(world, 0, -60).y;
+    for (const { code, box } of world.regions) {
+      expect(box.y + box.height, code).toBeLessThan(south);
+      expect(Math.min(box.x, 1920 - box.x - box.width), code).toBeGreaterThanOrEqual(23.9);
+    }
+  });
+
+  it('gives Europe and Asia the same corners along the Urals', async () => {
+    const { regions } = await loadOutlines('world');
+    const asia = new Set(ringsOf(regions.AS!).flat().map(String));
+    expect(ringsOf(regions.EU!).flat().filter((corner) => asia.has(String(corner))).length).toBeGreaterThan(8);
+  });
+
+  it('projects like d3-geo with the stored settings, also beyond 180°', () => {
+    const { centre, scale, translate } = world.projection;
+    const d3 = geoEqualEarth().rotate([-centre[0], 0]).scale(scale).translate(translate);
+    for (const lon of [-180, -168, -75.5, 11, 120, 179.9]) {
+      for (const lat of [-55, -12.5, 0, 48, 83]) {
+        const { x, y } = projectLonLat(world, lon, lat);
+        const [wantedX, wantedY] = d3([lon, lat])!;
+        expect(Math.hypot(x - wantedX, y - wantedY), `${lon} ${lat}`).toBeLessThan(0.01);
+      }
+    }
   });
 });
 
