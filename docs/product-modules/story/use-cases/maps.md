@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the four of MP3 (007, 004, 005, 006) were defined on 2026-12-13 in step MP3.1, and the other four stay `Proposed`. Cases 011, 001 and 002 are supported since MP1, 012 and 003 since MP2; how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the four of MP3 (007, 004, 005, 006) were defined on 2026-12-13 in step MP3.1, and the other four stay `Proposed`. Cases 011, 001 and 002 are supported since MP1, 012 and 003 since MP2, and 007, 004, 005 and 006 since MP3 (the product owner's own test of these four is open); how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
 
 ## Highlight and colour
 
@@ -147,13 +147,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `nested`, `progressive`, `camera`, `data` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `MP3` |
-| Gaps | Map `ch/cantons`; a step `open` that turns a country into the map of its regions (MP3) |
+| Gaps | — |
+| Verbs | `start`, `zoom`, `open`, `highlight` |
 | Elements | `map`, `region`, `text` |
-| Demo | — |
+| Demo | `script:uc-map-007` |
 
 **Audience sees:** Western Europe. "Let's look at Switzerland": the camera moves in, the other countries fade. "We count our customers canton by canton": the camera comes a little closer, borders appear inside Switzerland, and its blue gives way to 26 quiet cantons. The outline stays where it is. "Most of them are in Zurich", "then Bern", "and Vaud": each of the three lights up with its name, and the earlier ones stay lit.
 
@@ -174,13 +175,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `data`, `layout`, `camera` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `MP3` |
-| Gaps | A region that leaves the map as the same element and stands in a corner with its name beside it: target `corner` of `decompose` (MP3) |
+| Gaps | — |
+| Verbs | `start`, `highlight`, `decompose`, `place` |
 | Elements | `map`, `region`, `stat`, `text` |
-| Demo | — |
+| Demo | `script:uc-map-004` |
 
 **Audience sees:** Western Europe. "France is one of our largest markets": France lights up with its name. "Let's look at it in detail": the map and the other countries fade, France shrinks and glides to the top-right corner, and its name comes to stand beside it. Then the space below is free for the data. "We made 368 million euros there", "with a margin of 19.6 per cent", "and we grew by 3.2 per cent": three large numbers appear one by one and count up. France stays in its corner and says what the numbers are about.
 
@@ -201,13 +203,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `data`, `recap`, `layout` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `M` |
 | Milestone | `MP3` |
-| Gaps | Needs UC-MAP-004; a step `swap` that puts the next country into the corner while the figures count on (MP3) |
+| Gaps | — |
+| Verbs | `start`, `highlight`, `decompose`, `place`, `swap` |
 | Elements | `map`, `region`, `stat`, `text` |
-| Demo | — |
+| Demo | `script:uc-map-005` |
 
 **Audience sees:** France in the top-right corner, its three figures below. "Germany is larger, but less profitable": Germany takes the place of France, its name takes the place of the other name, and the figures count from the French values to the German ones. Nothing else moves, so the eye can compare. "And France once more": the same way back.
 
@@ -228,13 +231,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `camera`, `nested`, `progressive` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `MP3` |
-| Gaps | Map `world` with six continents; `open` from a continent to a map drawn in another projection (MP3) |
+| Gaps | — |
+| Verbs | `start`, `highlight`, `open` |
 | Elements | `map`, `region`, `text` |
-| Demo | — |
+| Demo | `script:uc-map-006` |
 
 **Audience sees:** A quiet map of the world with six continents. "We sell on three continents": nothing moves yet. "Most of our business is in Europe": Europe lights up with its name. "And there, in these 13 countries": the camera flies into Europe in one movement, the colour and the name go, the borders of the countries appear on the way, and Western Europe fills the view. "We started in France", "then Germany": the countries light up as in UC-MAP-001.
 

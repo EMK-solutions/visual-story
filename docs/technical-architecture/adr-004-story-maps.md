@@ -96,6 +96,10 @@ Accepted by the product manager on 2026-12-13 (step MP0.6), together with the [a
 | Close view | Built in MP2: a zoom into a country takes the map to at most 8 times the width of the frame, and a move comes at most 8× closer; everything else keeps the limit of 4 per move. The country fills half of the view (Luxembourg about a quarter). The rest of the map gets `dim` 0.7, 0.8 or 0.92 (`MAP_CLOSE`, `others`), the other countries look like the land, and names have sizes of their own there |
 | Numbers beside a country | Built in MP2: up to three `stat` elements in a column beside it, placed by the engine (`region-numbers.ts`), never on the country |
 | Borders in numbers | 1.5 px on the frame, divided by the camera scale |
+| A region opens into its map | Built in MP3: the verb `open` puts the inner map into its `place` from the start, and the camera goes to it. With the same projection one change-over is enough (30 to 70% of the way). With another one, the region goes quiet first, then the inner map comes (15 to 40%), then the outer one goes (40 to 62%), while both are small on the screen (`CHANGE_OVER`). Coasts of the two maps then lie further apart as the camera comes closer, so the outer map can't stay longer without showing double |
+| Layers of two maps | Built in MP3: an opened map lies over the map below it, also when both are in one picture (`map-layer.ts`). A map that opens over another one is no fault for the motion lint (`mapsUnder`) |
+| Region in a corner | Built in MP3: `decompose` with `into: "corner"` takes the region itself, with its outline and proportions, into at most 260 × 200 px of the frame, its name beside it. The map leaves completely and the camera returns to the whole frame, so the numbers have all the room. `recompose` brings back the picture as it was |
+| Next region in the corner | Built in MP3: `swap` fades one outline into the other in place and counts the numbers on. The outlines are not reshaped into each other, as France and Germany have nothing in common that the eye could follow |
 
 ### Built-in assets
 

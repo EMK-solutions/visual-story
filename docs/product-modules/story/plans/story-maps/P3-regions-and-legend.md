@@ -1,6 +1,6 @@
 # P3 — Regions, continents and the country as legend (MP3)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress (cases, criteria and plan accepted by the product owner, 2026-12-13)
+Master plan: [master-plan.md](./master-plan.md) · Status: built, the product owner's own test is open (cases, criteria and plan accepted by the product owner, 2026-12-13)
 
 ## Context
 
@@ -387,21 +387,38 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - 43 tests, each with its whole ID in its name, with figures read from the data sets. Moments of a move: 60, evenly spread. The common criteria run over the four new demos by themselves
 - Acceptance: the checker finds a test for every *auto* ID when the cases are `Supported` (next step) · Parallel: no
 
-### [ ] MP3.5b *Eye* criteria, cases `Supported`, docs
+### [x] MP3.5b *Eye* criteria, cases `Supported`, docs
 - Play the four demos in the player, forward and by jumping, dark and light, with stills at each key picture and at five moments of each new move; greyscale of the coloured cantons. Answers into [Eye criteria](#eye-criteria). Play `uc-map-011`, `-001`, `-002`, `-012`, `-003` once more
 - Docs: `use-cases/maps.md` (`Engine`, `Verbs`, `Demo`, `Gaps` → variants not built), index; `maps.md` (the three new things with an example each, limits, names in the corner); `motion-verbs.md`; `roadmap.md` (MP3); ADR-004; root `AGENTS.md` (feature map); `packages/story-core/AGENTS.md`; this file; the master plan's status is the lead's
 - Acceptance: `pnpm check`; checker with 0 errors · Parallel: no
 
 ## Eye criteria
 
-Filled in by MP3.5b.
+Looked at by the agent on 2026-12-14, in the script lab at 1920 × 1080, on the dark and the light stage. **The product owner's own test is open.**
 
-| Criterion | Answer | Seen |
+- **Stills:** every key picture of the four demos, reached by jumping.
+- **Films:** each demo played in a headless Chrome, once with "Play all" and once step by step, and recorded (about 90 pictures a second). Each move was looked at as a row of pictures, and the change from one picture to the next was measured over the whole move: a jump, a flash or a stop would stand out.
+- **What this can't show:** how the speed feels to a person, and a real projector.
+
+| ID | Result | Reason |
 |---|---|---|
-| AC-MAP-007-12, -13, -14 | | |
-| AC-MAP-004-14, -15, -16, -17 | | |
-| AC-MAP-005-10, -11 | | |
-| AC-MAP-006-11, -12, -13, -14 | | |
+| AC-MAP-007-12 | Yes | Switzerland stays blue and whole until its cantons have covered it, and the outline only grows. No double line and no gap between cantons or to the neighbours, also enlarged |
+| AC-MAP-007-13 | Yes | One thickness everywhere, also around the Appenzells and Basel-Stadt. They are thin on purpose, and clear on both stages |
+| AC-MAP-007-14 | Yes | Zurich, Bern and Vaud in white, 28 px on a 1080 frame: the size that was found readable from about six times the height of the screen. Each lies on its own blue canton |
+| AC-MAP-004-14 | Yes | France lifts off, shrinks and lands in one movement; the map is gone before the middle. The change rises and falls without a peak of its own |
+| AC-MAP-004-15 | Yes | Dark stage: white all the way. Light stage: white on the blue, grey for about 0.05 s while it crosses the border, then dark. That moment is the weakest of the move: "France" can still be read, but it has little contrast on the blue |
+| AC-MAP-004-16 | Yes | France with Brittany and Corsica is known at once. Luxembourg (`map-corner`) has a smooth outline; whoever doesn't know its shape has the name beside it |
+| AC-MAP-004-17 | Yes | The last picture is only the country, its name and the three numbers with their labels |
+| AC-MAP-005-10 | Yes | Shape and name change in the corner while the numbers count, and everything else stands still |
+| AC-MAP-005-11 | Yes | Two outlines lie over each other for about 0.3 s, as a short cross-fade; after that nothing of the old country is left, and the new name comes then |
+| AC-MAP-006-11 | Yes | The camera moves evenly from the world to Europe. The borders come while the world is still whole, and the world goes while Europe grows |
+| AC-MAP-006-12 | Yes | Half-way, coasts have a faint shadow of a few pixels (Ireland, Norway, Italy) for less than half a second, while everything moves. It is seen in an enlarged still, not while it plays |
+| AC-MAP-006-13 | Yes | All six continents are known at once, with true proportions. Without Antarctica the map ends on free stage, not on a cut |
+| AC-MAP-006-14 | Yes | "Europe" at 28 px and the names of the countries read well on both stages, and so do the borders. The name lies on the land |
+
+**Cantons by value, in greyscale** (`map-cantons-value`): the four steps can be told apart on both stages, and Zurich is clearly the darkest. Borders stay visible.
+
+**Played once more:** `uc-map-011`, `-001`, `-002`, `-012` and `-003`, dark and light. They look as before: the same pictures, smooth moves, no fault.
 
 ## Risks
 
@@ -470,11 +487,28 @@ Found while building:
 - MP3.5a: 43 criteria, 45 tests (AC-MAP-004-10 runs once per corner). Each was seen to fail with a value broken on purpose: 35 changes to the engine, the demos, the data or the helpers.
 - MP3.5a: **AC-MAP-007-2 speaks of boxes "on screen", so the test measures the box of the outlines as they are drawn** (Switzerland fine, the cantons coarse, as `projectOutlines` says for this story) with the limit of 3 px as written. The boxes of the index come from the coarse outline and are 3.07 px apart on the lower side, as said under MP3.2c. The outlines are read from the files of `story-maps`, as plain data. AC-MAP-007-3 holds for both kinds of box.
 
+- MP3.5a.fix: tests that went through all demos at once took 0.6 to 0.7 s here and could pass 5 s in CI, so each demo has a test of its own now, and AC-COMMON-6 compares 10 pictures a second instead of 60. None takes over 0.4 s.
+- MP3.5b: **the flight of `uc-map-006` stays as it is.** Between about 0.55 and 0.8 of the way Europe stands alone and small. Two ways out were computed, and neither helps. (1) The world stays longer: the coasts of the two maps lie further apart the closer the camera comes (36 px on average and up to 78 when Europe fills the view), so AC-MAP-006-7 allows the world only 5% of its strength from the moment Europe fills a third of the view, and at 5% it can't be seen. (2) Another curve of the camera: Europe grows from a third to most of the view in 0.22 to 0.24 of the move with every curve tried, and markers would no longer keep their size exactly. Only a shorter flight shortens it: `"seconds": 2` on the step instead of 2.4 takes off about a sixth.
+- MP3.5b: seen in the films, and not new: step by step, the last numbers of a picture don't count up when they first appear: all three in `uc-map-005`, the third in `uc-map-004`, both in `uc-map-003` (MP2). A step ends as soon as its picture stands, before they start to count, and then the player shows the finished picture. With "Play all" they count. From one country to the next (`swap`) they count in both ways of playing.
+
 ## Review
 
 Nits from P2 round 2: 1 and 2 are fixed in MP3.2a (tests in `map-sizes.test.ts` and `map-ink.test.ts`); 3 stays as it is; 4 is fixed in a session of its own.
 
 ## For the product owner's test
+
+Play these in `/lab?script=`, with "Play all" and step by step; the criteria are in [acceptance/maps.md](../../use-cases/acceptance/maps.md):
+
+| Demo | What to look at |
+|---|---|
+| `uc-map-007` | Switzerland splits into its cantons; three cantons light up |
+| `map-cantons-value` | The cantons coloured by customers, and the two ways back |
+| `uc-map-004` | France leaves the map, stands in the corner, and three numbers come one by one |
+| `map-corner` | Switzerland after a zoom, in the top-left corner and back onto the map; then Luxembourg |
+| `uc-map-005` | France, Germany, France in the corner, while the numbers count |
+| `uc-map-006` | From the world into Europe, then France and Germany |
+| `map-world-to-canton` | From the world to the canton of Zurich, and all the way back |
+| `uc-map-011`, `uc-map-001`, `uc-map-002`, `uc-map-012`, `uc-map-003` | The demos of MP1 and MP2 look as before |
 
 Choices of taste, made as recommended. Each is a small change if you want it otherwise.
 
@@ -490,6 +524,6 @@ Choices of taste, made as recommended. Each is a small change if you want it oth
 | `map-cantons-value` | Legend at the top left, in the free corner; only the three highest cantons have a name | Names of more cantons |
 | Way to the corner | 1.6 s; the map is gone before the middle of the way | `seconds` on the step |
 | Name on a light stage | Changes from white to dark in about 0.15 s while it crosses the border of the country; grey for a moment | A name that is dark throughout, harder to read on the blue |
-| `uc-map-006` | The flight from the world to the 13 countries: 2.4 s. The world is gone a little after the middle, and Europe stands alone on the stage for about 0.7 s while it grows | Slower with `seconds`; the world gone later, with coasts that show double for longer |
+| `uc-map-006` | The flight from the world to the 13 countries: 2.4 s. The world is gone a little after the middle, and Europe stands alone on the stage for about 0.7 s while it grows | Slower with `seconds`; the world gone later, with coasts that show double for longer; or the whole flight shorter (`"seconds": 2`) |
 | The same | All 13 countries are quiet grey, as the neighbours are, until a line lights one up | Light all 13 up with the line "in these 13 countries" |
 | `world` | No borders of countries, one line along the Urals, no Antarctica | — |

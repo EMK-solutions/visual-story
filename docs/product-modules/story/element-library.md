@@ -34,7 +34,7 @@ Delivered in [roadmap](./roadmap.md) M2. The [use-case catalogue](./use-cases/RE
 | `group` | optional `titleId`, `layout` (`column`, `row`, `grid`), `iconId` (a child shown beside the title), `width` (least natural width), `height` (least natural height while it shows no children) | A titled box that holds its children and moves with them (M2a) |
 | `card` | `variant`, `iconId`, `titleId`, `bodyId` | A card whose parts are children (M2b). Scripts write it inline (`icon`, `title`, `body`) |
 | `map` | `map`, optional `scale` | A built-in map as one quiet backdrop (MP1). Scripts write it inline with `regions`; see [Maps](./maps.md#how-to-write-a-map) |
-| `region` | `region`, optional `value`, `nameId`, `figureId` | One country of a map, as a child of the map (MP1). Its name and figure are `text` children |
+| `region` | `region`, optional `value`, `nameId`, `figureId` | One region of a map (a country, a canton, a continent), as a child of the map (MP1). It can leave its map for a corner of the frame (MP3). Its name and figure are `text` children |
 | `marker` | `lon`, `lat`, optional `nameId`, `figureId` and more | An office or site at its place on a map, as a child of the map, as large on the frame at every zoom (MP2). Its name and figure are `text` children of the map. Scripts write it inline with `markers`; see [Maps](./maps.md#places-as-markers) |
 | `legend` | `mapId`, optional `title`, `prefix`, `suffix`, `decimals`, `noData` | Explains the colour scale of a map (MP1) |
 
@@ -145,7 +145,7 @@ In a script, `icon-label` and `detail` elements compile to cards (`icon-left`, a
 | `image` | A picture from the project's assets | |
 | `avatar` | A person | |
 | `quote` | A quotation with attribution | |
-| `map`, `region`, `legend` | A map with countries that light up or show a value | `Done` (MP1) |
+| `map`, `region`, `legend` | A map with regions that light up or show a value; a region that opens into its own map or becomes the legend in a corner | `Done` (MP1, MP3) |
 | `marker` | An office or site on a map | `Done` (MP2) |
 
 ## Custom widgets
