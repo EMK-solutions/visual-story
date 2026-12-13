@@ -368,7 +368,8 @@ When something does not work, stop there and say what you saw. Nothing can break
 |---|---|
 | A name is the first word of its line | The card can start up to about 0.3 s after the word with pace `quick`. When the picture rearranges first (a settle still of up to 1.2 s), all names spoken until then come right after it, 0.1 s apart. Never earlier than in VS2, because the old picture is still there |
 | Nothing else on screen | The first card comes with the line, before its name. The other choice is an empty stage, up to several seconds |
-| Very fast speech (below 0.25 s per word) | Arrivals shrink to 0.25 s, never to nothing |
+| Very fast speech (below 0.25 s per word) | Arrivals shrink to 0.25 s. Only when the next beat starts before the old picture has left, less is left for them, down to nothing: the item is then there at once. Not seen in any story at hand, from 0.16 to 0.6 s per word |
+| A stretched move that leaves a hold of 0 | The beat stays a stop, and the step rests with every item complete. But it rests at the very moment the next beat starts, so `currentStop` (`viewer-time.ts`) already gives the next stop, and the strip marks that one. Open: it needs cues written by hand up to the end of the beat, or an extremely short line whose items have connecting lines. Other matched cues leave at least 0.05 s. To be solved when authors can set cues |
 | A long line after the last name | Cards that are not named come at its end, also when that is many seconds later. This is what the case asks for; question 9 |
 | A wrong match: an ordinary word of the line is also a name ("plan", "act") | Needs two names of one kind in one line, so it is rare; the result is a card on another word of the same line |
 | Two texts of one kind that are not a list, such as a heading and an item | They follow their words, in the order they are said. Seen once in 505 lines ("On the downside, there are delivery costs") |
@@ -385,6 +386,11 @@ When something does not work, stop there and say what you saw. Nothing can break
 4. **The round covers VS2.7 too, and comes after the merge** of this phase. VS3.4 and VS3.5 get a small pull request of their own.
 5. **Limits the plan did not name:** the first item comes with the line when the stage would be empty; moves with typed text or counting numbers stay as in VS2; an item is never earlier than the old picture allows.
 6. **A criterion is added:** AC-VOICE-003-11.
+
+Deviations from this file, found while building:
+
+7. **Time kept for connecting lines** (`LINE_DRAW_SECONDS`): a line that ends inside a waiting item counts too, not only one that ends at the item itself. The stretched move draws lines by the same rule.
+8. **An arrival can have length 0**, when the next beat starts before the old picture has left (see [Risks](#risks-and-edge-cases)). The formula for a cue says so; the risk table said "never to nothing".
 
 ## Review
 

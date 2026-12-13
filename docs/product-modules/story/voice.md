@@ -11,7 +11,7 @@ Today the timing of a story is a guess: each line lasts as long as its words tak
 
 Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
 
-Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2, in progress): the story plays with the recording in the lab, with captions (step 4).
+Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2): the story plays with the recording in the lab, with captions (step 4). And (VS3): items that one line names [arrive on their words](#how-items-follow-their-words). The player shows three demos without sound, in the group *Voice*. The test round with real recordings, for VS2 and VS3 together, is still to come.
 
 ## The three scenarios
 
