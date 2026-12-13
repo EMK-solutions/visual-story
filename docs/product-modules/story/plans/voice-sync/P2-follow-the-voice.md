@@ -398,7 +398,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes; `outline.test.ts` unchanged
 - Parallel: no
 
-### [ ] VS2.2c From a transcript to `Project.voice`
+### [x] VS2.2c From a transcript to `Project.voice`
 - Files: `voice/match.ts` (create), `index.ts` (change): `matchVoice`, `VoiceMatch`, `LineReport`
 - Tests: `src/__tests__/voice-match.test.ts`, with small scripts and made-up transcripts (a helper: lines, seconds per word, pauses)
   - which beats are listed: each row of the table, with `place` and `zoom` steps, and a story that ends with an interim still

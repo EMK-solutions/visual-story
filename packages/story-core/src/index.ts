@@ -256,3 +256,5 @@ export { hasSameWords, lineWords } from './voice/word-units';
 export { alignWords } from './voice/align';
 export type { AlignedLine, AlignedWord, Alignment, LineStatus } from './voice/align';
 export { projectVoiceSchema, withoutVoice } from './voice/project-voice';
+export { matchVoice } from './voice/match';
+export type { LineReport, VoiceMatch } from './voice/match';

@@ -11,7 +11,7 @@ Today the timing of a story is a guess: each line lasts as long as its words tak
 
 Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
 
-Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). The story itself does not follow the voice yet: that is VS2 and VS3.
+Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). The engine can give a story the times of a voice; the player and the lab do not use it yet (VS2).
 
 ## The three scenarios
 
@@ -32,6 +32,16 @@ The first plan builds the part they share, and the second half of S3: *record th
 5. *(VS2)* If the story changes later, the lab says so and offers to match the words again. Recording again replaces the voice and keeps the scenes.
 
 Opening another story or leaving the page throws away an unsaved take. Saving the story under another name makes a copy of the story only: the recording stays with the old name, and the new story has none.
+
+## How the beats get their times
+
+`matchVoice` (`packages/story-core/src/voice/match.ts`) matches the spoken words to the lines and gives each beat the moment its move starts. How the timeline uses it: [Timing from a voice](./storyline-playback.md#timing-from-a-voice).
+
+- **A line that was heard** starts 0.2 s before its first word, so the picture is already moving when the word comes. The first spoken line starts exactly on its word: nothing moves before the speaker starts.
+- **A picture without words** shows in the pause: it starts when the line before it ends. When there is no pause, it starts early enough for its move and takes that time from the end of the line before, at most half of it. The lines around it stay on their words.
+- **A still on the way** (an interim snapshot without words, as some verbs create) is not a picture of its own. It belongs to the move into the next picture.
+- **A line that was not heard** gets a time between its neighbours, like a picture without words, and is reported. When something else was said in its place, it starts with those words, because it is probably the line in other words.
+- **Words outside the story** ("um", a sentence added) change nothing: the picture holds.
 
 ## Use cases
 
