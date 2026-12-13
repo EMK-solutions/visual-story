@@ -47,6 +47,8 @@ This plan adds maps built from geographic data, drawn as SVG (option B), then an
 
 ## Phases
 
+**Since 2026-12-13:** the PM asked for all phases, MP5 included, without approval stops, and tests at the end. ⏸ gates and previews no longer stop the work: the recommended option is taken and listed in the phase file under "For the product owner's test". A new download or package still needs a yes. Before every merge, `origin/dev` is brought in and the check run again.
+
 ### MP0 — Use cases, acceptance pattern, decisions
 
 - Status: done
@@ -141,7 +143,7 @@ Steps:
 
 ### MP5 — Optional extras
 
-- Status: todo (starts only if you ask for it)
+- Status: todo
 - Phase file: `P5-extras.md` (written when the phase starts)
 - Delivery: branch `feat/story-maps-p5`, PR "feat(story): photo in a country, more regions (MP5)", one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -195,3 +197,4 @@ None that block the whole plan.
 - 2026-12-13 MP2: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/41 (2111123)
 - 2026-12-13 MP3: in progress, started by the PM; cantons from Natural Earth
 - 2026-12-13 MP3: phase file written; the PM accepted the plan, the cases and 56 criteria, the canton download and the recommended answers (MP3.1)
+- 2026-12-13 All: the PM asked to run MP3 to MP5 without approval stops and will test at the end
