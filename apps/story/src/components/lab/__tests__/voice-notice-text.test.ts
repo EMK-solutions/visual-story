@@ -4,7 +4,7 @@ import type { StoryChange } from '@/lib/voice-change';
 import { voiceNotice } from '../voice-notice-text';
 
 const record = { service: 's', lines: [], transcript: { words: [], durationSeconds: 1 } };
-const saved = { hasSound: true, record, isLoading: false, isLoadFailed: false };
+const saved = { hasSound: true, record, isLoading: false, isLoadFailed: false, busy: false };
 const fits = { change: null, isUnmatched: false, match: null };
 
 const changed = (change: StoryChange) => voiceNotice('a', saved, { ...fits, change });
@@ -28,6 +28,12 @@ describe('voiceNotice', () => {
     expect(notice?.button).toBe(button);
     expect(notice?.text).not.toBe('');
     expect(notice?.kind).toBe('no-voice');
+  });
+
+  it('says that the transcription runs, with nothing to press', () => {
+    const expected = { kind: 'no-voice', text: 'Transcribing your recording…' };
+    expect(voiceNotice('a', { ...saved, record: null, busy: true }, fits)).toEqual(expected);
+    expect(voiceNotice('a', { ...saved, hasSound: false, record: null, busy: true }, fits)).toEqual(expected);
   });
 
   it('has no button for an unsaved story', () => {

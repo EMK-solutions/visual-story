@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextStop, previousStop, stopTime, storylineOutline, type StorylineOutline } from '../outline';
+import { compileScript } from '../verbs/script';
+import { matchVoice } from '../voice/match';
 import { testStory, voiceOf, withVoice } from './voice-helpers';
 
 const STORY = testStory([
@@ -41,6 +43,51 @@ describe('the outline of a story with a voice', () => {
     const hold = stops[1];
     expect(hold.durationSeconds).toBeCloseTo(0.05, 9);
     expect(stopTime(hold)).toBeCloseTo(4.475, 9);
+  });
+});
+
+describe('a camera move without a line', () => {
+  it.each(['zoom', 'travel'] as const)('%s: no step rests on it in the middle of the next line', (verb) => {
+    const story = compileScript({
+      id: 'camera',
+      elements: [{ id: 'one', content: { kind: 'text', text: 'One' } }, { id: 'two', content: { kind: 'text', text: 'Two' } }],
+      start: { show: ['one', 'two'], line: 'Here are both of them.' },
+      scenes: [{ title: 'Scene', steps: [verb === 'zoom' ? { verb, into: 'one' } : { verb, to: 'right', keep: ['one'] }, { verb: 'focus', on: 'one', line: 'Now look at this one here.' }, { verb: 'back', line: 'And then at all.' }] }],
+    });
+    const words = 'Here are both of them. Now look at this one here. And then at all.'.split(' ').map((text, index) => ({ text, startSeconds: index * 0.5, endSeconds: index * 0.5 + 0.45 }));
+    const match = matchVoice(story, { words, durationSeconds: 9 })!;
+    const listed = new Set(match.voice.beats.map((beat) => beat.beatId));
+    const before = storylineOutline(story);
+    const camera = before.stops.find((stop) => !listed.has(stop.beatId))!;
+    expect(camera.durationSeconds).toBe(0);
+
+    const outline = storylineOutline(withVoice(story, match.voice));
+    expect(outline.stops.map((stop) => stop.beatId)).toEqual(before.stops.filter((stop) => stop !== camera).map((stop) => stop.beatId));
+    // Lines end at the words 4, 10 and 14; the next one starts to move 0.2 s before its word.
+    expect(outline.stops.map(stopTime)).toEqual([expect.closeTo(2.25, 9), expect.closeTo(5.25, 9), 9]);
+  });
+
+  it('counts the last picture of the story, also when the voice does not list it', () => {
+    const story = testStory([{ id: 'b1', shot: 'a', text: 'One.' }, { id: 'b2', shot: 'b', seconds: 0 }, { id: 'b3', shot: 'c', seconds: 0 }]);
+    expect(storylineOutline(withVoice(story, voiceOf(6, { b1: 0 }))).stops.map((stop) => stop.beatId)).toEqual(['b1', 'b3']);
+    expect(storylineOutline(story).stops.map((stop) => stop.beatId)).toEqual(['b1', 'b2', 'b3']);
+  });
+});
+
+describe('a line that runs on into pictures without words', () => {
+  const story = testStory([{ id: 'b1', shot: 'a', text: 'One.' }, { id: 's1', shot: 'b' }, { id: 's2', shot: 'c' }, { id: 'b2', shot: 'd', text: 'Two.' }]);
+  const stops = (lastWordEnd: number): string[] => {
+    const { beats, durationSeconds } = voiceOf(12, { b1: 0, s1: 3, s2: 5, b2: 7 });
+    const word = { index: 0, startSeconds: 1, endSeconds: lastWordEnd };
+    return storylineOutline(withVoice(story, { durationSeconds, beats: beats.map((beat) => (beat.beatId === 'b1' ? { ...beat, words: [word] } : beat.beatId === 'b2' ? { ...beat, words: [{ index: 0, startSeconds: 7.2, endSeconds: 8 }] } : beat)) })).stops.map((stop) => stop.beatId);
+  };
+
+  it('rests on the line when it ends in time, else on the first picture after its last word', () => {
+    expect(stops(3)).toEqual(['b1', 's1', 's2', 'b2']);
+    expect(stops(3.1)).toEqual(['s1', 's2', 'b2']);
+    expect(stops(5.1)).toEqual(['s2', 'b2']);
+    // The last of them is always a stop: the next line is spoken, and starts on its word.
+    expect(stops(7.1)).toEqual(['s2', 'b2']);
   });
 });
 

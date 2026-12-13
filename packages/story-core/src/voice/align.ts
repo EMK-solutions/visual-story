@@ -3,6 +3,7 @@
  * both, in order, from one table. Skipped lines, added sentences and repeated
  * words stay unmatched instead of pulling their neighbours out of place.
  */
+import { numberValue } from './number-value';
 import type { SpokenWord } from './transcript';
 import { isFiller, lineWords, wordUnits, type WordUnit } from './word-units';
 
@@ -55,12 +56,13 @@ const SHORT_WORD_LETTERS = 3;
 const LONG_WORD_LETTERS = 8;
 const SMALL_WORD_WEIGHT = 0.5;
 const MAX_MISHEARD = 3;
+/** A longer silence between two number words: they are two numbers. */
+const NUMBER_PAUSE_SECONDS = 0.3;
+const EPSILON = 1e-9;
 
 export function alignWords(lines: readonly string[], words: readonly SpokenWord[]): Alignment {
   const story = lines.flatMap((text, line) => wordUnits(lineWords(text)).map((unit): StoryUnit => ({ ...unit, line })));
-  const spoken = wordUnits(words.map((word) => word.text));
-
-  const firstMatches = bestMatches(story, spoken);
+  const { spoken, matches: firstMatches } = firstAlignment(story, words);
   const firstShares = foundShares(story, firstMatches, lines.length);
   const kept = story.filter((unit) => firstShares[unit.line] >= MISSING_SHARE);
   // Without the missing lines, the words they had taken are free for the others.
@@ -79,6 +81,48 @@ export function alignWords(lines: readonly string[], words: readonly SpokenWord[
     lines: timedLines(statuses, heard, spoken, all, words),
     lineOfWord: linesOfWords(heard, spoken, all, words.length),
   };
+}
+
+// ---- Numbers at the end of a line ---------------------------------------------
+
+interface FirstAlignment {
+  spoken: WordUnit[];
+  matches: Match[];
+}
+
+/**
+ * "…in 2026" and "Three things…" read in one breath give one spoken number. It is
+ * cut where both parts are the numbers on both sides of a line's end, so that the
+ * second line does not start on the year.
+ */
+function firstAlignment(story: readonly StoryUnit[], words: readonly SpokenWord[]): FirstAlignment {
+  const texts = words.map((word) => word.text);
+  const isPause = (word: number): boolean => word + 1 < words.length && words[word + 1].startSeconds - words[word].endSeconds > NUMBER_PAUSE_SECONDS + EPSILON;
+  const cuts = new Set<number>();
+  for (;;) {
+    const spoken = wordUnits(texts, (word) => isPause(word) || cuts.has(word));
+    const matches = bestMatches(story, spoken);
+    const more = matches.flatMap(([i, j]) => cutAtLineEnd(story, i, spoken[j], texts));
+    if (more.length === 0) return { spoken, matches };
+    // Every cut is a new one, because no unit goes on after a cut: this ends.
+    more.forEach((word) => cuts.add(word));
+  }
+}
+
+/** The word after which this spoken number must be cut; none when it is the story's number, or fits no line end. */
+function cutAtLineEnd(story: readonly StoryUnit[], i: number, { key, isNumber, from, to }: WordUnit, texts: readonly string[]): number[] {
+  if (!isNumber || from === to || numberValue(key) === numberValue(story[i].key)) return [];
+  const valueOf = (first: number, last: number): number | null => {
+    const numbers = wordUnits(texts.slice(first, last + 1)).filter((unit) => unit.isNumber);
+    return numbers.length === 1 ? numberValue(numbers[0].key) : null;
+  };
+  const lineEnds = [i - 1, i].filter((end) => {
+    const [last, first] = [story[end], story[end + 1]];
+    return last !== undefined && first !== undefined && last.line !== first.line && last.isNumber && first.isNumber;
+  });
+  return range(from, to)
+    .filter((word) => lineEnds.some((end) => valueOf(from, word) === numberValue(story[end].key) && valueOf(word + 1, to) === numberValue(story[end + 1].key)))
+    .slice(0, 1);
 }
 
 function statusOf(share: number): LineStatus {

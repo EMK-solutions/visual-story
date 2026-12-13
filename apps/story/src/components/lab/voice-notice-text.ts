@@ -14,7 +14,7 @@ export interface VoiceNoticeText {
   canMatchAgain?: boolean;
 }
 
-type Saved = Pick<SavedVoice, 'hasSound' | 'record' | 'isLoading' | 'isLoadFailed'>;
+type Saved = Pick<SavedVoice, 'hasSound' | 'record' | 'isLoading' | 'isLoadFailed' | 'busy'>;
 type Voice = Pick<LabVoice, 'change' | 'isUnmatched' | 'match'>;
 
 const OPEN = 'Open 4 · Voice';
@@ -28,6 +28,7 @@ export function voiceNotice(name: string | null, saved: Saved, voice: Voice): Vo
   if (name === null) return noVoice('No voice: save the story first (3 · Script), then record it in 4 · Voice.');
   if (saved.isLoading) return null;
   if (saved.isLoadFailed) return noVoice('No voice: the recording could not be loaded.', { button: OPEN });
+  if (!saved.record && saved.busy) return noVoice('Transcribing your recording…');
   if (!saved.hasSound) return noVoice('No voice yet, so this plays without sound. Press Record, read the lines, press Stop, then Transcribe.', { button: 'Record my voice' });
   if (!saved.record) return noVoice('No voice yet: the recording is saved, but not transcribed. Press Transcribe.', { button: OPEN });
   if (voice.change) return noVoice(changeText(voice.change), { button: OPEN, canMatchAgain: true });

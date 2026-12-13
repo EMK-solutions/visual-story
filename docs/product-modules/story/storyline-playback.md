@@ -64,6 +64,11 @@ With `Project.voice` the same segments get other times; their number, kind and o
 
 **Step mode.** With a voice the line is spoken while the picture moves, so a step that stopped at the start of the hold would cut the sentence. A step therefore rests where the time of its line ends: one step, one line. That is 0.05 s before the next move starts, or in the middle of a hold shorter than 0.1 s; the last stop is the very end of the sound. The outline then gives two more times per beat: `enterSeconds`, when its move starts, and `restSeconds`, where the step rests (`stopTime` uses it).
 
+Two kinds of key snapshot are no stops with a voice, because a step would rest there in the middle of a sentence. The step plays on to the next stop, and the strip shows a tick instead of a dot:
+
+- a camera move without a line (a silent `zoom` or `travel`): it is passed while the next line is spoken;
+- a line that a picture without words follows with no pause: that picture takes its time from the end of the line, so the last word is spoken over it. The step rests on that picture.
+
 `withoutVoice(project)` gives the story on estimated time. The checks for silences and crossings (`silences`, `motionIssues`) look at the story as written, so they run on that.
 
 ## Playing with a voice

@@ -13,7 +13,7 @@ export interface OutlineBeat {
   durationSeconds: number;
   /** First beat of a scene that keeps the previous scene's last picture. It has no hold of its own. */
   joined: boolean;
-  /** Step mode stops here: a key snapshot that is not a join. */
+  /** Step mode stops here: a key snapshot that is not a join. With a voice, not in the middle of a line either. */
   isStop: boolean;
   /** Only with a voice: start of the beat's time, with the move into its picture. */
   enterSeconds?: number;
@@ -48,6 +48,8 @@ export function storylineOutline(project: Project): StorylineOutline {
     if (segment.kind === 'hold') holds.set(segment.beatId, segment);
   }
   const snapshots = new Map(project.story.snapshots.map((snapshot) => [snapshot.id, snapshot]));
+  const isKey = (snapshotId: string): boolean => (snapshots.get(snapshotId)?.kind ?? 'key') === 'key';
+  const voiceStops = project.voice ? voiceStopsOf(project.voice.beats, timeline, isKey) : null;
   let lastHold: HoldSegment | null = null;
   let sceneStart = 0;
 
@@ -68,7 +70,7 @@ export function storylineOutline(project: Project): StorylineOutline {
         startSeconds: shared?.startSeconds ?? 0,
         durationSeconds: shared?.durationSeconds ?? 0,
         joined: !hold,
-        isStop: !!hold && kind === 'key',
+        isStop: !!hold && kind === 'key' && (voiceStops?.has(beat.id) ?? true),
         ...(shared ? voiceTimes?.get(shared.beatId) : undefined),
       };
     });
@@ -113,6 +115,27 @@ function voiceTimesOf(beats: readonly VoiceBeat[], { segments }: Timeline): Map<
   return times;
 }
 
+/**
+ * The holds where a step may rest with a voice. A still that the voice does not
+ * list (a camera move without a line) is passed in the middle of the next line.
+ * A line that runs on into a picture without words is no place to rest either:
+ * its last word is spoken there, so the step goes on and rests on that picture,
+ * or on the one after it when the line runs on even further.
+ */
+function voiceStopsOf(beats: readonly VoiceBeat[], { segments }: Timeline, isKey: (snapshotId: string) => boolean): Set<string> {
+  const voiceOf = new Map(beats.map((beat) => [beat.beatId, beat]));
+  const last = segments[segments.length - 1];
+  const holds = segments.flatMap((segment) => (segment.kind === 'hold' && (segment === last || voiceOf.has(segment.beatId)) ? [segment] : []));
+  let spokenUntil = 0;
+  const rests = holds.filter((hold, index) => {
+    spokenUntil = voiceOf.get(hold.beatId)?.words?.at(-1)?.endSeconds ?? spokenUntil;
+    const next = holds[index + 1];
+    const isNextSilent = next !== undefined && isKey(next.snapshotId) && (voiceOf.get(next.beatId)?.words ?? []).length === 0;
+    return !isNextSilent || spokenUntil <= hold.startSeconds + hold.durationSeconds + ROUNDING;
+  });
+  return new Set(rests.map((hold) => hold.beatId));
+}
+
 /** A key beat and the interim beats that lead up to it, as the storyboard shows them. */
 export interface KeySnapshotGroup {
   key: OutlineBeat;
@@ -139,6 +162,8 @@ export function keySnapshotGroups(scene: OutlineScene): KeySnapshotGroup[] {
   if (last && pending.length > 0) groups[groups.length - 1] = { ...last, interim: [...last.interim, ...pending] };
   return groups;
 }
+
+const ROUNDING = 1e-6;
 
 /** Small step inside a hold, so a paused jump lands on the still rather than the move before it. */
 const INSIDE_HOLD = 0.05;

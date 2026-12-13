@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignWords, resolveTimeline, stateAt } from '../../index';
+import { alignWords, nextStop, previousStop, resolveTimeline, stateAt, stopTime, storylineOutline } from '../../index';
 import { VOICE_SETS } from '../../fixtures/data-sets/voice';
 import type { Project } from '../../types';
 import { withoutVoice } from '../../voice/project-voice';
@@ -108,6 +108,27 @@ describe.each(VOICE_SETS)('UC-VOICE-001: pictures follow the voice, %s', (setId)
     expect(movesEnd(picture)).toBeLessThan(blockOfLine(variant, 12).startSeconds);
     expectLinesDrawn(variant.project, movesEnd(picture) + ROUNDING);
     for (const line of [11, 12]) expectOnItsWord(variant, quick, line);
+  });
+
+  it('steps over line 11 to the picture without words only when there is no pause between them', () => {
+    const line11 = blockOfLine(voice, 11).beatId;
+    const usual = storylineOutline(project).stops.map((stop) => stop.beatId);
+    expect(usual).toContain(line11);
+
+    const quick = movedFrom(said, 12, 0.1 - (lineStart(said, 12) - lineEnd(said, 11)));
+    const variant = voiced(quick);
+    const outline = storylineOutline(variant.project);
+    expect(outline.stops.map((stop) => stop.beatId)).toEqual(usual.filter((beatId) => beatId !== line11));
+
+    const stopOf = (beatId: string) => outline.stops.find((stop) => stop.beatId === beatId)!;
+    const [line10, silent, line12] = [blockOfLine(variant, 10).beatId, silentPicture(variant).beatId, blockOfLine(variant, 12).beatId].map(stopOf);
+    expect(nextStop(outline, stopTime(line10!))).toBe(silent);
+    expect(nextStop(outline, stopTime(silent!))).toBe(line12);
+    expect(previousStop(outline, stopTime(line12!))).toBe(silent);
+    expect(previousStop(outline, stopTime(silent!))).toBe(line10);
+    // It rests on the still, and not before the last word began.
+    expect(stopTime(silent!)).toBeGreaterThan(movesEnd(silentPicture(variant)));
+    expect(stopTime(silent!)).toBeGreaterThan(said.filter((word) => word.line === 11).at(-1)!.startSeconds);
   });
 });
 

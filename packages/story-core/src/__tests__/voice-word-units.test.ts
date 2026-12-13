@@ -77,6 +77,27 @@ describe('wordUnits', () => {
     ]);
   });
 
+  it.each([
+    ['in 2026. Three things', ['in', '2026', 'three', 'things']],
+    ['five million, one market', ['five million', 'one', 'market']],
+    ['He said "twenty." Six more', ['he', 'said', 'twenty', 'six', 'more']],
+    ['two point four? Five', ['two point four', 'five']],
+    ['two, point four', ['two', 'point', 'four']],
+    ['twenty twenty-six', ['twenty twenty six']],
+    ['2,400 phones', ['2400', 'phones']],
+  ])('ends a number at a mark: %s', (text, keys) => {
+    expect(keysOf(text)).toEqual(keys);
+  });
+
+  it('ends a number at a pause it is told about', () => {
+    expect(wordUnits(['six', 'two', 'point', 'four'], (word) => word === 0).map((unit) => unit.key)).toEqual(['six', 'two point four']);
+  });
+
+  it('sees the same words also with other marks between numbers', () => {
+    expect(hasSameWords('In 2026, three things', 'In 2026 three things')).toBe(true);
+    expect(hasSameWords('In 2026, three things', 'In 2026, four things')).toBe(false);
+  });
+
   it('keeps "point" a word when it is not between two numbers', () => {
     expect(keysOf('the point is two')).toEqual(['the', 'point', 'is', 'two']);
     expect(keysOf('two point')).toEqual(['two', 'point']);

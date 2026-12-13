@@ -1,7 +1,7 @@
 import { stopTime, storylineOutline, withoutVoice, type OutlineBeat, type StorylineOutline } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { voiceDemo } from '../voice-demos';
-import { jumpTime, timeInOther } from '../viewer-time';
+import { currentStop, jumpTime, timeInOther } from '../viewer-time';
 
 const VOICED = voiceDemo('voice-clean-read');
 const voice = storylineOutline(VOICED);
@@ -56,5 +56,25 @@ describe('jumpTime', () => {
 
   it('goes to the first word of its line when the whole story plays with a voice', () => {
     expect(jumpTime(pair(3).spoken, true)).toBe(pair(3).spoken.enterSeconds);
+  });
+});
+
+describe('currentStop', () => {
+  it('is the line that was jumped to, at its first word and at its end', () => {
+    for (const stop of voice.stops) {
+      expect(currentStop(voice, jumpTime(stop, true))?.beatId).toBe(stop.beatId);
+      expect(currentStop(voice, jumpTime(stop, false))?.beatId).toBe(stop.beatId);
+    }
+  });
+
+  it('is the held picture without a voice, and none during a move', () => {
+    const { guessed } = pair(5);
+    expect(currentStop(estimated, guessed.startSeconds + 0.1)?.beatId).toBe(guessed.beatId);
+    expect(currentStop(estimated, guessed.startSeconds - 0.05)).toBeUndefined();
+  });
+
+  it('is none while a line plays that is no stop', () => {
+    const outline = { ...voice, stops: voice.stops.filter((_, index) => index !== 3) };
+    expect(currentStop(outline, voice.stops[3].enterSeconds! + 0.1)).toBeUndefined();
   });
 });

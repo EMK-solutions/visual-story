@@ -59,18 +59,25 @@ export function isFiller(key: string): boolean {
   return FILLERS.has(key);
 }
 
-/** Do two texts say the same words? Case, punctuation and contractions do not count. */
+/** Do two texts say the same words? Case, punctuation and contractions do not count, also not punctuation between numbers. */
 export function hasSameWords(a: string, b: string): boolean {
-  const left = wordUnits(lineWords(a));
-  const right = wordUnits(lineWords(b));
-  return left.length === right.length && left.every((unit, index) => unit.key === right[index].key);
+  const keys = (text: string): string => wordUnits(lineWords(text)).map((unit) => unit.key).join(' ');
+  return keys(a) === keys(b);
 }
 
-export function wordUnits(words: readonly string[]): WordUnit[] {
+/** A sentence or a part of it ends here, also before a closing quote. */
+const MARK_AT_END = /[.?!…,;:]["'”’)\]]*$/;
+
+/**
+ * Neighbouring number words become one unit, but never over a mark at the end of
+ * a word: "in 2026. Three things" has two numbers. `isPauseAfter` can name more
+ * places, by the position of the word before them.
+ */
+export function wordUnits(words: readonly string[], isPauseAfter: (word: number) => boolean = () => false): WordUnit[] {
   const pieces = words.flatMap((word, index) =>
     comparableKeys(word).map((key): Piece => ({ key, isNumber: DIGITS.test(key) || NUMBER_WORDS.has(key), word: index })),
   );
-  return withParts(joinNumbers(pieces));
+  return withParts(joinNumbers(pieces, (word) => MARK_AT_END.test(words[word]) || isPauseAfter(word)));
 }
 
 function comparableKeys(word: string): string[] {
@@ -111,15 +118,19 @@ function lettersAndDigits(token: string): string {
   return token.replace(/[^\p{L}\p{N}.]|(?<!\d)\.|\.(?!\d)/gu, '');
 }
 
-/** Neighbouring numbers become one unit, also over a "point" between two of them. */
-function joinNumbers(pieces: readonly Piece[]): Omit<WordUnit, 'part' | 'parts'>[] {
+/** Neighbouring numbers become one unit, also over a "point" between two of them. `isEndAfter`: no unit goes on after this word. */
+function joinNumbers(pieces: readonly Piece[], isEndAfter: (word: number) => boolean): Omit<WordUnit, 'part' | 'parts'>[] {
   const units: Omit<WordUnit, 'part' | 'parts'>[] = [];
+  const goesOn = (index: number): boolean => {
+    for (let word = pieces[index].word; word < (pieces[index + 1]?.word ?? 0); word += 1) if (isEndAfter(word)) return false;
+    return index + 1 < pieces.length;
+  };
   let start = 0;
   while (start < pieces.length) {
     let end = start;
     while (pieces[start].isNumber) {
-      if (pieces[end + 1]?.isNumber) end += 1;
-      else if (pieces[end + 1]?.key === 'point' && pieces[end + 2]?.isNumber) end += 2;
+      if (pieces[end + 1]?.isNumber && goesOn(end)) end += 1;
+      else if (pieces[end + 1]?.key === 'point' && pieces[end + 2]?.isNumber && goesOn(end) && goesOn(end + 1)) end += 2;
       else break;
     }
     const key = pieces.slice(start, end + 1).map((piece) => piece.key).join(' ');

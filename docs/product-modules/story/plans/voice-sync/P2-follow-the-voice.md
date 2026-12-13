@@ -62,6 +62,8 @@ Making a word comparable, in this order:
 
 Numbers: neighbouring number units (digits, zero to nineteen, the tens, hundred, thousand, million, billion, and "point" between two numbers) become one unit with `isNumber`.
 
+They never join over a word that ends in `. ? ! … , ; :`, nor over a silence of more than 0.3 s. Without either ("…in twenty twenty-six three things…"), the matcher cuts a joined number where its two parts have the values of the last number of one line and the first number of the next (`voice/number-value.ts`). `hasSameWords` compares the keys in a row, so a comma between two numbers is still no change.
+
 Example: `It’s about 20% or $5 A.I. twenty-six — Photos/Videos` gives `it, is, about, 20, percent, or, 5, dollars, ai, twenty six, photos, videos`.
 
 ### The matcher (`voice/align.ts`)
@@ -194,6 +196,8 @@ With a voice the line is spoken *while* the picture moves. A step that stops whe
 `OutlineBeat` gets two optional fields, set only when the project has a voice. A joined beat reports those of the hold it shares.
 - `enterSeconds`: start of the beat's block.
 - `restSeconds`: end of the hold − `min(0.05, hold / 2)`; for the last hold of the story exactly its end.
+
+`isStop` with a voice: only beats that the voice lists, and the last hold of the story. Not a beat whose spoken words last longer than its hold while the next listed picture has no words (no pause): the step plays on and rests on that picture.
 
 `stopTime(stop)` returns `restSeconds` when present. `previousStop` counts the story as held on a stop when the time is before the end of its hold, as today, **or** equals its `stopTime` within 1e-6; otherwise ← would not work at the end of the story. `nextStop` stays as it is.
 
@@ -598,3 +602,18 @@ Confirmed by the lead on 2026-12-13; none changes the scope. Number 6 changes wh
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (2026-12-13): 2 blocking, 3 nits, 1 plan question
+
+All fixed in the `VS2.fix` commit.
+
+| Finding | Kind | Result |
+|---|---|---|
+| Spoken numbers were joined over the end of a line: "…in 2026. / Three things…" became one number, and line 2, its picture and its caption came up to 4 s early, with both lines reported as found | blocking | No joining over a mark at the end of a word or a pause over 0.3 s. Without both, a number is cut where its parts are the numbers on the two sides of a line's end |
+| A silent `zoom` or `travel` was still a stop with a voice, so a step rested in the middle of the next line | blocking | With a voice only listed beats and the story's last hold are stops |
+| A line followed by a picture without words, with no pause between them: the step rested before its last word | plan | Decided by the lead: such a line is no stop, and the step rests on the picture after it. With a pause nothing changes |
+| The Play tab said "Press Transcribe" while the transcription was running | nit | "Transcribing your recording…", without a button |
+| After a jump with *Play all* on, the strip marked the picture before | nit | With a voice the current stop counts from `enterSeconds` |
+| `motion-verbs.md`: lines draw one after another also in a `place` with a spoken line | nit | Corrected |
+
+Left as it is: where the next thing after a line is another spoken line and the speaker makes no pause, a step ends up to 0.25 s before the last word does, because the next picture starts 0.2 s before its first word. A number that is read with a pause or a comma inside ("one thousand, two hundred") is matched as two numbers; at the very start of a line the picture then starts on the second one.
