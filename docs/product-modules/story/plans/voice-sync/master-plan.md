@@ -89,6 +89,8 @@ Nothing is built ahead for S1 and S2: these are choices about where the boundari
 - Release: `dev` → `main` is a separate request
 - Docs per phase: feature doc `docs/product-modules/story/voice.md`, roadmap, Feature map in `AGENTS.md`
 
+**Since 2026-12-13:** the product manager asked to continue through the whole plan without their approval, and tests at the end. Gates (⏸) and previews no longer stop the work: the recommended option is taken, and what needs the product manager's eyes or voice is collected for one test round after VS3 (the round of VS2.7 moves there). *Eye* criteria stay unanswered, and cases stay below `Supported`, until that round. A permanent deletion, a new paid service or a new package still needs a yes.
+
 ## Phases
 
 ### VS0 — Scenarios, use cases, data sets
@@ -150,7 +152,7 @@ Steps, in build order (the demo comes before the screens):
 - Detail: needed · Review: opus · Implementer: opus
 - Use cases: 003
 - Blocking questions:
-  1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. The answer changes VS3.1, VS3.2 and the row in ADR-005. New input, 2026-12-13: the product manager later wants to say which parts of the animation play during which words (example in the [roadmap](../../roadmap.md#voice-later)). So VS3 should leave room for C: cues set by the author win over those found by matching.
+  1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. **Taken: A** (2026-12-13, the product manager tests at the end). The answer changes VS3.1, VS3.2 and the row in ADR-005. New input, 2026-12-13: the product manager later wants to say which parts of the animation play during which words (example in the [roadmap](../../roadmap.md#voice-later)). So VS3 should leave room for C: cues set by the author win over those found by matching.
 
 Steps:
 - VS3.1 `voice/cues.ts`: match each entering element's label to a word of its line (singular and plural, several words, first mention wins); no match → arrives with the next matched item, or at the end of the line
@@ -199,3 +201,4 @@ None that block the whole plan.
 - 2026-12-13 The product manager asked to test with sound from the first preview, and for a switch to turn it off: one preview with sound after VS2.5a replaces those of VS2.3b and VS2.4b
 - 2026-12-13 First preview with sound, with the product manager's own recording of VS1.1: captions and animation are in sync with the voice ("this looks ok"). Not judged: the icons and the animation itself, which are "not what I expect, but in the right direction". VS2.5a done, VS2.5b starts
 - 2026-12-13 VS2.5b: notices and *Match again* agreed by the product manager. VS2.7 (recording test in the app) is next; the code review runs meanwhile
+- 2026-12-13 The product manager asked to run the plan to its end without approval stops and will test then. `origin/dev` with MP2 merged into the branch (28a75b4); review of VS2 running
