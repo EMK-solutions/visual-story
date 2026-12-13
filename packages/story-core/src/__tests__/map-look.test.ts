@@ -3,6 +3,7 @@ import { interpolateElementState } from '../interpolate';
 import { projectDuration, resolveTimeline, stateAt } from '../timeline';
 import type { ElementFrameState, ElementState, Project } from '../types';
 import type { ScriptElement } from '../verbs/cards';
+import type { VerbStep } from '../verbs/script';
 import { light, litOn, mapStory } from './map-helpers';
 
 const BOX: ElementState = { x: 0, y: 0, width: 10, height: 10, opacity: 1 };
@@ -66,6 +67,20 @@ describe('the look of a map in other steps', () => {
   it('goes on from the still `back` shows again, not from the one it leaves', () => {
     const story = mapStory([light('europe-fr'), { verb: 'zoom', into: 'europe', line: 'Closer.' }, light('europe-de'), { verb: 'back', line: 'Back.' }, light('europe-es')]);
     expect(looksOn(story, -1)).toEqual({ fr: 1, de: 0, es: 1, dim: 0, names: [1, 0, 1], figure: 0 });
+  });
+
+  it('is quiet on a map that left the picture and comes back: no names and no figures', () => {
+    const picture = (items: string[]): VerbStep => ({ verb: 'place', picture: { body: { layout: 'center', items } }, lines: ['A line.'] });
+    const story = mapStory([...focus, picture(['other']), picture(['europe'])], undefined, [OTHER]);
+    const gone = story.snapshots.findIndex(({ states }) => !states.europe);
+    expect(gone).toBeGreaterThan(0);
+    const quiet = { fr: 0, de: 0, es: 0, dim: 0, names: [0, 0, 0], figure: 0 };
+    // Also on the still it enters from, so that no name shows for a moment.
+    for (let index = gone + 1; index < story.snapshots.length; index += 1) expect(looksOn(story, index)).toEqual(quiet);
+
+    const after = mapStory([...focus, picture(['other']), picture(['europe']), light('europe-de', { label: 'none' }), light('europe-fr')], undefined, [OTHER]);
+    expect(looksOn(after, -2)).toEqual({ ...quiet, de: 1 });
+    expect(looksOn(after, -1)).toEqual({ ...quiet, fr: 1, de: 1, names: [1, 0, 0] });
   });
 
   it('keeps a hidden figure hidden', () => {

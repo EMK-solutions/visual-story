@@ -3,7 +3,7 @@ import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
-import { carriedLooks, withLooks, type MapLook } from './map-look';
+import { carriedLooks, withLooks, withQuietLabels, type MapLook } from './map-look';
 import {
   DEMO_FRAME,
   SCHEMA_VERSION,
@@ -223,7 +223,8 @@ function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Rec
   return next;
 }
 
-export function commitStill(draft: StoryDraft, options: CommitOptions): StoryDraft {
+export function commitStill(before: StoryDraft, options: CommitOptions): StoryDraft {
+  const draft = { ...before, held: withQuietLabels(before.elements, options.states, previousStates(before), before.held) };
   const sceneId = lastSceneId(draft);
   const placed = withLooks(
     draft.elements,

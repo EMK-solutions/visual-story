@@ -72,7 +72,7 @@ Demo: *Camera moves* in the story player (`cameraMovesStory`).
 | `figure` | name and figure; every named region needs a `figure` |
 | `none` | nothing; labels that show already stay |
 
-Every other verb keeps the look of the map, and `back` and `return` go on from the picture they show. The step refuses an id that is neither a region nor a map, regions of two maps, a map that is not on screen or has no regions, and an unknown field. Colours: `regionPaint` and `regionFill` in `packages/story-core/src/maps/`.
+Every other verb keeps the look of the map, and `back` and `return` go on from the picture they show. A map that was taken out of the picture and that a later `place` brings back starts quiet, without names or figures. The step refuses an id that is neither a region nor a map, regions of two maps, a map that is not on screen or has no regions, and an unknown field. Colours: `regionPaint` and `regionFill` in `packages/story-core/src/maps/`.
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 

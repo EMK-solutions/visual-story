@@ -46,6 +46,22 @@ export function withLooks(
   return next;
 }
 
+/**
+ * What is held when a still brings in a map that the still before does not have. Its
+ * regions are quiet, and a quiet region shows no label, so labels that showed before the
+ * map left wait again until a step asks for them. `states`: the new still, as a verb gives it.
+ */
+export function withQuietLabels(
+  elements: readonly Element[],
+  states: Readonly<Record<string, ElementState>>,
+  previous: Readonly<Record<string, ElementState>> | undefined,
+  held: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const entering = new Set(elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId != null && states[parentId] && !previous?.[id]).map(({ id }) => id));
+  const shown = elements.filter(({ id, parentId }) => parentId != null && entering.has(parentId) && !states[id] && !held.has(id));
+  return shown.length === 0 ? held : new Set([...held, ...shown.map(({ id }) => id)]);
+}
+
 /** The looks of the still before. A held or hidden label has none: whether it shows is up to `held`. */
 export function carriedLooks(
   elements: readonly Element[],
