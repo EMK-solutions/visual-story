@@ -207,3 +207,4 @@ None that block the whole plan.
 - 2026-12-13 VS2 reviewed (opus, two rounds): two blocking findings fixed (f23dc8f), second round without any, number matching improved further. Done with the merge of its pull request. The test round of VS2.7 moves behind VS3
 - 2026-12-13 VS2 merged (PR 43, 26fe16d)
 - 2026-12-13 VS3 planned in detail and started; the deviations are listed in its phase file and change no scope
+- 2026-12-14 VS3.1 to VS3.3 built, checked in the browser with invented sound and reviewed (opus): no blocking findings, six small ones fixed (28cca3a, read by the lead). Open: the test round (VS3.4) and the findings (VS3.5)
