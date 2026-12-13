@@ -88,7 +88,7 @@ Steps:
 
 ### MP2 — Markers, zoom and numbers (option B)
 
-- Status: in progress
+- Status: done
 - Phase file: [P2-markers-and-zoom.md](./P2-markers-and-zoom.md)
 - Delivery: branch `feat/story-maps-p2`, PR "feat(story): map markers, zoom and numbers (MP2)", one commit per step
 - Detail: ready · Review: opus · Implementer: opus
@@ -101,6 +101,7 @@ Steps:
 - MP2.2 Zoom into a region beyond today's 4× per move (`MAX_ZOOM_PER_MOVE` in `verbs/arrange.ts`): a higher limit for map regions only, other stories unchanged; the rest of the map fades; names when close; soft map edges. **Preview before the commit**
 - MP2.3 Fine outlines, loaded from the start by stories with a close zoom; no cross-fade
 - MP2.4 `stat` elements beside a region, clear of its outline box; demo `uc-map-003`. **Preview before the commit**
+- MP2.1f `nameSize`: all names of a map or one of them larger or smaller; asked for by the PM
 - MP2.5 One test per *auto* criterion, *eye* check, docs; cases → `Supported`
 
 ### MP3 — Regions, continents and the country as legend (option B)
@@ -117,6 +118,7 @@ Steps:
 - MP3.1 ⏸ Cases 007, 004, 005, 006 written in full with criteria and the data set `customers-by-canton`; PM accepts
 - MP3.2 `ch/cantons`: a country opens into its regions
 - MP3.3 A region leaves the map for a corner while the map fades (`corner` target in `verbs/decompose.ts`, reusing its fitting code); then the next country takes its place
+  - From MP2: use `others: 'fade'` by default here; first fix round 2, nits 1 and 2 in the P2 review (`closeUp` on a region that left its map, the ink of Luxembourg's name)
 - MP3.4 `world` (continents) and the move from continent to country map
 - MP3.5 Four demos, tests, *eye* check; cases → `Supported`
 
@@ -188,3 +190,5 @@ None that block the whole plan.
 - 2026-12-13 MP1: review round 1: 3 blocking findings, fixed in 87de775; round 2: 1 blocking, fixed in 4331664; round 3: none. PR opened, merged when CI is green; MP1 done. Open: slow-network check (put off by the PM), AC-MAP-002-9 and 011-12 seen on a real projector
 - 2026-12-13 MP1: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/38 (a901728)
 - 2026-12-13 MP2: in progress, started by the PM; phase file written, questions answered and deviations approved
+- 2026-12-13 MP2: the PM saw the previews: marker sizes kept and made adjustable (`nameSize`), three levels for the rest of the map in a zoom (`others`), number colours as in the theme; `origin/dev` merged in (3b0bc5d)
+- 2026-12-13 MP2: review round 1: 2 blocking findings, fixed in 3fa43f1; round 2: none, four nits left open. PR opened, merged when CI is green; MP2 done. Open: both demos watched at real speed by the PM

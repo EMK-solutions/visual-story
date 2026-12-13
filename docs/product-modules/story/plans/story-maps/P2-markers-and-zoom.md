@@ -1,6 +1,6 @@
 # P2 — Map markers, zoom and numbers (MP2)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -529,3 +529,12 @@ Reviewed: the phase up to `41ee8c9`. 2 blocking findings and 7 nits. Fixed in th
 Open: a script can light a country that a close view shows only in part, such as France close to Switzerland. Its name is then cut at the edge of the view. `compile-script` reports it (`"France" is 31% outside the view`); the script has to leave that name out.
 
 Also worth knowing: a marker that was shown only close up and is marked again on the overview, after `back`, fades in on its city there instead of dropping in. Its box on that still has to be right for the way back.
+
+### Round 2 (2026-12-13)
+
+Reviewed: `41ee8c9..3fa43f1`. No blocking findings; all findings of round 1 are fixed (about 9,100 random stories by the reviewer's own script). Four nits, left open:
+
+1. `closeUp` is also kept on a region whose map got small or that left its map (`verbs/map-sizes.ts`, `liftNested` in `verbs/builder.ts`). No visible effect today; fix before MP3.3.
+2. Luxembourg's name is white on a light stage after `decompose` takes it out of the map from a close view (`map-view.ts`). Fix before MP3.3.
+3. A number that a zoom revealed slides in when `grow` or `travel` brings it back after `back`. The engine treats every element this way after `back`.
+4. Not a map fault, there since KL2: `count`, then `back`, then a step that brings something in, rewrites the number on an earlier still (`parked` in `verbs/builder.ts`). A fix of its own outside MP2.
