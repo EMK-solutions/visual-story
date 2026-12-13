@@ -421,7 +421,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: each test fails when the value it checks is changed in the script or the code (try each once, then undo)
 - Parallel: no
 
-### [ ] MP2.5b *Eye* criteria, cases `Supported`, docs
+### [x] MP2.5b *Eye* criteria, cases `Supported`, docs
 - By the agent, in the player at 1920 × 1080: AC-MAP-012-11 and -12, AC-MAP-003-9 to -12, on both backgrounds, at each key snapshot and half-way through each move. The answers with their reasons go under "Eye criteria" in this file. What is not "yes" is reported before the commit
 - Files: `use-cases/maps.md` (012 and 003: Engine `Supported`, Verbs, Elements, Demo; Gaps empty or only what is not built), the index (`check-use-cases --write-index`), `maps.md`, `element-library.md`, `roadmap.md`, the story module's `README.md`, ADR-004 (marker, limit of 8, looks of the close view), root `AGENTS.md` (feature map)
 - Tests: none new
@@ -430,7 +430,18 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 
 ## Eye criteria
 
-To be filled in MP2.5b.
+Looked at by the agent on 2026-12-13, in the script lab at 1920 × 1080, on the dark and the light stage: every still, and the middle of every move. The product owner saw and approved stills of both demos. **Nobody has watched the moves play at their real speed.** They were checked frame by frame instead, as said below.
+
+| ID | Result | Reason |
+|---|---|---|
+| AC-MAP-012-11 | Yes | Each name starts beside its own dot. Antwerp has its name on the right and Brussels on the left, at the height of their dots, which touch but don't cover each other |
+| AC-MAP-012-12 | Yes | Enlarged three times, all five dots lie on the land of their country. Antwerp, the nearest to a border and the sea, is clearly on Belgian land |
+| AC-MAP-003-9 | Yes | Enlarged twice, before, half-way in, close, half-way back and after: lines of one thickness. Measured at 498 moments: 1.49 px at each. The borders between the stepped-back countries are paler, not thinner |
+| AC-MAP-003-10 | Yes | No corners like cut paper at 6.5×, and the outline of Switzerland with its points in the south is known at once. The longest straight piece, in the north-east, is the border in Lake Constance |
+| AC-MAP-003-11 | Yes, in frames | The detail never changes: the same outlines are drawn at all 498 moments from just before the zoom to after the way back. See the measurement below |
+| AC-MAP-003-12 | Yes | The numbers have type of 150 px and labels of 56 px on a 1080 frame, 96 px beside the country, on cards of their own. On the light stage the shadow of the cards separates them |
+
+**The moves of `uc-map-003`, frame by frame:** 110 pictures 1/60 s apart of the zoom in and 110 of the way back, each with the last picture before and the first after the move. The change from one picture to the next grows and falls evenly, starts and ends near zero, and no picture stands out, also not where the land starts to fade or the cards come and go. What this can't show is how the speed feels, and whether a slow computer drops frames. The frame rates are under "Found while building", MP2.3b.
 
 ## Risks
 

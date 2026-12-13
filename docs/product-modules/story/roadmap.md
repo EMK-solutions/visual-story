@@ -105,7 +105,7 @@ Master plan: [story maps](./plans/story-maps/master-plan.md). Decisions: [ADR-00
 |---|------|----------|--------------|--------|
 | MP0 | Use cases and decisions | Map use cases, acceptance pattern, data sets, ADR-004 | `pnpm check` (use-case checker) | `Done` |
 | MP1 | Highlight and colour | Kinds `map`, `region` and `legend`, `western-europe` with 13 countries, the verb `highlight` (light up, step back), colour by value with a legend, maps on a light background | `/lab` demos `uc-map-011`, `-001`, `-002` | `Done` |
-| MP2 | Markers, zoom and numbers | Markers by longitude and latitude, deep zoom into a country, numbers beside it | `/lab` demos `uc-map-012`, `-003` | `ToDo` |
+| MP2 | Markers, zoom and numbers | Markers by longitude and latitude, deep zoom into a country, up to three numbers beside it | `/lab` demos `uc-map-012`, `-003` | `Done` |
 | MP3 | Regions, continents, country as legend | `ch/cantons`, `world`, a country leaves the map and becomes the legend | `/lab` demos `uc-map-007`, `-004`, `-005`, `-006` | `ToDo` |
 | MP4 | Angled view | Tilted map, raised countries, upright labels (2.5D, still SVG) | `/lab` demos `uc-map-009`, `-010` | `ToDo` |
 | MP5 | Optional extras | Photo inside a country, a second country's regions | `/lab` demo `uc-map-008` | `ToDo` |

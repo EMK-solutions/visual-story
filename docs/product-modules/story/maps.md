@@ -9,7 +9,7 @@
 
 A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, and a country that leaves the map and becomes the legend of a data picture. Later, the map tilts and countries rise out of it.
 
-**Built (MP1):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. **In progress (MP2):** markers, and zooming into a country. **Not built yet:** regions and other maps (MP3), the angled view (MP4).
+**Built (MP1, MP2):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. Places as markers; a zoom into a country, with up to three numbers beside it. **Not built yet:** regions and other maps (MP3), the angled view (MP4).
 
 Maps are drawn as SVG from boundary data, not from finished pictures. The first map is Western Europe. The aim is to show the capability, not to cover the world.
 
@@ -19,7 +19,7 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
 - Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
-- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`
+- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`
 
 ## How to write a map
 
