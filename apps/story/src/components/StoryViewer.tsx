@@ -14,36 +14,49 @@ import {
   projectDuration,
   stopTime,
   storylineOutline,
-  type OutlineBeat,
+  withoutVoice,
   type Project,
 } from '@visual-flow/story-core';
 import { Captions } from './Captions';
+import { SoundSwitch } from './SoundSwitch';
 import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
+import { TimingSwitch, type TimingSource } from './TimingSwitch';
+import { ViewerControls } from './ViewerControls';
 import { useMapOutlines } from './use-map-outlines';
-import { usePlayhead } from './use-playhead';
+import { useSoundChoice } from './use-sound-choice';
+import { useStoryClock } from './use-story-clock';
+import { jumpTime, timeInOther } from './viewer-time';
 
 /**
  * Plays one project: the stage, the storyline strip, and the controls.
  * It starts paused. Play goes to the next key snapshot, or to the end when "Play all" is on.
  * Its controls and keys wait until the outlines of the story's maps are loaded; a jump on the strip before that keeps its time.
+ * With a voice it plays on the voice's time, or on estimated time without sound; `soundUrl` is the recording, and then the clock.
  * Give it a `key` per project so a new story starts from the beginning.
  */
-export function StoryViewer({ project }: { project: Project }) {
+export function StoryViewer({ project, soundUrl = null }: { project: Project; soundUrl?: string | null }) {
+  const [source, setSource] = useState<TimingSource>('voice');
+  const [media, setMedia] = useState<HTMLAudioElement | null>(null);
+  const [isSoundOn, setSoundOn] = useSoundChoice();
   const [playAll, setPlayAll] = useState(false);
   // The pictures come first; a voice is easier to follow with its words.
   const [captions, setCaptions] = useState(project.voice !== undefined);
   const [menuChoiceByStory, setMenuChoiceByStory] = useState<Record<string, string>>({});
   const [pose, setPose] = useState<{ fromSnapshotId: string; toSnapshotId: string; progress: number } | null>(null);
-  const duration = useMemo(() => projectDuration(project), [project]);
-  const outline = useMemo(() => storylineOutline(project), [project]);
+  const sound = project.voice ? soundUrl : null;
+  const isOnVoice = project.voice !== undefined && source === 'voice';
+  /** The story on the chosen time. */
+  const played = useMemo(() => (isOnVoice ? project : withoutVoice(project)), [project, isOnVoice]);
+  const duration = useMemo(() => projectDuration(played), [played]);
+  const outline = useMemo(() => storylineOutline(played), [played]);
   const firstStop = outline.stops[0];
-  /** Where a paused story starts: on its first picture, so the first step makes a visible move. */
-  const restSeconds = firstStop?.startSeconds === 0 ? stopTime(firstStop) : 0;
-  const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = usePlayhead(duration, restSeconds);
+  /** Where a paused story starts: on its first picture, so the first step makes a visible move. With a voice before its first word. */
+  const restSeconds = !isOnVoice && firstStop?.startSeconds === 0 ? stopTime(firstStop) : 0;
+  const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = useStoryClock(isOnVoice ? media : null, duration, restSeconds);
   const isWaiting = useMapOutlines(project).status !== 'ready';
-  const frame = frameAt(project, timeSeconds);
-  const heldId = heldSnapshotId(project, timeSeconds);
+  const frame = frameAt(played, timeSeconds);
+  const heldId = heldSnapshotId(played, timeSeconds);
   const menu = (heldId ? menuForSnapshot(project.story, heldId) : undefined) ?? project.story.menu;
   const menuLive = !playing && !!menu && heldId === menu.snapshotId;
   const menuChoiceId = menu ? (menuChoiceByStory[project.story.id] ?? menu.defaultChoiceId) : undefined;
@@ -65,11 +78,11 @@ export function StoryViewer({ project }: { project: Project }) {
       : `Frame: ${frame.snapshot.title}`
     : '';
 
-  const jumpTo = useCallback(
-    (stop: OutlineBeat) => {
+  const pauseAt = useCallback(
+    (seconds: number) => {
       setPose(null);
       setPlaying(false);
-      setTimeSeconds(stopTime(stop));
+      setTimeSeconds(seconds);
     },
     [setPlaying, setTimeSeconds],
   );
@@ -83,8 +96,8 @@ export function StoryViewer({ project }: { project: Project }) {
 
   const stepBack = useCallback(() => {
     const stop = previousStop(outline, timeSeconds);
-    if (stop) jumpTo(stop);
-  }, [outline, timeSeconds, jumpTo]);
+    if (stop) pauseAt(stopTime(stop));
+  }, [outline, timeSeconds, pauseAt]);
 
   const returnToStart = useCallback(() => {
     setPose(null);
@@ -130,6 +143,23 @@ export function StoryViewer({ project }: { project: Project }) {
     return () => cancelAnimationFrame(handle);
   }, [pose?.fromSnapshotId, pose?.toSnapshotId, project]);
 
+  function restart() {
+    setMenuChoiceByStory((current) => {
+      const next = { ...current };
+      delete next[project.story.id];
+      return next;
+    });
+    returnToStart();
+  }
+
+  /** The other timing shows the same picture, paused. */
+  function changeTiming(next: TimingSource) {
+    if (next === source) return;
+    const other = storylineOutline(next === 'voice' ? project : withoutVoice(project));
+    pauseAt(timeInOther(outline, other, timeSeconds));
+    setSource(next);
+  }
+
   function showElement(elementId: string) {
     if (!menuLive || !menu) return;
     const choice = choiceForTrigger(menu, elementId);
@@ -145,7 +175,7 @@ export function StoryViewer({ project }: { project: Project }) {
   return (
     <>
       <Stage
-        project={project}
+        project={played}
         timeSeconds={timeSeconds}
         menu={menuLive ? menu : undefined}
         menuChoiceId={menuLive ? menuChoiceId : undefined}
@@ -153,76 +183,30 @@ export function StoryViewer({ project }: { project: Project }) {
         onSelect={showElement}
         wholeText={!playing && outline.stops.some((stop) => Math.abs(stopTime(stop) - timeSeconds) < 1e-6)}
       />
-      {captions ? <Captions caption={captionAt(project, timeSeconds)} /> : null}
-      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={jumpTo} />
-      <div className="flex flex-wrap items-center gap-3">
-        <label
-          className="flex cursor-pointer select-none items-center gap-2 rounded-md bg-white px-3 py-1.5 text-sm"
-          title="On: play the whole story. Off: play one step, to the next key snapshot."
-        >
-          <input
-            type="checkbox"
-            role="switch"
-            checked={playAll}
-            onChange={(event) => {
-              setPlayAll(event.target.checked);
-              setPlaying(false);
-            }}
-            className="peer sr-only"
-          />
-          <span
-            aria-hidden
-            className="relative h-4 w-7 rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-3 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-slate-900 peer-checked:after:translate-x-3 peer-focus-visible:ring-2 peer-focus-visible:ring-slate-500 peer-focus-visible:ring-offset-1"
-          />
-          Play all
-        </label>
-        <button type="button" aria-label="Previous key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={stepBack}>
-          ←
-        </button>
-        <button type="button" className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-50" disabled={isWaiting} onClick={togglePlay}>
-          {playing ? 'Pause' : 'Play'}
-        </button>
-        <button type="button" aria-label="Next key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={stepForward}>
-          →
-        </button>
-        <button
-          type="button"
-          className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50"
-          disabled={isWaiting}
-          onClick={() => {
-            setMenuChoiceByStory((current) => {
-              const next = { ...current };
-              delete next[project.story.id];
-              return next;
-            });
-            returnToStart();
-          }}
-        >
-          Restart
-        </button>
-        <input
-          aria-label="Time"
-          type="range"
-          min={0}
-          max={duration}
-          step={0.01}
-          value={timeSeconds}
-          disabled={isWaiting}
-          onChange={(event) => {
-            setPlaying(false);
-            setPose(null);
-            setTimeSeconds(Number(event.target.value));
-          }}
-          className="min-w-48 flex-1"
-        />
-        <span data-testid="time" className="tabular-nums text-sm">
-          {timeSeconds.toFixed(1)}s / {duration.toFixed(1)}s
-        </span>
-        <label className="flex items-center gap-1.5 text-sm">
-          <input type="checkbox" checked={captions} onChange={(event) => setCaptions(event.target.checked)} />
-          Captions
-        </label>
-      </div>
+      {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
+      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} />
+      <ViewerControls
+        timeSeconds={timeSeconds}
+        durationSeconds={duration}
+        isPlaying={playing}
+        isPlayAll={playAll}
+        hasCaptions={captions}
+        isWaiting={isWaiting}
+        onPlayAllChange={(next) => {
+          setPlayAll(next);
+          setPlaying(false);
+        }}
+        onBack={stepBack}
+        onPlayOrPause={togglePlay}
+        onForward={stepForward}
+        onRestart={restart}
+        onSeek={pauseAt}
+        onCaptionsChange={setCaptions}
+      >
+        {project.voice ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} /> : null}
+        {sound !== null && isOnVoice ? <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} /> : null}
+      </ViewerControls>
+      {sound !== null ? <audio ref={setMedia} src={sound} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" /> : null}
       <p data-testid="frame" className="text-sm text-slate-600">
         {frameLabel}
       </p>

@@ -16,6 +16,8 @@ In both, **→** (PageDown) plays the move into the next key snapshot and holds 
 
 Space does the same as the Play button: it plays (one step, or everything) or pauses. **Restart** goes back to the first picture; with Play all on it also starts playing. Play at the end of the story does the same.
 
+A story with a voice opens, and restarts, before its first word instead ([Playing with a voice](#playing-with-a-voice)).
+
 ## Stories with a map
 
 The outlines of a [map](./maps.md) are a file of their own, loaded when a story shows the map. Until they are there the stage says "Loading the map…": it never shows a picture without its map. The player waits with it: its buttons, the time slider and the keys work from then on, and the story editor's player, which starts by itself, starts its clock. A jump on the strip before that keeps its time, so the first picture is the one asked for. When loading fails, the stage says so and has a *Try again* button.
@@ -53,6 +55,21 @@ With `Project.voice` the same segments get other times; their number, kind and o
 
 `withoutVoice(project)` gives the story on estimated time. The checks for silences and crossings (`silences`, `motionIssues`) look at the story as written, so they run on that.
 
+## Playing with a voice
+
+When the project has a voice, the controls get a switch with two timings:
+
+- **My voice** plays on the times of the voice, with the recording when the viewer has one. Without it (the demos) the switch says *Voice (no sound)*.
+- **Estimated** plays the same story on [estimated time](#estimated-speech-timing), silently.
+
+Switching pauses, and shows the same picture in the other timing.
+
+**The sound is the clock.** While there is a recording, the story reads its time from the audio element (`useMediaPlayhead`, the same interface as `usePlayhead`), so pictures and voice cannot drift apart. The element's own events count too: a pause from a media key pauses the story. Any media element can be the clock, so a video can be one later.
+
+**Sound** turns the recording off and on. It only mutes: timing, captions and steps stay the same, also while playing. The choice holds for every story until the page is reloaded.
+
+**Steps and jumps.** A step plays one line and stops at its end, exactly. A jump on the strip goes to the end of the line too, where its picture is complete. With *Play all* on it goes to the start of the line, so that *Play* gives the whole sentence.
+
 ## Captions
 
 `captionAt(project, t)` gives the caption at a time: the words that show, and the one being said. It is always the story's own line, never the transcript, so "um", repeated words and misheard words do not show.
@@ -68,5 +85,5 @@ The player shows them in a band between the stage and the strip (`Captions`). Th
 | Kind | Path |
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
-| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `use-playhead.ts`, `Stage.tsx`, `use-map-outlines.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts`, `story-viewer-voice.test.ts`, `viewer-time.test.ts`, `use-media-playhead.test.ts` |

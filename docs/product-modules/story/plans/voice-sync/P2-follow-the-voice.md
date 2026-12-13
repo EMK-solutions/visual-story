@@ -476,7 +476,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes
 - Parallel: yes (two new files; needs nothing from this phase)
 
-### [ ] VS2.4b The viewer with sound and the switches
+### [x] VS2.4b The viewer with sound and the switches
 - Files, in `apps/story/src/components/`:
   - `TimingSwitch.tsx` (create): `TimingSwitch({ source, hasSound, onChange }: { source: TimingSource; hasSound: boolean; onChange: (source: TimingSource) => void })`, `type TimingSource = 'voice' | 'estimated'`
   - `SoundSwitch.tsx` (create): `SoundSwitch({ isOn, onChange }: { isOn: boolean; onChange: (isOn: boolean) => void })`, one button *Sound* with `aria-pressed`
