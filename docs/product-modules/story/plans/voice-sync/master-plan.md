@@ -110,16 +110,16 @@ Steps:
 ### VS1 — Record and transcribe
 
 - Status: in progress
-- Phase file: `P1-record-and-transcribe.md`
+- Phase file: [P1-record-and-transcribe.md](./P1-record-and-transcribe.md)
 - Delivery: branch `feat/story-voice-p1`, PR "feat(story): record a story and transcribe it (VS1)", one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none (the Gemini key was added by the product manager on 2026-12-13)
 
 Steps:
 - VS1.1 Trial before building: one 60 s recording sent to `gemini-transcribe-1` and, as a comparison, `whisper-1`. You supply the recording; 20 words are marked by hand. **Pass: word starts off by at most 0.1 s in the middle case and 0.25 s at worst.** Result and price in ADR-005. If it fails, switch to ElevenLabs and ask for a key
-- VS1.2 `lib/server/transcribe/` (`types.ts`, `google.ts`): words with times, word ends corrected from the sound; errors in plain words (no key, too long, no speech). Tests with a stored response, no real calls
-- VS1.3 `POST /api/transcribe` (dev-only, Zod, WAV, at most 5 minutes); `voice` files in `scripts-store.ts`; `.gitignore`
-- VS1.4 Recorder in the lab, `components/lab/VoicePanel.tsx` with `use-recorder.ts` and `wav.ts`: the story's lines to read from, record, stop, listen, discard, transcribe; message when the microphone is blocked. **Preview before the commit**
+- VS1.2 (a, b) Recordings git-ignored; transcript types and the WAV format; `lib/server/transcribe/` (`types.ts`, `google.ts`): words with times, word ends corrected from the sound; errors in plain words (no key, too long, no speech). Tests with a stored response, no real calls
+- VS1.3 `/api/voice` (save, read, delete the recording) and `POST /api/transcribe` (dev-only, Zod, WAV, at most 5 minutes); `voice` files in `scripts-store.ts`
+- VS1.4 (a, b) Recorder in the lab, `components/lab/VoicePanel.tsx` with `use-recorder.ts` and `wav.ts`: the story's lines to read from, record, stop, listen, discard, transcribe; message when the microphone is blocked. **Preview before the commit**
 - VS1.5 Transcript shown under the recorder; a click on a word plays from there
 
 ### VS2 — Pictures and captions follow the voice
@@ -190,3 +190,4 @@ None that block the whole plan.
 - 2026-12-13 VS0 reviewed (opus): no blocking findings, seven small ones handled, one question recorded for VS3. Done with the merge of its pull request
 - 2026-12-13 VS0 merged (PR 39, 475a074)
 - 2026-12-13 VS1 in progress. VS1.1: trial passed, `gemini-transcribe-1` confirmed ([report](./tests/vs1-1-word-times.md)); the product manager reworded the test story and chose its opening pictures
+- 2026-12-13 VS1 planned in detail; `store: false` tried and accepted
