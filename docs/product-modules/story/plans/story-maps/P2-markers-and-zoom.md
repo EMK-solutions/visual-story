@@ -341,7 +341,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: byte-identical
 - Parallel: no
 
-### [ ] MP2.1d Engine: markers in the name advice
+### [x] MP2.1d Engine: markers in the name advice
 - Files: `name-advice.ts`; `use-cases/maps.md` (UC-MAP-012, "Avoid": about five labelled markers)
 - Tests: `name-advice.test.ts`: five marker names give no advice, six do; five country names and one marker name do; a marker at opacity 0.5 or outside the view does not count; the message and `markers`
 - Docs: `maps.md#how-many-names-at-once`, `motion-verbs.md`

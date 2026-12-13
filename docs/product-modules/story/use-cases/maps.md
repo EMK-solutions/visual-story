@@ -109,7 +109,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 **Variants:** Marker size by headcount; all at once; the camera zooms towards Belgium, where two offices are close together.
 
-**Avoid:** More than about ten labelled markers.
+**Avoid:** More than about five labelled markers.
 
 ### UC-MAP-003: Zoom from the map into a country and show its numbers
 

@@ -115,8 +115,9 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 
 For authors, and for the AI guide once AI may author maps (it may not yet).
 
-- **Three names or fewer** on one picture is best. **Five is the most** people take in. A two-letter name counts half, so ten of those are the most.
-- Only names at full strength count. A country may be lit without a name, and the names of countries that have stepped back don't count. So a map with 13 coloured countries and two names is fine.
+- **Three names or fewer** on one picture is best. **Five is the most** people take in. A two-letter name of a country counts half, so ten of those are the most.
+- **Markers count with the countries, in full:** five offices with their names are fine, six are not, and neither are five countries and one office. Ten labelled markers is the hard limit of the use case.
+- Only names at full strength count. A country may be lit without a name, and the names of countries and markers that have stepped back don't count. So a map with 13 coloured countries and two names is fine.
 - With more to say: name only the countries you are talking about, use two-letter names, let the others step back (`others: 'dim'`), or split it into two pictures.
 
 This is advice, not an error. `nameAdvice` in `story-core` finds the pictures over the limit and says what to do; `compile-script` prints it. The numbers are `NAME_LIMITS` in `packages/story-core/src/name-advice.ts`.

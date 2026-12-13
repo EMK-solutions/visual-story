@@ -85,7 +85,7 @@ Demo: *Camera moves* in the story player (`cameraMovesStory`).
 
 With markers on the map the default ease is `glide`, so a growing dot stays exactly on its city.
 
-**How many names at once:** three or fewer is best, five the most; a two-letter name (`names: 'code'` on the map or a region) counts half, and names that have stepped back don't count. Use `label: 'none'` for countries you light but don't talk about. More is advice, not an error: [How many names at once](./maps.md#how-many-names-at-once).
+**How many names at once:** three or fewer is best, five the most; a two-letter name (`names: 'code'` on the map or a region) counts half, the name of a marker counts in full, and names that have stepped back don't count. Use `label: 'none'` for countries you light but don't talk about. More is advice, not an error: [How many names at once](./maps.md#how-many-names-at-once).
 
 Every other verb keeps the look of the map, and `back` and `return` go on from the picture they show. A map that was taken out of the picture and that a later `place` brings back starts quiet, without names or figures. The step refuses an id that is not a region, a marker or a map, a marker that does not show yet, regions of two maps, a map that is not on screen or has no regions, a legend of another map or one that shows already, and an unknown field. Colours: `regionPaint`, `regionFill` and `scaleColors` in `packages/story-core/src/maps/`.
 
