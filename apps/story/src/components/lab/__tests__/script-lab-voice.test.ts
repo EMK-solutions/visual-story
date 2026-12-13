@@ -23,6 +23,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('No server in this test.')));
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }));
+  Element.prototype.scrollIntoView = () => undefined;
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
   voiceApi.fetchVoice.mockImplementation(async (name: string) => (name === 'recorded' ? { hasSound: true, record } : { hasSound: false, record: null }));
   voiceApi.fetchVoiceSound.mockResolvedValue(new Blob(['sound']));
@@ -56,4 +57,8 @@ it('plays the story with its recording, one sound at a time, and the next story 
   await waitFor(() => expect(voiceApi.fetchVoice).toHaveBeenLastCalledWith('silent'));
   expect(voiceSwitch()).toBeNull();
   expect(screen.queryByTestId('story-sound')).toBeNull();
+
+  // Without a voice the Play tab says why, and leads to the recorder.
+  fireEvent.click(await screen.findByRole('button', { name: 'Record my voice' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Record' }).closest('details')?.open).toBe(true));
 });

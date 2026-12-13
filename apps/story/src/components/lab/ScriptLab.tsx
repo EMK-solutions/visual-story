@@ -22,6 +22,8 @@ import { Storyboard } from './Storyboard';
 import { hash, useCompiled } from './use-compiled';
 import { useLabVoice } from './use-lab-voice';
 import { useSavedVoice } from './use-saved-voice';
+import { VoiceNotice } from './VoiceNotice';
+import { voiceNotice } from './voice-notice-text';
 import { VoicePanel } from './VoicePanel';
 
 type LabTab = 'play' | 'storyboard';
@@ -59,9 +61,18 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const revision = useSpecRevision();
   const lines = useMemo(() => (compiled.ok ? storyLines(compiled.project) : null), [compiled]);
   const savedVoice = useSavedVoice(name, open.voice || tab === 'play');
-  const voiced = useLabVoice(compiled.ok ? compiled.project : null, savedVoice).project;
+  const labVoice = useLabVoice(compiled.ok ? compiled.project : null, savedVoice);
+  const voiced = labVoice.project;
+  const noVoice = voiceNotice(name, savedVoice, labVoice);
+  const voiceSectionRef = useRef<HTMLDivElement>(null);
   const parsedSpec = useMemo(() => parseStoryboardSpec(spec), [spec]);
   const revisionNotes = parsedSpec.ok ? revisionRequest(review, parsedSpec.spec).notes.length : 0;
+
+  function openVoiceSection() {
+    setSectionOpen('voice', true);
+    // After the section has unfolded, so that there is something to scroll to.
+    requestAnimationFrame(() => voiceSectionRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  }
 
   function showScript(result: GenerateResponse | Error, suggested: string) {
     if (result instanceof Error || result.script == null) return;
@@ -333,7 +344,9 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
             </button>
           </div>
         </PanelSection>
-        <VoicePanel key={name ?? ''} name={name} lines={lines} saved={savedVoice} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
+        <div ref={voiceSectionRef}>
+          <VoicePanel key={name ?? ''} name={name} lines={lines} saved={savedVoice} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
+        </div>
         {note ? <p className="text-xs text-slate-600">{note}</p> : null}
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
@@ -369,7 +382,10 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
             ))}
           </ul>
         ) : tab === 'play' && voiced ? (
-          <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} />
+          <>
+            {noVoice ? <VoiceNotice notice={noVoice} onOpenVoice={openVoiceSection} /> : null}
+            <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} />
+          </>
         ) : (
           <Storyboard project={compiled.project} script={compiled.script} review={review} onReview={(next) => void reviewChanged(next)} />
         )}

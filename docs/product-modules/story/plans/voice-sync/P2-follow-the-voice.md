@@ -297,7 +297,7 @@ export function useLabVoice(project: Project | null, saved: SavedVoice): LabVoic
 
 - *Match again* writes the current lines into the record (`PATCH /api/voice`). Then nothing counts as changed, and the match runs. Sound and words stay.
 - The *Storyboard* tab, the review and everything that is saved keep the project without a voice. The voice is never written into the script.
-- `VoiceNotice` stands on the Play tab, above the stage:
+- `VoiceNotice` stands on the Play tab, above the stage. Built before VS2.5b, after the first preview (the product manager saw no voice and no reason): no recording, not transcribed, not loaded, story changed, does not fit, unsaved story, with a button that opens the recorder. VS2.5b adds *Match again* and the exact lines:
 
 | State | Text |
 |---|---|

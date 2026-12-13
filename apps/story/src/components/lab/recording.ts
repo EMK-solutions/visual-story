@@ -28,7 +28,7 @@ const UNSUPPORTED = 'UnsupportedError';
 
 const MESSAGES = {
   denied:
-    'The browser may not use the microphone. Allow it with the icon beside the address, and check Windows Settings › Privacy › Microphone. Then press Record again.',
+    'The browser may not use the microphone. Allow it with the icon beside the address, and check Windows Settings › Privacy › Microphone. Then press Record again. If the browser never asks, as in the pane of the Claude app, open this page in Chrome or Edge.',
   missing: 'No microphone was found. Connect one and press Record again.',
   busy: 'The microphone is used by another program, or Windows blocks it. Close that program and press Record again.',
   unsupported: "This browser can't record here. Open the lab at http://localhost in Chrome or Edge.",
