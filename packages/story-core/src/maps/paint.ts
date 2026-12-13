@@ -3,7 +3,7 @@ import type { ContentOf } from '../kinds';
 import type { ColorScale, Element, Project, ToneRole } from '../types';
 import { formatStat } from '../verbs/stat-value';
 import { MAP_COLORS, retint, scaleColors } from './colors';
-import { scaleDecimals, scaleEdges, scaleStep } from './scale';
+import { roundTo, scaleDecimals, scaleEdges, scaleStep } from './scale';
 
 /** The colour of a region when it is highlighted. */
 export interface RegionPaint {
@@ -73,8 +73,8 @@ export function legendText(content: ContentOf<'legend'>, elements: readonly Elem
   const scale = map?.kind === 'map' ? map.scale : undefined;
   if (!scale) throw new Error(`The legend explains the map "${content.mapId}", which has no colour scale`);
   const hasGap = elements.some(({ parentId, content: each }) => parentId === content.mapId && each.kind === 'region' && each.value === null);
-  const format = { ...content, decimals: content.decimals ?? scaleDecimals(scale) };
-  return { scale, labels: scaleEdges(scale).map((value) => formatStat(format, value)), ...(hasGap ? { noData: content.noData ?? 'No data' } : {}) };
+  const decimals = content.decimals ?? scaleDecimals(scale);
+  return { scale, labels: scaleEdges(scale).map((value) => formatStat({ ...content, decimals }, roundTo(value, decimals))), ...(hasGap ? { noData: content.noData ?? 'No data' } : {}) };
 }
 
 export function legendModel(project: Pick<Project, 'story' | 'theme'>, legendId: string): LegendModel {

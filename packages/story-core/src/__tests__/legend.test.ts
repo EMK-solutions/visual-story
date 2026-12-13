@@ -58,6 +58,24 @@ describe('what a legend shows', () => {
     expect(labelsOf([['PT', 1.2], ['ES', 5], ['FR', 9]], { breaks: [4, 9] }, legendOf({ decimals: 0 }))).toEqual(['1', '4', '9', '9']);
   });
 
+  it('reports limits that need more decimals than a legend can have, also without `decimals`', () => {
+    const thirds = [['PT', 0.1], ['ES', 0.5], ['FR', 0.9]] as const;
+    const advice = 'element "legend": even with 6 decimals, the most there are, it writes the limit 0.3333333333333333 as 0.333333; round the limits in the "breaks" of the scale, or give the values in another unit';
+    for (const decimals of [undefined, 2, 6]) expect(() => labelsOf(thirds, { breaks: [1 / 3, 2 / 3] }, legendOf(decimals === undefined ? {} : { decimals }))).toThrow(advice);
+    expect(labelsOf(thirds, { breaks: [0.333, 0.667] })).toEqual(['0.100', '0.333', '0.667', '0.900']);
+    expect(() => labelsOf([['PT', 1e-8], ['ES', 2e-8], ['FR', 4e-8]])).toThrow('or give the values in another unit');
+  });
+
+  it('measures what is left over from calculating by the number itself, not by the largest', () => {
+    expect(labelsOf([['PT', 1], ['ES', 20], ['FR', 2e10]], { breaks: [17.5, 1000] })).toEqual(['1.0', '17.5', '1,000.0', '20,000,000,000.0']);
+    expect(labelsOf([['PT', 1], ['ES', 1234567890.5], ['FR', 2e10]], { breaks: [100, 1234567890.5] })[2]).toBe('1,234,567,890.5');
+  });
+
+  it('writes no negative zero', () => {
+    expect(labelsOf([['PT', -0.4], ['ES', 5], ['FR', 9]], { breaks: [2, 6] }, legendOf({ decimals: 0 }))).toEqual(['0', '2', '6', '9']);
+    expect(labelsOf([['PT', -0.0004], ['ES', 5], ['FR', 9]], { breaks: [2, 6] }, legendOf({ decimals: 1 }))[0]).toBe('0.0');
+  });
+
   it('names "No data" only when a region has none', () => {
     expect(legendModel(story().project, 'legend').noData).toEqual({ label: 'No data', color: '#94a3b8' });
     expect(legendModel(story(legendOf({ noData: 'Not sold here' })).project, 'legend').noData?.label).toBe('Not sold here');

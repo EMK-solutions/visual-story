@@ -49,7 +49,7 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 
 - **Four steps** by default, from light to dark: the darkest is the highest. You may ask for three or five. With only three different values there are three steps; fewer than three is an error.
 - **The limits** lie in the natural gaps of the data and are rounded, so similar countries share a colour and every step is used. For the demo: 60, 150 and 300. You may give your own `breaks`.
-- **The range** runs from the lowest to the highest value in the data (6 to 412 in the demo). The legend shows both ends and the limits, with as many decimals as they need (13.4 · 17.5 · 25.0 · 27.5). Your own `decimals` may not make a limit read as another number.
+- **The range** runs from the lowest to the highest value in the data (6 to 412 in the demo). The legend shows both ends and the limits, with as many decimals as they need (13.4 · 17.5 · 25.0 · 27.5). Your own `decimals` may not make a limit read as another number, and a limit may have six decimals at most: give 0.333 in `breaks`, not a third.
 - **No data** (`null`) is grey with stripes and has its own line in the legend, so it never looks like zero. On a map coloured by value, every country you list needs a `value`, `null` or a `tone` of its own; otherwise it would look like the highest step, so it is an error.
 
 ## Notes

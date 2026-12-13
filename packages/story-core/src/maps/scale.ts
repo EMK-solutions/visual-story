@@ -98,14 +98,16 @@ export function resolveScale(values: readonly (number | null)[], wish: ScaleWish
   return { min, max, breaks, ...tone };
 }
 
-/** A difference this small, as a share of the largest number, is left over from calculating (0.1 + 0.2). */
-const NOISE = 1e-9;
-/** The lowest and highest value are the author's data, which may be long. They are rounded to this, unless a limit needs more. */
+/** A difference this small, as a share of the number itself, is left over from calculating (0.1 + 0.2). */
+const NOISE = 1e-12;
+/** The lowest and highest value are the author's data, which may be long. They are rounded to this, unless two numbers would read the same. */
 const MOST_END_DECIMALS = 3;
-const MOST_DECIMALS = 12;
+/** As many as a legend may have (`decimals`). */
+const MOST_DECIMALS = 6;
 
-const noiseOf = ({ min, max, breaks }: ColorScale): number => NOISE * Math.max(...[min, max, ...breaks].map(Math.abs));
-const rounded = (value: number, decimals: number): number => Number(value.toFixed(decimals));
+/** A number with so many decimals; never a negative zero. */
+export const roundTo = (value: number, decimals: number): number => Number(value.toFixed(decimals)) + 0;
+const isSame = (one: number, other: number): boolean => Math.abs(one - other) <= NOISE * Math.max(Math.abs(one), Math.abs(other));
 
 /** The numbers at the edges of the steps: the lowest value, the limits, the highest value. */
 export const scaleEdges = ({ min, max, breaks }: ColorScale): number[] => [min, ...breaks, max];
@@ -113,15 +115,16 @@ export const scaleEdges = ({ min, max, breaks }: ColorScale): number[] => [min, 
 /** Two different numbers at the edges of the steps that are written the same. */
 function twins(scale: ColorScale, decimals: number): [number, number] | undefined {
   const edges = scaleEdges(scale);
-  const at = edges.findIndex((value, index) => index > 0 && value - (edges[index - 1] as number) > noiseOf(scale) && rounded(value, decimals) === rounded(edges[index - 1] as number, decimals));
-  return at < 0 ? undefined : [edges[at - 1] as number, edges[at] as number];
+  return edges.slice(1).flatMap((value, index): Array<[number, number]> => {
+    const before = edges[index] as number;
+    return !isSame(before, value) && roundTo(before, decimals) === roundTo(value, decimals) ? [[before, value]] : [];
+  })[0];
 }
 
-/** How many decimals the numbers of a scale need: every limit as it is, and no two the same. */
+/** How many decimals the numbers of a scale need: every limit as it is, and no two the same. At most 6; `decimalsIssue` says when that is too few. */
 export function scaleDecimals(scale: ColorScale): number {
-  const noise = noiseOf(scale);
   const needed = (value: number, most: number): number => {
-    for (let decimals = 0; decimals < most; decimals += 1) if (Math.abs(rounded(value, decimals) - value) <= noise) return decimals;
+    for (let decimals = 0; decimals < most; decimals += 1) if (isSame(roundTo(value, decimals), value)) return decimals;
     return most;
   };
   let decimals = Math.max(...scale.breaks.map((limit) => needed(limit, MOST_DECIMALS)), needed(scale.min, MOST_END_DECIMALS), needed(scale.max, MOST_END_DECIMALS));
@@ -129,13 +132,22 @@ export function scaleDecimals(scale: ColorScale): number {
   return decimals;
 }
 
-/** What is wrong with an author's own number of decimals for this scale: a limit that reads as another number, or two numbers that read the same. */
-export function decimalsIssue(scale: ColorScale, decimals: number): string | undefined {
-  const advice = `use ${scaleDecimals(scale)}, or leave "decimals" out`;
-  const wrong = scale.breaks.find((limit) => Math.abs(rounded(limit, decimals) - limit) > noiseOf(scale));
-  if (wrong !== undefined) return `"decimals": ${decimals} writes the limit ${wrong} as ${wrong.toFixed(decimals)}; ${advice}`;
+/** What reads wrong with so many decimals: a limit as another number, or two numbers as the same. */
+function misreading(scale: ColorScale, decimals: number): string | undefined {
+  const written = (value: number): string => roundTo(value, decimals).toFixed(decimals);
+  const wrong = scale.breaks.find((limit) => !isSame(roundTo(limit, decimals), limit));
+  if (wrong !== undefined) return `the limit ${wrong} as ${written(wrong)}`;
   const same = twins(scale, decimals);
-  return same && `"decimals": ${decimals} writes both ${same[0]} and ${same[1]} as ${same[0].toFixed(decimals)}; ${advice}`;
+  return same && `both ${same[0]} and ${same[1]} as ${written(same[0])}`;
+}
+
+/** What is wrong with the numbers of a legend for this scale. `decimals`: the author's own; omitted, as many as needed. */
+export function decimalsIssue(scale: ColorScale, decimals?: number): string | undefined {
+  const needed = scaleDecimals(scale);
+  const atBest = misreading(scale, needed);
+  if (atBest) return `even with ${needed} decimals, the most there are, it writes ${atBest}; round the limits in the "breaks" of the scale, or give the values in another unit`;
+  const issue = decimals === undefined ? undefined : misreading(scale, decimals);
+  return issue && `"decimals": ${decimals} writes ${issue}; use ${needed}, or leave "decimals" out`;
 }
 
 /** The step of a value, from 1. A value on a limit belongs to the higher step. */

@@ -287,7 +287,7 @@ Checked against the design: every *auto* criterion of the three cases can be rea
 - Borders: 1.5 px on the frame. Stroke width in map units = 1.5 × map width in units ÷ (drawn width of the map × camera scale). Neighbours share the same simplified line, so double strokes coincide.
 - `LegendFace.tsx`: draws `legendModel`.
 - Labels: white, with a dark halo (`text-shadow`), the same on every fill, so nothing flips while a colour changes. `onPaper` is false for a child of a region; their article has `overflow: visible`.
-- Order (`map-layer.ts`): everything inside a top-level map stays under strokes and other elements (z below 9999): map 0, regions 3000 + 1000 × `highlight`, labels 6000. Today's order by depth (200,000 per level) would put a country above a title or the legend. A region that has gone elsewhere (`focus`) lies above boxes and cards and under words (30000 + width), its labels one above it.
+- Order (`map-layer.ts`): everything inside a top-level map stays under strokes and other elements (z below 9999): map 0, regions 3000 + 1000 × `highlight`, labels 6000. Today's order by depth (200,000 per level) would put a country above a title or the legend. A region that has gone elsewhere (`focus`) lies above boxes and cards and under words (30000 + its width, at most 4999); the labels of all such regions lie above all of them (35000).
 - `SlotFace` returns `null` for the three kinds; `Stage` renders the faces.
 
 ### Loading outlines
@@ -483,3 +483,17 @@ Reviewed: the phase up to `ead91b6`. 3 blocking findings and 7 nits. Fixed in th
 | N5 | `regionLabels` in `compileScript` seemed redundant with `withQuietLabels` | Both are needed: only `regionLabels` hides the names on a map inside a group. A test shows it |
 | N6 | Fixed colours in the loading and failure message | Fixed: the ink and the background of the stage |
 | N7 | The `name-advice.ts` row of `packages/story-core/AGENTS.md` has two cells | No change: at `ead91b6` the row has its three cells, like all others |
+
+### Round 2 (2026-12-13)
+
+Reviewed: `87de775`. 1 blocking finding and 4 nits. Fixed in the commit that adds this record (MP1.fix2).
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | Of several regions that had left the map (`decompose`), a wide one covered the name of a narrow neighbour, as each label was only one layer above its own region | Fixed: the labels of all regions that have left lie above all those regions, still under words. Tested with four neighbours, apart and back together, held and in the middle of each move |
+| N1 | "It would never show" was not true for a child that a step places | Fixed: the message states the rule, and says to leave out `parentId` to place the element over the map |
+| N2 | The message about a missing value did not offer a `tone` | Fixed |
+| N3 | The advice could name more decimals than the six a legend may have, and a limit of a third printed nine digits | Fixed: at most six. A limit that needs more is an error, with or without `decimals`; the message says to round the `breaks` or use another unit |
+| N4 | A negative number that rounds to zero read "-0", and next to a very large value a limit of 17.5 read 18 | Fixed: zero has no sign, and what counts as left over from calculating is measured by each number itself |
+
+Also checked: a map loads in `apps/web` in dev mode (Turbopack), also after a failed request.

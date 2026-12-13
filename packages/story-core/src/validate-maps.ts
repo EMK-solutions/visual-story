@@ -47,16 +47,16 @@ function regionIssues(element: Element, content: ContentOf<'region'>, byId: ById
 /** A value and a scale go together, or the region would have a colour that says something else. */
 function valueIssues({ tone }: Element, { value }: ContentOf<'region'>, scale: ColorScale | undefined): string[] {
   if (!scale) return value === undefined ? [] : ['it has a "value", but its map has no colour scale; give the map a "scale", or leave the value out'];
-  if (value === undefined) return tone ? [] : ['it has no "value" on a map that is coloured by value, so it would look like the highest step; give it a value, or "value": null for no data'];
+  if (value === undefined) return tone ? [] : ['it has no "value" on a map that is coloured by value, so it would look like the highest step; give it a value, "value": null for no data, or a "tone" of its own'];
   return value !== null && (value < scale.min || value > scale.max) ? [`its "value" ${value} is outside the colour scale of its map, which goes from ${scale.min} to ${scale.max}`] : [];
 }
 
-/** A map gives a place to its regions only, and a region to its name and figure only: any other child would never show. */
+/** A map gives a place to its regions only, and a region to its name and figure only: any other child would wait without a box until a step places it. */
 function strangeChildren(elements: readonly Element[], byId: ById): string[] {
   return elements.flatMap(({ id, parentId, content }) => {
     const parent = parentId == null ? undefined : byId.get(parentId)?.content;
-    if (parent?.kind === 'map' && content.kind !== 'region') return [`element "${id}": it would never show: a map holds only regions, and this is a ${content.kind}`];
-    if (parent?.kind === 'region' && id !== parent.nameId && id !== parent.figureId) return [`element "${id}": it would never show: a region holds only its name ("nameId") and its figure ("figureId")`];
+    if (parent?.kind === 'map' && content.kind !== 'region') return [`element "${id}": a map holds only regions, and this is a ${content.kind}; leave out "parentId" to place it over the map`];
+    if (parent?.kind === 'region' && id !== parent.nameId && id !== parent.figureId) return [`element "${id}": a region holds only its name ("nameId") and its figure ("figureId"); leave out "parentId" to place it over the map`];
     return [];
   });
 }
@@ -65,7 +65,7 @@ function legendIssues({ mapId, decimals }: ContentOf<'legend'>, byId: ById): str
   const map = byId.get(mapId)?.content;
   if (map?.kind !== 'map') return [`"mapId" names "${mapId}", which is not a map`];
   if (!map.scale) return [`the map "${mapId}" has no colour scale to explain`];
-  const issue = decimals === undefined ? undefined : decimalsIssue(map.scale, decimals);
+  const issue = decimalsIssue(map.scale, decimals);
   return issue ? [issue] : [];
 }
 

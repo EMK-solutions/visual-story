@@ -80,7 +80,7 @@ describe('validation of maps', () => {
 
   it('wants a value on every region of a map with a scale that has no tone, so that none looks like the highest step by mistake', () => {
     expect(issuesOf(changed(project(), 'europe-fr', FRANCE))).toEqual([
-      'element "europe-fr": it has no "value" on a map that is coloured by value, so it would look like the highest step; give it a value, or "value": null for no data',
+      'element "europe-fr": it has no "value" on a map that is coloured by value, so it would look like the highest step; give it a value, "value": null for no data, or a "tone" of its own',
     ]);
     expect(issuesOf(changed(project(), 'europe-fr', FRANCE, { tone: 'accent' }))).toEqual([]);
     expect(issuesOf(changed(project(), 'europe-fr', { ...FRANCE, value: null }))).toEqual([]);
@@ -102,8 +102,8 @@ describe('validation of maps', () => {
   it('reports a child that a map or a region gives no place to', () => {
     const base = project();
     const note = (parentId: string): Element => ({ id: 'note', parentId, content: { kind: 'text', text: 'Our oldest market' } });
-    expect(issuesOf(withElements(base, [...base.story.elements, note('europe')]))).toEqual(['element "note": it would never show: a map holds only regions, and this is a text']);
-    expect(issuesOf(withElements(base, [...base.story.elements, note('europe-fr')]))).toEqual(['element "note": it would never show: a region holds only its name ("nameId") and its figure ("figureId")']);
+    expect(issuesOf(withElements(base, [...base.story.elements, note('europe')]))).toEqual(['element "note": a map holds only regions, and this is a text; leave out "parentId" to place it over the map']);
+    expect(issuesOf(withElements(base, [...base.story.elements, note('europe-fr')]))).toEqual(['element "note": a region holds only its name ("nameId") and its figure ("figureId"); leave out "parentId" to place it over the map']);
   });
 
   it('reports decimals of a legend that write a limit as another number', () => {

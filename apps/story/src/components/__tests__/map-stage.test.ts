@@ -156,6 +156,33 @@ describe('a country a verb acts on', () => {
     expect(places[1]).toBeGreaterThan(places[2]!);
   });
 
+  it('covers no name of a neighbour that leaves the map with it, nor when they come back', () => {
+    const ids = ['FR', 'DE', 'LU', 'BE'].map((code) => `europe-${code.toLowerCase()}`);
+    const project = compileScript({
+      id: 'apart',
+      elements: [{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: ['FR', 'DE', 'LU', 'BE'] } }, { id: 'title', content: { kind: 'text', text: 'Our markets' } }],
+      start: { show: ['europe', 'title'], line: 'Our markets.' },
+      scenes: [{ title: 'Markets', steps: [
+        { verb: 'highlight', on: ids, line: 'Four.' },
+        { verb: 'decompose', from: 'europe', keep: ids, into: 'center', line: 'One by one.' },
+        { verb: 'recompose', into: 'europe', line: 'And together.' },
+      ] }],
+    });
+    const { segments } = resolveTimeline(project);
+    const highlightEnd = timesOf(project, 1).end;
+    const times = segments.flatMap(({ startSeconds, durationSeconds }) => [startSeconds + durationSeconds / 2, startSeconds + durationSeconds - 0.001]).filter((time) => time > highlightEnd);
+    expect(times.length).toBeGreaterThanOrEqual(8);
+    for (const time of times) {
+      const html = stage(project, time);
+      const shown = (id: string) => html.includes(`data-element-id="${id}"`);
+      const regions = ids.filter(shown).map((id) => layerOf(html, id));
+      const names = ids.map((id) => `${id}-name`).filter(shown).map((id) => layerOf(html, id));
+      expect(names).toHaveLength(4);
+      expect(Math.min(...names)).toBeGreaterThan(Math.max(...regions));
+      if (shown('title')) expect(layerOf(html, 'title')).toBeGreaterThan(Math.max(...names));
+    }
+  });
+
   it('lies on a box it is put over, with its name', () => {
     const project = story([{ verb: 'focus', on: 'europe-de', as: 'center', line: 'Germany.' }, { verb: 'explain', main: 'europe-de', children: ['box'], layout: 'below', lines: ['The plan.'] }]);
     const layer = layersAt(project, projectDuration(project));
