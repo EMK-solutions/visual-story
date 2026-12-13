@@ -32,11 +32,11 @@ export interface Voiced {
   lines: LineReport[];
 }
 
-export function voiced(said: readonly Said[]): Voiced {
+export function voiced(said: readonly Said[], project: Project = story): Voiced {
   const words = said.map(({ text, startSeconds, endSeconds }) => ({ text, startSeconds, endSeconds }));
-  const match = matchVoice(story, { words, durationSeconds: recordingLength(said) });
+  const match = matchVoice(project, { words, durationSeconds: recordingLength(said) });
   if (!match) throw new Error('No line of the story was found');
-  return { project: { ...story, voice: match.voice }, lines: match.lines };
+  return { project: { ...project, voice: match.voice }, lines: match.lines };
 }
 
 /** The time of one listed beat: its moves, then the hold of its picture. */

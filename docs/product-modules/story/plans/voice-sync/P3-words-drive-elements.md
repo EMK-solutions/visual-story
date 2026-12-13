@@ -256,7 +256,7 @@ In the paragraph under *Terms used in the criteria*, say that VS3 added it with 
 - Acceptance: `pnpm check` passes; `voice-001.test.ts` and `voice-002.test.ts` unchanged
 - Parallel: no
 
-### [ ] VS3.3a The demo story and the criteria as tests
+### [x] VS3.3a The demo story and the criteria as tests
 - Files:
   - `apps/story/scripts/uc-voice-003.script.json` (create), as in Design
   - in `packages/story-core/src/__tests__/acceptance/`: `demo-scripts.ts` (change: the demo in `DEMO_SCRIPTS`); `voice-helpers.ts` (change): `voiced(said, project = story)`, so that another story can be used; `voice-003.test.ts` (create)
