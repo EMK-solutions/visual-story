@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentScriptSchema, compileScript, cornerBox, getMap, levelsOver, mapZoom, resolveTimeline, stateAt } from '../index';
+import { agentScriptSchema, compileScript, cornerBox, getMap, levelsOver, mapZoom, motionIssues, projectLonLat, projectOutlines, resolveTimeline, stateAt } from '../index';
 import type { ElementFrameState, ElementState } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { ScriptElement } from '../verbs/cards';
@@ -137,6 +137,92 @@ describe('a step after `open`', () => {
       expect(shown(compiled, -1)).toEqual(shown(compiled, 3));
       expect(compiled.snapshots.at(-1)!.camera).toEqual(compiled.snapshots[3]!.camera);
     }
+  });
+});
+
+/** The capitals of the 13 countries: longitude, latitude. */
+const CAPITALS: ReadonlyArray<readonly [number, number]> = [
+  [-9.14, 38.72], [-3.7, 40.42], [2.35, 48.86], [-6.26, 53.35], [-0.13, 51.51], [4.35, 50.85], [4.9, 52.37],
+  [6.13, 49.61], [13.4, 52.52], [7.45, 46.95], [16.37, 48.21], [12.5, 41.9], [12.57, 55.68],
+];
+
+describe('a continent that opens into its countries, in another projection', () => {
+  const WORLD = { id: 'world', content: { kind: 'map', map: 'world', regions: ['AF', 'AS', 'EU', 'NA', 'OC', 'SA'] } } as ScriptElement;
+  const toEurope = open({ region: 'world-eu', into: 'europe' });
+  const fromWorld = (steps: VerbStep[]): Compiled => compile([WORLD, OUTER, ...(JSON.stringify(steps).includes('cantons') ? [cantons()] : []), ...MORE], steps, { show: ['world'], line: 'Here is the world.' });
+  const lit = light('world-eu');
+  const flight = moments(fromWorld([lit, toEurope]), -1);
+  const wayBack = moments(fromWorld([lit, toEurope, light('europe-fr'), back]), -1);
+
+  it('ends with the countries filling the view, and the world gone', () => {
+    const compiled = fromWorld([lit, toEurope]);
+    const { europe: map, world } = compiled.world(-1);
+    const { camera } = compiled.snapshots.at(-1)!;
+    for (const side of ['x', 'y', 'width', 'height'] as const) expect((Math.abs(map![side] - camera![side]) * 1920) / camera!.width, side).toBeLessThan(1);
+    expect(world!.opacity).toBe(0);
+    expect(Object.keys(shown(compiled, -1)).sort()).toEqual(['europe', 'europe-ch', 'europe-de', 'europe-fr']);
+    expect(compiled.transitions.at(-1)!.durationSeconds).toBe(2.4);
+  });
+
+  it.each([['forward', flight], ['back', wayBack]])('always shows one of the two maps at full strength, both quiet while they change over, %s', (_, way) => {
+    for (const { at, share } of way) {
+      expect(Math.max(at.world!.opacity, at.europe!.opacity), `at ${share}`).toBeGreaterThan(0.99);
+      if (Math.min(at.world!.opacity, at.europe!.opacity) < 0.3) continue;
+      for (const id of ['world-eu', 'europe-fr']) expect(at[id]!.highlight, `${id} at ${share}`).toBeLessThan(0.03);
+    }
+  });
+
+  it.each([['forward', flight], ['back', wayBack]])('shows the capitals on almost the same place on both maps, %s', (_, way) => {
+    let both = 0;
+    for (const { at, on, share } of way) {
+      if (Math.min(at.world!.opacity, at.europe!.opacity) <= 0.05) continue;
+      both += 1;
+      const apart = CAPITALS.map(([lon, lat]) => {
+        const [one, other] = [['world', 'world'], ['europe', 'western-europe']].map(([id, map]) => {
+          const { x, y } = projectLonLat(getMap(map!)!, lon, lat);
+          const box = on[id!]!;
+          return [box.x + (x * box.width) / 1920, box.y + (y * box.height) / 1080] as const;
+        }) as [readonly [number, number], readonly [number, number]];
+        return Math.hypot(one[0] - other[0], one[1] - other[1]);
+      });
+      expect(apart.reduce((sum, each) => sum + each, 0) / apart.length, `at ${share}`).toBeLessThanOrEqual(12);
+      expect(Math.max(...apart), `at ${share}`).toBeLessThanOrEqual(25);
+    }
+    expect(both).toBeGreaterThan(10);
+  });
+
+  it('only gets closer, with the middle of the countries always in view', () => {
+    flight.slice(1).forEach(({ camera, on, share }, index) => {
+      expect(camera.width, `at ${share}`).toBeLessThanOrEqual(flight[index]!.camera.width);
+      const [x, y] = [midX(on.europe as ElementState), midY(on.europe as ElementState)];
+      expect(x > 0 && x < 1920 && y > 0 && y < 1080, `at ${share}`).toBe(true);
+    });
+  });
+
+  it('goes on into Switzerland and its cantons, and back over every step', () => {
+    const steps: VerbStep[] = [lit, toEurope, close, open(), light('cantons-zh')];
+    const compiled = fromWorld([...steps, back, back, back]);
+    const there = fromWorld(steps);
+    const beats = compiled.project.story.sceneIds.flatMap((id) => compiled.project.story.scenes[id]!.beats.map(({ snapshotId }) => snapshotId));
+    expect(beats.slice(-3)).toEqual([3, 2, 1].map((index) => compiled.snapshots[index]!.id));
+    for (const index of [0, 1, 2, 3, 4, 5]) {
+      expect(shown(compiled, index), `still ${index}`).toEqual(shown(there, index));
+      expect(compiled.snapshots[index]!.camera).toEqual(there.snapshots[index]!.camera);
+    }
+    expect(['world', 'western-europe', 'ch/cantons'].map((map) => levelsOver(compiled.project.story.elements, map))).toEqual([2, 1, 0]);
+    expect(motionIssues(compiled.project)).toEqual([]);
+  });
+
+  it('lets a country go to a corner from there, and come back to its map without the world', () => {
+    const compiled = fromWorld([lit, toEurope, light('europe-fr'), { verb: 'decompose', from: 'europe', keep: ['europe-fr'], into: 'corner', line: 'France.' }, { verb: 'recompose', into: 'europe', line: 'On the map again.' }]);
+    expect(compiled.snapshots[4]!.camera).toEqual({ x: 0, y: 0, width: 1920, height: 1080 });
+    expect(compiled.visible(4)).toEqual(['europe-fr', 'europe-fr-name']);
+    expect(shown(compiled, -1)).toEqual(shown(compiled, 3));
+  });
+
+  it('needs the coarse outlines only, as neither map is seen close', () => {
+    const outlines = projectOutlines(fromWorld([lit, toEurope]).project);
+    expect(outlines).toEqual([{ mapId: 'world', detail: 'coarse' }, { mapId: 'western-europe', detail: 'coarse' }]);
   });
 });
 

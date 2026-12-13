@@ -371,7 +371,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `SOURCES.md` (continents, the table of exceptions, who decided), ADR-004 (second projection, `place`)
 - Acceptance: `build:maps --check`; outlines of `western-europe` and `ch/cantons` unchanged; `world` under its limit · Parallel: no
 
-### [ ] MP3.4b Engine: from the continent to its countries
+### [x] MP3.4b Engine: from the continent to its countries
 - Files: `verbs/open-map.ts`, `verbs/back.ts` (the branch `near`), `maps/project-maps.ts` only if the test fails
 - Tests in `verbs-open.test.ts`: the windows at 60 moments, forward and back; the capitals on both maps as in AC-MAP-006-7; the view only gets narrower; world → Western Europe → Switzerland → cantons and three times `back` gives the first still; a country in a corner from there; the world needs only the coarse outlines
 - Acceptance: byte-identical · Parallel: no
@@ -457,6 +457,7 @@ Found while building:
 - MP3.4a: `world` index 3.3 KB, coarse 150.2 KB; `western-europe` lies in a box of 275.1 × 154.7 at (788.7, 190.6), not exact. Outlines of the other two maps unchanged. No continent has a line inside it, and the Caspian Sea stays open between Europe and Asia.
 - MP3.4a: not only St. Lawrence Island but all land of the USA beyond 169° W is left out, so also the far Aleutians. They are under the least size anyway.
 - MP3.4a: the line of the Urals crosses the mainland at 67.7° E, 68.6° N and at 58.8° E, 50.7° N.
+- MP3.4b: `open` and `back` needed no change for the world. The motion lint called a map that opens over another one a `crossing`; it now knows such maps by their `place` (`mapsUnder`). Two stories about the world are in `map-chains.test.ts`.
 - MP3.3.fix (2026-12-13): the product owner likes a colour per number, so the one tone of MP3.3b is gone. Without a `tone` the third or fourth number can get the blue of the country, by its place in the story; documented in `maps.md`.
 - MP3.3c: the next country waits in the corner on a silent interim still of 0.1 s before the move, not on a `via` still: a `via` still would have the new numbers already. `recompose` has such a still too when a country has faded in the corner, so that it doesn't fly in from there.
 - MP3.3c: shorter windows than planned, after seeing them: the outlines change between 0.05 and 0.35 of the move, not 0 to 0.7, as two outlines over each other looked like a ghost for over half a second. The old name goes by 0.15, the new one comes from 0.3 to 0.55, when the old outline is gone from under it.

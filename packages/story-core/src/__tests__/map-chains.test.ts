@@ -18,6 +18,7 @@ const back: VerbStep = { verb: 'back', line: 'Back.' };
 const corner = (id: string, at: Corner = 'top-right'): VerbStep => ({ verb: 'decompose', from: 'europe', keep: [`europe-${id}`], into: 'corner', at, line: 'In detail.' });
 const onMap: VerbStep = { verb: 'recompose', into: 'europe', line: 'On the map again.' };
 const open: VerbStep = { verb: 'open', region: 'europe-ch', into: 'cantons', line: 'Canton by canton.' };
+const openWorld: VerbStep = { verb: 'open', region: 'world-eu', into: 'europe', line: 'In these countries.' };
 const canton = (id: string, rest: Partial<Zoom> = {}): VerbStep => into('ch', { into: `cantons-${id}`, ...rest });
 const cantonToCorner = (id: string, at: Corner = 'top-left'): VerbStep => ({ verb: 'decompose', from: 'cantons', keep: [`cantons-${id}`], into: 'corner', at, line: 'In detail.' });
 const nextCanton = (out: string, id: string): VerbStep => ({ verb: 'swap', out: `cantons-${out}`, in: `cantons-${id}`, line: 'The next one.' });
@@ -39,14 +40,18 @@ const ELEMENTS: ScriptElement[] = [
   { id: 'europe', content: { kind: 'map', map: 'western-europe', regions: [{ code: 'CH', figure: '41', value: 41 }, { code: 'BE', value: 12 }, { code: 'FR', figure: '90', value: 90 }, { code: 'LU', value: 3 }, { code: 'PT', value: 20 }, { code: 'ES', value: 60 }], markers: MARKERS, scale: {} } },
   { id: 'legend', content: { kind: 'legend', mapId: 'europe' } },
   { id: 'cantons', content: { kind: 'map', map: 'ch/cantons', regions: [{ code: 'ZH', value: 1240 }, { code: 'BE', figure: '860', value: 860 }, { code: 'AI', value: 0 }, { code: 'GE', value: 690 }], markers: [{ name: 'Lausanne', lon: 6.6323, lat: 46.5197 }], scale: {} } },
+  { id: 'world', content: { kind: 'map', map: 'world', regions: ['AF', 'AS', 'EU', 'OC'] } },
   { id: 'cantons-legend', content: { kind: 'legend', mapId: 'cantons' } },
   stat('n1', 41),
   stat('n2', 27),
 ] as ScriptElement[];
+/** The map that a story begins with. */
+const startOf = (steps: readonly VerbStep[]): string[] => [JSON.stringify(steps).includes('"world') ? 'world' : 'europe'];
 /** Only the elements a story uses: the checks go over all of them at every moment. */
-const story = (steps: readonly VerbStep[], show: string[] = ['europe']): Compiled => {
-  const hasCantons = steps.some(({ verb }) => verb === 'open');
-  return compile(ELEMENTS.filter(({ id }) => hasCantons || !id.startsWith('cantons')), steps, { show, line: 'Here we are.' });
+const story = (steps: readonly VerbStep[], show: string[] = startOf(steps)): Compiled => {
+  const isUsed = (id: string): boolean => JSON.stringify([steps, show]).includes(`"${id}`);
+  const needs = (id: string): boolean => !/^(cantons|world)/.test(id) || isUsed(id.split('-')[0]!);
+  return compile(ELEMENTS.filter(({ id }) => needs(id) && (!id.endsWith('-legend') || isUsed(id))), steps, { show, line: 'Here we are.' });
 };
 
 const CHAINS: Record<string, VerbStep[]> = {
@@ -72,6 +77,8 @@ const CHAINS: Record<string, VerbStep[]> = {
   'close to parts of an opened country': [into('ch'), open, mark('cantons-lausanne'), canton('ge', { label: 'name' }), back, canton('zh', { others: 'fade', reveal: ['n1'] }), light('cantons-be'), back, back, into('fr')],
   'a part of an opened country in the corner, the next one, and all ways back': [all, into('ch', { others: 'fade' }), open, light('cantons-zh'), cantonToCorner('zh'), numbersOf(['n1'], 'cantons-zh'), nextCanton('zh', 'be'), { verb: 'recompose', into: 'cantons', line: 'On its map again.' }, back, back],
   'a country from its corner and then opened': [light('europe-fr'), corner('fr'), onMap, into('ch'), open, cantonToCorner('ge', 'bottom-right'), back, back],
+  'from the world to a canton and all the way back': [light('world-eu'), openWorld, light('europe-fr', { label: 'figure' }), into('ch', { others: 'fade' }), open, light('cantons-zh'), back, back, back, light('world-af')],
+  'the world, then a country in the corner, the next one, and back': [light('world-eu'), openWorld, mark(THREE), into('fr'), corner('fr'), next('fr', 'ch'), onMap, back, back],
   'a wide view from a close one': [into('lu'), all, into('es', { others: 'fade' }), back, light('europe', { legend: 'legend' }), back],
 };
 
@@ -84,7 +91,7 @@ const shownOn = (project: Project, id: string): Record<string, ElementState> => 
 describe('a step on a map', () => {
   it.each(Object.entries(CHAINS))('leaves every visible element of earlier stills as it was: %s', (_, steps) => {
     for (let count = 1; count <= steps.length; count += 1) {
-      const [before, after] = [story(steps.slice(0, count - 1)).project, story(steps.slice(0, count)).project];
+      const [before, after] = [count - 1, count].map((length) => story(steps.slice(0, length), startOf(steps)).project) as [Project, Project];
       for (const { id, camera } of before.story.snapshots) {
         expect(shownOn(after, id), `step ${count}, still ${id}`).toEqual(shownOn(before, id));
         expect(after.story.snapshots.find((each) => each.id === id)!.camera).toEqual(camera);
@@ -164,7 +171,7 @@ describe('names of countries in several steps', () => {
     eachMoment(project, ({ elements, camera, label, dropping }) => {
       for (const { id, parentId } of project.story.elements) {
         const { opacity, height } = elements[id]!;
-        if (!parentId?.match(/^(europe|cantons)-..$/) || dropping.has(id) || opacity < 0.001) continue;
+        if (!parentId?.match(/^(europe|cantons|world)-..$/) || dropping.has(id) || opacity < 0.001) continue;
         const move = label.split(' at ')[0]!;
         if (sizes[`${id} ${move}`] === undefined) sizes[`${id} ${move}`] = { move, heights: [] };
         sizes[`${id} ${move}`]!.heights.push((height * 1920) / camera.width);

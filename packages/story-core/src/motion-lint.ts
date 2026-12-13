@@ -1,5 +1,6 @@
 import { isStrokeContent } from './kinds';
 import { BACKDROPS } from './lint';
+import { mapsUnder } from './maps/stack';
 import { resolveTimeline, stateAt } from './timeline';
 import type { Camera, Element, ElementFrameState, Project, TransitionSegment } from './types';
 import { displayName } from './verbs/children';
@@ -101,6 +102,8 @@ function crossingsAt(project: Project, seconds: number, minOpacity: number): Cro
       if (share <= CROSSING_SHARE) continue;
       if (ancestorIds(elements, first.elementId).has(second.elementId) || ancestorIds(elements, second.elementId).has(first.elementId)) continue;
       const roots: [string, string] = [rootOf(elements, first.elementId, ids), rootOf(elements, second.elementId, ids)];
+      // A map that opens out of another one lies on it by design.
+      if (mapsUnder(elements, roots[0]).includes(roots[1]) || mapsUnder(elements, roots[1]).includes(roots[0])) continue;
       if (roots[0] !== roots[1]) found.push({ ids: roots, share });
     }
   });
