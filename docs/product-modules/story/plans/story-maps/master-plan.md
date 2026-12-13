@@ -106,13 +106,12 @@ Steps:
 
 ### MP3 — Regions, continents and the country as legend (option B)
 
-- Status: todo
+- Status: in progress
 - Phase file: `P3-regions-and-legend.md` (written when the phase starts)
 - Delivery: branch `feat/story-maps-p3`, PR "feat(story): cantons, continents and country as legend (MP3)", one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
 - Use cases: 007, 004, 005, 006
-- Blocking questions:
-  1. Source for the cantons? Options: A Natural Earth (public domain, coarser), B swissBOUNDARIES3D (sharper, source must be named on the map). Recommended: A; switch to B only if the outlines look poor in MP3.2.
+- Blocking questions (answered by the PM, 2026-12-13): cantons from Natural Earth (public domain); switch to swissBOUNDARIES3D only if the outlines look poor in MP3.2. Every download needs the PM's yes first
 
 Steps:
 - MP3.1 ⏸ Cases 007, 004, 005, 006 written in full with criteria and the data set `customers-by-canton`; PM accepts
@@ -193,3 +192,4 @@ None that block the whole plan.
 - 2026-12-13 MP2: the PM saw the previews: marker sizes kept and made adjustable (`nameSize`), three levels for the rest of the map in a zoom (`others`), number colours as in the theme; `origin/dev` merged in (3b0bc5d)
 - 2026-12-13 MP2: review round 1: 2 blocking findings, fixed in 3fa43f1; round 2: none, four nits left open. PR opened, merged when CI is green; MP2 done. Open: both demos watched at real speed by the PM
 - 2026-12-13 MP2: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/41 (2111123)
+- 2026-12-13 MP3: in progress, started by the PM; cantons from Natural Earth
