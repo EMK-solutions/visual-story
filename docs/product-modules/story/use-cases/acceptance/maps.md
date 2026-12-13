@@ -37,7 +37,7 @@ Use case: [Regions coloured by value, with a legend](../maps.md#uc-map-011-regio
 | AC-MAP-011-4 | Ireland (no data) has no step, not even the lowest, and the "no data" colour differs from the colour of every step | auto |
 | AC-MAP-011-5 | The legend has an entry named "No data" for that colour | auto |
 | AC-MAP-011-6 | The legend's end labels equal the lowest and highest revenue in the data (6 and 412), skipping the missing value | auto |
-| AC-MAP-011-7 | The demo's scale has three to five steps, chosen automatically from the data | auto |
+| AC-MAP-011-7 | The demo's scale has three to five steps | auto |
 | AC-MAP-011-8 | After the line "the strongest are Germany and France", exactly Germany and France show name and figure (412 and 368, as in the data); no other country shows a figure | auto |
 | AC-MAP-011-9 | The map and the camera are identical in every still | auto |
 | AC-MAP-011-10 | Neighbouring colour steps can be told apart on the projector | eye |

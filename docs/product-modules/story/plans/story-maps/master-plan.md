@@ -49,7 +49,7 @@ This plan adds maps built from geographic data, drawn as SVG (option B), then an
 
 ### MP0 — Use cases, acceptance pattern, decisions
 
-- Status: in review
+- Status: done
 - Phase file: [P0-use-cases.md](./P0-use-cases.md)
 - Delivery: branch `feat/story-maps`, plan worktree, PR "docs(story): map use cases and acceptance pattern (MP0)", one commit per step
 - Detail: ready · Review: opus (the checker is code) · Implementer: sonnet
@@ -176,3 +176,4 @@ None that block the whole plan.
 - 2026-12-13 MP0: review round 1: 6 blocking findings, fixed in 025f2f7 and 009d853
 - 2026-12-13 MP0: review round 2: 2 blocking findings, fixed in the commit that adds this line; waiting for the PM at MP0.6
 - 2026-12-13 MP0: the PM accepted the core cases, criteria, data sets and ADR-004 details (MP0.6); UC-MAP-011 base is a stepped scale; cases `Defined`; MP0 in review
+- 2026-12-13 MP0: review round 3: no blocking findings; PR opened, merged when CI is green; MP0 done

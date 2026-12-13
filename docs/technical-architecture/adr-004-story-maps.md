@@ -83,7 +83,7 @@ Accepted by the product manager on 2026-12-13 (step MP0.6), together with the [a
 | Stepped-back country | With a `highlight` between 0 and 1, a country's colour blends towards the quiet colour as dimmed at that moment, not towards the normal one. So it never looks brighter than the land around it |
 | More elements | A `marker` (an office or site, MP2) and a `legend` (the scale of a map coloured by value, MP1). Only the names are set here; their shape is decided in MP1 and MP2. A test must be able to read the position of every label from `stateAt` |
 | Colour by value | `story-core` turns a value into a step of the colour scale, and holds the colour of each step and the "no data" colour, so a test can compare steps and colours without a browser (AC-MAP-011-2 to 011-4) |
-| Stepped scale | The base of UC-MAP-011 is a stepped scale of three to five steps, light to dark, chosen automatically from the data, with a stepped legend. A smooth scale is a variant (AC-MAP-011-7) |
+| Stepped scale | The base of UC-MAP-011 is a stepped scale of three to five steps, light to dark, with a stepped legend. A smooth scale is a variant (AC-MAP-011-7) |
 
 ### Built-in assets
 

@@ -1,6 +1,6 @@
 # P0 — Use cases, acceptance pattern, decisions (MP0)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -247,3 +247,14 @@ Reviewed: `025f2f7` and `009d853`. All findings are fixed in the commit that add
 | N3 | 011-3 and 011-4 need colours that ADR-004 did not place in `story-core` | Fixed: ADR-004, "Proposed details" |
 | N4 | Turborepo could replay an old test result after an edit outside the package | Fixed: no cache for the test task of `story-core` |
 | N5 | MP0.6 did not say what the PM accepts | Fixed: list and open question in the step; `maps.md` names the new variant |
+
+### Round 3 (2026-12-13)
+
+Reviewed: `009d853..7b072cc`. No blocking findings.
+
+| # | Finding | Result |
+|---|---|---|
+| N1 | "Chosen automatically from the data" was recorded as accepted, but the PM never decided it | Removed from AC-MAP-011-7 and ADR-004; MP1.5 proposes how the number of steps is chosen |
+| N2 | The list of limits missed `ctx.skip()` in a hook and a `for` loop over an empty list | Added in the code comment and the README |
+| N3 | Three different statuses for MP0 | Aligned |
+| N4 | A scale that puts every country in one step passes the *auto* criteria | Open: criterion "each step is used by at least one country", for the PM when MP1 is detailed |

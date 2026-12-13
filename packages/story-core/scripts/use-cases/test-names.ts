@@ -223,10 +223,10 @@ export interface TestFileReading {
  *
  * Not seen, so counted though nothing is checked (the same list is in the use-case README):
  * - an empty test body, or one that checks nothing;
- * - `ctx.skip()` or an early `return` inside a test's body;
+ * - `ctx.skip()` in a test's body or a hook, or an early `return` in a test's body;
  * - an `if`, another condition or an early `return` around a test;
  * - a test in a function nobody calls, or that only a skipped suite uses (`describe.skip('x', sharedTests)`);
- * - a table or a loop's list that is empty only at run time.
+ * - a table that is empty only at run time, or a `for` loop over an empty list.
  */
 export function readTestFile(source: string): TestFileReading {
   const file = ts.createSourceFile('source.test.ts', source, ts.ScriptTarget.Latest, true);
