@@ -132,7 +132,7 @@ A category is **strict** when its code is in `STRICT_CATEGORIES` (`scripts/use-c
 - milestones exist in the roadmap; relative links resolve;
 - acceptance sections: the case exists, the `Use case:` link points at that case (file and anchor), criterion IDs are well formed and unique, the data set exists, *Check* is `auto` or `eye` (errors);
 - a `Defined` or `Supported` case without criteria: an error in a strict category, otherwise one warning line per category;
-- a `Supported` case's *auto* criterion needs a test whose name holds its whole ID (`AC-MAP-001-1` is not met by `AC-MAP-001-12`); the common *auto* criteria need tests once a case in a strict category is `Supported`;
+- a `Supported` case's *auto* criterion needs a test whose name holds its whole ID (`AC-MAP-001-1` is not met by `AC-MAP-001-12`). Tests that do not run do not count: `it.skip`, `test.skip`, `it.todo`, `xit`, and anything inside `describe.skip`, `describe.todo` or `xdescribe`; `it.each(table)('name')` counts once under its name. Not read: `it.skipIf` and `it.runIf`; the common *auto* criteria need tests once a case in a strict category is `Supported`;
 - the index below matches the entries.
 
 ```powershell

@@ -147,10 +147,55 @@ describe('acceptance checks', () => {
 
 describe('test names', () => {
   it('reads it and test names, not comments', () => {
-    const source = "// AC-MAP-001-1 in a comment\ndescribe('x', () => {\n  it('AC-MAP-001-2 lit', () => {});\n  test.skip(\"AC-MAP-001-3 dim\", () => {});\n});";
+    const source = "// AC-MAP-001-1 in a comment\n/* it('AC-MAP-001-9 in a block comment') */\ndescribe('x', () => {\n  it('AC-MAP-001-2 lit', () => {});\n  test.only(\"AC-MAP-001-3 dim\", () => {});\n});";
     expect(testNames(source)).toEqual(['AC-MAP-001-2 lit', 'AC-MAP-001-3 dim']);
     expect(hasTestFor('AC-MAP-001-1', testNames(source))).toBe(false);
+    expect(hasTestFor('AC-MAP-001-9', testNames(source))).toBe(false);
     expect(hasTestFor('AC-MAP-001-2', testNames(source))).toBe(true);
+  });
+
+  it('does not count tests that do not run', () => {
+    const source = [
+      "it.skip('AC-MAP-001-1 skipped', () => {});",
+      "test.skip('AC-MAP-001-2 skipped', () => {});",
+      "it.todo('AC-MAP-001-3 todo');",
+      "test.todo('AC-MAP-001-4 todo');",
+      "xit('AC-MAP-001-5 skipped', () => {});",
+      "it('AC-MAP-001-6 runs', () => {});",
+    ].join('\n');
+    expect(testNames(source)).toEqual(['AC-MAP-001-6 runs']);
+    expect(hasTestFor('AC-MAP-001-1', testNames(source))).toBe(false);
+  });
+
+  it('does not count tests inside a skipped suite, braces and all', () => {
+    const source = [
+      "describe.skip('off', () => {",
+      "  const data = { a: '}' };",
+      "  it('AC-MAP-001-1 inside', () => { if (data) { return; } });",
+      "  it('AC-MAP-001-2 inside', () => {});",
+      "});",
+      "describe.todo('AC-MAP-001-3 later');",
+      "xdescribe('off too', () => { it('AC-MAP-001-4 inside', () => {}); });",
+      "describe('on', () => { it('AC-MAP-001-5 runs', () => {}); });",
+    ].join('\n');
+    expect(testNames(source)).toEqual(['AC-MAP-001-5 runs']);
+  });
+
+  it('counts it.each and test.each, in call and template form', () => {
+    const source = [
+      "it.each([['a', 1], ['b', (2)]])('AC-MAP-001-1 each %s', () => {});",
+      "test.each([1, 2])(\"AC-MAP-001-2 each %s\", () => {});",
+      "it.each`\n  a | b\n  ${1} | ${2}\n`('AC-MAP-001-3 each table', () => {});",
+      "describe.skip('off', () => { it.each([1])('AC-MAP-001-4 inside', () => {}); });",
+      "it.skip.each([1])('AC-MAP-001-5 skipped', () => {});",
+    ].join('\n');
+    expect(testNames(source)).toEqual(['AC-MAP-001-1 each %s', 'AC-MAP-001-2 each %s', 'AC-MAP-001-3 each table']);
+  });
+
+  it('makes a Supported case fail when its only test is skipped', () => {
+    const names = testNames("it.skip('AC-MAP-001-1 lit', () => {});");
+    const issues = run({ cases: useCase('UC-MAP-001', '`Proposed`', 'Supported'), names });
+    expect(messages(issues)).toContain('Auto criterion has no test named AC-MAP-001-1');
   });
 });
 
