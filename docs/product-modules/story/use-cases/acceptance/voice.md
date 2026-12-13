@@ -8,7 +8,7 @@ The line numbers are those of the [spoken texts](../../plans/voice-sync/P0-use-c
 
 ## Terms used in the criteria
 
-The product manager accepted these values with the criteria on 2026-12-13 (step VS0.6). A later phase may change a number only by changing it here first.
+The product manager accepted these values with the criteria on 2026-12-13 (step VS0.6). They added AC-VOICE-001-15 and the second half of AC-VOICE-002-2 later the same day (VS2). A later phase may change a number only by changing it here first.
 
 | Term | Meaning in the criteria |
 |---|---|
@@ -41,6 +41,7 @@ Use case: [Pictures follow the voice](../voice.md#uc-voice-001-pictures-follow-t
 | AC-VOICE-001-12 | They are still in sync after pausing and after jumping to another place | eye |
 | AC-VOICE-001-13 | The zoom into the face icon reads as following "Let's start with face detection", neither early nor late | eye |
 | AC-VOICE-001-14 | A second recording at a slower pace needs no manual change to feel in sync | eye |
+| AC-VOICE-001-15 | Variant: the speaker makes no pause after line 11. The picture without words still shows and is complete before the move of line 12 starts, and lines 11 and 12 still start on their words | auto |
 
 ### UC-VOICE-002
 
@@ -49,7 +50,7 @@ Use case: [Captions follow the voice](../voice.md#uc-voice-002-captions-follow-t
 | ID | Criterion | Check |
 |---|---|---|
 | AC-VOICE-002-1 | At the middle of every matched word, the caption holds that word and marks it, and no other word | auto |
-| AC-VOICE-002-2 | In a silence of more than 0.3 s, no word is marked | auto |
+| AC-VOICE-002-2 | In a silence of more than 0.3 s, and while a word outside the script ("um") is spoken, no word is marked | auto |
 | AC-VOICE-002-3 | A caption has at most 12 words and never holds words of two lines | auto |
 | AC-VOICE-002-4 | The captions of one line, joined in order, give the line as it is written in the story ("analyze", not "analyse") | auto |
 | AC-VOICE-002-5 | "um" and the repeated "then" in `voice-pauses` never show in a caption | auto |

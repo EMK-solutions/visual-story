@@ -129,8 +129,7 @@ Steps:
 - Delivery: branch `feat/story-voice-p2`, PR "feat(story): pictures and captions follow the voice (VS2)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus (timeline and matching)
 - Use cases: 001, 002
-- Open question, not blocking (design and tests cover both answers):
-  1. Two additions to the criteria, found in the VS0 review. (a) AC-VOICE-002-2 also says that no word is marked while a word outside the script ("um") is spoken. (b) A variant for UC-VOICE-001: without a pause after line 11, the picture without words still shows and lines 11 and 12 still start on their words. Recommended: add both.
+- Blocking questions: none. The two additions to the criteria (AC-VOICE-002-2 and AC-VOICE-001-15) were agreed by the product manager on 2026-12-13
 
 Steps, in build order (the demo comes before the screens):
 - VS2.1 (a, b) Words made comparable; matcher `packages/story-core/src/voice/align.ts`: spoken words to lines, with weak and missing lines

@@ -439,14 +439,14 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
     - `common.test.ts` (change): the file check covers `uc-map-*` and `uc-voice-*`. AC-COMMON-1 compares the lines that have words, taken from `start?.line`, `step.line` and `step.lines`
     - `voice-helpers.ts` (create): the compiled story, the story with the voice of a data set, start and end of a line from the `line` column, changed transcripts for the variants
     - `voice-001.test.ts`, `voice-002.test.ts` (create)
-- Tests: at least one per *auto* criterion, with the whole ID in its name: AC-VOICE-001-1 to -10, AC-VOICE-002-1 to -6. All run over `VOICE_SETS`, so a set added in VS2.7 is tested too. Notes:
+- Tests: at least one per *auto* criterion, with the whole ID in its name: AC-VOICE-001-1 to -10 and -15, AC-VOICE-002-1 to -6. All run over `VOICE_SETS`, so a set added in VS2.7 is tested too. Notes:
   - 001-2: the move is the first transition of the line's block
   - 001-3: the end of each block's last transition against the next block's start, for every beat
   - 001-5: `stateAt` in steps of 1/60 s through both pauses
   - 001-7: the same `snapshots`, and the same picture at the end of every hold
   - 001-8: `resolveTimeline(withoutVoice(voiced))` equals that of the story
   - 002-1: the middle of every word whose `line` is not null. 002-2: steps of 1/60 s inside every gap over 0.3 s
-  - two more tests for the [open additions](#open-to-confirmation), named "open criterion (a)" and "open criterion (b)"
+  - 002-2 and 001-15: the cases under [Two criteria added](#two-criteria-added)
 - Docs: `use-cases/voice.md`: `Demo` of cases 001 and 002 is `script:uc-voice-001`. `Engine` stays `NotYet` until VS2.7. Index regenerated: `pnpm --filter @visual-flow/story-core check-use-cases --write-index`
 - Acceptance: `pnpm check` passes. By hand: `/lab?script=uc-voice-001` shows the 13 key pictures as described in P0; the question mark is about twice as big as its neighbours; the lines draw one after another
 - Parallel: no
@@ -555,13 +555,11 @@ Another checkout may already use port 3001. Leave it alone and start this one wi
 5. Record again, clearly slower, with longer pauses and one "um". Is it in sync without any change (001-14)? This **replaces** the first recording. To keep both, first save the story under another name (*3 · Script*) and record there.
 6. Decide: go on with VS3 as planned, or change something first. For the open question of VS3: in this demo the photo icon is on screen before line 1.
 
-## Open to confirmation
+## Two criteria added
 
-Not blocking: design and tests cover both. Only the text of the criteria waits for the product manager's yes ([master plan](./master-plan.md), VS2, blocking question 1).
-- (a) AC-VOICE-002-2 also says: no word is marked while a word outside the script is spoken. Test: "um" and the first "then" in `voice-pauses`.
-- (b) UC-VOICE-001, variant: without a pause after line 11, the silent picture still shows and is complete before line 12 moves, and lines 11 and 12 still start on their words. Test: `voice-clean-read` with line 12 spoken 1.9 s earlier.
-
-After a yes, whoever builds VS2.6b (or a later step) adds them to `acceptance/voice.md` and gives the two tests their IDs.
+Agreed by the product manager on 2026-12-13 and written into [acceptance/voice.md](../../use-cases/acceptance/voice.md):
+- AC-VOICE-002-2 also says: no word is marked while a word outside the script is spoken. Test: "um" and the first "then" in `voice-pauses`.
+- AC-VOICE-001-15, variant: no pause after line 11. Test: `voice-clean-read` with line 12 spoken 1.9 s earlier.
 
 ## Risks and edge cases
 
