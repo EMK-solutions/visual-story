@@ -1,0 +1,40 @@
+{
+  "id": "uc-map-011",
+  "title": "Regions coloured by value, with a legend",
+  "intent": "A map of Western Europe, the countries coloured by revenue in steps with a legend, then the two strongest with their figures",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": [
+          { "code": "PT", "value": 52 },
+          { "code": "ES", "value": 214 },
+          { "code": "FR", "value": 368, "figure": "368" },
+          { "code": "IE", "value": null },
+          { "code": "GB", "value": 176 },
+          { "code": "BE", "value": 88 },
+          { "code": "NL", "value": 121 },
+          { "code": "LU", "value": 6 },
+          { "code": "DE", "value": 412, "figure": "412" },
+          { "code": "CH", "value": 41 },
+          { "code": "AT", "value": 74 },
+          { "code": "IT", "value": 187 },
+          { "code": "DK", "value": 45 }
+        ]
+      }
+    },
+    { "id": "legend", "content": { "kind": "legend", "mapId": "europe", "title": "Revenue, M EUR" } }
+  ],
+  "start": { "show": ["europe"], "line": "Here is Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Revenue by country",
+      "steps": [
+        { "verb": "highlight", "on": ["europe"], "label": "none", "legend": "legend", "line": "This is our revenue by country." },
+        { "verb": "highlight", "on": ["europe-de", "europe-fr"], "label": "figure", "line": "The strongest are Germany and France." }
+      ]
+    }
+  ]
+}

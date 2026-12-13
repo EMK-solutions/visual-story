@@ -1,3 +1,4 @@
+import { getMap, getRegion } from './maps';
 import type { SlotContent } from './types';
 
 export type ContentKind = SlotContent['kind'];
@@ -161,6 +162,31 @@ export const KIND_REGISTRY: Registry = {
     isStroke: false,
     canHaveChildren: true,
     title: none,
+    icon: none,
+  },
+  map: {
+    baseSize: { width: 1920, height: 1080 },
+    isCard: false,
+    isStroke: false,
+    canHaveChildren: true,
+    title: (content) => getMap(content.map)?.title ?? '',
+    icon: none,
+  },
+  region: {
+    // Its size comes from the map index (`verbs/map-layout.ts`).
+    baseSize: { width: 200, height: 200 },
+    isCard: false,
+    isStroke: false,
+    canHaveChildren: true,
+    title: (content) => getRegion(content.region)?.name ?? '',
+    icon: none,
+  },
+  legend: {
+    baseSize: { width: 420, height: 150 },
+    isCard: true,
+    isStroke: false,
+    canHaveChildren: false,
+    title: (content) => content.title ?? '',
     icon: none,
   },
 };

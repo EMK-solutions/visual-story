@@ -25,4 +25,11 @@ describe('labelColor', () => {
     const own: Element = { id: 'gain', tone: 'positive', content: { kind: 'text', text: 'Up' } };
     expect(labelColor(project, drawn(1, false), own)).toContain('color-mix');
   });
+
+  it('mixes a tone towards the ink of the stage', () => {
+    const own: Element = { id: 'gain', tone: 'positive', content: { kind: 'text', text: 'Up' } };
+    const onLight: Project = { ...project, theme: { palette: {}, background: '#f8fafc' } };
+    expect(labelColor(project, drawn(1, false), own)).toBe('color-mix(in srgb, #059669 70%, white)');
+    expect(labelColor(onLight, drawn(1, false), own)).toBe('color-mix(in srgb, #059669 70%, black)');
+  });
 });

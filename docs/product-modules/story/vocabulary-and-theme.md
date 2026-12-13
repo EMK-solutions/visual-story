@@ -24,6 +24,9 @@ The vocabulary is what a story is drawn with: shapes, icons, text, connectors an
 | `stat` | A big number and its label. The number shown is tweened between stills (`count`). |
 | `list` | One card whose rows are child elements, revealed one by one with `grow`. |
 | `chip` | A short pill-shaped tag in its tone colour, e.g. a card's flag. |
+| `map` | A built-in map (`western-europe`), drawn as one quiet backdrop. Only the regions the story acts on are elements. A script lists them in `regions` (`["FR", { "code": "DE", "figure": "412" }]`), and they become `<map>-fr`, `<map>-de` with the labels `<region>-name` and `<region>-figure`, which wait hidden. In `start`, a map fills the view. A region with a `value` (`{ "code": "PT", "value": 52 }`, `null` for no data) gets the colour of its step on the map's scale: four steps, light to dark, with rounded limits in the natural gaps of the data. `scale` changes that: `{ "steps": 3 }` (or 5), your own `breaks`, or another `tone`. At least three different values are needed. See [maps](./maps.md). |
+| `region` | One region of a map (`western-europe/CH`), a child of its `map`. Its box comes from the map index. Its colour when lit: the step of its `value`, the "no data" grey for `null`, else its `tone`. On a map with a scale it needs a `value` (or `null`, or a `tone`); without a scale it takes none. It holds its name and figure only. |
+| `legend` | Explains the colour scale of a map (`mapId`): `title`, a cell per step with the limits under the edges, and "No data" (`noData` renames it) when a region has none. `prefix`, `suffix` and `decimals` write the numbers; without `decimals` they get as many as the limits and the ends need. A `decimals` that makes a limit read as another number is an error. A `highlight` step shows it. |
 
 ## Icon references
 
@@ -39,6 +42,8 @@ The renderer keeps an icon-set registry (`ICON_SETS` in `apps/story/src/componen
 
 An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`, `positive`, `warning` or `negative`. `Project.theme.palette` maps the roles to colours, and a role it leaves out falls back to the player's default palette. A brand kit later only swaps the palette. Labels on a pale shape are set dark, and on a strong colour they're set light. Elements without a tone keep the early fixtures' colour-by-position.
 
+`Project.theme.background` (`#rrggbb`, optional) is the colour of the stage. Without it the stage is dark (`#0b1220`), as in every story so far. On a light background the words that lie on the stage turn dark, and a map takes its light look (see [maps](./maps.md#colours)). A script sets both in `theme`: `{ "palette": {}, "background": "#f8fafc" }`. An AI author may not write a theme. Not tuned for a light stage yet: lines and arrows, the edges of group boxes, lanes, card shadows, and the parked video export.
+
 ## Validation
 
 `validateProject(value)` is the contract for an agent-written project. A Zod schema (`projectSchema`) checks shapes and types, and reference checks then report:
@@ -48,6 +53,7 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 - a transition or `via` that names an unknown snapshot;
 - a snapshot state for an unknown element, or an unknown parent;
 - a connector whose end isn't an element;
+- an unknown map or region, a region outside its map or twice on it, a legend of a map without a scale, scale limits that don't go up;
 - an icon that isn't `"<set>:<name>"`, or a `custom:` icon missing from `assets.icons`;
 - a timeline that can't be built, such as a missing move between two beats.
 
@@ -57,7 +63,7 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 
 | Kind | Path |
 |------|------|
-| Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`) |
-| Validation | `packages/story-core/src/validate.ts`, `load.ts` |
+| Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`), `theme.ts` (default palette and background, `stageLook`) |
+| Validation | `packages/story-core/src/validate.ts`, `validate-maps.ts`, `load.ts` |
 | Renderer | `apps/story/src/components/IconGlyph.tsx`, `theme.ts`, `Stage.tsx`, `SlotFace.tsx` |
 | Tests | `packages/story-core/src/__tests__/validate.test.ts` |

@@ -1,13 +1,15 @@
 # Feature: Maps
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P2-medium`
 > **MVP:** No
 
 ## Overview
 
 A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, and a country that leaves the map and becomes the legend of a data picture. Later, the map tilts and countries rise out of it.
+
+**Built (MP1):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. **Not built yet:** markers and zooming into a country (MP2), regions and other maps (MP3), the angled view (MP4).
 
 Maps are drawn as SVG from boundary data, not from finished pictures. The first map is Western Europe. The aim is to show the capability, not to cover the world.
 
@@ -16,16 +18,95 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 - Decisions, options and data licences: [ADR-004](../../technical-architecture/adr-004-story-maps.md)
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
-- Use cases: `use-cases/maps.md` (written in MP0.3; the core cases confirmed in MP0.4 and defined in MP0.6)
+- Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
+- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`
+
+## How to write a map
+
+A map is written inline in a story script. `regions` lists the countries the story acts on, as a code (`"FR"`) or with more fields; all others are part of the quiet backdrop.
+
+```jsonc
+{ "id": "europe", "content": { "kind": "map", "map": "western-europe", "names": "full",
+  "regions": [{ "code": "ES", "value": 214 }, { "code": "FR", "value": 368, "figure": "368" }, { "code": "IE", "value": null }, "…"] } }
+{ "id": "legend", "content": { "kind": "legend", "mapId": "europe", "title": "Revenue, M EUR" } }
+```
+
+| Field | What it does |
+|---|---|
+| `names` | `full` (default) or `code` for two letters. On the map, or on one region |
+| `name`, `figure` | Your own words for a region's name; a figure to show under it. A figure is text of its own: it is not taken from `value` |
+| `value` | The number that gives the country its colour. `null` means no data |
+| `tone` | The colour of a country without a value. Omitted: `primary` |
+| `scale` | `steps` (3, 4 or 5), your own `breaks`, or a `tone`. See [Colour by value](#colour-by-value) |
+
+Show the map in `start`, where it fills the view. Then use the verb [`highlight`](./motion-verbs.md#highlight-on-a-map): countries light up with their names, `others: 'dim'` lets the rest step back, `label` chooses between no label, the name, or name and figure, and `legend` brings in the legend.
+
+**A country in other verbs:** `zoom` into one leaves it in its place, with its name on it and under a title above the map. `focus` takes it off the map together with its name; on its way it lies over the map and under titles.
+
+**Limits today:** one built-in map; the author writes the script by hand (an AI author may not write maps yet); the story editor has no map among its demos. Not built: a smooth colour scale, filling from the lowest to the highest value, an outline around the country in focus.
+
+## Colour by value
+
+- **Four steps** by default, from light to dark: the darkest is the highest. You may ask for three or five. With only three different values there are three steps; fewer than three is an error.
+- **The limits** lie in the natural gaps of the data and are rounded, so similar countries share a colour and every step is used. For the demo: 60, 150 and 300. You may give your own `breaks`.
+- **The range** runs from the lowest to the highest value in the data (6 to 412 in the demo). The legend shows both ends and the limits, with as many decimals as they need (13.4 · 17.5 · 25.0 · 27.5). Your own `decimals` may not make a limit read as another number, and a limit may have six decimals at most: give 0.333 in `breaks`, not a third.
+- **No data** (`null`) is grey with stripes and has its own line in the legend, so it never looks like zero. On a map coloured by value, every country you list needs a `value`, `null` or a `tone` of its own; otherwise it would look like the highest step, so it is an error.
 
 ## Notes
 
-- Borders are as Natural Earth draws them, including disputed areas. Variants may come later.
+- Borders are as Natural Earth draws them, including disputed areas, except Crimea, which is drawn as part of Ukraine (product owner, 2026-12-13). Variants may come later.
+- A country's name is centred at the height of the country's centre of area, halfway between its borders there. The United Kingdom's is set by hand, in its widest part.
+- The size of a name follows its country: 28, 22 or 18 px on a 1920 frame, the largest at which the words are at most about 1.25 times as wide as the land. 18 is the smallest that still reads, so the names of the Netherlands, Denmark and Portugal go over their borders a little. A name of several words may take two lines ("United / Kingdom"). A figure gets smaller along with its name.
+- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). Later (MP2): when the camera zooms close to a small country, its name sits on the country as usual.
+- `names: 'code'` on an inline map, or on one of its regions, shows two letters instead: FR, DE, CH, and UK for the United Kingdom (its ISO code, used in scripts, is GB). A `name` of your own wins.
 - Source credit is shown on the map where a data source requires it.
 
 ## Countries of `western-europe`
 
 Confirmed by the product manager on 2026-12-13 (step MP0.4 of [P0](./plans/story-maps/P0-use-cases.md)). These 13 countries can be highlighted and acted on: Portugal, Spain, France, Ireland, United Kingdom, Belgium, Netherlands, Luxembourg, Germany, Switzerland, Austria, Italy, Denmark. Other neighbours are drawn as plain land that can't be highlighted, so the map has no cut edges.
+
+Each country is drawn with its main part only, so that far-away parts don't stretch its box:
+
+| Drawn | Not drawn |
+|---|---|
+| Corsica; the Balearics; Shetland, Orkney and the Hebrides; Northern Ireland; Sardinia, Sicily and Pantelleria; Bornholm | Overseas parts of France and the Netherlands; the Canaries, Ceuta and Melilla; the Azores and Madeira; Lampedusa |
+
+Islands under about 30 km² are left out everywhere. The Isle of Man, Jersey, Andorra, San Marino and Liechtenstein are land of their own, not part of a neighbour. Source and rebuild: [`packages/story-maps/SOURCES.md`](../../../packages/story-maps/SOURCES.md).
+
+## Colours
+
+A map takes every colour from the story's [theme](./vocabulary-and-theme.md#tone-roles-and-theme). The stage is dark unless `theme.background` sets another colour; a light one gives the map its light look:
+
+| What | Colour |
+|---|---|
+| Lit country, steps of a scale | `primary`, or the tone of the region or the scale |
+| Borders, the edge around a name, the lines of "no data" | The stage's `background`, so a border looks like a cut |
+| Quiet land, "no data" | A grey for a dark or a light stage, in the tint of `neutral` |
+| Names, figures, legend | The ink of the stage: light on dark, dark on light |
+| Name and figure on a strong country, light stage | White, when white reads better there than the dark ink and both fit on the land (`labelRoom`). Names that reach over the border, or stand below their country, stay dark |
+
+On a light stage, a name turns white or dark along with its country's `highlight`, so nothing jumps when a country lights up or steps back (`regionInk`).
+
+On both stages the darkest step is the strongest. The steps go from lightness 0.86 to 0.54 on a dark stage and from 0.79 to 0.54 on a light one, where paler steps would be lost between the stage and the quiet land. A grey `primary` and `neutral` with a grey `background` give a map in greys only.
+
+Examples for `/lab?script=`: `map-light`, `map-light-focus`, `map-greyscale`.
+
+## Seen from far away
+
+Checked on 2026-12-13 in pictures of the three demos, also made smaller and paler to stand in for distance and a bright room; not yet with a real projector.
+
+- Names (28 px), figures (36) and the legend (24 to 28) can be read from about six times the height of the screen. The numbers of the legend are the smallest and the first to go. Names of 22 and 18 px need a closer seat.
+- In a bright room with a weak projector the quiet land almost disappears behind a country in focus on the dark stage. The lit countries and their names stay clear. A light background may be the better choice there.
+
+## How many names at once
+
+For authors, and for the AI guide once AI may author maps (it may not yet).
+
+- **Three names or fewer** on one picture is best. **Five is the most** people take in. A two-letter name counts half, so ten of those are the most.
+- Only names at full strength count. A country may be lit without a name, and the names of countries that have stepped back don't count. So a map with 13 coloured countries and two names is fine.
+- With more to say: name only the countries you are talking about, use two-letter names, let the others step back (`others: 'dim'`), or split it into two pictures.
+
+This is advice, not an error. `nameAdvice` in `story-core` finds the pictures over the limit and says what to do; `compile-script` prints it. The numbers are `NAME_LIMITS` in `packages/story-core/src/name-advice.ts`.
 
 ## Core use cases
 

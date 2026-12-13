@@ -1,0 +1,54 @@
+import { childrenOf } from '../nesting';
+import { DEFAULT_PALETTE, stageLook } from '../theme';
+import type { Element, Project } from '../types';
+import { getRegion } from './index';
+import { mixColors, relativeLuminance } from './colors';
+import { labelsFitLand } from './label-size';
+import { regionPaint } from './paint';
+
+const WHITE = '#ffffff';
+/**
+ * The highlight from which the labels of a strong country turn white, and at which they are
+ * white. A country that has stepped back (`MAP_FOCUS.steppedBack`) is pale and lies below it.
+ */
+const TURNS_WHITE = { from: 0.7, to: 1 } as const;
+
+export interface RegionInk {
+  color: string;
+  /** How strong the light edge around the words is, 0 to 1: dark words need it, white ones lie on a strong colour only. It goes ahead of the ink, or it would blur the words half-way. */
+  edge: number;
+}
+
+const contrast = (one: number, other: number): number => (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
+
+/** White reads better on this colour than the dark ink of a light stage. */
+const isStrong = (color: string): boolean => {
+  const own = relativeLuminance(color);
+  return contrast(relativeLuminance(WHITE), own) > contrast(relativeLuminance(DEFAULT_PALETTE.ink), own);
+};
+
+/** The words of a label, and on how many lines they stand. */
+function wordsOf(labels: readonly Element[], id: string | undefined): { text: string; lines?: 2 } | undefined {
+  const content = labels.find((label) => label.id === id)?.content;
+  return content?.kind === 'text' ? { text: content.text, ...(content.lines ? { lines: content.lines } : {}) } : undefined;
+}
+
+/**
+ * The ink of a region's name and figure on a light stage, the same for both. White when the
+ * region is lit in a strong colour and both stay on its land; they would be lost over the sea
+ * or on a pale neighbour. A hidden figure counts too, so a name keeps its ink when it appears.
+ * The ink follows the highlight, so it changes as gradually as the region itself. Undefined on
+ * a dark stage, whose labels are light everywhere.
+ */
+export function regionInk(project: Pick<Project, 'story' | 'theme'>, regionId: string, highlight: number): RegionInk | undefined {
+  if (stageLook(project) === 'dark') return undefined;
+  const { elements } = project.story;
+  const content = elements.find(({ id }) => id === regionId)?.content;
+  const place = content?.kind === 'region' ? getRegion(content.region) : undefined;
+  if (content?.kind !== 'region' || !place) throw new Error(`"${regionId}" is not a region`);
+  const labels = childrenOf(elements, regionId);
+  const canBeWhite = labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId)) && isStrong(regionPaint(project, regionId).color);
+  const way = canBeWhite ? Math.min(1, Math.max(0, (highlight - TURNS_WHITE.from) / (TURNS_WHITE.to - TURNS_WHITE.from))) : 0;
+  const white = way * way * (3 - 2 * way);
+  return { color: mixColors(DEFAULT_PALETTE.ink, WHITE, white), edge: (1 - white) ** 2 };
+}

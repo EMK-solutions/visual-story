@@ -64,6 +64,8 @@ export function interpolateElementState(
   const selection = from.selection == null && to.selection == null ? undefined : lerp(from.selection ?? 0, to.selection ?? 0, travel);
   const draw = from.draw == null && to.draw == null ? undefined : lerp(from.draw ?? 1, to.draw ?? 1, travel);
   const value = from.value == null && to.value == null ? undefined : lerp(from.value ?? to.value ?? 0, to.value ?? from.value ?? 0, travel);
+  const highlight = blendLook(from.highlight, to.highlight, travel);
+  const dim = blendLook(from.dim, to.dim, travel);
   return {
     x: place.x,
     y: place.y,
@@ -73,7 +75,14 @@ export function interpolateElementState(
     ...(selection != null && selection > 0.001 ? { selection } : {}),
     ...(draw != null ? { draw } : {}),
     ...(value != null ? { value } : {}),
+    ...(highlight != null ? { highlight } : {}),
+    ...(dim != null ? { dim } : {}),
   };
+}
+
+/** A value of a map or a region: missing at one end means 0, and 0 is kept. */
+function blendLook(from: number | undefined, to: number | undefined, t: number): number | undefined {
+  return from == null && to == null ? undefined : lerp(from ?? 0, to ?? 0, t);
 }
 
 /**

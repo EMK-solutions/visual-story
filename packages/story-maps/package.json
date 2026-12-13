@@ -1,0 +1,42 @@
+{
+  "name": "@visual-flow/story-maps",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./testing": {
+      "types": "./src/testing.ts",
+      "default": "./src/testing.ts"
+    }
+  },
+  "scripts": {
+    "fetch:sources": "tsx scripts/fetch-sources.ts",
+    "build:maps": "tsx scripts/build-maps.ts",
+    "lint": "echo 'no lint configured yet'",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@visual-flow/story-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "3.1.1",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "^20",
+    "@types/topojson-client": "3.1.5",
+    "@types/topojson-server": "3.0.4",
+    "@types/topojson-simplify": "3.0.3",
+    "@types/topojson-specification": "1.0.5",
+    "d3-geo": "3.1.2",
+    "topojson-client": "3.1.0",
+    "topojson-server": "3.0.1",
+    "topojson-simplify": "3.0.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^4.0.18"
+  }
+}

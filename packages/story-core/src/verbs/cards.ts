@@ -1,13 +1,15 @@
 import { z } from 'zod';
+import { isInlineMap, mapElements, type InlineMapElement } from './map-elements';
 import type { CardSurface, CardVariant, Element, ElementFit, IconShape, ListMarker, TextAlign, ToneRole } from '../types';
 
 /**
- * Script shorthands for composites: a card or a list with its parts written
+ * Script shorthands for composites: a card, a list or a map with its parts written
  * inline. `expandCards` turns each into the composite element and one child
  * element per part, so the parts can later move on their own.
  *
  * - A card's parts: `<id>-icon`, `<id>-title`, `<id>-body`, `<id>-flag`, `<id>-caption`.
  * - A list's parts: `<id>-title`, and one row per item, `<id>-1`, `<id>-2`, …
+ * - A map's parts: see `map-elements.ts`.
  */
 
 /** A status from the shared vocabulary: it picks the card's icon and tone. */
@@ -89,7 +91,7 @@ export interface InlineListElement extends InlineBase {
 }
 
 /** An element as a script may declare it. */
-export type ScriptElement = Element | InlineCardElement | InlineListElement;
+export type ScriptElement = Element | InlineCardElement | InlineListElement | InlineMapElement;
 
 const tone = z.enum(['primary', 'accent', 'neutral', 'surface', 'ink', 'positive', 'warning', 'negative']);
 export const cardVariant = z.enum(['icon-left', 'icon-top', 'icon-title-body', 'title-only']);
@@ -146,7 +148,7 @@ export function isInlineList(element: ScriptElement): element is InlineListEleme
 }
 
 /**
- * Script elements → project elements. Inline cards and lists become composites
+ * Script elements → project elements. Inline cards, lists and maps become composites
  * and their parts. In a script, `icon-label` and `detail` are written as cards too
  * (`icon-left` and `icon-title-body`), so their icon and title can leave them.
  */
@@ -154,6 +156,7 @@ export function expandCards(elements: readonly ScriptElement[]): Element[] {
   return elements.flatMap((element) => {
     if (isInlineCard(element)) return cardElements(element);
     if (isInlineList(element)) return listElements(element);
+    if (isInlineMap(element)) return mapElements(element);
     const aliased = cardAlias(element);
     return aliased ? cardElements(aliased) : [element];
   });

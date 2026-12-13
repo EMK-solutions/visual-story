@@ -23,6 +23,9 @@ describe('story structure summaries', () => {
     expect(idea).toMatchObject({ kind: 'shape', detail: 'circle', tone: 'accent' });
     expect(idea?.shownIn).toBeGreaterThanOrEqual(8);
     expect(contentDetail({ kind: 'connector', fromId: 'a', toId: 'b', flow: 'forward' })).toBe('a → b (flow)');
+    expect(contentDetail({ kind: 'map', map: 'western-europe' })).toBe('western-europe');
+    expect(contentDetail({ kind: 'region', region: 'western-europe/CH' })).toBe('western-europe/CH');
+    expect(contentDetail({ kind: 'legend', mapId: 'europe' })).toBe('legend of europe');
   });
 
   it('marks estimated speech and resolves default move settings', () => {

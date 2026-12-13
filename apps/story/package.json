@@ -17,6 +17,7 @@
     "@anthropic-ai/sdk": "^1.20.0",
     "@google/genai": "^3.9.0",
     "@visual-flow/story-core": "workspace:*",
+    "@visual-flow/story-maps": "workspace:*",
     "lucide-react": "^0.563.0",
     "next": "16.1.6",
     "openai": "^6.22.0",

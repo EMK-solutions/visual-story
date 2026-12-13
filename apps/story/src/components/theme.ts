@@ -1,16 +1,6 @@
-import type { Element, Project, ToneRole } from '@visual-flow/story-core';
+import { DEFAULT_PALETTE, stageLook, type Element, type Project, type ToneRole } from '@visual-flow/story-core';
 
-/** Palette used when a project has no theme, or its theme leaves a role out. Tuned for the dark stage. */
-export const DEFAULT_PALETTE: Record<ToneRole, string> = {
-  primary: '#2563eb',
-  accent: '#f59e0b',
-  neutral: '#475569',
-  surface: '#f8fafc',
-  ink: '#0f172a',
-  positive: '#059669',
-  warning: '#d97706',
-  negative: '#be123c',
-};
+export { DEFAULT_PALETTE };
 
 const LEGACY_PALETTE = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#0f766e', '#be123c'];
 
@@ -28,6 +18,21 @@ export function elementColor(project: Project, element: Element, index: number):
   const paletteIndex = match ? Number(match[1]) - 1 : index;
   return LEGACY_PALETTE[paletteIndex % LEGACY_PALETTE.length] ?? '#334155';
 }
+
+/** Words without a tone, and quieter ones, in the two looks of the stage. Paper has the ink of a light stage. */
+export const INK = {
+  dark: { strong: '#f8fafc', muted: '#e2e8f0' },
+  light: { strong: '#0f172a', muted: '#334155' },
+} as const;
+
+/** The ink of words that lie on the stage. */
+export const stageInk = (project: Project) => INK[stageLook(project)];
+
+/** A palette colour is for fills. As words on the stage it keeps this much of itself and goes towards the ink, to read well. */
+const TONED_WORDS = 70;
+
+/** A palette colour for words on the stage. */
+export const wordColor = (project: Project, color: string): string => `color-mix(in srgb, ${color} ${TONED_WORDS}%, ${stageLook(project) === 'light' ? 'black' : 'white'})`;
 
 /** How much of its colour, made lighter, the fill and the edge of a box have. The palette is for fills with white words, and its blue is hardly seen as a thin edge on the dark stage. */
 const BOX_COLOR = { light: 65, fill: 22, edge: 80 };

@@ -53,3 +53,8 @@ apps/story/hyperframes/.hyperframes/
 
 # Script lab test log (apps/story/test-runs/<set>/<run>.json)
 apps/story/test-runs/
+
+# Story maps: downloaded source data (pnpm --filter @visual-flow/story-maps fetch:sources)
+packages/story-maps/sources/
+# The map build scripts are source code, not build output
+!packages/story-maps/scripts/build/

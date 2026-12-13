@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { resolveWorldStates } from '../nesting';
-import type { ElementState, Project, Snapshot, SpeechSegment, Transition } from '../types';
+import type { Element, ElementState, Project, Snapshot, SpeechSegment, Transition } from '../types';
 import type { Box } from '../verbs/arrange';
 import { startStory, type StoryDraft } from '../verbs/builder';
 import { expandCards, type ScriptElement } from '../verbs/cards';
@@ -10,7 +10,7 @@ import { compileScript, type VerbStep } from '../verbs/script';
 import type { StartStep } from '../verbs/start';
 
 /** One icon-label card per id, labelled with the id. */
-export function cards(ids: readonly string[]): ScriptElement[] {
+export function cards(ids: readonly string[]): Element[] {
   return ids.map((id) => ({ id, content: { kind: 'icon-label', icon: 'lucide:box', label: id } }));
 }
 

@@ -10,6 +10,7 @@ import {
   ScriptError,
   compileScript,
   crowdedSnapshots,
+  nameAdvice,
   offFrameConnectors,
   outlineShapeIssues,
   parseOutline,
@@ -59,6 +60,8 @@ function main(): number {
     process.stdout.write(`OK: ${outline.scenes.length} scenes, ${beats} beats, ${outline.stops.length} stops, ${seconds.toFixed(1)} s${kept}\n`);
     const warnings = [...offFrameConnectors(project), ...crowdedSnapshots(project)];
     if (warnings.length > 0) process.stdout.write(`WARNING (design rules):\n${list(warnings)}\n`);
+    const advice = nameAdvice(project).map(({ message, suggestions }) => `${message}\n${suggestions.map(({ text }) => `  - ${text}`).join('\n')}`);
+    if (advice.length > 0) process.stdout.write(`ADVICE (too many names at once):\n${list(advice)}\n`);
     return 0;
   } catch (error) {
     const issues = error instanceof ScriptError ? error.issues : [error instanceof Error ? error.message : String(error)];

@@ -1,0 +1,20 @@
+{
+  "id": "map-light-focus",
+  "title": "Light stage: one country in focus",
+  "intent": "The map of our three countries on a light background; the focus is on Germany, then passes to Spain",
+  "theme": { "palette": {}, "background": "#f8fafc" },
+  "elements": [
+    { "id": "europe", "content": { "kind": "map", "map": "western-europe", "regions": ["FR", "DE", "ES"] } }
+  ],
+  "start": { "show": ["europe"], "line": "This is where we work.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Our countries",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-fr", "europe-de", "europe-es"], "line": "We are in three countries: France, Germany and Spain.", "title": "Three countries" },
+        { "verb": "highlight", "on": ["europe-de"], "others": "dim", "line": "Let's talk about Germany." },
+        { "verb": "highlight", "on": ["europe-es"], "others": "dim", "line": "Now Spain." }
+      ]
+    }
+  ]
+}

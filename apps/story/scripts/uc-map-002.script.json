@@ -1,0 +1,19 @@
+{
+  "id": "uc-map-002",
+  "title": "One country in focus, the others step back",
+  "intent": "A map of Western Europe with our three countries; the focus is on Germany, then passes to Spain, while the others and the map step back",
+  "elements": [
+    { "id": "europe", "content": { "kind": "map", "map": "western-europe", "regions": ["FR", "DE", "ES"] } }
+  ],
+  "start": { "show": ["europe"], "line": "This is where we work.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Our countries",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-fr", "europe-de", "europe-es"], "line": "We are in three countries: France, Germany and Spain.", "title": "Three countries" },
+        { "verb": "highlight", "on": ["europe-de"], "others": "dim", "line": "Let's talk about Germany." },
+        { "verb": "highlight", "on": ["europe-es"], "others": "dim", "line": "Now Spain." }
+      ]
+    }
+  ]
+}

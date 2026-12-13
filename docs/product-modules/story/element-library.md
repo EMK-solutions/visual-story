@@ -33,6 +33,9 @@ Delivered in [roadmap](./roadmap.md) M2. The [use-case catalogue](./use-cases/RE
 | `path` | `points` | Fixed polyline |
 | `group` | optional `titleId`, `layout` (`column`, `row`, `grid`), `iconId` (a child shown beside the title), `width` (least natural width), `height` (least natural height while it shows no children) | A titled box that holds its children and moves with them (M2a) |
 | `card` | `variant`, `iconId`, `titleId`, `bodyId` | A card whose parts are children (M2b). Scripts write it inline (`icon`, `title`, `body`) |
+| `map` | `map`, optional `scale` | A built-in map as one quiet backdrop (MP1). Scripts write it inline with `regions`; see [Maps](./maps.md#how-to-write-a-map) |
+| `region` | `region`, optional `value`, `nameId`, `figureId` | One country of a map, as a child of the map (MP1). Its name and figure are `text` children |
+| `legend` | `mapId`, optional `title`, `prefix`, `suffix`, `decimals`, `noData` | Explains the colour scale of a map (MP1) |
 
 `lane` and `plate` only *look* like containers. They are independent elements: nothing inside them moves with them. Card kinds never shrink below their base size (`verbs/common.ts`).
 
@@ -141,6 +144,8 @@ In a script, `icon-label` and `detail` elements compile to cards (`icon-left`, a
 | `image` | A picture from the project's assets | |
 | `avatar` | A person | |
 | `quote` | A quotation with attribution | |
+| `map`, `region`, `legend` | A map with countries that light up or show a value | `Done` (MP1) |
+| `marker` | An office or site on a map | MP2 |
 
 ## Custom widgets
 

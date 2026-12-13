@@ -52,12 +52,13 @@ export interface PictureIssue {
 const TOLERATED_SHARE = 0.05;
 const VISIBLE = 0.01;
 /** Kinds made to lie behind others. */
-export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape']);
+export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape', 'map']);
 
 /**
  * Elements of a still that overlap or are cut off by the view, judged by their boxes.
  * Lines and backdrops are fine anywhere, and so are an element and its own parts,
- * and one that covers the whole view (the camera zoomed into it).
+ * and one that covers the whole view (the camera zoomed into it). The boxes of a map's
+ * regions overlap by nature and do not count, but their labels do.
  * `only`: report an issue only when it involves one of these ids.
  */
 export function pictureIssues(
@@ -69,7 +70,7 @@ export function pictureIssues(
   const camera = cameraOrFrame(frame, still.camera);
   const placed = placedBoxes(elements, still.states, camera);
   const ancestors = new Map(placed.map(({ id }) => [id, ancestorsOf(elements, id)]));
-  const isRelated = (a: string, b: string): boolean => Boolean(ancestors.get(a)?.has(b) || ancestors.get(b)?.has(a));
+  const isRelated = (a: string, b: string): boolean => Boolean(ancestors.get(a)?.has(b) || ancestors.get(b)?.has(a)) || isOneLabel(elements, a, b);
   const overlaps = placed.flatMap((first, index) =>
     placed.slice(index + 1).flatMap((second): PictureIssue[] => {
       const share = sharedArea(first.box, second.box, camera) / Math.min(areaOf(first.box), areaOf(second.box));
@@ -106,12 +107,24 @@ export function crowdedSnapshots(project: Project): string[] {
     );
 }
 
-/** World boxes of what stands on its own in the view: top-level elements and parts out of their composite. */
+/** The region an element is a label of. */
+function labelledRegion(elements: readonly Element[], element: Element | undefined): string | undefined {
+  const parent = element?.parentId == null ? undefined : elements.find(({ id }) => id === element.parentId);
+  return parent?.content.kind === 'region' ? parent.id : undefined;
+}
+
+/** The name and the figure of one region: they share a little by design. */
+function isOneLabel(elements: readonly Element[], a: string, b: string): boolean {
+  const region = labelledRegion(elements, elements.find(({ id }) => id === a));
+  return region !== undefined && region === labelledRegion(elements, elements.find(({ id }) => id === b));
+}
+
+/** World boxes of what stands on its own in the view: top-level elements, parts out of their composite, and labels on a map. */
 function placedBoxes(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, camera: Camera): Array<{ id: string; box: ElementState }> {
   const world = resolveWorldStates(elements, states);
   return elements.flatMap((element) => {
     const box = world[element.id];
-    const isFree = !isAttached(element, states[element.id]);
+    const isFree = !isAttached(element, states[element.id]) || labelledRegion(elements, element) !== undefined;
     if (!box || !isFree || isStrokeContent(element.content) || BACKDROPS.has(element.content.kind)) return [];
     const inView = sharedArea(box, box, camera);
     const coversView = inView >= areaOf(camera) * (1 - 1e-6);
