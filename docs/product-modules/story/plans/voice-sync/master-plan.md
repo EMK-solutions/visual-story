@@ -124,22 +124,23 @@ Steps:
 
 ### VS2 — Pictures and captions follow the voice
 
-- Status: todo
-- Phase file: `P2-follow-the-voice.md`
+- Status: in progress
+- Phase file: [P2-follow-the-voice.md](./P2-follow-the-voice.md)
 - Delivery: branch `feat/story-voice-p2`, PR "feat(story): pictures and captions follow the voice (VS2)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus (timeline and matching)
 - Use cases: 001, 002
-- Blocking questions:
+- Open question, not blocking (design and tests cover both answers):
   1. Two additions to the criteria, found in the VS0 review. (a) AC-VOICE-002-2 also says that no word is marked while a word outside the script ("um") is spoken. (b) A variant for UC-VOICE-001: without a pause after line 11, the picture without words still shows and lines 11 and 12 still start on their words. Recommended: add both.
 
-Steps:
-- VS2.1 Matcher `packages/story-core/src/voice/align.ts`: `alignWords(lines, words)` → beat starts, matched words, weak lines. Tests against the `line` column of every data set, plus one skipped line and one added sentence that must not throw off the lines after them
-- VS2.2 `Project.voice` in `types.ts` and `validate.ts`; `resolveTimeline` reads it. Tests: scene joins (a joined beat has no hold of its own), reused transitions, moves with `via`, a move longer than its beat, voice replaced by another; without `voice` the result is unchanged
-- VS2.3 `captionAt(project, t)` in `story-core`, `Captions.tsx` in the player. **Preview before the commit**
-- VS2.4 Media element as the clock (`use-media-playhead.ts`, same interface as `usePlayhead`); play, pause, seek and step mode with sound; *Estimated / My voice* switch in `StoryViewer`
-- VS2.5 Lab: transcript attached to the compiled story; weak lines listed; "the story changed since this recording" notice with *Match again*; recording again replaces the voice and keeps the scenes
-- VS2.6 Player demos `uc-voice-001` and `-002` on the data sets (silent); tests named by criterion ID in `src/__tests__/acceptance/`
-- VS2.7 ⏸ **Your test round:** you record `clean-read` twice, at normal and slow pace, and judge the *eye* criteria. Report in the plan's `tests/` folder; real transcripts (words only) added as data sets if you agree; cases → `Supported`. Your verdict decides whether VS3 goes ahead as planned
+Steps, in build order (the demo comes before the screens):
+- VS2.1 (a, b) Words made comparable; matcher `packages/story-core/src/voice/align.ts`: spoken words to lines, with weak and missing lines
+- VS2.2 (a, b, c) `Project.voice` and `resolveTimeline`; step mode with a voice (a step rests at the end of its line); from a transcript to `Project.voice`
+- VS2.3a Captions in the engine: `captionAt(project, t)`
+- VS2.6 (a, b, c) Lines that draw one after another; the demo script and a test per *auto* criterion; demos `uc-voice-001` and `-002` in the player (silent)
+- VS2.3b Captions in the player. **Preview before the commit**
+- VS2.4 (a, b) The sound as the clock; the viewer with sound and the switch *Estimated / My voice*. **Preview before the commit**
+- VS2.5 (a, b) The lab plays the story with the recording; notices for a changed story and for lines not heard, *Match again*. **Preview before the commit**
+- VS2.7 ⏸ **Your test round:** you record the story twice, at normal and slow pace, and judge the *eye* criteria. Report in the plan's `tests/` folder; real transcripts (words only) added as data sets if you agree; cases → `Supported`. Your verdict decides whether VS3 goes ahead as planned
 
 ### VS3 — Items follow words inside a sentence
 
@@ -193,3 +194,5 @@ None that block the whole plan.
 - 2026-12-13 VS1 planned in detail; `store: false` tried and accepted
 - 2026-12-13 VS1.4b: the voice panel agreed by the product manager after a preview
 - 2026-12-13 VS1 reviewed (opus, two rounds): six blocking findings fixed (e39cbdb), second round without any. Done with the merge of its pull request
+- 2026-12-13 VS1 merged (PR 40, 9cd06f0)
+- 2026-12-13 VS2 planned in detail; the deviations are listed in its phase file. The product manager judges the new step mode in preview B
