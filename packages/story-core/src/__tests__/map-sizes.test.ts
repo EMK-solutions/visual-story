@@ -84,6 +84,16 @@ describe('the names of countries when the camera is close', () => {
     expect(snapshots.at(-2)!.camera).toEqual(snapshots.at(-1)!.camera);
   });
 
+  it('say that the camera is close only of a country in its place on a large map', () => {
+    const marked = (steps: VerbStep[]): Array<boolean | undefined> => mapStory(steps, ['FR', 'ES']).snapshots.map(({ states }) => states['europe-fr']?.closeUp);
+    // Another country is lit while the camera stays: France is still the one that is close.
+    expect(marked([into('fr'), light('europe-es')])).toEqual([undefined, undefined, true]);
+    const gone = marked([into('fr'), light('europe-es'), light('europe-fr', { others: 'dim' }), { verb: 'decompose', from: 'europe', keep: ['europe-fr'], into: 'header', line: 'France.' }]);
+    expect(gone).toEqual([undefined, undefined, true, true, undefined]);
+    const small = marked([into('fr'), { verb: 'place', picture: { body: { layout: 'center', items: ['europe'] } }, lines: ['The whole map, smaller.'] } as VerbStep]);
+    expect(small.at(-1)).toBeUndefined();
+  });
+
   it('are left alone on a country that has left its map, and a second run changes nothing', () => {
     const story = mapStory([light('europe-de'), { verb: 'focus', on: 'europe-de', as: 'center', line: 'Germany.' }], ['DE', 'CH']);
     const { elements } = story.project.story;

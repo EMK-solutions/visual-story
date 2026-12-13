@@ -1,4 +1,4 @@
-import { cameraOrFrame, isCloseUp, mapZoom, regionLabelsFit, type Camera, type Element, type ElementState, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
+import { cameraOrFrame, childrenOf, isCloseUp, mapZoom, regionLabelsFit, type Camera, type Element, type ElementState, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
 
 /** How a map is seen: how close the camera is, and how much of its edge shows. */
 
@@ -27,18 +27,66 @@ export function moveShare(from: number, to: number, now: number): number {
   return start === end ? 1 : Math.min(1, Math.max(0, (1 / now - start) / (end - start)));
 }
 
+/** A still with its states as stored too: they say whether a region is in its place on its map. */
+export interface RegionStill extends SeenStill {
+  states: Readonly<Record<string, ElementState>>;
+}
+
+/** A region and its map, and where they are now. */
+export interface RegionNow {
+  regionId: string;
+  mapId: string;
+  /** How much wider than the frame the map is drawn now. */
+  zoom: number;
+  /** The region in the world now. */
+  box: Box | undefined;
+}
+
+/**
+ * A region on its way off its map, or back onto it, has the ink of its labels changed after
+ * this share of its way off the map, and begins to change it back this share before it is
+ * there again: its labels leave the land early, and come onto it late.
+ */
+const INK_SHARE = 0.25;
+
 /**
  * How far the labels of a region fit its land now, 0 to 1. Between two stills it goes from the
  * answer of one to that of the other along with the camera, so the ink of a name never jumps.
+ * When the region leaves its map or comes back, it goes along with the region (`INK_SHARE`).
  */
-export function labelsFitNow(project: Project, regionId: string, mapId: string, stills: readonly SeenStill[], zoomNow: number): number | undefined {
-  const views = stills.flatMap((still) => {
+export function labelsFitNow(project: Project, stills: readonly RegionStill[], { regionId, mapId, zoom: zoomNow, box }: RegionNow): number | undefined {
+  const views = stills.flatMap((still): Array<{ zoom: number; own: boolean; at: Box | undefined; fits: number }> => {
+    const at = still.world[regionId];
+    const own = at !== undefined && still.states[regionId]?.detached === true;
+    if (own) return [{ zoom: 1, own, at, fits: labelsLieOn(project, still, regionId) && regionLabelsFit(project, regionId) ? 1 : 0 }];
     const zoom = stillZoom(project.frame, still, mapId);
-    return zoom === undefined ? [] : [{ zoom, fits: regionLabelsFit(project, regionId, zoom, isCloseUp(still.world[regionId], still.world[mapId], zoom)) ? 1 : 0 }];
+    return zoom === undefined ? [] : [{ zoom, own, at, fits: regionLabelsFit(project, regionId, zoom, isCloseUp(at, still.world[mapId], zoom)) ? 1 : 0 }];
   });
   const [from, to = from] = views;
   if (from === undefined || to === undefined) return undefined;
-  return from.fits + (to.fits - from.fits) * moveShare(from.zoom, to.zoom, zoomNow);
+  const way = from.own || to.own ? wayShare(from.at, to.at, box) : moveShare(from.zoom, to.zoom, zoomNow);
+  const share = from.own && !to.own ? (way - 1 + INK_SHARE) / INK_SHARE : to.own && !from.own ? way / INK_SHARE : way;
+  return from.fits + (to.fits - from.fits) * Math.min(1, Math.max(0, share));
+}
+
+/** Whether the labels of a region that stands on its own lie on it, and not beside it as in a corner of the frame. */
+function labelsLieOn({ story }: Project, { world }: SeenStill, regionId: string): boolean {
+  const region = world[regionId];
+  return (
+    region !== undefined &&
+    childrenOf(story.elements, regionId).every(({ id }) => {
+      const middle = world[id] ? world[id].x + world[id].width / 2 : region.x;
+      return middle >= region.x && middle <= region.x + region.width;
+    })
+  );
+}
+
+/** How far a box has come between two others, 0 to 1, by the side that changes most. 1 when both are the same. */
+function wayShare(from: Box | undefined, to: Box | undefined, now: Box | undefined): number {
+  if (!from || !to || !now) return 1;
+  const sides = (['x', 'y', 'width', 'height'] as const).map((side) => ({ now: now[side] - from[side], whole: to[side] - from[side] }));
+  const largest = sides.reduce((most, each) => (Math.abs(each.whole) > Math.abs(most.whole) ? each : most));
+  return largest.whole === 0 ? 1 : Math.min(1, Math.max(0, largest.now / largest.whole));
 }
 
 /** Whether a still shows a map wider than the frame: the story then goes close to it. */

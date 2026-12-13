@@ -316,7 +316,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: the checker reports 0 errors
 - Commit: `docs(story): cases for regions, legend and continents (MP3.1)` · Parallel: no
 
-### [ ] MP3.2a Engine: the two nits; room for new steps
+### [x] MP3.2a Engine: the two nits; room for new steps
 - Files: `verbs/map-sizes.ts`, `verbs/builder.ts` (`liftNested`); `verbs/script-fields.ts` (create: the small shared schemas `id`, `ids`, `line`, `interim`, `seconds`, `ease`, `why` from `script.ts`); `verbs/script-map-steps.ts` (create: `highlightStep`, `markStep`, moved); `verbs/script.ts` (imports them); `apps/story/src/components/map-view.ts` (`labelsFitNow`), `Stage.tsx` (passes what it needs)
 - Tests: `map-sizes.test.ts`: a region that `decompose … header` took out after a zoom has no `closeUp`; nor has one whose map a `place` made small; one that stays close keeps it. `map-view.test.ts` in `apps/story`: Luxembourg out of a close view on a light stage: the ink goes from white to dark in the first 25% without a step over 0.15 from one sixtieth of a second to the next, and back in the last 25% of `recompose`
 - Docs: tick nits 1 and 2 here, under [Review](#review)
@@ -430,8 +430,12 @@ For the product owner, together with the cases:
 8. **The demos come with their previews,** not in MP3.5.
 9. **Implementer: opus instead of sonnet.** Projections, two maps in one picture and moves without a jump are the same kind of work as MP2. Sonnet is enough for MP3.3d and MP3.5a.
 
-Found while building: —
+Found while building:
+
+- MP3.2a: no demo script changes, so `closeUp` disappears nowhere in them.
+- MP3.2a: a region on its own has dark labels only when they lie beside it (a corner, Luxembourg in a header). A large country that a step puts in the header or the middle with its name on it keeps the white name, as today.
+- MP3.2a: the test of the ink is in a file of its own, `map-ink.test.ts`. The use-case checker reads the verbs also from `script-map-steps.ts`.
 
 ## Review
 
-Nits from P2 round 2: 1 and 2 open until MP3.2a; 3 stays as it is; 4 is fixed in a session of its own.
+Nits from P2 round 2: 1 and 2 are fixed in MP3.2a (tests in `map-sizes.test.ts` and `map-ink.test.ts`); 3 stays as it is; 4 is fixed in a session of its own.

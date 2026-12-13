@@ -15,11 +15,12 @@ import { grow, type GrowStep } from './grow';
 import { highlight, type HighlightStep } from './highlight';
 import { mark, type MarkStep } from './mark';
 import { inlineMapElement, inlineMapMistakes, mapLabels } from './map-elements';
-import { CORNERS } from './map-layout';
 import { reshape, type ReshapeStep } from './reshape';
 import { place } from './place';
 import { bodyIds } from './place-layouts';
 import type { PlaceStep } from './place-types';
+import { ease, id, ids, interim, line, seconds, why } from './script-fields';
+import { highlightStep, markStep } from './script-map-steps';
 import { start, type StartStep } from './start';
 import { travel, type TravelStep } from './travel';
 import { drill, zoom, type ZoomStep } from './zoom';
@@ -80,19 +81,11 @@ export interface StoryScript {
   assets?: ProjectAssets;
 }
 
-const id = z.string().min(1);
-const ids = z.array(id).min(1);
-const line = z.string().min(1);
-/** Every snapshot the step makes is an interim snapshot (the storyboard spec marks the steps leading to a key snapshot). */
-const interim = z.boolean().optional();
 const revealKeys = z.enum(['last', 'each']);
-const seconds = z.number().positive().max(10);
 const size = z.object({ width: z.number().positive(), height: z.number().positive() });
 const area = z.enum(['full', 'top', 'bottom', 'left', 'right']);
 const flat = z.enum(['row', 'column', 'grid']);
-const ease = z.enum(['linear', 'arrive', 'settle', 'depart']);
 const entrance = z.enum(['fade', 'rise']);
-const why = z.string().max(500).optional();
 /** `place`, a side of the view (`left` `right` `top` `bottom`), `center`, or the id of an element on screen. */
 const origin = z.string().min(1);
 const enterFields = {
@@ -325,36 +318,6 @@ const connectStep = z.object({
   why,
   interim,
   links: ids,
-  line,
-  title: z.string().optional(),
-  seconds: seconds.optional(),
-  ease: ease.optional(),
-});
-
-/** Strict, so a misspelled field is an issue. Maps are not for an authoring model yet, so it does not get this step. */
-const highlightStep = z.strictObject({
-  verb: z.literal('highlight'),
-  why,
-  interim,
-  on: ids,
-  others: z.enum(['keep', 'dim']).optional(),
-  label: z.enum(['none', 'name', 'figure']).optional(),
-  legend: id.optional(),
-  legendAt: z.enum(CORNERS).optional(),
-  line,
-  title: z.string().optional(),
-  seconds: seconds.optional(),
-  ease: ease.optional(),
-});
-
-/** Strict and not for an authoring model, like `highlightStep`. */
-const markStep = z.strictObject({
-  verb: z.literal('mark'),
-  why,
-  interim,
-  markers: ids,
-  label: z.enum(['none', 'name', 'figure']).optional(),
-  together: z.literal(true).optional(),
   line,
   title: z.string().optional(),
   seconds: seconds.optional(),

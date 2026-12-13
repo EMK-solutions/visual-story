@@ -206,7 +206,10 @@ export function liftNested(draft: StoryDraft, ids: readonly string[]): StoryDraf
     if (element?.parentId == null || current.states[id]) continue;
     world ??= resolveWorldStates(draft.elements, snapshot.states);
     const box = world[id];
-    if (box && box.opacity > VISIBLE) lifted[id] = { ...box, detached: true };
+    if (!box || box.opacity <= VISIBLE) continue;
+    // On its own, the camera is not close to it on its map any more.
+    const { closeUp: _closeUp, ...own } = box;
+    lifted[id] = { ...own, detached: true };
   }
   if (Object.keys(lifted).length === 0) return draft;
   return { ...draft, current: { ...current, states: { ...current.states, ...lifted } } };

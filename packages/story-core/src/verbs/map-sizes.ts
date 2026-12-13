@@ -21,18 +21,21 @@ export function isCloseUp(region: Pick<ElementState, 'highlight' | 'closeUp'> | 
 /**
  * The states with the region marked that the camera is still close to: it was on the still
  * before, the camera has not moved, and the new looks no longer tell. Without the mark its
- * name would get smaller, or go back under a marker, while nothing else moves.
+ * name would get smaller, or go back under a marker, while nothing else moves. Only a region
+ * in its place on both stills: one that left its map takes its name along, and on a map that a
+ * step made small nobody is close to anything.
  */
 export function withCloseUps(elements: readonly Element[], states: Record<string, ElementState>, before: Pick<Snapshot, 'states' | 'camera'> | undefined, camera: Camera, frame: Frame): Record<string, ElementState> {
   if (!before || !isSameView(cameraOrFrame(frame, before.camera), camera)) return states;
-  const regions = elements.filter(({ id, content, parentId }) => content.kind === 'region' && parentId !== undefined && states[id]);
+  const regions = elements.filter((element) => element.content.kind === 'region' && isAttached(element, states[element.id]) && isAttached(element, before.states[element.id]));
   if (regions.length === 0) return states;
   const worlds = { before: resolveWorldStates(elements, before.states), now: resolveWorldStates(elements, states) };
-  const isClose = (world: Readonly<Record<string, ElementState>>, { id, parentId }: Element): boolean => {
+  const zoomIn = (world: Readonly<Record<string, ElementState>>, { parentId }: Element): number => {
     const map = world[parentId as string];
-    return map !== undefined && isCloseUp(world[id], map, mapZoom(map, camera));
+    return map === undefined ? 0 : mapZoom(map, camera);
   };
-  const kept = regions.filter((region) => isClose(worlds.before, region) && !isClose(worlds.now, region));
+  const isClose = (world: Readonly<Record<string, ElementState>>, region: Element): boolean => isCloseUp(world[region.id], world[region.parentId as string], zoomIn(world, region));
+  const kept = regions.filter((region) => isClose(worlds.before, region) && zoomIn(worlds.now, region) > 1 && !isClose(worlds.now, region));
   return kept.length === 0 ? states : { ...states, ...Object.fromEntries(kept.map(({ id }) => [id, { ...(states[id] as ElementState), closeUp: true }])) };
 }
 
