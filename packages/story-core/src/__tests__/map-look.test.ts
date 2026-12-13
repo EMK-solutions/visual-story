@@ -49,11 +49,9 @@ describe('the look of a map in other steps', () => {
     expect(looksOn(mapStory([]), 0)).toEqual({ fr: 0, de: 0, es: 0, dim: 0, names: [0, 0, 0], figure: 0 });
   });
 
-  it('is kept by a zoom, also into a region, and by the landing still it crosses', () => {
-    expect(looksOn(mapStory([...focus, { verb: 'zoom', into: 'europe-de', line: 'Closer.' }]), -1)).toEqual(carried);
-    const revealed = mapStory([...focus, { verb: 'zoom', into: 'europe-de', reveal: ['other'], line: 'Closer.' }], undefined, [OTHER]);
-    expect(revealed.snapshots.at(-2)?.title).toContain('landing');
-    expect(litOn(revealed, -2)).toEqual(inFocus);
+  it('is kept by a zoom, also by one into a region that keeps the others', () => {
+    expect(looksOn(mapStory([...focus, { verb: 'zoom', into: 'europe', line: 'Closer.' }]), -1)).toEqual(carried);
+    expect(looksOn(mapStory([...focus, { verb: 'zoom', into: 'europe-de', others: 'keep', line: 'Closer.' }]), -1)).toEqual(carried);
   });
 
   it('goes on from the still a zoom returns to', () => {

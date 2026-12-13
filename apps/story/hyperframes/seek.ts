@@ -156,7 +156,7 @@ function mountCards(host: HTMLElement): void {
     // Video export is not in the MVP; shapes are not painted here.
     if (face.kind === 'connector' || face.kind === 'path' || face.kind === 'lane' || face.kind === 'shape' || face.kind === 'group' || face.kind === 'card' || face.kind === 'list') continue;
     if (face.kind === 'stat' || face.kind === 'chip') continue;
-    if (face.kind === 'map' || face.kind === 'region' || face.kind === 'legend') continue;
+    if (face.kind === 'map' || face.kind === 'region' || face.kind === 'marker' || face.kind === 'legend') continue;
     if (face.kind === 'plate' || face.kind === 'text' || face.kind === 'copy') {
       if (face.kind === 'text') {
         const label = document.createElement('div');

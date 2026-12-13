@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { NAME_LIMITS, compileScript, getMap, nameAdvice } from '../index';
-import type { InlineMapRegion } from '../verbs/map-elements';
-import { light, mapStory } from './map-helpers';
+import type { InlineMapMarker, InlineMapRegion } from '../verbs/map-elements';
+import type { VerbStep } from '../verbs/script';
+import { OFFICES, OFFICE_IDS, light, mapStory, mark, officeStory } from './map-helpers';
 
 const CODES = getMap('western-europe')!.regions.map(({ code }) => code);
 const ids = (codes: readonly string[]): string[] => codes.map((code) => `europe-${code.toLowerCase()}`);
@@ -17,7 +18,7 @@ describe('nameAdvice', () => {
   it('advises against six, in words, with what to do about it', () => {
     const [advice, ...rest] = adviceFor(regions(6));
     expect(rest).toEqual([]);
-    expect(advice).toMatchObject({ snapshotId: 'test-s2', fullNames: 6, codes: 0, count: 6 });
+    expect(advice).toMatchObject({ snapshotId: 'test-s2', fullNames: 6, markers: 0, codes: 0, count: 6 });
     expect(advice?.message).toContain('shows 6 names on the map at once');
     expect(advice?.message).toContain(`keep to ${NAME_LIMITS.most}, and ${NAME_LIMITS.ideal} or fewer is best`);
     expect(advice?.suggestions.map(({ kind }) => kind)).toEqual(['name-fewer', 'use-codes', 'dim-others', 'split-picture']);
@@ -45,6 +46,42 @@ describe('nameAdvice', () => {
   it('ignores names that do not show: all countries lit, two of them named', () => {
     const { project } = mapStory([light('europe', { label: 'none' }), light(['europe-de', 'europe-fr'])], regions(13));
     expect(nameAdvice(project)).toEqual([]);
+  });
+
+  describe('with markers', () => {
+    const six: InlineMapMarker[] = [...OFFICES, { name: 'Lyon', lon: 4.84, lat: 45.76 }];
+
+    it('counts their names in full: five are fine, six are not', () => {
+      expect(nameAdvice(officeStory([mark('europe')]).project)).toEqual([]);
+      const [advice, ...rest] = nameAdvice(officeStory([mark('europe')], [], six).project);
+      expect(rest).toEqual([]);
+      expect(advice).toMatchObject({ fullNames: 6, markers: 6, codes: 0, count: 6 });
+      expect(advice?.message).toContain('shows 6 names of countries and markers on the map at once');
+      // There is no two-letter name for a city.
+      expect(advice?.suggestions.map(({ kind }) => kind)).toEqual(['name-fewer', 'dim-others', 'split-picture']);
+    });
+
+    it('counts a short name in full too', () => {
+      const short = six.map((marker, index) => ({ ...marker, name: `C${index}` }));
+      expect(nameAdvice(officeStory([mark('europe')], [], short).project)).toMatchObject([{ markers: 6, codes: 0, count: 6 }]);
+    });
+
+    it('adds them to the names of countries: five countries and one marker are too many', () => {
+      const countries = ids(CODES.slice(0, 5));
+      const story = (steps: VerbStep[]) => nameAdvice(officeStory(steps, regions(5)).project);
+      expect(story([light(countries)])).toEqual([]);
+      const [advice] = story([light(countries), mark('europe-zurich')]);
+      expect(advice).toMatchObject({ fullNames: 6, markers: 1, count: 6 });
+      expect(advice?.suggestions.map(({ kind }) => kind)).toContain('use-codes');
+    });
+
+    it('ignores names that have stepped back, do not show or are outside the view', () => {
+      expect(nameAdvice(officeStory([mark(OFFICE_IDS), light('europe-zurich', { others: 'dim' }), mark('europe-lyon')], [], six).project)).toEqual([]);
+      expect(nameAdvice(officeStory([mark('europe', { label: 'none' })], [], six).project)).toEqual([]);
+      const { project } = officeStory([mark('europe')], [], six);
+      const close = { ...project, story: { ...project.story, snapshots: project.story.snapshots.map((still) => ({ ...still, camera: { x: 900, y: 400, width: 480, height: 270 } })) } };
+      expect(nameAdvice(close)).toEqual([]);
+    });
   });
 
   it('has nothing to say about any committed script', () => {

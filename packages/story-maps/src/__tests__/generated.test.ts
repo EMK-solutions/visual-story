@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { geoAzimuthalEqualArea } from 'd3-geo';
 import { describe, expect, it } from 'vitest';
 import { MAP_IDS, getMap, projectLonLat } from '@visual-flow/story-core';
-import { MAP_CONFIGS, MAX_INDEX_BYTES, MAX_OUTLINE_BYTES } from '../../scripts/build/config';
-import { loadOutlines } from '../index';
+import { MAP_CONFIGS, MAX_FINE_BYTES, MAX_INDEX_BYTES, MAX_OUTLINE_BYTES } from '../../scripts/build/config';
+import { bordersOf, loadOutlines } from '../index';
 import { boxOfPath, isInside, ringsOf } from './path-rings';
 
 const CITIES: ReadonlyArray<[name: string, lon: number, lat: number]> = [
@@ -27,17 +27,18 @@ it('has an index for every configured map', () => {
 describe.each(MAP_IDS)('generated files of %s', (id) => {
   const index = getMap(id)!;
 
-  it('have the same id, codes and order', async () => {
-    const outlines = await loadOutlines(id);
+  it.each(['coarse', 'fine'] as const)('have the same id, codes and order (%s)', async (detail) => {
+    const outlines = await loadOutlines(id, detail);
+    expect(outlines.detail).toBe(detail);
     expect(outlines.id).toBe(id);
     expect(Object.keys(outlines.regions)).toEqual(index.regions.map(({ code }) => code));
   });
 
-  it('have the hash of their content', async () => {
-    const { regions, land, hash } = await loadOutlines(id);
+  it.each(['coarse', 'fine'] as const)('have the hash of their content (%s)', async (detail) => {
+    const { regions, land, hash } = await loadOutlines(id, detail);
     const computed = createHash('sha256').update(JSON.stringify({ regions, land })).digest('hex').slice(0, 16);
     expect(hash).toBe(computed);
-    expect(index.hash).toBe(computed);
+    expect(detail === 'fine' ? index.fineHash : index.hash).toBe(computed);
   });
 
   it('agree on every box, and every anchor is inside its region', async () => {
@@ -51,8 +52,37 @@ describe.each(MAP_IDS)('generated files of %s', (id) => {
     }
   });
 
+  it('draw a region with both levels in one place, the anchor inside', async () => {
+    const { regions } = await loadOutlines(id, 'fine');
+    for (const { code, box, anchor } of index.regions) {
+      const drawn = boxOfPath(regions[code]!);
+      for (const side of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(box[side] - drawn[side]), `${code} ${side}`).toBeLessThanOrEqual(2);
+      }
+      expect(isInside(regions[code]!, anchor), code).toBe(true);
+    }
+  });
+
+  it('say where the land of a region is, strip by strip', async () => {
+    const { regions } = await loadOutlines(id);
+    for (const { code, box, land = [] } of index.regions) {
+      const height = box.height / land.length;
+      expect(land.filter(([left, right]) => right > left).length, code).toBeGreaterThan(land.length * 0.6);
+      land.forEach(([left, right], strip) => {
+        if (left === right) return;
+        for (const down of [0.1, 0.5, 0.9]) {
+          for (const along of [0.02, 0.35, 0.65, 0.98]) {
+            const place = { x: box.x + ((left + (right - left) * along) / 1000) * box.width, y: box.y + (strip + down) * height };
+            expect(isInside(regions[code]!, place), `${code} strip ${strip}`).toBe(true);
+          }
+        }
+      });
+    }
+  });
+
   it('stay within the size budget', () => {
     expect(bytesOf(`../generated/${id}.coarse.json`)).toBeLessThanOrEqual(MAX_OUTLINE_BYTES);
+    expect(bytesOf(`../generated/${id}.fine.json`)).toBeLessThanOrEqual(MAX_FINE_BYTES);
     expect(bytesOf(`../../../story-core/src/maps/generated/${id}.index.json`)).toBeLessThanOrEqual(MAX_INDEX_BYTES);
   });
 });
@@ -73,6 +103,20 @@ describe('western-europe', () => {
     expect(isInside(regions.FR!, projectLonLat(europe, 2.35, 48.86))).toBe(true);
     expect(isInside(regions.AT!, projectLonLat(europe, 16.37, 48.21))).toBe(true);
     expect(isInside(regions.AT!, projectLonLat(europe, 2.35, 48.86))).toBe(false);
+  });
+
+  it.each([['CH', 'AT', 3], ['FR', 'BE', 20], ['DE', 'land', 20], ['AT', 'land', 20]])('gives %s and %s the same corners on their fine border', async (one, other, least) => {
+    const { regions, land } = await loadOutlines('western-europe', 'fine');
+    const cornersOf = (key: string): string[] => ringsOf(key === 'land' ? land : regions[key]!).flat().map(String);
+    const others = new Set(cornersOf(other));
+    expect(cornersOf(one).filter((corner) => others.has(corner)).length).toBeGreaterThanOrEqual(least);
+  });
+
+  it('leaves no gap around Switzerland: every fine line of it is a border with a neighbour', async () => {
+    const fine = await loadOutlines('western-europe', 'fine');
+    const lines = bordersOf(fine, 'CH').match(/L/g)!.length;
+    expect(lines).toBe(ringsOf(fine.regions.CH!).flat().length);
+    expect(lines).toBeGreaterThan(2 * ringsOf((await loadOutlines('western-europe')).regions.CH!).flat().length);
   });
 
   it('draws Crimea as part of Ukraine, with no border at the isthmus', async () => {

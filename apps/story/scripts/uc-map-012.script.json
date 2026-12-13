@@ -1,0 +1,32 @@
+{
+  "id": "uc-map-012",
+  "title": "Offices appear on the map",
+  "intent": "Show our five offices on the map one by one, then stress Zurich, the largest, with its headcount",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": [],
+        "markers": [
+          { "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "country": "CH", "figure": "180 people" },
+          { "name": "Frankfurt am Main", "lon": 8.6821, "lat": 50.1109, "country": "DE" },
+          { "name": "Madrid", "lon": -3.7038, "lat": 40.4168, "country": "ES" },
+          { "name": "Brussels", "lon": 4.3517, "lat": 50.8503, "country": "BE" },
+          { "name": "Antwerp", "lon": 4.4025, "lat": 51.2194, "country": "BE" }
+        ]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "This is where we work.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Our offices",
+      "steps": [
+        { "verb": "mark", "markers": ["europe"], "line": "We have five offices." },
+        { "verb": "highlight", "on": ["europe-zurich"], "label": "figure", "line": "Zurich is the largest." }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMap, projectDuration, regionInk, resolveTimeline, stateAt } from '../index';
+import { getMap, projectDuration, regionInk, regionLabelsFit, resolveTimeline, stateAt } from '../index';
 import type { Project } from '../types';
 import type { InlineMapRegion } from '../verbs/map-elements';
 import { light, mapStory } from './map-helpers';
@@ -35,6 +35,26 @@ describe('the ink of a region on a light stage', () => {
     expect(['ES', 'GB', 'FR', 'DE'].map((code) => inkOf(byValue, code))).toEqual([DARK, DARK, WHITE, DARK]);
     expect(inkOf(story(['FR'], { primary: '#f59e0b' }), 'FR')).toEqual(DARK);
     expect(inkOf(story(['FR'], { primary: '#7f1d1d' }), 'FR')).toEqual(WHITE);
+  });
+
+  it('follows how far the labels fit in the view of the moment, when that is given', () => {
+    const project = story([{ code: 'FR' }, { code: 'CH' }]);
+    expect(inkOf(project, 'CH')).toEqual(DARK);
+    const fitting = (fits: number) => regionInk(project, 'europe-ch', 1, fits);
+    expect([fitting(0), fitting(1)]).toEqual([DARK, WHITE]);
+    expect(fitting(0.5)).toEqual({ color: '#878b95', edge: 0.25 });
+    expect(regionInk(project, 'europe-fr', 1, 0)).toEqual(DARK);
+    // A quiet country has dark names however well they fit.
+    expect(regionInk(project, 'europe-ch', 0, 1)).toEqual(DARK);
+  });
+
+  it('knows whether the labels fit at a zoom', () => {
+    const project = story([{ code: 'CH' }, { code: 'LU' }, { code: 'BE', name: 'LU' }]);
+    expect([1, 6.5].map((zoom) => regionLabelsFit(project, 'europe-ch', zoom))).toEqual([false, true]);
+    // Only at 8 times, where its name lies on it.
+    expect([6, 8].map((zoom) => regionLabelsFit(project, 'europe-lu', zoom))).toEqual([false, true]);
+    expect([6, 8].map((zoom) => regionLabelsFit(story([{ code: 'LU', names: 'code' }]), 'europe-lu', zoom))).toEqual([true, true]);
+    expect(() => regionLabelsFit(project, 'europe')).toThrow('"europe" is not a region');
   });
 
   it('is left to the stage when that is dark', () => {

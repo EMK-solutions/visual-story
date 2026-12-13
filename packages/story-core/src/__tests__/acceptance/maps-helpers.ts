@@ -1,6 +1,10 @@
 import { expect } from 'vitest';
 import { getDataSet, getRegion, projectDuration, resolveTimeline, stateAt } from '../../index';
 import type { Element, ElementFrameState, FrameState, Project, TransitionSegment } from '../../types';
+import type { Box } from '../../verbs/arrange';
+
+/** The criteria measure in px of a frame this wide. */
+const FRAME_WIDTH = 1920;
 
 /** One look per frame of a video. */
 export const FRAME_SECONDS = 1 / 60;
@@ -100,6 +104,40 @@ export const placesOf = (project: Project, frame: FrameState, parts: 'map' | 'ma
   camera: frame.camera,
   boxes: ['europe', ...(parts === 'map' ? [] : regionsOf(project).map(({ id }) => id))].map((id) => boxOf(stateOf(frame, id))),
 });
+
+/** Where an element is on the frame, in px of a 1920 frame. */
+export function onFrame(frame: FrameState, id: string): Box {
+  const { x, y, width, height } = stateOf(frame, id);
+  const { camera } = frame;
+  const scale = FRAME_WIDTH / camera.width;
+  return { x: (x - camera.x) * scale, y: (y - camera.y) * scale, width: width * scale, height: height * scale };
+}
+
+/** "Share of the view" in the criteria: the larger of the shares in width and in height. */
+export function shareOfView({ camera, elements }: FrameState, id: string): number {
+  const box = elements.find(({ elementId }) => elementId === id);
+  if (!box) throw new Error(`"${id}" is not in the picture`);
+  return Math.max(box.width / camera.width, box.height / camera.height);
+}
+
+/** The offices of the data set, in its order, with the ids they have in the demo. */
+export interface Office {
+  id: string;
+  city: string;
+  code: string;
+  lon: number;
+  lat: number;
+  headcount: number;
+}
+export const officesOf = (): Office[] =>
+  rowsOf('offices').map(({ city, code, longitude, latitude, headcount }) => ({
+    id: `europe-${String(city).toLowerCase().replaceAll(' ', '-')}`,
+    city: String(city),
+    code: String(code),
+    lon: Number(longitude),
+    lat: Number(latitude),
+    headcount: Number(headcount),
+  }));
 
 /** The rows of a data set, by country code. */
 export function rowsOf(dataSet: string): Array<Record<string, string | number | null>> {

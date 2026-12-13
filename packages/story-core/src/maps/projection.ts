@@ -19,3 +19,9 @@ export function projectLonLat({ projection }: Pick<MapIndex, 'projection'>, lon:
     y: translate[1] - k * (Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lambda)),
   };
 }
+
+/** True when a place lies inside the edges of a map. */
+export function isOnMap(map: Pick<MapIndex, 'projection' | 'width' | 'height'>, lon: number, lat: number): boolean {
+  const { x, y } = projectLonLat(map, lon, lat);
+  return x >= 0 && x <= map.width && y >= 0 && y <= map.height;
+}

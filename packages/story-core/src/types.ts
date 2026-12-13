@@ -200,6 +200,28 @@ export type SlotContent =
       nameId?: string;
       /** The child that shows its figure, below the name. */
       figureId?: string;
+      /** Size of its name and figure. Omitted: `normal`. */
+      nameSize?: NameSize;
+    }
+  | {
+      /** A place on a map, such as an office: a dot whose middle is on it, as large on the frame at every zoom. A child of the `map` element. */
+      kind: 'marker';
+      /** Degrees east. */
+      lon: number;
+      /** Degrees north. */
+      lat: number;
+      /** Diameter in frame pixels. Omitted: 16. */
+      size?: number;
+      /** Where its label stands. Omitted: `right`. */
+      labelAt?: MarkerSide;
+      /** The `text` that shows its name: a child of the map, not of the marker, so that it does not grow with it. */
+      nameId?: string;
+      /** The `text` that shows its figure, also a child of the map. */
+      figureId?: string;
+      /** Size of its name and figure. Omitted: `normal`. */
+      nameSize?: NameSize;
+      /** Code of the country it is in, such as `CH`. Omitted: the smallest one on the map whose box holds it. */
+      country?: string;
     }
   | {
       /** Explains the colour scale of a map. */
@@ -225,10 +247,17 @@ export interface ColorScale {
   tone?: ToneRole;
 }
 
+/** The side of a marker its label stands on. */
+export type MarkerSide = 'right' | 'left' | 'above' | 'below';
+
 export type ConnectorRoute = 'straight' | 'elbow';
 export type ListMarker = 'bullet' | 'number' | 'none';
 
 export type TextStyle = 'title' | 'body' | 'caption';
+/** How large the name and the figure of a region or a marker are, against the size they get by themselves. */
+export const NAME_SIZES = ['small', 'normal', 'large'] as const;
+export type NameSize = (typeof NAME_SIZES)[number];
+
 export type TextAlign = 'left' | 'center' | 'right';
 /**
  * The backdrop behind an icon: `circle` (filled disc), `rounded` (filled square
@@ -361,10 +390,12 @@ export interface ElementState {
    * has its value before the line ends. What `typing` is for a text.
    */
   counting?: boolean;
-  /** Only for a `region`: 0 looks like the rest of the map, 1 shows its own colour. Omitted means 0. */
+  /** For a `region`: 0 looks like the rest of the map, 1 shows its own colour. For a `marker`: 0 is normal, 1 is emphasised, and its box is larger. Omitted means 0. */
   highlight?: number;
   /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */
   dim?: number;
+  /** Only for a `region`: its labels keep the size of the close view a zoom gave them, although its look says nothing of a zoom any more. Set as long as the camera stays there. */
+  closeUp?: boolean;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */
@@ -517,6 +548,12 @@ export interface TransitionVia {
 export interface TimingWindow {
   start: number;
   end: number;
+  /**
+   * `opacity`: only how much of the element shows waits for the window; its box and all else
+   * take the whole move. For what is on a map: its size on the frame is right only as long
+   * as its box follows the curve of the camera. Omitted: everything.
+   */
+  only?: 'opacity';
 }
 
 /** Move shared elements from one snapshot to another, including across a scene boundary. */

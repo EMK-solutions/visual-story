@@ -3,6 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { VoiceRecord } from '@/lib/voice-record';
+// Compiles story-core before the tests, as that can take longer than a hook may when every package is checked at once.
+import '@visual-flow/story-core';
 
 type Store = typeof import('../scripts-store');
 

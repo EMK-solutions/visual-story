@@ -1,6 +1,7 @@
 export {
   SCHEMA_VERSION,
   DEMO_FRAME,
+  NAME_SIZES,
   TONE_ROLES,
 } from './types';
 export type {
@@ -17,6 +18,8 @@ export type {
   ColorScale,
   ConnectorRoute,
   ListMarker,
+  MarkerSide,
+  NameSize,
   GroupLayout,
   TextStyle,
   TextAlign,
@@ -126,7 +129,7 @@ export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from '.
 export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 
-export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
+export { MAX_MAP_ZOOM, MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
 export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont } from './verbs/children';
@@ -136,7 +139,7 @@ export { FIRST_LINE_MARGIN, SECOND_LINE, drawnAlignOf, shareUnderIcon, underIcon
 export type { UnderIcon } from './verbs/icon-top-text';
 export { cardElements, expandCards } from './verbs/cards';
 export { mapElements } from './verbs/map-elements';
-export type { InlineMapContent, InlineMapElement, InlineMapRegion, NameForm } from './verbs/map-elements';
+export type { InlineMapContent, InlineMapElement, InlineMapMarker, InlineMapRegion, NameForm } from './verbs/map-elements';
 export { CORNERS, LEGEND, cornerBox, legendLayout, legendSize, mapBoxIn, mapLayout, regionBox, regionLayout } from './verbs/map-layout';
 export type { Corner, LegendLayout } from './verbs/map-layout';
 export { listElements, STATUS_LOOK } from './verbs/cards';
@@ -152,6 +155,9 @@ export type { CountStep } from './verbs/count';
 export { connect } from './verbs/connect';
 export { highlight } from './verbs/highlight';
 export type { HighlightStep } from './verbs/highlight';
+export { mark } from './verbs/mark';
+export type { MarkStep } from './verbs/mark';
+export { isCloseUp, mapZoom, withMapSizes } from './verbs/map-sizes';
 export { carriedLooks, withLooks } from './verbs/map-look';
 export type { MapLook } from './verbs/map-look';
 export type { ConnectStep } from './verbs/connect';
@@ -179,6 +185,9 @@ export { reshape } from './verbs/reshape';
 export type { ReshapeStep } from './verbs/reshape';
 export { drill, drillWindow, zoom, zoomWindow } from './verbs/zoom';
 export type { DrillStep, ZoomStep } from './verbs/zoom';
+export type { NumbersSide } from './verbs/region-numbers';
+export { isRegionInPlace, zoomRegion } from './verbs/zoom-region';
+export type { RegionZoomFields } from './verbs/zoom-region';
 export { explain, linkId } from './verbs/explain';
 export type { ExplainLayout, ExplainStep, MainPlace } from './verbs/explain';
 export { focus, roleBox } from './verbs/focus';
@@ -236,12 +245,16 @@ export type { DataSet } from './fixtures/data-sets';
 export { voiceTranscript } from './fixtures/data-sets/voice';
 export type { MapIndex, MapProjection, MapRegion } from './maps/types';
 export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
-export { projectLonLat } from './maps/projection';
-export { projectMaps } from './maps/project-maps';
-export { MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
-export { regionInk } from './maps/label-ink';
+export { MARKER, MARKER_LABEL, chooseSides, markerLabelBoxes } from './maps/marker-labels';
+export type { MarkerLabel } from './maps/marker-labels';
+export { markerCountry } from './maps/marker-country';
+export { isOnMap, projectLonLat } from './maps/projection';
+export { projectMaps, projectOutlines, type OutlineDetail } from './maps/project-maps';
+export type { MapCloseLevel } from './maps/colors';
+export { mixColors, MAP_CLOSE, MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
+export { regionInk, regionLabelsFit } from './maps/label-ink';
 export type { RegionInk } from './maps/label-ink';
-export { NAME_FONTS, nameFit, nameFont, regionNameFit, regionNameFont } from './maps/label-size';
+export { NAME_CLOSE_FONT, NAME_FONTS, isLabelBelow, labelsFitLand, lettersBox, nameFit, nameFont, regionNameFit, regionNameFont } from './maps/label-size';
 export type { NameFit } from './maps/label-size';
 export { naturalBreaks, resolveScale, roundLimit, scaleStep } from './maps/scale';
 export type { ScaleSteps, ScaleWish } from './maps/scale';

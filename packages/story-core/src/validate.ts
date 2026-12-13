@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { countryCode } from './maps/marker-country';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
+import { NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
 import { projectVoiceSchema, voiceIssues } from './voice/project-voice';
-import { SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
 
 /**
  * Schema and reference checks for a project document. This is the contract an
@@ -29,6 +30,7 @@ const elementState = box.extend({
   counting: z.boolean().optional(),
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
+  closeUp: z.boolean().optional(),
 });
 
 const point = z.object({ x: finite, y: finite });
@@ -110,7 +112,18 @@ const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),
   // Strict: a mistake in the `regions` of a script's inline map must not turn it into a map without them.
   z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional() }),
-  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), nameId: id.optional(), figureId: id.optional() }),
+  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
+  z.strictObject({
+    kind: z.literal('marker'),
+    lon: finite,
+    lat: finite,
+    size: z.number().positive().optional(),
+    labelAt: z.enum(['right', 'left', 'above', 'below']).optional(),
+    nameId: id.optional(),
+    figureId: id.optional(),
+    nameSize: z.enum(NAME_SIZES).optional(),
+    country: countryCode.optional(),
+  }),
   z.strictObject({
     kind: z.literal('legend'),
     mapId: id,
@@ -212,7 +225,7 @@ const transition = z.object({
     .record(
       z.string(),
       z
-        .object({ start: z.number().min(0).max(1), end: z.number().min(0).max(1) })
+        .object({ start: z.number().min(0).max(1), end: z.number().min(0).max(1), only: z.literal('opacity').optional() })
         .refine((window) => window.start < window.end, { message: 'timing start must be before end' }),
     )
     .optional(),

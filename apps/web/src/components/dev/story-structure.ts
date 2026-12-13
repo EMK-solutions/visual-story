@@ -93,6 +93,8 @@ export function contentDetail(content: SlotContent): string {
       return content.map;
     case 'region':
       return content.region;
+    case 'marker':
+      return `${content.lon}, ${content.lat}`;
     case 'legend':
       return `legend of ${content.mapId}`;
   }

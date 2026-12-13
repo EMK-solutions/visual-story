@@ -1,15 +1,35 @@
+import { getDataSet } from '../index';
 import type { ElementState, Project } from '../types';
 import type { ScriptElement } from '../verbs/cards';
-import type { InlineMapRegion } from '../verbs/map-elements';
+import type { InlineMapMarker, InlineMapRegion } from '../verbs/map-elements';
 import type { VerbStep } from '../verbs/script';
 import { compile, type Compiled } from './place-helpers';
 
 export const europe = (regions: Array<string | InlineMapRegion>, id = 'europe'): ScriptElement => ({ id, content: { kind: 'map', map: 'western-europe', regions } });
 
+/** The five offices of the data set `offices`, in its order. Zurich has a figure. */
+export const OFFICES: InlineMapMarker[] = getDataSet('offices')!.rows.map(({ city, longitude, latitude }) => ({
+  name: String(city),
+  lon: Number(longitude),
+  lat: Number(latitude),
+  ...(city === 'Zurich' ? { figure: '180 people' } : {}),
+}));
+
 /** France, Germany (with a figure) and Spain on a map, then the steps. Still 0 is the quiet map. */
 export function mapStory(steps: readonly VerbStep[], regions: Array<string | InlineMapRegion> = ['FR', { code: 'DE', figure: '412' }, 'ES'], more: readonly ScriptElement[] = []): Compiled {
   return compile([europe(regions), ...more], steps, { show: ['europe'], line: 'Here is Europe.' });
 }
+
+const CITIES = ['zurich', 'frankfurt-am-main', 'madrid', 'brussels', 'antwerp'] as const;
+/** The element ids of `OFFICES`, in their order. */
+export const OFFICE_IDS: string[] = CITIES.map((city) => `europe-${city}`);
+
+/** The five offices on a map, waiting in still 0, then the steps. */
+export function officeStory(steps: readonly VerbStep[], regions: Array<string | InlineMapRegion> = [], markers: InlineMapMarker[] = OFFICES): Compiled {
+  return compile([{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions, markers } }], steps, { show: ['europe'], line: 'This is where we work.' });
+}
+
+export const mark = (markers: string | string[], rest: Partial<Extract<VerbStep, { verb: 'mark' }>> = {}): VerbStep => ({ verb: 'mark', markers: [markers].flat(), line: 'Our offices.', ...rest });
 
 export const light = (on: string | string[], rest: Partial<Extract<VerbStep, { verb: 'highlight' }>> = {}): VerbStep => ({ verb: 'highlight', on: [on].flat(), line: 'A line.', ...rest });
 

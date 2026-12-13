@@ -1,7 +1,16 @@
 /** Reads the generated path data back, so tests need no browser. */
 export type Point = [number, number];
 
+const read = new Map<string, Point[][]>();
+
+/** Each path is read once: tests ask for thousands of places on the same one. */
 export function ringsOf(path: string): Point[][] {
+  const rings = read.get(path) ?? parse(path);
+  read.set(path, rings);
+  return rings;
+}
+
+function parse(path: string): Point[][] {
   return path
     .split('Z')
     .filter((ring) => ring !== '')

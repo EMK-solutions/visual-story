@@ -24,6 +24,11 @@ export function windowProgress(t: number, window?: TimingWindow): number {
   return clampUnit((clock - window.start) / span);
 }
 
+/** The progress of everything that a window is for, and of the opacity when the window is for that alone. */
+export function windowed(t: number, window: TimingWindow | undefined): { progress: number; opacity?: number } {
+  return window?.only === 'opacity' ? { progress: clampUnit(t), opacity: windowProgress(t, window) } : { progress: windowProgress(t, window) };
+}
+
 /** Progress 0..1 for a transition curve. `t` outside 0..1 is clamped. */
 export function easeProgress(ease: TransitionEase, t: number): number {
   const progress = clampUnit(t);

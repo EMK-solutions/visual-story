@@ -16,6 +16,7 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
     source: z.string().min(1),
     attribution: z.string().min(1).optional(),
     hash: z.string().regex(/^[0-9a-f]{16}$/, 'hash must be 16 hex digits'),
+    fineHash: z.string().regex(/^[0-9a-f]{16}$/, 'fineHash must be 16 hex digits').optional(),
     width: z.number().positive(),
     height: z.number().positive(),
     projection: z.object({
@@ -32,6 +33,8 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
           box: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }),
           anchor: z.object({ x: z.number(), y: z.number() }),
           labelRoom: z.number().nonnegative(),
+          close: z.object({ zoom: z.number().min(1), y: z.number(), room: z.number().nonnegative(), smallRoom: z.number().nonnegative() }).optional(),
+          land: z.array(pairSchema).min(1).optional(),
           labelSide: z.literal('below').optional(),
           shownCode: z.string().min(1).optional(),
         }),

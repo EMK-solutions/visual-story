@@ -1,5 +1,6 @@
 import type { ContentOf } from './kinds';
 import { getMap, getRegion, splitRegionRef } from './maps';
+import { isOnMap } from './maps/projection';
 import { decimalsIssue } from './maps/scale';
 import type { ColorScale, Element, Project } from './types';
 
@@ -13,6 +14,8 @@ export function mapIssues({ story }: Project): string[] {
         ? [...(getMap(content.map) ? [] : [`unknown map "${content.map}"`]), ...(content.scale ? scaleIssues(content.scale) : [])]
         : content.kind === 'region'
           ? regionIssues(element, content, byId)
+          : content.kind === 'marker'
+          ? markerIssues(element, content, byId)
           : content.kind === 'legend'
             ? legendIssues(content, byId)
             : [];
@@ -44,6 +47,18 @@ function regionIssues(element: Element, content: ContentOf<'region'>, byId: ById
   return issues;
 }
 
+function markerIssues({ parentId }: Element, { lon, lat, nameId, figureId }: ContentOf<'marker'>, byId: ById): string[] {
+  const parent = parentId == null ? undefined : byId.get(parentId)?.content;
+  if (parent?.kind !== 'map') return ['a marker must be the child of a map'];
+  const index = getMap(parent.map);
+  const isOff = index !== undefined && !isOnMap(index, lon, lat);
+  const strange = ([['name', nameId], ['figure', figureId]] as const).flatMap(([role, id]) => {
+    const label = id === undefined ? undefined : byId.get(id);
+    return id !== undefined && (label?.parentId !== parentId || label?.content.kind !== 'text') ? [`${role} "${id}" is not a text child of the map of this marker`] : [];
+  });
+  return [...(isOff ? [`its place (${lon} degrees east, ${lat} degrees north) is not on the map "${parent.map}"`] : []), ...strange];
+}
+
 /** A value and a scale go together, or the region would have a colour that says something else. */
 function valueIssues({ tone }: Element, { value }: ContentOf<'region'>, scale: ColorScale | undefined): string[] {
   if (!scale) return value === undefined ? [] : ['it has a "value", but its map has no colour scale; give the map a "scale", or leave the value out'];
@@ -51,11 +66,13 @@ function valueIssues({ tone }: Element, { value }: ContentOf<'region'>, scale: C
   return value !== null && (value < scale.min || value > scale.max) ? [`its "value" ${value} is outside the colour scale of its map, which goes from ${scale.min} to ${scale.max}`] : [];
 }
 
-/** A map gives a place to its regions only, and a region to its name and figure only: any other child would wait without a box until a step places it. */
+/** A map gives a place to its regions, its markers and the labels of these only, and a region to its name and figure only: any other child would wait without a box until a step places it. */
 function strangeChildren(elements: readonly Element[], byId: ById): string[] {
+  const markerLabels = new Set(elements.flatMap(({ parentId, content }) => (content.kind === 'marker' ? [content.nameId, content.figureId].flatMap((id) => (id === undefined ? [] : [`${parentId ?? ''}|${id}`])) : [])));
   return elements.flatMap(({ id, parentId, content }) => {
     const parent = parentId == null ? undefined : byId.get(parentId)?.content;
-    if (parent?.kind === 'map' && content.kind !== 'region') return [`element "${id}": a map holds only regions, and this is a ${content.kind}; leave out "parentId" to place it over the map`];
+    const isMapPart = content.kind === 'region' || content.kind === 'marker' || markerLabels.has(`${parentId ?? ''}|${id}`);
+    if (parent?.kind === 'map' && !isMapPart) return [`element "${id}": a map holds only regions and markers with their labels, and this is a ${content.kind}; leave out "parentId" to place it over the map`];
     if (parent?.kind === 'region' && id !== parent.nameId && id !== parent.figureId) return [`element "${id}": a region holds only its name ("nameId") and its figure ("figureId"); leave out "parentId" to place it over the map`];
     return [];
   });
@@ -85,8 +102,9 @@ function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): strin
     Object.entries(still.states).flatMap(([id, state]) => {
       const kind = byId.get(id)?.content.kind;
       return [
-        ...(state.highlight !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region`] : []),
+        ...(state.highlight !== undefined && kind !== 'region' && kind !== 'marker' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region or a marker`] : []),
         ...(state.dim !== undefined && kind !== 'map' ? [`snapshot "${still.id}": "${id}" has a "dim" but is not a map`] : []),
+        ...(state.closeUp !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "closeUp" but is not a region`] : []),
       ];
     }),
   );

@@ -1,7 +1,7 @@
 import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
-import { windowProgress } from './interpolate';
+import { windowed } from './interpolate';
 import { COUNTING_SHARE, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
 import { segmentSeconds } from './speech';
 import { retimed } from './voice/retime';
@@ -176,7 +176,8 @@ export function blendSnapshots(
   const world = blendNested(project.story.elements, {
     from: from.states,
     to: to.states,
-    progressOf: (element) => windowProgress(move.reverse ? 1 - clock : clock, move.timing?.[element.id]),
+    progressOf: (element) => windowed(move.reverse ? 1 - clock : clock, move.timing?.[element.id]).progress,
+    opacityOf: (element) => windowed(move.reverse ? 1 - clock : clock, move.timing?.[element.id]).opacity,
     motion: { ease: move.ease, path: move.path },
     ...(motion === 'return'
       ? { endsOf: (element: Element, fromState?: ElementState, toState?: ElementState) => returnContent(element.content.kind, fromState, toState) }
@@ -301,7 +302,8 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   const world = blendNested(project.story.elements, {
     from: from.states,
     to: to.states,
-    progressOf: (element) => windowProgress(located.progress, segment.timing?.[element.id]),
+    progressOf: (element) => windowed(located.progress, segment.timing?.[element.id]).progress,
+    opacityOf: (element) => windowed(located.progress, segment.timing?.[element.id]).opacity,
     motion: { ease: segment.ease, path: segment.path },
   });
   return project.story.elements.map((element) => {

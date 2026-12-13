@@ -181,6 +181,15 @@ export const KIND_REGISTRY: Registry = {
     title: (content) => getRegion(content.region)?.name ?? '',
     icon: none,
   },
+  marker: {
+    // Its size follows the camera, so that it is the same on the frame (`verbs/map-sizes.ts`).
+    baseSize: { width: 16, height: 16 },
+    isCard: false,
+    isStroke: false,
+    canHaveChildren: false,
+    title: none,
+    icon: none,
+  },
   legend: {
     baseSize: { width: 420, height: 150 },
     isCard: true,
