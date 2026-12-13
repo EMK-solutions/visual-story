@@ -3,6 +3,7 @@ import { cameraOrFrame } from '../camera';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
+import { withMapSizes } from './map-sizes';
 import { carriedLooks, withLooks, withQuietLabels, type MapLook } from './map-look';
 import {
   DEMO_FRAME,
@@ -226,15 +227,12 @@ function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Rec
 export function commitStill(before: StoryDraft, options: CommitOptions): StoryDraft {
   const draft = { ...before, held: withQuietLabels(before.elements, options.states, previousStates(before), before.held) };
   const sceneId = lastSceneId(draft);
-  const placed = withLooks(
+  const valued = withValues(
     draft.elements,
-    withValues(
-      draft.elements,
-      withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms, draft.gone),
-      draft.values,
-    ),
-    { ...carriedLooks(draft.elements, previousStates(draft), draft.held), ...options.looks },
+    withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms, draft.gone),
+    draft.values,
   );
+  const placed = onMaps(draft, valued, { ...carriedLooks(draft.elements, previousStates(draft), draft.held), ...options.looks }, options.camera);
   const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
   let snapshots = parked(draft, states, options.park ?? {}, options.isParkedInRoom === true);
@@ -270,6 +268,10 @@ export function commitStill(before: StoryDraft, options: CommitOptions): StoryDr
     current: { snapshotId, states: verbStates(draft.elements, states), camera: options.camera },
   };
 }
+
+/** The states with the looks of maps and their parts, and with what is as large on the frame at every zoom sized for this camera. */
+const onMaps = (draft: StoryDraft, states: Record<string, ElementState>, looks: Readonly<Record<string, MapLook>>, camera: Camera): Record<string, ElementState> =>
+  withMapSizes(draft.elements, withLooks(draft.elements, states, looks), draft.held, camera, draft.frame);
 
 /** The line of a still and how long it holds: a step without a line does not hold at all. */
 export const spoken = (line: string | undefined): Pick<CommitOptions, 'line' | 'hold'> => (line === undefined ? { line: '', hold: 0 } : { line });
@@ -383,8 +385,15 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     if (Object.keys(added).length === 0) return snapshot;
     const filled = withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone);
     const valued = withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), draft.values);
-    return { ...snapshot, states: withLooks(draft.elements, valued, carriedLooks(draft.elements, snapshot.states, draft.held)) };
+    const placed = onMaps(draft, valued, carriedLooks(draft.elements, snapshot.states, draft.held), cameraOrFrame(draft.frame, snapshot.camera));
+    return { ...snapshot, states: { ...placed, ...markersOf(draft.elements, snapshot.states) } };
   });
+}
+
+/** The states of markers and their labels: a still keeps its own, as one that this step shows still waits there. */
+function markersOf(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+  const ids = elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [id, content.nameId, content.figureId] : []));
+  return Object.fromEntries(ids.flatMap((id) => (id !== undefined && states[id] ? [[id, states[id]]] : [])));
 }
 
 /**
@@ -492,10 +501,11 @@ function viaSnapshot(
     kind: 'interim',
     states: withLinks(
       draft.elements,
-      withLooks(
-        draft.elements,
+      onMaps(
+        draft,
         withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held, draft.rooms, draft.gone), draft.values),
         carriedLooks(draft.elements, previousStates(draft), draft.held),
+        via.camera,
       ),
       draft.held,
       via.camera,

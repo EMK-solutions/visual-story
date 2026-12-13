@@ -13,7 +13,7 @@ import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
 import { highlight, type HighlightStep } from './highlight';
-import { inlineMapElement, inlineMapMistakes, regionLabels } from './map-elements';
+import { inlineMapElement, inlineMapMistakes, mapLabels } from './map-elements';
 import { CORNERS } from './map-layout';
 import { reshape, type ReshapeStep } from './reshape';
 import { place } from './place';
@@ -512,6 +512,7 @@ export function parseScript(value: unknown): StoryScript {
  * composite are lifted out of it first, so every verb accepts nested ids.
  */
 export function applyVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
+  assertOnMap(draft.elements, step.verb, movedIds(step));
   return runVerb(liftNested(draft, actedOn(step)), step);
 }
 
@@ -542,6 +543,51 @@ function actedOn(step: VerbStep): string[] {
     case 'back':
       return [];
   }
+}
+
+/** A marker and its labels have their place and their size from the map, so no verb takes them out of it. */
+function assertOnMap(elements: readonly Element[], verb: string, ids: readonly string[]): void {
+  const labels = new Map(elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [content.nameId, content.figureId].map((label) => [label, id] as const) : [])));
+  for (const id of ids) {
+    const marker = labels.get(id);
+    if (marker !== undefined) throw new Error(`"${verb}": "${id}" is a label of the marker "${marker}"; it stays on its map`);
+    if (elements.find((element) => element.id === id)?.content.kind === 'marker') throw new Error(`"${verb}": "${id}" is a marker; it stays on its map`);
+  }
+}
+
+/** Ids a step gives a place of their own, also those that are not on screen yet. */
+function movedIds(step: VerbStep): string[] {
+  switch (step.verb) {
+    case 'grow':
+      return step.group;
+    case 'explain':
+      return [step.main, ...step.children];
+    case 'zoom':
+    case 'drill':
+      return [step.into, ...(step.carry ?? []), ...(step.reveal ?? [])];
+    case 'travel':
+      return [...actedOn(step), ...(step.enter ?? [])];
+    case 'decompose':
+      return step.keep;
+    case 'regroup':
+      return [...step.group, ...(step.hub ? [step.hub] : []), ...(step.drop ?? [])];
+    case 'boxes':
+      return [...step.boxes, ...(step.header ? [step.header] : []), ...(step.add ?? [])];
+    case 'focus':
+    case 'reshape':
+    case 'place':
+    case 'recompose':
+    case 'count':
+    case 'connect':
+    case 'highlight':
+    case 'back':
+      return actedOn(step);
+  }
+}
+
+function open(draft: StoryDraft, opening: StartStep): StoryDraft {
+  assertOnMap(draft.elements, 'start', opening.show);
+  return start(draft, opening);
 }
 
 /** Every element a picture lists. */
@@ -601,7 +647,7 @@ export function compileScript(value: unknown): Project {
   let draft = startStory({
     id: script.id,
     elements,
-    revealLater: [...revealedByGrow(script, elements), ...drawnByConnect(script), ...regionLabels(elements)],
+    revealLater: [...revealedByGrow(script, elements), ...drawnByConnect(script), ...mapLabels(elements)],
     withoutRoom: cardParts(script, elements),
     ...(script.title ? { title: script.title } : {}),
     ...(script.theme ? { theme: script.theme } : {}),
@@ -609,7 +655,7 @@ export function compileScript(value: unknown): Project {
   });
   script.scenes.forEach((scene, sceneIndex) => {
     draft = openScene(draft, scene.title);
-    if (sceneIndex === 0 && opening) draft = asInterim(draft, located(() => start(draft, opening), 'start'), opening.interim);
+    if (sceneIndex === 0 && opening) draft = asInterim(draft, located(() => open(draft, opening), 'start'), opening.interim);
     scene.steps.forEach((step, stepIndex) => {
       draft = asInterim(draft, located(() => applyVerb(draft, step), `scenes.${sceneIndex}.steps.${stepIndex} (${step.verb})`), step.interim);
     });

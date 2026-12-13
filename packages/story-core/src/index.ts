@@ -17,6 +17,7 @@ export type {
   ColorScale,
   ConnectorRoute,
   ListMarker,
+  MarkerSide,
   GroupLayout,
   TextStyle,
   TextAlign,
@@ -133,7 +134,7 @@ export { FIRST_LINE_MARGIN, SECOND_LINE, drawnAlignOf, shareUnderIcon, underIcon
 export type { UnderIcon } from './verbs/icon-top-text';
 export { cardElements, expandCards } from './verbs/cards';
 export { mapElements } from './verbs/map-elements';
-export type { InlineMapContent, InlineMapElement, InlineMapRegion, NameForm } from './verbs/map-elements';
+export type { InlineMapContent, InlineMapElement, InlineMapMarker, InlineMapRegion, NameForm } from './verbs/map-elements';
 export { CORNERS, LEGEND, cornerBox, legendLayout, legendSize, mapBoxIn, mapLayout, regionBox, regionLayout } from './verbs/map-layout';
 export type { Corner, LegendLayout } from './verbs/map-layout';
 export { listElements, STATUS_LOOK } from './verbs/cards';
@@ -149,6 +150,7 @@ export type { CountStep } from './verbs/count';
 export { connect } from './verbs/connect';
 export { highlight } from './verbs/highlight';
 export type { HighlightStep } from './verbs/highlight';
+export { withMapSizes } from './verbs/map-sizes';
 export { carriedLooks, withLooks } from './verbs/map-look';
 export type { MapLook } from './verbs/map-look';
 export type { ConnectStep } from './verbs/connect';
@@ -232,7 +234,9 @@ export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtu
 export type { DataSet } from './fixtures/data-sets';
 export type { MapIndex, MapProjection, MapRegion } from './maps/types';
 export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
-export { projectLonLat } from './maps/projection';
+export { MARKER, MARKER_LABEL, markerLabelBoxes } from './maps/marker-labels';
+export type { MarkerLabel } from './maps/marker-labels';
+export { isOnMap, projectLonLat } from './maps/projection';
 export { projectMaps } from './maps/project-maps';
 export { MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
 export { regionInk } from './maps/label-ink';

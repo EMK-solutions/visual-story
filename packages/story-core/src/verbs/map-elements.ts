@@ -1,14 +1,16 @@
 import { z } from 'zod';
 import { MAP_IDS, getMap } from '../maps';
-import type { MapRegion } from '../maps/types';
+import type { MapIndex, MapRegion } from '../maps/types';
 import { regionNameFit } from '../maps/label-size';
 import { resolveScale, type ScaleWish } from '../maps/scale';
-import { TONE_ROLES, type ColorScale, type Element, type ToneRole } from '../types';
+import { isOnMap } from '../maps/projection';
+import { TONE_ROLES, type ColorScale, type Element, type MarkerSide, type TextAlign, type ToneRole } from '../types';
 
 /**
- * A map written inline in a script: the map and the regions the story acts on.
- * Its elements are the map, one region per entry (`<map>-<code in lower case>`)
- * and the region's labels, `<region>-name` and `<region>-figure`.
+ * A map written inline in a script: the map, the regions the story acts on and its markers.
+ * Its elements are the map, one region per entry (`<map>-<code in lower case>`), one marker
+ * per entry (`<map>-<its id, or its name in lower case>`) and the labels of both,
+ * `<region or marker>-name` and `-figure`.
  */
 
 /** Full names, or two-letter names such as `FR`. */
@@ -30,11 +32,38 @@ export interface InlineMapRegion {
   tone?: ToneRole;
 }
 
+/** A place on the map, such as an office. */
+export interface InlineMapMarker {
+  /** The words of its label. */
+  name: string;
+  /** Degrees east. */
+  lon: number;
+  /** Degrees north. */
+  lat: number;
+  /** The end of its element id. Omitted: the name in lower case, without accents. */
+  id?: string;
+  /** Shown under the name when a step asks for it. */
+  figure?: string;
+  /** With `markerSize: 'value'`: the area of the marker follows it. */
+  value?: number;
+  /** Omitted: `accent`. */
+  tone?: ToneRole;
+  /** The side its label stands on. */
+  labelAt?: MarkerSide;
+}
+
+/** All markers equally large, or as large as their values say. */
+const MARKER_SIZES = ['same', 'value'] as const;
+
 export interface InlineMapContent {
   kind: 'map';
   map: string;
   /** The regions the story acts on. A string is a code. All others are part of the backdrop. */
   regions: Array<string | InlineMapRegion>;
+  /** Places such as offices. They wait hidden until `mark` shows them. */
+  markers?: InlineMapMarker[];
+  /** `value`: the area of a marker follows its `value`. Omitted: `same`. */
+  markerSize?: (typeof MARKER_SIZES)[number];
   /** How the regions are named. Omitted: `full`. */
   names?: NameForm;
   /** How the values become colours. Omitted: four steps with rounded limits in the natural gaps of the data, when a region has a value. */
@@ -58,6 +87,21 @@ const inlineMapContent = z.strictObject({
   regions: z.array(
     z.union([text, z.strictObject({ code: text, name: text.optional(), names: z.enum(NAME_FORMS).optional(), figure: text.optional(), tone, value: z.number().nullable().optional() })]),
   ),
+  markers: z
+    .array(
+      z.strictObject({
+        name: text,
+        lon: z.number(),
+        lat: z.number(),
+        id: text.optional(),
+        figure: text.optional(),
+        value: z.number().optional(),
+        tone,
+        labelAt: z.enum(['right', 'left', 'above', 'below']).optional(),
+      }),
+    )
+    .optional(),
+  markerSize: z.enum(MARKER_SIZES).optional(),
   names: z.enum(NAME_FORMS).optional(),
   scale: inlineScale.optional(),
 });
@@ -92,7 +136,7 @@ function withRegionMistake(issue: z.core.$ZodIssue): Mistake[] {
   return inObject.some(({ path }) => path.length > 0) || inObject.some(({ code }) => code === 'unrecognized_keys') ? inObject.map((each) => ({ message: each.message, path: [...issue.path, ...each.path] })) : [issue];
 }
 
-/** A map element, its regions and their labels. */
+/** A map element, its regions and its markers, with their labels. */
 export function mapElements({ id, content }: InlineMapElement): Element[] {
   const index = getMap(content.map);
   if (!index) throw new Error(`"${id}": unknown map "${content.map}"; there is ${MAP_IDS.map((each) => `"${each}"`).join(', ')}`);
@@ -108,7 +152,77 @@ export function mapElements({ id, content }: InlineMapElement): Element[] {
     return regionElements(id, index.id, { ...wanted, name }, region);
   });
   const scale = mapScale(id, content);
-  return [{ id, content: { kind: 'map', map: index.id, ...(scale ? { scale } : {}) } }, ...regions];
+  const map: Element = { id, content: { kind: 'map', map: index.id, ...(scale ? { scale } : {}) } };
+  return [map, ...regions, ...markerElements({ id, content }, index, [map, ...regions])];
+}
+
+/** The area of a marker follows its value: the largest is 48 px wide, and none is smaller than 14, so that it is still seen. */
+const VALUE_SIZE = { most: 48, least: 14 } as const;
+
+/** The markers of an inline map, in their order, each followed by its labels. `others`: the elements of the map so far. */
+function markerElements({ id, content }: InlineMapElement, index: MapIndex, others: readonly Element[]): Element[] {
+  const { markers = [], markerSize } = content;
+  const sizes = markerSizes(id, markers, markerSize === 'value');
+  const taken = new Set(others.map((element) => element.id));
+  return markers.flatMap((marker, position) => {
+    const { name, lon, lat } = marker;
+    const problem = (words: string): Error => new Error(`"${id}": the marker "${name}" ${words}`);
+    if (!isOnMap(index, lon, lat)) throw problem(`is not on the map "${index.id}": ${lon} degrees east, ${lat} degrees north`);
+    const slug = marker.id ?? slugOf(name);
+    if (slug === '') throw problem('needs an "id", as its name has no letters from a to z');
+    const size = sizes?.[position];
+    const parts = markerParts(id, slug, marker, size);
+    for (const part of parts) {
+      if (taken.has(part.id)) throw problem(`would be "${part.id}", and there is an element with that id already; give it an "id" of its own`);
+      taken.add(part.id);
+    }
+    return parts;
+  });
+}
+
+/** The name in lower case without accents, with `-` for everything else: `Frankfurt am Main` is `frankfurt-am-main`. */
+const slugOf = (name: string): string =>
+  name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** Diameters by value, or undefined when all markers are equally large. */
+function markerSizes(id: string, markers: readonly InlineMapMarker[], isByValue: boolean): number[] | undefined {
+  if (!isByValue) {
+    const odd = markers.find(({ value }) => value !== undefined);
+    if (odd) throw new Error(`"${id}": the marker "${odd.name}" has a "value", which needs "markerSize": "value"`);
+    return undefined;
+  }
+  const values = markers.map(({ name, value }) => {
+    if (value === undefined || value < 0) throw new Error(`"${id}": the marker "${name}" needs a "value" of 0 or more, as "markerSize" is "value"`);
+    return value;
+  });
+  const largest = Math.max(0, ...values);
+  if (largest === 0) throw new Error(`"${id}": "markerSize" is "value", so a marker needs a "value" above 0`);
+  return values.map((value) => Math.max(VALUE_SIZE.least, VALUE_SIZE.most * Math.sqrt(value / largest)));
+}
+
+/** A text beside a marker starts at it. */
+const ALIGN_AT: Readonly<Record<MarkerSide, TextAlign>> = { right: 'left', left: 'right', above: 'center', below: 'center' };
+
+function markerParts(mapId: string, slug: string, { name, lon, lat, figure, tone, labelAt }: InlineMapMarker, size: number | undefined): Element[] {
+  const id = `${mapId}-${slug}`;
+  const nameId = `${id}-name`;
+  const figureId = figure === undefined ? undefined : `${id}-figure`;
+  const side = labelAt ?? 'right';
+  return [
+    {
+      id,
+      parentId: mapId,
+      content: { kind: 'marker', lon, lat, ...(size === undefined ? {} : { size }), labelAt: side, nameId, ...(figureId ? { figureId } : {}) },
+      ...(tone ? { tone } : {}),
+    },
+    label(nameId, mapId, name, { align: ALIGN_AT[side] }),
+    ...(figureId && figure !== undefined ? [label(figureId, mapId, figure, { align: ALIGN_AT[side] })] : []),
+  ];
 }
 
 /** The scale of an inline map, when it wants one or a region has a value. */
@@ -128,14 +242,21 @@ function regionElements(parentId: string, mapId: string, { code, name, figure, v
   const figureId = figure === undefined ? undefined : `${id}-figure`;
   return [
     { id, parentId, content: { kind: 'region', region: `${mapId}/${code}`, ...(value !== undefined ? { value } : {}), nameId, ...(figureId ? { figureId } : {}) }, ...(tone ? { tone } : {}) },
-    label(nameId, id, name, regionNameFit(name, region).lines),
+    label(nameId, id, name, { lines: regionNameFit(name, region).lines }),
     ...(figureId && figure !== undefined ? [label(figureId, id, figure)] : []),
   ];
 }
 
-const label = (id: string, parentId: string, words: string, lines?: 2): Element => ({ id, parentId, content: { kind: 'text', text: words, tone: 'light', style: 'title', align: 'center', ...(lines ? { lines } : {}) } });
+const label = (id: string, parentId: string, words: string, { align = 'center', lines }: { align?: TextAlign; lines?: 2 } = {}): Element => ({
+  id,
+  parentId,
+  content: { kind: 'text', text: words, tone: 'light', style: 'title', align, ...(lines ? { lines } : {}) },
+});
 
-/** The labels of every region. They wait hidden until a step shows them. `withQuietLabels` does the same for a map that comes back, but sees only maps that stand on their own, not one inside a group. */
-export function regionLabels(elements: readonly Element[]): string[] {
-  return elements.flatMap(({ content }) => (content.kind === 'region' ? [content.nameId, content.figureId].filter((id) => id !== undefined) : []));
+/** The labels of every region, and every marker with its labels. They wait hidden until a step shows them. `withQuietLabels` does the same for a map that comes back, but sees only maps that stand on their own, not one inside a group. */
+export function mapLabels(elements: readonly Element[]): string[] {
+  return elements.flatMap(({ id, content }) => {
+    if (content.kind !== 'region' && content.kind !== 'marker') return [];
+    return [content.kind === 'marker' ? id : undefined, content.nameId, content.figureId].filter((each) => each !== undefined);
+  });
 }

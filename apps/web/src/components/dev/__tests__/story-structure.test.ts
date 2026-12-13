@@ -25,6 +25,7 @@ describe('story structure summaries', () => {
     expect(contentDetail({ kind: 'connector', fromId: 'a', toId: 'b', flow: 'forward' })).toBe('a → b (flow)');
     expect(contentDetail({ kind: 'map', map: 'western-europe' })).toBe('western-europe');
     expect(contentDetail({ kind: 'region', region: 'western-europe/CH' })).toBe('western-europe/CH');
+    expect(contentDetail({ kind: 'marker', lon: 8.5417, lat: 47.3769 })).toBe('8.5417, 47.3769');
     expect(contentDetail({ kind: 'legend', mapId: 'europe' })).toBe('legend of europe');
   });
 

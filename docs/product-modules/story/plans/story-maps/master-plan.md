@@ -88,19 +88,20 @@ Steps:
 
 ### MP2 — Markers, zoom and numbers (option B)
 
-- Status: todo
-- Phase file: `P2-markers-and-zoom.md` (written when the phase starts)
+- Status: in progress
+- Phase file: [P2-markers-and-zoom.md](./P2-markers-and-zoom.md)
 - Delivery: branch `feat/story-maps-p2`, PR "feat(story): map markers, zoom and numbers (MP2)", one commit per step
-- Detail: needed · Review: opus · Implementer: sonnet
+- Detail: ready · Review: opus · Implementer: opus
 - Use cases: 012, 003
-- Blocking questions: none
+- Blocking questions (answered by the PM, 2026-12-13): marker names count in full in the name advice, in one total with country names; fine outlines from the start instead of a cross-fade
 
 Steps:
-- MP2.1 Markers at longitude and latitude, constant size on screen, labels of close cities kept apart
-- MP2.2 Zoom into a region beyond today's 4× per move (`MAX_ZOOM_PER_MOVE` in `verbs/arrange.ts`): a higher limit for map regions only, other stories unchanged
-- MP2.3 Fine outline for the zoomed country, cross-faded during the zoom
-- MP2.4 `stat` elements beside a region, clear of its outline box
-- MP2.5 Demos `uc-map-012`, `-003`, tests, *eye* check; cases → `Supported`
+- MP2.1a–d Engine: markers at longitude and latitude, constant size on screen; labels of close cities kept apart; verb `mark`, `highlight` for markers; markers in the name advice
+- MP2.1e Markers drawn; demo `uc-map-012`. **Preview before the commit**
+- MP2.2 Zoom into a region beyond today's 4× per move (`MAX_ZOOM_PER_MOVE` in `verbs/arrange.ts`): a higher limit for map regions only, other stories unchanged; the rest of the map fades; names when close; soft map edges. **Preview before the commit**
+- MP2.3 Fine outlines, loaded from the start by stories with a close zoom; no cross-fade
+- MP2.4 `stat` elements beside a region, clear of its outline box; demo `uc-map-003`. **Preview before the commit**
+- MP2.5 One test per *auto* criterion, *eye* check, docs; cases → `Supported`
 
 ### MP3 — Regions, continents and the country as legend (option B)
 
@@ -185,3 +186,5 @@ None that block the whole plan.
 - 2026-12-13 MP1: phase file written; questions answered and deviations approved by the user; in progress
 - 2026-12-13 MP1: the PM saw the previews and asked for name centring and sizes, two-letter names, advice above five names, Luxembourg's name below it, Crimea as Ukraine, the softer colour range and light backgrounds; all built (39b2266, ccb7c63, a1636b6)
 - 2026-12-13 MP1: review round 1: 3 blocking findings, fixed in 87de775; round 2: 1 blocking, fixed in 4331664; round 3: none. PR opened, merged when CI is green; MP1 done. Open: slow-network check (put off by the PM), AC-MAP-002-9 and 011-12 seen on a real projector
+- 2026-12-13 MP1: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/38 (a901728)
+- 2026-12-13 MP2: in progress, started by the PM; phase file written, questions answered and deviations approved

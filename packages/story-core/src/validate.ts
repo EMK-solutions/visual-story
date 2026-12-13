@@ -111,6 +111,15 @@ const slotContent = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional() }),
   z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), nameId: id.optional(), figureId: id.optional() }),
   z.strictObject({
+    kind: z.literal('marker'),
+    lon: finite,
+    lat: finite,
+    size: z.number().positive().optional(),
+    labelAt: z.enum(['right', 'left', 'above', 'below']).optional(),
+    nameId: id.optional(),
+    figureId: id.optional(),
+  }),
+  z.strictObject({
     kind: z.literal('legend'),
     mapId: id,
     title: z.string().optional(),

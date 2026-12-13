@@ -1,11 +1,13 @@
 import type { ContentOf } from '../kinds';
 import { getMap, getRegion } from '../maps';
 import { NAME_FONTS, regionNameFont } from '../maps/label-size';
+import { MARKER, MARKER_LABEL, markerLabelBoxes, type MarkerLabel } from '../maps/marker-labels';
 import { legendText } from '../maps/paint';
+import { projectLonLat } from '../maps/projection';
 import { childrenOf } from '../nesting';
 import type { Camera, Element } from '../types';
 import { center, type Box, type Size } from './arrange';
-import { textSize, type CompositeLayout } from './children';
+import { STATEMENT_FONT, textSize, type CompositeLayout } from './children';
 import { lineEms } from './letters';
 
 /**
@@ -40,11 +42,49 @@ export function regionBox(content: ContentOf<'region'>): Box {
   return indexOf(content).box;
 }
 
-/** A map at its natural size, and the boxes of its regions. */
+/** The place of a marker on its map, in map units, and the size of its labels, in frame pixels. */
+export function markerLabel(marker: Element, elements: readonly Element[]): MarkerLabel {
+  const { content } = marker;
+  const map = elements.find(({ id }) => id === marker.parentId)?.content;
+  const index = map?.kind === 'map' ? getMap(map.map) : undefined;
+  if (content.kind !== 'marker' || !index) throw new Error(`"${marker.id}" is not a marker on a map`);
+  const sizeOf = (id: string | undefined, font: number): Size | undefined => {
+    const label = elements.find((each) => each.id === id)?.content;
+    return label?.kind === 'text' ? textSize(label.text, font / STATEMENT_FONT) : undefined;
+  };
+  const name = sizeOf(content.nameId, MARKER_LABEL.nameFont);
+  const figure = sizeOf(content.figureId, MARKER_LABEL.figureFont);
+  return {
+    at: projectLonLat(index, content.lon, content.lat),
+    radius: ((content.size ?? MARKER.size) * (1 + MARKER.growth)) / 2,
+    ...(name ? { name } : {}),
+    ...(figure ? { figure } : {}),
+    ...(content.labelAt ? { side: content.labelAt } : {}),
+  };
+}
+
+/** Where a marker is on its map, in map units, and around it, in frame pixels, the box of its dot and those of its labels. */
+export function markerBoxes(marker: Element, elements: readonly Element[]): { at: { x: number; y: number }; dot: Box; labels: Record<string, Box> } {
+  const label = markerLabel(marker, elements);
+  const { nameId, figureId, size = MARKER.size } = marker.content as ContentOf<'marker'>;
+  const { name, figure } = markerLabelBoxes({ ...label, at: { x: 0, y: 0 } }, label.side ?? 'right');
+  return {
+    at: label.at,
+    dot: { x: -size / 2, y: -size / 2, width: size, height: size },
+    labels: { ...(nameId !== undefined && name ? { [nameId]: name } : {}), ...(figureId !== undefined && figure ? { [figureId]: figure } : {}) },
+  };
+}
+
+/** A map at its natural size, and the boxes of its regions and its markers with their labels, as large as in a view of the whole map. */
 export function mapLayout(map: Element, elements: readonly Element[]): CompositeLayout {
   if (map.content.kind !== 'map') throw new Error(`"${map.id}" is not a map`);
-  const regions = childrenOf(elements, map.id).flatMap(({ id, content }): Array<[string, Box]> => (content.kind === 'region' ? [[id, regionBox(content)]] : []));
-  return { size: mapSize(map.content), boxes: Object.fromEntries(regions) };
+  const boxes = childrenOf(elements, map.id).flatMap((child): Array<[string, Box]> => {
+    if (child.content.kind === 'region') return [[child.id, regionBox(child.content)]];
+    if (child.content.kind !== 'marker') return [];
+    const { at, dot, labels } = markerBoxes(child, elements);
+    return Object.entries({ [child.id]: dot, ...labels }).map(([id, box]) => [id, { ...box, x: at.x + box.x, y: at.y + box.y }]);
+  });
+  return { size: mapSize(map.content), boxes: Object.fromEntries(boxes) };
 }
 
 /**
