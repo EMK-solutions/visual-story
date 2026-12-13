@@ -293,7 +293,7 @@ Passed on 2026-12-13 (a0c86c2): word starts off by 0.03 s in the middle case and
 - Acceptance: `pnpm check` passes, also without any key in the environment
 - Parallel: no
 
-### [ ] VS1.3 Files and routes
+### [x] VS1.3 Files and routes
 - Files:
   - `apps/story/src/lib/voice-record.ts` (create)
   - `apps/story/src/lib/server/scripts-store.ts` (change): the five voice functions; the comment at the top names the two files. `LAB_FILE_KINDS` stays as it is, so `/api/scripts` can't read or write a voice file
