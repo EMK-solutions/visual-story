@@ -241,7 +241,7 @@ export { NAME_LIMITS, nameAdvice } from './name-advice';
 export type { NameAdvice, NameSuggestion } from './name-advice';
 export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtures/data-sets';
 export type { DataSet } from './fixtures/data-sets';
-export type { MapIndex, MapProjection, MapRegion } from './maps/types';
+export type { MapIndex, MapPlace, MapProjection, MapRegion } from './maps/types';
 export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
 export { MARKER, MARKER_LABEL, chooseSides, markerLabelBoxes } from './maps/marker-labels';
 export type { MarkerLabel } from './maps/marker-labels';

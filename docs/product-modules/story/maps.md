@@ -72,9 +72,18 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 - Borders are as Natural Earth draws them, including disputed areas, except Crimea, which is drawn as part of Ukraine (product owner, 2026-12-13). Variants may come later.
 - A country's name is centred at the height of the country's centre of area, halfway between its borders there. The United Kingdom's is set by hand, in its widest part.
 - The size of a name follows its country: 28, 22 or 18 px on a 1920 frame, the largest at which the words are at most about 1.25 times as wide as the land. 18 is the smallest that still reads, so the names of the Netherlands, Denmark and Portugal go over their borders a little. A name of several words may take two lines ("United / Kingdom"). A figure gets smaller along with its name.
-- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). When the camera is so close that the name fits (from about 7 times), it sits on the country.
+- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. So do those of Basel-Stadt and the two Appenzells among the cantons. The build config sets this per country (`labelSide: 'below'`). When the camera is so close that the name fits (from about 7 times), it sits on the country.
 - `names: 'code'` on an inline map, or on one of its regions, shows two letters instead: FR, DE, CH, and UK for the United Kingdom (its ISO code, used in scripts, is GB). A `name` of your own wins.
 - Source credit is shown on the map where a data source requires it.
+
+## Built-in maps
+
+| Map | Regions | Outlines, KB | Lies on |
+|---|---|---|---|
+| `western-europe` | [13 countries](#countries-of-western-europe) | 198, close up 401 | — |
+| `ch/cantons` | The 26 cantons of Switzerland, by their two letters (`ZH`, `BE`), with English names | 47, close up 69 | Switzerland of `western-europe`, exactly |
+
+A region's code belongs to its map: `BE` is Belgium on one and Bern on the other. `ch/cantons` shows no land around Switzerland.
 
 ## Countries of `western-europe`
 

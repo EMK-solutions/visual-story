@@ -33,8 +33,25 @@ describe('map index', () => {
 
   it('splits a reference at the last slash', () => {
     expect(splitRegionRef('ch/cantons/ZH')).toEqual({ mapId: 'ch/cantons', code: 'ZH' });
-    expect(getRegion('ch/cantons/ZH')).toBeUndefined();
+    expect(getRegion('ch/cantons/ZH')?.name).toBe('Zurich');
+    // A map has its own codes: the same two letters are Belgium on another one.
+    expect([getRegion('ch/cantons/BE')?.name, getRegion('western-europe/BE')?.name]).toEqual(['Bern', 'Belgium']);
     for (const ref of ['ZH', '/ZH', 'ch/']) expect(splitRegionRef(ref)).toBeUndefined();
+  });
+
+  it('says where a map lies on another one: on a region that exists, in its own shape', () => {
+    const placed = MAP_IDS.map((id) => getMap(id)!).filter(({ place }) => place !== undefined);
+    expect(placed.map(({ id }) => id)).toContain('ch/cantons');
+    for (const { id, place, width, height } of placed) {
+      const { map, region, box } = place!;
+      const outer = getRegion(`${map}/${region}`);
+      expect(outer, id).toBeDefined();
+      expect(Math.abs(box.width / box.height / (width / height) - 1), id).toBeLessThan(0.005);
+      // The region lies in the middle of the box, more or less.
+      expect(box.x < outer!.anchor.x && outer!.anchor.x < box.x + box.width && box.y < outer!.anchor.y && outer!.anchor.y < box.y + box.height, id).toBe(true);
+    }
+    const { place: _, ...without } = EUROPE;
+    expect(mapIndexSchema.safeParse({ ...without, place: { map: 'world', region: 'EU', box: { x: 0, y: 0, width: 0, height: 1 }, isExact: false } }).success).toBe(false);
   });
 
   it('refuses a region code used twice', () => {

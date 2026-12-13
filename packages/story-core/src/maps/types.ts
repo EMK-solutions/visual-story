@@ -19,6 +19,18 @@ export interface MapIndex {
   height: number;
   projection: MapProjection;
   regions: MapRegion[];
+  /** Where this map lies on the map of one of its regions' parents, so that a story can open the one into the other. Omitted: on none. */
+  place?: MapPlace;
+}
+
+export interface MapPlace {
+  /** The outer map and the region on it that this map shows in detail. */
+  map: string;
+  region: string;
+  /** This whole map, in units of the outer map; same shape as this map. */
+  box: Box;
+  /** Both maps have the same projection, so every place lies on itself. False: nearly. */
+  isExact: boolean;
 }
 
 /** Lambert azimuthal equal-area on a sphere; `centre` is longitude, latitude. */

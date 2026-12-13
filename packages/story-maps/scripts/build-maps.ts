@@ -1,6 +1,6 @@
 /**
  * Builds every map of `build/config.ts` from the files in `sources/`: the index
- * in `story-core` and the coarse and fine outlines in this package, always all together.
+ * in `story-core` and the outlines in this package, coarse and mostly also fine, always all together.
  * Usage: pnpm --filter @visual-flow/story-maps build:maps [--check]
  * `--check` writes nothing and fails when a committed file is different.
  */
@@ -9,11 +9,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sources from '../sources.json';
-import { buildMap } from './build/build-map';
-import { COUNTRIES_FILE, MAP_CONFIGS, MAX_FINE_BYTES, MAX_INDEX_BYTES, MAX_OUTLINE_BYTES, type MapConfig } from './build/config';
+import { buildMap, type BuiltMap } from './build/build-map';
+import { cantonShapes } from './build/cantons';
+import { MAP_CONFIGS, type MapConfig, type MapSource } from './build/config';
 import { applyCorrections, CORRECTIONS } from './build/corrections';
 import { formatIndex, formatOutlines } from './build/format';
-import { countryFeatures, type CountryFeature } from './build/geometry';
+import { countryFeatures, countryShapes, type SourceShape } from './build/geometry';
+import { placeOnMap } from './build/place-map';
 import { readSource } from './build/sources';
 
 interface Output {
@@ -24,19 +26,34 @@ interface Output {
 
 const pathOf = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
 
-async function readCountries(): Promise<CountryFeature[]> {
-  const source = sources.find(({ name }) => name === COUNTRIES_FILE);
-  if (!source) throw new Error(`${COUNTRIES_FILE} is not in sources.json`);
-  const content = await readSource(source, pathOf('../sources'));
-  return applyCorrections(countryFeatures(JSON.parse(new TextDecoder().decode(content))), CORRECTIONS);
+async function readJson(name: string): Promise<unknown> {
+  const source = sources.find((each) => each.name === name);
+  if (!source) throw new Error(`${name} is not in sources.json`);
+  return JSON.parse(new TextDecoder().decode(await readSource(source, pathOf('../sources'))));
 }
 
-function outputsOf(features: readonly CountryFeature[], config: MapConfig): Output[] {
-  const { index, outlines, fine } = buildMap(features, config);
+async function readShapes(): Promise<Record<MapSource, SourceShape[]>> {
+  const countries = applyCorrections(countryFeatures(await readJson('ne_10m_admin_0_countries.geojson')), CORRECTIONS);
+  return { countries: countryShapes(countries), cantons: cantonShapes(await readJson('ne_10m_admin_1_states_provinces.geojson')) };
+}
+
+/** Every map, and where it lies on another one, for which all of them have to be there. */
+function buildMaps(shapes: Readonly<Record<MapSource, readonly SourceShape[]>>): Array<{ config: MapConfig; built: Omit<BuiltMap, 'corners'> }> {
+  const maps = MAP_CONFIGS.map((config) => ({ config, built: buildMap(shapes[config.from], config) }));
+  return maps.map(({ config, built: { corners, ...built } }) => {
+    const { place } = config;
+    if (!place) return { config, built };
+    const outer = maps.find((each) => each.config.id === place.map)?.built.index;
+    if (!outer?.regions.some(({ code }) => code === place.region)) throw new Error(`${config.id}: there is no region ${place.region} on a map "${place.map}"`);
+    return { config, built: { ...built, index: { ...built.index, place: { ...place, ...placeOnMap(built.index, outer, corners) } } } };
+  });
+}
+
+function outputsOf({ id, maxBytes }: MapConfig, { index, outlines, fine }: Omit<BuiltMap, 'corners'>): Output[] {
   return [
-    { path: pathOf(`../../story-core/src/maps/generated/${config.id}.index.json`), text: formatIndex(index), maxBytes: MAX_INDEX_BYTES },
-    { path: pathOf(`../src/generated/${config.id}.coarse.json`), text: formatOutlines(outlines), maxBytes: MAX_OUTLINE_BYTES },
-    { path: pathOf(`../src/generated/${config.id}.fine.json`), text: formatOutlines(fine), maxBytes: MAX_FINE_BYTES },
+    { path: pathOf(`../../story-core/src/maps/generated/${id}.index.json`), text: formatIndex(index), maxBytes: maxBytes.index },
+    { path: pathOf(`../src/generated/${id}.coarse.json`), text: formatOutlines(outlines), maxBytes: maxBytes.coarse },
+    ...(fine ? [{ path: pathOf(`../src/generated/${id}.fine.json`), text: formatOutlines(fine), maxBytes: maxBytes.fine ?? 0 }] : []),
   ];
 }
 
@@ -50,8 +67,7 @@ async function main(): Promise<void> {
   const isCheck = flags.includes('--check');
   if (flags.some((flag) => flag !== '--check')) throw new Error('usage: build:maps [--check]');
 
-  const features = await readCountries();
-  const outputs = MAP_CONFIGS.flatMap((config) => outputsOf(features, config));
+  const outputs = buildMaps(await readShapes()).flatMap(({ config, built }) => outputsOf(config, built));
   // All budgets first: the files of a map are written together or not at all.
   for (const { path, text, maxBytes } of outputs) {
     const bytes = Buffer.byteLength(text);

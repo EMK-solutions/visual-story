@@ -8,10 +8,6 @@ import type { MultiPolygon } from 'geojson';
 import type { MapOutlines } from '../../src/types';
 import type { Ring } from './geometry';
 
-/** Square map units. A corner whose triangle is smaller than this is left out. 0.8 is what the size budget allows. */
-const MIN_TRIANGLE_AREA = 0.8;
-/** The same for the fine outlines of regions, for a camera close to one: at 8 times the size a corner left out is under 2 px high. */
-const MIN_FINE_TRIANGLE_AREA = 0.05;
 /** Square map units. Smaller islands and lakes are left out. */
 const MIN_RING_AREA = 4;
 const HASH_DIGITS = 16;
@@ -52,11 +48,12 @@ function rounded(points: readonly number[][], round = round1): Ring {
 }
 
 /**
- * Simplifies all shapes together, so neighbours keep one common border.
+ * Simplifies all shapes together, so neighbours keep one common border. `least`: the
+ * smallest triangle of a corner that is kept, in square map units.
  * A shape keeps its largest ring, however small.
  */
-export function simplifyTogether(shapes: Readonly<Record<string, readonly Ring[]>>): Record<string, Ring[]> {
-  return ringsOf(simplify(presimplify(sharedTopology(shapes)), MIN_TRIANGLE_AREA), shapes, round1);
+export function simplifyTogether(shapes: Readonly<Record<string, readonly Ring[]>>, least: number): Record<string, Ring[]> {
+  return ringsOf(simplify(presimplify(sharedTopology(shapes)), least), shapes, round1);
 }
 
 /**
@@ -65,11 +62,11 @@ export function simplifyTogether(shapes: Readonly<Record<string, readonly Ring[]
  * is simplified and rounded once, with both ends on the fine grid, so neighbours have the
  * same corners and no gap shows where a fine line meets a coarse one.
  */
-export function simplifyDetailed(shapes: Readonly<Record<string, readonly Ring[]>>, fineKeys: ReadonlySet<string>): Record<string, Ring[]> {
+export function simplifyDetailed(shapes: Readonly<Record<string, readonly Ring[]>>, fineKeys: ReadonlySet<string>, detail: { coarse: number; fine: number }): Record<string, Ring[]> {
   const weighted = presimplify(sharedTopology(shapes));
   const fine = new Set([...fineKeys].flatMap((key) => (weighted.objects[key] as TopoMultiPolygon | undefined)?.arcs.flat(2).map((arc) => (arc < 0 ? ~arc : arc)) ?? []));
   const arcs = weighted.arcs.map((points, arc) => {
-    const least = fine.has(arc) ? MIN_FINE_TRIANGLE_AREA : MIN_TRIANGLE_AREA;
+    const least = fine.has(arc) ? detail.fine : detail.coarse;
     // The weight of a corner, the size of its triangle, is its third number.
     const kept = points.filter(([, , weight]) => (weight ?? Infinity) >= least);
     return kept.map(([x, y], index) => {

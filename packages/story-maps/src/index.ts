@@ -10,14 +10,18 @@ export { bordersOf, sharedBorders } from './borders';
 export type { MapOutlines } from './types';
 
 /**
- * One entry per map and level of detail. The bundlers copy each file as it is and put its address here. Not
+ * One entry per map and level of detail. Not every map has a fine level. The bundlers copy each file as it is and put its address here. Not
  * `import()`: after a failure Turbopack gives the same failure back until the page is
  * reloaded, without asking the server again.
  */
-const FILES: Readonly<Record<string, Readonly<Record<OutlineDetail, () => URL>>>> = {
+const FILES: Readonly<Record<string, Readonly<Partial<Record<OutlineDetail, () => URL>>>>> = {
   'western-europe': {
     coarse: () => new URL('./generated/western-europe.coarse.json', import.meta.url),
     fine: () => new URL('./generated/western-europe.fine.json', import.meta.url),
+  },
+  'ch/cantons': {
+    coarse: () => new URL('./generated/ch/cantons.coarse.json', import.meta.url),
+    fine: () => new URL('./generated/ch/cantons.fine.json', import.meta.url),
   },
 };
 

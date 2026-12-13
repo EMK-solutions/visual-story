@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { geoAzimuthalEqualArea } from 'd3-geo';
 import { describe, expect, it } from 'vitest';
 import { MAP_IDS, getMap, projectLonLat } from '@visual-flow/story-core';
-import { MAP_CONFIGS, MAX_FINE_BYTES, MAX_INDEX_BYTES, MAX_OUTLINE_BYTES } from '../../scripts/build/config';
+import { MAP_CONFIGS } from '../../scripts/build/config';
 import { bordersOf, loadOutlines } from '../index';
 import { boxOfPath, isInside, ringsOf } from './path-rings';
 
@@ -24,17 +24,18 @@ it('has an index for every configured map', () => {
   expect(MAP_IDS).toEqual(MAP_CONFIGS.map(({ id }) => id));
 });
 
-describe.each(MAP_IDS)('generated files of %s', (id) => {
+describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxBytes, place }) => {
   const index = getMap(id)!;
+  const levels = wanted.fine === undefined ? (['coarse'] as const) : (['coarse', 'fine'] as const);
 
-  it.each(['coarse', 'fine'] as const)('have the same id, codes and order (%s)', async (detail) => {
+  it.each(levels)('have the same id, codes and order (%s)', async (detail) => {
     const outlines = await loadOutlines(id, detail);
     expect(outlines.detail).toBe(detail);
     expect(outlines.id).toBe(id);
     expect(Object.keys(outlines.regions)).toEqual(index.regions.map(({ code }) => code));
   });
 
-  it.each(['coarse', 'fine'] as const)('have the hash of their content (%s)', async (detail) => {
+  it.each(levels)('have the hash of their content (%s)', async (detail) => {
     const { regions, land, hash } = await loadOutlines(id, detail);
     const computed = createHash('sha256').update(JSON.stringify({ regions, land })).digest('hex').slice(0, 16);
     expect(hash).toBe(computed);
@@ -52,7 +53,7 @@ describe.each(MAP_IDS)('generated files of %s', (id) => {
     }
   });
 
-  it('draw a region with both levels in one place, the anchor inside', async () => {
+  it.runIf(levels.length > 1)('draw a region with both levels in one place, the anchor inside', async () => {
     const { regions } = await loadOutlines(id, 'fine');
     for (const { code, box, anchor } of index.regions) {
       const drawn = boxOfPath(regions[code]!);
@@ -65,7 +66,10 @@ describe.each(MAP_IDS)('generated files of %s', (id) => {
 
   it('say where the land of a region is, strip by strip', async () => {
     const { regions } = await loadOutlines(id);
+    // A hole of up to 10 units across is a tiny exclave of a neighbour. A name may lie over it.
+    const withoutTiny = (path: string): string => path.split('M').filter((ring) => ring !== '' && boxOfPath(ring).width > 10).map((ring) => `M${ring}`).join('');
     for (const { code, box, land = [] } of index.regions) {
+      const path = withoutTiny(regions[code]!);
       const height = box.height / land.length;
       expect(land.filter(([left, right]) => right > left).length, code).toBeGreaterThan(land.length * 0.6);
       land.forEach(([left, right], strip) => {
@@ -73,7 +77,7 @@ describe.each(MAP_IDS)('generated files of %s', (id) => {
         for (const down of [0.1, 0.5, 0.9]) {
           for (const along of [0.02, 0.35, 0.65, 0.98]) {
             const place = { x: box.x + ((left + (right - left) * along) / 1000) * box.width, y: box.y + (strip + down) * height };
-            expect(isInside(regions[code]!, place), `${code} strip ${strip}`).toBe(true);
+            expect(isInside(path, place), `${code} strip ${strip}`).toBe(true);
           }
         }
       });
@@ -81,14 +85,21 @@ describe.each(MAP_IDS)('generated files of %s', (id) => {
   });
 
   it('stay within the size budget', () => {
-    expect(bytesOf(`../generated/${id}.coarse.json`)).toBeLessThanOrEqual(MAX_OUTLINE_BYTES);
-    expect(bytesOf(`../generated/${id}.fine.json`)).toBeLessThanOrEqual(MAX_FINE_BYTES);
-    expect(bytesOf(`../../../story-core/src/maps/generated/${id}.index.json`)).toBeLessThanOrEqual(MAX_INDEX_BYTES);
+    for (const level of levels) expect(bytesOf(`../generated/${id}.${level}.json`), level).toBeLessThanOrEqual(maxBytes[level]!);
+    expect(bytesOf(`../../../story-core/src/maps/generated/${id}.index.json`)).toBeLessThanOrEqual(maxBytes.index);
+  });
+
+  it('lie on the map and the region that the config says', () => {
+    expect(index.place && { map: index.place.map, region: index.place.region }).toEqual(place);
   });
 });
 
 describe('western-europe', () => {
   const europe = getMap('western-europe')!;
+
+  it('has the outlines it had before other maps came', () => {
+    expect([europe.hash, europe.fineHash]).toEqual(['7f85398abdbaa47f', 'c7be9c56620d05c1']);
+  });
 
   it.each(CITIES)('projects %s like d3-geo with the stored settings', (_name, lon, lat) => {
     const { centre, scale, translate } = europe.projection;

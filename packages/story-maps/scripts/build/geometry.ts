@@ -5,6 +5,11 @@ import type { MapProjection } from '@visual-flow/story-core';
 import type { DegreeBox, MapConfig, RegionConfig } from './config';
 
 export type CountryFeature = Feature<Polygon | MultiPolygon, { ADM0_A3: string }>;
+/** Land of a source with the key its region is found by. */
+export interface SourceShape {
+  key: string;
+  geometry: Polygon | MultiPolygon;
+}
 /** A closed ring in map units, without the repeated last point. */
 export type Ring = Array<[number, number]>;
 
@@ -12,7 +17,7 @@ export type Ring = Array<[number, number]>;
 const CLIP_OVERHANG = 40;
 const HEMISPHERE = 2 * Math.PI;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
@@ -30,6 +35,8 @@ export function countryFeatures(value: unknown): CountryFeature[] {
     return feature;
   });
 }
+
+export const countryShapes = (countries: readonly CountryFeature[]): SourceShape[] => countries.map(({ properties, geometry }) => ({ key: properties.ADM0_A3, geometry }));
 
 function signedArea(ring: readonly Position[]): number {
   return ring.reduce((sum, [x, y], index) => {
@@ -55,14 +62,14 @@ export function isIn(ring: readonly Position[], [west, south, east, north]: Degr
   return lon >= west && lon <= east && lat >= south && lat <= north;
 }
 
-export function polygonsOf({ geometry }: CountryFeature): Position[][][] {
+export function polygonsOf({ geometry }: Pick<SourceShape, 'geometry'>): Position[][][] {
   return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
 }
 
 /** The polygons to draw, wound for d3. Never empty. */
-export function mainPolygons(feature: CountryFeature, mainPart?: DegreeBox): MultiPolygon {
-  const kept = polygonsOf(feature).filter((polygon) => mainPart === undefined || isIn(polygon[0]!, mainPart)).map(wound);
-  const name = feature.properties.ADM0_A3;
+export function mainPolygons(shape: SourceShape, mainPart?: DegreeBox): MultiPolygon {
+  const kept = polygonsOf(shape).filter((polygon) => mainPart === undefined || isIn(polygon[0]!, mainPart)).map(wound);
+  const name = shape.key;
   if (kept.length === 0) throw new Error(`${name}: no polygon lies in the main part`);
   for (const polygon of kept) {
     if (geoArea({ type: 'Polygon', coordinates: polygon }) > HEMISPHERE) throw new Error(`${name}: a ring is wound the wrong way`);
@@ -70,11 +77,11 @@ export function mainPolygons(feature: CountryFeature, mainPart?: DegreeBox): Mul
   return { type: 'MultiPolygon', coordinates: kept };
 }
 
-/** The feature of each region, in the config's order. */
-export function regionFeatures(features: readonly CountryFeature[], regions: readonly RegionConfig[]): CountryFeature[] {
-  return regions.map(({ code, adm0 }) => {
-    const found = features.filter((feature) => feature.properties.ADM0_A3 === adm0);
-    if (found.length !== 1) throw new Error(`region ${code}: ${found.length} features with ADM0_A3 "${adm0}", expected one`);
+/** The shape of each region, in the config's order. */
+export function regionShapes(shapes: readonly SourceShape[], regions: readonly RegionConfig[]): SourceShape[] {
+  return regions.map(({ code, name, match }) => {
+    const found = shapes.filter(({ key }) => key === match);
+    if (found.length !== 1) throw new Error(`region ${code} (${name}): ${found.length} shapes with the key "${match}", expected one`);
     return found[0]!;
   });
 }
