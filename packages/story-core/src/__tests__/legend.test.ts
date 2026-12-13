@@ -14,7 +14,7 @@ describe('what a legend shows', () => {
   it('is the steps of its map, with the lowest value, the limits and the highest value', () => {
     const model = legendModel(story().project, 'legend');
     expect(model.title).toBe('Revenue');
-    expect(model.steps.map(({ step, color }) => [step, color])).toEqual([[1, '#dce8ff'], [2, '#98bcff'], [3, '#5b8df2'], [4, '#1d5ae2']]);
+    expect(model.steps.map(({ step, color }) => [step, color])).toEqual([[1, '#bad2fe'], [2, '#84aefe'], [3, '#5489f6'], [4, '#2361e9']]);
     expect(model.labels).toEqual(['52', '200', '400', '1,000', '1,215']);
   });
 

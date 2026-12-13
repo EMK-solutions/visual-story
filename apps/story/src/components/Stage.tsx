@@ -32,6 +32,7 @@ import {
 import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
+import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
 import { mapLayer } from './map-layer';
 import { RegionFace } from './RegionFace';
@@ -132,7 +133,7 @@ function StageView({
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
           const onMap = kind === 'map' || kind === 'region';
-          const bare = onMap || kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
+          const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
@@ -255,6 +256,7 @@ function StageView({
                   cameraScale={view.scale}
                 />
               ) : null}
+              {kind === 'legend' ? <LegendFace project={project} element={element} /> : null}
               <SlotFace
                 content={content}
                 accent={bareList ? bulletColor(project, element, bareList) : color}

@@ -31,7 +31,7 @@ export function regionFill(color: string, highlight: number, dim: number): { col
 }
 
 /** Steps of a colour scale in OKLab: lightness and strength of the first and the last step. */
-const STEPS = { lightness: [0.93, 0.52], chroma: [0.22, 1] } as const;
+const STEPS = { lightness: [0.86, 0.54], chroma: [0.4, 1] } as const;
 /** A colour that the screen cannot show loses this much of its strength at a time until it can. */
 const CHROMA_CUT = 0.97;
 

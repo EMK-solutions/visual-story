@@ -74,7 +74,7 @@ describe('the paint of a region with a value', () => {
 
 describe('the colours of a scale', () => {
   it('are these for the default blue', () => {
-    expect(scaleColors(BLUE, 4)).toEqual(['#dce8ff', '#98bcff', '#5b8df2', '#1d5ae2']);
+    expect(scaleColors(BLUE, 4)).toEqual(['#bad2fe', '#84aefe', '#5489f6', '#2361e9']);
   });
 
   it.each([BLUE, '#f59e0b', '#059669', '#be123c', '#ff00ff', '#fff3b0', '#0a0a12', '#ffffff'])('get darker at every step and stay apart from the land and from "no data": %s', (base) => {

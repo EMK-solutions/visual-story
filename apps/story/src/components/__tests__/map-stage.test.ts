@@ -1,16 +1,18 @@
-import { MAP_COLORS, compileScript, projectDuration, regionFill, resolveTimeline, type Element, type Project } from '@visual-flow/story-core';
+import { MAP_COLORS, compileScript, legendModel, projectDuration, regionFill, resolveTimeline, type Element, type Project } from '@visual-flow/story-core';
 import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import lightUp from '../../../scripts/uc-map-001.script.json';
 import inFocus from '../../../scripts/uc-map-002.script.json';
+import byValue from '../../../scripts/uc-map-011.script.json';
 import { borderWidth } from '../map-border';
 import { RegionFace } from '../RegionFace';
 import { Stage } from '../Stage';
 
 const LIGHT_UP = compileScript(lightUp);
 const IN_FOCUS = compileScript(inFocus);
+const BY_VALUE = compileScript(byValue);
 const PRIMARY = '#2563eb';
 
 const stage = (project: Project, timeSeconds: number): string => renderToStaticMarkup(createElement(Stage, { project, timeSeconds }));
@@ -99,6 +101,48 @@ describe('a map on the stage', () => {
     };
     expect(partOf(stage(inset, 0), 'europe')).toMatch(/mask-image:linear-gradient\(to right, transparent, #000 6%, #000 94%, transparent\)/);
     expect(partOf(stage(LIGHT_UP, 0), 'europe')).not.toContain('mask-image');
+  });
+});
+
+describe('countries coloured by value', () => {
+  const codes = byValue.elements[0]!.content.regions!.map(({ code }) => code.toLowerCase());
+  const stepOf: Record<string, number> = { pt: 1, es: 3, fr: 4, gb: 3, be: 2, nl: 2, lu: 1, de: 4, ch: 1, at: 2, it: 3, dk: 1 };
+  const last = timesOf(BY_VALUE, 2).end;
+
+  it('have a legend with a cell per step, the limits under the edges and "No data"', () => {
+    const legend = partOf(stage(BY_VALUE, timesOf(BY_VALUE, 1).end), 'legend');
+    expect([...legend.matchAll(/data-step="(\w+)"/g)].map(([, step]) => step)).toEqual(['1', '2', '3', '4', 'none']);
+    expect([...legend.matchAll(/data-limit="\d"[^>]*>([^<]+)</g)].map(([, label]) => label)).toEqual(['6', '60', '150', '300', '412']);
+    expect(legend).toContain('Revenue, M EUR');
+    expect(legend).toContain('>No data<');
+  });
+
+  it('have the colours of the legend', () => {
+    const html = stage(BY_VALUE, last);
+    const cells = Object.fromEntries([...partOf(html, 'legend').matchAll(/data-step="(\w+)"[^>]* fill="(#[0-9a-f]{6})"/g)].map(([, step, color]) => [step, color]));
+    expect(Object.values(cells)).toEqual([...legendModel(BY_VALUE, 'legend').steps.map(({ color }) => color), MAP_COLORS.noData]);
+    for (const code of codes) expect([code, fillOf(html, `europe-${code}`)]).toEqual([code, { color: cells[stepOf[code] ?? 'none'], opacity: 1 }]);
+  });
+
+  it('are hatched only without data', () => {
+    const html = stage(BY_VALUE, last);
+    expect(codes.filter((code) => partOf(html, `europe-${code}`).includes('<pattern'))).toEqual(['ie']);
+    expect(partOf(html, 'legend')).toContain('<pattern');
+    expect(partOf(stage(BY_VALUE, 0), 'europe-ie')).not.toContain('<pattern');
+  });
+
+  it('lie under the legend, which fades in with them', () => {
+    const { middle, end } = timesOf(BY_VALUE, 1);
+    const html = stage(BY_VALUE, end);
+    expect(layerOf(html, 'legend')).toBeGreaterThan(Math.max(...codes.map((code) => layerOf(html, `europe-${code}`))));
+    expect(articleOpacity(stage(BY_VALUE, middle), 'legend')).toBeCloseTo(0.5);
+    expect(fillOf(stage(BY_VALUE, middle), 'europe-pt')).toEqual(regionFill(legendModel(BY_VALUE, 'legend').steps[0]!.color, 0.5, 0));
+  });
+
+  it('show the same picture at a time, also after a seek back', () => {
+    const before = stage(BY_VALUE, 2.1);
+    stage(BY_VALUE, last);
+    expect(stage(BY_VALUE, 2.1)).toBe(before);
   });
 });
 

@@ -185,7 +185,7 @@ export function regionPaint(project: Pick<Project, 'story' | 'theme'>, regionId:
 - **Paint of a lit region:** its map has a `scale` and it has a `value`: the step's colour, or `noData` for `null`. Otherwise its `tone`, or `primary`. A palette entry that is not `#rrggbb` falls back to `DEFAULT_PALETTE`.
 - **Stepped-back rule of ADR-004:** quiet land at opacity `1 − dim`, with the paint over it at opacity `highlight`. `opacity = h + (1 − h)(1 − dim)`, each sRGB channel `= (h · paint + (1 − h)(1 − dim) · land) / opacity`. At `highlight` 0 a region equals the dimmed land exactly.
 - **The backdrop leaves out the regions that have their own element**, otherwise a half-clear region would show the land under it.
-- **Colour steps:** in OKLab, lightness evenly from 0.93 to 0.52, hue of the scale's tone, chroma factor from 0.22 to 1, reduced by 3% at a time until the colour fits sRGB. So steps get darker for every brand colour, also in greyscale. With the default blue and four steps: `#dce8ff`, `#98bcff`, `#5b8df2`, `#1d5ae2`. The darkest keeps at least 1.8:1 against the land.
+- **Colour steps:** in OKLab, lightness evenly from 0.86 to 0.54, hue of the scale's tone, chroma factor from 0.4 to 1, reduced by 3% at a time until the colour fits sRGB. So steps get darker for every brand colour, also in greyscale. With the default blue and four steps: `#bad2fe`, `#84aefe`, `#5489f6`, `#2361e9`. The darkest keeps at least 1.8:1 against the land.
 - **No data:** grey with diagonal hatching in the country and the legend, so it differs from every step in greyscale too.
 - **Light and dark:** the stage has one look today, dark. These values are for it; `MAP_COLORS` is the only place to extend when a light stage comes. No light variant is built now.
 
@@ -373,7 +373,7 @@ Needs the answers to Q2 and Q3.
 - Acceptance: `pnpm check` green
 - Parallel: yes, with MP1.4a
 
-### [ ] MP1.5b Player: coloured countries and legend. **Preview before the commit**
+### [x] MP1.5b Player: coloured countries and legend. **Preview before the commit**
 - Files: `apps/story/src/components/LegendFace.tsx` (create), `RegionFace.tsx` (hatching), `Stage.tsx`; `apps/story/scripts/uc-map-011.script.json` (create)
 - Tests: `map-stage.test.ts`: four cells, five labels and "No data"; the legend's colours equal the regions' fills; the legend lies above the map; hatching only for Ireland
 - Preview: `/lab?script=uc-map-011`, in colour and in greyscale (browser tools: emulate achromatopsia). The product manager checks one point in particular: **the stage is dark and the strongest countries have the darkest colour, as accepted. Do Germany and France still stand out?** If not, the first adjustment is the lightness range in `scaleColors`, then the land colour; turning the scale round changes AC-MAP-011-3 and needs a decision
