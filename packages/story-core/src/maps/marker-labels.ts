@@ -39,3 +39,46 @@ export function markerLabelBoxes({ at, radius, name, figure }: MarkerLabel, side
     ...(figure ? { figure: placed(figure, top + (name ? name.height - overlap : 0)) } : {}),
   };
 }
+
+/** The sides of a marker with what each costs: the first is taken unless something is in its way. */
+const SIDE_COSTS: ReadonlyArray<readonly [MarkerSide, number]> = [['right', 0], ['left', 1], ['above', 2], ['below', 3]];
+/** What an overlap costs: with a marker, a label of another one or the edge of the map, and with the name of a region. */
+const IN_THE_WAY = { marker: 100, region: 10 } as const;
+const MOST_ROUNDS = 10;
+
+const replaced = (sides: readonly MarkerSide[], at: number, side: MarkerSide): MarkerSide[] => sides.map((each, index) => (index === at ? side : each));
+const overlap = (a: Box, b: Box): boolean => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const isInside = (box: Box, map: Size): boolean => box.x >= 0 && box.y >= 0 && box.x + box.width <= map.width && box.y + box.height <= map.height;
+const dotOf = ({ at, radius }: MarkerLabel): Box => ({ x: at.x - radius, y: at.y - radius, width: radius * 2, height: radius * 2 });
+const labelBoxes = (label: MarkerLabel, side: MarkerSide): Box[] => {
+  const { name, figure } = markerLabelBoxes(label, side);
+  return [name, figure].filter((box) => box !== undefined);
+};
+
+/**
+ * The side of each marker its label stands on, in their order, so that labels of close
+ * places keep apart. All begin on the right; then each in turn takes the side with the
+ * least in its way, until none changes. A side set by the author stays, and the others
+ * make room for it. `avoid`: labels of regions. `map`: the size of the map the places lie on.
+ */
+export function chooseSides(markers: readonly MarkerLabel[], avoid: readonly Box[], map: Size): MarkerSide[] {
+  const dots = markers.map(dotOf);
+  const costOf = (index: number, side: MarkerSide, own: number, sides: readonly MarkerSide[]): number => {
+    const taken = markers.flatMap((other, position) => (position === index ? [] : labelBoxes(other, sides[position] as MarkerSide)));
+    return labelBoxes(markers[index] as MarkerLabel, side).reduce((sum, box) => {
+      const hard = [...dots, ...taken].filter((each) => overlap(box, each)).length + (isInside(box, map) ? 0 : 1);
+      return sum + hard * IN_THE_WAY.marker + avoid.filter((each) => overlap(box, each)).length * IN_THE_WAY.region;
+    }, own);
+  };
+  const cheapest = (index: number, sides: readonly MarkerSide[]): MarkerSide => {
+    const costs = SIDE_COSTS.map(([side, own]) => ({ side, cost: costOf(index, side, own, sides) }));
+    return costs.reduce((best, each) => (each.cost < best.cost ? each : best)).side;
+  };
+  let sides = markers.map(({ side }) => side ?? SIDE_COSTS[0]![0]);
+  for (let round = 0; round < MOST_ROUNDS; round += 1) {
+    const next = markers.reduce<MarkerSide[]>((now, { side }, index) => (side ? now : replaced(now, index, cheapest(index, now))), sides);
+    if (next.every((side, index) => side === sides[index])) break;
+    sides = next;
+  }
+  return sides;
+}

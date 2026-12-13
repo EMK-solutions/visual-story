@@ -58,7 +58,7 @@ export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape',
  * Elements of a still that overlap or are cut off by the view, judged by their boxes.
  * Lines and backdrops are fine anywhere, and so are an element and its own parts,
  * and one that covers the whole view (the camera zoomed into it). The boxes of a map's
- * regions overlap by nature and do not count, but their labels do.
+ * regions overlap by nature and do not count, but their labels do, and so do markers and theirs.
  * `only`: report an issue only when it involves one of these ids.
  */
 export function pictureIssues(
@@ -113,18 +113,24 @@ function labelledRegion(elements: readonly Element[], element: Element | undefin
   return parent?.content.kind === 'region' ? parent.id : undefined;
 }
 
-/** The name and the figure of one region: they share a little by design. */
+/** The name and the figure of one region or one marker: they share a little by design. */
 function isOneLabel(elements: readonly Element[], a: string, b: string): boolean {
+  if (elements.some(({ content }) => content.kind === 'marker' && [content.nameId, content.figureId].includes(a) && [content.nameId, content.figureId].includes(b))) return true;
   const region = labelledRegion(elements, elements.find(({ id }) => id === a));
   return region !== undefined && region === labelledRegion(elements, elements.find(({ id }) => id === b));
 }
 
-/** World boxes of what stands on its own in the view: top-level elements, parts out of their composite, and labels on a map. */
+/** The markers of maps, and their labels. */
+const markerParts = (elements: readonly Element[]): ReadonlySet<string | undefined> =>
+  new Set(elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [id, content.nameId, content.figureId] : [])));
+
+/** World boxes of what stands on its own in the view: top-level elements, parts out of their composite, and labels and markers on a map. */
 function placedBoxes(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, camera: Camera): Array<{ id: string; box: ElementState }> {
   const world = resolveWorldStates(elements, states);
+  const onMap = markerParts(elements);
   return elements.flatMap((element) => {
     const box = world[element.id];
-    const isFree = !isAttached(element, states[element.id]) || labelledRegion(elements, element) !== undefined;
+    const isFree = !isAttached(element, states[element.id]) || onMap.has(element.id) || labelledRegion(elements, element) !== undefined;
     if (!box || !isFree || isStrokeContent(element.content) || BACKDROPS.has(element.content.kind)) return [];
     const inView = sharedArea(box, box, camera);
     const coversView = inView >= areaOf(camera) * (1 - 1e-6);

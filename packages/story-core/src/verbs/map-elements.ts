@@ -3,8 +3,10 @@ import { MAP_IDS, getMap } from '../maps';
 import type { MapIndex, MapRegion } from '../maps/types';
 import { regionNameFit } from '../maps/label-size';
 import { resolveScale, type ScaleWish } from '../maps/scale';
+import { chooseSides } from '../maps/marker-labels';
 import { isOnMap } from '../maps/projection';
 import { TONE_ROLES, type ColorScale, type Element, type MarkerSide, type TextAlign, type ToneRole } from '../types';
+import { markerLabel, regionBox, regionLayout } from './map-layout';
 
 /**
  * A map written inline in a script: the map, the regions the story acts on and its markers.
@@ -48,7 +50,7 @@ export interface InlineMapMarker {
   value?: number;
   /** Omitted: `accent`. */
   tone?: ToneRole;
-  /** The side its label stands on. */
+  /** The side its label stands on. Omitted: where nothing is in its way, if possible on the right. */
   labelAt?: MarkerSide;
 }
 
@@ -164,19 +166,44 @@ function markerElements({ id, content }: InlineMapElement, index: MapIndex, othe
   const { markers = [], markerSize } = content;
   const sizes = markerSizes(id, markers, markerSize === 'value');
   const taken = new Set(others.map((element) => element.id));
-  return markers.flatMap((marker, position) => {
+  const parts = markers.flatMap((marker, position) => {
     const { name, lon, lat } = marker;
     const problem = (words: string): Error => new Error(`"${id}": the marker "${name}" ${words}`);
     if (!isOnMap(index, lon, lat)) throw problem(`is not on the map "${index.id}": ${lon} degrees east, ${lat} degrees north`);
     const slug = marker.id ?? slugOf(name);
     if (slug === '') throw problem('needs an "id", as its name has no letters from a to z');
     const size = sizes?.[position];
-    const parts = markerParts(id, slug, marker, size);
-    for (const part of parts) {
+    const own = markerParts(id, slug, marker, size);
+    for (const part of own) {
       if (taken.has(part.id)) throw problem(`would be "${part.id}", and there is an element with that id already; give it an "id" of its own`);
       taken.add(part.id);
     }
-    return parts;
+    return own;
+  });
+  return withSides(parts, others, index);
+}
+
+/**
+ * The markers with the side of their labels, and the labels lined up with it. Chosen once,
+ * for a map that fills the frame and with every label shown, so that a label keeps its side
+ * in every picture and every zoom.
+ */
+function withSides(parts: readonly Element[], others: readonly Element[], map: MapIndex): Element[] {
+  const all = [...others, ...parts];
+  const names = others.flatMap((element) => {
+    if (element.content.kind !== 'region') return [];
+    const box = regionBox(element.content);
+    return Object.values(regionLayout(element, all).boxes).map((label) => ({ ...label, x: box.x + label.x, y: box.y + label.y }));
+  });
+  const markers = parts.filter(({ content }) => content.kind === 'marker');
+  const sides = chooseSides(markers.map((marker) => markerLabel(marker, all)), names, map);
+  const sideOf = new Map(
+    markers.flatMap(({ id, content }, index) => (content.kind === 'marker' ? [id, content.nameId, content.figureId].map((each) => [each, sides[index] as MarkerSide] as const) : [])),
+  );
+  return parts.map((part): Element => {
+    const side = sideOf.get(part.id) ?? 'right';
+    if (part.content.kind === 'marker') return { ...part, content: { ...part.content, labelAt: side } };
+    return part.content.kind === 'text' ? { ...part, content: { ...part.content, align: ALIGN_AT[side] } } : part;
   });
 }
 
@@ -212,16 +239,15 @@ function markerParts(mapId: string, slug: string, { name, lon, lat, figure, tone
   const id = `${mapId}-${slug}`;
   const nameId = `${id}-name`;
   const figureId = figure === undefined ? undefined : `${id}-figure`;
-  const side = labelAt ?? 'right';
   return [
     {
       id,
       parentId: mapId,
-      content: { kind: 'marker', lon, lat, ...(size === undefined ? {} : { size }), labelAt: side, nameId, ...(figureId ? { figureId } : {}) },
+      content: { kind: 'marker', lon, lat, ...(size === undefined ? {} : { size }), ...(labelAt ? { labelAt } : {}), nameId, ...(figureId ? { figureId } : {}) },
       ...(tone ? { tone } : {}),
     },
-    label(nameId, mapId, name, { align: ALIGN_AT[side] }),
-    ...(figureId && figure !== undefined ? [label(figureId, mapId, figure, { align: ALIGN_AT[side] })] : []),
+    label(nameId, mapId, name),
+    ...(figureId && figure !== undefined ? [label(figureId, mapId, figure)] : []),
   ];
 }
 
@@ -247,10 +273,10 @@ function regionElements(parentId: string, mapId: string, { code, name, figure, v
   ];
 }
 
-const label = (id: string, parentId: string, words: string, { align = 'center', lines }: { align?: TextAlign; lines?: 2 } = {}): Element => ({
+const label = (id: string, parentId: string, words: string, { lines }: { lines?: 2 } = {}): Element => ({
   id,
   parentId,
-  content: { kind: 'text', text: words, tone: 'light', style: 'title', align, ...(lines ? { lines } : {}) },
+  content: { kind: 'text', text: words, tone: 'light', style: 'title', align: 'center', ...(lines ? { lines } : {}) },
 });
 
 /** The labels of every region, and every marker with its labels. They wait hidden until a step shows them. `withQuietLabels` does the same for a map that comes back, but sees only maps that stand on their own, not one inside a group. */

@@ -327,7 +327,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: byte-identical, maps included
 - Parallel: no
 
-### [ ] MP2.1b Engine: labels of close cities, lint
+### [x] MP2.1b Engine: labels of close cities, lint
 - Files: `maps/marker-labels.ts` (`chooseSides`), `verbs/map-elements.ts` (calls it; writes `labelAt` and `align`), `lint.ts` (`placedBoxes`)
 - Tests: `marker-labels.test.ts` (create): the five offices give right, right, right, left, right, without an overlap; an author's `labelAt` is kept and the neighbour moves; a city at the right edge goes left; three cities within 20 px get three different sides; a region's name is avoided when another side is free; the same input gives the same output; ten markers spread over the map have no overlap. `map-lint.test.ts`: two labels forced onto each other are found; a dot and its own label are not; the dots of Brussels and Antwerp at 16 px are not
 - Docs: `maps.md` (how labels find their side, `labelAt`)

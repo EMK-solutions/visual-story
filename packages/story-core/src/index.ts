@@ -234,7 +234,7 @@ export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtu
 export type { DataSet } from './fixtures/data-sets';
 export type { MapIndex, MapProjection, MapRegion } from './maps/types';
 export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
-export { MARKER, MARKER_LABEL, markerLabelBoxes } from './maps/marker-labels';
+export { MARKER, MARKER_LABEL, chooseSides, markerLabelBoxes } from './maps/marker-labels';
 export type { MarkerLabel } from './maps/marker-labels';
 export { isOnMap, projectLonLat } from './maps/projection';
 export { projectMaps } from './maps/project-maps';

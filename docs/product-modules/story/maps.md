@@ -45,6 +45,18 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 
 **Limits today:** one built-in map; the author writes the script by hand (an AI author may not write maps yet); the story editor has no map among its demos. Not built: a smooth colour scale, filling from the lowest to the highest value, an outline around the country in focus.
 
+## Places as markers
+
+```jsonc
+{ "id": "europe", "content": { "kind": "map", "map": "western-europe", "regions": [],
+  "markers": [{ "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "figure": "180 people" }, { "name": "Brussels", "lon": 4.3517, "lat": 50.8503 }, "…"] } }
+```
+
+- **Size:** a marker is a dot of 16 px on a 1920 frame, in the whole map and close to a city. With `markerSize: "value"` its area follows each marker's `value`, from 14 to 48 px.
+- **Labels** stand beside their dot: name 22 px, figure 28 px. The engine picks the side: right if nothing is there, else left, above or below. It keeps labels off other markers, their labels and the edge of the map, and where it can also off the names of regions. So of two close cities such as Brussels and Antwerp, one has its name on the left and one on the right.
+- **Your own side:** `labelAt` (`right`, `left`, `above`, `below`) on a marker. The other labels make room for it.
+- The sides are chosen once, for a map that fills the frame and with every label shown. A label keeps its side in every picture and every zoom. On a much smaller map labels can overlap; `compile-script` warns about it.
+
 ## Colour by value
 
 - **Four steps** by default, from light to dark: the darkest is the highest. You may ask for three or five. With only three different values there are three steps; fewer than three is an error.

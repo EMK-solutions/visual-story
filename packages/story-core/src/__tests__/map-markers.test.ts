@@ -41,13 +41,13 @@ describe('markers on a map', () => {
   });
 
   it('are children of the map, and so are their labels, after their regions', () => {
-    const elements = mapElements({ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: ['CH'], markers: [{ name: 'Zurich', lon: 8.5417, lat: 47.3769, figure: '180', tone: 'primary' }] } });
+    const elements = mapElements({ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: ['PT'], markers: [{ name: 'Zurich', lon: 8.5417, lat: 47.3769, figure: '180', tone: 'primary' }] } });
     expect(elements.slice(3)).toEqual([
       { id: 'europe-zurich', parentId: 'europe', tone: 'primary', content: { kind: 'marker', lon: 8.5417, lat: 47.3769, labelAt: 'right', nameId: 'europe-zurich-name', figureId: 'europe-zurich-figure' } },
       { id: 'europe-zurich-name', parentId: 'europe', content: { kind: 'text', text: 'Zurich', tone: 'light', style: 'title', align: 'left' } },
       { id: 'europe-zurich-figure', parentId: 'europe', content: { kind: 'text', text: '180', tone: 'light', style: 'title', align: 'left' } },
     ]);
-    expect(mapLabels(elements)).toEqual(['europe-ch-name', 'europe-zurich', 'europe-zurich-name', 'europe-zurich-figure']);
+    expect(mapLabels(elements)).toEqual(['europe-pt-name', 'europe-zurich', 'europe-zurich-name', 'europe-zurich-figure']);
   });
 
   it('are named after their city, without accents and spaces, unless they have an id', () => {
