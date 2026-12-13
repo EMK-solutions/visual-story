@@ -192,3 +192,4 @@ None that block the whole plan.
 - 2026-12-13 MP2: in progress, started by the PM; phase file written, questions answered and deviations approved
 - 2026-12-13 MP2: the PM saw the previews: marker sizes kept and made adjustable (`nameSize`), three levels for the rest of the map in a zoom (`others`), number colours as in the theme; `origin/dev` merged in (3b0bc5d)
 - 2026-12-13 MP2: review round 1: 2 blocking findings, fixed in 3fa43f1; round 2: none, four nits left open. PR opened, merged when CI is green; MP2 done. Open: both demos watched at real speed by the PM
+- 2026-12-13 MP2: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/41 (2111123)
