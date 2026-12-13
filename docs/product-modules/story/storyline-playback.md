@@ -53,10 +53,18 @@ With `Project.voice` the same segments get other times; their number, kind and o
 
 `withoutVoice(project)` gives the story on estimated time. The checks for silences and crossings (`silences`, `motionIssues`) look at the story as written, so they run on that.
 
+## Captions
+
+`captionAt(project, t)` gives the caption at a time: the words that show, and the one being said. It is always the story's own line, never the transcript, so "um", repeated words and misheard words do not show.
+
+- A line of more than 12 words shows in parts (`captionParts`), broken where a reader would pause: after a full stop or a comma, or before a word like "and" or "while". A caption never holds words of two lines.
+- **With a voice**, a part shows from its first word until the next part or line is spoken. It stays during a pause and a picture without words, with no word marked. Nothing shows before the first line. A line that was not heard has no caption.
+- **On estimated time**, the parts share the hold by their number of words, and no word is marked, because nothing is spoken.
+
 ## Code
 
 | Kind | Path |
 |------|------|
-| Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts` |
+| Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
 | Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `StorylineStrip.tsx`, `use-playhead.ts`, `Stage.tsx`, `use-map-outlines.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |

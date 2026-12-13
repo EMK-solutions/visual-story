@@ -227,7 +227,7 @@ Closing quotes and brackets are skipped when looking at the last character. Expe
 
 **With a voice.** The text is always the story's own line, so "um", repeated words and "analyse" never show.
 - A part shows from the start of its first timed word until the next caption starts. It stays during a pause and during a silent picture. A part without any timed word starts at the end of the last timed word before it in its line.
-- A missing line has no caption. It ends the caption before it when its beat starts.
+- A missing line has no caption. It ends the caption before it when its beat starts, but not before the last word of that caption is said.
 - Nothing shows before the first found line starts.
 - `current` is the word whose time contains `t` (start included, end not), else `null`.
 
@@ -415,7 +415,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes
 - Parallel: no
 
-### [ ] VS2.3a Captions in the engine
+### [x] VS2.3a Captions in the engine
 - Files: `voice/captions.ts` (create), `index.ts` (change)
 - Tests: `src/__tests__/voice-captions.test.ts`
   - the three splits in Design; 12 and 13 words; 14 words without punctuation (7 and 7); a closing quote after a full stop; one word; empty; the parts joined give the line
