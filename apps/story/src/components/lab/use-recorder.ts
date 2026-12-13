@@ -1,0 +1,122 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MAX_VOICE_SECONDS } from '@/lib/wav';
+import { microphoneMessage, openRecording, type RecordedSound, type RecordingSession } from './recording';
+
+export type RecorderState =
+  | { kind: 'idle' }
+  | { kind: 'asking' }
+  | { kind: 'recording'; seconds: number; level: number }
+  | { kind: 'converting' };
+
+export interface Recorder {
+  state: RecorderState;
+  problem: string | null;
+  start: () => Promise<void>;
+  stop: () => void;
+}
+
+const TICK_MS = 100;
+const ENDED_MESSAGE = 'The microphone was disconnected. The recording so far was kept.';
+
+/**
+ * Records from the microphone. Leaving the page, or a clean-up that React runs in
+ * development, cancels any session at once, also one that is still waiting for
+ * the browser's permission when it arrives.
+ */
+export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorder {
+  const [state, setState] = useState<RecorderState>({ kind: 'idle' });
+  const [problem, setProblem] = useState<string | null>(null);
+  const sessionRef = useRef<RecordingSession | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isBusyRef = useRef(false);
+  const generationRef = useRef(0);
+  const onRecordedRef = useRef(onRecorded);
+  const stopRef = useRef<() => void>(() => undefined);
+
+  useEffect(() => {
+    onRecordedRef.current = onRecorded;
+  }, [onRecorded]);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current !== null) clearInterval(timerRef.current);
+    timerRef.current = null;
+  }, []);
+
+  const stop = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) return;
+    sessionRef.current = null;
+    clearTimer();
+    const generation = generationRef.current;
+    setState({ kind: 'converting' });
+    session
+      .stop()
+      .then((sound) => {
+        if (generation !== generationRef.current) return;
+        isBusyRef.current = false;
+        setState({ kind: 'idle' });
+        onRecordedRef.current(sound);
+      })
+      .catch((error: unknown) => {
+        if (generation !== generationRef.current) return;
+        isBusyRef.current = false;
+        setState({ kind: 'idle' });
+        setProblem(microphoneMessage(error));
+      });
+  }, [clearTimer]);
+
+  useEffect(() => {
+    stopRef.current = stop;
+  }, [stop]);
+
+  const start = useCallback(async () => {
+    if (isBusyRef.current) return;
+    isBusyRef.current = true;
+    const generation = generationRef.current;
+    setProblem(null);
+    setState({ kind: 'asking' });
+    let session: RecordingSession;
+    try {
+      session = await openRecording(() => {
+        if (generation !== generationRef.current) return;
+        setProblem(ENDED_MESSAGE);
+        stopRef.current();
+      });
+    } catch (error) {
+      if (generation !== generationRef.current) return;
+      isBusyRef.current = false;
+      setState({ kind: 'idle' });
+      setProblem(microphoneMessage(error));
+      return;
+    }
+    if (generation !== generationRef.current) {
+      session.cancel();
+      return;
+    }
+    sessionRef.current = session;
+    setState({ kind: 'recording', seconds: 0, level: 0 });
+    timerRef.current = setInterval(() => {
+      const seconds = session.elapsedSeconds();
+      if (seconds >= MAX_VOICE_SECONDS) {
+        stopRef.current();
+        return;
+      }
+      setState({ kind: 'recording', seconds, level: session.level() });
+    }, TICK_MS);
+  }, []);
+
+  useEffect(
+    () => () => {
+      generationRef.current += 1;
+      isBusyRef.current = false;
+      clearTimer();
+      sessionRef.current?.cancel();
+      sessionRef.current = null;
+    },
+    [clearTimer],
+  );
+
+  return { state, problem, start, stop };
+}

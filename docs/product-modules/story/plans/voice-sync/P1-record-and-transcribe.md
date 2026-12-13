@@ -307,7 +307,7 @@ Passed on 2026-12-13 (a0c86c2): word starts off by 0.03 s in the middle case and
 - Acceptance: `pnpm check` passes. `git status` is clean after the tests
 - Parallel: no
 
-### [ ] VS1.4a Recording in the browser
+### [x] VS1.4a Recording in the browser
 - Files: `apps/story/src/components/lab/recording.ts`, `use-recorder.ts` (create): as in Design. The hook holds no browser calls of its own except the timer
 - Tests: `apps/story/src/components/lab/__tests__/recording.test.ts`, with invented stand-ins for `navigator`, `MediaRecorder`, `AudioContext` and `OfflineAudioContext` (`vi.stubGlobal`): the microphone is asked with the three settings off; `stop` gives a WAV that `readVoiceWav` accepts and stops every track; a second `stop` gives the same result; `cancel` stops every track and keeps nothing; tracks are stopped when `MediaRecorder` can't be created; `onEnded` is called when the track ends; stereo is averaged; a sound of 301 s is cut to 300 s; `isSilent` for an almost silent sound. `levelOf`: silence 0, full tone close to 1, never outside 0…1. `microphoneMessage`: each row of the table, and a value that is not an error
 - Docs: none
