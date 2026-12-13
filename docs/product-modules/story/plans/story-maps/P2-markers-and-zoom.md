@@ -537,4 +537,4 @@ Reviewed: `41ee8c9..3fa43f1`. No blocking findings; all findings of round 1 are 
 1. `closeUp` is also kept on a region whose map got small or that left its map (`verbs/map-sizes.ts`, `liftNested` in `verbs/builder.ts`). No visible effect today; fix before MP3.3.
 2. Luxembourg's name is white on a light stage after `decompose` takes it out of the map from a close view (`map-view.ts`). Fix before MP3.3.
 3. A number that a zoom revealed slides in when `grow` or `travel` brings it back after `back`. The engine treats every element this way after `back`.
-4. Not a map fault, there since KL2: `count`, then `back`, then a step that brings something in, rewrites the number on an earlier still (`parked` in `verbs/builder.ts`). A fix of its own outside MP2.
+4. Not a map fault, there since KL2: `count`, then `back`, then a step that brings something in, rewrites the number on an earlier still (`parked` in `verbs/builder.ts`). A fix of its own outside MP2. Fixed (2026-12-13): a still keeps the numbers it has; tests in `count-back.test.ts`.
