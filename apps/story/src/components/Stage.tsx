@@ -25,6 +25,7 @@ import {
   mapColors,
   regionInk,
   regionPaint,
+  splitRegionRef,
   stageBackground,
   stageLook,
   type Element,
@@ -47,7 +48,7 @@ import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
 import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
-import { useMapOutlines } from './use-map-outlines';
+import { outlineDetail, useMapOutlines } from './use-map-outlines';
 
 interface StageProps {
   project: Project;
@@ -269,13 +270,14 @@ function StageView({
             >
               {under ? <LabelGhost under={under} /> : null}
               {element.content.kind === 'map' ? (
-                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera)} isLight={isLightMap} />
+                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera)} isLight={isLightMap} />
               ) : null}
               {element.content.kind === 'region' ? (
                 <RegionFace
                   content={element.content}
                   paint={regionPaint(project, element.id)}
                   colors={colors}
+                  detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')}
                   highlight={box.highlight ?? 0}
                   dim={(parent && boxes[parent.id]?.dim) ?? 0}
                   drawnWidth={box.width}

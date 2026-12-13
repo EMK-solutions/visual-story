@@ -398,7 +398,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: a second run of the build changes no file; `western-europe.coarse.json` is unchanged; `pnpm check` works without the source file
 - Parallel: no
 
-### [ ] MP2.3b Player: fine outlines
+### [x] MP2.3b Player: fine outlines
 - Files: `apps/story/src/components/`: `use-map-outlines.ts`, `MapFace.tsx` and `RegionFace.tsx` (prop `detail`), `Stage.tsx`
 - Tests: `map-loading.test.ts`: a story with a close zoom waits for the fine file, asks for it once and never for the coarse one; at a moment inside the zoom it shows "Loading the map…" first and then the zoomed picture; a failure and *Try again*; a coarse and a fine story on one page each draw their own level. `map-stage.test.ts`: the path of Switzerland is the fine one at the start and in the zoom
 - Docs: `storyline-playback.md`
@@ -478,6 +478,16 @@ Found while building:
 - MP2.2c: the name of the country comes in the last 40% of the way and goes in the first 40% of the way back; other markers and names go and come with the land. `back` takes as long as the zoom, 1.8 s.
 - MP2.2c: names close up are as large as fits on the land (Luxembourg 23 px, Portugal 32, up to 40), so the map index got the field `close`. That holds for the country a zoom goes into at every distance, so "France" has 40 px at 1.3×; the United Kingdom has 25, Italy 32. The coarse outlines did not change.
 - MP2.2c: frame rate. A zoom ran at 40 to 47 frames a second in a production build, 26 to 29 with outlines twice as fine. The time went into painting lines, not into our code. With each border drawn once, no coastlines and no see-through layers it runs at 85 to 135, and 66 to 95 with the fine outlines. The fine outlines of MP2.3 need no more than that. Later runs of the same zoom on the same machine gave 63 to 112 with the coarse outlines, so one run says little: compare runs that alternate.
+- MP2.3b: frame rate with the fine outlines, in the moves of `map-zoom`, 7 production runs each, alternating, 1920 × 1080, without a frame limit:
+
+  | Median, frames a second | Into CH | Back | BE | Back | FR | LU | Back | Back | PT | Back | Lowest, highest |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | Coarse (5 runs) | 139 | 114 | 88 | 127 | 91 | 90 | 139 | 106 | 87 | 142 | 74, 156 |
+  | Fine (5 runs) | 120 | 80 | 85 | 92 | 84 | 69 | 100 | 88 | 73 | 110 | 62, 125 |
+  | Coarse (2 later runs) | 112 | 112 | 120 | 131 | 97 | 137 | 137 | 89 | 128 | 134 | 61, 137 |
+  | Fine (2 later runs) | 93 | 97 | 97 | 99 | 73 | 105 | 107 | 71 | 112 | 115 | 70, 115 |
+
+  The longest single frame was 56 ms with the fine outlines; the coarse runs had three of 400 to 970 ms, of unknown cause. In the typical move one fine frame in 20 took 18 to 29 ms or more. Not looked at in a browser: the story frame of the slide editor, which uses the same `Stage`, as no second server was to be started. With the fine file held back for 6 seconds and a jump into the zoom meanwhile, the player waits with "Loading the map…", asks for the fine file only, and then shows Switzerland close.
 - MP2.2.fix: the name of the country a zoom goes into makes room for the markers of that country and their labels: the nearest free place on its land, then smaller type (`verbs/name-place.ts`). For this the map index says where the land is (`land`, 4 KB for 13 countries). With the capitals as markers, only Spain and the Netherlands change.
 
 ## Review

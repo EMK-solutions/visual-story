@@ -1,5 +1,5 @@
 import { MAP_COLORS, compileScript, legendModel, mapColors, projectDuration, regionFill, resolveTimeline, stateAt, type Element, type Project } from '@visual-flow/story-core';
-import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
+import { bordersOf, loadOutlines, outlinesOf } from '@visual-flow/story-maps';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -37,7 +37,7 @@ function timesOf(project: Project, index: number): { middle: number; end: number
 }
 
 beforeAll(async () => {
-  await loadOutlines('western-europe');
+  await Promise.all([loadOutlines('western-europe'), loadOutlines('western-europe', 'fine')]);
 });
 
 describe('a map on the stage', () => {
@@ -357,6 +357,17 @@ describe('close to a country', () => {
     expect(mapWidth(CLOSE, moments[60]!) / 1920).toBeGreaterThan(6);
   });
 
+  it('draws the fine outlines from the first picture on, also of the land and the borders', () => {
+    const [fine, coarse] = [outlinesOf('western-europe', 'fine')!, outlinesOf('western-europe')!];
+    for (const time of [0, moments[0]!, moments[30]!, moments[60]!]) {
+      const html = stage(CLOSE, time);
+      expect(partOf(html, 'europe-ch')).toContain(`d="${fine.regions.CH}"`);
+      expect(partOf(html, 'europe-ch')).toContain(`d="${bordersOf(fine, 'CH')}"`);
+      expect(partOf(html, 'europe')).toContain(fine.land);
+      expect(html).not.toContain(coarse.land);
+    }
+  });
+
   it('gives the map, its countries and its offices their place by the transform alone', () => {
     const html = stage(CLOSE, moments[60]!);
     for (const id of ['europe', 'europe-ch', 'europe-zurich', 'europe-ch-name']) expect(partOf(html, id)).toMatch(/left:0;top:0;.*transform:translate\(/);
@@ -474,7 +485,7 @@ describe('borderWidth', () => {
 
 describe('a region without data', () => {
   const region = (key: string, highlight: number) =>
-    createElement(RegionFace, { key, content: { kind: 'region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: NO_DATA, isNoData: true }, colors: mapColors({}), highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
+    createElement(RegionFace, { key, content: { kind: 'region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: NO_DATA, isNoData: true }, colors: mapColors({}), detail: 'coarse', highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
 
   it('has lines over it once it is lit, with a pattern of its own in every stage', () => {
     const html = renderToStaticMarkup(createElement(Fragment, null, region('one', 1), region('two', 1)));

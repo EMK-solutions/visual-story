@@ -1,4 +1,4 @@
-import { getMap, mixColors, splitRegionRef, type ContentOf, type Element, type MapColors } from '@visual-flow/story-core';
+import { getMap, mixColors, splitRegionRef, type ContentOf, type Element, type MapColors, type OutlineDetail } from '@visual-flow/story-core';
 import { outlinesOf, sharedBorders } from '@visual-flow/story-maps';
 import { borderWidth } from './map-border';
 import type { EdgeFades } from './map-view';
@@ -20,6 +20,7 @@ export function MapFace({
   content,
   elements,
   colors,
+  detail,
   dim,
   drawnWidth,
   cameraScale,
@@ -30,6 +31,8 @@ export function MapFace({
   content: ContentOf<'map'>;
   elements: readonly Element[];
   colors: MapColors;
+  /** The level of the outlines, the same for the whole story. */
+  detail: OutlineDetail;
   dim: number;
   /** Width of the map before the camera. */
   drawnWidth: number;
@@ -43,7 +46,7 @@ export function MapFace({
   isLight?: boolean;
 }) {
   const map = getMap(content.map);
-  const outlines = outlinesOf(content.map);
+  const outlines = outlinesOf(content.map, detail);
   if (!map || !outlines) return null;
   const own = new Set(elements.flatMap(({ parentId, content: each }) => (parentId === mapId && each.kind === 'region' ? [splitRegionRef(each.region)?.code] : [])));
   const strokeWidth = borderWidth(map, drawnWidth, cameraScale);

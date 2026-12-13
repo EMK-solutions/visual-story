@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { getMap, getRegion, mixColors, regionFill, splitRegionRef, type ContentOf, type MapColors, type RegionPaint } from '@visual-flow/story-core';
+import { getMap, getRegion, mixColors, regionFill, splitRegionRef, type ContentOf, type MapColors, type OutlineDetail, type RegionPaint } from '@visual-flow/story-core';
 import { bordersOf, outlinesOf } from '@visual-flow/story-maps';
 import { borderWidth } from './map-border';
 import { HATCH_OPACITY, HatchPattern } from './MapHatch';
@@ -22,6 +22,7 @@ export function RegionFace({
   content,
   paint,
   colors,
+  detail,
   highlight,
   dim,
   drawnWidth,
@@ -31,6 +32,8 @@ export function RegionFace({
   content: ContentOf<'region'>;
   paint: RegionPaint;
   colors: MapColors;
+  /** The level of the outlines, the same for the whole story. */
+  detail: OutlineDetail;
   highlight: number;
   /** How dimmed its map is. */
   dim: number;
@@ -44,7 +47,7 @@ export function RegionFace({
   const ref = splitRegionRef(content.region);
   const map = ref && getMap(ref.mapId);
   const region = getRegion(content.region);
-  const outlines = ref && outlinesOf(ref.mapId);
+  const outlines = ref && outlinesOf(ref.mapId, detail);
   const path = ref && outlines?.regions[ref.code];
   if (!map || !region || !outlines || !path) return null;
   const { box } = region;

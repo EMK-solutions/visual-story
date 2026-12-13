@@ -1,5 +1,6 @@
 import { getMap, lettersBox, regionInk, splitRegionRef, stageLook, type Element, type ElementState, type Project, type RegionInk } from '@visual-flow/story-core';
 import { isOnRegion, outlinesOf } from '@visual-flow/story-maps';
+import { outlineDetail } from './use-map-outlines';
 import { moveShare, stillZoom, type SeenStill } from './map-view';
 
 /** Where the letters of a label are looked up, as shares of their box. */
@@ -19,9 +20,10 @@ function regionUnder(project: Project, label: Element, map: Element, still: Seen
   return found;
 }
 
-function findRegion({ story: { elements } }: Project, box: ElementState | undefined, map: Element, whole: ElementState | undefined): string | undefined {
+function findRegion(project: Project, box: ElementState | undefined, map: Element, whole: ElementState | undefined): string | undefined {
+  const { elements } = project.story;
   const index = map.content.kind === 'map' ? getMap(map.content.map) : undefined;
-  const outlines = index && outlinesOf(index.id);
+  const outlines = index && outlinesOf(index.id, outlineDetail(project, index.id));
   if (!box || !whole || !index || !outlines) return undefined;
   const letters = lettersBox(box);
   const [across, down] = [index.width / whole.width, index.height / whole.height];
