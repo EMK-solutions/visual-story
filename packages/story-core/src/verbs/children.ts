@@ -50,7 +50,7 @@ const STATEMENT_GLYPH = 0.56;
 const STATEMENT_PADDING = 0.4;
 const NONE_HELD: ReadonlySet<string> = new Set();
 /** How far below its place a held child waits, as a share of its own height. */
-const HELD_DROP = 0.35;
+export const HELD_DROP = 0.35;
 
 interface Box {
   x: number;

@@ -376,7 +376,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: byte-identical
 - Parallel: no
 
-### [ ] MP2.2b Engine: names when the camera is close
+### [x] MP2.2b Engine: names when the camera is close
 - Files: `maps/label-size.ts`, `maps/label-ink.ts`, `verbs/map-layout.ts` (`regionLayout`), `verbs/map-sizes.ts` (labels of regions above zoom 1), `index.ts`
 - Tests: `label-size.test.ts`: at zoom 1 every answer of today; Switzerland 22 px in the overview and 40 px at 6.5; a long name at 3; Luxembourg below at 6, and at 8 on the country at 18 px. `map-sizes.test.ts` (create): the middle of Luxembourg's name is in its box at 8; the figure keeps its ratio; a waiting label; the name of a region that has left the map is not touched. `label-ink.test.ts`: `fits` 0, 0.5 and 1; omitted as today; `regionLabelsFit` for Luxembourg at 6 and 8
 - Docs: `maps.md` (name sizes, Luxembourg)
@@ -467,6 +467,7 @@ Found while building, not yet seen by the product owner:
 - MP2.1c: marker labels set no limit to how small `place` may draw a map (`place-size.ts`), as they don't shrink with it. Before, such a map did not fit under a title.
 - MP2.2a: the labels of the other regions wait (`held`) during and after a zoom with `fade`, instead of being at opacity 0 in `faint`. They look the same, but the next `highlight` would otherwise bring back the name of a region that is quiet by then.
 - MP2.2a: the `dim` of the map has the same window as the other regions (the first 40% of the move), so that the land fades as one.
+- MP2.2b: close names follow `nameSize` as decided by the product owner: 28, 40 or 52 px.
 
 ## Review
 

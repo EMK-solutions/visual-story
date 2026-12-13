@@ -17,10 +17,23 @@ export const FIGURE_FONT = 36;
 const LARGEST_FONT = 36;
 const NAME_STEPS = [LARGEST_FONT, ...NAME_FONTS];
 
+/** Size of a name that fits its land when the camera is close: `CLOSE_FROM` times as close as a view of the whole map, or closer. */
+export const NAME_CLOSE_FONT = 40;
+/** The same for a name an author wants `large`. */
+const LARGEST_CLOSE_FONT = 52;
+const CLOSE_FROM = 2;
+
+/** Sizes of names at a zoom, and the steps between which `nameSize` moves. */
+const fontsAt = (zoom: number): readonly number[] => (zoom >= CLOSE_FROM ? [NAME_CLOSE_FONT, ...NAME_FONTS] : NAME_FONTS);
+const stepsAt = (zoom: number): readonly number[] => (zoom >= CLOSE_FROM ? [LARGEST_CLOSE_FONT, ...fontsAt(zoom)] : NAME_STEPS);
+/** The land around the anchor as wide as it is drawn, in frame pixels. In a view wider than the map, names get smaller with the map, so it counts as in a view of the whole map. */
+const roomAt = (room: number, zoom: number): number => room * Math.max(1, zoom);
+
 /** The size one step up or down. Never under the smallest that still reads. */
-function steppedFont(font: number, size: NameSize): number {
-  const step = NAME_STEPS.indexOf(font) + { small: 1, normal: 0, large: -1 }[size];
-  return NAME_STEPS[Math.min(NAME_STEPS.length - 1, Math.max(0, step))]!;
+function steppedFont(font: number, size: NameSize, zoom = 1): number {
+  const steps = stepsAt(zoom);
+  const step = steps.indexOf(font) + { small: 1, normal: 0, large: -1 }[size];
+  return steps[Math.min(steps.length - 1, Math.max(0, step))]!;
 }
 
 /** The air above the letters of a label and below them, each as a share of the height of one line's box: capitals and descenders fill the rest. */
@@ -42,10 +55,10 @@ export interface NameFit {
 
 const wordsWidth = (text: string, font: number, lines: 1 | 2): number => font * Math.max(...(lines === 2 ? splitLines(text, lineEms) : [text]).map(lineEms));
 
-/** The largest size at which the words fit the land (`room`), or the smallest size when none does. */
-export function nameFont(text: string, room: number, lines: 1 | 2 = 1): number {
-  const most = room * MOST_OVER_LAND;
-  return NAME_FONTS.find((font) => wordsWidth(text, font, lines) <= most) ?? NAME_FONTS[NAME_FONTS.length - 1]!;
+/** The largest size at which the words fit the land (`room`, in map units), or the smallest size when none does. `zoom`: how much closer the camera is than a view of the whole map. */
+export function nameFont(text: string, room: number, lines: 1 | 2 = 1, zoom = 1): number {
+  const most = roomAt(room, zoom) * MOST_OVER_LAND;
+  return fontsAt(zoom).find((font) => wordsWidth(text, font, lines) <= most) ?? NAME_FONTS[NAME_FONTS.length - 1]!;
 }
 
 /** Size and lines of a name. A name of several words takes two lines when that makes it larger, or when it does not fit on one even at the smallest size. */
@@ -73,8 +86,21 @@ export function regionNameFit(text: string, { labelRoom, labelSide }: LabelPlace
   return { font, ...(isSplit ? { lines: 2 } : {}) };
 }
 
-/** Size of a region's name whose lines are set already. */
-export function regionNameFont(text: string, place: LabelPlace, lines?: 2, size: NameSize = 'normal'): number {
+/**
+ * Whether the labels of a region stand under it. A small region has them there until the
+ * camera is so close that its name fits on it.
+ */
+export function isLabelBelow({ labelRoom, labelSide }: LabelPlace, name: Words | undefined, zoom = 1): boolean {
+  if (labelSide !== 'below') return false;
+  return zoom <= 1 || !name || wordsWidth(name.text, BELOW_FONT, name.lines ?? 1) > roomAt(labelRoom, zoom) * MOST_OVER_LAND;
+}
+
+/** Size of a region's name whose lines are set already, in frame pixels when the camera is closer than a view of the whole map (`zoom` above 1). */
+export function regionNameFont(text: string, place: LabelPlace, lines?: 2, size: NameSize = 'normal', zoom = 1): number {
+  if (zoom > 1) {
+    const normal = isLabelBelow(place, { text, ...(lines ? { lines } : {}) }, zoom) ? BELOW_FONT : nameFont(text, place.labelRoom, lines, zoom);
+    return steppedFont(normal, size, zoom);
+  }
   if (size !== 'normal' || place.labelSide === 'below') return regionNameFit(text, place, size).font;
   return nameFont(text, place.labelRoom, lines);
 }
@@ -84,10 +110,10 @@ interface Words {
   lines?: 2;
 }
 
-/** The name and the figure of a region both stay on its land, at the size they are drawn in. Never so for labels under the region. */
-export function labelsFitLand(place: LabelPlace, name?: Words, figure?: Words, size?: NameSize): boolean {
-  if (place.labelSide === 'below') return false;
-  const font = name ? regionNameFont(name.text, place, name.lines, size) : NAME_FONTS[0];
+/** The name and the figure of a region both stay on its land, at the size they are drawn in at this zoom. Never so for labels under the region. */
+export function labelsFitLand(place: LabelPlace, name?: Words, figure?: Words, size?: NameSize, zoom = 1): boolean {
+  if (isLabelBelow(place, name, zoom)) return false;
+  const font = name ? regionNameFont(name.text, place, name.lines, size, zoom) : NAME_FONTS[0];
   const widths = [name ? wordsWidth(name.text, font, name.lines ?? 1) : 0, figure ? wordsWidth(figure.text, (FIGURE_FONT * font) / NAME_FONTS[0], figure.lines ?? 1) : 0];
-  return Math.max(...widths) <= place.labelRoom;
+  return Math.max(...widths) <= roomAt(place.labelRoom, zoom);
 }

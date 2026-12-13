@@ -1,6 +1,6 @@
 import type { ContentOf } from '../kinds';
 import { getMap, getRegion } from '../maps';
-import { NAME_FONTS, regionNameFont } from '../maps/label-size';
+import { NAME_FONTS, isLabelBelow, regionNameFont } from '../maps/label-size';
 import { MARKER, MARKER_LABEL, markerLabelBoxes, type MarkerLabel } from '../maps/marker-labels';
 import { legendText } from '../maps/paint';
 import { projectLonLat } from '../maps/projection';
@@ -95,16 +95,22 @@ export function mapLayout(map: Element, elements: readonly Element[]): Composite
  * region that has a figure keeps the room for it while it is hidden, so its name does not
  * move when the figure appears. The type gets smaller with the land around the anchor, the
  * figure along with the name; labels may still be larger than the region.
+ *
+ * `zoom`: the width of the map on the frame over that of the frame. Above 1 the labels get
+ * the size that suits the land as large as it is drawn, in frame pixels.
  */
-export function regionLayout(region: Element, elements: readonly Element[]): CompositeLayout {
+export function regionLayout(region: Element, elements: readonly Element[], zoom = 1): CompositeLayout {
   const { content } = region;
   if (content.kind !== 'region') throw new Error(`"${region.id}" is not a region`);
   const place = indexOf(content);
   const { box, anchor } = place;
-  const isBelow = place.labelSide === 'below';
   const children = childrenOf(elements, region.id);
   const words = children.find(({ id }) => id === content.nameId)?.content;
-  const scale = words?.kind === 'text' ? regionNameFont(words.text, place, words.lines, content.nameSize) / NAME_FONTS[0] : 1;
+  const name = words?.kind === 'text' ? words : undefined;
+  const isBelow = isLabelBelow(place, name, zoom);
+  /** Map units per unit of the label sizes. */
+  const unit = 1 / Math.max(1, zoom);
+  const scale = (name ? regionNameFont(name.text, place, name.lines, content.nameSize, zoom) / NAME_FONTS[0] : 1) * unit;
   const overlap = LABEL_OVERLAP * scale;
   const labels = [
     { id: content.nameId, height: NAME_HEIGHT },
@@ -116,7 +122,7 @@ export function regionLayout(region: Element, elements: readonly Element[]): Com
   const boxes: Record<string, Box> = {};
   const block = labels.reduce((sum, { height }) => sum + height, 0) - overlap * Math.max(0, labels.length - 1);
   const middle = isBelow ? box.width / 2 : anchor.x - box.x;
-  let y = isBelow ? box.height + BELOW_GAP : anchor.y - box.y - block / 2;
+  let y = isBelow ? box.height + BELOW_GAP * unit : anchor.y - box.y - block / 2;
   for (const { id, width, height } of labels) {
     boxes[id] = { x: middle - width / 2, y, width, height };
     y += height - overlap;

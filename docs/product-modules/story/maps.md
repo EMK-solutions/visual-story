@@ -71,7 +71,7 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 - Borders are as Natural Earth draws them, including disputed areas, except Crimea, which is drawn as part of Ukraine (product owner, 2026-12-13). Variants may come later.
 - A country's name is centred at the height of the country's centre of area, halfway between its borders there. The United Kingdom's is set by hand, in its widest part.
 - The size of a name follows its country: 28, 22 or 18 px on a 1920 frame, the largest at which the words are at most about 1.25 times as wide as the land. 18 is the smallest that still reads, so the names of the Netherlands, Denmark and Portugal go over their borders a little. A name of several words may take two lines ("United / Kingdom"). A figure gets smaller along with its name.
-- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). Later (MP2): when the camera zooms close to a small country, its name sits on the country as usual.
+- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). When the camera is so close that the name fits (from about 7 times), it sits on the country.
 - `names: 'code'` on an inline map, or on one of its regions, shows two letters instead: FR, DE, CH, and UK for the United Kingdom (its ISO code, used in scripts, is GB). A `name` of your own wins.
 - Source credit is shown on the map where a data source requires it.
 
@@ -123,15 +123,25 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 
 | `nameSize` | Marker: name, figure | Country: name |
 |---|---|---|
-| `small` | 18, 24 px | one step down: 28 → 22, 22 → 18; 18 stays, as smaller type does not read |
-| `normal` | 22, 28 px | the size that fits its land: 28, 22 or 18 px |
-| `large` | 28, 36 px | one step up: 18 → 22, 22 → 28, 28 → 36 |
+| `small` | 18, 24 px | one step down: 28 → 22, 22 → 18; 18 stays, as smaller type does not read. [Close up](#names-when-the-camera-is-close) 28 px |
+| `normal` | 22, 28 px | the size that fits its land: 28, 22 or 18 px. Close up 40 px |
+| `large` | 28, 36 px | one step up: 18 → 22, 22 → 28, 28 → 36. Close up 52 px |
 
 - A country's figure keeps its ratio to the name (36 to 28). Dots keep their size.
-- A name of several words takes two lines when it does not fit its land on one at the new size. Luxembourg's name stays below the country.
+- A name of several words takes two lines when it does not fit its land on one at the new size. Luxembourg's name stays below the country until the camera is close.
+- Labels of markers keep their size close up, like the dots.
 - The labels of markers find their sides for the new size. What then still covers something is reported by `compile-script`, like any overlap: use a smaller size, a two-letter name or another side (`labelAt`). Only letters count, not the air above and below them.
 - On a light background a larger name may no longer fit its country, and then it is dark instead of white.
 - **Feedback from users:** the values are words, so that a person or a model can act on "the names are too small" or "make Zurich larger" without pixels. When AI may write or revise maps (it may not yet), such feedback maps to this setting: about all names, on the map; about one, on that country or marker.
+
+## Names when the camera is close
+
+When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), names don't grow with the land, which would make them huge. They get the size that suits the land as large as it is drawn, in pixels of a 1920 frame:
+
+- From twice as close as a view of the whole map, a name that fits its land has 40 px. One that does not fit has 28, 22 or 18 px, chosen as in the whole map. Switzerland goes from 22 to 40 px. A figure gets larger along with the name.
+- `nameSize` counts here too: 28 px with `small`, 52 px with `large`, for the whole map or for one country.
+- Luxembourg's name moves from below the country onto it, at 18 px. It is then still a little wider than the land around it.
+- On a light background a name turns white during the move when it fits its country at the end.
 
 ## How many names at once
 

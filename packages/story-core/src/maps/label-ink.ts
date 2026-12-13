@@ -37,18 +37,24 @@ function wordsOf(labels: readonly Element[], id: string | undefined): { text: st
  * The ink of a region's name and figure on a light stage, the same for both. White when the
  * region is lit in a strong colour and both stay on its land; they would be lost over the sea
  * or on a pale neighbour. A hidden figure counts too, so a name keeps its ink when it appears.
+ * `fits`, 0 to 1: how far they do, for a moment between two views (`regionLabelsFit`). Omitted: as in a view of the whole map.
  * The ink follows the highlight, so it changes as gradually as the region itself. Undefined on
  * a dark stage, whose labels are light everywhere.
  */
-export function regionInk(project: Pick<Project, 'story' | 'theme'>, regionId: string, highlight: number): RegionInk | undefined {
+export function regionInk(project: Pick<Project, 'story' | 'theme'>, regionId: string, highlight: number, fits?: number): RegionInk | undefined {
   if (stageLook(project) === 'dark') return undefined;
-  const { elements } = project.story;
+  const hasStrongColor = isStrong(regionPaint(project, regionId).color);
+  const share = hasStrongColor ? (fits ?? (regionLabelsFit(project, regionId) ? 1 : 0)) : 0;
+  const way = Math.min(1, Math.max(0, (highlight - TURNS_WHITE.from) / (TURNS_WHITE.to - TURNS_WHITE.from)));
+  const white = share * way * way * (3 - 2 * way);
+  return { color: mixColors(DEFAULT_PALETTE.ink, WHITE, white), edge: (1 - white) ** 2 };
+}
+
+/** Whether the name and the figure of a region both stay on its land when the camera is `zoom` times as close as a view of the whole map. Omitted: in that view. */
+export function regionLabelsFit({ story: { elements } }: Pick<Project, 'story'>, regionId: string, zoom = 1): boolean {
   const content = elements.find(({ id }) => id === regionId)?.content;
   const place = content?.kind === 'region' ? getRegion(content.region) : undefined;
   if (content?.kind !== 'region' || !place) throw new Error(`"${regionId}" is not a region`);
   const labels = childrenOf(elements, regionId);
-  const canBeWhite = labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId), content.nameSize) && isStrong(regionPaint(project, regionId).color);
-  const way = canBeWhite ? Math.min(1, Math.max(0, (highlight - TURNS_WHITE.from) / (TURNS_WHITE.to - TURNS_WHITE.from))) : 0;
-  const white = way * way * (3 - 2 * way);
-  return { color: mixColors(DEFAULT_PALETTE.ink, WHITE, white), edge: (1 - white) ** 2 };
+  return labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId), content.nameSize, zoom);
 }
