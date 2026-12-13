@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ID = 'western-europe';
+/** A fresh import takes about a second alone, and over ten when the whole workspace is tested at once. */
+const IMPORT_TIMEOUT_MS = 60_000;
 
 describe('loading outlines', () => {
   let maps: typeof import('../index');
   beforeEach(async () => {
     vi.resetModules();
     maps = await import('../index');
-  });
+  }, IMPORT_TIMEOUT_MS);
 
   it('has nothing before loading and the outlines after it', async () => {
     expect(maps.outlinesOf(ID)).toBeUndefined();
