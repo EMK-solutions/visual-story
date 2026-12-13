@@ -1,4 +1,5 @@
-import type { HoldSegment, ProjectVoice, Timeline, TimelineSegment, TransitionSegment } from '../types';
+import type { HoldSegment, Project, ProjectVoice, Timeline, TimelineSegment, TransitionSegment, VoiceCue } from '../types';
+import { stretched, type CuedMove } from './stretch';
 
 /** A move takes at most this share of its beat, so that even a short line has a moment of rest. */
 export const MOVE_SHARE = 0.9;
@@ -15,11 +16,18 @@ export interface VoiceBlock {
  * voice says, with its move, and lasts until the next one starts. Only the times
  * change: number, kind and order of the segments stay the same. Never throws:
  * a beat that the voice does not know counts as part of the move into the next one.
+ * A beat with cues has a longer move, in which its items arrive one by one.
  */
-export function retimed(segments: readonly TimelineSegment[], voice: ProjectVoice): Timeline {
+export function retimed(segments: readonly TimelineSegment[], voice: ProjectVoice, project: Project): Timeline {
   const blocks = voiceBlocks(segments, voice);
   return {
-    segments: blocks.flatMap((block, index) => timedBlock(block, blocks[index + 1]?.startSeconds ?? voice.durationSeconds)),
+    segments: blocks.flatMap((block, index) => {
+      const endSeconds = blocks[index + 1]?.startSeconds ?? voice.durationSeconds;
+      const timed = timedBlock(block, endSeconds);
+      const cues = voice.beats.find(({ beatId }) => beatId === block.hold.beatId)?.cues ?? [];
+      const lastSnapshotId = blocks[index - 1]?.hold.snapshotId;
+      return cues.length === 0 || lastSnapshotId === undefined ? timed : withCues(timed, { project, cues, lastSnapshotId, endSeconds });
+    }),
     durationSeconds: blocks.length === 0 ? 0 : voice.durationSeconds,
   };
 }
@@ -65,4 +73,14 @@ function timedBlock({ front, hold, startSeconds }: VoiceBlock, endSeconds: numbe
   });
   // The hold takes what is left, measured to the end of the block: rounding leaves no gap.
   return [...moved, { ...hold, startSeconds: time, durationSeconds: endSeconds - time }];
+}
+
+/** The segments of a beat with its last move stretched. The hold takes what is left, also when that is nothing. */
+function withCues(timed: readonly TimelineSegment[], cued: Omit<CuedMove, 'move'>): TimelineSegment[] {
+  const [move, hold] = timed.slice(-2);
+  if (move?.kind !== 'transition') return [...timed];
+  const longer = stretched({ ...cued, move });
+  if (longer === move) return [...timed];
+  const startSeconds = longer.startSeconds + longer.durationSeconds;
+  return [...timed.slice(0, -2), longer, { ...hold, startSeconds, durationSeconds: Math.max(0, cued.endSeconds - startSeconds) }];
 }

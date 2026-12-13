@@ -220,7 +220,7 @@ In the paragraph under *Terms used in the criteria*, say that VS3 added it with 
 - Acceptance: `pnpm check` passes; nothing plays differently yet
 - Parallel: no
 
-### [ ] VS3.2 The stretched move
+### [x] VS3.2 The stretched move
 - Files: `voice/stretch.ts` (create); `voice/retime.ts`, `timeline.ts` (change: `retimed` gets the project)
 - Tests: `src/__tests__/voice-stretch.test.ts`, with small scripts and cues written by hand:
   - each cued card has opacity 0 until its start, and 1 from its end; a card cued before another arrives first, whatever the story order

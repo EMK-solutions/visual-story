@@ -1,4 +1,4 @@
-import { resolveTimeline } from '../timeline';
+import { resolveTimeline, stateAt } from '../timeline';
 import { DEMO_FRAME, SCHEMA_VERSION, type Project, type ProjectVoice, type Snapshot, type TimelineSegment, type Transition, type TransitionSegment } from '../types';
 import { compileScript, type StoryScript } from '../verbs/script';
 
@@ -105,3 +105,9 @@ export function movesInto(project: Project): { move: TransitionSegment; lastSnap
     return move?.kind === 'transition' ? [{ move, lastSnapshotId }] : [];
   });
 }
+
+/** The beats of a story in playing order. */
+export const beatIds = (project: Project): string[] => project.story.sceneIds.flatMap((id) => project.story.scenes[id].beats.map((beat) => beat.id));
+
+/** Opacity of an element at a time. */
+export const opacityAt = (project: Project, id: string, seconds: number): number => stateAt(project, seconds).elements.find(({ elementId }) => elementId === id)?.opacity ?? 0;
