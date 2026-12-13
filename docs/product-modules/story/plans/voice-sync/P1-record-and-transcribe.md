@@ -281,7 +281,7 @@ Passed on 2026-12-13 (a0c86c2): word starts off by 0.03 s in the middle case and
 - Acceptance: `pnpm check` passes. `git check-ignore -v apps/story/scripts/x.voice.wav apps/story/scripts/x.voice.json` names the two new rules; `git ls-files | grep voice.wav` finds nothing
 - Parallel: no
 
-### [ ] VS1.2b The transcription service
+### [x] VS1.2b The transcription service
 - Files:
   - `apps/story/src/lib/server/transcribe/types.ts`, `google.ts`, `index.ts` (create): as in Design. `google.ts` holds the Zod schema of the answer (only the fields used; everything else passes), `wordsFromReply`, and the mapping to `TranscribeError`
   - `apps/story/.env.example` (change): the comment on `GEMINI_API_KEY` says that it is also used to transcribe recordings in the Script lab

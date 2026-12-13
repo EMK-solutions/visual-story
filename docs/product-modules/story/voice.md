@@ -48,6 +48,6 @@ The first plan builds the part they share, and the second half of S3: *record th
 
 ## Notes
 
-- **Privacy.** On Gemini's free tier Google may use the content to improve its products; on the paid tier it does not. The GitHub repository is public, so recordings are git-ignored and never committed. The key stays on the server, and the route is dev-only like the other lab routes.
+- **Privacy.** On Gemini's free tier Google may use the content to improve its products; on the paid tier it does not. Google is asked not to keep the request (`store: false`). The GitHub repository is public, so recordings are git-ignored and never committed. The key stays on the server, and the route is dev-only like the other lab routes.
 - **Limits of the first plan.** One recording per story, up to 5 minutes, one speaker, English, reading the story's lines.
 - **Service confirmed.** Word starts were off by 0.03 s in the middle case in the [trial](./plans/voice-sync/tests/vs1-1-word-times.md), at about $0.0032 per minute.
