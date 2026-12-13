@@ -65,7 +65,7 @@ Option B first, then option C. Option D only if a trigger above applies.
 | Projection | Equal-area, one per map (not Mercator). Markers convert longitude and latitude with one small pure function in `story-core`. A country in a corner reuses the same outline, so it does not change shape in flight |
 | Borders | Line width divided by the camera scale, so borders stay even during a zoom |
 | Tilt | Belongs to the map, not the story camera, so titles stay flat. A region that leaves blends its tilt back to 0 |
-| Detail levels | Coarse for the overview, fine for the chosen country, cross-faded during the zoom |
+| Detail levels | Coarse, or fine for a story that goes more than twice as close somewhere: one complete file per level, and one level for the whole story. No cross-fade (changed on 2026-12-13, see [below](#fine-outlines)) |
 | Overseas territories | Each region has a "main part" that sets its box (French Guiana must not stretch France's box). The rest is optional |
 | Region ids | The level is part of the id (`ch/cantons`), because regions change over time |
 
@@ -107,7 +107,22 @@ Licence status was checked on the source pages on 2026-12-13. Nothing was downlo
 | [GADM](https://gadm.org/license.html) | **Avoid** | Free for academic and other non-commercial use. Redistribution or commercial use is not allowed without prior permission (Austria is an exception: CC BY-SA 2.0) | Confirmed; the Austria exception was added |
 | [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) | **Avoid** | Not for commercial use under these terms (for that, contact EuroGeographics). The notice "© EuroGeographics for the administrative boundaries" must be visible | Confirmed; the required notice was added |
 
-**Source file of `western-europe`:** `ne_10m_admin_0_countries.geojson`, Natural Earth `v5.1.2`, from Natural Earth's own repository at that tag (public domain, no credit required). Size and hash are fixed in `packages/story-maps/sources.json`, and the build refuses any other file. All detail levels are simplified from this one file, so a country does not jump when they cross-fade.
+**Source file of `western-europe`:** `ne_10m_admin_0_countries.geojson`, Natural Earth `v5.1.2`, from Natural Earth's own repository at that tag (public domain, no credit required). Size and hash are fixed in `packages/story-maps/sources.json`, and the build refuses any other file. All detail levels are simplified from this one file.
+
+### Fine outlines
+
+Decided by the product owner on 2026-12-13, instead of the cross-fade planned first.
+
+| | Coarse | Fine |
+|---|---|---|
+| Corners left out below, in square map units | 0.8 | 0.05 on the lines of the countries that can be acted on, 0.8 elsewhere |
+| File (gzip) of `western-europe` | 198 KB (72 KB) | 401 KB (148 KB), limit 420 KB |
+| Loaded by | Stories that stay within twice the whole map | Stories that go closer somewhere, before their first picture |
+
+- **One complete file,** not one fine country on a coarse map: the country's border would leave gaps to its neighbours, which are still seen during the zoom.
+- **No cross-fade,** because it would need both files and would show two slightly different coasts at once half-way. With one level for the whole story nothing can jump, and a jump into the zoom shows the full picture at once.
+- **Boxes, names and figures stay** where the coarse level puts them, so the same story has the same project with both. A fine country is at most 2 map units larger or smaller than its box.
+- `projectOutlines` in `story-core` decides from the project alone, never from what happens to be loaded.
 
 Rules that follow: use Natural Earth first; do not ship GADM or GISCO data; if swissBOUNDARIES3D or any geoBoundaries file is used, re-read its page or record at that time and show the credit on the map. The source and licence of every shipped file go into a notes file in `packages/story-maps`.
 

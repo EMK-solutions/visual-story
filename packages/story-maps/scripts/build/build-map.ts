@@ -4,11 +4,13 @@ import type { MapConfig, RegionConfig } from './config';
 import { clippedProjection, d3Projection, fitProjection, mainPolygons, planarRings, regionFeatures, type CountryFeature, type Ring } from './geometry';
 import { closeRoom, labelAnchor, labelRoom, narrowestRoom } from './label-anchor';
 import { landStrips } from './land-strips';
-import { largestRing, outlinesHash, simplifyTogether, toPath } from './outlines';
+import { largestRing, outlinesHash, simplifyDetailed, simplifyTogether, toPath } from './outlines';
 
 export interface BuiltMap {
   index: MapIndex;
   outlines: MapOutlines;
+  /** The same map with more corners on the lines of its regions, complete, for a story that goes close. */
+  fine: MapOutlines;
 }
 
 const LAND = 'land';
@@ -43,7 +45,15 @@ function anchorOf(region: RegionConfig, rings: readonly Ring[], projection: MapP
   return { x: round1(x), y: round1(y) };
 }
 
-/** Turns source features into the two generated files of one map. Pure: the same input gives the same output. */
+function outlinesOf({ id, regions }: MapConfig, detail: MapOutlines['detail'], shapes: Readonly<Record<string, readonly Ring[]>>): MapOutlines {
+  const drawn = {
+    regions: Object.fromEntries(regions.map(({ code }) => [code, toPath(shapes[code]!)])),
+    land: toPath(shapes[LAND]!),
+  };
+  return { id, detail, hash: outlinesHash(drawn), ...drawn };
+}
+
+/** Turns source features into the three generated files of one map. Pure: the same input gives the same output. */
 export function buildMap(features: readonly CountryFeature[], config: MapConfig): BuiltMap {
   const chosen = regionFeatures(features, config.regions);
   const parts = config.regions.map((region, index) => mainPolygons(chosen[index]!, region.mainPart));
@@ -51,16 +61,14 @@ export function buildMap(features: readonly CountryFeature[], config: MapConfig)
   const clipped = clippedProjection(projection, config);
 
   const others = features.filter((feature) => !chosen.includes(feature));
-  const shapes = simplifyTogether({
+  const source = {
     ...Object.fromEntries(config.regions.map(({ code }, index) => [code, planarRings(parts[index]!, clipped)])),
     [LAND]: others.flatMap((feature) => planarRings(mainPolygons(feature), clipped)),
-  });
-
-  const drawn = {
-    regions: Object.fromEntries(config.regions.map(({ code }) => [code, toPath(shapes[code]!)])),
-    land: toPath(shapes[LAND]!),
   };
-  const hash = outlinesHash(drawn);
+  // Boxes, anchors and land come from the coarse outlines, so a story lies the same with both.
+  const shapes = simplifyTogether(source);
+  const coarse = outlinesOf(config, 'coarse', shapes);
+  const fine = outlinesOf(config, 'fine', simplifyDetailed(source, new Set(config.regions.map(({ code }) => code))));
   const regions = config.regions.map((region): MapRegion => {
     const rings = shapes[region.code]!;
     const anchor = anchorOf(region, rings, projection);
@@ -70,9 +78,10 @@ export function buildMap(features: readonly CountryFeature[], config: MapConfig)
     const close = closeRoom(largestRing(rings), anchor, CLOSE.letters / zoom);
     return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box, anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), close: { zoom, y: round1(close.y), room: round1(close.room), smallRoom: round1(narrowestRoom(largestRing(rings), { x: anchor.x, y: close.y }, CLOSE.smallLetters / zoom)) }, land: landStrips(largestRing(rings), box), ...(labelSide === undefined ? {} : { labelSide }) };
   });
-  const { id, title, source, attribution, width, height } = config;
+  const { id, title, attribution, width, height } = config;
   return {
-    index: { id, title, source, ...(attribution === undefined ? {} : { attribution }), hash, width, height, projection, regions },
-    outlines: { id, detail: 'coarse', hash, ...drawn },
+    index: { id, title, source: config.source, ...(attribution === undefined ? {} : { attribution }), hash: coarse.hash, fineHash: fine.hash, width, height, projection, regions },
+    outlines: coarse,
+    fine,
   };
 }

@@ -41,6 +41,8 @@ export const COUNTRIES_FILE = 'ne_10m_admin_0_countries.geojson';
 
 /** Over a budget: raise `MIN_TRIANGLE_AREA`, not the budget. */
 export const MAX_OUTLINE_BYTES = 200_000;
+/** The fine outlines, which only stories that go close to a country load. Over it: raise `MIN_FINE_TRIANGLE_AREA`. */
+export const MAX_FINE_BYTES = 420_000;
 export const MAX_INDEX_BYTES = 10_000;
 
 const WESTERN_EUROPE: MapConfig = {

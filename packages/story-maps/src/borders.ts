@@ -11,8 +11,8 @@ interface Edge {
 }
 
 const LAND = '';
-/** Corners have one decimal. */
-const GRID = 10;
+/** Corners have at most two decimals, in the fine outlines. */
+const GRID = 100;
 
 const keyOf = ([x, y]: Point): string => `${Math.round(x * GRID)},${Math.round(y * GRID)}`;
 

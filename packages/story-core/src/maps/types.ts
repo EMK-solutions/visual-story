@@ -13,6 +13,8 @@ export interface MapIndex {
   attribution?: string;
   /** Identity of the outlines this index was built with: first 16 hex digits of their SHA-256. */
   hash: string;
+  /** The same for the fine outlines of a close view. Omitted: the map has none. */
+  fineHash?: string;
   width: number;
   height: number;
   projection: MapProjection;

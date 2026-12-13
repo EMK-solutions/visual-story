@@ -16,6 +16,7 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
     source: z.string().min(1),
     attribution: z.string().min(1).optional(),
     hash: z.string().regex(/^[0-9a-f]{16}$/, 'hash must be 16 hex digits'),
+    fineHash: z.string().regex(/^[0-9a-f]{16}$/, 'fineHash must be 16 hex digits').optional(),
     width: z.number().positive(),
     height: z.number().positive(),
     projection: z.object({

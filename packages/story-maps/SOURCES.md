@@ -22,6 +22,10 @@ The exact files, with address, size and hash, are in [`sources.json`](./sources.
 
 Such corrections are listed in `scripts/build/corrections.ts`. The build makes them on the source data before any map, so every map has them, and stops when it does not find the land to move.
 
+## Levels of detail
+
+Both are made from the file above in one build and each is a complete map: `<map>.coarse.json`, and `<map>.fine.json` for a story that goes more than twice as close as a view of the whole map. The fine one keeps corners from 0.05 instead of 0.8 square map units, only on the lines of the regions (`simplifyDetailed` in `scripts/build/outlines.ts`). Neighbours share their corners in both. Boxes, names and land in the index come from the coarse level. Limits on the file sizes are in `scripts/build/config.ts`.
+
 ## Where a name sits
 
 The middle of a country's name is at the height of the country's centre of area, halfway between its left and right borders there (`scripts/build/label-anchor.ts`). Only the country's largest piece of land counts. Where this looks wrong, `anchor: [longitude, latitude]` in `scripts/build/config.ts` sets the place by hand, with a comment saying why. Today only the United Kingdom has one: the computed place is in the narrow north of England, where its name would be the smallest on the map. It sits in the widest part instead.
@@ -34,7 +38,7 @@ From the repository root:
 
 ```bash
 pnpm --filter @visual-flow/story-maps fetch:sources        # downloads what is missing, refuses a changed file
-pnpm --filter @visual-flow/story-maps build:maps           # writes the index in story-core and the outlines here
+pnpm --filter @visual-flow/story-maps build:maps           # writes the index in story-core and both levels of the outlines here
 pnpm --filter @visual-flow/story-maps build:maps --check   # writes nothing, fails when a committed file is different
 ```
 

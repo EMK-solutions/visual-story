@@ -51,7 +51,7 @@ function single(feature: CountryFeature): ReturnType<typeof buildMap> {
 }
 
 describe('buildMap', () => {
-  const { index, outlines } = buildMap(COUNTRIES, CONFIG);
+  const { index, outlines, fine } = buildMap(COUNTRIES, CONFIG);
 
   it('draws a shared border with the same points in both countries', () => {
     const west = ringsOf(outlines.regions.AA!).flat().map(String);
@@ -113,9 +113,18 @@ describe('buildMap', () => {
   });
 
   it('gives the same result twice, with one hash in both files', () => {
-    expect(buildMap(COUNTRIES, CONFIG)).toEqual({ index, outlines });
+    expect(buildMap(COUNTRIES, CONFIG)).toEqual({ index, outlines, fine });
     expect(index.hash).toMatch(/^[0-9a-f]{16}$/);
     expect(outlines.hash).toBe(index.hash);
+  });
+
+  it('gives a fine level with the corner that is too flat for the coarse one', () => {
+    expect([outlines.detail, fine.detail]).toEqual(['coarse', 'fine']);
+    expect(index.fineHash).toBe(fine.hash);
+    expect(fine.hash).not.toBe(outlines.hash);
+    const corners = (path: string): number => ringsOf(path).flat().length;
+    expect(corners(fine.regions.AA!)).toBe(corners(outlines.regions.AA!) + 1);
+    expect(Object.keys(fine.regions)).toEqual(['AA', 'BB']);
   });
 
   it('names an unknown country and an empty main part', () => {

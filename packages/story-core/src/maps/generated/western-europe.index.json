@@ -3,6 +3,7 @@
   "title": "Western Europe",
   "source": "Natural Earth v5.1.2, ne_10m_admin_0_countries",
   "hash": "7f85398abdbaa47f",
+  "fineHash": "c7be9c56620d05c1",
   "width": 1920,
   "height": 1080,
   "projection": {"type":"lambert-azimuthal-equal-area","centre":[4,48.5],"scale":2422.986,"translate":[948.329,548.47]},

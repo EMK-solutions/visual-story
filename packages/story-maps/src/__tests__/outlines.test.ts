@@ -29,6 +29,30 @@ describe('loading outlines', () => {
     await expect(maps.loadOutlines('constructor')).rejects.toThrow('no outlines');
   });
 
+  it('loads each level on its own, the coarse one unless asked', async () => {
+    const request = vi.spyOn(globalThis, 'fetch');
+    const fine = await maps.loadOutlines(ID, 'fine');
+    expect(fine.detail).toBe('fine');
+    expect(maps.outlinesOf(ID)).toBeUndefined();
+    expect(maps.outlinesOf(ID, 'fine')).toBe(fine);
+    const coarse = await maps.loadOutlines(ID);
+    expect(coarse.detail).toBe('coarse');
+    expect(maps.outlinesOf(ID)).toBe(coarse);
+    expect(request.mock.calls.map(([address]) => String(address).split('.').at(-2))).toEqual(['fine', 'coarse']);
+    request.mockRestore();
+  });
+
+  it('keeps a failure of one level away from the other, and refuses the file of the other level', async () => {
+    const coarse = await maps.loadOutlines(ID);
+    const request = vi.spyOn(globalThis, 'fetch').mockImplementationOnce(async () => new Response(JSON.stringify(coarse)));
+    await expect(maps.loadOutlines(ID, 'fine')).rejects.toThrow('does not hold its outlines (fine)');
+    expect(maps.outlinesOf(ID)).toBe(coarse);
+    expect(maps.outlinesOf(ID, 'fine')).toBeUndefined();
+    expect((await maps.loadOutlines(ID, 'fine')).detail).toBe('fine');
+    request.mockRestore();
+    await expect(maps.loadOutlines('atlantis', 'fine')).rejects.toThrow('no outlines');
+  });
+
   describe('after a failure', () => {
     afterEach(() => {
       vi.restoreAllMocks();

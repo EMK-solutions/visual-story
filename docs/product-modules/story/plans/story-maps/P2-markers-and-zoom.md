@@ -391,7 +391,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Preview: Switzerland on the way in, close, and back; Belgium with its two offices; Luxembourg; Portugal at the map's edge. Say that the outlines are still angular and get smooth in MP2.3. Ask about: the speed, how far the others fade, the names
 - Parallel: no
 
-### [ ] MP2.3a Fine outlines: build and load
+### [x] MP2.3a Fine outlines: build and load
 - Files: in `packages/story-maps/`: `scripts/build/outlines.ts` (`simplifyDetailed`), `scripts/build/build-map.ts` (`BuiltMap.fine`, `fineHash`), `scripts/build/format.ts`, `scripts/build-maps.ts`, `src/types.ts` (`detail`), `src/index.ts`, `src/generated/western-europe.fine.json` (generated), `SOURCES.md`. In `packages/story-core/src/`: `maps/types.ts`, `maps/index.ts` (schema), `maps/project-maps.ts` (`projectOutlines`), `index.ts`, `maps/generated/western-europe.index.json` (generated: one new field)
 - Tests: `generated.test.ts`: id and hash of both levels; the fine file is under its limit; the box of every fine region is within 2 units of its box in the index; neighbours share their points (CH and AT, FR and BE, AT and the land); the anchor of every country is inside its fine outline. The tests of `scripts/`: `simplifyDetailed` on two squares that share a side, one of them fine. `outlines.test.ts`: each level has its own request and its own failure; a file of the other level is refused; a map without a fine file. `project-outlines.test.ts` in story-core (create): coarse for the MP1 demos and for France at half the view, fine for Switzerland, each map once, coarse when the index has no `fineHash`
 - Docs: ADR-004 (fine detail: one complete file, no cross-fade, and why), `SOURCES.md`

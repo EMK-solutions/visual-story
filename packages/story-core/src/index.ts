@@ -244,7 +244,7 @@ export { MARKER, MARKER_LABEL, chooseSides, markerLabelBoxes } from './maps/mark
 export type { MarkerLabel } from './maps/marker-labels';
 export { markerCountry } from './maps/marker-country';
 export { isOnMap, projectLonLat } from './maps/projection';
-export { projectMaps } from './maps/project-maps';
+export { projectMaps, projectOutlines, type OutlineDetail } from './maps/project-maps';
 export type { MapCloseLevel } from './maps/colors';
 export { mixColors, MAP_CLOSE, MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
 export { regionInk, regionLabelsFit } from './maps/label-ink';
