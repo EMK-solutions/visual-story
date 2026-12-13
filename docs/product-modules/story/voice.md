@@ -1,7 +1,7 @@
 # Feature: Voice
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
@@ -11,7 +11,7 @@ Today the timing of a story is a guess: each line lasts as long as its words tak
 
 Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
 
-Nothing is built yet. This document says what will happen.
+Built so far (VS1.2a): the types of a transcript and of the story's lines (`packages/story-core/src/voice/`), the voice sound format (`apps/story/src/lib/wav.ts`) and the correction of word ends (`apps/story/src/lib/server/transcribe/word-ends.ts`). The rest of this document says what will happen.
 
 ## The three scenarios
 

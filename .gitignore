@@ -58,3 +58,7 @@ apps/story/test-runs/
 packages/story-maps/sources/
 # The map build scripts are source code, not build output
 !packages/story-maps/scripts/build/
+
+# Story voice: recordings and transcripts, never in this public repository
+*.voice.wav
+*.voice.json

@@ -267,7 +267,7 @@ The player is `<audio controls>` on an object URL of the whole sound. A URL of t
 ### [x] VS1.1 Trial of the service
 Passed on 2026-12-13 (a0c86c2): word starts off by 0.03 s in the middle case and 0.11 s at worst. [Report](./tests/vs1-1-word-times.md).
 
-### [ ] VS1.2a Transcript types, sound format, ends of words
+### [x] VS1.2a Transcript types, sound format, ends of words
 - Files:
   - `.gitignore` (change): a section "Story voice: recordings and transcripts, never in this public repository" with `*.voice.wav` and `*.voice.json`. First in the phase, before anything writes such files
   - `packages/story-core/src/voice/transcript.ts`, `voice/lines.ts` (create), `src/index.ts` (change): types, schema and function as in Design

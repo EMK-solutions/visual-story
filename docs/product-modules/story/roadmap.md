@@ -129,7 +129,7 @@ Master plan: [voice-driven stories](./plans/voice-sync/master-plan.md). Decision
 | M | Name | Delivers | Testable via | Status |
 |---|------|----------|--------------|--------|
 | VS0 | Scenarios, use cases, data sets | The three scenarios, voice use cases, acceptance criteria, transcripts as test data, ADR-005 | `pnpm check` (use-case checker) | `Done` |
-| VS1 | Record and transcribe | A recorder in the Script lab, cloud transcription, word times | `/lab` | `ToDo` |
+| VS1 | Record and transcribe | A recorder in the Script lab, cloud transcription, word times | `/lab` | `InProgress` |
 | VS2 | Pictures and captions follow the voice | Word matcher, optional `Project.voice`, the timeline reads it, captions, a media clock in the player | `/lab` | `ToDo` |
 | VS3 | Items follow words inside a sentence | Each entering element gets a time window around its word | `/lab` | `ToDo` |
 
