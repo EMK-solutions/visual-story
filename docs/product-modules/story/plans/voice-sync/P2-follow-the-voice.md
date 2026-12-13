@@ -346,7 +346,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 
 ## Steps
 
-### [ ] VS2.1a Comparable words, data sets as transcripts
+### [x] VS2.1a Comparable words, data sets as transcripts
 - Files, in `packages/story-core/src/`:
   - `voice/word-units.ts` (create)
   - `fixtures/data-sets/voice.ts` (create): `voiceTranscript(id: string): Transcript`, length = end of the last word + 1 s; throws for an unknown set and for one without the columns `word`, `start`, `end`. `VOICE_SETS = ['voice-clean-read', 'voice-pauses']`
