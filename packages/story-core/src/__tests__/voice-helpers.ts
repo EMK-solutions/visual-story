@@ -1,6 +1,8 @@
 import { resolveTimeline, stateAt } from '../timeline';
 import { DEMO_FRAME, SCHEMA_VERSION, type Project, type ProjectVoice, type Snapshot, type TimelineSegment, type Transition, type TransitionSegment } from '../types';
 import { compileScript, type StoryScript } from '../verbs/script';
+import type { SpokenWord } from '../voice/transcript';
+import { lineWords } from '../voice/word-units';
 
 /** One beat of a small test story. */
 export interface TestBeat {
@@ -77,7 +79,7 @@ const CARD_IDS = PAYMENT_CARDS.map(({ id }) => id);
 
 /** The heading alone, then with the cards in a row below it, as in the demo. */
 export const headingStep = (line = 'Payments come first this quarter.'): TestStep => ({ verb: 'place', picture: { title: { items: ['heading'] } }, lines: [line] });
-export const rowStep = (line: string, items: readonly string[] = CARD_IDS): TestStep => ({
+export const rowStep = (line: string, items: readonly string[] = CARD_IDS): Extract<TestStep, { verb: 'place' }> => ({
   verb: 'place',
   pace: 'quick',
   reveal: 'together',
@@ -111,3 +113,11 @@ export const beatIds = (project: Project): string[] => project.story.sceneIds.fl
 
 /** Opacity of an element at a time. */
 export const opacityAt = (project: Project, id: string, seconds: number): number => stateAt(project, seconds).elements.find(({ elementId }) => elementId === id)?.opacity ?? 0;
+
+/** A line said from `startSeconds` on, with the same time for each word and no pause between them. */
+export function spokenLine(text: string, startSeconds: number, secondsPerWord: number): SpokenWord[] {
+  return lineWords(text).map((word, index) => ({ text: word, startSeconds: startSeconds + index * secondsPerWord, endSeconds: startSeconds + (index + 1) * secondsPerWord }));
+}
+
+/** The voice as it would be without items that wait for their words. */
+export const withoutCues = (voice: ProjectVoice): ProjectVoice => ({ ...voice, beats: voice.beats.map(({ cues: _cues, ...beat }) => beat) });

@@ -236,7 +236,7 @@ In the paragraph under *Terms used in the criteria*, say that VS3 added it with 
 - Acceptance: `pnpm check` passes, `voice-timeline.test.ts` unchanged
 - Parallel: no
 
-### [ ] VS3.1b Words name items, and `matchVoice` gives cues
+### [x] VS3.1b Words name items, and `matchVoice` gives cues
 - Files: `voice/item-names.ts`, `voice/cues.ts` (create); `voice/match.ts` (change)
 - Tests:
   - `src/__tests__/voice-item-names.test.ts`: one case per rule: singular and plural both ways ("category" and "categories", "box" and "boxes"), "process" and "processes"; two words in a row, with a small word between them; the first mention counts; *Google Photos* and *Photos*; a single word of a longer name; not when another item has that word too; a name with a number; an icon found by its id and by its icon's name; a name that was not heard; a name that is heard only from its second word on

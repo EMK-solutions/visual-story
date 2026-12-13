@@ -2,8 +2,9 @@
 import { resolveTimeline } from '../timeline';
 import type { HoldSegment, Project, ProjectVoice, VoiceWord } from '../types';
 import { alignWords, type AlignedLine, type Alignment, type LineStatus } from './align';
-import { withoutVoice } from './project-voice';
+import { matchedCues } from './cues';
 import { LEAD_SECONDS } from './pacing';
+import { withoutVoice } from './project-voice';
 import { MOVE_SHARE } from './retime';
 import type { SpokenWord, Transcript } from './transcript';
 
@@ -52,16 +53,25 @@ export function matchVoice(project: Project, transcript: Transcript): VoiceMatch
   const beats = listedBeats(story, holds, lines, alignment);
   const outside = transcript.words.filter((_, index) => alignment.lineOfWord[index] === null);
   const starts = beatStarts(beats, { durationSeconds: transcript.durationSeconds, outside });
+  const voice: ProjectVoice = {
+    durationSeconds: transcript.durationSeconds,
+    beats: beats.map(({ beatId, line }, index) => ({
+      beatId,
+      startSeconds: starts[index],
+      ...(line.words.length > 0 ? { words: withClosedGaps(line.words, outside) } : {}),
+    })),
+  };
+  return { voice: withCues(story, voice), lines: lineReports(holds, lines, alignment) };
+}
+
+function withCues(story: Project, voice: ProjectVoice): ProjectVoice {
+  const cuesOf = matchedCues(story, voice);
   return {
-    voice: {
-      durationSeconds: transcript.durationSeconds,
-      beats: beats.map(({ beatId, line }, index) => ({
-        beatId,
-        startSeconds: starts[index],
-        ...(line.words.length > 0 ? { words: withClosedGaps(line.words, outside) } : {}),
-      })),
-    },
-    lines: lineReports(holds, lines, alignment),
+    ...voice,
+    beats: voice.beats.map((beat) => {
+      const cues = cuesOf.get(beat.beatId);
+      return cues ? { ...beat, cues } : beat;
+    }),
   };
 }
 
