@@ -28,9 +28,9 @@ Use case: [Pictures follow the voice](../voice.md#uc-voice-001-pictures-follow-t
 | ID | Criterion | Check |
 |---|---|---|
 | AC-VOICE-001-1 | With each data set, every line is found, and every word is matched to the line given in the data set; "analyse" counts as "analyze" | auto |
-| AC-VOICE-001-2 | With each data set, the move into the picture of each line from 2 to 11 starts 0 to 0.3 s before the line starts | auto |
+| AC-VOICE-001-2 | With each data set, the move into the picture of each line from 2 to 12 starts 0 to 0.3 s before the line starts | auto |
 | AC-VOICE-001-3 | Every move ends before the next move starts, also after the shortest lines ("Find similar images.", "And even more.") | auto |
-| AC-VOICE-001-4 | The picture without words (lines run from the title to the icons) starts 0 to 0.5 s after line 10 ends and is complete before the move of line 11 starts | auto |
+| AC-VOICE-001-4 | The picture without words (lines run from the title to the icons) starts 0 to 0.5 s after line 11 ends and is complete before the move of line 12 starts | auto |
 | AC-VOICE-001-5 | In `voice-pauses`, the picture does not change during the 2 s before the first word, nor during the first 3.5 s of the pause between lines 6 and 7 | auto |
 | AC-VOICE-001-6 | The story is as long as the recording, tolerance 0.05 s | auto |
 | AC-VOICE-001-7 | With `voice-clean-read` and `voice-pauses`, the pictures, their order and every element's box in every still are identical; only times differ | auto |

@@ -40,11 +40,11 @@ The accepted criteria are in [acceptance/voice.md](../../use-cases/acceptance/vo
 
 | Data set | Story | Awkward part |
 |---|---|---|
-| `voice-clean-read` | *Local AI Media Library* (text in [P0](./P0-use-cases.md#spoken-texts)), read as written | "analyze" is written, "analyse" is transcribed |
+| `voice-clean-read` | *Local AI Media Library* (text in [P0](./P0-use-cases.md#spoken-texts)), read as written | "Analyze" is written, "Analyse" is transcribed |
 | `voice-pauses` | Same story, slower | 2 s of silence at the start, a 4 s pause in the middle, one "um", one repeated word |
 | `voice-quick-list` | *Payments first* (text in [P0](./P0-use-cases.md#spoken-texts)) | Names 0.4 s apart; "refund" said for the card *Refunds*; one card never named |
 
-The existing demo `c03-onboarding-steps` was the first idea, but it has only four short lines (10 s), too little to judge sync. *Local AI Media Library*, written by the product manager, replaces it with about 50 s. The sets start with timings written by hand. In the test rounds you record the same texts, and real transcripts are added.
+The existing demo `c03-onboarding-steps` was the first idea, but it has only four short lines (10 s), too little to judge sync. *Local AI Media Library*, written by the product manager, replaces it with about 45 s. The sets start with timings written by hand. In the test rounds you record the same texts, and real transcripts are added.
 
 ## Transcription service
 
@@ -52,7 +52,7 @@ The existing demo `c03-onboarding-steps` was the first idea, but it has only fou
 
 | Service | Time of each word | Assessment (official docs, read 2026-12-13) |
 |---|---|---|
-| **Google `gemini-transcribe-1`** | Yes | **Chosen.** Plain API key, accepts WAV. Its price was not confirmed; the previous model costs about $0.005 per minute |
+| **Google `gemini-transcribe-1`** | Yes | **Chosen.** Plain API key, accepts WAV. About $0.0032 per minute |
 | OpenAI `whisper-1` | Yes | Works with your key, but **shuts down on 26 February 2027**. Used once as a comparison, not built in |
 | OpenAI `gpt-transcribe` | Not documented | OpenAI's successor, $0.0045 per minute. Without word times it can't drive animation |
 | ElevenLabs `scribe_v3` | Yes | **Fallback** if Google's timings aren't good enough. About $0.20 per hour; new key needed. Also a candidate for text to speech, the next step |
@@ -109,18 +109,17 @@ Steps:
 
 ### VS1 — Record and transcribe
 
-- Status: todo
-- Phase file: `P1-record-and-transcribe.md`
+- Status: done
+- Phase file: [P1-record-and-transcribe.md](./P1-record-and-transcribe.md)
 - Delivery: branch `feat/story-voice-p1`, PR "feat(story): record a story and transcribe it (VS1)", one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
-- Blocking questions:
-  1. A Gemini API key from Google AI Studio, added by you to `apps/story/.env.local`. Options: A paid tier, B free tier. Recommended: A for your own voice, because free-tier content may be used by Google; B is enough for invented texts.
+- Blocking questions: none (the Gemini key was added by the product manager on 2026-12-13)
 
 Steps:
 - VS1.1 Trial before building: one 60 s recording sent to `gemini-transcribe-1` and, as a comparison, `whisper-1`. You supply the recording; 20 words are marked by hand. **Pass: word starts off by at most 0.1 s in the middle case and 0.25 s at worst.** Result and price in ADR-005. If it fails, switch to ElevenLabs and ask for a key
-- VS1.2 `lib/server/transcribe/` (`types.ts`, `google.ts`): words with times, errors in plain words (no key, too long, no speech). Tests with a stored response, no real calls
-- VS1.3 `POST /api/transcribe` (dev-only, Zod, WAV, at most 5 minutes); `voice` files in `scripts-store.ts`; `.gitignore`
-- VS1.4 Recorder in the lab, `components/lab/VoicePanel.tsx` with `use-recorder.ts` and `wav.ts`: the story's lines to read from, record, stop, listen, discard, transcribe; message when the microphone is blocked. **Preview before the commit**
+- VS1.2 (a, b) Recordings git-ignored; transcript types and the WAV format; `lib/server/transcribe/` (`types.ts`, `google.ts`): words with times, word ends corrected from the sound; errors in plain words (no key, too long, no speech). Tests with a stored response, no real calls
+- VS1.3 `/api/voice` (save, read, delete the recording) and `POST /api/transcribe` (dev-only, Zod, WAV, at most 5 minutes); `voice` files in `scripts-store.ts`
+- VS1.4 (a, b) Recorder in the lab, `components/lab/VoicePanel.tsx` with `use-recorder.ts` and `wav.ts`: the story's lines to read from, record, stop, listen, discard, transcribe; message when the microphone is blocked. **Preview before the commit**
 - VS1.5 Transcript shown under the recorder; a click on a word plays from there
 
 ### VS2 — Pictures and captions follow the voice
@@ -131,7 +130,7 @@ Steps:
 - Detail: needed · Review: opus · Implementer: opus (timeline and matching)
 - Use cases: 001, 002
 - Blocking questions:
-  1. Two additions to the criteria, found in the VS0 review. (a) AC-VOICE-002-2 also says that no word is marked while a word outside the script ("um") is spoken. (b) A variant for UC-VOICE-001: without a pause after line 10, the picture without words still shows and lines 10 and 11 still start on their words. Recommended: add both.
+  1. Two additions to the criteria, found in the VS0 review. (a) AC-VOICE-002-2 also says that no word is marked while a word outside the script ("um") is spoken. (b) A variant for UC-VOICE-001: without a pause after line 11, the picture without words still shows and lines 11 and 12 still start on their words. Recommended: add both.
 
 Steps:
 - VS2.1 Matcher `packages/story-core/src/voice/align.ts`: `alignWords(lines, words)` → beat starts, matched words, weak lines. Tests against the `line` column of every data set, plus one skipped line and one added sentence that must not throw off the lines after them
@@ -150,7 +149,7 @@ Steps:
 - Detail: needed · Review: opus · Implementer: opus
 - Use cases: 003
 - Blocking questions:
-  1. When do items wait for their word? With the rule in VS3.1, the invoice icon of *Local AI Media Library* would wait for "extract the data", almost 6 s after its line starts, against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. The answer changes VS3.1, VS3.2 and the row in ADR-005.
+  1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. The answer changes VS3.1, VS3.2 and the row in ADR-005.
 
 Steps:
 - VS3.1 `voice/cues.ts`: match each entering element's label to a word of its line (singular and plural, several words, first mention wins); no match → arrives with the next matched item, or at the end of the line
@@ -189,3 +188,8 @@ None that block the whole plan.
 - 2026-12-13 VS0.5 done: criteria and data sets (2655f6b)
 - 2026-12-13 VS0.6: criteria accepted by the product manager (68f55c3); `dev` with MP1 merged in (fb06a2a)
 - 2026-12-13 VS0 reviewed (opus): no blocking findings, seven small ones handled, one question recorded for VS3. Done with the merge of its pull request
+- 2026-12-13 VS0 merged (PR 39, 475a074)
+- 2026-12-13 VS1 in progress. VS1.1: trial passed, `gemini-transcribe-1` confirmed ([report](./tests/vs1-1-word-times.md)); the product manager reworded the test story and chose its opening pictures
+- 2026-12-13 VS1 planned in detail; `store: false` tried and accepted
+- 2026-12-13 VS1.4b: the voice panel agreed by the product manager after a preview
+- 2026-12-13 VS1 reviewed (opus, two rounds): six blocking findings fixed (e39cbdb), second round without any. Done with the merge of its pull request

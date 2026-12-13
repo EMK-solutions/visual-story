@@ -185,16 +185,17 @@ describe('data set offices', () => {
 });
 
 const LOCAL_AI_LINES = [
-  'Can your photo and video library be powered by local AI?',
+  'Can local AI power your photo and video library?',
   'Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private?',
   'Find a photo or video by describing it in plain language.',
   'Detect faces automatically, and recognize family and friends in both photos and videos.',
   'Find similar images.',
-  'Sort images into categories, and analyze each category in its own way: for example, extract the data from an invoice.',
+  'Analyze images and extract the data, for example from an invoice.',
   'Transcribe speech to text, and then search it.',
   'And even more.',
   "That's the challenge I took on a few months ago, as a proof of concept.",
-  'And it worked!',
+  "It wasn't as easy as I thought,",
+  'but it worked!',
   "Let's start with face detection and recognition.",
 ];
 const PAYMENTS_LINES = [
@@ -216,8 +217,8 @@ function silenceAfter(rows: Row[], line: number): number {
 }
 
 describe.each([
-  ['voice-clean-read', LOCAL_AI_LINES, ['analyze', 'analyse']],
-  ['voice-pauses', LOCAL_AI_LINES, ['analyze', 'analyse']],
+  ['voice-clean-read', LOCAL_AI_LINES, ['Analyze', 'Analyse']],
+  ['voice-pauses', LOCAL_AI_LINES, ['Analyze', 'Analyse']],
   ['voice-quick-list', PAYMENTS_LINES, ['refunds', 'refund']],
 ])('data set %s', (id, lines, [written, transcribed]) => {
   const rows = rowsOf(id);
@@ -245,7 +246,7 @@ describe.each([
 describe('awkward moments of the voice data sets', () => {
   it('leaves about 2 s without words before the last line of the clean read', () => {
     const rows = rowsOf('voice-clean-read');
-    expect(silenceAfter(rows, 10)).toBeCloseTo(2, 1);
+    expect(silenceAfter(rows, 11)).toBeCloseTo(2, 1);
     expect(rows.every((row) => row.line !== null)).toBe(true);
   });
 
@@ -253,7 +254,7 @@ describe('awkward moments of the voice data sets', () => {
     const rows = rowsOf('voice-pauses');
     expect(rows[0].start).toBe(2);
     expect(silenceAfter(rows, 6)).toBeCloseTo(4, 1);
-    expect(silenceAfter(rows, 10)).toBeCloseTo(2.5, 1);
+    expect(silenceAfter(rows, 11)).toBeCloseTo(2.5, 1);
     expect(rows.filter((row) => row.line === null).map((row) => row.word)).toEqual(['um,', 'then']);
   });
 

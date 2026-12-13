@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+import type { StoryLine } from '@visual-flow/story-core';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VoicePanel } from '../VoicePanel';
+import type { EndReason, RecordedSound, RecordingSession } from '../recording';
+
+const recording = vi.hoisted(() => ({ openRecording: vi.fn() }));
+vi.mock('../recording', async (original) => ({ ...(await original<typeof import('../recording')>()), openRecording: recording.openRecording }));
+const api = vi.hoisted(() => ({ fetchVoice: vi.fn(), fetchVoiceSound: vi.fn(), saveVoiceSound: vi.fn(), transcribeVoice: vi.fn(), deleteVoice: vi.fn() }));
+vi.mock('../voice-api', () => api);
+
+const LINES: StoryLine[] = [{ beatId: 'a', text: 'Line as read.' }];
+const EDITED: StoryLine[] = [{ beatId: 'a', text: 'Edited line.' }];
+const wav = new Blob(['sound']);
+const sound: RecordedSound = { wav, durationSeconds: 2, isSilent: false };
+
+let ended: (reason: EndReason) => void;
+let session: { [K in keyof RecordingSession]: ReturnType<typeof vi.fn> };
+
+const panel = (lines: StoryLine[] | null, open = true) => createElement(VoicePanel, { name: 'story', lines, open, onOpenChange: () => undefined });
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const button = (name: string) => screen.queryByRole('button', { name });
+
+/** Renders the panel and presses Record. */
+async function startRecording() {
+  const view = render(panel(LINES));
+  await waitFor(() => expect(button('Record')).not.toBeNull());
+  press('Record');
+  await waitFor(() => expect(button('Stop')).not.toBeNull());
+  return view;
+}
+
+beforeEach(() => {
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }));
+  Object.values(api).forEach((fn) => fn.mockReset());
+  api.fetchVoice.mockResolvedValue({ hasSound: false, record: null });
+  api.fetchVoiceSound.mockResolvedValue(wav);
+  session = { stop: vi.fn().mockResolvedValue(sound), cancel: vi.fn(), level: vi.fn(() => 0.5), elapsedSeconds: vi.fn(() => 1) };
+  recording.openRecording.mockReset();
+  recording.openRecording.mockImplementation(async (onEnded: typeof ended) => {
+    ended = onEnded;
+    return session;
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('VoicePanel while recording', () => {
+  it('keeps Stop and the take when the script stops compiling', async () => {
+    const view = await startRecording();
+    view.rerender(panel(null));
+    press('Stop');
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    expect((button('Record again') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('goes back to Record with a message when the recorder fails', async () => {
+    await startRecording();
+    act(() => ended('failed'));
+    expect(button('Stop')).toBeNull();
+    expect(button('Record')).not.toBeNull();
+    expect(screen.getByRole('alert').textContent).toContain('The recording did not work');
+  });
+
+  it('cancels a microphone that is allowed after the panel went away', async () => {
+    let allow: (value: unknown) => void = () => undefined;
+    recording.openRecording.mockReturnValue(new Promise((resolve) => (allow = resolve)));
+    const view = render(panel(LINES));
+    await waitFor(() => expect(button('Record')).not.toBeNull());
+    press('Record');
+    view.unmount();
+    await act(async () => allow(session));
+    expect(session.cancel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('VoicePanel when transcribing', () => {
+  it('saves the lines that were read, also when the story changed since', async () => {
+    const view = await startRecording();
+    view.rerender(panel(EDITED));
+    press('Stop');
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    api.transcribeVoice.mockRejectedValue(new Error('No key.'));
+    press('Transcribe');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('No key.'));
+    expect(api.saveVoiceSound).toHaveBeenCalledWith('story', wav, ['Line as read.']);
+  });
+
+  it('shows why the transcription failed, not the older message of the microphone', async () => {
+    await startRecording();
+    act(() => ended('disconnected'));
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    expect(screen.getByRole('alert').textContent).toContain('disconnected');
+    api.transcribeVoice.mockRejectedValue(new Error('No key.'));
+    press('Transcribe');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('No key.'));
+  });
+});
+
+describe('VoicePanel when loading fails', () => {
+  it('offers to try again, not to record over a recording that may exist', async () => {
+    api.fetchVoice.mockRejectedValueOnce(new Error('Offline.'));
+    render(panel(LINES));
+    await waitFor(() => expect(button('Try again')).not.toBeNull());
+    expect(button('Record')).toBeNull();
+    press('Try again');
+    await waitFor(() => expect(button('Record')).not.toBeNull());
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});

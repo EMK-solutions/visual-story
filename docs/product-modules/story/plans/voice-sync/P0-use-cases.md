@@ -14,26 +14,27 @@ The scenarios (S1 to S3), the service comparison and the design decisions are in
 
 Two short stories are the basis of the data sets and the test recordings. The product manager confirms the wording in VS0.4.
 
-### Local AI Media Library (UC-VOICE-001, 002; about 50 s with pauses)
+### Local AI Media Library (UC-VOICE-001, 002; about 45 s with pauses)
 
 | Line | Text | Picture |
 |---|---|---|
-| 1 | Can your photo and video library be powered by local AI? | The question, as text, under a photo icon and a video icon |
-| 2 | Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private? | A computer with a lock. Beside it, the names "Google Photos" and "Apple Photos" as text, without logos |
+| 1 | Can local AI power your photo and video library? | A big photo icon, then a big video icon beside it, one by one |
+| 2 | Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private? | The two icons move apart, and a question mark about twice as big arrives between them |
 | 3 | Find a photo or video by describing it in plain language. | A big search icon, with the label "Search" below it |
 | 4 | Detect faces automatically, and recognize family and friends in both photos and videos. | A big face icon, "Recognize". The search icon gets smaller and moves into a row at the top |
 | 5 | Find similar images. | A big images icon, "Find similar". The face icon joins the row |
-| 6 | Sort images into categories, and analyze each category in its own way: for example, extract the data from an invoice. | A big invoice icon, "Extract data". The images icon joins the row |
+| 6 | Analyze images and extract the data, for example from an invoice. | A big invoice icon, "Extract data". The images icon joins the row |
 | 7 | Transcribe speech to text, and then search it. | A big sound icon, "Transcribe". The invoice icon joins the row |
 | 8 | And even more. | A "…" icon, "And more". The sound icon joins the row |
 | 9 | That's the challenge I took on a few months ago, as a proof of concept. | All six icons move into a ring around the title "Local AI / Media Library", in two rows. Their labels disappear |
-| 10 | And it worked! | A big green check mark pops in above the title |
+| 10 | It wasn't as easy as I thought, | The six icons fade back a little |
+| 11 | but it worked! | A big green check mark pops in above the title, and the icons are at full strength again |
 | – | (no words, about 2 s) | Lines run from the title to the six icons, one after another: every part is connected and works |
-| 11 | Let's start with face detection and recognition. | The camera zooms into the face icon, and its label "Recognize" comes back |
+| 12 | Let's start with face detection and recognition. | The camera zooms into the face icon, and its label "Recognize" comes back |
 
-Written by the product manager, with the wording corrected and some pictures proposed; confirmed on 2026-12-13. Labels stay short, because the icon already shows the subject. The real talk goes on after line 11; this part is enough for the test.
+Written by the product manager, with the wording corrected and some pictures proposed; confirmed on 2026-12-13. Lines 1, 6 and 10 were reworded, and the opening pictures chosen, when the product manager made the first recording. The spoken sentence "It wasn't as easy as I thought, but it worked!" is two lines here, so that the check mark comes with "but it worked!" and not before. Labels stay short, because the icon already shows the subject. The real talk goes on after line 12; this part is enough for the test.
 
-It has what a real talk has: long lines, very short lines ("Find similar images."), a line that rearranges the whole picture, a picture change without words, and a camera zoom. For the change without words, the speaker waits about two seconds before line 11. Without a voice, this picture must take less (about 1.3 s with its rest), or the shared limit of 2.5 s of silence fails.
+It has what a real talk has: long lines, very short lines ("Find similar images."), a line that rearranges the whole picture, a picture change without words, and a camera zoom. For the change without words, the speaker waits about two seconds before line 12. Without a voice, this picture must take less (about 1.3 s with its rest), or the shared limit of 2.5 s of silence fails.
 
 ### Payments first (UC-VOICE-003; about 12 s)
 
@@ -86,7 +87,7 @@ It has what a real talk has: long lines, very short lines ("Find similar images.
 ### [x] VS0.5 Criteria and data sets
 - Files:
   - `docs/product-modules/story/use-cases/acceptance/voice.md` (create): one section per case, from the master plan's draft criteria, one check per criterion
-  - `packages/story-core/src/fixtures/data-sets/voice-clean-read.json`, `voice-pauses.json`, `voice-quick-list.json` (create) and `index.ts` (change). Columns `word` (text), `start` and `end` (number, unit s), `line` (number: the line of the spoken text, from 1; `null` = said, but not in the story). `voice-clean-read`: about 50 s, with 2 s of silence between lines 10 and 11; "analyze" is transcribed as "analyse". `voice-pauses`: 2 s of silence first, a 4 s pause between lines 6 and 7, one "um" (`null`), one repeated word (the first one `null`). `voice-quick-list`: names 0.4 s apart, "refund" for *Refunds*
+  - `packages/story-core/src/fixtures/data-sets/voice-clean-read.json`, `voice-pauses.json`, `voice-quick-list.json` (create) and `index.ts` (change). Columns `word` (text), `start` and `end` (number, unit s), `line` (number: the line of the spoken text, from 1; `null` = said, but not in the story). `voice-clean-read`: about 45 s, with 2 s of silence between lines 11 and 12; "Analyze" is transcribed as "Analyse". `voice-pauses`: 2 s of silence first, a 4 s pause between lines 6 and 7, one "um" (`null`), one repeated word (the first one `null`). `voice-quick-list`: names 0.4 s apart, "refund" for *Refunds*
   - `packages/story-core/scripts/use-cases/acceptance.ts` (change): `VOICE` in `STRICT_CATEGORIES`
 - Tests: `packages/story-core/src/__tests__/data-sets.test.ts`: for every voice set, `end` is after `start`, words never overlap, `line` never goes down, every line of the story is there
 - Acceptance: checker and tests pass
