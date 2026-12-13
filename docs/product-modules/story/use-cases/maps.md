@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
 
 ## Highlight and colour
 
@@ -10,24 +10,24 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 | Field | Value |
 |-------|-------|
-| Summary | Western Europe's countries fill with light to dark colour by a value such as revenue, a small scale appears, and the two strongest get their names and figures |
+| Summary | Western Europe's countries fill with one of three to five colour steps, light to dark, by a value such as revenue, a small stepped legend appears, and the two strongest get their names and figures |
 | Sub-category | Highlight and colour |
 | Labels | `data`, `progressive`, `layout` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Confirmed (PM, 2026-12-13)` |
+| Stage | `Defined (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
 | Milestone | `MP1` |
-| Gaps | Kinds `map` and `region` with the `western-europe` map; colour by value and a legend (MP1) |
+| Gaps | Kinds `map` and `region` with the `western-europe` map; colour by value in steps and a legend (MP1) |
 | Elements | `planned:map`, `planned:region`, `planned:legend` |
 | Demo | — |
 
-**Audience sees:** A quiet map of Western Europe. "This is our revenue by country": the countries fill with light to dark colour, and a small scale appears. "The strongest are Germany and France": those two get their names and figures.
+**Audience sees:** A quiet map of Western Europe. "This is our revenue by country": the countries fill with one of three to five colour steps, from light to dark, and a small stepped legend appears. "The strongest are Germany and France": those two get their names and figures.
 
 **Author says:** "Colour the countries by revenue, then point out the two strongest."
 
-**Variants:** Three or four steps instead of a smooth scale; filled from lowest to highest.
+**Variants:** A smooth scale instead of steps; filled from lowest to highest.
 
 **Avoid:** Red against green; more than five steps; a country without data that looks like zero.
 
@@ -39,7 +39,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Highlight and colour |
 | Labels | `progressive` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Confirmed (PM, 2026-12-13)` |
+| Stage | `Defined (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
@@ -64,7 +64,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Highlight and colour |
 | Labels | `progressive`, `recap` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Confirmed (PM, 2026-12-13)` |
+| Stage | `Defined (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `S` |
@@ -91,7 +91,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Markers and zoom |
 | Labels | `progressive`, `data` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Confirmed (PM, 2026-12-13)` |
+| Stage | `Defined (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
@@ -116,7 +116,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Markers and zoom |
 | Labels | `camera`, `data`, `recap` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Confirmed (PM, 2026-12-13)` |
+| Stage | `Defined (PM, 2026-12-13)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `L` |

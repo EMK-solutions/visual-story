@@ -16,7 +16,7 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 - Decisions, options and data licences: [ADR-004](../../technical-architecture/adr-004-story-maps.md)
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
-- Use cases: `use-cases/maps.md` (written in MP0.3; the core cases confirmed in MP0.4)
+- Use cases: `use-cases/maps.md` (written in MP0.3; the core cases confirmed in MP0.4 and defined in MP0.6)
 
 ## Notes
 
@@ -31,4 +31,4 @@ Confirmed by the product manager on 2026-12-13 (step MP0.4 of [P0](./plans/story
 
 The five core cases were confirmed on 2026-12-13, in this order of priority: UC-MAP-011, UC-MAP-001, UC-MAP-002, UC-MAP-012, UC-MAP-003. The wording of UC-MAP-003 changed to "Switzerland is one of our smaller markets, but the most profitable". The other eight cases stay `Proposed`.
 
-UC-MAP-012 has gained a variant since then: the camera zooms towards Belgium, where two offices are close together. It awaits acceptance by the product manager in step MP0.6, with the criteria and data sets.
+On the same day (step MP0.6) the product manager accepted the five cases as `Defined`, with their acceptance criteria, the common criteria, the data sets `market-entry`, `sales-by-country` and `offices`, and the details of ADR-004. UC-MAP-012 gained the accepted variant "the camera zooms towards Belgium, where two offices are close together". UC-MAP-011 has a stepped colour scale of three to five steps as its base; the smooth scale is a variant.

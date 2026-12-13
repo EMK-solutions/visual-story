@@ -31,13 +31,13 @@ Defines the typical map use cases before any engine work, and sets up acceptance
 - Files: `use-cases/acceptance/maps.md`, `common.md`; `packages/story-core/src/fixtures/data-sets/market-entry.json`, `sales-by-country.json`, `offices.json`
 - Acceptance: every core case has criteria, each answerable yes or no; data sets contain the awkward values listed below
 
-### [ ] MP0.6 ⏸ PM accepts
+### [x] MP0.6 ⏸ PM accepts
 - The PM accepts:
   1. the acceptance criteria of the five core cases ([acceptance/maps.md](../../use-cases/acceptance/maps.md)), the [common criteria](../../use-cases/acceptance/common.md), and the data sets `market-entry`, `sales-by-country` and `offices`
   2. the new variant of UC-MAP-012, "the camera zooms towards Belgium, where two offices are close together", added after the case was confirmed
-  3. the [proposed details of ADR-004](../../../../technical-architecture/adr-004-story-maps.md#proposed-details)
+  3. the [proposed details of ADR-004](../../../../technical-architecture/adr-004-story-maps.md#details-accepted-with-the-criteria)
   4. the numbers in the [Terms table](../../use-cases/acceptance/maps.md#terms-used-in-the-criteria) (lit, stepped back, backdrop dimmed, share of the view, size on screen)
-- Open question for the PM: is the base of UC-MAP-011 a stepped scale or a smooth one? The case now has the smooth scale as its base and "three or four steps" as a variant. Recommended: stepped. Not decided
+- Decided by the PM on 2026-12-13: all four points above are accepted, and the base of UC-MAP-011 is a stepped scale (three to five steps); the smooth scale is a variant
 - Core cases become `Defined (PM, <date>)`; index regenerated; `AGENTS.md` Feature map row for maps
 - Acceptance: `pnpm check` passes
 
@@ -138,9 +138,9 @@ Ranked by how often a business presentation is likely to need it. This is a judg
 
 #### UC-MAP-011: Regions coloured by value, with a legend (`MP1`, High)
 
-- **Audience sees:** A quiet map of Western Europe. "This is our revenue by country": the countries fill with light to dark colour, and a small scale appears. "The strongest are Germany and France": those two get their names and figures.
+- **Audience sees:** A quiet map of Western Europe. "This is our revenue by country": the countries fill with one of three to five colour steps, from light to dark, and a small stepped legend appears. "The strongest are Germany and France": those two get their names and figures.
 - **Author says:** "Colour the countries by revenue, then point out the two strongest."
-- **Variants:** Three or four steps instead of a smooth scale; filled from lowest to highest.
+- **Variants:** A smooth scale instead of steps; filled from lowest to highest.
 - **Avoid:** Red against green; more than five steps; a country without data that looks like zero.
 - **Criteria** (`sales-by-country`): *auto* – a higher value is never lighter than a lower one; a country without data uses the "no data" colour and the legend names it; the legend's ends match the data; only the named countries show figures. *eye* – neighbouring steps can be told apart, also in greyscale.
 

@@ -103,7 +103,7 @@ Master plan: [story maps](./plans/story-maps/master-plan.md). Decisions: [ADR-00
 
 | M | Name | Delivers | Testable via | Status |
 |---|------|----------|--------------|--------|
-| MP0 | Use cases and decisions | Map use cases, acceptance pattern, data sets, ADR-004 | `pnpm check` (use-case checker) | `InProgress` |
+| MP0 | Use cases and decisions | Map use cases, acceptance pattern, data sets, ADR-004 | `pnpm check` (use-case checker) | `Done` |
 | MP1 | Highlight and colour | Kinds `map` and `region`, `western-europe`, highlight and dim, colour by value with a legend | `/lab` demos `uc-map-011`, `-001`, `-002` | `ToDo` |
 | MP2 | Markers, zoom and numbers | Markers by longitude and latitude, deep zoom into a country, numbers beside it | `/lab` demos `uc-map-012`, `-003` | `ToDo` |
 | MP3 | Regions, continents, country as legend | `ch/cantons`, `world`, a country leaves the map and becomes the legend | `/lab` demos `uc-map-007`, `-004`, `-005`, `-006` | `ToDo` |

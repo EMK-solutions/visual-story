@@ -8,7 +8,7 @@ Rows that start with "Variant" are tested with small test scripts built inside t
 
 ## Terms used in the criteria
 
-The values are the planned numbers for `highlight` and `dim` (both 0 to 1, see [ADR-004](../../../../technical-architecture/adr-004-story-maps.md#proposed-details)). They are proposals the product manager accepts together with the criteria in step MP0.6; MP1 may change a number only by changing it here first.
+The values are the planned numbers for `highlight` and `dim` (both 0 to 1, see [ADR-004](../../../../technical-architecture/adr-004-story-maps.md#details-accepted-with-the-criteria)). The product manager accepted them with the criteria on 2026-12-13 (step MP0.6); MP1 may change a number only by changing it here first.
 
 | Term | Meaning in the criteria |
 |---|---|
@@ -19,7 +19,7 @@ The values are the planned numbers for `highlight` and `dim` (both 0 to 1, see [
 | Full strength | `highlight` is at least 0.99 and `opacity` is 1 |
 | Stepped back | One of the story's countries that is not in focus: `highlight` between 0.2 and 0.5. Its colour moves towards that of the dimmed map, so it never looks brighter than the land around it |
 | Backdrop dimmed | `dim` of the map between 0.5 and 0.85 (0 = normal, 1 = invisible): clearly weaker, still recognisable |
-| Step | A value's place on the colour scale, computed in `story-core`; a higher step is meant to be darker |
+| Step | A value's place on the stepped colour scale of UC-MAP-011, computed in `story-core`; a higher step is meant to be darker |
 | Share of the view | The larger of box width / frame width and box height / frame height, from the element's box and the camera. "About half" means 0.45 to 0.55 |
 | Size on screen | Box size times camera scale. "The same" means within 2% |
 | Label on its country | The middle of the label lies inside the country's box, both from `stateAt` (the stricter check against the outline is a test of MP1.1) |
@@ -33,11 +33,11 @@ Use case: [Regions coloured by value, with a legend](../maps.md#uc-map-011-regio
 |---|---|---|
 | AC-MAP-011-1 | After the line "revenue by country", all 13 countries are lit: the 12 with data in the colour of their value, Ireland in the "no data" colour. No country shows a figure yet | auto |
 | AC-MAP-011-2 | For any two countries with data, the one with the higher revenue never has the lower step | auto |
-| AC-MAP-011-3 | The colours of the scale get darker from each step to the next | auto |
+| AC-MAP-011-3 | The colours of the steps get darker from each step to the next | auto |
 | AC-MAP-011-4 | Ireland (no data) has no step, not even the lowest, and the "no data" colour differs from the colour of every step | auto |
 | AC-MAP-011-5 | The legend has an entry named "No data" for that colour | auto |
 | AC-MAP-011-6 | The legend's end labels equal the lowest and highest revenue in the data (6 and 412), skipping the missing value | auto |
-| AC-MAP-011-7 | A stepped scale has at most five steps | auto |
+| AC-MAP-011-7 | The demo's scale has three to five steps, chosen automatically from the data | auto |
 | AC-MAP-011-8 | After the line "the strongest are Germany and France", exactly Germany and France show name and figure (412 and 368, as in the data); no other country shows a figure | auto |
 | AC-MAP-011-9 | The map and the camera are identical in every still | auto |
 | AC-MAP-011-10 | Neighbouring colour steps can be told apart on the projector | eye |
