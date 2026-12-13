@@ -98,6 +98,46 @@ export function resolveScale(values: readonly (number | null)[], wish: ScaleWish
   return { min, max, breaks, ...tone };
 }
 
+/** A difference this small, as a share of the largest number, is left over from calculating (0.1 + 0.2). */
+const NOISE = 1e-9;
+/** The lowest and highest value are the author's data, which may be long. They are rounded to this, unless a limit needs more. */
+const MOST_END_DECIMALS = 3;
+const MOST_DECIMALS = 12;
+
+const noiseOf = ({ min, max, breaks }: ColorScale): number => NOISE * Math.max(...[min, max, ...breaks].map(Math.abs));
+const rounded = (value: number, decimals: number): number => Number(value.toFixed(decimals));
+
+/** The numbers at the edges of the steps: the lowest value, the limits, the highest value. */
+export const scaleEdges = ({ min, max, breaks }: ColorScale): number[] => [min, ...breaks, max];
+
+/** Two different numbers at the edges of the steps that are written the same. */
+function twins(scale: ColorScale, decimals: number): [number, number] | undefined {
+  const edges = scaleEdges(scale);
+  const at = edges.findIndex((value, index) => index > 0 && value - (edges[index - 1] as number) > noiseOf(scale) && rounded(value, decimals) === rounded(edges[index - 1] as number, decimals));
+  return at < 0 ? undefined : [edges[at - 1] as number, edges[at] as number];
+}
+
+/** How many decimals the numbers of a scale need: every limit as it is, and no two the same. */
+export function scaleDecimals(scale: ColorScale): number {
+  const noise = noiseOf(scale);
+  const needed = (value: number, most: number): number => {
+    for (let decimals = 0; decimals < most; decimals += 1) if (Math.abs(rounded(value, decimals) - value) <= noise) return decimals;
+    return most;
+  };
+  let decimals = Math.max(...scale.breaks.map((limit) => needed(limit, MOST_DECIMALS)), needed(scale.min, MOST_END_DECIMALS), needed(scale.max, MOST_END_DECIMALS));
+  while (decimals < MOST_DECIMALS && twins(scale, decimals)) decimals += 1;
+  return decimals;
+}
+
+/** What is wrong with an author's own number of decimals for this scale: a limit that reads as another number, or two numbers that read the same. */
+export function decimalsIssue(scale: ColorScale, decimals: number): string | undefined {
+  const advice = `use ${scaleDecimals(scale)}, or leave "decimals" out`;
+  const wrong = scale.breaks.find((limit) => Math.abs(rounded(limit, decimals) - limit) > noiseOf(scale));
+  if (wrong !== undefined) return `"decimals": ${decimals} writes the limit ${wrong} as ${wrong.toFixed(decimals)}; ${advice}`;
+  const same = twins(scale, decimals);
+  return same && `"decimals": ${decimals} writes both ${same[0]} and ${same[1]} as ${same[0].toFixed(decimals)}; ${advice}`;
+}
+
 /** The step of a value, from 1. A value on a limit belongs to the higher step. */
 export function scaleStep({ breaks }: Pick<ColorScale, 'breaks'>, value: number): number {
   return 1 + breaks.filter((limit) => value >= limit).length;

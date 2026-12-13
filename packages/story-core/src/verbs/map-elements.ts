@@ -135,7 +135,7 @@ function regionElements(parentId: string, mapId: string, { code, name, figure, v
 
 const label = (id: string, parentId: string, words: string, lines?: 2): Element => ({ id, parentId, content: { kind: 'text', text: words, tone: 'light', style: 'title', align: 'center', ...(lines ? { lines } : {}) } });
 
-/** The labels of every region. They wait hidden until a step shows them. */
+/** The labels of every region. They wait hidden until a step shows them. `withQuietLabels` does the same for a map that comes back, but sees only maps that stand on their own, not one inside a group. */
 export function regionLabels(elements: readonly Element[]): string[] {
   return elements.flatMap(({ content }) => (content.kind === 'region' ? [content.nameId, content.figureId].filter((id) => id !== undefined) : []));
 }

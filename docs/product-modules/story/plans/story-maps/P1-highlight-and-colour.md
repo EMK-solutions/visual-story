@@ -287,14 +287,14 @@ Checked against the design: every *auto* criterion of the three cases can be rea
 - Borders: 1.5 px on the frame. Stroke width in map units = 1.5 × map width in units ÷ (drawn width of the map × camera scale). Neighbours share the same simplified line, so double strokes coincide.
 - `LegendFace.tsx`: draws `legendModel`.
 - Labels: white, with a dark halo (`text-shadow`), the same on every fill, so nothing flips while a colour changes. `onPaper` is false for a child of a region; their article has `overflow: visible`.
-- Order (`map-layer.ts`): everything inside a top-level map stays under strokes and other elements (z below 9999): map 0, regions 3000 + 1000 × `highlight`, labels 6000. Today's order by depth (200,000 per level) would put a country above a title or the legend.
+- Order (`map-layer.ts`): everything inside a top-level map stays under strokes and other elements (z below 9999): map 0, regions 3000 + 1000 × `highlight`, labels 6000. Today's order by depth (200,000 per level) would put a country above a title or the legend. A region that has gone elsewhere (`focus`) lies above boxes and cards and under words (30000 + width), its labels one above it.
 - `SlotFace` returns `null` for the three kinds; `Stage` renders the faces.
 
 ### Loading outlines
 
 ```ts
 // packages/story-maps/src/index.ts
-export function loadOutlines(mapId: string): Promise<MapOutlines>;      // dynamic import; one promise per map; a failed one is forgotten
+export function loadOutlines(mapId: string): Promise<MapOutlines>;      // fetch of the file's address (not `import()`, see Review B1); one promise per map; a failed one is forgotten
 export function outlinesOf(mapId: string): MapOutlines | undefined;     // what is loaded, synchronous
 // story-core
 export function projectMaps(project: Project): string[];                // distinct map ids of the `map` and `region` elements
@@ -427,6 +427,7 @@ Asked for by the product owner on 2026-12-13, after the MP1.5b preview.
 | Rings wound the wrong way would fill the whole sphere | The build fails when a country's projected box is larger than the window |
 | `text-shadow` in many frames | Few labels; look at the frame rate in the MP1.4b preview |
 | Several stages on one page (storyboard) | One promise per map, so one request; pattern ids are unique |
+| For MP2: during a `travel`, the edge mask of a full-size map ends in a straight line (`edgeMask` in `MapFace.tsx`) | Not fixed in MP1 (Review N4). The mask follows the share of the frame's width, and a map as wide as the frame has none, also while it leaves the view. Look at it together with the zoom of MP2 |
 | "Never looks brighter than the land around it" (ADR-004) | Read as: the quiet part of the blend is the dimmed land. A stepped-back country still has 35% of its colour, so it is seen |
 
 ## Deviations from the master plan
@@ -466,3 +467,19 @@ Existing stories: eleven scripts without a map give the same markup as on `dev` 
 
 ## Review
 
+### Round 1 (2026-12-13)
+
+Reviewed: the phase up to `ead91b6`. 3 blocking findings and 7 nits. Fixed in the commit that adds this record (MP1.fix), except where the table says otherwise.
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | *Try again* never sent a new request in a production build: Turbopack keeps the failure of an `import()` until the page is reloaded | Fixed: `loadOutlines` fetches the file's address (`new URL(…, import.meta.url)`), past the browser's cache after a failure. It checks the HTTP status, the map's id and that the hash is the one in the index. Tried in a browser with the request blocked, answered with an error and answered with other data: production build of `apps/story`, webpack dev server, production build of `apps/web` |
+| B2 | After `zoom` or `focus`, a country covered its own name | Fixed: the layer of a label follows its region. A region in its place on the map keeps its map layer, so a zoom changes no layer and a title stays on top; one that has gone elsewhere lies above boxes and under words |
+| B3 | The legend rounded its limits to whole numbers | Fixed: as many decimals as the limits and the ends need (at most 3 for the ends, unless two numbers would read the same). The author's own `decimals` are reported when a limit reads as another number or two different numbers as the same |
+| N1 | A region without a value looked like the highest step | Fixed: an error on a map with a scale, unless the region has a `tone` |
+| N2 | Values outside the scale, or without a scale, were accepted | Fixed: both are errors |
+| N3 | Other children of a map or a region never showed, without a word | Fixed: an error |
+| N4 | The edge mask of a full-size map ends in a straight line during `travel` | Not now: see Risks, for MP2 |
+| N5 | `regionLabels` in `compileScript` seemed redundant with `withQuietLabels` | Both are needed: only `regionLabels` hides the names on a map inside a group. A test shows it |
+| N6 | Fixed colours in the loading and failure message | Fixed: the ink and the background of the stage |
+| N7 | The `name-advice.ts` row of `packages/story-core/AGENTS.md` has two cells | No change: at `ead91b6` the row has its three cells, like all others |

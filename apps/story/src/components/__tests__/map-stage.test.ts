@@ -1,4 +1,4 @@
-import { MAP_COLORS, compileScript, legendModel, mapColors, projectDuration, regionFill, resolveTimeline, type Element, type Project } from '@visual-flow/story-core';
+import { MAP_COLORS, compileScript, legendModel, mapColors, projectDuration, regionFill, resolveTimeline, stateAt, type Element, type Project } from '@visual-flow/story-core';
 import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -102,6 +102,65 @@ describe('a map on the stage', () => {
     };
     expect(partOf(stage(inset, 0), 'europe')).toMatch(/mask-image:linear-gradient\(to right, transparent, #000 6%, #000 94%, transparent\)/);
     expect(partOf(stage(LIGHT_UP, 0), 'europe')).not.toContain('mask-image');
+  });
+});
+
+describe('a country a verb acts on', () => {
+  type Step = Record<string, unknown>;
+  const story = (steps: Step[]): Project =>
+    compileScript({
+      id: 'lifted',
+      elements: [
+        { id: 'europe', content: { kind: 'map', map: 'western-europe', regions: ['FR', { code: 'DE', figure: '412' }, 'ES'] } },
+        { id: 'title', content: { kind: 'text', text: 'Our markets' } },
+        { id: 'box', content: { kind: 'group' } },
+      ],
+      start: { show: ['europe', 'title'], line: 'Our markets.' },
+      scenes: [{ title: 'Markets', steps: [{ verb: 'highlight', on: ['europe-fr', 'europe-de'], label: 'name', line: 'Two.' }, { verb: 'highlight', on: ['europe-de'], label: 'figure', line: 'Germany.' }, ...steps] }],
+    });
+  /** The quiet map, the two lights, then the step under test. */
+  const STEP = 3;
+  const layersAt = (project: Project, time: number) => (id: string) => layerOf(stage(project, time), id);
+
+  it('stays in its place on the map when the camera zooms into it: under its name, the neighbours\' names and the title', () => {
+    const project = story([{ verb: 'zoom', into: 'europe-de', line: 'A closer look.' }]);
+    const { middle, end } = timesOf(project, STEP);
+    const before = layersAt(project, timesOf(project, STEP - 1).end);
+    for (const time of [middle, end]) {
+      const layer = layersAt(project, time);
+      const [region, title] = [layer('europe-de'), layer('title')];
+      for (const label of ['europe-de-name', 'europe-de-figure', 'europe-fr-name']) {
+        expect(layer(label)).toBeGreaterThan(region);
+        expect(layer(label)).toBeLessThan(title);
+      }
+      // Nothing changes places as the move starts.
+      for (const id of ['europe', 'europe-fr', 'europe-de', 'europe-de-name', 'europe-fr-name', 'title']) expect([id, layer(id)]).toEqual([id, before(id)]);
+    }
+  });
+
+  it('takes its name along when it leaves the map: over the map and its other names, under the title', () => {
+    const project = story([{ verb: 'focus', on: 'europe-de', keep: ['title'], line: 'Germany.' }]);
+    const { middle, end } = timesOf(project, STEP);
+    for (const time of [middle, end]) {
+      const layer = layersAt(project, time);
+      const region = layer('europe-de');
+      expect(region).toBeGreaterThan(Math.max(...['europe', 'europe-fr', 'europe-fr-name'].map(layer)));
+      for (const label of ['europe-de-name', 'europe-de-figure']) expect(layer(label)).toBeGreaterThan(region);
+      expect(layer('title')).toBeGreaterThan(Math.max(...['europe-de-name', 'europe-de-figure'].map(layer)));
+    }
+    const html = stage(project, middle);
+    expect(articleOpacity(html, 'europe-de-name')).toBe(1);
+    // It is on its way: no longer at home, not yet at the top.
+    const places = [timesOf(project, STEP - 1).end, middle, end].map((time) => stateAt(project, time).elements.find(({ elementId }) => elementId === 'europe-de')!.y);
+    expect(places[1]).toBeLessThan(places[0]!);
+    expect(places[1]).toBeGreaterThan(places[2]!);
+  });
+
+  it('lies on a box it is put over, with its name', () => {
+    const project = story([{ verb: 'focus', on: 'europe-de', as: 'center', line: 'Germany.' }, { verb: 'explain', main: 'europe-de', children: ['box'], layout: 'below', lines: ['The plan.'] }]);
+    const layer = layersAt(project, projectDuration(project));
+    expect(layer('europe-de')).toBeGreaterThan(layer('box'));
+    expect(layer('europe-de-name')).toBeGreaterThan(layer('europe-de'));
   });
 });
 

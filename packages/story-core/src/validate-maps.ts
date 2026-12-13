@@ -1,5 +1,6 @@
 import type { ContentOf } from './kinds';
 import { getMap, getRegion, splitRegionRef } from './maps';
+import { decimalsIssue } from './maps/scale';
 import type { ColorScale, Element, Project } from './types';
 
 /** Reference checks of maps, their regions and their legends. Part of `validateProject`. */
@@ -17,7 +18,7 @@ export function mapIssues({ story }: Project): string[] {
             : [];
     return found.map((issue) => `element "${element.id}": ${issue}`);
   });
-  return [...issues, ...repeatedRegions(story.elements), ...lookIssues(story.snapshots, byId)];
+  return [...issues, ...strangeChildren(story.elements, byId), ...repeatedRegions(story.elements), ...lookIssues(story.snapshots, byId)];
 }
 
 type ById = ReadonlyMap<string, Element>;
@@ -35,6 +36,7 @@ function regionIssues(element: Element, content: ContentOf<'region'>, byId: ById
   const mapId = splitRegionRef(content.region)?.mapId;
   if (parent?.kind !== 'map') issues.push('a region must be the child of a map');
   else if (parent.map !== mapId) issues.push(`region "${content.region}" is not on the map "${parent.map}" it is a child of`);
+  if (parent?.kind === 'map') issues.push(...valueIssues(element, content, parent.scale));
   for (const [role, id] of [['name', content.nameId], ['figure', content.figureId]] as const) {
     const label = id === undefined ? undefined : byId.get(id);
     if (id !== undefined && (label?.parentId !== element.id || label.content.kind !== 'text')) issues.push(`${role} "${id}" is not a text child of this region`);
@@ -42,10 +44,29 @@ function regionIssues(element: Element, content: ContentOf<'region'>, byId: ById
   return issues;
 }
 
-function legendIssues({ mapId }: ContentOf<'legend'>, byId: ById): string[] {
+/** A value and a scale go together, or the region would have a colour that says something else. */
+function valueIssues({ tone }: Element, { value }: ContentOf<'region'>, scale: ColorScale | undefined): string[] {
+  if (!scale) return value === undefined ? [] : ['it has a "value", but its map has no colour scale; give the map a "scale", or leave the value out'];
+  if (value === undefined) return tone ? [] : ['it has no "value" on a map that is coloured by value, so it would look like the highest step; give it a value, or "value": null for no data'];
+  return value !== null && (value < scale.min || value > scale.max) ? [`its "value" ${value} is outside the colour scale of its map, which goes from ${scale.min} to ${scale.max}`] : [];
+}
+
+/** A map gives a place to its regions only, and a region to its name and figure only: any other child would never show. */
+function strangeChildren(elements: readonly Element[], byId: ById): string[] {
+  return elements.flatMap(({ id, parentId, content }) => {
+    const parent = parentId == null ? undefined : byId.get(parentId)?.content;
+    if (parent?.kind === 'map' && content.kind !== 'region') return [`element "${id}": it would never show: a map holds only regions, and this is a ${content.kind}`];
+    if (parent?.kind === 'region' && id !== parent.nameId && id !== parent.figureId) return [`element "${id}": it would never show: a region holds only its name ("nameId") and its figure ("figureId")`];
+    return [];
+  });
+}
+
+function legendIssues({ mapId, decimals }: ContentOf<'legend'>, byId: ById): string[] {
   const map = byId.get(mapId)?.content;
   if (map?.kind !== 'map') return [`"mapId" names "${mapId}", which is not a map`];
-  return map.scale ? [] : [`the map "${mapId}" has no colour scale to explain`];
+  if (!map.scale) return [`the map "${mapId}" has no colour scale to explain`];
+  const issue = decimals === undefined ? undefined : decimalsIssue(map.scale, decimals);
+  return issue ? [issue] : [];
 }
 
 function repeatedRegions(elements: readonly Element[]): string[] {

@@ -42,7 +42,7 @@ import { mapLayer } from './map-layer';
 import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
-import { INK, boxColors, elementColor, isLightColor, toneColor, wordColor } from './theme';
+import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
 import { useMapOutlines } from './use-map-outlines';
 
 interface StageProps {
@@ -77,12 +77,13 @@ export function Stage(props: StageProps) {
 const stageStyle = ({ theme }: Project) => (theme?.background ? { background: theme.background } : undefined);
 
 function WaitingStage({ project, hasFailed, onRetry }: { project: Project; hasFailed: boolean; onRetry: () => void }) {
+  const ink = stageInk(project);
   return (
     <div className="stage-frame" data-testid="stage" style={stageStyle(project)}>
-      <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: stageLook(project) === 'light' ? INK.light.muted : '#cbd5e1', fontSize: 16 }}>
+      <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: ink.muted, fontSize: 16 }}>
         <span>{hasFailed ? 'The map could not be loaded.' : 'Loading the map…'}</span>
         {hasFailed ? (
-          <button type="button" onClick={onRetry} style={{ padding: '6px 12px', borderRadius: 6, background: '#f8fafc', color: '#0f172a', fontSize: 14, cursor: 'pointer' }}>
+          <button type="button" onClick={onRetry} style={{ padding: '6px 12px', borderRadius: 6, background: ink.strong, color: stageBackground(project), fontSize: 14, cursor: 'pointer' }}>
             Try again
           </button>
         ) : null}
@@ -111,6 +112,7 @@ function StageView({
   const drawn = { elements: frame.elements, stills: pose ? [pose.fromSnapshotId, pose.toSnapshotId].flatMap((id) => project.story.snapshots.filter((still) => still.id === id)) : snapshotsAt(project, timeSeconds) };
   const resting = restingBoxes(project);
   const boxes = Object.fromEntries(frame.elements.map((item) => [item.elementId, item]));
+  const ends = drawn.stills.map((still) => ({ states: still.states, world: worldStatesOf(project, still) }));
   const depths = nestingDepths(project.story.elements);
   const view = cameraView(frame.camera, project.frame);
   const colors = mapColors(project);
@@ -208,7 +210,7 @@ function StageView({
                 opacity,
                 transform: placed.transform,
                 transformOrigin: 'center center',
-                zIndex: (hasLeft ? undefined : mapLayer(project.story.elements, element, box.highlight)) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
+                zIndex: mapLayer(project.story.elements, element, boxes, ends) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
                 background: shape
                   ? shape.background
                   : lane

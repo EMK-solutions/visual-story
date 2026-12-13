@@ -3,7 +3,7 @@ import { interpolateElementState } from '../interpolate';
 import { projectDuration, resolveTimeline, stateAt } from '../timeline';
 import type { ElementFrameState, ElementState, Project } from '../types';
 import type { ScriptElement } from '../verbs/cards';
-import type { VerbStep } from '../verbs/script';
+import { compileScript, type VerbStep } from '../verbs/script';
 import { light, litOn, mapStory } from './map-helpers';
 
 const BOX: ElementState = { x: 0, y: 0, width: 10, height: 10, opacity: 1 };
@@ -81,6 +81,21 @@ describe('the look of a map in other steps', () => {
     const after = mapStory([...focus, picture(['other']), picture(['europe']), light('europe-de', { label: 'none' }), light('europe-fr')], undefined, [OTHER]);
     expect(looksOn(after, -2)).toEqual({ ...quiet, de: 1 });
     expect(looksOn(after, -1)).toEqual({ ...quiet, fr: 1, de: 1, names: [1, 0, 0] });
+  });
+
+  it('is quiet on a map that comes in with the group it is a part of', () => {
+    const { story } = compileScript({
+      id: 'test',
+      elements: [
+        { id: 'box', content: { kind: 'group' } },
+        { id: 'europe', parentId: 'box', content: { kind: 'map', map: 'western-europe' } },
+        { id: 'europe-fr', parentId: 'europe', content: { kind: 'region', region: 'western-europe/FR', nameId: 'europe-fr-name' } },
+        { id: 'europe-fr-name', parentId: 'europe-fr', content: { kind: 'text', text: 'France', style: 'title' } },
+      ],
+      start: { show: ['box'], line: 'Here is Europe.' },
+      scenes: [{ title: 'Only', steps: [{ verb: 'focus', on: 'box', line: 'Closer.' }] }],
+    });
+    expect(story.snapshots.map(({ states }) => states['europe-fr-name']?.opacity)).toEqual([0, 0]);
   });
 
   it('keeps a hidden figure hidden', () => {

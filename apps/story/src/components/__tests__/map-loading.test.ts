@@ -74,6 +74,9 @@ describe('a story with a map', () => {
     await vi.waitFor(() => expect(stage(MAP, 0)).toContain('The map could not be loaded.'));
     expect(stage(MAP, 0)).toMatch(/<button[^>]*>Try again</);
     expect(waiting(MAP)).toEqual(all(true));
+    // In the ink of the stage, so that the button is seen on a light one too.
+    expect(stage(MAP, 0)).toMatch(/color:#e2e8f0.*background:#f8fafc;color:#0b1220/);
+    expect(stage({ ...MAP, theme: { palette: {}, background: '#f8fafc' } }, 0)).toMatch(/color:#334155.*background:#0f172a;color:#f8fafc/);
     requestOutlines(['western-europe']);
     expect(stage(MAP, 0)).toContain('Loading the map…');
     await vi.waitFor(() => expect(stage(MAP, 0)).toContain('data-element-id="one"'));

@@ -63,14 +63,14 @@ describe('the paint of a region', () => {
 });
 
 describe('the paint of a region with a value', () => {
-  const regions = [{ code: 'PT', value: 6 }, { code: 'ES', value: 60 }, { code: 'FR', value: 400, tone: 'accent' as const }, { code: 'IE', value: null }, 'IT'];
+  const regions = [{ code: 'PT', value: 6 }, { code: 'ES', value: 60 }, { code: 'FR', value: 400, tone: 'accent' as const }, { code: 'IE', value: null }, { code: 'IT', tone: 'accent' as const }];
   const { project } = mapStory([], regions);
 
   it('is the colour of its step, "no data" for null, and its tone without a value', () => {
     expect(regionPaint(project, 'europe-pt')).toEqual({ color: scaleColors(BLUE, 3)[0], step: 1, isNoData: false });
     expect(regionPaint(project, 'europe-fr')).toEqual({ color: scaleColors(BLUE, 3)[2], step: 3, isNoData: false });
     expect(regionPaint(project, 'europe-ie')).toEqual({ color: NO_DATA, isNoData: true });
-    expect(regionPaint(project, 'europe-it')).toEqual({ color: DEFAULT_PALETTE.primary, isNoData: false });
+    expect(regionPaint(project, 'europe-it')).toEqual({ color: DEFAULT_PALETTE.accent, isNoData: false });
   });
 
   it('follows the brand colour', () => {
