@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/README.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
 
 ## Highlight and colour
 
@@ -20,7 +20,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Complexity | `M` |
 | Milestone | `MP1` |
 | Gaps | Kinds `map` and `region` with the `western-europe` map; colour by value and a legend (MP1) |
-| Elements | `planned:map`, `planned:region` |
+| Elements | `planned:map`, `planned:region`, `planned:legend` |
 | Demo | — |
 
 **Audience sees:** A quiet map of Western Europe. "This is our revenue by country": the countries fill with light to dark colour, and a small scale appears. "The strongest are Germany and France": those two get their names and figures.
@@ -104,7 +104,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 **Author says:** "Show our five offices on the map one by one, then stress Zurich."
 
-**Variants:** Marker size by headcount; all at once.
+**Variants:** Marker size by headcount; all at once; the camera zooms towards Belgium, where two offices are close together.
 
 **Avoid:** More than about ten labelled markers.
 
@@ -122,7 +122,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Complexity | `L` |
 | Milestone | `MP2` |
 | Gaps | Deep zoom into a country with a steady outline and border width; numbers placed beside the country (MP2) |
-| Elements | `planned:map`, `planned:region` |
+| Elements | `planned:map`, `planned:region`, `stat` |
 | Demo | — |
 
 **Audience sees:** Western Europe. "Switzerland is one of our smaller markets, but the most profitable": the camera moves in until Switzerland fills about half the view, its neighbours fade, and two numbers count up beside it. "Back to the whole picture": the camera returns.

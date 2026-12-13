@@ -202,3 +202,28 @@ None.
 
 ## Review
 
+### Round 1 (2026-12-13)
+
+Commits: **A** = `025f2f7` (checker), **B** = the commit that adds this record (criteria and docs).
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | An ID in a string counted as a test, so the checker's own tests satisfied real criteria | Fixed, A: names come from the syntax tree, only from `src/__tests__/acceptance/`; the checker's tests use `AC-ZZZ-…` |
+| B2 | Many skipped forms counted as tests | Fixed, A. `it.fails` does not count either. `ctx.skip()` inside a test can't be seen; documented |
+| B3 | 003-2 and 003-7 ignored the backdrop, which can't fade through `opacity` | Fixed, B: both use `dim`; its meaning is in ADR-004 |
+| B4 | 012-2 and 012-3 expected five lines, the confirmed case has one | Fixed, B: the criteria follow the case |
+| B5 | The case 012 has no zoom, its criteria did | Fixed, B: new variant "the camera zooms towards Belgium". **It changes a confirmed case; the PM accepts it in MP0.6** |
+| B6 | Border width, finished text and fill colours could not be read from `stateAt` | Fixed, B: border width is *eye* (003-9), AC-COMMON-5 reads `letters` and `counted`, 011-2 compares steps and 011-3 checks the colours of the scale |
+| N1 | Turborepo replayed an old lint result after an edit of only the docs | Fixed, A: no cache for the lint task of `story-core` |
+| N2 | A criterion outside a table row was lost in silence | Fixed, A: error |
+| N3 | A missing or empty `common.md` was accepted | Fixed, A: error |
+| N4 | A data set row could leave out a column; an ID could differ from its file name | Fixed, A: schema and test |
+| N5 | 001-6 tested the map index, not the label | Fixed, B |
+| N6 | "Stepped back" said "lit"; 002-2 was unclear | Fixed, B |
+| N7 | Unclear whether Ireland is lit | Fixed, B: it is lit, in the "no data" colour (011-1) |
+| N8 | Unclear whether variants need demos | Fixed, B: small test scripts, no demos |
+| N9 | Elements of 003 and 011 were incomplete | Fixed, B: `stat`, `planned:legend` |
+| N10 | Duplicated block in `maps.md` | Fixed, B |
+| N11 | Link to `acceptance/maps.md` pointed at the README | Fixed, B |
+
+Criteria of 011, 012 and 003 were renumbered.
