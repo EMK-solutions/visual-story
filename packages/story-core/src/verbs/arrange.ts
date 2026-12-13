@@ -27,6 +27,8 @@ const RING_SPACING = 1.4;
 const RING_CLEARANCE = 0.9;
 /** Most zoom, in or out, one move may make (competitive analysis §8). */
 export const MAX_ZOOM_PER_MOVE = 4;
+/** How many times as wide as the frame a map may be drawn when the camera goes into one of its regions, and how much closer such a move may come: a small country needs more than 4. */
+export const MAX_MAP_ZOOM = 8;
 
 export function center(box: Box): { x: number; y: number } {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };

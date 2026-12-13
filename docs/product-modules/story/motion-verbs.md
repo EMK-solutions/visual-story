@@ -7,7 +7,7 @@
 
 ## Overview
 
-Motion verbs are the vocabulary an authoring agent uses to write a story without coordinates. A verb is one thing the audience **sees happen while one sentence is spoken**: a list grows, an item is explained by its parts, a diagram reshapes, the camera zooms into a part, the story moves on to one child, or the camera travels to new canvas. The agent names elements, shapes and directions. The engine computes every box and camera window, following the camera rules in [competitive analysis §8](../../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools): 16:9, no rotation, and at most 4× zoom per move.
+Motion verbs are the vocabulary an authoring agent uses to write a story without coordinates. A verb is one thing the audience **sees happen while one sentence is spoken**: a list grows, an item is explained by its parts, a diagram reshapes, the camera zooms into a part, the story moves on to one child, or the camera travels to new canvas. The agent names elements, shapes and directions. The engine computes every box and camera window, following the camera rules in [competitive analysis §8](../../product-summary/competitive-analysis.md#8-canvas-and-continuity-tools): 16:9, no rotation, and at most 4× zoom per move (8× into a country of a map).
 
 The agent writes a **story script**. `compileScript` turns it into an ordinary project that passes `validateProject`, and the player plays that project the same way as a hand-written one. The script is authoring input and is not stored on the project. The schema does not change.
 
@@ -102,6 +102,24 @@ Every other verb keeps the look of the map, and `back` and `return` go on from t
 
 Every other verb keeps the markers as they are, also how faint they are; `back` brings back the size and strength they had. A marker and its labels can't leave their map: a verb that would move them says so.
 
+<a id="zoom-into-a-region"></a>**`zoom` into a country of a map.** The camera goes close to a country in its place on a map that shows. An authoring model does not get `others`, `label` and `fill`.
+
+```json
+{ "verb": "zoom", "into": "europe-ch", "line": "Let's look at Switzerland." }
+```
+
+| `others` | The country | The map and its other countries | Markers outside the country, and other elements |
+|---|---|---|---|
+| `fade` (default) | full strength, with its label | nearly gone (`dim` 0.92, countries of the story at opacity 0.15), their names hidden | gone |
+| `keep` | as it was | as they were | as they were: only the camera moves |
+
+- `fill`: the share of the view the country fills, in its width or its height. Omitted: 0.5. The map is drawn at most 8 times as wide as the frame, and a move comes at most 8× closer, so Luxembourg fills only about a quarter. The view may also get wider, so a story can go from Switzerland to France.
+- The view stays inside the map, so a country at its edge (Portugal) may stand off centre. Not with `carry`, where the country lands beside what is carried.
+- `label`: `name` (default), `figure` or `none`. A label that shows already stays. Not with `keep`.
+- The move takes 1.8 s (`seconds`) on the curve `glide`, also back with `return`. Markers keep their size and stay on their city.
+- `back` and `return` show the earlier picture exactly. After a `highlight` or another zoom, the rest of the map is no longer faint.
+- Refused: `fadeFirst` (use `others`), `reveal`, `arrange`, `size` and the entrance fields; the map or a part of it in `carry`. A country that has left its map (`focus`, `decompose`) is zoomed like every other element.
+
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
 ### Entrances and exits
@@ -150,7 +168,7 @@ Lines run between the **edges** of the two boxes, on the line through their cent
 - `zoom`, `focus`, or an `explain` main item that is not on screen; an element origin (`enterFrom: <id>`) that is not on screen;
 - `explain` without one line per child (or `together` with one `line`);
 - `reshape` on an element that has never been placed. An element a zoom faded counts as placed: `reshape` moves it and fades it back in;
-- a move that would zoom more than 4×. A zoom clamps its own zoom to 4×.
+- a move that would zoom more than 4×. A zoom clamps its own zoom to 4×, or to 8× into [a country of a map](#zoom-into-a-region).
 
 ## `place`: the whole picture
 

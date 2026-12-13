@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import { MAP_CLOSE, MAX_MAP_ZOOM, getMap, projectLonLat, resolveTimeline, stateAt } from '../index';
+import type { ElementState } from '../types';
+import { zoomBetween, type Box } from '../verbs/arrange';
+import { overlaps } from '../verbs/free-space';
+import type { InlineMapRegion } from '../verbs/map-elements';
+import type { VerbStep } from '../verbs/script';
+import { europe, light, mapStory, mark, OFFICES, officeStory } from './map-helpers';
+import { compile, midX, midY, type Compiled } from './place-helpers';
+
+type Zoom = Extract<VerbStep, { verb: 'zoom' }>;
+const into = (id: string, rest: Partial<Zoom> = {}): VerbStep => ({ verb: 'zoom', into: `europe-${id}`, line: 'Closer.', ...rest });
+const back: VerbStep = { verb: 'back', line: 'Back.' };
+const CODES = getMap('western-europe')!.regions.map(({ code }) => code);
+const FRAME: Box = { x: 0, y: 0, width: 1920, height: 1080 };
+
+const cameraOf = (story: Compiled, index: number): Box => story.snapshots.at(index)!.camera!;
+const shareOf = (story: Compiled, id: string, index: number): number => {
+  const [box, camera] = [story.world(index)[id]!, cameraOf(story, index)];
+  return Math.max(box.width / camera.width, box.height / camera.height);
+};
+const onFrame = (box: Box, camera: Box): Box => {
+  const by = 1920 / camera.width;
+  return { x: (box.x - camera.x) * by, y: (box.y - camera.y) * by, width: box.width * by, height: box.height * by };
+};
+const contains = (outer: Box, inner: Box): boolean =>
+  inner.x >= outer.x - 1e-6 && inner.y >= outer.y - 1e-6 && inner.x + inner.width <= outer.x + outer.width + 1e-6 && inner.y + inner.height <= outer.y + outer.height + 1e-6;
+const opacityOf = (story: Compiled, index: number) => (id: string): number | undefined => story.snapshots.at(index)!.states[`europe-${id}`]?.opacity;
+
+describe('the view of a zoom into a region', () => {
+  const zoomTo = (code: string, fill?: number): Compiled => mapStory([into(code.toLowerCase(), fill === undefined ? {} : { fill })], CODES);
+
+  it('is half filled by every country but Luxembourg, where the map is 8 times as wide as the frame', () => {
+    for (const code of CODES.filter((each) => each !== 'LU')) expect(shareOf(zoomTo(code), `europe-${code.toLowerCase()}`, -1), code).toBeCloseTo(0.5);
+    const luxembourg = zoomTo('LU');
+    expect(1920 / cameraOf(luxembourg, -1).width).toBeCloseTo(MAX_MAP_ZOOM);
+    expect(shareOf(luxembourg, 'europe-lu', -1)).toBeGreaterThan(0.2);
+  });
+
+  it('follows `fill`, up to 8 times', () => {
+    for (const code of ['DE', 'IE', 'AT']) {
+      expect(shareOf(zoomTo(code, 0.3), `europe-${code.toLowerCase()}`, -1), code).toBeCloseTo(0.3);
+      expect(shareOf(zoomTo(code, 1), `europe-${code.toLowerCase()}`, -1), code).toBeCloseTo(code === 'AT' ? (0.5 * MAX_MAP_ZOOM) / 4.53 : 1, 2);
+    }
+  });
+
+  it('shows nothing beside the map, also for a country at its edge', () => {
+    for (const code of CODES) expect(contains(FRAME, cameraOf(zoomTo(code), -1)), code).toBe(true);
+  });
+
+  it('holds the whole country at every moment of the move', () => {
+    for (const code of ['CH', 'PT', 'GB']) {
+      const { project } = zoomTo(code);
+      const move = resolveTimeline(project).segments.find(({ kind }) => kind === 'transition')!;
+      for (let step = 0; step <= 60; step += 1) {
+        const { camera, elements } = stateAt(project, move.startSeconds + (move.durationSeconds * step) / 60);
+        expect(contains(camera, elements.find(({ elementId }) => elementId === `europe-${code.toLowerCase()}`)!), `${code} ${step}`).toBe(true);
+      }
+    }
+  });
+
+  it('may be wider than the one it leaves: from Switzerland to France and back', () => {
+    const story = mapStory([into('ch'), into('fr'), into('ch')], ['CH', 'FR']);
+    expect([-3, -2, -1].map((index) => shareOf(story, index === -2 ? 'europe-fr' : 'europe-ch', index))).toEqual([0.5, 0.5, 0.5].map((share) => expect.closeTo(share)));
+    expect(cameraOf(story, -2).width).toBeGreaterThan(cameraOf(story, -3).width);
+    expect(opacityOf(story, -1)('fr')).toBe(MAP_CLOSE.others);
+    expect([opacityOf(story, -2)('fr'), opacityOf(story, -2)('ch'), opacityOf(story, -1)('ch')]).toEqual([1, MAP_CLOSE.others, 1]);
+  });
+
+  it('comes on the curve of the boxes in 1.8 s, or in the seconds asked for, and is a part of the view it leaves', () => {
+    const story = mapStory([into('fr'), back, into('de', { seconds: 3 })]);
+    expect(story.transitions[0]).toMatchObject({ durationSeconds: 1.8, ease: 'glide' });
+    expect(story.transitions.at(-1)).toMatchObject({ durationSeconds: 3, ease: 'glide' });
+    expect(story.snapshots[1]!.parentSnapshotId).toBe(story.snapshots[0]!.id);
+  });
+
+  it('works for `drill` too', () => {
+    const story = mapStory([{ verb: 'drill', into: 'europe-fr', line: 'Closer.' }]);
+    expect(shareOf(story, 'europe-fr', -1)).toBeCloseTo(0.5);
+    expect(story.snapshots.at(-1)!.states.europe!.dim).toBe(MAP_CLOSE.dim);
+  });
+});
+
+describe('the rest of the map in a zoom into a region', () => {
+  const REGIONS: Array<string | InlineMapRegion> = ['FR', { code: 'DE', figure: '412' }, 'ES'];
+  const TITLE = { id: 'title', content: { kind: 'text', text: 'Our markets' } } as const;
+  const lit = [light(['europe-fr', 'europe-de']), light('europe-de', { label: 'figure' })];
+  const states = (story: Compiled, index: number): Record<string, ElementState> => story.snapshots.at(index)!.states;
+
+  it('fades by default: the country is at full strength with its name', () => {
+    const story = mapStory([...lit, into('es')], REGIONS);
+    const last = states(story, -1);
+    expect(last.europe).toMatchObject({ dim: 0.92, opacity: 1 });
+    expect(last['europe-es']).toMatchObject({ highlight: 1, opacity: 1 });
+    for (const id of ['europe-fr', 'europe-de']) expect(last[id]).toMatchObject({ highlight: 0, opacity: 0.15 });
+    expect(['es-name', 'fr-name', 'de-name', 'de-figure'].map(opacityOf(story, -1))).toEqual([1, 0, 0, 0]);
+    expect(story.transitions.at(-1)!.timing).toEqual(Object.fromEntries(['europe', 'europe-fr', 'europe-de'].map((id) => [id, { start: 0, end: 0.4 }])));
+    expect(last['europe-es']!.detached).toBeUndefined();
+  });
+
+  it('stays with `keep`, where only the camera moves', () => {
+    const story = mapStory([...lit, into('es', { others: 'keep' })], REGIONS);
+    expect(states(story, -1).europe).toEqual(states(story, -2).europe);
+    for (const id of ['europe-fr', 'europe-de', 'europe-es']) expect(states(story, -1)[id]).toEqual(states(story, -2)[id]);
+    for (const id of ['fr-name', 'de-name', 'de-figure', 'es-name']) expect(opacityOf(story, -1)(id), id).toBe(opacityOf(story, -2)(id));
+  });
+
+  it('shows the label asked for; one that shows already stays, at full strength', () => {
+    const labels = (label?: Zoom['label'], before: VerbStep[] = []): Array<number | undefined> => ['de-name', 'de-figure'].map(opacityOf(mapStory([...before, into('de', label ? { label } : {})], REGIONS), -1));
+    expect([labels(), labels('figure'), labels('none')]).toEqual([[1, 0], [1, 1], [0, 0]]);
+    expect(labels('none', [...lit, light('europe-fr', { others: 'dim' })])).toEqual([1, 0]);
+    expect(labels('name', lit)).toEqual([1, 1]);
+  });
+
+  it('takes other elements away, and a line with them', () => {
+    const story = compile([europe(['FR', 'DE']), TITLE, { id: 'line', content: { kind: 'connector', fromId: 'title', toId: 'europe' } }], [into('fr'), back], { show: ['europe', 'title'], line: 'Our markets.' });
+    expect(states(story, 1).title!.opacity).toBe(0);
+    expect(story.transitions[0]!.timing!.title).toEqual({ start: 0, end: 0.4 });
+    expect(states(story, 1).line?.draw ?? 0).toBe(0);
+    expect(states(story, 0).title!.opacity).toBe(1);
+  });
+
+  it('keeps what is in `carry` at its place on the frame, clear of the country', () => {
+    const story = compile([europe(['FR', 'CH']), TITLE], [into('ch', { carry: ['title'] })], { show: ['title', 'europe'], arrange: 'column', line: 'Our markets.' });
+    const [before, after] = [0, 1].map((index) => onFrame(story.world(index).title!, cameraOf(story, index)));
+    for (const side of ['x', 'y', 'width', 'height'] as const) expect(after![side]).toBeCloseTo(before![side]);
+    expect(states(story, 1).title!.opacity).toBe(1);
+    expect(overlaps(story.world(1)['europe-ch']!, story.world(1).title!)).toBe(false);
+  });
+
+  it('is normal again after a highlight: full strength, and names only where asked for', () => {
+    const story = mapStory([...lit, into('es'), light('europe-fr')], REGIONS);
+    expect(states(story, -1).europe!.dim).toBe(0);
+    expect(['fr', 'de', 'es'].map(opacityOf(story, -1))).toEqual([1, 1, 1]);
+    expect(['fr-name', 'es-name', 'de-name', 'de-figure'].map(opacityOf(story, -1))).toEqual([1, 1, 0, 0]);
+  });
+
+  it('is as before after `back` and after `return`, and nothing is faint in the next step', () => {
+    const next = light('europe-fr', { label: 'none' });
+    const stepped = mapStory([...lit, into('es'), back, next], REGIONS);
+    const returned = mapStory([...lit, into('es', { return: { line: 'Back.' } }), next], REGIONS);
+    const plain = mapStory([...lit, next], REGIONS);
+    for (const story of [stepped, returned]) {
+      const held = resolveTimeline(story.project).segments.flatMap((segment) => (segment.kind === 'hold' ? [segment.snapshotId] : []));
+      expect(held.at(-2)).toBe(held.at(-4));
+      const { elements, camera } = stateAt(story.project, resolveTimeline(story.project).segments.at(-3)!.startSeconds);
+      const first = stateAt(plain.project, resolveTimeline(plain.project).segments.at(-3)!.startSeconds);
+      expect(elements).toEqual(first.elements);
+      expect(camera).toEqual(first.camera);
+      expect(states(story, -1)).toEqual(states(plain, -1));
+    }
+    expect(returned.transitions.at(-2)).toMatchObject({ durationSeconds: 1.8, ease: 'glide' });
+  });
+
+  it('is normal on a map that left and came back', () => {
+    const picture = (items: string[]): VerbStep => ({ verb: 'place', picture: { body: { layout: 'center', items } }, lines: ['A line.'] });
+    const story = compile([europe(REGIONS), TITLE], [into('es'), picture(['title']), picture(['europe'])], { show: ['europe'], line: 'Our markets.' });
+    expect(['fr', 'de', 'es'].map(opacityOf(story, -1))).toEqual([1, 1, 1]);
+    expect(states(story, -1).europe!.dim).toBe(0);
+  });
+});
+
+describe('markers in a zoom into a region', () => {
+  const REGIONS = ['CH', 'BE', 'FR'];
+
+  it('inside the country stay with their names, the others go', () => {
+    const story = officeStory([mark('europe'), into('be')], REGIONS);
+    expect(['brussels', 'antwerp', 'zurich', 'madrid', 'brussels-name', 'zurich-name'].map(opacityOf(story, -1))).toEqual([1, 1, 0, 0, 1, 0]);
+    const { timing = {} } = story.transitions.at(-1)!;
+    expect(Object.keys(timing).sort()).toEqual(['europe', 'europe-ch', 'europe-fr']);
+  });
+
+  it('come back with the next country that holds them, and with a highlight', () => {
+    const story = officeStory([mark('europe'), into('be'), into('ch'), light('europe-fr')], REGIONS);
+    expect(['brussels', 'zurich', 'zurich-name'].map(opacityOf(story, -2))).toEqual([0, 1, 1]);
+    expect(['brussels', 'zurich', 'madrid', 'madrid-name'].map(opacityOf(story, -1))).toEqual([1, 1, 1, 1]);
+  });
+
+  it('that still wait are not shown', () => {
+    expect(opacityOf(officeStory([into('ch')], REGIONS), -1)('zurich')).toBe(0);
+  });
+
+  it('lie on their city and have one size at 60 moments of the way in and back', () => {
+    for (const others of ['keep', 'fade'] as const) {
+      const { project } = officeStory([mark('europe'), into('be', { others }), back], REGIONS);
+      const index = getMap('western-europe')!;
+      for (const move of resolveTimeline(project).segments.filter(({ kind }) => kind === 'transition').slice(1)) {
+        for (let step = 0; step <= 60; step += 1) {
+          const { camera, elements } = stateAt(project, move.startSeconds + (move.durationSeconds * step) / 60);
+          const by = 1920 / camera.width;
+          const map = elements.find(({ elementId }) => elementId === 'europe')!;
+          OFFICES.forEach(({ lon, lat }, position) => {
+            const dot = elements.find(({ elementId }) => elementId === ['europe-zurich', 'europe-frankfurt-am-main', 'europe-madrid', 'europe-brussels', 'europe-antwerp'][position])!;
+            const at = projectLonLat(index, lon, lat);
+            expect(Math.abs(midX(dot) - (map.x + (at.x * map.width) / index.width)) * by).toBeLessThan(0.01);
+            expect(Math.abs(midY(dot) - (map.y + (at.y * map.height) / index.height)) * by).toBeLessThan(0.01);
+            expect(Math.abs((dot.width * by) / 16 - 1)).toBeLessThan(0.001);
+          });
+        }
+      }
+    }
+  });
+});
+
+describe('a zoom into a region refuses', () => {
+  it('the fields of other zooms', () => {
+    const fields: Array<Partial<Zoom>> = [{ fadeFirst: true }, { reveal: ['europe-fr'] }, { arrange: 'row' }, { size: { width: 10, height: 10 } }, { enterFrom: 'left' }, { enterStyle: 'fade' }, { entrance: 'fade' }];
+    for (const field of fields) expect(() => mapStory([into('de', field)]), Object.keys(field)[0]).toThrow(`"${Object.keys(field)[0]}" does not go with "europe-de", a region in its place on a map`);
+  });
+
+  it('a label that is not asked for properly, and parts of the map in `carry`', () => {
+    expect(() => mapStory([into('de', { others: 'keep', label: 'name' })])).toThrow(/"label" does not go with "others": "keep"/);
+    expect(() => mapStory([into('fr', { label: 'figure' })])).toThrow('"europe-fr" has no figure to show');
+    for (const id of ['europe', 'europe-de', 'europe-fr']) expect(() => mapStory([into('de', { carry: [id] })])).toThrow(`"${id}" cannot be in "carry"`);
+  });
+
+  it('and other elements refuse its fields and keep their limit of 4', () => {
+    const steps = (rest: Partial<Zoom>): VerbStep[] => [{ verb: 'zoom', into: 'europe', line: 'Closer.', ...rest }];
+    expect(() => mapStory(steps({ others: 'keep' }))).toThrow('"others" is only for a region in its place on a map');
+    expect(() => mapStory(steps({ label: 'none' }))).toThrow('"label" is only for a region in its place on a map');
+    const small = compile([europe(['FR']), { id: 'dot', content: { kind: 'icon', icon: 'lucide:box' } }], [{ verb: 'zoom', into: 'dot', fill: 1, line: 'Closer.' }], { show: ['europe', 'dot'], line: 'Both.' });
+    expect(zoomBetween(cameraOf(small, 0), cameraOf(small, 1))).toBeLessThanOrEqual(4 + 1e-9);
+  });
+
+  it('a region that has left its map, which takes the way of every element', () => {
+    const off: VerbStep = { verb: 'focus', on: 'europe-de', line: 'Germany.' };
+    expect(() => mapStory([off, into('de', { others: 'keep' })])).toThrow('"others" is only for a region in its place on a map');
+    expect(mapStory([off, into('de')]).transitions.at(-1)).toMatchObject({ durationSeconds: 1.4, ease: 'settle' });
+  });
+});

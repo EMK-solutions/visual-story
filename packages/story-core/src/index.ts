@@ -126,7 +126,7 @@ export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from '.
 export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 
-export { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
+export { MAX_MAP_ZOOM, MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
 export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont } from './verbs/children';
@@ -182,6 +182,8 @@ export { reshape } from './verbs/reshape';
 export type { ReshapeStep } from './verbs/reshape';
 export { drill, drillWindow, zoom, zoomWindow } from './verbs/zoom';
 export type { DrillStep, ZoomStep } from './verbs/zoom';
+export { isRegionInPlace, zoomRegion } from './verbs/zoom-region';
+export type { RegionZoomFields } from './verbs/zoom-region';
 export { explain, linkId } from './verbs/explain';
 export type { ExplainLayout, ExplainStep, MainPlace } from './verbs/explain';
 export { focus, roleBox } from './verbs/focus';
@@ -242,7 +244,7 @@ export { MARKER, MARKER_LABEL, chooseSides, markerLabelBoxes } from './maps/mark
 export type { MarkerLabel } from './maps/marker-labels';
 export { isOnMap, projectLonLat } from './maps/projection';
 export { projectMaps } from './maps/project-maps';
-export { MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
+export { MAP_CLOSE, MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
 export { regionInk } from './maps/label-ink';
 export type { RegionInk } from './maps/label-ink';
 export { NAME_FONTS, lettersBox, nameFit, nameFont, regionNameFit, regionNameFont } from './maps/label-size';

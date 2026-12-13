@@ -367,7 +367,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `maps.md`, `vocabulary-and-theme.md`, `packages/story-core/AGENTS.md`
 - Acceptance: byte-identical. The schema for an authoring model is unchanged
 
-### [ ] MP2.2a Engine: zoom into a region
+### [x] MP2.2a Engine: zoom into a region
 - Files: `verbs/zoom-region.ts` (create), `verbs/zoom.ts` (hands over to it; new fields; exports `clearWindow` and `FADE_WHILE_LEAVING`; `return` sets `held` and `faint` back), `verbs/arrange.ts` (`MAX_MAP_ZOOM`), `verbs/script.ts` (`others` and `label` in `scriptZoomStep` only, not in `zoomFields`; `applyVerb`), `maps/colors.ts` (`MAP_CLOSE`), `index.ts`
 - `drill` accepts a region too, with the defaults. `reveal` on a region is refused in this step
 - Tests: `zoom-region.test.ts` (create): share 0.5 for every country but Luxembourg, which ends at zoom 8; `fill` 0.3 and 1; the window stays inside the map for the United Kingdom and Portugal; Switzerland to France and back to Switzerland; the looks of both `others`; markers inside and outside the country; `carry` keeps a title at its place on the frame, and the country clear of it; `highlight` after a zoom makes everything normal again; a second zoom into another country; `back` and `return` give the overview exactly, and the step after them has nothing faint; a map that left and came back is normal; a region that has left its map takes the old route; at 60 moments of the zoom in, a marker is within 0.01 px of its city and within 0.1% of its size, with `keep`; each refused field; an element that is no region refuses the new fields; the limit of 4 for every other element
@@ -465,6 +465,8 @@ Found while building, not yet seen by the product owner:
 - MP2.1f, asked for by the product owner (2026-12-13): a new step, the setting `nameSize`. The close names of MP2.2b must take it into account.
 - MP2.1c: `highlight` on a map with markers has the default ease `glide` instead of `settle`, under which sizes lag behind and a growing dot leaves its city for a moment. Maps without markers keep `settle`.
 - MP2.1c: marker labels set no limit to how small `place` may draw a map (`place-size.ts`), as they don't shrink with it. Before, such a map did not fit under a title.
+- MP2.2a: the labels of the other regions wait (`held`) during and after a zoom with `fade`, instead of being at opacity 0 in `faint`. They look the same, but the next `highlight` would otherwise bring back the name of a region that is quiet by then.
+- MP2.2a: the `dim` of the map has the same window as the other regions (the first 40% of the move), so that the land fades as one.
 
 ## Review
 

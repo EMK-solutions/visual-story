@@ -7,6 +7,9 @@ export const MAP_COLORS = {
 /** A country in focus: the `highlight` of the others, the `dim` of the map and the opacity of the others' names. */
 export const MAP_FOCUS = { steppedBack: 0.35, dim: 0.55, labelOpacity: 0.5 } as const;
 
+/** The camera close to a country: the `dim` of the map and the opacity of the other countries of the story. */
+export const MAP_CLOSE = { dim: 0.92, others: 0.15 } as const;
+
 type Rgb = readonly [number, number, number];
 
 function channels(hex: string): Rgb {

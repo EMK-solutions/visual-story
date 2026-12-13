@@ -3,9 +3,10 @@ import { MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, bounds, center, type Ar
 import { commitStill, isVisible, requireElement, requireStill, returnTo, spoken, withView, type Still, type StoryDraft } from './builder';
 import { assertCarried, carried, lineage, looseOthers, shownPart, type CarryFields } from './carry';
 import { assertDistinct, assertOrigin, assertZoom, canShrink, entryBoxes, groupSizes, resolveEnter, stillTitle, type EnterFields } from './common';
-import type { Camera, ElementState, Frame, TimingWindow } from '../types';
+import type { Camera, ElementState, Frame, TimingWindow, TransitionEase } from '../types';
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
 import { BAND_GAP, largestBand, overlaps } from './free-space';
+import { isRegionInPlace, zoomRegion, type RegionZoomFields } from './zoom-region';
 
 /**
  * The camera zooms into one element. Nothing is re-laid: the element keeps its
@@ -14,14 +15,15 @@ import { BAND_GAP, largestBand, overlaps } from './free-space';
  * (`back`). Formerly named `drill`.
  *
  * Compare `focus`, which moves the element itself (to a header or rail) and
- * clears the rest, to start the next topic.
+ * clears the rest, to start the next topic. A region in its place on a map has a zoom
+ * of its own: see `zoomRegion`.
  */
-export interface ZoomStep extends EnterFields, FadeFirstFields, CarryFields {
+export interface ZoomStep extends EnterFields, FadeFirstFields, CarryFields, RegionZoomFields {
   into: string;
   /**
    * The share of the view the element fills, in its width or its height. The view
    * gets wider only to keep clear of what is in `carry`, and at most 4× closer. With `fadeFirst` the others fade as the
-   * camera starts, in the same move. Not together with `reveal`.
+   * camera starts, in the same move. Not together with `reveal`. For a region on its map see `zoomRegion`; omitted is then 0.5.
    */
   fill?: number;
   /** Detail shown inside the zoomed view, below the element. Enters with `enterFrom` / `enterStyle` (default: fade in place). */
@@ -52,11 +54,14 @@ const DETAIL_MARGIN_X = 0.08;
 /** Detail starts this many element-heights below the element's top. */
 const DETAIL_GAP = 1.25;
 /** With `fill`, the others are gone before the camera gets far: a curve that starts slowly. */
-const FADE_WHILE_LEAVING: TimingWindow = { start: 0, end: 0.4 };
+export const FADE_WHILE_LEAVING: TimingWindow = { start: 0, end: 0.4 };
 
 export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDraft {
   const overview = requireStill(start, verb);
   requireElement(start, step.into);
+  if (isRegionInPlace(start, step.into)) return zoomRegion(start, step, verb);
+  const field = (['others', 'label'] as const).find((each) => step[each] !== undefined);
+  if (field) throw new Error(`"${verb}": "${field}" is only for a region in its place on a map, and "${step.into}" is none`);
   if (step.fill !== undefined || step.carry !== undefined) return zoomToFill(start, step, verb);
   if (!isVisible(overview, step.into)) throw new Error(`"${verb}": "${step.into}" is not on screen`);
   // The overview the zoom leaves (and `return` comes back to) is the picture before any fade.
@@ -113,11 +118,12 @@ export function zoom(start: StoryDraft, step: ZoomStep, verb = 'zoom'): StoryDra
 }
 
 /** The step's own `return`, or the zoomed picture with the overview remembered for `back`. */
-function thenReturn(start: StoryDraft, zoomed: StoryDraft, step: ZoomStep, seconds: number): StoryDraft {
+export function thenReturn(start: StoryDraft, zoomed: StoryDraft, step: ZoomStep, seconds: number, ease: TransitionEase = 'settle'): StoryDraft {
   if (!step.return) return { ...zoomed, views: withView(start).views };
-  return returnTo(zoomed, requireStill(start, 'return').snapshotId, step.return.line, {
+  // What waits and what is faint belongs to the picture on screen, so it goes back with it.
+  return returnTo({ ...zoomed, held: start.held, faint: start.faint }, requireStill(start, 'return').snapshotId, step.return.line, {
     seconds: step.return.seconds ?? seconds,
-    ease: 'settle',
+    ease,
     path: 'straight',
   });
 }
@@ -167,7 +173,7 @@ function fillWindow(target: Box, from: Camera, frame: Frame, share: number): Cam
 }
 
 /** The window moved aside, and wider if need be, so the element lands clear of what is carried: next to a logo in a corner, not under it. Unchanged when nothing is in the way, or no place is clear. */
-function clearWindow(target: Box, from: Camera, window: Camera, carriedBoxes: readonly Box[]): Camera {
+export function clearWindow(target: Box, from: Camera, window: Camera, carriedBoxes: readonly Box[]): Camera {
   const landing = ({ x, y, width }: Camera): Box => {
     const by = from.width / width;
     return { x: from.x + (target.x - x) * by, y: from.y + (target.y - y) * by, width: target.width * by, height: target.height * by };

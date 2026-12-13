@@ -23,6 +23,7 @@ import type { PlaceStep } from './place-types';
 import { start, type StartStep } from './start';
 import { travel, type TravelStep } from './travel';
 import { drill, zoom, type ZoomStep } from './zoom';
+import { isRegionInPlace } from './zoom-region';
 
 /**
  * A story script is what an authoring agent writes: elements, an opening still,
@@ -158,7 +159,12 @@ const drillStep = z.object({ verb: z.literal('drill'), ...zoomFields });
 
 /** The fields of a camera move that makes room for a picture. An authoring model does not get them. */
 const cameraFields = { carry: ids.optional(), line: line.optional() };
-const scriptZoomStep = zoomStep.extend({ ...cameraFields, fill: z.number().min(0.1).max(1).optional() });
+const scriptZoomStep = zoomStep.extend({
+  ...cameraFields,
+  fill: z.number().min(0.1).max(1).optional(),
+  others: z.enum(['fade', 'keep']).optional(),
+  label: z.enum(['none', 'name', 'figure']).optional(),
+});
 
 const explainStep = z.object({
   verb: z.literal('explain'),
@@ -525,11 +531,13 @@ export function parseScript(value: unknown): StoryScript {
 
 /**
  * Run one verb step on a draft. Elements the step acts on that sit inside a
- * composite are lifted out of it first, so every verb accepts nested ids.
+ * composite are lifted out of it first, so every verb accepts nested ids. Only a zoom
+ * into a region leaves it in its place on the map.
  */
 export function applyVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
   assertOnMap(draft.elements, step.verb, movedIds(step));
-  return runVerb(liftNested(draft, actedOn(step)), step);
+  const staysOnMap = (id: string): boolean => (step.verb === 'zoom' || step.verb === 'drill') && id === step.into && isRegionInPlace(draft, id);
+  return runVerb(liftNested(draft, actedOn(step).filter((id) => !staysOnMap(id))), step);
 }
 
 /** Ids a step moves or keeps that may already be on screen inside a composite. */

@@ -124,7 +124,7 @@ describe('a country a verb acts on', () => {
   const layersAt = (project: Project, time: number) => (id: string) => layerOf(stage(project, time), id);
 
   it('stays in its place on the map when the camera zooms into it: under its name, the neighbours\' names and the title', () => {
-    const project = story([{ verb: 'zoom', into: 'europe-de', line: 'A closer look.' }]);
+    const project = story([{ verb: 'zoom', into: 'europe-de', others: 'keep', line: 'A closer look.' }]);
     const { middle, end } = timesOf(project, STEP);
     const before = layersAt(project, timesOf(project, STEP - 1).end);
     for (const time of [middle, end]) {

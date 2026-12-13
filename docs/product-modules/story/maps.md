@@ -9,7 +9,7 @@
 
 A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, and a country that leaves the map and becomes the legend of a data picture. Later, the map tilts and countries rise out of it.
 
-**Built (MP1):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. **Not built yet:** markers and zooming into a country (MP2), regions and other maps (MP3), the angled view (MP4).
+**Built (MP1):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. **In progress (MP2):** markers, and zooming into a country. **Not built yet:** regions and other maps (MP3), the angled view (MP4).
 
 Maps are drawn as SVG from boundary data, not from finished pictures. The first map is Western Europe. The aim is to show the capability, not to cover the world.
 
@@ -42,7 +42,7 @@ A map is written inline in a story script. `regions` lists the countries the sto
 
 Show the map in `start`, where it fills the view. Then use the verb [`highlight`](./motion-verbs.md#highlight-on-a-map): countries light up with their names, `others: 'dim'` lets the rest step back, `label` chooses between no label, the name, or name and figure, and `legend` brings in the legend.
 
-**A country in other verbs:** `zoom` into one leaves it in its place, with its name on it and under a title above the map. `focus` takes it off the map together with its name; on its way it lies over the map and under titles.
+**A country in other verbs:** [`zoom`](./motion-verbs.md#zoom-into-a-region) into one takes the camera close to it, and the rest of the map fades; with `others: 'keep'` only the camera moves. `focus` takes it off the map together with its name; on its way it lies over the map and under titles.
 
 **Limits today:** one built-in map; the author writes the script by hand (an AI author may not write maps yet); the story editor has no map among its demos. Not built: a smooth colour scale, filling from the lowest to the highest value, an outline around the country in focus.
 
