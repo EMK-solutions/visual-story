@@ -8,7 +8,7 @@ The line numbers are those of the [spoken texts](../../plans/voice-sync/P0-use-c
 
 ## Terms used in the criteria
 
-The product manager accepted these values with the criteria on 2026-12-13 (step VS0.6). They added AC-VOICE-001-15 and the second half of AC-VOICE-002-2 later the same day (VS2). A later phase may change a number only by changing it here first.
+The product manager accepted these values with the criteria on 2026-12-13 (step VS0.6). Later the same day (VS2) they added the variant without a pause before line 12, and the words outside the script in the criterion on unmarked words. A later phase may change a number only by changing it here first.
 
 | Term | Meaning in the criteria |
 |---|---|
