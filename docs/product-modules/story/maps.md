@@ -85,7 +85,7 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 
 A region's code belongs to its map: `BE` is Belgium on one and Bern on the other. `ch/cantons` shows no land around Switzerland.
 
-A map that lies on another one is its region in detail: [`open`](./motion-verbs.md#open-a-region) goes from one to the other, and `back` returns.
+A map that lies on another one is its region in detail: [`open`](./motion-verbs.md#open-a-region) goes from one to the other, and `back` returns. Demos: `uc-map-007` (Switzerland and its three cantons with the most customers) and `map-cantons-value` (the cantons coloured by customers, and both ways back).
 
 ## Countries of `western-europe`
 

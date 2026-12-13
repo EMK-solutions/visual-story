@@ -1,0 +1,36 @@
+{
+  "id": "uc-map-007",
+  "title": "A country opens into its regions",
+  "intent": "Zoom into Switzerland, open it into its cantons, and light up the three with the most customers",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    {
+      "id": "cantons",
+      "content": {
+        "kind": "map",
+        "map": "ch/cantons",
+        "regions": ["ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL", "SH", "AR", "AI", "SG", "GR", "AG", "TG", "TI", "VD", "VS", "NE", "GE", "JU"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Switzerland",
+      "steps": [
+        { "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "Let's look at Switzerland.", "title": "Switzerland" },
+        { "verb": "open", "region": "europe-ch", "into": "cantons", "line": "We count our customers canton by canton.", "title": "The cantons" },
+        { "verb": "highlight", "on": ["cantons-zh"], "line": "Most of them are in Zurich,", "title": "Zurich" },
+        { "verb": "highlight", "on": ["cantons-be"], "line": "then Bern,", "title": "Bern" },
+        { "verb": "highlight", "on": ["cantons-vd"], "line": "and Vaud.", "title": "Vaud" }
+      ]
+    }
+  ]
+}

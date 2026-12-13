@@ -336,7 +336,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `motion-verbs.md` (verb `open`), `script-authoring-guide.md` only if it lists map steps today
 - Acceptance: byte-identical; the AI's schema unchanged · Parallel: no
 
-### [ ] MP3.2d Player: two maps, cantons; demo `uc-map-007` — **Preview before the commit**
+### [x] MP3.2d Player: two maps, cantons; demo `uc-map-007` — **Preview before the commit**
 - Files: `apps/story/src/components/map-layer.ts`, `Stage.tsx`, `apps/story/scripts/uc-map-007.script.json` (the lines of the case; all 26 cantons as regions; `zoom` with `others: 'fade'`), `map-cantons-value.script.json` (the variant: coloured by customers, legend `top-left`, the three highest with names, `back` twice)
 - Tests: `map-layer.test.ts` (create, in `apps/story/src/components/__tests__/`): the base of one, two and three maps; layers of all existing demos unchanged; a lit canton above its neighbours and above Switzerland
 - Preview: the opening at 0, 0.3, 0.5, 0.7 and 1; three cantons lit; the variant with the legend; the border between two cantons and along the German border at the largest size
@@ -451,6 +451,9 @@ Found while building:
 - MP3.2c: a `zoom` inside the opened map keeps the map below. `recompose` into an opened map brought the outer one back at full strength after a picture without maps; it now comes back as faint as it was.
 - MP3.2c: `open` refuses an inner map that an earlier picture showed in another place, as it would slide there. A second map element of the same map is the way out.
 - MP3.2c: **AC-MAP-007-2 holds for the outlines, but not for the boxes of the index, by 0.07 px.** The index has Switzerland's box from the coarse outline, rounded to 0.1 units. Its lower side is 3.07 px from that of the cantons at the end of the move. The fine outlines that are drawn there are 0.05 px apart on every side. The test in `story-core` allows 3.1 px for the boxes, and one in `story-maps` holds the outlines to 3 px. A finer box would change every map story.
+- MP3.2d: preview, dark and light: the country stays blue until its cantons cover it, its outline doesn't jump or show double, no gap between cantons or towards the neighbours, borders even also around the Appenzells and Basel, the three names clear. Nothing had to change. `Stage.tsx` needed no change either: the layers are in `map-layer.ts`.
+- MP3.2d: close to a small canton (Geneva, Appenzell) the source shows its straight lines. At the size of the demos it doesn't matter.
+- MP3.2d: frame rate, medians of 5 and 3 runs: the opening 59 and 56, closing it 93 and 88, Switzerland back to the whole map 48 to 60, cantons lit 115 and more. That is about the goal of 55 and no reserve. The zoom of `uc-map-003` gave 60 in the same runs, so the fine outlines of Europe cost it, not the cantons. Other work on the computer moved single runs between 37 and 76. Not painting hidden regions at all made no clear difference and was left out.
 - MP3.3.fix (2026-12-13): the product owner likes a colour per number, so the one tone of MP3.3b is gone. Without a `tone` the third or fourth number can get the blue of the country, by its place in the story; documented in `maps.md`.
 - MP3.3c: the next country waits in the corner on a silent interim still of 0.1 s before the move, not on a `via` still: a `via` still would have the new numbers already. `recompose` has such a still too when a country has faded in the corner, so that it doesn't fly in from there.
 - MP3.3c: shorter windows than planned, after seeing them: the outlines change between 0.05 and 0.35 of the move, not 0 to 0.7, as two outlines over each other looked like a ghost for over half a second. The old name goes by 0.15, the new one comes from 0.3 to 0.55, when the old outline is gone from under it.
@@ -472,5 +475,8 @@ Choices of taste, made as recommended. Each is a small change if you want it oth
 | Corner | Country at most 260 × 200 px, name 40 px beside it, 54 px from the edges | Larger names with `nameSize: "large"` (52 px) |
 | `uc-map-005` | The outlines change within about 0.6 s, the new name comes after that, the numbers count for 2 s | A slower change, with two outlines over each other for longer |
 | The same | One sentence brings all three French numbers at once | One by one, as in `uc-map-004` |
+| `uc-map-007` | Switzerland stays blue until the cantons have covered it, and then all are grey: 1.8 s | Slower with `seconds`; cantons that start in blue |
+| The same | Europe around the cantons is nearly gone, with thin borders | Gone altogether |
+| `map-cantons-value` | Legend at the top left, in the free corner; only the three highest cantons have a name | Names of more cantons |
 | Way to the corner | 1.6 s; the map is gone before the middle of the way | `seconds` on the step |
 | Name on a light stage | Changes from white to dark in about 0.15 s while it crosses the border of the country; grey for a moment | A name that is dark throughout, harder to read on the blue |
