@@ -12,7 +12,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 |-------|-------|
 | Summary | Each picture starts to move as the speaker starts its line, a pause holds the picture, and another voice on the same story changes only the timing |
 | Sub-category | Voice drives the picture |
-| Labels | `voice`, `camera` |
+| Labels | `voice`, `icon`, `layout` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Proposed` |
 | Engine | `NotYet` |
@@ -22,7 +22,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Gaps | Optional `Project.voice`; a word matcher; the timeline reads the voice; a media element as the clock in the player (VS2) |
 | Demo | — |
 
-**Audience sees:** The story *Getting started*, read by a speaker. "New customers often ask us how long it takes to get started": the question appears as text. "The answer is four steps, and about 15 minutes": "15 min" shows as a big number. "First, sign up with your work email": step 1 of 4 appears, from left to right. "Then connect your data": step 2 follows, with an arrow. "Next, invite your team": step 3. "And then see your first report": step 4. "Let's look at the second step, because that is where people get stuck": the camera zooms into "Connect your data". "You can upload a spreadsheet, or link the tools you already use": two ways appear beside it. "We check the data for you, and tell you if something is missing": a third card, "Checked for you". Then, without words, the camera goes back to the four steps. "That's all it takes: four steps, 15 minutes, and your first report is ready": the four steps, as the speaker ends. Each picture starts as its line starts. When the speaker pauses, the picture holds. With another speaker, or the same one at a slower pace, the pictures and their order are the same and only the times differ.
+**Audience sees:** The story *Local AI Media Library*, read by a speaker. "Can your photo and video library be powered by local AI?": the question appears as text. "Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private?": a computer with a lock, beside the two names. "Find a photo or video by describing it in plain language": a big search icon with its label below. Each of the next lines brings its own big icon, for faces, similar images, invoices, speech and "And more", and the icon before it gets smaller and joins a row at the top. "That's the challenge I took on a few months ago, as a proof of concept": the six icons move into a ring around the title "Local AI Media Library", and their labels disappear. "And it worked!": a big green check mark pops in. Then, without words, lines run from the title to the icons. Each picture starts as its line starts. When the speaker pauses, the picture holds. With another speaker, or the same one at a slower pace, the pictures and their order are the same and only the times differ.
 
 **Author says:** "Record me reading the story, and let the pictures follow my voice." "I read it again more slowly. Keep the scenes."
 
@@ -46,7 +46,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Gaps | A caption for any time `t`, with the current word marked; a captions view in the player (VS2) |
 | Demo | — |
 
-**Audience sees:** The story *Getting started*. While the speaker says "The answer is four steps, and about 15 minutes", that sentence shows below the picture. "The" is highlighted as it is said, then "answer", and so on to "minutes". In the silence between two lines no word is highlighted. Then "First, sign up with your work email" replaces it, with "First," highlighted.
+**Audience sees:** The story *Local AI Media Library*. While the speaker says "Transcribe speech to text, and then search it", that sentence shows below the picture. "Transcribe" is highlighted as it is said, then "speech", and so on to "it". In the silence between two lines no word is highlighted. Then "And even more" replaces it, with "And" highlighted. A long line, such as the one about categories and invoices, shows in parts, one after another.
 
 **Author says:** "Show what I say as captions, with the current word marked."
 
@@ -72,4 +72,4 @@ A story today runs on estimated time: each line lasts as long as its words take 
 
 **Author says:** "When I say checkout, refunds and fraud, show each card as I say it."
 
-**Avoid:** A card that arrives before its word; a card that is never named and is still not on screen by the end of the line.
+**Avoid:** A card that arrives well before its word, so that it gives the next point away; a card that is never named and is still not on screen by the end of the line.

@@ -46,11 +46,11 @@ Draft criteria, to be accepted by you in VS0. *auto* = a test reads it from the 
 
 | Data set | Story | Awkward part |
 |---|---|---|
-| `voice-clean-read` | *Getting started* (text in [P0](./P0-use-cases.md#spoken-texts)), read as written | "15 minutes" is written, "fifteen" is transcribed |
+| `voice-clean-read` | *Local AI Media Library* (text in [P0](./P0-use-cases.md#spoken-texts)), read as written | "analyze" is written, "analyse" is transcribed |
 | `voice-pauses` | Same story, slower | 2 s of silence at the start, a 4 s pause in the middle, one "um", one repeated word |
 | `voice-quick-list` | *Payments first* (text in [P0](./P0-use-cases.md#spoken-texts)) | Names 0.4 s apart; "refund" said for the card *Refunds*; one card never named |
 
-The existing demo `c03-onboarding-steps` was the first idea, but it has only four short lines (10 s), too little to judge sync. *Getting started* extends it to about 45 s. The sets start with timings written by hand. In the test rounds you record the same texts, and real transcripts are added.
+The existing demo `c03-onboarding-steps` was the first idea, but it has only four short lines (10 s), too little to judge sync. *Local AI Media Library*, written by the product manager, replaces it with about 47 s. The sets start with timings written by hand. In the test rounds you record the same texts, and real transcripts are added.
 
 ## Transcription service
 
