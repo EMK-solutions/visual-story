@@ -28,6 +28,10 @@ describe('voiceMeta', () => {
     expect(voiceMeta(record(1, 2), true)).toBe('1 word · 0:02');
   });
 
+  it('says "story changed" instead of the words', () => {
+    expect(voiceMeta(record(103, 47.4), true, true)).toBe('story changed');
+  });
+
   it('says "not transcribed" for a sound without a record', () => {
     expect(voiceMeta(null, true)).toBe('not transcribed');
   });

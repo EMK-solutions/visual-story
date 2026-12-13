@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -71,6 +71,26 @@ describe('voice files beside the script', () => {
     await writeFile(path.join(tmp, 'scripts', 'shape.voice.json'), JSON.stringify({ service: 'x', lines: 'no' }), 'utf8');
     expect(await store.readVoiceRecord('broken')).toBeNull();
     expect(await store.readVoiceRecord('shape')).toBeNull();
+  });
+
+  it('changes the lines of a record and nothing else', async () => {
+    const file = path.join(tmp, 'scripts', 'story-f.voice.json');
+    await store.writeVoiceSound('story-f', sound, record.lines);
+    // Also what this version does not know about stays.
+    writeFileSync(file, JSON.stringify({ ...record, note: 'kept' }), 'utf8');
+    expect(await store.updateVoiceLines('story-f', ['Hello world', 'New'])).toEqual({ ...record, lines: ['Hello world', 'New'] });
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ ...record, note: 'kept', lines: ['Hello world', 'New'] });
+    expect(await store.readVoiceSound('story-f')).toEqual(sound);
+    expect(readdirSync(path.join(tmp, 'scripts')).filter((name) => name.startsWith('story-f')).sort()).toEqual(['story-f.voice.json', 'story-f.voice.wav']);
+  });
+
+  it('changes no lines before there is a transcript', async () => {
+    await store.writeVoiceSound('story-g', sound, ['As read']);
+    expect(await store.updateVoiceLines('story-g', ['Other'])).toBeNull();
+    expect(await store.readVoiceLines('story-g')).toEqual(['As read']);
+    expect(await store.updateVoiceLines('nothing', ['Other'])).toBeNull();
+    expect(await store.updateVoiceLines('../x', ['Other'])).toBeNull();
+    expect(readdirSync(path.join(tmp, 'scripts')).some((name) => name.startsWith('nothing'))).toBe(false);
   });
 
   it('deletes both files, and works when there is nothing', async () => {

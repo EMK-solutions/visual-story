@@ -8,12 +8,12 @@ import type { InlineMapMarker } from '../../verbs/map-elements';
 import type { VerbStep } from '../../verbs/script';
 import { europe, mark, officeStory } from '../map-helpers';
 import { compile } from '../place-helpers';
+import { demo } from './demo-scripts';
 import {
   WHOLE_FRAME,
   allStills,
   boxOf,
   country,
-  demo,
   endOfLine,
   highlightOf,
   isFullStrength,

@@ -9,11 +9,11 @@ import { overlaps } from '../../verbs/free-space';
 import type { VerbStep } from '../../verbs/script';
 import { europe, light } from '../map-helpers';
 import { compile } from '../place-helpers';
+import { demo, stepsOf, variantOf } from './demo-scripts';
 import {
   WHOLE_FRAME,
   allStills,
   country,
-  demo,
   isFullStrength,
   isInside,
   isLit,
@@ -24,10 +24,8 @@ import {
   opacityOf,
   rowsOf,
   shareOfView,
-  stepsOf,
   stillAfter,
   valueOf,
-  variantOf,
   wayInto,
 } from './maps-helpers';
 

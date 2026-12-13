@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { SILENCE_LIMIT_SECONDS, compileScript, crowdedSnapshots, describeMotionIssue, motionIssues, projectDuration, resolveTimeline, silences, stateAt, validateProject } from '../../index';
-import { DEMO_IDS, DEMO_SCRIPTS, demo, wholeStory } from './maps-helpers';
+import { DEMO_IDS, DEMO_SCRIPTS, demo, linesOf } from './demo-scripts';
+import { wholeStory } from './maps-helpers';
 
 describe('the demos of the cases with acceptance criteria', () => {
   it('are all in the list', () => {
-    const files = Object.keys(import.meta.glob('../../../../../apps/story/scripts/uc-map-*.script.json', { eager: true, import: 'default' }));
+    const files = Object.keys(import.meta.glob('../../../../../apps/story/scripts/uc-{map,voice}-*.script.json', { eager: true, import: 'default' }));
     expect(files.map((path) => /([^/]+)\.script\.json$/.exec(path)?.[1]).sort()).toEqual([...DEMO_IDS].sort());
   });
 
@@ -12,8 +13,8 @@ describe('the demos of the cases with acceptance criteria', () => {
     const project = demo(id);
     expect(validateProject(project).ok).toBe(true);
     const spoken = resolveTimeline(project).segments.flatMap((segment) => (segment.kind === 'hold' && segment.durationSeconds > 0 ? [segment] : []));
-    const lines = [DEMO_SCRIPTS[id].start.line, ...DEMO_SCRIPTS[id].scenes.flatMap(({ steps }) => steps.flatMap((step) => ('lines' in step ? step.lines : [step.line])))];
-    expect(spoken.map(({ speechSegmentId }) => project.speech.segments.find((segment) => segment.id === speechSegmentId)?.text)).toEqual(lines);
+    const texts = spoken.map(({ speechSegmentId }) => project.speech.segments.find((segment) => segment.id === speechSegmentId)?.text);
+    expect(texts.filter((text) => text !== '')).toEqual(linesOf(id));
     const last = spoken.at(-1)!;
     expect(last.startSeconds + last.durationSeconds).toBeCloseTo(projectDuration(project), 6);
     for (const seconds of wholeStory(project)) {

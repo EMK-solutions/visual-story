@@ -13,7 +13,7 @@ The deck editor is a separate product in the same repository. A deck is a presen
 
 ## The project
 
-A project is the presentation: a schema version (currently 2), a frame, one story, the speech, and optionally a theme and custom icon assets.
+A project is the presentation: a schema version (currently 2), a frame, one story, the speech, and optionally a theme, custom icon assets and a voice.
 
 | Piece | What it is |
 |-------|------------|
@@ -25,6 +25,7 @@ A project is the presentation: a schema version (currently 2), a frame, one stor
 | Beat | One use of a snapshot inside one scene. It points at one snapshot and one speech segment. A beat belongs to exactly one scene. The sentence belongs to the beat. |
 | Speech segment | The words, and how long the still holds. `durationSeconds` may be omitted, and is then estimated from the words (see [Storyline playback](./storyline-playback.md)). |
 | Transition | The move from one snapshot to the next, including across a scene boundary. It interpolates each shared element. |
+| Voice (optional) | The time of a recording: the length of the sound and, per beat, when its move starts and when each word is said. A beat may also have cues: when one new item of its picture arrives, if that is not together with the line (each item at most once). `voice.beats` follows the playing order. A beat with a hold that is not listed belongs to the move into the next listed beat. The voice changes times only, never elements, snapshots, scenes, lines or transitions; without it the story plays on estimated time (see [Timing from a voice](./storyline-playback.md#timing-from-a-voice)). |
 
 ### Snapshot vs. beat
 

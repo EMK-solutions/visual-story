@@ -4,11 +4,11 @@ import type { FrameState } from '../../types';
 import { center } from '../../verbs/arrange';
 import type { VerbStep } from '../../verbs/script';
 import { CAPITALS } from '../map-helpers';
+import { demo, stepsOf, variantOf } from './demo-scripts';
 import {
   WHOLE_FRAME,
   allStills,
   country,
-  demo,
   isInside,
   isLit,
   isOnCountry,
@@ -18,9 +18,7 @@ import {
   opacityOf,
   rowsOf,
   shareOfView,
-  stepsOf,
   stillAfter,
-  variantOf,
   wayInto,
 } from './maps-helpers';
 

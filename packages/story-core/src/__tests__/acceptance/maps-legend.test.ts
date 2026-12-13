@@ -4,12 +4,12 @@ import type { FrameState } from '../../types';
 import { center } from '../../verbs/arrange';
 import { overlaps } from '../../verbs/free-space';
 import type { VerbStep } from '../../verbs/script';
+import { demo, stepsOf, variantOf } from './demo-scripts';
 import {
   WHOLE_FRAME,
   allStills,
   boxOf,
   country,
-  demo,
   endOfLine,
   highlightOf,
   isFullStrength,
@@ -22,10 +22,8 @@ import {
   shownNumber,
   startOf,
   stateOf,
-  stepsOf,
   stillAfter,
   valueOf,
-  variantOf,
   wayInto,
 } from './maps-helpers';
 

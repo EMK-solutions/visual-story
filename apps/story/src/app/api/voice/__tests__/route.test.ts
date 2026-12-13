@@ -1,12 +1,13 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_VOICE_BYTES, VOICE_SAMPLE_RATE, encodeWav } from '@/lib/wav';
-import { DELETE, GET, PUT } from '../route';
+import { DELETE, GET, PATCH, PUT } from '../route';
 
 const store = vi.hoisted(() => ({
   readVoiceSound: vi.fn(),
   readVoiceRecord: vi.fn(),
   writeVoiceSound: vi.fn(),
+  updateVoiceLines: vi.fn(),
   deleteVoice: vi.fn(),
 }));
 vi.mock('@/lib/server/scripts-store', () => ({ SCRIPT_NAME: /^[a-z0-9][a-z0-9-]{0,63}$/, ...store }));
@@ -19,6 +20,7 @@ function form(sound: Uint8Array<ArrayBuffer>, lines: unknown = []): FormData {
   data.set('lines', JSON.stringify(lines));
   return data;
 }
+const patch = (query: string, body: unknown) => PATCH(request(query, { method: 'PATCH', body: typeof body === 'string' ? body : JSON.stringify(body) }));
 const wav = () => new Uint8Array(encodeWav(new Float32Array(VOICE_SAMPLE_RATE / 2).fill(0.1)));
 
 beforeEach(() => {
@@ -33,6 +35,8 @@ describe('/api/voice', () => {
     expect((await GET(request('?name=a'))).status).toBe(404);
     expect((await PUT(request('?name=a', { method: 'PUT', body: form(wav()) }))).status).toBe(404);
     expect((await DELETE(request('?name=a', { method: 'DELETE' }))).status).toBe(404);
+    expect((await patch('?name=a', { lines: [] })).status).toBe(404);
+    expect(store.updateVoiceLines).not.toHaveBeenCalled();
     expect(store.writeVoiceSound).not.toHaveBeenCalled();
     expect(store.deleteVoice).not.toHaveBeenCalled();
   });
@@ -42,6 +46,8 @@ describe('/api/voice', () => {
     expect((await GET(request(''))).status).toBe(400);
     expect((await PUT(request('?name=A', { method: 'PUT', body: form(wav()) }))).status).toBe(400);
     expect((await DELETE(request('?name=a.b', { method: 'DELETE' }))).status).toBe(400);
+    expect((await patch('?name=a.b', { lines: [] })).status).toBe(400);
+    expect(store.updateVoiceLines).not.toHaveBeenCalled();
   });
 
   it('GET answers hasSound and record, with and without a recording', async () => {
@@ -105,6 +111,34 @@ describe('/api/voice', () => {
     const response = await PUT(request('?name=a', { method: 'PUT', body: form(new Uint8Array(MAX_VOICE_BYTES + 1)) }));
     expect(response.status).toBe(413);
     expect(store.writeVoiceSound).not.toHaveBeenCalled();
+  });
+
+  it('PATCH saves the lines and answers the record', async () => {
+    const record = { service: 's', lines: ['Hi', ''], transcript: { words: [], durationSeconds: 1 } };
+    store.updateVoiceLines.mockResolvedValue(record);
+    const response = await patch('?name=a', { lines: ['Hi', ''] });
+    expect(await response.json()).toEqual({ record });
+    expect(store.updateVoiceLines).toHaveBeenCalledWith('a', ['Hi', '']);
+    expect(store.writeVoiceSound).not.toHaveBeenCalled();
+  });
+
+  it.each([['no JSON', '{ not json'], ['no lines', {}], ['lines that are not a list', { lines: 'x' }], ['too many lines', { lines: Array(501).fill('x') }], ['a line that is too long', { lines: ['x'.repeat(2_001)] }]])(
+    'PATCH answers 400 for %s and saves nothing',
+    async (_case, body) => {
+      expect((await patch('?name=a', body)).status).toBe(400);
+      expect(store.updateVoiceLines).not.toHaveBeenCalled();
+    },
+  );
+
+  it('PATCH answers 404 without a transcript, and 500 when the file cannot be written', async () => {
+    store.updateVoiceLines.mockResolvedValueOnce(null);
+    const missing = await patch('?name=a', { lines: ['Hi'] });
+    expect(missing.status).toBe(404);
+    expect((await missing.json()).error).toBe('There is no transcript for this story.');
+    store.updateVoiceLines.mockRejectedValueOnce(new Error('EPERM: C:/secret/path'));
+    const failed = await patch('?name=a', { lines: ['Hi'] });
+    expect(failed.status).toBe(500);
+    expect((await failed.json()).error).toBe('The lines could not be saved.');
   });
 
   it('DELETE removes the voice and answers the name', async () => {

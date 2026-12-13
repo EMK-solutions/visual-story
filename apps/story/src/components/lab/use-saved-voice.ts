@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { VoiceRecord } from '@/lib/voice-record';
-import { deleteVoice, fetchVoice, fetchVoiceSound, saveVoiceSound, transcribeVoice } from './voice-api';
+import { deleteVoice, fetchVoice, fetchVoiceSound, saveVoiceLines, saveVoiceSound, transcribeVoice } from './voice-api';
 import { useObjectUrl } from './use-object-url';
 
 export interface VoiceTake {
@@ -24,104 +24,145 @@ export interface SavedVoice {
   clearProblem: () => void;
   /** Saves the take (when given) with the lines that were read, and transcribes. Answers whether the sound is now saved beside the story. */
   transcribe: (take: VoiceTake | null) => Promise<boolean>;
+  /** Takes these lines as the ones that were read, so a changed story is matched with the same words. */
+  matchAgain: (lines: readonly string[]) => Promise<void>;
   remove: () => Promise<void>;
 }
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : 'The request failed.');
 
+/** What is known of one story's recording. */
+interface Loaded {
+  name: string | null;
+  blob: Blob | null;
+  record: VoiceRecord | null;
+  isLoading: boolean;
+  isLoadFailed: boolean;
+  busy: boolean;
+  problem: string | null;
+}
+
+const nothingOf = (name: string | null): Loaded => ({
+  name,
+  blob: null,
+  record: null,
+  isLoading: false,
+  isLoadFailed: false,
+  busy: false,
+  problem: null,
+});
+
 /**
- * The recording saved beside a story, loaded when the panel is first opened.
- * An answer that arrives after the panel went away is ignored.
+ * The recording saved beside a story, loaded when it is first wanted.
+ * The lab stays while its story changes, so everything is kept together with
+ * the story's name: nothing of one story ever shows for another, and an answer
+ * that arrives after the story was left is ignored.
  */
-export function useSavedVoice(name: string | null, open: boolean): SavedVoice {
-  const [blob, setBlob] = useState<Blob | null>(null);
-  const [record, setRecord] = useState<VoiceRecord | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isLoadFailed, setIsLoadFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const url = useObjectUrl(blob);
+export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoice {
+  const [loaded, setLoaded] = useState<Loaded>(() => nothingOf(name));
   const startedRef = useRef(false);
-  const aliveRef = useRef(false);
+  /** The time spent with one story. Opening it a second time is another visit. */
+  const visitRef = useRef({ isOver: false });
+  /** Lines on their way into the record. A new recording waits for them: they belong to the old one. */
+  const matchingRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
-    aliveRef.current = true;
+    const visit = { isOver: false };
+    visitRef.current = visit;
+    startedRef.current = false;
+    setLoaded(nothingOf(name));
     return () => {
-      aliveRef.current = false;
+      visit.isOver = true;
+    };
+  }, [name]);
+
+  /** Writes for the story that is open now; does nothing once that story was left. */
+  const writer = useCallback(() => {
+    const visit = visitRef.current;
+    return (change: Partial<Omit<Loaded, 'name'>>): void => {
+      if (!visit.isOver) setLoaded((current) => ({ ...current, ...change }));
     };
   }, []);
 
   const load = useCallback(async () => {
     if (!name) return;
-    setIsLoading(true);
-    setIsLoadFailed(false);
-    setProblem(null);
+    const write = writer();
+    write({ isLoading: true, isLoadFailed: false, problem: null });
     try {
       const saved = await fetchVoice(name);
-      const sound = saved.hasSound ? await fetchVoiceSound(name) : null;
-      if (!aliveRef.current) return;
-      setBlob(sound);
-      setRecord(saved.record);
+      const blob = saved.hasSound ? await fetchVoiceSound(name) : null;
+      write({ blob, record: saved.record, isLoading: false });
     } catch (error) {
-      if (!aliveRef.current) return;
-      setIsLoadFailed(true);
-      setProblem(messageOf(error));
-    } finally {
-      if (aliveRef.current) setIsLoading(false);
+      write({ isLoading: false, isLoadFailed: true, problem: messageOf(error) });
     }
-  }, [name]);
+  }, [name, writer]);
 
   useEffect(() => {
-    if (!open || !name || startedRef.current) return;
+    if (!isWanted || !name || startedRef.current) return;
     startedRef.current = true;
     void load();
-  }, [open, name, load]);
+  }, [isWanted, name, load]);
 
   const transcribe = useCallback(
     async (take: VoiceTake | null): Promise<boolean> => {
       if (!name) return false;
-      setBusy(true);
-      setProblem(null);
+      const write = writer();
+      write({ busy: true, problem: null });
       let isSaved = take === null;
       try {
+        if (matchingRef.current) await matchingRef.current;
         if (take) {
           await saveVoiceSound(name, take.wav, take.lines);
           isSaved = true;
-          if (aliveRef.current) {
-            setBlob(take.wav);
-            setRecord(null);
-          }
+          write({ blob: take.wav, record: null });
         }
-        const next = await transcribeVoice(name);
-        if (aliveRef.current) setRecord(next);
+        write({ record: await transcribeVoice(name), busy: false });
       } catch (error) {
-        if (aliveRef.current) setProblem(messageOf(error));
-      } finally {
-        if (aliveRef.current) setBusy(false);
+        write({ busy: false, problem: messageOf(error) });
       }
       return isSaved;
     },
-    [name],
+    [name, writer],
+  );
+
+  const matchAgain = useCallback(
+    (lines: readonly string[]): Promise<void> => {
+      if (!name) return Promise.resolve();
+      const write = writer();
+      const save = async (): Promise<void> => {
+        write({ busy: true, problem: null });
+        try {
+          write({ record: await saveVoiceLines(name, lines), busy: false });
+        } catch (error) {
+          write({ busy: false, problem: messageOf(error) });
+        }
+      };
+      const saving = save().finally(() => {
+        if (matchingRef.current === saving) matchingRef.current = null;
+      });
+      matchingRef.current = saving;
+      return saving;
+    },
+    [name, writer],
   );
 
   const remove = useCallback(async () => {
     if (!name) return;
-    setBusy(true);
-    setProblem(null);
+    const write = writer();
+    write({ busy: true, problem: null });
     try {
       await deleteVoice(name);
-      if (aliveRef.current) {
-        setBlob(null);
-        setRecord(null);
-      }
+      write({ blob: null, record: null, busy: false });
     } catch (error) {
-      if (aliveRef.current) setProblem(messageOf(error));
-    } finally {
-      if (aliveRef.current) setBusy(false);
+      write({ busy: false, problem: messageOf(error) });
     }
-  }, [name]);
+  }, [name, writer]);
 
-  const clearProblem = useCallback(() => setProblem(null), []);
+  const clearProblem = useCallback(() => writer()({ problem: null }), [writer]);
+
+  // Until the effect above has run, the values are still those of the story before.
+  const { blob, record, isLoading, isLoadFailed, busy, problem } = loaded.name === name ? loaded : nothingOf(name);
+  const url = useObjectUrl(blob);
 
   return {
     hasSound: blob !== null,
@@ -134,6 +175,7 @@ export function useSavedVoice(name: string | null, open: boolean): SavedVoice {
     reload: () => void load(),
     clearProblem,
     transcribe,
+    matchAgain,
     remove,
   };
 }

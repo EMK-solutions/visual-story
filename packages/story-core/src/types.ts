@@ -616,6 +616,40 @@ export interface ProjectAssets {
   icons?: Record<string, CustomIcon>;
 }
 
+/** When one word of a beat's line is said. `index` is its position in `lineWords` of the line. */
+export interface VoiceWord {
+  index: number;
+  startSeconds: number;
+  endSeconds: number;
+}
+
+/** The time in which one new element of a beat's picture arrives. It says when, not why. */
+export interface VoiceCue {
+  elementId: string;
+  startSeconds: number;
+  endSeconds: number;
+}
+
+export interface VoiceBeat {
+  beatId: string;
+  /** When the move into the beat's picture starts, lead included. */
+  startSeconds: number;
+  words?: VoiceWord[];
+  /** Left out when nothing waits for its word: everything arrives with the line. */
+  cues?: VoiceCue[];
+}
+
+/**
+ * The time of a recorded voice. Beats in playing order; one with a hold that is
+ * not listed belongs to the move into the next listed beat. It changes only
+ * times, never the story.
+ */
+export interface ProjectVoice {
+  /** Length of the sound. */
+  durationSeconds: number;
+  beats: VoiceBeat[];
+}
+
 export interface Project {
   schemaVersion: number;
   frame: Frame;
@@ -623,6 +657,8 @@ export interface Project {
   speech: Speech;
   theme?: Theme;
   assets?: ProjectAssets;
+  /** Omitted: the story plays on the time its lines are estimated to take. */
+  voice?: ProjectVoice;
 }
 
 export interface ElementFrameState extends ElementState {

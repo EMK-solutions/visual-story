@@ -1,0 +1,34 @@
+{
+  "id": "uc-voice-003",
+  "title": "Payments first",
+  "intent": "Show which payment topics come first this quarter",
+  "elements": [
+    { "id": "heading", "tone": "primary", "content": { "kind": "text", "text": "Payments" } },
+    { "id": "checkout", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:shopping-cart", "title": "Checkout" } },
+    { "id": "refunds", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:undo-2", "title": "Refunds" } },
+    { "id": "fraud", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:shield-alert", "title": "Fraud" } },
+    { "id": "invoices", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:file-text", "title": "Invoices" } }
+  ],
+  "scenes": [
+    {
+      "title": "Payments first",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": { "title": { "items": ["heading"] } },
+          "lines": ["Payments come first this quarter."]
+        },
+        {
+          "verb": "place", "pace": "quick", "reveal": "together",
+          "picture": { "title": { "items": ["heading"] }, "body": { "layout": "row", "items": ["checkout", "refunds", "fraud", "invoices"] } },
+          "lines": ["The work covers checkout, refunds and fraud, and a few smaller topics."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["heading"] }, "body": { "layout": "row", "items": ["checkout", "refunds", "fraud", "invoices"] } },
+          "lines": ["Checkout gets the most time, because every customer sees it."]
+        }
+      ]
+    }
+  ]
+}

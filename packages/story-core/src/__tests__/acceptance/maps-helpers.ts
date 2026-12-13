@@ -1,30 +1,7 @@
 import { expect } from 'vitest';
-import zoomDemo from '../../../../../apps/story/scripts/uc-map-003.script.json';
-import cornerDemo from '../../../../../apps/story/scripts/uc-map-004.script.json';
-import nextDemo from '../../../../../apps/story/scripts/uc-map-005.script.json';
-import worldDemo from '../../../../../apps/story/scripts/uc-map-006.script.json';
-import cantonsDemo from '../../../../../apps/story/scripts/uc-map-007.script.json';
-import valueDemo from '../../../../../apps/story/scripts/uc-map-011.script.json';
-import lightUpDemo from '../../../../../apps/story/scripts/uc-map-001.script.json';
-import focusDemo from '../../../../../apps/story/scripts/uc-map-002.script.json';
-import officesDemo from '../../../../../apps/story/scripts/uc-map-012.script.json';
-import { compileScript, getDataSet, getRegion, parseScript, projectDuration, resolveTimeline, stateAt } from '../../index';
+import { getDataSet, getRegion, projectDuration, resolveTimeline, stateAt } from '../../index';
 import type { Element, ElementFrameState, FrameState, Project, TransitionSegment } from '../../types';
 import type { Box } from '../../verbs/arrange';
-import type { VerbStep } from '../../verbs/script';
-
-/** The demo script of each map case, as the player shows it. `common.test.ts` checks that none is missing. */
-export const DEMO_SCRIPTS = { 'uc-map-006': worldDemo, 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo, 'uc-map-003': zoomDemo, 'uc-map-004': cornerDemo, 'uc-map-005': nextDemo, 'uc-map-007': cantonsDemo } as const;
-export type DemoId = keyof typeof DEMO_SCRIPTS;
-export const DEMO_IDS = Object.keys(DEMO_SCRIPTS) as DemoId[];
-
-export const demo = (id: DemoId): Project => compileScript(DEMO_SCRIPTS[id]);
-
-/** The steps of a demo, in order. */
-export const stepsOf = (id: DemoId): VerbStep[] => parseScript(DEMO_SCRIPTS[id]).scenes.flatMap(({ steps }) => steps);
-
-/** The demo with other steps after the same start: for the criteria that begin with "Variant". */
-export const variantOf = (id: DemoId, steps: readonly VerbStep[]): Project => compileScript({ ...DEMO_SCRIPTS[id], scenes: [{ title: 'Variant', steps }] });
 
 /** The criteria measure in px of a frame this wide. */
 const FRAME_WIDTH = 1920;

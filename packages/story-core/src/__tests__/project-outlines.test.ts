@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import cards from '../../../../apps/story/scripts/card-styles.script.json';
 import closeDemo from '../../../../apps/story/scripts/map-zoom.script.json';
 import { compileScript, projectOutlines, type Project } from '../index';
-import { demo } from './acceptance/maps-helpers';
+import { demo } from './acceptance/demo-scripts';
 import { europe, mapStory } from './map-helpers';
 
 const zoomed = (code: string, fill?: number): Project => mapStory([{ verb: 'zoom', into: `europe-${code.toLowerCase()}`, line: 'Closer.', ...(fill ? { fill } : {}) }], [code]).project;

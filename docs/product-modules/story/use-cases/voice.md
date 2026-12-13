@@ -21,7 +21,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Milestone | `VS2` |
 | Gaps | Optional `Project.voice`; a word matcher; the timeline reads the voice; a media element as the clock in the player (VS2) |
 | Elements | `icon-label`, `text`, `connector` |
-| Demo | — |
+| Demo | `script:uc-voice-001` |
 
 **Audience sees:** The story *Local AI Media Library*, read by a speaker. "Can local AI power your photo and video library?": a big photo icon and a big video icon appear, one by one. "Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private?": a question mark, about twice as big, arrives between them. "Find a photo or video by describing it in plain language": a big search icon with its label below. Each of the next lines brings its own big icon, for faces, similar images, invoices, speech and "And more", and the icon before it gets smaller and joins a row at the top. "That's the challenge I took on a few months ago, as a proof of concept": the six icons move into a ring around the title "Local AI Media Library", and their labels disappear. "It wasn't as easy as I thought,": the icons fade back a little. "but it worked!": a big green check mark pops in. Then, without words, lines run from the title to the icons. "Let's start with face detection and recognition": the camera zooms into the face icon. Each picture starts as its line starts. When the speaker pauses, the picture holds. With another speaker, or the same one at a slower pace, the pictures and their order are the same and only the times differ.
 
@@ -46,7 +46,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Milestone | `VS2` |
 | Gaps | A caption for any time `t`, with the current word marked; the player's captions, which show the whole line today, show parts of it with the mark (VS2) |
 | Elements | `planned:caption` |
-| Demo | — |
+| Demo | `script:uc-voice-001` |
 
 **Audience sees:** The story *Local AI Media Library*. While the speaker says "Transcribe speech to text, and then search it", that sentence shows below the picture. "Transcribe" is highlighted as it is said, then "speech", and so on to "it". In the silence between two lines no word is highlighted. Then "And even more" replaces it, with "And" highlighted. A long line, such as the second one, shows in parts, one after another.
 
@@ -69,7 +69,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Milestone | `VS3` |
 | Gaps | A time window per entering element, set by the word that names it (VS3) |
 | Elements | `card` |
-| Demo | — |
+| Demo | `script:uc-voice-003` |
 
 **Audience sees:** The story *Payments first*. "Payments come first this quarter": the word "Payments" is on screen. "The work covers checkout, refunds and fraud, and a few smaller topics": four cards arrive in this one line. Checkout arrives as "checkout" is said, Refunds as "refunds" is said, Fraud as "fraud" is said. Invoices is never named, so it arrives with the end of the line. "Checkout gets the most time, because every customer sees it": the same picture stays.
 

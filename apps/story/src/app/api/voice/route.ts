@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { devOnly } from '@/lib/server/dev-only';
-import { SCRIPT_NAME, deleteVoice, readVoiceRecord, readVoiceSound, writeVoiceSound } from '@/lib/server/scripts-store';
+import { SCRIPT_NAME, deleteVoice, readVoiceRecord, readVoiceSound, updateVoiceLines, writeVoiceSound } from '@/lib/server/scripts-store';
 import { MAX_VOICE_BYTES, readVoiceWav } from '@/lib/wav';
 import { z } from 'zod';
 
@@ -9,6 +9,7 @@ const MAX_LINE_CHARS = 2_000;
 /** Room for the lines and the form around the sound. */
 const MAX_FORM_BYTES = MAX_VOICE_BYTES + 4 * MAX_LINES * MAX_LINE_CHARS;
 const linesSchema = z.array(z.string().max(MAX_LINE_CHARS)).max(MAX_LINES);
+const patchSchema = z.object({ lines: linesSchema });
 
 const TOO_LONG = 'The recording is longer than 5 minutes.';
 
@@ -61,6 +62,23 @@ export async function PUT(request: NextRequest) {
   if (!read.ok) return NextResponse.json({ error: read.reason }, { status: read.reason === TOO_LONG ? 413 : 400 });
   await writeVoiceSound(name, bytes, lines);
   return NextResponse.json({ name, durationSeconds: read.sound.durationSeconds });
+}
+
+/** PATCH `?name=` with `{ lines }`: the recording now counts as made for these lines. Sound and transcript stay. Answers `{ record }`. */
+export async function PATCH(request: NextRequest) {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+  const name = nameOf(request);
+  if (name === null) return badName();
+  const parsed = patchSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: `Send the lines of the story (at most ${MAX_LINES}, each up to ${MAX_LINE_CHARS} characters).` }, { status: 400 });
+  try {
+    const record = await updateVoiceLines(name, parsed.data.lines);
+    if (record === null) return NextResponse.json({ error: 'There is no transcript for this story.' }, { status: 404 });
+    return NextResponse.json({ record });
+  } catch {
+    return NextResponse.json({ error: 'The lines could not be saved.' }, { status: 500 });
+  }
 }
 
 /** DELETE `?name=`: removes the recording and its transcript. */

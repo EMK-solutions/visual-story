@@ -159,6 +159,7 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
  * nothing in it in the middle of a move. Strokes, backdrops, a part and its own parent,
  * an item that pops out of its hub and thin overlaps do not count. A move that carries the camera far away may be empty.
  * Chronological. Never throws on what it finds.
+ * A check for the story as written: for a project with a voice, pass `withoutVoice(project)`.
  */
 export function motionIssues(project: Project): MotionIssue[] {
   return resolveTimeline(project)
@@ -188,6 +189,7 @@ export interface Silence {
  * Stretches over `limit` seconds in which nothing is said before a picture speaks:
  * the moves between one spoken hold and the next (holds of no length do not speak).
  * The first picture speaks at 0.
+ * A check for the story as written: for a project with a voice, pass `withoutVoice(project)`.
  */
 export function silences(project: Project, limit: number = SILENCE_LIMIT_SECONDS): Silence[] {
   const found: Silence[] = [];

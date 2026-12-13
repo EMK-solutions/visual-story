@@ -15,7 +15,7 @@ This is the master plan from the motion engine to a product a business user can 
 | KL | Key-snapshot layouts | [master plan](./plans/key-snapshot-layouts/master-plan.md): spec v2 with a title region, atomic layouts, `via`, `others`, widths and cells; the `place` verb; tier 1 and 2 layouts; brief sets on OpenAI ([vocabulary](./plans/key-snapshot-layouts/vocabulary.md)). 13 layouts, numbers, captions, status and highlights; 70 of 70 test briefs valid in the [last round](./plans/key-snapshot-layouts/tests/kl6-report.md). Later: [Layouts, later](#layouts-later) | `/lab` | `Done` |
 | M4 | Animate per section, review mode | motion pass per section; approve and lock; regenerate one section with alternatives; rollback (script versions); D1 presenter notes; D1r fixed-hold review | `/lab` | `ToDo` |
 | M5 | Editor prototype | projects and scripts stored in **localStorage** (Supabase with RLS later); opened in the editor; a step-list editor instead of raw JSON; content edits on the frame, such as a status list kept current in two clicks ([UC-LIST-010](./use-cases/lists-and-bullets.md#uc-list-010-edit-a-status-list-in-place)) | editor | `ToDo` |
-| M6 | Voice | Split: voice sync (`VS0` to `VS3`), then text to speech, your own audio and your own video. See [Voice](#voice) and [Main scenarios](#main-scenarios) | player | `ToDo` |
+| M6 | Voice | Split: voice sync (`VS0` to `VS3`), then text to speech, your own audio and your own video. See [Voice](#voice) and [Main scenarios](#main-scenarios) | player | `InProgress` |
 | M7 | Multi-topic projects | several storylines in one project (schema 3, `Project.stories[]`); topic menu; bridges between topics; replaces the hard-coded story groups | player, editor | `ToDo` |
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
@@ -130,8 +130,8 @@ Master plan: [voice-driven stories](./plans/voice-sync/master-plan.md). Decision
 |---|------|----------|--------------|--------|
 | VS0 | Scenarios, use cases, data sets | The three scenarios, voice use cases, acceptance criteria, transcripts as test data, ADR-005 | `pnpm check` (use-case checker) | `Done` |
 | VS1 | Record and transcribe | A recorder in the Script lab, cloud transcription, word times | `/lab` | `Done` |
-| VS2 | Pictures and captions follow the voice | Word matcher, optional `Project.voice`, the timeline reads it, captions, a media clock in the player | `/lab` | `ToDo` |
-| VS3 | Items follow words inside a sentence | Each entering element gets a time window around its word | `/lab` | `ToDo` |
+| VS2 | Pictures and captions follow the voice | Word matcher, optional `Project.voice`, the timeline reads it, captions, a media clock in the player. Built; the test round with real recordings comes with VS3 | `/lab`, demos `uc-voice-001` and `-002` | `InProgress` |
+| VS3 | Items follow words inside a sentence | When one line names two or more new items of the same kind, each gets a time window around its word. The test round is still to come | `/lab`, demo `uc-voice-003` | `InProgress` |
 
 ### Voice, later
 
@@ -145,6 +145,7 @@ Not planned yet. All `ToDo`.
 | **Bring your video** | Video as an element, with placement modes | S1 | |
 | **A story from a transcript** | A story drafted from what was said | S1, S2 | |
 | **The speaker leaves the script** | Matching when the words differ a lot from the lines | all | |
+| **Choose what plays during which words** | The author says which part of the animation plays during which phrase or words, and what stays on screen afterwards. Example: the photo, video and question icons all appear during line 1 and stay while line 2 is spoken | all | Asked by the product manager on 2026-12-13. A script can already write the example (tried 2026-12-13): a `place` step with `reveal: "together"` brings all three icons in line 1, and a second `place` step with the same picture keeps them during line 2. They follow their words when the line names two of them. What is missing is **choosing the words**: the question icon, which line 1 does not name, comes together with the video, and the photo comes as the line starts, because the stage would be empty until its word. [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md) says how the author's choice would fit in |
 | **Text typed at speaking pace** | Text that appears as the voice speaks it | all | |
 | **Key-word flash** | Key words pop up as spoken | all | See [Text effects](#text-effects) |
 | **Re-recording a single line** | Replace one line of a recording | S3 | |

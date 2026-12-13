@@ -1,0 +1,103 @@
+{
+  "id": "uc-voice-001",
+  "title": "Local AI Media Library",
+  "intent": "Show that a local AI can run a private photo and video library",
+  "elements": [
+    { "id": "photo", "tone": "primary", "content": { "kind": "icon", "icon": "lucide:image" } },
+    { "id": "video", "tone": "primary", "content": { "kind": "icon", "icon": "lucide:video" } },
+    { "id": "question", "tone": "warning", "content": { "kind": "icon", "icon": "lucide:circle-question-mark" } },
+    { "id": "search", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:search", "title": "Search" } },
+    { "id": "faces", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:scan-face", "title": "Recognize" } },
+    { "id": "similar", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:images", "title": "Find similar" } },
+    { "id": "extract", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:receipt-text", "title": "Extract data" } },
+    { "id": "speech", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:audio-lines", "title": "Transcribe" } },
+    { "id": "more", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:ellipsis", "title": "And more" } },
+    { "id": "faces-label", "content": { "kind": "text", "text": "Recognize" } },
+    { "id": "hub", "content": { "kind": "group", "layout": "column" } },
+    { "id": "check", "parentId": "hub", "tone": "positive", "content": { "kind": "icon", "icon": "lucide:check" } },
+    { "id": "name", "parentId": "hub", "content": { "kind": "text", "text": "Local AI Media Library", "lines": 2 } }
+  ],
+  "scenes": [
+    {
+      "title": "The question",
+      "steps": [
+        {
+          "verb": "place", "opening": "",
+          "picture": { "body": { "layout": "sidebar", "widths": [50, 50], "main": "photo", "items": ["video"], "size": "hero", "mainScale": 2 } },
+          "lines": ["Can local AI power your photo and video library?"]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "body": { "layout": "row", "items": ["photo", "question", "video"], "widths": [22, 56, 22], "size": "hero", "bigger": "question" } },
+          "lines": ["Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private?"]
+        }
+      ]
+    },
+    {
+      "title": "What it does",
+      "steps": [
+        {
+          "verb": "place", "pace": "steady",
+          "picture": { "body": { "layout": "center", "items": ["search"], "size": "hero" } },
+          "lines": ["Find a photo or video by describing it in plain language."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["search"] }, "titleSize": "new", "body": { "layout": "center", "items": ["faces"], "size": "hero" } },
+          "lines": ["Detect faces automatically, and recognize family and friends in both photos and videos."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["search", "faces"] }, "titleSize": "new", "body": { "layout": "center", "items": ["similar"], "size": "hero" } },
+          "lines": ["Find similar images."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["search", "faces", "similar"] }, "titleSize": "new", "body": { "layout": "center", "items": ["extract"], "size": "hero" } },
+          "lines": ["Analyze images and extract the data, for example from an invoice."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["search", "faces", "similar", "extract"] }, "titleSize": "new", "body": { "layout": "center", "items": ["speech"], "size": "hero" } },
+          "lines": ["Transcribe speech to text, and then search it."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["search", "faces", "similar", "extract", "speech"] }, "titleSize": "new", "body": { "layout": "center", "items": ["more"], "size": "hero" } },
+          "lines": ["And even more."]
+        }
+      ]
+    },
+    {
+      "title": "Proof of concept",
+      "steps": [
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "body": { "layout": "ring", "main": "hub", "items": ["search", "similar", "faces", "extract", "speech", "more"], "size": "large", "connect": false }, "as": { "search": "icon", "similar": "icon", "faces": "icon", "extract": "icon", "speech": "icon", "more": "icon" } },
+          "lines": ["That's the challenge I took on a few months ago, as a proof of concept."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "body": { "layout": "ring", "main": "hub", "items": ["search", "similar", "faces", "extract", "speech", "more"], "size": "large", "connect": false }, "as": { "search": "icon", "similar": "icon", "faces": "icon", "extract": "icon", "speech": "icon", "more": "icon" }, "dimmed": ["search", "similar", "faces", "extract", "speech", "more"] },
+          "lines": ["It wasn't as easy as I thought,"]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "body": { "layout": "ring", "main": "hub", "items": ["search", "similar", "faces", "extract", "speech", "more"], "size": "large", "connect": false, "inside": { "hub": ["check"] } }, "as": { "search": "icon", "similar": "icon", "faces": "icon", "extract": "icon", "speech": "icon", "more": "icon" } },
+          "lines": ["but it worked!"]
+        },
+        {
+          "verb": "place", "pace": "quick", "rest": 0.1, "seconds": 0.8,
+          "picture": { "body": { "layout": "ring", "main": "hub", "items": ["search", "similar", "faces", "extract", "speech", "more"], "size": "large", "connect": true }, "as": { "search": "icon", "similar": "icon", "faces": "icon", "extract": "icon", "speech": "icon", "more": "icon" } },
+          "lines": []
+        }
+      ]
+    },
+    {
+      "title": "Face detection",
+      "steps": [
+        { "verb": "zoom", "into": "faces-icon", "reveal": ["faces-label"], "seconds": 0.9, "line": "Let's start with face detection and recognition." }
+      ]
+    }
+  ]
+}
