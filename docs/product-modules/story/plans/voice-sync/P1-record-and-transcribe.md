@@ -314,7 +314,7 @@ Passed on 2026-12-13 (a0c86c2): word starts off by 0.03 s in the middle case and
 - Acceptance: `pnpm check` passes. The hook is tried in VS1.4b
 - Parallel: yes (needs only VS1.2a; shares no file with VS1.2b and VS1.3)
 
-### [ ] VS1.4b The voice panel ⏸ preview before the commit
+### [x] VS1.4b The voice panel ⏸ preview before the commit
 - Files, in `apps/story/src/components/lab/`:
   - `lab-api.ts` (change): export its `json` helper
   - `voice-api.ts` (create): `fetchVoice(name): Promise<{ hasSound: boolean; record: VoiceRecord | null }>`, `fetchVoiceSound(name): Promise<Blob>`, `saveVoiceSound(name, wav: Blob): Promise<void>`, `transcribeVoice(name, lines: string[]): Promise<VoiceRecord>`, `deleteVoice(name): Promise<void>`

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { outlineBeatCounts, parseOutline, parseStoryboardSpec, type StoryScript } from '@visual-flow/story-core';
+import { outlineBeatCounts, parseOutline, parseStoryboardSpec, storyLines, type StoryScript } from '@visual-flow/story-core';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
@@ -19,12 +19,13 @@ import { useSpecRevision } from './use-spec-revision';
 import { PanelSection } from './PanelSection';
 import { Storyboard } from './Storyboard';
 import { useCompiled } from './use-compiled';
+import { VoicePanel } from './VoicePanel';
 
 type LabTab = 'play' | 'storyboard';
-type SectionKey = 'runs' | 'describe' | 'spec' | GenerateSectionKey | 'script';
+type SectionKey = 'runs' | 'describe' | 'spec' | GenerateSectionKey | 'script' | 'voice';
 
 /** The panel opens on the steps a person starts with; the script JSON stays folded until wanted. */
-const INITIAL_OPEN: Record<SectionKey, boolean> = { runs: true, describe: true, spec: true, outline: false, intent: false, script: false };
+const INITIAL_OPEN: Record<SectionKey, boolean> = { runs: true, describe: true, spec: true, outline: false, intent: false, script: false, voice: false };
 
 /**
  * Write an outline, generate a script from it (or from an intent), review its
@@ -51,6 +52,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const draft = useOutlineDraft();
   const models = useModelChoice();
   const revision = useSpecRevision();
+  const lines = useMemo(() => (compiled.ok ? storyLines(compiled.project) : null), [compiled]);
   const parsedSpec = useMemo(() => parseStoryboardSpec(spec), [spec]);
   const revisionNotes = parsedSpec.ok ? revisionRequest(review, parsedSpec.spec).notes.length : 0;
 
@@ -310,7 +312,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
             </button>
           </div>
         </PanelSection>
-        {note ? <p className="text-xs text-slate-600">{note}</p> : null}
+        <VoicePanel key={name ?? 'unsaved'} name={name} lines={lines} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
+        {note ?<p className="text-xs text-slate-600">{note}</p> : null}
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
         <header className="sticky top-0 z-10 flex flex-wrap items-baseline gap-3 bg-stone-200 pb-2">

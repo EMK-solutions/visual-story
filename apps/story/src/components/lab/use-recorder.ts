@@ -14,6 +14,7 @@ export interface Recorder {
   state: RecorderState;
   problem: string | null;
   start: () => Promise<void>;
+  /** Ends the recording and keeps it. While the browser still asks for permission, it takes the request back. */
   stop: () => void;
 }
 
@@ -31,6 +32,7 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
   const sessionRef = useRef<RecordingSession | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isBusyRef = useRef(false);
+  const isAskingRef = useRef(false);
   const generationRef = useRef(0);
   const onRecordedRef = useRef(onRecorded);
   const stopRef = useRef<() => void>(() => undefined);
@@ -45,6 +47,14 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
   }, []);
 
   const stop = useCallback(() => {
+    if (isAskingRef.current) {
+      // A session that still opens finds a newer generation and is cancelled in `start`.
+      generationRef.current += 1;
+      isAskingRef.current = false;
+      isBusyRef.current = false;
+      setState({ kind: 'idle' });
+      return;
+    }
     const session = sessionRef.current;
     if (!session) return;
     sessionRef.current = null;
@@ -74,6 +84,7 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
   const start = useCallback(async () => {
     if (isBusyRef.current) return;
     isBusyRef.current = true;
+    isAskingRef.current = true;
     const generation = generationRef.current;
     setProblem(null);
     setState({ kind: 'asking' });
@@ -86,6 +97,7 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
       });
     } catch (error) {
       if (generation !== generationRef.current) return;
+      isAskingRef.current = false;
       isBusyRef.current = false;
       setState({ kind: 'idle' });
       setProblem(microphoneMessage(error));
@@ -95,6 +107,7 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
       session.cancel();
       return;
     }
+    isAskingRef.current = false;
     sessionRef.current = session;
     setState({ kind: 'recording', seconds: 0, level: 0 });
     timerRef.current = setInterval(() => {
@@ -110,6 +123,7 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
   useEffect(
     () => () => {
       generationRef.current += 1;
+      isAskingRef.current = false;
       isBusyRef.current = false;
       clearTimer();
       sessionRef.current?.cancel();
