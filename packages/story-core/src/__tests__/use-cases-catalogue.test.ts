@@ -133,7 +133,7 @@ describe('use-case catalogue', () => {
   });
 
   it('reads milestones of the roadmap, including the map milestones', () => {
-    const roadmap = '| M2 | Name | x |\n| M2a | Sub | x |\n| MP0 | Maps | x |\n| MP12 | y | x |\n| Later | z | x |';
-    expect([...parseMilestones(roadmap)]).toEqual(['M2', 'MP0', 'MP12', 'Later']);
+    const roadmap = '| M2 | Name | x |\n| M2a | Sub | x |\n| MP0 | Maps | x |\n| MP12 | y | x |\n| VS2 | v | x |\n| Later | z | x |';
+    expect([...parseMilestones(roadmap)]).toEqual(['M2', 'MP0', 'MP12', 'VS2', 'Later']);
   });
 });

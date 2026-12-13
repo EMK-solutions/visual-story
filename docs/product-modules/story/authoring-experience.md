@@ -111,9 +111,9 @@ The story's lines can play different roles. These are use cases and are not all 
 |------|-----------|---------------|-------|
 | **D1 Presenter** | The presenter clicks Next while talking to people | an internal script or speaker notes, never shown or spoken | step mode (exists), a speaker-notes view |
 | **D1r Review** | Auto-play with a short fixed hold per beat (e.g. 1.2 s), to check the motion without waiting for each sentence | ignored for timing | a fixed-hold option in the player |
-| **D2 Narrated** | Text to speech per line; optional captions | spoken by a chosen voice | TTS per segment, holds timed by the audio, a captions toggle (exists) |
-| **D3 Recorded** | The user's voice or video; the transcript's segments drive the beats | spoken by the user | upload, transcription, alignment of segments to beats |
-| **D3.1 Rehearse, then record** | Tune the story with D2, then record over it beat by beat with the lines as a teleprompter. The recording replaces the TTS | spoken by the user | a per-beat recorder, audio replacement |
+| **D2 Narrated** | Text to speech per line; optional captions | spoken by a chosen voice | TTS per segment, holds timed by the audio, a captions toggle (exists). Scenario S3 in the [roadmap](./roadmap.md#main-scenarios) |
+| **D3 Recorded** | The user's voice or video; the transcript's segments drive the beats | spoken by the user | upload, transcription, alignment of segments to beats. Scenarios S1 (video) and S2 (audio) in the [roadmap](./roadmap.md#main-scenarios) |
+| **D3.1 Rehearse, then record** | Tune the story with D2, then record over it beat by beat with the lines as a teleprompter. The recording replaces the TTS | spoken by the user | a per-beat recorder, audio replacement. Scenario S3 in the [roadmap](./roadmap.md#main-scenarios); voice sync (`VS0` to `VS3`) builds its second half |
 
 Today the timing is estimated from the words (150 per minute), which is D2's timing without the audio.
 
@@ -131,6 +131,6 @@ A presentation often covers several topics. Today a project holds **one** storyl
 | FR-009 | Send a story's frame change requests to the agent, which revises only the sections they name | Should | `Done` (KS5: *Revise with notes*) |
 | FR-004 | Motion per section: play, approve, regenerate one section | Must | `ToDo` |
 | FR-005 | Delivery modes D1 and D1r | Should | `ToDo` |
-| FR-006 | D2 narrated (TTS), then D3 / D3.1 recorded | Should | `ToDo` |
+| FR-006 | D2 narrated (TTS), then D3 / D3.1 recorded. Voice sync comes first; see the [main scenarios](./roadmap.md#main-scenarios) | Should | `ToDo` |
 | FR-007 | AI outline from the user's own description (brief) | Could | `Done` (`generateOutline`, lab *Describe* step, `/api/outline-agent`) |
 | FR-008 | AI outline from a source document; PPT import | Could | `ToDo` |

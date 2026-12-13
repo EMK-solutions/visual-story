@@ -54,7 +54,7 @@ It has what a real talk has: long and short lines, a number, a camera move, and 
 - Acceptance: the use-case checker passes; every relative link resolves
 - Parallel: no
 
-### [ ] VS0.2 Roadmap with the three scenarios
+### [x] VS0.2 Roadmap with the three scenarios
 - Files:
   - `docs/product-modules/story/roadmap.md` (change):
     - a new section `## Main scenarios` before `## M2 increments`: S1, S2, S3 from the master plan, S3 named as the main focus, and the order of work (voice sync → more use cases if the tests show a need → text to speech → your own audio → your own video)
