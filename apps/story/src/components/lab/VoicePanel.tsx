@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import type { StoryLine } from '@visual-flow/story-core';
+import { storyChange } from '@/lib/voice-change';
 import { pauseOtherSounds } from '../single-sound';
 import { PanelSection } from './PanelSection';
 import type { RecordedSound } from './recording';
@@ -46,7 +47,8 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePane
   const takeUrl = useObjectUrl(take?.sound.wav ?? null);
 
   const isRecording = recorder.state.kind === 'recording';
-  const meta = isRecording ? 'recording' : take ? 'not saved' : voiceMeta(saved.record, saved.hasSound);
+  const isChanged = lines !== null && saved.record !== null && storyChange(saved.record.lines, texts) !== null;
+  const meta = isRecording ? 'recording' : take ? 'not saved' : voiceMeta(saved.record, saved.hasSound, isChanged);
   const problem = recorder.problem ?? saved.problem;
   const canRecord = lines !== null;
 

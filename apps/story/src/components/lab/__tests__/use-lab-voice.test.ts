@@ -23,6 +23,7 @@ const savedWith = (record: VoiceRecord | null): SavedVoice => ({
   reload: () => undefined,
   clearProblem: () => undefined,
   transcribe: async () => true,
+  matchAgain: async () => undefined,
   remove: async () => undefined,
 });
 const play = (project: Project | null, record: VoiceRecord | null) =>

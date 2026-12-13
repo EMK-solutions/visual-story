@@ -507,7 +507,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes. By hand: a story without a recording plays as before. Then the product manager previews captions, player and sound with their own recording (parts A and B); VS2.5b starts after their yes, and what they want changed becomes a fix commit
 - Parallel: no
 
-### [ ] VS2.5b Story changed, lines not heard ⏸ preview before the commit
+### [x] VS2.5b Story changed, lines not heard ⏸ preview before the commit
 - Files, in `apps/story/src/`:
   - `lib/server/scripts-store.ts` (change): `updateVoiceLines(name: string, lines: readonly string[]): Promise<VoiceRecord | null>`, `null` when there is no transcribed record
   - `app/api/voice/route.ts` (change): `PATCH ?name=` with JSON `{ lines }` (limits as for `PUT`) answers `{ record }`. `devOnly()`; 400 for a bad name or body; 404 "There is no transcript for this story."

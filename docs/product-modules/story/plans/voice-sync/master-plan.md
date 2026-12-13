@@ -198,3 +198,4 @@ None that block the whole plan.
 - 2026-12-13 VS2 planned in detail; the deviations are listed in its phase file. The product manager judges the new step mode in preview B
 - 2026-12-13 The product manager asked to test with sound from the first preview, and for a switch to turn it off: one preview with sound after VS2.5a replaces those of VS2.3b and VS2.4b
 - 2026-12-13 First preview with sound, with the product manager's own recording of VS1.1: captions and animation are in sync with the voice ("this looks ok"). Not judged: the icons and the animation itself, which are "not what I expect, but in the right direction". VS2.5a done, VS2.5b starts
+- 2026-12-13 VS2.5b: notices and *Match again* agreed by the product manager. VS2.7 (recording test in the app) is next; the code review runs meanwhile

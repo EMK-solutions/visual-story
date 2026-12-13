@@ -63,7 +63,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const savedVoice = useSavedVoice(name, open.voice || tab === 'play');
   const labVoice = useLabVoice(compiled.ok ? compiled.project : null, savedVoice);
   const voiced = labVoice.project;
-  const noVoice = voiceNotice(name, savedVoice, labVoice);
+  const notice = voiceNotice(name, savedVoice, labVoice);
   const voiceSectionRef = useRef<HTMLDivElement>(null);
   const parsedSpec = useMemo(() => parseStoryboardSpec(spec), [spec]);
   const revisionNotes = parsedSpec.ok ? revisionRequest(review, parsedSpec.spec).notes.length : 0;
@@ -383,7 +383,15 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
           </ul>
         ) : tab === 'play' && voiced ? (
           <>
-            {noVoice ? <VoiceNotice notice={noVoice} onOpenVoice={openVoiceSection} /> : null}
+            {notice ? (
+              <VoiceNotice
+                notice={notice}
+                onOpenVoice={openVoiceSection}
+                onMatchAgain={() => void savedVoice.matchAgain((lines ?? []).map((line) => line.text))}
+                isBusy={savedVoice.busy}
+                problem={savedVoice.problem}
+              />
+            ) : null}
             <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} />
           </>
         ) : (

@@ -289,7 +289,7 @@ See the [roadmap](./roadmap.md) for milestones. The [use-case catalogue](./use-c
 
 A dev-only page at `http://localhost:3001/lab` for trying the vocabulary from a prompt:
 
-The side panel holds the steps as collapsible sections: *Test runs*, *1 · Describe*, *2 · Outline*, *Quick script from one line*, *3 · Script* (the file picker, the JSON and *Save*, folded by default), and *4 · Voice* (record the story's lines and transcribe them, see [voice.md](./voice.md)).
+The side panel holds the steps as collapsible sections: *Test runs*, *1 · Describe*, *2 · Outline*, *Quick script from one line*, *3 · Script* (the file picker, the JSON and *Save*, folded by default), and *4 · Voice* (record the story's lines and transcribe them, see [voice.md](./voice.md)). When the story changed since the recording, the *Play* tab says so and offers *Match again*.
 
 - **Describe:** type the story in plain words (the brief) and press *Draft outline*. `POST /api/outline-agent` sends the [outline authoring guide](./outline-authoring-guide.md) and the brief to the same local model, constrained to `outlineDraftJsonSchema()`. `generateOutline` checks the JSON draft (shape, syntax characters in labels, a main item with items, unique labels, focus on an earlier item, known icons) and sends the issues back, up to 3 attempts. The draft fills the outline editor as text (`formatOutline`).
 - **Test runs (test log):** every *Draft outline* starts a run. The script is then generated automatically from a successful draft. The run records:

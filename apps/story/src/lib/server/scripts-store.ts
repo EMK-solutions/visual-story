@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { voiceLinesSchema, voiceRecordSchema, type VoiceRecord } from '@/lib/voice-record';
 
@@ -107,6 +107,26 @@ export async function writeVoiceRecord(name: string, record: VoiceRecord): Promi
   const recordPath = voicePath(name, VOICE_RECORD_SUFFIX);
   await mkdir(SCRIPTS_DIR, { recursive: true });
   await writeFile(recordPath, `${JSON.stringify(record, null, 2)}\n`, 'utf8');
+}
+
+/**
+ * Puts other lines into the transcript record and leaves everything else in it as it is.
+ * `null`, and nothing written, when the recording is not transcribed. The file is replaced
+ * as a whole: the transcript was paid for, and a write that stops halfway must not lose it.
+ */
+export async function updateVoiceLines(name: string, lines: readonly string[]): Promise<VoiceRecord | null> {
+  const saved = await readVoiceJson(name);
+  const parsed = voiceRecordSchema.safeParse(saved);
+  if (!parsed.success) return null;
+  // A story name has no dots, so this can't be the record of another story; the suffix keeps it out of git.
+  const draftPath = path.join(SCRIPTS_DIR, `${name}.new${VOICE_RECORD_SUFFIX}`);
+  try {
+    await writeFile(draftPath, `${JSON.stringify({ ...(saved as object), lines }, null, 2)}\n`, 'utf8');
+    await rename(draftPath, voicePath(name, VOICE_RECORD_SUFFIX));
+  } finally {
+    await rm(draftPath, { force: true });
+  }
+  return { ...parsed.data, lines: [...lines] };
 }
 
 /** Removes both voice files; nothing to remove is not an error. */

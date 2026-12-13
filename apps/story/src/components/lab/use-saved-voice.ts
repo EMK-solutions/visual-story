@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { VoiceRecord } from '@/lib/voice-record';
-import { deleteVoice, fetchVoice, fetchVoiceSound, saveVoiceSound, transcribeVoice } from './voice-api';
+import { deleteVoice, fetchVoice, fetchVoiceSound, saveVoiceLines, saveVoiceSound, transcribeVoice } from './voice-api';
 import { useObjectUrl } from './use-object-url';
 
 export interface VoiceTake {
@@ -24,6 +24,8 @@ export interface SavedVoice {
   clearProblem: () => void;
   /** Saves the take (when given) with the lines that were read, and transcribes. Answers whether the sound is now saved beside the story. */
   transcribe: (take: VoiceTake | null) => Promise<boolean>;
+  /** Takes these lines as the ones that were read, so a changed story is matched with the same words. */
+  matchAgain: (lines: readonly string[]) => Promise<void>;
   remove: () => Promise<void>;
 }
 
@@ -61,6 +63,8 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
   const startedRef = useRef(false);
   /** The time spent with one story. Opening it a second time is another visit. */
   const visitRef = useRef({ isOver: false });
+  /** Lines on their way into the record. A new recording waits for them: they belong to the old one. */
+  const matchingRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     const visit = { isOver: false };
@@ -106,6 +110,7 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
       write({ busy: true, problem: null });
       let isSaved = take === null;
       try {
+        if (matchingRef.current) await matchingRef.current;
         if (take) {
           await saveVoiceSound(name, take.wav, take.lines);
           isSaved = true;
@@ -116,6 +121,27 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
         write({ busy: false, problem: messageOf(error) });
       }
       return isSaved;
+    },
+    [name, writer],
+  );
+
+  const matchAgain = useCallback(
+    (lines: readonly string[]): Promise<void> => {
+      if (!name) return Promise.resolve();
+      const write = writer();
+      const save = async (): Promise<void> => {
+        write({ busy: true, problem: null });
+        try {
+          write({ record: await saveVoiceLines(name, lines), busy: false });
+        } catch (error) {
+          write({ busy: false, problem: messageOf(error) });
+        }
+      };
+      const saving = save().finally(() => {
+        if (matchingRef.current === saving) matchingRef.current = null;
+      });
+      matchingRef.current = saving;
+      return saving;
     },
     [name, writer],
   );
@@ -149,6 +175,7 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
     reload: () => void load(),
     clearProblem,
     transcribe,
+    matchAgain,
     remove,
   };
 }
