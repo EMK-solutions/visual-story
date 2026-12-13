@@ -49,6 +49,8 @@ With `Project.voice` the same segments get other times; their number, kind and o
 - Everything between two listed holds (moves, their `via` legs, stills on the way) keeps its proportions. It is shortened, never lengthened, when it would take more than 90% of the beat. So a move always ends before the next one starts, and a pause holds the picture.
 - The hold takes the rest. Typed text and counting numbers take their share of it, as without a voice.
 
+**Step mode.** With a voice the line is spoken while the picture moves, so a step that stopped at the start of the hold would cut the sentence. A step therefore rests where the time of its line ends: one step, one line. That is 0.05 s before the next move starts, or in the middle of a hold shorter than 0.1 s; the last stop is the very end of the sound. The outline then gives two more times per beat: `enterSeconds`, when its move starts, and `restSeconds`, where the step rests (`stopTime` uses it).
+
 `withoutVoice(project)` gives the story on estimated time. The checks for silences and crossings (`silences`, `motionIssues`) look at the story as written, so they run on that.
 
 ## Code
@@ -57,4 +59,4 @@ With `Project.voice` the same segments get other times; their number, kind and o
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts` |
 | Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `StorylineStrip.tsx`, `use-playhead.ts`, `Stage.tsx`, `use-map-outlines.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-project.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |

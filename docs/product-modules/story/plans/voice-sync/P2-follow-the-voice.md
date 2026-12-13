@@ -391,7 +391,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes; no expectation in an existing test changed
 - Parallel: no
 
-### [ ] VS2.2b Step mode with a voice
+### [x] VS2.2b Step mode with a voice
 - Files: `outline.ts` (change)
 - Tests: `src/__tests__/voice-outline.test.ts`: no new fields without a voice; `stopTime` at the end of the line, the last one exactly at the end; a joined beat; → from 0 visits every stop once; ← from the end, from a stop, and from the middle of a line; a hold shorter than 0.1 s
 - Docs: `storyline-playback.md`: where a step rests with a voice, and why
