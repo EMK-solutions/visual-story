@@ -53,6 +53,7 @@ export type {
   TransitionVia,
   TimingWindow,
   VoiceBeat,
+  VoiceCue,
   VoiceWord,
   Camera,
 } from './types';

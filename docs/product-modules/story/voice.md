@@ -11,7 +11,7 @@ Today the timing of a story is a guess: each line lasts as long as its words tak
 
 Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
 
-Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2, in progress): the story plays with the recording in the lab, with captions (step 4).
+Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2): the story plays with the recording in the lab, with captions (step 4). And (VS3): items that one line names [arrive on their words](#how-items-follow-their-words). The player shows three demos without sound, in the group *Voice*. The test round with real recordings, for VS2 and VS3 together, is still to come.
 
 ## The three scenarios
 
@@ -44,6 +44,24 @@ Opening another story or leaving the page throws away an unsaved take. Saving th
 - **A still on the way** (an interim snapshot without words, as some verbs create) is not a picture of its own. It belongs to the move into the next picture.
 - **A line that was not heard** gets a time between its neighbours, like a picture without words, and is reported. When something else was said in its place, it starts with those words, because it is probably the line in other words.
 - **Words outside the story** ("um", a sentence added) change nothing: the picture holds.
+
+## How items follow their words
+
+"The work covers checkout, refunds and fraud": three cards, and each one comes as the speaker names it. This happens when **one line names two or more new items of the same kind** (cards, icons, texts). In every other line the whole picture arrives with the line. So an item that is alone in its line does not wait for its word.
+
+- **On its word.** An item starts 0.2 s before its word and is complete 0.4 s after the word starts. The items come in the order in which they are said, not in the order of the story.
+- **What counts as the name.** The title of a card or the words of a text; for an icon its id, or the name of its picture. Singular or plural makes no difference, nor does a number written as a digit or as a word. The whole name with its small words goes first ("On time" is not "this time"), then the name without them. A name of two or three capital letters, such as IT or US, needs a word in capitals. When the whole name is not in the line, one longer word of it is enough, if no other item has that word too.
+- **Not named.** An item of the same kind that the line does not name comes with the next named one. After the last named one, it comes so that it is complete when the line ends.
+- **A title.** A new text that the line does not name, and that arrives before the named texts, does not wait: it comes with the line.
+- **An icon and its label** with the same name come together.
+- **Not heard.** A name that the recording does not have counts as not named. When only one name is left, everything arrives with the line.
+- **Little time.** When the next line follows at once, the last items arrive faster, in 0.25 s at least, so that the picture is complete before it changes again. An item never comes before the old picture has left, also when its word is said earlier; names that are said until then follow each other 0.1 s apart.
+- **An empty stage.** When nothing else would show, the first named item comes with the line and does not wait.
+- **Lines between items** draw when both their ends are there.
+
+Items do not wait while the camera moves, on a map, and in a picture where a text types or a number counts. A picture that opens the story has no move into it, so its items are there from the start.
+
+The times are in `packages/story-core/src/voice/pacing.ts`, the rule is in `cues.ts`, the names are in `item-names.ts`. What the timeline does with them: [Timing from a voice](./storyline-playback.md#timing-from-a-voice).
 
 ## Use cases
 

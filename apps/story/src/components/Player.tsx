@@ -61,6 +61,7 @@ type FixtureId =
   | 'camera-moves'
   | 'uc-voice-001'
   | 'uc-voice-002'
+  | 'uc-voice-003'
   | UseCaseDemoId;
 
 /** A story is built when it is opened, so the panel stays quick with many of them. */
@@ -109,6 +110,7 @@ const FIXTURES: Record<FixtureId, { label: string; build: () => Project }> = {
   'kl5-14-bullets-agenda': { label: 'Agenda with sub-points', build: () => useCaseStory('kl5-14-bullets-agenda') },
   'uc-voice-001': { label: 'Follow the voice', build: () => voiceDemo('voice-clean-read') },
   'uc-voice-002': { label: 'Follow the voice, with pauses', build: () => voiceDemo('voice-pauses') },
+  'uc-voice-003': { label: 'Items follow their words', build: () => voiceDemo('voice-quick-list') },
 };
 
 const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: FixtureId[] }> }> = [
@@ -125,7 +127,7 @@ const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: Fi
       { title: 'Numbers and emphasis', items: ['c05-quarterly-kpis', 'kl4-05-workstream-status-risk', 'kl4-11-keep-pro-bright'] },
       { title: 'Steps and time', items: ['c03-onboarding-steps', 'kl5-02-timeline-history', 'kl5-16-cycle-feedback'] },
       { title: 'Structure', items: ['kl5-04-tree-org-chart', 'kl5-08-compare-old-new', 'kl5-10-sides-pricing-engine', 'kl5-14-bullets-agenda'] },
-      { title: 'Voice', items: ['uc-voice-001', 'uc-voice-002'] },
+      { title: 'Voice', items: ['uc-voice-001', 'uc-voice-002', 'uc-voice-003'] },
     ],
   },
   {

@@ -8,7 +8,7 @@ The line numbers are those of the [spoken texts](../../plans/voice-sync/P0-use-c
 
 ## Terms used in the criteria
 
-The product manager accepted these values with the criteria on 2026-12-13 (step VS0.6). Later the same day (VS2) they added the variant without a pause before line 12, and the words outside the script in the criterion on unmarked words. A later phase may change a number only by changing it here first.
+The product manager accepted these values with the criteria on 2026-12-13 (step VS0.6). Later the same day (VS2) they added the variant without a pause before line 12, and the words outside the script in the criterion on unmarked words. VS3 added the last criterion of UC-VOICE-003 with their choice that items wait for their word only when one line names two or more new items of the same kind (option A). A later phase may change a number only by changing it here first.
 
 | Term | Meaning in the criteria |
 |---|---|
@@ -61,7 +61,7 @@ Use case: [Captions follow the voice](../voice.md#uc-voice-002-captions-follow-t
 
 ### UC-VOICE-003
 
-Use case: [Items appear as they are named](../voice.md#uc-voice-003-items-appear-as-they-are-named) · Data: `voice-quick-list`
+Use case: [Items appear as they are named](../voice.md#uc-voice-003-items-appear-as-they-are-named) · Data: `voice-quick-list`, `voice-clean-read`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -75,3 +75,4 @@ Use case: [Items appear as they are named](../voice.md#uc-voice-003-items-appear
 | AC-VOICE-003-8 | Variant: the same four cards in a line that names none of them arrive as they do in UC-VOICE-001, together with the line | auto |
 | AC-VOICE-003-9 | With a real recording, each card reads as "named, then shown", also when the names come quickly | eye |
 | AC-VOICE-003-10 | The card that is never named does not look like a mistake | eye |
+| AC-VOICE-003-11 | An item that is alone in its line does not wait for its word. In line 4 of *Local AI Media Library*, read as `voice-clean-read`, the face icon is fully visible at most 1 s after the line starts, and before "recognize" is said | auto |

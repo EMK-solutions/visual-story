@@ -69,7 +69,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Milestone | `VS3` |
 | Gaps | A time window per entering element, set by the word that names it (VS3) |
 | Elements | `card` |
-| Demo | — |
+| Demo | `script:uc-voice-003` |
 
 **Audience sees:** The story *Payments first*. "Payments come first this quarter": the word "Payments" is on screen. "The work covers checkout, refunds and fraud, and a few smaller topics": four cards arrive in this one line. Checkout arrives as "checkout" is said, Refunds as "refunds" is said, Fraud as "fraud" is said. Invoices is never named, so it arrives with the end of the line. "Checkout gets the most time, because every customer sees it": the same picture stays.
 

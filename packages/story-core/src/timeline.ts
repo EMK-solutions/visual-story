@@ -92,7 +92,7 @@ export function resolveTimeline(project: Project): Timeline {
     previous = current;
   }
 
-  return project.voice ? retimed(segments, project.voice) : { segments, durationSeconds: time };
+  return project.voice ? retimed(segments, project.voice, project) : { segments, durationSeconds: time };
 }
 
 export function projectDuration(project: Project): number {

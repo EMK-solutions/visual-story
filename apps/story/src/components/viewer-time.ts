@@ -3,6 +3,17 @@ import { previousStop, stopTime, type OutlineBeat, type StorylineOutline } from 
 /** When a beat's time starts: with a voice its move, else its hold. */
 const beatStart = (beat: OutlineBeat): number => beat.enterSeconds ?? beat.startSeconds;
 
+/**
+ * Where a beat stands on the storyline. A still that is only passed on the way to
+ * the next line starts with that line, so it stands where it is held.
+ */
+export function markTime(outline: StorylineOutline, beat: OutlineBeat): number {
+  const beats = outline.scenes.flatMap((scene) => scene.beats.filter((each) => !each.joined));
+  const next = beats[beats.findIndex((each) => each.beatId === beat.beatId) + 1];
+  const isPassed = next?.enterSeconds !== undefined && next.enterSeconds === beat.enterSeconds;
+  return isPassed ? beat.startSeconds : beatStart(beat);
+}
+
 /** Where the other timing of the same story rests on the beat that is current at `seconds`. */
 export function timeInOther(from: StorylineOutline, to: StorylineOutline, seconds: number): number {
   const beatsOf = (outline: StorylineOutline): OutlineBeat[] => outline.scenes.flatMap((scene) => scene.beats.filter((beat) => !beat.joined));

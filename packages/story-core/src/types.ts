@@ -623,11 +623,20 @@ export interface VoiceWord {
   endSeconds: number;
 }
 
+/** The time in which one new element of a beat's picture arrives. It says when, not why. */
+export interface VoiceCue {
+  elementId: string;
+  startSeconds: number;
+  endSeconds: number;
+}
+
 export interface VoiceBeat {
   beatId: string;
   /** When the move into the beat's picture starts, lead included. */
   startSeconds: number;
   words?: VoiceWord[];
+  /** Left out when nothing waits for its word: everything arrives with the line. */
+  cues?: VoiceCue[];
 }
 
 /**

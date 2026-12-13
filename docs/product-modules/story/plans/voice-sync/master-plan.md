@@ -146,20 +146,22 @@ Steps, in build order (the demo comes before the screens):
 
 ### VS3 — Items follow words inside a sentence
 
-- Status: todo
-- Phase file: `P3-words-drive-elements.md`
+- Status: in progress
+- Phase file: [P3-words-drive-elements.md](./P3-words-drive-elements.md)
 - Delivery: branch `feat/story-voice-p3`, PR "feat(story): items appear as they are named (VS3)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus
 - Use cases: 003
 - Blocking questions:
   1. When do items wait for their word? With the rule in VS3.1 every new item waits. That suits the photo and video icons in line 1 of *Local AI Media Library*, which are named one after the other. But the face icon of line 4 would wait about 2 s for "recognize", against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. **Taken: A** (2026-12-13, the product manager tests at the end). The answer changes VS3.1, VS3.2 and the row in ADR-005. New input, 2026-12-13: the product manager later wants to say which parts of the animation play during which words (example in the [roadmap](../../roadmap.md#voice-later)). So VS3 should leave room for C: cues set by the author win over those found by matching.
 
-Steps:
-- VS3.1 `voice/cues.ts`: match each entering element's label to a word of its line (singular and plural, several words, first mention wins); no match → arrives with the next matched item, or at the end of the line
-- VS3.2 Stretched move with one window per entering element; lines between elements draw after both ends are there. Tests: camera moves and pictures without matches stay as in VS2
-- VS3.3 Demo `uc-voice-003`, tests, *eye* check. **Preview before the commit**
-- VS3.4 ⏸ You record `quick-list` and judge it; case → `Supported`; pacing values (lead, minimum length) adjusted from your notes
-- VS3.5 Findings report in `tests/`: what worked, which further use cases are needed, and what text to speech can reuse. This is the input for the next plan
+Steps (in build order; the detail and the deviations are in the phase file):
+- VS3.1a Cues in the format, and which items count as new in a move
+- VS3.2 The move stretched over the line, one window per waiting item; lines between elements draw after both ends are there
+- VS3.1b `voice/item-names.ts` and `voice/cues.ts`: words name items, and `matchVoice` gives cues
+- VS3.3a Demo story `uc-voice-003`, one test per *auto* criterion, the new criterion AC-VOICE-003-11
+- VS3.3b The demo in the player, the agent's checks in the browser with invented sound. Then review and merge
+- VS3.4 ⏸ One test round of the product manager for VS2 and VS3, about 10 minutes
+- VS3.5 Findings: what worked, which further use cases are needed, what text to speech can reuse. This is the input for the next plan
 
 ## Verification
 
@@ -203,3 +205,6 @@ None that block the whole plan.
 - 2026-12-13 VS2.5b: notices and *Match again* agreed by the product manager. VS2.7 (recording test in the app) is next; the code review runs meanwhile
 - 2026-12-13 The product manager asked to run the plan to its end without approval stops and will test then. `origin/dev` with MP2 merged into the branch (28a75b4); review of VS2 running
 - 2026-12-13 VS2 reviewed (opus, two rounds): two blocking findings fixed (f23dc8f), second round without any, number matching improved further. Done with the merge of its pull request. The test round of VS2.7 moves behind VS3
+- 2026-12-13 VS2 merged (PR 43, 26fe16d)
+- 2026-12-13 VS3 planned in detail and started; the deviations are listed in its phase file and change no scope
+- 2026-12-14 VS3.1 to VS3.3 built, checked in the browser with invented sound and reviewed (opus): no blocking findings, six small ones fixed (28cca3a, read by the lead). Open: the test round (VS3.4) and the findings (VS3.5)

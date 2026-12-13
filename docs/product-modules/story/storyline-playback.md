@@ -40,7 +40,7 @@ On a light background the ink of a name changes along with the camera, from dark
 Under the stage, `StorylineStrip` draws:
 
 - one segment per scene, labelled with `Scene.title`;
-- a **dot per key snapshot stop**, which you can click to jump there (paused);
+- a **dot per key snapshot stop**, which you can click to jump there (paused). With a voice it stands where its line starts;
 - a tick per interim snapshot, which you can also click to jump there (paused);
 - the playhead.
 
@@ -61,6 +61,8 @@ With `Project.voice` the same segments get other times; their number, kind and o
 - Each beat that the voice lists starts where the voice says, with the move into its picture. It lasts until the next listed beat starts, the last one until the sound ends.
 - Everything between two listed holds (moves, their `via` legs, stills on the way) keeps its proportions. It is shortened, never lengthened, when it would take more than 90% of the beat. So a move always ends before the next one starts, and a pause holds the picture.
 - The hold takes the rest. Typed text and counting numbers take their share of it, as without a voice.
+
+**Items inside a line.** A beat of the voice can have *cues*: the time in which one new item of its picture arrives. The last move into the picture is then stretched until the last cued item is there, and each of these items gets its own window in it. A new line between elements draws in the 0.3 s after both its ends are there. Everything else moves at the same second and in the same way as without cues, and the hold takes what is left, at least a moment. Cues count only while the camera stands still, and not on a map or when a text types or a number counts in that picture. Where they come from: [voice.md](./voice.md).
 
 **Step mode.** With a voice the line is spoken while the picture moves, so a step that stopped at the start of the hold would cut the sentence. A step therefore rests where the time of its line ends: one step, one line. That is 0.05 s before the next move starts, or in the middle of a hold shorter than 0.1 s; the last stop is the very end of the sound. The outline then gives two more times per beat: `enterSeconds`, when its move starts, and `restSeconds`, where the step rests (`stopTime` uses it).
 
