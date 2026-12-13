@@ -136,9 +136,10 @@ Steps, in build order (the demo comes before the screens):
 - VS2.2 (a, b, c) `Project.voice` and `resolveTimeline`; step mode with a voice (a step rests at the end of its line); from a transcript to `Project.voice`
 - VS2.3a Captions in the engine: `captionAt(project, t)`
 - VS2.6 (a, b, c) Lines that draw one after another; the demo script and a test per *auto* criterion; demos `uc-voice-001` and `-002` in the player (silent)
-- VS2.3b Captions in the player. **Preview before the commit**
-- VS2.4 (a, b) The sound as the clock; the viewer with sound and the switch *Estimated / My voice*. **Preview before the commit**
-- VS2.5 (a, b) The lab plays the story with the recording; notices for a changed story and for lines not heard, *Match again*. **Preview before the commit**
+- VS2.3b Captions in the player
+- VS2.4 (a, b) The sound as the clock; the viewer with sound, the switch *Estimated / My voice* and a switch to turn the sound off
+- VS2.5a The lab plays the story with the recording ⏸ **Preview with sound: captions, player and the user's own voice**
+- VS2.5b Notices for a changed story and for lines not heard, *Match again*. **Preview before the commit**
 - VS2.7 ⏸ **Your test round:** you record the story twice, at normal and slow pace, and judge the *eye* criteria. Report in the plan's `tests/` folder; real transcripts (words only) added as data sets if you agree; cases → `Supported`. Your verdict decides whether VS3 goes ahead as planned
 
 ### VS3 — Items follow words inside a sentence
@@ -195,3 +196,4 @@ None that block the whole plan.
 - 2026-12-13 VS1 reviewed (opus, two rounds): six blocking findings fixed (e39cbdb), second round without any. Done with the merge of its pull request
 - 2026-12-13 VS1 merged (PR 40, 9cd06f0)
 - 2026-12-13 VS2 planned in detail; the deviations are listed in its phase file. The product manager judges the new step mode in preview B
+- 2026-12-13 The product manager asked to test with sound from the first preview, and for a switch to turn it off: one preview with sound after VS2.5a replaces those of VS2.3b and VS2.4b

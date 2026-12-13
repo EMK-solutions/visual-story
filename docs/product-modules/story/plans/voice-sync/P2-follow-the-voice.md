@@ -264,6 +264,7 @@ export function useStoryClock(media: HTMLMediaElement | null, durationSeconds: n
 
 - `TimingSwitch` shows only when `project.voice` exists: two buttons with `aria-pressed`, *Estimated* and *My voice*. Without `soundUrl` (the demos) the second is called *Voice (no sound)*. It starts on the voice.
 - *Estimated* plays `withoutVoice(project)` silently, with `usePlayhead`.
+- `SoundSwitch` turns the sound off and on (asked for by the product manager on 2026-12-13). It shows only when there is a `soundUrl` and the timing is *My voice*. It sets `muted` on the element and nothing else: the element stays the clock, so timing, captions and steps are the same with and without sound, also when it is switched while playing. On at first; the choice stays when another story is opened, until the page is reloaded.
 - Switching pauses and goes to `stopTime` of the same beat in the other timing. "The same beat" is the last one, joins left out, whose `enterSeconds ?? startSeconds` is ≤ the time.
 - With a voice a story starts, and restarts, at 0.
 - A jump on the strip goes to `stopTime`, as today. With *Play all* on and a voice it goes to `enterSeconds`, so that *Play* gives that line from its first word.
@@ -375,7 +376,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes; this test file runs in under 2 s
 - Parallel: no
 
-### [ ] VS2.2a `Project.voice` and the timeline
+### [x] VS2.2a `Project.voice` and the timeline
 - Files: `types.ts`, `validate.ts` (change); `voice/project-voice.ts`, `voice/retime.ts` (create); `timeline.ts` (change: the end of `resolveTimeline`); `motion-lint.ts` (comments only); `index.ts` (change)
 - Tests:
   - `src/__tests__/voice-project.test.ts`: `validateProject` and `loadProject` keep the voice; each case the schema refuses; each reference issue; `withoutVoice`
@@ -460,12 +461,12 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes. By hand on `/`: both demos play on the voice's timing, without sound
 - Parallel: no
 
-### [ ] VS2.3b Captions in the player ⏸ preview before the commit
+### [ ] VS2.3b Captions in the player
 - Files: `apps/story/src/components/Captions.tsx` (create), `StoryViewer.tsx` (change)
 - Tests, in `apps/story/src/components/__tests__/`: `captions.test.ts` (`renderToStaticMarkup`): all words, with spaces between them; one marked word; none; the empty band has the same height class. `story-viewer-captions.test.ts` (jsdom): on at first with a voice, off without; the checkbox removes the band
 - Docs: `storyline-playback.md`
-- Preview: [part A](#checks-for-the-preview). Commit after the product manager agrees
-- Acceptance: `pnpm check` passes, the agent's list is done, the product manager has agreed
+- Preview: [part A](#checks-for-the-preview), together with part B after VS2.5a
+- Acceptance: `pnpm check` passes, the agent's list is done
 - Parallel: no
 
 ### [ ] VS2.4a The sound as the clock
@@ -475,21 +476,22 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes
 - Parallel: yes (two new files; needs nothing from this phase)
 
-### [ ] VS2.4b The viewer with sound and the switch ⏸ preview before the commit
+### [ ] VS2.4b The viewer with sound and the switches
 - Files, in `apps/story/src/components/`:
   - `TimingSwitch.tsx` (create): `TimingSwitch({ source, hasSound, onChange }: { source: TimingSource; hasSound: boolean; onChange: (source: TimingSource) => void })`, `type TimingSource = 'voice' | 'estimated'`
+  - `SoundSwitch.tsx` (create): `SoundSwitch({ isOn, onChange }: { isOn: boolean; onChange: (isOn: boolean) => void })`, one button *Sound* with `aria-pressed`
   - `viewer-time.ts` (create): `timeInOther(from: StorylineOutline, to: StorylineOutline, seconds: number): number`; `jumpTime(stop: OutlineBeat, isPlayAll: boolean): number`
   - `StoryViewer.tsx` (change): `soundUrl`, the audio element, `useStoryClock`, the switch, start at 0, jumps
   - `ViewerControls.tsx` (create): the row of controls moves there unchanged, because `StoryViewer.tsx` would grow past 300 lines
 - Tests, in `__tests__/`:
   - `viewer-time.test.ts`: both ways for a held line, a moving line, the start, the end, a joined beat; `jumpTime` with and without a voice
-  - `story-viewer-voice.test.ts` (jsdom, `play` and `pause` of `HTMLMediaElement.prototype` replaced): no switch without a voice; its names with and without sound; switching pauses and keeps the beat; *Restart* goes to 0; → stops at the end of line 1. `map-loading.test.ts` passes unchanged
+  - `story-viewer-voice.test.ts` (jsdom, `play` and `pause` of `HTMLMediaElement.prototype` replaced): no switch without a voice; its names with and without sound; switching pauses and keeps the beat; *Restart* goes to 0; → stops at the end of line 1. The sound switch: not there without sound or with *Estimated*; it mutes the element while playing and does not pause, seek or change the time. `map-loading.test.ts` passes unchanged
 - Docs: `storyline-playback.md`: the switch, the clock, steps and jumps with sound
-- Preview: [part B](#checks-for-the-preview). Commit after the product manager agrees
-- Acceptance: `pnpm check` passes, the agent's list is done, the product manager has agreed
+- Preview: [part B](#checks-for-the-preview), after VS2.5a, so that it has sound
+- Acceptance: `pnpm check` passes, the agent's list is done
 - Parallel: no
 
-### [ ] VS2.5a The lab plays the story with the recording
+### [ ] VS2.5a The lab plays the story with the recording ⏸ preview with sound
 - Files, in `apps/story/src/`:
   - `components/lab/use-saved-voice.ts` (change): state kept with the story's name; the second argument becomes `isWanted`
   - `components/lab/VoicePanel.tsx` (change): prop `saved`; starting a recording pauses all sounds
@@ -502,7 +504,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
   - `components/lab/__tests__/use-lab-voice.test.ts`: each row of the table in Design; a new record; the script edited; the compiled project itself never gets a voice
   - `components/__tests__/single-sound.test.ts`
 - Docs: `voice.md`, step 4 of *What the user does in the lab*
-- Acceptance: `pnpm check` passes. By hand: a story without a recording plays as before
+- Acceptance: `pnpm check` passes. By hand: a story without a recording plays as before. Then the product manager previews captions, player and sound with their own recording (parts A and B); VS2.5b starts after their yes, and what they want changed becomes a fix commit
 - Parallel: no
 
 ### [ ] VS2.5b Story changed, lines not heard ⏸ preview before the commit
@@ -530,13 +532,15 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 
 Another checkout may already use port 3001. Leave it alone and start this one with `pnpm --filter @visual-flow/story exec next dev -p 3002 --webpack`.
 
+Parts A and B are one preview for the product manager, after VS2.5a: in the lab, on `uc-voice-001`, with their own recording and sound.
+
 **A. Captions (VS2.3b)**, demo *Follow the voice, with pauses*
 - Agent, at 1280 and 1920 px: screenshots at 1 s (empty band), in both parts of line 2, at 23 s ("um": no mark), at 38 s (pause: text, no mark). Stage and controls stand at the same place in all of them
 - Product manager: size, place and colour of the mark; do the breaks read well?
 
-**B. Player (VS2.4b)**, both demos, still without sound
+**B. Player (VS2.4b)**; the agent uses both demos (no sound) and, for sound, the copy with a tone of part C
 - Agent: *Play all*, pause, slider back, → and ← through the whole story, jumps with *Play all* on and off, the switch in the middle of line 6 both ways, *Restart*. A demo without a voice (*Quarterly review*) and a map story in the lab are as before
-- Product manager: does a step that ends with its line feel right? Are the names on the switch clear?
+- Product manager: does a step that ends with its line feel right? Are the names on the switch clear? Do pictures and voice fit, with the sound on and off?
 
 **C. Lab (VS2.5b)**
 - Agent, never with a real recording: a copy of the demo script named `agent-voice-check`, with an invented tone as sound and the words of `voice-clean-read` as record, written by a script in the scratch folder. Checks: the story follows the sound; pause, seek, steps, end; each notice; *Match again*; another story opened while loading; panel and story never sound at once. Afterwards delete the three files; `git status` is clean
