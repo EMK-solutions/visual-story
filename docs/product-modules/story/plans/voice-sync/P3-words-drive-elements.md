@@ -206,7 +206,7 @@ In the paragraph under *Terms used in the criteria*, say that VS3 added it with 
 
 ## Steps
 
-### [ ] VS3.1a Cues in the format, and which items are new
+### [x] VS3.1a Cues in the format, and which items are new
 - Files, in `packages/story-core/src/`:
   - `types.ts` (change): `VoiceCue`, `VoiceBeat.cues`
   - `voice/pacing.ts` (create): the constants above. `match.ts` (change): imports `LEAD_SECONDS` from it

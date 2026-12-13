@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { loadProject } from '../load';
-import type { Project, ProjectVoice } from '../types';
+import type { Project, ProjectVoice, VoiceCue } from '../types';
 import { validateProject } from '../validate';
 import { withoutVoice } from '../voice/project-voice';
-import { testStory, withVoice } from './voice-helpers';
+import { PAYMENTS, headingStep, rowStep, scriptStory, testStory, withVoice } from './voice-helpers';
 
 const STORY = testStory([
   { id: 'b1', shot: 'a', text: 'One two three.' },
@@ -64,6 +64,52 @@ describe('a project with a voice', () => {
     const issues = issuesOf({ durationSeconds: 9, beats });
     expect(issues).toHaveLength(1);
     expect(issues[0]).toContain(message);
+  });
+});
+
+describe('cues', () => {
+  const story = scriptStory(PAYMENTS, [headingStep(), rowStep('Checkout and refunds.'), rowStep('Checkout again.')]);
+  const [one, two, three] = story.story.sceneIds.flatMap((id) => story.story.scenes[id].beats.map((beat) => beat.id));
+  const cue = (elementId: string, startSeconds = 3, endSeconds = 3.6): VoiceCue => ({ elementId, startSeconds, endSeconds });
+  const voiceWith = (cues: VoiceCue[], of = two): ProjectVoice => ({
+    durationSeconds: 9,
+    beats: [one, two, three].map((beatId, index) => ({ beatId, startSeconds: index * 2, ...(beatId === of ? { cues } : {}) })),
+  });
+  const issues = (voice: ProjectVoice): string[] => {
+    const result = validateProject({ ...story, voice });
+    return result.ok ? [] : result.issues;
+  };
+
+  it('are kept when the project is checked and loaded', () => {
+    const voice = voiceWith([cue('refunds', 2, 2), cue('checkout')]);
+    expect(issues(voice)).toEqual([]);
+    expect(loadProject(JSON.stringify(withVoice(story, voice))).voice).toEqual(voice);
+  });
+
+  it.each([
+    ['an element with two cues', [cue('checkout'), cue('checkout', 4, 5)], 'two cues'],
+    ['a cue that ends before it starts', [cue('checkout', 3, 2.9)], 'end before it starts'],
+    ['a cue before the beat', [cue('checkout', 1.9)], 'before its beat'],
+    ['a time that is no number', [cue('checkout', Number.NaN)], 'startSeconds'],
+    ['no element', [cue('')], 'elementId'],
+  ])('refuses %s', (_, cues, message) => {
+    const found = issues(voiceWith(cues));
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatch(/^voice\.beats\.1\.cues\./);
+    expect(found[0]).toContain(message);
+  });
+
+  it.each([
+    ['an unknown element', two, 'nope', 'unknown element "nope"'],
+    ['an element that was there before', two, 'heading', '"heading", which is not new'],
+    ['a part of a new card', two, 'checkout-title', '"checkout-title", which is not new'],
+    ['a beat without a move', three, 'checkout', '"checkout", which is not new'],
+  ])('report %s', (_, beatId, elementId, message) => {
+    expect(issues(voiceWith([cue(elementId, 5, 6)], beatId))).toEqual([`voice: beat "${beatId}" has a cue for ${message}${message.includes('new') ? ' in its picture' : ''}`]);
+  });
+
+  it('report every cue of the first beat', () => {
+    expect(issues(voiceWith([cue('heading')], one))).toHaveLength(1);
   });
 });
 

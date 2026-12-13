@@ -3,11 +3,10 @@ import { resolveTimeline } from '../timeline';
 import type { HoldSegment, Project, ProjectVoice, VoiceWord } from '../types';
 import { alignWords, type AlignedLine, type Alignment, type LineStatus } from './align';
 import { withoutVoice } from './project-voice';
+import { LEAD_SECONDS } from './pacing';
 import { MOVE_SHARE } from './retime';
 import type { SpokenWord, Transcript } from './transcript';
 
-/** A picture starts to move this long before its first word. */
-const LEAD_SECONDS = 0.2;
 /** A shorter gap between two words of a line is closed, so that the mark on the word does not flicker. */
 const CLOSED_GAP_SECONDS = 0.3;
 const EPSILON = 1e-9;
