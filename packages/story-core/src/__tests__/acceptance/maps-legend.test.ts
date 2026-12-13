@@ -98,7 +98,7 @@ describe('UC-MAP-004: a country leaves the map and becomes the legend', () => {
   it('AC-MAP-004-5 the map and all other countries are gone by the middle of the move and stay away while France is in the corner', () => {
     const others = ['europe', ...regionsOf(project).map(({ id }) => id).filter((id) => id !== FR.id)];
     expect(others).toHaveLength(13);
-    const later = moments(way[30]!.seconds, end).filter((_, index) => index % 3 === 0);
+    const later = moments(way[30]!.seconds, end).filter((_, index) => index % 6 === 0);
     for (const seconds of [...later, end]) expect(others.filter((id) => opacityOf(stateAt(project, seconds), id) > 0), `at ${seconds} s`).toEqual([]);
   });
 

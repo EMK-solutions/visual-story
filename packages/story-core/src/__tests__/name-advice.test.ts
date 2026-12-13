@@ -84,9 +84,13 @@ describe('nameAdvice', () => {
     });
   });
 
-  it('has nothing to say about any committed script', () => {
-    const scripts = import.meta.glob('../../../../apps/story/scripts/*.script.json', { eager: true, import: 'default' });
+  // One test per script: together they come near the time limit on a slow computer.
+  const scripts = import.meta.glob('../../../../apps/story/scripts/*.script.json', { eager: true, import: 'default' });
+  it.each(Object.keys(scripts))('has nothing to say about %s', (path) => {
+    expect(nameAdvice(compileScript(scripts[path]))).toEqual([]);
+  });
+
+  it('was asked about every committed script', () => {
     expect(Object.keys(scripts).length).toBeGreaterThan(10);
-    for (const [path, script] of Object.entries(scripts)) expect(nameAdvice(compileScript(script)), path).toEqual([]);
   });
 });
