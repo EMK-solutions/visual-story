@@ -219,3 +219,4 @@ export { SILENCE_LIMIT_SECONDS, describeMotionIssue, motionIssues, silences } fr
 export type { MotionIssue, Silence } from './motion-lint';
 export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtures/data-sets';
 export type { DataSet } from './fixtures/data-sets';
+export type { MapIndex, MapProjection, MapRegion } from './maps/types';

@@ -75,7 +75,7 @@ Together about 0.6 MB unpacked. They bring `d3-array`, `internmap`, `tinyqueue` 
 4. Projection: Lambert azimuthal equal-area (`geoAzimuthalEqualArea`, `precision(0)`), sphere. Fit the box of all main parts into the map minus `margin`, centred. Expected scale about 2.6 km per unit; Western Europe takes the middle half of the width, with open Atlantic on the left for the legend.
 5. Clip to the map plus 40 units on each side. The map has the shape of the frame, so a full-size map has no cut edges.
 6. Every other country in the window is "land": plain, can't be highlighted.
-7. Project first, then build the topology, then simplify in the plane: minimum triangle area 0.35 units², drop rings under 4 units², but never a region's largest ring. Round to 0.1. Rings as `M x y L x y … Z`, absolute, one path per region, fill rule `evenodd`.
+7. Project first, then build the topology, then simplify in the plane: minimum triangle area 0.8 units² (planned 0.35; raised for the budget of rule 10), drop rings under 4 units², but never a region's largest ring. Round to 0.1. Rings as `M x y L x y … Z`, absolute, one path per region, fill rule `evenodd`.
 8. `geoPath(projection).context(collector)` gives planar rings with no extra package.
 9. Anchor: `polylabel` of the region's largest ring (precision 0.5), or the projected `anchor` of the config.
 10. Budget: outlines file at most 200 KB, index at most 10 KB. Over it: raise the triangle area, not the budget.
@@ -317,7 +317,7 @@ export function useMapOutlines(project: Project | null): { status: 'ready' | 'lo
 
 `pnpm check` is green after every step. Commit format: `feat(story): <what> (MP1.<n>)`.
 
-### [ ] MP1.1a Package `story-maps`: source list and build script
+### [x] MP1.1a Package `story-maps`: source list and build script
 - Files: `packages/story-maps/` `package.json`, `tsconfig.json` (with `src` and `scripts`, Node types), `vitest.config.ts` (tests in `src/**` and `scripts/**`), `sources.json`, `SOURCES.md`, `scripts/fetch-sources.ts`, `scripts/build-maps.ts` (command line only), `scripts/build/config.ts`, `geometry.ts` (main parts, projection fit, planar rings), `outlines.ts` (topology, simplify, paths, hash), `build-map.ts` (`buildMap(features, config): { index: MapIndex; outlines: MapOutlines }`), `src/types.ts` (`MapOutlines`), `src/index.ts` (types only for now) (create; `story-core` is a workspace dependency); `.gitignore` (`packages/story-maps/sources/`); `pnpm-lock.yaml`. `MapIndex` is declared in `packages/story-core/src/maps/types.ts` (create) and exported from `index.ts`
 - Tests: `scripts/build/__tests__/build-map.test.ts` with a small hand-written GeoJSON (two countries that share a border, one with an overseas part, one neighbour, one tiny island): the shared border has the same points in both paths; the overseas part is dropped and does not stretch the box; the neighbour is land, not a region; the tiny island goes, a small country's largest ring stays; the anchor of a U-shaped country is inside it; two runs give the same result; an unknown `adm0` is an error that names it. `fetch-sources.test.ts`: the blob hash of a known text; wrong size or hash is refused, without network
 - Docs: `SOURCES.md`: file, version, URL, date, public domain, suggested credit, disputed borders as drawn by Natural Earth, how to rebuild
