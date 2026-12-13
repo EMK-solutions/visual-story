@@ -39,12 +39,22 @@ The line below the strip reads "Key snapshot *n* of *N*: *title*". Captions (the
 
 ## Estimated speech timing
 
-There is no audio yet. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. Real voice timing comes later as an optional layer, `Project.voice`, and leaves the speech segments unchanged ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)).
+Without a voice, the words give the time. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. Real voice timing is an optional layer, `Project.voice` (next section), and leaves the speech segments unchanged ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)).
+
+## Timing from a voice
+
+With `Project.voice` the same segments get other times; their number, kind and order stay the same. `resolveTimeline` does this, so playing, seeking and the strip all agree.
+
+- Each beat that the voice lists starts where the voice says, with the move into its picture. It lasts until the next listed beat starts, the last one until the sound ends.
+- Everything between two listed holds (moves, their `via` legs, stills on the way) keeps its proportions. It is shortened, never lengthened, when it would take more than 90% of the beat. So a move always ends before the next one starts, and a pause holds the picture.
+- The hold takes the rest. Typed text and counting numbers take their share of it, as without a voice.
+
+`withoutVoice(project)` gives the story on estimated time. The checks for silences and crossings (`silences`, `motionIssues`) look at the story as written, so they run on that.
 
 ## Code
 
 | Kind | Path |
 |------|------|
-| Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts` |
+| Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts` |
 | Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `StorylineStrip.tsx`, `use-playhead.ts`, `Stage.tsx`, `use-map-outlines.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-project.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |

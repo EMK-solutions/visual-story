@@ -26,6 +26,7 @@ export type {
   LayoutTrack,
   HoldSegment,
   Project,
+  ProjectVoice,
   ProjectAssets,
   RestingTransform,
   Scene,
@@ -48,6 +49,8 @@ export type {
   TransitionSegment,
   TransitionVia,
   TimingWindow,
+  VoiceBeat,
+  VoiceWord,
   Camera,
 } from './types';
 
@@ -252,3 +255,4 @@ export type { StoryLine } from './voice/lines';
 export { hasSameWords, lineWords } from './voice/word-units';
 export { alignWords } from './voice/align';
 export type { AlignedLine, AlignedWord, Alignment, LineStatus } from './voice/align';
+export { projectVoiceSchema, withoutVoice } from './voice/project-voice';

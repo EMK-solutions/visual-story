@@ -3,6 +3,7 @@ import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
+import { projectVoiceSchema, voiceIssues } from './voice/project-voice';
 import { SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
 
 /**
@@ -244,6 +245,7 @@ export const projectSchema = z.object({
     .object({ palette: z.partialRecord(tone, z.string().min(1)), background: z.string().regex(/^#[0-9a-f]{6}$/i, 'background must be a colour like #f8fafc').optional(), font: z.string().optional() })
     .optional(),
   assets: z.object({ icons: z.record(z.string(), customIcon).optional() }).optional(),
+  voice: projectVoiceSchema.optional(),
 });
 
 export type ValidationResult = { ok: true; project: Project } | { ok: false; issues: string[] };
@@ -263,6 +265,7 @@ export function validateProject(value: unknown): ValidationResult {
   if (issues.length === 0) {
     try {
       resolveTimeline(project);
+      issues.push(...voiceIssues(project));
     } catch (error) {
       issues.push(`timeline: ${error instanceof Error ? error.message : String(error)}`);
     }
