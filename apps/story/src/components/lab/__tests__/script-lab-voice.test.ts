@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { compileScript, storyLines, voiceTranscript } from '@visual-flow/story-core';
 import { createElement } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -18,6 +18,10 @@ vi.mock('../lab-api', async (original) => ({
 const lines = storyLines(compileScript(script)).map((line) => line.text);
 const record = { service: 'test', lines, transcript: voiceTranscript('voice-clean-read') };
 const voiceSwitch = () => screen.queryByRole('button', { name: 'My voice' });
+
+// The whole lab is rendered, which takes over 5 s on the CI machine. Waiting for the page has its own, longer limit too.
+vi.setConfig({ testTimeout: 30_000 });
+configure({ asyncUtilTimeout: 5_000 });
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
