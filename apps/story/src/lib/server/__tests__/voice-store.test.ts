@@ -1,0 +1,100 @@
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { VoiceRecord } from '@/lib/voice-record';
+
+type Store = typeof import('../scripts-store');
+
+const record: VoiceRecord = {
+  service: 'invented-service',
+  lines: ['Hello there', ''],
+  transcript: {
+    words: [
+      { text: 'Hello', startSeconds: 0, endSeconds: 0.4 },
+      { text: 'there', startSeconds: 0.5, endSeconds: 0.9 },
+    ],
+    durationSeconds: 1,
+  },
+};
+const sound = new Uint8Array([1, 2, 3, 4, 250]);
+const BAD_NAMES = ['../x', 'a/b', 'a.b', 'A', ''];
+
+let tmp = '';
+let store: Store;
+
+beforeAll(async () => {
+  tmp = mkdtempSync(path.join(os.tmpdir(), 'voice-store-'));
+  vi.spyOn(process, 'cwd').mockReturnValue(tmp);
+  vi.resetModules();
+  store = await import('../scripts-store');
+});
+
+afterAll(() => {
+  vi.restoreAllMocks();
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+describe('voice files beside the script', () => {
+  it('writes and reads the sound and the record', async () => {
+    await store.writeVoiceSound('story-a', sound, ['Hello there', '']);
+    await store.writeVoiceRecord('story-a', record);
+    expect(await store.readVoiceSound('story-a')).toEqual(sound);
+    expect(await store.readVoiceRecord('story-a')).toEqual(record);
+  });
+
+  it('removes the old record when a new sound is written', async () => {
+    await store.writeVoiceSound('story-b', sound, ['Hello there', '']);
+    await store.writeVoiceRecord('story-b', record);
+    await store.writeVoiceSound('story-b', new Uint8Array([9, 9]), ['New line']);
+    expect(await store.readVoiceRecord('story-b')).toBeNull();
+    expect(await store.readVoiceLines('story-b')).toEqual(['New line']);
+    expect(await store.readVoiceSound('story-b')).toEqual(new Uint8Array([9, 9]));
+  });
+
+  it('keeps the lines that were read, before and after the transcription', async () => {
+    await store.writeVoiceSound('story-e', sound, ['Hello there', '']);
+    expect(await store.readVoiceRecord('story-e')).toBeNull();
+    expect(await store.readVoiceLines('story-e')).toEqual(['Hello there', '']);
+    await store.writeVoiceRecord('story-e', record);
+    expect(await store.readVoiceLines('story-e')).toEqual(record.lines);
+    expect(await store.readVoiceLines('nothing')).toBeNull();
+  });
+
+  it('gives null for a missing file, a broken JSON and a record of the wrong shape', async () => {
+    expect(await store.readVoiceSound('nothing')).toBeNull();
+    expect(await store.readVoiceRecord('nothing')).toBeNull();
+    const { writeFile } = await import('node:fs/promises');
+    await writeFile(path.join(tmp, 'scripts', 'broken.voice.json'), '{ not json', 'utf8');
+    await writeFile(path.join(tmp, 'scripts', 'shape.voice.json'), JSON.stringify({ service: 'x', lines: 'no' }), 'utf8');
+    expect(await store.readVoiceRecord('broken')).toBeNull();
+    expect(await store.readVoiceRecord('shape')).toBeNull();
+  });
+
+  it('deletes both files, and works when there is nothing', async () => {
+    await store.writeVoiceSound('story-c', sound, ['Hello there', '']);
+    await store.writeVoiceRecord('story-c', record);
+    await store.deleteVoice('story-c');
+    expect(await store.readVoiceSound('story-c')).toBeNull();
+    expect(await store.readVoiceRecord('story-c')).toBeNull();
+    await expect(store.deleteVoice('story-c')).resolves.toBeUndefined();
+  });
+
+  it.each(BAD_NAMES)('refuses the name %j in all functions', async (name) => {
+    expect(await store.readVoiceSound(name)).toBeNull();
+    expect(await store.readVoiceRecord(name)).toBeNull();
+    expect(await store.readVoiceLines(name)).toBeNull();
+    await expect(store.writeVoiceSound(name, sound, ['Hello there', ''])).rejects.toThrow('Invalid script name');
+    await expect(store.writeVoiceRecord(name, record)).rejects.toThrow('Invalid script name');
+    await expect(store.deleteVoice(name)).rejects.toThrow('Invalid script name');
+  });
+
+  it('does not list voice files as scripts or as any lab file kind', async () => {
+    await store.writeVoiceSound('story-d', sound, ['Hello there', '']);
+    await store.writeVoiceRecord('story-d', record);
+    await store.writeScript('story-d', '{}');
+    for (const kind of store.LAB_FILE_KINDS) expect(await store.listScripts(kind)).not.toContain('story-d.voice');
+    expect(await store.listScripts()).toEqual(['story-d']);
+    expect(readdirSync(path.join(tmp, 'scripts'))).toContain('story-d.voice.wav');
+  });
+});

@@ -257,3 +257,7 @@ export type { ScaleSteps, ScaleWish } from './maps/scale';
 export { legendModel, mapColors, regionPaint } from './maps/paint';
 export type { LegendModel, MapColors, RegionPaint } from './maps/paint';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, stageBackground, stageLook } from './theme';
+export { transcriptSchema } from './voice/transcript';
+export type { SpokenWord, Transcript } from './voice/transcript';
+export { storyLines } from './voice/lines';
+export type { StoryLine } from './voice/lines';

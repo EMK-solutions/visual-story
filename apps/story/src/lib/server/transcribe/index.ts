@@ -1,0 +1,31 @@
+import { transcriptSchema, type Transcript } from '@visual-flow/story-core';
+import { readVoiceWav } from '@/lib/wav';
+import { googleTranscription } from './google';
+import { TranscribeError } from './types';
+import { correctWordEnds, tidyWords } from './word-ends';
+
+const SERVICE_TIMEOUT_MS = 120_000;
+const WAV_MIME_TYPE = 'audio/wav';
+
+export interface TranscribeResult {
+  service: string;
+  transcript: Transcript;
+}
+
+/** Reads a voice WAV, has the service transcribe it, and corrects the word ends from the sound. */
+export async function transcribeWav(bytes: Uint8Array): Promise<TranscribeResult> {
+  const read = readVoiceWav(bytes);
+  if (!read.ok) throw new TranscribeError('bad-sound', read.reason);
+  const { sound } = read;
+  const service = googleTranscription;
+  const words = await service.transcribe({ bytes, mimeType: WAV_MIME_TYPE }, AbortSignal.timeout(SERVICE_TIMEOUT_MS));
+  if (words.length === 0) {
+    throw new TranscribeError('no-speech', 'No words were found in the recording. Listen to it, check the microphone and record again.');
+  }
+  const corrected = correctWordEnds(tidyWords(words, sound.durationSeconds), sound);
+  const checked = transcriptSchema.safeParse({ words: corrected, durationSeconds: sound.durationSeconds });
+  if (!checked.success) throw new TranscribeError('bad-reply', "Google's answer had no usable word times. Try again.");
+  return { service: service.id, transcript: checked.data };
+}
+
+export { TranscribeError, type TranscribeErrorKind } from './types';
