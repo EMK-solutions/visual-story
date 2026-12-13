@@ -27,7 +27,7 @@ Defines the typical map use cases before any engine work, and sets up acceptance
 - The PM also confirms the **country list** of `western-europe`. Proposed: Portugal, Spain, France, Ireland, United Kingdom, Belgium, Netherlands, Luxembourg, Germany, Switzerland, Austria, Italy, Denmark. Other neighbours are drawn as plain land that can't be highlighted, so the map has no cut edges
 - Acceptance: core cases are `Confirmed`, changes and rejections recorded
 
-### [ ] MP0.5 Criteria and data sets
+### [x] MP0.5 Criteria and data sets
 - Files: `use-cases/acceptance/maps.md`, `common.md`; `packages/story-core/src/fixtures/data-sets/market-entry.json`, `sales-by-country.json`, `offices.json`
 - Acceptance: every core case has criteria, each answerable yes or no; data sets contain the awkward values listed below
 

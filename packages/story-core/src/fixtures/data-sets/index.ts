@@ -5,6 +5,9 @@
  * (no file-system access: this runs in tests and in the bundler alike).
  */
 import { z } from 'zod';
+import marketEntry from './market-entry.json';
+import offices from './offices.json';
+import salesByCountry from './sales-by-country.json';
 
 export const DATA_COLUMN_TYPES = ['text', 'number', 'year', 'percent'] as const;
 
@@ -44,7 +47,7 @@ export const dataSetSchema = z
 export type DataSet = z.infer<typeof dataSetSchema>;
 
 /** The raw documents; each new set is one `import` line and one entry here. */
-const RAW_DATA_SETS: readonly unknown[] = [];
+const RAW_DATA_SETS: readonly unknown[] = [marketEntry, salesByCountry, offices];
 
 export const DATA_SETS: readonly DataSet[] = RAW_DATA_SETS.map((raw) => dataSetSchema.parse(raw));
 

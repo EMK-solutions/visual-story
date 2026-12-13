@@ -42,3 +42,136 @@ describe('data sets', () => {
     expect(dataSetSchema.safeParse(value).success).toBe(false);
   });
 });
+
+type Row = Record<string, string | number | null>;
+
+function rowsOf(id: string): Row[] {
+  const set = getDataSet(id);
+  if (!set) throw new Error(`missing data set ${id}`);
+  return set.rows;
+}
+
+const COUNTRIES = [
+  'Portugal', 'Spain', 'France', 'Ireland', 'United Kingdom', 'Belgium', 'Netherlands',
+  'Luxembourg', 'Germany', 'Switzerland', 'Austria', 'Italy', 'Denmark',
+];
+const CODES: Record<string, string> = {
+  Portugal: 'PT', Spain: 'ES', France: 'FR', Ireland: 'IE', 'United Kingdom': 'GB', Belgium: 'BE', Netherlands: 'NL',
+  Luxembourg: 'LU', Germany: 'DE', Switzerland: 'CH', Austria: 'AT', Italy: 'IT', Denmark: 'DK',
+};
+
+function kmBetween(a: Row, b: Row): number {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180;
+  const [la, lb] = [rad(Number(a.latitude)), rad(Number(b.latitude))];
+  const dLon = rad(Number(b.longitude) - Number(a.longitude));
+  const cos = Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(dLon);
+  return 6371 * Math.acos(Math.min(1, cos));
+}
+
+describe('data set sales-by-country', () => {
+  const rows = rowsOf('sales-by-country');
+  const withData = rows.filter((row) => row.revenue !== null);
+  const by = (key: string) => [...withData].sort((a, b) => Number(b[key]) - Number(a[key])).map((row) => row.country);
+
+  it('holds the 13 confirmed countries with their ISO codes, once each', () => {
+    expect(rows.map((row) => row.country).sort()).toEqual([...COUNTRIES].sort());
+    for (const row of rows) expect(row.code).toBe(CODES[String(row.country)]);
+  });
+
+  it('has exactly one country without data, with every figure missing', () => {
+    const empty = rows.filter((row) => row.revenue === null || row.margin === null || row.growth === null);
+    expect(empty).toHaveLength(1);
+    expect(empty[0]).toMatchObject({ country: 'Ireland', revenue: null, margin: null, growth: null });
+  });
+
+  it('has Germany and France as the two highest revenues', () => {
+    expect(by('revenue').slice(0, 2)).toEqual(['Germany', 'France']);
+  });
+
+  it('has Switzerland as one of the smaller markets with the highest margin', () => {
+    expect(by('margin')[0]).toBe('Switzerland');
+    expect(by('revenue').indexOf('Switzerland')).toBeGreaterThanOrEqual(withData.length - 3);
+  });
+
+  it('has Luxembourg as the tiny country with the highest growth, not a top revenue', () => {
+    expect(by('growth')[0]).toBe('Luxembourg');
+    expect(by('revenue').at(-1)).toBe('Luxembourg');
+  });
+
+  it('has exactly one negative growth', () => {
+    expect(withData.filter((row) => Number(row.growth) < 0).map((row) => row.country)).toEqual(['Italy']);
+  });
+
+  it('names its invented figures and awkward values in the note', () => {
+    const note = getDataSet('sales-by-country')?.note ?? '';
+    for (const word of ['Invented', 'Ireland', 'Italy', 'Luxembourg', 'Switzerland']) expect(note).toContain(word);
+  });
+});
+
+describe('data set market-entry', () => {
+  const rows = rowsOf('market-entry');
+  const year = (country: string) => Number(rows.find((row) => row.country === country)?.year);
+
+  it('has France first, then Germany, then Spain in 2026', () => {
+    expect(year('France')).toBeLessThan(year('Germany'));
+    expect(year('Germany')).toBeLessThan(year('Spain'));
+    expect(year('Spain')).toBe(2026);
+  });
+
+  it('has three countries entering in one earlier year: Germany, Austria, Switzerland', () => {
+    const shared = rows.filter((row) => row.year === year('Germany')).map((row) => row.country).sort();
+    expect(shared).toEqual(['Austria', 'Germany', 'Switzerland']);
+    expect(year('Germany')).toBeLessThan(2026);
+  });
+
+  it('has France alone in its year and ISO codes from the confirmed list', () => {
+    expect(rows.filter((row) => row.year === year('France'))).toHaveLength(1);
+    for (const row of rows) expect(row.code).toBe(CODES[String(row.country)]);
+  });
+
+  it('says in its note that the figures are invented and names the shared year', () => {
+    const note = getDataSet('market-entry')?.note ?? '';
+    expect(note).toContain('Invented');
+    expect(note).toContain('Germany, Austria and Switzerland');
+  });
+});
+
+describe('data set offices', () => {
+  const rows = rowsOf('offices');
+
+  it('has exactly five offices, in confirmed countries with matching ISO codes', () => {
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      expect(COUNTRIES).toContain(row.country);
+      expect(row.code).toBe(CODES[String(row.country)]);
+    }
+  });
+
+  it('has Zurich as the largest headcount', () => {
+    const largest = [...rows].sort((a, b) => Number(b.headcount) - Number(a.headcount))[0];
+    expect(largest.city).toBe('Zurich');
+  });
+
+  it('has exactly one pair of cities close together (under 60 km)', () => {
+    const close: string[] = [];
+    rows.forEach((a, i) => rows.slice(i + 1).forEach((b) => {
+      if (kmBetween(a, b) < 60) close.push(`${a.city}/${b.city}`);
+    }));
+    expect(close).toEqual(['Brussels/Antwerp']);
+  });
+
+  it('has one long city name and real longitude and latitude', () => {
+    expect(rows.filter((row) => String(row.city).length > 12).map((row) => row.city)).toEqual(['Frankfurt am Main']);
+    for (const row of rows) {
+      expect(Math.abs(Number(row.latitude))).toBeGreaterThan(35);
+      expect(Math.abs(Number(row.latitude))).toBeLessThan(60);
+      expect(Math.abs(Number(row.longitude))).toBeLessThan(15);
+    }
+    expect(Number(rows.find((row) => row.city === 'Madrid')?.longitude)).toBeLessThan(0);
+  });
+
+  it('says in its note which values are awkward', () => {
+    const note = getDataSet('offices')?.note ?? '';
+    for (const word of ['Invented', 'Brussels', 'Antwerp', 'Frankfurt am Main']) expect(note).toContain(word);
+  });
+});
