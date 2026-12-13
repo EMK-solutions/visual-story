@@ -19,6 +19,7 @@ import {
   textFont,
   towardsDot,
   underIcon,
+  cameraOrFrame,
   cameraView,
   stateAt,
   mapColors,
@@ -39,6 +40,8 @@ import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
 import { mapLayer } from './map-layer';
+import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow } from './map-view';
+import { markerInk } from './marker-ink';
 import { MarkerFace } from './MarkerFace';
 import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
@@ -113,7 +116,8 @@ function StageView({
   const drawn = { elements: frame.elements, stills: pose ? [pose.fromSnapshotId, pose.toSnapshotId].flatMap((id) => project.story.snapshots.filter((still) => still.id === id)) : snapshotsAt(project, timeSeconds) };
   const resting = restingBoxes(project);
   const boxes = Object.fromEntries(frame.elements.map((item) => [item.elementId, item]));
-  const ends = drawn.stills.map((still) => ({ states: still.states, world: worldStatesOf(project, still) }));
+  const ends = drawn.stills.map((still) => ({ snapshot: still, states: still.states, world: worldStatesOf(project, still) }));
+  const isCloseStory = goesClose(project, project.story.snapshots.map((snapshot) => ({ snapshot, world: worldStatesOf(project, snapshot) })));
   const depths = nestingDepths(project.story.elements);
   const view = cameraView(frame.camera, project.frame);
   const colors = mapColors(project);
@@ -163,6 +167,9 @@ function StageView({
           const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
           const bareList = parent && isSurfaceless(parent) && !hasLeft && listMarker(project, parent, element) !== undefined ? parent : undefined;
           const content = bareList && element.content.kind === 'text' ? { ...element.content, style: 'caption' as const } : element.content;
+          // A map with the stage behind it, and a region in its place there.
+          const isLightMap = isCloseStory && kind === 'map' && !element.parentId;
+          const onLightMap = isCloseStory && kind === 'region' && parent?.content.kind === 'map' && !parent.parentId && !hasLeft ? boxes[parent.id] : undefined;
           const textStyle = content.kind === 'text' ? content.style : undefined;
           // Also as the heading of a zoom into its stop, so its words do not hop when the move starts.
           const side = towardsDot(project.story.elements, element);
@@ -182,10 +189,12 @@ function StageView({
             : panelOpacity(menu, menuChoiceId, menuBlendFromChoiceId, menuBlend, menuEase, element.id, authored);
           const isLabel = kind === 'text' && textStyle !== 'body';
           // A box that gets room for its items changes shape: its frame is laid out anew, its title only scaled.
-          const placed = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
+          const laid = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
+          const placed = isCloseStory && (onMap || isMapLabel) ? exactlyPlaced(laid) : laid;
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
-          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0) : undefined;
-          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? onRegion?.color) : undefined;
+          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, parent.id, parent.parentId, ends, (boxes[parent.parentId]?.width ?? 0) / frame.camera.width) : undefined) : undefined;
+          const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, boxes }) : undefined);
+          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? onCountry?.color) : undefined;
           return (
             <article
               key={element.id}
@@ -210,7 +219,7 @@ function StageView({
                 top: placed.top,
                 width: placed.width,
                 height: placed.height,
-                opacity,
+                opacity: onLightMap ? onLightMap.opacity : opacity,
                 transform: placed.transform,
                 transformOrigin: 'center center',
                 zIndex: mapLayer(project.story.elements, element, boxes, ends, view.scale) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
@@ -260,7 +269,7 @@ function StageView({
             >
               {under ? <LabelGhost under={under} /> : null}
               {element.content.kind === 'map' ? (
-                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} frameWidth={project.frame.designWidth} />
+                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera)} isLight={isLightMap} />
               ) : null}
               {element.content.kind === 'region' ? (
                 <RegionFace
@@ -271,6 +280,7 @@ function StageView({
                   dim={(parent && boxes[parent.id]?.dim) ?? 0}
                   drawnWidth={box.width}
                   cameraScale={view.scale}
+                  {...(isCloseStory ? { close: { restWidth: placed.width, ...(onLightMap ? { share: onLightMap.opacity > 0 ? Math.min(1, box.opacity / onLightMap.opacity) : 0 } : {}) } } : {})}
                 />
               ) : null}
               {kind === 'marker' ? (
@@ -298,7 +308,7 @@ function StageView({
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
-                {...(isMapLabel ? { haloColor: stageBackground(project), haloStrength: onRegion?.edge ?? 1 } : {})}
+                {...(isMapLabel ? { haloColor: stageBackground(project), haloStrength: onCountry?.edge ?? 1 } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
@@ -400,6 +410,7 @@ function worldStatesOf(project: Project, snapshot: Project['story']['snapshots']
 
 function restingBoxes(project: Project): Record<string, ElementState> {
   const result: Record<string, ElementState> = {};
+  const hasMap = project.story.elements.some(({ content }) => content.kind === 'map');
   for (const element of project.story.elements) {
     let sized: ElementState | undefined;
     for (const snapshot of project.story.snapshots) {
@@ -407,7 +418,7 @@ function restingBoxes(project: Project): Record<string, ElementState> {
       if (!state || state.width <= 0 || state.height <= 0) continue;
       if (!sized) sized = state;
       if (state.opacity > 0.001) {
-        result[element.id] = state;
+        result[element.id] = hasMap ? frameRest(element, state, cameraOrFrame(project.frame, snapshot.camera), project.frame) : state;
         break;
       }
     }

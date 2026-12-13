@@ -307,7 +307,7 @@ No accepted criterion conflicts with the design. Worth knowing:
 | AC-MAP-012-4 | Holds: all five cities lie in their country's box |
 | AC-MAP-012-5 | Limits the dot to 16 px, because of Brussels and Antwerp |
 | AC-MAP-012-8 | Asks only for the order of sizes. With sizes by headcount, the dots of Brussels and Antwerp overlap on the overview, and the lint says so |
-| AC-MAP-003-2 | At `dim` 0.92 the rest of the map is nearly gone, as the criterion wants |
+| AC-MAP-003-2 | Changed on 2026-12-13, see the deviations: `dim` 0.7 by default, 0.92 with `others: "fade"` |
 | AC-MAP-003-11 | The level of detail never changes within a story, so the answer is "yes" by design |
 
 ## Steps
@@ -383,7 +383,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: byte-identical
 - Parallel: no
 
-### [ ] MP2.2c Player: the close view — **Preview before the commit**
+### [x] MP2.2c Player: the close view — **Preview before the commit**
 - Files: `apps/story/src/components/`: `map-view.ts` (create), `Stage.tsx`, `MapFace.tsx` (edges per side); `apps/story/scripts/map-zoom.script.json` (create). It is a lab script with the five offices and the regions CH, BE, FR, LU and PT: into Switzerland, back, into Belgium with `others: 'keep'`, back, into France, into Luxembourg, into Portugal, back
 - Tests: `map-view.test.ts` (create): `edgeFades` for a full map, for 90% in the middle (as today), panned to one side, and zoomed in; `moveShare` with two equal cameras; `frameRest` for an element that first shows in a close view. `map-stage.test.ts`: a stat and a title that first show at 6.5× have their usual type size; the border is 1.5 px at both ends and half-way; the ink of a name on a light stage has no jump over 60 moments
 - Docs: `storyline-playback.md` (stories with a map)
@@ -457,8 +457,12 @@ All approved by the product owner on 2026-12-13.
 5. **`zoom` into a region works differently from MP1:** it stops at half the view and fades the rest. `others: 'keep'` leaves the rest as it is.
 6. **The demo scripts come with their previews** (MP2.1e, MP2.4) instead of in MP2.5.
 7. **Added:** names at a readable size when the camera is close, Luxembourg's name on its country (promised in MP1), and soft map edges (nit N4 of MP1), in MP2.2b and MP2.2c.
+8. **Three levels for the rest of the map in a zoom,** decided by the product owner at the MP2.2c preview (2026-12-13), instead of only `fade`: `others` is `dim` (0.7, default), `faint` (0.8), `fade` (0.92) or `keep`. `dim` and `faint` are for a country that stays in the centre and is explained further, `fade` for one that then travels to the top-right corner to become a legend. This replaces the numbers in "Looks" above; the values are in `MAP_CLOSE`. The other countries of the story are quiet and look like the land, so they no longer have an opacity of their own.
+9. **AC-MAP-003-2 changed** for that on 2026-12-13, as the product owner's answer allows. Before: `dim` at least 0.9, other countries at `opacity` at most 0.2. Now: as faint as `others` says (0.7 by default, at least 0.9 with `fade`), other countries in the colour of the land around them.
 
-Found while building, not yet seen by the product owner:
+**For the planner of MP3:** in MP3.3 (a region leaves the map for a corner) the rest of the map is at level `fade` by default, as the product owner decided.
+
+Found while building:
 
 - MP2.1a: a label keeps clear of the grown dot for every marker, not only for those with a figure. Otherwise a grown dot covers the first letter of its name.
 - MP2.1e, asked for by the product owner after the preview (2026-12-13): 6 px instead of 2 between a grown dot and its name. Sizes, dots and colours stay.
@@ -468,6 +472,12 @@ Found while building, not yet seen by the product owner:
 - MP2.2a: the labels of the other regions wait (`held`) during and after a zoom with `fade`, instead of being at opacity 0 in `faint`. They look the same, but the next `highlight` would otherwise bring back the name of a region that is quiet by then.
 - MP2.2a: the `dim` of the map has the same window as the other regions (the first 40% of the move), so that the land fades as one.
 - MP2.2b: close names follow `nameSize` as decided by the product owner: 28, 40 or 52 px.
+- MP2.2c: in a story that goes close, the map and its parts get their place by `transform` alone. With `left` and `top`, which a browser rounds to whole pixels, borders between a country of the story and the land were up to twice as thick as others at 6×.
+- MP2.2c: timing windows can be for the opacity alone (`TimingWindow.only`). Names and markers need that: their size follows the curve of the camera, but they have to come and go in a part of the move.
+- MP2.2c: only markers of the zoomed country stay, not all that lie in its box. A marker's country is the smallest one whose box holds it, or its own `country`. The exact answer would need the outlines, which `story-core` does not have.
+- MP2.2c: the name of the country comes in the last 40% of the way and goes in the first 40% of the way back; other markers and names go and come with the land. `back` takes as long as the zoom, 1.8 s.
+- MP2.2c: names close up are as large as fits on the land (Luxembourg 23 px, Portugal 32, up to 40), so the map index got the field `close`. That holds for the country a zoom goes into at every distance, so "France" has 40 px at 1.3×; the United Kingdom has 25, Italy 32. The coarse outlines did not change.
+- MP2.2c: frame rate. A zoom ran at 40 to 47 frames a second in a production build, 26 to 29 with outlines twice as fine. The time went into painting lines, not into our code. With each border drawn once, no coastlines and no see-through layers it runs at 85 to 135, and 66 to 95 with the fine outlines. The fine outlines of MP2.3 need no more than that.
 
 ## Review
 

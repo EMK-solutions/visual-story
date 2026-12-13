@@ -1,19 +1,14 @@
-import { getMap, splitRegionRef, type ContentOf, type Element, type MapColors } from '@visual-flow/story-core';
-import { outlinesOf } from '@visual-flow/story-maps';
+import { getMap, mixColors, splitRegionRef, type ContentOf, type Element, type MapColors } from '@visual-flow/story-core';
+import { outlinesOf, sharedBorders } from '@visual-flow/story-maps';
 import { borderWidth } from './map-border';
+import type { EdgeFades } from './map-view';
 
-/** The outer part of a map that fades when the map does not fill the frame. */
-const EDGE_SHARE = 0.06;
-/** A map this much narrower than the frame has the whole fade; between that and the full width it grows, so it does not jump while a map shrinks. */
-const FULL_EDGE_AT = 0.1;
-
-/** A mask that fades the map's edges, which are cut off inside the frame. None for a map as wide as the frame. */
-function edgeMask(shareOfFrame: number) {
-  const edge = EDGE_SHARE * Math.min(1, (1 - shareOfFrame) / FULL_EDGE_AT);
-  if (edge < 0.0001) return undefined;
+/** A mask that fades the sides of the map that lie inside the view. None when no side does. */
+function edgeMask({ left, right, top, bottom }: EdgeFades) {
+  if (Math.max(left, right, top, bottom) < 0.0001) return undefined;
   const percent = (share: number): string => `${Number((share * 100).toFixed(2))}%`;
-  const fade = (direction: string): string => `linear-gradient(${direction}, transparent, #000 ${percent(edge)}, #000 ${percent(1 - edge)}, transparent)`;
-  return { maskImage: `${fade('to right')}, ${fade('to bottom')}`, maskComposite: 'intersect' };
+  const fade = (direction: string, start: number, end: number): string => `linear-gradient(${direction}, transparent, #000 ${percent(start)}, #000 ${percent(1 - end)}, transparent)`;
+  return { maskImage: `${fade('to right', left, right)}, ${fade('to bottom', top, bottom)}`, maskComposite: 'intersect' };
 }
 
 /**
@@ -28,7 +23,8 @@ export function MapFace({
   dim,
   drawnWidth,
   cameraScale,
-  frameWidth,
+  edges,
+  isLight = false,
 }: {
   mapId: string;
   content: ContentOf<'map'>;
@@ -38,17 +34,25 @@ export function MapFace({
   /** Width of the map before the camera. */
   drawnWidth: number;
   cameraScale: number;
-  frameWidth: number;
+  edges: EdgeFades;
+  /**
+   * For a story that goes close to the map, where a browser draws all of it anew in every frame:
+   * no coastlines, each border once, and a dimmed map in a solid colour mixed with that of the
+   * stage. Only for a map that stands on its own, with nothing but the stage behind it.
+   */
+  isLight?: boolean;
 }) {
   const map = getMap(content.map);
   const outlines = outlinesOf(content.map);
   if (!map || !outlines) return null;
   const own = new Set(elements.flatMap(({ parentId, content: each }) => (parentId === mapId && each.kind === 'region' ? [splitRegionRef(each.region)?.code] : [])));
+  const strokeWidth = borderWidth(map, drawnWidth, cameraScale);
   return (
-    <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={map.title} style={{ display: 'block', width: '100%', height: '100%', ...edgeMask((drawnWidth * cameraScale) / frameWidth) }}>
-      <g fill={colors.land} fillRule="evenodd" stroke={colors.border} strokeWidth={borderWidth(map, drawnWidth, cameraScale)} strokeLinejoin="round" opacity={1 - dim}>
+    <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={map.title} style={{ display: 'block', width: '100%', height: '100%', ...edgeMask(edges) }}>
+      <g fill={isLight ? mixColors(colors.border, colors.land, 1 - dim) : colors.land} fillRule="evenodd" {...(isLight ? {} : { stroke: colors.border, strokeWidth, strokeLinejoin: 'round' as const, opacity: 1 - dim })}>
         <path d={outlines.land} />
         {map.regions.map(({ code }) => (own.has(code) ? null : <path key={code} data-region={code} d={outlines.regions[code]} />))}
+        {isLight ? <path data-borders="" d={sharedBorders(outlines, new Set([...own].filter((code) => code !== undefined)))} fill="none" stroke={colors.border} strokeWidth={strokeWidth} strokeLinejoin="round" /> : null}
       </g>
     </svg>
   );

@@ -1,0 +1,41 @@
+{
+  "id": "map-zoom",
+  "title": "Close to a country and back",
+  "intent": "Go from the whole map close to one country after the other, with five offices on the map",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["CH", "BE", "FR", "LU", "PT"],
+        "markers": [
+          { "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "country": "CH", "figure": "180 people" },
+          { "name": "Frankfurt am Main", "lon": 8.6821, "lat": 50.1109, "country": "DE", "labelAt": "below" },
+          { "name": "Madrid", "lon": -3.7038, "lat": 40.4168, "country": "ES" },
+          { "name": "Brussels", "lon": 4.3517, "lat": 50.8503, "country": "BE" },
+          { "name": "Antwerp", "lon": 4.4025, "lat": 51.2194, "country": "BE" }
+        ]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "This is where we work.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Close to a country",
+      "steps": [
+        { "verb": "mark", "markers": ["europe"], "line": "We have five offices.", "title": "Five offices" },
+        { "verb": "zoom", "into": "europe-ch", "line": "The largest is in Switzerland.", "title": "Switzerland" },
+        { "verb": "back", "line": "Back to the whole picture." },
+        { "verb": "zoom", "into": "europe-be", "others": "keep", "line": "Two offices are close together, in Belgium.", "title": "Belgium" },
+        { "verb": "back", "line": "Back again." },
+        { "verb": "zoom", "into": "europe-fr", "line": "France needs less of a zoom.", "title": "France" },
+        { "verb": "zoom", "into": "europe-lu", "others": "faint", "line": "Luxembourg is the closest we go.", "title": "Luxembourg" },
+        { "verb": "back", "line": "Back to France." },
+        { "verb": "back", "line": "And to the whole picture." },
+        { "verb": "zoom", "into": "europe-pt", "others": "fade", "line": "Portugal lies at the edge of the map.", "title": "Portugal" },
+        { "verb": "back", "line": "And back to all five offices." }
+      ]
+    }
+  ]
+}

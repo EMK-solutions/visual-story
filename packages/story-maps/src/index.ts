@@ -5,6 +5,8 @@
 import { getMap } from '@visual-flow/story-core';
 import type { MapOutlines } from './types';
 
+export { isOnRegion } from './inside';
+export { bordersOf, sharedBorders } from './borders';
 export type { MapOutlines } from './types';
 
 /**
