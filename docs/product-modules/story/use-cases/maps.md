@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Cases 011, 001 and 002 are supported since MP1; how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
 
 ## Highlight and colour
 
@@ -15,13 +15,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `data`, `progressive`, `layout` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
-| Complexity | `M` |
+| Complexity | `S` |
 | Milestone | `MP1` |
-| Gaps | Kinds `map` and `region` with the `western-europe` map; colour by value in steps and a legend (MP1) |
-| Elements | `planned:map`, `planned:region`, `planned:legend` |
-| Demo | — |
+| Gaps | Variants not built: a smooth scale; filled from lowest to highest |
+| Verbs | `start`, `highlight` |
+| Elements | `map`, `region`, `legend`, `text` |
+| Demo | `script:uc-map-011` |
 
 **Audience sees:** A quiet map of Western Europe. "This is our revenue by country": the countries fill with one of three to five colour steps, from light to dark, and a small stepped legend appears. "The strongest are Germany and France": those two get their names and figures.
 
@@ -40,13 +41,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `progressive` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
-| Complexity | `M` |
+| Complexity | `S` |
 | Milestone | `MP1` |
-| Gaps | Kinds `map` and `region` with the `western-europe` map; highlight with a name label (MP1) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | — |
+| Verbs | `start`, `highlight` |
+| Elements | `map`, `region`, `text` |
+| Demo | `script:uc-map-001` |
 
 **Audience sees:** A quiet map of Western Europe. "We started in France", France fills with colour and its name appears. "Then Germany", "and this year Spain": each joins and the earlier ones stay lit.
 
@@ -65,13 +67,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `progressive`, `recap` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (PM, 2026-12-13)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `High` |
 | Complexity | `S` |
 | Milestone | `MP1` |
-| Gaps | Kinds `map` and `region`; dimming of the other regions and the backdrop (MP1) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | Variant not built: an outline around the focused country |
+| Verbs | `start`, `highlight` |
+| Elements | `map`, `region`, `text` |
+| Demo | `script:uc-map-002` |
 
 **Audience sees:** Three lit countries. "Let's talk about Germany": Germany stays bright, the other countries and the backdrop dim. "Now Spain": the focus passes over without a flash of the full map.
 

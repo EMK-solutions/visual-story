@@ -88,6 +88,9 @@ Accepted by the product manager on 2026-12-13 (step MP0.6), together with the [a
 | Colours of the steps | Made from one brand colour in OKLab: lightness goes down evenly from 0.86 to 0.54 (softened after the preview of 2026-12-13: the palest countries glowed on the dark stage), so the steps get darker for every colour, also in greyscale (`scaleColors`). On a light stage from 0.79 to 0.54 |
 | Dark and light stage | A map takes its colours from the theme (`mapColors`): borders are the stage's `background`, quiet land and "no data" are greys in the tint of `neutral`, with one set for a dark and one for a light stage (`MAP_COLORS`) |
 | Legend and labels | A `legend` is an element of its own that names its map (`mapId`). It shows a title, one cell per step with the lowest value, the limits and the highest value under the edges, and a row "No data" when a region has the value `null` (`legendModel`). Names and figures are ordinary `text` elements, children of their region |
+| Emphasis in numbers | Built in MP1: a country that steps back has `highlight` 0.35 and its name opacity 0.5, the map gets `dim` 0.55 (`MAP_FOCUS`); a step takes 1 s |
+| Names | A name is 28, 22 or 18 px on a 1920 frame, to fit its country, on one or two lines; a figure is 36 at the largest name. `labelSide: 'below'` puts the labels under a country smaller than any readable name (Luxembourg). `names: 'code'` shows two letters. On a light stage, names that stay on a strongly coloured country are white. More than five names at once gets advice (`nameAdvice`), never an error |
+| Borders in numbers | 1.5 px on the frame, divided by the camera scale |
 
 ### Built-in assets
 

@@ -409,7 +409,7 @@ Asked for by the product owner on 2026-12-13, after the MP1.5b preview.
 - Acceptance: all green. As a check of the tests themselves, set `others` of one step in `uc-map-002` to `keep` and `steppedBack` to 0.6, see the right tests fail, and undo it
 - Parallel: no
 
-### [ ] MP1.6b *Eye* check, cases `Supported`, docs
+### [x] MP1.6b *Eye* check, cases `Supported`, docs
 - Files: `use-cases/maps.md` for 011, 001, 002: Engine `Supported`, Complexity `S`, Verbs `start`, `highlight`, Elements `map`, `region`, `text` (and `legend`), Demo `script:uc-map-…`, Gaps: the variants that are not built (smooth scale, lowest to highest, outline of the focused country) or `—`; index with `--write-index`; `roadmap.md` (MP1 `Done`), `maps.md` (`InProgress`, how to write a map, limits), `docs/product-modules/story/README.md`, `element-library.md`; ADR-004 (final numbers); root `AGENTS.md` (Feature map row, Workspace table, `story-maps`), `packages/story-core/AGENTS.md`
 - Eye check: each *eye* criterion of the three cases in the player, at each key snapshot and in the middle of each move, also in greyscale for 011-11 and at projector size (full screen, seen from 4 m) for readability. Screenshots and a yes or no per ID in the phase report
 - Acceptance: `pnpm check` green with the cases `Supported`; existing stories look unchanged
@@ -441,6 +441,28 @@ Asked for by the product owner on 2026-12-13, after the MP1.5b preview.
 8. **New step MP1.5c**: maps on light backgrounds and `theme.background`, requested by the product owner on 2026-12-13.
 
 Approved by the user on 2026-12-13: 1, 2 and 7, and the download in 4. The others follow from the detailed design and change no scope.
+
+## Eye check (MP1.6b, 2026-12-13)
+
+Looked at by an AI agent in the player, at each key snapshot and in the middle of each move, at 1920×1080. Not looked at by a person with a projector from 4 m; instead the pictures were made smaller (six and eight screen heights away) and paler (a bright room).
+
+| ID | Yes or no | Why |
+|---|---|---|
+| AC-MAP-001-9 | yes | Strong blue against dark grey, 2.3 : 1, also in the paler picture |
+| AC-MAP-001-10 | yes | Names readable at eight screen heights; borders are one even thin line, also between two lit countries |
+| AC-MAP-002-9 | yes, narrowly | On a screen the coast and the borders are still clear. The dimmed land is only 1.2 : 1 against the sea, and almost gone in the paler picture |
+| AC-MAP-002-10 | yes | One cross-fade: Germany falls while Spain rises, the rest stays still. Played at full frame rate without a long frame |
+| AC-MAP-011-10 | yes | Neighbouring steps at least 1.45 : 1, in the paler picture still 1.37 : 1 |
+| AC-MAP-011-11 | yes | Four greys apart; the stripes keep "No data" from looking like the second step |
+| AC-MAP-011-12 | yes, narrowly | Names and figures lie inside Germany and France. The numbers of the legend (24 px) are the smallest words: good to about six screen heights, not more |
+
+Existing stories: eleven scripts without a map give the same markup as on `dev` at seven moments each.
+
+**Open:**
+
+- **Slow network (acceptance of MP1.4a):** opening a map with the network slowed and seeking at once was not checked in the browser. The product owner put it off on 2026-12-13. The tests of `map-loading.test.ts` cover the waiting.
+- **Production build of `apps/web` fails**, and did so before this phase: `slide-play-video/page.tsx` (parked deck video, last changed in #6) uses `next/dynamic` with `ssr: false` in a server component, which Next.js refuses. With that page set aside for a test, the build passes without any environment variable, and the story frames in the slide editor play. CI does not run this build.
+- **Real projector:** the two narrow answers above should be looked at once in a real room.
 
 ## Review
 

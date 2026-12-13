@@ -1,13 +1,15 @@
 # Feature: Maps
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P2-medium`
 > **MVP:** No
 
 ## Overview
 
 A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, and a country that leaves the map and becomes the legend of a data picture. Later, the map tilts and countries rise out of it.
+
+**Built (MP1):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. **Not built yet:** markers and zooming into a country (MP2), regions and other maps (MP3), the angled view (MP4).
 
 Maps are drawn as SVG from boundary data, not from finished pictures. The first map is Western Europe. The aim is to show the capability, not to cover the world.
 
@@ -16,7 +18,37 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 - Decisions, options and data licences: [ADR-004](../../technical-architecture/adr-004-story-maps.md)
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
-- Use cases: `use-cases/maps.md` (written in MP0.3; the core cases confirmed in MP0.4 and defined in MP0.6)
+- Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
+- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`
+
+## How to write a map
+
+A map is written inline in a story script. `regions` lists the countries the story acts on, as a code (`"FR"`) or with more fields; all others are part of the quiet backdrop.
+
+```jsonc
+{ "id": "europe", "content": { "kind": "map", "map": "western-europe", "names": "full",
+  "regions": [{ "code": "ES", "value": 214 }, { "code": "FR", "value": 368, "figure": "368" }, { "code": "IE", "value": null }, "…"] } }
+{ "id": "legend", "content": { "kind": "legend", "mapId": "europe", "title": "Revenue, M EUR" } }
+```
+
+| Field | What it does |
+|---|---|
+| `names` | `full` (default) or `code` for two letters. On the map, or on one region |
+| `name`, `figure` | Your own words for a region's name; a figure to show under it. A figure is text of its own: it is not taken from `value` |
+| `value` | The number that gives the country its colour. `null` means no data |
+| `tone` | The colour of a country without a value. Omitted: `primary` |
+| `scale` | `steps` (3, 4 or 5), your own `breaks`, or a `tone`. See [Colour by value](#colour-by-value) |
+
+Show the map in `start`, where it fills the view. Then use the verb [`highlight`](./motion-verbs.md#highlight-on-a-map): countries light up with their names, `others: 'dim'` lets the rest step back, `label` chooses between no label, the name, or name and figure, and `legend` brings in the legend.
+
+**Limits today:** one built-in map; the author writes the script by hand (an AI author may not write maps yet); the story editor has no map among its demos. Not built: a smooth colour scale, filling from the lowest to the highest value, an outline around the country in focus.
+
+## Colour by value
+
+- **Four steps** by default, from light to dark: the darkest is the highest. You may ask for three or five. With only three different values there are three steps; fewer than three is an error.
+- **The limits** lie in the natural gaps of the data and are rounded, so similar countries share a colour and every step is used. For the demo: 60, 150 and 300. You may give your own `breaks`.
+- **The range** runs from the lowest to the highest value in the data (6 to 412 in the demo). The legend shows both ends and the limits.
+- **No data** (`null`) is grey with stripes and has its own line in the legend, so it never looks like zero.
 
 ## Notes
 
@@ -41,7 +73,7 @@ Islands under about 30 km² are left out everywhere. The Isle of Man, Jersey, An
 
 ## Colours
 
-A map takes every colour from the story's [theme](./vocabulary-and-theme.md#tone-roles-and-theme):
+A map takes every colour from the story's [theme](./vocabulary-and-theme.md#tone-roles-and-theme). The stage is dark unless `theme.background` sets another colour; a light one gives the map its light look:
 
 | What | Colour |
 |---|---|
@@ -56,6 +88,13 @@ On a light stage, a name turns white or dark along with its country's `highlight
 On both stages the darkest step is the strongest. The steps go from lightness 0.86 to 0.54 on a dark stage and from 0.79 to 0.54 on a light one, where paler steps would be lost between the stage and the quiet land. A grey `primary` and `neutral` with a grey `background` give a map in greys only.
 
 Examples for `/lab?script=`: `map-light`, `map-light-focus`, `map-greyscale`.
+
+## Seen from far away
+
+Checked on 2026-12-13 in pictures of the three demos, also made smaller and paler to stand in for distance and a bright room; not yet with a real projector.
+
+- Names (28 px), figures (36) and the legend (24 to 28) can be read from about six times the height of the screen. The numbers of the legend are the smallest and the first to go. Names of 22 and 18 px need a closer seat.
+- In a bright room with a weak projector the quiet land almost disappears behind a country in focus on the dark stage. The lit countries and their names stay clear. A light background may be the better choice there.
 
 ## How many names at once
 
