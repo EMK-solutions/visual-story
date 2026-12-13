@@ -146,6 +146,10 @@ export type { GeometryLayout, GridCell, OthersRule, PlaceBody, PlaceDirection, P
 export { count } from './verbs/count';
 export type { CountStep } from './verbs/count';
 export { connect } from './verbs/connect';
+export { highlight } from './verbs/highlight';
+export type { HighlightStep } from './verbs/highlight';
+export { carriedLooks, withLooks } from './verbs/map-look';
+export type { MapLook } from './verbs/map-look';
 export type { ConnectStep } from './verbs/connect';
 export { decompose, recompose } from './verbs/decompose';
 export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
@@ -227,3 +231,7 @@ export type { MapIndex, MapProjection, MapRegion } from './maps/types';
 export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
 export { projectLonLat } from './maps/projection';
 export { projectMaps } from './maps/project-maps';
+export { MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance } from './maps/colors';
+export { regionPaint } from './maps/paint';
+export type { RegionPaint } from './maps/paint';
+export { DEFAULT_PALETTE } from './theme';

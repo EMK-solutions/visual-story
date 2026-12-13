@@ -12,6 +12,7 @@ import { boxes, type BoxesStep } from './boxes';
 import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
+import { highlight, type HighlightStep } from './highlight';
 import { inlineMapElement, inlineMapMistakes, regionLabels } from './map-elements';
 import { reshape, type ReshapeStep } from './reshape';
 import { place } from './place';
@@ -53,6 +54,7 @@ export type VerbStep =
   | ({ verb: 'recompose' } & RecomposeStep & StepTrace)
   | ({ verb: 'count' } & CountStep & StepTrace)
   | ({ verb: 'connect' } & ConnectStep & StepTrace)
+  | ({ verb: 'highlight' } & HighlightStep & StepTrace)
   | ({ verb: 'place' } & PlaceStep & StepTrace);
 
 export interface ScriptScene {
@@ -317,6 +319,20 @@ const connectStep = z.object({
   ease: ease.optional(),
 });
 
+/** Strict, so a misspelled field is an issue. Maps are not for an authoring model yet, so it does not get this step. */
+const highlightStep = z.strictObject({
+  verb: z.literal('highlight'),
+  why,
+  interim,
+  on: ids,
+  others: z.enum(['keep', 'dim']).optional(),
+  label: z.enum(['none', 'name', 'figure']).optional(),
+  line,
+  title: z.string().optional(),
+  seconds: seconds.optional(),
+  ease: ease.optional(),
+});
+
 const percents = z.array(z.number().positive().max(100)).min(1);
 const itemScale = z.number().min(0.3).max(3);
 const gridCell = z.enum(['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right']);
@@ -405,7 +421,7 @@ const startStep = z.object({
 });
 
 const commonSteps = [growStep, reshapeStep, drillStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
-/** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. */
+/** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. Nor is `highlight`. */
 const agentSteps = [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 
 export const storyScriptSchema = z.object({
@@ -418,7 +434,7 @@ export const storyScriptSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptZoomStep, scriptTravelStep, backStep, placeStep])),
+        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptZoomStep, scriptTravelStep, backStep, placeStep, highlightStep])),
       }),
     )
     .min(1),
@@ -519,6 +535,7 @@ function actedOn(step: VerbStep): string[] {
     case 'recompose':
     case 'count':
     case 'connect':
+    case 'highlight':
     case 'back':
       return [];
   }
@@ -558,6 +575,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return count(draft, step);
     case 'connect':
       return connect(draft, step);
+    case 'highlight':
+      return highlight(draft, step);
     case 'place':
       return place(draft, step);
     case 'back':

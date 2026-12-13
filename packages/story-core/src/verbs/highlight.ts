@@ -1,0 +1,93 @@
+import type { ContentOf } from '../kinds';
+import { MAP_FOCUS } from '../maps/colors';
+import { childrenOf } from '../nesting';
+import type { Element, TransitionEase } from '../types';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import { assertDistinct, stillTitle } from './common';
+import type { MapLook } from './map-look';
+
+/**
+ * Regions of a map light up in their own colour, together, while the map, its regions
+ * and the camera stay where they are. `others` says what the regions lit before do.
+ */
+export interface HighlightStep {
+  /** Regions of one map, or the map itself: all its regions. */
+  on: string[];
+  /**
+   * `keep`: regions lit before are at full strength, and the map looks normal.
+   * `dim`: they step back, with fainter names and without figures, and the map dims.
+   * Omitted: `keep`.
+   */
+  others?: 'keep' | 'dim';
+  /** The labels that appear: `figure` is name and figure. Labels already shown on these regions stay. Omitted: `name`. */
+  label?: 'none' | 'name' | 'figure';
+  line: string;
+  title?: string;
+  seconds?: number;
+  ease?: TransitionEase;
+}
+
+const VISIBLE = 0.01;
+
+interface Region {
+  id: string;
+  content: ContentOf<'region'>;
+}
+
+export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
+  const still = requireStill(draft, 'highlight');
+  assertDistinct(step.on, 'highlight');
+  const { mapId, named } = namedRegions(draft, step.on);
+  if (!isVisible(still, mapId)) throw new Error(`"highlight": the map "${mapId}" is not on screen`);
+  const states = fullStates(draft);
+  const namedIds = new Set(named.map(({ id }) => id));
+  const lit = regionsOf(draft, mapId).filter(({ id }) => !namedIds.has(id) && (states[id]?.highlight ?? 0) > 0);
+  const isDimmed = step.others === 'dim';
+  const shown = named.flatMap((region) => labelsToShow(region, step.label ?? 'name'));
+  const hidden = isDimmed ? lit.flatMap(({ content }) => content.figureId ?? []) : [];
+  const held = new Set([...draft.held, ...hidden].filter((id) => !shown.includes(id)));
+  /** Opacity for the labels of a region that show in this still. */
+  const labelLooks = ({ content }: Region, opacity: number): Array<[string, MapLook]> =>
+    [content.nameId, content.figureId].flatMap((id): Array<[string, MapLook]> => (id !== undefined && !held.has(id) && (shown.includes(id) || (states[id]?.opacity ?? 0) > VISIBLE) ? [[id, { opacity }]] : []));
+  const looks: Record<string, MapLook> = {
+    [mapId]: { dim: isDimmed ? MAP_FOCUS.dim : 0 },
+    ...Object.fromEntries(lit.flatMap((region) => [[region.id, { highlight: isDimmed ? MAP_FOCUS.steppedBack : 1 }], ...labelLooks(region, isDimmed ? MAP_FOCUS.labelOpacity : 1)])),
+    ...Object.fromEntries(named.flatMap((region) => [[region.id, { highlight: 1 }], ...labelLooks(region, 1)])),
+  };
+  return commitStill(
+    { ...draft, held },
+    {
+      title: stillTitle(draft, step.on, draft.title, step.title),
+      line: step.line,
+      states: still.states,
+      camera: still.camera,
+      looks,
+      move: { seconds: step.seconds ?? 1, ease: step.ease ?? 'settle', path: 'straight' },
+    },
+  );
+}
+
+const isRegion = (element: Element): element is Element & Region => element.content.kind === 'region';
+const regionsOf = (draft: StoryDraft, mapId: string): Region[] => childrenOf(draft.elements, mapId).filter(isRegion);
+
+/** The map a step is about, and the regions it names, each once. */
+function namedRegions(draft: StoryDraft, on: readonly string[]): { mapId: string; named: Region[] } {
+  const found = on.map((id) => {
+    const element = requireElement(draft, id);
+    if (element.content.kind === 'map') return { mapId: id, regions: regionsOf(draft, id) };
+    if (!isRegion(element) || element.parentId === undefined) throw new Error(`"highlight": "${id}" is a ${element.content.kind}, not a region of a map or a map`);
+    return { mapId: element.parentId, regions: [element] };
+  });
+  const maps = [...new Set(found.map(({ mapId }) => mapId))];
+  const [mapId] = maps;
+  if (mapId === undefined || maps.length > 1) throw new Error(`"highlight" names regions of ${maps.length} maps (${maps.map((id) => `"${id}"`).join(', ')}); use one step per map`);
+  const named = [...new Map(found.flatMap(({ regions }) => regions).map((region) => [region.id, region])).values()];
+  if (named.length === 0) throw new Error(`"highlight": the map "${mapId}" has no regions; list them in its "regions"`);
+  return { mapId, named };
+}
+
+function labelsToShow({ id, content }: Region, label: 'none' | 'name' | 'figure'): string[] {
+  if (label === 'none') return [];
+  if (label === 'figure' && content.figureId === undefined) throw new Error(`"highlight": "${id}" has no figure to show`);
+  return [content.nameId, ...(label === 'figure' ? [content.figureId] : [])].filter((each) => each !== undefined);
+}

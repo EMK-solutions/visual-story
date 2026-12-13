@@ -37,6 +37,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `decompose` | "Let's open the EU launch" | The kept parts of a card or group (its icon and title, say) fly out and grow into the header, rail or centre, keeping their arrangement; the rest of the card and everything else leaves | 1 |
 | `count` | "We reached 2.4 million users" | A big number counts from the value it shows to the new one; nothing moves | 1 |
 | `connect` | "Both apps call the API" | Lines draw on between elements already on screen; nothing moves. A connector named here waits for this beat instead of drawing as soon as both ends show | 1 |
+| `highlight` | "We started in France, then Germany" | Countries of a map light up in their own colour, together; nothing moves. `on` names regions of one map, or the map for all its regions. Earlier ones stay lit, or step back with `others: 'dim'`. Details: [`highlight` on a map](#highlight-on-a-map) | 1 |
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. `stay` keeps single elements while the others leave. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit. `carry` takes elements along at their place on the frame, without widening the view | 1 |
@@ -57,6 +58,21 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 - `place` with `titleSize: 'new'` sizes the title as a new one, not as large as the zoom made it. A box that shows as its `title` or `icon` may stand next to its own children. `asList` names listed texts that are drawn at the size of a line in a list, although other pictures show them large. `asText` names listed cards in the form `title` that are as large as a text of their own.
 
 Demo: *Camera moves* in the story player (`cameraMovesStory`).
+
+<a id="highlight-on-a-map"></a>**`highlight` on a map.** The map, its regions and the camera stay as they are. Only how strongly a region shows its colour, how faint the map is, and which labels show change, in one move of 1 s. All regions a step names start together, each with its label. An authoring model does not get this step (`agentScriptSchema`).
+
+| `others` | Regions lit before | Their labels | Map |
+|---|---|---|---|
+| `keep` (default) | full strength, also those that had stepped back | stay, at full opacity | normal (`dim` 0) |
+| `dim` | step back (`highlight` 0.35); quiet regions stay quiet | names at half opacity, figures hidden until a step asks for them again | dimmed (`dim` 0.55) |
+
+| `label` | What appears with the named regions |
+|---|---|
+| `name` (default) | the name |
+| `figure` | name and figure; every named region needs a `figure` |
+| `none` | nothing; labels that show already stay |
+
+Every other verb keeps the look of the map, and `back` and `return` go on from the picture they show. The step refuses an id that is neither a region nor a map, regions of two maps, a map that is not on screen or has no regions, and an unknown field. Colours: `regionPaint` and `regionFill` in `packages/story-core/src/maps/`.
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
@@ -312,7 +328,7 @@ The guide is one source of truth for both agents, so the same intent can be comp
 
 | Kind | Path |
 |------|------|
-| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `script`, `generate`, `back`, `carry`, `place` with `place-types`, `place-size`, `place-layouts`, `place-regions`, `place-plan`, `place-forms`) and `packages/story-core/src/lint.ts` (`pictureIssues`, `crowdedSnapshots`, `offFrameConnectors`); `packages/story-core/src/motion-lint.ts` (`motionIssues`: crossings and empty views while the picture moves, except items that pop out of their hub; `silences`: over 2.5 s without a spoken word; report only, run by `run-briefs measure` and the contact sheet's `&steps=1`) |
+| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `highlight` (with `map-look`, `map-layout`, `map-elements`), `script`, `generate`, `back`, `carry`, `place` with `place-types`, `place-size`, `place-layouts`, `place-regions`, `place-plan`, `place-forms`) and `packages/story-core/src/lint.ts` (`pictureIssues`, `crowdedSnapshots`, `offFrameConnectors`); `packages/story-core/src/motion-lint.ts` (`motionIssues`: crossings and empty views while the picture moves, except items that pop out of their hub; `silences`: over 2.5 s without a spoken word; report only, run by `run-briefs measure` and the contact sheet's `&steps=1`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
 | Outline authoring guide (agent instructions) | `docs/product-modules/story/outline-authoring-guide.md` |
 | Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`, `outline-agent`, `test-runs`), `apps/story/src/lib/server/`, `apps/story/scripts/` |
