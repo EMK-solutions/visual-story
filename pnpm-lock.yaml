@@ -23,6 +23,9 @@ importers:
       '@visual-flow/story-core':
         specifier: workspace:*
         version: link:../../packages/story-core
+      '@visual-flow/story-maps':
+        specifier: workspace:*
+        version: link:../../packages/story-maps
       lucide-react:
         specifier: ^0.563.0
         version: 0.563.0(react@19.2.3)
@@ -159,6 +162,9 @@ importers:
       '@visual-flow/story-core':
         specifier: workspace:*
         version: link:../../packages/story-core
+      '@visual-flow/story-maps':
+        specifier: workspace:*
+        version: link:../../packages/story-maps
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1

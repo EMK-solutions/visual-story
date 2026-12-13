@@ -34,6 +34,7 @@ import { LabelGhost } from './LabelGhost';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
 import { boxColors, elementColor, isLightColor, toneColor } from './theme';
+import { useMapOutlines } from './use-map-outlines';
 
 interface StageProps {
   project: Project;
@@ -57,7 +58,28 @@ interface StageProps {
   onSelect?: (elementId: string) => void;
 }
 
-export function Stage({
+/** The picture at a time. A story with a map waits for its outlines: the picture is never shown without its map. */
+export function Stage(props: StageProps) {
+  const { status, retry } = useMapOutlines(props.project);
+  return status === 'ready' ? <StageView {...props} /> : <WaitingStage hasFailed={status === 'failed'} onRetry={retry} />;
+}
+
+function WaitingStage({ hasFailed, onRetry }: { hasFailed: boolean; onRetry: () => void }) {
+  return (
+    <div className="stage-frame" data-testid="stage">
+      <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: '#cbd5e1', fontSize: 16 }}>
+        <span>{hasFailed ? 'The map could not be loaded.' : 'Loading the map…'}</span>
+        {hasFailed ? (
+          <button type="button" onClick={onRetry} style={{ padding: '6px 12px', borderRadius: 6, background: '#f8fafc', color: '#0f172a', fontSize: 14, cursor: 'pointer' }}>
+            Try again
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function StageView({
   project,
   timeSeconds,
   menu,

@@ -16,6 +16,12 @@ In both, **→** (PageDown) plays the move into the next key snapshot and holds 
 
 Space does the same as the Play button: it plays (one step, or everything) or pauses. **Restart** goes back to the first picture; with Play all on it also starts playing. Play at the end of the story does the same.
 
+## Stories with a map
+
+The outlines of a [map](./maps.md) are a file of their own, loaded when a story shows the map. Until they are there the stage says "Loading the map…": it never shows a picture without its map. The player waits with it: its buttons, the time slider and the keys work from then on, and the story editor's player, which starts by itself, starts its clock. A jump on the strip before that keeps its time, so the first picture is the one asked for. When loading fails, the stage says so and has a *Try again* button.
+
+A story without a map loads nothing and is drawn at once.
+
 ## Storyline strip
 
 Under the stage, `StorylineStrip` draws:
@@ -40,5 +46,5 @@ There is no audio yet. When a speech segment has no `durationSeconds`, `estimate
 | Kind | Path |
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts` |
-| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `StorylineStrip.tsx`, `use-playhead.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `StorylineStrip.tsx`, `use-playhead.ts`, `Stage.tsx`, `use-map-outlines.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |

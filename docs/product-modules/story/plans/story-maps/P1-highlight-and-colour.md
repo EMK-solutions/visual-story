@@ -349,7 +349,7 @@ export function useMapOutlines(project: Project | null): { status: 'ready' | 'lo
 - Acceptance: `replay.test.ts` snapshots unchanged; no file over 800 lines (`script.ts` has 636 now)
 - Parallel: no
 
-### [ ] MP1.4a Player: outlines loaded before anything is drawn
+### [x] MP1.4a Player: outlines loaded before anything is drawn
 - Files: `apps/story/src/components/use-map-outlines.ts` (create), `Stage.tsx` (`Stage` waits, `StageView` draws), `StoryViewer.tsx`; `apps/story/package.json`, `next.config.ts`, `apps/web/package.json`, `next.config.ts` (dependency and `transpilePackages`), `apps/web/src/components/slide-editor/story/use-story-playback.ts`; `pnpm-lock.yaml`
 - Tests: `apps/story/src/components/__tests__/map-loading.test.ts` with `renderToStaticMarkup`: before loading, `Stage` at 0 s and at a later time shows the loading text and **no** element; after `loadOutlines` the same call draws the elements; `StoryViewer` has its buttons and slider disabled before and enabled after; a project without a map is drawn at once and `loadOutlines` is not called. Failure: text and button
 - Docs: `storyline-playback.md`: the player waits for map outlines
