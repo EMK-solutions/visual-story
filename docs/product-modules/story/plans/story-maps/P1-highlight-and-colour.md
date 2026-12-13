@@ -324,7 +324,7 @@ export function useMapOutlines(project: Project | null): { status: 'ready' | 'lo
 - Acceptance: `pnpm check` green on a clone without `sources/`; `pnpm build` does not start the map build
 - Parallel: no
 
-### [ ] MP1.1b Build `western-europe`, index in `story-core`
+### [x] MP1.1b Build `western-europe`, index in `story-core`
 - Files: `packages/story-core/src/maps/generated/western-europe.index.json`, `packages/story-maps/src/generated/western-europe.coarse.json` (generated, committed); `packages/story-core/src/maps/index.ts` (create: `mapIndexSchema`, `MAP_IDS`, `getMap(id)`, `getRegion(ref)`, `splitRegionRef(ref)`), `maps/projection.ts` (create: `projectLonLat(index, lon, lat): { x; y }`), `src/index.ts`; `packages/story-maps/src/index.ts` (`loadOutlines`, `outlinesOf`); `.gitattributes`
 - Tests: `packages/story-maps/src/__tests__/generated.test.ts` (the list under "In step"), plus: France's box is narrower than 450 and holds Brest, Nice and Bastia; `projectLonLat` equals `d3-geo` within 0.05 for six cities. `outlines.test.ts`: `outlinesOf` is empty before and filled after loading; two calls share one promise; an unknown map is rejected and can be asked again. `packages/story-core/src/__tests__/maps.test.ts`: 13 codes with the names and codes of `sales-by-country`; every box inside the map; every anchor inside its box; `getRegion('ch/cantons/ZH')` splits at the last slash and returns nothing for an unknown map
 - Docs: `docs/product-modules/story/maps.md`: which parts are drawn (Corsica, Balearics, Shetland yes; overseas parts, Canaries, Azores, Madeira, Ceuta, Melilla, Lampedusa no); ADR-004: source file and version

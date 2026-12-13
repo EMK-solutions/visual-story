@@ -220,3 +220,5 @@ export type { MotionIssue, Silence } from './motion-lint';
 export { DATA_COLUMN_TYPES, DATA_SETS, dataSetSchema, getDataSet } from './fixtures/data-sets';
 export type { DataSet } from './fixtures/data-sets';
 export type { MapIndex, MapProjection, MapRegion } from './maps/types';
+export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
+export { projectLonLat } from './maps/projection';

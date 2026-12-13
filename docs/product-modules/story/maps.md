@@ -27,6 +27,14 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 
 Confirmed by the product manager on 2026-12-13 (step MP0.4 of [P0](./plans/story-maps/P0-use-cases.md)). These 13 countries can be highlighted and acted on: Portugal, Spain, France, Ireland, United Kingdom, Belgium, Netherlands, Luxembourg, Germany, Switzerland, Austria, Italy, Denmark. Other neighbours are drawn as plain land that can't be highlighted, so the map has no cut edges.
 
+Each country is drawn with its main part only, so that far-away parts don't stretch its box:
+
+| Drawn | Not drawn |
+|---|---|
+| Corsica; the Balearics; Shetland, Orkney and the Hebrides; Northern Ireland; Sardinia, Sicily and Pantelleria; Bornholm | Overseas parts of France and the Netherlands; the Canaries, Ceuta and Melilla; the Azores and Madeira; Lampedusa |
+
+Islands under about 30 km² are left out everywhere. The Isle of Man, Jersey, Andorra, San Marino and Liechtenstein are land of their own, not part of a neighbour. Source and rebuild: [`packages/story-maps/SOURCES.md`](../../../packages/story-maps/SOURCES.md).
+
 ## Core use cases
 
 The five core cases were confirmed on 2026-12-13, in this order of priority: UC-MAP-011, UC-MAP-001, UC-MAP-002, UC-MAP-012, UC-MAP-003. The wording of UC-MAP-003 changed to "Switzerland is one of our smaller markets, but the most profitable". The other eight cases stay `Proposed`.

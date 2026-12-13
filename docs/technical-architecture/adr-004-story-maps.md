@@ -100,6 +100,8 @@ Licence status was checked on the source pages on 2026-12-13. Nothing was downlo
 | [GADM](https://gadm.org/license.html) | **Avoid** | Free for academic and other non-commercial use. Redistribution or commercial use is not allowed without prior permission (Austria is an exception: CC BY-SA 2.0) | Confirmed; the Austria exception was added |
 | [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) | **Avoid** | Not for commercial use under these terms (for that, contact EuroGeographics). The notice "© EuroGeographics for the administrative boundaries" must be visible | Confirmed; the required notice was added |
 
+**Source file of `western-europe`:** `ne_10m_admin_0_countries.geojson`, Natural Earth `v5.1.2`, from Natural Earth's own repository at that tag (public domain, no credit required). Size and hash are fixed in `packages/story-maps/sources.json`, and the build refuses any other file. All detail levels are simplified from this one file, so a country does not jump when they cross-fade.
+
 Rules that follow: use Natural Earth first; do not ship GADM or GISCO data; if swissBOUNDARIES3D or any geoBoundaries file is used, re-read its page or record at that time and show the credit on the map. The source and licence of every shipped file go into a notes file in `packages/story-maps`.
 
 Disputed borders: Natural Earth draws who controls the territory. Business users will notice, so `maps.md` documents the choice. Variants may come later.

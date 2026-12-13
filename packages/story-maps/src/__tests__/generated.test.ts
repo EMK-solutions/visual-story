@@ -1,0 +1,86 @@
+/** The committed files against each other. Needs no source data, so it runs in CI. */
+import { createHash } from 'node:crypto';
+import { statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { geoAzimuthalEqualArea } from 'd3-geo';
+import { describe, expect, it } from 'vitest';
+import { MAP_IDS, getMap, projectLonLat } from '@visual-flow/story-core';
+import { MAP_CONFIGS, MAX_INDEX_BYTES, MAX_OUTLINE_BYTES } from '../../scripts/build/config';
+import { loadOutlines } from '../index';
+import { boxOfPath, isInside } from './path-rings';
+
+const CITIES: ReadonlyArray<[name: string, lon: number, lat: number]> = [
+  ['Lisbon', -9.14, 38.72],
+  ['Dublin', -6.26, 53.35],
+  ['Paris', 2.35, 48.86],
+  ['Copenhagen', 12.57, 55.68],
+  ['Vienna', 16.37, 48.21],
+  ['Palermo', 13.36, 38.12],
+];
+
+const bytesOf = (path: string): number => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
+
+it('has an index for every configured map', () => {
+  expect(MAP_IDS).toEqual(MAP_CONFIGS.map(({ id }) => id));
+});
+
+describe.each(MAP_IDS)('generated files of %s', (id) => {
+  const index = getMap(id)!;
+
+  it('have the same id, codes and order', async () => {
+    const outlines = await loadOutlines(id);
+    expect(outlines.id).toBe(id);
+    expect(Object.keys(outlines.regions)).toEqual(index.regions.map(({ code }) => code));
+  });
+
+  it('have the hash of their content', async () => {
+    const { regions, land, hash } = await loadOutlines(id);
+    const computed = createHash('sha256').update(JSON.stringify({ regions, land })).digest('hex').slice(0, 16);
+    expect(hash).toBe(computed);
+    expect(index.hash).toBe(computed);
+  });
+
+  it('agree on every box, and every anchor is inside its region', async () => {
+    const { regions } = await loadOutlines(id);
+    for (const { code, box, anchor } of index.regions) {
+      const drawn = boxOfPath(regions[code]!);
+      for (const side of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(box[side] - drawn[side]), `${code} ${side}`).toBeLessThanOrEqual(0.1);
+      }
+      expect(isInside(regions[code]!, anchor), code).toBe(true);
+    }
+  });
+
+  it('stay within the size budget', () => {
+    expect(bytesOf(`../generated/${id}.coarse.json`)).toBeLessThanOrEqual(MAX_OUTLINE_BYTES);
+    expect(bytesOf(`../../../story-core/src/maps/generated/${id}.index.json`)).toBeLessThanOrEqual(MAX_INDEX_BYTES);
+  });
+});
+
+describe('western-europe', () => {
+  const europe = getMap('western-europe')!;
+
+  it.each(CITIES)('projects %s like d3-geo with the stored settings', (_name, lon, lat) => {
+    const { centre, scale, translate } = europe.projection;
+    const [x, y] = geoAzimuthalEqualArea().rotate([-centre[0], -centre[1]]).scale(scale).translate(translate)([lon, lat])!;
+    const projected = projectLonLat(europe, lon, lat);
+    expect(Math.abs(projected.x - x)).toBeLessThan(0.05);
+    expect(Math.abs(projected.y - y)).toBeLessThan(0.05);
+  });
+
+  it('draws cities in their country', async () => {
+    const { regions } = await loadOutlines('western-europe');
+    expect(isInside(regions.FR!, projectLonLat(europe, 2.35, 48.86))).toBe(true);
+    expect(isInside(regions.AT!, projectLonLat(europe, 16.37, 48.21))).toBe(true);
+    expect(isInside(regions.AT!, projectLonLat(europe, 2.35, 48.86))).toBe(false);
+  });
+
+  it('gives France a box with Brittany, the Riviera and Corsica, but no overseas part', () => {
+    const { box } = europe.regions.find(({ code }) => code === 'FR')!;
+    expect(box.width).toBeLessThan(450);
+    for (const [lon, lat] of [[-4.49, 48.39], [7.27, 43.7], [9.45, 42.7]] as const) {
+      const { x, y } = projectLonLat(europe, lon, lat);
+      expect(x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height, `${lon} ${lat}`).toBe(true);
+    }
+  });
+});
