@@ -33,6 +33,9 @@ export const dataSetSchema = z
     const types = new Map(set.columns.map((column) => [column.name, column.type]));
     if (types.size !== set.columns.length) ctx.addIssue({ code: 'custom', message: 'duplicate column name', path: ['columns'] });
     set.rows.forEach((row, index) => {
+      for (const name of types.keys()) {
+        if (!(name in row)) ctx.addIssue({ code: 'custom', message: `column "${name}" is missing (write null for a missing value)`, path: ['rows', index, name] });
+      }
       for (const [key, value] of Object.entries(row)) {
         const type = types.get(key);
         if (type === undefined) {

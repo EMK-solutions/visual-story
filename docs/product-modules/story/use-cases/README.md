@@ -132,7 +132,8 @@ A category is **strict** when its code is in `STRICT_CATEGORIES` (`scripts/use-c
 - milestones exist in the roadmap; relative links resolve;
 - acceptance sections: the case exists, the `Use case:` link points at that case (file and anchor), criterion IDs are well formed and unique, the data set exists, *Check* is `auto` or `eye` (errors);
 - a `Defined` or `Supported` case without criteria: an error in a strict category, otherwise one warning line per category;
-- a `Supported` case's *auto* criterion needs a test whose name holds its whole ID (`AC-MAP-001-1` is not met by `AC-MAP-001-12`). Tests that do not run do not count: `it.skip`, `test.skip`, `it.todo`, `xit`, and anything inside `describe.skip`, `describe.todo` or `xdescribe`; `it.each(table)('name')` counts once under its name. Not read: `it.skipIf` and `it.runIf`; the common *auto* criteria need tests once a case in a strict category is `Supported`;
+- every line with a criterion ID is a criterion row of a section; `common.md` exists and is not empty (errors);
+- a `Supported` case's *auto* criterion needs a test that runs, in `packages/story-core/src/__tests__/acceptance/`, whose name holds its whole ID (`AC-MAP-001-1` is not met by `AC-MAP-001-12`). The common *auto* criteria need tests once a case in a strict category is `Supported`. Only `it` and `test` with a function written in place count. Not counted: `skip`, `todo`, `skipIf`, `runIf` or `fails` on the test or on a suite around it (in the chain or in the options), and an empty `each` table. The checker can't see `ctx.skip()` inside a test's body;
 - the index below matches the entries.
 
 ```powershell
@@ -143,7 +144,7 @@ pnpm --filter @visual-flow/story-core check-use-cases
 pnpm --filter @visual-flow/story-core check-use-cases --compile --write-index
 ```
 
-It runs as the story-core `lint` script, so `pnpm check` fails on a broken catalogue. A `Supported`, `High`-frequency case with no demo is a warning, not an error.
+It runs as the story-core `lint` script, so `pnpm check` fails on a broken catalogue. Turborepo does not cache this task (`packages/story-core/turbo.json`), because it reads files all over the repository. A `Supported`, `High`-frequency case with no demo is a warning, not an error.
 
 ## Implementation sequence
 

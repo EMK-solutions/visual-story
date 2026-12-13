@@ -15,9 +15,7 @@ import {
   criteriaCounts,
   parseAcceptanceFile,
   parseCommonFile,
-  testNames,
   type AcceptanceSection,
-  type Criterion,
 } from './use-cases/acceptance';
 import {
   duplicateIds,
@@ -40,13 +38,15 @@ import {
   relativeLinks,
   withIndex,
 } from './use-cases/sources';
+import { testNames } from './use-cases/test-names';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const CATALOGUE = join(ROOT, 'docs/product-modules/story/use-cases');
 const README = join(CATALOGUE, 'README.md');
 const ACCEPTANCE = join(CATALOGUE, 'acceptance');
 const COMMON = join(ACCEPTANCE, 'common.md');
-const TESTS = join(ROOT, 'packages/story-core/src/__tests__');
+/** Only tests in this folder prove a criterion, so an ID in another test (the checker's own) never counts. */
+const ACCEPTANCE_TESTS = join(ROOT, 'packages/story-core/src/__tests__/acceptance');
 const SCRIPTS = join(ROOT, 'apps/story/scripts');
 const CORE = join(ROOT, 'packages/story-core/src');
 
@@ -109,7 +109,9 @@ function checkIndex(readme: string, cases: UseCase[], ctx: CatalogueContext, cri
   return [{ file: repoPath(README), line: 1, severity: 'error', message: 'Index is out of date: run with --write-index' }];
 }
 
+/** Test files in and below `dir`; none when the folder does not exist yet. */
 function testFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return testFiles(path);
@@ -121,8 +123,8 @@ function testFiles(dir: string): string[] {
 function loadAcceptance(cases: UseCase[], ctx: CatalogueContext): { issues: Issue[]; counts: Map<string, number> } {
   const issues: Issue[] = [];
   const sections: AcceptanceSection[] = [];
-  const names = existsSync(ACCEPTANCE) ? readdirSync(ACCEPTANCE).filter((n) => n.endsWith('.md') && n !== 'README.md' && n !== 'common.md' && !n.startsWith('_')) : [];
-  for (const name of names) {
+  const files = existsSync(ACCEPTANCE) ? readdirSync(ACCEPTANCE).filter((n) => n.endsWith('.md') && n !== 'README.md' && n !== 'common.md' && !n.startsWith('_')) : [];
+  for (const name of files) {
     const path = join(ACCEPTANCE, name);
     const text = read(path);
     const parsed = parseAcceptanceFile(repoPath(path), text);
@@ -132,14 +134,10 @@ function loadAcceptance(cases: UseCase[], ctx: CatalogueContext): { issues: Issu
       issues.push({ file: repoPath(path), line: 1, severity: 'error', message: 'File is not in the README Categories table' });
     }
   }
-  let common: Criterion[] = [];
-  if (existsSync(COMMON)) {
-    const parsed = parseCommonFile(repoPath(COMMON), read(COMMON));
-    common = parsed.criteria;
-    issues.push(...parsed.issues);
-  }
-  const testNameList = testFiles(TESTS).flatMap((path) => testNames(read(path)));
-  issues.push(...checkAcceptance(sections, common, { cases, dataSets: new Set(DATA_SETS.map((set) => set.id)), testNames: testNameList }));
+  const common = parseCommonFile(repoPath(COMMON), existsSync(COMMON) ? read(COMMON) : undefined);
+  issues.push(...common.issues);
+  const names = testFiles(ACCEPTANCE_TESTS).flatMap((path) => testNames(read(path)));
+  issues.push(...checkAcceptance(sections, common.criteria, { cases, dataSets: new Set(DATA_SETS.map((set) => set.id)), testNames: names }));
   return { issues, counts: criteriaCounts(sections) };
 }
 

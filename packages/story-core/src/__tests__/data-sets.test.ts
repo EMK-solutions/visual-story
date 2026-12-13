@@ -26,6 +26,13 @@ describe('data sets', () => {
     }
   });
 
+  it('registers every file of the folder under its file name', () => {
+    const files = import.meta.glob('../fixtures/data-sets/*.json', { eager: true, import: 'default' });
+    const names = Object.entries(files).map(([path, set]) => [path.split('/').at(-1), `${dataSetSchema.parse(set).id}.json`]);
+    for (const [file, expected] of names) expect(file).toBe(expected);
+    expect(names.map(([file]) => file).sort()).toEqual(DATA_SETS.map((set) => `${set.id}.json`).sort());
+  });
+
   it('accepts a small sample set with a missing value', () => {
     expect(dataSetSchema.safeParse(SET).success).toBe(true);
   });
@@ -33,10 +40,11 @@ describe('data sets', () => {
   it.each([
     ['not marked as a sample', { ...SET, isSample: false }],
     ['an id that is not kebab-case', { ...SET, id: 'Market Entry' }],
-    ['a row with an unknown column', { ...SET, rows: [{ country: 'France', size: 1 }] }],
-    ['a number in a text column', { ...SET, rows: [{ country: 5 }] }],
-    ['text in a number column', { ...SET, rows: [{ year: 'soon' }] }],
+    ['a row with an unknown column', { ...SET, rows: [{ country: 'France', year: 2019, size: 1 }] }],
+    ['a number in a text column', { ...SET, rows: [{ country: 5, year: 2019 }] }],
+    ['text in a number column', { ...SET, rows: [{ country: 'France', year: 'soon' }] }],
     ['a repeated column name', { ...SET, columns: [SET.columns[0], SET.columns[0]] }],
+    ['a row that leaves out a column', { ...SET, rows: [{ country: 'France' }] }],
     ['no rows', { ...SET, rows: [] }],
   ])('rejects %s', (_label, value) => {
     expect(dataSetSchema.safeParse(value).success).toBe(false);

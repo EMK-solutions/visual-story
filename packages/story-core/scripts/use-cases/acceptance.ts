@@ -36,7 +36,7 @@ export interface AcceptanceSection {
 export interface AcceptanceContext {
   cases: readonly UseCase[];
   dataSets: ReadonlySet<string>;
-  /** Names of the tests in `src/__tests__`. */
+  /** Names of the tests that run in `src/__tests__/acceptance/` (`testNames`). */
   testNames: readonly string[];
   strict?: readonly string[];
 }
@@ -44,6 +44,8 @@ export interface AcceptanceContext {
 const SECTION = /^### (UC-([A-Z]+)-(\d{3}))\s*$/;
 const CRITERION_ID = /^AC-([A-Z]+)-(\d{3})-([1-9]\d*)$/;
 const COMMON_ID = /^AC-COMMON-([1-9]\d*)$/;
+/** Anything that looks like a criterion ID, well formed or not. */
+const ID_LIKE = /\bAC-[A-Z0-9]+-\d/i;
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/;
 const DATA = /\bData:\s*(.*?)\s*$/;
 
@@ -68,6 +70,16 @@ function readRow(row: string[], file: string, line: number, issues: Issue[]): Cr
     issues.push({ file, line, id, severity: 'error', message: `Check "${check}" is not one of ${CHECKS.join(', ')}` });
   }
   return { id, text, check, file, line };
+}
+
+/** A line that names a criterion ID but was not read as a criterion (no leading `|`, outside a section) would be lost in silence. */
+function lostCriteria(file: string, text: string, criteria: readonly Criterion[], issues: readonly Issue[]): Issue[] {
+  const known = new Set([...criteria, ...issues].map(({ line }) => line));
+  return text.split(/\r?\n/).flatMap((raw, index) =>
+    ID_LIKE.test(raw) && !known.has(index + 1)
+      ? [{ file, line: index + 1, severity: 'error' as const, message: `Line holds a criterion ID but is not a criterion row of a section: ${raw.trim()}` }]
+      : [],
+  );
 }
 
 /** Read one category's acceptance file. */
@@ -104,11 +116,13 @@ export function parseAcceptanceFile(file: string, text: string): { sections: Acc
     const criterion = readRow(row, file, line, issues);
     if (criterion) current.criteria.push(criterion);
   });
-  return { sections, issues };
+  const lost = lostCriteria(file, text, sections.flatMap((s) => s.criteria), issues);
+  return { sections, issues: [...issues, ...lost] };
 }
 
-/** Read `common.md`: criteria `AC-COMMON-<n>` that belong to no use case. */
-export function parseCommonFile(file: string, text: string): { criteria: Criterion[]; issues: Issue[] } {
+/** Read `common.md`: criteria `AC-COMMON-<n>` that belong to no use case. `text` is `undefined` when the file is missing. */
+export function parseCommonFile(file: string, text: string | undefined): { criteria: Criterion[]; issues: Issue[] } {
+  if (text === undefined) return { criteria: [], issues: [{ file, line: 1, severity: 'error', message: 'File with the common criteria is missing' }] };
   const criteria: Criterion[] = [];
   const issues: Issue[] = [];
   text.split(/\r?\n/).forEach((raw, index) => {
@@ -121,97 +135,8 @@ export function parseCommonFile(file: string, text: string): { criteria: Criteri
     }
     criteria.push(criterion);
   });
-  return { criteria, issues };
-}
-
-const TEST_CALL = /\b(?:it|test)(?:\.(?:only|concurrent))*\s*\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
-const EACH_CALL = /\b(?:it|test)(?:\.(?:only|concurrent))*\.each\s*(?=[(`])/g;
-const SKIPPED_SUITE = /\b(?:describe\.(?:skip|todo)|xdescribe)\s*\(/g;
-const NAME_AFTER_EACH = /^\s*\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/;
-
-/** Replace comments with spaces (same length), leaving strings alone, so positions stay valid. */
-function blankComments(source: string): string {
-  let out = '';
-  let quote = '';
-  for (let i = 0; i < source.length; i++) {
-    const c = source[i];
-    const next = source[i + 1];
-    if (quote) {
-      out += c;
-      if (c === '\\') out += source[++i] ?? '';
-      else if (c === quote) quote = '';
-    } else if (c === '/' && next === '/') {
-      const eol = source.indexOf('\n', i);
-      const stop = eol < 0 ? source.length : eol;
-      out += ' '.repeat(stop - i);
-      i = stop - 1;
-    } else if (c === '/' && next === '*') {
-      const end = source.indexOf('*/', i + 2);
-      const stop = end < 0 ? source.length : end + 2;
-      out += source.slice(i, stop).replace(/[^\n]/g, ' ');
-      i = stop - 1;
-    } else {
-      if (c === '"' || c === "'" || c === '`') quote = c;
-      out += c;
-    }
-  }
-  return out;
-}
-
-/** Index just after the bracket that closes the one at `open` (strings skipped); the end of the text when unbalanced. */
-function closeOf(text: string, open: number): number {
-  const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
-  let depth = 0;
-  let quote = '';
-  for (let i = open; i < text.length; i++) {
-    const c = text[i];
-    if (quote) {
-      if (c === '\\') i++;
-      else if (c === quote) quote = '';
-    } else if (c === '"' || c === "'" || c === '`') quote = c;
-    else if (c in pairs) depth++;
-    else if (c === ')' || c === ']' || c === '}') {
-      depth--;
-      if (depth === 0) return i + 1;
-    }
-  }
-  return text.length;
-}
-
-/** Index just after the template literal that starts at `open`. */
-function templateEnd(text: string, open: number): number {
-  for (let i = open + 1; i < text.length; i++) {
-    if (text[i] === '\\') i++;
-    else if (text[i] === '`') return i + 1;
-  }
-  return text.length;
-}
-
-/** Ranges of `describe.skip(...)`, `describe.todo(...)` and `xdescribe(...)` calls: nothing inside them runs. */
-function skippedRanges(text: string): Array<[number, number]> {
-  return [...text.matchAll(SKIPPED_SUITE)].map((m) => [m.index, closeOf(text, m.index + m[0].length - 1)]);
-}
-
-/**
- * Names of the tests that run, from a test file: `it(`, `test(`, `.only`, `.concurrent`, and
- * `it.each(table)('name')` (or a tagged template). Not counted: `it.skip`, `test.todo`, `xit`,
- * anything inside `describe.skip`, `describe.todo` or `xdescribe`, and an ID in a comment.
- * Limits: `it.skipIf(...)` and `it.runIf(...)` are not read at all, a regular-expression literal that
- * holds a quote can confuse the comment scan, and a name built from a variable is not a name.
- */
-export function testNames(source: string): string[] {
-  const text = blankComments(source);
-  const skipped = skippedRanges(text);
-  const runs = (index: number) => !skipped.some(([from, to]) => index >= from && index < to);
-  const names: Array<[number, string]> = [];
-  for (const m of text.matchAll(TEST_CALL)) if (runs(m.index)) names.push([m.index, m[2]]);
-  for (const m of text.matchAll(EACH_CALL)) {
-    const start = m.index + m[0].length;
-    const end = text[start] === '`' ? templateEnd(text, start) : closeOf(text, start);
-    const name = NAME_AFTER_EACH.exec(text.slice(end));
-    if (name && runs(m.index)) names.push([m.index, name[2]]);
-  }
-  return names.sort((a, b) => a[0] - b[0]).map(([, name]) => name);
+  if (criteria.length === 0) issues.push({ file, line: 1, severity: 'error', message: 'File has no common criteria' });
+  return { criteria, issues: [...issues, ...lostCriteria(file, text, criteria, issues)] };
 }
 
 /** True when `id` appears whole in a test name: `AC-MAP-001-1` is not in `AC-MAP-001-12`. */
