@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getMap, projectLonLat, resolveTimeline, resolveWorldStates, stateAt, textFont } from '../index';
 import type { Camera, ElementState, Project } from '../types';
 import type { ScriptElement } from '../verbs/cards';
+import type { Corner } from '../verbs/map-layout';
 import type { InlineMapMarker } from '../verbs/map-elements';
 import { markerBoxes } from '../verbs/map-layout';
 import { isCloseUp, mapZoom } from '../verbs/map-sizes';
@@ -14,6 +15,9 @@ import { compile, midX, midY, type Compiled } from './place-helpers';
 type Zoom = Extract<VerbStep, { verb: 'zoom' }>;
 const into = (id: string, rest: Partial<Zoom> = {}): VerbStep => ({ verb: 'zoom', into: `europe-${id}`, line: 'Closer to the country.', ...rest });
 const back: VerbStep = { verb: 'back', line: 'Back.' };
+const corner = (id: string, at: Corner = 'top-right'): VerbStep => ({ verb: 'decompose', from: 'europe', keep: [`europe-${id}`], into: 'corner', at, line: 'In detail.' });
+const onMap: VerbStep = { verb: 'recompose', into: 'europe', line: 'On the map again.' };
+const numbers = (items: string[], stay: string): VerbStep => ({ verb: 'place', picture: { body: { layout: 'row', items } }, stay: [`europe-${stay}`], reveal: 'together', lines: ['Its numbers.'] });
 const all = mark('europe');
 
 const MARKERS: InlineMapMarker[] = [
@@ -42,6 +46,12 @@ const CHAINS: Record<string, VerbStep[]> = {
   'a number shown twice': [all, into('ch', { reveal: ['n1'] }), back, into('fr', { reveal: ['n1', 'n2'] }), back, into('be', { reveal: ['n2'], return: { line: 'Back.' } })],
   'three countries from one': [all, into('fr'), into('ch'), back, into('be'), back, into('es'), back, back],
   'the rest of the map kept': [all, into('be', { others: 'keep' }), into('lu', { others: 'faint' }), light('europe-zurich', { label: 'figure', others: 'dim' }), back, back, into('pt')],
+  'a country in the corner and on its map again': [light(['europe-fr', 'europe-ch'], { label: 'name' }), corner('fr'), onMap, light('europe-be')],
+  'a corner after a zoom, then both ways back': [all, into('ch', { others: 'fade' }), corner('ch', 'top-left'), onMap, back, into('fr')],
+  'a step back from the corner': [all, into('fr'), into('ch', { label: 'figure' }), corner('ch'), back, back],
+  'numbers beside a country in the corner': [mark(THREE), light('europe-fr', { label: 'figure', others: 'dim' }), corner('fr'), numbers(['n1', 'n2'], 'fr'), onMap, mark('europe-geneva'), into('ch')],
+  'numbers in the corner after a zoom, and back': [all, into('lu'), corner('lu', 'bottom-right'), numbers(['n2'], 'lu'), back, light('europe-lu')],
+  'one corner after the other': [light('europe-es'), corner('es'), corner('es', 'bottom-left'), onMap, corner('be', 'top-left'), onMap],
   'a wide view from a close one': [into('lu'), all, into('es', { others: 'fade' }), back, light('europe', { legend: 'legend' }), back],
 };
 
@@ -220,5 +230,32 @@ describe('`drill` into a region', () => {
     expect(drilled.snapshots).toEqual(zoomed.snapshots);
     expect(drilled.transitions).toEqual(zoomed.transitions);
     expect(story([{ verb: 'drill', into: 'europe-ch', carry: ['n2'] }], ['europe', 'n2']).snapshots.at(-1)!.states.n2!.opacity).toBe(1);
+  });
+});
+
+describe('a country in a corner, in several steps', () => {
+  const CORNERED = Object.entries(CHAINS).filter(([, steps]) => steps.some((step) => step.verb === 'decompose'));
+
+  it.each(CORNERED)('leaves a map that fades as one, and comes back to one that does: %s', (_, steps) => {
+    const { project } = story(steps);
+    eachMoment(project, ({ elements, label, ends }) => {
+      for (const { id, parentId, content } of project.story.elements) {
+        if (content.kind !== 'region' || ends.some((states) => states[id]?.detached)) continue;
+        expect(elements[id]!.opacity, `${id}, ${label}`).toBeCloseTo(elements[parentId!]!.opacity, 2);
+      }
+    });
+  });
+
+  it.each(CORNERED)('is never stretched, and never hidden on its way: %s', (_, steps) => {
+    const { project } = story(steps);
+    eachMoment(project, ({ elements, label, ends }) => {
+      for (const { id, content } of project.story.elements) {
+        if (content.kind !== 'region' || !ends.some((states) => states[id]?.detached)) continue;
+        const { width, height, opacity } = elements[id]!;
+        const natural = INDEX.regions.find(({ code }) => content.region.endsWith(code))!.box;
+        expect((width * natural.height) / (height * natural.width), `${id}, ${label}`).toBeCloseTo(1, 6);
+        expect(opacity, `${id}, ${label}`).toBeCloseTo(1);
+      }
+    });
   });
 });

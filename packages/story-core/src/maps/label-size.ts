@@ -21,7 +21,8 @@ const NAME_STEPS = [LARGEST_FONT, ...NAME_FONTS];
 export const NAME_CLOSE_FONT = 40;
 /** The same for a name an author wants `large`. */
 const LARGEST_CLOSE_FONT = 52;
-const CLOSE_SIZES: Readonly<Record<NameSize, number>> = { small: 0.7, normal: 1, large: LARGEST_CLOSE_FONT / NAME_CLOSE_FONT };
+/** What `nameSize` makes of a name close up, and of one beside a country in a corner of the frame. */
+export const CLOSE_SIZES: Readonly<Record<NameSize, number>> = { small: 0.7, normal: 1, large: LARGEST_CLOSE_FONT / NAME_CLOSE_FONT };
 const CLOSE_FROM = 2;
 
 /** Sizes of names at a zoom, and the steps between which `nameSize` moves. */

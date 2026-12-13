@@ -15,6 +15,7 @@ import { grow, type GrowStep } from './grow';
 import { highlight, type HighlightStep } from './highlight';
 import { mark, type MarkStep } from './mark';
 import { inlineMapElement, inlineMapMistakes, mapLabels } from './map-elements';
+import { CORNERS } from './map-layout';
 import { reshape, type ReshapeStep } from './reshape';
 import { place } from './place';
 import { bodyIds } from './place-layouts';
@@ -253,6 +254,9 @@ const decomposeStep = z.object({
   ease: ease.optional(),
 });
 
+/** With a corner for a region of a map. An authoring model does not get maps yet. */
+const scriptDecomposeStep = decomposeStep.extend({ into: z.enum(['header', 'rail', 'center', 'corner']).optional(), at: z.enum(CORNERS).optional() });
+
 const boxesStep = z.object({
   verb: z.literal('boxes'),
   why,
@@ -411,7 +415,7 @@ const startStep = z.object({
   interim,
 });
 
-const commonSteps = [growStep, reshapeStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
+const commonSteps = [growStep, reshapeStep, explainStep, focusStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 /** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. Nor are `highlight` and `mark`. */
 const agentSteps = [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 
@@ -425,7 +429,7 @@ export const storyScriptSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptZoomStep, scriptDrillStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep])),
+        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptDecomposeStep, scriptZoomStep, scriptDrillStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep])),
       }),
     )
     .min(1),

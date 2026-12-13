@@ -122,7 +122,7 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 |---|---|---|
 | `dim` (default) | The country stays in the centre and is explained further | Stepped back, but its neighbours can be seen |
 | `faint` | The same, when the neighbours should draw less attention | Fainter |
-| `fade` | The country then travels to the top-right corner and becomes a legend (that move comes with MP3) | Nearly gone |
+| `fade` | The country then travels to the top-right corner and becomes a legend ([how](#a-country-as-the-legend)) | Nearly gone |
 | `keep` | Only the camera moves, as towards two close offices | As it was |
 
 To show numbers of the country beside it, name them in the zoom's [`reveal`](./motion-verbs.md#zoom-into-a-region). Each takes the next colour of the player, or the one its [`tone`](./vocabulary-and-theme.md) names; the theme's `palette` says which colour that is:
@@ -166,6 +166,16 @@ When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), nam
 - When a marker of that country, or its label, stands where the name would be, the name goes to the nearest free place on the land: "Spain" stands under "Madrid". It gets smaller only if it fits nowhere at its size. Markers that still wait count too, so the name does not move when they appear. Checked with the capitals of all 13 countries: only Spain and the Netherlands need it; with `nameSize: "large"` also Ireland and Switzerland. If nothing is free, the name stays and `compile-script` reports the overlap, as in Luxembourg when its capital has a figure too.
 - The name comes in the last 40% of the way, when the country is large enough for it. Before, it would lie over the names of the offices there. On the way back it goes first.
 - On a light background a name that fits its country at the end is white there.
+
+## A country as the legend
+
+"France is one of our largest markets. Let's look at it in detail." The country leaves the map, travels to a corner of the frame with its name, and the numbers about it take the middle: [`decompose` with `into: "corner"`](./motion-verbs.md#a-country-in-a-corner).
+
+- The map leaves completely, so the numbers stand on a clean stage. `recompose` brings it back as it was.
+- The name has 40 px, 28 with `nameSize: "small"` and 52 with `"large"`.
+- The numbers take their colours from the theme, not from the country.
+- A small country is drawn much larger there than on the map (Luxembourg about 13 times), so the story loads the fine outlines.
+- Don't put a title into the same corner: `place` and `grow` would keep clear of it, but the country names the picture already.
 
 ## How many names at once
 

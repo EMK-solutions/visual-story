@@ -343,7 +343,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: outline doesn't jump; no gap; frame rate · Parallel: no
 - If the cantons look poor, say so in the preview: the product owner then decides about swissBOUNDARIES3D (another download, another licence)
 
-### [ ] MP3.3a Engine: a country in a corner
+### [x] MP3.3a Engine: a country in a corner
 - Files: `verbs/map-corner.ts` (create), `verbs/decompose.ts` (branch for `corner`; `recompose` ease), `verbs/script.ts` (`scriptDecomposeStep`), `verbs/place-plan.ts`, `verbs/free-space.ts` (`boxWithLabels`), `maps/project-maps.ts`, `index.ts`
 - Tests `verbs-corner.test.ts`: France, Luxembourg, the United Kingdom (two lines) and Italy in each corner: inside the frame, at least 40 px from the edges, in the quarter at the corner; proportions at 60 moments; name beside, 24 px; camera is the frame, also from a close view and from inside `ch/cantons`; three numbers by `place` with `stay`, and by `grow`, keep clear of country and name in each corner, also with a title; `recompose` gives the still before; errors. `project-outlines.test.ts`: Luxembourg in a corner needs fine, France doesn't, all existing demos as before
 - Docs: `motion-verbs.md`, `maps.md`
@@ -435,6 +435,11 @@ Found while building:
 - MP3.2a: no demo script changes, so `closeUp` disappears nowhere in them.
 - MP3.2a: a region on its own has dark labels only when they lie beside it (a corner, Luxembourg in a header). A large country that a step puts in the header or the middle with its name on it keeps the white name, as today.
 - MP3.2a: the test of the ink is in a file of its own, `map-ink.test.ts`. The use-case checker reads the verbs also from `script-map-steps.ts`.
+- MP3.3a: `recompose` did not work as it was. After a picture without the map (numbers in between) the map came back without its looks, and slower than its countries. It now brings back the picture that the country left, with looks, names and what waited. From a corner it takes 1.6 s, as the way there, and not 1.4.
+- MP3.3a: the place of the name beside the country is kept from still to still (`keptBeside` in `verbs/map-corner.ts`). Every still lays out the parts of what it shows anew and would put the name back on the country.
+- MP3.3a: name and figure of a country that leaves go straight between their two places and sizes (`blendNested`). As shares of a growing box the name would have been larger half-way than at both ends.
+- MP3.3a: beside a country in a corner, `place` and `grow` prefer the band across the whole width, above or below. At the bottom left a row of three numbers would have got the narrow band to the right and not fitted.
+- MP3.3a: the corner from inside `ch/cantons` is not tested, as the cantons come with MP3.2b. Tests of the outlines are in `verbs-corner.test.ts`.
 
 ## Review
 

@@ -151,6 +151,11 @@ function labelBlock(region: Element, elements: readonly Element[], scale: number
   return { labels, overlap, height: labels.reduce((sum, { height }) => sum + height, 0) - overlap * Math.max(0, labels.length - 1) };
 }
 
+/** A region's name in type of `font` frame pixels, and its figure under it, around x = 0 and from y = 0 down. */
+export function labelBoxesAt(region: Element, elements: readonly Element[], font: number): Record<string, Box> {
+  return placedLabels(labelBlock(region, elements, font / NAME_FONTS[0]), 0, 0);
+}
+
 /** The boxes of the labels around a vertical line, from `top` down. */
 function placedLabels({ labels, overlap }: LabelBlock, middle: number, top: number): Record<string, Box> {
   const boxes: Record<string, Box> = {};

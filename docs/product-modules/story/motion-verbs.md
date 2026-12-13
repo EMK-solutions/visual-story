@@ -139,6 +139,20 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - Refused: an element that is not a `stat`, is part of another element or shows already; one that showed in an earlier picture other than beside a country, as it would look different there; `carry`; `others: "keep"`.
 - The demo is `uc-map-003` in the [script lab](#script-lab).
 
+<a id="a-country-in-a-corner"></a>**`decompose` a country into a corner.** A country of a map travels to a corner of the frame and is the legend of the picture that follows. An authoring model does not get `into: "corner"` and `at`.
+
+```json
+{ "verb": "decompose", "from": "europe", "keep": ["europe-fr"], "into": "corner", "line": "Let's look at it in detail." }
+{ "verb": "place", "picture": { "body": { "layout": "row", "items": ["revenue", "margin", "growth"] } }, "stay": ["europe-fr"], "counting": true, "lines": ["…", "…", "…"] }
+```
+
+- `at`: `top-right` (default), `top-left`, `bottom-right` or `bottom-left`. `keep` names exactly one country, on its map or in another corner.
+- The country keeps its proportions and is as large as fits 260 × 200 px. Its name stands beside it, 40 px high ([`nameSize`](./maps.md#larger-or-smaller-names) changes that), also when it did not show before. Its figure does not show there.
+- One movement of 1.6 s on the curve `glide`. The map and everything else fade in the first 45% of it.
+- The camera shows the whole frame afterwards, also after a zoom. So `place` (with the country in `stay`) and `grow` have all the room, and keep clear of the country and its name in all four corners.
+- After a zoom with `others: "fade"` the country is nearly alone already: the calmest start.
+- `recompose` with the map brings back the picture that the country left, with its camera, also after other pictures in between. What stood beside the country goes in the first 45%, and the map comes in the last 55%.
+
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
 ### Entrances and exits

@@ -16,6 +16,8 @@ interface Rect {
   height: number;
 }
 
+/** Shares of a parent's box this close are the same. */
+const SAME_SHARE = 1e-6;
 const HIDDEN: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 0 };
 
 /** Elements with every parent before its children. Throws on an unknown parent or a cycle. */
@@ -125,6 +127,9 @@ export interface NestedMove {
  *   parent's interpolated box, so it never drifts out of the composite.
  * - A child detached at either end interpolates between its two world boxes, so it
  *   flies out of (or back into) its parent smoothly and may resize.
+ * - So do the labels of a region that leaves its map or comes back, when they stand at
+ *   another place by it then: size and place of the name would else follow the product of
+ *   two curves, and it would grow beyond both its sizes half-way.
  */
 export function blendNested(elements: readonly Element[], move: NestedMove): Record<string, ElementState> {
   const world: Record<string, ElementState> = {};
@@ -133,6 +138,7 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     ends ??= { from: resolveWorldStates(elements, move.from), to: resolveWorldStates(elements, move.to) };
     return ends;
   };
+  const regions = new Set(elements.filter(({ content }) => content.kind === 'region').map(({ id }) => id));
   for (const element of parentOrder(elements)) {
     const from = move.from[element.id];
     const to = move.to[element.id];
@@ -144,7 +150,7 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
       world[element.id] = stripDetached(between(custom?.from ?? from, custom?.to ?? to, t, move.motion, fade));
       continue;
     }
-    if (from?.detached !== true && to?.detached !== true) {
+    if (from?.detached !== true && to?.detached !== true && !changesSide(element, move, regions)) {
       const parent = world[element.parentId];
       if (parent) world[element.id] = toWorld(between(from, to, t, move.motion, fade), parent);
       continue;
@@ -155,6 +161,13 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     if (start || end) world[element.id] = between(start, end, t, move.motion, fade);
   }
   return world;
+}
+
+/** A label of a region that is off its map at one end of the move at least, and has another place by the region at each. */
+function changesSide({ id, parentId }: Element, { from, to }: NestedMove, regions: ReadonlySet<string>): boolean {
+  if (parentId == null || !regions.has(parentId) || (from[parentId]?.detached !== true && to[parentId]?.detached !== true)) return false;
+  const [before, after] = [from[id], to[id]];
+  return before !== undefined && after !== undefined && (['x', 'y', 'width', 'height'] as const).some((side) => Math.abs(before[side] - after[side]) > SAME_SHARE);
 }
 
 function between(from: ElementState | undefined, to: ElementState | undefined, t: number, motion: MotionSample, fade?: number): ElementState {

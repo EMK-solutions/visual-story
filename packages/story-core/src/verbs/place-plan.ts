@@ -8,6 +8,7 @@ import { lineage } from './carry';
 import { displayName, splitLines, textFont } from './children';
 import { assertDistinct } from './common';
 import { isEngineLink, linkId } from './explain';
+import { boxWithLabels, isInCorner } from './map-corner';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
@@ -407,13 +408,19 @@ function isBareCard(draft: StoryDraft, id: string): boolean {
  * Backdrops are made to lie behind others, so they take no room.
  */
 function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, staying: Readonly<Record<string, ElementState>>, lay: (room: Box) => Placed): Placed {
-  const solid = Object.fromEntries(Object.entries(staying).filter(([id]) => !BACKDROPS.has(requireElement(draft, id).content.kind)));
+  const now = fullStates(draft);
+  const solid = Object.fromEntries(
+    Object.entries(staying).flatMap(([id, state]): Array<[string, ElementState]> => {
+      const { kind } = requireElement(draft, id).content;
+      return BACKDROPS.has(kind) ? [] : [[id, kind === 'region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state]];
+    }),
+  );
   const inTheWay = Object.keys(solid).filter((id) => overlaps(solid[id] as ElementState, area));
   if (inTheWay.length === 0) return lay(area);
   const isOne = inTheWay.length === 1;
   const names = listNames(draft, inTheWay);
   const advice = `list ${isOne ? 'it' : 'them'} in the picture, or let the others leave`;
-  const room = freeArea(area, Object.values(solid), camera.height * BAND_GAP);
+  const room = freeArea(area, Object.values(solid), camera.height * BAND_GAP, inTheWay.some((id) => isInCorner(draft.elements, now, id)));
   if (!room) throw new Error(`"place": no room beside ${names}; ${advice}`);
   try {
     return lay(room);

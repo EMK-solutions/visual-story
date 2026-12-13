@@ -4,6 +4,7 @@ import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
 import { sizedIds, withCloseUps, withMapSizes } from './map-sizes';
+import { keptBeside } from './map-corner';
 import { carriedLooks, faintLooks, mergedLooks, withLooks, withQuietLabels, type MapLook } from './map-look';
 import {
   DEMO_FRAME,
@@ -77,6 +78,8 @@ export interface StoryDraft {
   faint: Readonly<Record<string, number>>;
   /** The pictures before each zoom and travel that `back` has not returned to yet, the latest last. */
   views: readonly View[];
+  /** By map: the still from which a region left it last, with what waited and what was faint on it then. `recompose` shows that picture again. */
+  departures: Readonly<Record<string, { snapshotId: string; held: ReadonlySet<string>; faint: Readonly<Record<string, number>> }>>;
 }
 
 /** How the move into a still spends its time. Every verb has its own defaults. */
@@ -117,6 +120,8 @@ export interface CommitOptions {
   via?: { title: string; states: Record<string, ElementState>; camera: Camera; seconds: number };
   /** Per-element windows inside the move. Lines that retract or draw get defaults; these win. */
   timing?: Record<string, TimingWindow>;
+  /** States of children in their parent, as shares of its box. They win over the place the parent gives them. */
+  inside?: Readonly<Record<string, ElementState>>;
   /** New looks of maps, regions and their labels. The others look as on the still before. */
   looks?: Readonly<Record<string, MapLook>>;
 }
@@ -154,6 +159,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     ordinary: {},
     faint: {},
     views: [],
+    departures: {},
   };
 }
 
@@ -234,11 +240,11 @@ function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Rec
 }
 
 export function commitStill(before: StoryDraft, options: CommitOptions): StoryDraft {
-  const draft = { ...before, held: withQuietLabels(before.elements, options.states, previousStates(before), before.held) };
+  const draft = { ...before, held: withQuietLabels(before.elements, { ...options.states, ...options.inside }, previousStates(before), before.held) };
   const sceneId = lastSceneId(draft);
   const valued = withValues(
     draft.elements,
-    withChildren(draft.elements, detachPlaced(draft.elements, typedOnce(draft, options.states)), draft.held, draft.rooms, draft.gone),
+    withChildren(draft.elements, placedStates(draft, typedOnce(draft, options.states), options.inside), draft.held, draft.rooms, draft.gone),
     draft.values,
   );
   const placed = onMaps(draft, valued, mergedLooks(standingLooks(draft), options.looks ?? {}), options.camera);
@@ -276,6 +282,12 @@ export function commitStill(before: StoryDraft, options: CommitOptions): StoryDr
     ...addBeat(next, sceneId, snapshotId, options.line, options.hold),
     current: { snapshotId, states: verbStates(draft.elements, states), camera: options.camera },
   };
+}
+
+/** What a verb places, with the children whose place in their parent is given or stays as it is: a name beside a country in a corner. */
+function placedStates(draft: StoryDraft, states: Record<string, ElementState>, inside: Readonly<Record<string, ElementState>> = {}): Record<string, ElementState> {
+  const placed = detachPlaced(draft.elements, states);
+  return { ...keptBeside(draft.elements, previousStates(draft), placed), ...placed, ...inside };
 }
 
 /** The states with the looks of maps and their parts, and with what is as large on the frame at every zoom sized for this camera. */
@@ -521,7 +533,7 @@ function viaSnapshot(
       draft.elements,
       onMaps(
         draft,
-        withValues(draft.elements, withChildren(draft.elements, detachPlaced(draft.elements, via.states), draft.held, draft.rooms, draft.gone), draft.values),
+        withValues(draft.elements, withChildren(draft.elements, placedStates(draft, via.states), draft.held, draft.rooms, draft.gone), draft.values),
         standingLooks(draft),
         via.camera,
       ),

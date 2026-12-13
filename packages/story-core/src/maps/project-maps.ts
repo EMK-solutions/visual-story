@@ -1,13 +1,13 @@
 import { cameraOrFrame } from '../camera';
 import { resolveWorldStates } from '../nesting';
-import type { Project } from '../types';
+import type { ElementState, Project } from '../types';
 import { mapZoom } from '../verbs/map-sizes';
-import { getMap, splitRegionRef } from './index';
+import { getMap, getRegion, splitRegionRef } from './index';
 
 /** How detailed the outlines of a map are. */
 export type OutlineDetail = 'coarse' | 'fine';
 
-/** A story that shows a map more than this many times as wide as the frame needs its fine outlines. */
+/** A story that shows a map, or a region that left it, more than this many times as wide as the frame needs its fine outlines. */
 const FINE_FROM = 2;
 const VISIBLE = 0.01;
 
@@ -21,17 +21,24 @@ export function projectMaps(project: Project): string[] {
   return [...new Set(ids)];
 }
 
-/** Ids of the built-in maps that a still of the project shows so close that the corners of the coarse outlines would be seen. */
+/** Ids of the built-in maps that a still of the project shows so close that the corners of the coarse outlines would be seen. A region that has left its map counts too: in a corner of the frame a small country is much larger than on the map. */
 function closeMaps({ frame, story: { elements, snapshots } }: Project): ReadonlySet<string> {
   const maps = elements.flatMap(({ id, content }) => (content.kind === 'map' ? [{ id, map: content.map }] : []));
   if (maps.length === 0) return new Set();
   return new Set(
     snapshots.flatMap(({ states, camera }) => {
       const world = resolveWorldStates(elements, states);
-      return maps.flatMap(({ id, map }) => {
-        const box = world[id];
-        return box && box.opacity > VISIBLE && mapZoom(box, cameraOrFrame(frame, camera)) > FINE_FROM ? [map] : [];
-      });
+      const view = cameraOrFrame(frame, camera);
+      const isClose = (box: ElementState | undefined, width: number): boolean => box !== undefined && box.opacity > VISIBLE && mapZoom({ width }, view) > FINE_FROM;
+      return [
+        ...maps.flatMap(({ id, map }) => (isClose(world[id], world[id]?.width ?? 0) ? [map] : [])),
+        ...elements.flatMap(({ id, content }) => {
+          if (content.kind !== 'region' || states[id]?.detached !== true) return [];
+          const [mapId, region] = [splitRegionRef(content.region)?.mapId, getRegion(content.region)];
+          const whole = mapId === undefined ? undefined : getMap(mapId);
+          return mapId !== undefined && whole && region && isClose(world[id], ((world[id]?.width ?? 0) * whole.width) / region.box.width) ? [mapId] : [];
+        }),
+      ];
     }),
   );
 }
