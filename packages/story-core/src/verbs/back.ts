@@ -109,14 +109,19 @@ function withEachOther(draft: StoryDraft, from: Snapshot, to: Snapshot): { from:
 }
 
 /**
- * The parts of a map that comes back to a still without it, as strong as on the map: the map
+ * The parts of a map that comes back to a still without it, with the looks they have there: the map
  * is hidden, and they with it. If they were hidden too they would come slower than their map.
  */
 function asOneWithMap(elements: readonly Element[], before: Readonly<Record<string, ElementState>>, states: Readonly<Record<string, ElementState>>, to: Readonly<Record<string, ElementState>>): Record<string, ElementState> {
   const maps = new Set(elements.filter(({ id, content }) => content.kind === 'map' && !before[id] && states[id]).map(({ id }) => id));
   const parts = new Set(maps);
   for (const { id, parentId } of parentOrder(elements)) if (parentId !== undefined && parts.has(parentId)) parts.add(id);
-  return Object.fromEntries([...parts].flatMap((id): Array<[string, ElementState]> => (maps.has(id) || before[id] || !states[id] || !to[id] ? [] : [[id, { ...states[id], opacity: to[id].opacity }]])));
+  return Object.fromEntries([...parts].flatMap((id): Array<[string, ElementState]> => {
+    const [state, there] = [states[id], to[id]];
+    if (before[id] || !state || !there) return [];
+    const { opacity, highlight, dim } = there;
+    return [[id, maps.has(id) ? { ...state, ...(dim === undefined ? {} : { dim }) } : { ...state, opacity, ...(highlight === undefined ? {} : { highlight }) }]];
+  }));
 }
 
 /** What is hidden on a still and sized for its camera, in its place there: what it does not have itself, and what the other still shows. */

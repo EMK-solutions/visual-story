@@ -193,7 +193,7 @@ function StageView({
           const laid = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
           const placed = isCloseStory && (onMap || isMapLabel) ? exactlyPlaced(laid) : laid;
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
-          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, ends, { regionId: parent.id, mapId: parent.parentId, zoom: (boxes[parent.parentId]?.width ?? 0) / frame.camera.width, box: boxes[parent.id] }) : undefined) : undefined;
+          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, ends, { regionId: parent.id, mapId: parent.parentId, zoom: (boxes[parent.parentId]?.width ?? 0) / frame.camera.width, box: boxes[parent.id], labelId: element.id, label: boxes[element.id] }) : undefined) : undefined;
           const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, boxes }) : undefined);
           const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? onCountry?.color) : undefined;
           return (

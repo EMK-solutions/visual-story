@@ -237,12 +237,20 @@ describe('a country in a corner, in several steps', () => {
   const CORNERED = Object.entries(CHAINS).filter(([, steps]) => steps.some((step) => step.verb === 'decompose'));
 
   it.each(CORNERED)('leaves a map that fades as one, and comes back to one that does: %s', (_, steps) => {
-    const { project } = story(steps);
+    const { project, snapshots } = story(steps);
+    const shows = (index: number) => (snapshots[index]?.states.europe?.opacity ?? 0) > 0.01;
+    const isLeft = new Set(snapshots.filter((_, index) => !shows(index) && shows(index - 1)).map(({ states }) => states));
     eachMoment(project, ({ elements, label, ends }) => {
       for (const { id, parentId, content } of project.story.elements) {
         if (content.kind !== 'region' || ends.some((states) => states[id]?.detached)) continue;
         expect(elements[id]!.opacity, `${id}, ${label}`).toBeCloseTo(elements[parentId!]!.opacity, 2);
       }
+      // A map that comes or goes keeps its look meanwhile: no land that flashes, no colour that runs.
+      // Not out of the still it left to: that one has the look it left with.
+      const seen = ends.filter(({ europe }) => (europe?.opacity ?? 0) > 0.01);
+      if (seen.length !== 1 || (seen[0] !== ends[0] && isLeft.has(ends[0]!))) return;
+      expect(elements.europe!.dim, label).toBeCloseTo(seen[0]!.europe!.dim!);
+      for (const { id, content } of project.story.elements) if (content.kind === 'region' && !ends.some((states) => states[id]?.detached)) expect(elements[id]!.highlight, `${id}, ${label}`).toBeCloseTo(seen[0]![id]!.highlight!);
     });
   });
 

@@ -12,7 +12,7 @@ describe('the demos of the cases with acceptance criteria', () => {
     const project = demo(id);
     expect(validateProject(project).ok).toBe(true);
     const spoken = resolveTimeline(project).segments.flatMap((segment) => (segment.kind === 'hold' && segment.durationSeconds > 0 ? [segment] : []));
-    const lines = [DEMO_SCRIPTS[id].start.line, ...DEMO_SCRIPTS[id].scenes.flatMap(({ steps }) => steps.map(({ line }) => line))];
+    const lines = [DEMO_SCRIPTS[id].start.line, ...DEMO_SCRIPTS[id].scenes.flatMap(({ steps }) => steps.flatMap((step) => ('lines' in step ? step.lines : [step.line])))];
     expect(spoken.map(({ speechSegmentId }) => project.speech.segments.find((segment) => segment.id === speechSegmentId)?.text)).toEqual(lines);
     const last = spoken.at(-1)!;
     expect(last.startSeconds + last.durationSeconds).toBeCloseTo(projectDuration(project), 6);

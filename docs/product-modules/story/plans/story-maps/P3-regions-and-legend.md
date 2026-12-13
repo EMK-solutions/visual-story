@@ -349,7 +349,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `motion-verbs.md`, `maps.md`
 - Acceptance: byte-identical; the AI's schema unchanged · Parallel: no
 
-### [ ] MP3.3b Player: the way to the corner; demo `uc-map-004` — **Preview before the commit**
+### [x] MP3.3b Player: the way to the corner; demo `uc-map-004` — **Preview before the commit**
 - Files: `apps/story/scripts/uc-map-004.script.json` (the lines of the case; `place` in a row with `stay: ["europe-fr"]`, `counting`), `map-corner.script.json` (Switzerland after a zoom, `top-left`, back onto the map; then Luxembourg); `map-view.ts` or `map-layer.ts` only if the preview shows a fault
 - Preview: France at 0, 0.25, 0.5, 0.75 and 1 of the move; the last picture; Luxembourg in the corner; the name on a light stage during the move
 - Acceptance: one movement; the name is readable throughout; frame rate · Parallel: no
@@ -440,7 +440,21 @@ Found while building:
 - MP3.3a: name and figure of a country that leaves go straight between their two places and sizes (`blendNested`). As shares of a growing box the name would have been larger half-way than at both ends.
 - MP3.3a: beside a country in a corner, `place` and `grow` prefer the band across the whole width, above or below. At the bottom left a row of three numbers would have got the narrow band to the right and not fitted.
 - MP3.3a: the corner from inside `ch/cantons` is not tested, as the cantons come with MP3.2b. Tests of the outlines are in `verbs-corner.test.ts`.
+- MP3.3b: the preview showed four faults, all fixed. (1) On a light stage the name turned dark in the first quarter of the way, grey and then dark on the blue country. The ink now goes by where the name is: white on the land, dark off it, changed in about a tenth of the move. This replaces "to 0 in the first 25%". (2) On the way back onto a map that was nearly gone, the land came in too strong and then faded again. A map that comes back now has its last look from the start. (3) "19.6 %" broke into two lines in its card; the demos let the type follow the card (`sizedBy: 'box'`). (4) Cards of different widths, and a number in the blue of the country; one width and one tone now.
+- MP3.3b: frame rate, median of 5 runs: to the corner 157 (France), 142 (Switzerland from a zoom), 253 (Luxembourg); back onto the map 468; the slowest move of both demos 87.
 
 ## Review
 
 Nits from P2 round 2: 1 and 2 are fixed in MP3.2a (tests in `map-sizes.test.ts` and `map-ink.test.ts`); 3 stays as it is; 4 is fixed in a session of its own.
+
+## For the product owner's test
+
+Choices of taste, made as recommended. Each is a small change if you want it otherwise.
+
+| Where | Chosen | Other ways |
+|---|---|---|
+| `uc-map-004`, `map-corner` | All numbers in one colour of the theme (`positive`, green), so the country is the only blue | A colour per number, as in `uc-map-003` |
+| The same | Numbers on cards, equally wide, in one row in the middle of the free band | Smaller cards; a column |
+| Corner | Country at most 260 × 200 px, name 40 px beside it, 54 px from the edges | Larger names with `nameSize: "large"` (52 px) |
+| Way to the corner | 1.6 s; the map is gone before the middle of the way | `seconds` on the step |
+| Name on a light stage | Changes from white to dark in about 0.15 s while it crosses the border of the country; grey for a moment | A name that is dark throughout, harder to read on the blue |

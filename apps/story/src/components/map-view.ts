@@ -40,33 +40,54 @@ export interface RegionNow {
   zoom: number;
   /** The region in the world now. */
   box: Box | undefined;
+  /** The label whose ink is asked for, in the world now. */
+  labelId: string;
+  label: Box | undefined;
 }
 
 /**
- * A region on its way off its map, or back onto it, has the ink of its labels changed after
- * this share of its way off the map, and begins to change it back this share before it is
- * there again: its labels leave the land early, and come onto it late.
+ * The land of a region reaches about this far from the middle of its box, as a share of half the
+ * box: a bay, a cape or an island takes up the rest. A label whose middle is farther out is off it.
  */
-const INK_SHARE = 0.25;
+const LAND_REACH = 0.7;
+/** The least share of half a region over which the ink changes, so that it never jumps. */
+const INK_CHANGE = 0.2;
 
 /**
  * How far the labels of a region fit its land now, 0 to 1. Between two stills it goes from the
  * answer of one to that of the other along with the camera, so the ink of a name never jumps.
- * When the region leaves its map or comes back, it goes along with the region (`INK_SHARE`).
+ * When the region leaves its map or comes back, it goes by how far the label has left the land.
  */
-export function labelsFitNow(project: Project, stills: readonly RegionStill[], { regionId, mapId, zoom: zoomNow, box }: RegionNow): number | undefined {
-  const views = stills.flatMap((still): Array<{ zoom: number; own: boolean; at: Box | undefined; fits: number }> => {
+export function labelsFitNow(project: Project, stills: readonly RegionStill[], { regionId, mapId, zoom: zoomNow, box, labelId, label }: RegionNow): number | undefined {
+  const views = stills.flatMap((still): Array<{ zoom: number; own: boolean; at: Box | undefined; label: Box | undefined; fits: number }> => {
     const at = still.world[regionId];
+    const name = still.world[labelId];
     const own = at !== undefined && still.states[regionId]?.detached === true;
-    if (own) return [{ zoom: 1, own, at, fits: labelsLieOn(project, still, regionId) && regionLabelsFit(project, regionId) ? 1 : 0 }];
+    if (own) return [{ zoom: 1, own, at, label: name, fits: labelsLieOn(project, still, regionId) && regionLabelsFit(project, regionId) ? 1 : 0 }];
     const zoom = stillZoom(project.frame, still, mapId);
-    return zoom === undefined ? [] : [{ zoom, own, at, fits: regionLabelsFit(project, regionId, zoom, isCloseUp(at, still.world[mapId], zoom)) ? 1 : 0 }];
+    return zoom === undefined ? [] : [{ zoom, own, at, label: name, fits: regionLabelsFit(project, regionId, zoom, isCloseUp(at, still.world[mapId], zoom)) ? 1 : 0 }];
   });
   const [from, to = from] = views;
   if (from === undefined || to === undefined) return undefined;
-  const way = from.own || to.own ? wayShare(from.at, to.at, box) : moveShare(from.zoom, to.zoom, zoomNow);
-  const share = from.own && !to.own ? (way - 1 + INK_SHARE) / INK_SHARE : to.own && !from.own ? way / INK_SHARE : way;
-  return from.fits + (to.fits - from.fits) * Math.min(1, Math.max(0, share));
+  if (from.own === to.own) return from.fits + (to.fits - from.fits) * (from.own ? wayShare(from.at, to.at, box) : moveShare(from.zoom, to.zoom, zoomNow));
+  const [onMap, alone] = from.own ? [to, from] : [from, to];
+  return onMap.fits + (alone.fits - onMap.fits) * offLand(onMap, { at: box, label });
+}
+
+/** How far a label has left the land of its region, 0 to 1: 0 where it is on the map, 1 when its middle is off the land. Across and down, whichever is more. */
+function offLand(start: { at: Box | undefined; label: Box | undefined }, now: { at: Box | undefined; label: Box | undefined }): number {
+  if (!start.at || !start.label || !now.at || !now.label) return 1;
+  const [from, at] = [{ region: start.at, label: start.label }, { region: now.at, label: now.label }];
+  const sides = [['x', 'width'], ['y', 'height']] as const;
+  return Math.max(
+    ...sides.map(([place, length]) => {
+      /** How far out the middle of the label is, and how large the label is, in halves of the region. */
+      const out = ({ region, label }: typeof from): number => Math.abs(2 * (label[place] - region[place]) + label[length] - region[length]) / region[length];
+      const begin = Math.max(out(from), LAND_REACH - at.label[length] / at.region[length]);
+      const end = Math.max(begin + INK_CHANGE, LAND_REACH);
+      return Math.min(1, Math.max(0, (out(at) - begin) / (end - begin)));
+    }),
+  );
 }
 
 /** Whether the labels of a region that stands on its own lie on it, and not beside it as in a corner of the frame. */

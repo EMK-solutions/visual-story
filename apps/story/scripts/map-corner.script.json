@@ -1,0 +1,78 @@
+{
+  "id": "map-corner",
+  "title": "Two small countries in a corner",
+  "intent": "After a zoom, take Switzerland to the top-left corner with its numbers, put it back on the map, then take Luxembourg to the top right",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    { "id": "ch-revenue", "tone": "positive", "content": { "kind": "stat", "value": 41, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "ch-margin", "tone": "positive", "content": { "kind": "stat", "value": 27.5, "label": "Margin", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } },
+    { "id": "lu-revenue", "tone": "positive", "content": { "kind": "stat", "value": 6, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "lu-growth", "tone": "positive", "content": { "kind": "stat", "value": 38, "label": "Growth", "prefix": "+", "suffix": " %", "sizedBy": "box", "width": 660 } }
+  ],
+  "start": {
+    "show": ["europe"],
+    "line": "These are our markets in Western Europe.",
+    "title": "Western Europe"
+  },
+  "scenes": [
+    {
+      "title": "Switzerland",
+      "steps": [
+        { "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "Switzerland is one of our smaller markets.", "title": "Switzerland" },
+        {
+          "verb": "decompose",
+          "from": "europe",
+          "keep": ["europe-ch"],
+          "into": "corner",
+          "at": "top-left",
+          "line": "Let's look at it in detail.",
+          "title": "Switzerland in detail"
+        },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "row", "items": ["ch-revenue", "ch-margin"] } },
+          "stay": ["europe-ch"],
+          "counting": true,
+          "lines": ["We made 41 million euros there,", "with the best margin of all."],
+          "title": "Its numbers"
+        },
+        { "verb": "recompose", "into": "europe", "line": "Back to where it lies.", "title": "Switzerland on the map" },
+        { "verb": "back", "line": "And to all our markets." }
+      ]
+    },
+    {
+      "title": "Luxembourg",
+      "steps": [
+        {
+          "verb": "highlight",
+          "on": ["europe-lu"],
+          "line": "The smallest one is Luxembourg.",
+          "title": "Luxembourg"
+        },
+        {
+          "verb": "decompose",
+          "from": "europe",
+          "keep": ["europe-lu"],
+          "into": "corner",
+          "line": "It is easy to miss on the map.",
+          "title": "Luxembourg in detail"
+        },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "row", "items": ["lu-revenue", "lu-growth"] } },
+          "stay": ["europe-lu"],
+          "counting": true,
+          "lines": ["It brings us 6 million euros,", "and it grows fastest."],
+          "title": "Its numbers"
+        }
+      ]
+    }
+  ]
+}

@@ -250,7 +250,7 @@ export function commitStill(before: StoryDraft, options: CommitOptions): StoryDr
   const placed = onMaps(draft, valued, mergedLooks(standingLooks(draft), options.looks ?? {}), options.camera);
   const states = retracting(draft, withLinks(draft.elements, placed, draft.held, options.camera));
   const timing = { ...linkTiming(draft, states), ...(options.timing ?? {}) };
-  let snapshots = parked(draft, states, options.park ?? {}, options.isParkedInRoom === true);
+  let snapshots = parked(draft, states, options.park ?? {}, options.isParkedInRoom === true, options.looks);
   const via = draft.current && options.via ? viaSnapshot(draft, options.via, snapshots.length + 1) : null;
   if (via) snapshots = [...snapshots, via];
   const snapshotId = `${draft.id}-s${snapshots.length + 1}`;
@@ -395,7 +395,7 @@ function addBeat(draft: StoryDraft, sceneId: string, snapshotId: string, line: s
 }
 
 /** The previous still gains entry boxes for elements it lacks. Earlier stills are never moved. */
-function parked(draft: StoryDraft, states: Record<string, ElementState>, park: Record<string, ElementState>, isInRoom: boolean): Snapshot[] {
+function parked(draft: StoryDraft, states: Record<string, ElementState>, park: Record<string, ElementState>, isInRoom: boolean, looks: Readonly<Record<string, MapLook>> = {}): Snapshot[] {
   const fromId = draft.current?.snapshotId;
   if (!fromId) return [...draft.snapshots];
   const links = linkEntries(draft.elements, states);
@@ -410,9 +410,19 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     if (Object.keys(added).length === 0) return snapshot;
     const filled = withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone);
     const valued = withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), { ...draft.values, ...ownValues(snapshot.states) });
-    const placed = onMaps(draft, valued, carriedLooks(draft.elements, snapshot.states, draft.held), cameraOrFrame(draft.frame, snapshot.camera));
+    const placed = onMaps(draft, valued, mergedLooks(carriedLooks(draft.elements, snapshot.states, draft.held), looksOfEntering(draft.elements, added, looks)), cameraOrFrame(draft.frame, snapshot.camera));
     return { ...snapshot, states: { ...placed, ...ownOnMaps(draft.elements, snapshot.states) } };
   });
+}
+
+/** The new looks of maps that enter, and of their parts: they wait with them, so a map comes in as it will look. */
+function looksOfEntering(elements: readonly Element[], added: Readonly<Record<string, ElementState>>, looks: Readonly<Record<string, MapLook>>): Record<string, MapLook> {
+  const by = new Map(elements.map((element) => [element.id, element]));
+  const enters = (id: string | undefined): boolean => {
+    const element = id === undefined ? undefined : by.get(id);
+    return element !== undefined && ((element.content.kind === 'map' && added[element.id] !== undefined) || enters(element.parentId));
+  };
+  return Object.fromEntries(Object.entries(looks).filter(([id]) => enters(id)));
 }
 
 /** The numbers of the stats a still has. It keeps them: after `back`, the latest `count` may belong to a later still. */
