@@ -68,7 +68,7 @@ It has what a real talk has: long and short lines, a number, a camera move, and 
 - Acceptance: the checker passes; existing anchors in `roadmap.md` still exist
 - Parallel: no
 
-### [ ] VS0.3 Use cases, proposed
+### [x] VS0.3 Use cases, proposed
 - Files:
   - `docs/product-modules/story/use-cases/voice.md` (create): category `VOICE`, one intro paragraph, sub-category `Voice drives the picture`, the cases UC-VOICE-001, 002, 003 with all fields of a `Defined` entry and the paragraphs *Audience sees*, *Author says*, *Variants*, *Avoid*. `Proposed`: `AI, 2026-12-13`; Stage `Proposed`; Engine `NotYet`; Frequency `High`; Complexity 001 `L`, 002 `S`, 003 `M`; Milestone 001 and 002 `VS2`, 003 `VS3`; Demo `—`. *Audience sees* uses the [spoken texts](#spoken-texts). UC-VOICE-001 says that another voice on the same story changes only the timing. Content: the master plan's use-case table. No criteria in this file
   - `docs/product-modules/story/use-cases/README.md` (change): category row `VOICE`, a label `voice` ("Timing or text follows a spoken voice"), `VS0`…`VS3` in the Milestone field, regenerated index (`--write-index`)
