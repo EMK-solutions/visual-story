@@ -452,7 +452,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes. By hand: `/lab?script=uc-voice-001` shows the 13 key pictures as described in P0; the question mark is about twice as big as its neighbours; the lines draw one after another
 - Parallel: no
 
-### [ ] VS2.6c The two demos in the player
+### [x] VS2.6c The two demos in the player
 - Files, in `apps/story/src/components/`:
   - `voice-demos.ts` (create): `voiceDemo(setId: string): Project`: compiles the script, runs `matchVoice`, adds the voice; throws when nothing is found
   - `Player.tsx` (change): `uc-voice-001` "Follow the voice", `uc-voice-002` "Follow the voice, with pauses"; section *Use cases*, new group *Voice*
