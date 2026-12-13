@@ -44,8 +44,3 @@ export function RecordingBar({ seconds, level, onStop }: { seconds: number; leve
     </div>
   );
 }
-
-/** The saved words as plain text (clickable from VS1.5). */
-export function WordsText({ words }: { words: readonly { text: string }[] }) {
-  return <p className="max-h-40 overflow-y-auto rounded-md border border-slate-200 bg-white p-2 text-sm text-slate-800">{words.map((word) => word.text).join(' ')}</p>;
-}

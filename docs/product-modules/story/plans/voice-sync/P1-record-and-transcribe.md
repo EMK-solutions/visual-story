@@ -328,7 +328,7 @@ Passed on 2026-12-13 (a0c86c2): word starts off by 0.03 s in the middle case and
 - Acceptance: `pnpm check` passes, the agent's list is done, the product manager has agreed
 - Parallel: no
 
-### [ ] VS1.5 Transcript with click to play
+### [x] VS1.5 Transcript with click to play
 - Files, in `apps/story/src/components/lab/`:
   - `VoiceTranscript.tsx` (create): `VoiceTranscript({ words, onPlayFrom }: { words: SpokenWord[]; onPlayFrom: (seconds: number) => void })`. Running text; each word is a button with its times as tooltip ("1.48 to 1.90 s"), so corrected ends can be checked
   - `VoicePanel.tsx` (change): shows it in place of the plain text when the saved recording has a record and no take is open, because the words belong to the saved sound. A click sets the player's `currentTime` and plays; a refused `play()` is ignored

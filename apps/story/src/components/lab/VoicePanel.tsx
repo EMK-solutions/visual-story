@@ -4,7 +4,8 @@ import { useRef, useState } from 'react';
 import type { StoryLine } from '@visual-flow/story-core';
 import { PanelSection } from './PanelSection';
 import type { RecordedSound } from './recording';
-import { LineList, PRIMARY_BUTTON, RecordingBar, SECONDARY_BUTTON, WordsText } from './VoiceControls';
+import { LineList, PRIMARY_BUTTON, RecordingBar, SECONDARY_BUTTON } from './VoiceControls';
+import { VoiceTranscript } from './VoiceTranscript';
 import { useObjectUrl } from './use-object-url';
 import { useRecorder } from './use-recorder';
 import { useSavedVoice } from './use-saved-voice';
@@ -33,6 +34,7 @@ export function VoicePanel({ name, lines, open, onOpenChange }: VoicePanelProps)
   const [take, setTake] = useState<Take | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const pressedRef = useRef<string[]>([]);
+  const savedPlayerRef = useRef<HTMLAudioElement>(null);
   const recorder = useRecorder((sound) => setTake({ sound, lines: pressedRef.current }));
   const saved = useSavedVoice(name, open);
   const takeUrl = useObjectUrl(take?.sound.wav ?? null);
@@ -57,6 +59,14 @@ export function VoicePanel({ name, lines, open, onOpenChange }: VoicePanelProps)
     } finally {
       setIsTranscribing(false);
     }
+  }
+
+  function playFrom(seconds: number) {
+    const player = savedPlayerRef.current;
+    if (!player) return;
+    player.currentTime = seconds;
+    // A refused play (the browser blocks it, or a new click interrupts it) needs no message.
+    player.play().catch(() => undefined);
   }
 
   function remove() {
@@ -113,9 +123,9 @@ export function VoicePanel({ name, lines, open, onOpenChange }: VoicePanelProps)
         </>
       ) : saved.sound ? (
         <>
-          <audio controls src={saved.sound.url} className="w-full" />
+          <audio ref={savedPlayerRef} controls src={saved.sound.url} className="w-full" />
           {saved.record ? (
-            <WordsText words={saved.record.transcript.words} />
+            <VoiceTranscript words={saved.record.transcript.words} onPlayFrom={playFrom} />
           ) : (
             <>
               <button type="button" onClick={() => void transcribe()} className={`${PRIMARY_BUTTON} self-start`}>
