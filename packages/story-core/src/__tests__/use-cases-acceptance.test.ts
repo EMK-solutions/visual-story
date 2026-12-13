@@ -9,7 +9,7 @@ import {
 } from '../../scripts/use-cases/acceptance';
 import { parseCategoryFile } from '../../scripts/use-cases/catalogue';
 import { buildIndex } from '../../scripts/use-cases/sources';
-import { testNames } from '../../scripts/use-cases/test-names';
+import { readTestFile, testNames } from '../../scripts/use-cases/test-names';
 
 // IDs of the category ZZZ, which does not exist, so nothing here can pass for the test of a real criterion.
 
@@ -178,7 +178,7 @@ describe('acceptance checks', () => {
 
 describe('test names', () => {
   it('reads it and test names, not comments', () => {
-    const source = "// AC-ZZZ-001-1 in a comment\n/* it('AC-ZZZ-001-9 in a block comment') */\ndescribe('x', () => {\n  it('AC-ZZZ-001-2 lit', () => {});\n  test.only(\"AC-ZZZ-001-3 dim\", () => {});\n});";
+    const source = "// AC-ZZZ-001-1 in a comment\n/* it('AC-ZZZ-001-9 in a block comment') */\ndescribe('x', () => {\n  it('AC-ZZZ-001-2 lit', () => {});\n  test(\"AC-ZZZ-001-3 dim\", () => {});\n});";
     expect(testNames(source)).toEqual(['AC-ZZZ-001-2 lit', 'AC-ZZZ-001-3 dim']);
     expect(hasTestFor('AC-ZZZ-001-1', testNames(source))).toBe(false);
     expect(hasTestFor('AC-ZZZ-001-9', testNames(source))).toBe(false);
@@ -253,6 +253,21 @@ describe('test names', () => {
     ['a test inside a test', "it('other', () => { it('AC-ZZZ-001-1 x', () => {}); });"],
     ['an ID in a suite name', "describe('AC-ZZZ-001-1 x', () => { it('other', () => {}); });"],
     ['another function', "check('AC-ZZZ-001-1 x', () => {});"],
+    ['a suite chosen by a condition', "(ci ? describe.skip : describe)('s', () => { it('AC-ZZZ-001-1 x', () => {}); });"],
+    ['a suite chosen by a condition, through a variable', "const maybe = ci ? describe.skip : describe; maybe('s', () => { it('AC-ZZZ-001-1 x', () => {}); });"],
+    ['a skipped suite in a variable', "const off = describe.skip; off('s', () => { it('AC-ZZZ-001-1 x', () => {}); });"],
+    ['a test in a function given to another call', "later(() => { it('AC-ZZZ-001-1 x', () => {}); });"],
+    ['a test in an object given to another call', "later({ run: () => { it('AC-ZZZ-001-1 x', () => {}); } });"],
+    ['a test in a function given to a constructor', "new Later(() => { it('AC-ZZZ-001-1 x', () => {}); });"],
+    ['a loop over an empty list', "[].forEach(() => { it('AC-ZZZ-001-1 x', () => {}); });"],
+    ['a loop in a skipped suite', "describe.skip('s', () => { cases.forEach(() => { it('AC-ZZZ-001-1 x', () => {}); }); });"],
+    ['a test next to it.only', "it('AC-ZZZ-001-1 x', () => {}); it.only('other', () => {});"],
+    ['a test next to describe.only', "it('AC-ZZZ-001-1 x', () => {}); describe.only('s', () => { it('other', () => {}); });"],
+    ['a test next to the only option', "it('AC-ZZZ-001-1 x', () => {}); it('other', { only: true }, () => {});"],
+    ['a test next to it.only in a variable', "const focus = it.only; focus('other', () => {}); it('AC-ZZZ-001-1 x', () => {});"],
+    ['a test next to it.only in a focused suite', "describe.only('s', () => { it('AC-ZZZ-001-1 x', () => {}); it.only('other', () => {}); });"],
+    ['a format code right after the ID', "it.each([1])('AC-ZZZ-001-1%i x', () => {});"],
+    ['a column right after the ID', "it.each([{ n: 1 }])('AC-ZZZ-001-1$n x', () => {});"],
     ['a number built at run time', "it(`AC-ZZZ-001-1${n} x`, () => {});"],
   ])('does not count %s', (_label, source) => {
     expect(hasTestFor('AC-ZZZ-001-1', testNames(source))).toBe(false);
@@ -266,10 +281,41 @@ describe('test names', () => {
     ['a suite with a table', "describe.each([1])('s %s', () => { it('AC-ZZZ-001-1 x', () => {}); });"],
     ['a suite in a suite', "suite('s', () => { describe.concurrent('t', () => { it('AC-ZZZ-001-1 x', () => {}); }); });"],
     ['a test made in a loop', "for (const c of cases) { it(`AC-ZZZ-001-1 ${c}`, () => {}); }"],
+    ['a test made with forEach', "cases.forEach((c) => { it(`AC-ZZZ-001-1 ${c}`, () => {}); });"],
+    ['a test made with map', "Object.keys(cases).map((c) => it(`AC-ZZZ-001-1 ${c}`, () => {}));"],
+    ['it.only', "it('other', () => {}); it.only('AC-ZZZ-001-1 x', () => {});"],
+    ['a test in describe.only', "describe.only('s', () => { it('AC-ZZZ-001-1 x', () => {}); });"],
+    ['the only option', "it('AC-ZZZ-001-1 x', { only: true }, () => {});"],
+    ['only: false', "it('AC-ZZZ-001-1 x', { only: false }, () => {});"],
+    ['the usual import', "import { describe, expect, it } from 'vitest'; it('AC-ZZZ-001-1 x', () => {});"],
+    ['a format code later in the name', "it.each([1])('AC-ZZZ-001-1 %i', () => {});"],
     ['a table from a variable', "it.each(cases)('AC-ZZZ-001-1 x %s', () => {});"],
     ['a test after a skipped one', "it.skip('a', () => {}); it('AC-ZZZ-001-1 x', () => {});"],
   ])('counts %s', (_label, source) => {
     expect(hasTestFor('AC-ZZZ-001-1', testNames(source))).toBe(true);
+  });
+
+  it.each([
+    ['a constant', 'const it = test.skip;'],
+    ['a suite constant', 'const describe = ci ? suite.skip : suite;'],
+    ['destructuring', 'const { skip: it } = test;'],
+    ['a function', 'function it() {}'],
+    ['a parameter', 'cases.forEach((test) => {});'],
+    ['an assignment', 'it = test.skip;'],
+    ['an assignment to a modifier', 'describe.only = describe.skip;'],
+    ['an import under a runner name', "import { test as it } from 'vitest';"],
+    ['an import of a runner under another name', "import { it as check } from 'vitest';"],
+    ['an import from another module', "import { it } from './helpers';"],
+    ['a default import', "import test from 'node:test';"],
+  ])('counts no test of a file that rebinds a runner: %s', (_label, line) => {
+    const reading = readTestFile(`\n${line}\nit('AC-ZZZ-001-1 x', () => {});\ntest('AC-ZZZ-001-2 x', () => {});`);
+    expect(reading.names).toEqual([]);
+    expect(reading.problem).toEqual({ line: 2, message: expect.stringContaining('another meaning') });
+  });
+
+  it('reports no problem for an ordinary file', () => {
+    const source = "import { it } from 'vitest';\ntype Run = (test: string) => void;\nit('AC-ZZZ-001-1 x', () => {});";
+    expect(readTestFile(source)).toEqual({ names: ['AC-ZZZ-001-1 x'] });
   });
 
   it('makes a Supported case fail when its only test is skipped', () => {

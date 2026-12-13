@@ -133,7 +133,17 @@ A category is **strict** when its code is in `STRICT_CATEGORIES` (`scripts/use-c
 - acceptance sections: the case exists, the `Use case:` link points at that case (file and anchor), criterion IDs are well formed and unique, the data set exists, *Check* is `auto` or `eye` (errors);
 - a `Defined` or `Supported` case without criteria: an error in a strict category, otherwise one warning line per category;
 - every line with a criterion ID is a criterion row of a section; `common.md` exists and is not empty (errors);
-- a `Supported` case's *auto* criterion needs a test that runs, in `packages/story-core/src/__tests__/acceptance/`, whose name holds its whole ID (`AC-MAP-001-1` is not met by `AC-MAP-001-12`). The common *auto* criteria need tests once a case in a strict category is `Supported`. Only `it` and `test` with a function written in place count. Not counted: `skip`, `todo`, `skipIf`, `runIf` or `fails` on the test or on a suite around it (in the chain or in the options), and an empty `each` table. The checker can't see `ctx.skip()` inside a test's body;
+- a `Supported` case's *auto* criterion needs a test that runs, in `packages/story-core/src/__tests__/acceptance/`, whose name holds its whole ID (`AC-MAP-001-1` is not met by `AC-MAP-001-12`). The common *auto* criteria need tests once a case in a strict category is `Supported`. An ID with a value right after it (`AC-MAP-001-1%i`, `AC-MAP-001-1$n`) is not whole. Only `it` and `test` with a function written in place count, at the top level, in a suite, or in a loop (`for`, `.forEach`, `.map`). Not counted:
+  - `skip`, `todo`, `skipIf`, `runIf` or `fails` on the test or on a suite around it (in the chain or in the options), and an empty `each` table;
+  - a test inside a function given to any other call, such as `(ci ? describe.skip : describe)(…)` or `const off = describe.skip; off(…)`;
+  - in a file that uses `only`, every test without it;
+  - every test of a file that gives `it`, `test`, `describe` or `suite` another meaning, or imports one under another name. This is an error that names the file;
+- limits: the checker can't see these, so such a test counts though nothing is checked (the same list is in `scripts/use-cases/test-names.ts`):
+  - an empty test body, or one that checks nothing;
+  - `ctx.skip()` or an early `return` inside a test's body;
+  - an `if`, another condition or an early `return` around a test;
+  - a test in a function nobody calls, or that only a skipped suite uses (`describe.skip('x', sharedTests)`);
+  - a table or a loop's list that is empty only at run time;
 - the index below matches the entries.
 
 ```powershell

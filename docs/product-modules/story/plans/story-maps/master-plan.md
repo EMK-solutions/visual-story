@@ -49,7 +49,7 @@ This plan adds maps built from geographic data, drawn as SVG (option B), then an
 
 ### MP0 — Use cases, acceptance pattern, decisions
 
-- Status: blocked: PM validation (MP0.4)
+- Status: blocked: PM acceptance (MP0.6)
 - Phase file: [P0-use-cases.md](./P0-use-cases.md)
 - Delivery: branch `feat/story-maps`, plan worktree, PR "docs(story): map use cases and acceptance pattern (MP0)", one commit per step
 - Detail: ready · Review: opus (the checker is code) · Implementer: sonnet
@@ -172,3 +172,6 @@ None that block the whole plan.
 <!-- one line per phase event: date, phase, status, commits, PR, review result -->
 - 2026-12-13 MP0: in progress
 - 2026-12-13 MP0: MP0.1 (383d601), MP0.2 (a84117a), MP0.3 (cad4166) committed, `pnpm check` green; waiting for the PM at MP0.4. For the MP0 fix step: the checker must not count `it.skip` as a test of a criterion
+- 2026-12-13 MP0: the PM confirmed the core cases, MP0.4 (5d66e1c); criteria and data sets, MP0.5 (41762b7)
+- 2026-12-13 MP0: review round 1: 6 blocking findings, fixed in 025f2f7 and 009d853
+- 2026-12-13 MP0: review round 2: 2 blocking findings, fixed in the commit that adds this line; waiting for the PM at MP0.6

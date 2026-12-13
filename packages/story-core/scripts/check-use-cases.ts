@@ -38,7 +38,7 @@ import {
   relativeLinks,
   withIndex,
 } from './use-cases/sources';
-import { testNames } from './use-cases/test-names';
+import { readTestFile } from './use-cases/test-names';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const CATALOGUE = join(ROOT, 'docs/product-modules/story/use-cases');
@@ -136,7 +136,11 @@ function loadAcceptance(cases: UseCase[], ctx: CatalogueContext): { issues: Issu
   }
   const common = parseCommonFile(repoPath(COMMON), existsSync(COMMON) ? read(COMMON) : undefined);
   issues.push(...common.issues);
-  const names = testFiles(ACCEPTANCE_TESTS).flatMap((path) => testNames(read(path)));
+  const names = testFiles(ACCEPTANCE_TESTS).flatMap((path) => {
+    const { names: found, problem } = readTestFile(read(path));
+    if (problem) issues.push({ file: repoPath(path), line: problem.line, severity: 'error', message: problem.message });
+    return found;
+  });
   issues.push(...checkAcceptance(sections, common.criteria, { cases, dataSets: new Set(DATA_SETS.map((set) => set.id)), testNames: names }));
   return { issues, counts: criteriaCounts(sections) };
 }

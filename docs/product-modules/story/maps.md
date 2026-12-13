@@ -30,3 +30,5 @@ Confirmed by the product manager on 2026-12-13 (step MP0.4 of [P0](./plans/story
 ## Core use cases
 
 The five core cases were confirmed on 2026-12-13, in this order of priority: UC-MAP-011, UC-MAP-001, UC-MAP-002, UC-MAP-012, UC-MAP-003. The wording of UC-MAP-003 changed to "Switzerland is one of our smaller markets, but the most profitable". The other eight cases stay `Proposed`.
+
+UC-MAP-012 has gained a variant since then: the camera zooms towards Belgium, where two offices are close together. It awaits acceptance by the product manager in step MP0.6, with the criteria and data sets.

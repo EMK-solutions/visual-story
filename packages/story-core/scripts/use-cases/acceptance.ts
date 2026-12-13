@@ -139,10 +139,13 @@ export function parseCommonFile(file: string, text: string | undefined): { crite
   return { criteria, issues: [...issues, ...lostCriteria(file, text, criteria, issues)] };
 }
 
-/** True when `id` appears whole in a test name: `AC-MAP-001-1` is not in `AC-MAP-001-12`. */
+/**
+ * True when `id` appears whole in a test name: `AC-MAP-001-1` is not in `AC-MAP-001-12`, nor in
+ * `AC-MAP-001-1%i` or `AC-MAP-001-1$n`, where `it.each` puts a value right after it.
+ */
 export function hasTestFor(id: string, names: readonly string[]): boolean {
   const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const whole = new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-])`);
+  const whole = new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9%$-])`);
   return names.some((name) => whole.test(name));
 }
 

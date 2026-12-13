@@ -32,6 +32,12 @@ Defines the typical map use cases before any engine work, and sets up acceptance
 - Acceptance: every core case has criteria, each answerable yes or no; data sets contain the awkward values listed below
 
 ### [ ] MP0.6 ⏸ PM accepts
+- The PM accepts:
+  1. the acceptance criteria of the five core cases ([acceptance/maps.md](../../use-cases/acceptance/maps.md)), the [common criteria](../../use-cases/acceptance/common.md), and the data sets `market-entry`, `sales-by-country` and `offices`
+  2. the new variant of UC-MAP-012, "the camera zooms towards Belgium, where two offices are close together", added after the case was confirmed
+  3. the [proposed details of ADR-004](../../../../technical-architecture/adr-004-story-maps.md#proposed-details)
+  4. the numbers in the [Terms table](../../use-cases/acceptance/maps.md#terms-used-in-the-criteria) (lit, stepped back, backdrop dimmed, share of the view, size on screen)
+- Open question for the PM: is the base of UC-MAP-011 a stepped scale or a smooth one? The case now has the smooth scale as its base and "three or four steps" as a variant. Recommended: stepped. Not decided
 - Core cases become `Defined (PM, <date>)`; index regenerated; `AGENTS.md` Feature map row for maps
 - Acceptance: `pnpm check` passes
 
@@ -227,3 +233,17 @@ Commits: **A** = `025f2f7` (checker), **B** = the commit that adds this record (
 | N11 | Link to `acceptance/maps.md` pointed at the README | Fixed, B |
 
 Criteria of 011, 012 and 003 were renumbered.
+
+### Round 2 (2026-12-13)
+
+Reviewed: `025f2f7` and `009d853`. All findings are fixed in the commit that adds this record.
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | Tests in a suite skipped through a condition or a variable, and tests of a rebound `it`, still counted | Fixed: functions given to an unknown call are not read, except in `.forEach` and `.map`; a file that rebinds or renames a runner counts for nothing and is an error; with `only`, only those tests count |
+| B2 | `AC-MAP-011-1%i` and `AC-MAP-011-1$n` in an `it.each` name satisfied AC-MAP-011-1 | Fixed: an ID followed by `%` or `$` is not whole |
+| N1 | The limits in the code comment and in the README differed and were incomplete | Fixed: one list in both |
+| N2 | 003-2 checked only Switzerland's `opacity`, not its `highlight` | Fixed: "at full strength" |
+| N3 | 011-3 and 011-4 need colours that ADR-004 did not place in `story-core` | Fixed: ADR-004, "Proposed details" |
+| N4 | Turborepo could replay an old test result after an edit outside the package | Fixed: no cache for the test task of `story-core` |
+| N5 | MP0.6 did not say what the PM accepts | Fixed: list and open question in the step; `maps.md` names the new variant |
