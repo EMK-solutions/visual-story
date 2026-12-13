@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// Compiles story-core before the tests, as that can take longer than a hook may when every package is checked at once.
+import '../index';
 
 const ID = 'western-europe';
 
