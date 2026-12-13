@@ -394,10 +394,15 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     }
     if (Object.keys(added).length === 0) return snapshot;
     const filled = withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone);
-    const valued = withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), draft.values);
+    const valued = withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), { ...draft.values, ...ownValues(snapshot.states) });
     const placed = onMaps(draft, valued, carriedLooks(draft.elements, snapshot.states, draft.held), cameraOrFrame(draft.frame, snapshot.camera));
     return { ...snapshot, states: { ...placed, ...ownOnMaps(draft.elements, snapshot.states) } };
   });
+}
+
+/** The numbers of the stats a still has. It keeps them: after `back`, the latest `count` may belong to a later still. */
+function ownValues(states: Record<string, ElementState>): Record<string, number> {
+  return Object.fromEntries(Object.entries(states).flatMap(([id, { value }]) => (value === undefined ? [] : [[id, value]])));
 }
 
 /** The states a still has of markers and of the labels on its maps. It keeps them: what waits and what shows there is not up to the step that comes after it. */
