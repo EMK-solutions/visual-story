@@ -16,6 +16,7 @@ export interface Recorder {
   start: () => Promise<void>;
   /** Ends the recording and keeps it. While the browser still asks for permission, it takes the request back. */
   stop: () => void;
+  clearProblem: () => void;
 }
 
 const TICK_MS = 100;
@@ -90,8 +91,16 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
     setState({ kind: 'asking' });
     let session: RecordingSession;
     try {
-      session = await openRecording(() => {
+      session = await openRecording((reason) => {
         if (generation !== generationRef.current) return;
+        if (reason === 'failed') {
+          clearTimer();
+          sessionRef.current = null;
+          isBusyRef.current = false;
+          setState({ kind: 'idle' });
+          setProblem(microphoneMessage(null));
+          return;
+        }
         setProblem(ENDED_MESSAGE);
         stopRef.current();
       });
@@ -118,7 +127,9 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
       }
       setState({ kind: 'recording', seconds, level: session.level() });
     }, TICK_MS);
-  }, []);
+  }, [clearTimer]);
+
+  const clearProblem = useCallback(() => setProblem(null), []);
 
   useEffect(
     () => () => {
@@ -128,9 +139,11 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
       clearTimer();
       sessionRef.current?.cancel();
       sessionRef.current = null;
+      // A hot reload runs this clean-up and keeps the state.
+      setState({ kind: 'idle' });
     },
     [clearTimer],
   );
 
-  return { state, problem, start, stop };
+  return { state, problem, start, stop, clearProblem };
 }

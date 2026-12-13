@@ -1,5 +1,8 @@
 import { encodeWav, MAX_VOICE_SECONDS, VOICE_SAMPLE_RATE } from '@/lib/wav';
 
+/** Why a recording ended by itself: the microphone went away, or the browser's recorder failed. */
+export type EndReason = 'disconnected' | 'failed';
+
 /** A recording as a 16 kHz mono WAV, ready to be played and transcribed. */
 export interface RecordedSound {
   wav: Blob;
@@ -96,9 +99,10 @@ function unsupportedError(): Error {
 /**
  * Asks for the microphone and starts recording. Every way out (stop, cancel, an
  * error while opening) stops the tracks and closes the audio context.
- * `onEnded`: the microphone went away (unplugged) while recording.
+ * `onEnded`: the recording ended by itself. After `disconnected`, `stop` still gives the sound so far;
+ * after `failed` there is none, and the microphone is already released.
  */
-export async function openRecording(onEnded: () => void): Promise<RecordingSession> {
+export async function openRecording(onEnded: (reason: EndReason) => void): Promise<RecordingSession> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
     throw unsupportedError();
   }
@@ -110,7 +114,7 @@ export async function openRecording(onEnded: () => void): Promise<RecordingSessi
   let isCancelled = false;
   const endedTracks = stream.getTracks().map((track) => {
     const handler = () => {
-      if (!isReleased) onEnded();
+      if (!isReleased) onEnded('disconnected');
     };
     track.addEventListener('ended', handler);
     return { track, handler };
@@ -134,19 +138,24 @@ export async function openRecording(onEnded: () => void): Promise<RecordingSessi
     context.createMediaStreamSource(stream).connect(analyser);
     const block = new Float32Array(analyser.fftSize);
 
+    let stopping: Promise<RecordedSound> | null = null;
     const chunks: Blob[] = [];
     const finished = new Promise<Blob>((resolve, reject) => {
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data);
       };
       recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
-      recorder.onerror = () => reject(new Error('The recording failed.'));
+      recorder.onerror = () => {
+        reject(new Error('The recording failed.'));
+        release();
+        // While stopping, whoever called `stop` gets the error.
+        if (stopping === null) onEnded('failed');
+      };
     });
     finished.catch(() => undefined);
     recorder.start();
     const startedAt = Date.now();
 
-    let stopping: Promise<RecordedSound> | null = null;
     return {
       stop() {
         stopping ??= (async () => {

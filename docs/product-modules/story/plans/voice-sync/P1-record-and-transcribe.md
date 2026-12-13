@@ -150,7 +150,7 @@ No automatic retry: the recording is saved, so the user can press *Transcribe* a
 
 ### Files beside the script
 
-`<name>.voice.wav` is the sound. `<name>.voice.json` is the record:
+`<name>.voice.wav` is the sound. `<name>.voice.json` holds `{ lines }` from the moment the sound is saved, and the whole record once it is transcribed:
 
 ```ts
 // lib/voice-record.ts
@@ -164,8 +164,9 @@ export const voiceRecordSchema: z.ZodType<VoiceRecord>;
 
 // scripts-store.ts (added)
 export async function readVoiceSound(name: string): Promise<Uint8Array | null>;
-export async function writeVoiceSound(name: string, bytes: Uint8Array): Promise<void>; // removes the old record first
-export async function readVoiceRecord(name: string): Promise<VoiceRecord | null>;      // a broken file counts as none
+export async function writeVoiceSound(name: string, bytes: Uint8Array, lines: readonly string[]): Promise<void>; // removes the old record first
+export async function readVoiceLines(name: string): Promise<string[] | null>; // the lines that were read
+export async function readVoiceRecord(name: string): Promise<VoiceRecord | null>;      // a broken file, or one with only lines, counts as none
 export async function writeVoiceRecord(name: string, record: VoiceRecord): Promise<void>;
 export async function deleteVoice(name: string): Promise<void>;                         // both files; no error when missing
 ```
@@ -183,15 +184,15 @@ Both start with `devOnly()`. Neither answers with a file path.
 
 | Route | Does |
 |---|---|
-| `GET /api/voice?name=` | `{ name, hasSound, record }`, `record` is `VoiceRecord` or `null` |
+| `GET /api/voice?name=` | `{ name, hasSound, record }`, `record` is `VoiceRecord` or `null` (always `null` without a sound) |
 | `GET /api/voice?name=&part=sound` | The WAV (`audio/wav`), or 404 |
-| `PUT /api/voice?name=` | Body: the WAV itself. Checks and saves it; answers `{ name, durationSeconds }` |
+| `PUT /api/voice?name=` | Body: a form with `sound` (the WAV) and `lines` (JSON, the lines that were read). Checks and saves both; answers `{ name, durationSeconds }` |
 | `DELETE /api/voice?name=` | Removes both files; answers `{ name }` |
-| `POST /api/transcribe` | `{ name, lines }`: transcribes the saved sound, writes and answers `{ record }` |
+| `POST /api/transcribe` | `{ name }`: transcribes the saved sound, writes the record with the saved lines and answers `{ record }`. 409, and nothing is written, when the sound was replaced or deleted meanwhile |
 
 - The sound is saved first and transcribed second, so a failed transcription never loses a recording.
 - **Body size**: Next.js sets no limit for a route handler when the app has no `proxy.ts` or `middleware.ts` (checked 2026-12-13 in this app with Next.js 16.1.6: 13 MB arrived whole). With such a file only the first 10 MB arrive, and the size check cannot see that. `apps/story` has none; if one is ever added, `experimental.proxyClientMaxBodySize` must be raised.
-- `PUT` answers 413 "The recording is longer than 5 minutes." when `content-length` is above `MAX_VOICE_BYTES`, before it reads the body, and checks the real length again after.
+- `PUT` answers 413 "The recording is longer than 5 minutes." when `content-length` is above `MAX_VOICE_BYTES` plus room for the lines, before it reads the body, and checks the real length again after.
 
 ### Recording in the browser
 
@@ -204,8 +205,8 @@ export interface RecordingSession {
   level(): number;                // 0 to 1, for the level bar
   elapsedSeconds(): number;
 }
-/** `onEnded`: the microphone went away (unplugged) while recording. */
-export async function openRecording(onEnded: () => void): Promise<RecordingSession>;
+/** `onEnded`: the microphone went away ('disconnected', the sound so far is kept) or the recorder failed ('failed', nothing is left). */
+export async function openRecording(onEnded: (reason: EndReason) => void): Promise<RecordingSession>;
 export async function toVoiceSound(recording: Blob): Promise<RecordedSound>;
 export function microphoneMessage(error: unknown): string;
 export function levelOf(samples: Float32Array): number;
@@ -215,7 +216,7 @@ export type RecorderState =
   | { kind: 'idle' } | { kind: 'asking' }
   | { kind: 'recording'; seconds: number; level: number }
   | { kind: 'converting' };
-export interface Recorder { state: RecorderState; problem: string | null; start: () => Promise<void>; stop: () => void }
+export interface Recorder { state: RecorderState; problem: string | null; start: () => Promise<void>; stop: () => void; clearProblem: () => void }
 export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorder;
 ```
 
@@ -248,7 +249,8 @@ A fifth section of the lab's side panel, "4 · Voice", after "3 · Script", clos
 | State | What the user sees |
 |---|---|
 | Story not saved | "Save the story first (3 · Script). The recording is stored beside it." Record is off |
-| Story does not compile | "Fix the script first." Record is off |
+| Story does not compile | "Fix the script first." Record is off. A running recording keeps *Stop*, and a take or saved recording stays |
+| Saved recording could not be loaded | The reason and *Try again*; no Record, because there may be a recording |
 | Ready | The story's lines, numbered, without empty ones; *Record* |
 | Asking | "Allow the microphone in the browser." |
 | Recording | *Stop*, `0:47 / 5:00`, level bar, the lines |
@@ -387,3 +389,18 @@ Confirmed by the lead on 2026-12-13; none changes the scope:
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (2026-12-13, opus, `origin/dev...77c7224`): 6 blocking, 9 nits
+
+All six blocking findings are fixed in the `VS1.fix` commit:
+
+1. The correction of word ends never finished when a sound did not end on a whole 10 ms and the last word reached its end. The server hung.
+2. A late transcription wrote its words beside another recording, or beside none.
+3. The lines that were read were lost when the transcription failed and the page was reloaded. They are now saved with the sound, so the routes changed (see Routes).
+4. The microphone stayed on after an error of the browser's recorder.
+5. An old microphone message hid why a transcription failed.
+6. *Stop* disappeared when the script stopped compiling during a recording.
+
+Nits fixed: strict reading of word times, steps of other types, a connection that breaks in the middle of the answer, *Try again* when loading fails, a story's name and text change together in the lab, the panel's key, the state after a hot reload, a lost space. `apps/story` now has `jsdom` and Testing Library, so the panel is tested with clicks.
+
+Left: `openRecording` and `useRecorder` are longer than 50 lines; splitting them would spread one life cycle over several places.

@@ -89,7 +89,7 @@ describe('wordsFromReply', () => {
       wordAnnotation('  ', '0.1s', '0.2s'),
       wordAnnotation('Hello', '0.3s', '0.5s'),
     ]);
-    (reply.steps as unknown[]).push({ type: 'thought' });
+    (reply.steps as unknown[]).push({ type: 'thought' }, { type: 'other', content: 'text' }, { content: [null, { annotations: 'x' }] }, null);
     expect(wordsFromReply(reply)).toEqual([{ text: 'Hello', startSeconds: 0.3, endSeconds: 0.5 }]);
   });
 
@@ -103,6 +103,7 @@ describe('wordsFromReply', () => {
       wordAnnotation('Hello', 'soon', '0.5s'),
       wordAnnotation('Hello', '0.3s', undefined),
       wordAnnotation('Hello', '-1s', '0.5s'),
+      { type: 'word_info', text: 'Hello', start_offset: 0.3, end_offset: 0.5 },
     ]) {
       expect(() => wordsFromReply(googleReply([annotation]))).toThrowError(expect.objectContaining({ kind: 'bad-reply' }));
     }
@@ -124,6 +125,13 @@ describe('wordsFromReply', () => {
 });
 
 describe('googleTranscription errors', () => {
+  it('says that Google was not reached when the connection breaks in the middle of the answer', async () => {
+    const response = jsonResponse(googleReply());
+    vi.spyOn(response, 'json').mockRejectedValue(new TypeError('terminated'));
+    stubFetch(response);
+    expect((await failure()).kind).toBe('unreachable');
+  });
+
   it.each(['', '   '])('without a key (%j) does not call fetch', async (value) => {
     vi.stubEnv('GEMINI_API_KEY', value);
     const fetchMock = stubFetch(jsonResponse(googleReply()));

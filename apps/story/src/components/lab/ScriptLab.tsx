@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { outlineBeatCounts, parseOutline, parseStoryboardSpec, storyLines, type StoryScript } from '@visual-flow/story-core';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
@@ -145,10 +145,9 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   }
 
   const selectRun = runs.select;
+  const openingRef = useRef<string | null>(null);
   const openScript = useCallback(async (next: string) => {
-    selectRun(null);
-    setName(next);
-    setSaveAs(next);
+    openingRef.current = next;
     try {
       const [script, outlineText, specText, reviewText] = await Promise.all([
         fetchScript(next),
@@ -156,6 +155,11 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
         fetchOptional(next, 'spec'),
         fetchOptional(next, 'review'),
       ]);
+      // Name and text change together, so nothing (a recording, an approval) is saved under the name of another story.
+      if (openingRef.current !== next) return;
+      selectRun(null);
+      setName(next);
+      setSaveAs(next);
       setText(script);
       setOutline(outlineText ?? '');
       setSpec(specText ?? '');
@@ -312,8 +316,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
             </button>
           </div>
         </PanelSection>
-        <VoicePanel key={name ?? 'unsaved'} name={name} lines={lines} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
-        {note ?<p className="text-xs text-slate-600">{note}</p> : null}
+        <VoicePanel key={name ?? ''} name={name} lines={lines} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
+        {note ? <p className="text-xs text-slate-600">{note}</p> : null}
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
         <header className="sticky top-0 z-10 flex flex-wrap items-baseline gap-3 bg-stone-200 pb-2">

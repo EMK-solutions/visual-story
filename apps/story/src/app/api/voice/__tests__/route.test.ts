@@ -13,6 +13,12 @@ vi.mock('@/lib/server/scripts-store', () => ({ SCRIPT_NAME: /^[a-z0-9][a-z0-9-]{
 
 const URL_BASE = 'http://localhost/api/voice';
 const request = (query: string, init?: ConstructorParameters<typeof NextRequest>[1]) => new NextRequest(`${URL_BASE}${query}`, init);
+function form(sound: Uint8Array<ArrayBuffer>, lines: unknown = []): FormData {
+  const data = new FormData();
+  data.set('sound', new Blob([sound]), 'voice.wav');
+  data.set('lines', JSON.stringify(lines));
+  return data;
+}
 const wav = () => new Uint8Array(encodeWav(new Float32Array(VOICE_SAMPLE_RATE / 2).fill(0.1)));
 
 beforeEach(() => {
@@ -25,7 +31,7 @@ describe('/api/voice', () => {
   it('answers 404 outside development for every method', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     expect((await GET(request('?name=a'))).status).toBe(404);
-    expect((await PUT(request('?name=a', { method: 'PUT', body: wav() }))).status).toBe(404);
+    expect((await PUT(request('?name=a', { method: 'PUT', body: form(wav()) }))).status).toBe(404);
     expect((await DELETE(request('?name=a', { method: 'DELETE' }))).status).toBe(404);
     expect(store.writeVoiceSound).not.toHaveBeenCalled();
     expect(store.deleteVoice).not.toHaveBeenCalled();
@@ -34,7 +40,7 @@ describe('/api/voice', () => {
   it('answers 400 for a bad or missing name', async () => {
     expect((await GET(request('?name=../x'))).status).toBe(400);
     expect((await GET(request(''))).status).toBe(400);
-    expect((await PUT(request('?name=A', { method: 'PUT', body: wav() }))).status).toBe(400);
+    expect((await PUT(request('?name=A', { method: 'PUT', body: form(wav()) }))).status).toBe(400);
     expect((await DELETE(request('?name=a.b', { method: 'DELETE' }))).status).toBe(400);
   });
 
@@ -49,6 +55,20 @@ describe('/api/voice', () => {
     expect(body.record.service).toBe('s');
   });
 
+  it('GET gives no record when there is no sound', async () => {
+    store.readVoiceSound.mockResolvedValue(null);
+    store.readVoiceRecord.mockResolvedValue({ service: 's', lines: [], transcript: { words: [], durationSeconds: 1 } });
+    expect((await (await GET(request('?name=a'))).json()).record).toBeNull();
+  });
+
+  it.each([['a plain WAV', () => wav()], ['lines that are not a list', () => form(wav(), 'x')], ['too many lines', () => form(wav(), Array(501).fill('x'))], ['a line that is too long', () => form(wav(), ['x'.repeat(2_001)])]])(
+    'PUT answers 400 for %s and saves nothing',
+    async (_case, body) => {
+      expect((await PUT(request('?name=a', { method: 'PUT', body: body() }))).status).toBe(400);
+      expect(store.writeVoiceSound).not.toHaveBeenCalled();
+    },
+  );
+
   it('GET part=sound answers the WAV, or 404', async () => {
     const bytes = wav();
     store.readVoiceSound.mockResolvedValue(bytes);
@@ -61,28 +81,28 @@ describe('/api/voice', () => {
 
   it('PUT saves a valid WAV as it is', async () => {
     const bytes = wav();
-    const response = await PUT(request('?name=a', { method: 'PUT', body: bytes }));
+    const response = await PUT(request('?name=a', { method: 'PUT', body: form(bytes, ['Hi', '']) }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ name: 'a', durationSeconds: 0.5 });
-    expect(store.writeVoiceSound).toHaveBeenCalledWith('a', bytes);
+    expect(store.writeVoiceSound).toHaveBeenCalledWith('a', bytes, ['Hi', '']);
   });
 
   it('PUT refuses what is not a WAV and saves nothing', async () => {
-    const response = await PUT(request('?name=a', { method: 'PUT', body: new Uint8Array([1, 2, 3]) }));
+    const response = await PUT(request('?name=a', { method: 'PUT', body: form(new Uint8Array([1, 2, 3])) }));
     expect(response.status).toBe(400);
     expect((await response.json()).error).toBe('This is not a WAV file.');
     expect(store.writeVoiceSound).not.toHaveBeenCalled();
   });
 
   it('PUT answers 413 when content-length is too large, before reading the body', async () => {
-    const response = await PUT(request('?name=a', { method: 'PUT', body: wav(), headers: { 'content-length': String(MAX_VOICE_BYTES + 1) } }));
+    const response = await PUT(request('?name=a', { method: 'PUT', body: form(wav()), headers: { 'content-length': String(2 * MAX_VOICE_BYTES) } }));
     expect(response.status).toBe(413);
     expect((await response.json()).error).toBe('The recording is longer than 5 minutes.');
     expect(store.writeVoiceSound).not.toHaveBeenCalled();
   });
 
   it('PUT answers 413 when the body is too large without that header', async () => {
-    const response = await PUT(request('?name=a', { method: 'PUT', body: new Uint8Array(MAX_VOICE_BYTES + 1) }));
+    const response = await PUT(request('?name=a', { method: 'PUT', body: form(new Uint8Array(MAX_VOICE_BYTES + 1)) }));
     expect(response.status).toBe(413);
     expect(store.writeVoiceSound).not.toHaveBeenCalled();
   });

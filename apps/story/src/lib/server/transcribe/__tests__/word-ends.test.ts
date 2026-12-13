@@ -43,6 +43,19 @@ const twoWords = [tone(1), quiet(2), tone(1)];
 const given = [word('a', 0, 3), word('b', 3, 4)];
 
 describe('correctWordEnds', () => {
+  it.each([0, 0.1, 0.5])('finishes when the sound does not end on a whole frame, with %f s of quiet at the end', (seconds) => {
+    const cut = sound([tone(2), quiet(seconds), quiet(0.005)]);
+    const [only] = correctWordEnds([word('a', 0, cut.durationSeconds)], cut);
+    expect(only?.endSeconds).toBeLessThanOrEqual(cut.durationSeconds);
+    expect(only?.endSeconds).toBeGreaterThanOrEqual(1.99);
+  });
+
+  it('finishes when the last word starts in the silence at the end', () => {
+    const cut = sound([tone(2), quiet(0.105)]);
+    const words = [word('a', 0, 2.05), word('b', 2.05, cut.durationSeconds)];
+    expect(correctWordEnds(words, cut)[1]).toEqual(words[1]);
+  });
+
   it('(a) ends a word at the end of its tone, not at the next word', () => {
     const [first, second] = correctWordEnds(given, sound(twoWords));
     expect(first?.endSeconds).toBeCloseTo(1, 1);

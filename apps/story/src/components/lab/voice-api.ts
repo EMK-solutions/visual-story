@@ -19,14 +19,17 @@ export async function fetchVoiceSound(name: string): Promise<Blob> {
   return response.blob();
 }
 
-/** Saves the recording beside the story. Removes the old record. */
-export async function saveVoiceSound(name: string, wav: Blob): Promise<void> {
-  await json(await fetch(voiceUrl(name), { method: 'PUT', headers: { 'Content-Type': 'audio/wav' }, body: wav }));
+/** Saves the recording and the lines that were read beside the story. Removes the old record. */
+export async function saveVoiceSound(name: string, wav: Blob, lines: readonly string[]): Promise<void> {
+  const form = new FormData();
+  form.set('sound', wav, 'voice.wav');
+  form.set('lines', JSON.stringify(lines));
+  await json(await fetch(voiceUrl(name), { method: 'PUT', body: form }));
 }
 
 /** Transcribes the saved recording; the route saves and answers the record. */
-export async function transcribeVoice(name: string, lines: string[]): Promise<VoiceRecord> {
-  const response = await fetch('/api/transcribe', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ name, lines }) });
+export async function transcribeVoice(name: string): Promise<VoiceRecord> {
+  const response = await fetch('/api/transcribe', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ name }) });
   return (await json<{ record: VoiceRecord }>(response)).record;
 }
 

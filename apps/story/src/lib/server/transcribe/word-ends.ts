@@ -71,7 +71,8 @@ function silenceLimit(words: readonly SpokenWord[], levels: number[]): number | 
 
 /** The frame where the first pause after the word's sound begins, if it begins before the word's end. */
 function pauseStart(levels: number[], limit: number, word: SpokenWord): number | null {
-  const endFrame = word.endSeconds / FRAME_SECONDS;
+  // A sound rarely ends on a whole frame, so the last word can end after the last measured one.
+  const endFrame = Math.min(levels.length, word.endSeconds / FRAME_SECONDS);
   let frame = Math.floor(word.startSeconds / FRAME_SECONDS);
   while (frame < levels.length && (levels[frame] ?? LEVEL_FLOOR_DB) <= limit) frame += 1;
   while (frame < endFrame) {

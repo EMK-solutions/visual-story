@@ -20,6 +20,7 @@ class FakeTrack {
 }
 
 let tracks: FakeTrack[];
+let recorders: FakeRecorder[];
 let constraints: unknown;
 let closed: number;
 let decoded: { channels: Float32Array[] };
@@ -33,6 +34,7 @@ class FakeRecorder {
   onerror: (() => void) | null = null;
   constructor() {
     if (!canCreateRecorder) throw new Error('no recorder');
+    recorders.push(this);
   }
   start() {
     this.state = 'recording';
@@ -75,6 +77,7 @@ function tone(seconds: number, value: number): Float32Array {
 
 beforeEach(() => {
   tracks = [new FakeTrack()];
+  recorders = [];
   constraints = undefined;
   closed = 0;
   canCreateRecorder = true;
@@ -153,6 +156,16 @@ describe('openRecording', () => {
     session.cancel();
     tracks[0].end();
     expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it('releases the microphone and says so when the recorder fails', async () => {
+    const onEnded = vi.fn();
+    const session = await openRecording(onEnded);
+    recorders[0].onerror?.();
+    expect(onEnded).toHaveBeenCalledWith('failed');
+    expect(tracks[0].stopped).toBe(1);
+    expect(closed).toBe(1);
+    await expect(session.stop()).rejects.toThrow();
   });
 
   it('reads a level between 0 and 1', async () => {

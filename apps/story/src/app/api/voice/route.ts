@@ -2,12 +2,29 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { devOnly } from '@/lib/server/dev-only';
 import { SCRIPT_NAME, deleteVoice, readVoiceRecord, readVoiceSound, writeVoiceSound } from '@/lib/server/scripts-store';
 import { MAX_VOICE_BYTES, readVoiceWav } from '@/lib/wav';
+import { z } from 'zod';
+
+const MAX_LINES = 500;
+const MAX_LINE_CHARS = 2_000;
+/** Room for the lines and the form around the sound. */
+const MAX_FORM_BYTES = MAX_VOICE_BYTES + 4 * MAX_LINES * MAX_LINE_CHARS;
+const linesSchema = z.array(z.string().max(MAX_LINE_CHARS)).max(MAX_LINES);
 
 const TOO_LONG = 'The recording is longer than 5 minutes.';
 
 function nameOf(request: NextRequest): string | null {
   const name = request.nextUrl.searchParams.get('name');
   return name !== null && SCRIPT_NAME.test(name) ? name : null;
+}
+
+function parseLines(value: FormDataEntryValue | null): string[] | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const parsed = linesSchema.safeParse(JSON.parse(value));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
 }
 
 const badName = () => NextResponse.json({ error: 'Name must be kebab-case' }, { status: 400 });
@@ -23,22 +40,26 @@ export async function GET(request: NextRequest) {
     if (sound === null) return NextResponse.json({ error: 'There is no recording for this story.' }, { status: 404 });
     return new NextResponse(sound as BodyInit, { headers: { 'content-type': 'audio/wav', 'content-length': String(sound.byteLength) } });
   }
-  return NextResponse.json({ name, hasSound: sound !== null, record: await readVoiceRecord(name) });
+  return NextResponse.json({ name, hasSound: sound !== null, record: sound === null ? null : await readVoiceRecord(name) });
 }
 
-/** PUT `?name=`: the body is the WAV. It is checked, then saved; answers `{ name, durationSeconds }`. */
+/** PUT `?name=`: a form with `sound` (the WAV) and `lines` (JSON, the lines that were read). Answers `{ name, durationSeconds }`. */
 export async function PUT(request: NextRequest) {
   const blocked = devOnly();
   if (blocked) return blocked;
   const name = nameOf(request);
   if (name === null) return badName();
   const declared = Number(request.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > MAX_VOICE_BYTES) return NextResponse.json({ error: TOO_LONG }, { status: 413 });
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.byteLength > MAX_VOICE_BYTES) return NextResponse.json({ error: TOO_LONG }, { status: 413 });
+  if (Number.isFinite(declared) && declared > MAX_FORM_BYTES) return NextResponse.json({ error: TOO_LONG }, { status: 413 });
+  const form = await request.formData().catch(() => null);
+  const file = form?.get('sound');
+  const lines = parseLines(form?.get('lines') ?? null);
+  if (!(file instanceof Blob) || lines === null) return NextResponse.json({ error: 'Send a recording and its lines.' }, { status: 400 });
+  if (file.size > MAX_VOICE_BYTES) return NextResponse.json({ error: TOO_LONG }, { status: 413 });
+  const bytes = new Uint8Array(await file.arrayBuffer());
   const read = readVoiceWav(bytes);
   if (!read.ok) return NextResponse.json({ error: read.reason }, { status: read.reason === TOO_LONG ? 413 : 400 });
-  await writeVoiceSound(name, bytes);
+  await writeVoiceSound(name, bytes, lines);
   return NextResponse.json({ name, durationSeconds: read.sound.durationSeconds });
 }
 

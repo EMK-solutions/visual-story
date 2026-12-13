@@ -22,13 +22,7 @@ const MESSAGES = {
 
 const replySchema = z.looseObject({
   status: z.string().optional(),
-  steps: z
-    .array(
-      z.looseObject({
-        content: z.array(z.looseObject({ annotations: z.array(z.unknown()).optional() })).optional(),
-      }),
-    )
-    .optional(),
+  steps: z.array(z.unknown()).optional(),
 });
 
 const wordInfoSchema = z.looseObject({
@@ -49,6 +43,17 @@ function parseOffset(value: string | undefined): number | undefined {
   return Number.isFinite(seconds) ? seconds : undefined;
 }
 
+/** The list under `key`, or nothing: steps and content of other types are skipped. */
+function listIn(value: unknown, key: string): unknown[] {
+  if (typeof value !== 'object' || value === null) return [];
+  const list = (value as Record<string, unknown>)[key];
+  return Array.isArray(list) ? list : [];
+}
+
+function isWordInfo(value: unknown): boolean {
+  return typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'word_info';
+}
+
 /** Words of a reply of the interactions endpoint, in order. Exported for its tests. */
 export function wordsFromReply(reply: unknown): SpokenWord[] {
   const parsed = replySchema.safeParse(reply);
@@ -57,20 +62,17 @@ export function wordsFromReply(reply: unknown): SpokenWord[] {
     throw new TranscribeError('failed', 'Google could not transcribe the recording.');
   }
   const words: SpokenWord[] = [];
-  for (const step of parsed.data.steps ?? []) {
-    for (const content of step.content ?? []) {
-      for (const annotation of content.annotations ?? []) {
-        const info = wordInfoSchema.safeParse(annotation);
-        if (!info.success) continue;
-        const text = info.data.text.trim();
-        if (text === '') continue;
-        // Google leaves out zero values, so only the very first start may be missing.
-        const startSeconds = info.data.start_offset === undefined && words.length === 0 ? 0 : parseOffset(info.data.start_offset);
-        const endSeconds = parseOffset(info.data.end_offset);
-        if (startSeconds === undefined || endSeconds === undefined) throw badReply();
-        words.push({ text, startSeconds, endSeconds });
-      }
-    }
+  const annotations = (parsed.data.steps ?? []).flatMap((step) => listIn(step, 'content')).flatMap((content) => listIn(content, 'annotations'));
+  for (const annotation of annotations.filter(isWordInfo)) {
+    const info = wordInfoSchema.safeParse(annotation);
+    if (!info.success) throw badReply();
+    const text = info.data.text.trim();
+    if (text === '') continue;
+    // Google leaves out zero values, so only the very first start may be missing.
+    const startSeconds = info.data.start_offset === undefined && words.length === 0 ? 0 : parseOffset(info.data.start_offset);
+    const endSeconds = parseOffset(info.data.end_offset);
+    if (startSeconds === undefined || endSeconds === undefined) throw badReply();
+    words.push({ text, startSeconds, endSeconds });
   }
   return words;
 }
@@ -137,8 +139,8 @@ export const googleTranscription: TranscriptionService = {
     try {
       reply = await response.json();
     } catch (error) {
-      if (error instanceof Error && error.name === 'TimeoutError') throw fetchError(error);
-      throw badReply();
+      // Not JSON is a bad reply; anything else is a connection that broke, or the time limit.
+      throw error instanceof SyntaxError ? badReply() : fetchError(error);
     }
     return wordsFromReply(reply);
   },

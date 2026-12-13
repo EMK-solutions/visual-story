@@ -27,7 +27,7 @@ The first plan builds the part they share, and the second half of S3: *record th
 
 1. Opens a saved story in the Script lab, unfolds *4 · Voice* and sees the story's lines, numbered, to read from. An unsaved story, or one that does not compile, has no recorder: the panel says why.
 2. Presses *Record*, reads the lines, presses *Stop* (or closes the section: the recording is kept), and listens in the player. The result is a **take**: it lives in the browser only, so a bad take never replaces a good recording. *Record again* or *Discard* leave the saved recording untouched.
-3. Presses *Transcribe*. The take is saved beside the story and sent to Google; if the transcription fails, the recording stays saved and *Transcribe* can be pressed again. The words appear under the player: a click on a word plays from there, and its tooltip shows its times. *Delete* removes the recording and its words, after asking.
+3. Presses *Transcribe*. The take is saved beside the story, with the lines that were read, and sent to Google; if the transcription fails, the recording stays saved and *Transcribe* can be pressed again. The words appear under the player: a click on a word plays from there, and its tooltip shows its times. *Delete* removes the recording and its words, after asking.
 4. *(VS2)* Plays the story with *My voice*. Pictures start as the speaker starts each line, and captions show the spoken sentence.
 5. *(VS2)* If the story changes later, the lab says so and offers to match the words again. Recording again replaces the voice and keeps the scenes.
 
