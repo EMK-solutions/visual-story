@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { legendModel, regionPaint, relativeLuminance, stateAt } from '../../index';
 import { europe, light } from '../map-helpers';
 import { compile } from '../place-helpers';
+import { demo } from './demo-scripts';
 import {
   allStills,
   country,
-  demo,
   endOfLine,
   highlightOf,
   isFullStrength,

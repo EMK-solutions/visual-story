@@ -432,7 +432,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes with **no existing expectation changed**. If the timing of a stored demo changes, stop and report
 - Parallel: yes (shares no file with VS2.1a to VS2.3a and VS2.4a)
 
-### [ ] VS2.6b The demo script and the accepted criteria
+### [x] VS2.6b The demo script and the accepted criteria
 - Files:
   - `apps/story/scripts/uc-voice-001.script.json` (create): as in Design
   - in `packages/story-core/src/__tests__/acceptance/`:
