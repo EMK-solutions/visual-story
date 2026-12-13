@@ -469,7 +469,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes, the agent's list is done
 - Parallel: no
 
-### [ ] VS2.4a The sound as the clock
+### [x] VS2.4a The sound as the clock
 - Files: `apps/story/src/components/use-media-playhead.ts`, `use-story-clock.ts` (create)
 - Tests: `__tests__/use-media-playhead.test.ts` (jsdom), with a stand-in element: an `EventTarget` with `currentTime`, `duration`, `paused`, `play` and `pause`; the test moves time and frames. One case per row of the table in Design. Also: the stop is exact when the element rounds `currentTime`; a stop with `timeupdate` only; no listeners and frames left after unmount. `useStoryClock`: which clock answers, also when `media` appears later
 - Docs: none
