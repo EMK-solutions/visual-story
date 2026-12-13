@@ -39,6 +39,24 @@ Each country is drawn with its main part only, so that far-away parts don't stre
 
 Islands under about 30 km² are left out everywhere. The Isle of Man, Jersey, Andorra, San Marino and Liechtenstein are land of their own, not part of a neighbour. Source and rebuild: [`packages/story-maps/SOURCES.md`](../../../packages/story-maps/SOURCES.md).
 
+## Colours
+
+A map takes every colour from the story's [theme](./vocabulary-and-theme.md#tone-roles-and-theme):
+
+| What | Colour |
+|---|---|
+| Lit country, steps of a scale | `primary`, or the tone of the region or the scale |
+| Borders, the edge around a name, the lines of "no data" | The stage's `background`, so a border looks like a cut |
+| Quiet land, "no data" | A grey for a dark or a light stage, in the tint of `neutral` |
+| Names, figures, legend | The ink of the stage: light on dark, dark on light |
+| Name and figure on a strong country, light stage | White, when white reads better there than the dark ink and both fit on the land (`labelRoom`). Names that reach over the border, or stand below their country, stay dark |
+
+On a light stage, a name turns white or dark along with its country's `highlight`, so nothing jumps when a country lights up or steps back (`regionInk`).
+
+On both stages the darkest step is the strongest. The steps go from lightness 0.86 to 0.54 on a dark stage and from 0.79 to 0.54 on a light one, where paler steps would be lost between the stage and the quiet land. A grey `primary` and `neutral` with a grey `background` give a map in greys only.
+
+Examples for `/lab?script=`: `map-light`, `map-light-focus`, `map-greyscale`.
+
 ## How many names at once
 
 For authors, and for the AI guide once AI may author maps (it may not yet).

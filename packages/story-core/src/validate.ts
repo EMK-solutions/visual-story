@@ -241,7 +241,7 @@ export const projectSchema = z.object({
     segments: z.array(z.object({ id, text: z.string(), durationSeconds: nonNegative.optional() })),
   }),
   theme: z
-    .object({ palette: z.partialRecord(tone, z.string().min(1)), font: z.string().optional() })
+    .object({ palette: z.partialRecord(tone, z.string().min(1)), background: z.string().regex(/^#[0-9a-f]{6}$/i, 'background must be a colour like #f8fafc').optional(), font: z.string().optional() })
     .optional(),
   assets: z.object({ icons: z.record(z.string(), customIcon).optional() }).optional(),
 });

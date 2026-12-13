@@ -562,6 +562,8 @@ export interface Story {
 /** Colours for tone roles. Missing roles fall back to the renderer's defaults. */
 export interface Theme {
   palette: Partial<Record<ToneRole, string>>;
+  /** Colour of the stage, `#rrggbb`. Words on the stage and maps follow it. Omitted: the dark stage. */
+  background?: string;
   font?: string;
 }
 

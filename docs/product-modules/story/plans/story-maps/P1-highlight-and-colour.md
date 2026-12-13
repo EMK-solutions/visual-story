@@ -168,10 +168,10 @@ export function carriedLooks(elements, previous: Readonly<Record<string, Element
 `packages/story-core/src/maps/colors.ts`:
 
 ```ts
-export const MAP_COLORS = { land: '#2b374a', border: '#0b1220', noData: '#94a3b8' } as const;
+export const MAP_COLORS = { dark: { land: '#2b374a', noData: '#94a3b8' }, light: { land: '#cbd5e1', noData: '#a3afc0' } } as const;
 export const MAP_FOCUS = { steppedBack: 0.35, dim: 0.55, labelOpacity: 0.5 } as const;
-export function scaleColors(base: string, steps: number): string[];              // light → dark
-export function regionFill(color: string, highlight: number, dim: number): { color: string; opacity: number };
+export function scaleColors(base: string, steps: number, look?: 'dark' | 'light'): string[];              // light → dark
+export function regionFill(color: string, highlight: number, dim: number, quietLand: string): { color: string; opacity: number };
 export function relativeLuminance(hex: string): number;
 ```
 
@@ -187,7 +187,7 @@ export function regionPaint(project: Pick<Project, 'story' | 'theme'>, regionId:
 - **The backdrop leaves out the regions that have their own element**, otherwise a half-clear region would show the land under it.
 - **Colour steps:** in OKLab, lightness evenly from 0.86 to 0.54, hue of the scale's tone, chroma factor from 0.4 to 1, reduced by 3% at a time until the colour fits sRGB. So steps get darker for every brand colour, also in greyscale. With the default blue and four steps: `#bad2fe`, `#84aefe`, `#5489f6`, `#2361e9`. The darkest keeps at least 1.8:1 against the land.
 - **No data:** grey with diagonal hatching in the country and the legend, so it differs from every step in greyscale too.
-- **Light and dark:** the stage has one look today, dark. These values are for it; `MAP_COLORS` is the only place to extend when a light stage comes. No light variant is built now.
+- **Light and dark:** the stage is dark unless the theme sets a `background` (added after the MP1.5b preview). `mapColors(project)` gives land, border and "no data" for the stage of the project; `MAP_COLORS` has the greys of both looks, and `regionFill` takes the quiet land as its last argument.
 
 ### Colour scale
 
@@ -380,6 +380,14 @@ Needs the answers to Q2 and Q3.
 - Acceptance: AC-MAP-011-10 to -12 look right
 - Parallel: no
 
+### [x] MP1.5c Maps on light backgrounds, `theme.background`
+Asked for by the product owner on 2026-12-13, after the MP1.5b preview.
+- Files: `packages/story-core/src/`: `types.ts`, `validate.ts` (`Theme.background`), `theme.ts` (`stageBackground`, `stageLook`), `maps/colors.ts` (two looks, `retint`, `mixColors`), `maps/paint.ts` (`mapColors`), `maps/label-size.ts` (`labelsFitLand`), `maps/label-ink.ts` (create: `regionInk`); `apps/story/src/components/`: `Stage.tsx`, `MapFace.tsx`, `RegionFace.tsx`, `LegendFace.tsx`, `MapHatch.tsx`, `SlotFace.tsx`, `label-color.ts`, `theme.ts`; `apps/story/scripts/`: `map-light`, `map-light-focus`, `map-greyscale` (create)
+- Tests: `map-colors.test.ts`, `label-ink.test.ts`, `map-stage.test.ts`, `label-color.test.ts`
+- Docs: `maps.md` (Colours), `vocabulary-and-theme.md`, ADR-004
+- Acceptance: a story without a `background` draws the same markup as before; the product owner approved the light look and the greyscale example, with white names on strong countries
+- Parallel: no
+
 ### [ ] MP1.6a Tests named by criterion
 - Files: `packages/story-core/src/__tests__/acceptance/maps-helpers.ts` (demo scripts by case, `stillAfter(project, line)` = end of that line, `startOf(project, id, value)` sampled at 1/60 s, `litRegions`), `maps.test.ts`, `common.test.ts` (create)
 - Tests: one or more per ID, the ID at the start of a plain string name (`it('AC-MAP-001-1 …')`, `it.each(DEMOS)('AC-COMMON-1 %s …')`); no `skip`, no renamed `it`
@@ -430,6 +438,7 @@ Needs the answers to Q2 and Q3.
 5. **`motion-lint.ts` needs no change**, and `hyperframes/seek.ts` has no list of kinds to extend (it draws only the four-cards story). Both are covered by tests or left alone.
 6. **`projectLonLat` is written in MP1.1b**, not MP2, so that the stored projection is proved against the build.
 7. **New criterion AC-MAP-011-13** (Q2).
+8. **New step MP1.5c**: maps on light backgrounds and `theme.background`, requested by the product owner on 2026-12-13.
 
 Approved by the user on 2026-12-13: 1, 2 and 7, and the download in 4. The others follow from the detailed design and change no scope.
 

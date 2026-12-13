@@ -42,6 +42,8 @@ The renderer keeps an icon-set registry (`ICON_SETS` in `apps/story/src/componen
 
 An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`, `positive`, `warning` or `negative`. `Project.theme.palette` maps the roles to colours, and a role it leaves out falls back to the player's default palette. A brand kit later only swaps the palette. Labels on a pale shape are set dark, and on a strong colour they're set light. Elements without a tone keep the early fixtures' colour-by-position.
 
+`Project.theme.background` (`#rrggbb`, optional) is the colour of the stage. Without it the stage is dark (`#0b1220`), as in every story so far. On a light background the words that lie on the stage turn dark, and a map takes its light look (see [maps](./maps.md#colours)). A script sets both in `theme`: `{ "palette": {}, "background": "#f8fafc" }`. An AI author may not write a theme. Not tuned for a light stage yet: lines and arrows, the edges of group boxes, lanes, card shadows, and the parked video export.
+
 ## Validation
 
 `validateProject(value)` is the contract for an agent-written project. A Zod schema (`projectSchema`) checks shapes and types, and reference checks then report:
@@ -61,7 +63,7 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 
 | Kind | Path |
 |------|------|
-| Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`) |
+| Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`), `theme.ts` (default palette and background, `stageLook`) |
 | Validation | `packages/story-core/src/validate.ts`, `validate-maps.ts`, `load.ts` |
 | Renderer | `apps/story/src/components/IconGlyph.tsx`, `theme.ts`, `Stage.tsx`, `SlotFace.tsx` |
 | Tests | `packages/story-core/src/__tests__/validate.test.ts` |

@@ -8,6 +8,9 @@ const MOST_OVER_LAND = 1.4;
 /** Size of a name under its region. It need not fit the land, but larger type would run onto the neighbours and stand further from so small a region. */
 const BELOW_FONT = NAME_FONTS[2];
 
+/** Size of a figure next to a name of the largest size. It gets smaller along with the name. */
+export const FIGURE_FONT = 36;
+
 export interface NameFit {
   font: number;
   /** Omitted: one line. */
@@ -41,4 +44,17 @@ export function regionNameFit(text: string, { labelRoom, labelSide }: LabelPlace
 /** Size of a region's name whose lines are set already. */
 export function regionNameFont(text: string, { labelRoom, labelSide }: LabelPlace, lines?: 2): number {
   return labelSide === 'below' ? BELOW_FONT : nameFont(text, labelRoom, lines);
+}
+
+interface Words {
+  text: string;
+  lines?: 2;
+}
+
+/** The name and the figure of a region both stay on its land, at the size they are drawn in. Never so for labels under the region. */
+export function labelsFitLand(place: LabelPlace, name?: Words, figure?: Words): boolean {
+  if (place.labelSide === 'below') return false;
+  const font = name ? regionNameFont(name.text, place, name.lines) : NAME_FONTS[0];
+  const widths = [name ? wordsWidth(name.text, font, name.lines ?? 1) : 0, figure ? wordsWidth(figure.text, (FIGURE_FONT * font) / NAME_FONTS[0], figure.lines ?? 1) : 0];
+  return Math.max(...widths) <= place.labelRoom;
 }

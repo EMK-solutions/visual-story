@@ -1,8 +1,8 @@
-import { DEFAULT_PALETTE } from '../theme';
+import { DEFAULT_PALETTE, stageBackground, stageLook } from '../theme';
 import type { ContentOf } from '../kinds';
 import type { ColorScale, Element, Project, ToneRole } from '../types';
 import { formatStat } from '../verbs/stat-value';
-import { MAP_COLORS, scaleColors } from './colors';
+import { MAP_COLORS, retint, scaleColors } from './colors';
 import { scaleStep } from './scale';
 
 /** The colour of a region when it is highlighted. */
@@ -21,6 +21,23 @@ function toneHex(project: Pick<Project, 'theme'>, tone: ToneRole): string {
   return own !== undefined && HEX.test(own) ? own : DEFAULT_PALETTE[tone];
 }
 
+/** What a map is drawn with besides the colours of its lit regions. */
+export interface MapColors {
+  /** Quiet land. */
+  land: string;
+  /** Borders, as if the land were cut there: the stage shows through. */
+  border: string;
+  /** A lit region without data. */
+  noData: string;
+}
+
+/** The colours of maps in the project's theme: its background, and greys in the tint of its `neutral`. */
+export function mapColors(project: Pick<Project, 'theme'>): MapColors {
+  const { land, noData } = MAP_COLORS[stageLook(project)];
+  const tinted = (grey: string): string => retint(grey, DEFAULT_PALETTE.neutral, toneHex(project, 'neutral'));
+  return { land: tinted(land), border: stageBackground(project), noData: tinted(noData) };
+}
+
 /**
  * The colour of a lit region: its step on the map's colour scale, or the colour for
  * `null` (no data). Without a value, its tone.
@@ -32,12 +49,12 @@ export function regionPaint(project: Pick<Project, 'story' | 'theme'>, regionId:
   const map = project.story.elements.find(({ id }) => id === region.parentId)?.content;
   const scale = map?.kind === 'map' ? map.scale : undefined;
   if (!scale || value === undefined) return { color: toneHex(project, region.tone ?? 'primary'), isNoData: false };
-  if (value === null) return { color: MAP_COLORS.noData, isNoData: true };
+  if (value === null) return { color: mapColors(project).noData, isNoData: true };
   const step = scaleStep(scale, value);
   return { color: stepColors(project, scale)[step - 1] as string, step, isNoData: false };
 }
 
-const stepColors = (project: Pick<Project, 'theme'>, { tone = 'primary', breaks }: ColorScale): string[] => scaleColors(toneHex(project, tone), breaks.length + 1);
+const stepColors = (project: Pick<Project, 'theme'>, { tone = 'primary', breaks }: ColorScale): string[] => scaleColors(toneHex(project, tone), breaks.length + 1, stageLook(project));
 
 /** What a legend shows, ready to draw. */
 export interface LegendModel {
@@ -67,6 +84,6 @@ export function legendModel(project: Pick<Project, 'story' | 'theme'>, legendId:
     ...(content.title ? { title: content.title } : {}),
     steps: stepColors(project, scale).map((color, index) => ({ step: index + 1, color })),
     labels,
-    ...(noData !== undefined ? { noData: { label: noData, color: MAP_COLORS.noData } } : {}),
+    ...(noData !== undefined ? { noData: { label: noData, color: mapColors(project).noData } } : {}),
   };
 }

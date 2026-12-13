@@ -1,4 +1,4 @@
-import { MAP_COLORS, getMap, splitRegionRef, type ContentOf, type Element } from '@visual-flow/story-core';
+import { getMap, splitRegionRef, type ContentOf, type Element, type MapColors } from '@visual-flow/story-core';
 import { outlinesOf } from '@visual-flow/story-maps';
 import { borderWidth } from './map-border';
 
@@ -24,6 +24,7 @@ export function MapFace({
   mapId,
   content,
   elements,
+  colors,
   dim,
   drawnWidth,
   cameraScale,
@@ -32,6 +33,7 @@ export function MapFace({
   mapId: string;
   content: ContentOf<'map'>;
   elements: readonly Element[];
+  colors: MapColors;
   dim: number;
   /** Width of the map before the camera. */
   drawnWidth: number;
@@ -44,7 +46,7 @@ export function MapFace({
   const own = new Set(elements.flatMap(({ parentId, content: each }) => (parentId === mapId && each.kind === 'region' ? [splitRegionRef(each.region)?.code] : [])));
   return (
     <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={map.title} style={{ display: 'block', width: '100%', height: '100%', ...edgeMask((drawnWidth * cameraScale) / frameWidth) }}>
-      <g fill={MAP_COLORS.land} fillRule="evenodd" stroke={MAP_COLORS.border} strokeWidth={borderWidth(map, drawnWidth, cameraScale)} strokeLinejoin="round" opacity={1 - dim}>
+      <g fill={colors.land} fillRule="evenodd" stroke={colors.border} strokeWidth={borderWidth(map, drawnWidth, cameraScale)} strokeLinejoin="round" opacity={1 - dim}>
         <path d={outlines.land} />
         {map.regions.map(({ code }) => (own.has(code) ? null : <path key={code} data-region={code} d={outlines.regions[code]} />))}
       </g>

@@ -1,4 +1,4 @@
-import { MAP_COLORS, compileScript, legendModel, projectDuration, regionFill, resolveTimeline, type Element, type Project } from '@visual-flow/story-core';
+import { MAP_COLORS, compileScript, legendModel, mapColors, projectDuration, regionFill, resolveTimeline, type Element, type Project } from '@visual-flow/story-core';
 import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -14,6 +14,7 @@ const LIGHT_UP = compileScript(lightUp);
 const IN_FOCUS = compileScript(inFocus);
 const BY_VALUE = compileScript(byValue);
 const PRIMARY = '#2563eb';
+const { land: LAND, noData: NO_DATA } = MAP_COLORS.dark;
 
 const stage = (project: Project, timeSeconds: number): string => renderToStaticMarkup(createElement(Stage, { project, timeSeconds }));
 /** The markup of one element, its style first. */
@@ -50,10 +51,10 @@ describe('a map on the stage', () => {
 
   it('fills a region as its highlight says: land, a mix half-way, its colour', () => {
     const { middle, end } = timesOf(LIGHT_UP, 1);
-    expect(fillOf(stage(LIGHT_UP, 0), 'europe-fr')).toEqual({ color: MAP_COLORS.land, opacity: 1 });
-    expect(fillOf(stage(LIGHT_UP, middle), 'europe-fr')).toEqual(regionFill(PRIMARY, 0.5, 0));
+    expect(fillOf(stage(LIGHT_UP, 0), 'europe-fr')).toEqual({ color: LAND, opacity: 1 });
+    expect(fillOf(stage(LIGHT_UP, middle), 'europe-fr')).toEqual(regionFill(PRIMARY, 0.5, 0, LAND));
     expect(fillOf(stage(LIGHT_UP, end), 'europe-fr')).toEqual({ color: PRIMARY, opacity: 1 });
-    expect(fillOf(stage(LIGHT_UP, end), 'europe-de')).toEqual({ color: MAP_COLORS.land, opacity: 1 });
+    expect(fillOf(stage(LIGHT_UP, end), 'europe-de')).toEqual({ color: LAND, opacity: 1 });
   });
 
   it('dims the backdrop, not the region in focus or its label', () => {
@@ -62,7 +63,7 @@ describe('a map on the stage', () => {
     expect(articleOpacity(html, 'europe')).toBe(1);
     expect(fillOf(html, 'europe-de')).toEqual({ color: PRIMARY, opacity: 1 });
     expect([articleOpacity(html, 'europe-de'), articleOpacity(html, 'europe-de-name')]).toEqual([1, 1]);
-    expect(fillOf(html, 'europe-fr')).toEqual(regionFill(PRIMARY, 0.35, 0.55));
+    expect(fillOf(html, 'europe-fr')).toEqual(regionFill(PRIMARY, 0.35, 0.55, LAND));
     expect(articleOpacity(html, 'europe-fr-name')).toBe(0.5);
   });
 
@@ -120,7 +121,7 @@ describe('countries coloured by value', () => {
   it('have the colours of the legend', () => {
     const html = stage(BY_VALUE, last);
     const cells = Object.fromEntries([...partOf(html, 'legend').matchAll(/data-step="(\w+)"[^>]* fill="(#[0-9a-f]{6})"/g)].map(([, step, color]) => [step, color]));
-    expect(Object.values(cells)).toEqual([...legendModel(BY_VALUE, 'legend').steps.map(({ color }) => color), MAP_COLORS.noData]);
+    expect(Object.values(cells)).toEqual([...legendModel(BY_VALUE, 'legend').steps.map(({ color }) => color), NO_DATA]);
     for (const code of codes) expect([code, fillOf(html, `europe-${code}`)]).toEqual([code, { color: cells[stepOf[code] ?? 'none'], opacity: 1 }]);
   });
 
@@ -136,13 +137,54 @@ describe('countries coloured by value', () => {
     const html = stage(BY_VALUE, end);
     expect(layerOf(html, 'legend')).toBeGreaterThan(Math.max(...codes.map((code) => layerOf(html, `europe-${code}`))));
     expect(articleOpacity(stage(BY_VALUE, middle), 'legend')).toBeCloseTo(0.5);
-    expect(fillOf(stage(BY_VALUE, middle), 'europe-pt')).toEqual(regionFill(legendModel(BY_VALUE, 'legend').steps[0]!.color, 0.5, 0));
+    expect(fillOf(stage(BY_VALUE, middle), 'europe-pt')).toEqual(regionFill(legendModel(BY_VALUE, 'legend').steps[0]!.color, 0.5, 0, LAND));
   });
 
   it('show the same picture at a time, also after a seek back', () => {
     const before = stage(BY_VALUE, 2.1);
     stage(BY_VALUE, last);
     expect(stage(BY_VALUE, 2.1)).toBe(before);
+  });
+});
+
+describe('the theme of a map', () => {
+  const BACKGROUND = '#f8fafc';
+  const onLight = (project: Project): Project => ({ ...project, theme: { palette: {}, background: BACKGROUND } });
+  const last = timesOf(BY_VALUE, 2).end;
+
+  it('without a background leaves the stage to the stylesheet', () => {
+    expect(/<div [^>]*data-testid="stage"[^>]*>/.exec(stage(BY_VALUE, last))?.[0]).not.toContain('style');
+  });
+
+  it('puts the map on its background, with light land and borders like the stage', () => {
+    const html = stage(onLight(BY_VALUE), last);
+    expect(html).toMatch(/data-testid="stage"[^>]*style="background:#f8fafc"/);
+    expect(partOf(html, 'europe')).toMatch(new RegExp(`fill="${MAP_COLORS.light.land}"[^>]* stroke="${BACKGROUND}"`));
+    expect(partOf(html, 'europe-ie')).toMatch(new RegExp(`<pattern.*fill="${BACKGROUND}"`));
+    for (const color of ['#0b1220', LAND, NO_DATA, '#e2e8f0']) expect([color, html.includes(color)]).toEqual([color, false]);
+  });
+
+  it('steps a country back towards light land', () => {
+    expect(fillOf(stage(onLight(IN_FOCUS), timesOf(IN_FOCUS, 2).end), 'europe-fr')).toEqual(regionFill(PRIMARY, 0.35, 0.55, MAP_COLORS.light.land));
+  });
+
+  it('writes title and legend dark, and a name and its figure white on a strong country', () => {
+    const titled: Project = onLight(compileScript({ ...byValue, elements: [...byValue.elements, { id: 'heading', content: { kind: 'text', text: 'Revenue' } }], start: { ...byValue.start, show: ['europe', 'heading'] } }));
+    const html = stage(titled, projectDuration(titled));
+    for (const id of ['europe-de-name', 'europe-de-figure']) {
+      expect(partOf(html, id)).toContain('color:#ffffff');
+      expect(partOf(html, id)).not.toContain('text-shadow');
+      expect(partOf(html, id)).not.toContain('overflow:hidden');
+    }
+    expect(partOf(html, 'heading')).toContain('color:#0f172a');
+    expect(partOf(html, 'legend')).toMatch(/fill="#0f172a"[^>]*>Revenue, M EUR/);
+    expect(partOf(html, 'legend')).toContain('fill="#334155"');
+  });
+
+  it('writes a name dark with a light edge where its country has stepped back', () => {
+    const html = stage(onLight(IN_FOCUS), timesOf(IN_FOCUS, 2).end);
+    expect(partOf(html, 'europe-fr-name')).toMatch(/color:#0f172a.*text-shadow:0 0 2px rgba\(248, 250, 252, 1\)/);
+    expect(partOf(html, 'europe-de-name')).toContain('color:#ffffff');
   });
 });
 
@@ -165,7 +207,7 @@ describe('borderWidth', () => {
 
 describe('a region without data', () => {
   const region = (key: string, highlight: number) =>
-    createElement(RegionFace, { key, content: { kind: 'region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: MAP_COLORS.noData, isNoData: true }, highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
+    createElement(RegionFace, { key, content: { kind: 'region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: NO_DATA, isNoData: true }, colors: mapColors({}), highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
 
   it('has lines over it once it is lit, with a pattern of its own in every stage', () => {
     const html = renderToStaticMarkup(createElement(Fragment, null, region('one', 1), region('two', 1)));
