@@ -425,7 +425,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes
 - Parallel: no
 
-### [ ] VS2.6a Lines that draw one after another
+### [x] VS2.6a Lines that draw one after another
 - Files: `packages/story-core/src/verbs/place.ts` (change), as in Design
 - Tests: `src/__tests__/place.test.ts` (add): a ring, then the same ring with lines: the windows start one after the other in item order, the first at 0, the last ends at 1, all lines are drawn at the end. As today: a single new line; a new item together with its line; an item that moves in the same step
 - Docs: `docs/product-modules/story/motion-verbs.md`, section on `place`: one sentence

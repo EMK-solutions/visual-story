@@ -77,6 +77,39 @@ describe('place: the diff', () => {
   });
 });
 
+describe('place: lines that come alone', () => {
+  const ITEMS = ['b', 'c', 'd'];
+  const ring = (connect: boolean, items = ITEMS): PlacePicture => ({ body: { layout: 'ring', main: 'a', items, connect } });
+  const linesOnly = (items: string[], before: PlacePicture): VerbStep[] => [together(before), { verb: 'place', picture: ring(true, items), lines: [], rest: 0.1 }];
+  const ids = (items: string[]): string[] => items.map((id) => linkId('a', id));
+
+  it('draws them one after another, in the order of the items', () => {
+    const result = compile(ABCD, linesOnly(['c', 'd', 'b'], ring(false, ['c', 'd', 'b'])));
+    const windows = ids(['c', 'd', 'b']).map((id) => result.transitions.at(-1)!.timing![id]!);
+    expect(windows[0]!.start).toBe(0);
+    expect(windows[2]!.end).toBe(1);
+    expect(windows[1]!.start).toBeGreaterThan(windows[0]!.start);
+    expect(windows[2]!.start).toBeGreaterThan(windows[1]!.start);
+    for (const id of ids(ITEMS)) expect(result.snapshots.at(-1)!.states[id]).toMatchObject({ draw: 1 });
+    for (const id of ITEMS) expect(boxOf(result.world(-1)[id])).toEqual(boxOf(result.world(0)[id]));
+  });
+
+  it('draws a single new line at the end of the move', () => {
+    const pair = (connect: boolean): PlacePicture => ({ body: { layout: 'sequence', items: ['a', 'b'], connect } });
+    const single = compile(ABCD, [together(pair(false)), { verb: 'place', picture: pair(true), lines: [], rest: 0.1 }]);
+    expect(single.transitions.at(-1)!.timing).toEqual({ [linkId('a', 'b')]: { start: 0.6, end: 1 } });
+  });
+
+  it('draws lines together when an item comes or moves in the same step', () => {
+    const entering = compile(ABCD, [together(ring(false, ['b', 'c'])), together(ring(true))]);
+    const moving = compile(ABCD, linesOnly(ITEMS, ring(false, ['d', 'c', 'b'])));
+    for (const { transitions } of [entering, moving]) {
+      const windows = transitions.flatMap(({ timing = {} }) => ids(ITEMS).flatMap((id) => timing[id] ?? []));
+      expect(windows).toEqual(Array(3).fill({ start: 0.6, end: 1 }));
+    }
+  });
+});
+
 describe('place: the title', () => {
   const elements = [text('hero', 'AI Media Library'), ...ABCD];
 
