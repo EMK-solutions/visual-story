@@ -1,6 +1,7 @@
 import { childrenOf } from '../nesting';
 import { DEFAULT_PALETTE, stageLook } from '../theme';
 import type { Element, Project } from '../types';
+import { isMovedAside } from '../verbs/map-layout';
 import { getRegion } from './index';
 import { mixColors, relativeLuminance } from './colors';
 import { labelsFitLand } from './label-size';
@@ -52,9 +53,11 @@ export function regionInk(project: Pick<Project, 'story' | 'theme'>, regionId: s
 
 /** Whether the name and the figure of a region both stay on its land when the camera is `zoom` times as close as a view of the whole map. Omitted: in that view. `isCloseUp`: for the region a zoom went into. */
 export function regionLabelsFit({ story: { elements } }: Pick<Project, 'story'>, regionId: string, zoom = 1, isCloseUp = false): boolean {
-  const content = elements.find(({ id }) => id === regionId)?.content;
+  const region = elements.find(({ id }) => id === regionId);
+  const content = region?.content;
   const place = content?.kind === 'region' ? getRegion(content.region) : undefined;
   if (content?.kind !== 'region' || !place) throw new Error(`"${regionId}" is not a region`);
+  if (region && isCloseUp && isMovedAside(region, elements, zoom)) return true;
   const labels = childrenOf(elements, regionId);
   return labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId), content.nameSize, zoom, isCloseUp);
 }

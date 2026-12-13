@@ -51,6 +51,23 @@ describe.each(MAP_IDS)('generated files of %s', (id) => {
     }
   });
 
+  it('say where the land of a region is, strip by strip', async () => {
+    const { regions } = await loadOutlines(id);
+    for (const { code, box, land = [] } of index.regions) {
+      const height = box.height / land.length;
+      expect(land.filter(([left, right]) => right > left).length, code).toBeGreaterThan(land.length * 0.6);
+      land.forEach(([left, right], strip) => {
+        if (left === right) return;
+        for (const down of [0.1, 0.5, 0.9]) {
+          for (const along of [0.02, 0.35, 0.65, 0.98]) {
+            const place = { x: box.x + ((left + (right - left) * along) / 1000) * box.width, y: box.y + (strip + down) * height };
+            expect(isInside(regions[code]!, place), `${code} strip ${strip}`).toBe(true);
+          }
+        }
+      });
+    }
+  });
+
   it('stay within the size budget', () => {
     expect(bytesOf(`../generated/${id}.coarse.json`)).toBeLessThanOrEqual(MAX_OUTLINE_BYTES);
     expect(bytesOf(`../../../story-core/src/maps/generated/${id}.index.json`)).toBeLessThanOrEqual(MAX_INDEX_BYTES);

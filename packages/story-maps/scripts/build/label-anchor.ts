@@ -14,7 +14,7 @@ function centreHeight(ring: Ring): number {
 }
 
 /** Where a horizontal line at `height` crosses a ring, from left to right. */
-function crossings(ring: Ring, height: number): number[] {
+export function crossings(ring: Ring, height: number): number[] {
   return ring
     .flatMap(([x, y], index) => {
       const [nextX, nextY] = ring[(index + 1) % ring.length]!;

@@ -38,6 +38,8 @@ export interface MapRegion {
   labelRoom: number;
   /** The view in which the region fills half of the frame, the closest a zoom goes by itself: how many times as wide as the frame the map then is, the height of its name there, and the width of the land at its narrowest along that line of letters, in map units: for type of 40 px, and for type of up to 24 px (`smallRoom`). Omitted: names count on `labelRoom` there too. */
   close?: { zoom: number; y: number; room: number; smallRoom: number };
+  /** The land in strips of one height from the top of `box` to its bottom: left and right end of the widest piece that is land over the whole height of the strip, in thousandths of the width of `box`; `[0, 0]` without one. There a name finds another place when a marker stands in its way. Omitted: names stay on their place. */
+  land?: Array<[number, number]>;
   /** `below`: its labels stand under it, for a region that they would cover. Omitted: on the region. */
   labelSide?: 'below';
   /** Its two-letter name on a picture. Omitted: `code`. The United Kingdom is `GB` in the standard and `UK` to readers. */

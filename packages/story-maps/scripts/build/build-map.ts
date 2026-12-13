@@ -3,6 +3,7 @@ import type { MapOutlines } from '../../src/types';
 import type { MapConfig, RegionConfig } from './config';
 import { clippedProjection, d3Projection, fitProjection, mainPolygons, planarRings, regionFeatures, type CountryFeature, type Ring } from './geometry';
 import { closeRoom, labelAnchor, labelRoom, narrowestRoom } from './label-anchor';
+import { landStrips } from './land-strips';
 import { largestRing, outlinesHash, simplifyTogether, toPath } from './outlines';
 
 export interface BuiltMap {
@@ -67,7 +68,7 @@ export function buildMap(features: readonly CountryFeature[], config: MapConfig)
     const box = boxOf(rings);
     const zoom = round1(closeZoom(box, config));
     const close = closeRoom(largestRing(rings), anchor, CLOSE.letters / zoom);
-    return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box, anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), close: { zoom, y: round1(close.y), room: round1(close.room), smallRoom: round1(narrowestRoom(largestRing(rings), { x: anchor.x, y: close.y }, CLOSE.smallLetters / zoom)) }, ...(labelSide === undefined ? {} : { labelSide }) };
+    return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box, anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), close: { zoom, y: round1(close.y), room: round1(close.room), smallRoom: round1(narrowestRoom(largestRing(rings), { x: anchor.x, y: close.y }, CLOSE.smallLetters / zoom)) }, land: landStrips(largestRing(rings), box), ...(labelSide === undefined ? {} : { labelSide }) };
   });
   const { id, title, source, attribution, width, height } = config;
   return {

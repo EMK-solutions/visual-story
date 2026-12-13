@@ -33,6 +33,7 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
           anchor: z.object({ x: z.number(), y: z.number() }),
           labelRoom: z.number().nonnegative(),
           close: z.object({ zoom: z.number().min(1), y: z.number(), room: z.number().nonnegative(), smallRoom: z.number().nonnegative() }).optional(),
+          land: z.array(pairSchema).min(1).optional(),
           labelSide: z.literal('below').optional(),
           shownCode: z.string().min(1).optional(),
         }),

@@ -155,6 +155,7 @@ When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), nam
 - `nameSize` counts here too: 28 px with `small`, 52 px with `large`, for the whole map or for one country.
 - The name of the country a zoom goes into is as large as fits on the land, up to 40 px, however near the camera comes: Luxembourg 23, United Kingdom 25 on two lines, Italy and Portugal 32, the others 40. Every letter then lies on the country. In Portugal a step in the border cuts the line of the name, so there it stands 18 px higher than in the whole map. The map index holds what is needed for this (`close`).
 - Luxembourg's name moves from below the country onto it.
+- When a marker of that country, or its label, stands where the name would be, the name goes to the nearest free place on the land: "Spain" stands under "Madrid". It gets smaller only if it fits nowhere at its size. Markers that still wait count too, so the name does not move when they appear. Checked with the capitals of all 13 countries: only Spain and the Netherlands need it; with `nameSize: "large"` also Ireland and Switzerland. If nothing is free, the name stays and `compile-script` reports the overlap, as in Luxembourg when its capital has a figure too.
 - The name comes in the last 40% of the way, when the country is large enough for it. Before, it would lie over the names of the offices there. On the way back it goes first.
 - On a light background a name that fits its country at the end is white there.
 
