@@ -1,6 +1,6 @@
 # VS0 — Scenarios, use cases, data sets
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -33,7 +33,7 @@ Two short stories are the basis of the data sets and the test recordings. The pr
 
 Written by the product manager, with the wording corrected and some pictures proposed; confirmed on 2026-12-13. Labels stay short, because the icon already shows the subject. The real talk goes on after line 11; this part is enough for the test.
 
-It has what a real talk has: long lines, very short lines ("Find similar images."), a line that rearranges the whole picture, a picture change without words, and a camera zoom. For the change without words, the speaker waits about two seconds before line 11.
+It has what a real talk has: long lines, very short lines ("Find similar images."), a line that rearranges the whole picture, a picture change without words, and a camera zoom. For the change without words, the speaker waits about two seconds before line 11. Without a voice, this picture must take less (about 1.3 s with its rest), or the shared limit of 2.5 s of silence fails.
 
 ### Payments first (UC-VOICE-003; about 12 s)
 
@@ -105,3 +105,15 @@ It has what a real talk has: long lines, very short lines ("Find similar images.
 - The test story is *Local AI Media Library*, written by the product manager (2026-12-13), in place of the existing demo `c03-onboarding-steps`, which has only four short lines.
 
 ## Review
+
+Round 1 (opus, 2026-12-13, `origin/dev...fb06a2a`): no blocking findings.
+
+| Finding | Kind | Result |
+|---|---|---|
+| The VS3 rule for items would delay single icons in the UC-VOICE-001 story | plan | Question for the product manager, blocks VS3 |
+| `storyline-playback.md` contradicted ADR-005 | nit | Fixed |
+| No criterion for a missing pause before the picture without words; none for what is marked during "um" | nit | Question for the product manager, blocks VS2 |
+| The picture without words is tight against the 2.5 s silence limit without a voice | nit | Noted under the spoken text |
+| Data-set tests missed wrong line numbers and the 2.5 s silence | nit | Fixed |
+| Stale text in `voice.md`, `AGENTS.md` and the master plan | nit | Fixed |
+| The player already has a captions switch; D3.1 describes recording by beat | nit | Fixed |

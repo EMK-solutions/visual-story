@@ -232,6 +232,7 @@ describe.each([
   it('holds every line of the story in order, with one word transcribed differently', () => {
     const order = rows.filter((row) => row.line !== null).map((row) => Number(row.line));
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect([...new Set(order)]).toEqual(lines.map((_, index) => index + 1));
     expect(lines.map((_, index) => spokenLine(rows, index + 1))).toEqual(lines.map((line) => line.replace(written, transcribed)));
     expect(lines.join(' ')).toContain(written);
   });
@@ -252,6 +253,7 @@ describe('awkward moments of the voice data sets', () => {
     const rows = rowsOf('voice-pauses');
     expect(rows[0].start).toBe(2);
     expect(silenceAfter(rows, 6)).toBeCloseTo(4, 1);
+    expect(silenceAfter(rows, 10)).toBeCloseTo(2.5, 1);
     expect(rows.filter((row) => row.line === null).map((row) => row.word)).toEqual(['um,', 'then']);
   });
 

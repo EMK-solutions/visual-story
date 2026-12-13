@@ -43,8 +43,8 @@ The first plan builds the part they share, and the second half of S3: *record th
 
 - Decisions, options and the service comparison: [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)
 - Plan and phases: [voice master plan](./plans/voice-sync/master-plan.md), [VS0 phase file](./plans/voice-sync/P0-use-cases.md)
-- Milestones VS0 to VS3: `roadmap.md` (added in VS0.2)
-- Use cases: `use-cases/voice.md` (written in VS0.3), criteria in `use-cases/acceptance/voice.md` (VS0.5)
+- Milestones VS0 to VS3: [roadmap](./roadmap.md#voice)
+- [Use cases](./use-cases/voice.md) and their [acceptance criteria](./use-cases/acceptance/voice.md)
 
 ## Notes
 

@@ -44,7 +44,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Frequency | `High` |
 | Complexity | `S` |
 | Milestone | `VS2` |
-| Gaps | A caption for any time `t`, with the current word marked; a captions view in the player (VS2) |
+| Gaps | A caption for any time `t`, with the current word marked; the player's captions, which show the whole line today, show parts of it with the mark (VS2) |
 | Elements | `planned:caption` |
 | Demo | — |
 

@@ -39,7 +39,7 @@ The line below the strip reads "Key snapshot *n* of *N*: *title*". Captions (the
 
 ## Estimated speech timing
 
-There is no audio yet. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. Real voice timing later fills `durationSeconds` from a recording's segments or from text-to-speech, and nothing else changes.
+There is no audio yet. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. Real voice timing comes later as an optional layer, `Project.voice`, and leaves the speech segments unchanged ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)).
 
 ## Code
 

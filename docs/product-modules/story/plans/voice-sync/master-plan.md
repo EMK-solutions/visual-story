@@ -32,15 +32,9 @@ New category `VOICE` in the use-case catalogue, in the format the maps plan intr
 |---|---|---|---|
 | **UC-VOICE-001** | Pictures follow the voice | Each picture starts to move as the speaker starts its line. A pause holds the picture. Another voice on the same story changes only the timing | VS2 |
 | **UC-VOICE-002** | Captions follow the voice | The spoken sentence below the picture, with the current word highlighted | VS2 |
-| **UC-VOICE-003** | Items appear as they are named | "It covers checkout, refunds and fraud": three cards, each arriving on its own word, in one sentence | VS3 |
+| **UC-VOICE-003** | Items appear as they are named | "The work covers checkout, refunds and fraud": three cards, each arriving on its own word, in one sentence | VS3 |
 
-Draft criteria, to be accepted by you in VS0. *auto* = a test reads it from the engine; *eye* = you judge it in the player.
-
-| Case | Criteria | Data |
-|---|---|---|
-| 001 | *auto*: each move starts 0 to 0.3 s before the first word of its line; story length equals recording length; no move runs past the next line's start; seeking to any time gives the same picture as playing to it; **with another voice, the pictures and their order are identical and only times differ**. *eye*: it feels in sync for the whole recording, also after pausing and seeking | `voice-clean-read`, `voice-pauses` |
-| 002 | *auto*: the highlighted word is the one spoken at that time; during silence no word is highlighted; a caption has at most 12 words and never mixes two lines. *eye*: readable, no jumping text | `voice-clean-read`, `voice-pauses` |
-| 003 | *auto*: each item starts to appear 0 to 0.3 s before its word; items arrive in the order spoken; an item that is never named is on screen by the end of the line. *eye*: reads as "named, then shown" | `voice-quick-list` |
+The accepted criteria are in [acceptance/voice.md](../../use-cases/acceptance/voice.md). *auto*: a test reads it from the engine. *eye*: you judge it in the player.
 
 **Data sets** are transcripts, not sound: a table `word, start, end, line` in `packages/story-core/src/fixtures/data-sets/`, where `line` is the expected match (`null` = said, but not in the story). The same file is the test input and the correct answer, so tests need neither a key nor a microphone.
 
@@ -99,7 +93,7 @@ Nothing is built ahead for S1 and S2: these are choices about where the boundari
 
 ### VS0 — Scenarios, use cases, data sets
 
-- Status: in review
+- Status: done
 - Phase file: [P0-use-cases.md](./P0-use-cases.md)
 - Delivery: branch `feat/story-voice`, PR "docs(story): voice scenarios, use cases and data sets (VS0)", one commit per step
 - Detail: ready · Review: opus (data-set tests and checker change) · Implementer: sonnet
@@ -136,7 +130,8 @@ Steps:
 - Delivery: branch `feat/story-voice-p2`, PR "feat(story): pictures and captions follow the voice (VS2)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus (timeline and matching)
 - Use cases: 001, 002
-- Blocking questions: none
+- Blocking questions:
+  1. Two additions to the criteria, found in the VS0 review. (a) AC-VOICE-002-2 also says that no word is marked while a word outside the script ("um") is spoken. (b) A variant for UC-VOICE-001: without a pause after line 10, the picture without words still shows and lines 10 and 11 still start on their words. Recommended: add both.
 
 Steps:
 - VS2.1 Matcher `packages/story-core/src/voice/align.ts`: `alignWords(lines, words)` → beat starts, matched words, weak lines. Tests against the `line` column of every data set, plus one skipped line and one added sentence that must not throw off the lines after them
@@ -154,7 +149,8 @@ Steps:
 - Delivery: branch `feat/story-voice-p3`, PR "feat(story): items appear as they are named (VS3)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus
 - Use cases: 003
-- Blocking questions: none
+- Blocking questions:
+  1. When do items wait for their word? With the rule in VS3.1, the invoice icon of *Local AI Media Library* would wait for "extract the data", almost 6 s after its line starts, against UC-VOICE-001. Options: A only when one line names two or more new items of the same kind, otherwise everything arrives with the line; B always, as VS3.1 says now; C the author marks such lines. Recommended: A, with a new criterion that checks it on `voice-clean-read`. The answer changes VS3.1, VS3.2 and the row in ADR-005.
 
 Steps:
 - VS3.1 `voice/cues.ts`: match each entering element's label to a word of its line (singular and plural, several words, first mention wins); no match → arrives with the next matched item, or at the end of the line
@@ -191,4 +187,5 @@ None that block the whole plan.
 - 2026-12-13 VS0.1 to VS0.3 done (7ead095, c7fe18b, 73daf6e)
 - 2026-12-13 VS0.4: cases and spoken texts confirmed by the product manager, with their own talk as the test story
 - 2026-12-13 VS0.5 done: criteria and data sets (2655f6b)
-- 2026-12-13 VS0.6: criteria accepted by the product manager; VS0 in review
+- 2026-12-13 VS0.6: criteria accepted by the product manager (68f55c3); `dev` with MP1 merged in (fb06a2a)
+- 2026-12-13 VS0 reviewed (opus): no blocking findings, seven small ones handled, one question recorded for VS3. Done with the merge of its pull request
