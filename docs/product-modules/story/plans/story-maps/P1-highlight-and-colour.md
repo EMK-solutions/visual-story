@@ -365,7 +365,7 @@ export function useMapOutlines(project: Project | null): { status: 'ready' | 'lo
 - Acceptance: criteria AC-MAP-001-9, -10 and AC-MAP-002-9, -10 look right; existing demos (`beyond-slides`, one use-case demo, `verbs-demo`) look the same as before
 - Parallel: no
 
-### [ ] MP1.5a Engine: colour by value and the legend
+### [x] MP1.5a Engine: colour by value and the legend
 Needs the answers to Q2 and Q3.
 - Files in `packages/story-core/src/`: `maps/scale.ts` (create), `maps/colors.ts` (`scaleColors`), `maps/paint.ts` (steps, no data, `legendModel`), `verbs/map-elements.ts` (`value`, `scale`), `verbs/map-layout.ts` (`legendSize`, `LEGEND`, `cornerBox`), `verbs/highlight.ts` (`legend`, `legendAt`), `index.ts`
 - Tests: `map-scale.test.ts` (demo data gives 60, 150, 300; three and five steps; every step used for twenty fixed lists, with equal values, negative values and decimals; a value on a limit; `null` skipped; too few values; own limits; `roundLimit` for (52, 74], (121, 176], (214, 368], (0.2, 0.4], (−3, 2]), `map-colors.test.ts` (each step darker than the one before for 3 to 5 steps and eight base colours, also pale yellow and near black; the darkest at least 1.8:1 against the land; "no data" is no step's colour), `legend.test.ts` (labels, format, "No data" only when there is a `null`, size, all four corners inside the view, enters by fading in place, a legend of another map)

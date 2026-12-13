@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { MAP_IDS, getMap } from '../maps';
 import type { MapRegion } from '../maps/types';
 import { regionNameFit } from '../maps/label-size';
-import { TONE_ROLES, type Element, type ToneRole } from '../types';
+import { resolveScale, type ScaleWish } from '../maps/scale';
+import { TONE_ROLES, type ColorScale, type Element, type ToneRole } from '../types';
 
 /**
  * A map written inline in a script: the map and the regions the story acts on.
@@ -23,7 +24,9 @@ export interface InlineMapRegion {
   names?: NameForm;
   /** Shown below the name when a step asks for it. */
   figure?: string;
-  /** Its colour when it is highlighted. Omitted: `primary`. */
+  /** Its value on the map's colour scale, which gives it its colour when it is highlighted. `null`: no data. */
+  value?: number | null;
+  /** Its colour when it is highlighted, if it has no value. Omitted: `primary`. */
   tone?: ToneRole;
 }
 
@@ -34,6 +37,8 @@ export interface InlineMapContent {
   regions: Array<string | InlineMapRegion>;
   /** How the regions are named. Omitted: `full`. */
   names?: NameForm;
+  /** How the values become colours. Omitted: four steps with rounded limits in the natural gaps of the data, when a region has a value. */
+  scale?: ScaleWish;
 }
 
 export interface InlineMapElement {
@@ -44,16 +49,17 @@ export interface InlineMapElement {
 }
 
 const text = z.string().min(1);
-const notYet = (field: string) => z.never({ error: `"${field}" is not supported yet` }).optional();
+const tone = z.enum(TONE_ROLES as [ToneRole, ...ToneRole[]]).optional();
+const inlineScale = z.strictObject({ steps: z.union([z.literal(3), z.literal(4), z.literal(5)], 'must be 3, 4 or 5').optional(), breaks: z.array(z.number()).min(2).max(4).optional(), tone });
 
 const inlineMapContent = z.strictObject({
   kind: z.literal('map'),
   map: text,
   regions: z.array(
-    z.union([text, z.strictObject({ code: text, name: text.optional(), names: z.enum(NAME_FORMS).optional(), figure: text.optional(), tone: z.enum(TONE_ROLES as [ToneRole, ...ToneRole[]]).optional(), value: notYet('value') })]),
+    z.union([text, z.strictObject({ code: text, name: text.optional(), names: z.enum(NAME_FORMS).optional(), figure: text.optional(), tone, value: z.number().nullable().optional() })]),
   ),
   names: z.enum(NAME_FORMS).optional(),
-  scale: notYet('scale'),
+  scale: inlineScale.optional(),
 });
 
 /** Strict like its content, so a mistake is reported and nothing is silently left out. */
@@ -101,15 +107,27 @@ export function mapElements({ id, content }: InlineMapElement): Element[] {
     const name = wanted.name ?? (isCode ? (region.shownCode ?? region.code) : region.name);
     return regionElements(id, index.id, { ...wanted, name }, region);
   });
-  return [{ id, content: { kind: 'map', map: index.id } }, ...regions];
+  const scale = mapScale(id, content);
+  return [{ id, content: { kind: 'map', map: index.id, ...(scale ? { scale } : {}) } }, ...regions];
 }
 
-function regionElements(parentId: string, mapId: string, { code, name, figure, tone }: InlineMapRegion & { name: string }, region: MapRegion): Element[] {
+/** The scale of an inline map, when it wants one or a region has a value. */
+function mapScale(id: string, { regions, scale }: InlineMapContent): ColorScale | undefined {
+  const values = regions.flatMap((entry) => (typeof entry === 'string' || entry.value === undefined ? [] : [entry.value]));
+  if (values.length === 0 && !scale) return undefined;
+  try {
+    return resolveScale(values, scale);
+  } catch (error) {
+    throw new Error(`"${id}": ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+function regionElements(parentId: string, mapId: string, { code, name, figure, value, tone }: InlineMapRegion & { name: string }, region: MapRegion): Element[] {
   const id = `${parentId}-${code.toLowerCase()}`;
   const nameId = `${id}-name`;
   const figureId = figure === undefined ? undefined : `${id}-figure`;
   return [
-    { id, parentId, content: { kind: 'region', region: `${mapId}/${code}`, nameId, ...(figureId ? { figureId } : {}) }, ...(tone ? { tone } : {}) },
+    { id, parentId, content: { kind: 'region', region: `${mapId}/${code}`, ...(value !== undefined ? { value } : {}), nameId, ...(figureId ? { figureId } : {}) }, ...(tone ? { tone } : {}) },
     label(nameId, id, name, regionNameFit(name, region).lines),
     ...(figureId && figure !== undefined ? [label(figureId, id, figure)] : []),
   ];

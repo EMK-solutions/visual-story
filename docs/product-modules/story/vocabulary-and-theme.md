@@ -24,9 +24,9 @@ The vocabulary is what a story is drawn with: shapes, icons, text, connectors an
 | `stat` | A big number and its label. The number shown is tweened between stills (`count`). |
 | `list` | One card whose rows are child elements, revealed one by one with `grow`. |
 | `chip` | A short pill-shaped tag in its tone colour, e.g. a card's flag. |
-| `map` | A built-in map (`western-europe`), drawn as one quiet backdrop. Only the regions the story acts on are elements. A script lists them in `regions` (`["FR", { "code": "DE", "figure": "412" }]`), and they become `<map>-fr`, `<map>-de` with the labels `<region>-name` and `<region>-figure`, which wait hidden. In `start`, a map fills the view. See [maps](./maps.md). |
-| `region` | One region of a map (`western-europe/CH`), a child of its `map`. Its box comes from the map index. |
-| `legend` | Explains the colour scale of a map (`mapId`). |
+| `map` | A built-in map (`western-europe`), drawn as one quiet backdrop. Only the regions the story acts on are elements. A script lists them in `regions` (`["FR", { "code": "DE", "figure": "412" }]`), and they become `<map>-fr`, `<map>-de` with the labels `<region>-name` and `<region>-figure`, which wait hidden. In `start`, a map fills the view. A region with a `value` (`{ "code": "PT", "value": 52 }`, `null` for no data) gets the colour of its step on the map's scale: four steps, light to dark, with rounded limits in the natural gaps of the data. `scale` changes that: `{ "steps": 3 }` (or 5), your own `breaks`, or another `tone`. At least three different values are needed. See [maps](./maps.md). |
+| `region` | One region of a map (`western-europe/CH`), a child of its `map`. Its box comes from the map index. Its colour when lit: the step of its `value`, the "no data" grey for `null`, else its `tone`. |
+| `legend` | Explains the colour scale of a map (`mapId`): `title`, a cell per step with the limits under the edges, and "No data" (`noData` renames it) when a region has none. `prefix`, `suffix` and `decimals` write the numbers; without `decimals` they are rounded to whole ones. A `highlight` step shows it. |
 
 ## Icon references
 

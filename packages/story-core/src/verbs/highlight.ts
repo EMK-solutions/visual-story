@@ -2,8 +2,10 @@ import type { ContentOf } from '../kinds';
 import { MAP_FOCUS } from '../maps/colors';
 import { childrenOf } from '../nesting';
 import type { Element, TransitionEase } from '../types';
+import type { Box } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { assertDistinct, stillTitle } from './common';
+import { cornerBox, legendSize, type Corner } from './map-layout';
 import type { MapLook } from './map-look';
 
 /**
@@ -21,6 +23,10 @@ export interface HighlightStep {
   others?: 'keep' | 'dim';
   /** The labels that appear: `figure` is name and figure. Labels already shown on these regions stay. Omitted: `name`. */
   label?: 'none' | 'name' | 'figure';
+  /** A legend of this map that appears with the step, by fading in place. */
+  legend?: string;
+  /** The corner of the view for the legend. Omitted: `bottom-left`. */
+  legendAt?: Corner;
   line: string;
   title?: string;
   seconds?: number;
@@ -54,12 +60,15 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
     ...Object.fromEntries(lit.flatMap((region) => [[region.id, { highlight: isDimmed ? MAP_FOCUS.steppedBack : 1 }], ...labelLooks(region, isDimmed ? MAP_FOCUS.labelOpacity : 1)])),
     ...Object.fromEntries(named.flatMap((region) => [[region.id, { highlight: 1 }], ...labelLooks(region, 1)])),
   };
+  const legend = legendBox(draft, step, mapId);
+  const entering = (opacity: number) => (legend && step.legend !== undefined ? { [step.legend]: { ...legend, opacity } } : {});
   return commitStill(
     { ...draft, held },
     {
       title: stillTitle(draft, step.on, draft.title, step.title),
       line: step.line,
-      states: still.states,
+      states: { ...still.states, ...entering(1) },
+      park: entering(0),
       camera: still.camera,
       looks,
       move: { seconds: step.seconds ?? 1, ease: step.ease ?? 'settle', path: 'straight' },
@@ -84,6 +93,22 @@ function namedRegions(draft: StoryDraft, on: readonly string[]): { mapId: string
   const named = [...new Map(found.flatMap(({ regions }) => regions).map((region) => [region.id, region])).values()];
   if (named.length === 0) throw new Error(`"highlight": the map "${mapId}" has no regions; list them in its "regions"`);
   return { mapId, named };
+}
+
+/** Where the step's legend appears, as large as its words need in this view. */
+function legendBox(draft: StoryDraft, { legend, legendAt }: HighlightStep, mapId: string): Box | undefined {
+  if (legend === undefined) {
+    if (legendAt !== undefined) throw new Error('"highlight": "legendAt" needs a "legend"');
+    return undefined;
+  }
+  const element = requireElement(draft, legend);
+  if (element.content.kind !== 'legend') throw new Error(`"highlight": "${legend}" is a ${element.content.kind}, not a legend`);
+  if (element.content.mapId !== mapId) throw new Error(`"highlight": the legend "${legend}" explains the map "${element.content.mapId}", not "${mapId}"`);
+  const still = requireStill(draft, 'highlight');
+  if (isVisible(still, legend)) throw new Error(`"highlight": the legend "${legend}" is on screen already`);
+  const unit = still.camera.width / draft.frame.designWidth;
+  const { width, height } = legendSize(element, draft.elements);
+  return cornerBox({ width: width * unit, height: height * unit }, still.camera, legendAt ?? 'bottom-left');
 }
 
 function labelsToShow({ id, content }: Region, label: 'none' | 'name' | 'figure'): string[] {

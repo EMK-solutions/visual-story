@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PALETTE, MAP_COLORS, regionFill, regionPaint, relativeLuminance } from '../index';
+import { DEFAULT_PALETTE, MAP_COLORS, regionFill, regionPaint, relativeLuminance, scaleColors } from '../index';
 import type { Project } from '../types';
 import { mapStory } from './map-helpers';
 
@@ -53,6 +53,39 @@ describe('the paint of a region', () => {
 
   it('is for regions only', () => {
     expect(() => regionPaint(project(), 'europe')).toThrow('"europe" is not a region');
+  });
+});
+
+describe('the paint of a region with a value', () => {
+  const regions = [{ code: 'PT', value: 6 }, { code: 'ES', value: 60 }, { code: 'FR', value: 400, tone: 'accent' as const }, { code: 'IE', value: null }, 'IT'];
+  const { project } = mapStory([], regions);
+
+  it('is the colour of its step, "no data" for null, and its tone without a value', () => {
+    expect(regionPaint(project, 'europe-pt')).toEqual({ color: scaleColors(BLUE, 3)[0], step: 1, isNoData: false });
+    expect(regionPaint(project, 'europe-fr')).toEqual({ color: scaleColors(BLUE, 3)[2], step: 3, isNoData: false });
+    expect(regionPaint(project, 'europe-ie')).toEqual({ color: MAP_COLORS.noData, isNoData: true });
+    expect(regionPaint(project, 'europe-it')).toEqual({ color: DEFAULT_PALETTE.primary, isNoData: false });
+  });
+
+  it('follows the brand colour', () => {
+    expect(regionPaint({ ...project, theme: { palette: { primary: '#059669' } } }, 'europe-fr').color).toBe(scaleColors('#059669', 3)[2]);
+  });
+});
+
+describe('the colours of a scale', () => {
+  it('are these for the default blue', () => {
+    expect(scaleColors(BLUE, 4)).toEqual(['#dce8ff', '#98bcff', '#5b8df2', '#1d5ae2']);
+  });
+
+  it.each([BLUE, '#f59e0b', '#059669', '#be123c', '#ff00ff', '#fff3b0', '#0a0a12', '#ffffff'])('get darker at every step and stay apart from the land and from "no data": %s', (base) => {
+    for (const steps of [3, 4, 5]) {
+      const colors = scaleColors(base, steps);
+      const light = colors.map(relativeLuminance);
+      expect(colors).toHaveLength(steps);
+      for (const [index, each] of light.slice(1).entries()) expect((light[index]! + 0.05) / (each + 0.05)).toBeGreaterThan(1.2);
+      expect((light.at(-1)! + 0.05) / (relativeLuminance(MAP_COLORS.land) + 0.05)).toBeGreaterThanOrEqual(1.8);
+      expect(colors).not.toContain(MAP_COLORS.noData);
+    }
   });
 });
 

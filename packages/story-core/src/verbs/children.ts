@@ -7,7 +7,7 @@ import { bareListLayout } from './bare-list';
 import { CHIP_HEIGHT, CHIP_MARGIN, NUMBER_BEFORE_ICON, NUMBER_CORNER, NUMBER_OVER_ICON, NUMBER_ROOM, NUMBER_SIZE, TOP_CHIP, TOP_CHIP_ROOM, UNDER_CHIP_GAP, UNDER_CHIP_ROOM, flagRoomFor } from './card-marks';
 import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, LABEL_LINE, captionUnderIcon, rowHeight, rowText } from './card-text';
 import { lineEms, splitLines } from './letters';
-import { mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
+import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
 
@@ -79,6 +79,7 @@ export function naturalSize(element: Element, elements: readonly Element[]): Siz
   if (content.kind === 'text') return content.lines === 2 ? textSize(content.text, kindSpec('text').baseSize.height, 2) : statementSize(content.text);
   if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
   if (content.kind === 'map') return mapSize(content);
+  if (content.kind === 'legend') return legendSize(element, elements);
   if (content.kind === 'region') {
     const { width, height } = regionBox(content);
     return { width, height };

@@ -67,11 +67,26 @@ describe('a map written inline', () => {
     expect(issuesOf(script({ region: ['FR'] }))).not.toEqual([]);
   });
 
-  it('says that colour by value is not supported yet', () => {
-    expect(issuesOf(script({ regions: [{ code: 'DE', value: 412 }], scale: { steps: 4 } }))).toEqual([
-      'elements.0.content.regions.0.value: "value" is not supported yet',
-      'elements.0.content.scale: "scale" is not supported yet',
-    ]);
+  it('takes a value per region, and makes the scale from them', () => {
+    const [map, portugal, , ireland] = inline([{ code: 'PT', value: 0 }, { code: 'IE', value: null }, { code: 'FR', value: 10 }, { code: 'DE', value: 20 }, 'ES']);
+    expect(map?.content).toEqual({ kind: 'map', map: 'western-europe', scale: { min: 0, max: 20, breaks: [10, 20] } });
+    expect(portugal?.content).toMatchObject({ region: 'western-europe/PT', value: 0 });
+    expect(ireland?.content).toMatchObject({ region: 'western-europe/IE', value: null });
+    expect(inline(['FR'])[0]?.content).not.toHaveProperty('scale');
+  });
+
+  it('takes steps, limits and a tone for the scale, and says what is wrong with them', () => {
+    const regions = [1, 2, 3, 9, 10].map((value, index) => ({ code: ['PT', 'ES', 'FR', 'DE', 'IT'][index], value }));
+    const scaleOf = (scale: Record<string, unknown>) => {
+      const content = compileScript(script({ regions, scale })).story.elements[0]?.content;
+      return content?.kind === 'map' ? content.scale : undefined;
+    };
+    expect(scaleOf({ steps: 3, tone: 'accent' })).toMatchObject({ min: 1, max: 10, tone: 'accent' });
+    expect(scaleOf({ breaks: [4, 8] })).toEqual({ min: 1, max: 10, breaks: [4, 8] });
+    expect(() => scaleOf({ breaks: [4, 80] })).toThrow('"breaks" of its scale must be above 1 and at most 10');
+    expect(() => compileScript(script({ regions: [{ code: 'FR', value: 1 }, { code: 'DE', value: 2 }] }))).toThrow('"europe": a colour scale needs at least 3 different values, not 2');
+    expect(issuesOf(script({ regions, scale: { steps: 6 } }))[0]).toContain('elements.0.content.scale.steps: ');
+    expect(issuesOf(script({ regions: [{ code: 'DE', value: '412' }] }))[0]).toContain('elements.0.content.regions.0.value: ');
   });
 
   it('keeps the labels hidden until a step shows them', () => {

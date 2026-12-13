@@ -14,6 +14,7 @@ import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
 import { highlight, type HighlightStep } from './highlight';
 import { inlineMapElement, inlineMapMistakes, regionLabels } from './map-elements';
+import { CORNERS } from './map-layout';
 import { reshape, type ReshapeStep } from './reshape';
 import { place } from './place';
 import { bodyIds } from './place-layouts';
@@ -327,6 +328,8 @@ const highlightStep = z.strictObject({
   on: ids,
   others: z.enum(['keep', 'dim']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
+  legend: id.optional(),
+  legendAt: z.enum(CORNERS).optional(),
   line,
   title: z.string().optional(),
   seconds: seconds.optional(),

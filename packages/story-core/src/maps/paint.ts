@@ -1,5 +1,9 @@
 import { DEFAULT_PALETTE } from '../theme';
-import type { Project, ToneRole } from '../types';
+import type { ContentOf } from '../kinds';
+import type { ColorScale, Element, Project, ToneRole } from '../types';
+import { formatStat } from '../verbs/stat-value';
+import { MAP_COLORS, scaleColors } from './colors';
+import { scaleStep } from './scale';
 
 /** The colour of a region when it is highlighted. */
 export interface RegionPaint {
@@ -17,8 +21,52 @@ function toneHex(project: Pick<Project, 'theme'>, tone: ToneRole): string {
   return own !== undefined && HEX.test(own) ? own : DEFAULT_PALETTE[tone];
 }
 
+/**
+ * The colour of a lit region: its step on the map's colour scale, or the colour for
+ * `null` (no data). Without a value, its tone.
+ */
 export function regionPaint(project: Pick<Project, 'story' | 'theme'>, regionId: string): RegionPaint {
   const region = project.story.elements.find(({ id }) => id === regionId);
   if (region?.content.kind !== 'region') throw new Error(`"${regionId}" is not a region`);
-  return { color: toneHex(project, region.tone ?? 'primary'), isNoData: false };
+  const { value } = region.content;
+  const map = project.story.elements.find(({ id }) => id === region.parentId)?.content;
+  const scale = map?.kind === 'map' ? map.scale : undefined;
+  if (!scale || value === undefined) return { color: toneHex(project, region.tone ?? 'primary'), isNoData: false };
+  if (value === null) return { color: MAP_COLORS.noData, isNoData: true };
+  const step = scaleStep(scale, value);
+  return { color: stepColors(project, scale)[step - 1] as string, step, isNoData: false };
+}
+
+const stepColors = (project: Pick<Project, 'theme'>, { tone = 'primary', breaks }: ColorScale): string[] => scaleColors(toneHex(project, tone), breaks.length + 1);
+
+/** What a legend shows, ready to draw. */
+export interface LegendModel {
+  title?: string;
+  /** Light to dark. */
+  steps: Array<{ step: number; color: string }>;
+  /** At the edges of the steps, one more than there are steps: the lowest value, the limits, the highest value. */
+  labels: string[];
+  /** There when a region of the map has no data. */
+  noData?: { label: string; color: string };
+}
+
+/** The words of a legend, which its size depends on. */
+export function legendText(content: ContentOf<'legend'>, elements: readonly Element[]): { scale: ColorScale; labels: string[]; noData?: string } {
+  const map = elements.find(({ id }) => id === content.mapId)?.content;
+  const scale = map?.kind === 'map' ? map.scale : undefined;
+  if (!scale) throw new Error(`The legend explains the map "${content.mapId}", which has no colour scale`);
+  const hasGap = elements.some(({ parentId, content: each }) => parentId === content.mapId && each.kind === 'region' && each.value === null);
+  return { scale, labels: [scale.min, ...scale.breaks, scale.max].map((value) => formatStat(content, value)), ...(hasGap ? { noData: content.noData ?? 'No data' } : {}) };
+}
+
+export function legendModel(project: Pick<Project, 'story' | 'theme'>, legendId: string): LegendModel {
+  const content = project.story.elements.find(({ id }) => id === legendId)?.content;
+  if (content?.kind !== 'legend') throw new Error(`"${legendId}" is not a legend`);
+  const { scale, labels, noData } = legendText(content, project.story.elements);
+  return {
+    ...(content.title ? { title: content.title } : {}),
+    steps: stepColors(project, scale).map((color, index) => ({ step: index + 1, color })),
+    labels,
+    ...(noData !== undefined ? { noData: { label: noData, color: MAP_COLORS.noData } } : {}),
+  };
 }

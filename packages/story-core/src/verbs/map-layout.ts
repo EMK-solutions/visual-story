@@ -1,10 +1,12 @@
 import type { ContentOf } from '../kinds';
 import { getMap, getRegion } from '../maps';
 import { NAME_FONTS, regionNameFont } from '../maps/label-size';
+import { legendText } from '../maps/paint';
 import { childrenOf } from '../nesting';
-import type { Element } from '../types';
+import type { Camera, Element } from '../types';
 import { center, type Box, type Size } from './arrange';
 import { textSize, type CompositeLayout } from './children';
+import { lineEms } from './letters';
 
 /**
  * Where a map's regions and their labels lie. The boxes come from the map index, in
@@ -86,4 +88,75 @@ export function mapBoxIn(window: Box): Box {
   const height = width / MAP_ASPECT;
   const middle = center(window);
   return { x: middle.x - width / 2, y: middle.y - height / 2, width, height };
+}
+
+/** Measures of a legend at its natural size, in frame pixels. The player draws with the same. */
+export const LEGEND = {
+  titleFont: 28,
+  titleHeight: 46,
+  cell: { width: 84, height: 26 },
+  font: 24,
+  /** From the bottom of the cells to the bottom of the labels under their edges. */
+  labelHeight: 36,
+  /** Between two labels, when long ones make the cells wider. */
+  labelGap: 12,
+  /** Above the cell for regions without data, which has a row of its own. */
+  noDataGap: 18,
+  /** Between that cell and its name. */
+  noDataTextGap: 14,
+} as const;
+
+export interface LegendLayout {
+  size: Size;
+  /** One per step, light to dark. The title starts at the left edge of the first. */
+  cells: Box[];
+  /** Middle of each label under the edges of the cells, and the top of their row. */
+  labels: { x: number[]; y: number };
+  noData?: Box;
+}
+
+/** Where the parts of a legend lie: title, a bar of cells with the limits under their edges, and a row for "No data". */
+export function legendLayout(legend: Element, elements: readonly Element[]): LegendLayout {
+  const { content } = legend;
+  if (content.kind !== 'legend') throw new Error(`"${legend.id}" is not a legend`);
+  const { labels, noData, scale } = legendText(content, elements);
+  const widths = labels.map((text) => lineEms(text) * LEGEND.font);
+  const width = Math.max(LEGEND.cell.width, ...widths.slice(1).map((each, index) => (each + (widths[index] as number)) / 2 + LEGEND.labelGap));
+  const left = (widths[0] as number) / 2;
+  const top = content.title ? LEGEND.titleHeight : 0;
+  const cells = [...scale.breaks, scale.max].map((_, index) => ({ x: left + index * width, y: top, width, height: LEGEND.cell.height }));
+  const barEnd = left + cells.length * width;
+  const labelsTop = top + LEGEND.cell.height;
+  const noDataCell = noData === undefined ? undefined : { x: left, y: labelsTop + LEGEND.labelHeight + LEGEND.noDataGap, ...LEGEND.cell };
+  const ends = [
+    barEnd + (widths.at(-1) as number) / 2,
+    left + lineEms(content.title ?? '') * LEGEND.titleFont,
+    ...(noDataCell ? [noDataCell.x + noDataCell.width + LEGEND.noDataTextGap + lineEms(noData ?? '') * LEGEND.font] : []),
+  ];
+  return {
+    size: { width: Math.max(...ends), height: noDataCell ? noDataCell.y + noDataCell.height : labelsTop + LEGEND.labelHeight },
+    cells,
+    labels: { x: [left, ...cells.map((cell) => cell.x + cell.width)], y: labelsTop },
+    ...(noDataCell ? { noData: noDataCell } : {}),
+  };
+}
+
+export function legendSize(legend: Element, elements: readonly Element[]): Size {
+  return legendLayout(legend, elements).size;
+}
+
+export const CORNERS = ['bottom-left', 'bottom-right', 'top-left', 'top-right'] as const;
+export type Corner = (typeof CORNERS)[number];
+/** Space to both edges, as a share of the view's height. */
+const CORNER_MARGIN = 0.05;
+
+/** A box of a size in a corner of the view. */
+export function cornerBox({ width, height }: Size, view: Camera, corner: Corner): Box {
+  const margin = view.height * CORNER_MARGIN;
+  return {
+    x: corner.endsWith('left') ? view.x + margin : view.x + view.width - margin - width,
+    y: corner.startsWith('top') ? view.y + margin : view.y + view.height - margin - height,
+    width,
+    height,
+  };
 }
