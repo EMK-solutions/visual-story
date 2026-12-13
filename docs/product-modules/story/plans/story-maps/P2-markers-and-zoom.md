@@ -334,7 +334,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: byte-identical
 - Parallel: no
 
-### [ ] MP2.1c Engine: `mark`, and `highlight` for markers
+### [x] MP2.1c Engine: `mark`, and `highlight` for markers
 - Files: `verbs/mark.ts` (create), `verbs/highlight.ts`, `verbs/highlight-markers.ts` (create: the marker part), `verbs/map-look.ts` (markers and their labels, `opacity` of regions), `verbs/builder.ts` (`faint` in `StoryDraft` and `View`, merge per field), `verbs/back.ts` (restores `faint`; no window for markers and their labels), `verbs/script.ts` (the step; `actedOn` gives `[]`; `runVerb`), `index.ts`
 - Tests: `verbs-mark.test.ts` (create): start moments go up in the given order; a label starts with its marker; the seconds for 1, 5 and 10 markers; `together`; the map's id means all; a second `mark` adds to the first; each error; no overlap in `crowdedSnapshots` with the five offices shown. `verbs-highlight.test.ts`: 1.6 times the size, the middle stays; the name does not move when the figure appears; `keep` and `dim` as in the table; a waiting marker is refused; regions and markers in one step; `back` restores opacity and size. The existing tests of `highlight` stay as they are
 - Docs: `motion-verbs.md` (the new verb, the marker table under `highlight`), `packages/story-core/AGENTS.md`
@@ -447,6 +447,12 @@ All approved by the product owner on 2026-12-13.
 5. **`zoom` into a region works differently from MP1:** it stops at half the view and fades the rest. `others: 'keep'` leaves the rest as it is.
 6. **The demo scripts come with their previews** (MP2.1e, MP2.4) instead of in MP2.5.
 7. **Added:** names at a readable size when the camera is close, Luxembourg's name on its country (promised in MP1), and soft map edges (nit N4 of MP1), in MP2.2b and MP2.2c.
+
+Found while building, not yet seen by the product owner:
+
+- MP2.1a: a label keeps clear of the grown dot for every marker, not only for those with a figure. Otherwise a grown dot covers the first letter of its name.
+- MP2.1c: `highlight` on a map with markers has the default ease `glide` instead of `settle`, under which sizes lag behind and a growing dot leaves its city for a moment. Maps without markers keep `settle`.
+- MP2.1c: marker labels set no limit to how small `place` may draw a map (`place-size.ts`), as they don't shrink with it. Before, such a map did not fit under a title.
 
 ## Review
 

@@ -53,6 +53,7 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 ```
 
 - **Size:** a marker is a dot of 16 px on a 1920 frame, in the whole map and close to a city. With `markerSize: "value"` its area follows each marker's `value`, from 14 to 48 px.
+- **Showing them:** markers wait hidden. The verb [`mark`](./motion-verbs.md#mark-on-a-map) lets them drop in, and `highlight` stresses some of them.
 - **Labels** stand beside their dot: name 22 px, figure 28 px. The engine picks the side: right if nothing is there, else left, above or below. It keeps labels off other markers, their labels and the edge of the map, and where it can also off the names of regions. So of two close cities such as Brussels and Antwerp, one has its name on the left and one on the right.
 - **Your own side:** `labelAt` (`right`, `left`, `above`, `below`) on a marker. The other labels make room for it.
 - The sides are chosen once, for a map that fills the frame and with every label shown. A label keeps its side in every picture and every zoom. On a much smaller map labels can overlap; `compile-script` warns about it.

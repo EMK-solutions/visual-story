@@ -20,6 +20,17 @@ export function mapStory(steps: readonly VerbStep[], regions: Array<string | Inl
   return compile([europe(regions), ...more], steps, { show: ['europe'], line: 'Here is Europe.' });
 }
 
+const CITIES = ['zurich', 'frankfurt-am-main', 'madrid', 'brussels', 'antwerp'] as const;
+/** The element ids of `OFFICES`, in their order. */
+export const OFFICE_IDS: string[] = CITIES.map((city) => `europe-${city}`);
+
+/** The five offices on a map, waiting in still 0, then the steps. */
+export function officeStory(steps: readonly VerbStep[], regions: Array<string | InlineMapRegion> = [], markers: InlineMapMarker[] = OFFICES): Compiled {
+  return compile([{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions, markers } }], steps, { show: ['europe'], line: 'This is where we work.' });
+}
+
+export const mark = (markers: string | string[], rest: Partial<Extract<VerbStep, { verb: 'mark' }>> = {}): VerbStep => ({ verb: 'mark', markers: [markers].flat(), line: 'Our offices.', ...rest });
+
 export const light = (on: string | string[], rest: Partial<Extract<VerbStep, { verb: 'highlight' }>> = {}): VerbStep => ({ verb: 'highlight', on: [on].flat(), line: 'A line.', ...rest });
 
 /** The `highlight` of each region on one still, by the end of its id: `{ fr: 1, de: 0 }`. */

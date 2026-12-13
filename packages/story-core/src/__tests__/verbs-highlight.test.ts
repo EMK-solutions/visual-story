@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { agentScriptSchema } from '../index';
+import { agentScriptSchema, resolveTimeline, stateAt } from '../index';
 import { resolveWorldStates } from '../nesting';
 import { mapElements } from '../verbs/map-elements';
 import { parseScript, type VerbStep } from '../verbs/script';
-import { europe, light, litOn, mapStory } from './map-helpers';
-import { compile } from './place-helpers';
+import { OFFICES, OFFICE_IDS, europe, light, litOn, mapStory, mark, officeStory } from './map-helpers';
+import { compile, midX, midY } from './place-helpers';
 
 type Story = ReturnType<typeof mapStory>;
 const opacity = (story: Story, index: number, id: string) => story.snapshots.at(index)?.states[`europe-${id}`]?.opacity;
@@ -124,5 +124,65 @@ describe('highlight in a script', () => {
     const script = { id: 'a', elements: [{ id: 't', content: { kind: 'text', text: 'T' } }], start: { show: ['t'], line: 'T.' }, scenes: [{ title: 'S', steps: [light('t')] }] };
     expect(() => parseScript(script)).not.toThrow();
     expect(agentScriptSchema.safeParse(script).success).toBe(false);
+  });
+});
+
+describe('highlight for markers', () => {
+  const ZURICH = 'europe-zurich';
+  const all = mark('europe');
+  const stateOf = (story: ReturnType<typeof officeStory>, index: number, id: string) => story.snapshots.at(index)!.states[id]!;
+
+  it('makes the marker 1.6 times as large around its city, and its name does not move when the figure appears', () => {
+    const story = officeStory([all, light(ZURICH, { label: 'figure' })]);
+    const [before, after] = [story.world(1), story.world(2)];
+    expect(after[ZURICH]!.width / before[ZURICH]!.width).toBeCloseTo(1.6);
+    expect([midX(after[ZURICH]), midY(after[ZURICH])]).toEqual([expect.closeTo(midX(before[ZURICH]), 6), expect.closeTo(midY(before[ZURICH]), 6)]);
+    expect(after[`${ZURICH}-name`]).toEqual(before[`${ZURICH}-name`]);
+    expect([before, after].map((world) => world[`${ZURICH}-figure`]!.opacity)).toEqual([0, 1]);
+    expect(stateOf(story, 2, ZURICH).highlight).toBe(1);
+  });
+
+  it('grows it in place: its middle is on the city at every moment', () => {
+    const { project, world } = officeStory([all, light(ZURICH)]);
+    const city = { x: midX(world(1)[ZURICH]), y: midY(world(1)[ZURICH]) };
+    const move = resolveTimeline(project).segments.filter(({ kind }) => kind === 'transition').at(-1)!;
+    for (let part = 0; part <= 20; part += 1) {
+      const box = stateAt(project, move.startSeconds + (move.durationSeconds * part) / 20).elements.find(({ elementId }) => elementId === ZURICH)!;
+      expect(Math.hypot(box.x + box.width / 2 - city.x, box.y + box.height / 2 - city.y)).toBeLessThan(0.01);
+    }
+  });
+
+  it('with `keep`, leaves the other markers as they are', () => {
+    const story = officeStory([all, light(ZURICH, { label: 'figure' }), light('europe-madrid')]);
+    expect(OFFICE_IDS.map((id) => [stateOf(story, 3, id).highlight, stateOf(story, 3, id).opacity])).toEqual([[1, 1], [0, 1], [1, 1], [0, 1], [0, 1]]);
+    expect(stateOf(story, 3, `${ZURICH}-figure`).opacity).toBe(1);
+  });
+
+  it('with `dim`, lets them step back: normal size, half opacity with their names, no figure', () => {
+    const story = officeStory([all, light(ZURICH, { label: 'figure' }), light('europe-madrid', { others: 'dim' })]);
+    expect(OFFICE_IDS.map((id) => [stateOf(story, 3, id).highlight, stateOf(story, 3, id).opacity, stateOf(story, 3, `${id}-name`).opacity])).toEqual([[0, 0.5, 0.5], [0, 0.5, 0.5], [1, 1, 1], [0, 0.5, 0.5], [0, 0.5, 0.5]]);
+    expect(stateOf(story, 3, `${ZURICH}-figure`).opacity).toBe(0);
+    expect(stateOf(story, 3, 'europe').dim).toBe(0.55);
+  });
+
+  it('with `keep` after `dim`, brings them back; other steps leave them as they are', () => {
+    const lyon = 'europe-lyon';
+    const some = mark(OFFICE_IDS);
+    const story = officeStory([some, light(ZURICH, { others: 'dim' }), mark(lyon), light(ZURICH)], [], [...OFFICES, { name: 'Lyon', lon: 4.84, lat: 45.76 }]);
+    const seen = (index: number) => ['europe-madrid', 'europe-madrid-name', lyon].map((id) => stateOf(story, index, id).opacity);
+    expect([2, 3, 4].map(seen)).toEqual([[0.5, 0.5, 0], [0.5, 0.5, 1], [1, 1, 1]]);
+  });
+
+  it('refuses a marker that waits, and a figure that a marker does not have', () => {
+    expect(() => officeStory([light(ZURICH)])).toThrow('"highlight": the marker "europe-zurich" does not show yet; show it with "mark" first');
+    expect(() => officeStory([all, light('europe-madrid', { label: 'figure' })])).toThrow('"highlight": "europe-madrid" has no figure to show');
+  });
+
+  it('takes regions and markers in one step; markers alone let lit regions step back, and the map means its regions', () => {
+    const story = officeStory([all, light(['europe-ch', ZURICH]), light('europe-madrid', { others: 'dim' }), light('europe')], ['CH', 'ES']);
+    expect(['europe-ch', ZURICH].map((id) => stateOf(story, 2, id).highlight)).toEqual([1, 1]);
+    expect([stateOf(story, 3, 'europe-ch').highlight, stateOf(story, 3, 'europe-es').highlight]).toEqual([0.35, 0]);
+    expect(['europe-ch', 'europe-es', ...OFFICE_IDS].map((id) => stateOf(story, 4, id).highlight)).toEqual([1, 1, 0, 0, 1, 0, 0]);
+    expect(OFFICE_IDS.map((id) => stateOf(story, 4, id).opacity)).toEqual([1, 1, 1, 1, 1]);
   });
 });

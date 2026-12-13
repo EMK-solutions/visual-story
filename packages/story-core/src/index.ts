@@ -150,6 +150,8 @@ export type { CountStep } from './verbs/count';
 export { connect } from './verbs/connect';
 export { highlight } from './verbs/highlight';
 export type { HighlightStep } from './verbs/highlight';
+export { mark } from './verbs/mark';
+export type { MarkStep } from './verbs/mark';
 export { withMapSizes } from './verbs/map-sizes';
 export { carriedLooks, withLooks } from './verbs/map-look';
 export type { MapLook } from './verbs/map-look';

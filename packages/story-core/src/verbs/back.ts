@@ -62,6 +62,7 @@ function restoredDraft(draft: StoryDraft, view: View): StoryDraft {
     rooms: view.rooms,
     gone: view.gone,
     ordinary: view.ordinary,
+    faint: view.faint,
     held: new Set([...view.held, ...added]),
     elements: draft.elements.map((element) => {
       const content = view.contents[element.id];
@@ -104,11 +105,14 @@ function hiddenLike(states: Readonly<Record<string, ElementState>>, isWanted: (i
   );
 }
 
+/** Markers and their labels get no window of their own, or their size would leave the curve of the camera. */
 function backTiming(elements: readonly Element[], from: Readonly<Record<string, ElementState>>, to: Readonly<Record<string, ElementState>>): Record<string, TimingWindow> {
   const before = resolveWorldStates(elements, from);
   const after = resolveWorldStates(elements, to);
+  const onCameraCurve = new Set(elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [id, content.nameId, content.figureId] : [])));
   return Object.fromEntries(
     elements.flatMap(({ id, content }): Array<[string, TimingWindow]> => {
+      if (onCameraCurve.has(id)) return [];
       const isLine = content.kind === 'connector';
       const shows = (world: Readonly<Record<string, ElementState>>): boolean => (isLine ? (world[id]?.draw ?? 0) : (world[id]?.opacity ?? 0)) > VISIBLE;
       if (shows(before) === shows(after)) return [];
