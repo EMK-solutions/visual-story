@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
+import { mapIssues } from './validate-maps';
 import { SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
 
 /**
@@ -15,19 +16,26 @@ const id = z.string().min(1);
 const tone = z.enum(TONE_ROLES as [string, ...string[]]);
 const box = z.object({ x: finite, y: finite, width: nonNegative, height: nonNegative });
 
+const unit = (name: string) => finite.refine((value) => value >= 0 && value <= 1, `${name} must be between 0 and 1`);
+
 const elementState = box.extend({
-  opacity: finite.refine((value) => value >= 0 && value <= 1, 'opacity must be between 0 and 1'),
+  opacity: unit('opacity'),
   selection: finite.optional(),
   draw: finite.optional(),
   detached: z.boolean().optional(),
   value: finite.optional(),
   typing: z.boolean().optional(),
   counting: z.boolean().optional(),
+  highlight: unit('highlight').optional(),
+  dim: unit('dim').optional(),
 });
 
 const point = z.object({ x: finite, y: finite });
 const textAlign = z.enum(['left', 'center', 'right']);
 const iconShape = z.enum(['circle', 'rounded', 'square', 'outline', 'plain']);
+
+/** `mapIssues` checks the order of the limits. */
+const colorScale = z.strictObject({ min: finite, max: finite, breaks: z.array(finite).min(2).max(4), tone: tone.optional() });
 
 const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('icon'), icon: id, shape: iconShape.optional() }),
@@ -99,6 +107,18 @@ const slotContent = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('list'), titleId: id.optional(), marker: z.enum(['bullet', 'number', 'none']).optional(), surface: z.literal('none').optional() }),
   z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),
+  // Strict: a mistake in the `regions` of a script's inline map must not turn it into a map without them.
+  z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional() }),
+  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), nameId: id.optional(), figureId: id.optional() }),
+  z.strictObject({
+    kind: z.literal('legend'),
+    mapId: id,
+    title: z.string().optional(),
+    prefix: z.string().optional(),
+    suffix: z.string().optional(),
+    decimals: z.number().int().min(0).max(6).optional(),
+    noData: z.string().min(1).optional(),
+  }),
 ]);
 
 export const elementSchema = z.object({
@@ -281,7 +301,7 @@ function referenceIssues(project: Project): string[] {
       issues.push(`element "${item.id}": unknown focus snapshot "${item.focusSnapshotId}"`);
     }
   }
-  issues.push(...nestingIssues(story.elements, story.snapshots));
+  issues.push(...nestingIssues(story.elements, story.snapshots), ...mapIssues(project));
   for (const still of story.snapshots) {
     for (const key of Object.keys(still.states)) {
       if (!elementIds.has(key)) issues.push(`snapshot "${still.id}": state for unknown element "${key}"`);

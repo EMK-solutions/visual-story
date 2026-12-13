@@ -12,6 +12,7 @@ import { boxes, type BoxesStep } from './boxes';
 import { explain, type ExplainStep } from './explain';
 import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
+import { inlineMapElement, inlineMapMistakes, regionLabels } from './map-elements';
 import { reshape, type ReshapeStep } from './reshape';
 import { place } from './place';
 import { bodyIds } from './place-layouts';
@@ -64,7 +65,7 @@ export interface StoryScript {
   title?: string;
   /** The request the script was written for, in the user's words. Playback ignores it. */
   intent?: string;
-  /** Elements; a card may be written with its parts inline (`InlineCardElement`). */
+  /** Elements; a card, a list or a map may be written with its parts inline (`InlineCardElement`). */
   elements: ScriptElement[];
   /** Omitted when the first step is `place`, which opens the story itself. */
   start?: StartStep;
@@ -411,7 +412,7 @@ export const storyScriptSchema = z.object({
   id,
   title: z.string().optional(),
   intent: z.string().max(2000).optional(),
-  elements: z.array(z.union([inlineCardElement, inlineListElement, elementSchema])).min(1),
+  elements: z.array(z.union([inlineCardElement, inlineListElement, inlineMapElement, elementSchema])).min(1),
   start: startStep.optional(),
   scenes: z
     .array(
@@ -480,7 +481,8 @@ export class ScriptError extends Error {
 export function parseScript(value: unknown): StoryScript {
   const parsed = storyScriptSchema.safeParse(value);
   if (!parsed.success) {
-    throw new ScriptError(parsed.error.issues.map((issue) => `${issue.path.join('.') || 'script'}: ${issue.message}`));
+    const issues = parsed.error.issues.flatMap((issue) => inlineMapMistakes(value, issue.path) ?? [issue]);
+    throw new ScriptError([...new Set(issues.map((issue) => `${issue.path.join('.') || 'script'}: ${issue.message}`))]);
   }
   // The schema mirrors `StoryScript`; the cast only bridges zod's structural output type.
   return parsed.data as StoryScript;
@@ -577,7 +579,7 @@ export function compileScript(value: unknown): Project {
   let draft = startStory({
     id: script.id,
     elements,
-    revealLater: [...revealedByGrow(script, elements), ...drawnByConnect(script)],
+    revealLater: [...revealedByGrow(script, elements), ...drawnByConnect(script), ...regionLabels(elements)],
     withoutRoom: cardParts(script, elements),
     ...(script.title ? { title: script.title } : {}),
     ...(script.theme ? { theme: script.theme } : {}),

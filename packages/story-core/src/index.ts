@@ -14,6 +14,7 @@ export type {
   FrameLayout,
   FrameState,
   CardVariant,
+  ColorScale,
   ConnectorRoute,
   ListMarker,
   GroupLayout,
@@ -131,6 +132,9 @@ export { STOP_TEXT_MARGIN, towardsDot } from './verbs/stop-card';
 export { FIRST_LINE_MARGIN, SECOND_LINE, drawnAlignOf, shareUnderIcon, underIcon } from './verbs/icon-top-text';
 export type { UnderIcon } from './verbs/icon-top-text';
 export { cardElements, expandCards } from './verbs/cards';
+export { mapElements } from './verbs/map-elements';
+export type { InlineMapContent, InlineMapElement, InlineMapRegion } from './verbs/map-elements';
+export { mapBoxIn, mapLayout, regionBox, regionLayout } from './verbs/map-layout';
 export { listElements, STATUS_LOOK } from './verbs/cards';
 export type { CardStatus, InlineCardContent, InlineCardElement, InlineListContent, InlineListElement, InlineListItem, ScriptElement } from './verbs/cards';
 export { back } from './verbs/back';
@@ -222,3 +226,4 @@ export type { DataSet } from './fixtures/data-sets';
 export type { MapIndex, MapProjection, MapRegion } from './maps/types';
 export { MAP_IDS, getMap, getRegion, mapIndexSchema, splitRegionRef } from './maps';
 export { projectLonLat } from './maps/projection';
+export { projectMaps } from './maps/project-maps';

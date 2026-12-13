@@ -177,7 +177,53 @@ export type SlotContent =
       icon?: string;
       /** `box`: the type follows the height of the box. Omitted: a fixed size. */
       sizedBy?: 'box';
+    }
+  | {
+      /**
+       * A map drawn from boundary data: one quiet backdrop with every region. Only the
+       * regions the story acts on are elements of their own, its `region` children.
+       */
+      kind: 'map';
+      /** Id of a built-in map, such as `western-europe`. */
+      map: string;
+      /** The colour scale of regions that have a `value`. */
+      scale?: ColorScale;
+    }
+  | {
+      /** One region of a map, a child of the `map` element. Its labels are its `text` children. */
+      kind: 'region';
+      /** `<map id>/<code>`, split at the last `/`: `western-europe/CH`. */
+      region: string;
+      /** Its value on the map's `scale`. `null`: no data. Omitted: not coloured by value. */
+      value?: number | null;
+      /** The child that shows its name. */
+      nameId?: string;
+      /** The child that shows its figure, below the name. */
+      figureId?: string;
+    }
+  | {
+      /** Explains the colour scale of a map. */
+      kind: 'legend';
+      /** Element id of the map. */
+      mapId: string;
+      title?: string;
+      prefix?: string;
+      suffix?: string;
+      /** Digits after the decimal point. Omitted means 0. */
+      decimals?: number;
+      /** Name of the colour for regions without a value. Omitted: `No data`. */
+      noData?: string;
     };
+
+/** A stepped colour scale, light to dark. A value on a limit belongs to the higher step. */
+export interface ColorScale {
+  min: number;
+  max: number;
+  /** Lower limits of the steps from the second on, ascending: 2 to 4 of them, so 3 to 5 steps. */
+  breaks: number[];
+  /** Colour role the steps are made from. Omitted: `primary`. */
+  tone?: ToneRole;
+}
 
 export type ConnectorRoute = 'straight' | 'elbow';
 export type ListMarker = 'bullet' | 'number' | 'none';
@@ -315,6 +361,10 @@ export interface ElementState {
    * has its value before the line ends. What `typing` is for a text.
    */
   counting?: boolean;
+  /** Only for a `region`: 0 looks like the rest of the map, 1 shows its own colour. Omitted means 0. */
+  highlight?: number;
+  /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */
+  dim?: number;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */

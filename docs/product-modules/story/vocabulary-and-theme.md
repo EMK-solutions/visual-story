@@ -24,6 +24,9 @@ The vocabulary is what a story is drawn with: shapes, icons, text, connectors an
 | `stat` | A big number and its label. The number shown is tweened between stills (`count`). |
 | `list` | One card whose rows are child elements, revealed one by one with `grow`. |
 | `chip` | A short pill-shaped tag in its tone colour, e.g. a card's flag. |
+| `map` | A built-in map (`western-europe`), drawn as one quiet backdrop. Only the regions the story acts on are elements. A script lists them in `regions` (`["FR", { "code": "DE", "figure": "412" }]`), and they become `<map>-fr`, `<map>-de` with the labels `<region>-name` and `<region>-figure`, which wait hidden. In `start`, a map fills the view. See [maps](./maps.md). |
+| `region` | One region of a map (`western-europe/CH`), a child of its `map`. Its box comes from the map index. |
+| `legend` | Explains the colour scale of a map (`mapId`). |
 
 ## Icon references
 
@@ -48,6 +51,7 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 - a transition or `via` that names an unknown snapshot;
 - a snapshot state for an unknown element, or an unknown parent;
 - a connector whose end isn't an element;
+- an unknown map or region, a region outside its map or twice on it, a legend of a map without a scale, scale limits that don't go up;
 - an icon that isn't `"<set>:<name>"`, or a `custom:` icon missing from `assets.icons`;
 - a timeline that can't be built, such as a missing move between two beats.
 
@@ -58,6 +62,6 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 | Kind | Path |
 |------|------|
 | Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`) |
-| Validation | `packages/story-core/src/validate.ts`, `load.ts` |
+| Validation | `packages/story-core/src/validate.ts`, `validate-maps.ts`, `load.ts` |
 | Renderer | `apps/story/src/components/IconGlyph.tsx`, `theme.ts`, `Stage.tsx`, `SlotFace.tsx` |
 | Tests | `packages/story-core/src/__tests__/validate.test.ts` |

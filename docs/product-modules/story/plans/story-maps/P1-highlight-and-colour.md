@@ -331,7 +331,7 @@ export function useMapOutlines(project: Project | null): { status: 'ready' | 'lo
 - Acceptance: `build:maps --check` reports no difference; both budgets hold; open the outlines once as an SVG (temporary file, not committed) and look at all 13 countries, the shared borders and the edges
 - Parallel: no
 
-### [ ] MP1.2 Engine: kinds `map`, `region`, `legend`; boxes; validation; script form
+### [x] MP1.2 Engine: kinds `map`, `region`, `legend`; boxes; validation; script form
 - Files in `packages/story-core/src/`: `types.ts`, `kinds.ts`, `validate.ts`; `validate-maps.ts` (create: `mapIssues(project)`, called from `referenceIssues`); `maps/project-maps.ts` (create: `projectMaps`); `verbs/map-layout.ts` (create), `verbs/children.ts` (call it), `verbs/map-elements.ts` (create), `verbs/cards.ts` (`ScriptElement`, `expandCards`), `verbs/script.ts` (inline form in the schema, labels in `revealLater`), `verbs/start.ts`, `verbs/place-size.ts` (`legend` in `FIXED_TYPE`), `index.ts`
 - Files outside, so that every switch over kinds compiles: `apps/story/src/components/SlotFace.tsx` (`null`), `apps/web/src/components/dev/story-structure.ts` (`contentDetail`: map id, region ref, `legend of <mapId>`)
 - Types: all three kinds and `ColorScale` as above. Until MP1.5a the inline form rejects `scale` and `value` with "not supported yet"

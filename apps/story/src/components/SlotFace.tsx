@@ -48,14 +48,17 @@ export function SlotFace({
 }) {
   const ink = ownInk ?? (tone === 'light' ? '#f8fafc' : '#0f172a');
   const muted = tone === 'light' ? '#e2e8f0' : '#334155';
-  // A group draws only its frame (Stage); its title and parts are child elements.
+  // A group draws only its frame (Stage); its title and parts are child elements. A map, its regions and its legend have faces of their own.
   if (
     content.kind === 'plate' ||
     content.kind === 'group' ||
     content.kind === 'card' ||
     content.kind === 'list' ||
     content.kind === 'connector' ||
-    content.kind === 'path'
+    content.kind === 'path' ||
+    content.kind === 'map' ||
+    content.kind === 'region' ||
+    content.kind === 'legend'
   ) {
     return null;
   }
