@@ -382,7 +382,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - If the change-over is seen: first move both windows 0.05 earlier, then make the first one 0.05 longer. If that isn't enough, report it with the stills; the point-by-point way under [`open`](#the-verb-open) is the product owner's choice then
 - Acceptance: one movement; frame rate · Parallel: no
 
-### [ ] MP3.5a One test per *auto* criterion
+### [x] MP3.5a One test per *auto* criterion
 - Files: `packages/story-core/src/__tests__/acceptance/maps-regions.test.ts` (007), `maps-legend.test.ts` (004, 005), `maps-world.test.ts` (006), `maps-helpers.ts` (the demos in `DEMO_SCRIPTS`)
 - 43 tests, each with its whole ID in its name, with figures read from the data sets. Moments of a move: 60, evenly spread. The common criteria run over the four new demos by themselves
 - Acceptance: the checker finds a test for every *auto* ID when the cases are `Supported` (next step) · Parallel: no
@@ -467,6 +467,8 @@ Found while building:
 - MP3.3c: shorter windows than planned, after seeing them: the outlines change between 0.05 and 0.35 of the move, not 0 to 0.7, as two outlines over each other looked like a ghost for over half a second. The old name goes by 0.15, the new one comes from 0.3 to 0.55, when the old outline is gone from under it.
 - MP3.3c: the country that leaves keeps its `highlight` while it is hidden. Going to 0 in the move would have changed its colour while it fades. The map that returns has the looks of the picture before, or quiet countries, all the same.
 - MP3.3d: frame rate, median of 5 runs: the change of country 813 and 793; the two moments of 0.1 s before it 66 and 57, which are only a few frames each; to the corner 161; the numbers 182.
+- MP3.5a: 43 criteria, 45 tests (AC-MAP-004-10 runs once per corner). Each was seen to fail with a value broken on purpose: 35 changes to the engine, the demos, the data or the helpers.
+- MP3.5a: **AC-MAP-007-2 speaks of boxes "on screen", so the test measures the box of the outlines as they are drawn** (Switzerland fine, the cantons coarse, as `projectOutlines` says for this story) with the limit of 3 px as written. The boxes of the index come from the coarse outline and are 3.07 px apart on the lower side, as said under MP3.2c. The outlines are read from the files of `story-maps`, as plain data. AC-MAP-007-3 holds for both kinds of box.
 
 ## Review
 

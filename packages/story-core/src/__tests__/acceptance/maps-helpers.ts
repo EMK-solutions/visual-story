@@ -8,9 +8,10 @@ import valueDemo from '../../../../../apps/story/scripts/uc-map-011.script.json'
 import lightUpDemo from '../../../../../apps/story/scripts/uc-map-001.script.json';
 import focusDemo from '../../../../../apps/story/scripts/uc-map-002.script.json';
 import officesDemo from '../../../../../apps/story/scripts/uc-map-012.script.json';
-import { compileScript, getDataSet, getRegion, projectDuration, resolveTimeline, stateAt } from '../../index';
+import { compileScript, getDataSet, getRegion, parseScript, projectDuration, resolveTimeline, stateAt } from '../../index';
 import type { Element, ElementFrameState, FrameState, Project, TransitionSegment } from '../../types';
 import type { Box } from '../../verbs/arrange';
+import type { VerbStep } from '../../verbs/script';
 
 /** The demo script of each map case, as the player shows it. `common.test.ts` checks that none is missing. */
 export const DEMO_SCRIPTS = { 'uc-map-006': worldDemo, 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo, 'uc-map-003': zoomDemo, 'uc-map-004': cornerDemo, 'uc-map-005': nextDemo, 'uc-map-007': cantonsDemo } as const;
@@ -19,8 +20,17 @@ export const DEMO_IDS = Object.keys(DEMO_SCRIPTS) as DemoId[];
 
 export const demo = (id: DemoId): Project => compileScript(DEMO_SCRIPTS[id]);
 
+/** The steps of a demo, in order. */
+export const stepsOf = (id: DemoId): VerbStep[] => parseScript(DEMO_SCRIPTS[id]).scenes.flatMap(({ steps }) => steps);
+
+/** The demo with other steps after the same start: for the criteria that begin with "Variant". */
+export const variantOf = (id: DemoId, steps: readonly VerbStep[]): Project => compileScript({ ...DEMO_SCRIPTS[id], scenes: [{ title: 'Variant', steps }] });
+
 /** The criteria measure in px of a frame this wide. */
 const FRAME_WIDTH = 1920;
+export const WHOLE_FRAME: Box = { x: 0, y: 0, width: FRAME_WIDTH, height: 1080 };
+export const isInside = (inner: Box, outer: Box): boolean =>
+  inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.width <= outer.x + outer.width && inner.y + inner.height <= outer.y + outer.height;
 
 /** One look per frame of a video. */
 export const FRAME_SECONDS = 1 / 60;
@@ -43,6 +53,20 @@ export function endOfLine(project: Project, words: string): number {
 }
 
 export const stillAfter = (project: Project, words: string): FrameState => stateAt(project, endOfLine(project, words));
+
+/**
+ * "At every moment" of a move: 60 equal parts of the way from the end of the sentence before into the picture of a line, with both
+ * ends. A short silent picture in between is part of it.
+ */
+export function wayInto(project: Project, words: string): Array<{ seconds: number; frame: FrameState }> {
+  const lines = project.speech.segments.filter(({ text }) => text !== '');
+  const index = lines.findIndex(({ text }) => text.includes(words));
+  const hold = resolveTimeline(project).segments.find((segment) => segment.kind === 'hold' && segment.speechSegmentId === lines[index]?.id);
+  const before = lines[index - 1];
+  if (!hold || !before) throw new Error(`no move into "${words}"`);
+  const from = endOfLine(project, before.text);
+  return Array.from({ length: 61 }, (_, part) => from + ((hold.startSeconds - from) * part) / 60).map((seconds) => ({ seconds, frame: stateAt(project, seconds) }));
+}
 
 /** The picture at the end of every line, in order. */
 export const allStills = (project: Project): FrameState[] => project.speech.segments.filter(({ text }) => text !== '').map(({ text }) => stillAfter(project, text));
@@ -112,6 +136,23 @@ export function isOnCountry(project: Project, frame: FrameState, id: string): bo
   }
   return middle.x >= box.x && middle.x <= box.x + box.width && middle.y >= box.y && middle.y <= box.y + box.height;
 }
+
+/** The number that a `stat` shows at this moment. */
+export function shownNumber(frame: FrameState, id: string): number {
+  const { value, counted } = stateOf(frame, id);
+  if (value === undefined) throw new Error(`"${id}" shows no number`);
+  return value * (counted ?? 1);
+}
+
+/** The camera, and for every element that shows what the criteria compare: box, `highlight`, `dim`, `opacity` and number. */
+export const looksOf = (frame: FrameState) => ({
+  camera: frame.camera,
+  elements: Object.fromEntries(
+    frame.elements
+      .filter(({ visible, opacity }) => visible && opacity > 0)
+      .map((each) => [each.elementId, { box: boxOf(each), highlight: each.highlight ?? 0, dim: each.dim ?? 0, opacity: each.opacity, number: each.value === undefined ? undefined : shownNumber(frame, each.elementId) }]),
+  ),
+});
 
 export const boxOf = ({ x, y, width, height }: ElementFrameState): number[] => [x, y, width, height];
 

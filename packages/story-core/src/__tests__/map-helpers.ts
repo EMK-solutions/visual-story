@@ -38,3 +38,9 @@ export function litOn({ snapshots, project }: { snapshots: Compiled['snapshots']
   const states: Record<string, ElementState> = snapshots.at(index)?.states ?? {};
   return Object.fromEntries(project.story.elements.filter(({ content }) => content.kind === 'region').map(({ id }) => [id.slice(-2), states[id]?.highlight]));
 }
+
+/** The capitals of the 13 countries of `western-europe`: longitude, latitude. */
+export const CAPITALS: ReadonlyArray<readonly [number, number]> = [
+  [-9.14, 38.72], [-3.7, 40.42], [2.35, 48.86], [-6.26, 53.35], [-0.13, 51.51], [4.35, 50.85], [4.9, 52.37],
+  [6.13, 49.61], [13.4, 52.52], [7.45, 46.95], [16.37, 48.21], [12.5, 41.9], [12.57, 55.68],
+];
