@@ -273,7 +273,7 @@ In the paragraph under *Terms used in the criteria*, say that VS3 added it with 
 - Acceptance: `pnpm check` passes, including `common.test.ts` for the new demo
 - Parallel: no
 
-### [ ] VS3.3b The demo in the player, and the agent's checks
+### [x] VS3.3b The demo in the player, and the agent's checks
 - Files:
   - `apps/story/src/components/voice-demos.ts` (change): the script follows from the data set: both readings use `uc-voice-001`, `voice-quick-list` uses `uc-voice-003`. An unknown data set throws
   - `apps/story/src/components/Player.tsx` (change): `uc-voice-003` "Items follow their words", group *Voice*
@@ -395,3 +395,9 @@ Deviations from this file, found while building:
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit; and the agent's checks in the browser -->
+
+### Checks in the browser (agent, 2026-12-13, invented sound)
+
+- Lab: at 3.7, 4.4, 4.8, 5.2, 6.3 and 7.0 s the slider shows exactly the expected cards, also when jumping back. The second step rests at 7.22 s with all four cards and the whole line.
+- Demos *Items follow their words*, *Follow the voice* and *Quarterly review* play as they should; *Play* stays on the screen at 1280 x 800 (772 px).
+- **Not measured:** when the cards appear while the sound plays at real speed. The browser pane was hidden and drew about one picture a second. The cards came in the right order; how exact it looks is question 8 of the test round. Not looked at in 1920 px.
