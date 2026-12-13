@@ -388,7 +388,7 @@ Asked for by the product owner on 2026-12-13, after the MP1.5b preview.
 - Acceptance: a story without a `background` draws the same markup as before; the product owner approved the light look and the greyscale example, with white names on strong countries
 - Parallel: no
 
-### [ ] MP1.6a Tests named by criterion
+### [x] MP1.6a Tests named by criterion
 - Files: `packages/story-core/src/__tests__/acceptance/maps-helpers.ts` (demo scripts by case, `stillAfter(project, line)` = end of that line, `startOf(project, id, value)` sampled at 1/60 s, `litRegions`), `maps.test.ts`, `common.test.ts` (create)
 - Tests: one or more per ID, the ID at the start of a plain string name (`it('AC-MAP-001-1 …')`, `it.each(DEMOS)('AC-COMMON-1 %s …')`); no `skip`, no renamed `it`
 
