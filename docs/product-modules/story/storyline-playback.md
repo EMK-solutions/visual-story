@@ -31,7 +31,7 @@ Under the stage, `StorylineStrip` draws:
 - a tick per interim snapshot, which you can also click to jump there (paused);
 - the playhead.
 
-The line below the strip reads "Key snapshot *n* of *N*: *title*". Captions (the current speech segment) are off by default, because the visuals come first; a checkbox turns them on.
+The line below the strip reads "Key snapshot *n* of *N*: *title*". [Captions](#captions) are off by default, because the visuals come first, and on when the story has a voice; a checkbox turns them on and off.
 
 ## Outline
 
@@ -61,10 +61,12 @@ With `Project.voice` the same segments get other times; their number, kind and o
 - **With a voice**, a part shows from its first word until the next part or line is spoken. It stays during a pause and a picture without words, with no word marked. Nothing shows before the first line. A line that was not heard has no caption.
 - **On estimated time**, the parts share the hold by their number of words, and no word is marked, because nothing is spoken.
 
+The player shows them in a band between the stage and the strip (`Captions`). The band is two rows high, also when it is empty, so nothing below it moves. The word being said gets another background and nothing else, so the text never wraps anew while the mark moves.
+
 ## Code
 
 | Kind | Path |
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
-| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `StorylineStrip.tsx`, `use-playhead.ts`, `Stage.tsx`, `use-map-outlines.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `use-playhead.ts`, `Stage.tsx`, `use-map-outlines.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts` |

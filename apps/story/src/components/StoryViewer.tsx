@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  captionAt,
   choiceForTrigger,
   choiceSnapshot,
   directedMove,
@@ -11,12 +12,12 @@ import {
   nextStop,
   previousStop,
   projectDuration,
-  speechAt,
   stopTime,
   storylineOutline,
   type OutlineBeat,
   type Project,
 } from '@visual-flow/story-core';
+import { Captions } from './Captions';
 import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
 import { useMapOutlines } from './use-map-outlines';
@@ -30,7 +31,8 @@ import { usePlayhead } from './use-playhead';
  */
 export function StoryViewer({ project }: { project: Project }) {
   const [playAll, setPlayAll] = useState(false);
-  const [captions, setCaptions] = useState(false);
+  // The pictures come first; a voice is easier to follow with its words.
+  const [captions, setCaptions] = useState(project.voice !== undefined);
   const [menuChoiceByStory, setMenuChoiceByStory] = useState<Record<string, string>>({});
   const [pose, setPose] = useState<{ fromSnapshotId: string; toSnapshotId: string; progress: number } | null>(null);
   const duration = useMemo(() => projectDuration(project), [project]);
@@ -40,7 +42,6 @@ export function StoryViewer({ project }: { project: Project }) {
   const restSeconds = firstStop?.startSeconds === 0 ? stopTime(firstStop) : 0;
   const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = usePlayhead(duration, restSeconds);
   const isWaiting = useMapOutlines(project).status !== 'ready';
-  const speech = speechAt(project, timeSeconds);
   const frame = frameAt(project, timeSeconds);
   const heldId = heldSnapshotId(project, timeSeconds);
   const menu = (heldId ? menuForSnapshot(project.story, heldId) : undefined) ?? project.story.menu;
@@ -152,6 +153,7 @@ export function StoryViewer({ project }: { project: Project }) {
         onSelect={showElement}
         wholeText={!playing && outline.stops.some((stop) => Math.abs(stopTime(stop) - timeSeconds) < 1e-6)}
       />
+      {captions ? <Captions caption={captionAt(project, timeSeconds)} /> : null}
       <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={jumpTo} />
       <div className="flex flex-wrap items-center gap-3">
         <label
@@ -223,9 +225,6 @@ export function StoryViewer({ project }: { project: Project }) {
       </div>
       <p data-testid="frame" className="text-sm text-slate-600">
         {frameLabel}
-      </p>
-      <p data-testid="speech" className="min-h-6 text-base">
-        {captions ? (speech?.text ?? '') : ''}
       </p>
       {menuLive ? (
         <p data-testid="menu-hint" className="text-sm text-slate-500">

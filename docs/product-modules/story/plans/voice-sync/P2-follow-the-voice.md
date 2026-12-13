@@ -461,7 +461,7 @@ P0 wants the lines to the six icons "one after another". Today `place` draws all
 - Acceptance: `pnpm check` passes. By hand on `/`: both demos play on the voice's timing, without sound
 - Parallel: no
 
-### [ ] VS2.3b Captions in the player
+### [x] VS2.3b Captions in the player
 - Files: `apps/story/src/components/Captions.tsx` (create), `StoryViewer.tsx` (change)
 - Tests, in `apps/story/src/components/__tests__/`: `captions.test.ts` (`renderToStaticMarkup`): all words, with spaces between them; one marked word; none; the empty band has the same height class. `story-viewer-captions.test.ts` (jsdom): on at first with a voice, off without; the checkbox removes the band
 - Docs: `storyline-playback.md`
