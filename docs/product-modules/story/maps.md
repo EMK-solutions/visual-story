@@ -173,7 +173,14 @@ When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), nam
 
 - The map leaves completely, so the numbers stand on a clean stage. `recompose` brings it back as it was.
 - The name has 40 px, 28 with `nameSize: "small"` and 52 with `"large"`.
-- The numbers take their colours from the theme, not from the country: give them one `tone`, so the country is the only other colour. With `"sizedBy": "box"` the type follows the card, and the same `width` (660 for "19.6 %") makes the cards equally wide.
+- Give each number a `tone` of its own, and not `primary`, the blue of the country. The demos keep the colours that revenue and margin have beside a country on its map, and add a third one:
+
+  ```json
+  "theme": { "palette": { "accent": "#7c3aed", "positive": "#0f766e", "warning": "#b45309" } }
+  ```
+
+  Revenue is `accent` (purple), margin `positive` (green) and growth `warning` (brown-orange); each has a contrast of at least 4.8 on its card. **Don't leave the `tone` out:** then the player gives out six colours by the place of the element in the story, one of them is the same blue, and it changes when a country is added before it. In `map-corner` the growth of Luxembourg would be blue beside the blue country.
+- With `"sizedBy": "box"` the type follows the card, and the same `width` (660 for "19.6 %") makes the cards equally wide.
 - On a light background the name turns from white to dark as it leaves the land.
 - Demos: `uc-map-004` (France and three numbers), `map-corner` (Switzerland after a zoom and back onto the map, then Luxembourg), `uc-map-005` (France, Germany, France).
 - The next country: [`swap`](./motion-verbs.md#the-next-country) puts Germany in the place of France while the same numbers count to its values. Up to about four countries in a row; for more, a comparison side by side is better.

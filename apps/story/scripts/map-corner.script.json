@@ -2,6 +2,7 @@
   "id": "map-corner",
   "title": "Two small countries in a corner",
   "intent": "After a zoom, take Switzerland to the top-left corner with its numbers, put it back on the map, then take Luxembourg to the top right",
+  "theme": { "palette": { "accent": "#7c3aed", "positive": "#0f766e", "warning": "#b45309" } },
   "elements": [
     {
       "id": "europe",
@@ -11,10 +12,10 @@
         "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
       }
     },
-    { "id": "ch-revenue", "tone": "positive", "content": { "kind": "stat", "value": 41, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "ch-revenue", "tone": "accent", "content": { "kind": "stat", "value": 41, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
     { "id": "ch-margin", "tone": "positive", "content": { "kind": "stat", "value": 27.5, "label": "Margin", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } },
-    { "id": "lu-revenue", "tone": "positive", "content": { "kind": "stat", "value": 6, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
-    { "id": "lu-growth", "tone": "positive", "content": { "kind": "stat", "value": 38, "label": "Growth", "prefix": "+", "suffix": " %", "sizedBy": "box", "width": 660 } }
+    { "id": "lu-revenue", "tone": "accent", "content": { "kind": "stat", "value": 6, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "lu-growth", "tone": "warning", "content": { "kind": "stat", "value": 38, "label": "Growth", "prefix": "+", "suffix": " %", "sizedBy": "box", "width": 660 } }
   ],
   "start": {
     "show": ["europe"],

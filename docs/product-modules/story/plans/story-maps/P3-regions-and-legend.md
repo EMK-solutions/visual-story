@@ -442,6 +442,7 @@ Found while building:
 - MP3.3a: the corner from inside `ch/cantons` is not tested, as the cantons come with MP3.2b. Tests of the outlines are in `verbs-corner.test.ts`.
 - MP3.3b: the preview showed four faults, all fixed. (1) On a light stage the name turned dark in the first quarter of the way, grey and then dark on the blue country. The ink now goes by where the name is: white on the land, dark off it, changed in about a tenth of the move. This replaces "to 0 in the first 25%". (2) On the way back onto a map that was nearly gone, the land came in too strong and then faded again. A map that comes back now has its last look from the start. (3) "19.6 %" broke into two lines in its card; the demos let the type follow the card (`sizedBy: 'box'`). (4) Cards of different widths, and a number in the blue of the country; one width and one tone now.
 - MP3.3b: frame rate, median of 5 runs: to the corner 157 (France), 142 (Switzerland from a zoom), 253 (Luxembourg); back onto the map 468; the slowest move of both demos 87.
+- MP3.3.fix (2026-12-13): the product owner likes a colour per number, so the one tone of MP3.3b is gone. Without a `tone` the third or fourth number can get the blue of the country, by its place in the story; documented in `maps.md`.
 - MP3.3c: the next country waits in the corner on a silent interim still of 0.1 s before the move, not on a `via` still: a `via` still would have the new numbers already. `recompose` has such a still too when a country has faded in the corner, so that it doesn't fly in from there.
 - MP3.3c: shorter windows than planned, after seeing them: the outlines change between 0.05 and 0.35 of the move, not 0 to 0.7, as two outlines over each other looked like a ghost for over half a second. The old name goes by 0.15, the new one comes from 0.3 to 0.55, when the old outline is gone from under it.
 - MP3.3c: the country that leaves keeps its `highlight` while it is hidden. Going to 0 in the move would have changed its colour while it fades. The map that returns has the looks of the picture before, or quiet countries, all the same.
@@ -457,7 +458,7 @@ Choices of taste, made as recommended. Each is a small change if you want it oth
 
 | Where | Chosen | Other ways |
 |---|---|---|
-| `uc-map-004`, `map-corner` | All numbers in one colour of the theme (`positive`, green), so the country is the only blue | A colour per number, as in `uc-map-003` |
+| `uc-map-004`, `uc-map-005`, `map-corner` | A colour per number: revenue purple and margin green as in `uc-map-003`, growth brown-orange. None is the blue of the country | Another third colour, by the theme's `warning` |
 | The same | Numbers on cards, equally wide, in one row in the middle of the free band | Smaller cards; a column |
 | Corner | Country at most 260 × 200 px, name 40 px beside it, 54 px from the edges | Larger names with `nameSize: "large"` (52 px) |
 | `uc-map-005` | The outlines change within about 0.6 s, the new name comes after that, the numbers count for 2 s | A slower change, with two outlines over each other for longer |

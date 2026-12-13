@@ -2,6 +2,7 @@
   "id": "uc-map-005",
   "title": "Same picture, next country",
   "intent": "Keep the picture and show the same three figures for Germany, then go back to France",
+  "theme": { "palette": { "accent": "#7c3aed", "positive": "#0f766e", "warning": "#b45309" } },
   "elements": [
     {
       "id": "europe",
@@ -11,9 +12,9 @@
         "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
       }
     },
-    { "id": "revenue", "tone": "positive", "content": { "kind": "stat", "value": 368, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "revenue", "tone": "accent", "content": { "kind": "stat", "value": 368, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
     { "id": "margin", "tone": "positive", "content": { "kind": "stat", "value": 19.6, "label": "Margin", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } },
-    { "id": "growth", "tone": "positive", "content": { "kind": "stat", "value": 3.2, "label": "Growth", "prefix": "+", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } }
+    { "id": "growth", "tone": "warning", "content": { "kind": "stat", "value": 3.2, "label": "Growth", "prefix": "+", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } }
   ],
   "start": {
     "show": ["europe"],
