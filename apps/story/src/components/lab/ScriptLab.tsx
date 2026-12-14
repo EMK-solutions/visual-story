@@ -3,19 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { parseStoryboardSpec, storyLines, type StoryScript } from '@visual-flow/story-core';
 import { pauseOtherSounds } from '../single-sound';
-import { StoryViewer } from '../StoryViewer';
 import { isDemoName, modelLine } from './animation-draft';
 import { BriefPanel } from './BriefPanel';
-import { CompileIssues } from './CompileIssues';
+import { LabStage, type LabTab } from './LabStage';
 import { NarrationPanel } from './NarrationPanel';
 import { StartPanel, type StartSource } from './StartPanel';
 import { useAnimationDraft } from './use-animation-draft';
 import { mayReplaceScript, useNarration } from './use-narration';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
-import { fetchIfThere, fetchOptional, fetchScript, fetchScriptNames, saveScript, type DraftKind, type DraftOutlineResponse, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
+import { fetchIfThere, fetchScript, fetchScriptNames, saveScript, type DraftKind, type DraftOutlineResponse, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
 import { outlineMeta, outlineTitle } from './outline-text';
 import { ScriptFilePanel } from './ScriptFilePanel';
-import { outlineAttempt, revisionAttempt, runKind, scriptAttempt, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
+import { latestPictures, outlineAttempt, revisionAttempt, runKind, scriptAttempt, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
 import { SpecPanel, checkSpecText, specMeta } from './SpecPanel';
 import { TestRunsPanel } from './TestRunsPanel';
 import { useModelChoice } from './use-model-choice';
@@ -26,17 +25,16 @@ import { EMPTY_REVIEW, parseReview, type StoryReview } from './review';
 import { revisedStory, revisionRequest } from './revision';
 import { useSpecRevision } from './use-spec-revision';
 import { PanelSection } from './PanelSection';
-import { Storyboard } from './Storyboard';
-import { hash, useCompiled } from './use-compiled';
-import { savedVersion, saveStoryFiles, type StoryFiles } from './story-files';
+import { useCompiled } from './use-compiled';
+import { holdsVersion, savedVersion, saveStoryFiles, type StoryFiles } from './story-files';
+import { scriptOfRun, wordsToCopy, type ScriptSource } from './story-script';
 import { useLabVoice } from './use-lab-voice';
 import { useSavedVoice } from './use-saved-voice';
-import { VoiceNotice } from './VoiceNotice';
-import { voiceNotice } from './voice-notice-text';
 import { VoicePanel } from './VoicePanel';
 
-type LabTab = 'play' | 'storyboard';
 type SectionKey = 'runs' | 'describe' | 'spec' | GenerateSectionKey | 'script' | 'voice';
+
+const RECORDING_HOLD = 'Transcribe or discard the recording in 4 · Voice first. The draft opens its story, and the recording would be lost.';
 
 /** The panel opens on the steps a person starts with; the script JSON stays folded until wanted. */
 const INITIAL_OPEN: Record<SectionKey, boolean> = { runs: true, describe: true, spec: true, outline: false, intent: false, script: false, voice: false };
@@ -51,16 +49,16 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const [name, setName] = useState<string | null>(null);
   /** The saved script being loaded. Anything else shown meanwhile clears it, so a late answer can't replace that. */
   const openingRef = useRef<string | null>(null);
-  /** The story that is open now, for an answer that arrives later. */
-  const nameRef = useRef(name);
-  useEffect(() => {
-    nameRef.current = name;
-  });
-  /** The story that was opened with a script beside it. */
-  const [scriptOf, setScriptOf] = useState<string | null>(null);
+  /** Counts the stories shown one after the other. An edit or a save of the same one does not count. */
+  const visitRef = useRef(0);
+  /** The script the author wrote for the story on screen, where one is known from opening it. */
+  const [knownScript, setKnownScript] = useState<ScriptSource | null>(null);
   /** The run that holds the story on screen; null for one that was opened from its files. Another run can be the active one, such as a draft that failed. */
   const storyRunRef = useRef<string | null>(null);
   const [text, setText] = useState('');
+  /** Pictures and spec of the open story as they are in its files. */
+  const [inFiles, setInFiles] = useState({ text: '', spec: '' });
+  const [isRecordingUnsaved, setIsRecordingUnsaved] = useState(false);
   const [outline, setOutline] = useState('');
   const [spec, setSpec] = useState('');
   const [draftKind, setDraftKind] = useState<DraftKind>('spec');
@@ -81,13 +79,19 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const lines = useMemo(() => (compiled.ok ? storyLines(compiled.project) : null), [compiled]);
   const savedVoice = useSavedVoice(name, open.voice || tab === 'play' || startSource === 'script');
   const narration = useNarration({ name, voice: savedVoice });
-  const hasScriptFile = name !== null && (scriptOf === name || narration.saved.includes(name));
-  /** The author wrote its words: a revision keeps them, and its name with the voice. Never for a demo: nothing is saved under its name unasked. */
-  const hasScript = hasScriptFile && !isDemoName(name);
+  /** The author wrote the words of the story on screen: an edit or a revision keeps them, and the story with its voice. */
+  const source: ScriptSource | null = knownScript ?? (name !== null && narration.saved.includes(name) ? { kind: 'file', name } : null);
+  const arePicturesChanged = source !== null && name !== null && text.trim() !== inFiles.text.trim();
+  const isChanged = arePicturesChanged || (source !== null && name !== null && spec.trim() !== inFiles.spec.trim());
+  /** The story that is open now, for an answer that arrives later. */
+  const nameRef = useRef(name);
+  const sourceRef = useRef(source);
+  useEffect(() => {
+    nameRef.current = name;
+    sourceRef.current = source;
+  });
   const spoken = useMemo(() => (lines ?? []).map((line) => line.text).filter((line) => line.trim() !== ''), [lines]);
   const labVoice = useLabVoice(compiled.ok ? compiled.project : null, savedVoice);
-  const voiced = labVoice.project;
-  const notice = voiceNotice(name, savedVoice, labVoice);
   const voiceSectionRef = useRef<HTMLDivElement>(null);
   const parsedSpec = useMemo(() => parseStoryboardSpec(spec), [spec]);
   const revisionNotes = parsedSpec.ok ? revisionRequest(review, parsedSpec.spec).notes.length : 0;
@@ -100,14 +104,30 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
 
   function showScript(result: GenerateResponse | Error, suggested: string) {
     if (result instanceof Error || result.script == null) return;
-    setText(JSON.stringify(result.script, null, 2));
-    openingRef.current = null;
-    storyRunRef.current = null;
-    setName(null);
+    showPictures(result.script);
+    startStory(null, null);
+    // The spec of the story before would keep the author's words without knowing it.
+    if (sourceRef.current !== null) setSpec('');
     setSaveAs(suggested);
-    setReview(EMPTY_REVIEW);
+  }
+
+  /** Another story comes on screen, without a name. */
+  function startStory(run: TestRun | null, script: ScriptSource | null) {
+    visitRef.current += 1;
+    storyRunRef.current = run?.id ?? null;
+    setKnownScript(script);
+    setName(null);
+  }
+
+  function showPictures(script: unknown, kept: StoryReview = EMPTY_REVIEW) {
+    setText(script == null ? '' : JSON.stringify(script, null, 2));
+    openingRef.current = null;
+    setReview(kept);
     setTab('storyboard');
   }
+
+  /** The run that holds the story on screen. Without a script of the author that is the active one. */
+  const storyRun = (): TestRun | null => (source === null ? runs.active : (runs.runs.find((run) => run.id === storyRunRef.current) ?? null));
 
   /** Generate, show, and log the attempt on the run when it was made from an outline. */
   async function generateScript(request: GenerateRequest, suggested: string, trigger: ScriptAttempt['trigger'], run: TestRun | null) {
@@ -118,39 +138,45 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], review: EMPTY_REVIEW }));
   }
 
-  /** Show a spec's compiled script, and log it on the run it belongs to. */
-  function showSpecScript(script: StoryScript, specText: string, run: TestRun | null) {
-    setText(JSON.stringify(script, null, 2));
-    openingRef.current = null;
-    storyRunRef.current = run?.id ?? null;
-    setName(null);
+  /** Show the story of a spec as a new one, and log it on the run it belongs to. */
+  function showSpecScript(script: StoryScript, specText: string, run: TestRun | null, words = scriptOfRun(run)) {
+    startStory(run, words);
     setSaveAs(slug(outlineTitle(specText)));
-    setReview(EMPTY_REVIEW);
-    setTab('storyboard');
+    showCompiled(script, specText, run);
+  }
+
+  /** *Show storyboard*. A story with a script stays the one that is open, not saved until the author says so. */
+  function showEditedSpec(script: StoryScript) {
+    if (source === null) return showSpecScript(script, spec, runs.active);
+    if (name === null || isDemoName(name)) setSaveAs(slug(outlineTitle(spec)));
+    showCompiled(script, spec, storyRun());
+  }
+
+  function showCompiled(script: StoryScript, specText: string, run: TestRun | null) {
+    showPictures(script);
     if (run && runKind(run) === 'spec') {
       const attempt = specAttempt(new Date(), specText, run.outline.text, script);
       runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], review: EMPTY_REVIEW }));
     }
   }
 
-  /** Send the storyboard's notes to the model; show the revised spec with the approvals it kept, and log it on the run. A saved story with a script keeps its words and its name. */
+  /** Send the storyboard's notes to the model; show the revised spec with the approvals it kept, and log it on the run of the story. A story with a script keeps its words, and its name unless it is a demo: nothing is saved under that unasked. */
   async function reviseWithNotes() {
     if (!parsedSpec.ok) return;
     const before = parsedSpec.spec;
-    const savedAs = hasScript ? name : null;
-    const run = savedAs !== null && runs.active?.id !== storyRunRef.current ? null : runs.active;
-    const keepWords = hasScript || run?.narration !== undefined;
+    const savedAs = source !== null && name !== null && !isDemoName(name) ? name : null;
+    const run = storyRun();
+    const words = source ?? scriptOfRun(run);
+    const keepWords = words !== null;
     const request = { spec, ...revisionRequest(review, before), ...(run?.feedback.trim() ? { feedback: run.feedback } : {}), ...(keepWords ? { keepWords } : {}) };
     const result = await revision.run(request, run?.model ?? models.choice);
     const revised = revisedStory(result, review, before);
     // Another story may be open by now: the revision is then saved, and not shown.
     if (revised && (savedAs === null || nameRef.current === savedAs)) {
       setSpec(revised.spec);
-      setText(JSON.stringify(revised.script, null, 2));
-      openingRef.current = null;
+      startStory(run, words);
       setName(savedAs);
-      setReview(revised.review);
-      setTab('storyboard');
+      showPictures(revised.script, revised.review);
     }
     if (run) {
       const attempt = revisionAttempt(new Date(), request, result, revised?.script ?? null);
@@ -161,15 +187,17 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
 
   /**
    * Save the revised story under its name and open it again, with its run. When that fails it stays on screen, so *Save* can try again.
-   * A story without a run has the version before nowhere else, so that becomes a test run first.
+   * The files as they are on disk become a test run first, unless they are the latest version of its run.
    */
   async function saveRevision(target: string, files: StoryFiles, run: TestRun | null, before: string) {
     try {
-      if (run === null) await runs.archive(await savedVersion(target, before, new Date()));
+      const version = await savedVersion(target, before, new Date());
+      const isInRun = run !== null && holdsVersion(run, version);
+      if (!isInRun) await runs.archive(version);
       await saveStoryFiles(target, files);
       const isOpen = nameRef.current === target;
       if (isOpen) await openScript(target, run?.id ?? null);
-      const kept = run === null ? ' The version before is in Test runs.' : '';
+      const kept = !isInRun ? ' The version before is in Test runs.' : '';
       if (!isOpen || kept) setNote(`The revision is saved as "${target}".${kept}`);
     } catch (error) {
       setNote(messageOf(error));
@@ -185,10 +213,15 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     setSectionOpen('runs', true);
     if (result instanceof Error || !result.outline) return;
     if (kind === 'spec') {
+      const check = checkSpecText(result.outline);
+      // Its spec must not be taken for that of a story with a script, which stays on screen.
+      if (check.ok !== true && sourceRef.current !== null) {
+        setNote('The draft has issues, so the open story stays on screen. Click the run in Test runs to see the draft.');
+        return;
+      }
       setSpec(result.outline);
       setSectionOpen('spec', true);
-      const check = checkSpecText(result.outline);
-      if (check.ok === true) showSpecScript(check.script, result.outline, run);
+      if (check.ok === true) showSpecScript(check.script, result.outline, run, narrated ? { kind: 'run', text } : null);
       return;
     }
     setOutline(result.outline);
@@ -210,24 +243,23 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   }
 
   async function showAnimation(savedAs: string, run: TestRun | null) {
-    await openScript(savedAs, run?.id ?? null);
-    setTab('play');
+    const isOpen = await openScript(savedAs, run?.id ?? null);
+    if (isOpen && openingRef.current === savedAs) setTab('play');
     await refreshNames();
   }
 
+  /** Shows the latest pictures of a run with the spec they were made from. */
   function openRun(run: TestRun) {
+    const latest = latestPictures(run);
+    const isSpec = runKind(run) === 'spec';
+    const specText = isSpec ? (latest?.outline ?? run.outline.text ?? '') : '';
     runs.select(run.id);
-    storyRunRef.current = run.id;
+    startStory(run, scriptOfRun(run));
     if (!run.narration) setBrief(run.brief);
-    if (runKind(run) === 'spec') setSpec(run.outline.text ?? '');
-    else setOutline(run.outline.text ?? '');
-    const last = [...run.scripts].reverse().find((attempt) => attempt.script != null);
-    setText(last ? JSON.stringify(last.script, null, 2) : '');
-    openingRef.current = null;
-    setName(null);
-    setSaveAs(slug(outlineTitle(run.outline.text ?? run.brief)));
-    setReview(run.review);
-    setTab('storyboard');
+    setSpec(specText);
+    if (!isSpec) setOutline(run.outline.text ?? '');
+    showPictures(latest?.script, run.review);
+    setSaveAs(slug(outlineTitle(specText || (run.outline.text ?? run.brief))));
   }
 
   // The recording in the panel and the one of the story: the one that starts last is heard.
@@ -239,22 +271,24 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
 
   const selectRun = runs.select;
   const followScript = narration.follow;
-  const openScript = useCallback(async (next: string, runId: string | null = null) => {
+  /** Opens a saved story; answers whether it is on screen now. Any file that can't be read stops it: without its script, its words would not be kept. */
+  const openScript = useCallback(async (next: string, runId: string | null = null): Promise<boolean> => {
     openingRef.current = next;
     try {
       const [script, outlineText, specText, reviewText, narrationText] = await Promise.all([
         fetchScript(next),
-        fetchOptional(next, 'outline'),
-        fetchOptional(next, 'spec'),
-        fetchOptional(next, 'review'),
-        fetchOptional(next, 'narration'),
+        fetchIfThere(next, 'outline'),
+        fetchIfThere(next, 'spec'),
+        fetchIfThere(next, 'review'),
+        fetchIfThere(next, 'narration'),
       ]);
       // Name and text change together, so nothing (a recording, an approval) is saved under the name of another story.
-      if (openingRef.current !== next) return;
+      if (openingRef.current !== next) return false;
+      visitRef.current += 1;
       selectRun(runId);
       storyRunRef.current = runId;
       setName(next);
-      setScriptOf(narrationText === null ? null : next);
+      setKnownScript(narrationText === null ? null : { kind: 'file', name: next });
       if (narrationText !== null) {
         followScript(next, narrationText);
         setStartSource('script');
@@ -263,11 +297,14 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
       setText(script);
       setOutline(outlineText ?? '');
       setSpec(specText ?? '');
+      setInFiles({ text: script, spec: specText ?? '' });
       setReview(parseReview(reviewText));
       setNote(null);
       window.history.replaceState(null, '', `/lab?script=${encodeURIComponent(next)}`);
+      return true;
     } catch (error) {
       setNote(messageOf(error));
+      return false;
     }
   }, [followScript, selectRun]);
 
@@ -289,16 +326,10 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     }
   }
 
-  /** The script of the author that goes with the story to the name it is saved under, or null when there is none to copy. */
-  async function wordsToCopy(): Promise<string | null> {
-    const run = name === null ? runs.runs.find((item) => item.id === storyRunRef.current) : undefined;
-    if (run?.narration) return run.brief;
-    return hasScriptFile && saveAs !== name ? fetchIfThere(name, 'narration') : null;
-  }
-
   async function save() {
+    const visit = visitRef.current;
     try {
-      const words = await wordsToCopy();
+      const words = await wordsToCopy(source, saveAs);
       if (words !== null && !(await mayReplaceScript(saveAs, words))) return;
       if (words !== null) await saveScript(saveAs, words, 'narration');
       await saveScript(saveAs, text);
@@ -306,11 +337,13 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
       if (spec.trim()) await saveScript(saveAs, spec, 'spec');
       await saveScript(saveAs, JSON.stringify(review, null, 2), 'review');
       setNames(await fetchScriptNames());
-      if (words !== null) {
-        setScriptOf(saveAs);
-        followScript(saveAs, words);
+      // Another story may have been opened meanwhile; it keeps its own name.
+      if (visitRef.current === visit) {
+        if (words !== null) followScript(saveAs, words);
+        setKnownScript(words !== null || (source?.kind === 'file' && source.name === saveAs) ? { kind: 'file', name: saveAs } : null);
+        setInFiles({ text, spec });
+        setName(saveAs);
       }
-      setName(saveAs);
       const extras = [outline.trim() ? 'outline' : '', spec.trim() ? 'spec' : ''].filter(Boolean).join(' and ');
       setNote(`Saved apps/story/scripts/${saveAs}.script.json${extras ? ` with its ${extras}` : ''}`);
     } catch (error) {
@@ -320,10 +353,11 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
 
   async function reviewChanged(next: StoryReview) {
     setReview(next);
-    const active = runs.active;
-    if (active) runs.update(active.id, (current) => ({ ...current, review: next }));
-    if (!name) {
-      if (active) return;
+    const run = storyRun();
+    if (run) runs.update(run.id, (current) => ({ ...current, review: next }));
+    // The file holds the review of the saved pictures, not of others.
+    if (!name || arePicturesChanged) {
+      if (run) return;
       setNote('Save the script to keep its frame reviews.');
       return;
     }
@@ -382,6 +416,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
                 story={name && spoken.length > 0 ? { name, lines: spoken } : null}
                 draft={animation}
                 isBlocked={isAsking}
+                hold={isRecordingUnsaved ? RECORDING_HOLD : null}
                 pictures={modelLine(models.providers, models.choice)}
               />
             }
@@ -391,7 +426,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
           <SpecPanel
             spec={spec}
             onSpecChange={setSpec}
-            onCompile={(script) => showSpecScript(script, spec, runs.active)}
+            onCompile={showEditedSpec}
             revise={{ notes: revisionNotes, busy: revision.busy || draft.busy || isDrafting, status: revision.status, onRevise: () => void reviseWithNotes() }}
           />
         </PanelSection>
@@ -406,7 +441,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
         />
         <PanelSection
           title="3 · Script"
-          meta={name ?? (text.trim() ? 'unsaved' : undefined)}
+          meta={name === null ? (text.trim() ? 'unsaved' : undefined) : isChanged ? `${name} · not saved` : name}
           open={open.script}
           onOpenChange={(next) => setSectionOpen('script', next)}
         >
@@ -425,53 +460,31 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
           />
         </PanelSection>
         <div ref={voiceSectionRef}>
-          <VoicePanel key={name ?? ''} name={name} lines={lines} saved={savedVoice} open={open.voice} onOpenChange={(next) => setSectionOpen('voice', next)} />
+          <VoicePanel
+            key={name ?? ''}
+            name={name}
+            lines={lines}
+            saved={savedVoice}
+            open={open.voice}
+            onOpenChange={(next) => setSectionOpen('voice', next)}
+            isDrafting={isDrafting}
+            onUnsavedChange={setIsRecordingUnsaved}
+          />
         </div>
         {note ? <p className="text-xs text-slate-600">{note}</p> : null}
       </aside>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
-        <header className="sticky top-0 z-10 flex flex-wrap items-baseline gap-3 bg-stone-200 pb-2">
-          <h1 className="text-lg font-semibold">Script lab</h1>
-          {compiled.ok ? <span data-testid="compile-summary" className="text-sm text-slate-600">{compiled.summary}</span> : null}
-          <div role="tablist" aria-label="View" className="ml-auto flex gap-1 text-sm">
-            {(['storyboard', 'play'] as const).map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                aria-selected={tab === item}
-                onClick={() => setTab(item)}
-                className={`rounded-md px-3 py-1 capitalize ${tab === item ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}`}
-              >
-                {item}
-              </button>
-            ))}
-            {tab === 'storyboard' && name ? (
-              <a href={`/lab/storyboard?script=${encodeURIComponent(name)}`} target="_blank" rel="noreferrer" className="rounded-md bg-white px-3 py-1 text-slate-700">
-                Print view
-              </a>
-            ) : null}
-          </div>
-        </header>
-        {!compiled.ok ? (
-          <CompileIssues issues={compiled.issues} />
-        ) : tab === 'play' && voiced ? (
-          <>
-            {notice ? (
-              <VoiceNotice
-                notice={notice}
-                onOpenVoice={openVoiceSection}
-                onMatchAgain={() => void savedVoice.matchAgain((lines ?? []).map((line) => line.text))}
-                isBusy={savedVoice.busy}
-                problem={savedVoice.problem}
-              />
-            ) : null}
-            <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} voiceLabel={savedVoice.origin.source === 'generated' ? 'Generated voice' : undefined} />
-          </>
-        ) : (
-          <Storyboard project={compiled.project} script={compiled.script} review={review} onReview={(next) => void reviewChanged(next)} />
-        )}
-      </div>
+      <LabStage
+        name={name}
+        compiled={compiled}
+        lines={lines ?? []}
+        savedVoice={savedVoice}
+        labVoice={labVoice}
+        tab={tab}
+        onTabChange={setTab}
+        review={review}
+        onReview={(next) => void reviewChanged(next)}
+        onOpenVoice={openVoiceSection}
+      />
     </main>
   );
 }

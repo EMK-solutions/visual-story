@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { StoryLine } from '@visual-flow/story-core';
 import { storyChange } from '@/lib/voice-change';
 import { pauseOtherSounds } from '../single-sound';
@@ -27,6 +27,10 @@ interface VoicePanelProps {
   saved: SavedVoice;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** A draft is under way. It opens its story when it is finished, so nothing may be recorded for this one. */
+  isDrafting?: boolean;
+  /** Is there a recording, or one being made, that is not saved? It is lost when another story opens. */
+  onUnsavedChange?: (isUnsaved: boolean) => void;
 }
 
 function Hint({ children }: { children: ReactNode }) {
@@ -38,7 +42,7 @@ function Hint({ children }: { children: ReactNode }) {
 }
 
 /** Step 4 of the lab's side panel: record the story's lines, listen, transcribe. */
-export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePanelProps) {
+export function VoicePanel({ name, lines, saved, open, onOpenChange, isDrafting = false, onUnsavedChange }: VoicePanelProps) {
   const texts = (lines ?? []).map((line) => line.text);
   const [take, setTake] = useState<Take | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -51,6 +55,13 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePane
   const meta = isRecording ? 'recording' : take ? 'not saved' : voiceMeta(saved.record, saved.hasSound, isChanged);
   const problem = recorder.problem ?? saved.problem;
   const canRecord = lines !== null;
+  const isUnsaved = take !== null || recorder.state.kind !== 'idle';
+
+  useEffect(() => {
+    if (!isUnsaved) return;
+    onUnsavedChange?.(true);
+    return () => onUnsavedChange?.(false);
+  }, [isUnsaved, onUnsavedChange]);
 
   function record() {
     saved.clearProblem();
@@ -105,7 +116,7 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePane
         </>
       );
     }
-    const actions = { canRecord, onTranscribe: () => void transcribe(), onRecord: record };
+    const actions = { canRecord: canRecord && !isDrafting, onTranscribe: () => void transcribe(), onRecord: record };
     if (take) return <TakeView url={takeUrl} sound={take.sound} onDiscard={discard} {...actions} />;
     if (saved.sound) return <SavedView url={saved.sound.url} record={saved.record} origin={saved.origin} busy={saved.busy} onRemove={remove} {...actions} />;
     if (saved.isLoading) return <Hint>Loading the recording…</Hint>;
@@ -122,7 +133,7 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePane
     if (!canRecord) return null;
     return (
       <>
-        <button type="button" onClick={record} className={`${PRIMARY_BUTTON} self-start`}>
+        <button type="button" disabled={isDrafting} onClick={record} className={`${PRIMARY_BUTTON} self-start`}>
           Record
         </button>
         <LineList lines={texts} />

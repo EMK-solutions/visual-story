@@ -202,6 +202,11 @@ export function runCost(run: TestRun): number | null {
   return costs.length === 0 ? null : Math.round(costs.reduce((sum, cost) => sum + cost, 0) * 10_000) / 10_000;
 }
 
+/** The latest attempt that has pictures. Its `outline` is the text they were made from. */
+export function latestPictures({ scripts }: Pick<TestRun, 'scripts'>): ScriptAttempt | null {
+  return [...scripts].reverse().find((attempt) => attempt.script != null) ?? null;
+}
+
 /** One word for a run's state in the list. */
 export function runStatus(run: TestRun): string {
   if (!run.outline.ok) return `${runKind(run)} failed`;

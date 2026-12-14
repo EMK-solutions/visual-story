@@ -32,27 +32,35 @@ const SUFFIX: Record<LabFileKind, string> = {
   narration: '.narration.md',
 };
 
+const isMissingFile = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'ENOENT';
+
 export function isLabFileKind(value: string | null): value is LabFileKind {
   return value !== null && (LAB_FILE_KINDS as readonly string[]).includes(value);
 }
 
+/** The names that have a file of this kind; none when the folder is not there. Throws when it can't be read: a saved name would then look free. */
 export async function listScripts(kind: LabFileKind = 'script'): Promise<string[]> {
   const suffix = SUFFIX[kind];
   try {
     const files = await readdir(SCRIPTS_DIR);
     return files.filter((file) => file.endsWith(suffix)).map((file) => file.slice(0, -suffix.length)).sort();
-  } catch {
-    return [];
+  } catch (error) {
+    if (isMissingFile(error)) return [];
+    throw error;
   }
 }
 
-/** The file's text, or null when there is no such file. Names are checked, never joined raw. */
+/**
+ * The file's text, or null when there is no such file. Names are checked, never joined raw.
+ * Throws when there is one that can't be read: taken for "none", it would be replaced without a question.
+ */
 export async function readScript(name: string, kind: LabFileKind = 'script'): Promise<string | null> {
   if (!SCRIPT_NAME.test(name)) return null;
   try {
     return await readFile(path.join(SCRIPTS_DIR, `${name}${SUFFIX[kind]}`), 'utf8');
-  } catch {
-    return null;
+  } catch (error) {
+    if (isMissingFile(error)) return null;
+    throw error;
   }
 }
 
@@ -69,8 +77,6 @@ function voicePath(name: string, suffix: string): string {
   if (!SCRIPT_NAME.test(name)) throw new Error('Invalid script name');
   return path.join(VOICE_DIR, `${name}${suffix}`);
 }
-
-const isMissingFile = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
 /**
  * The recording's WAV bytes, or null when there is none (or the name is not valid).

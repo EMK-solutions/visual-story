@@ -32,6 +32,8 @@ interface NarrationPanelProps {
   draft: AnimationDraft;
   /** Another request to a model is under way; a draft waits for it. */
   isBlocked: boolean;
+  /** Why no draft may be made now, in words, or null. */
+  hold: string | null;
   /** Which model makes the pictures, or null while that is not known. */
   pictures: string | null;
 }
@@ -44,11 +46,13 @@ function countWords(text: string): number {
 const isSpeechVoice = (value: string): value is SpeechVoice => (SPEECH_VOICES as readonly string[]).includes(value);
 
 /** Your script becomes a voice, and a draft animation: the text, the voice, the script cut into segments with their times, and the progress of the draft. */
-export function NarrationPanel({ narration, story, draft, isBlocked, pictures }: NarrationPanelProps) {
+export function NarrationPanel({ narration, story, draft, isBlocked, hold, pictures }: NarrationPanelProps) {
   const { name, text, voice, view, step } = narration;
   const { playerRef, playFrom } = usePlayFrom();
   const reasonId = useId();
+  const holdId = useId();
   const reason = scriptProblem(text);
+  const shownHold = reason === null ? hold : null;
   const isDrafting = draft.phase !== null;
   const isRunning = step !== 'idle' || isDrafting;
   const words = countWords(text);
@@ -115,8 +119,8 @@ export function NarrationPanel({ narration, story, draft, isBlocked, pictures }:
         </button>
         <button
           type="button"
-          disabled={isRunning || isBlocked || voice.busy || reason !== null}
-          aria-describedby={reason ? reasonId : undefined}
+          disabled={isRunning || isBlocked || voice.busy || reason !== null || hold !== null}
+          aria-describedby={reason ? reasonId : shownHold ? holdId : undefined}
           onClick={() => void draft.run()}
           className={PRIMARY_BUTTON}
         >
@@ -130,6 +134,11 @@ export function NarrationPanel({ narration, story, draft, isBlocked, pictures }:
       {reason ? (
         <p id={reasonId} className="text-xs text-slate-600">
           {reason}
+        </p>
+      ) : null}
+      {shownHold ? (
+        <p id={holdId} className="text-xs text-slate-600">
+          {shownHold}
         </p>
       ) : null}
       {step !== 'idle' && !isDrafting ? (

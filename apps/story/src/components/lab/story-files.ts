@@ -1,7 +1,7 @@
 import { fetchIfThere, fetchScript, saveScript } from './lab-api';
 import { parseReview, type StoryReview } from './review';
 import { checkSpecText } from './SpecPanel';
-import { specAttempt, type ScriptAttempt } from './test-runs';
+import { latestPictures, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
 import type { ArchivedRun } from './use-test-runs';
 
 /** The texts of a story whose pictures come from a spec. */
@@ -49,4 +49,10 @@ export async function savedVersion(name: string, shownSpec: string, at: Date): P
     scripts: [...unsaved, specAttempt(at, spec, spec, parsed(script))],
     review: parseReview(review),
   };
+}
+
+/** Is the saved version (of `savedVersion`) the latest one of the run? Then the run shows it when it is opened, until a newer one comes. */
+export function holdsVersion(run: Pick<TestRun, 'scripts'>, version: Pick<TestRun, 'scripts'>): boolean {
+  const [latest, saved] = [latestPictures(run), latestPictures(version)];
+  return latest !== null && saved !== null && latest.outline.trim() === saved.outline.trim() && JSON.stringify(latest.script) === JSON.stringify(saved.script);
 }

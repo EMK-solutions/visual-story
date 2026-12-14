@@ -12,7 +12,7 @@ vi.mock('../lab-api', async (original) => ({
   ...(await original<typeof import('../lab-api')>()),
   fetchScriptNames: async () => ['recorded', 'silent'],
   fetchScript: async () => JSON.stringify(script),
-  fetchOptional: async () => null,
+  fetchIfThere: async () => null,
 }));
 
 const lines = storyLines(compileScript(script)).map((line) => line.text);

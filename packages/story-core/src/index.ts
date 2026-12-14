@@ -293,7 +293,7 @@ export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
 export { storyLines } from './voice/lines';
 export type { StoryLine } from './voice/lines';
-export { hasSameWords, lineWords } from './voice/word-units';
+export { hasSameWords, lineWords, wordUnits } from './voice/word-units';
 export { alignWords } from './voice/align';
 export type { AlignedLine, AlignedWord, Alignment, LineStatus } from './voice/align';
 export { projectVoiceSchema, withoutVoice } from './voice/project-voice';

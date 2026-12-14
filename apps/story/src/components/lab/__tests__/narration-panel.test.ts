@@ -57,8 +57,8 @@ const stateOf = (overrides: Partial<NarrationState> = {}): NarrationState => ({
 });
 
 const draftOf = (overrides: Partial<AnimationDraft> = {}): AnimationDraft => ({ phase: null, done: [], note: null, problem: null, run: vi.fn(async () => undefined), ...overrides });
-const show = (narration: NarrationState, story: { name: string; lines: string[] } | null = null, more: { draft?: AnimationDraft; isBlocked?: boolean; pictures?: string | null } = {}) =>
-  render(createElement(NarrationPanel, { narration, story, draft: draftOf(), isBlocked: false, pictures: null, ...more }));
+const show = (narration: NarrationState, story: { name: string; lines: string[] } | null = null, more: { draft?: AnimationDraft; isBlocked?: boolean; hold?: string | null; pictures?: string | null } = {}) =>
+  render(createElement(NarrationPanel, { narration, story, draft: draftOf(), isBlocked: false, hold: null, pictures: null, ...more }));
 const draftButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Draft animation' });
 const makeButton = () => screen.getByRole('button', { name: /^Make voice/ });
 
@@ -230,6 +230,16 @@ describe('NarrationPanel', () => {
       show(stateOf(), null, { isBlocked: true });
       expect(draftButton().disabled).toBe(true);
       expect((makeButton() as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it('says why it is held back, after the reason of the script', () => {
+      show(stateOf(), null, { hold: 'Save the recording first.' });
+      expect(draftButton().disabled).toBe(true);
+      expect(draftButton().getAttribute('aria-describedby')).toBe(screen.getByText('Save the recording first.').id);
+      expect((makeButton() as HTMLButtonElement).disabled).toBe(false);
+      cleanup();
+      show(stateOf({ text: ' ', view: { state: 'none', segments: [] }, voice: voiceOf() }), null, { hold: 'Save the recording first.' });
+      expect(screen.queryByText('Save the recording first.')).toBeNull();
     });
 
     it('shows what is done and what runs, and lets nothing be changed meanwhile', () => {

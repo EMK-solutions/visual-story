@@ -1,4 +1,4 @@
-import { alignWords, hasSameWords, lineWords, type Alignment, type SpokenWord, type Transcript } from '@visual-flow/story-core';
+import { alignWords, hasSameWords, lineWords, wordUnits, type AlignedLine, type Alignment, type SpokenWord, type Transcript } from '@visual-flow/story-core';
 import { encodeSamples, readVoiceWav, VOICE_SAMPLE_RATE } from '@/lib/wav';
 import { FRAME_SECONDS, frameLevels, LEVEL_FLOOR_DB, LOUD_MARGIN_DB, speechLevels } from './sound-levels';
 
@@ -71,9 +71,9 @@ function heardEnd(lines: readonly string[], words: readonly SpokenWord[], alignm
   const lastIndex = texts.findLastIndex(hasWords);
   if (alignment.lines[lastLine].status !== 'found') return null;
   // When the script says its end several times and the transcription has it less often, the rest is in the sound after it.
-  const isEveryCopyHeard = lines.every(
-    (line, index) => !hasSameWords(line, lines[lastLine]) || placesOf(texts[lastIndex], line).every((place) => alignment.lines[index].words.some((word) => word.index === place)),
-  );
+  const isEveryCopyHeard =
+    isHeardAt(placesOf(texts[lastIndex], lines[lastLine]), alignment.lines[lastLine]) &&
+    lines.slice(0, lastLine).every((line, index) => !holdsWords(line, lines[lastLine]) || isHeardAt(placesOfWords(line), alignment.lines[index]));
   const place = alignment.lines[lastLine].words.find((word) => word.index === lastIndex);
   if (!isEveryCopyHeard || !place) return null;
   const end = alignment.lineOfWord.lastIndexOf(lastLine);
@@ -82,6 +82,22 @@ function heardEnd(lines: readonly string[], words: readonly SpokenWord[], alignm
   const heard = words.slice(start, end + 1).map((word) => word.text).join(' ');
   return start >= 0 && hasSameWords(heard, texts[lastIndex]) ? end : null;
 }
+
+const isHeardAt = (places: readonly number[], { words }: AlignedLine): boolean => places.every((place) => words.some((word) => word.index === place));
+
+/** Does a line say all words of another one, in their order? Other words may stand between them, and any two numbers count as the same. */
+function holdsWords(line: string, part: string): boolean {
+  const unitsOf = (text: string) => wordUnits(lineWords(text));
+  const wanted = unitsOf(part);
+  const found = unitsOf(line).reduce((count, { key, isNumber }) => {
+    const next = wanted[count];
+    return next && (key === next.key || (isNumber && next.isNumber)) ? count + 1 : count;
+  }, 0);
+  return found === wanted.length;
+}
+
+/** The positions of the words that are said. */
+const placesOfWords = (line: string): number[] => lineWords(line).flatMap((word, index) => (hasWords(word) ? [index] : []));
 
 /** The positions of a word in a line. */
 function placesOf(text: string, line: string): number[] {

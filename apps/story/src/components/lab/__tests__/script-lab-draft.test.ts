@@ -12,13 +12,18 @@ vi.mock('../voice-api', () => voiceApi);
 const labApi = vi.hoisted(() => ({ draftFromNarration: vi.fn(), saveScript: vi.fn() }));
 /** The files of the lab, as `name.kind`. */
 const files = new Map<string, string>();
-const readFile = async (name: string, kind = 'script') => files.get(`${name}.${kind}`) ?? null;
+let isScriptReadable = true;
+const readFile = async (name: string, kind = 'script') => {
+  if (kind === 'script' && !isScriptReadable) throw new Error('The saved files could not be read.');
+  return files.get(`${name}.${kind}`) ?? null;
+};
+const recording = vi.hoisted(() => ({ openRecording: vi.fn() }));
+vi.mock('../recording', async (original) => ({ ...(await original<typeof import('../recording')>()), ...recording }));
 vi.mock('../lab-api', async (original) => ({
   ...(await original<typeof import('../lab-api')>()),
   ...labApi,
   fetchScriptNames: async (kind = 'script') => [...files.keys()].filter((key) => key.endsWith(`.${kind}`)).map((key) => key.slice(0, -kind.length - 1)),
   fetchScript: (name: string, kind?: string) => readFile(name, kind),
-  fetchOptional: (name: string, kind: string) => readFile(name, kind),
   fetchIfThere: (name: string, kind: string) => readFile(name, kind),
 }));
 
@@ -37,6 +42,7 @@ const runs = new Map<string, TestRun>();
 
 beforeEach(() => {
   files.clear();
+  isScriptReadable = true;
   voices.clear();
   runs.clear();
   labApi.saveScript.mockReset().mockImplementation(async (name: string, text: string, kind = 'script') => void files.set(`${name}.${kind}`, `${text}\n`));
@@ -117,6 +123,22 @@ it('makes a story of a script with one press: it is saved, and open on the Play 
   expect(labApi.draftFromNarration).toHaveBeenCalledTimes(1);
 });
 
+it('keeps the new story, its voice and its run when its spec is edited by hand', async () => {
+  await press();
+  await waitFor(() => expect(tab('play')).toBe('true'));
+  const name = scriptFile();
+  const edited = SPEC.replace('- items', '- size: small\n- items');
+  fireEvent.change(screen.getByRole('textbox', { name: 'Storyboard spec' }), { target: { value: edited } });
+  labApi.saveScript.mockClear();
+  fireEvent.click(screen.getByRole('button', { name: 'Show storyboard' }));
+  expect(scriptFile()).toBe(name);
+  expect(screen.getByText(`${name} · not saved`)).not.toBeNull();
+  await waitFor(() => expect([...runs.values()].map((run) => run.scripts.map((attempt) => attempt.outline))).toEqual([[SPEC, edited]]));
+  expect(labApi.saveScript).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('tab', { name: 'play' }));
+  expect(await screen.findByTestId('story-sound')).not.toBeNull();
+});
+
 it('leaves the story on screen alone when the draft fails, and lists the attempt in Test runs', async () => {
   labApi.draftFromNarration.mockResolvedValue({ ...answer, ok: false, attempts: 3, issues: ['1.1: too many'], outline: null });
   await press();
@@ -126,4 +148,39 @@ it('leaves the story on screen alone when the draft fails, and lists the attempt
   expect([...files.keys()].map((key) => key.split('.')[1])).toEqual(['narration']);
   await waitFor(() => expect([...runs.values()]).toMatchObject([{ outline: { ok: false } }]));
   expect(screen.getAllByRole('button').every((button) => button.getAttribute('aria-current') !== 'true')).toBe(true);
+});
+
+it('stays on the Storyboard tab when the finished story can not be opened, and says why', async () => {
+  labApi.saveScript.mockImplementation(async (name: string, text: string, kind = 'script') => {
+    files.set(`${name}.${kind}`, `${text}\n`);
+    if (kind === 'review') isScriptReadable = false;
+  });
+  await press();
+  expect(await screen.findByText('The saved files could not be read.')).not.toBeNull();
+  await waitFor(() => expect(draftButton().disabled).toBe(false));
+  expect(tab('storyboard')).toBe('true');
+  expect(scriptFile()).toBe('');
+});
+
+it('makes no draft while a recording is not saved, and no recording while a draft is made', async () => {
+  await press();
+  await waitFor(() => expect(tab('play')).toBe('true'));
+  await waitFor(() => expect(draftButton().disabled).toBe(false));
+  recording.openRecording.mockResolvedValue({ stop: async () => ({ wav: new Blob(['sound']), durationSeconds: 2, isSilent: false }), cancel: () => undefined, level: () => 0.5, elapsedSeconds: () => 1 });
+  const button = (name: string) => screen.findByRole<HTMLButtonElement>('button', { name, hidden: true });
+  fireEvent.click(await button('Record my voice'));
+  const reason = await screen.findByText(/Transcribe or discard the recording in 4 · Voice first/);
+  expect(draftButton().disabled).toBe(true);
+  expect(draftButton().getAttribute('aria-describedby')).toBe(reason.id);
+  fireEvent.click(await button('Stop'));
+  const discard = await button('Discard');
+  expect(draftButton().disabled).toBe(true);
+  fireEvent.click(discard);
+  await waitFor(() => expect(draftButton().disabled).toBe(false));
+
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  labApi.draftFromNarration.mockReturnValue(new Promise(() => undefined));
+  fireEvent.click(draftButton());
+  await waitFor(() => expect(draftButton().disabled).toBe(true));
+  expect((await button('Record my voice')).disabled).toBe(true);
 });

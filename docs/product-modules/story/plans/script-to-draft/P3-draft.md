@@ -1,6 +1,6 @@
 # TS3: The AI makes the draft
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -559,6 +559,13 @@ Added after TS3.4c. Google's speech service sometimes (1 of 15 voices) says the 
 - Acceptance: `pnpm check` passes. By hand, without a model: `pnpm --filter @visual-flow/story run-briefs report --set <a set without narrations>` says that there is none
 - Parallel: no (needs TS3.4a)
 
+### [x] TS3.fix Edits and revisions never lose a script or a version
+Findings of the review of the phase ([below](#review)). Every fix has a test that failed before.
+- Files in `apps/story/src/`: `components/lab/` `ScriptLab.tsx`, `LabStage.tsx` (create, taken out of it), `story-script.ts` (create), `story-files.ts`, `test-runs.ts`, `NarrationPanel.tsx`, `VoicePanel.tsx`; `lib/server/scripts-store.ts`, `lib/server/transcribe/script-end.ts`, `app/api/scripts/route.ts`. In the engine: `wordUnits` is exported
+- Tests: `components/lab/__tests__/script-lab-edits.test.ts` (create); added to `script-lab-draft`, `script-lab-narration`, `narration-panel`, `story-files`, `script-end`, `voice-store-failures` and the test of `/api/scripts`
+- Docs: `script-to-draft.md`, `voice.md`, root `AGENTS.md`
+- Acceptance: `pnpm check` passes
+
 ### [ ] TS3.6 ⏸ Test round
 Needs the answer to the question about the model ([below](#question-for-the-product-manager)). About 20 minutes of the product manager per round; at most **two** rounds.
 
@@ -622,7 +629,7 @@ Decided while TS3.4c was built:
 
 9. **A revision that is saved at once never loses the version before.** When the story was opened from its files and has no run, its saved spec, script, review and script text first become a test run; when that can't be saved, nothing is replaced.
 10. ***Save* under another name copies the script** (`.narration.md`), also from an opened run; the sound is not copied. Another script of that name is replaced only after a question.
-11. **Nothing is saved by itself under a `uc-` name.** A revision of such a demo loses its name, also when a script file for it exists.
+11. **Nothing is saved by itself under a `uc-` name.** A revision of such a demo loses its name, also when a script file for it exists; with one it keeps the words (`keepWords`), and *Save as* copies the script.
 12. ***Use my script* names the model that makes the pictures** and recommends GPT-6.2 Sol when GPT-6 Luna of OpenAI is chosen ([why](./tests/ts3-model-choice.md)). The choice is never changed by itself.
 
 Decided for TS3.5:
@@ -631,6 +638,20 @@ Decided for TS3.5:
 
 ## Review
 
-(filled in by the reviewer)
+Review of the phase (TS3.1 to TS3.5): 3 blocking findings, 1 against the plan, 5 nits. All are mended in TS3.fix.
+
+| Finding | What was done |
+|---|---|
+| **B1, blocking.** After *Show storyboard* a story with a script forgot its name, voice, script and run. Its revision could change the words and was not saved; after a failed *Describe it* it went to the wrong run | An edit by hand keeps the story, shown as "not saved". The lab knows where the script is apart from the name and from the active run; *Revise with notes*, the review and *Show storyboard* use the run of the story on screen. A failed draft no longer puts its spec in the place of that of a story with a script |
+| **B2, blocking.** A revision could replace files that were kept nowhere; a run with revisions opened with the spec of its first draft | The files on disk become a test run first, unless they are the run's latest version. A run opens with its latest pictures and their own spec |
+| **B3, blocking.** The real last sentence could be cut when an earlier line holds its words | Such a line must be heard completely, like an equal one; otherwise nothing is cut |
+| **P1, plan.** The revision of a demo with a script file did not keep the words | It sends `keepWords`; it still loses its name and is not saved by itself (deviation 11) |
+| **N1.** A save that ended late gave its name to the story opened meanwhile | The name changes only while the same story is open |
+| **N2.** A lab file that could not be read counted as missing | Only a missing file does; the route answers 500 in plain words, and the lab does not open such a story |
+| **N3.** The *Play* tab opened also when the new story could not be opened | Only when it is the open one |
+| **N4.** A finished draft dropped a recording that was not saved | *Draft animation* waits for it, with the reason; nothing is recorded while a draft is made |
+| **N5.** Status and review were missing here | Added |
+
+Earlier, during the phase:
 
 - **TS3.3, mended after review**: with `keepWords` a picture that took over a segment no longer counts as changed against `notApplied`, and the words of a removed picture are never named as gone when its list was shared out. The script guide shows a neutral title in *Output*.

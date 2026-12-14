@@ -23,7 +23,6 @@ vi.mock('../lab-api', async (original) => ({
   ...labApi,
   fetchScriptNames: async (kind = 'script') => namesOf(kind),
   fetchScript: async (name: string, kind = 'script') => files.get(`${name}.${kind}`),
-  fetchOptional: async (name: string, kind: string) => files.get(`${name}.${kind}`) ?? null,
   fetchIfThere: async (name: string, kind: string) => files.get(`${name}.${kind}`) ?? null,
 }));
 
@@ -115,6 +114,11 @@ const reviseButton = () => screen.findByRole('button', { name: 'Revise with note
 const scriptFile = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Script file', hidden: true }).value;
 const specText = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Storyboard spec' }).value;
 const savedKinds = () => labApi.saveScript.mock.calls.map(([name, , kind]) => `${name}.${kind}`);
+
+const saveUnder = (name: string) => {
+  fireEvent.change(screen.getByRole('textbox', { name: 'Save as', hidden: true }), { target: { value: name } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+};
 
 it('revises a story with a script in its words, and saves it under its name, so the voice stays', async () => {
   saveLantern(true);
@@ -213,22 +217,23 @@ describe('the version before a revision', () => {
   });
 });
 
-it('loses the name of a demo in a revision, also when there is a script file for it', async () => {
+it('keeps the words of a demo with a script file in its revisions, which lose its name and are not saved by themselves', async () => {
   saveLantern(true);
   for (const kind of ['script', 'spec', 'review', 'narration']) files.set(`uc-lantern.${kind}`, files.get(`lantern.${kind}`)!);
   labApi.reviseSpec.mockResolvedValue(answer);
   render(createElement(ScriptLab, { initialName: 'uc-lantern' }));
   fireEvent.click(await reviseButton());
   await waitFor(() => expect(specText()).toBe(REVISED));
-  expect(labApi.reviseSpec.mock.calls[0]![0]).not.toHaveProperty('keepWords');
+  expect(labApi.reviseSpec.mock.calls[0]![0]).toMatchObject({ keepWords: true });
   expect(labApi.saveScript).not.toHaveBeenCalled();
   expect(scriptFile()).toBe('');
-});
 
-const saveUnder = (name: string) => {
-  fireEvent.change(screen.getByRole('textbox', { name: 'Save as', hidden: true }), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
-};
+  // Its script still goes along when it gets a name of its own.
+  saveUnder('lamp');
+  await waitFor(() => expect(scriptFile()).toBe('lamp'));
+  expect(files.get('lamp.narration')?.trim()).toBe(WORDS.join('\n'));
+  expect(savedKinds().every((file) => file.startsWith('lamp.'))).toBe(true);
+});
 
 describe('Save as', () => {
   beforeEach(() => saveLantern(true));

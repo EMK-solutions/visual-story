@@ -58,6 +58,20 @@ describe('/api/scripts', () => {
     expect(store.readScript).toHaveBeenCalledWith('script-warehouse', 'narration');
   });
 
+  it.each<[string, () => Promise<Response>]>([
+    ['the list', () => get('?kind=narration')],
+    ['a file', () => get('?kind=narration&optional=1&name=a')],
+    ['a save', () => post({ name: 'a', kind: 'narration', text: 'Hello.' })],
+  ])('answers 500 without details when %s fails', async (_case, ask) => {
+    const failure = new Error('EBUSY: C:/secret/a.narration.md');
+    Object.values(store).forEach((fn) => fn.mockRejectedValue(failure));
+    const response = await ask();
+    expect(response.status).toBe(500);
+    const { error } = (await response.json()) as { error: string };
+    expect(error).toMatch(/could not be (read|saved)/);
+    expect(error).not.toMatch(/EBUSY|secret/);
+  });
+
   it('refuses an unknown kind', async () => {
     expect((await get('?kind=voice')).status).toBe(400);
   });

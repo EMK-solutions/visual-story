@@ -83,9 +83,12 @@ UC-VOICE-005 to 007 have a demo each (`uc-voice-005` to `-007`) and a test for e
 4. Hears the voice in the player and sees the script cut into numbered segments, each with its start and length. A click plays from 0.1 s before its start. A segment that was not heard says "not heard"; a partly heard one says so. A new line break or another comma needs no new voice; other words need one ("The text has changed since the voice was made").
 
 5. Or presses *Draft animation*, at any point after step 2. One press does everything: it makes the voice if the saved one does not fit (one that fits is used as it is, also an own recording), finds the times, asks the chosen model for the pictures, saves the story and opens it on the *Play* tab, paused at the start. The steps show below the button with the seconds they took. The model is the one chosen under *Test runs*; a line below the button names it.
-6. Writes notes on pictures in the *Storyboard* tab and presses *Revise with notes*. The words and the voice stay. The new version is saved under the same name at once; the version before is in *Test runs*, where a click shows it again.
+6. Writes notes on pictures in the *Storyboard* tab and presses *Revise with notes*. The words and the voice stay. The new version is saved under the same name at once; the version before is in *Test runs*, where a click shows it again. That also holds for files that were changed by hand or on disk: whatever a revision replaces is first kept as a test run, unless it is the latest version of the story's run.
+7. Or edits *2 · Storyboard spec* by hand and presses *Show storyboard*. The story stays the one that is open, with its script, and with its voice while the lines still fit. *3 · Script* says "not saved" until the author presses *Save* or *Revise with notes*; notes on such pictures are not written into the saved review. A word changed by hand in the spec is kept by a revision; the script in *1 · Start* does not change with it.
 
-**Names and questions.** The story gets the name of the script; a new script, the lines of a story and a demo (`uc-…`) get a new one from the first words. A saved story of that name is replaced only after a question, asked before anything is sent. *No* changes nothing. Opening the story again opens its script and voice too. *Save* under another name copies the story and its script, not its sound.
+**Names and questions.** The story gets the name of the script; a new script, the lines of a story and a demo (`uc-…`) get a new one from the first words. A saved story of that name is replaced only after a question, asked before anything is sent. *No* changes nothing. Opening the story again opens its script and voice too. *Save* under another name copies the story and its script, not its sound, also after an edit by hand, from a test run, or after the revision of a demo. Such a revision keeps the words, but loses the name and is not saved by itself. A run opens with its latest pictures and the spec they were made from.
+
+**A recording that is not saved.** While *4 · Voice* holds one, or makes one, *Draft animation* is disabled with the reason: the draft opens its story, and the recording would be lost. While a draft is made, nothing can be recorded.
 
 **When something fails.**
 
@@ -95,10 +98,12 @@ UC-VOICE-005 to 007 have a demo each (`uc-voice-005` to `-007`) and a test for e
 | The times of the words are not found | The sound stays; the draft uses estimated times, with a note |
 | The model can't be reached, or none of its 3 answers passes the checks | The reason is shown. Script and voice are saved, an existing story is untouched, the attempt is in *Test runs* |
 | A saved name or voice can't be read | The draft stops before anything is sent |
+| A file of a story can't be read (another program holds it) | The story is not opened, and the reason is shown: without its script, its words would not be kept |
+| *Describe it* or *Rerun on…* gives a draft with issues while a story with a script is open | The story stays on screen; the draft is in *Test runs* |
 
 *Rerun on…* of such a run sends the same script and seconds to the chosen model and shows the result unsaved.
 
-Limits: 360 words (about 2 minutes) and 4,000 characters per voice. Files: `apps/story/src/components/lab/` (`NarrationPanel`, `SegmentList`, `StartPanel`, `use-narration`, `narration-view`, `use-animation-draft` (the flow of *Draft animation*), `animation-draft`, `DraftProgress`, `story-files`), `apps/story/src/app/api/speak/`, `spec-agent/`, `revise-agent/`. In the engine: `narration-draft.ts`, `verbs/generate-narration.ts`, `check-narration.ts`, `segment-marks.ts`, `narration-times.ts`.
+Limits: 360 words (about 2 minutes) and 4,000 characters per voice. Files: `apps/story/src/components/lab/` (`NarrationPanel`, `SegmentList`, `StartPanel`, `use-narration`, `narration-view`, `use-animation-draft` (the flow of *Draft animation*), `animation-draft`, `DraftProgress`, `story-files`, `story-script` (where the script of the story on screen is), `LabStage`), `apps/story/src/app/api/speak/`, `spec-agent/`, `revise-agent/`. In the engine: `narration-draft.ts`, `verbs/generate-narration.ts`, `check-narration.ts`, `segment-marks.ts`, `narration-times.ts`.
 
 ## Test sets and the report
 

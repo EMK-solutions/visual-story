@@ -140,6 +140,26 @@ describe('endWithScript', () => {
     });
   });
 
+  it.each<[string, string, string]>([
+    ['For teams it simply works.', 'It simply works.', 'For it simply works.'],
+    ['This year we keep the plan simple.', 'Simple.', 'This year we keep the simple.'],
+    ['For small teams it is free.', 'It is free.', 'For small lantern it is free.'],
+    ['It today open we works.', 'Works.', 'It works works.'],
+    ['For teams it simply just works.', 'It simply works.', 'For it simply works.'],
+    ['We open for twenty five minutes.', '25 minutes.', 'We open 25 minutes.'],
+  ])('cuts nothing when "%s" holds the last line "%s" and was not heard completely', (earlier, last, heard) => {
+    const first = ['The shop opens today.', earlier];
+    const words = `The shop opens today. ${heard}`;
+    const { result } = ended([...voiced(words), quiet(1), ...voiced(last)], said(words), [...first, last]);
+    expect(result).toBeNull();
+  });
+
+  it('cuts a repeat when the earlier line that holds the last one was heard completely', () => {
+    const heard = 'For teams it simply works. It simply works.';
+    const { result } = ended([...voiced(heard), quiet(1), ...voiced('It simply works.')], said(heard), ['For teams it simply works.', 'It simply works.']);
+    expect(result?.transcript.words).toEqual(said(heard));
+  });
+
   it('keeps a phrase that comes three times in the last line when one of them was not heard', () => {
     const phrase = 'yes we can';
     const heard = `${phrase} ${phrase}`;
