@@ -178,6 +178,7 @@ export function blendSnapshots(
     to: to.states,
     progressOf: (element) => windowed(move.reverse ? 1 - clock : clock, move.timing?.[element.id]).progress,
     opacityOf: (element) => windowed(move.reverse ? 1 - clock : clock, move.timing?.[element.id]).opacity,
+    progress: move.reverse ? 1 - clock : clock,
     motion: { ease: move.ease, path: move.path },
     ...(motion === 'return'
       ? { endsOf: (element: Element, fromState?: ElementState, toState?: ElementState) => returnContent(element.content.kind, fromState, toState) }
@@ -304,6 +305,7 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     to: to.states,
     progressOf: (element) => windowed(located.progress, segment.timing?.[element.id]).progress,
     opacityOf: (element) => windowed(located.progress, segment.timing?.[element.id]).opacity,
+    progress: located.progress,
     motion: { ease: segment.ease, path: segment.path },
   });
   return project.story.elements.map((element) => {

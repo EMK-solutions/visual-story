@@ -4,6 +4,8 @@ import { isOnMap } from './maps/projection';
 import { decimalsIssue } from './maps/scale';
 import type { ColorScale, Element, Project } from './types';
 
+const VISIBLE = 0.01;
+
 /** Reference checks of maps, their regions and their legends. Part of `validateProject`. */
 export function mapIssues({ story }: Project): string[] {
   const byId = new Map(story.elements.map((element) => [element.id, element]));
@@ -98,8 +100,9 @@ function repeatedRegions(elements: readonly Element[]): string[] {
 }
 
 function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): string[] {
-  return snapshots.flatMap((still) =>
-    Object.entries(still.states).flatMap(([id, state]) => {
+  return snapshots.flatMap((still) => [
+    ...tiltIssues(still, byId),
+    ...Object.entries(still.states).flatMap(([id, state]) => {
       const kind = byId.get(id)?.content.kind;
       return [
         ...(state.highlight !== undefined && kind !== 'region' && kind !== 'marker' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region or a marker`] : []),
@@ -107,5 +110,14 @@ function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): strin
         ...(state.closeUp !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "closeUp" but is not a region`] : []),
       ];
     }),
-  );
+  ]);
+}
+
+/** Maps of one picture lie on each other or side by side on one plane, so they have one tilt. */
+function tiltIssues({ id: stillId, states }: Project['story']['snapshots'][number], byId: ById): string[] {
+  const onOwnMap = (id: string): boolean => byId.get(id)?.content.kind === 'map' && byId.get(id)?.parentId == null;
+  const strange = Object.entries(states).flatMap(([id, { tilt }]) => (tilt !== undefined && !onOwnMap(id) ? [`snapshot "${stillId}": "${id}" has a "tilt" but is not a map on its own`] : []));
+  const shown = Object.entries(states).filter(([id, { opacity }]) => onOwnMap(id) && opacity > VISIBLE);
+  const isOne = new Set(shown.map(([, { tilt }]) => tilt ?? 0)).size <= 1;
+  return isOne ? strange : [...strange, `snapshot "${stillId}": the maps ${shown.map(([id]) => `"${id}"`).join(' and ')} have different tilts; maps of one picture share one`];
 }

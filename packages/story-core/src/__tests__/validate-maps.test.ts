@@ -154,3 +154,29 @@ describe('validation of maps', () => {
     expect(issuesOf(withState('europe-fr', { closeUp: true }))).toEqual([]);
   });
 });
+
+describe('validation of tilts', () => {
+  it('accepts a map that is tipped back', () => {
+    for (const tilt of [0, 45, 55]) expect(issuesOf(withState('europe', { tilt }))).toEqual([]);
+  });
+
+  it('refuses an angle out of range', () => {
+    for (const tilt of [-1, 56]) expect(issuesOf(withState('europe', { tilt })).join()).toContain('tilt must be between 0 and 55');
+  });
+
+  it('refuses a tilt of anything but a map on its own', () => {
+    expect(issuesOf(withState('europe-fr', { tilt: 45 }))).toEqual([expect.stringContaining('"europe-fr" has a "tilt" but is not a map on its own')]);
+  });
+
+  it('refuses two maps of one picture with different tilts', () => {
+    const base = withState('europe', { tilt: 45 });
+    const world: Element = { id: 'world', content: { kind: 'map', map: 'world' } };
+    const beside = (state: Partial<ElementState>): Project => {
+      const [still] = base.story.snapshots;
+      return { ...base, story: { ...base.story, elements: [...base.story.elements, world], snapshots: [{ ...still!, states: { ...still!.states, world: { ...still!.states.europe!, ...state } } }] } };
+    };
+    expect(issuesOf(beside({ tilt: 30 }))).toEqual([expect.stringContaining('"europe" and "world" have different tilts')]);
+    expect(issuesOf(beside({}))).toEqual([]);
+    expect(issuesOf(beside({ tilt: 30, opacity: 0 }))).toEqual([]);
+  });
+});

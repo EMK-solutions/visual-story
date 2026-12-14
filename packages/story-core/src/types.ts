@@ -394,6 +394,12 @@ export interface ElementState {
   highlight?: number;
   /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */
   dim?: number;
+  /**
+   * Only for a `map` on its own: degrees it is tipped back, 0 to 55. Boxes stay those of the flat
+   * map: see `maps/tilt.ts`. A part that stands off its map or leaves it has a tilt of its own in
+   * the world boxes of a picture, never on a stored still. Omitted means 0.
+   */
+  tilt?: number;
   /** Only for a `region`: its labels keep the size of the close view a zoom gave them, although its look says nothing of a zoom any more. Set as long as the camera stays there. */
   closeUp?: boolean;
 }

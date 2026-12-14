@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { countryCode } from './maps/marker-country';
+import { TILT } from './maps/tilt';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
@@ -30,6 +31,7 @@ const elementState = box.extend({
   counting: z.boolean().optional(),
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
+  tilt: finite.refine((value) => value >= 0 && value <= TILT.most, `tilt must be between 0 and ${TILT.most}`).optional(),
   closeUp: z.boolean().optional(),
 });
 

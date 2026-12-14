@@ -366,7 +366,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: no open sentence about the tilt choice left in the ADR
 - Commit: `docs(story): the map is tilted by projection (MP4.2)` · Parallel: no
 
-### [ ] MP4.3a Engine: the plane, the state, the way between stills
+### [x] MP4.3a Engine: the plane, the state, the way between stills
 - Files: `maps/tilt.ts` (create, as above; `seenBoxes` without heights of regions, which come in MP4.4a; `toFrame` and `heightFor` complete), `types.ts` (`tilt`), `validate.ts`, `validate-maps.ts` (`lookIssues` for `tilt`), `nesting.ts` (`NestedMove.progress`, the shared tilt, the tilt of a region that leaves; `interpolateElementState` does not know `tilt`), `timeline.ts` (passes `progress`), `index.ts`
 - Tests `map-tilt.test.ts`: the middle of the frame stays; 0° gives the flat place within 1e-9; at 45° the corners of the map as computed by hand from the formulas; points left and right mirror each other; the near edge is below the frame and in front of the eye from 0 to 55° and zoom 1 to 11.6; `heightFor` gives `raise · sinθ` px at the top, middle and bottom of the frame, and 0 at 0°; a camera that is not at the origin. `seenBoxes`: the same object without a tilt; names, names under their country, two-line names, markers and their labels keep their size; a title, a legend and a region in a corner are untouched
 - Tests `timeline-nesting.test.ts`: the tilt ignores the map's window and follows the curve of the camera; a map hidden at one end doesn't tip; two maps have one tilt; a region to a corner and back; a reversed move. `validate-maps.test.ts`: each new issue
@@ -472,6 +472,11 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 5. **At most five raised countries, as an error,** not as advice: eleven were too slow and hard to read.
 6. **New names in the script:** the verb `tilt`, `tilt` on `zoom`, `raise` on `highlight`, `heights` on a legend. The master plan names only the state `tilt`.
 7. **Demos come with their steps** (MP4.3f, MP4.4d) instead of MP4.5, as in MP2 and MP3.
+
+Found while building:
+
+- MP4.3a: `resolveWorldStates` and `blendNested` give a part that stands off its tilted map a `tilt` of its own, 0 at rest. World boxes don't say `detached`, so without it nobody could tell a country in a corner from one in its place. Stored stills never have it. The same holds for a name that a step takes off its country.
+- MP4.3a: a point behind the eye counts as a tenth of the eye's distance away. Without that, the name of Spain would jump to the top of the frame when the camera is close to Switzerland.
 
 ## Review
 
