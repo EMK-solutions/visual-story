@@ -27,6 +27,16 @@ describe('projectOutlines', () => {
     expect(projectOutlines(compileScript(cards))).toEqual([]);
   });
 
+  it('counts the near side of a tilted map, which is drawn larger', () => {
+    const at = (zoom: number, tilt: number) => {
+      const { story, ...rest } = mapStory([]).project;
+      const camera = { x: 0, y: 0, width: 1920 / zoom, height: 1080 / zoom };
+      const snapshots = story.snapshots.map((still) => ({ ...still, camera, states: { ...still.states, europe: { ...still.states.europe!, ...(tilt > 0 ? { tilt } : {}) } } }));
+      return projectOutlines({ ...rest, story: { ...story, snapshots } });
+    };
+    expect([at(1.8, 0), at(1.8, 45), at(1, 55)]).toEqual([COARSE, FINE, COARSE]);
+  });
+
   it('does not count a view in which the map is hidden', () => {
     const { story, ...rest } = zoomed('CH');
     const snapshots = story.snapshots.map((still) => ({ ...still, states: { ...still.states, europe: { ...still.states.europe!, opacity: 0 } } }));

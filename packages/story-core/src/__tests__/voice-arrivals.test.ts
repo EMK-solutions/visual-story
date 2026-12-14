@@ -77,6 +77,18 @@ describe('a move that cannot wait for single items', () => {
     expect(ids(story, { ...move, timing: { ...move.timing, heading: { start: 0, end: 1, only: 'opacity' } } })).toEqual([]);
   });
 
+  it('is one in which a map tips back', () => {
+    const script = { id: 'tipping', elements: [{ id: 'europe', content: { kind: 'map', map: 'western-europe' } }, text('title')], start: { show: ['europe'], line: 'Here is Europe.' }, scenes: [{ title: 'Only', steps: [{ verb: 'tilt', map: 'europe', line: 'A closer look.' }] }] };
+    const { story: compiled, ...rest } = compileScript(script);
+    const comes = (europe: object[]): string[][] =>
+      arrivals({ ...rest, story: { ...compiled, snapshots: compiled.snapshots.map((each, index) => ({ ...each, states: { ...each.states, europe: { ...compiled.snapshots[0]!.states.europe!, ...europe[index] }, title: { x: 60, y: 60, width: 400, height: 80, opacity: index } } })) } });
+    expect(comes([{}, {}])).toEqual([['title']]);
+    expect(comes([{ tilt: 45 }, { tilt: 45 }])).toEqual([['title']]);
+    expect(comes([{}, { tilt: 45 }])).toEqual([[]]);
+    // A map that goes keeps its tilt on the way.
+    expect(comes([{ tilt: 45 }, { opacity: 0 }])).toEqual([['title']]);
+  });
+
   it('is one with an unknown still', () => {
     expect(arrivingItems(story, move, 'nope')).toEqual([]);
     expect(ids(story, { ...move, fromSnapshotId: 'nope' })).toEqual([]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import smallCountry from '../../../../apps/story/scripts/map-small-country.script.json';
 import smallCountryCodes from '../../../../apps/story/scripts/map-small-country-codes.script.json';
-import { DEMO_FRAME, cameraOrFrame, compileScript, getMap, resolveWorldStates, withMapSizes, type InlineMapMarker } from '../index';
+import { DEMO_FRAME, cameraOrFrame, compileScript, getMap, resolveWorldStates, withMapSizes, type InlineMapMarker, type InlineMapRegion, type VerbStep } from '../index';
 import { crowdedSnapshots, pictureIssues } from '../lint';
 import { motionIssues } from '../motion-lint';
 import { OFFICES, light, mapStory } from './map-helpers';
@@ -102,5 +102,36 @@ describe('picture rules for markers', () => {
     const [still] = project.story.snapshots;
     const shown = { ...still!, states: Object.fromEntries(Object.entries(still!.states).map(([id, state]) => [id, { ...state, opacity: 1 }])) };
     expect(pictureIssues(project.story.elements, shown, project.frame).flatMap(({ ids }) => ids)).toContain('europe-paris-name');
+  });
+});
+
+describe('picture rules on a tilted map', () => {
+  const tilted = (to: number): VerbStep[] => (to === 0 ? [] : [{ verb: 'tilt', map: 'europe', to, line: 'A closer look.' }]);
+  const issuesAt = (to: number, regions: InlineMapRegion[], steps: VerbStep[]) => {
+    const { project, snapshots } = mapStory([light('europe'), ...steps, ...tilted(to)], regions);
+    return pictureIssues(project.story.elements, snapshots.at(-1)!, project.frame);
+  };
+
+  it('find two names that only the tilt brings together', () => {
+    const names = [{ code: 'BE', name: 'Kingdom of it all' }, { code: 'NL', name: 'Kingdom of it all x' }];
+    expect(issuesAt(0, names, [])).toEqual([]);
+    expect(issuesAt(55, names, [])).toEqual([{ kind: 'overlap', ids: ['europe-be-name', 'europe-nl-name'], share: expect.closeTo(0.13, 2) }]);
+  });
+
+  it('find a name that the tilt pushes out of the view', () => {
+    const [regions, close]: [InlineMapRegion[], VerbStep[]] = [[{ code: 'DK' }, { code: 'GB' }], [{ verb: 'zoom', into: 'europe-dk', others: 'keep', fill: 0.3, line: 'Closer.' }]];
+    expect(issuesAt(0, regions, close)).toEqual([]);
+    expect(issuesAt(45, regions, close)).toEqual([{ kind: 'cut-off', ids: ['europe-gb-name'], share: expect.closeTo(0.38, 2) }]);
+  });
+
+  it('find a name that passes a title only while the map tips', () => {
+    const passing = (to: number) => {
+      const { project } = compile([{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: [{ code: 'DK', name: 'Denmark with all its many islands' }] } }, { id: 'title', content: { kind: 'text', text: 'Our markets' } }], [light('europe-dk'), ...tilted(to)], { show: ['europe'], line: 'Here is Europe.' });
+      // Beside the country, under the left end of its long name.
+      const title = { x: 940, y: 255, width: 100, height: 30, opacity: 1 };
+      return motionIssues({ ...project, story: { ...project.story, snapshots: project.story.snapshots.map((still) => ({ ...still, states: { ...still.states, title } })) } });
+    };
+    expect(passing(0)).toEqual([]);
+    expect(passing(45)).toEqual([expect.objectContaining({ kind: 'crossing', elements: ['europe', 'title'] })]);
   });
 });

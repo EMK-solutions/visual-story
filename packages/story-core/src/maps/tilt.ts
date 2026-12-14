@@ -69,6 +69,13 @@ export function tiltPlane(camera: Camera, frame: Frame, tilt: number): TiltPlane
   };
 }
 
+/** How much nearer than the middle a map is at the lower edge of the frame, where it is drawn largest: 1.2 to 1.4 at the usual angles, 1 for a flat map. */
+export function scaleAtFoot(frame: Frame, tilt: number): number {
+  const angle = (tilt * Math.PI) / 180;
+  const eye = (TILT.eye * frame.designWidth) / DESIGN_WIDTH;
+  return 1 + (frame.designHeight / 2 / eye) * Math.tan(angle);
+}
+
 /** The tilt of a still: that of its visible maps. Undefined when it shows none. `states`: as stored, or in the world. */
 export function pictureTilt(elements: readonly Element[], states: Readonly<Record<string, ElementState>>): number | undefined {
   const shown = elements.filter(({ id, parentId, content }) => content.kind === 'map' && parentId == null && (states[id]?.opacity ?? 0) > VISIBLE);

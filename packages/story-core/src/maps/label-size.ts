@@ -136,10 +136,10 @@ interface Words {
   lines?: 2;
 }
 
-/** The name and the figure of a region both stay on its land, at the size they are drawn in at this zoom. Never so for labels under the region. */
-export function labelsFitLand(place: LabelPlace, name?: Words, figure?: Words, size?: NameSize, zoom = 1, isCloseUp = false): boolean {
+/** The name and the figure of a region both stay on its land, at the size they are drawn in at this zoom. Never so for labels under the region. `room`: the share of the land's width they may take, such as 0.8 to leave air at its edges. */
+export function labelsFitLand(place: LabelPlace, name?: Words, figure?: Words, size?: NameSize, zoom = 1, isCloseUp = false, room = 1): boolean {
   if (isLabelBelow(place, name, zoom)) return false;
   const font = name ? regionNameFont(name.text, place, name.lines, size, zoom, isCloseUp) : NAME_FONTS[0];
   const widths = [name ? wordsWidth(name.text, font, name.lines ?? 1) : 0, figure ? wordsWidth(figure.text, (FIGURE_FONT * font) / NAME_FONTS[0], figure.lines ?? 1) : 0];
-  return Math.max(...widths) <= (closeWidth(place, zoom, font, isCloseUp) ?? roomAt(place.labelRoom, zoom));
+  return Math.max(...widths) <= (closeWidth(place, zoom, font, isCloseUp) ?? roomAt(place.labelRoom, zoom)) * room;
 }

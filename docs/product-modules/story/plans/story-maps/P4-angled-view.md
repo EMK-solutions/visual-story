@@ -385,7 +385,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `motion-verbs.md` (`tilt`, the field of `zoom`)
 - Acceptance: byte-identical; the checker knows the verb `tilt`; add it to `Verbs` of both cases · Parallel: no
 
-### [ ] MP4.3c Engine: what is checked sees the tilt
+### [x] MP4.3c Engine: what is checked sees the tilt
 - Files: `lint.ts` (`placedBoxes` reads `seenBoxes`), `motion-lint.ts` (every `stateAt` through `seenFrame`), `maps/project-maps.ts` (zoom × scale at the lower edge), `voice/arrivals.ts` (`canWait`), `maps/label-ink.ts` and `maps/label-size.ts` (`room` of `regionLabelsFit` and `labelsFitLand`, 1 when omitted)
 - Tests: `map-lint.test.ts`: two names that are fine flat and overlap at 55° are reported, and not at 0°; a label pushed out of the frame by the tilt is cut off. `motion-lint.test.ts`: a title and a name that cross only on the tilted map. `project-outlines.test.ts`: zoom 1.8 at 45° needs fine, 1.8 flat does not, 1 at 55° does not. `voice-arrivals.test.ts`: a move that tilts and brings in a text does not wait; the same without a tilt does. `voice-timeline.test.ts`: a tilt that a voice makes shorter ends at its full angle. `label-ink.test.ts`: `room` 0.8
 - Acceptance: byte-identical; results of both lints for every existing demo unchanged · Parallel: no
@@ -483,6 +483,8 @@ Found while building:
 - MP4.3b: the maps of a tilted picture can't be part of a group, for `zoom` with `tilt` too.
 - MP4.3b: the limits of AC-MAP-006-7 (12 and 25 px) hold on the tilted picture without the 10%.
 - MP4.3b: a throw-away check ran random chains of 3 to 11 steps, 23,000 of them after the last fix. It found two faults: the opened cantons above, and a hidden map in a still of `back` that passed its tilt to a region off the map. Both are fixed and stand in `map-chains.test.ts`.
+- MP4.3c: a move can't wait when the tilt differs between two pictures that both show a map. When a tilted map only comes or goes, its tilt stays as it is, so such a move may wait as before.
+- MP4.3c: a line between two elements (`offFrameConnectors`) is still judged by its flat ends, and so is the box of a country in its place, which `motion-lint.ts` counts and `lint.ts` doesn't. Outlines are projected by the player only. No planned demo has a line to a country.
 
 ## Review
 

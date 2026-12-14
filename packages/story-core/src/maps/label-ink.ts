@@ -51,13 +51,13 @@ export function regionInk(project: Pick<Project, 'story' | 'theme'>, regionId: s
   return { color: mixColors(DEFAULT_PALETTE.ink, WHITE, white), edge: (1 - white) ** 2 };
 }
 
-/** Whether the name and the figure of a region both stay on its land when the camera is `zoom` times as close as a view of the whole map. Omitted: in that view. `isCloseUp`: for the region a zoom went into. */
-export function regionLabelsFit({ story: { elements } }: Pick<Project, 'story'>, regionId: string, zoom = 1, isCloseUp = false): boolean {
+/** Whether the name and the figure of a region both stay on its land when the camera is `zoom` times as close as a view of the whole map. Omitted: in that view. `isCloseUp`: for the region a zoom went into. `room`: the share of the land's width they may take; a tilted country is drawn lower, so there they need air at its edges. */
+export function regionLabelsFit({ story: { elements } }: Pick<Project, 'story'>, regionId: string, zoom = 1, isCloseUp = false, room = 1): boolean {
   const region = elements.find(({ id }) => id === regionId);
   const content = region?.content;
   const place = content?.kind === 'region' ? getRegion(content.region) : undefined;
   if (content?.kind !== 'region' || !place) throw new Error(`"${regionId}" is not a region`);
   if (region && isCloseUp && isMovedAside(region, elements, zoom)) return true;
   const labels = childrenOf(elements, regionId);
-  return labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId), content.nameSize, zoom, isCloseUp);
+  return labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId), content.nameSize, zoom, isCloseUp, room);
 }

@@ -1,6 +1,7 @@
 /** Which items a move brings into the picture, and may therefore wait for their word. */
 import { cameraOrFrame } from '../camera';
 import { isStrokeContent, type ContentKind } from '../kinds';
+import { pictureTilt } from '../maps/tilt';
 import { resolveWorldStates } from '../nesting';
 import type { Camera, Element, ElementState, Project, Snapshot, TimingWindow } from '../types';
 
@@ -16,8 +17,8 @@ const MAP_KINDS: ReadonlySet<ContentKind> = new Set(['map', 'region', 'marker', 
 
 /**
  * The items that are new at the end of `move`, in story order. Empty when the
- * move cannot wait for single items: the camera moves, parts of a map follow the
- * camera, or letters or numbers run in the still that follows.
+ * move cannot wait for single items: the camera moves, a map tips, parts of a map
+ * follow the camera, or letters or numbers run in the still that follows.
  * `lastSnapshotId`: the picture held by the listed beat before this one.
  */
 export function arrivingItems(project: Project, move: PictureMove, lastSnapshotId: string): Element[] {
@@ -57,10 +58,12 @@ const isSeen = ({ x, y, width, height, opacity }: ElementState, camera: Camera):
 function canWait(project: Project, { timing }: PictureMove, from: Snapshot, to: Snapshot): boolean {
   const [start, end] = [from, to].map((snapshot) => cameraOrFrame(project.frame, snapshot.camera));
   const isStill = (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(start[side] - end[side]) <= CAMERA_TOLERANCE);
-  if (!isStill || Object.values(timing ?? {}).some((window) => window.only)) return false;
+  const [before, after] = [from, to].map(({ states }) => pictureTilt(project.story.elements, states));
+  const isTipping = before !== undefined && after !== undefined && before !== after;
+  if (!isStill || isTipping || Object.values(timing ?? {}).some((window) => window.only)) return false;
   // Letters and numbers run in the hold, which is short after a stretched move: the box would stand empty.
   return Object.entries(to.states).every(([id, state]) => {
-    const before = from.states[id];
-    return !(state.typing === true && before?.typing !== true) && !(state.counting === true && before?.counting !== true);
+    const was = from.states[id];
+    return !(state.typing === true && was?.typing !== true) && !(state.counting === true && was?.counting !== true);
   });
 }
