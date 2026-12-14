@@ -38,7 +38,7 @@ it('holds the saved version of a story last, and a spec on screen that was not s
   const at = new Date('2026-12-14T10:00:00.000Z');
   expect((await savedVersion('lantern', specOf('large'), at)).scripts).toHaveLength(1);
   const kept = await savedVersion('lantern', specOf('small'), at);
-  expect(kept).toMatchObject({ brief: 'It shines.', narration: { name: 'lantern', seconds: null }, outline: { text: specOf('large') }, review: EMPTY_REVIEW });
+  expect(kept).toMatchObject({ archived: true, brief: 'It shines.', narration: { name: 'lantern', seconds: null }, outline: { text: specOf('large') }, review: EMPTY_REVIEW });
   expect(kept.scripts.map((attempt) => attempt.outline)).toEqual([specOf('small'), specOf('large')]);
   expect(kept.scripts.at(-1)?.script).toEqual({ id: 'saved' });
 });

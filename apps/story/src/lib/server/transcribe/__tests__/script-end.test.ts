@@ -154,6 +154,18 @@ describe('endWithScript', () => {
     expect(result).toBeNull();
   });
 
+  it.each<[string, string[], string]>([
+    ['two lines', ['We start small.', 'We grow fast.', 'We start small, we grow fast.'], 'We start small. We grow fast.'],
+    ['two of three lines', ['What do you get?', 'One team.', 'One plan.', 'One team, one plan.'], 'What do you One team. One plan.'],
+  ])('cuts nothing when the last line joins %s before it and is left out by the transcription', (_case, lines, heard) => {
+    const last = lines.at(-1)!;
+    expect(ended([...voiced(heard), quiet(1), ...voiced(last)], said(heard), lines).result).toBeNull();
+    // Heard as well, only what comes after it goes.
+    const all = `${heard} ${last}`;
+    const { result } = ended([...voiced(all), quiet(1), ...voiced(last)], said(all), lines);
+    expect(result?.transcript.words).toEqual(said(all));
+  });
+
   it('cuts a repeat when the earlier line that holds the last one was heard completely', () => {
     const heard = 'For teams it simply works. It simply works.';
     const { result } = ended([...voiced(heard), quiet(1), ...voiced('It simply works.')], said(heard), ['For teams it simply works.', 'It simply works.']);

@@ -94,6 +94,10 @@ describe('narrationRows', () => {
     expect(narrationRows([fromBrief])).toEqual([]);
   });
 
+  it('leaves out the version that was kept before a revision: it is no draft', () => {
+    expect(narrationRows([run({ archived: true }), run({ id: 'run-2-abc' })]).map(({ runId }) => runId)).toEqual(['run-2-abc']);
+  });
+
   it('counts the latest revision, and not one that failed after it', () => {
     const oneEach = DRAFT.replace('+ It shines at night.\n', '### Key snapshot: night\n- layout: center\n- items: Night (moon)\n- say: It shines at night.\n');
     const request = { spec: DRAFT, notes: [], approved: [] };

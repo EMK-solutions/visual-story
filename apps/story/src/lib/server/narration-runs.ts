@@ -23,9 +23,9 @@ export interface NarrationRow {
   costUsd: number | null;
 }
 
-/** One row per run that has `narration`, in the order given. */
+/** One row per run that has `narration`, in the order given. The version kept before a revision is no draft. */
 export function narrationRows(runs: readonly TestRun[]): NarrationRow[] {
-  return runs.flatMap((run) => (run.narration ? [rowOf(run, run.narration)] : []));
+  return runs.flatMap((run) => (run.narration && !run.archived ? [rowOf(run, run.narration)] : []));
 }
 
 function rowOf(run: TestRun, narration: NonNullable<TestRun['narration']>): NarrationRow {

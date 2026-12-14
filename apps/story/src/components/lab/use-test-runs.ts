@@ -30,6 +30,8 @@ export interface TestRunsState {
   select: (id: string | null) => void;
   /** A fresh set; earlier sets stay on disk. */
   newSet: () => void;
+  /** Did the last write of this run arrive? Waits for one that is under way. True for a run that was only read. */
+  isWritten: (id: string) => Promise<boolean>;
   /** Write a run's pending change now (on leaving the feedback box). */
   flush: (id: string) => void;
 }
@@ -43,6 +45,8 @@ export function useTestRuns(): TestRunsState {
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   /** Runs changed but not yet written, by id: sent with a beacon if the page goes away first. */
   const pending = useRef(new Map<string, TestRun>());
+  /** The last write of each run, by id: did it arrive? */
+  const writes = useRef(new Map<string, Promise<boolean>>());
 
   useEffect(() => {
     const flush = () => {
@@ -79,9 +83,17 @@ export function useTestRuns(): TestRunsState {
     const write = () => {
       timers.current.delete(run.id);
       pending.current.delete(run.id);
-      saveRun(run)
-        .then(() => setError(null))
-        .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason)));
+      const writing = saveRun(run).then(
+        () => {
+          setError(null);
+          return true;
+        },
+        (reason: unknown) => {
+          setError(reason instanceof Error ? reason.message : String(reason));
+          return false;
+        },
+      );
+      writes.current.set(run.id, writing);
     };
     if (debounce) timers.current.set(run.id, setTimeout(write, SAVE_DELAY_MS));
     else write();
@@ -153,5 +165,13 @@ export function useTestRuns(): TestRunsState {
     [persist],
   );
 
-  return { flush, set, runs, active: runs.find((run) => run.id === activeId) ?? null, error, start, archive, update, select: setActiveId, newSet };
+  const isWritten = useCallback(
+    async (id: string): Promise<boolean> => {
+      flush(id);
+      return (await writes.current.get(id)) ?? true;
+    },
+    [flush],
+  );
+
+  return { flush, isWritten, set, runs, active: runs.find((run) => run.id === activeId) ?? null, error, start, archive, update, select: setActiveId, newSet };
 }

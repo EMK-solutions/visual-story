@@ -71,6 +71,8 @@ export interface TestRun {
   kind?: DraftKind;
   /** The run drafted from a script the author wrote, which is then in `brief`: its name, if it was saved, and the seconds per segment that the model was told (null: estimated). Absent: a brief. */
   narration?: { name: string | null; seconds: number[] | null };
+  /** Not a draft: the saved version of a story, kept before a revision replaced it. */
+  archived?: true;
   /** The drafted outline, or the drafted spec for a `spec` run. */
   outline: OutlineAttempt;
   scripts: ScriptAttempt[];

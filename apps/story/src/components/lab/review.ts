@@ -149,6 +149,17 @@ export function sectionHashes(script: unknown): string[] {
   });
 }
 
+/** The review without the entries of scenes that are another scene in this script, or gone. */
+export function reviewOfSameScenes(review: StoryReview, script: unknown): StoryReview {
+  const hashes = sectionHashes(script);
+  const scenes = isRecord(script) && Array.isArray(script.scenes) ? script.scenes : [];
+  const isSame = (title: string, hash: string): boolean => scenes.some((scene, index) => isRecord(scene) && scene.title === title && hashes[index] === hash);
+  return {
+    frames: Object.fromEntries(Object.entries(review.frames).filter(([, entry]) => isSame(entry.section, entry.hash))),
+    sections: Object.fromEntries(Object.entries(review.sections).filter(([title, entry]) => isSame(title, entry.hash))),
+  };
+}
+
 /**
  * Bumped when the meaning of a frame number changes, so older reviews show as
  * changed rather than pointing at another snapshot. `keys-v2`: frames count key

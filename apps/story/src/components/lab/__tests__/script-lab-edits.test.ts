@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { compileScript, compileStoryboardSpec, parseStoryboardSpec, storyLines, voiceTranscript } from '@visual-flow/story-core';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,10 +9,12 @@ import type { ScriptAttempt, TestRun } from '../test-runs';
 
 const voiceApi = vi.hoisted(() => ({ fetchVoice: vi.fn(), fetchVoiceSound: vi.fn(), saveVoiceSound: vi.fn(), transcribeVoice: vi.fn(), deleteVoice: vi.fn(), speakScript: vi.fn() }));
 vi.mock('../voice-api', () => voiceApi);
-const labApi = vi.hoisted(() => ({ reviseSpec: vi.fn(), saveScript: vi.fn(), draftSpec: vi.fn(), fetchIfThere: vi.fn() }));
+const labApi = vi.hoisted(() => ({ reviseSpec: vi.fn(), generate: vi.fn(), saveScript: vi.fn(), draftSpec: vi.fn(), fetchIfThere: vi.fn() }));
 /** The test runs that were saved, the latest version of each, and the ones the set starts with. */
 const savedRuns = new Map<string, TestRun>();
 let firstRuns: TestRun[] = [];
+/** Decides which run can't be written. */
+let isRunLost: (run: TestRun) => boolean = () => false;
 /** The files of the lab, as `name.kind`. */
 const files = new Map<string, string>();
 vi.mock('../lab-api', async (original) => ({
@@ -58,6 +60,7 @@ beforeEach(() => {
   files.clear();
   savedRuns.clear();
   firstRuns = [];
+  isRunLost = () => false;
   saveStory('lantern');
   Object.values(labApi).forEach((fn) => fn.mockReset());
   labApi.fetchIfThere.mockImplementation(async (name: string, kind: string) => files.get(`${name}.${kind}`) ?? null);
@@ -68,6 +71,7 @@ beforeEach(() => {
     if (!url.startsWith('/api/test-runs')) throw new Error('No server in this test.');
     if (init?.method !== 'POST') return new Response(JSON.stringify({ runs: firstRuns }));
     const saved = (JSON.parse(String(init.body)) as { run: TestRun }).run;
+    if (isRunLost(saved)) return new Response('{}', { status: 500 });
     savedRuns.set(saved.id, saved);
     return new Response('{}');
   }));
@@ -99,7 +103,7 @@ function editSpec(text: string) {
 }
 function comment(text: string) {
   fireEvent.change(screen.getByRole('textbox', { name: 'Comment on key snapshot 1.1' }), { target: { value: text } });
-  fireEvent.click(button('Needs changes'));
+  fireEvent.click(screen.getAllByRole('button', { name: 'Needs changes' })[0]!);
 }
 async function revise() {
   comment('Larger');
@@ -291,4 +295,158 @@ it('does not open a story whose script can not be read, as its words would then 
   fireEvent.change(screen.getByRole('combobox', { name: 'Script file', hidden: true }), { target: { value: 'other' } });
   expect(await screen.findByText('The saved files could not be read.')).not.toBeNull();
   expect(scriptFile()).toBe('lantern');
+});
+
+describe('while a revision is made', () => {
+  let finish: (value: typeof answer) => void = () => undefined;
+  const isLocked = (element: HTMLElement) => element.matches(':disabled');
+  const locked = () => [specBox(), button('Show storyboard'), within(specBox().closest('details')!).getByRole('button', { name: 'Use example' }), button('Save'), screen.getByRole('textbox', { name: 'Script JSON', hidden: true }), button('Needs changes'), button('Approve'), screen.getByRole('textbox', { name: 'Comment on key snapshot 1.1' })].map(isLocked);
+  async function startRevision() {
+    labApi.reviseSpec.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    comment('Larger');
+    fireEvent.click(await screen.findByRole('button', { name: 'Revise with notes (1)' }));
+    await waitFor(() => expect(labApi.reviseSpec).toHaveBeenCalled());
+  }
+
+  it('nothing of the story can be edited, until the new version is saved and open', async () => {
+    await openLab('lantern');
+    expect(locked()).toEqual(Array(8).fill(false));
+    await startRevision();
+    await waitFor(() => expect(locked()).toEqual(Array(8).fill(true)));
+    let save: () => void = () => undefined;
+    labApi.saveScript.mockImplementationOnce((name: string, text: string, kind: string) => {
+      files.set(`${name}.${kind}`, text);
+      return new Promise<void>((resolve) => (save = resolve));
+    });
+    finish(answer);
+    await waitFor(() => expect(labApi.saveScript).toHaveBeenCalled());
+    expect(locked()).toEqual(Array(8).fill(true));
+    save();
+    await waitFor(() => expect(locked()).toEqual(Array(8).fill(false)));
+    expect(specBox().value.trim()).toBe(REVISED.trim());
+  });
+
+  it('a run that is left gets its revision, and the story opened meanwhile stays on screen', async () => {
+    firstRuns = [run];
+    await openLab('lantern');
+    await openRun();
+    await startRevision();
+    saveStory('other', false);
+    files.set('other.spec', EDITED);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Script file', hidden: true }), { target: { value: 'lantern' } });
+    await waitFor(() => expect(scriptFile()).toBe('lantern'));
+    finish(answer);
+    await waitFor(() => expect(savedRuns.get('run-1')?.scripts.map((attempt) => attempt.trigger)).toEqual(['compile', 'revision']));
+    expect(await screen.findByText(/^The revision is in Test runs/)).not.toBeNull();
+    expect(scriptFile()).toBe('lantern');
+    expect(specBox().value).toBe(SAVED);
+  });
+});
+
+describe('the review after *Show storyboard*', () => {
+  const twoScenes = (size: string) => `${SAVED}\n## Night\n### Key snapshot: moths\n- layout: center\n- size: ${size}\n- items: Moths (bug)\n- say: Moths come.\n`;
+  const noteOf = (text: string | undefined) => Object.values((JSON.parse(text ?? '{}') as TestRun['review']).frames).map((entry) => [entry.section, entry.verdict, entry.note]);
+
+  it('stays when nothing has changed, and the next note is saved beside the earlier ones', async () => {
+    files.set('lantern.spec', twoScenes('small'));
+    files.set('lantern.script', JSON.stringify(scriptOf(twoScenes('small'))));
+    await openLab('lantern');
+    comment('Larger');
+    await waitFor(() => expect(noteOf(files.get('lantern.review'))).toEqual([['Light', 'changes', 'Larger']]));
+    fireEvent.click(button('Show storyboard'));
+    expect(screen.queryByText('lantern · not saved')).toBeNull();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Comment on key snapshot 2.1' }), { target: { value: 'Darker' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Needs changes' })[1]!);
+    await waitFor(() => expect(noteOf(files.get('lantern.review'))).toEqual([['Light', 'changes', 'Larger'], ['Night', 'changes', 'Darker']]));
+  });
+
+  it('stays in the run, too', async () => {
+    firstRuns = [run];
+    await openLab('lantern');
+    await openRun();
+    comment('Larger');
+    fireEvent.click(button('Show storyboard'));
+    await waitFor(() => expect(savedRuns.get('run-1')?.scripts).toHaveLength(2));
+    expect(noteOf(JSON.stringify(savedRuns.get('run-1')?.review))).toEqual([['Light', 'changes', 'Larger']]);
+  });
+
+  it('stays for the scenes that did not change', async () => {
+    files.set('lantern.spec', twoScenes('small'));
+    files.set('lantern.script', JSON.stringify(scriptOf(twoScenes('small'))));
+    await openLab('lantern');
+    comment('Larger');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[1]!);
+    await waitFor(() => expect(noteOf(files.get('lantern.review'))).toHaveLength(2));
+    editSpec(twoScenes('large'));
+    expect(await screen.findByRole('button', { name: 'Revise with notes (1)' })).not.toBeNull();
+    expect(screen.getByText(/^0 of 2 key snapshots approved · 1 need/)).not.toBeNull();
+  });
+});
+
+describe('*Generate* with a spec that is not saved', () => {
+  const generated = () => ({ ...answer, script: scriptOf(REVISED), fallback: null });
+  function generate() {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Intent', hidden: true }), { target: { value: 'Three priorities' } });
+    fireEvent.click(button('Generate'));
+  }
+
+  it('asks first when the story has a script, and No changes nothing', async () => {
+    labApi.generate.mockResolvedValue(generated());
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await openLab('lantern');
+    fireEvent.change(specBox(), { target: { value: EDITED } });
+    generate();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(labApi.generate).not.toHaveBeenCalled();
+    expect(specBox().value).toBe(EDITED);
+    expect(scriptFile()).toBe('lantern');
+    confirm.mockReturnValue(true);
+    generate();
+    await waitFor(() => expect(scriptFile()).toBe(''));
+    expect(specBox().value).toBe('');
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks about an edit that was made while the script was generated', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    labApi.generate.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await openLab('lantern');
+    generate();
+    await waitFor(() => expect(labApi.generate).toHaveBeenCalled());
+    expect(confirm).not.toHaveBeenCalled();
+    fireEvent.change(specBox(), { target: { value: EDITED } });
+    finish(generated());
+    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    expect(specBox().value).toBe(EDITED);
+    expect(scriptFile()).toBe('lantern');
+  });
+});
+
+describe('a run that could not be written', () => {
+  async function openSavedRun() {
+    firstRuns = [run];
+    await openLab('lantern');
+    await openRun();
+    saveUnder('lantern');
+    await waitFor(() => expect(scriptFile()).toBe('lantern'));
+  }
+
+  it('does not count as a copy: the version before is kept as a run of its own', async () => {
+    isRunLost = (saved) => saved.id === 'run-1';
+    await openSavedRun();
+    await revise();
+    expect(await screen.findByText(/The version before is in Test runs\./)).not.toBeNull();
+    expect([...savedRuns.values()]).toMatchObject([{ archived: true, outline: { text: `${SAVED}\n` } }]);
+  });
+
+  it('stops the revision from replacing the files when nothing can be written', async () => {
+    isRunLost = () => true;
+    await openSavedRun();
+    const before = files.get('lantern.spec');
+    await revise();
+    expect((await screen.findAllByText('Could not save the test run (500)')).length).toBeGreaterThan(0);
+    await waitFor(() => expect(specBox().matches(':disabled')).toBe(false));
+    expect(files.get('lantern.spec')).toBe(before);
+  });
 });

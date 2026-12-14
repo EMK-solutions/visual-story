@@ -24,10 +24,12 @@ interface LabStageProps {
   review: StoryReview;
   onReview: (review: StoryReview) => void;
   onOpenVoice: () => void;
+  /** The story is being revised: a note or an approval would be lost. */
+  isLocked: boolean;
 }
 
 /** The right side of the lab: the story on screen, as a storyboard or in the player. */
-export function LabStage({ name, compiled, lines, savedVoice, labVoice, tab, onTabChange, review, onReview, onOpenVoice }: LabStageProps) {
+export function LabStage({ name, compiled, lines, savedVoice, labVoice, tab, onTabChange, review, onReview, onOpenVoice, isLocked }: LabStageProps) {
   const voiced = labVoice.project;
   const notice = voiceNotice(name, savedVoice, labVoice);
   return (
@@ -71,7 +73,9 @@ export function LabStage({ name, compiled, lines, savedVoice, labVoice, tab, onT
           <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} voiceLabel={savedVoice.origin.source === 'generated' ? 'Generated voice' : undefined} />
         </>
       ) : (
-        <Storyboard project={compiled.project} script={compiled.script} review={review} onReview={onReview} />
+        <fieldset disabled={isLocked} aria-label="Storyboard" className="min-w-0 disabled:opacity-60">
+          <Storyboard project={compiled.project} script={compiled.script} review={review} onReview={onReview} />
+        </fieldset>
       )}
     </div>
   );

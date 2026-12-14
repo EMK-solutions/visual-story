@@ -41,3 +41,17 @@ it('archives a run without making it the active one, and throws when it can not 
   await expect(result.current.archive(kept)).rejects.toThrow('Could not save the test run (500)');
   expect(result.current.runs).toHaveLength(1);
 });
+
+it('tells whether the last write of a run arrived', async () => {
+  let status = 500;
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => (init?.method === 'POST' ? new Response('{}', { status }) : new Response(JSON.stringify({ runs: [] })))));
+  const { result } = renderHook(() => useTestRuns());
+  await waitFor(() => expect(result.current.set).not.toBeNull());
+  let id = '';
+  act(() => void (id = result.current.start('A brief about a lantern.', outline)!.id));
+  expect(await act(() => result.current.isWritten(id))).toBe(false);
+  status = 200;
+  act(() => result.current.update(id, (run) => ({ ...run, feedback: 'Good' }), { debounce: true }));
+  expect(await act(() => result.current.isWritten(id))).toBe(true);
+  expect(await act(() => result.current.isWritten('run-from-disk'))).toBe(true);
+});

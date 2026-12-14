@@ -12,10 +12,12 @@ interface ScriptFilePanelProps {
   onSave: () => void;
   /** A draft is under way that will be saved and opened: no other story may be opened or saved meanwhile. */
   isBusy: boolean;
+  /** The story is being revised: an edit would be lost. */
+  isLocked: boolean;
 }
 
 /** Step 3 of the lab: the files of the stories, and the script of the open one as JSON. */
-export function ScriptFilePanel({ names, name, onOpen, onReload, text, onTextChange, saveAs, onSaveAsChange, canSave, onSave, isBusy }: ScriptFilePanelProps) {
+export function ScriptFilePanel({ names, name, onOpen, onReload, text, onTextChange, saveAs, onSaveAsChange, canSave, onSave, isBusy, isLocked }: ScriptFilePanelProps) {
   return (
     <>
       <div className="flex gap-2">
@@ -42,9 +44,10 @@ export function ScriptFilePanel({ names, name, onOpen, onReload, text, onTextCha
       <textarea
         aria-label="Script JSON"
         value={text}
+        disabled={isLocked}
         onChange={(event) => onTextChange(event.target.value)}
         spellCheck={false}
-        className="min-h-72 rounded-md border border-slate-300 bg-white p-2 font-mono text-xs"
+        className="min-h-72 rounded-md border border-slate-300 bg-white p-2 font-mono text-xs disabled:opacity-60"
       />
       <div className="flex gap-2">
         <input
@@ -54,7 +57,7 @@ export function ScriptFilePanel({ names, name, onOpen, onReload, text, onTextCha
           placeholder="file-name"
           className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
         />
-        <button type="button" disabled={!canSave || isBusy} onClick={onSave} className="rounded-md bg-white px-3 py-1 text-sm disabled:opacity-40">
+        <button type="button" disabled={!canSave || isBusy || isLocked} onClick={onSave} className="rounded-md bg-white px-3 py-1 text-sm disabled:opacity-40">
           Save
         </button>
       </div>

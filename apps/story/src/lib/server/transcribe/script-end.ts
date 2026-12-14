@@ -69,7 +69,8 @@ function heardEnd(lines: readonly string[], words: readonly SpokenWord[], alignm
   const lastLine = lines.length - 1;
   const texts = lineWords(lines[lastLine]);
   const lastIndex = texts.findLastIndex(hasWords);
-  if (alignment.lines[lastLine].status !== 'found') return null;
+  // Where an earlier line is missing, its words can have been taken for those of the last one.
+  if (alignment.lines.some(({ status }) => status !== 'found')) return null;
   // When the script says its end several times and the transcription has it less often, the rest is in the sound after it.
   const isEveryCopyHeard =
     isHeardAt(placesOf(texts[lastIndex], lines[lastLine]), alignment.lines[lastLine]) &&

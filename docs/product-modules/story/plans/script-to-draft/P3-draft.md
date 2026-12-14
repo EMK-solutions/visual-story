@@ -564,6 +564,7 @@ Findings of the review of the phase ([below](#review)). Every fix has a test tha
 - Files in `apps/story/src/`: `components/lab/` `ScriptLab.tsx`, `LabStage.tsx` (create, taken out of it), `story-script.ts` (create), `story-files.ts`, `test-runs.ts`, `NarrationPanel.tsx`, `VoicePanel.tsx`; `lib/server/scripts-store.ts`, `lib/server/transcribe/script-end.ts`, `app/api/scripts/route.ts`. In the engine: `wordUnits` is exported
 - Tests: `components/lab/__tests__/script-lab-edits.test.ts` (create); added to `script-lab-draft`, `script-lab-narration`, `narration-panel`, `story-files`, `script-end`, `voice-store-failures` and the test of `/api/scripts`
 - Docs: `script-to-draft.md`, `voice.md`, root `AGENTS.md`
+- Second round (TS3.fix2): the six points in [Review](#review); also `narration-runs.ts`, `use-test-runs.ts`, `review.ts`, `use-lab-sections.ts` (create, taken out of `ScriptLab.tsx`)
 - Acceptance: `pnpm check` passes
 
 ### [ ] TS3.6 ⏸ Test round
@@ -651,6 +652,17 @@ Review of the phase (TS3.1 to TS3.5): 3 blocking findings, 1 against the plan, 5
 | **N3.** The *Play* tab opened also when the new story could not be opened | Only when it is the open one |
 | **N4.** A finished draft dropped a recording that was not saved | *Draft animation* waits for it, with the reason; nothing is recorded while a draft is made |
 | **N5.** Status and review were missing here | Added |
+
+Second round, after TS3.fix: 6 findings, mended in **TS3.fix2**.
+
+| Finding | What was done |
+|---|---|
+| An edit made while *Revise with notes* runs was overwritten | Spec, *Show storyboard*, *Use example*, *Save*, script JSON and notes are locked until the new version is saved and open. A revision without a name is not shown when another story or run was opened meanwhile; its run has it |
+| *Show storyboard* emptied the review, also with nothing changed | With the same pictures the whole review stays; otherwise that of every scene whose hash is the same (the hash is per scene, not per picture) |
+| The last sentence was cut when it joins lines before it and was left out by the transcription | Nothing is cut unless every line before it was found |
+| A version kept before a revision counted as a draft in the report | It is marked `archived` and left out |
+| *Generate* emptied a spec with unsaved edits | It asks first; *No* changes nothing |
+| A run that could not be written counted as a copy of the files | `isWritten` of the test runs is asked; if not, the files are archived, and when that fails nothing is replaced |
 
 Earlier, during the phase:
 
