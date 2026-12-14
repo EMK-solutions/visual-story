@@ -7,7 +7,7 @@
 
 ## Overview
 
-Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Built so far: the script becomes a voice with a time per segment, in the Script lab (TS1). A picture can also stay while the speech goes on (TS2), written by hand with a line break in a script or `+` in a storyboard spec; its three demos play in the player, group *Voice*, without sound, and nobody has judged them with a real voice yet. *Draft animation* makes the whole story from the script with one press (TS3); the test round with the four scripts is still to come.
+Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Built so far: the script becomes a voice with a time per segment, in the Script lab (TS1). A picture can also stay while the speech goes on (TS2), written by hand with a line break in a script or `+` in a storyboard spec; its three demos play in the player, group *Voice*, without sound, and nobody has judged them with a real voice yet. *Draft animation* makes the whole story from the script with one press (TS3); the product manager accepted the drafts of the test round ([report](./plans/script-to-draft/tests/ts3-drafts.md)).
 
 The words of the script are never changed. The AI chooses scenes and pictures; code puts the author's text in.
 
@@ -49,7 +49,7 @@ Plan and decisions: [master plan](./plans/script-to-draft/master-plan.md). Phase
 | AC-TXT-001-6 | An own recording is never replaced without a question | eye |
 | AC-TXT-001-7 | A click on a segment plays from there | eye |
 
-### US-TXT-002: Get a draft animation from my script — `InProgress`
+### US-TXT-002: Get a draft animation from my script — `Done`
 
 | ID | Criterion | Check | State |
 |---|---|---|---|
@@ -57,10 +57,10 @@ Plan and decisions: [master plan](./plans/script-to-draft/master-plan.md). Phase
 | AC-TXT-002-2 | Every segment is in exactly one frame, in order. An answer with a number missing, twice, unknown or out of order is refused | auto | Tested, all four scripts |
 | AC-TXT-002-3 | The draft plays to the end; nothing overlaps or is cut off (AC-COMMON-1 and 2) | auto | Tested with invented answers of a model |
 | AC-TXT-002-4 | *Revise with notes* keeps the words, too | auto | Tested, all four scripts |
-| AC-TXT-002-5 | Scenes change where the topic changes | eye | Open (TS3.6) |
-| AC-TXT-002-6 | Each picture fits what is said while it shows | eye | Open (TS3.6) |
-| AC-TXT-002-7 | No picture is rushed, and none stands still so long that it feels stuck | eye | Open (TS3.6) |
-| AC-TXT-002-8 | The draft is a good enough start that I would keep working on it | eye | Open (TS3.6) |
+| AC-TXT-002-5 | Scenes change where the topic changes | eye | No separate answer in the test round |
+| AC-TXT-002-6 | Each picture fits what is said while it shows | eye | No separate answer in the test round |
+| AC-TXT-002-7 | No picture is rushed, and none stands still so long that it feels stuck | eye | No separate answer in the test round |
+| AC-TXT-002-8 | The draft is a good enough start that I would keep working on it | eye | Accepted ([report](./plans/script-to-draft/tests/ts3-drafts.md)) |
 
 The four voice cases of this feature, with their criteria, are in [use-cases/voice.md](./use-cases/voice.md#uc-voice-004-a-generated-voice-reads-the-story) and [acceptance/voice.md](./use-cases/acceptance/voice.md).
 

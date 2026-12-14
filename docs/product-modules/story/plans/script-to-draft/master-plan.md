@@ -1,7 +1,7 @@
 # From script to draft animation (TS): master plan
 
 Plan folder: `docs/product-modules/story/plans/script-to-draft/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (each pull request squash-merged into `dev` when CI is green; product manager, 2026-12-14). The points marked ⏸ still stop
 
 ## Context
@@ -187,7 +187,7 @@ Steps:
 
 ### TS3: The AI makes the draft
 
-- Status: in review
+- Status: done
 - Phase file: `P3-draft.md`
 - Delivery: branch `feat/story-script-to-draft-p3`, PR "feat(story): a draft animation from a script (TS3)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -288,3 +288,4 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS3.4c done: preview accepted by the product manager with one fix to do, a generated voice that said its last sentence twice (TS3.4d)
 - 2026-12-14 TS3.4d (53786d7) and TS3.5 (de3ed35) done. Review of TS3: 3 blocking findings (a hand edit forgot the script, a version kept nowhere, a wrong cut of a voice), 1 plan finding, 5 nits; all fixed in a059aaa, being checked again. TS3.6 waits for it
 - 2026-12-14 Second review of the fixes: 3 blocking findings and 3 nits, all fixed in c4b6eb3; draft, note and revision tried with real services. TS3.6, the test round, is open
+- 2026-12-14 TS3.6 done: drafts accepted by the product manager after one round ([report](./tests/ts3-drafts.md)). TS3 done with its pull request, and with it the plan. Open: the eye criteria of UC-VOICE-004 to 007

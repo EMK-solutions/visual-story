@@ -1,6 +1,6 @@
 # TS3: The AI makes the draft
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -567,7 +567,7 @@ Findings of the review of the phase ([below](#review)). Every fix has a test tha
 - Second round (TS3.fix2): the six points in [Review](#review); also `narration-runs.ts`, `use-test-runs.ts`, `review.ts`, `use-lab-sections.ts` (create, taken out of `ScriptLab.tsx`)
 - Acceptance: `pnpm check` passes
 
-### [ ] TS3.6 ⏸ Test round
+### [x] TS3.6 ⏸ Test round
 Needs the answer to the question about the model ([below](#question-for-the-product-manager)). About 20 minutes of the product manager per round; at most **two** rounds.
 
 1. The product manager starts a new set in *Test runs*, picks the model, opens each of the four scripts and presses *Draft animation*. (In the lab, not with the runner: so the drafts are paid for once, have real times and can be heard.)
