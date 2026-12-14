@@ -422,7 +422,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `maps.md` (what a height means), `motion-verbs.md`
 - Acceptance: byte-identical · Parallel: no
 
-### [ ] MP4.4c Player: raised countries
+### [x] MP4.4c Player: raised countries
 - Files in `apps/story/src/components/tilt/`: `raised-paths.ts` (create, pure: `heightLevels(heights: readonly number[], gap?: number): number[]`, `wallPath(rings, place, plane, from, to): string`, `shadowPath(rings, place, plane, height): string`), `RaisedRegions.tsx` (create), `TiltedMapFace.tsx`; `packages/story-core/src/maps/colors.ts` (`wallColor(color: string, stage: 'dark' | 'light'): string`, `RAISE_SHADOW`)
 - Tests `raised-paths.test.ts`: levels of equal, close and different heights; walls of a square: four shapes, all in the same direction; a ring in the other direction and a ring with a hole; nothing at height 0; the order of paths for France, Germany and Italy at three heights: no top before the walls under it. `map-colors.test.ts`: a wall is darker than its top on both stages, for every colour step
 - Look: three even; five by value with Italy and France; all five while they rise, at 0.25, 0.5 and 0.75; Switzerland raised at 6.5×; an island; greyscale
@@ -499,6 +499,10 @@ Found while building:
 - MP4.4b: one more error: countries rise evenly while a legend on screen says what a height means. And the legend is checked in every `highlight`, also when it comes after the countries rose.
 - MP4.4b: a country without data may rise evenly, as that height says nothing about its number. It can't rise by value.
 - MP4.4b: a throw-away check ran random chains of 3 to 11 steps, 13,000 of them, with 5,300 pictures of raised countries. It found no fault; four chains stand in `map-chains.test.ts`.
+- MP4.4c: `raised-paths.ts` first finds the corners of an outline that tell on the frame (`raisedOutline`), once per view; `wallPath`, `topPath` and `shadowPath` take these. So sides and top share their corners, and a country that rises doesn't look at its outline again. `raisedParts` gives the order of all shapes as data.
+- MP4.4c: within 3 px of height, countries share a level but each keeps its own height. The sides of a higher level begin 1.5 px lower: where two levels met exactly, thin bright lines ran through the sides.
+- MP4.4c: the paths of a tilted map moved from `TiltedMapFace` to `use-tilted-paths.ts`.
+- MP4.4c: the ink of a marker's name needed no height: it is lifted as far as the land of its country.
 - MP4.3f: only the verbs for maps are covered. `explain` with a country as its main element takes it off the map without moving it; on a tilted map it then stands upright there.
 
 ## Review

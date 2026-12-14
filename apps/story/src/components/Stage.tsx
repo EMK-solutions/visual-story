@@ -288,7 +288,7 @@ function StageView({
                 <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera, opensAlone(project.story.elements, element.content.map))} isLight={isLightMap} />
               ) : null}
               {element.content.kind === 'region' && isLeavingTilted ? (
-                <TiltedRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} />
+                <TiltedRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} stage={stageLook(project)} />
               ) : element.content.kind === 'region' && !isOnTiltedMap ? (
                 <RegionFace
                   content={element.content}

@@ -261,7 +261,7 @@ export type { TiltPlane } from './maps/tilt';
 export { RAISE, raiseByValue, raiseMeaning } from './maps/raise';
 export { projectMaps, projectOutlines, type OutlineDetail } from './maps/project-maps';
 export type { MapCloseLevel } from './maps/colors';
-export { mixColors, MAP_CLOSE, MAP_COLORS, MAP_FOCUS, regionFill, relativeLuminance, retint, scaleColors } from './maps/colors';
+export { mixColors, MAP_CLOSE, MAP_COLORS, MAP_FOCUS, RAISE_SHADOW, regionFill, relativeLuminance, retint, scaleColors, wallColor } from './maps/colors';
 export { regionInk, regionLabelsFit } from './maps/label-ink';
 export type { RegionInk } from './maps/label-ink';
 export { NAME_CLOSE_FONT, NAME_FONTS, isLabelBelow, labelsFitLand, lettersBox, nameFit, nameFont, regionNameFit, regionNameFont } from './maps/label-size';

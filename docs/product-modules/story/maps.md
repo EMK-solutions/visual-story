@@ -202,6 +202,13 @@ The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; nam
 - **Lines** (`connect`) end at the edge of the country as it is seen, as on a flat map.
 - **Offices close to each other** get closer: two markers that just stand apart on the flat map may touch on the tilted one, as Brussels and Antwerp do at 45°. The check of the pictures says so; leave one out, or zoom in.
 
+<a id="how-raised-countries-are-drawn"></a>**How raised countries are drawn** (`tilt/raised-paths.ts`, `RaisedRegions`). They lie over all flat countries, from low to high and not from back to front: neighbours reach around each other, and seen from above the higher point is always the nearer one.
+
+1. One shadow for all, to the lower right, with a hard edge. Where two overlap it isn't darker.
+2. Level by level, the sides of every country that reaches the level, then the tops that end there. Heights within 3 px are one level.
+
+The sides have the country's own colour with 45% black (30% on a light stage), so a pale country has pale sides. The top keeps the colour of the legend exactly. A raised country that leaves the map loses its sides while it straightens up. A raised country can hide a small one behind it; leave the small one out of that step, or tilt less.
+
 <a id="what-a-height-means"></a>**What a height means.** On a tilted map countries can [rise](./motion-verbs.md#raised-countries), at most five at once. A height looks like a number, so it must not say something it doesn't mean:
 
 | `raise` | What the height says | Use it when |

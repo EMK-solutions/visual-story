@@ -26,9 +26,9 @@ const MARGIN = 4;
 /** The view box of a picture as large as the frame, in the units of the paths. */
 export const pathViewBox = ({ designWidth, designHeight }: Frame): string => `0 0 ${designWidth * PATH_UNITS} ${designHeight * PATH_UNITS}`;
 
-/** The transform from map units to the picture around a point: the lines of a hatch lie on the map, too. */
-export function lyingAt(point: { x: number; y: number }, place: DrawnMap, plane: TiltPlane, { designWidth }: Frame, camera: Camera): string {
-  const at = plane.toFrame({ x: worldX(point.x, place), y: worldY(point.y, place) });
+/** The transform from map units to the picture around a point: the lines of a hatch lie on the map, too, or at this height above it. */
+export function lyingAt(point: { x: number; y: number }, place: DrawnMap, plane: TiltPlane, { designWidth }: Frame, camera: Camera, height = 0): string {
+  const at = plane.toFrame({ x: worldX(point.x, place), y: worldY(point.y, place) }, height);
   const by = ((place.world.width / place.units.width) * designWidth * at.scale * PATH_UNITS) / camera.width;
   return `translate(${at.x * PATH_UNITS} ${at.y * PATH_UNITS}) scale(${by} ${by * Math.cos((plane.tilt * Math.PI) / 180)}) translate(${-point.x} ${-point.y})`;
 }
@@ -43,15 +43,28 @@ interface PathOptions {
 
 /** The rings as they are seen on the plane. What lies below its near edge is cut off, as it would come behind the viewer. */
 export function tiltedPath(rings: readonly OutlineRing[], place: DrawnMap, plane: TiltPlane, frame: Frame, { isClosed, height = 0, least = LEAST }: PathOptions): string {
-  const pieces: string[] = [];
-  for (const ring of rings) {
-    if (!isInView(ring.box, place, plane, frame, height)) continue;
-    const world = worldPoints(ring.points, place);
-    const isCut = worldY(ring.box.y + ring.box.height, place) > plane.nearEdge;
-    const parts = !isCut ? [world] : isClosed ? [cutRing(world, plane.nearEdge)] : cutLine(world, plane.nearEdge);
-    for (const part of parts) pieces.push(drawn(part, plane, { isClosed, height, least }));
-  }
-  return pieces.join('');
+  const parts = isClosed ? closedParts(rings, place, plane, frame, height) : openParts(rings, place, plane, frame, height);
+  return parts.map((part) => drawn(part, plane, { isClosed, height, least })).join('');
+}
+
+/** The rings in the world that are seen on the plane, on the map or up to this height above it, without their part below its near edge. */
+export function closedParts(rings: readonly OutlineRing[], place: DrawnMap, plane: TiltPlane, frame: Frame, height: number): Float64Array[] {
+  return rings
+    .filter(({ box }) => isInView(box, place, plane, frame, 0) || isInView(box, place, plane, frame, height))
+    .map(({ points, box }) => {
+      const world = worldPoints(points, place);
+      return worldY(box.y + box.height, place) > plane.nearEdge ? cutRing(world, plane.nearEdge) : world;
+    });
+}
+
+/** The same for lines: they are cut into pieces. */
+function openParts(rings: readonly OutlineRing[], place: DrawnMap, plane: TiltPlane, frame: Frame, height: number): Float64Array[] {
+  return rings
+    .filter(({ box }) => isInView(box, place, plane, frame, height))
+    .flatMap(({ points, box }) => {
+      const world = worldPoints(points, place);
+      return worldY(box.y + box.height, place) > plane.nearEdge ? cutLine(world, plane.nearEdge) : [world];
+    });
 }
 
 const worldX = (x: number, { units, world }: DrawnMap): number => world.x + ((x - units.x) * world.width) / units.width;

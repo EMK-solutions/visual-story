@@ -137,6 +137,30 @@ describe('a country that leaves a tilted map and comes back', () => {
   });
 });
 
+describe('countries that stand raised', () => {
+  const raise = (...on: string[]) => ({ ...light(...on), raise: 'even' });
+  const up = story(['FR', 'DE', 'ES'], [tilt(), raise('europe-de', 'europe-fr')]);
+  const away = { verb: 'decompose', from: 'europe', keep: ['europe-de'], into: 'corner', line: 'Germany.' };
+  const order = (html: string): string[] => [...partOf(html, 'europe').matchAll(/data-(region|side|shadow)="(\w*)"/g)].map(([, kind, code]) => `${kind} ${code}`).filter((part) => /shadow|side|FR|DE|ES/.test(part));
+
+  it('lie over the flat ones: a shadow, then the sides, then the tops', () => {
+    expect(order(during(up, 1 - 1e-6))).toEqual(['region ES', 'shadow ', 'side DE', 'side FR', 'region DE', 'region FR']);
+  });
+
+  it('have no sides as long as they lie on the map', () => {
+    expect(order(during(up, 0)).filter((part) => !part.startsWith('region'))).toEqual([]);
+  });
+
+  it('keep their sides when they leave, and lose them on the way', () => {
+    const leaving = story(['DE'], [tilt(), raise('europe-de'), away]);
+    const onMap = partOf(during(story(['DE'], [tilt(), raise('europe-de')]), 1 - 1e-6), 'europe');
+    const sideOf = (html: string): string | undefined => /data-side="\w*" d="([^"]+)"/.exec(html)?.[1];
+    expect(sideOf(partOf(during(leaving, 0), 'europe-de'))).toBe(sideOf(onMap));
+    expect(sideOf(partOf(during(leaving, 0.4), 'europe-de'))).toBeDefined();
+    expect(sideOf(partOf(during(leaving, 1 - 1e-6), 'europe-de'))).toBeUndefined();
+  });
+});
+
 describe('a story without a tilt', () => {
   it('has no map drawn over the whole frame', () => {
     const project = compileScript(lightUp);
