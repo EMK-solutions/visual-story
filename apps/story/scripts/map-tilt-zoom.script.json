@@ -1,0 +1,25 @@
+{
+  "id": "map-tilt-zoom",
+  "title": "Tilt and zoom in one movement",
+  "intent": "From the flat map, go into France while the map tips back, then return",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Into France",
+      "steps": [
+        { "verb": "zoom", "into": "europe-fr", "tilt": 45, "line": "Let's go to France.", "title": "France" },
+        { "verb": "back", "line": "And back to all our markets.", "title": "All markets" }
+      ]
+    }
+  ]
+}

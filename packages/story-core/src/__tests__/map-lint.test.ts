@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import smallCountry from '../../../../apps/story/scripts/map-small-country.script.json';
 import smallCountryCodes from '../../../../apps/story/scripts/map-small-country-codes.script.json';
 import tiltedCase from '../../../../apps/story/scripts/uc-map-009.script.json';
+import raisedByValue from '../../../../apps/story/scripts/map-raise-value.script.json';
 import tiltedVariants from '../../../../apps/story/scripts/map-tilt.script.json';
+import tiltedZoom from '../../../../apps/story/scripts/map-tilt-zoom.script.json';
+import raisedCase from '../../../../apps/story/scripts/uc-map-010.script.json';
 import { DEMO_FRAME, cameraOrFrame, compileScript, getMap, resolveWorldStates, withMapSizes, type InlineMapMarker, type InlineMapRegion, type VerbStep } from '../index';
 import { crowdedSnapshots, pictureIssues } from '../lint';
 import { motionIssues } from '../motion-lint';
@@ -114,7 +117,7 @@ describe('picture rules on a tilted map', () => {
     return pictureIssues(project.story.elements, snapshots.at(-1)!, project.frame);
   };
 
-  it.each([['uc-map-009', tiltedCase], ['map-tilt', tiltedVariants]])('say nothing about the demo %s, in stills and in moves', (_, script) => {
+  it.each([['uc-map-009', tiltedCase], ['map-tilt', tiltedVariants], ['map-tilt-zoom', tiltedZoom], ['uc-map-010', raisedCase], ['map-raise-value', raisedByValue]])('say nothing about the demo %s, in stills and in moves', (_, script) => {
     const project = compileScript(script);
     expect(project.story.snapshots.some(({ states }) => (states.europe?.tilt ?? 0) > 0)).toBe(true);
     expect([crowdedSnapshots(project), motionIssues(project)]).toEqual([[], []]);

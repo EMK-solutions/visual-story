@@ -4,8 +4,8 @@ import { BORDER_PIXELS } from '../map-border';
 import { HATCH_OPACITY, HatchPattern } from '../MapHatch';
 import { PATH_UNITS } from './tilted-path';
 
-/** The borders of a tilted map. */
-export const TILTED_STROKE = { fill: 'none', strokeWidth: BORDER_PIXELS * PATH_UNITS, strokeLinejoin: 'round' } as const;
+/** The borders of a tilted map. At this width nobody sees the kind of corner, and this one is drawn fastest. */
+export const TILTED_STROKE = { fill: 'none', strokeWidth: BORDER_PIXELS * PATH_UNITS, strokeLinejoin: 'bevel' } as const;
 
 /** A region of the story in its place on a tilted map, painted as by `RegionFace` with a `share`. */
 export function TiltedRegionOnMap({ code, path, borders, paint, highlight, share, dim, colors, hatch }: {

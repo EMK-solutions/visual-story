@@ -428,7 +428,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Look: three even; five by value with Italy and France; all five while they rise, at 0.25, 0.5 and 0.75; Switzerland raised at 6.5×; an island; greyscale
 - Acceptance: no stripes, no gaps, the nearer country covers · Parallel: no
 
-### [ ] MP4.4d Demos `uc-map-010` and `map-raise-value`
+### [x] MP4.4d Demos `uc-map-010` and `map-raise-value`
 - Files: `apps/story/scripts/uc-map-010.script.json` (the lines of the case; one `highlight` per country with `label: "figure"` and `raise: "even"`; no colour scale), `map-raise-value.script.json` (map and legend of `uc-map-011` with `"heights": "Height: revenue, from 0"`; `tilt`; all countries coloured and flat; then Germany, France, Spain, Italy and the United Kingdom by value; into Germany; back; flat)
 - Look: every still, and the rising at five moments
 - Frame rate while countries rise and in the zoom to raised Germany. If under 55, one after the other: skip points nearer than 1 px in walls; take heights within 8 px as one while they rise; leave the shadow out while they rise. Still under 55: keep the best, note the figures in Deviations, go on
@@ -503,6 +503,13 @@ Found while building:
 - MP4.4c: within 3 px of height, countries share a level but each keeps its own height. The sides of a higher level begin 1.5 px lower: where two levels met exactly, thin bright lines ran through the sides.
 - MP4.4c: the paths of a tilted map moved from `TiltedMapFace` to `use-tilted-paths.ts`.
 - MP4.4c: the ink of a marker's name needed no height: it is lifted as far as the land of its country.
+- MP4.4d: frame rate, measured as in MP4.3f, of `map-raise-value`: five countries rise, into raised Germany, back, flat again. The first version of MP4.4c had 45, 40, 24 and 17 to 29 frames a second. Now it is 97, 72, 64 and 69; `uc-map-010` has 120 in the tilt and 200 or more while a country rises, `map-tilt-zoom` 113 and 101. The way back from raised Germany is the slowest and once measured 54. Three changes did that, none of which can be seen:
+  - Only the sides that face the viewer are drawn (those at the back are always covered), and sides next to each other are one shape. For that, `outward-rings.ts` puts the land of every ring on the same hand. The plan had one shape per piece of the outline.
+  - The first remedy of the step: corners nearer than 1 px are left out in raised countries. The other two remedies were not needed.
+  - The borders of a tilted map have cut corners instead of round ones, at 1.5 px wide.
+- MP4.4d: the sides of a country that lights up or steps back are as pale as its top. Before, pale countries had dark sides during a move.
+- MP4.4d: the line about heights in the legend got a higher row: the box cut the tails off "g" and ",".
+- MP4.4d: one more demo, `map-tilt-zoom`: `tilt` on `zoom`, from the flat map, in one movement.
 - MP4.3f: only the verbs for maps are covered. `explain` with a country as its main element takes it off the map without moving it; on a tilted map it then stands upright there.
 
 ## Review
@@ -518,7 +525,8 @@ Play these in `/lab?script=`, with "Play all" and step by step; the criteria are
 | `uc-map-009` | The map tips back, names stay upright, the camera goes to Germany and back |
 | `map-tilt` | Germany straightens on its way to the corner and lies down again; offices on the tilted map; into Switzerland while the map tips a little more; into the cantons and back; flat again |
 | `uc-map-010` | Germany, France and Spain rise one after the other, with their numbers |
-| `map-raise-value` | Height by revenue on the coloured map, with the legend |
+| `map-raise-value` | Height by revenue on the coloured map, with the legend; into raised Germany and back; everything lies down as the map gets flat |
+| `map-tilt-zoom` | Into France and the map tips back, in one movement; back to the flat map |
 | `uc-map-011`, `uc-map-003`, `uc-map-004`, `uc-map-006`, `uc-map-007` | Look as before |
 
 Decided as recommended. Each is a small change if you want it otherwise, except the way to draw.
@@ -528,7 +536,7 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | Cases 009 and 010, 32 criteria | As written here | Your changes; then the cases become `Defined (PM, …)` |
 | Way to draw (the open question of the master plan) | Projected by the engine: sharp, a little more work per frame | CSS: less work, blurred close up |
 | Angle | 45°, up to 55° | 35°, calmer; 55°, more depth, names closer together |
-| Tilt and zoom in `uc-map-009` | Two sentences, two moves | One movement (`tilt` on `zoom`), as in `map-tilt` |
+| Tilt and zoom in `uc-map-009` | Two sentences, two moves | One movement (`tilt` on `zoom`), as in `map-tilt-zoom` |
 | Time of the tilt | 1.6 s | `seconds` on the step |
 | `back` after `tilt` | Doesn't undo it, as the camera didn't move; `tilt` with `to: 0` does | `back` undoes it too |
 | A `zoom` into Oceania on a tilted world | Lies flat there, as the view is wider than the map | Stays tilted, with empty space around the map |
@@ -539,4 +547,8 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | Shadow | Hard edge, to the lower right, weak | None; a soft one costs frame rate |
 | Edge of the tilted map | Fades over up to 18% at the far side, 10% at the slanted ones; lit countries don't fade | 6%, as on a flat map, where it looks cut off |
 | Names | Same size near and far | Smaller in the far north |
+| Small countries behind raised ones | They are hidden: in `map-raise-value`, France and Germany cover Belgium and most of Switzerland and Denmark | Raise fewer; tilt less (35°); lower heights |
+| By value, when countries step back | They lie down, as their numbers go | They stay up |
+| A raised country that leaves or opens into its parts | Lies down on the way, as it straightens | It lies down first, then leaves |
+| Names wider than their country (United Kingdom, Italy) | Cross its edge; dark with a light rim on a light stage | `"nameSize"` smaller, or two-letter codes |
 | Close up | A raised country keeps its height on screen | It grows with the zoom, like a real block |

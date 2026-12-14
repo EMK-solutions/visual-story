@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { RAISE, getMap, tiltPlane, type Camera, type ElementState, type Frame, type MapIndex, type OutlineDetail, type RegionPaint, type TiltPlane } from '@visual-flow/story-core';
 import { bordersOf, outlinesOf, ringsOf, sharedBorders, type MapOutlines } from '@visual-flow/story-maps';
-import { raisedOutline, type RaisedCountry } from './raised-paths';
+import { RAISED_LEAST, raisedOutline, type RaisedCountry } from './raised-paths';
 import { lyingAt, tiltedPath, type DrawnMap } from './tilted-path';
 
 /** The shapes of a whole map as a view sees them. Each is found when it is drawn, and kept while nothing moves. */
@@ -64,7 +64,7 @@ function tiltedPaths({ map, outlines, world }: { map: MapIndex; outlines: MapOut
       if (height === 0) return drawn(path, false);
       const known = last.get(code);
       if (known?.height === height) return known.path;
-      const found = tiltedPath(ringsOf(path), place, plane, frame, { isClosed: false, height });
+      const found = tiltedPath(ringsOf(path), place, plane, frame, { isClosed: false, height, least: RAISED_LEAST });
       last.set(code, { height, path: found });
       return found;
     },

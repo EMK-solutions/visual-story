@@ -105,7 +105,7 @@ describe('the size of a legend', () => {
     const plain = sizeOf(legendOf());
     for (const [values, gap] of [[undefined, LEGEND.rowGap], [VALUES, LEGEND.noDataGap]] as const) {
       const [without, short] = [sizeOf(legendOf(), values), sizeOf(legendOf({ heights: 'By value' }), values)];
-      expect(short).toEqual({ width: without.width, height: without.height + gap + LEGEND.cell.height });
+      expect(short).toEqual({ width: without.width, height: without.height + gap + LEGEND.heightsRow });
     }
     const long = legendOf({ heights: 'Height: revenue in million euros in the last full year, from 0' });
     expect(sizeOf(long).width).toBeGreaterThan(plain.width);

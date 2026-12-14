@@ -31,22 +31,27 @@ describe('heightLevels', () => {
 
 describe('the sides of a raised country', () => {
   it.each([
-    ['a square', SQUARE, 4],
-    ['a ring in the other direction', BACKWARDS, 4],
-    ['a ring with a hole', SQUARE + HOLE, 8],
-  ])('are one shape per piece of the outline, all in the same direction: %s', (_, path, count) => {
+    ['a square', SQUARE, 1],
+    ['a ring in the other direction', BACKWARDS, 1],
+    ['a ring with a hole, whose far edge shows', SQUARE + HOLE, 2],
+    ['a hole that runs as the ring around it', SQUARE + 'M850 450L950 450L950 550L850 550Z', 2],
+  ])('are the ones that face the viewer, all in the same direction: %s', (_, path, count) => {
     const sides = shapesOf(wallPath(outlineOf(path), PLANE, 0, 50));
     expect(sides).toHaveLength(count);
-    for (const side of sides) {
-      expect(side).toHaveLength(4);
-      expect(areaOf(side)).toBeGreaterThan(0);
-    }
+    for (const side of sides) expect(areaOf(side)).toBeGreaterThan(0);
   });
 
-  it('end at the corners of the top', () => {
-    const outline = outlineOf(SQUARE);
-    const corners = new Set(shapesOf(wallPath(outline, PLANE, 0, 50)).flat().map(String));
-    for (const corner of shapesOf(topPath(outline, PLANE, 50)).flat()) expect(corners).toContain(String(corner));
+  it('are one shape where they follow each other, from the foot up to the corners of the top', () => {
+    const outline = outlineOf('M800 400L1000 400L1000 500L900 600L800 500Z');
+    const [side, ...others] = shapesOf(wallPath(outline, PLANE, 0, 50));
+    expect(others).toEqual([]);
+    const corners = (height: number): string[] => shapesOf(topPath(outline, PLANE, height))[0]!.slice(2).map(String);
+    expect(side!.map(String)).toEqual([...corners(0), ...corners(50).reverse()]);
+  });
+
+  it('show beside the middle of the view, where one looks at them from the side', () => {
+    const leftOf = (path: string): number => shapesOf(wallPath(outlineOf(path), PLANE, 0, 50))[0]!.length;
+    expect([leftOf(SQUARE), leftOf(SQUARE.replaceAll('1000', '300').replaceAll('800', '100'))]).toEqual([4, 6]);
   });
 
   it('are not there without a height, nor is a shadow', () => {

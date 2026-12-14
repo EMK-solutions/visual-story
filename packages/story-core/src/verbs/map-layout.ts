@@ -259,6 +259,8 @@ export const LEGEND = {
   noDataTextGap: 14,
   /** Between that row and the line about heights. */
   rowGap: 12,
+  /** The line about heights: as high as its letters with their tails, or its box cuts them off. */
+  heightsRow: 36,
 } as const;
 
 export interface LegendLayout {
@@ -294,11 +296,11 @@ export function legendLayout(legend: Element, elements: readonly Element[]): Leg
     ...(heights === undefined ? [] : [left + lineEms(heights) * LEGEND.font]),
   ];
   return {
-    size: { width: Math.max(...ends), height: heights === undefined ? bottom : heightsTop + LEGEND.cell.height },
+    size: { width: Math.max(...ends), height: heights === undefined ? bottom : heightsTop + LEGEND.heightsRow },
     cells,
     labels: { x: [left, ...cells.map((cell) => cell.x + cell.width)], y: labelsTop },
     ...(noDataCell ? { noData: noDataCell } : {}),
-    ...(heights === undefined ? {} : { heights: { x: left, y: heightsTop + LEGEND.cell.height / 2 } }),
+    ...(heights === undefined ? {} : { heights: { x: left, y: heightsTop + LEGEND.heightsRow / 2 } }),
   };
 }
 

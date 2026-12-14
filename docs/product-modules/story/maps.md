@@ -28,7 +28,7 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The aim is
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
 - Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
 - Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`, `uc-map-007`, `uc-map-004`, `uc-map-005`, `uc-map-006`; more ways to use them: `map-corner`, `map-cantons-value`, `map-world-to-canton`
-- Tilted map: `/lab?script=uc-map-009`, `map-tilt`
+- Tilted map: `/lab?script=uc-map-009`, `map-tilt`, `map-tilt-zoom`; raised countries: `uc-map-010`, `map-raise-value`
 
 ## How to write a map
 
@@ -205,7 +205,7 @@ The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; nam
 <a id="how-raised-countries-are-drawn"></a>**How raised countries are drawn** (`tilt/raised-paths.ts`, `RaisedRegions`). They lie over all flat countries, from low to high and not from back to front: neighbours reach around each other, and seen from above the higher point is always the nearer one.
 
 1. One shadow for all, to the lower right, with a hard edge. Where two overlap it isn't darker.
-2. Level by level, the sides of every country that reaches the level, then the tops that end there. Heights within 3 px are one level.
+2. Level by level, the sides of every country that reaches the level, then the tops that end there. Only the sides that face the viewer are drawn. Heights within 3 px are one level.
 
 The sides have the country's own colour with 45% black (30% on a light stage), so a pale country has pale sides. The top keeps the colour of the legend exactly. A raised country that leaves the map loses its sides while it straightens up. A raised country can hide a small one behind it; leave the small one out of that step, or tilt less.
 

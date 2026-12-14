@@ -1,5 +1,6 @@
 import type { Frame, TiltPlane } from '@visual-flow/story-core';
 import type { OutlineRing } from '@visual-flow/story-maps';
+import { outwardRings } from './outward-rings';
 import { PATH_UNITS, closedParts, type DrawnMap } from './tilted-path';
 
 /**
@@ -13,12 +14,12 @@ import { PATH_UNITS, closedParts, type DrawnMap } from './tilted-path';
 const LEVEL_GAP = 3;
 /** The sides of a level begin this much below it, in pixels, or the edge of the level under it shows through as a thin line. */
 const SEAM = 1.5;
-/** Corners nearer to the last one than this are left out, in pixels, as on the flat map. */
-const LEAST = 0.6;
+/** Corners nearer to the last one than this are left out, in pixels. More than on the flat map, as each corner is drawn once per level. */
+export const RAISED_LEAST = 1;
 /** Where the shadow on the map lies, per pixel of height. */
 const SHADOW = { right: 0.5, down: 0.35 };
 
-/** Corners in the world, per ring. Sides and top are made of the same ones, so no gap opens between them. */
+/** Corners in the world, per ring, with the land always on the same hand. Sides and top are made of the same ones, so no gap opens between them. */
 export type RaisedOutline = readonly Float64Array[];
 
 /** The levels from low to high, each as high as the highest country in it. Countries on the map are in none. */
@@ -33,8 +34,8 @@ export function heightLevels(heights: readonly number[], gap = LEVEL_GAP): numbe
 }
 
 /** The corners of a raised country that tell on the frame. They don't depend on its height, so it can rise without another look at its outline. `height`: the most it reaches. */
-export function raisedOutline(rings: readonly OutlineRing[], place: DrawnMap, plane: TiltPlane, frame: Frame, height: number, least = LEAST): RaisedOutline {
-  return closedParts(rings, place, plane, frame, height).map((points) => thinned(points, plane, least));
+export function raisedOutline(rings: readonly OutlineRing[], place: DrawnMap, plane: TiltPlane, frame: Frame, height: number, least = RAISED_LEAST): RaisedOutline {
+  return closedParts(outwardRings(rings), place, plane, frame, height).map((points) => thinned(points, plane, least));
 }
 
 function thinned(points: Float64Array, plane: TiltPlane, least: number): Float64Array {
@@ -61,49 +62,50 @@ function seen(points: Float64Array, plane: TiltPlane, height: number, shift = { 
   return at;
 }
 
-const ring = (at: Int32Array): string => {
-  const corners: string[] = [];
-  for (let index = 0; index < at.length; index += 2) corners.push(`${at[index]} ${at[index + 1]}`);
-  return corners.length === 0 ? '' : `M${corners.join('L')}Z`;
-};
+const cornersOf = (at: Int32Array): string[] => Array.from({ length: at.length / 2 }, (_, corner) => `${at[corner * 2]} ${at[corner * 2 + 1]}`);
+
+const ring = (at: Int32Array): string => (at.length === 0 ? '' : `M${cornersOf(at).join('L')}Z`);
 
 /** The top of a country. */
 export const topPath = (outline: RaisedOutline, plane: TiltPlane, height: number): string => outline.map((points) => ring(seen(points, plane, height))).join('');
 
 /**
- * The sides of a country between two heights: one four-sided shape per piece of its outline. All
- * run in the same direction, so that with the fill rule `nonzero` none cuts a stripe into another.
- * Those at the back need no test, as the top covers them.
+ * The sides of a country between two heights that face the viewer. Those at the back are always
+ * hidden, by the top or by sides in front of them, and leaving them out halves the work. Sides
+ * next to each other make one shape. All shapes run in the same direction, so that with the fill
+ * rule `nonzero` none cuts a stripe into another.
  */
-export const wallPath = (outline: RaisedOutline, plane: TiltPlane, from: number, to: number): string => (to <= from ? '' : outline.map((points) => between(seen(points, plane, from), seen(points, plane, to))).join(''));
+export const wallPath = (outline: RaisedOutline, plane: TiltPlane, from: number, to: number): string => (to <= from ? '' : outline.map((points) => sidesOf(seen(points, plane, from), seen(points, plane, to))).join(''));
 
 /** The shapes between two rings of as many corners. */
-function between(low: Int32Array, high: Int32Array): string {
-  const sides: string[] = [];
-  for (let index = 0; index < low.length; index += 2) {
-    const next = (index + 2) % low.length;
-    const [x, y, nextX, nextY] = [low[index]!, low[index + 1]!, low[next]!, low[next + 1]!];
-    const [topX, topY, nextTopX, nextTopY] = [high[index]!, high[index + 1]!, high[next]!, high[next + 1]!];
-    const turn = (nextTopX - x) * (topY - nextY) - (nextTopY - y) * (topX - nextX);
-    if (turn === 0) continue;
-    sides.push(turn > 0 ? `M${x} ${y}L${nextX} ${nextY}L${nextTopX} ${nextTopY}L${topX} ${topY}Z` : `M${topX} ${topY}L${nextTopX} ${nextTopY}L${nextX} ${nextY}L${x} ${y}Z`);
+function sidesOf(low: Int32Array, high: Int32Array): string {
+  const [count, highs] = [low.length / 2, cornersOf(high)];
+  const lows = cornersOf(low);
+  const isSeen = (corner: number): boolean => isInFront(low, high, corner % count, (corner + 1) % count);
+  let start = 0;
+  while (start < count && isSeen(start)) start += 1;
+  let path = '';
+  for (let step = start + 1; step <= start + count; step += 1) {
+    if (!isSeen(step)) continue;
+    const first = step;
+    while (step < first + count && isSeen(step)) step += 1;
+    path += `M${lows[first % count]}`;
+    for (let corner = first + 1; corner <= step; corner += 1) path += `L${lows[corner % count]}`;
+    for (let corner = step; corner >= first; corner -= 1) path += `L${highs[corner % count]}`;
+    path += 'Z';
   }
-  return sides.join('');
+  return path;
 }
 
-/** The shadow on the map: the outline at its foot, to the lower right. Every ring runs in the same direction, so the shadows of several countries make one, with `nonzero`. */
+/** Whether the side between two corners faces the viewer: then it runs clockwise, as the land does. */
+function isInFront(low: Int32Array, high: Int32Array, corner: number, next: number): boolean {
+  const [one, other] = [corner * 2, next * 2];
+  return (high[other]! - low[one]!) * (high[one + 1]! - low[other + 1]!) - (high[other + 1]! - low[one + 1]!) * (high[one]! - low[other]!) > 0;
+}
+
+/** The shadow on the map: the outline at its foot, to the lower right. With `nonzero`, the shadows of several countries make one. */
 export const shadowPath = (outline: RaisedOutline, plane: TiltPlane, height: number): string =>
-  height <= 0 ? '' : outline.map((points) => ring(clockwise(seen(points, plane, 0, { x: SHADOW.right * height, y: SHADOW.down * height })))).join('');
-
-function clockwise(at: Int32Array): Int32Array {
-  let area = 0;
-  for (let index = 0; index < at.length; index += 2) {
-    const next = (index + 2) % at.length;
-    area += at[index]! * at[next + 1]! - at[next]! * at[index + 1]!;
-  }
-  if (area >= 0) return at;
-  return at.map((_, index) => at[at.length - 2 - (index - (index % 2)) + (index % 2)]!);
-}
+  height <= 0 ? '' : outline.map((points) => ring(seen(points, plane, 0, { x: SHADOW.right * height, y: SHADOW.down * height }))).join('');
 
 /** A country that stands raised, in the order of the story. */
 export interface RaisedCountry {
