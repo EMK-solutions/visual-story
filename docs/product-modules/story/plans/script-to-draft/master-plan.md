@@ -269,3 +269,4 @@ None that block the plan. Choices you may want to change:
 <!-- one line per phase event: date, phase, status, commits, PR, review result -->
 - 2026-12-14 Plan approved by the product manager. TS0 in progress
 - 2026-12-14 TS0.1 and TS0.2 done (b5da25e, 525ccaa). TS0.3: cases, criteria and scripts accepted by the product manager
+- 2026-12-14 TS0.4 measured, default voice still to be picked. `gemini-3.8-flash-tts`, voices Charon, Sulafat, Achird. All segments found in all 12 sounds. 260 word starts after a silence: middle 0.08 s, worst 0.42 s, 3 over the limit of 0.25 s, all at the same "and" after a pause; moving a start that lies in a silence to its end leaves 1. Findings for TS1: `sample_rate` is refused, the sound comes at 24 kHz and must be converted to 16 kHz; about 10 s waiting for 40 s of speech, 30 s for 122 s; one request of 122 s works
