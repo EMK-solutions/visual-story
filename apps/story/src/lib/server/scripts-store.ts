@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { voiceLinesSchema, voiceRecordSchema, type VoiceRecord } from '@/lib/voice-record';
+import { sharedVoiceDir } from './voice-dir';
 
 /**
  * Lab files in `apps/story/scripts/`, one name per story:
@@ -10,9 +11,11 @@ import { voiceLinesSchema, voiceRecordSchema, type VoiceRecord } from '@/lib/voi
  *
  * The voice has two more files, kept apart from the kinds above so that
  * `/api/scripts` can't reach them: `<name>.voice.wav` (the recording) and
- * `<name>.voice.json` (the lines that were read, then also the transcript). Both are git-ignored.
+ * `<name>.voice.json` (the lines that were read, then also the transcript). Both are git-ignored,
+ * and all worktrees share those of the main checkout (`voice-dir.ts`).
  */
 const SCRIPTS_DIR = path.join(process.cwd(), 'scripts');
+const VOICE_DIR = sharedVoiceDir(process.cwd());
 export const SCRIPT_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export const LAB_FILE_KINDS = ['script', 'outline', 'spec', 'review'] as const;
@@ -60,7 +63,7 @@ const VOICE_RECORD_SUFFIX = '.voice.json';
 
 function voicePath(name: string, suffix: string): string {
   if (!SCRIPT_NAME.test(name)) throw new Error('Invalid script name');
-  return path.join(SCRIPTS_DIR, `${name}${suffix}`);
+  return path.join(VOICE_DIR, `${name}${suffix}`);
 }
 
 /** The recording's WAV bytes, or null when there is none (or the name is not valid). */
@@ -76,7 +79,7 @@ export async function readVoiceSound(name: string): Promise<Uint8Array | null> {
 /** Saves a recording and the lines that were read. The record of the old one is removed first: it describes other sound. */
 export async function writeVoiceSound(name: string, bytes: Uint8Array, lines: readonly string[]): Promise<void> {
   const soundPath = voicePath(name, VOICE_SOUND_SUFFIX);
-  await mkdir(SCRIPTS_DIR, { recursive: true });
+  await mkdir(VOICE_DIR, { recursive: true });
   await rm(voicePath(name, VOICE_RECORD_SUFFIX), { force: true });
   await writeFile(soundPath, bytes);
   await writeFile(voicePath(name, VOICE_RECORD_SUFFIX), `${JSON.stringify({ lines }, null, 2)}\n`, 'utf8');
@@ -105,7 +108,7 @@ export async function readVoiceRecord(name: string): Promise<VoiceRecord | null>
 
 export async function writeVoiceRecord(name: string, record: VoiceRecord): Promise<void> {
   const recordPath = voicePath(name, VOICE_RECORD_SUFFIX);
-  await mkdir(SCRIPTS_DIR, { recursive: true });
+  await mkdir(VOICE_DIR, { recursive: true });
   await writeFile(recordPath, `${JSON.stringify(record, null, 2)}\n`, 'utf8');
 }
 
@@ -119,7 +122,7 @@ export async function updateVoiceLines(name: string, lines: readonly string[]): 
   const parsed = voiceRecordSchema.safeParse(saved);
   if (!parsed.success) return null;
   // A story name has no dots, so this can't be the record of another story; the suffix keeps it out of git.
-  const draftPath = path.join(SCRIPTS_DIR, `${name}.new${VOICE_RECORD_SUFFIX}`);
+  const draftPath = path.join(VOICE_DIR, `${name}.new${VOICE_RECORD_SUFFIX}`);
   try {
     await writeFile(draftPath, `${JSON.stringify({ ...(saved as object), lines }, null, 2)}\n`, 'utf8');
     await rename(draftPath, voicePath(name, VOICE_RECORD_SUFFIX));
