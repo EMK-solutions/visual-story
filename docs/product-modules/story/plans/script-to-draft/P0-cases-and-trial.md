@@ -177,12 +177,12 @@ items that are often ordered together move to the same shelf.
 ### [x] TS0.3 The product manager accepts cases, criteria and scripts (gate)
 - Files: the four cases to `Defined (PM, <date>)`; the index again
 
-### [ ] TS0.4 Voice trial
+### [x] TS0.4 Voice trial
 - Outside the repository, in the lead's scratch folder. Each script as one request to `gemini-3.8-flash-tts` in 3 voices, 16 kHz WAV; then `gemini-transcribe-1` as in `lib/server/transcribe/google.ts`
 - Pass mark and what to note: [master plan](./master-plan.md#phases), TS0.4
 - The product manager listens and picks the default voice (gate)
 
-### [ ] TS0.5 ADR-006 and trial report
+### [x] TS0.5 ADR-006 and trial report
 - Files: `docs/technical-architecture/adr-006-script-to-draft.md` (create), its row in `architecture-decisions.md`, `tests/ts0-voice-trial.md` (create), prices in the master plan when they differ
 - Acceptance: every decision of the master plan's table is in the ADR; the report names voices, times, differences and cost
 
@@ -193,6 +193,6 @@ items that are often ordered together move to the same shelf.
 
 ## Deviations from the master plan
 
-None.
+- TS0.4: word starts were measured by a program at 260 places, not marked by hand at 20. The worst case missed the pass mark at one word. The product manager was told both before picking the voice; the correction is part of TS1.2.
 
 ## Review

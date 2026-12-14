@@ -61,7 +61,7 @@ It uses the Script lab's side panel and its *Storyboard* and *Play* tabs. No new
 │                                              │
 │ The work covers checkout, refunds and fraud. │
 └──────────────────────────────────────────────┘
- Voice [Kore ▾]                [Make voice]
+ Voice [Sulafat ▾]             [Make voice]
  ▶ ───●────────────────── 0:12
    1  0.0   2.4 s  Payments come first this quarter.
    2  2.6   2.1 s  Most support tickets are about them.
@@ -107,11 +107,13 @@ Draft criteria for you to check:
 | TXT-002 | Scenes change where the topic changes, and each picture fits what is said | eye |
 | TXT-002 | The draft is a good enough start that you would keep working on it | eye |
 
-## Design decisions (to be recorded in ADR-006)
+## Design decisions
+
+Recorded in [ADR-006](../../../../technical-architecture/adr-006-script-to-draft.md), which wins where the two differ.
 
 | Topic | Decision |
 |---|---|
-| Speech service | **Google `gemini-3.8-flash-tts`** with your existing key: 16 kHz WAV, about $0.014 per minute (doubles on 1 January 2027), free tier. OpenAI's speech models shut down on 6 January 2027. ElevenLabs is the **fallback** and needs a new key |
+| Speech service | **Google `gemini-3.8-flash-tts`** with your existing key: 24 kHz WAV (converted to 16 kHz), about $0.014 per minute (doubles on 1 January 2027), free tier. OpenAI's speech models shut down on 6 January 2027. ElevenLabs is the **fallback** and needs a new key |
 | Time of each word | Google's docs mention none for generated speech, so the sound goes through the existing `transcribeWav` (about $0.003 per minute). TS0 checks the quality first |
 | Time of each segment | `alignWords(segments, words)`, which exists and needs no story. A segment lasts from its first word to the first word of the next one |
 | Files | The voice uses the place of a recording, `<name>.voice.wav` and `.voice.json`, with a new field `source: generated`. So *Play*, *Match again* and *Delete* work as they are, and recording your own voice later simply replaces it. The script is `<name>.narration.md`, in git like the spec |
@@ -142,7 +144,7 @@ Sources: [Google speech](https://aistudio.google.com/docs/speech-generation), [G
 
 ### TS0: Cases, test scripts, voice trial
 
-- Status: in progress
+- Status: in review
 - Phase file: [P0-cases-and-trial.md](./P0-cases-and-trial.md)
 - Delivery: branch `feat/story-script-to-draft`, PR "docs(story): script to draft, use cases and voice trial (TS0)"
 - Detail: ready · Review: verify-only · Implementer: sonnet
@@ -165,7 +167,7 @@ Steps:
 
 Steps:
 - TS1.1 Engine: `narration.ts` (`splitSegments`: line breaks, sentence ends, long sentences; keeps "2.4", "e.g.", "Dr." and lists whole) and `segmentTimes` from `alignWords`. Tests on the four scripts
-- TS1.2 Server: `lib/server/speak/` (one interface, Google adapter), the Google key lookup shared with `transcribe/`, dev-only route `/api/speak` with Zod; `source` in the voice record; `narration` as a file kind. Tests with stored answers, no real calls
+- TS1.2 Server: `lib/server/speak/` (one interface, Google adapter), the sound converted from 24 to 16 kHz, word starts corrected from the sound ([TS0 report](./tests/ts0-voice-trial.md)), the Google key lookup shared with `transcribe/`, dev-only route `/api/speak` with Zod; `source` in the voice record; `narration` as a file kind. Tests with stored answers, no real calls
 - TS1.3 Lab: *Use my script* in the Start section, voice choice, *Make voice*, segment list with times, play from a segment; the question before a recording is replaced. ⏸ **Preview before the commit**
 
 ### TS2: Pictures that stay while the speech goes on
@@ -270,3 +272,4 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 Plan approved by the product manager. TS0 in progress
 - 2026-12-14 TS0.1 and TS0.2 done (b5da25e, 525ccaa). TS0.3: cases, criteria and scripts accepted by the product manager
 - 2026-12-14 TS0.4 measured, default voice still to be picked. `gemini-3.8-flash-tts`, voices Charon, Sulafat, Achird. All segments found in all 12 sounds. 260 word starts after a silence: middle 0.08 s, worst 0.42 s, 3 over the limit of 0.25 s, all at the same "and" after a pause; moving a start that lies in a silence to its end leaves 1. Findings for TS1: `sample_rate` is refused, the sound comes at 24 kHz and must be converted to 16 kHz; about 10 s waiting for 40 s of speech, 30 s for 122 s; one request of 122 s works
+- 2026-12-14 TS0.4 done: default voice Sulafat. TS0.5: ADR-006 and trial report. TS0 in review
