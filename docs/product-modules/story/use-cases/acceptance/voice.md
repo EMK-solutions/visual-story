@@ -83,7 +83,7 @@ Use case: [Items appear as they are named](../voice.md#uc-voice-003-items-appear
 
 Use case: [A generated voice reads the story](../voice.md#uc-voice-004-a-generated-voice-reads-the-story) · Data: `voice-clean-read`
 
-The product manager has not accepted these criteria yet (2026-12-14). `TS1`.
+`TS1`.
 
 | ID | Criterion | Check |
 |---|---|---|

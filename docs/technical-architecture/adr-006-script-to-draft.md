@@ -41,10 +41,10 @@ Today a story starts from a description, the AI writes the spoken lines, and a v
 
 | Topic | Decision |
 |---|---|
-| Sound | One request and one sound for the whole script, up to about 2 minutes (300 words). Default voice **Sulafat**, chosen by the product manager |
+| Sound | One request and one sound for the whole script, up to about 2 minutes (360 words, 4,000 characters; the longest request of the trial had 363 words). Default voice **Sulafat**, chosen by the product manager |
 | Request | `POST …/v1beta/interactions` with `store: false`, `response_format: { type: 'audio', mime_type: 'audio/wav' }` and `generation_config.speech_config: [{ voice }]`. The sound is the content of type `audio` in `steps[].content[]`. It arrives as 24 kHz mono WAV: the service refuses `sample_rate`, so the server converts it to the 16 kHz that the rest of the product uses |
 | Time of each word | The sound goes through the existing `transcribeWav`. Starts are corrected from the sound like the ends are: a word that starts inside a pause (0.15 s or longer) starts where the pause ends (rule 1), and a start in the tail of the word before, or before a soft sound that fills part of a pause, moves behind the first pause of its span when at most 0.1 s of loud sound lies before the pause and at least 0.15 s after it (rule 2) |
-| Segments | Made by code. A line break always starts a new segment, so the author can decide; otherwise one per sentence, and a sentence of more than 20 words is split at a comma or a joining word. Lists stay whole |
+| Segments | Made by code. A line break always starts a new segment, so the author can decide; otherwise one per sentence, and a sentence of more than 20 words is split at one place: after a comma, `;`, `:` or a dash, else before a clause word ("because", "which"), else before "and" or "or". An opening clause ends at its first comma, and a list stays whole |
 | Time of a segment | From `alignWords(segments, words)`, which needs no story. A segment lasts from its first word to the first word of the next one |
 | Files | The generated voice uses the place of a recording (`<name>.voice.wav`, `<name>.voice.json`) with a new field `source: generated`; a story has one voice at a time. The lab asks before it replaces an own recording. The script is `<name>.narration.md`, in git like the spec |
 | Service boundary | `apps/story/src/lib/server/speak/`: one interface, one adapter, like `transcribe/`. The key stays on the server; the route is dev-only |
@@ -55,6 +55,8 @@ Today a story starts from a description, the AI writes the spoken lines, and a v
 | Revisions | Same rule: the model gets and returns segment numbers, so the words stay |
 
 **Checked in TS0.4** (2026-12-14): four scripts in three voices and one text of 2 minutes. Every segment was found. Word starts are off by 0.08 s in the middle case; at one word, after a pause, by up to 0.42 s, which is over the pass mark of 0.25 s. The correction above repairs two of the three cases; the second rule (loud means above speech level minus 18 dB) repairs the third: on the 13 sounds no start is off by more than 0.2 s, 3 starts over 0.25 s become 0, worst case 0.42 to 0.20 s. See the [trial report](../product-modules/story/plans/script-to-draft/tests/ts0-voice-trial.md).
+
+**Two requests (TS1).** The voice is made by `/api/speak` (script saved first, sound saved after) and the words come from `/api/transcribe`, sent by the lab. When the transcription fails the voice is kept and only the second step is repeated, so it is not paid for twice.
 
 ## Consequences
 

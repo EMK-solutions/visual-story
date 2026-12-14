@@ -1,13 +1,13 @@
 # Feature: From script to draft animation
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
 ## Overview
 
-Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Nothing is built yet: this page says what will happen.
+Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Built so far (TS1): the script becomes a voice with a time per segment, in the Script lab. The draft animation (TS3) is still to come.
 
 The words of the script are never changed. The AI chooses scenes and pictures; code puts the author's text in.
 
@@ -37,7 +37,7 @@ Plan and decisions: [master plan](./plans/script-to-draft/master-plan.md). Phase
 
 ## User stories
 
-### US-TXT-001: Hear my script and see the time of each segment — `ToDo`
+### US-TXT-001: Hear my script and see the time of each segment — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -72,6 +72,15 @@ The four voice cases of this feature, with their criteria, are in [use-cases/voi
 | UC-VOICE-005 | The speech goes on while the picture stays | TS2 |
 | UC-VOICE-006 | A picture grows in steps, with rests in between | TS2 |
 | UC-VOICE-007 | One sentence runs from one scene into the next | TS2 |
+
+## What the user does in the lab
+
+1. Opens the Script lab and chooses *Use my script* in *1 · Start* (*Describe it* is the other choice and keeps its brief while the other one is open).
+2. Pastes a script, or chooses a saved one from the list (*New script* starts an empty one), or, for an open story with spoken lines, presses *Use the lines of "…"* with an empty box.
+3. Chooses a voice and presses *Make voice*. The script is saved as `<name>.narration.md` (the name is its first six words, then `-2`, `-3` when taken), Google reads it, and the words get their times. A story with an own recording is asked about first: *No* sends nothing, *Yes* replaces the recording.
+4. Hears the voice in the player and sees the script cut into numbered segments, each with its start and length. A click plays from 0.1 s before its start. A segment that was not heard says "not heard"; a partly heard one says so. A new line break or another comma needs no new voice; other words need one ("The text has changed since the voice was made").
+
+Limits: 360 words (about 2 minutes) and 4,000 characters per voice. Files: `apps/story/src/components/lab/` (`NarrationPanel`, `SegmentList`, `StartPanel`, `use-narration`, `narration-view`), `apps/story/src/app/api/speak/`.
 
 ## How a script is cut into segments
 
@@ -111,4 +120,4 @@ Not planned here, kept in the [roadmap](./roadmap.md#from-script-to-draft):
 ## Notes
 
 - **Privacy.** The script goes to Google to make the voice, and the sound goes to Google to get word times. On the free tier Google may use the content to improve its products. The repository is public: no key, sound file or transcript is committed.
-- **Limits of the first plan.** English, up to about 2 minutes (300 words), one generated voice, one voice per story.
+- **Limits of the first plan.** English, up to about 2 minutes (360 words), one generated voice, one voice per story.

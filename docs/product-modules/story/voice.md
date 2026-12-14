@@ -41,6 +41,10 @@ Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file hold
 
 `/api/speak` makes a generated voice from the script (`<name>.narration.md`, saved first, in git like a spec) and saves its sound; the words come from `/api/transcribe`. A story with an own recording answers 409 `own-recording` and is changed only when the author agreed.
 
+## A generated voice
+
+*1 · Start*, *Use my script* (scenario S3): the author types or pastes a script, chooses one of three voices and presses *Make voice*. The script is saved as `<name>.narration.md`, the sound as `<name>.voice.wav` with `source: 'generated'`. The words come from a second request, so a failed transcription leaves the voice saved and only *Find the times* is repeated. A story that already has an own recording is asked about: the recording is deleted only after a yes. The text and the voice go to Google, as a recording does; with a free key Google may use them to improve its products. The `Play` tab and *4 · Voice* call such a voice "Generated voice", and *Record my voice* replaces it. See [script to draft](./script-to-draft.md#what-the-user-does-in-the-lab).
+
 ## How the beats get their times
 
 `matchVoice` (`packages/story-core/src/voice/match.ts`) matches the spoken words to the lines and gives each beat the moment its move starts. How the timeline uses it: [Timing from a voice](./storyline-playback.md#timing-from-a-voice).

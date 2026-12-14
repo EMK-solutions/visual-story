@@ -90,7 +90,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Frequency | `High` |
 | Complexity | `M` |
 | Milestone | `TS1` |
-| Gaps | A speech service that makes one sound from the script; a voice marked as generated; a time for each speech segment (TS1) |
+| Gaps | Built in TS1. The product manager still has to judge the story with its pictures (AC-VOICE-004-4), at the latest in the test round of TS3 |
 | Elements | `icon-label`, `text` |
 | Demo | — |
 

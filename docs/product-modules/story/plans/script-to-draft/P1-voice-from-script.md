@@ -353,7 +353,7 @@ So a new line break, or another comma, needs no new voice: the segments are cut 
 **Make voice** (*Make voice again* when there is a sound). Disabled while something runs, while the saved voice is busy, and while `scriptProblem` says something; a text that is too long shows that message.
 
 1. "Making the voice… This takes about a quarter of the speaking time."
-2. An own recording (409): `window.confirm('This story has your own recording. Replace it with a generated voice? The recording is then deleted.')`. *No* ends it without a message, *Yes* sends the request again with `replaceRecording: true`. The server decides, so the question also comes when the recording was made in another copy of the app.
+2. An own recording (409): `window.confirm('This story ("uc-voice-001") has your own recording. Replace it with a generated voice? The recording is then deleted and can\'t be restored.')`. *No* ends it without a message, *Yes* sends the request again with `replaceRecording: true`. The server decides, so the question also comes when the recording was made in another copy of the app.
 3. "Finding the time of each segment…"
 4. The saved voice is loaded. Nothing plays by itself.
 
@@ -513,7 +513,7 @@ Nothing new to press yet. The places that say "recording" to a generated voice a
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; with an own recording the lab looks as before
 - Parallel: no
 
-### [ ] TS1.3b *Use my script* ⏸ preview before the commit
+### [x] TS1.3b *Use my script* ⏸ preview before the commit
 - Files in `apps/story/src/components/lab/`:
   - `narration-view.ts`, `use-narration.ts` (create): as designed
   - `SegmentList.tsx` (create): props `{ segments: readonly SegmentView[]; onPlayFrom: (seconds: number) => void }`. An `<ol aria-label="Speech segments">`; a row with a time is a button: number, start and length with one decimal, text. `missing`: "not heard" in amber in place of the times; `weak`: the times, and "partly heard" after the text
@@ -540,7 +540,7 @@ Nothing new to press yet. The places that say "recording" to a generated voice a
 
 ## Risks and edge cases
 
-- **A voice replaces a recording that can't be made again.** The server refuses without a yes, before it writes or sends anything, and looks again before it saves. A file that can't be read counts as an own recording.
+- **A voice replaces a recording that can't be made again.** The server refuses without a yes, before it writes or sends anything, and looks again before it saves. A `.voice.json` that can't be read counts as an own recording; a `.voice.wav` that can't be read stops the request with an error.
 - **The service reads an instruction in the text** ("Say this slowly:"). Speaking styles are out of scope; nothing is added to the text and nothing removed.
 - **The voice says another word than the script.** Seen once in the trial, in a long text ("joins the team"). The segment is still found; the transcript in *4 · Voice* shows the word.
 - **Two copies of the app** share the voices but not the scripts: a script made in one worktree is not in the list of another one until it is in git.
@@ -560,8 +560,8 @@ Steps:
 
 Scope, to be confirmed by the product manager:
 
-2. **Added: *Use the lines of "…"*.** The master plan has only the way from a new script. But a new script never meets an own recording, and there is no story to it before TS3. Without this button AC-TXT-001-6 and AC-VOICE-004-4 can't be judged in this phase.
-3. **Added: a list of saved scripts** in the panel. Without it a script and its voice could not be opened again after a reload, nor could the four test scripts be used.
+2. **Added: *Use the lines of "…"*** (approved by the product manager). The master plan has only the way from a new script. But a new script never meets an own recording, and there is no story to it before TS3. Without this button AC-TXT-001-6 and AC-VOICE-004-4 can't be judged in this phase.
+3. **Added: a list of saved scripts** in the panel (approved by the product manager). Without it a script and its voice could not be opened again after a reload, nor could the four test scripts be used.
 
 Within the decisions, more exact:
 
@@ -574,3 +574,30 @@ Found on the way: 8. *Save* in the lab fails for a story with a spec, because `/
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (2026-12-14): 11 findings, all fixed
+
+| # | Finding | State |
+|---|---|---|
+| 1 | After *No* to the question about an own recording, or with a server that can't be reached, the text counted as saved and was dropped without *Leave this text?* | Fixed: it counts only once its voice is made |
+| 2 | The list showed *New script* while the panel kept the name of a story, so a new text could go out under that name; after a failed first voice the list stayed old | Fixed: the name is always shown, with "(not saved yet)"; the list is read again after a failure; the question names the story |
+| 3 | A WAV held by another program counted as no recording, and its transcript was deleted | Fixed: only a missing file counts as none, `/api/speak`, `/api/transcribe` and `/api/voice` stop with an error; a write that fails leaves the old sound and its record |
+| 4 | When the names could not be read, a new script could take the name of another one | Fixed: *Make voice* ends with the error, and nothing is sent |
+| 5 | *Use the lines of "X"* silently replaces a script X that is already saved | Fixed: *Make voice* asks first, unless the text is the same (decided by the product manager) |
+| 6 | The test "story changes meanwhile" did not check its claim | Fixed |
+| 7 | The test of a segment that was not heard gave it no guessed time | Fixed |
+| 8 | After 409 `changed` the panel kept showing the old voice | Fixed: the voice is loaded again |
+| 9 | `script-to-draft.md` said 300 words | Fixed: 360 |
+| 10 | Feature map: a stray dash, missing tests, word starts | Fixed |
+| 11 | Roadmap: states of TS0 and TS1 | Fixed: TS0 `Done` (PR #51), TS1 `InProgress` until it is merged |
+
+### Round 2 (2026-12-14): no blocking findings, 6 nits, all fixed
+
+| # | Nit | Fix |
+|---|---|---|
+| 1 | Two writes for one story at the same moment could lose a new recording | One queue per story in the store (`replaceVoiceSound` looks and writes as one change; recordings and *Delete* go through it too), and temporary names of their own. It covers one running app, not two copies that share the voices |
+| 2 | Cleaning up could fail a save that had worked, and a file held for a moment failed it at once | The new record goes into place before the cleanup, whose errors are ignored; a rename is tried again for about 0.4 s |
+| 3 | The voice was loaded again only after 409 `changed` | After every failed speech |
+| 4 | A script still loading could land under the name of the voice being made | *Make voice* drops it |
+| 5 | No way to repeat a failed load in *Use my script* | Button *Try again* |
+| 6 | No tests for a cleanup or a way back that fails | Added |

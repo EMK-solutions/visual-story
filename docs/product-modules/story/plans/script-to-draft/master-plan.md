@@ -159,7 +159,7 @@ Steps:
 
 ### TS1: Voice from a script, with a time per segment
 
-- Status: in progress
+- Status: in review
 - Phase file: `P1-voice-from-script.md`
 - Delivery: branch `feat/story-script-to-draft-p1`, PR "feat(story): hear a script, with a time per segment (TS1)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -172,7 +172,7 @@ Steps:
 
 ### TS2: Pictures that stay while the speech goes on
 
-- Status: todo
+- Status: in progress
 - Phase file: `P2-several-segments.md`
 - Delivery: branch `feat/story-script-to-draft-p2`, PR "feat(story): several speech segments per picture (TS2)"
 - Detail: needed · Review: opus · Implementer: opus (timeline, matching)
@@ -276,3 +276,5 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS0 done: PR #51 squash-merged into `dev`. TS1 in progress, planning
 - 2026-12-14 TS1 planned in `P1-voice-from-script.md`; steps split into TS1.1, TS1.2a to c, TS1.3a and b. Two additions to the lab wait for the product manager: *Use the lines of the open story* and a list of saved scripts
 - 2026-12-14 TS1.1 (8d3966e), TS1.2a (2754ab8), TS1.2b (0ece831) done. The product manager approved both additions to the lab: the list of saved scripts and *Use the lines of the open story*
+- 2026-12-14 TS1.2c (895c66e), TS1.3a (6465caa) done. TS1.3b: the product manager accepted the screen. Review of TS1: 4 blocking findings and all nits fixed, second round without blocking findings
+- 2026-12-14 TS2 planned and started in its own worktree (`feat/story-script-to-draft-p2`)
