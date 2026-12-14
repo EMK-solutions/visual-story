@@ -285,7 +285,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Complexity | `L` |
 | Milestone | `MP4` |
 | Gaps | Tilted map view (2.5D, still SVG) with upright labels (MP4) |
-| Verbs | `start`, `highlight`, `zoom`, `back` |
+| Verbs | `start`, `highlight`, `tilt`, `zoom`, `back` |
 | Elements | `map`, `region`, `text` |
 | Demo | — |
 
@@ -313,7 +313,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Complexity | `L` |
 | Milestone | `MP4` |
 | Gaps | Needs UC-MAP-009; raised regions with a number each (MP4) |
-| Verbs | `start`, `highlight` |
+| Verbs | `start`, `tilt`, `highlight` |
 | Elements | `map`, `region`, `text` |
 | Demo | — |
 

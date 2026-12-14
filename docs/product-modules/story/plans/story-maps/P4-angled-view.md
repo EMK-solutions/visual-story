@@ -373,7 +373,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `packages/story-core/AGENTS.md` (`maps/tilt.ts`; whoever draws or judges a picture calls `seenFrame` or `seenBoxes`)
 - Acceptance: byte-identical · Parallel: no
 
-### [ ] MP4.3b Engine: `tilt`, and `zoom` with a tilt
+### [x] MP4.3b Engine: `tilt`, and `zoom` with a tilt
 - Files: `verbs/tilt-map.ts` (create), `verbs/map-look.ts` (`MapLook.tilt`, `withLooks`, `carriedLooks`), `verbs/builder.ts` (`onMaps` passes the camera, `looksOfEntering`), `verbs/zoom-region.ts` (`RegionZoomFields.tilt`), `verbs/zoom.ts` (refuses it elsewhere), `verbs/open-map.ts` (the inner map takes the tilt), `verbs/decompose.ts` (`mapAsBefore`: the looks of a map hold `dim` and `tilt`), `verbs/back.ts` (`asOneWithMap`), `verbs/script-map-steps.ts` (`tiltStep`), `verbs/script.ts` (`VerbStep`, schema, `scriptZoomFields`, `actedOn` and `movedIds` → `[]`, `runVerb`; not in `agentSteps`), `index.ts`
 - Tests `verbs-tilt.test.ts`:
   - default 45; `to: 0`; every error; the still differs from the one before only in `tilt`
@@ -477,6 +477,12 @@ Found while building:
 
 - MP4.3a: `resolveWorldStates` and `blendNested` give a part that stands off its tilted map a `tilt` of its own, 0 at rest. World boxes don't say `detached`, so without it nobody could tell a country in a corner from one in its place. Stored stills never have it. The same holds for a name that a step takes off its country.
 - MP4.3a: a point behind the eye counts as a tenth of the eye's distance away. Without that, the name of Spain would jump to the top of the frame when the camera is close to Switzerland.
+- MP4.3b: since MP3's fix rounds, `mapAsBefore` of `decompose.ts` is `mapsAsBefore` in `verbs/map-return.ts`, for every verb that brings maps back. The tilt goes there. `looksOfEntering` needed no change: a map without a given tilt is flat. In `back.ts`, `asOneWithMap` needed none either, but `hiddenLike` did: it now leaves the tilt out.
+- MP4.3b: a map fills the view from 90% of its width, with the middle of the view on the map. A map that lies on another shown one need not fill it, as the one under it does. Else opened cantons would lay Europe flat when the camera goes on to Portugal.
+- MP4.3b: a view wider than the map lays it flat, also in a `zoom` without `tilt`. Of all built-in regions only Oceania on the world has such a view.
+- MP4.3b: the maps of a tilted picture can't be part of a group, for `zoom` with `tilt` too.
+- MP4.3b: the limits of AC-MAP-006-7 (12 and 25 px) hold on the tilted picture without the 10%.
+- MP4.3b: a throw-away check ran random chains of 3 to 11 steps, 23,000 of them after the last fix. It found two faults: the opened cantons above, and a hidden map in a still of `back` that passed its tilt to a region off the map. Both are fixed and stand in `map-chains.test.ts`.
 
 ## Review
 
@@ -503,6 +509,8 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | Angle | 45°, up to 55° | 35°, calmer; 55°, more depth, names closer together |
 | Tilt and zoom in `uc-map-009` | Two sentences, two moves | One movement (`tilt` on `zoom`), as in `map-tilt` |
 | Time of the tilt | 1.6 s | `seconds` on the step |
+| `back` after `tilt` | Doesn't undo it, as the camera didn't move; `tilt` with `to: 0` does | `back` undoes it too |
+| A `zoom` into Oceania on a tilted world | Lies flat there, as the view is wider than the map | Stays tilted, with empty space around the map |
 | `uc-map-010`: what the height says | Nothing: all equally high, the number says it | Height by revenue, as in `map-raise-value`. More to compare, but a large country looks like more than it is |
 | Heights | 36 px for all; up to 72 px by value | Lower, a flatter look; higher, small islands become pillars |
 | Raised countries | At most five at once | Three |

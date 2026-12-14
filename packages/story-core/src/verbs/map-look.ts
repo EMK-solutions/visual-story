@@ -1,4 +1,6 @@
-import type { Element, ElementState } from '../types';
+import type { Camera, Element, ElementState } from '../types';
+import { mapsUnder } from '../maps/stack';
+import { mapsShown } from './map-return';
 
 /**
  * How maps, their regions and markers, and the labels of both look on a still. A look is read
@@ -11,11 +13,36 @@ export interface MapLook {
   highlight?: number;
   /** Of a map. */
   dim?: number;
+  /** Of a map on its own, in degrees. */
+  tilt?: number;
   /** Of a region, a marker or a label of one. */
   opacity?: number;
 }
 
 const VISIBLE = 0.01;
+
+/** A map at least this share of the view's width fills it. */
+const FILLS_FROM = 0.9;
+
+type Rect = Pick<ElementState, 'x' | 'y' | 'width' | 'height'>;
+
+/** Whether a map fills the view: about as wide as it or wider, with the middle of the view on it. Only such a map can be tipped back. */
+function fillsView(map: Rect, camera: Camera): boolean {
+  const [x, y] = [camera.x + camera.width / 2, camera.y + camera.height / 2];
+  return map.width >= camera.width * FILLS_FROM && x >= map.x && x <= map.x + map.width && y >= map.y && y <= map.y + map.height;
+}
+
+/** A map among these that does not fill the view. One that lies on another of them need not: the one under it does. */
+export function smallMap(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, maps: readonly string[], camera: Camera): string | undefined {
+  return maps.find((id) => !mapsUnder(elements, id).some((under) => maps.includes(under)) && !fillsView(states[id] as ElementState, camera));
+}
+
+/** The tilt of the new still: one picture has one, that of its maps. 0 when one of them does not fill the view any more, such as one that `place` made small: it lies flat there, and straightens on its way. */
+function sharedTilt(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, looks: Readonly<Record<string, MapLook>>, camera: Camera): number {
+  const shown = mapsShown(elements, states);
+  const tilt = Math.max(0, ...shown.map((id) => looks[id]?.tilt ?? 0));
+  return tilt > 0 && smallMap(elements, states, shown, camera) === undefined ? tilt : 0;
+}
 
 /** Ids of the labels of every region. */
 function labelIds(elements: readonly Element[]): ReadonlySet<string> {
@@ -43,25 +70,29 @@ export function faintLooks(faint: Readonly<Record<string, number>>, previous: Re
 /**
  * The states with their looks. Every region and marker has a `highlight` and every map a
  * `dim` (0 unless `looks` says otherwise), so a player can always read them. Only what is
- * in place on its map takes an opacity; all other elements are left alone.
+ * in place on its map takes an opacity; all other elements are left alone. A `tilt` is
+ * stored only on a map that shows and fills the view of `camera`, and only above 0.
  */
 export function withLooks(
   elements: readonly Element[],
   states: Record<string, ElementState>,
   looks: Readonly<Record<string, MapLook>>,
+  camera: Camera,
 ): Record<string, ElementState> {
   if (!elements.some(({ content }) => content.kind === 'map' || content.kind === 'region')) return states;
   const labels = labelIds(elements);
   const markerParts = markerPartIds(elements);
+  const tilt = sharedTilt(elements, states, looks, camera);
   const next = { ...states };
-  for (const { id, content } of elements) {
-    const state = states[id];
-    if (!state) continue;
+  for (const { id, parentId, content } of elements) {
+    const given = states[id];
+    if (!given) continue;
+    const { tilt: _tilt, ...state } = given;
     const look = looks[id];
     const takesOpacity = content.kind === 'region' || labels.has(id) || markerParts.has(id);
     const seen = look?.opacity !== undefined && takesOpacity && !state.detached ? { ...state, opacity: look.opacity } : state;
     if (content.kind === 'region' || content.kind === 'marker') next[id] = { ...seen, highlight: look?.highlight ?? 0 };
-    else if (content.kind === 'map') next[id] = { ...state, dim: look?.dim ?? 0 };
+    else if (content.kind === 'map') next[id] = { ...state, dim: look?.dim ?? 0, ...(tilt > 0 && parentId == null && state.opacity > VISIBLE ? { tilt } : {}) };
     else next[id] = seen;
   }
   return next;
@@ -98,7 +129,8 @@ export function carriedLooks(
       const state = previous[id];
       if (!state) return [];
       if (content.kind === 'region' || content.kind === 'marker') return [[id, { highlight: state.highlight ?? 0 }]];
-      if (content.kind === 'map') return [[id, { dim: state.dim ?? 0 }]];
+      // A map that comes back after it was hidden lies flat, unless the step says otherwise.
+      if (content.kind === 'map') return [[id, { dim: state.dim ?? 0, ...(state.tilt && state.opacity > VISIBLE ? { tilt: state.tilt } : {}) }]];
       return labels.has(id) && !held.has(id) && state.opacity > VISIBLE ? [[id, { opacity: state.opacity }]] : [];
     }),
   );

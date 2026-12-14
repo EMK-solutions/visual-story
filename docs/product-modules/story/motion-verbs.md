@@ -41,6 +41,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `mark` | "We have five offices" | Markers drop onto their map one after the other, each with its name; nothing else moves. `markers` names them in the order they appear, or the map for all its markers. Details: [`mark` on a map](#mark-on-a-map) | 1 |
 | `swap` | "Germany is larger, but less profitable" | Another country takes the place of the one [in the corner](#the-next-country), and the numbers count to its values | 1 |
 | `open` | "Let's look at it canton by canton" | A country of a map [opens into the map of its parts](#open-a-region), while the camera goes closer | 1 |
+| `tilt` | "Let's take a closer look" | The map [tips back](#tilt-a-map), as if it lay on a table; names stay upright | 1 |
 | `recompose` | "Back to all three" | The parts fly back into their card, and the picture where the card last stood returns | 1 |
 | `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. `stay` keeps single elements while the others leave. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit. `carry` takes elements along at their place on the frame, without widening the view | 1 |
@@ -185,6 +186,21 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - On the opened map `highlight` (also with a legend, which stands in a corner of the view), `mark`, `zoom` and `decompose` into a corner work as on every map. `place` and `grow` don't fit, as the view is narrow: send a region to a corner first, then the camera shows the whole frame again.
 - `open` comes at most 8× closer. From the whole of Western Europe to the cantons is more, so `zoom` into Switzerland comes first.
 - Refused, each with what to do instead: a region that is far away, has left its map or has no map of its parts; an `into` on screen already, or one that stood elsewhere in an earlier picture.
+
+<a id="tilt-a-map"></a>**`tilt`: the map tips back.** The north goes away from the viewer and the south comes closer, so the map looks like a plane on a table. Names, markers and numbers stay upright and as large as they were. An authoring model does not get this verb.
+
+```json
+{ "verb": "tilt", "map": "europe", "line": "Let's take a closer look." }
+{ "verb": "zoom", "into": "europe-de", "line": "Germany comes first." }
+```
+
+- `to`: 0 to 55 degrees. Omitted: 45. `0` lays the map flat again. It takes 1.6 s (`seconds`) on the curve `glide`, and nothing else changes: not the camera and no colour.
+- In one movement with the camera: `{ "verb": "zoom", "into": "europe-ch", "tilt": 50, "line": "…" }`. `back` and `return` show the earlier picture with its own tilt.
+- The tilt stays through `highlight`, `mark`, `zoom`, `open` and `swap`. `recompose` brings back the tilt of the picture that returns. One picture has one tilt, so maps that lie on each other tip together.
+- `tilt` is no camera move, so `back` does not undo it.
+- A region that leaves for a corner straightens on its way, and tips back when it returns. Titles, numbers and legends are not on the map and never tip.
+- Only a map that fills the view is tipped back: at least 90% of its width, with the middle of the view on the map. A map that a step makes smaller, as `place` may do, lies flat there. So does a map in a view wider than itself, such as after a `zoom` into Oceania on the world. A map brought in anew is flat too.
+- Refused, each with what to do instead: an element that is no map, is not on screen or is part of a group; a map that does not fill the view; the tilt it has already; `tilt` on a `zoom` into anything but a region in its place.
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
@@ -440,7 +456,7 @@ The guide is one source of truth for both agents, so the same intent can be comp
 
 | Kind | Path |
 |------|------|
-| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `swap`, `highlight` (with `map-look`, `map-layout`, `map-elements`), `script`, `generate`, `back`, `carry`, `place` with `place-types`, `place-size`, `place-layouts`, `place-regions`, `place-plan`, `place-forms`) and `packages/story-core/src/lint.ts` (`pictureIssues`, `crowdedSnapshots`, `offFrameConnectors`); `packages/story-core/src/motion-lint.ts` (`motionIssues`: crossings and empty views while the picture moves, except items that pop out of their hub; `silences`: over 2.5 s without a spoken word; report only, run by `run-briefs measure` and the contact sheet's `&steps=1`) |
+| Verbs, builder, script | `packages/story-core/src/verbs/` (`arrange`, `builder`, `common` (entrances, exits, stagger), `children` (composite layout), `cards` (inline cards), `free-space`, `start`, `grow`, `reshape`, `zoom`, `travel`, `explain`, `focus`, `decompose` (and `recompose`), `count`, `connect`, `swap`, `tilt-map`, `highlight` (with `map-look`, `map-layout`, `map-elements`), `script`, `generate`, `back`, `carry`, `place` with `place-types`, `place-size`, `place-layouts`, `place-regions`, `place-plan`, `place-forms`) and `packages/story-core/src/lint.ts` (`pictureIssues`, `crowdedSnapshots`, `offFrameConnectors`); `packages/story-core/src/motion-lint.ts` (`motionIssues`: crossings and empty views while the picture moves, except items that pop out of their hub; `silences`: over 2.5 s without a spoken word; report only, run by `run-briefs measure` and the contact sheet's `&steps=1`) |
 | Authoring guide (agent instructions) | `docs/product-modules/story/script-authoring-guide.md` |
 | Outline authoring guide (agent instructions) | `docs/product-modules/story/outline-authoring-guide.md` |
 | Script lab | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/` (`scripts`, `story-agent`, `outline-agent`, `test-runs`), `apps/story/src/lib/server/`, `apps/story/scripts/` |

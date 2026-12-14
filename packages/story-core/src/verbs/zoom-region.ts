@@ -10,9 +10,11 @@ import { assertCarried, carried, lineage, shownPart } from './carry';
 import { FADE_WHILE_LEAVING, LEAVING, assertDistinct, stillTitle } from './common';
 import { withCounting } from './counting';
 import { faintElsewhere, markersOn } from './highlight-markers';
-import type { MapLook } from './map-look';
+import { mergedLooks, type MapLook } from './map-look';
+import { mapsShown } from './map-return';
 import { REGION_NUMBERS, numbersBeside, type NumbersSide } from './region-numbers';
 import { measureStat } from './stat-size';
+import { assertOnItsOwn, tiltLooks } from './tilt-map';
 import { clearWindow, type ZoomStep } from './zoom';
 
 /**
@@ -27,6 +29,8 @@ export interface RegionZoomFields {
   label?: 'none' | 'name' | 'figure';
   /** The side of the region on which the numbers in `reveal` stand. Omitted: `right`. */
   revealAt?: NumbersSide;
+  /** Degrees by which the map is tipped back at the end, 0 to 55: it tips while the camera moves, in one movement. Omitted: it stays as it is. */
+  tilt?: number;
 }
 
 const VISIBLE = 0.01;
@@ -93,7 +97,7 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
     states: { ...moved, ...Object.fromEntries(faded.map((id) => [id, { ...(moved[id] as ElementState), opacity: 0 }])) },
     camera: window,
     parentSnapshotId: still.snapshotId,
-    looks,
+    looks: mergedLooks(looks, tipped(start, step, { camera: window, faded }, verb)),
     timing: { ...timing, ...Object.fromEntries(Object.keys(beside?.states ?? {}).map((id) => [id, NUMBERS_COME])) },
     // They wait where they will stand, so they come up in their place. One of an earlier zoom has no box there (`withoutWaiting`), and comes up in its place by that.
     ...(beside ? { park: Object.fromEntries(Object.entries(beside.states).flatMap(([id, { counting: _counting, ...state }]) => (isUsedBefore(id) ? [] : [[id, { ...state, opacity: 0 }]]))) } : {}),
@@ -106,6 +110,14 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
     ...namesLeave(next, region, still.snapshotId),
     ...Object.fromEntries((step.reveal ?? []).map((id) => [id, LEAVING])),
   });
+}
+
+/** The tilt the zoom asks for, for the maps that stay. Nothing when it asks for none: they keep theirs. */
+function tipped(draft: StoryDraft, { into, tilt }: ZoomStep, { camera, faded }: { camera: Camera; faded: readonly string[] }, verb: string): Record<string, MapLook> {
+  if (tilt === undefined) return {};
+  assertOnItsOwn(draft, requireElement(draft, into).parentId as string, verb);
+  const maps = mapsShown(draft.elements, requireStill(draft, verb).states).filter((id) => !faded.includes(id));
+  return tiltLooks(draft, { tilt, maps, camera }, verb);
 }
 
 /** The draft with the numbers of `reveal` drawn as large as their boxes. Refuses what can't stand beside a region. */

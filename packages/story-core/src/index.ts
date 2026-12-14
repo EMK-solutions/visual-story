@@ -165,6 +165,7 @@ export type { ConnectStep } from './verbs/connect';
 export { decompose, recompose } from './verbs/decompose';
 export { openMap, type OpenStep } from './verbs/open-map';
 export { swap, type SwapStep } from './verbs/swap';
+export { tiltMap, type TiltStep } from './verbs/tilt-map';
 export { CORNER_REGION, boxWithLabels, isInCorner, regionInCorner } from './verbs/map-corner';
 export type { DecomposeStep, DecomposeTarget, RecomposeStep } from './verbs/decompose';
 export { regroup } from './verbs/regroup';

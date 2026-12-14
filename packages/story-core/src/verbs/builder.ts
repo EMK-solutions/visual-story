@@ -365,7 +365,7 @@ function placedStates(draft: StoryDraft, states: Record<string, ElementState>, i
 
 /** The states with the looks of maps and their parts, and with what is as large on the frame at every zoom sized for this camera. */
 const onMaps = (draft: StoryDraft, states: Record<string, ElementState>, looks: Readonly<Record<string, MapLook>>, camera: Camera): Record<string, ElementState> =>
-  withMapSizes(draft.elements, withCloseUps(draft.elements, withLooks(draft.elements, states, looks), previousStill(draft), camera, draft.frame), draft.held, camera, draft.frame);
+  withMapSizes(draft.elements, withCloseUps(draft.elements, withLooks(draft.elements, states, looks, camera), previousStill(draft), camera, draft.frame), draft.held, camera, draft.frame);
 
 /** How maps and their parts look until a step changes it: as on the still before, and faint where `faint` says so. */
 const standingLooks = (draft: StoryDraft): Record<string, MapLook> =>

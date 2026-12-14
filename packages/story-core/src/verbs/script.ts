@@ -23,8 +23,9 @@ import { place } from './place';
 import { bodyIds } from './place-layouts';
 import type { PlaceStep } from './place-types';
 import { ease, id, ids, interim, line, seconds, why } from './script-fields';
-import { highlightStep, markStep, openStep, swapStep } from './script-map-steps';
+import { highlightStep, markStep, openStep, swapStep, tiltAngle, tiltStep } from './script-map-steps';
 import { start, type StartStep } from './start';
+import { tiltMap, type TiltStep } from './tilt-map';
 import { travel, type TravelStep } from './travel';
 import { drill, zoom, type ZoomStep } from './zoom';
 import { isRegionInPlace } from './zoom-region';
@@ -65,6 +66,7 @@ export type VerbStep =
   | ({ verb: 'mark' } & MarkStep & StepTrace)
   | ({ verb: 'open' } & OpenStep & StepTrace)
   | ({ verb: 'swap' } & SwapStep & StepTrace)
+  | ({ verb: 'tilt' } & TiltStep & StepTrace)
   | ({ verb: 'place' } & PlaceStep & StepTrace);
 
 export interface ScriptScene {
@@ -163,6 +165,7 @@ const scriptZoomFields = {
   others: z.enum(['keep', 'dim', 'faint', 'fade']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
   revealAt: z.enum(['right', 'left']).optional(),
+  tilt: tiltAngle.optional(),
 };
 const scriptZoomStep = zoomStep.extend(scriptZoomFields);
 const scriptDrillStep = drillStep.extend(scriptZoomFields);
@@ -420,7 +423,7 @@ const startStep = z.object({
 });
 
 const commonSteps = [growStep, reshapeStep, explainStep, focusStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
-/** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. Nor are `highlight`, `mark`, `open` and `swap`. */
+/** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. Nor are `highlight`, `mark`, `open`, `swap` and `tilt`. */
 const agentSteps = [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 
 export const storyScriptSchema = z.object({
@@ -433,7 +436,7 @@ export const storyScriptSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptDecomposeStep, scriptZoomStep, scriptDrillStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep, openStep, swapStep])),
+        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptDecomposeStep, scriptZoomStep, scriptDrillStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep, openStep, swapStep, tiltStep])),
       }),
     )
     .min(1),
@@ -541,6 +544,7 @@ function actedOn(step: VerbStep): string[] {
     case 'mark':
     case 'open':
     case 'swap':
+    case 'tilt':
     case 'back':
       return [];
   }
@@ -584,6 +588,7 @@ function movedIds(step: VerbStep): string[] {
     case 'mark':
     case 'open':
     case 'swap':
+    case 'tilt':
     case 'back':
       return actedOn(step);
   }
@@ -636,6 +641,8 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return openMap(draft, step);
     case 'swap':
       return swap(draft, step);
+    case 'tilt':
+      return tiltMap(draft, step);
     case 'place':
       return place(draft, step);
     case 'back':

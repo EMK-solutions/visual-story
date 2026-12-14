@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMap, getRegion, projectLonLat, resolveTimeline, resolveWorldStates, stateAt, textFont } from '../index';
+import { getMap, getRegion, pictureTilt, projectLonLat, resolveTimeline, resolveWorldStates, seenBoxes, seenFrame, stateAt, textFont } from '../index';
 import type { Camera, Element, ElementState, Project } from '../types';
 import type { ScriptElement } from '../verbs/cards';
 import type { Corner } from '../verbs/map-layout';
@@ -22,6 +22,7 @@ const swapped = (out: string, inside: string): VerbStep => ({ verb: 'swap', out,
 const open: VerbStep = { verb: 'open', region: 'europe-ch', into: 'cantons', line: 'Canton by canton.' };
 const openWorld: VerbStep = { verb: 'open', region: 'world-eu', into: 'europe', line: 'In these countries.' };
 const canton = (id: string, rest: Partial<Zoom> = {}): VerbStep => into('ch', { into: `cantons-${id}`, ...rest });
+const tip = (to: number, map = 'europe'): VerbStep => ({ verb: 'tilt', map, to, line: 'A closer look.' });
 const cantonToCorner = (id: string, at: Corner = 'top-left'): VerbStep => ({ verb: 'decompose', from: 'cantons', keep: [`cantons-${id}`], into: 'corner', at, line: 'In detail.' });
 const nextCanton = (out: string, id: string): VerbStep => ({ verb: 'swap', out: `cantons-${out}`, in: `cantons-${id}`, line: 'The next one.' });
 const next = (out: string, id: string, values: Record<string, number> = {}): VerbStep => ({ verb: 'swap', out: `europe-${out}`, in: `europe-${id}`, values, line: 'The next one.' });
@@ -101,6 +102,16 @@ const CHAINS: Record<string, VerbStep[]> = {
   'a number close to a country in the header, and back': [{ verb: 'decompose', from: 'europe', keep: ['europe-es'], line: 'On its own.' }, closer('europe-es'), alone('n1'), back],
   'a map beside a country in the corner, and that picture again': [light('europe-lu'), corner('lu', 'bottom-left'), { verb: 'grow', group: ['europe'], lines: ['And the map.'] }, swapped('europe-lu', 'cantons-zh'), alone('n1'), onMap],
   'the same from another corner': [light('europe-lu'), corner('lu', 'bottom-left'), { verb: 'grow', group: ['europe'], lines: ['And the map.'] }, corner('lu', 'top-right'), alone('n1'), onMap],
+  // With a tilted map.
+  'a tilted map, two countries and two steps back, and flat again': [all, light('europe-fr', { label: 'figure' }), tip(45), into('ch', { tilt: 55 }), into('fr', { reveal: ['n1'] }), back, light('europe-be', { others: 'dim' }), back, tip(0)],
+  'tilted on the way there, with a return, and its cantons': [all, into('fr', { tilt: 30, return: { line: 'Back.' } }), into('ch', { tilt: 50, others: 'fade' }), open, light('cantons-zh'), canton('ge'), back, back, back],
+  'from a tilted world to a canton and back': [tip(45, 'world'), openWorld, mark(THREE), into('ch'), tip(20), open, tip(50, 'cantons'), back, back, back, light('world-af')],
+  'a country leaves a tilted map for the corner, the next one, and back': [mark(THREE), light('europe-fr'), tip(45), corner('fr', 'top-left', { fadeFirst: true }), numbers(['n1'], 'fr'), next('fr', 'es'), onMap, into('es'), corner('es'), onMap, back],
+  'a canton from a tilted map in the corner, its map, and the one under it': [into('ch', { tilt: 45 }), open, light('cantons-zh'), cantonToCorner('zh'), { verb: 'recompose', into: 'cantons', line: 'On its map again.' }, onMap, back],
+  'a country in the header of a tilted map, and a new flat one': [tip(45), { verb: 'decompose', from: 'europe', keep: ['europe-es'], line: 'On its own.' }, closer('europe-es'), alone('n1'), back, onMap, alone('n1'), { verb: 'grow', group: ['europe'], lines: ['And the map.'], clear: true }],
+  // Found by the random check of MP4.3b.
+  'far from opened cantons that still show on the tilted map': [into('be', { others: 'keep' }), open, tip(45), into('pt', { others: 'keep' }), back, back],
+  'a map over a country in the corner, and back to the still on which it left a tilted map': [tip(20), into('es', { others: 'keep', tilt: 30 }), corner('es', 'top-left'), { verb: 'grow', group: ['cantons'], lines: ['And the cantons.'] }, back],
   'a wide view from a close one': [into('lu'), all, into('es', { others: 'fade' }), back, light('europe', { legend: 'legend' }), back],
 };
 
@@ -338,6 +349,52 @@ describe('a country in a corner, in several steps', () => {
         if (ends.every((states) => (states[id]?.opacity ?? 0) > 0.99 && (states[id]!.detached === true || (states[parentId!]?.opacity ?? 0) > 0.99))) expect(opacity, `${id}, ${label}`).toBeCloseTo(1);
       }
     });
+  });
+});
+
+describe('a tilted map, in several steps', () => {
+  const TILTED = Object.entries(CHAINS).filter(([, steps]) => steps.some((step) => step.verb === 'tilt' || (step.verb === 'zoom' && step.tilt !== undefined)));
+
+  it.each(TILTED)('has one tilt for all its maps, which goes from one picture to the next with the camera: %s', (_, steps) => {
+    const { project } = story(steps);
+    const { elements: all } = project.story;
+    const maps = all.filter(({ content }) => content.kind === 'map').map(({ id }) => id);
+    eachMoment(project, ({ elements, label, ends }) => {
+      const [from, to] = ends.map((states) => pictureTilt(all, states));
+      const range = [from ?? to ?? 0, to ?? from ?? 0].sort((a, b) => a - b) as [number, number];
+      const now = maps.filter((id) => elements[id]!.opacity > 0.001).map((id) => elements[id]!.tilt ?? 0);
+      expect(new Set(now).size, label).toBeLessThanOrEqual(1);
+      for (const each of now) expect(each, label).toBeGreaterThanOrEqual(range[0] - 1e-6);
+      const leaving = all.filter(({ content }) => content.kind === 'region').map(({ id }) => elements[id]!.tilt ?? 0);
+      expect(Math.min(0, ...leaving), label).toBe(0);
+      expect(Math.max(0, ...now, ...leaving), label).toBeLessThanOrEqual(range[1] + 1e-6);
+    });
+    for (const { id, states } of project.story.snapshots) for (const { id: part, content } of all) if (content.kind !== 'map') expect(states[part]?.tilt, `${part} on ${id}`).toBeUndefined();
+  });
+
+  it.each(TILTED)('is seen without a jump where a move meets a still: %s', (_, steps) => {
+    const { project } = story(steps);
+    const seenOn = (index: number): Record<string, ElementState> => {
+      const { states, camera } = project.story.snapshots[index]!;
+      return seenBoxes(project.story.elements, resolveWorldStates(project.story.elements, states), camera!, project.frame);
+    };
+    for (const move of resolveTimeline(project).segments) {
+      if (move.kind !== 'transition') continue;
+      [[move.fromSnapshotId, 1e-6], [move.toSnapshotId, move.durationSeconds - 1e-6]].forEach(([id, seconds]) => {
+        const still = project.story.snapshots.findIndex((each) => each.id === id);
+        const by = 1920 / project.story.snapshots[still]!.camera!.width;
+        const frame = seenFrame(project, stateAt(project, move.startSeconds + Number(seconds)));
+        for (const [part, box] of Object.entries(seenOn(still))) {
+          const moment = frame.elements.find(({ elementId }) => elementId === part)!;
+          if (box.opacity > 0.01 && box.draw === undefined) expect(Math.hypot(moment.x - box.x, moment.y - box.y) * by, `${part} on ${String(id)}`).toBeLessThan(0.1);
+        }
+      });
+    }
+  });
+
+  it('keeps its tilt beside cantons that the camera leaves behind', () => {
+    const { snapshots } = story(CHAINS['far from opened cantons that still show on the tilted map']!.slice(0, 4));
+    expect(snapshots.at(-1)!.states).toMatchObject({ europe: { tilt: 45 }, cantons: { tilt: 45 } });
   });
 });
 

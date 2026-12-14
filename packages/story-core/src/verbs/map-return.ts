@@ -134,7 +134,7 @@ export function mapsAsBefore(elements: readonly Element[], maps: readonly string
   const on = withParts(elements, [...maps, ...regionsAlone(elements, states)]);
   const parts = Object.entries(states).filter(([id]) => on.has(id));
   const held = new Set([...[...now.held].filter((id) => !on.has(id)), ...[...then.held].filter((id) => on.has(id))]);
-  const lookOf = (id: string, { highlight, dim, opacity }: ElementState): MapLook | undefined => (highlight !== undefined ? { highlight } : dim !== undefined ? { dim } : held.has(id) ? undefined : { opacity });
+  const lookOf = (id: string, { highlight, dim, tilt, opacity }: ElementState): MapLook | undefined => (highlight !== undefined ? { highlight } : dim !== undefined ? { dim, tilt: tilt ?? 0 } : held.has(id) ? undefined : { opacity });
   return {
     held,
     faint: Object.fromEntries([...Object.entries(now.faint).filter(([id]) => !on.has(id)), ...Object.entries(then.faint).filter(([id]) => on.has(id))]),
