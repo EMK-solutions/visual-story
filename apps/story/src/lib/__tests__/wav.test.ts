@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodeWav, MAX_VOICE_SECONDS, readVoiceWav, VOICE_SAMPLE_RATE } from '../wav';
+import { encodeWav, MAX_VOICE_SECONDS, readVoiceWav, readWav, VOICE_SAMPLE_RATE } from '../wav';
 
 function reasonOf(bytes: Uint8Array): string | null {
   const result = readVoiceWav(bytes);
@@ -84,5 +84,25 @@ describe('encodeWav and readVoiceWav', () => {
     expect(reasonOf(wav({ rate: 44_100 }))).toBe(format);
     expect(reasonOf(wav({ samples: 0 }))).toBe('The recording is empty.');
     expect(reasonOf(wav({ samples: (MAX_VOICE_SECONDS + 1) * VOICE_SAMPLE_RATE }))).toBe('The recording is longer than 5 minutes.');
+  });
+});
+
+describe('readWav with a rate', () => {
+  const RATE_24K = 24_000;
+
+  it('reads a 24 kHz WAV with the right length', () => {
+    const result = readWav(wav({ rate: RATE_24K, samples: 48_000 }), RATE_24K);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.sound.samples.length).toBe(48_000);
+    expect(result.sound.durationSeconds).toBeCloseTo(2, 6);
+  });
+
+  it('refuses a 16 kHz WAV when 24 kHz is asked, and the other way round', () => {
+    const at16 = wav({ rate: VOICE_SAMPLE_RATE });
+    const at24 = wav({ rate: RATE_24K });
+    const first = readWav(at16, RATE_24K);
+    expect(first.ok).toBe(false);
+    if (!first.ok) expect(first.reason).toBe('The sound must be 24 kHz, mono, 16 bit.');
+    expect(readVoiceWav(at24).ok).toBe(false);
   });
 });

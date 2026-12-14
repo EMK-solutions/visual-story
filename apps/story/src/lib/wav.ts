@@ -17,7 +17,7 @@ export interface VoiceSound {
 export type ReadWavResult = { ok: true; sound: VoiceSound } | { ok: false; reason: string };
 
 const NOT_WAV = 'This is not a WAV file.';
-const WRONG_FORMAT = 'The sound must be 16 kHz, mono, 16 bit.';
+const HERTZ_PER_KILOHERTZ = 1000;
 const TOO_LONG = 'The recording is longer than 5 minutes.';
 const EMPTY = 'The recording is empty.';
 
@@ -54,17 +54,21 @@ function readText(view: DataView, offset: number): string {
   return String.fromCharCode(view.getUint8(offset), view.getUint8(offset + 1), view.getUint8(offset + 2), view.getUint8(offset + 3));
 }
 
-function isVoiceFormat(view: DataView, body: number): boolean {
+function wrongFormat(sampleRate: number): string {
+  return `The sound must be ${sampleRate / HERTZ_PER_KILOHERTZ} kHz, mono, 16 bit.`;
+}
+
+function isFormat(view: DataView, body: number, sampleRate: number): boolean {
   return (
     view.getUint16(body, true) === 1 &&
     view.getUint16(body + 2, true) === 1 &&
-    view.getUint32(body + 4, true) === VOICE_SAMPLE_RATE &&
+    view.getUint32(body + 4, true) === sampleRate &&
     view.getUint16(body + 14, true) === 16
   );
 }
 
-/** Reads a voice WAV. Never trusts the header; never throws. */
-export function readVoiceWav(bytes: Uint8Array): ReadWavResult {
+/** Reads a mono 16-bit WAV of the given rate. Never trusts the header; never throws. */
+export function readWav(bytes: Uint8Array, sampleRate: number): ReadWavResult {
   if (bytes.byteLength < 12) return { ok: false, reason: NOT_WAV };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (readText(view, 0) !== 'RIFF' || readText(view, 8) !== 'WAVE') return { ok: false, reason: NOT_WAV };
@@ -77,13 +81,13 @@ export function readVoiceWav(bytes: Uint8Array): ReadWavResult {
     const body = position + 8;
     if (id === 'fmt ') {
       if (size < 16 || body + 16 > bytes.byteLength) return { ok: false, reason: NOT_WAV };
-      if (!isVoiceFormat(view, body)) return { ok: false, reason: WRONG_FORMAT };
+      if (!isFormat(view, body, sampleRate)) return { ok: false, reason: wrongFormat(sampleRate) };
       hasFormat = true;
     } else if (id === 'data') {
       if (!hasFormat) return { ok: false, reason: NOT_WAV };
       const count = Math.floor(Math.min(size, bytes.byteLength - body) / BYTES_PER_SAMPLE);
       if (count === 0) return { ok: false, reason: EMPTY };
-      const durationSeconds = count / VOICE_SAMPLE_RATE;
+      const durationSeconds = count / sampleRate;
       if (durationSeconds > MAX_VOICE_SECONDS + DURATION_SLACK_SECONDS) return { ok: false, reason: TOO_LONG };
       const samples = new Int16Array(count);
       for (let i = 0; i < count; i += 1) samples[i] = view.getInt16(body + i * BYTES_PER_SAMPLE, true);
@@ -92,4 +96,9 @@ export function readVoiceWav(bytes: Uint8Array): ReadWavResult {
     position = body + size + (size % 2);
   }
   return { ok: false, reason: hasFormat ? EMPTY : NOT_WAV };
+}
+
+/** Reads a voice WAV: 16 kHz, mono, 16 bit. Never trusts the header; never throws. */
+export function readVoiceWav(bytes: Uint8Array): ReadWavResult {
+  return readWav(bytes, VOICE_SAMPLE_RATE);
 }

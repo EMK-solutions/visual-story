@@ -458,7 +458,7 @@ A record with an empty `lines` (not known) goes on to `segmentTimes`.
 - Acceptance: `pnpm --filter @visual-flow/story test` passes; `git diff` of `word-ends.test.ts` shows only the moved helpers
 - Parallel: yes (with TS1.1 and TS1.2b)
 
-### [ ] TS1.2b Speech service
+### [x] TS1.2b Speech service
 - Files in `apps/story/src/lib/`:
   - `server/google-interactions.ts` (create), `server/transcribe/google.ts` (change: uses it; same messages)
   - `wav.ts` (change): `readWav` with a rate; `readVoiceWav` calls it
