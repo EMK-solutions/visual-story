@@ -1,13 +1,14 @@
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { voiceLinesSchema, voiceRecordSchema, type VoiceRecord } from '@/lib/voice-record';
+import { voiceLinesSchema, voiceOriginSchema, voiceRecordSchema, type VoiceOrigin, type VoiceRecord } from '@/lib/voice-record';
 import { sharedVoiceDir } from './voice-dir';
 
 /**
  * Lab files in `apps/story/scripts/`, one name per story:
  * `<name>.script.json` (the script), `<name>.outline.md` (the outline it was
  * written from), `<name>.spec.md` (the storyboard spec it was compiled from)
- * and `<name>.review.json` (storyboard approvals per key snapshot).
+ * `<name>.review.json` (storyboard approvals per key snapshot) and
+ * `<name>.narration.md` (the script a generated voice reads, as the author wrote it).
  *
  * The voice has two more files, kept apart from the kinds above so that
  * `/api/scripts` can't reach them: `<name>.voice.wav` (the recording) and
@@ -18,7 +19,7 @@ const SCRIPTS_DIR = path.join(process.cwd(), 'scripts');
 const VOICE_DIR = sharedVoiceDir(process.cwd());
 export const SCRIPT_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-export const LAB_FILE_KINDS = ['script', 'outline', 'spec', 'review'] as const;
+export const LAB_FILE_KINDS = ['script', 'outline', 'spec', 'review', 'narration'] as const;
 export type LabFileKind = (typeof LAB_FILE_KINDS)[number];
 
 const SUFFIX: Record<LabFileKind, string> = {
@@ -26,6 +27,7 @@ const SUFFIX: Record<LabFileKind, string> = {
   outline: '.outline.md',
   spec: '.spec.md',
   review: '.review.json',
+  narration: '.narration.md',
 };
 
 export function isLabFileKind(value: string | null): value is LabFileKind {
@@ -76,13 +78,16 @@ export async function readVoiceSound(name: string): Promise<Uint8Array | null> {
   }
 }
 
-/** Saves a recording and the lines that were read. The record of the old one is removed first: it describes other sound. */
-export async function writeVoiceSound(name: string, bytes: Uint8Array, lines: readonly string[]): Promise<void> {
+/**
+ * Saves a sound and the lines that were read, and who speaks when it is not the author's own voice.
+ * The record of the old one is removed first: it describes other sound.
+ */
+export async function writeVoiceSound(name: string, bytes: Uint8Array, lines: readonly string[], origin: VoiceOrigin = {}): Promise<void> {
   const soundPath = voicePath(name, VOICE_SOUND_SUFFIX);
   await mkdir(VOICE_DIR, { recursive: true });
   await rm(voicePath(name, VOICE_RECORD_SUFFIX), { force: true });
   await writeFile(soundPath, bytes);
-  await writeFile(voicePath(name, VOICE_RECORD_SUFFIX), `${JSON.stringify({ lines }, null, 2)}\n`, 'utf8');
+  await writeFile(voicePath(name, VOICE_RECORD_SUFFIX), `${JSON.stringify({ lines, ...origin }, null, 2)}\n`, 'utf8');
 }
 
 async function readVoiceJson(name: string): Promise<unknown> {
@@ -98,6 +103,12 @@ async function readVoiceJson(name: string): Promise<unknown> {
 export async function readVoiceLines(name: string): Promise<string[] | null> {
   const parsed = voiceLinesSchema.safeParse(await readVoiceJson(name));
   return parsed.success ? parsed.data.lines : null;
+}
+
+/** Who speaks in the saved voice; `{}` for an own recording, a broken file, or none. */
+export async function readVoiceOrigin(name: string): Promise<VoiceOrigin> {
+  const parsed = voiceOriginSchema.safeParse(await readVoiceJson(name));
+  return parsed.success ? parsed.data : {};
 }
 
 /** The transcript record, or null when it is missing, broken, or the recording is not transcribed yet. */

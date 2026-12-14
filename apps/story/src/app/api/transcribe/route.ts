@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { devOnly } from '@/lib/server/dev-only';
-import { SCRIPT_NAME, readVoiceLines, readVoiceSound, writeVoiceRecord } from '@/lib/server/scripts-store';
+import { isSameSound } from '@/lib/server/same-sound';
+import { SCRIPT_NAME, readVoiceLines, readVoiceOrigin, readVoiceSound, writeVoiceRecord } from '@/lib/server/scripts-store';
 import { TranscribeError, transcribeWav, type TranscribeErrorKind } from '@/lib/server/transcribe';
 import type { VoiceRecord } from '@/lib/voice-record';
 
@@ -18,8 +19,6 @@ const STATUS: Record<TranscribeErrorKind, number> = {
   failed: 502,
 };
 
-const isSameSound = (a: Uint8Array, b: Uint8Array | null): boolean => b !== null && Buffer.compare(a, b) === 0;
-
 /**
  * POST `{ name }`: transcribes the saved recording, saves the record and answers `{ record }`.
  * The lines are the ones saved with the recording, not the story's lines of now.
@@ -33,13 +32,14 @@ export async function POST(request: NextRequest) {
   const sound = await readVoiceSound(name);
   if (sound === null) return NextResponse.json({ error: 'There is no recording for this story.' }, { status: 404 });
   const lines = (await readVoiceLines(name)) ?? [];
+  const origin = await readVoiceOrigin(name);
   try {
     const { service, transcript } = await transcribeWav(sound);
     // Transcribing can take two minutes. Words must never end up beside another recording, or beside none.
     if (!isSameSound(sound, await readVoiceSound(name))) {
       return NextResponse.json({ error: 'The recording was replaced or deleted while it was transcribed.' }, { status: 409 });
     }
-    const record: VoiceRecord = { service, lines, transcript };
+    const record: VoiceRecord = { service, lines, ...origin, transcript };
     await writeVoiceRecord(name, record);
     return NextResponse.json({ record });
   } catch (error) {

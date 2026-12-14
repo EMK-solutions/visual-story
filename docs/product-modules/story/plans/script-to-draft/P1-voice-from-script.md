@@ -476,7 +476,7 @@ A record with an empty `lines` (not known) goes on to `segmentTimes`.
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; `transcribe/__tests__/google.test.ts` is unchanged
 - Parallel: yes (with TS1.1 and TS1.2a)
 
-### [ ] TS1.2c Files and routes
+### [x] TS1.2c Files and routes
 - Files in `apps/story/src/`:
   - `lib/voice-record.ts`, `lib/server/scripts-store.ts` (change): as designed; the comment at the top names `.narration.md`
   - `lib/server/same-sound.ts` (create): `isSameSound(a: Uint8Array | null, b: Uint8Array | null): boolean`, moved from the transcribe route; two `null` are the same

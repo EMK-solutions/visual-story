@@ -168,7 +168,7 @@ Steps:
 Steps:
 - TS1.1 Engine: `narration.ts` (`splitSegments`: line breaks, sentence ends, long sentences; keeps "2.4", "e.g.", "Dr." and lists whole) and `segmentTimes` from `alignWords`. Tests on the four scripts
 - TS1.2 Server: `lib/server/speak/` (one interface, Google adapter), the sound converted from 24 to 16 kHz, word starts corrected from the sound ([TS0 report](./tests/ts0-voice-trial.md)), the Google key lookup shared with `transcribe/`, dev-only route `/api/speak` with Zod; `source` in the voice record; `narration` as a file kind. Tests with stored answers, no real calls
-- TS1.3 Lab: *Use my script* in the Start section, voice choice, *Make voice*, segment list with times, play from a segment; the question before a recording is replaced. ⏸ **Preview before the commit**
+- TS1.3 Lab: *Use my script* in the Start section, voice choice, *Make voice*, segment list with times, play from a segment; the question before a recording is replaced; a list of saved scripts; a button that takes the lines of the open story. ⏸ **Preview before the commit**
 
 ### TS2: Pictures that stay while the speech goes on
 
@@ -275,3 +275,4 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS0.4 done: default voice Sulafat. TS0.5: ADR-006 and trial report. TS0 in review
 - 2026-12-14 TS0 done: PR #51 squash-merged into `dev`. TS1 in progress, planning
 - 2026-12-14 TS1 planned in `P1-voice-from-script.md`; steps split into TS1.1, TS1.2a to c, TS1.3a and b. Two additions to the lab wait for the product manager: *Use the lines of the open story* and a list of saved scripts
+- 2026-12-14 TS1.1 (8d3966e), TS1.2a (2754ab8), TS1.2b (0ece831) done. The product manager approved both additions to the lab: the list of saved scripts and *Use the lines of the open story*

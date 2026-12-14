@@ -6,6 +6,7 @@ import { DELETE, GET, PATCH, PUT } from '../route';
 const store = vi.hoisted(() => ({
   readVoiceSound: vi.fn(),
   readVoiceRecord: vi.fn(),
+  readVoiceOrigin: vi.fn(),
   writeVoiceSound: vi.fn(),
   updateVoiceLines: vi.fn(),
   deleteVoice: vi.fn(),
@@ -59,6 +60,17 @@ describe('/api/voice', () => {
     const body = await (await GET(request('?name=a'))).json();
     expect(body.hasSound).toBe(true);
     expect(body.record.service).toBe('s');
+  });
+
+  it('GET answers the origin with a sound, and none without', async () => {
+    store.readVoiceRecord.mockResolvedValue(null);
+    store.readVoiceOrigin.mockResolvedValue({ source: 'generated', voice: 'Sulafat' });
+    store.readVoiceSound.mockResolvedValue(wav());
+    expect((await (await GET(request('?name=a'))).json()).origin).toEqual({ source: 'generated', voice: 'Sulafat' });
+    store.readVoiceOrigin.mockResolvedValue({});
+    expect((await (await GET(request('?name=a'))).json()).origin).toEqual({});
+    store.readVoiceSound.mockResolvedValue(null);
+    expect('origin' in (await (await GET(request('?name=a'))).json())).toBe(false);
   });
 
   it('GET gives no record when there is no sound', async () => {

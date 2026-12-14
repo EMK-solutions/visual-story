@@ -119,4 +119,47 @@ describe('voice files beside the script', () => {
     expect(await store.listScripts()).toEqual(['story-d']);
     expect(readdirSync(path.join(tmp, 'scripts'))).toContain('story-d.voice.wav');
   });
+  describe('who speaks', () => {
+    const generated = { source: 'generated', voice: 'Sulafat' } as const;
+
+    it('keeps the origin before and after the words', async () => {
+      await store.writeVoiceSound('story-h', sound, ['Hello there'], generated);
+      expect(await store.readVoiceOrigin('story-h')).toEqual(generated);
+      expect(await store.readVoiceLines('story-h')).toEqual(['Hello there']);
+      await store.writeVoiceRecord('story-h', { ...record, ...generated });
+      expect(await store.readVoiceOrigin('story-h')).toEqual(generated);
+      expect(await store.readVoiceRecord('story-h')).toEqual({ ...record, ...generated });
+    });
+
+    it('reads a file from before the origin as a valid record with origin {}', async () => {
+      await store.writeVoiceSound('story-i', sound, record.lines);
+      await store.writeVoiceRecord('story-i', record);
+      expect(await store.readVoiceRecord('story-i')).toEqual(record);
+      expect(await store.readVoiceOrigin('story-i')).toEqual({});
+      expect(await store.readVoiceOrigin('nothing')).toEqual({});
+    });
+
+    it('removes the origin with a new recording', async () => {
+      await store.writeVoiceSound('story-j', sound, ['Hello there'], generated);
+      await store.writeVoiceSound('story-j', sound, ['Hello there']);
+      expect(await store.readVoiceOrigin('story-j')).toEqual({});
+    });
+
+    it('keeps the origin when the lines change', async () => {
+      await store.writeVoiceSound('story-k', sound, ['Hello there'], generated);
+      await store.writeVoiceRecord('story-k', { ...record, ...generated });
+      await store.updateVoiceLines('story-k', ['Hello world']);
+      expect(await store.readVoiceOrigin('story-k')).toEqual(generated);
+    });
+  });
+
+  it('keeps a narration apart from voices and scripts', async () => {
+    await store.writeScript('story-l', 'The first line.\nThe second line.', 'narration');
+    expect(await store.listScripts('narration')).toContain('story-l');
+    expect(await store.readScript('story-l', 'narration')).toBe('The first line.\nThe second line.\n');
+    expect(await store.listScripts('script')).not.toContain('story-l');
+    expect(await store.readVoiceSound('story-l')).toBeNull();
+    expect(await store.readVoiceRecord('story-l')).toBeNull();
+    expect(readdirSync(path.join(tmp, 'scripts'))).toContain('story-l.narration.md');
+  });
 });

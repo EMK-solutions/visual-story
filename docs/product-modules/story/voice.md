@@ -35,6 +35,12 @@ The first plan builds the part they share, and the second half of S3: *record th
 
 Opening another story or leaving the page throws away an unsaved take. Saving the story under another name makes a copy of the story only: the recording stays with the old name, and the new story has none.
 
+## What `<name>.voice.json` holds, and who speaks
+
+Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file holds `lines` (what was read), later also `service` (the transcription service) and `transcript` (the words). Two optional fields say **who speaks**: `source: 'generated'` and `voice` (the name of the voice, such as `Sulafat`). Both are missing for the author's own recording, as in every file written before the generated voice: such a file stays "own recording". They are written with the sound, before the words exist, because *Make voice* asks about them before it replaces an own recording; `/api/transcribe` and *Match again* keep them, and a new recording of the author's removes them. `GET /api/voice` answers them as `origin` (`{}` for an own recording).
+
+`/api/speak` makes a generated voice from the script (`<name>.narration.md`, saved first, in git like a spec) and saves its sound; the words come from `/api/transcribe`. A story with an own recording answers 409 `own-recording` and is changed only when the author agreed.
+
 ## How the beats get their times
 
 `matchVoice` (`packages/story-core/src/voice/match.ts`) matches the spoken words to the lines and gives each beat the moment its move starts. How the timeline uses it: [Timing from a voice](./storyline-playback.md#timing-from-a-voice).
