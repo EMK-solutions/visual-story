@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { devOnly } from '@/lib/server/dev-only';
-import { SCRIPT_NAME, deleteVoice, readVoiceRecord, readVoiceSound, updateVoiceLines, writeVoiceSound } from '@/lib/server/scripts-store';
+import { SCRIPT_NAME, deleteVoice, readVoiceOrigin, readVoiceRecord, readVoiceSound, updateVoiceLines, writeVoiceSound } from '@/lib/server/scripts-store';
+import { unreadableVoice } from '@/lib/server/unreadable-voice';
 import { MAX_VOICE_BYTES, readVoiceWav } from '@/lib/wav';
 import { z } from 'zod';
 
@@ -30,18 +31,20 @@ function parseLines(value: FormDataEntryValue | null): string[] | null {
 
 const badName = () => NextResponse.json({ error: 'Name must be kebab-case' }, { status: 400 });
 
-/** GET `?name=`: `{ name, hasSound, record }`; with `part=sound` the WAV itself. */
+/** GET `?name=`: `{ name, hasSound, record, origin }`; with `part=sound` the WAV itself. */
 export async function GET(request: NextRequest) {
   const blocked = devOnly();
   if (blocked) return blocked;
   const name = nameOf(request);
   if (name === null) return badName();
-  const sound = await readVoiceSound(name);
+  const sound = await readVoiceSound(name).catch(() => undefined);
+  if (sound === undefined) return unreadableVoice();
   if (request.nextUrl.searchParams.get('part') === 'sound') {
     if (sound === null) return NextResponse.json({ error: 'There is no recording for this story.' }, { status: 404 });
     return new NextResponse(sound as BodyInit, { headers: { 'content-type': 'audio/wav', 'content-length': String(sound.byteLength) } });
   }
-  return NextResponse.json({ name, hasSound: sound !== null, record: sound === null ? null : await readVoiceRecord(name) });
+  if (sound === null) return NextResponse.json({ name, hasSound: false, record: null });
+  return NextResponse.json({ name, hasSound: true, record: await readVoiceRecord(name), origin: await readVoiceOrigin(name) });
 }
 
 /** PUT `?name=`: a form with `sound` (the WAV) and `lines` (JSON, the lines that were read). Answers `{ name, durationSeconds }`. */

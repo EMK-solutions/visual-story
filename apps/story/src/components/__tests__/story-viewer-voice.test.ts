@@ -11,7 +11,7 @@ const voice = storylineOutline(VOICED);
 const estimated = storylineOutline(withoutVoice(VOICED));
 const SOUND = 'blob:recording';
 
-const show = (project: Project, soundUrl?: string | null) => render(createElement(StoryViewer, { project, soundUrl }));
+const show = (project: Project, soundUrl?: string | null, voiceLabel?: string) => render(createElement(StoryViewer, { project, soundUrl, voiceLabel }));
 const button = (name: string) => screen.queryByRole('button', { name });
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const switchPlayAll = () => fireEvent.click(screen.getByRole('switch', { name: 'Play all' }));
@@ -62,6 +62,15 @@ describe('the timing switch', () => {
     cleanup();
     show(VOICED, SOUND);
     expect(button('My voice')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('names the voice by the label it is given, "My voice" by default', () => {
+    show(VOICED, SOUND, 'Generated voice');
+    expect(button('Generated voice')?.getAttribute('aria-pressed')).toBe('true');
+    expect(button('My voice')).toBeNull();
+    cleanup();
+    show(VOICED, null, 'Generated voice');
+    expect(button('Voice (no sound)')).not.toBeNull();
   });
 
   it('pauses and keeps the picture, both ways', () => {

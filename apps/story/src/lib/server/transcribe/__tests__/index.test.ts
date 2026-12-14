@@ -42,6 +42,17 @@ describe('transcribeWav', () => {
     expect(signal).toBeInstanceOf(AbortSignal);
   });
 
+  it('corrects a start given inside the pause, then the ends', async () => {
+    transcribe.mockResolvedValue([
+      { text: 'Hello', startSeconds: 0, endSeconds: 1.5 },
+      { text: 'again', startSeconds: 1.5, endSeconds: 3 },
+    ]);
+    const result = await transcribeWav(wav());
+
+    expect(Math.abs((result.transcript.words[1]?.startSeconds ?? 0) - 2.5)).toBeLessThanOrEqual(0.02);
+    expect(result.transcript.words[0]?.endSeconds).toBeCloseTo(0.5, 1);
+  });
+
   it('gives no-speech when the service finds no words', async () => {
     transcribe.mockResolvedValue([]);
     await expect(transcribeWav(wav())).rejects.toMatchObject({ kind: 'no-speech' });

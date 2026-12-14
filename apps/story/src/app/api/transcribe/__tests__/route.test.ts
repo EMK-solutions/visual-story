@@ -4,11 +4,12 @@ import type { TranscribeErrorKind } from '@/lib/server/transcribe';
 import { TranscribeError } from '@/lib/server/transcribe/types';
 import { POST } from '../route';
 
-const mocks = vi.hoisted(() => ({ readVoiceSound: vi.fn(), readVoiceLines: vi.fn(), writeVoiceRecord: vi.fn(), transcribeWav: vi.fn() }));
+const mocks = vi.hoisted(() => ({ readVoiceSound: vi.fn(), readVoiceLines: vi.fn(), readVoiceOrigin: vi.fn(), writeVoiceRecord: vi.fn(), transcribeWav: vi.fn() }));
 vi.mock('@/lib/server/scripts-store', () => ({
   SCRIPT_NAME: /^[a-z0-9][a-z0-9-]{0,63}$/,
   readVoiceSound: mocks.readVoiceSound,
   readVoiceLines: mocks.readVoiceLines,
+  readVoiceOrigin: mocks.readVoiceOrigin,
   writeVoiceRecord: mocks.writeVoiceRecord,
 }));
 vi.mock('@/lib/server/transcribe', async () => {
@@ -25,6 +26,7 @@ beforeEach(() => {
   Object.values(mocks).forEach((fn) => fn.mockReset());
   mocks.readVoiceSound.mockImplementation(async () => new Uint8Array([1, 2]));
   mocks.readVoiceLines.mockResolvedValue(['Hi', '']);
+  mocks.readVoiceOrigin.mockResolvedValue({});
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -43,6 +45,15 @@ describe('POST /api/transcribe', () => {
     expect(mocks.writeVoiceRecord).toHaveBeenCalledWith('a', record);
   });
 
+  it('keeps the origin of a generated voice in the record', async () => {
+    mocks.readVoiceOrigin.mockResolvedValue({ source: 'generated', voice: 'Sulafat' });
+    mocks.transcribeWav.mockResolvedValue({ service: 'svc', transcript });
+    const response = await post({ name: 'a' });
+    const record = { service: 'svc', lines: ['Hi', ''], source: 'generated', voice: 'Sulafat', transcript };
+    expect(await response.json()).toEqual({ record });
+    expect(mocks.writeVoiceRecord).toHaveBeenCalledWith('a', record);
+  });
+
   it.each([
     ['replaced', new Uint8Array([3, 4])],
     ['deleted', null],
@@ -53,6 +64,24 @@ describe('POST /api/transcribe', () => {
     const response = await post({ name: 'a' });
     expect(response.status).toBe(409);
     expect((await response.json()).error).toContain('replaced or deleted');
+    expect(mocks.writeVoiceRecord).not.toHaveBeenCalled();
+  });
+
+  it('asks no service when the recording cannot be read', async () => {
+    mocks.readVoiceSound.mockRejectedValue(new Error('EBUSY C:\\path'));
+    const response = await post({ name: 'a' });
+    expect(response.status).toBe(500);
+    expect((await response.json()).error).toContain('could not be read');
+    expect(mocks.transcribeWav).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing when the recording cannot be read after the transcription', async () => {
+    mocks.readVoiceSound.mockReset();
+    mocks.readVoiceSound.mockResolvedValueOnce(new Uint8Array([1, 2])).mockRejectedValueOnce(new Error('EBUSY C:\\path'));
+    mocks.transcribeWav.mockResolvedValue({ service: 'svc', transcript });
+    const response = await post({ name: 'a' });
+    expect(response.status).toBe(500);
+    expect((await response.json()).error).toContain('could not be read');
     expect(mocks.writeVoiceRecord).not.toHaveBeenCalled();
   });
 

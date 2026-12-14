@@ -144,7 +144,7 @@ Sources: [Google speech](https://aistudio.google.com/docs/speech-generation), [G
 
 ### TS0: Cases, test scripts, voice trial
 
-- Status: in review
+- Status: done
 - Phase file: [P0-cases-and-trial.md](./P0-cases-and-trial.md)
 - Delivery: branch `feat/story-script-to-draft`, PR "docs(story): script to draft, use cases and voice trial (TS0)"
 - Detail: ready · Review: verify-only · Implementer: sonnet
@@ -159,7 +159,7 @@ Steps:
 
 ### TS1: Voice from a script, with a time per segment
 
-- Status: todo
+- Status: in review
 - Phase file: `P1-voice-from-script.md`
 - Delivery: branch `feat/story-script-to-draft-p1`, PR "feat(story): hear a script, with a time per segment (TS1)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -168,11 +168,11 @@ Steps:
 Steps:
 - TS1.1 Engine: `narration.ts` (`splitSegments`: line breaks, sentence ends, long sentences; keeps "2.4", "e.g.", "Dr." and lists whole) and `segmentTimes` from `alignWords`. Tests on the four scripts
 - TS1.2 Server: `lib/server/speak/` (one interface, Google adapter), the sound converted from 24 to 16 kHz, word starts corrected from the sound ([TS0 report](./tests/ts0-voice-trial.md)), the Google key lookup shared with `transcribe/`, dev-only route `/api/speak` with Zod; `source` in the voice record; `narration` as a file kind. Tests with stored answers, no real calls
-- TS1.3 Lab: *Use my script* in the Start section, voice choice, *Make voice*, segment list with times, play from a segment; the question before a recording is replaced. ⏸ **Preview before the commit**
+- TS1.3 Lab: *Use my script* in the Start section, voice choice, *Make voice*, segment list with times, play from a segment; the question before a recording is replaced; a list of saved scripts; a button that takes the lines of the open story. ⏸ **Preview before the commit**
 
 ### TS2: Pictures that stay while the speech goes on
 
-- Status: todo
+- Status: in progress
 - Phase file: `P2-several-segments.md`
 - Delivery: branch `feat/story-script-to-draft-p2`, PR "feat(story): several speech segments per picture (TS2)"
 - Detail: needed · Review: opus · Implementer: opus (timeline, matching)
@@ -273,3 +273,8 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS0.1 and TS0.2 done (b5da25e, 525ccaa). TS0.3: cases, criteria and scripts accepted by the product manager
 - 2026-12-14 TS0.4 measured, default voice still to be picked. `gemini-3.8-flash-tts`, voices Charon, Sulafat, Achird. All segments found in all 12 sounds. 260 word starts after a silence: middle 0.08 s, worst 0.42 s, 3 over the limit of 0.25 s, all at the same "and" after a pause; moving a start that lies in a silence to its end leaves 1. Findings for TS1: `sample_rate` is refused, the sound comes at 24 kHz and must be converted to 16 kHz; about 10 s waiting for 40 s of speech, 30 s for 122 s; one request of 122 s works
 - 2026-12-14 TS0.4 done: default voice Sulafat. TS0.5: ADR-006 and trial report. TS0 in review
+- 2026-12-14 TS0 done: PR #51 squash-merged into `dev`. TS1 in progress, planning
+- 2026-12-14 TS1 planned in `P1-voice-from-script.md`; steps split into TS1.1, TS1.2a to c, TS1.3a and b. Two additions to the lab wait for the product manager: *Use the lines of the open story* and a list of saved scripts
+- 2026-12-14 TS1.1 (8d3966e), TS1.2a (2754ab8), TS1.2b (0ece831) done. The product manager approved both additions to the lab: the list of saved scripts and *Use the lines of the open story*
+- 2026-12-14 TS1.2c (895c66e), TS1.3a (6465caa) done. TS1.3b: the product manager accepted the screen. Review of TS1: 4 blocking findings and all nits fixed, second round without blocking findings
+- 2026-12-14 TS2 planned and started in its own worktree (`feat/story-script-to-draft-p2`)

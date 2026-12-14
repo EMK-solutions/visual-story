@@ -1,13 +1,13 @@
 # Feature: From script to draft animation
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
 ## Overview
 
-Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Nothing is built yet: this page says what will happen.
+Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Built so far (TS1): the script becomes a voice with a time per segment, in the Script lab. The draft animation (TS3) is still to come.
 
 The words of the script are never changed. The AI chooses scenes and pictures; code puts the author's text in.
 
@@ -37,7 +37,7 @@ Plan and decisions: [master plan](./plans/script-to-draft/master-plan.md). Phase
 
 ## User stories
 
-### US-TXT-001: Hear my script and see the time of each segment — `ToDo`
+### US-TXT-001: Hear my script and see the time of each segment — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -73,6 +73,34 @@ The four voice cases of this feature, with their criteria, are in [use-cases/voi
 | UC-VOICE-006 | A picture grows in steps, with rests in between | TS2 |
 | UC-VOICE-007 | One sentence runs from one scene into the next | TS2 |
 
+## What the user does in the lab
+
+1. Opens the Script lab and chooses *Use my script* in *1 · Start* (*Describe it* is the other choice and keeps its brief while the other one is open).
+2. Pastes a script, or chooses a saved one from the list (*New script* starts an empty one), or, for an open story with spoken lines, presses *Use the lines of "…"* with an empty box.
+3. Chooses a voice and presses *Make voice*. The script is saved as `<name>.narration.md` (the name is its first six words, then `-2`, `-3` when taken), Google reads it, and the words get their times. A story with an own recording is asked about first: *No* sends nothing, *Yes* replaces the recording.
+4. Hears the voice in the player and sees the script cut into numbered segments, each with its start and length. A click plays from 0.1 s before its start. A segment that was not heard says "not heard"; a partly heard one says so. A new line break or another comma needs no new voice; other words need one ("The text has changed since the voice was made").
+
+Limits: 360 words (about 2 minutes) and 4,000 characters per voice. Files: `apps/story/src/components/lab/` (`NarrationPanel`, `SegmentList`, `StartPanel`, `use-narration`, `narration-view`), `apps/story/src/app/api/speak/`.
+
+## How a script is cut into segments
+
+A *segment* is a sentence, or a part of a long one. It is the unit that gets a time of its own on the voice. The principle: when in doubt, don't cut. A line break repairs a missing cut; nothing repairs a wrong one. Nothing of the script is lost: the segments, with the white space before each, give the script again, character by character.
+
+1. **A line break always ends a segment.** Blank lines give none; they stay as white space before the next segment.
+2. **A full stop, question mark, exclamation mark or ellipsis ends a sentence** when the next word starts with a capital letter or a digit. No cut after "Dr.", "e.g.", "No. 5", a single letter ("J. Smith"), "U.S.", or a number at the start of a sentence ("1. Checkout"). The point inside "2.4" is never an end.
+3. **A sentence of up to 20 words stays whole.** A longer one is cut at one place, and its parts again while they are longer than 20 words. A place is at least 3 words from both ends, and the first kind that exists counts, the place nearest to the middle winning: after a comma, semicolon, colon or dash; before a word such as "because", "but", "which"; before "and" or "or".
+4. **A list stays whole.** The commas of "a laptop, a badge and a list of passwords" and its "and" are no places to cut. An opening clause ("When a customer opens the app,") ends at its first comma, which is never part of a list.
+
+Examples, with the cuts marked ¦:
+
+| Script | Segments |
+|---|---|
+| Revenue grew by 18 percent, to 2.4 million euros. Dr. Smith agreed. | Revenue grew by 18 percent, to 2.4 million euros. ¦ Dr. Smith agreed. |
+| When a customer opens the app, the map shows the nearest shop, and the list below it shows what is in stock there right now. | When a customer opens the app, the map shows the nearest shop, ¦ and the list below it shows what is in stock there right now. |
+| Every month we look at checkout, refunds, fraud, invoices, reports, support tickets, partner contracts, late deliveries, returns and open questions from the team. | (whole: 23 words, but one list) |
+
+Sentences without a capital letter after the point are not cut ("iPhone sales grew. iPads did not."); a line break helps. The code is `splitSegments` in `packages/story-core/src/voice/narration.ts`; `segmentTimes` gives each segment its start from a transcript, and a segment that was not heard a guessed time between its neighbours.
+
 ## Left for the fine-tuning plan
 
 Not planned here, kept in the [roadmap](./roadmap.md#from-script-to-draft):
@@ -92,4 +120,4 @@ Not planned here, kept in the [roadmap](./roadmap.md#from-script-to-draft):
 ## Notes
 
 - **Privacy.** The script goes to Google to make the voice, and the sound goes to Google to get word times. On the free tier Google may use the content to improve its products. The repository is public: no key, sound file or transcript is committed.
-- **Limits of the first plan.** English, up to about 2 minutes (300 words), one generated voice, one voice per story.
+- **Limits of the first plan.** English, up to about 2 minutes (360 words), one generated voice, one voice per story.

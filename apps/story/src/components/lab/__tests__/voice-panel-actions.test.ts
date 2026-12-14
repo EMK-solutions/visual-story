@@ -129,3 +129,27 @@ describe('VoicePanel when loading fails', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+
+describe('VoicePanel Delete', () => {
+  const record = { service: 's', lines: ['Line as read.'], transcript: { words: [], durationSeconds: 1 } };
+  const askedFor = async (origin: { source?: 'generated'; voice?: string }): Promise<string> => {
+    api.fetchVoice.mockResolvedValue({ hasSound: true, record, origin });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(panel(LINES));
+    await waitFor(() => expect(button('Delete')).not.toBeNull());
+    press('Delete');
+    expect(api.deleteVoice).not.toHaveBeenCalled();
+    const question = String(confirm.mock.calls[0]?.[0]);
+    confirm.mockRestore();
+    return question;
+  };
+
+  it('asks about the generated voice for a generated voice', async () => {
+    expect(await askedFor({ source: 'generated', voice: 'Sulafat' })).toBe('Delete the generated voice and its words?');
+  });
+
+  it('asks about the recording for an own recording', async () => {
+    expect(await askedFor({})).toBe('Delete the recording and its words?');
+  });
+});
+

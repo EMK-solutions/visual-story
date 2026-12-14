@@ -35,6 +35,16 @@ The first plan builds the part they share, and the second half of S3: *record th
 
 Opening another story or leaving the page throws away an unsaved take. Saving the story under another name makes a copy of the story only: the recording stays with the old name, and the new story has none.
 
+## What `<name>.voice.json` holds, and who speaks
+
+Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file holds `lines` (what was read), later also `service` (the transcription service) and `transcript` (the words). Two optional fields say **who speaks**: `source: 'generated'` and `voice` (the name of the voice, such as `Sulafat`). Both are missing for the author's own recording, as in every file written before the generated voice: such a file stays "own recording". They are written with the sound, before the words exist, because *Make voice* asks about them before it replaces an own recording; `/api/transcribe` and *Match again* keep them, and a new recording of the author's removes them. `GET /api/voice` answers them as `origin` (`{}` for an own recording).
+
+`/api/speak` makes a generated voice from the script (`<name>.narration.md`, saved first, in git like a spec) and saves its sound; the words come from `/api/transcribe`. A story with an own recording answers 409 `own-recording` and is changed only when the author agreed.
+
+## A generated voice
+
+*1 · Start*, *Use my script* (scenario S3): the author types or pastes a script, chooses one of three voices and presses *Make voice*. The script is saved as `<name>.narration.md`, the sound as `<name>.voice.wav` with `source: 'generated'`. The words come from a second request, so a failed transcription leaves the voice saved and only *Find the times* is repeated. A story that already has an own recording is asked about: the recording is deleted only after a yes. The text and the voice go to Google, as a recording does; with a free key Google may use them to improve its products. The `Play` tab and *4 · Voice* call such a voice "Generated voice", and *Record my voice* replaces it. See [script to draft](./script-to-draft.md#what-the-user-does-in-the-lab).
+
 ## How the beats get their times
 
 `matchVoice` (`packages/story-core/src/voice/match.ts`) matches the spoken words to the lines and gives each beat the moment its move starts. How the timeline uses it: [Timing from a voice](./storyline-playback.md#timing-from-a-voice).
@@ -82,4 +92,5 @@ The times are in `packages/story-core/src/voice/pacing.ts`, the rule is in `cues
 
 - **Privacy.** On Gemini's free tier Google may use the content to improve its products; on the paid tier it does not. Google is asked not to keep the request (`store: false`). The GitHub repository is public, so recordings are git-ignored and never committed. They are kept in `apps/story/scripts/` of the main checkout, and the app uses them from there in every worktree: a recording made, replaced or deleted in one copy of the app is so in all. The key stays on the server, and the route is dev-only like the other lab routes.
 - **Limits of the first plan.** One recording per story, up to 5 minutes, one speaker, English, reading the story's lines.
+- **Starts of words.** Since TS1 the server also corrects the start of a word from the sound, not only its end: a start inside a pause moves to where the pause ends. Saved transcripts are not computed again. See [ADR-006](../../technical-architecture/adr-006-script-to-draft.md).
 - **Service confirmed.** Word starts were off by 0.03 s in the middle case in the [trial](./plans/voice-sync/tests/vs1-1-word-times.md), at about $0.0032 per minute.

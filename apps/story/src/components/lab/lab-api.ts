@@ -57,7 +57,7 @@ export async function json<T>(response: Response): Promise<T> {
 }
 
 /** `script.json`, `outline.md` or `review.json` next to each other in `apps/story/scripts/`. */
-export type LabFileKind = 'script' | 'outline' | 'spec' | 'review';
+export type LabFileKind = 'script' | 'outline' | 'spec' | 'review' | 'narration';
 
 export async function fetchScriptNames(kind: LabFileKind = 'script'): Promise<string[]> {
   return (await json<{ names: string[] }>(await fetch(`/api/scripts?kind=${kind}`, { cache: 'no-store' }))).names;

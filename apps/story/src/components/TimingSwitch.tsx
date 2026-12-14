@@ -5,13 +5,15 @@ interface TimingSwitchProps {
   /** Whether the recording itself can be heard, or only its times are known. */
   hasSound: boolean;
   onChange: (source: TimingSource) => void;
+  /** Name of the voice that can be heard. */
+  voiceLabel?: string;
 }
 
 /** Which time the story plays on: estimated from the words, or the voice's. */
-export function TimingSwitch({ source, hasSound, onChange }: TimingSwitchProps) {
+export function TimingSwitch({ source, hasSound, onChange, voiceLabel = 'My voice' }: TimingSwitchProps) {
   const choices = [
     { value: 'estimated', label: 'Estimated' },
-    { value: 'voice', label: hasSound ? 'My voice' : 'Voice (no sound)' },
+    { value: 'voice', label: hasSound ? voiceLabel : 'Voice (no sound)' },
   ] as const;
   return (
     <div role="group" aria-label="Timing" className="flex rounded-md bg-white p-0.5 text-sm">

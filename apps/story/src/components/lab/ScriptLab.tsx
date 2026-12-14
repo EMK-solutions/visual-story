@@ -5,6 +5,9 @@ import { outlineBeatCounts, parseOutline, parseStoryboardSpec, storyLines, type 
 import { pauseOtherSounds } from '../single-sound';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
+import { NarrationPanel } from './NarrationPanel';
+import { StartPanel, type StartSource } from './StartPanel';
+import { useNarration } from './use-narration';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
 import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type DraftKind, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
 import { outlineAttempt, revisionAttempt, runKind, scriptAttempt, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
@@ -54,13 +57,16 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const setSectionOpen = useCallback((key: SectionKey, next: boolean) => setOpen((state) => ({ ...state, [key]: next })), []);
   const compiled = useCompiled(text);
   const [brief, setBrief] = useState('');
+  const [startSource, setStartSource] = useState<StartSource>('describe');
   const runs = useTestRuns();
   const generation = useScriptGeneration();
   const draft = useOutlineDraft();
   const models = useModelChoice();
   const revision = useSpecRevision();
   const lines = useMemo(() => (compiled.ok ? storyLines(compiled.project) : null), [compiled]);
-  const savedVoice = useSavedVoice(name, open.voice || tab === 'play');
+  const savedVoice = useSavedVoice(name, open.voice || tab === 'play' || startSource === 'script');
+  const narration = useNarration({ name, voice: savedVoice });
+  const spoken = useMemo(() => (lines ?? []).map((line) => line.text).filter((line) => line.trim() !== ''), [lines]);
   const labVoice = useLabVoice(compiled.ok ? compiled.project : null, savedVoice);
   const voiced = labVoice.project;
   const notice = voiceNotice(name, savedVoice, labVoice);
@@ -263,15 +269,22 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
             }}
           />
         </PanelSection>
-        <PanelSection title="1 · Describe" open={open.describe} onOpenChange={(next) => setSectionOpen('describe', next)}>
-          <BriefPanel
-            brief={brief}
-            onBriefChange={setBrief}
-            onDraft={() => void draftRun(brief, models.choice, draftKind)}
-            kind={draftKind}
-            onKindChange={setDraftKind}
-            draft={draft}
-            blocked={generation.busy}
+        <PanelSection title="1 · Start" open={open.describe} onOpenChange={(next) => setSectionOpen('describe', next)}>
+          <StartPanel
+            source={startSource}
+            onSourceChange={setStartSource}
+            describe={
+              <BriefPanel
+                brief={brief}
+                onBriefChange={setBrief}
+                onDraft={() => void draftRun(brief, models.choice, draftKind)}
+                kind={draftKind}
+                onKindChange={setDraftKind}
+                draft={draft}
+                blocked={generation.busy}
+              />
+            }
+            script={<NarrationPanel narration={narration} story={name && spoken.length > 0 ? { name, lines: spoken } : null} />}
           />
         </PanelSection>
         <PanelSection title="2 · Storyboard spec" meta={specMeta(spec)} open={open.spec} onOpenChange={(next) => setSectionOpen('spec', next)}>
@@ -392,7 +405,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
                 problem={savedVoice.problem}
               />
             ) : null}
-            <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} />
+            <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} voiceLabel={savedVoice.origin.source === 'generated' ? 'Generated voice' : undefined} />
           </>
         ) : (
           <Storyboard project={compiled.project} script={compiled.script} review={review} onReview={(next) => void reviewChanged(next)} />

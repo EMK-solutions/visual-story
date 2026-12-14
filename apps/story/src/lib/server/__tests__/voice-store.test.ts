@@ -119,4 +119,65 @@ describe('voice files beside the script', () => {
     expect(await store.listScripts()).toEqual(['story-d']);
     expect(readdirSync(path.join(tmp, 'scripts'))).toContain('story-d.voice.wav');
   });
+  it.each<[string, Uint8Array | null, Uint8Array | null]>([
+    ['replaced', sound, new Uint8Array([7])],
+    ['deleted', sound, null],
+    ['added', null, sound],
+  ])('replaces no sound that was %s meanwhile', async (_case, before, now) => {
+    await store.deleteVoice('story-m');
+    if (now) await store.writeVoiceSound('story-m', now, ['Own']);
+    expect(await store.replaceVoiceSound('story-m', before, new Uint8Array([9]), ['New'])).toBe(false);
+    expect(await store.readVoiceSound('story-m')).toEqual(now);
+  });
+
+  it('replaces the sound that is still the same, or still missing', async () => {
+    expect(await store.replaceVoiceSound('story-n', null, sound, ['One'])).toBe(true);
+    expect(await store.replaceVoiceSound('story-n', sound, new Uint8Array([9]), ['Two'])).toBe(true);
+    expect(await store.readVoiceSound('story-n')).toEqual(new Uint8Array([9]));
+    expect(await store.readVoiceLines('story-n')).toEqual(['Two']);
+  });
+
+  describe('who speaks', () => {
+    const generated = { source: 'generated', voice: 'Sulafat' } as const;
+
+    it('keeps the origin before and after the words', async () => {
+      await store.writeVoiceSound('story-h', sound, ['Hello there'], generated);
+      expect(await store.readVoiceOrigin('story-h')).toEqual(generated);
+      expect(await store.readVoiceLines('story-h')).toEqual(['Hello there']);
+      await store.writeVoiceRecord('story-h', { ...record, ...generated });
+      expect(await store.readVoiceOrigin('story-h')).toEqual(generated);
+      expect(await store.readVoiceRecord('story-h')).toEqual({ ...record, ...generated });
+    });
+
+    it('reads a file from before the origin as a valid record with origin {}', async () => {
+      await store.writeVoiceSound('story-i', sound, record.lines);
+      await store.writeVoiceRecord('story-i', record);
+      expect(await store.readVoiceRecord('story-i')).toEqual(record);
+      expect(await store.readVoiceOrigin('story-i')).toEqual({});
+      expect(await store.readVoiceOrigin('nothing')).toEqual({});
+    });
+
+    it('removes the origin with a new recording', async () => {
+      await store.writeVoiceSound('story-j', sound, ['Hello there'], generated);
+      await store.writeVoiceSound('story-j', sound, ['Hello there']);
+      expect(await store.readVoiceOrigin('story-j')).toEqual({});
+    });
+
+    it('keeps the origin when the lines change', async () => {
+      await store.writeVoiceSound('story-k', sound, ['Hello there'], generated);
+      await store.writeVoiceRecord('story-k', { ...record, ...generated });
+      await store.updateVoiceLines('story-k', ['Hello world']);
+      expect(await store.readVoiceOrigin('story-k')).toEqual(generated);
+    });
+  });
+
+  it('keeps a narration apart from voices and scripts', async () => {
+    await store.writeScript('story-l', 'The first line.\nThe second line.', 'narration');
+    expect(await store.listScripts('narration')).toContain('story-l');
+    expect(await store.readScript('story-l', 'narration')).toBe('The first line.\nThe second line.\n');
+    expect(await store.listScripts('script')).not.toContain('story-l');
+    expect(await store.readVoiceSound('story-l')).toBeNull();
+    expect(await store.readVoiceRecord('story-l')).toBeNull();
+    expect(readdirSync(path.join(tmp, 'scripts'))).toContain('story-l.narration.md');
+  });
 });

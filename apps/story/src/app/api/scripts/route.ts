@@ -5,7 +5,7 @@ import { LAB_FILE_KINDS, SCRIPT_NAME, isLabFileKind, listScripts, readScript, wr
 
 /**
  * GET: the list of names, or one file's text with `?name=`. `?kind=` picks
- * `script` (default), `outline` or `review`. With `optional=1`, a missing file
+ * `script` (default), `outline`, `spec`, `review` or `narration`. With `optional=1`, a missing file
  * is `{ text: null }` rather than a 404.
  */
 export async function GET(request: NextRequest) {
@@ -25,6 +25,9 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ name, text });
 }
 
+/** Only these are JSON; an outline, a spec and a narration are text. */
+const JSON_KINDS: ReadonlySet<string> = new Set(['script', 'review']);
+
 const saveBody = z.object({
   name: z.string().regex(SCRIPT_NAME),
   kind: z.enum(LAB_FILE_KINDS).default('script'),
@@ -38,7 +41,7 @@ export async function POST(request: NextRequest) {
   const parsed = saveBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Name must be kebab-case; text must not be empty' }, { status: 400 });
   const { name, kind, text } = parsed.data;
-  if (kind !== 'outline' && !isJson(text)) return NextResponse.json({ error: `A ${kind} must be JSON` }, { status: 400 });
+  if (JSON_KINDS.has(kind) && !isJson(text)) return NextResponse.json({ error: `A ${kind} must be JSON` }, { status: 400 });
   await writeScript(name, text, kind);
   return NextResponse.json({ name, kind });
 }

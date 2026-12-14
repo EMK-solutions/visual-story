@@ -39,3 +39,7 @@ The three misses have one cause: the service lets the word start inside the paus
 ## Price
 
 25 audio tokens per second at $9 per million: about $0.014 per minute, $0.027 from 1 January 2027. The whole trial (about 10 minutes of speech and its transcription) is about $0.17 on the paid tier, nothing on the free tier. Token counts come from the answers; prices were read second-hand from [Google's price page](https://aistudio.google.com/docs/pricing).
+
+## After the correction (TS1.2a)
+
+The correction in `apps/story/src/lib/server/transcribe/word-starts.ts`, run on the same 13 sounds and measured at the same 260 places: worst case 0.18 s (was 0.42 s), no start over 0.25 s (was 3). The middle case is below 0.01 s, but that says little: the correction and the measurement both look for the end of a silence. Words in the middle of a phrase are neither changed nor measured.

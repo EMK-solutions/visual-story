@@ -6,6 +6,7 @@ import { DELETE, GET, PATCH, PUT } from '../route';
 const store = vi.hoisted(() => ({
   readVoiceSound: vi.fn(),
   readVoiceRecord: vi.fn(),
+  readVoiceOrigin: vi.fn(),
   writeVoiceSound: vi.fn(),
   updateVoiceLines: vi.fn(),
   deleteVoice: vi.fn(),
@@ -59,6 +60,27 @@ describe('/api/voice', () => {
     const body = await (await GET(request('?name=a'))).json();
     expect(body.hasSound).toBe(true);
     expect(body.record.service).toBe('s');
+  });
+
+  it('GET answers the origin with a sound, and none without', async () => {
+    store.readVoiceRecord.mockResolvedValue(null);
+    store.readVoiceOrigin.mockResolvedValue({ source: 'generated', voice: 'Sulafat' });
+    store.readVoiceSound.mockResolvedValue(wav());
+    expect((await (await GET(request('?name=a'))).json()).origin).toEqual({ source: 'generated', voice: 'Sulafat' });
+    store.readVoiceOrigin.mockResolvedValue({});
+    expect((await (await GET(request('?name=a'))).json()).origin).toEqual({});
+    store.readVoiceSound.mockResolvedValue(null);
+    expect('origin' in (await (await GET(request('?name=a'))).json())).toBe(false);
+  });
+
+  it.each(['?name=a', '?name=a&part=sound'])('GET %s does not say "no recording" when the sound cannot be read', async (query) => {
+    store.readVoiceSound.mockRejectedValue(new Error('EBUSY C:\\path'));
+    const response = await GET(request(query));
+    expect(response.status).toBe(500);
+    const body = await response.json();
+    expect(body.error).toContain('could not be read');
+    expect(body.error).not.toContain('EBUSY');
+    expect('hasSound' in body).toBe(false);
   });
 
   it('GET gives no record when there is no sound', async () => {

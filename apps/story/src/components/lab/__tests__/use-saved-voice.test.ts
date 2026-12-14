@@ -8,7 +8,7 @@ const api = vi.hoisted(() => ({ fetchVoice: vi.fn(), fetchVoiceSound: vi.fn(), s
 vi.mock('../voice-api', () => api);
 
 const recordOf = (line: string): VoiceRecord => ({ service: 'test', lines: [line], transcript: { words: [], durationSeconds: 1 } });
-const savedAs = (line: string) => ({ hasSound: true, record: recordOf(line) });
+const savedAs = (line: string, origin?: { source?: 'generated'; voice?: string }) => ({ hasSound: true, record: recordOf(line), ...(origin ? { origin } : {}) });
 
 /** A promise that the test answers. */
 function later<T>() {
@@ -137,5 +137,30 @@ describe('useSavedVoice', () => {
     act(() => result.current.reload());
     await waitFor(() => expect(result.current.record).not.toBeNull());
     expect(result.current).toMatchObject({ isLoadFailed: false, problem: null });
+  });
+
+  it('loads the origin, and has {} when the answer has none', async () => {
+    api.fetchVoice.mockImplementation(async (name: string) => savedAs(name, name === 'g' ? { source: 'generated', voice: 'Sulafat' } : undefined));
+    const { result, rerender } = open('g');
+    await waitFor(() => expect(result.current.sound).not.toBeNull());
+    expect(result.current.origin).toEqual({ source: 'generated', voice: 'Sulafat' });
+    rerender({ name: 'own', isWanted: true });
+    await waitFor(() => expect(result.current.record?.lines).toEqual(['own']));
+    expect(result.current.origin).toEqual({});
+  });
+
+  it('forgets the origin with a new take and after Delete', async () => {
+    api.fetchVoice.mockResolvedValue({ ...savedAs('a', { source: 'generated', voice: 'Sulafat' }) });
+    api.transcribeVoice.mockResolvedValue(recordOf('fresh'));
+    const { result } = open('a');
+    await waitFor(() => expect(result.current.origin.source).toBe('generated'));
+    await act(() => result.current.transcribe({ wav: new Blob(['take']), lines: ['fresh'] }));
+    expect(result.current.origin).toEqual({});
+    api.fetchVoice.mockResolvedValue({ ...savedAs('b', { source: 'generated', voice: 'Sulafat' }) });
+    const second = open('b');
+    await waitFor(() => expect(second.result.current.origin.source).toBe('generated'));
+    api.deleteVoice.mockResolvedValue(undefined);
+    await act(() => second.result.current.remove());
+    expect(second.result.current.origin).toEqual({});
   });
 });
