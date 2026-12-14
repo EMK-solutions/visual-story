@@ -73,6 +73,16 @@ describe('/api/voice', () => {
     expect('origin' in (await (await GET(request('?name=a'))).json())).toBe(false);
   });
 
+  it.each(['?name=a', '?name=a&part=sound'])('GET %s does not say "no recording" when the sound cannot be read', async (query) => {
+    store.readVoiceSound.mockRejectedValue(new Error('EBUSY C:\\path'));
+    const response = await GET(request(query));
+    expect(response.status).toBe(500);
+    const body = await response.json();
+    expect(body.error).toContain('could not be read');
+    expect(body.error).not.toContain('EBUSY');
+    expect('hasSound' in body).toBe(false);
+  });
+
   it('GET gives no record when there is no sound', async () => {
     store.readVoiceSound.mockResolvedValue(null);
     store.readVoiceRecord.mockResolvedValue({ service: 's', lines: [], transcript: { words: [], durationSeconds: 1 } });

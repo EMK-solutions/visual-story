@@ -119,6 +119,24 @@ describe('voice files beside the script', () => {
     expect(await store.listScripts()).toEqual(['story-d']);
     expect(readdirSync(path.join(tmp, 'scripts'))).toContain('story-d.voice.wav');
   });
+  it.each<[string, Uint8Array | null, Uint8Array | null]>([
+    ['replaced', sound, new Uint8Array([7])],
+    ['deleted', sound, null],
+    ['added', null, sound],
+  ])('replaces no sound that was %s meanwhile', async (_case, before, now) => {
+    await store.deleteVoice('story-m');
+    if (now) await store.writeVoiceSound('story-m', now, ['Own']);
+    expect(await store.replaceVoiceSound('story-m', before, new Uint8Array([9]), ['New'])).toBe(false);
+    expect(await store.readVoiceSound('story-m')).toEqual(now);
+  });
+
+  it('replaces the sound that is still the same, or still missing', async () => {
+    expect(await store.replaceVoiceSound('story-n', null, sound, ['One'])).toBe(true);
+    expect(await store.replaceVoiceSound('story-n', sound, new Uint8Array([9]), ['Two'])).toBe(true);
+    expect(await store.readVoiceSound('story-n')).toEqual(new Uint8Array([9]));
+    expect(await store.readVoiceLines('story-n')).toEqual(['Two']);
+  });
+
   describe('who speaks', () => {
     const generated = { source: 'generated', voice: 'Sulafat' } as const;
 

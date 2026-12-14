@@ -67,6 +67,24 @@ describe('POST /api/transcribe', () => {
     expect(mocks.writeVoiceRecord).not.toHaveBeenCalled();
   });
 
+  it('asks no service when the recording cannot be read', async () => {
+    mocks.readVoiceSound.mockRejectedValue(new Error('EBUSY C:\\path'));
+    const response = await post({ name: 'a' });
+    expect(response.status).toBe(500);
+    expect((await response.json()).error).toContain('could not be read');
+    expect(mocks.transcribeWav).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing when the recording cannot be read after the transcription', async () => {
+    mocks.readVoiceSound.mockReset();
+    mocks.readVoiceSound.mockResolvedValueOnce(new Uint8Array([1, 2])).mockRejectedValueOnce(new Error('EBUSY C:\\path'));
+    mocks.transcribeWav.mockResolvedValue({ service: 'svc', transcript });
+    const response = await post({ name: 'a' });
+    expect(response.status).toBe(500);
+    expect((await response.json()).error).toContain('could not be read');
+    expect(mocks.writeVoiceRecord).not.toHaveBeenCalled();
+  });
+
   it('answers 404 when there is no recording', async () => {
     mocks.readVoiceSound.mockResolvedValue(null);
     const response = await post({ name: 'a', lines: [] });

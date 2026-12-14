@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { voiceLinesSchema, voiceOriginSchema, voiceRecordSchema, type VoiceOrigin, type VoiceRecord } from '@/lib/voice-record';
+import { isSameSound } from './same-sound';
 import { sharedVoiceDir } from './voice-dir';
 
 /**
@@ -68,26 +70,144 @@ function voicePath(name: string, suffix: string): string {
   return path.join(VOICE_DIR, `${name}${suffix}`);
 }
 
-/** The recording's WAV bytes, or null when there is none (or the name is not valid). */
+const isMissingFile = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'ENOENT';
+
+/**
+ * The recording's WAV bytes, or null when there is none (or the name is not valid).
+ * Throws when there is one that can't be read, for example while another program holds it:
+ * taken for "no recording", it would be replaced without a question.
+ */
 export async function readVoiceSound(name: string): Promise<Uint8Array | null> {
   if (!SCRIPT_NAME.test(name)) return null;
   try {
     return new Uint8Array(await readFile(voicePath(name, VOICE_SOUND_SUFFIX)));
-  } catch {
-    return null;
+  } catch (error) {
+    if (isMissingFile(error)) return null;
+    throw error;
+  }
+}
+
+/**
+ * The last change of each story's voice that is under way. It is kept on `globalThis` because every route
+ * can be given its own copy of this module.
+ */
+const QUEUES_KEY = Symbol.for('visualstory.voice-queues');
+type VoiceQueues = Map<string, Promise<void>>;
+
+function voiceQueues(): VoiceQueues {
+  const holder = globalThis as { [QUEUES_KEY]?: VoiceQueues };
+  return (holder[QUEUES_KEY] ??= new Map());
+}
+
+/** Runs the changes of one story's voice one after the other, also after one that failed. Never call it inside itself. */
+function inVoiceQueue<T>(name: string, change: () => Promise<T>): Promise<T> {
+  const queues = voiceQueues();
+  const result = (queues.get(name) ?? Promise.resolve()).then(change);
+  const done: Promise<void> = result.then(
+    () => undefined,
+    () => undefined,
+  ).then(() => {
+    if (queues.get(name) === done) queues.delete(name);
+  });
+  queues.set(name, done);
+  return result;
+}
+
+const RENAME_WAITS_MS = [30, 100, 250];
+const isHeldFile = (error: unknown): boolean => error instanceof Error && 'code' in error && (error.code === 'EPERM' || error.code === 'EBUSY');
+
+/** Renames a file. On Windows a virus scanner or a player can hold a file for a moment, so that is tried again. */
+async function renameFile(from: string, to: string): Promise<void> {
+  for (const wait of RENAME_WAITS_MS) {
+    try {
+      return await rename(from, to);
+    } catch (error) {
+      if (!isHeldFile(error)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+  await rename(from, to);
+}
+
+/** Renames a file; false when there is none. */
+async function moveIfThere(from: string, to: string): Promise<boolean> {
+  try {
+    await renameFile(from, to);
+    return true;
+  } catch (error) {
+    if (isMissingFile(error)) return false;
+    throw error;
+  }
+}
+
+/** Removes a file that is no longer needed. One that stays does no harm, so it is no error. */
+async function removeLeftover(file: string): Promise<void> {
+  await rm(file, { force: true }).catch(() => undefined);
+}
+
+/**
+ * Puts the new sound and its record in the place of the old ones. The old record describes the old sound, so it
+ * is out of the way before the new sound arrives, and comes back when the old sound stays. When it can't come
+ * back, its file is kept: the transcript was paid for.
+ */
+async function swapVoice(name: string, soundDraft: string, recordDraft: string, asidePath: string): Promise<void> {
+  const recordPath = voicePath(name, VOICE_RECORD_SUFFIX);
+  const hasOldRecord = await moveIfThere(recordPath, asidePath);
+  try {
+    await renameFile(soundDraft, voicePath(name, VOICE_SOUND_SUFFIX));
+  } catch (error) {
+    if (hasOldRecord) await renameFile(asidePath, recordPath).catch(() => undefined);
+    throw error;
+  }
+  try {
+    await renameFile(recordDraft, recordPath);
+  } finally {
+    if (hasOldRecord) await removeLeftover(asidePath);
+  }
+}
+
+async function saveVoice(name: string, bytes: Uint8Array, lines: readonly string[], origin: VoiceOrigin): Promise<void> {
+  // A story name has no dots, so these can't be the files of another story; the suffixes keep them out of git.
+  const draft = voicePath(name, `.${randomUUID()}`);
+  const soundDraft = `${draft}.take${VOICE_SOUND_SUFFIX}`;
+  const recordDraft = `${draft}.take${VOICE_RECORD_SUFFIX}`;
+  await mkdir(VOICE_DIR, { recursive: true });
+  try {
+    await writeFile(soundDraft, bytes);
+    await writeFile(recordDraft, `${JSON.stringify({ lines, ...origin }, null, 2)}\n`, 'utf8');
+    await swapVoice(name, soundDraft, recordDraft, `${draft}.before${VOICE_RECORD_SUFFIX}`);
+  } finally {
+    await removeLeftover(soundDraft);
+    await removeLeftover(recordDraft);
   }
 }
 
 /**
  * Saves a sound and the lines that were read, and who speaks when it is not the author's own voice.
- * The record of the old one is removed first: it describes other sound.
+ * Both are written to files of their own first. While the new sound is not in place, a failure leaves the old
+ * sound and its record. When only the new record can't be put in place, the new sound stays without one.
  */
 export async function writeVoiceSound(name: string, bytes: Uint8Array, lines: readonly string[], origin: VoiceOrigin = {}): Promise<void> {
-  const soundPath = voicePath(name, VOICE_SOUND_SUFFIX);
-  await mkdir(VOICE_DIR, { recursive: true });
-  await rm(voicePath(name, VOICE_RECORD_SUFFIX), { force: true });
-  await writeFile(soundPath, bytes);
-  await writeFile(voicePath(name, VOICE_RECORD_SUFFIX), `${JSON.stringify({ lines, ...origin }, null, 2)}\n`, 'utf8');
+  await inVoiceQueue(name, () => saveVoice(name, bytes, lines, origin));
+}
+
+/**
+ * Saves a sound like `writeVoiceSound`, but only when the saved one is still `before` (null: none).
+ * Answers false, with nothing written, when it was replaced, deleted or added meanwhile.
+ * The look and the write are one change, so no recording can be saved between them.
+ */
+export async function replaceVoiceSound(
+  name: string,
+  before: Uint8Array | null,
+  bytes: Uint8Array,
+  lines: readonly string[],
+  origin: VoiceOrigin = {},
+): Promise<boolean> {
+  return inVoiceQueue(name, async () => {
+    if (!isSameSound(before, await readVoiceSound(name))) return false;
+    await saveVoice(name, bytes, lines, origin);
+    return true;
+  });
 }
 
 async function readVoiceJson(name: string): Promise<unknown> {
@@ -147,6 +267,8 @@ export async function updateVoiceLines(name: string, lines: readonly string[]): 
 export async function deleteVoice(name: string): Promise<void> {
   const soundPath = voicePath(name, VOICE_SOUND_SUFFIX);
   const recordPath = voicePath(name, VOICE_RECORD_SUFFIX);
-  await rm(soundPath, { force: true });
-  await rm(recordPath, { force: true });
+  await inVoiceQueue(name, async () => {
+    await rm(soundPath, { force: true });
+    await rm(recordPath, { force: true });
+  });
 }

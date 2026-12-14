@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   readVoiceSound: vi.fn(),
   readVoiceOrigin: vi.fn(),
   writeScript: vi.fn(),
-  writeVoiceSound: vi.fn(),
+  replaceVoiceSound: vi.fn(),
   speakText: vi.fn(),
   order: [] as string[],
 }));
@@ -16,7 +16,7 @@ vi.mock('@/lib/server/scripts-store', () => ({
   readVoiceSound: mocks.readVoiceSound,
   readVoiceOrigin: mocks.readVoiceOrigin,
   writeScript: mocks.writeScript,
-  writeVoiceSound: mocks.writeVoiceSound,
+  replaceVoiceSound: mocks.replaceVoiceSound,
 }));
 vi.mock('@/lib/server/speak', async () => {
   const types = await import('@/lib/server/speak/types');
@@ -35,7 +35,10 @@ beforeEach(() => {
   mocks.readVoiceSound.mockResolvedValue(null);
   mocks.readVoiceOrigin.mockResolvedValue({});
   mocks.writeScript.mockImplementation(async () => void mocks.order.push('script'));
-  mocks.writeVoiceSound.mockImplementation(async () => void mocks.order.push('voice'));
+  mocks.replaceVoiceSound.mockImplementation(async () => {
+    mocks.order.push('voice');
+    return true;
+  });
   mocks.speakText.mockImplementation(async () => {
     mocks.order.push('service');
     return { wav, durationSeconds: 12.5 };
@@ -75,8 +78,9 @@ describe('POST /api/speak', () => {
     expect(await response.json()).toEqual({ name: 'a', durationSeconds: 12.5 });
     expect(mocks.speakText).toHaveBeenCalledWith(SCRIPT, 'Sulafat');
     expect(mocks.writeScript).toHaveBeenCalledWith('a', SCRIPT, 'narration');
-    expect(mocks.writeVoiceSound).toHaveBeenCalledWith(
+    expect(mocks.replaceVoiceSound).toHaveBeenCalledWith(
       'a',
+      null,
       wav,
       ['The lamp is near the door.', 'The cable is at the other end of the hall.', 'And the screws are upstairs.'],
       { source: 'generated', voice: 'Sulafat' },
@@ -86,7 +90,7 @@ describe('POST /api/speak', () => {
   it('uses the voice that was asked for', async () => {
     await post({ name: 'a', text: SCRIPT, voice: 'Charon' });
     expect(mocks.speakText).toHaveBeenCalledWith(SCRIPT, 'Charon');
-    expect(mocks.writeVoiceSound.mock.calls[0][3]).toEqual({ source: 'generated', voice: 'Charon' });
+    expect(mocks.replaceVoiceSound.mock.calls[0][4]).toEqual({ source: 'generated', voice: 'Charon' });
   });
 
   it('writes the script before the service is asked, and the voice after', async () => {
@@ -112,41 +116,51 @@ describe('POST /api/speak', () => {
       expect(await response.json()).toEqual({ error: 'This story has your own recording.', kind: 'own-recording' });
       expect(mocks.writeScript).not.toHaveBeenCalled();
       expect(mocks.speakText).not.toHaveBeenCalled();
-      expect(mocks.writeVoiceSound).not.toHaveBeenCalled();
+      expect(mocks.replaceVoiceSound).not.toHaveBeenCalled();
     });
 
     it('is replaced when the author agreed', async () => {
       mocks.readVoiceSound.mockResolvedValue(new Uint8Array([1, 2]));
       const response = await post({ name: 'a', text: SCRIPT, replaceRecording: true });
       expect(response.status).toBe(200);
-      expect(mocks.writeVoiceSound).toHaveBeenCalledTimes(1);
+      expect(mocks.replaceVoiceSound).toHaveBeenCalledTimes(1);
     });
 
     it('is told apart from a generated voice, which is replaced without a question', async () => {
       mocks.readVoiceOrigin.mockResolvedValue({ source: 'generated', voice: 'Charon' });
       expect((await post({ name: 'a', text: SCRIPT })).status).toBe(200);
-      expect(mocks.writeVoiceSound).toHaveBeenCalledTimes(1);
+      expect(mocks.replaceVoiceSound).toHaveBeenCalledTimes(1);
     });
   });
 
-  it.each([
-    ['replaced', new Uint8Array([3, 4])],
-    ['deleted', null],
-  ])('gives 409 changed and writes no voice when the sound was %s meanwhile', async (_case, later) => {
+  it('gives 409 changed when the sound is no longer the one from before the speech', async () => {
+    const before = new Uint8Array([1, 2]);
     mocks.readVoiceOrigin.mockResolvedValue({ source: 'generated', voice: 'Sulafat' });
-    mocks.readVoiceSound.mockResolvedValueOnce(new Uint8Array([1, 2])).mockResolvedValueOnce(later);
+    mocks.readVoiceSound.mockResolvedValue(before);
+    mocks.replaceVoiceSound.mockResolvedValue(false);
     const response = await post({ name: 'a', text: SCRIPT });
     expect(response.status).toBe(409);
     expect((await response.json()).kind).toBe('changed');
-    expect(mocks.writeVoiceSound).not.toHaveBeenCalled();
+    expect(mocks.replaceVoiceSound.mock.calls[0][1]).toBe(before);
   });
 
-  it('gives 409 changed when a sound was added meanwhile', async () => {
-    mocks.readVoiceSound.mockResolvedValueOnce(null).mockResolvedValueOnce(new Uint8Array([5]));
+  it('stops before anything is written or sent when the saved sound cannot be read', async () => {
+    mocks.readVoiceSound.mockRejectedValue(new Error('EBUSY C:\\path'));
+    const response = await post({ name: 'a', text: SCRIPT, replaceRecording: true });
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({
+      error: 'The saved voice of this story could not be read, so nothing was changed. Another program may be using the file: close it and try again.',
+    });
+    expect(mocks.order).toEqual([]);
+  });
+
+  it('says that the voice could not be saved, without detail, when its files cannot be written', async () => {
+    mocks.replaceVoiceSound.mockRejectedValue(new Error('EPERM C:\\path'));
     const response = await post({ name: 'a', text: SCRIPT });
-    expect(response.status).toBe(409);
-    expect((await response.json()).kind).toBe('changed');
-    expect(mocks.writeVoiceSound).not.toHaveBeenCalled();
+    expect(response.status).toBe(500);
+    const { error } = await response.json();
+    expect(error).toContain('could not be saved');
+    expect(error).not.toContain('EPERM');
   });
 
   it.each<[SpeakErrorKind, number]>([
@@ -161,7 +175,7 @@ describe('POST /api/speak', () => {
     const response = await post({ name: 'a', text: SCRIPT });
     expect(response.status).toBe(status);
     expect(await response.json()).toEqual({ error: 'the message', kind });
-    expect(mocks.writeVoiceSound).not.toHaveBeenCalled();
+    expect(mocks.replaceVoiceSound).not.toHaveBeenCalled();
   });
 
   it('shows no detail for an unknown error', async () => {
@@ -171,6 +185,6 @@ describe('POST /api/speak', () => {
     const text = JSON.stringify(await response.json());
     expect(text).not.toContain('secret');
     expect(text).toContain('"kind":"failed"');
-    expect(mocks.writeVoiceSound).not.toHaveBeenCalled();
+    expect(mocks.replaceVoiceSound).not.toHaveBeenCalled();
   });
 });

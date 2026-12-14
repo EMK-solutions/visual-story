@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { devOnly } from '@/lib/server/dev-only';
 import { SCRIPT_NAME, deleteVoice, readVoiceOrigin, readVoiceRecord, readVoiceSound, updateVoiceLines, writeVoiceSound } from '@/lib/server/scripts-store';
+import { unreadableVoice } from '@/lib/server/unreadable-voice';
 import { MAX_VOICE_BYTES, readVoiceWav } from '@/lib/wav';
 import { z } from 'zod';
 
@@ -36,7 +37,8 @@ export async function GET(request: NextRequest) {
   if (blocked) return blocked;
   const name = nameOf(request);
   if (name === null) return badName();
-  const sound = await readVoiceSound(name);
+  const sound = await readVoiceSound(name).catch(() => undefined);
+  if (sound === undefined) return unreadableVoice();
   if (request.nextUrl.searchParams.get('part') === 'sound') {
     if (sound === null) return NextResponse.json({ error: 'There is no recording for this story.' }, { status: 404 });
     return new NextResponse(sound as BodyInit, { headers: { 'content-type': 'audio/wav', 'content-length': String(sound.byteLength) } });

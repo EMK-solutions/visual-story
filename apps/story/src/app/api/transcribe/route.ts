@@ -4,6 +4,7 @@ import { devOnly } from '@/lib/server/dev-only';
 import { isSameSound } from '@/lib/server/same-sound';
 import { SCRIPT_NAME, readVoiceLines, readVoiceOrigin, readVoiceSound, writeVoiceRecord } from '@/lib/server/scripts-store';
 import { TranscribeError, transcribeWav, type TranscribeErrorKind } from '@/lib/server/transcribe';
+import { unreadableVoice } from '@/lib/server/unreadable-voice';
 import type { VoiceRecord } from '@/lib/voice-record';
 
 const body = z.object({ name: z.string().regex(SCRIPT_NAME) });
@@ -29,14 +30,17 @@ export async function POST(request: NextRequest) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Send a story name.' }, { status: 400 });
   const { name } = parsed.data;
-  const sound = await readVoiceSound(name);
+  const sound = await readVoiceSound(name).catch(() => undefined);
+  if (sound === undefined) return unreadableVoice();
   if (sound === null) return NextResponse.json({ error: 'There is no recording for this story.' }, { status: 404 });
   const lines = (await readVoiceLines(name)) ?? [];
   const origin = await readVoiceOrigin(name);
   try {
     const { service, transcript } = await transcribeWav(sound);
     // Transcribing can take two minutes. Words must never end up beside another recording, or beside none.
-    if (!isSameSound(sound, await readVoiceSound(name))) {
+    const soundNow = await readVoiceSound(name).catch(() => undefined);
+    if (soundNow === undefined) return unreadableVoice();
+    if (!isSameSound(sound, soundNow)) {
       return NextResponse.json({ error: 'The recording was replaced or deleted while it was transcribed.' }, { status: 409 });
     }
     const record: VoiceRecord = { service, lines, ...origin, transcript };

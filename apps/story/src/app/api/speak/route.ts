@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { DEFAULT_SPEECH_VOICE, SPEECH_VOICES, scriptProblem } from '@/lib/narration';
 import { devOnly } from '@/lib/server/dev-only';
-import { isSameSound } from '@/lib/server/same-sound';
-import { SCRIPT_NAME, readVoiceOrigin, readVoiceSound, writeScript, writeVoiceSound } from '@/lib/server/scripts-store';
+import { SCRIPT_NAME, readVoiceOrigin, readVoiceSound, replaceVoiceSound, writeScript } from '@/lib/server/scripts-store';
 import { SpeakError, speakText, type SpeakErrorKind } from '@/lib/server/speak';
+import { unreadableVoice } from '@/lib/server/unreadable-voice';
 
 const body = z.object({
   name: z.string().regex(SCRIPT_NAME),
@@ -26,6 +26,12 @@ const STATUS: Record<SpeakErrorKind, number> = {
 
 const OWN_RECORDING = 'This story has your own recording.';
 const CHANGED = 'The voice of this story was changed meanwhile, so the new one was not saved. Make it again.';
+const NOT_SAVED = 'The new voice could not be saved. Another program may be using the files of this story: close it and make the voice again.';
+
+function speechFailure(error: unknown): NextResponse {
+  if (error instanceof SpeakError) return NextResponse.json({ error: error.message, kind: error.kind }, { status: STATUS[error.kind] });
+  return NextResponse.json({ error: 'Google could not make the voice.', kind: 'failed' }, { status: STATUS.failed });
+}
 
 /**
  * POST `{ name, text, voice?, replaceRecording? }`: saves the script as `<name>.narration.md`, has it read in
@@ -39,22 +45,26 @@ export async function POST(request: NextRequest) {
   const { name, text, voice, replaceRecording } = parsed.data;
   const problem = scriptProblem(text);
   if (problem !== null) return NextResponse.json({ error: problem }, { status: 400 });
-  const before = await readVoiceSound(name);
+  const before = await readVoiceSound(name).catch(() => undefined);
+  if (before === undefined) return unreadableVoice();
   if (before !== null && !replaceRecording && (await readVoiceOrigin(name)).source !== 'generated') {
     return NextResponse.json({ error: OWN_RECORDING, kind: 'own-recording' }, { status: 409 });
   }
   // The text is safe whatever happens to the voice.
   await writeScript(name, text, 'narration');
+  let spoken: Awaited<ReturnType<typeof speakText>>;
   try {
-    const { wav, durationSeconds } = await speakText(text, voice);
-    // Speaking can take a minute. The new voice must not replace a sound that was made or changed meanwhile.
-    if (!isSameSound(before, await readVoiceSound(name))) {
-      return NextResponse.json({ error: CHANGED, kind: 'changed' }, { status: 409 });
-    }
-    await writeVoiceSound(name, wav, splitSegments(text).map((segment) => segment.text), { source: 'generated', voice });
-    return NextResponse.json({ name, durationSeconds });
+    spoken = await speakText(text, voice);
   } catch (error) {
-    if (error instanceof SpeakError) return NextResponse.json({ error: error.message, kind: error.kind }, { status: STATUS[error.kind] });
-    return NextResponse.json({ error: 'Google could not make the voice.', kind: 'failed' }, { status: STATUS.failed });
+    return speechFailure(error);
+  }
+  try {
+    // Speaking can take a minute. The new voice must not replace a sound that was made or changed meanwhile.
+    const lines = splitSegments(text).map((segment) => segment.text);
+    const isSaved = await replaceVoiceSound(name, before, spoken.wav, lines, { source: 'generated', voice });
+    if (!isSaved) return NextResponse.json({ error: CHANGED, kind: 'changed' }, { status: 409 });
+    return NextResponse.json({ name, durationSeconds: spoken.durationSeconds });
+  } catch {
+    return NextResponse.json({ error: NOT_SAVED }, { status: 500 });
   }
 }
