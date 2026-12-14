@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arePhotosLoading, photoAddress, projectPhotos, readyPhoto, requestPhotos } from '../photos';
 import { Stage } from '../Stage';
-import { asked, fakeImages } from './photo-helpers';
+import { asked, fakeImages, late } from './photo-helpers';
 
 // The outlines are there at once: these tests are about the photos.
 vi.mock('@visual-flow/story-maps', async (importOriginal) => {
@@ -31,7 +31,10 @@ beforeEach(() => {
   asked.length = 0;
   fakeImages();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('the photos of a story', () => {
   it('are found once each', () => {
@@ -59,6 +62,29 @@ describe('the photos of a story', () => {
     expect(arePhotosLoading(['missing.jpg', 'two.jpg'])).toBe(false);
     expect(readyPhoto(paint('missing.jpg'))).toBeUndefined();
     expect(readyPhoto(paint('two.jpg'))).toBe('two.jpg');
+  });
+});
+
+describe('a photo that does not answer', () => {
+  it('counts as missing after 8 seconds, and shows when it comes after all', async () => {
+    vi.useFakeTimers();
+    const done = vi.fn();
+    requestPhotos(['slow.jpg'], done);
+    await vi.advanceTimersByTimeAsync(7999);
+    expect([arePhotosLoading(['slow.jpg']), done.mock.calls.length]).toEqual([true, 0]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect([arePhotosLoading(['slow.jpg']), done.mock.calls.length, readyPhoto(paint('slow.jpg'))]).toEqual([false, 1, undefined]);
+    late.dispatchEvent(new Event('arrive'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect([done.mock.calls.length, readyPhoto(paint('slow.jpg'))]).toEqual([2, 'slow.jpg']);
+  });
+
+  it('stays ready when it came in time', async () => {
+    vi.useFakeTimers();
+    const done = vi.fn();
+    requestPhotos(['five.jpg'], done);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect([done.mock.calls.length, readyPhoto(paint('five.jpg'))]).toEqual([1, 'five.jpg']);
   });
 });
 

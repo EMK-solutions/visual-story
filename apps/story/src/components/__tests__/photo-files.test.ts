@@ -23,6 +23,7 @@ describe('the photos in the repository', () => {
     const named = readdirSync(SCRIPTS)
       .filter((file) => file.endsWith('.script.json'))
       .flatMap((file) => [...readFileSync(path.join(SCRIPTS, file), 'utf8').matchAll(/"photo":\s*"([^"]*)"/g)].map(([, photo]) => photo));
+    expect(named.length).toBeGreaterThan(0);
     for (const photo of named) expect(files).toContain(photo);
   });
 });

@@ -100,7 +100,7 @@ describe('validation of maps', () => {
     expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo, value: 60 })))).toEqual(refused);
     expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo, value: null })))).toEqual(refused);
     expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo })))).toEqual([]);
-    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo }), { tone: undefined }))).toEqual([expect.stringContaining('it has no "value" on a map that is coloured by value')]);
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo }), { tone: undefined }))).toEqual(['element "europe-de": it has a "photo" and no "tone" on a map that is coloured by value, so without its photo it would look like the highest step; give it a "tone" of its own']);
   });
 
   it('wants values inside the scale, and none on a map without a scale', () => {

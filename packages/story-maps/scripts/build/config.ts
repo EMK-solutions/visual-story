@@ -188,24 +188,23 @@ const DE_LAENDER: MapConfig = {
   width: 1920,
   height: 1080,
   margin: 60,
+  // With the anchors set here, the names and figures of all 16 stand clear of each other. At the computed places, Brandenburg's would be on Berlin.
   regions: [
     { code: 'BW', match: 'DE-BW', name: 'Baden-Württemberg' },
     { code: 'BY', match: 'DE-BY', name: 'Bavaria' },
     { code: 'BE', match: 'DE-BE', name: 'Berlin' },
-    // The computed place is on Berlin, which lies in the middle of it. This is the wide north.
-    { code: 'BB', match: 'DE-BB', name: 'Brandenburg', anchor: [13.2, 53.0] },
+    { code: 'BB', match: 'DE-BB', name: 'Brandenburg', anchor: [12.6, 52.85] },
     { code: 'HB', match: 'DE-HB', name: 'Bremen', labelSide: 'below' },
     { code: 'HH', match: 'DE-HH', name: 'Hamburg' },
     { code: 'HE', match: 'DE-HE', name: 'Hesse' },
     { code: 'MV', match: 'DE-MV', name: 'Mecklenburg-Western Pomerania' },
-    // At the computed place its name would touch that of Bremen.
-    { code: 'NI', match: 'DE-NI', name: 'Lower Saxony', anchor: [9.0, 52.6] },
-    { code: 'NW', match: 'DE-NW', name: 'North Rhine-Westphalia' },
-    { code: 'RP', match: 'DE-RP', name: 'Rhineland-Palatinate' },
+    { code: 'NI', match: 'DE-NI', name: 'Lower Saxony', anchor: [9.97, 52.36] },
+    { code: 'NW', match: 'DE-NW', name: 'North Rhine-Westphalia', anchor: [7.56, 51.38] },
+    { code: 'RP', match: 'DE-RP', name: 'Rhineland-Palatinate', anchor: [7.22, 50.12] },
     { code: 'SL', match: 'DE-SL', name: 'Saarland' },
     { code: 'SN', match: 'DE-SN', name: 'Saxony' },
-    { code: 'ST', match: 'DE-ST', name: 'Saxony-Anhalt' },
-    { code: 'SH', match: 'DE-SH', name: 'Schleswig-Holstein' },
+    { code: 'ST', match: 'DE-ST', name: 'Saxony-Anhalt', anchor: [11.91, 51.75] },
+    { code: 'SH', match: 'DE-SH', name: 'Schleswig-Holstein', anchor: [9.73, 54.32] },
     { code: 'TH', match: 'DE-TH', name: 'Thuringia' },
   ],
 };

@@ -8,7 +8,7 @@ import { lettersBox, regionNameFit } from '../../maps/label-size';
 import type { FrameState, Project } from '../../types';
 import { bounds, center, type Box } from '../../verbs/arrange';
 import { overlaps } from '../../verbs/free-space';
-import { lineEms, splitLines } from '../../verbs/letters';
+import { lineEms, splitName } from '../../verbs/letters';
 import type { VerbStep } from '../../verbs/script';
 import { europe, light } from '../map-helpers';
 import { compile } from '../place-helpers';
@@ -174,6 +174,25 @@ describe('UC-MAP-007, variant: Germany opens into its 16 states', () => {
   const DE = country('DE').id;
   const OPENED = 'almost all of its 16 states';
 
+  /**
+   * The pairs of states whose words cover each other, line by line, as a box is wider than its
+   * words. The estimate of their width is about a tenth above what is drawn.
+   */
+  const coveredStates = (still: FrameState): string[] => {
+    const words = getMap('de/laender')!.regions.map((region) => {
+      const { font, lines } = regionNameFit(region.name, region);
+      const linesOf = (id: string, texts: string[], size: number, two?: 2) => {
+        if (!still.elements.some(({ elementId }) => elementId === id)) return [];
+        const box = lettersBox(onFrame(still, id), two);
+        const height = box.height / texts.length;
+        return texts.map((text, line) => ({ x: box.x + (box.width - (lineEms(text) * size) / 1.1) / 2, y: box.y + line * height, width: (lineEms(text) * size) / 1.1, height }));
+      };
+      const id = idOf(region.code);
+      return { code: region.code, boxes: [...linesOf(`${id}-name`, lines === 2 ? splitName(region.name) : [region.name], font, lines), ...linesOf(`${id}-figure`, ['88 M'], (font / 28) * 36)] };
+    });
+    return words.flatMap((one, index) => words.slice(index + 1).filter((other) => one.boxes.some((box) => other.boxes.some((next) => overlaps(box, next)))).map(({ code }) => `${one.code} and ${code}`));
+  };
+
   it('AC-MAP-007-15 opened straight from the whole map, all 16 states are visible and quiet, and Germany takes 0.8 to 0.95 of the view', () => {
     const [before, still] = [stillAfter(project, 'our largest market'), stillAfter(project, OPENED)];
     expect(before.camera).toEqual(stillAfter(project, 'our markets').camera);
@@ -197,17 +216,15 @@ describe('UC-MAP-007, variant: Germany opens into its 16 states', () => {
     const still = stillAfter(named, 'All of them');
     for (const id of ids) expect([id, opacityOf(still, `${id}-name`), isOnCountry(named, still, id)]).toEqual([id, 1, true]);
     expect(onFrame(still, 'states-hb-name').y).toBeGreaterThanOrEqual(onFrame(still, 'states-hb').y + onFrame(still, 'states-hb').height);
-    // The words line by line, as a box is wider than they are. The estimate of their width is about a tenth above what is drawn.
-    // A browser breaks a name after a hyphen too.
-    const words = getMap('de/laender')!.regions.map((region) => {
-      const { font, lines } = regionNameFit(region.name, region);
-      const texts = lines === 2 ? splitLines(region.name.replaceAll('-', '- '), lineEms) : [region.name];
-      const box = lettersBox(onFrame(still, `${idOf(region.code)}-name`), lines);
-      const height = box.height / texts.length;
-      return { code: region.code, boxes: texts.map((text, line) => ({ x: box.x + (box.width - (lineEms(text) * font) / 1.1) / 2, y: box.y + line * height, width: (lineEms(text) * font) / 1.1, height })) };
-    });
-    const covered = words.flatMap((one, index) => words.slice(index + 1).filter((other) => one.boxes.some((box) => other.boxes.some((next) => overlaps(box, next)))).map(({ code }) => `${one.code} and ${code}`));
-    expect(covered).toEqual([]);
+    expect(coveredStates(still)).toEqual([]);
+  });
+
+  it('the figures of the 16 states, up to "88 M", cover no name and no other figure either', () => {
+    const regions = sales.map(({ code }) => ({ code, figure: '88 M' }));
+    const { project: figures } = compile([{ id: 'states', content: { kind: 'map', map: 'de/laender', regions } }], [light('states', { label: 'figure', line: 'All of them.' })], { show: ['states'], line: 'Here are the states.' });
+    const still = stillAfter(figures, 'All of them');
+    expect(ids.map((id) => opacityOf(still, `${id}-figure`))).toEqual(Array(16).fill(1));
+    expect(coveredStates(still)).toEqual([]);
   });
 
   it('AC-MAP-007-18 coloured by revenue, a state with more never has the lower step, 0 has the lowest one and Saarland the "no data" colour, and the sum is that of Germany', () => {

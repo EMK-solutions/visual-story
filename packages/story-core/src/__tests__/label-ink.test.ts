@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMap, projectDuration, regionInk, regionLabelsFit, resolveTimeline, stateAt } from '../index';
+import { compileScript, getMap, projectDuration, regionInk, regionLabelsFit, resolveTimeline, stateAt } from '../index';
 import type { Project } from '../types';
 import type { InlineMapRegion } from '../verbs/map-elements';
 import { light, mapStory } from './map-helpers';
@@ -24,6 +24,12 @@ describe('the ink of a region on a light stage', () => {
     expect(inkOf(story([{ code: 'FR', name: 'France and all its overseas regions' }]), 'FR')).toEqual(DARK);
     expect(inkOf(story([{ code: 'FR', figure: '368' }]), 'FR')).toEqual(WHITE);
     expect(inkOf(story([{ code: 'FR', figure: '368 million EUR' }]), 'FR')).toEqual(DARK);
+  });
+
+  it('is white for North Rhine-Westphalia, also with its figure: a browser breaks its name after the hyphen', () => {
+    const states = (figure?: string): Project =>
+      onLight(compileScript({ id: 'states', elements: [{ id: 's', content: { kind: 'map', map: 'de/laender', regions: [{ code: 'NW', ...(figure ? { figure } : {}) }] } }], start: { show: ['s'], line: 'States.' }, scenes: [{ title: 'One', steps: [] }] }));
+    for (const figure of [undefined, '92 M']) expect(regionInk(states(figure), 's-nw', 1)).toEqual(WHITE);
   });
 
   it('is dark under a country, however short the words are', () => {

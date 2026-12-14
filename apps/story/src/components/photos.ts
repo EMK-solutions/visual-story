@@ -5,6 +5,9 @@ import type { Project, RegionPaint } from '@visual-flow/story-core';
 /** The picture is kept, so the browser has it ready when a jump in the story shows it at once. */
 type Photo = { status: 'loading' | 'missing' } | { status: 'ready'; picture: HTMLImageElement };
 
+/** So long a story waits for a photo that neither comes nor fails. Then it starts with the country in its colour. */
+const MOST_WAIT_MS = 8000;
+
 const known = new Map<string, Photo>();
 
 export const photoAddress = (photo: string): string => `/photos/${photo}`;
@@ -35,9 +38,12 @@ export function requestPhotos(photos: readonly string[], onChange: () => void): 
     const picture = new Image();
     picture.src = photoAddress(photo);
     const settle = (result: Photo) => () => {
+      clearTimeout(waiting);
       known.set(photo, result);
       onChange();
     };
+    // A late answer still counts: the photo then shows.
+    const waiting = setTimeout(settle({ status: 'missing' }), MOST_WAIT_MS);
     picture.decode().then(settle({ status: 'ready', picture }), settle({ status: 'missing' }));
   }
 }

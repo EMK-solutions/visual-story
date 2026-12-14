@@ -1,5 +1,5 @@
 /** The map of the states of Germany, and how it lies on Germany of `western-europe`. Reads the committed files only. */
-import { NAME_FONTS, getMap, projectLonLat } from '@visual-flow/story-core';
+import { regionNameFit, getMap, projectLonLat } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { isOnRegion, loadOutlines } from '../index';
 import { distancesFromBorder } from './country-border';
@@ -57,8 +57,9 @@ describe('de/laender', () => {
   it('keeps the name of Brandenburg off Berlin', async () => {
     const [brandenburg, berlin] = ['BB', 'BE'].map((code) => laender.regions.find((region) => region.code === code)!);
     expect(await regionsAt(brandenburg!.anchor)).toEqual(['BB']);
-    // Half a name of the largest size, and as much air again.
-    expect(brandenburg!.anchor.y + NAME_FONTS[0]).toBeLessThan(berlin!.box.y);
+    const { font, lines } = regionNameFit(brandenburg!.name, brandenburg!);
+    expect(lines).toBeUndefined();
+    expect(brandenburg!.anchor.y + font / 2).toBeLessThan(berlin!.box.y);
   });
 
   // Two files of the source. Islands under 4 square units are on this map only, see SOURCES.md. One unit is 3 px when Germany fills the view.

@@ -201,13 +201,14 @@ As `ch/cantons`. Built while planning with the build code of the repository and 
 
 **Names, in English as the cantons:** Baden-Württemberg, Bavaria, Berlin, Brandenburg, Bremen, Hamburg, Hesse, Lower Saxony, Mecklenburg-Western Pomerania, North Rhine-Westphalia, Rhineland-Palatinate, Saarland, Saxony, Saxony-Anhalt, Schleswig-Holstein, Thuringia. `name` in a script gives any other, such as "Bayern".
 
-All names were drawn at once to look at them. Three need a hand:
+All names were drawn at once to look at them. Three needed a hand, seven since MP5.fix:
 
 | State | Setting | Why |
 |---|---|---|
-| Brandenburg | `anchor: [13.2, 53.0]` | The computed place is on Berlin |
+| Brandenburg | `anchor: [12.6, 52.85]` (first 13.2, 53.0) | The computed place is on Berlin |
 | Bremen | `labelSide: 'below'` | The name would hide the whole state |
-| Lower Saxony | `anchor: [9.0, 52.6]` | Its name would touch that of Bremen |
+| Lower Saxony | `anchor: [9.97, 52.36]` (first 9.0, 52.6) | Its name would touch that of Bremen |
+| North Rhine-Westphalia, Rhineland-Palatinate, Saxony-Anhalt, Schleswig-Holstein | `anchor`, since MP5.fix | With figures they would cover or touch a neighbour; the first one needs the room for white |
 
 Berlin and Hamburg keep their name on them, a little over the border, as Nidwalden does: under them begins another state, whose name it would seem to be.
 
@@ -413,7 +414,20 @@ Found while building:
 
 ## Review
 
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+### Round 1 (2026-12-14, MP5.fix)
+
+Nothing blocking. One wish of the product owner and seven nits, all fixed. MP5 is done; the product owner's own test is open.
+
+| Finding | Fixed |
+|---|---|
+| Wish: names on strong colours are white on a light stage. "North Rhine-Westphalia" was dark, as the engine took "Rhine-Westphalia" for one word | The name of a region may break after a hyphen between two letters, as in a browser (`splitName`). Only names of regions: other texts keep their measured widths. One word with a hyphen breaks only to become larger, so "Basel-Landschaft" and all earlier demos are as before. "Baden-Württemberg", "Rhineland-Palatinate" and "Schleswig-Holstein" take two lines, the first and the last in larger type |
+| N1 The README had no states, and photos as "to come" | Row *Maps* |
+| N2 A photo country on a map coloured by value was told to take a value, which is refused next to a photo | It is told to take a `tone` |
+| N3 With figures, also hidden ones, the labels of five pairs of states covered each other | New places for six states (`SOURCES.md`). All 16 names with figures up to "88 M" stand clear; a test holds that |
+| N4 A photo that never answers kept the story waiting | Missing after 8 s. If it comes later, it shows |
+| N5 When does a file added later show? | After a reload (`maps.md`) |
+| N6 The test of the photos that demos name passed without any | It wants at least one |
+| N7 Two neighbouring photos in a zoom with `others: "keep"` | Under "Avoid" of UC-MAP-008 |
 
 ## For the product owner's test
 
@@ -443,6 +457,6 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | Missing file | The country shows its colour, and the story plays | A message, and the story waits |
 | Names of the states | English, as the cantons | German, for all or with `"name"` for one |
 | Berlin, Hamburg, Bremen | Name on Berlin and Hamburg, under Bremen | All three under; they would stand on Brandenburg and Lower Saxony |
-| "North Rhine-Westphalia" on a light stage | Dark with a light edge, though its state is strongly coloured: by the engine's estimate the words are a little too wide for white. "Baden-Württemberg" is dark too, because dark reads better on its paler blue | A shorter name of your own: `"name": "NRW"` is white |
+| Names on strong colours, light stage | White, as you decided: "North Rhine-Westphalia" and "Bavaria" on the darkest step. "Baden-Württemberg" is one step paler, and dark reads better there | White on that step too: less contrast |
 | Small islands | Appear when Germany opens | Left out, as on the map of Europe |
 | France | Not built | `fr/regions` as a step of its own; it needs rules for the overseas regions |

@@ -353,6 +353,6 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 **Variants:** The country goes to a corner with its photo; the next country takes its place; on a tilted map; raised; photos in two countries; on a light stage.
 
-**Avoid:** Photos in more than two or three countries at once; a photo with words, faces or a logo, as the outline cuts them; a photo in a country as small as Luxembourg; a photo in a country that is coloured by value; a photo whose licence you don't know.
+**Avoid:** Photos in more than two or three countries at once; a photo with words, faces or a logo, as the outline cuts them; a photo in a country as small as Luxembourg; a photo in a country that is coloured by value; two neighbouring photos in a zoom with `others: "keep"`, as the second one competes with the first; a photo whose licence you don't know.
 
 **Script sketch:** `start` the map, Switzerland with `"photo"` → `zoom` into Switzerland, `others: fade` → `back`.

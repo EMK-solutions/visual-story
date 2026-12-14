@@ -68,6 +68,7 @@ function markerIssues({ parentId }: Element, { lon, lat, nameId, figureId }: Con
 function valueIssues({ tone }: Element, { value, photo }: ContentOf<'region'>, scale: ColorScale | undefined): string[] {
   if (photo !== undefined && value !== undefined) return [PHOTO_WITH_VALUE_ISSUE];
   if (!scale) return value === undefined ? [] : ['it has a "value", but its map has no colour scale; give the map a "scale", or leave the value out'];
+  if (value === undefined && photo !== undefined) return tone ? [] : ['it has a "photo" and no "tone" on a map that is coloured by value, so without its photo it would look like the highest step; give it a "tone" of its own'];
   if (value === undefined) return tone ? [] : ['it has no "value" on a map that is coloured by value, so it would look like the highest step; give it a value, "value": null for no data, or a "tone" of its own'];
   return value !== null && (value < scale.min || value > scale.max) ? [`its "value" ${value} is outside the colour scale of its map, which goes from ${scale.min} to ${scale.max}`] : [];
 }

@@ -269,6 +269,7 @@ By value, with the legend (`map-raise-value`):
 - The inner map starts quiet and without names. Light up three to five regions, or colour all of them by value with a legend in a free corner.
 - `back` closes it again.
 - A country as large as Germany opens straight from the whole map, without a `zoom` first. A few small islands, such as Borkum, are only on the map of its states, and appear while it opens.
+- On the map of the states of Germany, all 16 names stand clear of each other, also with short figures such as "31 M". Longer ones can still touch.
 - For names in another language, give them: `{ "code": "BY", "name": "Bayern" }`.
 - From the world into Europe, the world is gone a little after the middle of the flight, and Europe's map then grows alone for a moment. The two maps have different projections, so their coasts lie further apart the closer the camera comes. If the world stayed longer, they would show double.
 
@@ -287,7 +288,7 @@ By value, with the legend (`map-raise-value`):
 - **Size:** about 1600 px wide, at most 400 KB. It is cut to the country's proportions, never stretched, so what matters belongs in its middle.
 - **Licence:** the repository is public, so a committed photo is published. Only your own pictures or ones without conditions (CC0, public domain), each with a row in [`SOURCES.md`](../../../apps/story/scripts/photos/SOURCES.md).
 - **Not with a `value`:** the photo would hide the colour that stands for it.
-- **A missing file** stops nothing: the country shows its colour.
+- **A missing file** stops nothing: the country shows its colour. So does a file that doesn't come within 8 seconds. A file you add later shows after a reload of the page.
 - The drift follows the time of the story, so it stands still when the story stops, also between two steps. The photo is 20% darker than the file, so that a white name reads on it.
 - On a tilted map the photo stays upright, like a view through a window. The sides of a raised country keep its `tone`.
 - Best for one to three countries, and not for tiny ones such as Luxembourg.

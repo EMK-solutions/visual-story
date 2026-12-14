@@ -9,7 +9,7 @@ import { childrenOf } from '../nesting';
 import type { Camera, Element } from '../types';
 import { center, type Box, type Size } from './arrange';
 import { STATEMENT_FONT, textFont, textSize, type CompositeLayout } from './children';
-import { lineEms, splitLines } from './letters';
+import { lineEms, splitName } from './letters';
 import { freePlace, isTaken, type LabelLine } from './name-place';
 
 /**
@@ -146,7 +146,7 @@ function labelBlock(region: Element, elements: readonly Element[], scale: number
     { id: figureId, height: FIGURE_HEIGHT },
   ].flatMap(({ id, height }) => {
     const label = children.find((child) => child.id === id);
-    return label?.content.kind === 'text' ? [{ id: label.id, content: label.content, ...textSize(label.content.text, height * scale, label.content.lines) }] : [];
+    return label?.content.kind === 'text' ? [{ id: label.id, content: label.content, ...textSize(label.content.text, height * scale, label.content.lines, splitName) }] : [];
   });
   return { labels, overlap, height: labels.reduce((sum, { height }) => sum + height, 0) - overlap * Math.max(0, labels.length - 1) };
 }
@@ -173,7 +173,7 @@ function linesOf(block: LabelBlock): LabelLine[] {
   return block.labels.map(({ id, content: { text, lines } }) => {
     const box = boxes[id] as Box;
     const letters = lettersBox(box, lines);
-    const words = textFont(box.height, lines) * Math.max(...(lines === 2 ? splitLines(text, lineEms) : [text]).map(lineEms));
+    const words = textFont(box.height, lines) * Math.max(...(lines === 2 ? splitName(text) : [text]).map(lineEms));
     return { top: letters.y, bottom: letters.y + letters.height, box: box.width, words };
   });
 }
