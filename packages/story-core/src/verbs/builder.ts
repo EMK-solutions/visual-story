@@ -5,6 +5,7 @@ import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
 import { sizedIds, withCloseUps, withMapSizes } from './map-sizes';
 import { keptBeside } from './map-corner';
+import { asOneWithMaps, mapsAsBefore, mapsComing, mapsShown, withWholeMaps, type Waiting } from './map-return';
 import { carriedLooks, faintLooks, mergedLooks, withLooks, withQuietLabels, type MapLook } from './map-look';
 import {
   DEMO_FRAME,
@@ -78,8 +79,10 @@ export interface StoryDraft {
   faint: Readonly<Record<string, number>>;
   /** The pictures before each zoom and travel that `back` has not returned to yet, the latest last. */
   views: readonly View[];
-  /** By map: the still from which a region left it last, with what waited and what was faint on it then. `recompose` shows that picture again. */
-  departures: Readonly<Record<string, { snapshotId: string; held: ReadonlySet<string>; faint: Readonly<Record<string, number>> }>>;
+  /** By map that is gone: the still from which a region left it last. `recompose` shows that picture again. */
+  departures: Readonly<Record<string, string>>;
+  /** By still: what waited and what was faint on it, for a map that comes back as it was there. */
+  waiting: Readonly<Record<string, Waiting>>;
 }
 
 /** How the move into a still spends its time. Every verb has its own defaults. */
@@ -160,6 +163,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     faint: {},
     views: [],
     departures: {},
+    waiting: {},
   };
 }
 
@@ -226,7 +230,6 @@ export function fullStates(draft: StoryDraft): Record<string, ElementState> {
   return previousStates(draft) ?? {};
 }
 
-/** Add a still, the move into it, and a beat that holds it while `line` is spoken. */
 /** A text is typed in, and a number counts up, on the still where it first shows; later stills show it whole. */
 function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Record<string, ElementState> {
   const before = draft.current?.states ?? {};
@@ -239,7 +242,73 @@ function typedOnce(draft: StoryDraft, states: Record<string, ElementState>): Rec
   return next;
 }
 
-export function commitStill(before: StoryDraft, options: CommitOptions): StoryDraft {
+/** The draft as it goes on from a still: what waits there, and no picture to return to for the maps that show. */
+function onStill(draft: StoryDraft, current: Still): StoryDraft {
+  const shown = mapsShown(draft.elements, current.states);
+  return {
+    ...draft,
+    current,
+    waiting: { ...draft.waiting, [current.snapshotId]: { held: draft.held, faint: draft.faint } },
+    departures: Object.fromEntries(Object.entries(draft.departures).filter(([mapId]) => !shown.includes(mapId))),
+  };
+}
+
+/** The snapshot with these states. The same one when nothing changes. */
+export const withStates = (snapshot: Snapshot, states: Record<string, ElementState>): Snapshot => (states === snapshot.states ? snapshot : { ...snapshot, states });
+
+/** Seconds of the move into a still on which regions wait on their hidden map. */
+const WAITING_SECONDS = 0.1;
+
+/**
+ * The draft for a new still with maps that come back. Their regions that faded elsewhere, such
+ * as in a corner where another took their place, first go to their places on the hidden map, in
+ * a moment without a word. Else they would fly in while they appear. Unchanged when none did.
+ */
+export function withRegionsReady(draft: StoryDraft, options: Pick<CommitOptions, 'title' | 'states' | 'inside' | 'looks' | 'park'>): StoryDraft {
+  const { current } = draft;
+  const coming = current && mapsComing(draft.elements, fullStates(draft), options.states);
+  if (!current || !coming) return draft;
+  const { maps, away, staying } = coming;
+  const others = <T>(all: Readonly<Record<string, T>> = {}): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([id]) => !staying.has(id)));
+  // A region that shows in a corner keeps its name there, whether the name shows on the map or waits.
+  const heldThere = draft.waiting[current.snapshotId]?.held ?? draft.held;
+  const held = new Set([...[...draft.held].filter((id) => !staying.has(id)), ...[...heldThere].filter((id) => staying.has(id))]);
+  const ready = commitStill({ ...draft, held }, {
+    title: `${options.title} · next`,
+    line: '',
+    hold: 0,
+    kind: 'interim',
+    states: {
+      ...Object.fromEntries(Object.entries(current.states).filter(([id]) => !away.has(id))),
+      ...Object.fromEntries(maps.map((id) => [id, { ...(options.park?.[id] ?? (options.states[id] as ElementState)), opacity: 0 }])),
+    },
+    inside: others(options.inside),
+    looks: others(options.looks),
+    camera: current.camera,
+    move: { seconds: WAITING_SECONDS, ease: 'linear', path: 'straight' },
+  });
+  // The names of a map that comes in quiet wait from here on.
+  return { ...ready, held: new Set([...draft.held, ...[...ready.held].filter((id) => !held.has(id))]), faint: draft.faint };
+}
+
+/** The same, with the maps that wait hidden on the still before at full strength, so that each comes as one. */
+function withMapsReady(draft: StoryDraft, options: CommitOptions): StoryDraft {
+  const ready = withRegionsReady(draft, options);
+  const isCurrent = ({ id }: Snapshot): boolean => id === ready.current?.snapshotId;
+  return { ...ready, snapshots: ready.snapshots.map((each) => (isCurrent(each) ? withStates(each, asOneWithMaps(ready.elements, each.states, options.states)) : each)) };
+}
+
+/** The same before an earlier still shows again, with its maps as they are there. */
+export function withRegionsReadyFor(draft: StoryDraft, target: Snapshot): StoryDraft {
+  const { held, faint, ...as } = mapsAsBefore(draft.elements, mapsShown(draft.elements, target.states), target, draft, draft.waiting[target.id] ?? draft);
+  const ready = withRegionsReady({ ...draft, held, faint }, { title: target.title, states: target.states, ...as });
+  return { ...ready, held: draft.held, faint: draft.faint };
+}
+
+/** Add a still, the move into it, and a beat that holds it while `line` is spoken. A map that comes in is whole, whatever region has left it before. */
+export function commitStill(start: StoryDraft, asked: CommitOptions): StoryDraft {
+  const options = { ...asked, states: withWholeMaps(start.elements, asked.states, fullStates(start)) };
+  const before = withMapsReady(start, options);
   const draft = { ...before, held: withQuietLabels(before.elements, { ...options.states, ...options.inside }, previousStates(before), before.held) };
   const sceneId = lastSceneId(draft);
   const valued = withValues(
@@ -278,10 +347,7 @@ export function commitStill(before: StoryDraft, options: CommitOptions): StoryDr
       ]
     : [...draft.transitions];
   const next = { ...draft, snapshots: [...snapshots, snapshot], transitions };
-  return {
-    ...addBeat(next, sceneId, snapshotId, options.line, options.hold),
-    current: { snapshotId, states: verbStates(draft.elements, states), camera: options.camera },
-  };
+  return onStill(addBeat(next, sceneId, snapshotId, options.line, options.hold), { snapshotId, states: verbStates(draft.elements, states), camera: options.camera });
 }
 
 /** What a verb places, with the children whose place in their parent is given or stays as it is: a name beside a country in a corner. */
@@ -335,10 +401,11 @@ export function goTo(
           ...(Object.keys(timing).length > 0 ? { timing } : {}),
         },
       ];
-  return {
-    ...addBeat({ ...draft, transitions, held: withoutDrawn(draft.held, target.states) }, lastSceneId(draft), target.id, line, hold),
-    current: { snapshotId: target.id, states: verbStates(draft.elements, target.states), camera: cameraOrFrame(draft.frame, target.camera) },
-  };
+  return onStill(addBeat({ ...draft, transitions, held: withoutDrawn(draft.held, target.states) }, lastSceneId(draft), target.id, line, hold), {
+    snapshotId: target.id,
+    states: verbStates(draft.elements, target.states),
+    camera: cameraOrFrame(draft.frame, target.camera),
+  });
 }
 
 /** The draft with the picture on screen remembered for `back`. Zoom and travel do this before anything fades. */
@@ -410,19 +477,19 @@ function parked(draft: StoryDraft, states: Record<string, ElementState>, park: R
     if (Object.keys(added).length === 0) return snapshot;
     const filled = withChildren(draft.elements, { ...snapshot.states, ...detachPlaced(draft.elements, added) }, draft.held, rooms, draft.gone);
     const valued = withValues(draft.elements, onlyEntering(draft.elements, filled, snapshot.states, added), { ...draft.values, ...ownValues(snapshot.states) });
-    const placed = onMaps(draft, valued, mergedLooks(carriedLooks(draft.elements, snapshot.states, draft.held), looksOfEntering(draft.elements, added, looks)), cameraOrFrame(draft.frame, snapshot.camera));
+    const placed = onMaps(draft, valued, mergedLooks(carriedLooks(draft.elements, snapshot.states, draft.held), looksOfEntering(draft.elements, added, looks, snapshot.states)), cameraOrFrame(draft.frame, snapshot.camera));
     return { ...snapshot, states: { ...placed, ...ownOnMaps(draft.elements, snapshot.states) } };
   });
 }
 
-/** The new looks of maps that enter, and of their parts: they wait with them, so a map comes in as it will look. */
-function looksOfEntering(elements: readonly Element[], added: Readonly<Record<string, ElementState>>, looks: Readonly<Record<string, MapLook>>): Record<string, MapLook> {
+/** The new looks of maps that enter, and of their parts: they wait with them, so a map comes in as it will look. Not of a part that is there already, such as a country in a corner. */
+function looksOfEntering(elements: readonly Element[], added: Readonly<Record<string, ElementState>>, looks: Readonly<Record<string, MapLook>>, there: Readonly<Record<string, ElementState>>): Record<string, MapLook> {
   const by = new Map(elements.map((element) => [element.id, element]));
   const enters = (id: string | undefined): boolean => {
     const element = id === undefined ? undefined : by.get(id);
     return element !== undefined && ((element.content.kind === 'map' && added[element.id] !== undefined) || enters(element.parentId));
   };
-  return Object.fromEntries(Object.entries(looks).filter(([id]) => enters(id)));
+  return Object.fromEntries(Object.entries(looks).filter(([id]) => !there[id] && enters(id)));
 }
 
 /** The numbers of the stats a still has. It keeps them: after `back`, the latest `count` may belong to a later still. */

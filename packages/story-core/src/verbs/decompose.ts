@@ -1,8 +1,7 @@
 import { canHaveChildren, isStrokeContent } from '../kinds';
-import { mapsUnder } from '../maps/stack';
 import { resolveWorldStates } from '../nesting';
 import { cameraOrFrame } from '../camera';
-import type { Camera, ElementState, Snapshot, TimingWindow, TransitionEase } from '../types';
+import type { Camera, ElementState, TimingWindow, TransitionEase } from '../types';
 import { bounds, center, type Box } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { partId, verbStates } from './children';
@@ -10,8 +9,7 @@ import { assertDistinct, exitStates, resolveExit, stillTitle, type ExitFields } 
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
 import { isInCorner, regionInCorner } from './map-corner';
 import type { Corner } from './map-layout';
-import type { MapLook } from './map-look';
-import { descendants } from './regroup';
+import { mapsAsBefore, mapsShown, withRegionsBack } from './map-return';
 
 /** Where the parts that leave a composite land. */
 export type DecomposeTarget = 'header' | 'rail' | 'center' | 'corner';
@@ -55,8 +53,6 @@ const KEPT_WINDOW: TimingWindow = { start: 0.1, end: 1 };
 /** Back from a corner: what stood there leaves first, and the map comes as its region nears its place. */
 const MAP_RETURNS: TimingWindow = { start: 0.45, end: 1 };
 const CORNER_SECONDS = 1.6;
-/** For the still on which countries wait on their hidden map. */
-const WAITING_SECONDS = 0.1;
 
 /** Regions of the view the kept parts are fitted into, as shares of it. */
 const REGIONS: Record<Exclude<DecomposeTarget, 'corner'>, { x: number; y: number; width: number; height: number }> = {
@@ -71,8 +67,16 @@ export function decompose(draft: StoryDraft, step: DecomposeStep): StoryDraft {
     // Everything but the composite fades in place first; then its parts come apart.
     if (!isVisible(requireStill(draft, 'decompose'), step.from) && step.into !== 'corner') throw new Error(`"decompose": "${step.from}" is not on screen`);
     const title = stillTitle(draft, [step.from], draft.title, step.title);
-    return decompose(fadeFirst(draft, othersOnScreen(draft, [step.from]), title), { ...step, fadeFirst: false });
+    const faded = fadeFirst(draft, othersOnScreen(draft, [step.from]), title);
+    // The picture the part leaves is the one before the fade.
+    return takeApart(faded, { ...step, fadeFirst: false }, withDeparture(draft, step.from).departures);
   }
+  return takeApart(draft, step, withDeparture(draft, step.from).departures);
+}
+
+/** `departures`: with the picture to which `recompose` returns. */
+function takeApart(before: StoryDraft, step: DecomposeStep, departures: StoryDraft['departures']): StoryDraft {
+  const draft = { ...before, departures };
   const still = requireStill(draft, 'decompose');
   const composite = requireElement(draft, step.from);
   if (!canHaveChildren(composite.content)) throw new Error(`"decompose": "${step.from}" is a ${composite.content.kind}, which has no parts`);
@@ -103,7 +107,7 @@ export function decompose(draft: StoryDraft, step: DecomposeStep): StoryDraft {
   const timing: Record<string, TimingWindow> = {};
   for (const id of leaving) timing[id] = EXIT_WINDOW;
   for (const id of keep) timing[id] = KEPT_WINDOW;
-  return commitStill(withDeparture(draft, step.from), {
+  return commitStill(draft, {
     title: stillTitle(draft, [step.from], draft.title, step.title),
     line: step.line,
     states: { ...still.states, ...gone, ...landed },
@@ -132,14 +136,20 @@ function toCorner(draft: StoryDraft, step: DecomposeStep, keep: readonly string[
   const from = world[step.from];
   const gone = exitStates(leaving, still.states, resolveExit(step, { to: 'place', style: 'fade' }), { camera: still.camera, boxOf: (id) => world[id], ...(from ? { focus: center(from) } : {}) });
   const figure = content.figureId === undefined ? [] : [content.figureId];
+  const { nameId } = content;
   return commitStill(
-    { ...withDeparture(draft, step.from), held: new Set([...draft.held, ...figure].filter((id) => id !== content.nameId)) },
+    {
+      ...draft,
+      held: new Set([...draft.held, ...figure].filter((id) => id !== nameId)),
+      faint: Object.fromEntries(Object.entries(draft.faint).filter(([id]) => id !== nameId)),
+    },
     {
       title: stillTitle(draft, [regionId], draft.title, step.title),
       line: step.line,
       states: { ...still.states, ...gone, [regionId]: region },
       inside: labels,
-      looks: { [regionId]: { highlight: 1 } },
+      // Also when the region had stepped back on the map, with a fainter name.
+      looks: { [regionId]: { highlight: 1 }, ...(nameId === undefined ? {} : { [nameId]: { opacity: 1 } }) },
       camera: cameraOrFrame(draft.frame, undefined),
       // The region and its name have the whole move, and one curve with the camera: so neither is stretched on the way.
       timing: Object.fromEntries([...leaving.map((id) => [id, EXIT_WINDOW]), ...figure.map((id) => [id, { ...EXIT_WINDOW, only: 'opacity' }])]),
@@ -152,22 +162,24 @@ function toCorner(draft: StoryDraft, step: DecomposeStep, keep: readonly string[
 function withDeparture(draft: StoryDraft, mapId: string): StoryDraft {
   const still = requireStill(draft, 'decompose');
   if (requireElement(draft, mapId).content.kind !== 'map' || !isVisible(still, mapId)) return draft;
-  return { ...draft, departures: { ...draft.departures, [mapId]: { snapshotId: still.snapshotId, held: draft.held, faint: draft.faint } } };
+  return { ...draft, departures: { ...draft.departures, [mapId]: still.snapshotId } };
 }
 
 export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
   const still = requireStill(draft, 'recompose');
   const composite = requireElement(draft, step.into);
   if (!canHaveChildren(composite.content)) throw new Error(`"recompose": "${step.into}" is a ${composite.content.kind}, which has no parts`);
-  const target = [...draft.snapshots]
-    .reverse()
-    .find((snapshot) => {
-      if (snapshot.id === still.snapshotId || snapshot.kind === 'interim') return false;
-      const box = resolveWorldStates(draft.elements, snapshot.states)[step.into];
-      return box != null && box.opacity > VISIBLE;
-    });
-  if (!target) throw new Error(`"recompose": "${step.into}" was never on screen`);
-  const parts = new Set(draft.elements.filter((element) => element.parentId === step.into).map((element) => element.id));
+  const isLast = ({ id, kind, states }: StoryDraft['snapshots'][number]): boolean => {
+    if (id === still.snapshotId || kind === 'interim') return false;
+    const box = resolveWorldStates(draft.elements, states)[step.into];
+    return box != null && box.opacity > VISIBLE;
+  };
+  // After `back` the latest still is not the one the region left.
+  const found = draft.snapshots.find(({ id }) => id === draft.departures[step.into]) ?? [...draft.snapshots].reverse().find(isLast);
+  if (!found) throw new Error(`"recompose": "${step.into}" was never on screen`);
+  const target = withRegionsBack(draft.elements, found, fullStates(draft));
+  const maps = [...new Set([...(composite.content.kind === 'map' ? [step.into] : []), ...mapsShown(draft.elements, target.states)])];
+  const parts = new Set(draft.elements.filter(({ parentId }) => parentId === step.into || (parentId !== undefined && maps.includes(parentId))).map(({ id }) => id));
   const restored: Record<string, ElementState> = {};
   for (const [id, state] of Object.entries(verbStates(draft.elements, target.states))) {
     if (!parts.has(id)) restored[id] = state;
@@ -179,78 +191,18 @@ export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
   const camera: Camera = cameraOrFrame(draft.frame, target.camera);
   const gone = exitStates(leaving, still.states, { to: 'place', style: 'fade' }, { camera: still.camera, boxOf: (id) => still.states[id] });
   const isFromCorner = [...parts].some((id) => isInCorner(draft.elements, fullStates(draft), id));
-  const map = composite.content.kind === 'map' ? mapAsBefore(draft, composite.id, target) : undefined;
-  const ready = map ? partsOnMap(draft, composite.id, map, step.title ?? target.title) : draft;
-  return commitStill(ready, {
+  const before = mapsAsBefore(draft.elements, maps, target, draft, draft.waiting[target.id] ?? draft);
+  return commitStill({ ...draft, held: before.held, faint: before.faint }, {
     title: step.title ?? target.title,
     line: step.line,
     states: { ...gone, ...restored },
     camera,
-    ...(map ? { inside: map.inside, looks: map.looks, park: map.park } : {}),
+    inside: before.inside,
+    looks: before.looks,
+    park: before.park,
     ...(isFromCorner ? { timing: Object.fromEntries([...leaving.map((id) => [id, EXIT_WINDOW]), ...Object.keys(restored).filter((id) => !isVisible(still, id)).map((id) => [id, MAP_RETURNS])]) } : {}),
     move: { seconds: step.seconds ?? (isFromCorner ? CORNER_SECONDS : 1.4), ease: step.ease ?? (isFromCorner ? 'glide' : 'settle'), path: 'straight' },
   });
-}
-
-/**
- * The draft for a map that comes back. Countries that faded in a corner, such as one that
- * another took the place of, first go to their places on the hidden map, in a moment without
- * a word. Else they would fly in from the corner while they appear.
- */
-function partsOnMap(draft: StoryDraft, mapId: string, { draft: restored, inside, looks, park }: MapBefore, title: string): StoryDraft {
-  const still = requireStill(draft, 'recompose');
-  const away = draft.elements.filter(({ id, parentId }) => parentId === mapId && still.states[id]?.detached === true);
-  const faded = away.filter(({ id }) => !isVisible(still, id)).map(({ id }) => id);
-  if (faded.length === 0) return restored;
-  const stays = new Set(away.flatMap(({ id }) => (faded.includes(id) ? [] : [id, ...descendants(draft, [id])])));
-  const others = <T,>(all: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([id]) => !stays.has(id)));
-  // The country in the corner keeps its name there, whether it shows on the map or waits.
-  const held = new Set([...[...restored.held].filter((id) => !stays.has(id)), ...[...draft.held].filter((id) => stays.has(id))]);
-  const prepared = commitStill({ ...restored, held }, {
-    title: `${title} · next`,
-    line: '',
-    hold: 0,
-    kind: 'interim',
-    states: { ...Object.fromEntries(Object.entries(still.states).filter(([id]) => !faded.includes(id))), ...park },
-    inside: others(inside),
-    looks: others(looks),
-    camera: still.camera,
-    move: { seconds: WAITING_SECONDS, ease: 'linear', path: 'straight' },
-  });
-  return { ...prepared, held: restored.held, faint: restored.faint };
-}
-
-interface MapBefore {
-  draft: StoryDraft;
-  inside: Record<string, ElementState>;
-  looks: Record<string, MapLook>;
-  park: Record<string, ElementState>;
-}
-
-/**
- * A map as it was in an earlier picture: its regions, markers and labels with their looks, also
- * when pictures without the map came in between. `park`: it waits hidden in its place where it
- * comes from, so that it fades in as one. The maps that showed under it come with it.
- */
-function mapAsBefore(draft: StoryDraft, mapId: string, { id: targetId, states }: Snapshot): MapBefore {
-  const maps = [mapId, ...mapsUnder(draft.elements, mapId).filter((id) => (states[id]?.opacity ?? 0) > VISIBLE)];
-  const on = new Set([...maps, ...descendants(draft, maps)]);
-  const before = Object.fromEntries(Object.entries(states).filter(([id]) => on.has(id)));
-  const left = draft.departures[mapId]?.snapshotId === targetId ? draft.departures[mapId] : undefined;
-  const others = (ids: Iterable<string>): string[] => [...ids].filter((id) => !on.has(id));
-  const restored = left && {
-    ...draft,
-    held: new Set([...others(draft.held), ...[...left.held].filter((id) => on.has(id))]),
-    faint: Object.fromEntries([...Object.entries(draft.faint).filter(([id]) => !on.has(id)), ...Object.entries(left.faint).filter(([id]) => on.has(id))]),
-  };
-  return {
-    draft: restored ?? draft,
-    inside: Object.fromEntries(Object.entries(before).filter(([id, state]) => !maps.includes(id) && state.detached !== true)),
-    looks: Object.fromEntries(
-      Object.entries(before).flatMap(([id, { highlight, dim, opacity }]): Array<[string, MapLook]> => (highlight !== undefined ? [[id, { highlight }]] : dim !== undefined ? [[id, { dim }]] : restored?.held.has(id) ? [] : [[id, { opacity }]])),
-    ),
-    park: Object.fromEntries(maps.flatMap((id) => (states[id] ? [[id, { ...states[id], opacity: 0 }]] : []))),
-  };
 }
 
 /**

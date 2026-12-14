@@ -1,6 +1,7 @@
 import { isStrokeContent } from '../kinds';
 import { BACKDROPS } from '../lint';
 import { resolveWorldStates } from '../nesting';
+import { cameraOrFrame } from '../camera';
 import type { Camera, Element, ElementState } from '../types';
 import type { Box, Size } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
@@ -9,6 +10,7 @@ import { displayName, splitLines, textFont } from './children';
 import { assertDistinct } from './common';
 import { isEngineLink, linkId } from './explain';
 import { boxWithLabels, isInCorner } from './map-corner';
+import { mapsShown } from './map-return';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
@@ -123,7 +125,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const compact = reshapedInPlace(draft, target, kept, step.picture.shapes);
   const staying = { ...kept, ...compact };
   const stayingForms = Object.fromEntries(Object.keys(compact).map((id): [string, FormChange] => [id, { from: 'whole', to: 'whole', shown: id }]));
-  const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
+  const placed = inView(draft, camera, (view) => placeRegions(target, step.picture, forms, view, staying, draft));
   const boxes = withDimmed(placed.boxes, (step.picture.dimmed ?? []).map((id) => forms[id]?.shown ?? id), (id) => dimOpacity(requireElement(draft, id)));
   // A card grows with the part it gets, and its others make room.
   const isCardFilled = Object.keys(inside).some((id) => requireElement(draft, id).content.kind === 'card');
@@ -428,6 +430,18 @@ function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, stayi
     if (!fits(() => lay(area))) throw error;
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`${reason}. ${names} ${isOne ? 'stays' : 'stay'} on screen and ${isOne ? 'leaves' : 'leave'} too little room: ${advice}`);
+  }
+}
+
+/** The picture laid out in the view. Close to a map, other layouts or fewer items are no help when the whole frame would have the room: the refusal then says how to get there. */
+function inView<Placed>(draft: StoryDraft, camera: Camera, lay: (view: Camera) => Placed): Placed {
+  try {
+    return lay(camera);
+  } catch (error) {
+    const [map] = mapsShown(draft.elements, fullStates(draft));
+    const whole = cameraOrFrame(draft.frame, undefined);
+    if (map === undefined || camera.width >= whole.width || !fits(() => lay(whole))) throw error;
+    throw new Error(`"place": the camera is close to a part of the map "${map}", and the picture has no room in so small a view; go "back" first, or send the region to a corner ("decompose" with "into": "corner")`);
   }
 }
 

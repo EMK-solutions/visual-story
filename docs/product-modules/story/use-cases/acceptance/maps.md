@@ -130,7 +130,7 @@ Use case: [A country opens into its regions](../maps.md#uc-map-007-a-country-ope
 | ID | Criterion | Check |
 |---|---|---|
 | AC-MAP-007-1 | After the line "canton by canton", all 26 cantons are visible (`opacity` 1), all are quiet, and none shows a name or a figure | auto |
-| AC-MAP-007-2 | In that still, the box around all 26 cantons and Switzerland's box on the map of Europe are the same on screen, each side within 3 px | auto |
+| AC-MAP-007-2 | In that still, the box around the outlines of all 26 cantons and the box around Switzerland's outline on the map of Europe, both as drawn, are the same on screen, each side within 3 px. *Changed on 2026-12-14: it said "boxes" without saying which. The index has Switzerland's box from the coarse outline, rounded, which alone is 3.07 px off; nobody sees that box* | auto |
 | AC-MAP-007-3 | At every moment of the opening, the middle of the box around the cantons is within 3 px on screen of the middle of Switzerland's box | auto |
 | AC-MAP-007-4 | At every moment of the opening, Switzerland is at full strength or every canton has `opacity` 1: the land is never see-through and never flashes | auto |
 | AC-MAP-007-5 | In that still, Switzerland's share of the view is 0.8 to 0.95, and all of it is inside the frame | auto |

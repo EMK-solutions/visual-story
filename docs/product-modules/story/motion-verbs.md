@@ -154,6 +154,9 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - The camera shows the whole frame afterwards, also after a zoom. So `place` (with the country in `stay`) and `grow` have all the room, and keep clear of the country and its name in all four corners.
 - After a zoom with `others: "fade"` the country is nearly alone already: the calmest start.
 - `recompose` with the map brings back the picture that the country left, with its camera, also after other pictures in between. What stood beside the country goes in the first 45%, and the map comes in the last 55%.
+- That picture is the one right before the corner, also after a `back`, after a zoom with `return`, and with `fadeFirst`. Every map comes back whole: a country that another took the place of in the corner is in its place again, which takes a silent still of 0.1 s before. So it is with `back`, `open` and `place`.
+- When another map shows by then, such as the world after a `back`, `recompose` cross-fades the two maps.
+- `place` close to a country has no room for a picture. Send the country to a corner first, or go `back`.
 
 <a id="the-next-country"></a>**`swap`: the next country in the corner.** "Germany is larger, but less profitable." Another country takes the place of the one in the corner, and the numbers count to its values. Nothing else changes, so the eye can compare. An authoring model does not get this verb.
 

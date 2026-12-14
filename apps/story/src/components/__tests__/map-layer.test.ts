@@ -50,12 +50,40 @@ describe('maps that lie on each other', () => {
   });
 });
 
+/** The layers that a story with maps of one level only has had since MP1, worked out here from its parts. */
+function layersOfOneMap({ story }: Project, { states }: Snapshot): Record<string, number | undefined> {
+  const world = resolveWorldStates(story.elements, states);
+  const elementOf = (id: string | undefined): Element | undefined => story.elements.find((each) => each.id === id);
+  const isOwnMap = (element: Element | undefined): boolean => element?.content.kind === 'map' && element.parentId == null;
+  const width = (id: string): number => Math.round(world[id]!.width);
+  const layerOf = ({ id, parentId, content }: Element): number | undefined => {
+    const parent = elementOf(parentId);
+    if (content.kind === 'map') return parent ? undefined : -10000;
+    if (isOwnMap(parent)) {
+      if (content.kind === 'region') return states[id]!.detached ? 30000 + Math.min(4999, width(id)) : -7000 + Math.round(1000 * (states[id]!.highlight ?? 0));
+      if (content.kind === 'marker') return -3000 + Math.max(0, 999 - width(id));
+      return content.kind === 'text' ? -1500 : undefined;
+    }
+    if (parent?.content.kind !== 'region' || !isOwnMap(elementOf(parent.parentId))) return undefined;
+    return states[parent.id]!.detached ? 35000 : -4000;
+  };
+  return Object.fromEntries(story.elements.filter(({ id }) => world[id]).map((element) => [element.id, layerOf(element)]));
+}
+
 describe('the layers of one map', () => {
-  it.each(DEMOS)('are the same as ever: %s', (name) => {
-    const { elements } = compiled(name).story;
-    const maps = elements.flatMap(({ content, parentId }) => (content.kind === 'map' && parentId == null ? [content.map] : []));
-    const tops = maps.filter((each) => levelsOver(elements, each) === 0);
-    expect(tops.length).toBeGreaterThan(0);
-    if (maps.length === 1) expect(mapLayer(elements, elements.find(({ content }) => content.kind === 'map')!, {}, [])).toBe(-10000);
+  const ALONE = DEMOS.filter((name) => {
+    const maps = compiled(name).story.elements.filter(({ content, parentId }) => content.kind === 'map' && parentId == null);
+    return maps.length > 0 && maps.every(({ content }) => levelsOver(compiled(name).story.elements, content.kind === 'map' ? content.map : '') === 0);
+  });
+
+  it('has demos with regions, markers and labels', () => {
+    const kinds = new Set(ALONE.flatMap((name) => compiled(name).story.elements.filter(({ parentId }) => parentId != null).map(({ content }) => content.kind)));
+    expect(ALONE.length).toBeGreaterThan(5);
+    expect([...kinds]).toEqual(expect.arrayContaining(['region', 'marker', 'text']));
+  });
+
+  it.each(ALONE)('are the same as ever, for every element on every still: %s', (name) => {
+    const project = compiled(name);
+    for (const snapshot of project.story.snapshots) expect(layers(project, snapshot), snapshot.id).toEqual(layersOfOneMap(project, snapshot));
   });
 });

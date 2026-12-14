@@ -1,8 +1,9 @@
 import { cameraOrFrame } from '../camera';
 import { parentOrder, resolveWorldStates } from '../nesting';
 import type { Element, ElementState, Snapshot, TimingWindow } from '../types';
-import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, type StoryDraft, type View } from './builder';
+import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, withRegionsReadyFor, withStates, type StoryDraft, type View } from './builder';
 import { FADE_WHILE_LEAVING, LEAVING } from './common';
+import { asOneWithMaps, withRegionsBack } from './map-return';
 import { partsInPlace } from './map-sizes';
 import { closingTiming } from './open-map';
 
@@ -30,21 +31,34 @@ const VISIBLE = 0.01;
 /** What only the earlier picture has comes as the camera lands. */
 const RETURNING: TimingWindow = { start: 0.45, end: 1 };
 
-export function back(draft: StoryDraft, step: BackStep): StoryDraft {
-  const still = requireStill(draft, 'back');
-  const view = draft.views.at(-1);
+export function back(before: StoryDraft, step: BackStep): StoryDraft {
+  requireStill(before, 'back');
+  const view = before.views.at(-1);
   if (!view) throw new Error('"back" needs an earlier "zoom" or "travel" to come back from');
+  const draft = withRegionsReadyFor(before, requireSnapshot(before, view.snapshotId));
   const restored = restoredDraft(draft, view);
-  const overview = requireSnapshot(restored, view.snapshotId);
-  const target = step.copy ? copyOf(restored, overview, step) : overview;
-  const from = requireSnapshot(restored, still.snapshotId);
-  const ends = withEachOther(restored, from, target);
+  const from = requireSnapshot(restored, requireStill(draft, 'back').snapshotId);
+  const earlier = requireSnapshot(restored, view.snapshotId);
+  // Where a region left that still for a corner, it can't also wait there on its map: a new still does that, which looks the same.
+  const overview = withRegionsBack(restored.elements, earlier, from.states);
+  const isNew = step.copy === true || overview !== earlier;
+  const target = step.copy ? copyOf(restored, overview, step) : isNew ? { ...overview, id: nextId(restored), states: untyped(overview.states) } : overview;
+  const { from: leaving, to: coming } = withEachOther(restored, from, target);
+  const readied = (one: Snapshot, other: Snapshot): Snapshot => withStates(one, withParents(restored.elements, asOneWithMaps(restored.elements, one.states, other.states)));
+  const ends = { from: readied(leaving, coming), to: readied(coming, leaving) };
   const others = restored.snapshots.filter(({ id }) => id !== target.id);
-  return goTo({ ...restored, snapshots: step.copy ? [...others.map(swap(ends.from)), ends.to] : restored.snapshots.map(swap(ends.from)).map(swap(ends.to)) }, ends.to, {
+  return goTo({ ...restored, snapshots: isNew ? [...others.map(swap(ends.from)), ends.to] : restored.snapshots.map(swap(ends.from)).map(swap(ends.to)) }, ends.to, {
     ...(step.copy || step.line !== undefined ? spoken(step.line) : { line: '', hold: step.rest ?? REST_SECONDS }),
     move: { seconds: step.seconds ?? view.seconds ?? BACK_SECONDS, ease: 'glide', path: 'straight' },
     timing: { ...backTiming(restored.elements, ends.from.states, ends.to.states), ...closingTiming(restored.elements, ends.from.states, ends.to.states) },
   });
+}
+
+/** The states without parts whose element has none, such as the name of a region that comes from elsewhere in another move. */
+function withParents(elements: readonly Element[], states: Record<string, ElementState>): Record<string, ElementState> {
+  const isLoose = ({ id, parentId }: Element): boolean => parentId !== undefined && states[id] !== undefined && !states[id].detached && states[parentId] === undefined;
+  const loose = elements.filter(isLoose);
+  return loose.length === 0 ? states : withParents(elements, Object.fromEntries(Object.entries(states).filter(([id]) => !loose.some((each) => each.id === id))));
 }
 
 const swap = (by: Snapshot) => (snapshot: Snapshot): Snapshot => (snapshot.id === by.id ? by : snapshot);
@@ -74,14 +88,17 @@ function restoredDraft(draft: StoryDraft, view: View): StoryDraft {
   };
 }
 
+const nextId = (draft: StoryDraft): string => `${draft.id}-s${draft.snapshots.length + 1}`;
+const untyped = (states: Readonly<Record<string, ElementState>>): Record<string, ElementState> =>
+  Object.fromEntries(Object.entries(states).map(([id, { typing: _typing, counting: _counting, ...state }]) => [id, state]));
+
 /** A silent still that looks like the earlier one. Its texts are not typed in again, and its numbers do not count again. */
 function copyOf(draft: StoryDraft, snapshot: Snapshot, step: BackStep): Snapshot {
-  const untyped = ({ typing: _typing, counting: _counting, ...state }: ElementState): ElementState => state;
   return {
-    id: `${draft.id}-s${draft.snapshots.length + 1}`,
+    id: nextId(draft),
     title: step.title ?? `${snapshot.title} · back`,
     ...(step.line === undefined ? { kind: 'interim' as const } : {}),
-    states: Object.fromEntries(Object.entries(snapshot.states).map(([id, state]) => [id, untyped(state)])),
+    states: untyped(snapshot.states),
     ...(snapshot.camera ? { camera: snapshot.camera } : {}),
   };
 }
