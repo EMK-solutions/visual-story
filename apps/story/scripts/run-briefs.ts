@@ -10,12 +10,18 @@
  *   pnpm --filter @visual-flow/story run-briefs show <caseId> [options]
  *   pnpm --filter @visual-flow/story run-briefs measure <caseId|all> --set <set> [--recompile]
  *   pnpm --filter @visual-flow/story run-briefs report --set <set>
+ *   pnpm --filter @visual-flow/story run-briefs variety --set <set> [--detail]
+ *   pnpm --filter @visual-flow/story run-briefs variety --demos <all|id,id,...> [--detail]
  * A case has a `brief`, or a `narration`: the name of a script `<name>.narration.md` in `scripts/`,
  * whose words are kept as they are. The four test scripts are in `scripts/briefs/narrations.json`:
  *   pnpm --filter @visual-flow/story run-briefs draft all --cases scripts/briefs/narrations.json --set <set>
  * They always run on estimated times: the same on every machine, and no voice file is read.
  * `report` prints a Markdown table of every run of the set that was drafted from a script, also of
  * those made in the lab, with the faults below it (no server, no model).
+ * `variety` counts how varied the motion and pictures of stories are (no server, no model): one table row
+ * per latest story of each run of the set (runs kept before a revision are skipped), or per demo by id
+ * (`DEMO_STORIES`; an id may also name `scripts/<id>.script.json`). Under the table, per story: layouts,
+ * vias, verbs, entrances and transform counts; with `--detail` also one line per change and per still.
  * `measure` reads the saved runs of a set (no server needed) and reports per case the key
  * snapshots, the layouts and `via` names used, the overlapping or cut-off elements, the lines off
  * the frame, the motion faults (crossings, empty views) and the silences over 2.5 s before a spoken word.
@@ -35,6 +41,8 @@ import { fileURLToPath } from 'node:url';
 import {
   compileScript,
   compileStoryboardSpec,
+  parseScript,
+  varietyReport,
   describeMotionIssue,
   layoutOf,
   motionIssues,
@@ -54,7 +62,9 @@ import {
 } from '@visual-flow/story-core';
 import { changedKeys, keyBoxes, type KeyBoxes } from '../src/components/lab/key-boxes';
 import type { ModelChoice, ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
+import { DEMO_STORIES, type FixtureId } from '../src/components/demo-stories';
 import { narrationRows, reportTable } from '../src/lib/server/narration-runs';
+import { varietyTable, type VarietyRow } from '../src/lib/server/variety-table';
 import { RUN_NAME, listRuns } from '../src/lib/server/runs-store';
 import { specFingerprint } from '../src/lib/server/spec-fingerprint';
 import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
@@ -121,10 +131,14 @@ interface Options {
   host: URL;
   /** `measure`: compile the stored spec text again with today's code. */
   recompile: boolean;
+  /** `variety`: the demos to count, `all` or ids separated by commas. */
+  demos: string | null;
+  /** `variety`: a line per change and per still. */
+  detail: boolean;
 }
 
 /** Flags that take no value. */
-const SWITCHES: ReadonlySet<string> = new Set(['recompile']);
+const SWITCHES: ReadonlySet<string> = new Set(['recompile', 'detail']);
 
 /** POST or GET JSON with node:http, so a slow model is not cut off by fetch's header timeout. */
 function callJson(host: URL, method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
@@ -478,6 +492,47 @@ async function report(set: string): Promise<void> {
   console.log(`${set}\n\n${reportTable(narrationRows(runs))}`);
 }
 
+/** The latest version of a run that compiled, as a row: its spec is the one of the same attempt. */
+function runRow(run: TestRun, detail: boolean): VarietyRow {
+  const name = `${run.narration?.name ?? run.id} (${run.id.slice(-3)})`;
+  const latest = [...run.scripts].reverse().find((attempt) => attempt.ok && attempt.script != null);
+  if (!latest) return { name, report: null, note: run.outline.error ?? run.outline.issues[0] ?? 'the run stored no story' };
+  const parsed = parseStoryboardSpec(latest.outline);
+  try {
+    const script = parseScript(latest.script);
+    const report = varietyReport(compileScript(script), { script, ...(parsed.ok ? { spec: parsed.spec } : {}) });
+    return { name, report, detail };
+  } catch (error) {
+    return { name, report: null, note: `does not play: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+/** A demo by id, or a script file `scripts/<id>.script.json`. */
+async function demoRow(id: string, detail: boolean): Promise<VarietyRow> {
+  try {
+    if (id in DEMO_STORIES) return { name: id, report: varietyReport(DEMO_STORIES[id as FixtureId].build()), detail };
+    const file = await readJson<unknown>(join(HERE, `${id}.script.json`));
+    if (!file) return { name: id, report: null, note: 'no demo and no script with this name' };
+    const script = parseScript(file);
+    return { name: id, report: varietyReport(compileScript(script), { script }), detail };
+  } catch (error) {
+    return { name: id, report: null, note: `does not play: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+/** How varied the stories of a set of runs, or of demos, are. */
+async function variety(options: Options): Promise<void> {
+  if (options.demos !== null) {
+    const ids = options.demos === 'all' ? Object.keys(DEMO_STORIES) : options.demos.split(',').map((id) => id.trim()).filter((id) => id !== '');
+    console.log(varietyTable(await Promise.all(ids.map((id) => demoRow(id, options.detail)))));
+    return;
+  }
+  if (!RUN_NAME.test(options.set)) throw new Error(`"${options.set}" is not the name of a set`);
+  const runs = ((await listRuns(options.set)) as TestRun[]).filter((run) => !run.archived);
+  if (runs.length === 0) throw new Error(`No runs in ${options.set}`);
+  console.log(`${options.set}\n\n${varietyTable(runs.map((run) => runRow(run, options.detail)))}`);
+}
+
 function parseArgs(argv: string[]): { positional: string[]; options: Options } {
   const positional: string[] = [];
   const flags = new Map<string, string>();
@@ -499,6 +554,8 @@ function parseArgs(argv: string[]): { positional: string[]; options: Options } {
     casesFile: flags.get('cases') ?? join(HERE, 'briefs', 'cases.json'),
     host: new URL(flags.get('host') ?? 'http://localhost:3001'),
     recompile: flags.has('recompile'),
+    demos: flags.get('demos') ?? null,
+    detail: flags.has('detail'),
   };
   return { positional, options };
 }
@@ -515,8 +572,9 @@ async function main(): Promise<void> {
   const { positional, options } = parseArgs(process.argv.slice(2));
   const [command, target, notesPath] = positional;
   if (command === 'report') return report(options.set);
+  if (command === 'variety') return variety(options);
   if (!command || !target || !['draft', 'revise', 'show', 'measure'].includes(command)) {
-    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId> | measure <caseId|all> --set <set> [--recompile] | report --set <set>');
+    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId> | measure <caseId|all> --set <set> [--recompile] | report --set <set> | variety --set <set> [--detail] | variety --demos <all|id,id,...> [--detail]');
   }
   if (command === 'measure') return measureCases(options, target);
   const cases = await readJson<BriefCase[]>(options.casesFile);

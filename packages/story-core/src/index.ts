@@ -118,6 +118,7 @@ export {
 } from './fixtures/chapters';
 export { POINT_SNAPSHOTS, pointsPreset, pointsStory } from './fixtures/points';
 export { beyondSlidesStory } from './fixtures/beyond-slides';
+export { goldWarehouseStory } from './fixtures/gold-warehouse';
 export { columnZoomStory, rowGrowthStory } from './fixtures/sequence-demos';
 export {
   branchStory,
@@ -238,6 +239,8 @@ export { generateSpecFromNarration, narrationRequest, spokenSeconds } from './ve
 export type { GenerateFromNarrationOptions } from './verbs/generate-narration';
 export { LONG_STILL_SECONDS, MIN_SECONDS_PER_ITEM, stepTimes, timeHints } from './verbs/narration-times';
 export type { StepTime } from './verbs/narration-times';
+export { varietyReport } from './verbs/variety-report';
+export type { VarietyReport, VarietyChange, VarietyStill, ChangeKind, CameraMove, ScriptCounts, SpecCounts } from './verbs/variety-report';
 export { narrationReport } from './verbs/narration-report';
 export type { NarrationReport } from './verbs/narration-report';
 export { spokenSegments } from './verbs/segment-marks';

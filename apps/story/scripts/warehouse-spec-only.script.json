@@ -1,0 +1,377 @@
+{
+  "id": "from-spec",
+  "title": "From 400 m to 40 m",
+  "intent": "Storyboard spec: From 400 m to 40 m",
+  "elements": [
+    {
+      "id": "900",
+      "content": {
+        "kind": "stat",
+        "value": 900,
+        "label": "Parcels every morning",
+        "sizedBy": "box",
+        "prefix": "≈"
+      }
+    },
+    {
+      "id": "2-hours",
+      "content": {
+        "kind": "stat",
+        "value": 2,
+        "label": "Packing parcels",
+        "sizedBy": "box",
+        "suffix": " hours",
+        "width": 718,
+        "labelLines": 2
+      }
+    },
+    {
+      "id": "5-hours",
+      "content": {
+        "kind": "stat",
+        "value": 5,
+        "label": "Finding the right items",
+        "sizedBy": "box",
+        "suffix": " hours",
+        "width": 718,
+        "labelLines": 2
+      }
+    },
+    {
+      "id": "shelves",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:layers",
+        "title": "Shelves",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain"
+      },
+      "fit": "reflow"
+    },
+    {
+      "id": "one-order",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:package",
+        "title": "One order",
+        "variant": "icon-top",
+        "surface": "none"
+      }
+    },
+    {
+      "id": "lamp",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:lamp",
+        "title": "Lamp",
+        "caption": "Near the door",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 298
+      },
+      "fit": "reflow"
+    },
+    {
+      "id": "cable",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:cable",
+        "title": "Cable",
+        "caption": "Other end of the hall",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 298
+      },
+      "fit": "reflow"
+    },
+    {
+      "id": "box-of-screws",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:wrench",
+        "title": "Box of screws",
+        "caption": "Upstairs",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 298
+      },
+      "fit": "reflow"
+    },
+    {
+      "id": "400-m",
+      "content": {
+        "kind": "stat",
+        "value": 400,
+        "label": "Walk for one parcel",
+        "sizedBy": "box",
+        "suffix": " m"
+      }
+    },
+    {
+      "id": "40-m",
+      "content": {
+        "kind": "stat",
+        "value": 40,
+        "label": "Walk for one parcel",
+        "sizedBy": "box",
+        "suffix": " m"
+      }
+    },
+    {
+      "id": "shelves-2",
+      "content": {
+        "kind": "card",
+        "icon": "lucide:layers",
+        "title": "Shelves",
+        "caption": "Items often ordered together",
+        "variant": "icon-top",
+        "surface": "none",
+        "iconShape": "plain",
+        "width": 432,
+        "height": 323
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "title": "Basel warehouse",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "center",
+              "items": [
+                "900"
+              ],
+              "size": "hero"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "Every morning, our warehouse in Basel sends out about 900 parcels."
+          ],
+          "counting": true,
+          "why": "layout center (Morning parcels)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "row",
+              "items": [
+                "2-hours",
+                "5-hours"
+              ],
+              "bigger": "5-hours",
+              "size": "normal"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "Packing them takes two hours.",
+            "Finding the right items takes five."
+          ],
+          "pace": "steady",
+          "counting": true,
+          "why": "layout row (Packing and finding)"
+        }
+      ]
+    },
+    {
+      "title": "One order",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "title": {
+              "items": [
+                "5-hours"
+              ]
+            },
+            "body": {
+              "layout": "center",
+              "items": [
+                "shelves"
+              ],
+              "size": "small"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "That's why we looked at the shelves first, and to see what we found there,"
+          ],
+          "pace": "steady",
+          "why": "layout center (Shelves first)"
+        },
+        {
+          "verb": "zoom",
+          "into": "shelves",
+          "fill": 0.5,
+          "fadeFirst": true,
+          "seconds": 1.1,
+          "interim": true,
+          "why": "via zoom into Shelves (Three items)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "title": {
+              "items": [
+                "shelves"
+              ]
+            },
+            "body": {
+              "layout": "ring",
+              "items": [
+                "lamp",
+                "cable",
+                "box-of-screws"
+              ],
+              "main": "one-order",
+              "size": "normal"
+            },
+            "shapes": {
+              "shelves": {
+                "width": 305,
+                "variant": "icon-left"
+              }
+            },
+            "titleSize": "new"
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "let's walk through one single order.",
+            "It has three items:",
+            "a lamp, a cable and a box of screws."
+          ],
+          "pace": "quick",
+          "why": "layout ring (Three items)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "sequence",
+              "items": [
+                "lamp",
+                "cable",
+                "box-of-screws"
+              ],
+              "size": "normal",
+              "inside": {
+                "lamp": [
+                  "lamp-caption"
+                ],
+                "cable": [
+                  "cable-caption"
+                ],
+                "box-of-screws": [
+                  "box-of-screws-caption"
+                ]
+              }
+            },
+            "shapes": {
+              "lamp": {
+                "width": 311,
+                "height": 323,
+                "variant": "icon-top"
+              },
+              "cable": {
+                "width": 311,
+                "height": 323,
+                "variant": "icon-top"
+              },
+              "box-of-screws": {
+                "width": 311,
+                "height": 323,
+                "variant": "icon-top"
+              }
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "The lamp is near the door.",
+            "The cable is at the other end of the hall.",
+            "And the screws are upstairs."
+          ],
+          "pace": "steady",
+          "why": "layout sequence (The route)"
+        }
+      ]
+    },
+    {
+      "title": "Walking distance",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "center",
+              "items": [
+                "400-m"
+              ],
+              "size": "hero"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "So one person walks 400 meters for one parcel."
+          ],
+          "pace": "steady",
+          "counting": true,
+          "why": "layout center (Walk)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "center",
+              "items": [
+                "40-m"
+              ],
+              "size": "small"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "If the three items stood side by side, it would be 40."
+          ],
+          "pace": "steady",
+          "counting": true,
+          "why": "layout center (Short walk)"
+        },
+        {
+          "verb": "place",
+          "picture": {
+            "body": {
+              "layout": "center",
+              "items": [
+                "shelves-2"
+              ],
+              "size": "hero"
+            }
+          },
+          "others": "leave",
+          "reveal": "one-by-one",
+          "lines": [
+            "That's what we want to change: items that are often ordered together move to the same shelf."
+          ],
+          "pace": "steady",
+          "why": "layout center (Same shelf)"
+        }
+      ]
+    }
+  ]
+}
