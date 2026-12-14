@@ -5,6 +5,8 @@ import { VOICE_SAMPLE_RATE } from '@/lib/wav';
 export const FRAME_SECONDS = 0.01;
 /** Level of a frame that is digital silence. */
 export const LEVEL_FLOOR_DB = -100;
+/** A frame is loud above this many dB below the speech level; a breath is above silence, but not loud. */
+export const LOUD_MARGIN_DB = 18;
 /** A pause is this many dB below the speech level, in a quiet room. */
 const SPEECH_MARGIN_DB = 25;
 /** In a noisy room a pause is this many dB above the background level. */

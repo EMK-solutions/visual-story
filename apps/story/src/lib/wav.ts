@@ -27,6 +27,16 @@ function writeText(view: DataView, offset: number, text: string): void {
 
 /** Writes the 44-byte header and the samples; values are clipped to -1 to 1. */
 export function encodeWav(samples: Float32Array): ArrayBuffer {
+  return encodeSamples(
+    Int16Array.from(samples, (value) => {
+      const clipped = Math.max(-1, Math.min(1, Number.isNaN(value) ? 0 : value));
+      return Math.round(clipped < 0 ? clipped * 32768 : clipped * 32767);
+    }),
+  );
+}
+
+/** Writes the 44-byte header and the samples as they are. */
+export function encodeSamples(samples: Int16Array): ArrayBuffer {
   const dataBytes = samples.length * BYTES_PER_SAMPLE;
   const buffer = new ArrayBuffer(HEADER_BYTES + dataBytes);
   const view = new DataView(buffer);
@@ -43,10 +53,7 @@ export function encodeWav(samples: Float32Array): ArrayBuffer {
   view.setUint16(34, 16, true);
   writeText(view, 36, 'data');
   view.setUint32(40, dataBytes, true);
-  samples.forEach((value, index) => {
-    const clipped = Math.max(-1, Math.min(1, Number.isNaN(value) ? 0 : value));
-    view.setInt16(HEADER_BYTES + index * BYTES_PER_SAMPLE, Math.round(clipped < 0 ? clipped * 32768 : clipped * 32767), true);
-  });
+  samples.forEach((value, index) => view.setInt16(HEADER_BYTES + index * BYTES_PER_SAMPLE, value, true));
   return buffer;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodeWav, MAX_VOICE_SECONDS, readVoiceWav, readWav, VOICE_SAMPLE_RATE } from '../wav';
+import { encodeSamples, encodeWav, MAX_VOICE_SECONDS, readVoiceWav, readWav, VOICE_SAMPLE_RATE } from '../wav';
 
 function reasonOf(bytes: Uint8Array): string | null {
   const result = readVoiceWav(bytes);
@@ -42,6 +42,12 @@ describe('encodeWav and readVoiceWav', () => {
     if (!result.ok) throw new Error(result.reason);
     expect(result.sound.durationSeconds).toBeCloseTo(0.1, 6);
     result.sound.samples.forEach((value, i) => expect(Math.abs(value / 32768 - (input[i] ?? 0))).toBeLessThanOrEqual(1 / 32768 + 1e-9));
+  });
+
+  it('keeps samples exactly as they are', () => {
+    const samples = Int16Array.from([0, 1, -1, 32767, -32768, 12345]);
+    const result = readVoiceWav(new Uint8Array(encodeSamples(samples)));
+    expect(result.ok && result.sound.samples).toEqual(samples);
   });
 
   it('clips values above 1', () => {

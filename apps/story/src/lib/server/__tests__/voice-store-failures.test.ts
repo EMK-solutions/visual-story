@@ -131,6 +131,51 @@ describe('a voice file that another program holds', () => {
     expect(await store.readVoiceSound('story')).toEqual(newSound);
   });
 
+  describe('a sound that is cut after its transcription', () => {
+    const cutRecord: VoiceRecord = { ...record, source: 'generated', voice: 'Sulafat', transcript: { ...record.transcript, durationSeconds: 0.7 } };
+    const { lines, ...details } = cutRecord;
+    const cut = () => store.replaceVoiceSound('story', oldSound, newSound, lines, details);
+
+    it('is saved together with its transcript', async () => {
+      expect(await cut()).toBe(true);
+      expect(await store.readVoiceSound('story')).toEqual(newSound);
+      expect(await store.readVoiceRecord('story')).toEqual(cutRecord);
+    });
+
+    it.each<[string, (action: string, from: string, to?: string) => boolean]>([
+      ['the record cannot be written', (action, from) => action === 'writeFile' && from.endsWith('.json')],
+      ['the sound cannot be put in place', (action, _from, to) => action === 'rename' && isFile(to, '.voice.wav')],
+    ])('leaves the old sound with the old record when %s', async (_case, isLocked) => {
+      disk.isLocked = isLocked;
+      await expect(cut()).rejects.toThrow('EBUSY');
+      disk.isLocked = () => false;
+      expect(await store.readVoiceSound('story')).toEqual(oldSound);
+      expect(await store.readVoiceRecord('story')).toEqual(record);
+    });
+
+    it('has no transcript rather than the old one when the record cannot be put in place', async () => {
+      disk.isLocked = (action, _from, to) => action === 'rename' && isFile(to, '.voice.json');
+      await expect(cut()).rejects.toThrow('EBUSY');
+      disk.isLocked = () => false;
+      expect(await store.readVoiceSound('story')).toEqual(newSound);
+      expect(await store.readVoiceRecord('story')).toBeNull();
+    });
+
+    it('keeps its own transcript when other lines are saved at the same moment', async () => {
+      let cutting: Promise<boolean> | null = null;
+      disk.afterRead = async (file) => {
+        if (cutting || !isFile(file, '.voice.json')) return;
+        cutting = cut();
+        await Promise.race([cutting, new Promise((resolve) => setTimeout(resolve, 100))]);
+      };
+      await store.updateVoiceLines('story', ['Hello!']);
+      expect(cutting).not.toBeNull();
+      await cutting;
+      expect(await store.readVoiceSound('story')).toEqual(newSound);
+      expect((await store.readVoiceRecord('story'))?.transcript).toEqual(cutRecord.transcript);
+    });
+  });
+
   it('never loses a recording that is saved between the check and the write of a generated voice', async () => {
     const recording = new Uint8Array([5, 5, 5]);
     let saving: Promise<void> | null = null;

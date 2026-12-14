@@ -527,6 +527,25 @@ No new button yet. Everything a drafted story needs afterwards.
   5. A text of your own without a Google key (rename the line in `.env.local`, restart): a draft on estimated times, with the note.
 - Parallel: no (needs TS3.4b)
 
+### [x] TS3.4d A generated voice ends with the script
+Added after TS3.4c. Google's speech service sometimes (1 of 15 voices) says the last sentence twice. Its transcription can leave the repeat out, so words and captions are right and only the ear notices.
+- Files in `apps/story/src/`:
+  - `lib/server/transcribe/script-end.ts` (create): `endWithScript(bytes: Uint8Array, transcript: Transcript, lines: readonly string[]): EndedVoice | null`, pure. It finds the last word of the script's last line (of two copies the first), and cuts the sound 0.3 s into the pause after it; later words go. Null without a pause of 0.3 s, with less than 0.25 s of loud sound after it, when the end was not clearly heard, or when silence can't be told from speech
+  - `lib/server/transcribe/sound-levels.ts`, `word-starts.ts` (change): `LOUD_MARGIN_DB` is shared
+  - `lib/wav.ts` (change): `encodeSamples(samples: Int16Array): ArrayBuffer`
+  - `lib/server/scripts-store.ts` (change): `replaceVoiceSound` also takes the transcript, so sound and record are saved as one; `updateVoiceLines` waits its turn
+  - `app/api/transcribe/route.ts` (change): cuts only when the saved origin is `generated`
+  - `components/lab/use-saved-voice.ts` (change): *Transcribe* of a generated voice loads the sound again, and shows it together with its times
+- Tests (synthetic sounds, no service is called):
+  - `lib/server/transcribe/__tests__/script-end.test.ts` (create): a repeat that was not transcribed, one that was, a part of the sentence, two repeats, other words; nothing is cut after a breath, a short noise or silence, without a pause, in noise, when the end was not heard; a script that says its last sentence twice keeps both, also when the transcription has one
+  - `lib/__tests__/wav.test.ts` (add): samples stay as they are
+  - `lib/server/__tests__/voice-store-failures.test.ts` (add): a cut whose write fails at each place; lines saved at the same moment
+  - `app/api/transcribe/__tests__/route.test.ts` (add): sound and record in one write, an own recording is never changed, a sound replaced meanwhile answers 409
+  - `components/lab/__tests__/use-saved-voice.test.ts` (add): the sound is loaded again, also after a failure; that of an own recording is not
+- Docs: `voice.md` (*A generated voice*), root `AGENTS.md`, Feature map
+- Acceptance: `pnpm check` passes. By ear, with the next voice that has a repeat: it ends with the script, in *Use my script*, *4 · Voice* and *Play*
+- Parallel: no (needs TS3.4c)
+
 ### [ ] TS3.5 The four scripts as a set, and the report
 - Files:
   - `packages/story-core/src/verbs/narration-report.ts` (create), `index.ts` (change): `narrationReport`

@@ -166,7 +166,10 @@ async function swapVoice(name: string, soundDraft: string, recordDraft: string, 
   }
 }
 
-async function saveVoice(name: string, bytes: Uint8Array, lines: readonly string[], origin: VoiceOrigin): Promise<void> {
+/** What is saved with the lines: who speaks and, when the sound is transcribed already, its transcript. */
+export type VoiceDetails = VoiceOrigin & Partial<Pick<VoiceRecord, 'service' | 'transcript'>>;
+
+async function saveVoice(name: string, bytes: Uint8Array, lines: readonly string[], details: VoiceDetails): Promise<void> {
   // A story name has no dots, so these can't be the files of another story; the suffixes keep them out of git.
   const draft = voicePath(name, `.${randomUUID()}`);
   const soundDraft = `${draft}.take${VOICE_SOUND_SUFFIX}`;
@@ -174,7 +177,7 @@ async function saveVoice(name: string, bytes: Uint8Array, lines: readonly string
   await mkdir(VOICE_DIR, { recursive: true });
   try {
     await writeFile(soundDraft, bytes);
-    await writeFile(recordDraft, `${JSON.stringify({ lines, ...origin }, null, 2)}\n`, 'utf8');
+    await writeFile(recordDraft, `${JSON.stringify({ lines, ...details }, null, 2)}\n`, 'utf8');
     await swapVoice(name, soundDraft, recordDraft, `${draft}.before${VOICE_RECORD_SUFFIX}`);
   } finally {
     await removeLeftover(soundDraft);
@@ -195,17 +198,18 @@ export async function writeVoiceSound(name: string, bytes: Uint8Array, lines: re
  * Saves a sound like `writeVoiceSound`, but only when the saved one is still `before` (null: none).
  * Answers false, with nothing written, when it was replaced, deleted or added meanwhile.
  * The look and the write are one change, so no recording can be saved between them.
+ * With a transcript in `details` the record is whole at once, so a sound that is cut never lies beside the times of the old one.
  */
 export async function replaceVoiceSound(
   name: string,
   before: Uint8Array | null,
   bytes: Uint8Array,
   lines: readonly string[],
-  origin: VoiceOrigin = {},
+  details: VoiceDetails = {},
 ): Promise<boolean> {
   return inVoiceQueue(name, async () => {
     if (!isSameSound(before, await readVoiceSound(name))) return false;
-    await saveVoice(name, bytes, lines, origin);
+    await saveVoice(name, bytes, lines, details);
     return true;
   });
 }
@@ -249,6 +253,11 @@ export async function writeVoiceRecord(name: string, record: VoiceRecord): Promi
  * as a whole: the transcript was paid for, and a write that stops halfway must not lose it.
  */
 export async function updateVoiceLines(name: string, lines: readonly string[]): Promise<VoiceRecord | null> {
+  // In the queue: the record that is read must not come back beside a sound that was cut or replaced meanwhile.
+  return inVoiceQueue(name, () => replaceLines(name, lines));
+}
+
+async function replaceLines(name: string, lines: readonly string[]): Promise<VoiceRecord | null> {
   const saved = await readVoiceJson(name);
   const parsed = voiceRecordSchema.safeParse(saved);
   if (!parsed.success) return null;

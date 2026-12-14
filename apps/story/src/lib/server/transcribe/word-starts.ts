@@ -1,11 +1,9 @@
 import type { SpokenWord } from '@visual-flow/story-core';
 import type { VoiceSound } from '@/lib/wav';
-import { FRAME_SECONDS, frameLevels, LEVEL_FLOOR_DB, speechLevels } from './sound-levels';
+import { FRAME_SECONDS, frameLevels, LEVEL_FLOOR_DB, LOUD_MARGIN_DB, speechLevels } from './sound-levels';
 
 /** A quiet run this long is a pause. */
 const PAUSE_FRAMES = 15;
-/** A frame is loud above this many dB below the speech level; a breath is above silence, but not loud. */
-const LOUD_MARGIN_DB = 18;
 /** Rule 2: at most this many loud frames between the start and the pause. */
 const MAX_LOUD_BEFORE_FRAMES = 10;
 /** Rule 2: at least this many loud frames between the pause and the end of the span. */
