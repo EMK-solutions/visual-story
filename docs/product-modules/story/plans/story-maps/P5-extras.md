@@ -305,7 +305,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, the snapsho
 - Look, with a throw-away script: Switzerland flat at a highlight of 0, 0.25, 0.5 and 1; in a corner; tilted 45°; raised; France at 45° close up; with `alps.jpg` and with a plain white picture as the worst case. If a name can't be read on white on one stage, raise `PHOTO.veil` to 0.3 and say so in Deviations. If a rim shows at the coast, draw the border of a lit photo all around
 - Acceptance: no jump at the start of the tilt; no rim; no empty strip · Parallel: no
 
-### [ ] MP5.2c Demos `uc-map-008` and `map-photo`
+### [x] MP5.2c Demos `uc-map-008` and `map-photo`
 - Files: `apps/story/scripts/uc-map-008.script.json` (the lines of the case; regions as `uc-map-003`, `CH` with `alps.jpg`; `zoom` with `others: "fade"`), `map-photo.script.json` (Switzerland: `zoom`, `back`, `highlight`, `tilt`, `highlight` with `raise: "even"`, `zoom`, `back`, `tilt` to 0, to the corner, `swap` for France in its colour), `packages/story-core/src/__tests__/acceptance/demo-scripts.ts` (the first one; the common criteria run over it)
 - Look: every still, the moves at 0.25, 0.5 and 0.75, the stage dark and light; the drift as a film over 10 s; the name on the photo in both
 - Frame rate: the zoom, the drift after it, and the moves of `map-photo`. The trial gave the same rate with and without a photo ([below](#the-trial)). Under 55: take a picture of 1200 px width; still under: note the figures and go on
@@ -373,6 +373,7 @@ Found while building:
 - MP5.2b: the demo picture is not the plan's drawing in columns but a small landscape in relief, with light and shadow, reckoned by the same kind of page. It looked like a drawing before, and case 008 speaks of a photo.
 - MP5.2b: the tests of the photo in the outline are in a file of their own, `photo-stage.test.ts`, with a stand-in for `Image` in `photo-helpers.ts`; `map-stage.test.ts` is long enough. The sources are in `apps/story/scripts/photos/SOURCES.md`, beside the page that paints `alps.jpg`.
 - MP5.2b: a plain white picture was the worst case for a name. It can be read on both stages, so `PHOTO.veil` stays at 0.2. No rim shows along the coast of France, so only the borders are drawn over a photo in a close story, as without one.
+- MP5.2c: frames a second, median of 5 runs (Chrome without a frame limit, 1920 × 1080): `uc-map-008` zoom 92, drift 152, back 73; the slowest move of `map-photo` is the tilt with 72, its drift runs at 209 and more. The drift was measured in pictures 0.15 s apart: 5 to 7 px a second, without a step. So the photo stays at 1600 px.
 
 ## Review
 
