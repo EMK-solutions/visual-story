@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTING_SHARE, TYPING_SHARE } from '../frame-sample';
 import { silences } from '../motion-lint';
+import { nextStop, previousStop, stillTime, stopTime, storylineOutline } from '../outline';
 import { resolveTimeline, speechAt, stateAt } from '../timeline';
 import type { ElementFrameState, ElementState, HoldSegment, Project } from '../types';
 import { storyLines } from '../voice/lines';
@@ -66,6 +67,28 @@ describe('speechAt with several speech segments', () => {
   it('gives the last segment at the end of the story', () => {
     const alone = withSegments(testStory([{ id: 'b', shot: 'a', text: 'One.' }]), 'b', ['Two.', 'Three.'], 2);
     expect(speechAt(alone, 6)?.text).toBe('Three.');
+  });
+});
+
+describe('step mode on estimated time', () => {
+  const outline = storylineOutline(story);
+  const [one, stay, last] = outline.stops;
+
+  it('rests at the end of a hold with several segments, so the next step moves at once', () => {
+    expect(outline.stops.map(stopTime)).toEqual([0.05, expect.closeTo(8.95, 9), 10.05]);
+    expect(outline.stops.map(stillTime)).toEqual([0.05, 3.05, 10.05]);
+    expect(nextStop(outline, stopTime(stay))).toBe(last);
+    expect(previousStop(outline, stopTime(stay))).toBe(one);
+  });
+
+  it('adds nothing to beats with one segment', () => {
+    expect(one).not.toHaveProperty('restSeconds');
+    expect(last).not.toHaveProperty('restSeconds');
+    expect(stay).not.toHaveProperty('enterSeconds');
+  });
+
+  it('rests at the very end when the last picture stays', () => {
+    expect(stopTime(storylineOutline(withSegments(story, 'last', ['Six.'], 2)).stops[2])).toBe(14);
   });
 });
 

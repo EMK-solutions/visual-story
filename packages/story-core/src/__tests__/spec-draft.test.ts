@@ -222,7 +222,11 @@ describe('a line break in a say line', () => {
     expect(normalised({ say: [' One. \r\n\n  Two.\n', ' Three. ', ' \n '] }).say).toEqual(['One.\nTwo.', 'Three.']);
   });
 
-  it.each([['a draft', specDraftJsonSchema], ['a revision', revisionDraftJsonSchema]])('changes nothing in the JSON schema of %s', (_name, schema) => {
-    expect(JSON.stringify(schema())).toContain('"say":{"minItems":1,"maxItems":18,"type":"array","items":{"type":"string","maxLength":240}}');
+  it('changes nothing in the JSON schema of a draft', () => {
+    expect(JSON.stringify(specDraftJsonSchema())).toContain('"say":{"minItems":1,"maxItems":18,"type":"array","items":{"type":"string","maxLength":240}}');
+  });
+
+  it('has no limit for a whole line in the JSON schema of a revision, which would cut the text of the author', () => {
+    expect(JSON.stringify(revisionDraftJsonSchema())).toContain('"say":{"minItems":1,"maxItems":18,"type":"array","items":{"type":"string"}}');
   });
 });

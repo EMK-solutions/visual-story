@@ -160,15 +160,19 @@ export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => sch
 
 /** The draft's JSON Schema for models that constrain output to one. Every property is required; null means none. */
 export function specDraftJsonSchema(): Record<string, unknown> {
-  return z.toJSONSchema(strictDraft(), { unrepresentable: 'any' }) as Record<string, unknown>;
+  return z.toJSONSchema(strictDraft(z.string().max(MAX_LINE)), { unrepresentable: 'any' }) as Record<string, unknown>;
 }
 
-/** The revision reply: a whole draft, plus the notes it could not carry out. */
+/**
+ * The revision reply: a whole draft, plus the notes it could not carry out. A say line has no limit here:
+ * the limit is per segment, and a model bound to the schema would cut the author's text without a word.
+ * `specDraftSchema` checks it when the reply is read.
+ */
 export function revisionDraftJsonSchema(): Record<string, unknown> {
-  return z.toJSONSchema(strictDraft().extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
+  return z.toJSONSchema(strictDraft(z.string()).extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
 }
 
-const strictDraft = () => draftSchema((schema) => schema.nullable(), 1, z.string().max(MAX_LINE));
+const strictDraft = (line: z.ZodType<string>) => draftSchema((schema) => schema.nullable(), 1, line);
 
 /** What is wrong with a draft's shape, naming the key snapshot: `1.2 widths: …`. */
 export function draftShapeIssues(error: z.ZodError): string[] {

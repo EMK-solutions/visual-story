@@ -11,6 +11,7 @@ import {
   menuForSnapshot,
   nextStop,
   projectDuration,
+  stillTime,
   stopTime,
   storylineOutline,
   withoutVoice,
@@ -25,7 +26,7 @@ import { ViewerControls } from './ViewerControls';
 import { useMapOutlines } from './use-map-outlines';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
-import { backTime, jumpTime, timeInOther } from './viewer-time';
+import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
 
 /**
  * Plays one project: the stage, the storyline strip, and the controls.
@@ -51,8 +52,10 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
   const outline = useMemo(() => storylineOutline(played), [played]);
   const firstStop = outline.stops[0];
   /** Where a paused story starts: on its first picture, so the first step makes a visible move. With a voice before its first word. */
-  const restSeconds = !isOnVoice && firstStop?.startSeconds === 0 ? stopTime(firstStop) : 0;
-  const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = useStoryClock(isOnVoice ? media : null, duration, restSeconds);
+  const openSeconds = !isOnVoice && firstStop?.startSeconds === 0 ? stillTime(firstStop) : 0;
+  /** The first step starts here. A first picture with several speech segments opens at its start, but the step does not wait for the rest of them. */
+  const leaveSeconds = !isOnVoice && firstStop?.startSeconds === 0 ? stopTime(firstStop) : 0;
+  const { timeSeconds, setTimeSeconds, playing, setPlaying, playTo } = useStoryClock(isOnVoice ? media : null, duration, openSeconds);
   const isWaiting = useMapOutlines(project).status !== 'ready';
   const frame = frameAt(played, timeSeconds);
   const heldId = heldSnapshotId(played, timeSeconds);
@@ -87,11 +90,13 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
   );
 
   const stepForward = useCallback(() => {
-    const stop = nextStop(outline, timeSeconds);
+    const from = timeSeconds === openSeconds ? leaveSeconds : timeSeconds;
+    const stop = nextStop(outline, from);
     setPose(null);
+    if (from !== timeSeconds) setTimeSeconds(from);
     if (stop) playTo(stopTime(stop));
     else playTo(duration);
-  }, [outline, timeSeconds, playTo, duration]);
+  }, [outline, timeSeconds, openSeconds, leaveSeconds, setTimeSeconds, playTo, duration]);
 
   const stepBack = useCallback(() => {
     const back = backTime(outline, timeSeconds);
@@ -100,9 +105,9 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
 
   const returnToStart = useCallback(() => {
     setPose(null);
-    setTimeSeconds(playAll ? 0 : restSeconds);
+    setTimeSeconds(playAll ? 0 : openSeconds);
     setPlaying(playAll);
-  }, [playAll, restSeconds, setPlaying, setTimeSeconds]);
+  }, [playAll, openSeconds, setPlaying, setTimeSeconds]);
 
   const togglePlay = useCallback(() => {
     if (playing) setPlaying(false);
@@ -155,7 +160,7 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
   function changeTiming(next: TimingSource) {
     if (next === source) return;
     const other = storylineOutline(next === 'voice' ? project : withoutVoice(project));
-    pauseAt(timeInOther(outline, other, timeSeconds));
+    pauseAt(timeInOther(outline, other, timeSeconds, playAll));
     setSource(next);
   }
 
@@ -180,7 +185,7 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
         menuChoiceId={menuLive ? menuChoiceId : undefined}
         pose={stagePose}
         onSelect={showElement}
-        wholeText={!playing && outline.stops.some((stop) => Math.abs(stopTime(stop) - timeSeconds) < 1e-6)}
+        wholeText={!playing && isStill(outline, timeSeconds)}
       />
       {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
       <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} />

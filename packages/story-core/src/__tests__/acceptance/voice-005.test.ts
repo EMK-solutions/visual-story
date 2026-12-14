@@ -115,6 +115,13 @@ describe('UC-VOICE-005: the speech goes on while the picture stays, voice-still-
       expectNoChange(estimated, start(2), end(9));
     });
 
+    it('AC-VOICE-005-6 stops once for the picture, at the end of its last segment', () => {
+      const stops = storylineOutline(estimated).scenes[0]!.beats.filter(({ isStop }) => isStop);
+      expect(stops.map(({ beatId }) => beatId)).toEqual([blockOfLine(voice, 1).beatId]);
+      expect(stopTime(stops[0]!)).toBeGreaterThan(end(9) - 0.1);
+      expect(stopTime(stops[0]!)).toBeLessThanOrEqual(end(9));
+    });
+
     it('AC-VOICE-005-6 shows the words of one segment only', () => {
       SEGMENTS.forEach((_, index) => {
         const [from, to] = [start(index + 1), end(index + 1)];

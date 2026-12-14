@@ -9,7 +9,7 @@ import { oldLookAdvice } from './old-look';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
 import { lostItemIssues, lostSnapshotIssues, removedSnapshots, type RemovedSnapshot } from './lost-snapshots';
-import { bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
+import { bareLabelIssues, draftedSpec, lostTextIssues, withOldLines } from './revised-lines';
 import { isSceneThere, matchSnapshots, movedIssue, movedSnapshots, type MovedSnapshot } from './moved-snapshots';
 import { rowCards, withRowAdvice } from './row-cards';
 import { linesOf } from './spec-check';
@@ -100,7 +100,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
   let isToldOfMoves = false;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
-    const { draft, notApplied } = splitReply(reply);
+    const { draft, notApplied } = splitReply(before, reply);
     const replied = withRoomAdvice(before, withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before), options);
     // Before the last attempt the model is told instead: it may have done the work and listed the note by mistake.
     const checked = attempt === maxAttempts ? withRefusedKept(before, replied, options, notApplied) : replied;
@@ -210,16 +210,18 @@ function noteLine(note: RevisionNote): string {
   return `- ${where}${note.line ? ` (line: "${note.line}")` : ''}: ${note.note.trim()}`;
 }
 
-/** The reply's `notApplied` list, and the rest of the reply as the draft to check. */
-function splitReply(reply: string): { draft: string; notApplied: NotApplied[] } {
+/** The reply's `notApplied` list, and the rest of the reply, with the old line breaks, as the draft to check. */
+function splitReply(before: StoryboardSpec, reply: string): { draft: string; notApplied: NotApplied[] } {
   let json: unknown;
   try {
     json = JSON.parse(stripFence(reply));
   } catch {
     return { draft: reply, notApplied: [] };
   }
-  if (!json || typeof json !== 'object' || Array.isArray(json) || !('notApplied' in json)) return { draft: reply, notApplied: [] };
-  const { notApplied, ...rest } = withoutEmptyScenes(json as Record<string, unknown>);
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return { draft: reply, notApplied: [] };
+  const kept = withOldLines(before, json as Record<string, unknown>);
+  if (!('notApplied' in kept)) return { draft: JSON.stringify(kept), notApplied: [] };
+  const { notApplied, ...rest } = withoutEmptyScenes(kept);
   const parsed = notAppliedReplySchema.safeParse(notApplied ?? []);
   return { draft: JSON.stringify(rest), notApplied: parsed.success ? parsed.data : [] };
 }

@@ -3,6 +3,7 @@ import { MEDIA_LIBRARY_SPEC } from '../fixtures/specs';
 import { toDraft, type DraftBodyItem, type DraftSnapshot, type SpecDraft } from '../spec-draft';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
 import type { ChatMessage } from '../verbs/generate';
+import { withOldLines } from '../verbs/revised-lines';
 import { reviseStoryboardSpec, revisionRequest, unchangedKeySnapshots, type RevisionNote } from '../verbs/revise-spec';
 
 function spec(text: string): StoryboardSpec {
@@ -341,11 +342,35 @@ describe('line breaks in say lines', () => {
     expect(others.join('\n').replace(JSON.stringify(CONTINUED), JSON.stringify(LINE))).toBe(plain);
   });
 
-  it('belong to an approved picture: without its break it is refused', async () => {
-    const say = continued.scenes[0]!.snapshots[1]!.say.map((line) => line.replace('\n', ' '));
-    const { chat } = scripted(replyWith({ say }));
+  it('come back when an answer drops them, also in an approved picture', async () => {
+    const reply = replyWith({ say: continued.scenes[0]!.snapshots[1]!.say.map((line) => line.replace('\n', ' ')) });
+    reply.scenes[0]!.snapshots[0]!.size = 'large';
+    const { chat } = scripted(reply);
     const result = await reviseStoryboardSpec({ spec: continued, notes: [{ scene: 1, snapshot: 1, note: 'Larger' }], approved: [{ scene: 1, snapshot: 2 }], guide: 'G', chat, maxAttempts: 1 });
-    expect(result.ok).toBe(false);
-    expect(result.issues.join('\n')).toMatch(/Key snapshot 1\.2 .*is approved; return it exactly as it was \(it changed: say\)/);
+    expect(result).toMatchObject({ ok: true, unchanged: false });
+    expect(result.spec?.scenes[0]?.snapshots[1]?.say).toEqual(continued.scenes[0]!.snapshots[1]!.say);
+  });
+
+  it('come back before the length of a line is checked', async () => {
+    const parts = ['x'.repeat(200), 'y'.repeat(200)];
+    const long = spec(MEDIA_LIBRARY_SPEC.replace(LINE, parts.join('\n  + ')));
+    const reply = JSON.parse(JSON.stringify(toDraft(long))) as Draft;
+    const picture = reply.scenes[0]!.snapshots[1]!;
+    Object.assign(picture, { size: 'normal', say: picture.say.map((line) => line.replace('\n', ' ')) });
+    const result = await reviseStoryboardSpec({ spec: long, notes: [NOTE], guide: 'G', chat: scripted(reply).chat, maxAttempts: 1 });
+    expect(result).toMatchObject({ ok: true });
+    expect(result.spec?.scenes[0]?.snapshots[1]?.say).toContain(parts.join('\n'));
+  });
+
+  it('stay away from a line with other words', async () => {
+    const say = continued.scenes[0]!.snapshots[1]!.say.map((line) => line.replace('\nEven', ' Also'));
+    const result = await reviseStoryboardSpec({ spec: continued, notes: [NOTE], guide: 'G', chat: scripted(replyWith({ say })).chat, maxAttempts: 1 });
+    expect(result.spec?.scenes[0]?.snapshots[1]?.say).toContain(`${LINE} Also from the side.`);
+  });
+
+  it('come from the key snapshot of the same name when two have the same words', () => {
+    const twice: StoryboardSpec = { ...continued, scenes: continued.scenes.map((scene) => ({ ...scene, snapshots: scene.snapshots.map((each, index) => ({ ...each, name: `p${index}`, say: [index === 0 ? 'One. Two.' : 'One.\nTwo.'] })) })) };
+    const replied = { scenes: [{ snapshots: [{ name: 'p1', say: ['One. Two.'] }, { name: 'p0', say: ['One.  Two.'] }, { name: 'new', say: [7] }, null] }] };
+    expect(withOldLines(twice, replied)).toEqual({ scenes: [{ snapshots: [{ name: 'p1', say: ['One.\nTwo.'] }, { name: 'p0', say: ['One. Two.'] }, { name: 'new', say: [7] }, null] }] });
   });
 });

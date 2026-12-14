@@ -1,6 +1,6 @@
 # TS2: Pictures that stay while the speech goes on
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -180,7 +180,7 @@ interface ListedPart {
 export function heardWords(beat: VoiceBeat | undefined): VoiceWord[];
 ```
 
-On **estimated time** a step rests at the start of the hold, as today for every picture. Criterion AC-VOICE-005-4 is about a story with a voice (AC-VOICE-005-6 leaves it out of the estimated ones).
+On **estimated time** a step rests at the end of the hold too when the beat has several segments; a beat with one segment keeps resting at the start of its hold, as today. So AC-VOICE-005-4 also holds there (AC-VOICE-005-6). Changed in TS2.fix.
 
 ### Captions (`voice/captions.ts`)
 
@@ -252,7 +252,7 @@ The camera moves during the first segment. Then the view it arrived at rests whi
 
 - A new draft (`checkSpecDraft(…, 'draft')`) still refuses a line break, with the message of today: before TS3 a model has no way to mean one.
 - A revision (`'revision'`) accepts it, else no story with a resting picture could be revised. `normaliseDraft` writes such a line as `lineSegments(line).join('\n')`; a line without a break is trimmed as today.
-- `MAX_LINE` (240) counts **per segment** in `specDraftSchema` (reading). `specDraftJsonSchema` and `revisionDraftJsonSchema` stay byte for byte the same: the first is part of the fingerprint of the guide.
+- `MAX_LINE` (240) counts **per segment** in `specDraftSchema` (reading). `specDraftJsonSchema` stays byte for byte the same: it is part of the fingerprint of the guide. `revisionDraftJsonSchema` has no limit for a say line (TS2.fix): a model bound to the schema would cut a line with breaks.
 - `revisionRequest` adds one sentence, only when a say line of the spec has a break: `A line break inside a say line means that the picture stays while the next part is said. Keep these breaks where they are, unless a note asks for another picture there.` Otherwise the request is the same as today.
 - [`storyboard-spec-guide.md`](../../storyboard-spec-guide.md) is the prompt of the model and stays unchanged until TS3.2.
 
@@ -461,7 +461,7 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 - **During several segments on one camera move** the arrived view can be almost empty when the camera takes nothing along. The existing rule "land on something" (`landsOnNothing`) puts the line on the title or the first item instead.
 - **Recordings made before this phase** keep fitting: the lines of a story without continued lines do not change.
 - **Ids of segments shift** when an author adds a break (`seg-5` becomes `seg-6`). Nothing stores them outside the compiled project.
-- **A model drops a break in a revision** before TS3.3 (segment numbers). On an approved frame it is refused; elsewhere the picture would change earlier. The added sentence asks to keep it.
+- **A model drops a break in a revision** before TS3.3 (segment numbers). The added sentence asks to keep it, and code puts the old line back when only white space differs (`withOldLines`, TS2.fix). The other side of it: a break that a revision only adds to a line goes away too, until TS3.3.
 
 ## Deviations from the master plan
 
@@ -469,8 +469,18 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 2. **`verbs/script.ts`, `spec-check.ts` and `spec-compare.ts` do not change.** A continued line is one string with line breaks, so counting and comparing work as they are; `builder.ts` cuts in one place for all verbs. The last two get tests.
 3. **Added files:** `spec-tidy.ts` and `features/highlight.ts` join lines with a space and would merge segments. `spec-draft.ts`, `generate-spec.ts` and `revise-spec.ts`: without a small change *Revise with notes* would refuse every story with a resting picture, because it refuses line breaks.
 4. **One data set serves two cases:** `voice-still-picture` is read for UC-VOICE-005 and for UC-VOICE-006. The master plan names two sets for three cases and does not say which.
-5. **Step mode** rests at the end of the last segment when the story has a voice. On estimated time it keeps resting at the start of the picture, as every picture does today; criterion 6 leaves criterion 4 out there.
+5. **Step mode** rests at the end of the last segment when the story has a voice. Since TS2.fix it does so on estimated time too, for a picture with several segments, and criterion 6 names criterion 4. Pictures with one segment rest at their start there, as before.
 6. **"Two segments are spoken during one camera move" (007-3)** is built as ADR-006 says: the camera moves during the first one, then the arrived view rests during the second, and the new picture comes with the segment after them. It does not stretch the move over both.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (2026-12-14): 3 plan findings and 2 nits, all done in TS2.fix
+
+| # | Kind | Finding | Done |
+|---|---|---|---|
+| 1 | plan | On estimated time a step rested 0.05 s into the hold, so on a picture with several segments the next step first played the rest of it: 23.9 s without movement in `uc-voice-005` | Such a picture rests at the end of its hold, as with a voice (`estimatedTimesOf` in `outline.ts`). A story that starts with one still opens at its start, and the first step leaves it at once. AC-VOICE-005-6 now covers criterion 4 |
+| 2 | plan | The JSON schema of a revision limited a whole say line to 240 letters, though the limit is per segment: a local model bound to the schema cuts the text without a word | No limit in `revisionDraftJsonSchema`; `specDraftSchema` still checks 240 per segment. The schema of a new draft is the same |
+| 3 | plan | "Nothing changes" left open whether ambient motion may go on | It may: AC-VOICE-005-2, AC-VOICE-006-2 and `motion-verbs.md` say so. No code |
+| 4 | nit | A break that a revision drops merges two segments | `withOldLines` (`revised-lines.ts`): a line that differs from the old one only in white space becomes the old line again |
+| 5 | nit | The status of this file still said todo | In review |

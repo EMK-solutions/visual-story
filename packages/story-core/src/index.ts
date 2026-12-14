@@ -80,7 +80,7 @@ export { projectSchema, validateProject } from './validate';
 export type { ValidationResult } from './validate';
 export { DEFAULT_WORDS_PER_MINUTE, MIN_SPEECH_SECONDS, estimateSpeechSeconds, joinLines, lineSegments, segmentIdsOf, segmentSeconds, speechReader } from './speech';
 export type { SpeechEstimateOptions, SpokenSegments } from './speech';
-export { keySnapshotGroups, nextStop, previousStop, stopTime, storylineOutline } from './outline';
+export { keySnapshotGroups, nextStop, previousStop, stillTime, stopTime, storylineOutline } from './outline';
 export type { KeySnapshotGroup, OutlineBeat, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
 export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
