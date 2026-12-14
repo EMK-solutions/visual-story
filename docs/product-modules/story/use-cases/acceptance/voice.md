@@ -94,9 +94,9 @@ Use case: [A generated voice reads the story](../voice.md#uc-voice-004-a-generat
 
 ### UC-VOICE-005
 
-Use case: [The speech goes on while the picture stays](../voice.md#uc-voice-005-the-speech-goes-on-while-the-picture-stays) · Data: —
+Use case: [The speech goes on while the picture stays](../voice.md#uc-voice-005-the-speech-goes-on-while-the-picture-stays) · Data: `voice-still-picture`, `voice-quick-list`
 
-`TS2`. The icon is never named. The data set comes in TS2, so the section names none until then.
+`TS2`. The icon is never named.
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -113,7 +113,7 @@ Use case: [The speech goes on while the picture stays](../voice.md#uc-voice-005-
 
 ### UC-VOICE-006
 
-Use case: [A picture grows in steps, with rests in between](../voice.md#uc-voice-006-a-picture-grows-in-steps-with-rests-in-between) · Data: —
+Use case: [A picture grows in steps, with rests in between](../voice.md#uc-voice-006-a-picture-grows-in-steps-with-rests-in-between) · Data: `voice-still-picture`
 
 `TS2`.
 
@@ -127,7 +127,7 @@ Use case: [A picture grows in steps, with rests in between](../voice.md#uc-voice
 
 ### UC-VOICE-007
 
-Use case: [One sentence runs from one scene into the next](../voice.md#uc-voice-007-one-sentence-runs-from-one-scene-into-the-next) · Data: —
+Use case: [One sentence runs from one scene into the next](../voice.md#uc-voice-007-one-sentence-runs-from-one-scene-into-the-next) · Data: `voice-across-scenes`
 
 `TS2`.
 

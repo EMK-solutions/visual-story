@@ -3,10 +3,7 @@ import { compileScript, projectDuration, stateAt } from '../../index';
 import type { ElementFrameState, Project } from '../../types';
 import { DEMO_SCRIPTS, demo, linesOf } from './demo-scripts';
 import { moments } from './maps-helpers';
-import { blockOfLine, lineEnd, lineStart, saidIn, voiced, wordsOf, type Said } from './voice-helpers';
-
-const STEP_SECONDS = 0.005;
-const ROUNDING = 1e-6;
+import { STEP_SECONDS, arrivalsIn, blockOfLine, lineEnd, lineStart, pictureAt, saidIn, voiced, wordsOf, type Said } from './voice-helpers';
 
 const said = saidIn('voice-quick-list');
 const story = demo('uc-voice-003');
@@ -23,27 +20,6 @@ const wordStart = (words: readonly Said[], text: string): number => {
 };
 
 const boxOf = (of: Project, id: string, seconds: number): ElementFrameState => stateAt(of, seconds).elements.find(({ elementId }) => elementId === id)!;
-
-/** When each item starts (opacity above 0), and when it is fully visible (opacity 1), between two moments. */
-function arrivalsIn(of: Project, ids: readonly string[], from: number, to: number): Record<string, { starts: number; visible: number }> {
-  const found = Object.fromEntries(ids.map((id) => [id, { starts: Infinity, visible: Infinity }]));
-  for (let step = 0; from + step * STEP_SECONDS <= to; step += 1) {
-    const seconds = from + step * STEP_SECONDS;
-    for (const { elementId, opacity } of stateAt(of, seconds).elements) {
-      const times = found[elementId];
-      if (!times) continue;
-      if (opacity > 0) times.starts = Math.min(times.starts, seconds);
-      if (opacity >= 1 - ROUNDING) times.visible = Math.min(times.visible, seconds);
-    }
-  }
-  return found;
-}
-
-/** The numbers of a picture, without differences that are only rounding. */
-const pictureAt = (seconds: number): string => {
-  const { camera, elements } = stateAt(project, seconds);
-  return JSON.stringify({ camera, elements }, (_, value: unknown) => (typeof value === 'number' ? Math.round(value / ROUNDING) * ROUNDING : value));
-};
 
 describe('UC-VOICE-003: items appear as they are named, voice-quick-list', () => {
   const arrivals = arrivalsIn(project, CARDS, 0, END);
@@ -92,8 +68,8 @@ describe('UC-VOICE-003: items appear as they are named, voice-quick-list', () =>
 
   it('AC-VOICE-003-7 changes nothing in line 3, which names Checkout again', () => {
     expect(wordsOf(said, 3)[0]?.text).toBe('Checkout');
-    const picture = pictureAt(lineEnd(said, 2));
-    for (const seconds of moments(lineEnd(said, 2), END)) expect(pictureAt(seconds), `at ${seconds} s`).toBe(picture);
+    const picture = pictureAt(project, lineEnd(said, 2));
+    for (const seconds of moments(lineEnd(said, 2), END)) expect(pictureAt(project, seconds), `at ${seconds} s`).toBe(picture);
   });
 
   it('AC-VOICE-003-8 variant: a line that names no card brings all four together with the line', () => {

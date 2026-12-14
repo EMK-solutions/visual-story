@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SILENCE_LIMIT_SECONDS, compileScript, crowdedSnapshots, describeMotionIssue, motionIssues, projectDuration, resolveTimeline, silences, stateAt, validateProject } from '../../index';
+import { SILENCE_LIMIT_SECONDS, compileScript, crowdedSnapshots, describeMotionIssue, motionIssues, projectDuration, resolveTimeline, silences, speechReader, stateAt, validateProject } from '../../index';
 import { DEMO_IDS, DEMO_SCRIPTS, demo, linesOf } from './demo-scripts';
 import { wholeStory } from './maps-helpers';
 
@@ -13,7 +13,7 @@ describe('the demos of the cases with acceptance criteria', () => {
     const project = demo(id);
     expect(validateProject(project).ok).toBe(true);
     const spoken = resolveTimeline(project).segments.flatMap((segment) => (segment.kind === 'hold' && segment.durationSeconds > 0 ? [segment] : []));
-    const texts = spoken.map(({ speechSegmentId }) => project.speech.segments.find((segment) => segment.id === speechSegmentId)?.text);
+    const texts = spoken.flatMap(speechReader(project.speech)).map(({ text }) => text);
     expect(texts.filter((text) => text !== '')).toEqual(linesOf(id));
     const last = spoken.at(-1)!;
     expect(last.startSeconds + last.durationSeconds).toBeCloseTo(projectDuration(project), 6);

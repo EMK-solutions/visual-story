@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DATA_SETS, dataSetSchema, getDataSet } from '../fixtures/data-sets';
 import { getMap } from '../maps';
+import { linesOf } from './acceptance/demo-scripts';
 
 const SET = {
   id: 'market-entry',
@@ -301,6 +302,31 @@ describe.each([
   });
 });
 
+describe.each([
+  ['voice-still-picture', 'uc-voice-005'],
+  ['voice-still-picture', 'uc-voice-006'],
+  ['voice-across-scenes', 'uc-voice-007'],
+] as const)('data set %s, read for %s', (id, demoId) => {
+  const rows = rowsOf(id);
+  const segments = linesOf(demoId);
+
+  it('has words that rise in time and never overlap', () => {
+    const times = rows.flatMap((row) => [Number(row.start), Number(row.end)]);
+    times.slice(1).forEach((time, index) => expect(time).toBeGreaterThan(times[index]));
+  });
+
+  it('holds every speech segment of the demo, in order and word for word', () => {
+    const order = rows.map((row) => Number(row.line));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect([...new Set(order)]).toEqual(segments.map((_, index) => index + 1));
+    expect(segments.map((_, index) => spokenLine(rows, index + 1))).toEqual(segments);
+  });
+
+  it('says in its note that the times are invented', () => {
+    expect(getDataSet(id)?.note).toContain('Invented');
+  });
+});
+
 describe('awkward moments of the voice data sets', () => {
   it('leaves about 2 s without words before the last line of the clean read', () => {
     const rows = rowsOf('voice-clean-read');
@@ -314,6 +340,17 @@ describe('awkward moments of the voice data sets', () => {
     expect(silenceAfter(rows, 6)).toBeCloseTo(4, 1);
     expect(silenceAfter(rows, 11)).toBeCloseTo(2.5, 1);
     expect(rows.filter((row) => row.line === null).map((row) => row.word)).toEqual(['um,', 'then']);
+  });
+
+  it('rests between the topics of the still picture, and never names its icon', () => {
+    const rows = rowsOf('voice-still-picture');
+    expect([4, 6, 7, 9].map((line) => Number(silenceAfter(rows, line).toFixed(1)))).toEqual([0.7, 0.3, 0.8, 0.9]);
+    expect(rows.some((row) => /growth|trend/i.test(String(row.word)))).toBe(false);
+  });
+
+  it('runs one sentence over three segments, almost without a pause', () => {
+    const rows = rowsOf('voice-across-scenes');
+    for (const line of [4, 5]) expect(silenceAfter(rows, line)).toBeCloseTo(0.12, 1);
   });
 
   it('names three items 0.4 s apart and never names Invoices', () => {

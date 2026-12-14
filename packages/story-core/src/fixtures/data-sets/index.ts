@@ -11,9 +11,11 @@ import offices from './offices.json';
 import salesByCountry from './sales-by-country.json';
 import salesByState from './sales-by-state.json';
 import salesInEurope from './sales-in-europe.json';
+import voiceAcrossScenes from './voice-across-scenes.json';
 import voiceCleanRead from './voice-clean-read.json';
 import voicePauses from './voice-pauses.json';
 import voiceQuickList from './voice-quick-list.json';
+import voiceStillPicture from './voice-still-picture.json';
 
 export const DATA_COLUMN_TYPES = ['text', 'number', 'year', 'percent'] as const;
 
@@ -56,7 +58,7 @@ export const dataSetSchema = z
 export type DataSet = z.infer<typeof dataSetSchema>;
 
 /** The raw documents; each new set is one `import` line and one entry here. */
-const RAW_DATA_SETS: readonly unknown[] = [marketEntry, salesByCountry, salesByState, salesInEurope, offices, customersByCanton, voiceCleanRead, voicePauses, voiceQuickList];
+const RAW_DATA_SETS: readonly unknown[] = [marketEntry, salesByCountry, salesByState, salesInEurope, offices, customersByCanton, voiceCleanRead, voicePauses, voiceQuickList, voiceStillPicture, voiceAcrossScenes];
 
 export const DATA_SETS: readonly DataSet[] = RAW_DATA_SETS.map((raw) => dataSetSchema.parse(raw));
 

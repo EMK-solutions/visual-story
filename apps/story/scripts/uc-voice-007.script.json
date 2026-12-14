@@ -1,0 +1,41 @@
+{
+  "id": "uc-voice-007",
+  "title": "One order in the warehouse",
+  "intent": "Move on to the next scene while the sentence goes on",
+  "elements": [
+    { "id": "parcels", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:package", "title": "Parcels" } },
+    { "id": "shelves", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:warehouse", "title": "Shelves" } },
+    { "id": "order", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:clipboard-list", "title": "One order" } }
+  ],
+  "scenes": [
+    {
+      "title": "The warehouse",
+      "steps": [
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "center", "items": ["parcels"], "size": "hero" } },
+          "lines": ["Every morning, our warehouse in Basel sends out about 900 parcels.\nPacking them takes two hours."]
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "body": { "layout": "row", "items": ["parcels", "shelves"], "size": "hero" } },
+          "lines": ["Finding the right items takes five.\nThat's why we looked at the shelves first,"]
+        }
+      ]
+    },
+    {
+      "title": "One order",
+      "steps": [
+        {
+          "verb": "zoom", "into": "shelves", "fill": 0.5, "fadeFirst": true, "interim": true,
+          "line": "and to see what we found there,"
+        },
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["shelves"] }, "body": { "layout": "center", "items": ["order"], "size": "hero" } },
+          "lines": ["let's walk through one single order.\nIt has three items: a lamp, a cable and a box of screws."]
+        }
+      ]
+    }
+  ]
+}

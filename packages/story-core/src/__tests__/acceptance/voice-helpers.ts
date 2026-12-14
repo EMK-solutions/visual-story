@@ -1,4 +1,5 @@
-import { getDataSet, matchVoice, resolveTimeline } from '../../index';
+import { expect } from 'vitest';
+import { getDataSet, matchVoice, resolveTimeline, stateAt } from '../../index';
 import type { Project, TransitionSegment, HoldSegment } from '../../types';
 import type { LineReport } from '../../voice/match';
 import type { SpokenWord } from '../../voice/transcript';
@@ -96,4 +97,41 @@ export function withSentenceBefore(said: readonly Said[], line: number, sentence
   const later = movedFrom(said, line, added.length * 0.4 + 0.2);
   const at = said.findIndex((word) => word.line === line);
   return [...later.slice(0, at), ...added, ...later.slice(at)];
+}
+
+// ---- What shows at a time --------------------------------------------------------
+
+export const STEP_SECONDS = 0.005;
+const ROUNDING = 1e-6;
+const LOOKS = 60;
+
+/** When each item starts (opacity above 0), and when it is fully visible (opacity 1), between two moments. */
+export function arrivalsIn(of: Project, ids: readonly string[], from: number, to: number): Record<string, { starts: number; visible: number }> {
+  const found = Object.fromEntries(ids.map((id) => [id, { starts: Infinity, visible: Infinity }]));
+  for (let step = 0; from + step * STEP_SECONDS <= to; step += 1) {
+    const seconds = from + step * STEP_SECONDS;
+    for (const { elementId, opacity } of stateAt(of, seconds).elements) {
+      const times = found[elementId];
+      if (!times) continue;
+      if (opacity > 0) times.starts = Math.min(times.starts, seconds);
+      if (opacity >= 1 - ROUNDING) times.visible = Math.min(times.visible, seconds);
+    }
+  }
+  return found;
+}
+
+/** The numbers of a picture (boxes, opacity, letters, counted, camera), without differences that are only rounding. */
+export const pictureAt = (project: Project, seconds: number): string => {
+  const { camera, elements } = stateAt(project, seconds);
+  return JSON.stringify({ camera, elements }, (_, value: unknown) => (typeof value === 'number' ? Math.round(value / ROUNDING) * ROUNDING : value));
+};
+
+/** The picture is the same from one moment to another, both included. */
+export function expectNoChange(project: Project, from: number, to: number): void {
+  expect(to).toBeGreaterThan(from);
+  const picture = pictureAt(project, from);
+  for (let look = 1; look <= LOOKS; look += 1) {
+    const seconds = from + ((to - from) * look) / LOOKS;
+    expect(pictureAt(project, seconds), `at ${seconds} s`).toBe(picture);
+  }
 }

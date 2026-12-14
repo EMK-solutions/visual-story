@@ -7,7 +7,7 @@
 
 ## Overview
 
-Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Built so far (TS1): the script becomes a voice with a time per segment, in the Script lab. The draft animation (TS3) is still to come.
+Today a story starts from a *description*: the AI writes the spoken lines itself, and a voice can only be added afterwards. This feature turns it round. The author pastes a speech script, hears it in a generated voice, and gets a draft animation that fits it. Built so far (TS1): the script becomes a voice with a time per segment, in the Script lab. A picture can also stay while the speech goes on (TS2), written by hand with a line break in a script or `+` in a storyboard spec; its three demos play in the player, group *Voice*, without sound, and nobody has judged them with a real voice yet. The draft animation (TS3) is still to come.
 
 The words of the script are never changed. The AI chooses scenes and pictures; code puts the author's text in.
 
@@ -72,6 +72,8 @@ The four voice cases of this feature, with their criteria, are in [use-cases/voi
 | UC-VOICE-005 | The speech goes on while the picture stays | TS2 |
 | UC-VOICE-006 | A picture grows in steps, with rests in between | TS2 |
 | UC-VOICE-007 | One sentence runs from one scene into the next | TS2 |
+
+UC-VOICE-005 to 007 have a demo each (`uc-voice-005` to `-007`) and a test for every *auto* criterion. Their *eye* criteria are still open.
 
 ## What the user does in the lab
 

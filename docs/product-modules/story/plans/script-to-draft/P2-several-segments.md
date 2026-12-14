@@ -431,7 +431,7 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 - Acceptance: `pnpm check` passes. By hand, with `pnpm dev:story` on a free port (do not stop a server you did not start): `/lab`, paste a spec with a `+` line, press *Draft animation*; the frame lists its numbered segments, and the thumbnails and print view look right
 - Parallel: no (needs TS2.1b and TS2.2b)
 
-### [ ] TS2.4 Data sets, demos, one test per criterion
+### [x] TS2.4 Data sets, demos, one test per criterion
 - Files:
   - `packages/story-core/src/fixtures/data-sets/voice-still-picture.json`, `voice-across-scenes.json` (create), `index.ts` (change: import and `RAW_DATA_SETS`)
   - `apps/story/scripts/uc-voice-005.script.json`, `uc-voice-006.script.json`, `uc-voice-007.script.json` (create)

@@ -15,12 +15,15 @@ import figuresDemo from '../../../../../apps/story/scripts/uc-map-015.script.jso
 import cardsDemo from '../../../../../apps/story/scripts/uc-map-016.script.json';
 import voiceDemo from '../../../../../apps/story/scripts/uc-voice-001.script.json';
 import quickListDemo from '../../../../../apps/story/scripts/uc-voice-003.script.json';
-import { compileScript, parseScript } from '../../index';
+import stillPictureDemo from '../../../../../apps/story/scripts/uc-voice-005.script.json';
+import stepsDemo from '../../../../../apps/story/scripts/uc-voice-006.script.json';
+import acrossScenesDemo from '../../../../../apps/story/scripts/uc-voice-007.script.json';
+import { compileScript, lineSegments, parseScript } from '../../index';
 import type { Project } from '../../types';
 import type { VerbStep } from '../../verbs/script';
 
 /** The demo script of each case, as the player shows it. `common.test.ts` checks that none is missing. */
-export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo, 'uc-map-003': zoomDemo, 'uc-map-004': cornerDemo, 'uc-map-005': nextDemo, 'uc-map-006': worldDemo, 'uc-map-007': cantonsDemo, 'uc-map-008': photoDemo, 'uc-map-009': tiltDemo, 'uc-map-010': raiseDemo, 'uc-map-014': rankingDemo, 'uc-map-015': figuresDemo, 'uc-map-016': cardsDemo, 'uc-voice-001': voiceDemo, 'uc-voice-003': quickListDemo } as const;
+export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo, 'uc-map-003': zoomDemo, 'uc-map-004': cornerDemo, 'uc-map-005': nextDemo, 'uc-map-006': worldDemo, 'uc-map-007': cantonsDemo, 'uc-map-008': photoDemo, 'uc-map-009': tiltDemo, 'uc-map-010': raiseDemo, 'uc-map-014': rankingDemo, 'uc-map-015': figuresDemo, 'uc-map-016': cardsDemo, 'uc-voice-001': voiceDemo, 'uc-voice-003': quickListDemo, 'uc-voice-005': stillPictureDemo, 'uc-voice-006': stepsDemo, 'uc-voice-007': acrossScenesDemo } as const;
 export type DemoId = keyof typeof DEMO_SCRIPTS;
 export const DEMO_IDS = Object.keys(DEMO_SCRIPTS) as DemoId[];
 
@@ -33,12 +36,13 @@ export const stepsOf = (id: DemoId): VerbStep[] => parseScript(DEMO_SCRIPTS[id])
 export const variantOf = (id: DemoId, steps: readonly VerbStep[]): Project => compileScript({ ...DEMO_SCRIPTS[id], scenes: [{ title: 'Variant', steps }] });
 
 interface SpokenStep {
+  opening?: string;
   line?: string;
   lines?: string[];
 }
 
-/** The lines of a demo that have words, in order. */
+/** The speech segments of a demo that have words, in order: one per line, and more for a line with breaks. */
 export function linesOf(id: DemoId): string[] {
   const { start, scenes }: { start?: SpokenStep; scenes: { steps: SpokenStep[] }[] } = DEMO_SCRIPTS[id];
-  return [start ?? {}, ...scenes.flatMap(({ steps }) => steps)].flatMap(({ line, lines = [] }) => (line === undefined ? lines : [line])).filter((line) => line !== '');
+  return [start ?? {}, ...scenes.flatMap(({ steps }) => steps)].flatMap(({ opening = '', line, lines = [] }) => [opening, ...(line === undefined ? lines : [line])]).flatMap(lineSegments).filter((line) => line !== '');
 }
