@@ -142,18 +142,18 @@ Steps:
 
 ### MP5 — Optional extras
 
-- Status: todo
-- Phase file: `P5-extras.md` (written when the phase starts)
+- Status: in progress
+- Phase file: [P5-extras.md](./P5-extras.md)
 - Delivery: branch `feat/story-maps-p5`, PR "feat(story): photo in a country, more regions (MP5)", one commit per step
-- Detail: needed · Review: opus · Implementer: sonnet
-- Use cases: 008
-- Blocking questions:
-  1. Which second country? Options: A `de/laender`, B `fr/regions`. Recommended: A; it needs no overseas handling.
+- Detail: ready · Review: opus · Implementer: opus
+- Use cases: 008, and a variant of 007
+- Blocking questions (answered as recommended, 2026-12-14): the second country is Germany, `de/laender`
 
 Steps:
-- MP5.1 ⏸ Case 008 written in full with criteria; PM accepts
-- MP5.2 Photo clipped to a country outline, with slow drift
-- MP5.3 The second country's regions
+- MP5.1 Case 008 written in full with criteria
+- MP5.2a–c Photo clipped to a country outline, with slow drift; a picture of our own, as there is none in the repository; demos `uc-map-008`, `map-photo`
+- MP5.3a–b The 16 states of Germany; data set, demo `map-states`
+- MP5.4 One test per *auto* criterion, *eye* check, docs; case → `Supported`
 
 ## Verification
 
@@ -201,3 +201,5 @@ None that block the whole plan.
 - 2026-12-14 MP3: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/45 (c91c825)
 - 2026-12-14 MP4: in progress; phase file written with a trial of both ways to tilt; deviations taken as recommended
 - 2026-12-14 MP4: review round 1: no blocking findings, 7 nits, fixed in e3e42ca. PR opened, merged when CI is green; MP4 done. Open: the PM's own test, see the list in the phase file
+- 2026-12-14 MP4: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/46 (b4f74de)
+- 2026-12-14 MP5: in progress; phase file written, deviations taken as recommended
