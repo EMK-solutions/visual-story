@@ -435,7 +435,7 @@ A record with an empty `lines` (not known) goes on to `segmentTimes`.
 - Acceptance: `pnpm --filter @visual-flow/story-core test`, `typecheck` and `lint` pass; no existing test changed
 - Parallel: yes (with TS1.2a and TS1.2b)
 
-### [ ] TS1.2a Word starts from the sound
+### [x] TS1.2a Word starts from the sound
 - Files, all in `apps/story/src/lib/server/transcribe/`:
   - `sound-levels.ts` (create): moved from `word-ends.ts`, plus the speech level
   - `word-starts.ts` (create): `correctWordStarts`
