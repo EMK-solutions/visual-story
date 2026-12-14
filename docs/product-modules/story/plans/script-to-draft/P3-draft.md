@@ -546,7 +546,7 @@ Added after TS3.4c. Google's speech service sometimes (1 of 15 voices) says the 
 - Acceptance: `pnpm check` passes. By ear, with the next voice that has a repeat: it ends with the script, in *Use my script*, *4 · Voice* and *Play*
 - Parallel: no (needs TS3.4c)
 
-### [ ] TS3.5 The four scripts as a set, and the report
+### [x] TS3.5 The four scripts as a set, and the report
 - Files:
   - `packages/story-core/src/verbs/narration-report.ts` (create), `index.ts` (change): `narrationReport`
   - `apps/story/scripts/briefs/narrations.json` (create): the four scripts as `{ id, title, narration }`, ids as the file names
@@ -624,6 +624,10 @@ Decided while TS3.4c was built:
 10. ***Save* under another name copies the script** (`.narration.md`), also from an opened run; the sound is not copied. Another script of that name is replaced only after a question.
 11. **Nothing is saved by itself under a `uc-` name.** A revision of such a demo loses its name, also when a script file for it exists.
 12. ***Use my script* names the model that makes the pictures** and recommends GPT-6.2 Sol when GPT-6 Luna of OpenAI is chosen ([why](./tests/ts3-model-choice.md)). The choice is never changed by itself.
+
+Decided for TS3.5:
+
+13. **The runner drafts from a script with `gpt-6.2-sol`** ([why](./tests/ts3-model-choice.md)); briefs stay with `gpt-6-luna`. `--model` wins over both.
 
 ## Review
 

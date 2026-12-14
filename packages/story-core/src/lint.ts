@@ -96,19 +96,23 @@ export function describeIssue(elements: readonly Element[], issue: PictureIssue)
 }
 
 /**
- * Warnings for a whole project: the issues of its key snapshots. A box with less
- * than half of it in view is a neighbour left behind by a zoom or a travel, so it
- * does not count as cut off.
+ * The issues of the key snapshots of a whole project. A box with less than half of it
+ * in view is a neighbour left behind by a zoom or a travel, so it does not count as cut off.
  */
-export function crowdedSnapshots(project: Project): string[] {
+export function keySnapshotIssues(project: Project): Array<{ snapshot: Snapshot; issue: PictureIssue }> {
   const { elements, snapshots } = project.story;
   return snapshots
     .filter((snapshot) => snapshot.kind !== 'interim')
     .flatMap((snapshot) =>
       pictureIssues(elements, snapshot, project.frame)
         .filter((issue) => issue.kind === 'overlap' || issue.share <= 0.5)
-        .map((issue) => `snapshot "${snapshot.id}" (${snapshot.title}): ${describeIssue(elements, issue)}`),
+        .map((issue) => ({ snapshot, issue })),
     );
+}
+
+/** Warnings for a whole project: the issues of its key snapshots, in words. */
+export function crowdedSnapshots(project: Project): string[] {
+  return keySnapshotIssues(project).map(({ snapshot, issue }) => `snapshot "${snapshot.id}" (${snapshot.title}): ${describeIssue(project.story.elements, issue)}`);
 }
 
 /** The region an element is a label of. */

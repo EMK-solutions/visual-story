@@ -51,8 +51,8 @@ export async function generateSpecFromNarration(options: GenerateFromNarrationOp
   return last;
 }
 
-/** The seconds of each segment. One that was not heard gets an estimate. */
-function spokenSeconds(segments: readonly ScriptSegment[], seconds: readonly number[] | null): number[] {
+/** The seconds of each segment. One that was not heard gets an estimate; `seconds` null: all of them do. */
+export function spokenSeconds(segments: readonly ScriptSegment[], seconds: readonly number[] | null): number[] {
   if (segments.length === 0) throw new RangeError('The script has no segment');
   if (seconds && seconds.length !== segments.length) throw new RangeError(`The script has ${segments.length} segments, and there are times for ${seconds.length}`);
   return segments.map(({ text }, index) => {

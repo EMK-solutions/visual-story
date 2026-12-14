@@ -1,6 +1,6 @@
 /**
  * Drive the running story dev server (http://localhost:3001) over a batch of
- * briefs: draft a storyboard spec, revise it from notes, show it. Every case is
+ * briefs or scripts: draft a storyboard spec, revise it from notes, show it. Every case is
  * one lab test run in the set `set-ks6-openai-r1` (open it in the lab's Test
  * runs panel) and one compact result file in `test-runs/<set>/results/`.
  *
@@ -9,12 +9,19 @@
  *   pnpm --filter @visual-flow/story run-briefs revise <caseId> <notes.json> [options]
  *   pnpm --filter @visual-flow/story run-briefs show <caseId> [options]
  *   pnpm --filter @visual-flow/story run-briefs measure <caseId|all> --set <set> [--recompile]
+ *   pnpm --filter @visual-flow/story run-briefs report --set <set>
+ * A case has a `brief`, or a `narration`: the name of a script `<name>.narration.md` in `scripts/`,
+ * whose words are kept as they are. The four test scripts are in `scripts/briefs/narrations.json`:
+ *   pnpm --filter @visual-flow/story run-briefs draft all --cases scripts/briefs/narrations.json --set <set>
+ * They always run on estimated times: the same on every machine, and no voice file is read.
+ * `report` prints a Markdown table of every run of the set that was drafted from a script, also of
+ * those made in the lab, with the faults below it (no server, no model).
  * `measure` reads the saved runs of a set (no server needed) and reports per case the key
  * snapshots, the layouts and `via` names used, the overlapping or cut-off elements, the lines off
  * the frame, the motion faults (crossings, empty views) and the silences over 2.5 s before a spoken word.
  * `--recompile` compiles the stored spec text again with today's code (no model call), prints only the
  * key snapshots whose boxes changed since the run was made, and says which specs no longer compile.
- * Options: --model <name> (default gpt-6-luna)  --provider <id> (default openai)
+ * Options: --model <name> (default gpt-6-luna; for a case with `narration` gpt-6.2-sol)  --provider <id> (default openai)
  *          --set <name>  --cases <file>  --host <url>
  * `draft` and `revise` first compare the server's guide, schema and engine with the code on disk,
  * and stop before any model call when they differ (restart the server then).
@@ -46,7 +53,9 @@ import {
   type RevisionNote,
 } from '@visual-flow/story-core';
 import { changedKeys, keyBoxes, type KeyBoxes } from '../src/components/lab/key-boxes';
-import type { ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
+import type { ModelChoice, ProviderId, RevisedSpecResponse } from '../src/components/lab/lab-api';
+import { narrationRows, reportTable } from '../src/lib/server/narration-runs';
+import { RUN_NAME, listRuns } from '../src/lib/server/runs-store';
 import { specFingerprint } from '../src/lib/server/spec-fingerprint';
 import { newRunId, outlineAttempt, revisionAttempt, specAttempt, type TestRun } from '../src/components/lab/test-runs';
 
@@ -55,11 +64,11 @@ const STORY_DIR = join(HERE, '..');
 const DEFAULT_SET = 'set-ks6-openai-r1';
 const EMPTY_REVIEW = { frames: {}, sections: {} };
 
-interface BriefCase {
-  id: string;
-  title: string;
-  brief: string;
-}
+/** Chosen for each kind of case by its own test rounds (`ts3-model-choice.md` for scripts). */
+const DEFAULT_MODEL = { brief: 'gpt-6-luna', narration: 'gpt-6.2-sol' } as const;
+
+/** `narration`: the name of a `<name>.narration.md` beside this file. */
+type BriefCase = { id: string; title: string } & ({ brief: string } | { narration: string });
 
 interface Step {
   kind: 'draft' | 'revision';
@@ -91,6 +100,7 @@ interface Step {
 interface CaseResult {
   id: string;
   title: string;
+  /** The brief, or the script of a case with `narration`. */
   brief: string;
   runId: string;
   steps: Step[];
@@ -104,7 +114,8 @@ interface NotesFile {
 
 interface Options {
   provider: ProviderId;
-  model: string;
+  /** Null: the default for the kind of case. */
+  model: string | null;
   set: string;
   casesFile: string;
   host: URL;
@@ -155,9 +166,9 @@ function errorText(data: unknown, status: number): string {
 }
 
 /** The agent's answer, in the revision shape (a draft has no notApplied). */
-async function agent(options: Options, path: string, body: Record<string, unknown>): Promise<RevisedSpecResponse | Error> {
+async function agent(options: Options, model: ModelChoice, path: string, body: Record<string, unknown>): Promise<RevisedSpecResponse | Error> {
   try {
-    const { status, data } = await callJson(options.host, 'POST', path, { ...body, model: { provider: options.provider, model: options.model } });
+    const { status, data } = await callJson(options.host, 'POST', path, { ...body, model });
     if (status < 200 || status >= 300) {
       const issues = data && typeof data === 'object' && 'issues' in data && Array.isArray(data.issues) ? (data.issues as string[]) : [];
       return new Error([errorText(data, status), ...issues].join('\n'));
@@ -259,17 +270,32 @@ function currentSpec(result: CaseResult): string | null {
   return null;
 }
 
+const modelFor = (options: Options, item: BriefCase): ModelChoice => ({
+  provider: options.provider,
+  model: options.model ?? DEFAULT_MODEL['narration' in item ? 'narration' : 'brief'],
+});
+
+/** What a case drafts from: the text, and for a script its name. */
+async function sourceOf(item: BriefCase): Promise<{ text: string; narration?: NonNullable<TestRun['narration']> }> {
+  if ('brief' in item) return { text: item.brief };
+  const text = await readFile(join(HERE, `${item.narration}.narration.md`), 'utf8');
+  return { text: text.replace(/\r\n/g, '\n'), narration: { name: item.narration, seconds: null } };
+}
+
 async function draft(options: Options, item: BriefCase): Promise<void> {
+  const { text, narration } = await sourceOf(item);
+  const model = modelFor(options, item);
   const now = new Date();
-  const result = await agent(options, '/api/spec-agent', { brief: item.brief });
+  const result = await agent(options, model, '/api/spec-agent', narration ? { narration: { text, seconds: narration.seconds } } : { brief: text });
   const run: TestRun = {
     id: newRunId(now, runSuffix(item.id)),
     set: options.set,
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
-    brief: item.brief,
-    model: { provider: options.provider, model: options.model },
+    brief: text,
+    model,
     kind: 'spec',
+    ...(narration ? { narration } : {}),
     outline: outlineAttempt(now, result),
     scripts: [],
     review: EMPTY_REVIEW,
@@ -279,7 +305,7 @@ async function draft(options: Options, item: BriefCase): Promise<void> {
   if (!(result instanceof Error) && result.outline && compiled) run.scripts.push(specAttempt(new Date(), result.outline, run.outline.text, compiled.script));
   await saveRun(options, run);
   const step = stepFrom('draft', now, result, compiled ? { keyBoxes: compiled.keyBoxes } : {});
-  const saved: CaseResult = { id: item.id, title: item.title, brief: item.brief, runId: run.id, steps: [step] };
+  const saved: CaseResult = { id: item.id, title: item.title, brief: text, runId: run.id, steps: [step] };
   await writeJson(resultFile(options, item.id), saved);
   await setIndex(options, item.id, run.id);
   printStep(item.id, step);
@@ -293,9 +319,9 @@ async function revise(options: Options, item: BriefCase, notesPath: string): Pro
   const file = await readJson<NotesFile>(notesPath);
   if (!file || !Array.isArray(file.notes)) throw new Error(`Cannot read notes from ${notesPath}`);
   const approved = file.approved ?? [];
-  const body = { spec: before, notes: file.notes, approved, ...(file.feedback?.trim() ? { feedback: file.feedback } : {}) };
+  const body = { spec: before, notes: file.notes, approved, ...(file.feedback?.trim() ? { feedback: file.feedback } : {}), ...('narration' in item ? { keepWords: true } : {}) };
   const now = new Date();
-  const result = await agent(options, '/api/revise-agent', body);
+  const result = await agent(options, modelFor(options, item), '/api/revise-agent', body);
   const revised = result instanceof Error || !result.ok ? null : result.outline;
   const compiled = revised ? compileSpec(revised) : null;
   const run = await loadRun(options, saved.runId);
@@ -444,6 +470,14 @@ async function measureCases(options: Options, target: string): Promise<void> {
   );
 }
 
+/** Every run of the set that was drafted from a script, as a table. Reads the saved runs only. */
+async function report(set: string): Promise<void> {
+  if (!RUN_NAME.test(set)) throw new Error(`"${set}" is not the name of a set`);
+  const runs = (await listRuns(set)) as TestRun[];
+  if (runs.length === 0) throw new Error(`No runs in ${set}`);
+  console.log(`${set}\n\n${reportTable(narrationRows(runs))}`);
+}
+
 function parseArgs(argv: string[]): { positional: string[]; options: Options } {
   const positional: string[] = [];
   const flags = new Map<string, string>();
@@ -460,7 +494,7 @@ function parseArgs(argv: string[]): { positional: string[]; options: Options } {
   }
   const options: Options = {
     provider: (flags.get('provider') ?? 'openai') as ProviderId,
-    model: flags.get('model') ?? 'gpt-6-luna',
+    model: flags.get('model') ?? null,
     set: flags.get('set') ?? DEFAULT_SET,
     casesFile: flags.get('cases') ?? join(HERE, 'briefs', 'cases.json'),
     host: new URL(flags.get('host') ?? 'http://localhost:3001'),
@@ -480,8 +514,9 @@ async function assertServerIsCurrent(options: Options): Promise<void> {
 async function main(): Promise<void> {
   const { positional, options } = parseArgs(process.argv.slice(2));
   const [command, target, notesPath] = positional;
+  if (command === 'report') return report(options.set);
   if (!command || !target || !['draft', 'revise', 'show', 'measure'].includes(command)) {
-    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId> | measure <caseId|all> --set <set> [--recompile]');
+    throw new Error('Usage: run-briefs draft <caseId|all> | revise <caseId> <notes.json> | show <caseId> | measure <caseId|all> --set <set> [--recompile] | report --set <set>');
   }
   if (command === 'measure') return measureCases(options, target);
   const cases = await readJson<BriefCase[]>(options.casesFile);

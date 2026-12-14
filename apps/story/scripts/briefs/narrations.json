@@ -1,0 +1,22 @@
+[
+  {
+    "id": "script-media-library",
+    "title": "Local AI media library",
+    "narration": "script-media-library"
+  },
+  {
+    "id": "script-quarter-review",
+    "title": "Third quarter review",
+    "narration": "script-quarter-review"
+  },
+  {
+    "id": "script-first-weeks",
+    "title": "The first weeks of a new colleague",
+    "narration": "script-first-weeks"
+  },
+  {
+    "id": "script-warehouse",
+    "title": "One order in the warehouse",
+    "narration": "script-warehouse"
+  }
+]

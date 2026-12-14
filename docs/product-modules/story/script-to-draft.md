@@ -100,6 +100,10 @@ UC-VOICE-005 to 007 have a demo each (`uc-voice-005` to `-007`) and a test for e
 
 Limits: 360 words (about 2 minutes) and 4,000 characters per voice. Files: `apps/story/src/components/lab/` (`NarrationPanel`, `SegmentList`, `StartPanel`, `use-narration`, `narration-view`, `use-animation-draft` (the flow of *Draft animation*), `animation-draft`, `DraftProgress`, `story-files`), `apps/story/src/app/api/speak/`, `spec-agent/`, `revise-agent/`. In the engine: `narration-draft.ts`, `verbs/generate-narration.ts`, `check-narration.ts`, `segment-marks.ts`, `narration-times.ts`.
 
+## Test sets and the report
+
+The four test scripts are cases of the batch runner (`apps/story/scripts/briefs/narrations.json`). With the dev server running, `pnpm --filter @visual-flow/story run-briefs draft all --cases scripts/briefs/narrations.json --set <set>` drafts all four with `gpt-6.2-sol` ([why](./plans/script-to-draft/tests/ts3-model-choice.md)), always on estimated times; every draft is a paid call. `run-briefs report --set <set>` prints one Markdown table of every run of a set that was drafted from a script, also of those made in the lab: scenes, key and interim frames, the longest still picture, the shortest step, faults and cost. Below it stand the faults and time hints of each draft, and how many drafts speak the words of their script. The latest version that compiled counts. The report asks no model, needs no server and reads no voice. Code: `verbs/narration-report.ts` in the engine, `apps/story/src/lib/server/narration-runs.ts`, `apps/story/scripts/run-briefs.ts`.
+
 ## How a script is cut into segments
 
 A *segment* is a sentence, or a part of a long one. It is the unit that gets a time of its own on the voice. The principle: when in doubt, don't cut. A line break repairs a missing cut; nothing repairs a wrong one. Nothing of the script is lost: the segments, with the white space before each, give the script again, character by character.
