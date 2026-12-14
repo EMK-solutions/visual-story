@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { nextStop, previousStop, stopTime, storylineOutline, type StorylineOutline } from '../outline';
+import type { VoiceBeat } from '../types';
 import { compileScript } from '../verbs/script';
 import { matchVoice } from '../voice/match';
-import { testStory, voiceOf, withVoice } from './voice-helpers';
+import { testStory, voiceOf, withSegments, withVoice } from './voice-helpers';
 
 const STORY = testStory([
   { id: 'b1', shot: 'a', text: 'One.' },
@@ -112,5 +113,34 @@ describe('stepping through a story with a voice', () => {
   it('stays as it was for a key picture without length in a story without a voice', () => {
     const outline = storylineOutline(testStory([{ id: 'b1', shot: 'a' }, { id: 'b2', shot: 'b', seconds: 0 }, { id: 'b3', shot: 'c' }]));
     expect(previousStop(outline, 3)?.beatId).toBe('b2');
+  });
+});
+
+describe('a picture that stays for more speech segments', () => {
+  const story = withSegments(testStory([{ id: 'b1', shot: 'a', text: 'One.' }, { id: 'stay', shot: 'b', text: 'Two.' }, { id: 'pic', shot: 'c' }, { id: 'b2', shot: 'd', text: 'Three.' }]), 'stay', ['And more.', 'And more still.']);
+  const said = (startSeconds: number, endSeconds: number) => ({ startSeconds, words: [{ index: 0, startSeconds, endSeconds }] });
+  /** The picture without words takes its time from 9 s on. */
+  const outlineOf = (stay: Partial<VoiceBeat>, b1End = 2) =>
+    storylineOutline(
+      withVoice(story, { durationSeconds: 14, beats: [{ beatId: 'b1', ...said(0, b1End) }, { beatId: 'stay', startSeconds: 3, ...stay }, { beatId: 'pic', startSeconds: 9 }, { beatId: 'b2', ...said(11, 12) }] }),
+    );
+  const stopIds = (outline: StorylineOutline): string[] => outline.stops.map((stop) => stop.beatId);
+
+  it('is one stop, resting 0.05 s before the next move, after its last segment', () => {
+    const outline = outlineOf({ ...said(3, 4), more: [said(5, 6), said(7, 8.5)] });
+    expect(stopIds(outline)).toEqual(['b1', 'stay', 'pic', 'b2']);
+    expect(outline.stops[1].enterSeconds).toBe(3);
+    expect(stopTime(outline.stops[1])).toBeCloseTo(8.95, 9);
+  });
+
+  it('is no stop when its last segment runs on into a picture without words', () => {
+    expect(stopIds(outlineOf({ ...said(3, 4), more: [said(5, 6), said(7, 9.5)] }))).toEqual(['b1', 'pic', 'b2']);
+  });
+
+  it('does not count as silent when only its first segment was not heard', () => {
+    // The line before runs on into the picture, which would make a silent picture the stop.
+    const more = [said(5, 6), said(7, 8)];
+    expect(stopIds(outlineOf({ more }, 3.1))).toEqual(['b1', 'stay', 'pic', 'b2']);
+    expect(stopIds(outlineOf({ more: more.map(({ startSeconds }) => ({ startSeconds })) }, 3.1))).toEqual(['stay', 'pic', 'b2']);
   });
 });

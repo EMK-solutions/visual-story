@@ -369,7 +369,7 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 - Acceptance: `pnpm check` passes; no existing test changed except for the additions named here
 - Parallel: no
 
-### [ ] TS2.1b Several segments per beat, with a voice
+### [x] TS2.1b Several segments per beat, with a voice
 - Files in `packages/story-core/src/`:
   - `types.ts`: `VoicePart`, `VoiceBeat.more`; `index.ts` exports the type
   - `voice/match.ts`: `ListedPart`, `LineReport.continues`

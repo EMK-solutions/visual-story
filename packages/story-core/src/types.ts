@@ -651,6 +651,14 @@ export interface VoiceCue {
   endSeconds: number;
 }
 
+/** A further segment of a beat, as it was said. */
+export interface VoicePart {
+  startSeconds: number;
+  /** `index` counts the words of this segment only. Left out: not heard. */
+  words?: VoiceWord[];
+}
+
+/** `words` and `cues` are those of the first segment. */
 export interface VoiceBeat {
   beatId: string;
   /** When the move into the beat's picture starts, lead included. */
@@ -658,6 +666,8 @@ export interface VoiceBeat {
   words?: VoiceWord[];
   /** Left out when nothing waits for its word: everything arrives with the line. */
   cues?: VoiceCue[];
+  /** One per further segment, in order. */
+  more?: VoicePart[];
 }
 
 /**

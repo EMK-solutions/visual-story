@@ -55,6 +55,7 @@ export type {
   TimingWindow,
   VoiceBeat,
   VoiceCue,
+  VoicePart,
   VoiceWord,
   Camera,
 } from './types';

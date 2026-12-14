@@ -53,6 +53,8 @@ Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file hold
 - **A picture without words** shows in the pause: it starts when the line before it ends. When there is no pause, it starts early enough for its move and takes that time from the end of the line before, at most half of it. The lines around it stay on their words.
 - **A still on the way** (an interim snapshot without words, as some verbs create) is not a picture of its own. It belongs to the move into the next picture.
 - **A line that was not heard** gets a time between its neighbours, like a picture without words, and is reported. When something else was said in its place, it starts with those words, because it is probably the line in other words.
+- **A picture that stays for more speech segments** gets one time per segment. Its first segment starts like any line. A further one starts exactly on its first word, without a lead, because nothing moves: every move is over before the first segment ends.
+- **A segment that was not heard** gets a place in the gap. When it is the first one of its picture, the picture comes in that gap and is complete before the next segment that was heard. When it is a further one, the picture simply stays, without a caption. The report has one line per segment; `continues` marks a further one.
 - **Words outside the story** ("um", a sentence added) change nothing: the picture holds.
 
 ## How items follow their words
@@ -68,6 +70,7 @@ Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file hold
 - **Little time.** When the next line follows at once, the last items arrive faster, in 0.25 s at least, so that the picture is complete before it changes again. An item never comes before the old picture has left, also when its word is said earlier; names that are said until then follow each other 0.1 s apart.
 - **An empty stage.** When nothing else would show, the first named item comes with the line and does not wait.
 - **Lines between items** draw when both their ends are there.
+- **Several speech segments.** When the picture stays for more segments, only the first one counts: an item that a later segment names first counts as not named, and every item and line is there before the second segment starts.
 
 Items do not wait while the camera moves, on a map (also not while it tips back or a country rises), and in a picture where a text types or a number counts. A picture that opens the story has no move into it, so its items are there from the start.
 

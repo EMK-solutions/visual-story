@@ -94,16 +94,20 @@ function spokenCaptions(project: Project, voice: ProjectVoice): TimedCaption[] {
   const texts = lineTexts(project);
   const captions: TimedCaption[] = [];
   let silentFrom = 0;
-  for (const { beatId, startSeconds, words = [] } of voice.beats) {
-    const text = texts.get(beatId)?.[0] ?? '';
-    if (text.trim() === '') continue;
-    if (words.length === 0) {
-      // A line that was not heard has no caption and ends the one before, but not while that is still spoken.
-      captions.push({ startSeconds: Math.max(startSeconds, silentFrom), beatId, words: [], times: [] });
-      continue;
-    }
-    captions.push(...spokenParts(beatId, text, words));
-    silentFrom = words[words.length - 1].endSeconds;
+  for (const beat of voice.beats) {
+    const { beatId } = beat;
+    // One text per speech segment, each with its own words and start.
+    [beat, ...(beat.more ?? [])].forEach(({ startSeconds, words = [] }, index) => {
+      const text = texts.get(beatId)?.[index] ?? '';
+      if (text.trim() === '') return;
+      if (words.length === 0) {
+        // A segment that was not heard has no caption and ends the one before, but not while that is still spoken.
+        captions.push({ startSeconds: Math.max(startSeconds, silentFrom), beatId, words: [], times: [] });
+        return;
+      }
+      captions.push(...spokenParts(beatId, text, words));
+      silentFrom = words[words.length - 1].endSeconds;
+    });
   }
   return captions;
 }

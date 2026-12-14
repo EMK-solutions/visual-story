@@ -1,5 +1,6 @@
 import { resolveTimeline } from './timeline';
 import type { HoldSegment, Project, SnapshotKind, Timeline, VoiceBeat } from './types';
+import { heardWords } from './voice/project-voice';
 
 /** One beat on the storyline, with the time its picture is held. */
 export interface OutlineBeat {
@@ -128,9 +129,9 @@ function voiceStopsOf(beats: readonly VoiceBeat[], { segments }: Timeline, isKey
   const holds = segments.flatMap((segment) => (segment.kind === 'hold' && (segment === last || voiceOf.has(segment.beatId)) ? [segment] : []));
   let spokenUntil = 0;
   const rests = holds.filter((hold, index) => {
-    spokenUntil = voiceOf.get(hold.beatId)?.words?.at(-1)?.endSeconds ?? spokenUntil;
+    spokenUntil = heardWords(voiceOf.get(hold.beatId)).at(-1)?.endSeconds ?? spokenUntil;
     const next = holds[index + 1];
-    const isNextSilent = next !== undefined && isKey(next.snapshotId) && (voiceOf.get(next.beatId)?.words ?? []).length === 0;
+    const isNextSilent = next !== undefined && isKey(next.snapshotId) && heardWords(voiceOf.get(next.beatId)).length === 0;
     return !isNextSilent || spokenUntil <= hold.startSeconds + hold.durationSeconds + ROUNDING;
   });
   return new Set(rests.map((hold) => hold.beatId));

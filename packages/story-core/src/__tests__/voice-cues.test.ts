@@ -6,7 +6,7 @@ import type { Project, ProjectVoice, VoiceCue } from '../types';
 import { validateProject } from '../validate';
 import { matchVoice } from '../voice/match';
 import type { SpokenWord } from '../voice/transcript';
-import { HEADING, PAYMENTS, PAYMENT_CARDS, headingStep, opacityAt, rowStep, scriptStory, spokenLine, withVoice, withoutCues, type TestElement, type TestStep } from './voice-helpers';
+import { HEADING, PAYMENTS, PAYMENT_CARDS, beatIds, headingStep, opacityAt, rowStep, scriptStory, spokenLine, withSegments, withVoice, withoutCues, type TestElement, type TestStep } from './voice-helpers';
 
 const LINES = ['Payments come first this quarter.', 'The work covers checkout, refunds and fraud, and a few smaller topics.', 'Checkout gets the most time, because every customer sees it.'];
 const CARDS = PAYMENT_CARDS.map(({ id }) => id);
@@ -220,5 +220,52 @@ describe('a very short line whose items have connecting lines', () => {
       expect(elements.find(({ elementId }) => elementId === id)?.opacity).toBeCloseTo(1, 9);
       expect(elements.find(({ elementId }) => elementId === `hub--${id}`)?.draw ?? 1).toBeCloseTo(1, 9);
     }
+  });
+});
+
+describe('a picture that stays for more speech segments', () => {
+  const row = (first: string, ...more: string[]) => {
+    const steps = scriptStory(PAYMENTS, [headingStep(LINES[0]), rowStep(first), rowStep(LINES[2])]);
+    const [, stay] = beatIds(steps);
+    return { story: withSegments(steps, stay, more), stay };
+  };
+  const heading = spokenLine(LINES[0], 0.4, 0.4);
+
+  it('brings the items that its first segment names on their words, and the others before the second one', () => {
+    const first = 'The work covers checkout and refunds.';
+    const { story } = row(first, 'Fraud is a topic too.', 'Invoices can wait.');
+    const voice = voiceFor(story, [...heading, ...spokenLine(first, 3, 0.36), ...spokenLine('Fraud is a topic too.', 5.2, 0.36), ...spokenLine('Invoices can wait.', 7.5, 0.36), ...spokenLine(LINES[2], 9.5, 0.36)]);
+    const found = times(voice);
+    // "checkout" is said at 4.08 s, "refunds" at 4.8 s.
+    expect(found.checkout).toEqual(near(3.88, 4.48));
+    expect(found.refunds[0]).toBeCloseTo(4.6, CENTISECOND);
+    for (const id of ['refunds', 'fraud', 'invoices']) expect(found[id][1], id).toBeLessThanOrEqual(5.15);
+    const project = withVoice(story, voice);
+    for (const id of CARDS) expect(opacityAt(project, id, 5.2), id).toBeCloseTo(1, 9);
+    const hold = resolveTimeline(project).segments.find((segment) => segment.kind === 'hold' && segment.moreStartSeconds !== undefined)!;
+    expect(hold.startSeconds).toBeLessThanOrEqual(5.15 + 1e-9);
+    expect(hold.startSeconds + hold.durationSeconds).toBeCloseTo(9.3, 9);
+  });
+
+  it('does not wait for a name that only a later segment says', () => {
+    const first = 'The work covers checkout and some more.';
+    const { story } = row(first, 'It is a long list.', 'Refunds and fraud come later.');
+    expectNoCues(story, [...heading, ...spokenLine(first, 3, 0.36), ...spokenLine('It is a long list.', 6, 0.36), ...spokenLine('Refunds and fraud come later.', 8.5, 0.36), ...spokenLine(LINES[2], 11, 0.36)]);
+  });
+
+  it('draws the line to an item that waits before the second segment starts', () => {
+    const line = 'The work covers checkout and refunds.';
+    const items = ['checkout', 'refunds'];
+    const ring = scriptStory([{ id: 'hub', content: { kind: 'text', text: 'Work' } }, ...PAYMENT_CARDS], [
+      { verb: 'place', picture: { body: { layout: 'center', items: ['hub'] } }, lines: [LINES[0]] },
+      { verb: 'place', reveal: 'together', pace: 'quick', picture: { body: { layout: 'ring', main: 'hub', items, connect: true } }, lines: [line] },
+    ]);
+    const story = withSegments(ring, beatIds(ring)[1], ['Both take some time.']);
+    const project = withVoice(story, voiceFor(story, [...heading, ...spokenLine(line, 3, 0.36), ...spokenLine('Both take some time.', 5.2, 0.36)]));
+    expect(cuesOf(project.voice!)).toHaveLength(2);
+    const { elements } = stateAt(project, 5.2);
+    for (const id of items) expect(elements.find(({ elementId }) => elementId === `hub--${id}`)?.draw ?? 1, id).toBeCloseTo(1, 9);
+    // Nothing changes from then on.
+    expect(stateAt(project, 7).elements).toEqual(elements);
   });
 });
