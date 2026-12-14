@@ -126,20 +126,19 @@ Steps (order of work: 3.1, 3.2a, 3.3a–d, 3.2b–d, 3.4, 3.5):
 
 ### MP4 — Angled view (option C, 2.5D)
 
-- Status: todo
-- Phase file: `P4-angled-view.md` (written when the phase starts)
+- Status: in progress
+- Phase file: [P4-angled-view.md](./P4-angled-view.md)
 - Delivery: branch `feat/story-maps-p4`, PR "feat(story): angled map view and raised countries (MP4)", one commit per step
-- Detail: needed · Review: opus · Implementer: opus (projection and drawing order)
+- Detail: ready · Review: opus · Implementer: opus (projection and drawing order)
 - Use cases: 009, 010
-- Blocking questions:
-  1. Tilt by CSS or computed by the engine? Options: A CSS `perspective`, B projection in the engine. Recommended: decide from MP4.2. A is simpler but may blur when enlarged, and upright labels need the projected anchors anyway.
+- Blocking questions (answered by a trial while planning, 2026-12-14): the engine projects the outlines. CSS `perspective` was blurred at the deepest zoom
 
 Steps:
-- MP4.1 ⏸ Cases 009 and 010 written in full with criteria; PM accepts
-- MP4.2 Trial of both ways at the deepest zoom, with screenshots; the choice goes into ADR-004. **You see the trial before the commit**
-- MP4.3 `tilt` on the map, 0 to about 55°; labels and markers stay upright; a leaving region straightens
-- MP4.4 Raised regions with side walls and shadow, drawn back to front
-- MP4.5 Demos, tests, *eye* check; cases → `Supported`; note in ADR-004 when real 3D would be justified
+- MP4.1 Cases 009 and 010 written in full with 32 criteria
+- MP4.2 The trial and the choice go into ADR-004
+- MP4.3a–f `tilt` on the map, 0 to 55°; labels and markers stay upright; a leaving region straightens; demos `uc-map-009`, `map-tilt`
+- MP4.4a–d Raised regions with side walls and shadow, drawn from low to high, equally high or by value, at most five; demos `uc-map-010`, `map-raise-value`
+- MP4.5a–b One test per *auto* criterion, *eye* check, docs; cases → `Supported`; note in ADR-004 when real 3D would be justified
 
 ### MP5 — Optional extras
 
@@ -199,3 +198,5 @@ None that block the whole plan.
 - 2026-12-13 MP3: phase file written; the PM accepted the plan, the cases and 56 criteria, the canton download and the recommended answers (MP3.1)
 - 2026-12-13 All: the PM asked to run MP3 to MP5 without approval stops and will test at the end
 - 2026-12-14 MP3: review round 1: 4 blocking findings, fixed in 9a98287 with four more found by random step orders; round 2: 2, fixed in 66c65a1; round 3: none. PR opened, merged when CI is green; MP3 done. Open: the PM's own test, see the list in the phase file
+- 2026-12-14 MP3: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/45 (c91c825)
+- 2026-12-14 MP4: in progress; phase file written with a trial of both ways to tilt; deviations taken as recommended
