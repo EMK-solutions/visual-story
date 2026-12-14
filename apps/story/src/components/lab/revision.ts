@@ -1,5 +1,7 @@
-import { unchangedKeySnapshots, type KeySnapshotRef, type RevisionNote, type StoryboardSpec } from '@visual-flow/story-core';
-import { changeRequests, frameKey, withFrames, EMPTY_REVIEW, type FrameReview, type StoryReview } from './review';
+import { parseStoryboardSpec, unchangedKeySnapshots, type KeySnapshotRef, type RevisionNote, type StoryboardSpec, type StoryScript } from '@visual-flow/story-core';
+import type { RevisedSpecResponse } from './lab-api';
+import { changeRequests, frameKey, sectionHashes, withFrames, EMPTY_REVIEW, type FrameReview, type StoryReview } from './review';
+import { checkSpecText } from './SpecPanel';
 
 /**
  * The review of a spec's storyboard as a revision request (KS5): its notes as
@@ -49,4 +51,13 @@ export function carriedReview(review: StoryReview, before: StoryboardSpec, after
     }),
   );
   return withFrames(EMPTY_REVIEW, entries);
+}
+
+/** The story a revision gave, with the approvals it kept, or null when there is none to show. */
+export function revisedStory(result: RevisedSpecResponse | Error, review: StoryReview, before: StoryboardSpec): { spec: string; script: StoryScript; review: StoryReview } | null {
+  if (result instanceof Error || !result.ok || !result.outline) return null;
+  const check = checkSpecText(result.outline);
+  const after = parseStoryboardSpec(result.outline);
+  if (check.ok !== true || !after.ok) return null;
+  return { spec: result.outline, script: check.script, review: carriedReview(review, before, after.spec, sectionHashes(check.script)) };
 }

@@ -446,7 +446,7 @@ See the [roadmap](./roadmap.md) for milestones. The [use-case catalogue](./use-c
 
 A dev-only page at `http://localhost:3001/lab` for trying the vocabulary from a prompt:
 
-The side panel holds the steps as collapsible sections (*1 · Start* has a choice, *Describe it* (the brief) or *Use my script* (a script read by a generated voice, with its speech segments; see [script to draft](./script-to-draft.md#what-the-user-does-in-the-lab))): *Test runs*, *1 · Start*, *2 · Outline*, *Quick script from one line*, *3 · Script* (the file picker, the JSON and *Save*, folded by default), and *4 · Voice* (record the story's lines and transcribe them, see [voice.md](./voice.md)). When the story changed since the recording, the *Play* tab says so and offers *Match again*.
+The side panel holds the steps as collapsible sections (*1 · Start* has a choice, *Describe it* (the brief) or *Use my script* (a script read by a generated voice, with its speech segments, and *Draft animation*, which makes the whole story from it; see [script to draft](./script-to-draft.md#what-the-user-does-in-the-lab))): *Test runs*, *1 · Start*, *2 · Outline*, *Quick script from one line*, *3 · Script* (the file picker, the JSON and *Save*, folded by default), and *4 · Voice* (record the story's lines and transcribe them, see [voice.md](./voice.md)). When the story changed since the recording, the *Play* tab says so and offers *Match again*.
 
 - **Describe:** type the story in plain words (the brief) and press *Draft outline*. `POST /api/outline-agent` sends the [outline authoring guide](./outline-authoring-guide.md) and the brief to the same local model, constrained to `outlineDraftJsonSchema()`. `generateOutline` checks the JSON draft (shape, syntax characters in labels, a main item with items, unique labels, focus on an earlier item, known icons) and sends the issues back, up to 3 attempts. The draft fills the outline editor as text (`formatOutline`).
 - **Test runs (test log):** every *Draft outline* starts a run. The script is then generated automatically from a successful draft. The run records:
@@ -472,7 +472,7 @@ The side panel holds the steps as collapsible sections (*1 · Start* has a choic
   - **Errors.** Errors map to one `ModelError`: no key, rate limit, refused, unreachable, bad reply.
   - **Lab picker.** The *Test runs* panel has a provider and model picker: catalog models plus the live ids the provider lists. The picked model is stored on the new run and used for all its agent calls.
   - **Logging.** Each attempt logs provider, model, seconds, token usage and a cost estimate from `models/catalog.ts` (prices carry their source and date).
-  - **Rerun on…** drafts the active run's brief again with the picked model, as a new run in the same set (`rerunOf`).
+  - **Rerun on…** drafts the active run's brief again with the picked model, as a new run in the same set (`rerunOf`). A run drafted from a script (`narration`) sends the same script and seconds.
   - **`GET /api/models`** lists providers, key status and models, never keys.
 - **Storyboard** (default tab): every section's key frames as full-size stills, one under another. The storyboard scrolls on its own, apart from the side panel.
   - When a picture of the story [stays for more speech segments](#a-picture-that-stays), every frame lists its segments, numbered as in *4 · Voice*, in place of its line.
@@ -481,7 +481,7 @@ The side panel holds the steps as collapsible sections (*1 · Start* has a choic
   - A frame whose section was edited after its review shows *Changed since review*.
   - Each entry is stored as `{ section, frame, line, verdict, note, hash }` under `frames` in `<name>.review.json` and in the active test run. Every change request then carries what an agent needs to act on it (`changeRequests` in `review.ts`). Older section-level verdicts are still read, and a section's old note is shown in its header. *Print view* opens `/lab/storyboard?script=<name>`, a read-only board laid out for A4 landscape (browser Print → Save as PDF).
 - **Play:** the JSON recompiles as you type; issues list their step, and a playable script plays in the same viewer as the player (one step at a time, or Play all).
-- **Files:** one name per story in `apps/story/scripts/`: `<name>.script.json`, `<name>.outline.md` and `<name>.review.json` (the approvals, kept out of the script). `/api/scripts?kind=script|outline|review` loads and saves them. Both API routes return 404 outside development.
+- **Files:** one name per story in `apps/story/scripts/`: `<name>.script.json`, `<name>.outline.md`, `<name>.spec.md`, `<name>.narration.md` (the author's script) and `<name>.review.json` (the approvals, kept out of the script). `/api/scripts?kind=script|outline|spec|narration|review` loads and saves them. Both API routes return 404 outside development.
 - **Claude Code as the agent:** `/story-agent <intent>` or `/story-agent apps/story/scripts/<name>.outline.md` follows the same guide, writes the script there and compiles it with `pnpm --silent --filter @visual-flow/story-core compile-script <file> [--outline <outline>]`.
 
 The guide is one source of truth for both agents, so the same intent can be compared across models.

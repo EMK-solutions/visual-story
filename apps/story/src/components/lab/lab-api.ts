@@ -68,11 +68,16 @@ export async function fetchScript(name: string, kind: LabFileKind = 'script'): P
   return (await json<{ text: string }>(await fetch(url, { cache: 'no-store' }))).text;
 }
 
+/** The file's text, or null when it does not exist. Throws when that can't be found out. */
+export async function fetchIfThere(name: string, kind: LabFileKind): Promise<string | null> {
+  const url = `/api/scripts?kind=${kind}&optional=1&name=${encodeURIComponent(name)}`;
+  return (await json<{ text: string | null }>(await fetch(url, { cache: 'no-store' }))).text;
+}
+
 /** The file's text, or null when it does not exist (or cannot be read). */
 export async function fetchOptional(name: string, kind: LabFileKind): Promise<string | null> {
-  const url = `/api/scripts?kind=${kind}&optional=1&name=${encodeURIComponent(name)}`;
   try {
-    return (await json<{ text: string | null }>(await fetch(url, { cache: 'no-store' }))).text;
+    return await fetchIfThere(name, kind);
   } catch {
     return null;
   }

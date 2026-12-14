@@ -1,5 +1,8 @@
-import { saveScript } from './lab-api';
-import type { StoryReview } from './review';
+import { fetchIfThere, fetchScript, saveScript } from './lab-api';
+import { parseReview, type StoryReview } from './review';
+import { checkSpecText } from './SpecPanel';
+import { specAttempt, type ScriptAttempt } from './test-runs';
+import type { ArchivedRun } from './use-test-runs';
 
 /** The texts of a story whose pictures come from a spec. */
 export interface StoryFiles {
@@ -17,4 +20,33 @@ export async function saveStoryFiles(name: string, { narration, spec, script, re
   await saveScript(name, spec, 'spec');
   await saveScript(name, script, 'script');
   await saveScript(name, JSON.stringify(review, null, 2), 'review');
+}
+
+function parsed(script: string): unknown {
+  try {
+    return JSON.parse(script);
+  } catch {
+    return script;
+  }
+}
+
+/**
+ * The saved version of a story that has a script, as a test run: opened, it shows the story as it was.
+ * `shownSpec` is the spec on screen; one that was changed and not saved is kept too.
+ * Throws when a file can't be read: the story must then not be replaced.
+ */
+export async function savedVersion(name: string, shownSpec: string, at: Date): Promise<ArchivedRun> {
+  const [script, savedSpec, review, narration] = await Promise.all([fetchScript(name), fetchIfThere(name, 'spec'), fetchIfThere(name, 'review'), fetchIfThere(name, 'narration')]);
+  const spec = savedSpec ?? shownSpec;
+  const shown = checkSpecText(shownSpec);
+  const unsaved: ScriptAttempt[] = shownSpec.trim() !== spec.trim() && shown.ok === true ? [specAttempt(at, shownSpec, spec, shown.script)] : [];
+  return {
+    brief: narration ?? '',
+    kind: 'spec',
+    narration: { name, seconds: null },
+    outline: { at: at.toISOString(), ok: true, text: spec, issues: [] },
+    // The last one is shown when the run is opened.
+    scripts: [...unsaved, specAttempt(at, spec, spec, parsed(script))],
+    review: parseReview(review),
+  };
 }

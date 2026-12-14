@@ -285,3 +285,4 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS3.1a (9adc760) and TS3.1b (9b0d97c) done: segment-number draft, checks, time hints; no real model called yet
 - 2026-12-14 TS3.2 (44a5f8e), TS3.3 (89b7dd1, b1755b0), TS3.4a (cf6508d) and TS3.4b (6e09bbd) done
 - 2026-12-14 Model of the drafts: the product manager first chose `gpt-6-luna`, then asked for a check and a stronger OpenAI model if needed. Compared on the four scripts: `gpt-6.2-sol` ([report](./tests/ts3-model-choice.md))
+- 2026-12-14 TS3.4c done: preview accepted by the product manager with one fix to do, a generated voice that said its last sentence twice (TS3.4d)

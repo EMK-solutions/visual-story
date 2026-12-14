@@ -2,8 +2,11 @@
 
 import { useId } from 'react';
 import { SPEECH_VOICES, scriptProblem, type SpeechVoice } from '@/lib/narration';
+import { withoutPeriod } from './animation-draft';
+import { DraftProgress } from './DraftProgress';
 import { SegmentList } from './SegmentList';
 import type { NarrationViewState } from './narration-view';
+import type { AnimationDraft } from './use-animation-draft';
 import type { NarrationState } from './use-narration';
 import { usePlayFrom } from './use-play-from';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './VoiceControls';
@@ -11,7 +14,7 @@ import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './VoiceControls';
 /** A start can be a little late, and the first sound must not be cut. */
 export const PLAY_LEAD_SECONDS = 0.1;
 
-const PRIVACY = 'Sends the text and the voice to Google. With a free key, Google may use them to improve its products.';
+const PRIVACY = 'Sends the text and the voice to Google. With a free key, Google may use them to improve its products. Draft animation also sends the text to the chosen model.';
 const PROGRESS: Record<'speaking' | 'timing', string> = {
   speaking: 'Making the voice… This takes about a quarter of the speaking time.',
   timing: 'Finding the time of each segment…',
@@ -26,6 +29,11 @@ interface NarrationPanelProps {
   narration: NarrationState;
   /** The open saved story and its spoken lines, or null. */
   story: { name: string; lines: readonly string[] } | null;
+  draft: AnimationDraft;
+  /** Another request to a model is under way; a draft waits for it. */
+  isBlocked: boolean;
+  /** Which model makes the pictures, or null while that is not known. */
+  pictures: string | null;
 }
 
 function countWords(text: string): number {
@@ -35,17 +43,20 @@ function countWords(text: string): number {
 
 const isSpeechVoice = (value: string): value is SpeechVoice => (SPEECH_VOICES as readonly string[]).includes(value);
 
-/** Your script becomes a voice: the text, the voice, and the script cut into segments with their times. */
-export function NarrationPanel({ narration, story }: NarrationPanelProps) {
+/** Your script becomes a voice, and a draft animation: the text, the voice, the script cut into segments with their times, and the progress of the draft. */
+export function NarrationPanel({ narration, story, draft, isBlocked, pictures }: NarrationPanelProps) {
   const { name, text, voice, view, step } = narration;
   const { playerRef, playFrom } = usePlayFrom();
   const reasonId = useId();
   const reason = scriptProblem(text);
-  const isRunning = step !== 'idle';
+  const isDrafting = draft.phase !== null;
+  const isRunning = step !== 'idle' || isDrafting;
   const words = countWords(text);
   const lines = story?.lines.filter((line) => line.trim() !== '') ?? [];
   const isGenerated = voice.origin.source === 'generated';
-  const stateText = STATE_TEXT[view.state];
+  const stateText = isDrafting ? undefined : STATE_TEXT[view.state];
+  // The note of the draft gives the reason already.
+  const problem = narration.problem !== null && (isDrafting || draft.note?.includes(withoutPeriod(narration.problem))) ? null : narration.problem;
 
   return (
     <>
@@ -68,10 +79,11 @@ export function NarrationPanel({ narration, story }: NarrationPanelProps) {
       <textarea
         aria-label="Script text"
         value={text}
+        disabled={isDrafting}
         onChange={(event) => narration.setText(event.target.value)}
         rows={8}
         placeholder="Write or paste what the voice should say."
-        className="rounded-md border border-slate-300 bg-white p-2 text-sm"
+        className="rounded-md border border-slate-300 bg-white p-2 text-sm disabled:opacity-60"
       />
       {story && text.trim() === '' && lines.length > 0 ? (
         <button type="button" disabled={isRunning} onClick={() => narration.useLines(story.name, lines)} className={`${SECONDARY_BUTTON} self-start`}>
@@ -82,8 +94,9 @@ export function NarrationPanel({ narration, story }: NarrationPanelProps) {
         <select
           aria-label="Voice"
           value={narration.speaker}
+          disabled={isDrafting}
           onChange={(event) => isSpeechVoice(event.target.value) && narration.setSpeaker(event.target.value)}
-          className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+          className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm disabled:opacity-40"
         >
           {SPEECH_VOICES.map((item) => (
             <option key={item} value={item}>
@@ -100,20 +113,31 @@ export function NarrationPanel({ narration, story }: NarrationPanelProps) {
         >
           {voice.hasSound ? 'Make voice again' : 'Make voice'}
         </button>
+        <button
+          type="button"
+          disabled={isRunning || isBlocked || voice.busy || reason !== null}
+          aria-describedby={reason ? reasonId : undefined}
+          onClick={() => void draft.run()}
+          className={PRIMARY_BUTTON}
+        >
+          Draft animation
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           {words} {words === 1 ? 'word' : 'words'}
         </span>
       </div>
+      {pictures ? <p className="text-[11px] text-slate-500">{pictures}</p> : null}
       {reason ? (
         <p id={reasonId} className="text-xs text-slate-600">
           {reason}
         </p>
       ) : null}
-      {step !== 'idle' ? (
+      {step !== 'idle' && !isDrafting ? (
         <p role="status" className="text-xs text-slate-600">
           {PROGRESS[step]}
         </p>
       ) : null}
+      <DraftProgress draft={draft} />
       <p className="text-[11px] text-slate-500">{PRIVACY}</p>
       {voice.sound ? (
         <>
@@ -129,15 +153,15 @@ export function NarrationPanel({ narration, story }: NarrationPanelProps) {
           {stateText}
         </p>
       ) : null}
-      {view.state === 'untimed' ? (
+      {view.state === 'untimed' && !isDrafting ? (
         <button type="button" disabled={isRunning || voice.busy} onClick={() => void narration.findTimes()} className={`${SECONDARY_BUTTON} self-start`}>
           Find the times
         </button>
       ) : null}
       {view.segments.length > 0 ? <SegmentList segments={view.segments} onPlayFrom={(seconds) => playFrom(Math.max(0, seconds - PLAY_LEAD_SECONDS))} /> : null}
-      {narration.problem ? (
+      {problem ? (
         <p role="alert" className="whitespace-pre-line text-xs text-red-700">
-          {narration.problem}
+          {problem}
         </p>
       ) : null}
       {voice.isLoadFailed ? (

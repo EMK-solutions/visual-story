@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { EMPTY_REVIEW } from '../review';
-import { saveStoryFiles } from '../story-files';
+import { savedVersion, saveStoryFiles } from '../story-files';
 
-const saveScript = vi.hoisted(() => vi.fn());
-vi.mock('../lab-api', () => ({ saveScript }));
+const { saveScript, fetchScript, fetchIfThere } = vi.hoisted(() => ({ saveScript: vi.fn(), fetchScript: vi.fn(), fetchIfThere: vi.fn() }));
+vi.mock('../lab-api', () => ({ saveScript, fetchScript, fetchIfThere }));
 
 beforeEach(() => void saveScript.mockReset().mockResolvedValue(undefined));
 
@@ -28,4 +28,22 @@ it('stops at the first file that fails', async () => {
   saveScript.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('No connection.'));
   await expect(saveStoryFiles('lantern', files)).rejects.toThrow('No connection.');
   expect(saveScript).toHaveBeenCalledTimes(2);
+});
+
+it('holds the saved version of a story last, and a spec on screen that was not saved before it', async () => {
+  const specOf = (size: string) => `# Lantern\n\n## Light\n### Key snapshot: lantern\n- layout: center\n- size: ${size}\n- items: Lantern (lamp)\n- say: It shines.\n`;
+  fetchScript.mockResolvedValue('{"id":"saved"}');
+  fetchIfThere.mockImplementation(async (_name: string, kind: string) => ({ spec: specOf('large'), narration: 'It shines.' })[kind] ?? null);
+  const at = new Date('2026-12-14T10:00:00.000Z');
+  expect((await savedVersion('lantern', specOf('large'), at)).scripts).toHaveLength(1);
+  const kept = await savedVersion('lantern', specOf('small'), at);
+  expect(kept).toMatchObject({ brief: 'It shines.', narration: { name: 'lantern', seconds: null }, outline: { text: specOf('large') }, review: EMPTY_REVIEW });
+  expect(kept.scripts.map((attempt) => attempt.outline)).toEqual([specOf('small'), specOf('large')]);
+  expect(kept.scripts.at(-1)?.script).toEqual({ id: 'saved' });
+});
+
+it('is no saved version when a file can not be read', async () => {
+  fetchScript.mockResolvedValue('{}');
+  fetchIfThere.mockRejectedValue(new Error('No connection.'));
+  await expect(savedVersion('lantern', '', new Date())).rejects.toThrow('No connection.');
 });

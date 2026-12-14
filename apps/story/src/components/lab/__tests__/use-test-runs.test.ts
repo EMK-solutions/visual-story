@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { EMPTY_REVIEW } from '../review';
 import type { OutlineAttempt } from '../test-runs';
 import { useTestRuns } from '../use-test-runs';
 
@@ -25,4 +26,18 @@ it('saves with a run the script it drafted from', async () => {
 
   act(() => void result.current.start('A brief about a lantern.', outline, { kind: 'spec' }));
   expect(result.current.active).not.toHaveProperty('narration');
+});
+
+it('archives a run without making it the active one, and throws when it can not be saved', async () => {
+  let status = 200;
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => (init?.method === 'POST' ? new Response('{}', { status }) : new Response(JSON.stringify({ runs: [] })))));
+  const { result } = renderHook(() => useTestRuns());
+  await waitFor(() => expect(result.current.set).not.toBeNull());
+  const kept = { brief: 'The lantern hangs outside.', outline, scripts: [], review: EMPTY_REVIEW };
+  await act(() => result.current.archive(kept));
+  expect(result.current.runs).toMatchObject([kept]);
+  expect(result.current.active).toBeNull();
+  status = 500;
+  await expect(result.current.archive(kept)).rejects.toThrow('Could not save the test run (500)');
+  expect(result.current.runs).toHaveLength(1);
 });

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_SCRIPT_WORDS } from '@/lib/narration';
 import { NarrationPanel } from '../NarrationPanel';
 import type { NarrationView } from '../narration-view';
+import type { AnimationDraft } from '../use-animation-draft';
 import type { NarrationState } from '../use-narration';
 import type { SavedVoice } from '../use-saved-voice';
 
@@ -49,12 +50,16 @@ const stateOf = (overrides: Partial<NarrationState> = {}): NarrationState => ({
   useLines: vi.fn(),
   isFromStory: false,
   follow: vi.fn(),
+  keep: vi.fn(),
   makeVoice: vi.fn(async () => ({ kind: 'ready' as const })),
   findTimes: vi.fn(async () => ({ kind: 'ready' as const })),
   ...overrides,
 });
 
-const show = (narration: NarrationState, story: { name: string; lines: string[] } | null = null) => render(createElement(NarrationPanel, { narration, story }));
+const draftOf = (overrides: Partial<AnimationDraft> = {}): AnimationDraft => ({ phase: null, done: [], note: null, problem: null, run: vi.fn(async () => undefined), ...overrides });
+const show = (narration: NarrationState, story: { name: string; lines: string[] } | null = null, more: { draft?: AnimationDraft; isBlocked?: boolean; pictures?: string | null } = {}) =>
+  render(createElement(NarrationPanel, { narration, story, draft: draftOf(), isBlocked: false, pictures: null, ...more }));
+const draftButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Draft animation' });
 const makeButton = () => screen.getByRole('button', { name: /^Make voice/ });
 
 beforeEach(() => {
@@ -202,5 +207,47 @@ describe('NarrationPanel', () => {
     expect(narration.open).toHaveBeenCalledWith('other');
     fireEvent.change(screen.getByRole('combobox', { name: 'Saved script' }), { target: { value: '' } });
     expect(narration.open).toHaveBeenLastCalledWith(null);
+  });
+
+  describe('Draft animation', () => {
+    it('drafts a good text, and says which model makes the pictures and who gets the text', () => {
+      const draft = draftOf();
+      show(stateOf(), null, { draft, pictures: 'Pictures by GPT-6.2 Sol' });
+      fireEvent.click(draftButton());
+      expect(draft.run).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Pictures by GPT-6.2 Sol')).not.toBeNull();
+      expect(screen.getByText(/Draft animation also sends the text to the chosen model\./)).not.toBeNull();
+    });
+
+    it('is disabled with the reason of the script, while a voice is made, and while another model works', () => {
+      show(stateOf({ text: ' ', view: { state: 'none', segments: [] }, voice: voiceOf() }));
+      expect(draftButton().disabled).toBe(true);
+      expect(draftButton().getAttribute('aria-describedby')).toBe(screen.getByText('Write or paste a script first.').id);
+      cleanup();
+      show(stateOf({ step: 'timing' }));
+      expect(draftButton().disabled).toBe(true);
+      cleanup();
+      show(stateOf(), null, { isBlocked: true });
+      expect(draftButton().disabled).toBe(true);
+      expect((makeButton() as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it('shows what is done and what runs, and lets nothing be changed meanwhile', () => {
+      show(stateOf({ step: 'timing' }), null, { draft: draftOf({ phase: 'pictures', done: [{ phase: 'voice', seconds: 12 }, { phase: 'times', seconds: 0 }] }) });
+      expect(screen.getAllByRole('status')).toHaveLength(1);
+      expect([...screen.getByRole('list', { name: 'Steps of the draft' }).children].map((row) => row.textContent)).toEqual(['✓ Voice, 12 s', '✓ Time of each segment', '… Scenes and pictures']);
+      expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Script text' }).disabled).toBe(true);
+      expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Voice' }).disabled).toBe(true);
+      expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Saved script' }).disabled).toBe(true);
+      expect((makeButton() as HTMLButtonElement).disabled).toBe(true);
+      expect(draftButton().disabled).toBe(true);
+    });
+
+    it('gives the note as status and the problem as alert, and the reason of the voice only once', () => {
+      const draft = draftOf({ note: 'No voice: Google rejected the key. The draft uses estimated times.', problem: 'The model is busy.' });
+      show(stateOf({ problem: 'Google rejected the key.' }), null, { draft });
+      expect(screen.getByRole('status').textContent).toContain('estimated times');
+      expect(screen.getAllByRole('alert').map((alert) => alert.textContent)).toEqual(['The model is busy.']);
+    });
   });
 });

@@ -503,7 +503,7 @@ No new button yet. Everything a drafted story needs afterwards.
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; `ScriptLab.tsx` stays under 480 lines
 - Parallel: no (needs TS3.4a)
 
-### [ ] TS3.4c *Draft animation* ⏸ preview before the commit
+### [x] TS3.4c *Draft animation* ⏸ preview before the commit
 - Files in `apps/story/src/components/lab/`:
   - `use-animation-draft.ts` (create): the flow. Pure parts beside it in `animation-draft.ts`: `draftName(text: string, current: { name: string | null; isFromStory: boolean }, taken: readonly string[]): string`, `segmentSecondsOf(texts: readonly string[], record: VoiceRecord | null): number[] | null`, `draftProblem(result: DraftOutlineResponse): string`
   - `DraftProgress.tsx` (create): the rows of finished and running phases, the note and the problem; `role="status"` and `role="alert"`
@@ -598,6 +598,13 @@ Within the decisions, more exact:
 6. Seconds are told to the model and reported; they never refuse a draft. A hint is told once.
 7. A draft without a Google key or without word times goes on with estimated times. The master plan does not say what happens then.
 8. The guide sent for a script leaves out *A full example*: it shows words in `say`, and its content is close to S1.
+
+Decided while TS3.4c was built:
+
+9. **A revision that is saved at once never loses the version before.** When the story was opened from its files and has no run, its saved spec, script, review and script text first become a test run; when that can't be saved, nothing is replaced.
+10. ***Save* under another name copies the script** (`.narration.md`), also from an opened run; the sound is not copied. Another script of that name is replaced only after a question.
+11. **Nothing is saved by itself under a `uc-` name.** A revision of such a demo loses its name, also when a script file for it exists.
+12. ***Use my script* names the model that makes the pictures** and recommends GPT-6.2 Sol when GPT-6 Luna of OpenAI is chosen ([why](./tests/ts3-model-choice.md)). The choice is never changed by itself.
 
 ## Review
 

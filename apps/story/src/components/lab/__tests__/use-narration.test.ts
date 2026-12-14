@@ -405,6 +405,18 @@ describe('useNarration', () => {
     });
   });
 
+  it('holds a text that was saved elsewhere as a saved one, under its name', async () => {
+    const confirm = vi.spyOn(window, 'confirm');
+    const { result } = render();
+    await waitFor(() => expect(result.current.saved).toEqual(['old-script']));
+    act(() => result.current.useLines('uc-voice-001', ['One line.']));
+    act(() => result.current.setText(TEXT));
+    act(() => result.current.keep('my-script', TEXT));
+    expect(result.current).toMatchObject({ name: 'my-script', text: TEXT, isFromStory: false, saved: ['my-script', 'old-script'] });
+    await act(() => result.current.open(null));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
   describe('what became of the voice', () => {
     const made = async (prepare: () => void = () => undefined, target?: string) => {
       prepare();

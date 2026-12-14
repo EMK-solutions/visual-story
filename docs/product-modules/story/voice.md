@@ -33,7 +33,7 @@ The first plan builds the part they share, and the second half of S3: *record th
 
    Lines that were not heard, or only in part, are listed above the stage while the voice plays: a line left out while reading, or a changed one after *Match again*. When a picture stays for more speech segments, each segment is a numbered line of its own, in the panel and in this list. The list says where the picture of a missing line shows; for a missing further segment it does not, as that picture is on screen anyway.
 
-Opening another story or leaving the page throws away an unsaved take. Saving the story under another name makes a copy of the story only: the recording stays with the old name, and the new story has none.
+Opening another story or leaving the page throws away an unsaved take. Saving the story under another name copies the story and, if it has one, its script (`<name>.narration.md`): the recording stays with the old name, and the new story has none.
 
 ## What `<name>.voice.json` holds, and who speaks
 
@@ -43,7 +43,7 @@ Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file hold
 
 ## A generated voice
 
-*1 · Start*, *Use my script* (scenario S3): the author types or pastes a script, chooses one of three voices and presses *Make voice*. The script is saved as `<name>.narration.md`, the sound as `<name>.voice.wav` with `source: 'generated'`. The words come from a second request, so a failed transcription leaves the voice saved and only *Find the times* is repeated. A story that already has an own recording is asked about: the recording is deleted only after a yes. The text and the voice go to Google, as a recording does; with a free key Google may use them to improve its products. The `Play` tab and *4 · Voice* call such a voice "Generated voice", and *Record my voice* replaces it. See [script to draft](./script-to-draft.md#what-the-user-does-in-the-lab).
+*1 · Start*, *Use my script* (scenario S3): the author types or pastes a script, chooses one of three voices and presses *Make voice*. The script is saved as `<name>.narration.md`, the sound as `<name>.voice.wav` with `source: 'generated'`. The words come from a second request, so a failed transcription leaves the voice saved and only *Find the times* is repeated. A story that already has an own recording is asked about: the recording is deleted only after a yes. The text and the voice go to Google, as a recording does; with a free key Google may use them to improve its products. The `Play` tab and *4 · Voice* call such a voice "Generated voice", and *Record my voice* replaces it. *Draft animation* makes a story for that voice. A story with a script keeps both: *Revise with notes* leaves the words as they are and saves the new version under the same name, so the voice still fits. A demo (`uc-…`) is the exception: its revision has no name. See [script to draft](./script-to-draft.md#what-the-user-does-in-the-lab).
 
 ## How the beats get their times
 

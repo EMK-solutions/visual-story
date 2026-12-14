@@ -36,6 +36,8 @@ export interface NarrationState {
   useLines: (name: string, lines: readonly string[]) => void;
   /** Takes over the saved script of a story that was opened. Does nothing while the text is not saved, or is being read. */
   follow: (name: string, text: string) => void;
+  /** The text of the box is now saved as the script `name`, also when it was not this panel that saved it. */
+  keep: (name: string, text: string) => void;
   /** Makes the voice and finds its times. With `target` under that name, which the caller has asked about already; only an own recording is still asked for. */
   makeVoice: (target?: string) => Promise<VoiceOutcome>;
   findTimes: () => Promise<VoiceOutcome>;
@@ -46,7 +48,7 @@ const STOPPED: VoiceOutcome = { kind: 'stopped' };
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : 'The request failed.');
 
 /** Whether `sent` may be saved as `target`: yes when no other text is there, else the author decides. */
-async function mayReplaceScript(target: string, sent: string): Promise<boolean> {
+export async function mayReplaceScript(target: string, sent: string): Promise<boolean> {
   if (!(await fetchScriptNames('narration')).includes(target)) return true;
   const saved = await fetchScript(target, 'narration');
   return saved.trim() === sent.trim() || window.confirm(replaceScriptQuestion(target));
@@ -61,7 +63,7 @@ export function useNarration(story: { name: string | null; voice: SavedVoice }):
   const [text, setText] = useState('');
   const [speaker, setSpeaker] = useState<SpeechVoice>(DEFAULT_SPEECH_VOICE);
   const [saved, setSaved] = useState<string[]>([]);
-  const [step, setStep] = useState<NarrationState['step']>('idle');
+  const [step, setShownStep] = useState<NarrationState['step']>('idle');
   const [problem, setProblem] = useState<string | null>(null);
   const [isFromStory, setIsFromStory] = useState(false);
   const own = useSavedVoice(name === story.name ? null : name, true);
@@ -83,8 +85,13 @@ export function useNarration(story: { name: string | null; voice: SavedVoice }):
     storyRef.current = story;
     ownRef.current = own;
     textRef.current = text;
-    stepRef.current = step;
   });
+
+  /** At once for the callbacks, so that one can follow another without a render in between. */
+  const setStep = useCallback((next: NarrationState['step']) => {
+    stepRef.current = next;
+    setShownStep(next);
+  }, []);
 
   const changeName = useCallback((next: string | null) => {
     nameRef.current = next;
@@ -118,6 +125,7 @@ export function useNarration(story: { name: string | null; voice: SavedVoice }):
   useEffect(() => {
     void refreshSaved();
   }, [refreshSaved]);
+  const addSaved = useCallback((added: string) => setSaved((list) => (list.includes(added) ? list : [...list, added].sort())), []);
 
   /** Loads again the voice of `target`, as it is held now: the story's, or the one of this panel. */
   const reloadVoice = useCallback((target: string) => {
@@ -149,12 +157,24 @@ export function useNarration(story: { name: string | null; voice: SavedVoice }):
 
   const follow = useCallback(
     (storyName: string, script: string) => {
+      addSaved(storyName);
       if (isUnsaved() || stepRef.current !== 'idle') return;
       openingRef.current += 1;
       setProblem(null);
       show({ name: storyName, text: script, isFromStory: false });
     },
-    [isUnsaved, show],
+    [addSaved, isUnsaved, show],
+  );
+
+  const keep = useCallback(
+    (savedName: string, script: string) => {
+      openingRef.current += 1;
+      markFromStory(false);
+      keptRef.current = script;
+      changeName(savedName);
+      addSaved(savedName);
+    },
+    [addSaved, changeName, markFromStory],
   );
 
   const useLines = useCallback(
@@ -210,13 +230,13 @@ export function useNarration(story: { name: string | null; voice: SavedVoice }):
         reloadVoice(target);
       }
     },
-    [reloadVoice],
+    [reloadVoice, setStep],
   );
 
   const makeVoice = useCallback(
     async (given?: string): Promise<VoiceOutcome> => {
       const sent = textRef.current;
-      if (step !== 'idle' || scriptProblem(sent) !== null) return STOPPED;
+      if (stepRef.current !== 'idle' || scriptProblem(sent) !== null) return STOPPED;
       // A script that is still loading must not take the place of the one that is sent.
       openingRef.current += 1;
       setProblem(null);
@@ -247,19 +267,19 @@ export function useNarration(story: { name: string | null; voice: SavedVoice }):
         setStep('idle');
       }
     },
-    [changeName, markFromStory, nameFor, refreshSaved, reloadVoice, speak, step, timeVoice],
+    [changeName, markFromStory, nameFor, refreshSaved, reloadVoice, setStep, speak, timeVoice],
   );
 
   const findTimes = useCallback(async (): Promise<VoiceOutcome> => {
     const target = nameRef.current;
-    if (target === null || step !== 'idle') return STOPPED;
+    if (target === null || stepRef.current !== 'idle') return STOPPED;
     setProblem(null);
     try {
       return await timeVoice(target);
     } finally {
       setStep('idle');
     }
-  }, [step, timeVoice]);
+  }, [setStep, timeVoice]);
 
   return {
     name,
@@ -276,6 +296,7 @@ export function useNarration(story: { name: string | null; voice: SavedVoice }):
     open,
     useLines,
     follow,
+    keep,
     makeVoice,
     findTimes,
   };

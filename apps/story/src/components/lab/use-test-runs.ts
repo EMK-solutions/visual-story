@@ -10,6 +10,9 @@ const SAVE_DELAY_MS = 600;
 /** The model picked for a new run, the run it replays, if any, and the script it drafts from. */
 export type RunOrigin = Pick<TestRun, 'model' | 'rerunOf' | 'kind' | 'narration'>;
 
+/** A whole run that is written without being started. */
+export type ArchivedRun = Omit<TestRun, 'id' | 'set' | 'createdAt' | 'updatedAt' | 'feedback'>;
+
 export interface TestRunsState {
   set: string | null;
   runs: TestRun[];
@@ -17,6 +20,8 @@ export interface TestRunsState {
   error: string | null;
   /** Start a run for a brief and its outline attempt; it becomes the active run. */
   start: (brief: string, outline: OutlineAttempt, origin?: RunOrigin) => TestRun | null;
+  /** Writes a run into the set and lists it, without making it the active one. Throws when it can't be saved. */
+  archive: (run: ArchivedRun) => Promise<void>;
   /**
    * Change a run; saved at once, or after a short pause with `debounce` (typing).
    * A debounced change is also written when the page is hidden or closed.
@@ -106,6 +111,18 @@ export function useTestRuns(): TestRunsState {
     [set, persist],
   );
 
+  const archive = useCallback(
+    async (kept: ArchivedRun): Promise<void> => {
+      if (!set) throw new Error('The test runs are not loaded yet.');
+      const now = new Date();
+      const at = now.toISOString();
+      const run: TestRun = { ...kept, id: newRunId(now, Math.random().toString(36).slice(2, 5)), set, createdAt: at, updatedAt: at, feedback: '' };
+      await saveRun(run);
+      setRuns((list) => [...list, run]);
+    },
+    [set],
+  );
+
   const update = useCallback(
     (id: string, change: (run: TestRun) => TestRun, options: { debounce?: boolean } = {}) => {
       setRuns((list) =>
@@ -136,5 +153,5 @@ export function useTestRuns(): TestRunsState {
     [persist],
   );
 
-  return { flush, set, runs, active: runs.find((run) => run.id === activeId) ?? null, error, start, update, select: setActiveId, newSet };
+  return { flush, set, runs, active: runs.find((run) => run.id === activeId) ?? null, error, start, archive, update, select: setActiveId, newSet };
 }

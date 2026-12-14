@@ -10,7 +10,11 @@ import type { TestRun } from '../test-runs';
 
 const voiceApi = vi.hoisted(() => ({ fetchVoice: vi.fn(), fetchVoiceSound: vi.fn(), saveVoiceSound: vi.fn(), transcribeVoice: vi.fn(), deleteVoice: vi.fn(), speakScript: vi.fn() }));
 vi.mock('../voice-api', () => voiceApi);
-const labApi = vi.hoisted(() => ({ reviseSpec: vi.fn(), saveScript: vi.fn() }));
+const labApi = vi.hoisted(() => ({ reviseSpec: vi.fn(), saveScript: vi.fn(), draftFromNarration: vi.fn(), draftSpec: vi.fn() }));
+/** The test runs that were saved, the latest version of each, and the ones the set starts with. */
+const savedRuns = new Map<string, TestRun>();
+let firstRuns: TestRun[] = [];
+let isRunSaved = true;
 /** The files of the lab, as `name.kind`. */
 const files = new Map<string, string>();
 const namesOf = (kind: string) => [...files.keys()].filter((key) => key.endsWith(`.${kind}`)).map((key) => key.slice(0, -kind.length - 1));
@@ -20,6 +24,7 @@ vi.mock('../lab-api', async (original) => ({
   fetchScriptNames: async (kind = 'script') => namesOf(kind),
   fetchScript: async (name: string, kind = 'script') => files.get(`${name}.${kind}`),
   fetchOptional: async (name: string, kind: string) => files.get(`${name}.${kind}`) ?? null,
+  fetchIfThere: async (name: string, kind: string) => files.get(`${name}.${kind}`) ?? null,
 }));
 
 // The whole lab is rendered, which takes over 5 s on the CI machine.
@@ -28,12 +33,24 @@ configure({ asyncUtilTimeout: 5_000 });
 
 beforeEach(() => {
   files.clear();
+  savedRuns.clear();
+  firstRuns = [];
+  isRunSaved = true;
+  labApi.draftFromNarration.mockReset();
+  labApi.draftSpec.mockReset();
   files.set('story.script', JSON.stringify(script));
   files.set('my-script.narration', 'Saved words here.');
   labApi.reviseSpec.mockReset();
   labApi.saveScript.mockReset().mockImplementation(async (name: string, text: string, kind = 'script') => void files.set(`${name}.${kind}`, `${text}\n`));
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('No server in this test.')));
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (!url.startsWith('/api/test-runs')) throw new Error('No server in this test.');
+    if (init?.method !== 'POST') return new Response(JSON.stringify({ runs: firstRuns }));
+    if (!isRunSaved) return new Response('{}', { status: 500 });
+    const { run } = JSON.parse(String(init.body)) as { run: TestRun };
+    savedRuns.set(run.id, run);
+    return new Response('{}');
+  }));
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }));
   Element.prototype.scrollIntoView = () => undefined;
   voiceApi.fetchVoice.mockResolvedValue({ hasSound: false, record: null, origin: {} });
@@ -116,7 +133,8 @@ it('revises a story with a script in its words, and saves it under its name, so 
 
   await waitFor(() => expect(specText()).toBe(`${REVISED}\n`));
   expect(scriptFile()).toBe('lantern');
-  fireEvent.click(radio('Use my script'));
+  // A story with a script opens on its script.
+  expect(radio('Use my script').checked).toBe(true);
   expect((screen.getByRole('textbox', { name: 'Script text' }) as HTMLTextAreaElement).value).toBe(`${WORDS.join('\n')}\n`);
   expect(await screen.findByText(/Voice: Sulafat · saved as lantern/)).not.toBeNull();
 });
@@ -143,7 +161,7 @@ it('saves the revision of a story that was left meanwhile, and stays with the ot
   fireEvent.change(screen.getByRole('combobox', { name: 'Script file', hidden: true }), { target: { value: 'other' } });
   await waitFor(() => expect(scriptFile()).toBe('other'));
   finish(answer);
-  expect(await screen.findByText('The revision is saved as "lantern".')).not.toBeNull();
+  expect(await screen.findByText('The revision is saved as "lantern". The version before is in Test runs.')).not.toBeNull();
   expect(files.get('lantern.spec')).toBe(`${REVISED}\n`);
   expect(scriptFile()).toBe('other');
   expect(specText()).toBe(files.get('other.spec'));
@@ -160,6 +178,85 @@ it('revises a story without a script as before: no name, and nothing is saved', 
   expect(scriptFile()).toBe('');
 });
 
+describe('the version before a revision', () => {
+  beforeEach(() => {
+    saveLantern(true);
+    labApi.reviseSpec.mockResolvedValue(answer);
+  });
+
+  it('is kept as a test run before anything is replaced, and can be opened', async () => {
+    const before = { script: files.get('lantern.script')!, spec: files.get('lantern.spec')!, review: files.get('lantern.review')! };
+    labApi.saveScript.mockImplementation(async (name: string, text: string, kind = 'script') => {
+      expect(savedRuns.size).toBe(1);
+      files.set(`${name}.${kind}`, text);
+    });
+    render(createElement(ScriptLab, { initialName: 'lantern' }));
+    fireEvent.click(await reviseButton());
+    expect(await screen.findByText(/The version before is in Test runs\./)).not.toBeNull();
+    expect(savedKinds()).toHaveLength(3);
+    const [kept] = [...savedRuns.values()];
+    expect(kept).toMatchObject({ kind: 'spec', brief: files.get('lantern.narration'), narration: { name: 'lantern', seconds: null }, outline: { ok: true, text: before.spec }, review: JSON.parse(before.review) });
+    expect(kept!.scripts.map((attempt) => attempt.script)).toEqual([JSON.parse(before.script)]);
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(WORDS[0]!) }));
+    await waitFor(() => expect(specText()).toBe(before.spec));
+    expect(await reviseButton()).not.toBeNull();
+  });
+
+  it('stays in its file when it can not be kept', async () => {
+    isRunSaved = false;
+    render(createElement(ScriptLab, { initialName: 'lantern' }));
+    fireEvent.click(await reviseButton());
+    expect(await screen.findByText('Could not save the test run (500)')).not.toBeNull();
+    expect(labApi.saveScript).not.toHaveBeenCalled();
+    expect(specText()).toBe(REVISED);
+  });
+});
+
+it('loses the name of a demo in a revision, also when there is a script file for it', async () => {
+  saveLantern(true);
+  for (const kind of ['script', 'spec', 'review', 'narration']) files.set(`uc-lantern.${kind}`, files.get(`lantern.${kind}`)!);
+  labApi.reviseSpec.mockResolvedValue(answer);
+  render(createElement(ScriptLab, { initialName: 'uc-lantern' }));
+  fireEvent.click(await reviseButton());
+  await waitFor(() => expect(specText()).toBe(REVISED));
+  expect(labApi.reviseSpec.mock.calls[0]![0]).not.toHaveProperty('keepWords');
+  expect(labApi.saveScript).not.toHaveBeenCalled();
+  expect(scriptFile()).toBe('');
+});
+
+const saveUnder = (name: string) => {
+  fireEvent.change(screen.getByRole('textbox', { name: 'Save as', hidden: true }), { target: { value: name } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+};
+
+describe('Save as', () => {
+  beforeEach(() => saveLantern(true));
+
+  it('copies the script of the story, so a later revision keeps the words', async () => {
+    labApi.reviseSpec.mockResolvedValue(answer);
+    render(createElement(ScriptLab, { initialName: 'lantern' }));
+    await reviseButton();
+    saveUnder('lamp');
+    await waitFor(() => expect(scriptFile()).toBe('lamp'));
+    expect(files.get('lamp.narration')?.trim()).toBe(WORDS.join('\n'));
+    fireEvent.click(await reviseButton());
+    await waitFor(() => expect(labApi.reviseSpec).toHaveBeenCalledWith(expect.objectContaining({ keepWords: true }), null));
+  });
+
+  it.each([[false, 'Other words.', 'lantern'], [true, WORDS.join('\n'), 'lamp']])('asks before another script of that name is replaced (yes: %s)', async (isYes, text, open) => {
+    files.set('lamp.narration', 'Other words.');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(isYes);
+    render(createElement(ScriptLab, { initialName: 'lantern' }));
+    await reviseButton();
+    saveUnder('lamp');
+    await waitFor(() => expect(confirm).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('A script is already saved as "lamp"')));
+    await waitFor(() => expect(scriptFile()).toBe(open));
+    expect(files.get('lamp.narration')?.trim()).toBe(text);
+    expect(files.has('lamp.script')).toBe(isYes);
+  });
+});
+
 describe('a run that was drafted from a script', () => {
   const at = '2026-12-14T10:00:00.000Z';
   const run: TestRun = {
@@ -174,10 +271,7 @@ describe('a run that was drafted from a script', () => {
 
   beforeEach(async () => {
     saveLantern(true);
-    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-      if (!url.startsWith('/api/test-runs')) throw new Error('No server in this test.');
-      return new Response(JSON.stringify(init?.method === 'POST' ? {} : { runs: [run] }));
-    }));
+    firstRuns = [run];
     labApi.reviseSpec.mockResolvedValue(answer);
     render(createElement(ScriptLab, { initialName: 'lantern' }));
     await reviseButton();
@@ -192,6 +286,18 @@ describe('a run that was drafted from a script', () => {
     expect(labApi.saveScript).not.toHaveBeenCalled();
   });
 
+  it('is saved under another name with its script', async () => {
+    saveUnder('lamp');
+    await waitFor(() => expect(scriptFile()).toBe('lamp'));
+    expect(['script', 'spec', 'review'].every((kind) => files.has(`lamp.${kind}`))).toBe(true);
+    expect(files.get('lamp.narration')).toBe(`${WORDS.join('\n')}\n`);
+  });
+
+  it('is not put into the brief', () => {
+    fireEvent.click(radio('Describe it'));
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Brief' }).value).toBe('');
+  });
+
   it('stays active when its story is revised and opened again', async () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Save as', hidden: true }), { target: { value: 'lantern' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
@@ -201,5 +307,29 @@ describe('a run that was drafted from a script', () => {
     await waitFor(() => expect(specText()).toBe(`${REVISED}\n`));
     expect(savedKinds()).toEqual(['lantern.spec', 'lantern.script', 'lantern.review']);
     expect((await runButton()).getAttribute('aria-current')).toBe('true');
+  });
+});
+
+describe('Rerun of a run that was drafted from a script', () => {
+  const at = '2026-12-14T10:00:00.000Z';
+  const run: TestRun = { id: 'run-1', set: 'set-1', createdAt: at, updatedAt: at, brief: WORDS.join('\n'), kind: 'spec', narration: { name: 'lantern', seconds: [2, 1.5] }, outline: { at, ok: false, text: null, issues: ['x'] }, scripts: [], review: EMPTY_REVIEW, feedback: '' };
+
+  it('sends the same script and seconds to the chosen model, and shows the result unsaved', async () => {
+    saveLantern(true);
+    firstRuns = [run];
+    const server = vi.mocked(fetch).getMockImplementation()!;
+    const providers = [{ id: 'openai', label: 'OpenAI', hasKey: true, defaultModel: 'm', models: [{ id: 'm', label: 'M' }] }];
+    vi.mocked(fetch).mockImplementation(async (url, init) => (url === '/api/models' ? new Response(JSON.stringify({ providers, defaultChoice: { provider: 'openai', model: 'm' } })) : server(url, init)));
+    labApi.draftFromNarration.mockResolvedValue({ ...answer, outline: specWith('\n- size: small') });
+    render(createElement(ScriptLab, { initialName: 'lantern' }));
+    await reviseButton();
+    fireEvent.click(await screen.findByRole('button', { name: /10:00/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Rerun on/ }));
+    await waitFor(() => expect(specText()).toBe(specWith('\n- size: small')));
+    expect(labApi.draftFromNarration).toHaveBeenCalledExactlyOnceWith({ text: WORDS.join('\n'), seconds: [2, 1.5] }, { provider: 'openai', model: 'm' });
+    expect(labApi.draftSpec).not.toHaveBeenCalled();
+    expect(labApi.saveScript).not.toHaveBeenCalled();
+    expect(scriptFile()).toBe('');
+    expect([...savedRuns.values()].at(-1)).toMatchObject({ rerunOf: 'run-1', narration: run.narration, kind: 'spec' });
   });
 });
