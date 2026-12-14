@@ -389,7 +389,7 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 - Acceptance: `pnpm check` passes; the existing `voice-*.test.ts`, `acceptance/voice-00*.test.ts` and `outline.test.ts` cases are unchanged
 - Parallel: no (needs TS2.1a)
 
-### [ ] TS2.2a Scripts: a line break starts a further segment
+### [x] TS2.2a Scripts: a line break starts a further segment
 - Files in `packages/story-core/src/`:
   - `speech.ts`: `lineSegments`, `joinLines`; exported from `index.ts`
   - `verbs/builder.ts`: `addBeat`

@@ -1,5 +1,6 @@
 import type { Size } from './arrange';
 import { cameraOrFrame } from '../camera';
+import { lineSegments } from '../speech';
 import { validateProject } from '../validate';
 import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
@@ -10,6 +11,7 @@ import { carriedLooks, faintLooks, mergedLooks, withLooks, withQuietLabels, type
 import {
   DEMO_FRAME,
   SCHEMA_VERSION,
+  type Beat,
   type Camera,
   type Element,
   type ElementState,
@@ -465,15 +467,23 @@ function lastSceneId(draft: StoryDraft): string {
   return sceneId;
 }
 
+/** A beat with its line. A line break in it starts a further segment, spoken while the picture stays; `hold` is the length of the first one. */
 function addBeat(draft: StoryDraft, sceneId: string, snapshotId: string, line: string, hold?: number): StoryDraft {
   const scene = draft.scenes[sceneId];
   if (!scene) throw new Error(`Unknown scene "${sceneId}"`);
   const count = draft.segments.length + 1;
-  const segment: SpeechSegment = { id: `${draft.id}-seg-${count}`, text: line, ...(hold != null ? { durationSeconds: hold } : {}) };
-  const beat = { id: `${draft.id}-beat-${count}`, snapshotId, speechSegmentId: segment.id };
+  const [text = '', ...further] = lineSegments(line);
+  const segment: SpeechSegment = { id: `${draft.id}-seg-${count}`, text, ...(hold != null ? { durationSeconds: hold } : {}) };
+  const more = further.map((each, index): SpeechSegment => ({ id: `${draft.id}-seg-${count + 1 + index}`, text: each }));
+  const beat: Beat = {
+    id: `${draft.id}-beat-${count}`,
+    snapshotId,
+    speechSegmentId: segment.id,
+    ...(more.length > 0 ? { moreSegmentIds: more.map(({ id }) => id) } : {}),
+  };
   return {
     ...draft,
-    segments: [...draft.segments, segment],
+    segments: [...draft.segments, segment, ...more],
     scenes: { ...draft.scenes, [sceneId]: { ...scene, beats: [...scene.beats, beat] } },
   };
 }

@@ -46,6 +46,12 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. `stay` keeps single elements while the others leave. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit. `carry` takes elements along at their place on the frame, without widening the view | 1 |
 
+**A picture that stays while the speech goes on.** A line break in a spoken line (`line`, each of `lines`, `opening`, and the line of `start` and of a `return`) starts a further speech segment. The verb shows what it shows during the first segment; while the others are said, nothing moves. A line with breaks is still one line, so the number of lines a verb asks for stays the same. Blank rows count for nothing. Every segment has its own time on the voice.
+
+```json
+{ "verb": "place", "picture": { "body": { "layout": "center", "items": ["checkout"] } }, "lines": ["The new checkout had the biggest effect.\nBefore, one in three customers left without paying.\nNow it is one in five."] }
+```
+
 **Fade first.** `zoom`, `focus`, `decompose` and `regroup` take `fadeFirst: true`: the elements that will leave fade out where they stand, as a silent interim snapshot (0.6 s fade, 0.4 s hold), and only then does the main move start. The audience sees what stays, alone, before it moves. A spec's `via: zoom into` uses `fill` instead, which fades the others inside the move, and `place` has its own fade still (below); scripts leave it off unless they ask (`verbs/fade-first.ts`).
 
 **`regroup` sizes.** The ring is a flatter ellipse in a wide free space, with less room around each bare icon than around a card. A hub with an icon is sized so its icon is 1.3 times an icon on the ring. `scale` grows the icons and the hub; the ring and hub then shrink together until they fit the free space.

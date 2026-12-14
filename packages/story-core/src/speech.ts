@@ -43,3 +43,15 @@ export function speechReader(speech: Speech): (spoken: SpokenSegments) => Speech
   const segments = new Map(speech.segments.map((segment) => [segment.id, segment]));
   return (spoken) => segmentIdsOf(spoken).map((id) => segments.get(id) ?? { id, text: '' });
 }
+
+/** The segments of a line: cut at line breaks, trimmed, blank ones left out. A line without a break comes back as it is, also ''. Never empty. */
+export function lineSegments(line: string): string[] {
+  if (!LINE_BREAK.test(line)) return [line];
+  const segments = line.split(LINE_BREAK).map((part) => part.trim()).filter((part) => part !== '');
+  return segments.length > 0 ? segments : [''];
+}
+
+/** Several lines as one. Without a line break in any of them: joined with a space. Else with a line break, so that no segment is merged with another. */
+export function joinLines(lines: readonly string[]): string {
+  return lines.join(lines.some((line) => LINE_BREAK.test(line)) ? '\n' : ' ');
+}
