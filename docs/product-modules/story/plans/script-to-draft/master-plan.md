@@ -172,7 +172,7 @@ Steps:
 
 ### TS2: Pictures that stay while the speech goes on
 
-- Status: in review
+- Status: done
 - Phase file: `P2-several-segments.md`
 - Delivery: branch `feat/story-script-to-draft-p2`, PR "feat(story): several speech segments per picture (TS2)"
 - Detail: needed · Review: opus · Implementer: opus (timeline, matching)
@@ -281,3 +281,5 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS1 done: PR #52 squash-merged into `dev` (d134056)
 - 2026-12-14 TS2.1 to TS2.4 done. Review: no blocking findings, 3 plan findings and 2 nits. Decided by the lead and told to the product manager: without a voice, step mode also rests at the end of the last segment of a picture that stays; flowing dashes and the drift of a photo may go on. TS3 is being planned
 - 2026-12-14 TS3 planned in `P3-draft.md`; steps split into TS3.1a and b, TS3.2, TS3.3, TS3.4a to c, TS3.5, TS3.6. Open for the product manager: the model of the four test drafts (blocks TS3.6 only)
+- 2026-12-14 TS2 done: PR #53 squash-merged into `dev` (f37872a)
+- 2026-12-14 TS3.1a (9adc760) and TS3.1b (9b0d97c) done: segment-number draft, checks, time hints; no real model called yet
