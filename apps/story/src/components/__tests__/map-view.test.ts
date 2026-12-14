@@ -4,7 +4,7 @@ import mapZoom from '../../../scripts/map-zoom.script.json';
 import offices from '../../../scripts/uc-map-012.script.json';
 import worldDemo from '../../../scripts/uc-map-006.script.json';
 import cantonsDemo from '../../../scripts/uc-map-007.script.json';
-import { edgeFades, exactlyPlaced, frameRest, goesClose, moveShare, opensAlone } from '../map-view';
+import { edgeFades, exactlyPlaced, frameRest, goesClose, moveShare, opensAlone, viewShare } from '../map-view';
 
 const FRAME = { x: 0, y: 0, width: 1920, height: 1080 };
 const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -66,6 +66,16 @@ describe('moveShare', () => {
   });
 });
 
+describe('viewShare', () => {
+  it('goes with the tilt when the camera stands still, and with the camera in any other move', () => {
+    const [flat, tipped, close] = [{ zoom: 1, tilt: 0 }, { zoom: 1, tilt: 45 }, { zoom: 4, tilt: 45 }];
+    expect([0, 9, 45].map((tilt) => viewShare(flat, tipped, { zoom: 1, tilt }))).toEqual([0, 0.2, 1]);
+    expect(viewShare(tipped, flat, { zoom: 1, tilt: 9 })).toBeCloseTo(0.8);
+    expect(viewShare(flat, close, { zoom: 2, tilt: 30 })).toBe(moveShare(1, 4, 2));
+    expect(viewShare(tipped, tipped, tipped)).toBe(1);
+  });
+});
+
 describe('frameRest', () => {
   const FRAME_SIZE = { designWidth: 1920, designHeight: 1080, aspectRatio: '16:9' } as const;
   const CLOSE = { x: 800, y: 400, width: 240, height: 135 };
@@ -90,6 +100,11 @@ describe('a story that goes close', () => {
 
   it('has a still with the map wider than the frame', () => {
     expect([isClose(mapZoom), isClose(offices)]).toEqual([true, false]);
+  });
+
+  it('or one with the map tipped back', () => {
+    const tipped = { ...offices, scenes: [...offices.scenes, { title: 'Closer', steps: [{ verb: 'tilt', map: 'europe', line: 'Closer.' }] }] };
+    expect(isClose(tipped)).toBe(true);
   });
 
   it('places its elements by the transform alone, at the same place', () => {

@@ -189,6 +189,17 @@ When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), nam
 - The name comes in the last 40% of the way, when the country is large enough for it. Before, it would lie over the names of the offices there. On the way back it goes first.
 - On a light background a name that fits its country at the end is white there.
 
+## A map that tips back
+
+The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; names, figures, markers, titles and legends stay upright and as large as before. How it is drawn:
+
+- **Sharp at every zoom.** The player works out the outlines for every picture and draws them as lines of 1.5 px on the frame. A browser's own perspective would blur them close up ([ADR-004](../../technical-architecture/adr-004-story-maps.md)).
+- **No jump.** At the start of the tilt the map has the colours, borders and order of the flat one. For that, a story with a tilt is drawn from its first picture on like one that zooms into a map.
+- **The far side and the slanted sides fade out**, the more the map is tilted, so it doesn't look cut off. Countries of the story never fade at the edge.
+- **Ink on a light stage.** A country looks lower on a tilted map, and the name of an office covers more of the land behind it. Where a name no longer lies on its country, it turns dark during the tilt.
+- **Lines** (`connect`) end at the edge of the country as it is seen, as on a flat map.
+- **Offices close to each other** get closer: two markers that just stand apart on the flat map may touch on the tilted one, as Brussels and Antwerp do at 45°. The check of the pictures says so; leave one out, or zoom in.
+
 ## A country opens into its regions
 
 "We count our customers canton by canton." The country splits in place into the map of its parts: [`open`](./motion-verbs.md#open-a-region). The same verb goes from a continent of the world to its countries.

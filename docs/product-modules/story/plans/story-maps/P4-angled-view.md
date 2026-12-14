@@ -395,7 +395,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Tests: `packages/story-maps/src/__tests__/rings.test.ts`. `apps/story/src/components/__tests__/tilted-path.test.ts`: at 0° the points of the flat path within 0.1 px; a ring cut at the near edge stays closed and has no point behind the eye; a ring outside is left out; skipping keeps the first point and a closed ring of three points; an open line stays open and is cut into pieces at the near edge. `tilted-edges.test.ts`: at 0° the shares of `edgeFades`; at 45° the top fades when the map fills the flat view; a side outside the frame doesn't fade; a map much larger than the view has no mask
 - Acceptance: nothing uses the new files yet · Parallel: yes, beside MP4.3b or MP4.3c (no shared files; needs MP4.3a)
 
-### [ ] MP4.3e Player: the tilted map
+### [x] MP4.3e Player: the tilted map
 - Files in `apps/story/src/components/`: `tilt/TiltedMapFace.tsx` (create: two SVGs, attached regions), `Stage.tsx` (the flat frame for ink, `seenFrame` for places; the article of a tilted map; regions on it draw nothing), `map-view.ts` (`goesClose` is true with any tilt; `labelsFitNow` passes 0.8 for a tilted still), `marker-ink.ts` (gets the flat boxes)
 - A region that leaves is still drawn by `RegionFace`, flat, until MP4.3f
 - Tests: `map-stage.test.ts`: just above 0° the tilted drawing and the flat one have the same fills in the same order; names are in front; a story without a tilt renders the same markup as before. `map-view.test.ts`, `map-ink.test.ts`
@@ -484,8 +484,11 @@ Found while building:
 - MP4.3b: the limits of AC-MAP-006-7 (12 and 25 px) hold on the tilted picture without the 10%.
 - MP4.3b: a throw-away check ran random chains of 3 to 11 steps, 23,000 of them after the last fix. It found two faults: the opened cantons above, and a hidden map in a still of `back` that passed its tilt to a region off the map. Both are fixed and stand in `map-chains.test.ts`.
 - MP4.3c: a move can't wait when the tilt differs between two pictures that both show a map. When a tilted map only comes or goes, its tilt stays as it is, so such a move may wait as before.
-- MP4.3c: a line between two elements (`offFrameConnectors`) is still judged by its flat ends, and so is the box of a country in its place, which `motion-lint.ts` counts and `lint.ts` doesn't. Outlines are projected by the player only. No planned demo has a line to a country.
+- MP4.3c, changed in MP4.3e: lines and the box of a country in its place were left flat. Now `seenBoxes` gives a country the box around its flat box as it is seen. So `connect`, `offFrameConnectors` and `motionIssues` go by what the audience sees. Whoever needs the flat box takes it from `stateAt` or the world states.
 - MP4.3d: `tiltedPath` also gets the frame, to leave out rings outside it, and a place is a box in map units with its box in the world. So the same function draws a whole map and a region that leaves. The near side of a map that just fills the flat view lies inside the frame at 45° and fades too.
+- MP4.3e: the far side and the slanted sides of a tilted map fade wider than the 6% of a flat one: up to 18% and 10% from 45° on, growing with the tilt. With 6% the map looked cut off in the empty stage above it.
+- MP4.3e: the ink of a label changes along with the tilt when the camera stands still (`viewShare`), and the land under the name of a marker is looked up as the name covers it on the tilted map. Else "Zurich" was white on pale land in a light picture.
+- MP4.3e: the tests of the tilted stage have a file of their own, `tilted-stage.test.ts`.
 
 ## Review
 
@@ -519,6 +522,6 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | Raised countries | At most five at once | Three |
 | Sides | The country's own colour, 45% darker (30% on a light stage) | Grey for all |
 | Shadow | Hard edge, to the lower right, weak | None; a soft one costs frame rate |
-| Edge of the tilted map | Fades over 6%; lit countries don't fade | A wider fade |
+| Edge of the tilted map | Fades over up to 18% at the far side, 10% at the slanted ones; lit countries don't fade | 6%, as on a flat map, where it looks cut off |
 | Names | Same size near and far | Smaller in the far north |
 | Close up | A raised country keeps its height on screen | It grows with the zoom, like a real block |

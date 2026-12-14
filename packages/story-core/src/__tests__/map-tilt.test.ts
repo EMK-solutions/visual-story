@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { cameraView } from '../camera';
+import { offFrameConnectors } from '../lint';
 import { getMap, getRegion } from '../maps';
 import { projectLonLat } from '../maps/projection';
 import { TILT, pictureTilt, seenBoxes, seenFrame, tiltPlane } from '../maps/tilt';
 import { resolveWorldStates } from '../nesting';
 import { stateAt } from '../timeline';
 import { DEMO_FRAME, type Camera, type ElementState, type Project } from '../types';
-import { light, mark } from './map-helpers';
+import { europe, light, mark } from './map-helpers';
 import { compile, type Compiled } from './place-helpers';
 import type { VerbStep } from '../verbs/script';
 
@@ -151,8 +152,19 @@ describe('seen boxes', () => {
     expect(name.y).toBeGreaterThan(tiltPlane(WHOLE, DEMO_FRAME, 45).toFrame(getRegion('western-europe/LU')!.anchor).y);
   });
 
-  it('leave a title, the legend, the map and its countries alone', () => {
-    for (const id of ['legend', 'europe', 'europe-de']) expect(seen[id]).toBe(tilted[id]);
+  it('give a country the box around it as it is seen, so a line ends at it', () => {
+    const { toFrame } = tiltPlane(WHOLE, DEMO_FRAME, 45);
+    for (const id of ['europe-de', 'europe-es']) {
+      const [box, on] = [flat[id]!, seen[id]!];
+      const corners = [box.x, box.x + box.width].flatMap((x) => [box.y, box.y + box.height].map((y) => toFrame({ x, y })));
+      expect(on.y).toBeCloseTo(Math.min(...corners.map(({ y }) => y)), 6);
+      expect(on.x + on.width).toBeCloseTo(Math.max(...corners.map(({ x }) => x)), 6);
+      expect(on.height).toBeLessThan(box.height);
+    }
+  });
+
+  it('leave a title, the legend and the map alone', () => {
+    for (const id of ['legend', 'europe']) expect(seen[id]).toBe(tilted[id]);
     const title: ElementState = { x: 100, y: 40, width: 600, height: 80, opacity: 1 };
     expect(seenBoxes(elements, { ...tilted, title }, WHOLE, DEMO_FRAME).title).toBe(title);
   });
@@ -171,6 +183,22 @@ describe('seen boxes', () => {
     const tilting = tipped(pictured([...STEPS, light('europe-es')]).project, [0, 0, 0, 0, 45]);
     const frame = stateAt(tilting, 1e9);
     expect(seenFrame(tilting, frame).elements.find(({ elementId }) => elementId === 'europe-de-name')!.y).toBeCloseTo(seen['europe-de-name']!.y, 6);
+  });
+});
+
+describe('a line to a country', () => {
+  // The south of Spain lies in the frame on the flat map, and higher up on the tilted one.
+  const { project } = compile([europe(['ES']), { id: 'note', content: { kind: 'text', text: 'Our home' } }, { id: 'link', content: { kind: 'connector', fromId: 'note', toId: 'europe-es' } }], [light('europe-es')], { show: ['europe', 'note'], line: 'Europe.' });
+
+  it('is judged by where the country is seen: off the frame only when it is seen there', () => {
+    const { elements, snapshots } = project.story;
+    const still = snapshots.at(-1)!;
+    // A view in which the country lies just above the frame on the flat map, and in the picture on the tilted one.
+    const spain = resolveWorldStates(elements, still.states)['europe-es']!;
+    const camera: Camera = { x: 400, y: spain.y + spain.height + 4, width: 960, height: 540 };
+    const at = (tilt: number): string[] => offFrameConnectors({ ...project, story: { ...project.story, snapshots: [{ ...still, camera, states: { ...still.states, link: { ...still.states.link!, opacity: 1, draw: 1 }, note: { x: 600, y: camera.y + 200, width: 200, height: 60, opacity: 1 }, europe: { ...still.states.europe!, ...(tilt ? { tilt } : {}) } } }] } });
+    expect(at(0)).toHaveLength(1);
+    expect(at(45)).toEqual([]);
   });
 });
 

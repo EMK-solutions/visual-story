@@ -25,8 +25,8 @@ export function offFrameConnectors(project: Project): string[] {
   if (connectors.length === 0) return [];
   const issues: string[] = [];
   for (const snapshot of snapshots) {
-    const world = resolveWorldStates(elements, snapshot.states);
     const camera = cameraOrFrame(project.frame, snapshot.camera);
+    const world = seenBoxes(elements, resolveWorldStates(elements, snapshot.states), camera, project.frame);
     for (const connector of connectors) {
       if (connector.content.kind !== 'connector' || (snapshot.states[connector.id]?.draw ?? 0) <= 0) continue;
       const from = world[connector.content.fromId];

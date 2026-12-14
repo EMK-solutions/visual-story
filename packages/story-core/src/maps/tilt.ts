@@ -84,8 +84,8 @@ export function pictureTilt(elements: readonly Element[], states: Readonly<Recor
 
 /**
  * The boxes as they are seen: labels and markers of a tilted map stand upright at their place
- * on it, as large as they are. Everything else keeps its box, also maps and regions, whose
- * outlines the player projects. The same object when nothing is tilted. `world`: the boxes of
+ * on it, as large as they are. A region has the box around it as it is seen, so a line ends at
+ * it; its outline the player projects from the flat box. Everything else keeps its box. The same object when nothing is tilted. `world`: the boxes of
  * a still (`resolveWorldStates`) or of a moment.
  */
 export function seenBoxes<T extends ElementState>(elements: readonly Element[], world: Readonly<Record<string, T>>, camera: Camera, frame: Frame): Readonly<Record<string, T>> {
@@ -108,7 +108,20 @@ export function seenBoxes<T extends ElementState>(elements: readonly Element[], 
       return [[id, { ...box, x: box.x + camera.x + seen.x / scale - on.at.x, y: box.y + camera.y + seen.y / scale - on.at.y }]];
     });
   });
-  return { ...world, ...Object.fromEntries(moved) };
+  const regions = elements.flatMap(({ id, parentId, content }): Array<[string, T]> => {
+    const box = content.kind === 'region' ? world[id] : undefined;
+    const tilt = box?.tilt ?? world[parentId ?? '']?.tilt ?? 0;
+    return box && tilt > 0 ? [[id, { ...box, ...aroundSeen(box, planeAt(tilt), camera, scale) }]] : [];
+  });
+  return { ...world, ...Object.fromEntries([...moved, ...regions]) };
+}
+
+/** The box around a flat box as it is seen on the plane, in the world. */
+function aroundSeen({ x, y, width, height }: Box, plane: TiltPlane, camera: Camera, scale: number): Box {
+  const corners = [x, x + width].flatMap((across) => [y, y + height].map((down) => plane.toFrame({ x: across, y: down })));
+  const [across, down] = [corners.map((corner) => corner.x), corners.map((corner) => corner.y)];
+  const [left, top] = [Math.min(...across), Math.min(...down)];
+  return { x: camera.x + left / scale, y: camera.y + top / scale, width: (Math.max(...across) - left) / scale, height: (Math.max(...down) - top) / scale };
 }
 
 interface PlaceOnMap {

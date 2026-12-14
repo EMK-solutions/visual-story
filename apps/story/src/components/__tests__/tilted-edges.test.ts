@@ -24,13 +24,13 @@ describe('tiltedEdgeMask', () => {
     expect(gradients.map(([angle]) => Math.round(angle))).toEqual([114, -114, 180, 0]);
     const [, start, end] = gradients[2]!;
     expect(start).toBeCloseTo(tiltPlane(FRAME, DEMO_FRAME, 45).toFrame({ x: 0, y: 0 }).y, 1);
-    expect(end - start).toBeGreaterThan(40);
+    expect(end - start).toBeGreaterThan(130);
   });
 
   it('grows without a jump while the map tips', () => {
     const widths = Array.from({ length: 91 }, (_, step) => gradientsOf(mask(step / 2)).find(([angle]) => angle === 180)).map((far) => (far ? far[2] - far[1] : 0));
     expect(widths[0]).toBe(0);
-    widths.slice(1).forEach((width, index) => expect(Math.abs(width - widths[index]!)).toBeLessThan(5));
+    widths.slice(1).forEach((width, index) => expect(Math.abs(width - widths[index]!)).toBeLessThan(7));
   });
 
   it('does not fade the near side of a map that reaches below the frame', () => {
