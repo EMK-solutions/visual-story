@@ -283,3 +283,5 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS3 planned in `P3-draft.md`; steps split into TS3.1a and b, TS3.2, TS3.3, TS3.4a to c, TS3.5, TS3.6. Open for the product manager: the model of the four test drafts (blocks TS3.6 only)
 - 2026-12-14 TS2 done: PR #53 squash-merged into `dev` (f37872a)
 - 2026-12-14 TS3.1a (9adc760) and TS3.1b (9b0d97c) done: segment-number draft, checks, time hints; no real model called yet
+- 2026-12-14 TS3.2 (44a5f8e), TS3.3 (89b7dd1, b1755b0), TS3.4a (cf6508d) and TS3.4b (6e09bbd) done
+- 2026-12-14 Model of the drafts: the product manager first chose `gpt-6-luna`, then asked for a check and a stronger OpenAI model if needed. Compared on the four scripts: `gpt-6.2-sol` ([report](./tests/ts3-model-choice.md))

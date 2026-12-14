@@ -26,6 +26,7 @@ export interface ProviderEntry {
 }
 
 const ANTHROPIC_PRICES = 'Anthropic pricing, read 2026-11-03';
+const OPENAI_PRICES = 'OpenAI API pricing, read 2026-12-14';
 
 /**
  * Known models per provider. The first is the default. OpenAI and Google list
@@ -50,8 +51,9 @@ export const CATALOG: Record<ProviderId, ProviderEntry> = {
     keyEnv: ['OPENAI_API_KEY'],
     modelEnv: 'OPENAI_MODEL',
     models: [
-      { id: 'gpt-5', label: 'GPT-5', tier: 'top', price: null },
-      { id: 'gpt-5-mini', label: 'GPT-5 mini', tier: 'fast', price: null },
+      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', tier: 'top', price: { input: 2, output: 10, source: OPENAI_PRICES } },
+      { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', tier: 'mid', price: { input: 1, output: 5, source: OPENAI_PRICES } },
+      { id: 'gpt-6-luna', label: 'GPT-6 Luna', tier: 'fast', price: { input: 0.1, output: 0.5, source: OPENAI_PRICES } },
     ],
   },
   google: {
