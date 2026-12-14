@@ -1,7 +1,7 @@
 # Story maps (MP): master plan
 
 Plan folder: `docs/product-modules/story/plans/story-maps/` (this file is `master-plan.md`)
-Status: in progress
+Status: done (the PM's own test is open)
 Auto-merge: all automatically (each PR squash-merged into `dev` when CI is green; user answer 2026-12-13). The ⏸ PM gates still stop
 
 ## Context
@@ -142,7 +142,7 @@ Steps:
 
 ### MP5 — Optional extras
 
-- Status: in progress
+- Status: done
 - Phase file: [P5-extras.md](./P5-extras.md)
 - Delivery: branch `feat/story-maps-p5`, PR "feat(story): photo in a country, more regions (MP5)", one commit per step
 - Detail: ready · Review: opus · Implementer: opus
@@ -203,3 +203,5 @@ None that block the whole plan.
 - 2026-12-14 MP4: review round 1: no blocking findings, 7 nits, fixed in e3e42ca. PR opened, merged when CI is green; MP4 done. Open: the PM's own test, see the list in the phase file
 - 2026-12-14 MP4: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/46 (b4f74de)
 - 2026-12-14 MP5: in progress; phase file written, deviations taken as recommended
+- 2026-12-14 MP5: review round 1: no blocking findings, 7 nits, fixed in 26c15db. PR opened, merged when CI is green; MP5 done
+- 2026-12-14 All phases built. Open: the PM's own test; the lists are at the end of the phase files P3, P4 and P5
