@@ -1,7 +1,7 @@
 # From script to draft animation (TS): master plan
 
 Plan folder: `docs/product-modules/story/plans/script-to-draft/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (each pull request squash-merged into `dev` when CI is green; product manager, 2026-12-14). The points marked ⏸ still stop
 
 ## Context
@@ -172,7 +172,7 @@ Steps:
 
 ### TS2: Pictures that stay while the speech goes on
 
-- Status: in review
+- Status: done
 - Phase file: `P2-several-segments.md`
 - Delivery: branch `feat/story-script-to-draft-p2`, PR "feat(story): several speech segments per picture (TS2)"
 - Detail: needed · Review: opus · Implementer: opus (timeline, matching)
@@ -187,7 +187,7 @@ Steps:
 
 ### TS3: The AI makes the draft
 
-- Status: todo
+- Status: done
 - Phase file: `P3-draft.md`
 - Delivery: branch `feat/story-script-to-draft-p3`, PR "feat(story): a draft animation from a script (TS3)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -280,3 +280,12 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS2 planned and started in its own worktree (`feat/story-script-to-draft-p2`)
 - 2026-12-14 TS1 done: PR #52 squash-merged into `dev` (d134056)
 - 2026-12-14 TS2.1 to TS2.4 done. Review: no blocking findings, 3 plan findings and 2 nits. Decided by the lead and told to the product manager: without a voice, step mode also rests at the end of the last segment of a picture that stays; flowing dashes and the drift of a photo may go on. TS3 is being planned
+- 2026-12-14 TS3 planned in `P3-draft.md`; steps split into TS3.1a and b, TS3.2, TS3.3, TS3.4a to c, TS3.5, TS3.6. Open for the product manager: the model of the four test drafts (blocks TS3.6 only)
+- 2026-12-14 TS2 done: PR #53 squash-merged into `dev` (f37872a)
+- 2026-12-14 TS3.1a (9adc760) and TS3.1b (9b0d97c) done: segment-number draft, checks, time hints; no real model called yet
+- 2026-12-14 TS3.2 (44a5f8e), TS3.3 (89b7dd1, b1755b0), TS3.4a (cf6508d) and TS3.4b (6e09bbd) done
+- 2026-12-14 Model of the drafts: the product manager first chose `gpt-6-luna`, then asked for a check and a stronger OpenAI model if needed. Compared on the four scripts: `gpt-6.2-sol` ([report](./tests/ts3-model-choice.md))
+- 2026-12-14 TS3.4c done: preview accepted by the product manager with one fix to do, a generated voice that said its last sentence twice (TS3.4d)
+- 2026-12-14 TS3.4d (53786d7) and TS3.5 (de3ed35) done. Review of TS3: 3 blocking findings (a hand edit forgot the script, a version kept nowhere, a wrong cut of a voice), 1 plan finding, 5 nits; all fixed in a059aaa, being checked again. TS3.6 waits for it
+- 2026-12-14 Second review of the fixes: 3 blocking findings and 3 nits, all fixed in c4b6eb3; draft, note and revision tried with real services. TS3.6, the test round, is open
+- 2026-12-14 TS3.6 done: drafts accepted by the product manager after one round ([report](./tests/ts3-drafts.md)). TS3 done with its pull request, and with it the plan. Open: the eye criteria of UC-VOICE-004 to 007

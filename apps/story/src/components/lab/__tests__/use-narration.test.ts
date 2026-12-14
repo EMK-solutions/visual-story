@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VoiceRecord } from '@/lib/voice-record';
 import type { SavedVoice } from '../use-saved-voice';
-import { useNarration } from '../use-narration';
+import { useNarration, type VoiceOutcome } from '../use-narration';
 
 const api = vi.hoisted(() => ({
   fetchVoice: vi.fn(),
@@ -277,7 +277,7 @@ describe('useNarration', () => {
     expect(result.current.voice).toBe(first.voice);
     let answer: (value: string) => void = () => undefined;
     api.speakScript.mockImplementationOnce(() => new Promise<string>((resolve) => (answer = resolve)));
-    let making: Promise<void> = Promise.resolve();
+    let making: Promise<VoiceOutcome | void> = Promise.resolve();
     act(() => {
       making = result.current.makeVoice();
     });
@@ -337,6 +337,144 @@ describe('useNarration', () => {
       await act(() => result.current.makeVoice());
       expect(result.current.problem).toBe('No connection.');
       expect(api.speakScript).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('following the story that is opened', () => {
+    it('takes over its script when the box is empty, or holds a saved text', async () => {
+      const confirm = vi.spyOn(window, 'confirm');
+      const { result } = render();
+      act(() => result.current.follow('story-a', 'Words of A.\n'));
+      expect(result.current).toMatchObject({ name: 'story-a', text: 'Words of A.\n', isFromStory: false });
+      act(() => result.current.follow('story-b', 'Words of B.\n'));
+      expect(result.current).toMatchObject({ name: 'story-b', text: 'Words of B.\n' });
+      await act(() => result.current.open(null));
+      expect(confirm).not.toHaveBeenCalled();
+    });
+
+    it('leaves a text that is not saved', () => {
+      const confirm = vi.spyOn(window, 'confirm');
+      const { result } = render();
+      act(() => result.current.follow('story-a', 'Words of A.'));
+      act(() => result.current.setText('Words of A, and more.'));
+      act(() => result.current.follow('story-b', 'Words of B.'));
+      expect(result.current).toMatchObject({ name: 'story-a', text: 'Words of A, and more.' });
+      expect(confirm).not.toHaveBeenCalled();
+    });
+
+    it('takes the place of the lines of a story, which were not written here', () => {
+      const { result } = render();
+      act(() => result.current.useLines('story-a', ['One line.']));
+      expect(result.current.isFromStory).toBe(true);
+      act(() => result.current.follow('story-b', 'Words of B.'));
+      expect(result.current).toMatchObject({ name: 'story-b', text: 'Words of B.', isFromStory: false });
+    });
+
+    it('drops a script that is still loading', async () => {
+      let answer: (script: string) => void = () => undefined;
+      api.fetchScript.mockImplementationOnce(() => new Promise<string>((resolve) => (answer = resolve)));
+      const { result } = render();
+      let opening: Promise<void> = Promise.resolve();
+      act(() => {
+        opening = result.current.open('old-script');
+      });
+      act(() => result.current.follow('story-a', 'Words of A.'));
+      await act(async () => {
+        answer('Saved text.');
+        await opening;
+      });
+      expect(result.current).toMatchObject({ name: 'story-a', text: 'Words of A.' });
+    });
+
+    it('leaves the text whose voice is being made', async () => {
+      let answer: (value: string) => void = () => undefined;
+      api.speakScript.mockImplementationOnce(() => new Promise<string>((resolve) => (answer = resolve)));
+      const { result } = render();
+      act(() => result.current.follow('story-a', TEXT));
+      let making: Promise<VoiceOutcome | void> = Promise.resolve();
+      act(() => {
+        making = result.current.makeVoice();
+      });
+      await waitFor(() => expect(api.speakScript).toHaveBeenCalled());
+      act(() => result.current.follow('story-b', 'Words of B.'));
+      await act(async () => {
+        answer('made');
+        await making;
+      });
+      expect(result.current).toMatchObject({ name: 'story-a', text: TEXT });
+    });
+  });
+
+  it('holds a text that was saved elsewhere as a saved one, under its name', async () => {
+    const confirm = vi.spyOn(window, 'confirm');
+    const { result } = render();
+    await waitFor(() => expect(result.current.saved).toEqual(['old-script']));
+    act(() => result.current.useLines('uc-voice-001', ['One line.']));
+    act(() => result.current.setText(TEXT));
+    act(() => result.current.keep('my-script', TEXT));
+    expect(result.current).toMatchObject({ name: 'my-script', text: TEXT, isFromStory: false, saved: ['my-script', 'old-script'] });
+    await act(() => result.current.open(null));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  describe('what became of the voice', () => {
+    const made = async (prepare: () => void = () => undefined, target?: string) => {
+      prepare();
+      const { result } = render();
+      act(() => result.current.setText(TEXT));
+      const outcome = await act(() => result.current.makeVoice(target));
+      return { outcome, result };
+    };
+
+    it('is ready, and the lines of a story are a script from then on', async () => {
+      expect((await made()).outcome).toEqual({ kind: 'ready' });
+      const { result } = render();
+      act(() => result.current.useLines('story-a', ['One line.']));
+      expect(await act(() => result.current.makeVoice())).toEqual({ kind: 'ready' });
+      expect(result.current.isFromStory).toBe(false);
+    });
+
+    it('is untimed with the reason, also from Find the times', async () => {
+      const { outcome, result } = await made(() => void api.transcribeVoice.mockRejectedValue(new Error('The transcription failed.')));
+      expect(outcome).toEqual({ kind: 'untimed', reason: 'The transcription failed.' });
+      expect(await act(() => result.current.findTimes())).toEqual({ kind: 'untimed', reason: 'The transcription failed.' });
+      api.transcribeVoice.mockResolvedValue(recordOf([]));
+      expect(await act(() => result.current.findTimes())).toEqual({ kind: 'ready' });
+    });
+
+    it('is no voice with the reason when the speech fails', async () => {
+      const { outcome } = await made(() => void api.speakScript.mockRejectedValue(new Error('Google rejected the key.')));
+      expect(outcome).toEqual({ kind: 'no-voice', reason: 'Google rejected the key.' });
+    });
+
+    it('is stopped when the author keeps the recording, and when there is nothing to do', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { outcome } = await made(() => void api.speakScript.mockResolvedValue('own-recording'));
+      expect(outcome).toEqual({ kind: 'stopped' });
+      const { result } = render();
+      expect(await act(() => result.current.makeVoice())).toEqual({ kind: 'stopped' });
+      expect(await act(() => result.current.findTimes())).toEqual({ kind: 'stopped' });
+    });
+
+    it('is made under a given name, without a question about the name or the saved text', async () => {
+      const confirm = vi.spyOn(window, 'confirm');
+      const { result } = render();
+      await waitFor(() => expect(result.current.saved).toEqual(['old-script']));
+      act(() => result.current.useLines('uc-voice-001', ['Alpha beta gamma.', 'Delta epsilon zeta.']));
+      api.fetchScriptNames.mockClear();
+      expect(await act(() => result.current.makeVoice('old-script'))).toEqual({ kind: 'ready' });
+      expect(api.speakScript).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: 'old-script', replaceRecording: false }));
+      expect(api.fetchScript).not.toHaveBeenCalled();
+      expect(api.fetchScriptNames.mock.calls).toEqual([['narration']]);
+      expect(confirm).not.toHaveBeenCalled();
+      expect(result.current).toMatchObject({ name: 'old-script', isFromStory: false });
+    });
+
+    it('still asks about an own recording under a given name', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { outcome } = await made(() => void api.speakScript.mockResolvedValue('own-recording'), 'old-script');
+      expect(outcome).toEqual({ kind: 'stopped' });
+      expect(confirm).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('This story ("old-script") has your own recording.'));
     });
   });
 

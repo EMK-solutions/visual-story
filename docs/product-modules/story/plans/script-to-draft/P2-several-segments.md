@@ -1,6 +1,6 @@
 # TS2: Pictures that stay while the speech goes on
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 

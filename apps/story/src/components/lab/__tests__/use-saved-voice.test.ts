@@ -163,4 +163,42 @@ describe('useSavedVoice', () => {
     await act(() => second.result.current.remove());
     expect(second.result.current.origin).toEqual({});
   });
+
+  it('loads the sound of a generated voice again with its times: the server may have cut it', async () => {
+    api.fetchVoice.mockResolvedValue(savedAs('a', { source: 'generated', voice: 'Sulafat' }));
+    const timed: VoiceRecord = { ...recordOf('a'), source: 'generated', voice: 'Sulafat', transcript: { words: [], durationSeconds: 0.5 } };
+    api.transcribeVoice.mockResolvedValue(timed);
+    const { result } = open('a');
+    await waitFor(() => expect(result.current.sound).not.toBeNull());
+    const before = result.current.sound;
+    const cut = later<Blob>();
+    api.fetchVoiceSound.mockReturnValue(cut.promise);
+    act(() => void result.current.transcribe(null));
+    await waitFor(() => expect(api.fetchVoiceSound).toHaveBeenCalledTimes(2));
+    expect(result.current).toMatchObject({ record: recordOf('a'), sound: before, busy: true });
+    await act(async () => cut.answer(new Blob(['cut'])));
+    expect(result.current).toMatchObject({ record: timed, busy: false });
+    expect(result.current.sound).not.toEqual(before);
+  });
+
+  it('offers to load again when the cut sound cannot be loaded', async () => {
+    api.transcribeVoice.mockResolvedValue({ ...recordOf('a'), source: 'generated' });
+    const { result } = open('a');
+    await waitFor(() => expect(result.current.sound).not.toBeNull());
+    api.fetchVoiceSound.mockRejectedValueOnce(new Error('Offline.'));
+    await act(async () => void (await result.current.transcribe(null)));
+    expect(result.current).toMatchObject({ isLoadFailed: true, hasSound: false, record: null, busy: false, problem: 'Offline.' });
+    act(() => result.current.reload());
+    await waitFor(() => expect(result.current.hasSound).toBe(true));
+  });
+
+  it('keeps the sound of an own recording that is transcribed', async () => {
+    api.transcribeVoice.mockResolvedValue(recordOf('fresh'));
+    const { result } = open('a');
+    await waitFor(() => expect(result.current.sound).not.toBeNull());
+    const { sound } = result.current;
+    await act(async () => void (await result.current.transcribe(null)));
+    expect(result.current).toMatchObject({ record: recordOf('fresh'), sound });
+    expect(api.fetchVoiceSound).toHaveBeenCalledTimes(1);
+  });
 });

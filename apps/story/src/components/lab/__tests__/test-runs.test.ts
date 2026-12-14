@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RevisedSpecResponse } from '../lab-api';
 import { compileScript, compileStoryboardSpec, keySnapshotGroups, motionIssues, parseStoryboardSpec, storylineOutline, type Project } from '@visual-flow/story-core';
-import { outlineAttempt, revisionAttempt, sheetRows, spokenLines, stepStills, type TestRun } from '../test-runs';
+import { fetchRuns, outlineAttempt, revisionAttempt, sheetRows, spokenLines, stepStills, type TestRun } from '../test-runs';
 
 describe('spokenLines', () => {
   it('lists the line of every still of a key snapshot, without the silent ones', () => {
@@ -43,6 +43,18 @@ const run = (overrides: Partial<TestRun> = {}): TestRun => ({
   review: { frames: {}, sections: {} },
   feedback: '',
   ...overrides,
+});
+
+describe('the script a run drafted from', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is kept when the runs are loaded, and an old run has none', async () => {
+    const fromScript = run({ kind: 'spec', brief: 'The lantern hangs outside.', narration: { name: 'lantern', seconds: [3.2] } });
+    const estimated = run({ kind: 'spec', narration: { name: null, seconds: null } });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ runs: [fromScript, estimated, run()] }))));
+    const loaded = await fetchRuns('kl2');
+    expect(loaded.map(({ narration }) => narration)).toEqual([{ name: 'lantern', seconds: [3.2] }, { name: null, seconds: null }, undefined]);
+  });
 });
 
 describe('attempt issues in the test log', () => {

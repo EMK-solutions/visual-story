@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { compileStoryboardSpec, parseStoryboardSpec, specDraftJsonSchema } from '@visual-flow/story-core';
-import { loadSpecGuide } from './guide';
+import { compileStoryboardSpec, narrationDraftJsonSchema, parseStoryboardSpec, specDraftJsonSchema } from '@visual-flow/story-core';
+import { loadScriptSpecGuide, loadSpecGuide } from './guide';
 
 const SPECS_DIR = path.resolve(process.cwd(), 'scripts');
 
@@ -20,11 +20,11 @@ async function compiledSpecs(): Promise<unknown[]> {
 }
 
 /**
- * A short hash of what a spec draft depends on: the guide, the reply schema and the engine.
+ * A short hash of what a spec draft depends on: the guides, the reply schemas and the engine.
  * A dev server can keep old code in memory while the files on disk are new, so the brief
  * runner compares this with its own before it asks a paid model.
  */
 export async function specFingerprint(): Promise<string> {
-  const parts = [await loadSpecGuide(), specDraftJsonSchema(), await compiledSpecs()];
+  const parts = [await loadSpecGuide(), specDraftJsonSchema(), await loadScriptSpecGuide(), narrationDraftJsonSchema(), await compiledSpecs()];
   return createHash('sha1').update(JSON.stringify(parts)).digest('hex').slice(0, 8);
 }

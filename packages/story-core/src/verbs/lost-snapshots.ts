@@ -1,6 +1,8 @@
 import { everyItem, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import type { KeySnapshotRef, RevisionNote } from './revise-spec';
+import { lineSegments } from '../speech';
 import { asksForLess, plain } from './revised-lines';
+import { spokenSegments } from './segment-marks';
 import { castSpec, type CastPicture } from './spec-cast';
 import { pictureChanges, revisedOf, revisedScenes } from './spec-compare';
 
@@ -25,6 +27,8 @@ export interface RevisionRequest {
   notes: readonly Note[];
   approved?: readonly KeySnapshotRef[];
   feedback?: string;
+  /** The words are the author's, as segments: one is still said when it is spoken as it is, in whatever list. */
+  keepWords?: boolean;
 }
 
 interface Lost {
@@ -82,6 +86,12 @@ function stillSaid(before: StoryboardSpec, after: StoryboardSpec, indexes: Index
     left[at] = withoutWords(free, words);
   }
   return said;
+}
+
+/** The same when the words are kept: a list may have been shared out over several key snapshots. */
+function stillSpoken(before: StoryboardSpec, after: StoryboardSpec): ReadonlySet<string> {
+  const now = new Set(spokenSegments(after));
+  return new Set(linesOf(before).filter(({ line }) => lineSegments(line).every((segment) => segment === '' || now.has(segment))).map(({ key }) => key));
 }
 
 const withoutWords = (text: readonly string[], taken: readonly string[]): string[] =>
@@ -153,14 +163,14 @@ interface Comparison {
   said: ReadonlySet<string>;
 }
 
-function compared(before: StoryboardSpec, after: StoryboardSpec): Comparison {
+function compared(before: StoryboardSpec, after: StoryboardSpec, keepWords = false): Comparison {
   const scenes = revisedScenes(before, after);
   const indexes = revisedIndexes(before, after, scenes);
-  return { after, scenes, indexes, said: stillSaid(before, after, indexes, scenes) };
+  return { after, scenes, indexes, said: keepWords ? stillSpoken(before, after) : stillSaid(before, after, indexes, scenes) };
 }
 
-function goneSnapshots(before: StoryboardSpec, after: StoryboardSpec): LostSnapshot[] {
-  const comparison = compared(before, after);
+function goneSnapshots(before: StoryboardSpec, after: StoryboardSpec, keepWords = false): LostSnapshot[] {
+  const comparison = compared(before, after, keepWords);
   const named = ({ scenes }: StoryboardSpec, name: string | undefined): SpecKeySnapshot[] => scenes.flatMap(({ snapshots }) => snapshots.filter((each) => name !== undefined && each.name === name));
   // In another scene now, and changed as a note says.
   const isElsewhere = (old: SpecKeySnapshot): boolean => named(before, old.name).length === 1 && named(after, old.name).some((each) => sharesWith(old, each));
@@ -174,8 +184,8 @@ function goneSnapshots(before: StoryboardSpec, after: StoryboardSpec): LostSnaps
 }
 
 /** The key snapshots that are gone with what they showed or said: for the person, whatever the notes say. */
-export function removedSnapshots(before: StoryboardSpec, after: StoryboardSpec): RemovedSnapshot[] {
-  return goneSnapshots(before, after).map(({ ref, name, lost }) => ({ where: specLabel(ref.scene - 1, ref.snapshot - 1), ...(name ? { name } : {}), ...lost }));
+export function removedSnapshots(before: StoryboardSpec, after: StoryboardSpec, { keepWords }: Pick<RevisionRequest, 'keepWords'> = {}): RemovedSnapshot[] {
+  return goneSnapshots(before, after, keepWords).map(({ ref, name, lost }) => ({ where: specLabel(ref.scene - 1, ref.snapshot - 1), ...(name ? { name } : {}), ...lost }));
 }
 
 /** `Removed: 2.2 upgrades (New press, Sensors)`. The sentences when it shows nothing else that is gone. */
@@ -191,7 +201,7 @@ const mayChange = ({ scene }: KeySnapshotRef, { notes, feedback }: RevisionReque
 export function lostSnapshotIssues(before: StoryboardSpec, after: StoryboardSpec, request: RevisionRequest): string[] {
   const { approved = [] } = request;
   const isTold = (ref: KeySnapshotRef): boolean => !mayChange(ref, request) || approved.some(({ scene, snapshot }) => scene === ref.scene && snapshot === ref.snapshot);
-  return goneSnapshots(before, after)
+  return goneSnapshots(before, after, request.keepWords)
     .filter(({ ref, lost }) => !isTold(ref) && !isAskedFor(ref, lost, request))
     .map(({ ref, name, lost }) => `Key snapshot ${specLabel(ref.scene - 1, ref.snapshot - 1)}${name ? ` "${name}"` : ''} is gone, and nothing else ${named(lost)}. If a note or the feedback asks for that, leave it out: return the same answer again. If not, put it back, changed only as the note says`);
 }
@@ -201,7 +211,7 @@ export function lostSnapshotIssues(before: StoryboardSpec, after: StoryboardSpec
  * items in their place are a change on purpose. Told once, like a bare label.
  */
 export function lostItemIssues(before: StoryboardSpec, after: StoryboardSpec, request: RevisionRequest): string[] {
-  const comparison = compared(before, after);
+  const comparison = compared(before, after, request.keepWords);
   const { scenes, indexes } = comparison;
   return before.scenes.flatMap((scene, sceneIndex) =>
     scene.snapshots.flatMap((old, index) => {

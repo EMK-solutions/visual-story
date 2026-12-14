@@ -120,7 +120,16 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
           isSaved = true;
           write({ blob: take.wav, record: null, origin: {} });
         }
-        write({ record: await transcribeVoice(name), busy: false });
+        const record = await transcribeVoice(name);
+        if (record.source !== 'generated') write({ record, busy: false });
+        else {
+          // The server may have cut this sound. The old one must not play with the new times, also when the new one can't be loaded.
+          const loadedAgain = await fetchVoiceSound(name).then(
+            (blob) => ({ blob, record }),
+            (error: unknown) => ({ blob: null, record: null, isLoadFailed: true, problem: messageOf(error) }),
+          );
+          write({ ...loadedAgain, busy: false });
+        }
       } catch (error) {
         write({ busy: false, problem: messageOf(error) });
       }

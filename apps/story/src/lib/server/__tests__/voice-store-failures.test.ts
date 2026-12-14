@@ -7,7 +7,7 @@ import type { VoiceRecord } from '@/lib/voice-record';
 import '@visual-flow/story-core';
 
 type Store = typeof import('../scripts-store');
-type FileAction = 'readFile' | 'writeFile' | 'rename' | 'rm';
+type FileAction = 'readdir' | 'readFile' | 'writeFile' | 'rename' | 'rm';
 
 const disk = vi.hoisted(() => ({
   /** Decides which file action fails, as it does for a file that another program holds. */
@@ -31,6 +31,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
       await disk.afterRead(String(args[0]));
       return content;
     },
+    readdir: async (folder: string) => (guard('readdir', folder), actual.readdir(folder)),
     writeFile: async (...args: Parameters<typeof actual.writeFile>) => (guard('writeFile', args[0]), actual.writeFile(...args)),
     rename: async (...args: Parameters<typeof actual.rename>) => (guard('rename', args[0], args[1]), actual.rename(...args)),
     rm: async (...args: Parameters<typeof actual.rm>) => (guard('rm', args[0]), actual.rm(...args)),
@@ -69,6 +70,23 @@ afterEach(() => {
 afterAll(() => {
   vi.restoreAllMocks();
   rmSync(tmp, { recursive: true, force: true });
+});
+
+describe('a lab file that can not be read', () => {
+  it('is not taken for a missing one', async () => {
+    await store.writeScript('story', 'Hello.', 'narration');
+    disk.isLocked = (action, from) => action === 'readFile' && isFile(from, '.narration.md');
+    await expect(store.readScript('story', 'narration')).rejects.toThrow('EBUSY');
+    expect(await store.readScript('nothing', 'spec')).toBeNull();
+  });
+
+  it('does not make the list empty; a folder that is not there does', async () => {
+    disk.isLocked = (action) => action === 'readdir';
+    await expect(store.listScripts('narration')).rejects.toThrow('EBUSY');
+    disk.isLocked = () => false;
+    rmSync(path.join(tmp, 'scripts'), { recursive: true, force: true });
+    expect(await store.listScripts()).toEqual([]);
+  });
 });
 
 describe('a voice file that another program holds', () => {
@@ -129,6 +147,51 @@ describe('a voice file that another program holds', () => {
     disk.isLocked = (action, _from, to) => action === 'rename' && isFile(to, '.voice.wav') && (failures -= 1) >= 0;
     await store.writeVoiceSound('story', newSound, ['New']);
     expect(await store.readVoiceSound('story')).toEqual(newSound);
+  });
+
+  describe('a sound that is cut after its transcription', () => {
+    const cutRecord: VoiceRecord = { ...record, source: 'generated', voice: 'Sulafat', transcript: { ...record.transcript, durationSeconds: 0.7 } };
+    const { lines, ...details } = cutRecord;
+    const cut = () => store.replaceVoiceSound('story', oldSound, newSound, lines, details);
+
+    it('is saved together with its transcript', async () => {
+      expect(await cut()).toBe(true);
+      expect(await store.readVoiceSound('story')).toEqual(newSound);
+      expect(await store.readVoiceRecord('story')).toEqual(cutRecord);
+    });
+
+    it.each<[string, (action: string, from: string, to?: string) => boolean]>([
+      ['the record cannot be written', (action, from) => action === 'writeFile' && from.endsWith('.json')],
+      ['the sound cannot be put in place', (action, _from, to) => action === 'rename' && isFile(to, '.voice.wav')],
+    ])('leaves the old sound with the old record when %s', async (_case, isLocked) => {
+      disk.isLocked = isLocked;
+      await expect(cut()).rejects.toThrow('EBUSY');
+      disk.isLocked = () => false;
+      expect(await store.readVoiceSound('story')).toEqual(oldSound);
+      expect(await store.readVoiceRecord('story')).toEqual(record);
+    });
+
+    it('has no transcript rather than the old one when the record cannot be put in place', async () => {
+      disk.isLocked = (action, _from, to) => action === 'rename' && isFile(to, '.voice.json');
+      await expect(cut()).rejects.toThrow('EBUSY');
+      disk.isLocked = () => false;
+      expect(await store.readVoiceSound('story')).toEqual(newSound);
+      expect(await store.readVoiceRecord('story')).toBeNull();
+    });
+
+    it('keeps its own transcript when other lines are saved at the same moment', async () => {
+      let cutting: Promise<boolean> | null = null;
+      disk.afterRead = async (file) => {
+        if (cutting || !isFile(file, '.voice.json')) return;
+        cutting = cut();
+        await Promise.race([cutting, new Promise((resolve) => setTimeout(resolve, 100))]);
+      };
+      await store.updateVoiceLines('story', ['Hello!']);
+      expect(cutting).not.toBeNull();
+      await cutting;
+      expect(await store.readVoiceSound('story')).toEqual(newSound);
+      expect((await store.readVoiceRecord('story'))?.transcript).toEqual(cutRecord.transcript);
+    });
   });
 
   it('never loses a recording that is saved between the check and the write of a generated voice', async () => {

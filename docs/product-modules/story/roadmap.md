@@ -159,7 +159,7 @@ Master plan: [script to draft](./plans/script-to-draft/master-plan.md). Decision
 | TS0 | Cases, test scripts, voice trial | Use cases UC-VOICE-004 to 007 and the stories US-TXT-001 and 002 with criteria, four test scripts, a trial of the speech service, ADR-006 | `pnpm check` (use-case checker) | `Done` (PR #51) |
 | TS1 | Voice from a script | Segments from a script, a generated voice, a time per segment, *Use my script* in the Script lab | `/lab` | `Done` |
 | TS2 | Pictures that stay while the speech goes on | Several speech segments per picture, also during a camera move; demos `uc-voice-005` to `-007`. Built; the *eye* criteria are still open | `/lab`, demos `uc-voice-005` to `-007` | `InProgress` |
-| TS3 | The AI makes the draft | A draft animation from the segments of a script, with revisions that keep the words, and a test round | `/lab` | `ToDo` |
+| TS3 | The AI makes the draft | A draft animation from the segments of a script, with revisions that keep the words, and a test round. The drafts of the test round were accepted ([report](./plans/script-to-draft/tests/ts3-drafts.md)) | `/lab` | `Done` |
 
 ### Left for the fine-tuning plan
 

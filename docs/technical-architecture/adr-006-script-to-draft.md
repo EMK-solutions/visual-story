@@ -58,6 +58,15 @@ Today a story starts from a description, the AI writes the spoken lines, and a v
 
 **Two requests (TS1).** The voice is made by `/api/speak` (script saved first, sound saved after) and the words come from `/api/transcribe`, sent by the lab. When the transcription fails the voice is kept and only the second step is repeated, so it is not paid for twice.
 
+**The draft (TS3).** Four details of the decision, as built:
+
+- **Marks in place of words.** The answer of the model runs through today's tidying and checks with a mark per segment (`⟦3⟧`); code puts the author's words in at the end. A line that code made up has no mark and is dropped. A last gate compares the words of the compiled story with the script.
+- **Time never refuses a draft.** The model sees the seconds and is told once when a picture is rushed or stands still for long. Without a voice or its times the draft uses estimated times.
+- **A revision counts the words of the spec**, not of the script file: segment numbers are never stored, and a word changed by hand in the spec is kept.
+- **The route cuts the script itself** and refuses times that do not fit the segments, so the browser can't send other words than it shows.
+
+A draft and a revision of a story with a script are saved under its name at once, because the voice belongs to the name. The version before a revision is kept as a test run. Nothing is saved by itself under the name of a demo (`uc-…`).
+
 ## Consequences
 
 - The story engine gains segment splitting, segment times, several segments per beat, and a draft with segment numbers. A beat with one segment plays exactly as before.

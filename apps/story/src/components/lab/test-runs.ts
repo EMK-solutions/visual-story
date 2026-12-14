@@ -69,6 +69,10 @@ export interface TestRun {
   rerunOf?: string;
   /** What the run drafted. Absent: an outline (runs before KS3). */
   kind?: DraftKind;
+  /** The run drafted from a script the author wrote, which is then in `brief`: its name, if it was saved, and the seconds per segment that the model was told (null: estimated). Absent: a brief. */
+  narration?: { name: string | null; seconds: number[] | null };
+  /** Not a draft: the saved version of a story, kept before a revision replaced it. */
+  archived?: true;
   /** The drafted outline, or the drafted spec for a `spec` run. */
   outline: OutlineAttempt;
   scripts: ScriptAttempt[];
@@ -198,6 +202,11 @@ export function runCost(run: TestRun): number | null {
     (cost): cost is number => typeof cost === 'number',
   );
   return costs.length === 0 ? null : Math.round(costs.reduce((sum, cost) => sum + cost, 0) * 10_000) / 10_000;
+}
+
+/** The latest attempt that has pictures. Its `outline` is the text they were made from. */
+export function latestPictures({ scripts }: Pick<TestRun, 'scripts'>): ScriptAttempt | null {
+  return [...scripts].reverse().find((attempt) => attempt.script != null) ?? null;
 }
 
 /** One word for a run's state in the list. */

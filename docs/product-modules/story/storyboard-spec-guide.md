@@ -5,6 +5,10 @@
 > - `{{VIA}}` becomes the table of camera moves, generated from `packages/story-core/src/layouts/via.ts`;
 > - `{{ICONS}}` becomes the icon list of the [script authoring guide](./script-authoring-guide.md).
 >
+> Who gets which part (`guide.ts` cuts by heading, and fails when a heading or a line that it replaces is gone):
+> - a draft from a **brief** gets everything but *Pictures for a given script*;
+> - a draft from a **script** the author wrote gets everything but *A full example*, and in *Output* 1 to 6 scenes and segment numbers in `say`.
+>
 > Edit this file to change how specs are drafted. To add or change a layout, edit the catalogue in code; this guide picks the change up. Background: [spec v2 vocabulary](./plans/key-snapshot-layouts/vocabulary.md).
 
 ---
@@ -208,3 +212,56 @@ Brief: *"Informal, about 45 seconds. Scene 1: AI Media Library in the centre, th
       "say":["Let's look at face detection.","It finds every face.","And it tags people you know."]},
     {"name":"whole library","via":"back","layout":"columns","title":[],"items":[],"say":["All of it in one library."]}]}]}
 ```
+
+## Pictures for a given script
+
+You may get a script in numbered segments instead of a brief. Its words are fixed and are spoken by a voice that does not wait. This section then wins over *From the brief to key snapshots* and *Say lines*.
+
+- **`say` holds segment numbers, never words**: one list per say line. The first number is when something appears; during the others the picture stays. `[[3], [4, 5]]`: one thing appears at 3, the next at 4, and 5 is spoken over the finished picture.
+- **Every segment exactly once, in order**, from the first to the last.
+- The counts of *Say lines* hold for lists: one list per new item, or one list with `reveal` "together". With a `via` one more list may come first, for the camera move.
+- **A scene is a topic.** Start a new one where the script changes its subject, often at a blank line. A sentence may start in one scene and end in the next.
+- **Show what is said while it is said.** An item appears with the segment that names it. Never show what comes later.
+- Labels are short words of the script, 1 to 3. Numbers of the script are shown as numbers (`look` "stat"). Add no fact that the script does not say.
+- A question, an aside or a closing remark needs no picture of its own: let the picture before it stay.
+- **Mind the seconds.** A new item needs at least half a second; four of them do not fit into 1.5 s. After about 12 s with nothing new, show something: the next item, a highlight, another picture.
+- Every key snapshot has a list. `"say": []` is not for a script.
+- Use a `via` when the script goes into one thing on screen (`zoom-into`) or returns to the whole (`back`). Otherwise let what stays move to its new place: list it again, for example in `title`.
+- There are no photos or charts. Use an icon or a number.
+- 1 to 6 scenes, about one key snapshot per 5 to 12 seconds.
+
+An example. The script:
+
+```text
+1 (3.2 s) In May we move to a new office.
+2 (2.4 s) Here is what changes for you.
+
+3 (2.4 s) The new place has three floors.
+4 (4.0 s) Reception and the meeting rooms are on the ground floor.
+5 (4.4 s) The teams sit on the first floor, close to each other.
+6 (4.8 s) And the top floor is a quiet space, where nobody takes calls.
+
+7 (2.4 s) The move itself takes one weekend.
+8 (4.8 s) On Friday you pack your desk, and on Saturday the boxes travel.
+9 (3.2 s) On Monday you start at your new desk.
+10 (3.6 s) If something is missing, write to the move team.
+```
+
+The answer:
+
+```json
+{"title":"Our move in May","scenes":[
+  {"title":"The news","snapshots":[
+    {"name":"opening","layout":"center","title":[],"items":[{"label":"New office in May","icon":"building-2"}],"say":[[1,2]]}]},
+  {"title":"The new place","snapshots":[
+    {"name":"three floors","layout":"column","title":[{"label":"New office in May","icon":"building-2"}],"items":[{"label":"Three floors","icon":"layers"}],"say":[[3]]},
+    {"name":"floors","layout":"column","title":[{"label":"Three floors"}],
+      "items":[{"label":"Meeting rooms","icon":"users","caption":"Ground floor"},{"label":"Teams","icon":"laptop","caption":"First floor"},{"label":"Quiet space","icon":"volume-x","caption":"Top floor"}],"say":[[4],[5],[6]]}]},
+  {"title":"The weekend","snapshots":[
+    {"name":"one weekend","layout":"center","title":[],"items":[{"label":"One weekend","icon":"calendar"}],"say":[[7]]},
+    {"name":"plan","layout":"sequence","title":[{"label":"One weekend","icon":"calendar"}],
+      "items":[{"label":"Pack and travel","icon":"package","caption":"Friday and Saturday"},{"label":"New desk","icon":"monitor","caption":"Monday"}],"say":[[8],[9]]},
+    {"name":"help","layout":"center","title":[],"items":[{"label":"Ask the move team","icon":"message-circle"}],"say":[[10]]}]}]}
+```
+
+Segment 2 is spoken over the opening, the headline moves up when its part starts, and each floor comes with its segment.

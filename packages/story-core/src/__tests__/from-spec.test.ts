@@ -6,7 +6,7 @@ import { keySnapshotGroups, storylineOutline } from '../outline';
 import { SPEC_LAYOUT_NAMES, SPEC_LOOKS } from '../spec-fields';
 import { formatStoryboardSpec, parseStoryboardSpec } from '../storyboard-spec';
 import type { ElementState, Project, Snapshot } from '../types';
-import { compileStoryboardSpec } from '../verbs/from-spec';
+import { compileStoryboardSpec, withLinesPerBeat } from '../verbs/from-spec';
 import { BRIEF_NOTES, BRIEF_SPECS } from './brief-specs';
 
 const lines = (count: number): string => ['- say:', ...Array.from({ length: count }, (_, index) => `  - Line ${index + 1}.`)].join('\n');
@@ -183,5 +183,22 @@ describe('every combination', () => {
       if (result.ok) expect(crowdedSnapshots(result.project)).toEqual([]);
       else for (const issue of result.issues) expect(issue).toMatch(/^1\.1 /);
     }
+  });
+});
+
+describe('withLinesPerBeat', () => {
+  const read = (text: string) => parseStoryboardSpec(text).spec;
+  const ROOMS: [string, number] = ['items: Arrival (star), Beds (bed)', 2];
+
+  it('returns the same object when nothing is to join', () => {
+    const single = read(snapshots(['items: Arrival (star)', 1], ['via: zoom into Arrival\nlayout: center\nitems: Arrival', 1]));
+    expect(withLinesPerBeat(single)).toBe(single);
+    const several = read(snapshots(ROOMS, ['via: zoom into Beds\nitems: Ward (heart)', 2], ['via: move on\ntitle: Costs\nitems: Rent (house)', 2]));
+    expect(withLinesPerBeat(several)).toBe(several);
+  });
+
+  it('joins with a line break what the compiler joins with a space', () => {
+    const spec = read(snapshots(ROOMS, ['via: zoom into Beds\nlayout: center\nitems: Beds', 2], ['via: move on\nitems: Rent (house), Staff (users)', 3]));
+    expect(withLinesPerBeat(spec).scenes[0]?.snapshots.map(({ say }) => say)).toEqual([['Line 1.', 'Line 2.'], ['Line 1.\nLine 2.'], ['Line 1.\nLine 2.', 'Line 3.']]);
   });
 });

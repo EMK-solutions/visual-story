@@ -22,6 +22,8 @@ interface SpecPanelProps {
   onSpecChange: (text: string) => void;
   /** Show the compiled storyboard (and log it on the active run). */
   onCompile: (script: StoryScript) => void;
+  /** The story is being revised: an edit would be lost. */
+  isLocked?: boolean;
   /** *Revise with notes*: the storyboard's notes go to the model, which revises the spec (KS5). */
   revise?: { notes: number; busy: boolean; status: string | null; onRevise: () => void };
 }
@@ -30,7 +32,7 @@ interface SpecPanelProps {
  * Authoring step 2: the storyboard spec, edited as text. It compiles in code as
  * it is typed: issues show at once, named by key snapshot (`1.2`).
  */
-export function SpecPanel({ spec, onSpecChange, onCompile, revise }: SpecPanelProps) {
+export function SpecPanel({ spec, onSpecChange, onCompile, isLocked = false, revise }: SpecPanelProps) {
   const check = useMemo(() => checkSpecText(spec), [spec]);
   return (
     <>
@@ -45,11 +47,12 @@ export function SpecPanel({ spec, onSpecChange, onCompile, revise }: SpecPanelPr
       <textarea
         aria-label="Storyboard spec"
         value={spec}
+        disabled={isLocked}
         onChange={(event) => onSpecChange(event.target.value)}
         spellCheck={false}
         rows={16}
         placeholder={MEDIA_LIBRARY_SPEC}
-        className="rounded-md border border-slate-300 bg-white p-2 font-mono text-xs"
+        className="rounded-md border border-slate-300 bg-white p-2 font-mono text-xs disabled:opacity-60"
       />
       {check.ok === false ? (
         <ul data-testid="spec-issues" className="flex flex-col gap-1 text-xs text-red-700">
@@ -61,7 +64,7 @@ export function SpecPanel({ spec, onSpecChange, onCompile, revise }: SpecPanelPr
       <div className="flex items-center gap-2">
         <button
           type="button"
-          disabled={check.ok !== true}
+          disabled={isLocked || check.ok !== true}
           onClick={() => {
             if (check.ok === true) onCompile(check.script);
           }}
@@ -69,7 +72,7 @@ export function SpecPanel({ spec, onSpecChange, onCompile, revise }: SpecPanelPr
         >
           Show storyboard
         </button>
-        <button type="button" onClick={() => onSpecChange(MEDIA_LIBRARY_SPEC)} className="rounded-md bg-white px-3 py-1.5 text-sm">
+        <button type="button" disabled={isLocked} onClick={() => onSpecChange(MEDIA_LIBRARY_SPEC)} className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-40">
           Use example
         </button>
         {check.ok === true ? <span className="text-xs text-emerald-800">Compiles · {check.summary}</span> : null}

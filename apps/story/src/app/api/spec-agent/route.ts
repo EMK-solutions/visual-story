@@ -1,14 +1,50 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { generateStoryboardSpec, specDraftJsonSchema } from '@visual-flow/story-core';
+import { generateSpecFromNarration, generateStoryboardSpec, narrationDraftJsonSchema, specDraftJsonSchema, splitSegments, type ChatFn, type GenerateSpecResult } from '@visual-flow/story-core';
+import { scriptProblem } from '@/lib/narration';
 import { devOnly } from '@/lib/server/dev-only';
-import { guideVersion, loadSpecGuide } from '@/lib/server/guide';
+import { guideVersion, loadScriptSpecGuide, loadSpecGuide } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { createChat } from '@/lib/server/models';
 import { specFingerprint } from '@/lib/server/spec-fingerprint';
 
-const body = z.object({ brief: z.string().trim().min(10).max(6000), model: modelField });
+/** The longest text that is read at all; `scriptProblem` says what a script may have. */
+const MAX_TEXT_CHARS = 20_000;
+const MAX_SEGMENTS = 400;
+const MAX_SEGMENT_SECONDS = 600;
+
+const briefBody = z.object({ brief: z.string().trim().min(10).max(6000), model: modelField }).strict();
+const narrationBody = z
+  .object({
+    narration: z.object({ text: z.string().max(MAX_TEXT_CHARS), seconds: z.array(z.number().min(0).max(MAX_SEGMENT_SECONDS)).max(MAX_SEGMENTS).nullable() }).strict(),
+    model: modelField,
+  })
+  .strict();
+const body = z.union([briefBody, narrationBody]);
+
+/** What the model is asked with: its guide, the shape of its answer, and the loop that checks it. */
+interface DraftJob {
+  guide: string;
+  schema: Record<string, unknown>;
+  run: (chat: ChatFn) => Promise<GenerateSpecResult>;
+}
+
+async function draftJob(request: z.infer<typeof body>): Promise<DraftJob> {
+  if ('narration' in request) {
+    const guide = await loadScriptSpecGuide();
+    return { guide, schema: narrationDraftJsonSchema(), run: (chat) => generateSpecFromNarration({ ...request.narration, guide, chat, isKnownIcon }) };
+  }
+  const guide = await loadSpecGuide();
+  return { guide, schema: specDraftJsonSchema(), run: (chat) => generateStoryboardSpec({ brief: request.brief, guide, chat, isKnownIcon }) };
+}
+
+/** Why a script can't be drafted from, or null. The text is cut here, so the times must be those of its segments. */
+function narrationProblem({ text, seconds }: z.infer<typeof narrationBody>['narration']): string | null {
+  const problem = scriptProblem(text);
+  if (problem !== null) return problem;
+  return seconds !== null && seconds.length !== splitSegments(text).length ? 'The times do not fit the script. Draft again.' : null;
+}
 
 /** GET: the fingerprint of the guide, schema and engine this server runs. No model call. */
 export async function GET() {
@@ -18,8 +54,9 @@ export async function GET() {
 }
 
 /**
- * POST `{ brief }`: ask the configured model to draft a storyboard spec from the
- * person's own description, retrying until the spec compiles. Answers with the
+ * POST `{ brief }` or `{ narration: { text, seconds } }`: ask the configured model to draft a
+ * storyboard spec from the person's own description, or from a script that is spoken as it is
+ * (`seconds` per segment; null: estimated), retrying until the spec compiles. Answers with the
  * spec as text, ready for the lab's spec editor.
  */
 export async function POST(request: NextRequest) {
@@ -29,18 +66,15 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: 'Describe the story in 10 to 6000 characters' }, { status: 400 });
   }
+  const problem = 'narration' in parsed.data ? narrationProblem(parsed.data.narration) : null;
+  if (problem !== null) return NextResponse.json({ error: problem }, { status: 400 });
   const choice = chooseModel(parsed.data.model);
   if (choice instanceof NextResponse) return choice;
   const started = Date.now();
-  const guide = await loadSpecGuide();
+  const { guide, schema, run } = await draftJob(parsed.data);
   try {
-    const { chat, usage } = createChat(choice, specDraftJsonSchema());
-    const result = await generateStoryboardSpec({
-      brief: parsed.data.brief,
-      guide,
-      chat,
-      isKnownIcon,
-    });
+    const { chat, usage } = createChat(choice, schema);
+    const result = await run(chat);
     return NextResponse.json({
       ok: result.ok,
       attempts: result.attempts,
