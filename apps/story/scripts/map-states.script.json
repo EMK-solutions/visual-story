@@ -1,0 +1,51 @@
+{
+  "id": "map-states",
+  "title": "Germany opens into its states",
+  "intent": "Light up Germany, open it into its 16 states straight from the map of Europe, colour them by revenue, name the three highest and the three city states, then go back",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    {
+      "id": "states",
+      "content": {
+        "kind": "map",
+        "map": "de/laender",
+        "regions": [
+          { "code": "BW", "value": 71 }, { "code": "BY", "value": 84 }, { "code": "BE", "value": 24 }, { "code": "BB", "value": 6 },
+          { "code": "HB", "value": 2 }, { "code": "HH", "value": 22 }, { "code": "HE", "value": 38 }, { "code": "MV", "value": 0 },
+          { "code": "NI", "value": 31 }, { "code": "NW", "value": 92 }, { "code": "RP", "value": 14 }, { "code": "SL", "value": null },
+          { "code": "SN", "value": 13 }, { "code": "ST", "value": 4 }, { "code": "SH", "value": 8 }, { "code": "TH", "value": 3 }
+        ]
+      }
+    },
+    { "id": "legend", "content": { "kind": "legend", "mapId": "states", "title": "Revenue, M EUR" } }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Germany",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-de"], "line": "Germany is our largest market.", "title": "Germany" },
+        { "verb": "open", "region": "europe-de", "into": "states", "line": "We sell in almost all of its 16 states.", "title": "The states" },
+        {
+          "verb": "highlight",
+          "on": ["states"],
+          "label": "none",
+          "legend": "legend",
+          "legendAt": "bottom-left",
+          "line": "The darker a state, the more we sell there.",
+          "title": "Revenue by state"
+        },
+        { "verb": "highlight", "on": ["states-nw", "states-by", "states-bw"], "line": "Most of it comes from three states.", "title": "The three highest" },
+        { "verb": "highlight", "on": ["states-be", "states-hh", "states-hb"], "others": "dim", "line": "And the three city states.", "title": "The city states" },
+        { "verb": "back", "line": "Together they are one market." }
+      ]
+    }
+  ]
+}

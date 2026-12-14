@@ -258,6 +258,7 @@ export { markerCountry } from './maps/marker-country';
 export { isOnMap, projectLonLat } from './maps/projection';
 export { TILT, pictureTilt, seenBoxes, seenFrame, tiltPlane } from './maps/tilt';
 export type { TiltPlane } from './maps/tilt';
+export { PHOTO, PHOTO_FILE, photoBox } from './maps/photo';
 export { RAISE, raiseByValue, raiseMeaning } from './maps/raise';
 export { projectMaps, projectOutlines, type OutlineDetail } from './maps/project-maps';
 export type { MapCloseLevel } from './maps/colors';

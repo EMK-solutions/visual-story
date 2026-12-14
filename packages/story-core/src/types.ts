@@ -196,6 +196,8 @@ export type SlotContent =
       region: string;
       /** Its value on the map's `scale`. `null`: no data. Omitted: not coloured by value. */
       value?: number | null;
+      /** File name of a picture that fills it when it is highlighted, instead of its colour: one in the player's folder `photos`. Not together with `value`. */
+      photo?: string;
       /** The child that shows its name. */
       nameId?: string;
       /** The child that shows its figure, below the name. */

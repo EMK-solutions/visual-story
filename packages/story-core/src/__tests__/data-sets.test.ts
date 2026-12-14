@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DATA_SETS, dataSetSchema, getDataSet } from '../fixtures/data-sets';
+import { getMap } from '../maps';
 
 const SET = {
   id: 'market-entry',
@@ -212,6 +213,32 @@ describe('data set customers-by-canton', () => {
   it('says in its note that the figures are invented and that the zero is no missing value', () => {
     const note = getDataSet('customers-by-canton')?.note ?? '';
     for (const words of ['Invented', 'Appenzell Innerrhoden', 'not a missing one']) expect(note).toContain(words);
+  });
+});
+
+describe('data set sales-by-state', () => {
+  const rows = rowsOf('sales-by-state');
+
+  it('holds the 16 states with the names and codes of the map, in its order', () => {
+    expect(rows).toHaveLength(16);
+    expect(rows.map(({ state, code }) => ({ name: state, code }))).toEqual(getMap('de/laender')!.regions.map(({ name, code }) => ({ name, code })));
+  });
+
+  it('adds up to Germany in sales-by-country', () => {
+    const total = rowsOf('sales-by-country').find(({ code }) => code === 'DE')!.revenue;
+    expect(total).toBe(412);
+    expect(rows.reduce((sum, { revenue }) => sum + Number(revenue ?? 0), 0)).toBe(total);
+  });
+
+  it('has one missing number, one real zero, and two tiny states that are strong', () => {
+    const codesWith = (revenue: number | null) => rows.filter((row) => row.revenue === revenue).map(({ code }) => code);
+    expect([codesWith(null), codesWith(0)]).toEqual([['SL'], ['MV']]);
+    for (const code of ['BE', 'HH']) expect(Number(rows.find((row) => row.code === code)!.revenue)).toBeGreaterThan(20);
+  });
+
+  it('says in its note that the figures are invented and that the missing number is no zero', () => {
+    const note = getDataSet('sales-by-state')?.note ?? '';
+    for (const words of ['Invented', 'Saarland has no number (null)', 'not the 0']) expect(note).toContain(words);
   });
 });
 

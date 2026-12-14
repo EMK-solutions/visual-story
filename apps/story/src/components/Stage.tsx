@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  DEFAULT_PALETTE,
   FIRST_LINE_MARGIN,
   STOP_TEXT_MARGIN,
   blendSnapshots,
@@ -34,6 +35,7 @@ import {
   type ElementState,
   type Frame,
   type Project,
+  type RegionInk,
   type StoryMenu,
   type TextAlign,
   type TransitionEase,
@@ -47,6 +49,7 @@ import { mapLayer } from './map-layer';
 import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow, opensAlone } from './map-view';
 import { markerInk } from './marker-ink';
 import { MarkerFace } from './MarkerFace';
+import { PhotoTimeProvider } from './PhotoFill';
 import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
@@ -148,6 +151,7 @@ function StageView({
 
   return (
     <CustomIconsProvider icons={project.assets?.icons}>
+    <PhotoTimeProvider seconds={timeSeconds}>
     <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined} style={stageStyle(project)}>
       <div className="stage-canvas" style={{ transform: `scale(${scale})` }}>
         <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
@@ -327,7 +331,7 @@ function StageView({
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
-                {...(isMapLabel ? { haloColor: stageBackground(project), haloStrength: onCountry?.edge ?? 1 } : {})}
+                {...(isMapLabel ? labelHalo(project, onCountry) : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
@@ -338,8 +342,15 @@ function StageView({
         </div>
       </div>
     </div>
+    </PhotoTimeProvider>
     </CustomIconsProvider>
   );
+}
+
+/** The edge around the words of a map: in the colour of the stage, or dark around white words on a photo, where it is bright. */
+function labelHalo(project: Project, ink: RegionInk | undefined): { haloColor: string; haloStrength: number; haloAround?: 'light' } {
+  if (ink?.shade !== undefined && ink.shade > ink.edge) return { haloColor: DEFAULT_PALETTE.ink, haloStrength: ink.shade, haloAround: 'light' };
+  return { haloColor: stageBackground(project), haloStrength: ink?.edge ?? 1 };
 }
 
 /** A box that covers the frame, whatever the camera does, so its content is in pixels of the frame. */

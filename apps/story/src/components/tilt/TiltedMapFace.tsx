@@ -48,7 +48,7 @@ export function TiltedMapFace({ project, mapId, content, boxes, left, colors, de
       </svg>
       <svg viewBox={viewBox} aria-hidden style={LAYER}>
         {drawn.filter(({ raise }) => raise === 0).map(({ id, code, paint, highlight, share }) => (
-          <TiltedRegionOnMap key={id} code={code} path={paths.region(code)} borders={paths.bordersAt(code)} paint={paint} highlight={highlight} share={share} dim={dim} colors={colors} hatch={paths.hatchOf(code)} />
+          <TiltedRegionOnMap key={id} code={code} path={paths.region(code)} borders={paths.bordersAt(code)} paint={paint} highlight={highlight} share={share} dim={dim} colors={colors} hatch={paths.hatchOf(code)} photoBox={paths.photoBoxOf(code)} />
         ))}
         <RaisedRegions regions={drawn.filter(({ raise }) => raise > 0)} paths={paths} colors={colors} dim={dim} stage={stageLook(project)} />
       </svg>

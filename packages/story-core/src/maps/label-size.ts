@@ -1,6 +1,6 @@
 import type { NameSize } from '../types';
 import type { Box } from '../verbs/arrange';
-import { lineEms, splitLines } from '../verbs/letters';
+import { lineEms, splitName } from '../verbs/letters';
 import type { MapRegion } from './types';
 
 /** Type sizes of a region's name, in map units: frame pixels while the map fills the frame. Steps, so a picture shows three sizes and not thirteen. The last one is the smallest that still reads. */
@@ -55,7 +55,7 @@ export interface NameFit {
   lines?: 2;
 }
 
-const wordsWidth = (text: string, font: number, lines: 1 | 2): number => font * Math.max(...(lines === 2 ? splitLines(text, lineEms) : [text]).map(lineEms));
+const wordsWidth = (text: string, font: number, lines: 1 | 2): number => font * Math.max(...(lines === 2 ? splitName(text) : [text]).map(lineEms));
 
 /** The largest size at which the words fit the land (`room`, in map units), or the smallest size when none does. `zoom`: how much closer the camera is than a view of the whole map. */
 export function nameFont(text: string, room: number, lines: 1 | 2 = 1, zoom = 1): number {
@@ -63,12 +63,12 @@ export function nameFont(text: string, room: number, lines: 1 | 2 = 1, zoom = 1)
   return fontsAt(zoom).find((font) => wordsWidth(text, font, lines) <= most) ?? NAME_FONTS[NAME_FONTS.length - 1]!;
 }
 
-/** Size and lines of a name. A name of several words takes two lines when that makes it larger, or when it does not fit on one even at the smallest size. */
+/** Size and lines of a name. A name of several words takes two lines when that makes it larger, or when it does not fit on one even at the smallest size. One word with a hyphen ("Schleswig-Holstein") is broken only to make it larger. */
 export function nameFit(text: string, room: number): NameFit {
   const font = nameFont(text, room);
-  if (splitLines(text, lineEms).length === 1 || wordsWidth(text, NAME_FONTS[0], 1) <= room * MOST_OVER_LAND) return { font };
+  if (splitName(text).length === 1 || wordsWidth(text, NAME_FONTS[0], 1) <= room * MOST_OVER_LAND) return { font };
   const split = nameFont(text, room, 2);
-  const isTooWide = wordsWidth(text, font, 1) > room * MOST_OVER_LAND;
+  const isTooWide = text.includes(' ') && wordsWidth(text, font, 1) > room * MOST_OVER_LAND;
   return split > font || isTooWide ? { font: split, lines: 2 } : { font };
 }
 
@@ -99,14 +99,14 @@ function closeFont(text: string, lines: 1 | 2, widths: { large: number; small: n
 /**
  * Size and lines of a region's name, on the region or under it. A name that is made larger
  * or smaller goes one step from the size it has by itself, and then takes two lines only
- * if it has several words and does not fit the land on one.
+ * if it does not fit the land on one, and has several words or is broken at its own size too.
  */
 export function regionNameFit(text: string, { labelRoom, labelSide }: LabelPlace, size: NameSize = 'normal'): NameFit {
   if (labelSide === 'below') return { font: steppedFont(BELOW_FONT, size) };
   const normal = nameFit(text, labelRoom);
   if (size === 'normal') return normal;
   const font = steppedFont(normal.font, size);
-  const isSplit = splitLines(text, lineEms).length > 1 && wordsWidth(text, font, 1) > labelRoom * MOST_OVER_LAND;
+  const isSplit = (normal.lines === 2 || text.includes(' ')) && wordsWidth(text, font, 1) > labelRoom * MOST_OVER_LAND;
   return { font, ...(isSplit ? { lines: 2 } : {}) };
 }
 

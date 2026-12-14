@@ -1,0 +1,204 @@
+<!doctype html>
+<!--
+  Paints public/photos/alps.jpg: snowy mountains over a lake. Our own work, so it has no licence
+  of somebody else. The land is a height field made of noise, lit from the right and seen from just
+  above the water. The seed is fixed, so the picture is the same every time.
+
+  To make the file again: open this page in a browser, wait for the title "ready" (a few seconds),
+  then run in the console  open(canvas.toDataURL('image/jpeg', 0.86))  and save the picture.
+-->
+<meta charset="utf-8" />
+<title>painting</title>
+<canvas id="canvas" width="1600" height="1000"></canvas>
+<script>
+  const canvas = document.getElementById('canvas');
+  const pen = canvas.getContext('2d');
+  const [WIDTH, HEIGHT] = [1600, 1000];
+  /** Where the far end of the lake meets the sky, and how many pixels one unit of height is at distance 1. */
+  const HORIZON = 690;
+  const FOCAL = 1500;
+  const EYE = 0.16;
+  const SUN = unit([0.74, 0.46, -0.4]);
+
+  let seed = 20261214;
+  const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+  function unit(v) {
+    const length = Math.hypot(...v);
+    return v.map((each) => each / length);
+  }
+  const clamp = (value, least = 0, most = 1) => Math.min(most, Math.max(least, value));
+  const smooth = (from, to, value) => {
+    const t = clamp((value - from) / (to - from));
+    return t * t * (3 - 2 * t);
+  };
+  const mix = (one, other, share) => one.map((value, index) => value + (other[index] - value) * share);
+
+  // Smooth noise on a grid, 0 to 1.
+  const GRID = 256;
+  const grid = Float32Array.from({ length: GRID * GRID }, random);
+  function noise(x, y) {
+    const [left, top] = [Math.floor(x), Math.floor(y)];
+    const [across, down] = [x - left, y - top].map((t) => t * t * t * (t * (6 * t - 15) + 10));
+    const at = (i, j) => grid[((top + j) & (GRID - 1)) * GRID + ((left + i) & (GRID - 1))];
+    const [upper, lower] = [0, 1].map((j) => at(0, j) + (at(1, j) - at(0, j)) * across);
+    return upper + (lower - upper) * down;
+  }
+  /** Layers of noise: each finer and weaker than the one before. */
+  function layers(x, y, count) {
+    let [sum, strength, size] = [0, 0.5, 1];
+    for (let layer = 0; layer < count; layer++, strength *= 0.5, size *= 2.03) sum += strength * noise(x * size + layer * 17, y * size + layer * 31);
+    return sum;
+  }
+  /** The same with sharp crests, as ridges of rock have. Fine layers are strong on crests and weak in valleys. */
+  function ridges(x, y, count) {
+    let [sum, strength, size, crest] = [0, 0.55, 1, 1];
+    for (let layer = 0; layer < count; layer++, strength *= 0.5, size *= 2.07) {
+      const ridge = (1 - Math.abs(2 * noise(x * size + layer * 13, y * size + layer * 29) - 1)) ** 2;
+      sum += ridge * strength * crest;
+      crest = clamp(ridge * 1.7);
+    }
+    return sum;
+  }
+
+  /** The highest mountains: place, height, width. */
+  const PEAKS = [
+    { x: -1.0, z: 10.6, height: 2.55, width: 3.2 },
+    { x: 1.3, z: 12.4, height: 1.9, width: 2.6 },
+    { x: 3.7, z: 11.6, height: 2.2, width: 2.7 },
+    { x: -4.6, z: 12.0, height: 1.9, width: 2.8 },
+  ];
+  /** The height of the land above the lake. `fine`: how many layers of noise, fewer far away. */
+  function land(x, z, fine = 8) {
+    const bend = layers(x * 0.5 + 40, z * 0.5, 3) - 0.45;
+    const shore = 5.1 + 1.5 * (layers(x * 0.55 + 7, 3, 3) - 0.45) - 0.07 * x * x;
+    const rise = smooth(shore - 0.3, shore + 3.6, z);
+    const peak = PEAKS.reduce((sum, { x: px, z: pz, height, width }) => {
+      const far = Math.hypot(x + bend * 0.9 - px, (z + bend * 0.7 - pz) * 0.8) / width;
+      return Math.max(sum, height * Math.exp(-1.6 * far ** 1.1));
+    }, 0);
+    const hills = 0.62 * layers(x * 0.8 + 3, z * 0.8 + 9, fine) * smooth(shore - 0.3, shore + 1.4, z);
+    const rock = ridges(x * 0.62 + bend * 0.5 + 11, z * 0.62 + 5, fine);
+    return hills + rise * (peak * (0.66 + 0.5 * rock) + 0.5 * rock) - 0.2 + 0.05 * smooth(shore - 0.6, shore, z);
+  }
+
+  const SNOW = [250, 250, 252];
+  const ROCK = [126, 119, 116];
+  const GRASS = [112, 138, 72];
+  const WOOD = [44, 74, 48];
+  const HAZE = [172, 196, 220];
+
+  /** The colour of the land at a place. */
+  function colourAt(x, z, height) {
+    const step = 0.0016 * z;
+    const slopeX = (land(x + step, z) - land(x - step, z)) / (2 * step);
+    const slopeZ = (land(x, z + step) - land(x, z - step)) / (2 * step);
+    const normal = unit([-slopeX, 1, -slopeZ]);
+    const facing = Math.max(0, normal[0] * SUN[0] + normal[1] * SUN[1] + normal[2] * SUN[2]);
+    // In the shadow of other land on the way to the sun?
+    let light = 1;
+    for (let far = 0.06; far < 2.6; far *= 1.35) light = Math.min(light, clamp(1 + (9 * (height + SUN[1] * far - land(x + SUN[0] * far, z + SUN[2] * far, 5))) / far));
+    const grain = layers(x * 7, z * 7, 4);
+    const steep = 1 - normal[1];
+    const wooded = smooth(0.62, 0.3, height + 0.5 * (grain - 0.45)) * smooth(0.66, 0.4, steep);
+    const green = smooth(0.95, 0.5, height + 0.6 * (grain - 0.45)) * smooth(0.6, 0.3, steep);
+    const snowy = smooth(0.74, 1.15, height + 0.7 * (grain - 0.45)) * smooth(0.8, 0.56, steep);
+    let colour = mix(ROCK.map((value) => value * (0.75 + 0.5 * grain)), GRASS, green);
+    colour = mix(colour, WOOD.map((value) => value * (0.7 + 0.8 * noise(x * 55, z * 55))), wooded * 0.85);
+    colour = mix(colour, SNOW, snowy);
+    const lit = facing * light;
+    // Warm sun, and blue light from the sky in the shadows.
+    const shade = colour.map((value, index) => value * ([0.32, 0.4, 0.54][index] + lit * [0.98, 0.9, 0.78][index]));
+    return mix(shade, HAZE, 0.72 * (1 - Math.exp(-Math.max(0, z - 4) / 11)));
+  }
+
+  function skyAt(x, y) {
+    const up = clamp((HORIZON - y) / HORIZON);
+    const clear = mix([203, 221, 236], [52, 112, 186], up ** 0.75);
+    const wisps = smooth(0.5, 0.78, layers(x / 330 + 60, y / 75 + 8, 6)) * smooth(0.02, 0.3, up);
+    const sun = Math.exp(-(((x - 1500) / 620) ** 2) - ((y - 190) / 420) ** 2);
+    return mix(mix(clear, [255, 255, 255], 0.75 * wisps), [255, 246, 222], 0.55 * sun);
+  }
+
+  /** From the lake to the far mountains, column by column; what is nearer covers what lies behind it. */
+  function paintLand(pixels) {
+    for (let column = 0; column < WIDTH; column++) {
+      const across = (column - WIDTH / 2) / FOCAL;
+      let [covered, lastZ, lastY] = [HORIZON, 3, HEIGHT];
+      for (let z = 3; z < 17; z += 0.0035 * z ** 0.75) {
+        const height = land(across * z, z);
+        const y = HORIZON - ((height - EYE) * FOCAL) / z - (EYE * FOCAL) / 5.2;
+        if (height > 0 && y < covered) {
+          for (let row = Math.ceil(covered) - 1; row >= y && row >= 0; row--) {
+            const at = lastY > y ? clamp((lastY - row) / (lastY - y)) : 1;
+            const place = lastZ + (z - lastZ) * at;
+            set(pixels, column, row, colourAt(across * place, place, land(across * place, place)));
+          }
+          covered = y;
+        }
+        [lastZ, lastY] = [z, y];
+      }
+    }
+  }
+
+  function set(pixels, x, y, colour) {
+    for (let channel = 0; channel < 3; channel++) pixels.data[(y * WIDTH + x) * 4 + channel] = colour[channel];
+  }
+
+  /** The picture above the water upside down, broken by waves that get longer towards the viewer. */
+  function paintLake(pixels) {
+    for (let y = HORIZON; y < HEIGHT; y++) {
+      const near = (y - HORIZON) / (HEIGHT - HORIZON);
+      for (let x = 0; x < WIDTH; x++) {
+        const wave = layers(x / (26 + 190 * near), (y - HORIZON) ** 0.62 * 1.9, 4) - 0.47;
+        const row = clamp(Math.round(HORIZON - 2 - (y - HORIZON) * 1.75 - wave * (5 + 120 * near)), 0, HORIZON - 2);
+        const column = clamp(Math.round(x + wave * 16 * near), 0, WIDTH - 1);
+        const from = (row * WIDTH + column) * 4;
+        const mirrored = [0, 1, 2].map((channel) => pixels.data[from + channel]);
+        set(pixels, x, y, mix(mirrored.map((value) => value * 0.86), [18, 72, 92], 0.22 + 0.4 * near));
+      }
+    }
+  }
+
+  function fir(x, y, height) {
+    const dark = 14 + random() * 16;
+    for (let tier = 0; tier < 9; tier++) {
+      const share = tier / 9;
+      const [width, top] = [height * 0.19 * (share + 0.1), y - height + share * height * 0.86];
+      pen.fillStyle = `rgb(${dark * 0.8 + tier}, ${dark * 1.6 + 16 + tier * 2}, ${dark + 12})`;
+      pen.beginPath();
+      pen.moveTo(x, top);
+      pen.lineTo(x - width * (0.85 + random() * 0.3), top + height * 0.22);
+      pen.lineTo(x, top + height * 0.17);
+      pen.lineTo(x + width * (0.85 + random() * 0.3), top + height * 0.22);
+      pen.fill();
+    }
+  }
+
+  /** Two near shores with firs, the back ones first. */
+  function paintFirs() {
+    const shore = (from, to, ground) => {
+      pen.fillStyle = 'rgb(16, 38, 26)';
+      pen.beginPath();
+      pen.moveTo(from, HEIGHT);
+      for (let x = from; x <= to; x += 4) pen.lineTo(x, ground(x) - 4 + 14 * noise(x / 22, 3));
+      pen.lineTo(to, HEIGHT);
+      pen.fill();
+      Array.from({ length: 130 }, () => ({ x: from + (to - from) * random(), tall: 80 + random() * 90, off: random() * 30 }))
+        .map(({ x, tall, off }) => ({ x, tall, y: ground(x) + off }))
+        .sort((one, other) => one.y - other.y)
+        .forEach(({ x, y, tall }) => fir(x, y, tall));
+    };
+    shore(-30, 430, (x) => 890 + x * 0.26);
+    shore(1230, 1640, (x) => 890 + (1600 - x) * 0.3);
+  }
+
+  const pixels = pen.createImageData(WIDTH, HEIGHT);
+  pixels.data.fill(255);
+  for (let y = 0; y < HORIZON; y++) for (let x = 0; x < WIDTH; x++) set(pixels, x, y, skyAt(x, y));
+  paintLand(pixels);
+  paintLake(pixels);
+  pen.putImageData(pixels, 0, 0);
+  paintFirs();
+  document.title = 'ready';
+</script>

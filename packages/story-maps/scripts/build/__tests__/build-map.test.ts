@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { boxOfPath, isInside, ringsOf } from '../../../src/__tests__/path-rings';
 import { buildMap } from '../build-map';
 import type { MapConfig } from '../config';
-import { cantonShapes } from '../cantons';
 import { countryFeatures, countryShapes, type CountryFeature } from '../geometry';
+import { partShapes } from '../parts';
 
 function country(adm0: string, ...rings: Position[][]): CountryFeature {
   return {
@@ -170,27 +170,30 @@ describe('countryFeatures', () => {
   });
 });
 
-describe('cantonShapes', () => {
+describe('partShapes', () => {
   const canton = (code: string, west: number) => ({ type: 'Feature', properties: { adm0_a3: 'CHE', iso_3166_2: code }, geometry: { type: 'Polygon', coordinates: [[...square(west, 46, 1), [west, 46]]] } });
   const french = { type: 'Feature', properties: { adm0_a3: 'FRA', iso_3166_2: 'FR-74' }, geometry: null };
   const config: MapConfig = { ...CONFIG, from: 'cantons', land: 'none', regions: [{ code: 'ZH', match: 'CH-ZH', name: 'Zurich' }, { code: 'BE', match: 'CH-BE', name: 'Bern' }] };
 
-  it('takes the cantons out of the regions of all countries, matched by their code', () => {
-    const shapes = cantonShapes({ features: [french, canton('CH-BE', 7), canton('CH-ZH', 8)] });
+  it('takes the parts of a country out of the regions of all countries, matched by their code', () => {
+    const berlin = { ...canton('DE-BE', 13), properties: { adm0_a3: 'DEU', iso_3166_2: 'DE-BE' } };
+    const features = [french, canton('CH-BE', 7), berlin, canton('CH-ZH', 8)];
+    expect(partShapes({ features }, 'DEU').map(({ key }) => key)).toEqual(['DE-BE']);
+    const shapes = partShapes({ features }, 'CHE');
     expect(shapes.map(({ key }) => key)).toEqual(['CH-BE', 'CH-ZH']);
     const [zurich, bern] = buildMap(shapes, config).index.regions;
     expect(zurich!.box.x).toBeGreaterThan(bern!.box.x);
   });
 
   it('stops at a missing canton, at one that is there twice and at one without a place in the config', () => {
-    const build = (...codes: string[]) => () => buildMap(cantonShapes({ features: codes.map((code, index) => canton(code, 7 + index)) }), config);
+    const build = (...codes: string[]) => () => buildMap(partShapes({ features: codes.map((code, index) => canton(code, 7 + index)) }, 'CHE'), config);
     expect(build('CH-ZH')).toThrow('region BE (Bern): 0 shapes');
     expect(build('CH-ZH', 'CH-BE', 'CH-ZH')).toThrow('region ZH (Zurich): 2 shapes');
     expect(build('CH-ZH', 'CH-BE', 'CH-XX')).toThrow('CH-XX');
   });
 
   it('refuses data of another shape', () => {
-    expect(() => cantonShapes({ type: 'Topology' })).toThrow('feature collection');
-    expect(() => cantonShapes({ features: [{ ...french, properties: { adm0_a3: 'CHE', iso_3166_2: 'CH-ZH' } }] })).toThrow('feature 0');
+    expect(() => partShapes({ type: 'Topology' }, 'CHE')).toThrow('feature collection');
+    expect(() => partShapes({ features: [{ ...french, properties: { adm0_a3: 'CHE', iso_3166_2: 'CH-ZH' } }] }, 'CHE')).toThrow('feature 0');
   });
 });

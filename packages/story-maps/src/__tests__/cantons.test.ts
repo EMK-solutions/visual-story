@@ -2,7 +2,8 @@
 import { getDataSet, getMap, projectLonLat } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { isOnRegion, loadOutlines } from '../index';
-import { ringsOf, type Point } from './path-rings';
+import { distancesFromBorder } from './country-border';
+import { ringsOf } from './path-rings';
 
 const cantons = getMap('ch/cantons')!;
 
@@ -17,24 +18,6 @@ const TOWNS: ReadonlyArray<[name: string, code: string, lon: number, lat: number
   ['Herisau', 'AR', 9.2793, 47.3861],
   ['Bellinzona', 'TI', 9.0244, 46.1946],
 ];
-
-type Line = readonly [Point, Point];
-const linesOf = (rings: readonly Point[][]): Line[] => rings.flatMap((ring) => ring.map((from, index): Line => [from, ring[(index + 1) % ring.length]!]));
-
-function distance([x, y]: Point, [[ax, ay], [bx, by]]: Line): number {
-  const [dx, dy] = [bx - ax, by - ay];
-  const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - along * dx, y - ay - along * dy);
-}
-
-/** Corners on lines that belong to one canton only: the border of the country. */
-function outerCorners(regions: Readonly<Record<string, string>>): Point[] {
-  const lines = Object.values(regions).flatMap((path) => linesOf(ringsOf(path)));
-  const keyOf = (line: Line): string => line.map(String).sort().join(' ');
-  const uses = new Map<string, number>();
-  for (const line of lines) uses.set(keyOf(line), (uses.get(keyOf(line)) ?? 0) + 1);
-  return lines.filter((line) => uses.get(keyOf(line)) === 1).map(([from]) => from);
-}
 
 describe('ch/cantons', () => {
   it('has the 26 cantons of the data set, with the same names and codes', () => {
@@ -81,10 +64,7 @@ describe('ch/cantons', () => {
 
   // Countries and cantons are two files of the source. 0.17 units are 2 px when the cantons fill the view.
   it.each(['coarse', 'fine'] as const)('has the outline of Switzerland (%s)', async (detail) => {
-    const { box } = cantons.place!;
-    const scale = box.width / cantons.width;
-    const border = linesOf(ringsOf((await loadOutlines('western-europe', 'fine')).regions.CH!));
-    const off = outerCorners((await loadOutlines('ch/cantons', detail)).regions).map(([x, y]) => Math.min(...border.map((line) => distance([box.x + x * scale, box.y + y * scale], line))));
+    const off = await distancesFromBorder('ch/cantons', detail);
     expect(off.length).toBeGreaterThan(400);
     expect(Math.max(...off)).toBeLessThan(0.35);
     expect(off.filter((each) => each <= 0.17).length / off.length).toBeGreaterThanOrEqual(0.99);

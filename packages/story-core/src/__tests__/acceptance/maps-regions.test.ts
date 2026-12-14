@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import cantonsDrawn from '../../../../story-maps/src/generated/ch/cantons.coarse.json';
 import europeDrawn from '../../../../story-maps/src/generated/western-europe.fine.json';
 import { pathPoints } from '../../../../story-maps/src/path-points';
-import { getMap, legendModel, projectOutlines, regionPaint } from '../../index';
+import statesDemo from '../../../../../apps/story/scripts/map-states.script.json';
+import { compileScript, getMap, legendModel, projectOutlines, regionPaint } from '../../index';
+import { lettersBox, regionNameFit } from '../../maps/label-size';
 import type { FrameState, Project } from '../../types';
 import { bounds, center, type Box } from '../../verbs/arrange';
 import { overlaps } from '../../verbs/free-space';
+import { lineEms, splitName } from '../../verbs/letters';
 import type { VerbStep } from '../../verbs/script';
 import { europe, light } from '../map-helpers';
 import { compile } from '../place-helpers';
@@ -160,5 +163,83 @@ describe('UC-MAP-007: a country opens into its regions', () => {
     expect(opacityOf(after, 'legend')).toBe(1);
     expect(isInside(onFrame(after, 'legend'), WHOLE_FRAME)).toBe(true);
     for (const id of ids) expect(overlaps(onFrame(after, 'legend'), onFrame(after, id)), id).toBe(false);
+  });
+});
+
+describe('UC-MAP-007, variant: Germany opens into its 16 states', () => {
+  const project = compileScript(statesDemo);
+  const sales = rowsOf('sales-by-state').map(({ code, revenue }) => ({ code: String(code), revenue: revenue === null ? null : Number(revenue) }));
+  const idOf = (code: string): string => `states-${code.toLowerCase()}`;
+  const ids = sales.map(({ code }) => idOf(code));
+  const DE = country('DE').id;
+  const OPENED = 'almost all of its 16 states';
+
+  /**
+   * The pairs of states whose words cover each other, line by line, as a box is wider than its
+   * words. The estimate of their width is about a tenth above what is drawn.
+   */
+  const coveredStates = (still: FrameState): string[] => {
+    const words = getMap('de/laender')!.regions.map((region) => {
+      const { font, lines } = regionNameFit(region.name, region);
+      const linesOf = (id: string, texts: string[], size: number, two?: 2) => {
+        if (!still.elements.some(({ elementId }) => elementId === id)) return [];
+        const box = lettersBox(onFrame(still, id), two);
+        const height = box.height / texts.length;
+        return texts.map((text, line) => ({ x: box.x + (box.width - (lineEms(text) * size) / 1.1) / 2, y: box.y + line * height, width: (lineEms(text) * size) / 1.1, height }));
+      };
+      const id = idOf(region.code);
+      return { code: region.code, boxes: [...linesOf(`${id}-name`, lines === 2 ? splitName(region.name) : [region.name], font, lines), ...linesOf(`${id}-figure`, ['88 M'], (font / 28) * 36)] };
+    });
+    return words.flatMap((one, index) => words.slice(index + 1).filter((other) => one.boxes.some((box) => other.boxes.some((next) => overlaps(box, next)))).map(({ code }) => `${one.code} and ${code}`));
+  };
+
+  it('AC-MAP-007-15 opened straight from the whole map, all 16 states are visible and quiet, and Germany takes 0.8 to 0.95 of the view', () => {
+    const [before, still] = [stillAfter(project, 'our largest market'), stillAfter(project, OPENED)];
+    expect(before.camera).toEqual(stillAfter(project, 'our markets').camera);
+    expect(ids).toHaveLength(16);
+    expect(project.story.elements.filter(({ parentId, content }) => parentId === 'states' && content.kind === 'region').map(({ id }) => id).sort()).toEqual([...ids].sort());
+    for (const id of ids) expect([id, opacityOf(still, id), isQuiet(still, id)]).toEqual([id, 1, true]);
+    expect(shareOfView(still, DE)).toBeGreaterThanOrEqual(0.8);
+    expect(shareOfView(still, DE)).toBeLessThanOrEqual(0.95);
+  });
+
+  it('AC-MAP-007-16 at every moment of the opening Germany is at full strength or every state has opacity 1', () => {
+    const opening = wayInto(project, OPENED);
+    expect(opening).toHaveLength(61);
+    for (const { frame, seconds } of opening) expect(isFullStrength(frame, DE) || ids.every((id) => opacityOf(frame, id) === 1), `at ${seconds} s`).toBe(true);
+  });
+
+  it('AC-MAP-007-17 the name of every state is on its state, that of Bremen under it, and no two of the 16 cover each other', () => {
+    const [open] = statesDemo.scenes[0]!.steps.filter(({ verb }) => verb === 'open') as VerbStep[];
+    const inner = { id: 'states', content: { kind: 'map' as const, map: 'de/laender', regions: sales.map(({ code }) => code) } };
+    const named = compile([europe(['DE']), inner], [open!, light('states', { line: 'All of them.' })], { show: ['europe'], line: 'Here is Europe.' }).project;
+    const still = stillAfter(named, 'All of them');
+    for (const id of ids) expect([id, opacityOf(still, `${id}-name`), isOnCountry(named, still, id)]).toEqual([id, 1, true]);
+    expect(onFrame(still, 'states-hb-name').y).toBeGreaterThanOrEqual(onFrame(still, 'states-hb').y + onFrame(still, 'states-hb').height);
+    expect(coveredStates(still)).toEqual([]);
+  });
+
+  it('the figures of the 16 states, up to "88 M", cover no name and no other figure either', () => {
+    const regions = sales.map(({ code }) => ({ code, figure: '88 M' }));
+    const { project: figures } = compile([{ id: 'states', content: { kind: 'map', map: 'de/laender', regions } }], [light('states', { label: 'figure', line: 'All of them.' })], { show: ['states'], line: 'Here are the states.' });
+    const still = stillAfter(figures, 'All of them');
+    expect(ids.map((id) => opacityOf(still, `${id}-figure`))).toEqual(Array(16).fill(1));
+    expect(coveredStates(still)).toEqual([]);
+  });
+
+  it('AC-MAP-007-18 coloured by revenue, a state with more never has the lower step, 0 has the lowest one and Saarland the "no data" colour, and the sum is that of Germany', () => {
+    const paintOf = (code: string) => regionPaint(project, idOf(code));
+    const known = sales.filter((each): each is { code: string; revenue: number } => each.revenue !== null);
+    // The demo shows the figures of the data set.
+    expect(project.story.elements.flatMap(({ content }) => (content.kind === 'region' && content.region.startsWith('de/laender/') ? [{ code: content.region.split('/').at(-1), revenue: content.value }] : []))).toEqual(sales);
+    for (const one of known) {
+      for (const other of known.filter(({ revenue }) => revenue > one.revenue)) expect(paintOf(other.code).step, `${other.code} against ${one.code}`).toBeGreaterThanOrEqual(paintOf(one.code).step!);
+    }
+    expect(Math.max(...known.map(({ code }) => paintOf(code).step!))).toBeGreaterThanOrEqual(3);
+    expect([valueOf('sales-by-state', 'MV', 'revenue'), valueOf('sales-by-state', 'SL', 'revenue')]).toEqual([0, null]);
+    const legend = legendModel(project, 'legend');
+    expect([paintOf('MV').step, paintOf('MV').color]).toEqual([1, legend.steps[0]!.color]);
+    expect([paintOf('SL').isNoData, paintOf('SL').step, paintOf('SL').color]).toEqual([true, undefined, legend.noData!.color]);
+    expect(known.reduce((sum, { revenue }) => sum + revenue, 0)).toBe(valueOf('sales-by-country', 'DE', 'revenue'));
   });
 });

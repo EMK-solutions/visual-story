@@ -37,7 +37,7 @@ export function RaisedRegions({ regions, paths, colors, dim, stage }: {
         return kind === 'side' ? (
           <path key={`${code} ${level}`} data-side={code} d={path} fill={mixColors(colors.border, wallColor(fill.color, stage), Math.min(share, fill.opacity))} />
         ) : (
-          <TiltedRegionOnMap key={code} code={code} path={path} borders={paths.bordersAt(code, height)} paint={paint} highlight={highlight} share={share} dim={dim} colors={colors} hatch={paths.hatchOf(code, height)} />
+          <TiltedRegionOnMap key={code} code={code} path={path} borders={paths.bordersAt(code, height)} paint={paint} highlight={highlight} share={share} dim={dim} colors={colors} hatch={paths.hatchOf(code, height)} photoBox={paths.photoBoxOf(code, height)} />
         );
       })}
     </g>

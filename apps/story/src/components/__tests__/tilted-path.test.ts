@@ -1,7 +1,7 @@
 import { DEMO_FRAME, TILT, getMap, tiltPlane, type Camera } from '@visual-flow/story-core';
 import { loadOutlines, ringsOf, type MapOutlines } from '@visual-flow/story-maps';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { tiltedPath, type DrawnMap } from '../tilt/tilted-path';
+import { boxOnFrame, tiltedPath, type DrawnMap } from '../tilt/tilted-path';
 
 const WHOLE = { x: 0, y: 0, width: 1920, height: 1080 };
 const PLACE: DrawnMap = { units: WHOLE, world: WHOLE };
@@ -71,5 +71,37 @@ describe('tiltedPath', () => {
   it('draws at a height above the map', () => {
     const at = tiltedPath(ringsOf('M960 540L1000 540L1000 560Z'), PLACE, plane(45), DEMO_FRAME, { isClosed: true, height: 36 });
     expect(cornersOf(at)[0]![0]![1]).toBeLessThan(540 - 24);
+  });
+});
+
+describe('boxOnFrame', () => {
+  const { box } = getMap('western-europe')!.regions.find(({ code }) => code === 'CH')!;
+
+  it('is the flat box when nothing is tilted, seen through the camera', () => {
+    const at = boxOnFrame(box, PLACE, plane(0))!;
+    for (const side of ['x', 'y', 'width', 'height'] as const) expect(at[side]).toBeCloseTo(box[side], 6);
+    const close = boxOnFrame(box, PLACE, plane(0, { x: 900, y: 500, width: 240, height: 135 }))!;
+    expect([close.x, close.y, close.width]).toEqual([expect.closeTo((box.x - 900) * 8), expect.closeTo((box.y - 500) * 8), expect.closeTo(box.width * 8)]);
+  });
+
+  it.each([0, 36])('holds the whole outline on a tilted map, %i px above it', async (height) => {
+    const outlines = await loadOutlines('western-europe');
+    const seen = boxOnFrame(box, PLACE, plane(45), height)!;
+    for (const [x, y] of cornersOf(tiltedPath(ringsOf(outlines.regions.CH!), PLACE, plane(45), DEMO_FRAME, { isClosed: true, height })).flat()) {
+      expect(x).toBeGreaterThanOrEqual(seen.x - 0.1);
+      expect(x).toBeLessThanOrEqual(seen.x + seen.width + 0.1);
+      expect(y).toBeGreaterThanOrEqual(seen.y - 0.1);
+      expect(y).toBeLessThanOrEqual(seen.y + seen.height + 0.1);
+    }
+    expect(seen.height).toBeLessThan(box.height);
+  });
+
+  it('is cut at the near edge, and is nothing below it', () => {
+    const near = { x: 900, y: 500, width: 240, height: 135 };
+    const { nearEdge, toFrame } = plane(TILT.most, near);
+    const cut = boxOnFrame({ x: 900, y: 550, width: 100, height: 5000 }, PLACE, plane(TILT.most, near))!;
+    expect(Object.values(cut).every(Number.isFinite)).toBe(true);
+    expect(cut.y + cut.height).toBeCloseTo(toFrame({ x: 900, y: nearEdge }).y, 6);
+    expect(boxOnFrame({ x: 900, y: nearEdge + 1, width: 100, height: 50 }, PLACE, plane(TILT.most, near))).toBeUndefined();
   });
 });

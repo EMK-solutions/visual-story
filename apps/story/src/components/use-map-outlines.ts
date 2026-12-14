@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { projectOutlines, type OutlineDetail, type Project } from '@visual-flow/story-core';
 import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
+import { arePhotosLoading, projectPhotos, requestPhotos } from './photos';
 
 export type OutlinesStatus = 'ready' | 'loading' | 'failed';
 
@@ -48,6 +49,7 @@ const filesIn = (key: string): NeededOutlines[] =>
     return { mapId, detail: detail === 'fine' ? 'fine' : 'coarse' };
   });
 
+const photosIn = (key: string): string[] => (key === '' ? [] : key.split(SEPARATOR));
 const isMissing = ({ mapId, detail }: NeededOutlines): boolean => !outlinesOf(mapId, detail);
 
 function statusOf(files: readonly NeededOutlines[]): OutlinesStatus {
@@ -69,14 +71,23 @@ export function requestOutlines(files: readonly NeededOutlines[]): void {
   notify();
 }
 
-/** Whether the outlines of every map of a project are loaded. Asks for the missing ones. A project without a map is ready at once. */
+/**
+ * Whether the outlines of every map of a project are loaded, and the photos of its countries. Asks
+ * for the missing ones. A project without a map is ready at once. A photo that cannot be had keeps
+ * nobody waiting, and `retry` does not ask for it again: its country shows its colour.
+ */
 export function useMapOutlines(project: Project | null): { status: OutlinesStatus; retry: () => void } {
   const key = project ? outlinesNeeded(project).map(keyOf).join(SEPARATOR) : '';
-  const read = (): OutlinesStatus => statusOf(filesIn(key));
+  const photoKey = project ? projectPhotos(project).join(SEPARATOR) : '';
+  const read = (): OutlinesStatus => {
+    const status = statusOf(filesIn(key));
+    return status === 'ready' && arePhotosLoading(photosIn(photoKey)) ? 'loading' : status;
+  };
   const status = useSyncExternalStore(subscribe, read, read);
   useEffect(() => {
     if (key !== '') requestOutlines(filesIn(key));
   }, [key]);
+  useEffect(() => requestPhotos(photosIn(photoKey), notify), [photoKey]);
   const retry = useCallback(() => requestOutlines(filesIn(key)), [key]);
   return { status, retry };
 }

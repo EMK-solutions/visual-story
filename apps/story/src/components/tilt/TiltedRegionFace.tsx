@@ -3,8 +3,10 @@ import { RAISE_SHADOW, getRegion, regionFill, splitRegionRef, tiltPlane, wallCol
 import { outlinesOf, ringsOf } from '@visual-flow/story-maps';
 import { BORDER_PIXELS } from '../map-border';
 import { HATCH_OPACITY, HatchPattern } from '../MapHatch';
+import { PhotoFill } from '../PhotoFill';
+import { readyPhoto } from '../photos';
 import { raisedOutline, raisedParts, raisedShadow } from './raised-paths';
-import { PATH_UNITS, lyingAt, pathViewBox, tiltedPath } from './tilted-path';
+import { PATH_UNITS, lyingAt, pathViewBox, photoPlace, tiltedPath, type Box } from './tilted-path';
 
 /**
  * A region on its way off a tilted map or back to it, in a box as large as the frame. It has a tilt
@@ -26,34 +28,28 @@ export function TiltedRegionFace({ content, box, paint, colors, detail, dim, cam
   stage: 'dark' | 'light';
 }) {
   const hatchId = useId();
-  const ref = splitRegionRef(content.region);
-  const region = getRegion(content.region);
-  const outline = ref && outlinesOf(ref.mapId, detail)?.regions[ref.code];
-  const { x, y, width, height, tilt = 0, raise = 0 } = box;
-  const seen = useMemo(() => {
-    if (!region || !outline) return undefined;
-    const [place, plane] = [{ units: region.box, world: { x, y, width, height } }, tiltPlane(camera, frame, tilt)];
-    const anchor = { x: x + ((region.anchor.x - region.box.x) * width) / region.box.width, y: y + ((region.anchor.y - region.box.y) * height) / region.box.height };
-    const high = plane.heightFor(anchor, raise);
-    const hatch = lyingAt(region.anchor, place, plane, frame, camera, high);
-    if (raise === 0) return { path: tiltedPath(ringsOf(outline), place, plane, frame, { isClosed: true }), hatch };
-    const country = { code: '', raise, anchor, outline: raisedOutline(ringsOf(outline), place, plane, frame, high) };
-    const [side, top] = raisedParts([country], plane);
-    return { path: top?.path ?? '', hatch, side: side?.path, shadow: raisedShadow([country], plane) };
-    // By their values: box and camera are new objects in every picture.
-  }, [region, outline, x, y, width, height, tilt, raise, camera.x, camera.y, camera.width, camera.height, frame]);
+  const seen = useSeenRegion(content.region, detail, box, camera, frame);
   if (!seen) return null;
   const highlight = box.highlight ?? 0;
-  const fill = regionFill(paint.color, highlight, dim, colors.land);
+  const photo = highlight > 0 && seen.photoBox ? readyPhoto(paint) : undefined;
+  const ownFill = regionFill(paint.color, highlight, dim, colors.land);
+  const fill = photo ? regionFill(colors.land, highlight, dim, colors.land) : ownFill;
+  const border = { stroke: colors.border, strokeWidth: BORDER_PIXELS * PATH_UNITS, strokeLinejoin: 'round' } as const;
   return (
     <svg viewBox={pathViewBox(frame)} aria-hidden style={{ display: 'block', width: '100%', height: '100%' }}>
       {seen.side ? (
         <g opacity={fill.opacity}>
           <path data-shadow="" d={seen.shadow} opacity={RAISE_SHADOW[stage]} />
-          <path data-side="" d={seen.side} fill={wallColor(fill.color, stage)} />
+          <path data-side="" d={seen.side} fill={wallColor(ownFill.color, stage)} />
         </g>
       ) : null}
-      <path d={seen.path} fill={fill.color} fillRule="evenodd" stroke={colors.border} strokeWidth={BORDER_PIXELS * PATH_UNITS} strokeLinejoin="round" opacity={fill.opacity} />
+      <path d={seen.path} fill={fill.color} fillRule="evenodd" {...border} opacity={fill.opacity} />
+      {photo && seen.photoBox ? (
+        <>
+          <PhotoFill path={seen.path} box={seen.photoBox} photo={photo} opacity={highlight} />
+          <path data-borders="" d={seen.path} fill="none" {...border} opacity={fill.opacity} />
+        </>
+      ) : null}
       {paint.isNoData && highlight > 0 ? (
         <>
           <HatchPattern id={hatchId} color={colors.border} on={seen.hatch} />
@@ -62,4 +58,34 @@ export function TiltedRegionFace({ content, box, paint, colors, detail, dim, cam
       ) : null}
     </svg>
   );
+}
+
+interface SeenRegion {
+  path: string;
+  hatch: string;
+  /** Where it is seen, for a photo in it. */
+  photoBox: Box | undefined;
+  /** Of a region that stands raised. */
+  side?: string;
+  shadow?: string;
+}
+
+/** The shapes of a region as they are seen on the frame. Undefined for an unknown one. */
+function useSeenRegion(regionRef: string, detail: OutlineDetail, box: ElementState, camera: Camera, frame: Frame): SeenRegion | undefined {
+  const ref = splitRegionRef(regionRef);
+  const region = getRegion(regionRef);
+  const outline = ref && outlinesOf(ref.mapId, detail)?.regions[ref.code];
+  const { x, y, width, height, tilt = 0, raise = 0 } = box;
+  return useMemo(() => {
+    if (!region || !outline) return undefined;
+    const [place, plane] = [{ units: region.box, world: { x, y, width, height } }, tiltPlane(camera, frame, tilt)];
+    const anchor = { x: x + ((region.anchor.x - region.box.x) * width) / region.box.width, y: y + ((region.anchor.y - region.box.y) * height) / region.box.height };
+    const high = plane.heightFor(anchor, raise);
+    const lying = { hatch: lyingAt(region.anchor, place, plane, frame, camera, high), photoBox: photoPlace(region.box, place, plane, high) };
+    if (raise === 0) return { ...lying, path: tiltedPath(ringsOf(outline), place, plane, frame, { isClosed: true }) };
+    const country = { code: '', raise, anchor, outline: raisedOutline(ringsOf(outline), place, plane, frame, high) };
+    const [side, top] = raisedParts([country], plane);
+    return { ...lying, path: top?.path ?? '', ...(side ? { side: side.path } : {}), shadow: raisedShadow([country], plane) };
+    // By their values: box and camera are new objects in every picture.
+  }, [region, outline, x, y, width, height, tilt, raise, camera.x, camera.y, camera.width, camera.height, frame]);
 }

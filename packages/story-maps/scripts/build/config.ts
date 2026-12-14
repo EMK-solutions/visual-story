@@ -24,8 +24,8 @@ export interface RegionConfig {
   labelSide?: 'below';
 }
 
-/** Where the shapes of a map come from, and what their key is: countries `ADM0_A3` (`ISO_A2` is missing for some), cantons `iso_3166_2`, continents their two letters (`continents.ts`). */
-export type MapSource = 'countries' | 'cantons' | 'continents';
+/** Where the shapes of a map come from, and what their key is: countries `ADM0_A3` (`ISO_A2` is missing for some), cantons and the states of Germany `iso_3166_2`, continents their two letters (`continents.ts`). */
+export type MapSource = 'countries' | 'cantons' | 'laender' | 'continents';
 
 export interface MapConfig {
   id: string;
@@ -168,5 +168,46 @@ const CH_CANTONS: MapConfig = {
   ],
 };
 
+/**
+ * The 16 states of Germany, with the names of the data set `sales-by-state`. Like the cantons it
+ * draws no neighbours. Berlin and Hamburg keep their name on them, though it reaches over the
+ * border a little: under them begins another state, whose name it would seem to be.
+ */
+const DE_LAENDER: MapConfig = {
+  id: 'de/laender',
+  title: 'States of Germany',
+  from: 'laender',
+  projection: 'lambert-azimuthal-equal-area',
+  land: 'none',
+  place: { map: 'western-europe', region: 'DE' },
+  detail: { coarse: 0.8, fine: 0.05 },
+  maxBytes: { index: 12_000, coarse: 100_000, fine: 200_000 },
+  source: 'Natural Earth v5.1.2, ne_10m_admin_1_states_provinces',
+  // That of `western-europe`, so Germany has the same outline on both maps, only larger.
+  centre: WESTERN_EUROPE.centre,
+  width: 1920,
+  height: 1080,
+  margin: 60,
+  // With the anchors set here, the names and figures of all 16 stand clear of each other. At the computed places, Brandenburg's would be on Berlin.
+  regions: [
+    { code: 'BW', match: 'DE-BW', name: 'Baden-Württemberg' },
+    { code: 'BY', match: 'DE-BY', name: 'Bavaria' },
+    { code: 'BE', match: 'DE-BE', name: 'Berlin' },
+    { code: 'BB', match: 'DE-BB', name: 'Brandenburg', anchor: [12.6, 52.85] },
+    { code: 'HB', match: 'DE-HB', name: 'Bremen', labelSide: 'below' },
+    { code: 'HH', match: 'DE-HH', name: 'Hamburg' },
+    { code: 'HE', match: 'DE-HE', name: 'Hesse' },
+    { code: 'MV', match: 'DE-MV', name: 'Mecklenburg-Western Pomerania' },
+    { code: 'NI', match: 'DE-NI', name: 'Lower Saxony', anchor: [9.97, 52.36] },
+    { code: 'NW', match: 'DE-NW', name: 'North Rhine-Westphalia', anchor: [7.56, 51.38] },
+    { code: 'RP', match: 'DE-RP', name: 'Rhineland-Palatinate', anchor: [7.22, 50.12] },
+    { code: 'SL', match: 'DE-SL', name: 'Saarland' },
+    { code: 'SN', match: 'DE-SN', name: 'Saxony' },
+    { code: 'ST', match: 'DE-ST', name: 'Saxony-Anhalt', anchor: [11.91, 51.75] },
+    { code: 'SH', match: 'DE-SH', name: 'Schleswig-Holstein', anchor: [9.73, 54.32] },
+    { code: 'TH', match: 'DE-TH', name: 'Thuringia' },
+  ],
+};
+
 /** A map comes after the one it has its `place` on. */
-export const MAP_CONFIGS: readonly MapConfig[] = [WORLD, WESTERN_EUROPE, CH_CANTONS];
+export const MAP_CONFIGS: readonly MapConfig[] = [WORLD, WESTERN_EUROPE, CH_CANTONS, DE_LAENDER];
