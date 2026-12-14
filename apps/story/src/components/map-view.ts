@@ -151,13 +151,15 @@ export interface EdgeFades {
   bottom: number;
 }
 
+/** How wide a side of the map fades, for a gap between it and the edge of the view. All in the same measure. */
+export function edgeFade(gap: number, length: number, view: number, isOpening: boolean): number {
+  const share = isOpening ? OPENING_EDGE_SHARE : EDGE_SHARE;
+  return share * Math.min(length, view) * Math.min(1, Math.max(0, gap) / (FULL_EDGE_AT * share * view));
+}
+
 /** A side of the map fades when it lies inside the view, where the map would look cut off. `isOpening`: see `opensAlone`. */
 export function edgeFades(map: Box, camera: Camera, isOpening = false): EdgeFades {
-  const share = isOpening ? OPENING_EDGE_SHARE : EDGE_SHARE;
-  const fade = (gap: number, length: number, view: number): number => {
-    const width = share * Math.min(length, view) * Math.min(1, Math.max(0, gap) / (FULL_EDGE_AT * share * view));
-    return length > 0 ? width / length : 0;
-  };
+  const fade = (gap: number, length: number, view: number): number => (length > 0 ? edgeFade(gap, length, view, isOpening) / length : 0);
   return {
     left: fade(map.x - camera.x, map.width, camera.width),
     right: fade(camera.x + camera.width - map.x - map.width, map.width, camera.width),

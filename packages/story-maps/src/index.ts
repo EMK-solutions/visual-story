@@ -7,6 +7,7 @@ import type { MapOutlines } from './types';
 
 export { isOnRegion } from './inside';
 export { bordersOf, sharedBorders } from './borders';
+export { ringsOf, type OutlineRing } from './rings';
 export type { MapOutlines } from './types';
 
 /**
