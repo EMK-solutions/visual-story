@@ -280,14 +280,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `camera` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (AI, 2026-12-14)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Low` |
 | Complexity | `L` |
 | Milestone | `MP4` |
-| Gaps | Tilted map view (2.5D, still SVG) with upright labels (MP4) |
+| Gaps | — |
 | Verbs | `start`, `highlight`, `tilt`, `zoom`, `back` |
 | Elements | `map`, `region`, `text` |
-| Demo | — |
+| Demo | `script:uc-map-009` |
 
 **Audience sees:** A flat map of Western Europe. "Our three largest markets are Germany, France and Spain": the three light up with their names. "Let's take a closer look": the map tips back, as if it lay on a table in front of the viewer. The far north gets narrower, the south comes closer, and the names stay upright and as large as they were. "Germany comes first": in one calm movement the camera goes over the tilted map to Germany, the rest steps back, and Germany stands in the middle with its name. "And that is the whole picture": the camera goes back, and the map is still tilted.
 
@@ -308,14 +308,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `data`, `progressive` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (AI, 2026-12-14)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Low` |
 | Complexity | `L` |
 | Milestone | `MP4` |
-| Gaps | Needs UC-MAP-009; raised regions with a number each (MP4) |
+| Gaps | — |
 | Verbs | `start`, `tilt`, `highlight` |
 | Elements | `map`, `region`, `text` |
-| Demo | — |
+| Demo | `script:uc-map-010` |
 
 **Audience sees:** A map of Western Europe. "Where did the money come from?": the map tips back. "Germany brought in 412 million euros": Germany lights up and rises out of the map like a piece of a puzzle, with sides and a shadow, its name and 412 on top. "France 368": France rises beside it. "And Spain 214": Spain rises. Then the three stand equally high over the grey map, each with its number.
 

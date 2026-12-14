@@ -49,6 +49,7 @@ Any one of these is enough:
 3. A free orbit around the map, where objects hide each other correctly.
 4. Hundreds of columns or arcs at once, or animating tens of thousands of outline points.
 5. City scenes with buildings.
+6. An angle of more than about 60°, where a flat sheet looks like one.
 
 Highlights, zooms, a tilted map, raised countries and a few columns do not need it. 3D also costs a large extra library, a GPU for export, a second text and theme system, and a hand-over whenever a country becomes a slide element.
 
@@ -168,6 +169,19 @@ The middle of the frame stays where it is, so a country that a zoom centres stay
 - A height is in px of the frame, as borders and markers are. It stays the same when the camera comes closer and does not grow into a tower. 36 and 72 px look right; above that, small islands turn into pillars.
 - At most five at once: eleven were too slow, and too much to read.
 - They are drawn from the lowest height to the highest, walls before tops, not from back to front. The viewer looks down, so on every line of sight the higher point is the nearer one. "Back to front" is wrong for neighbours that reach around each other, such as Italy and France.
+
+**Built in MP4 (2026-12-14).**
+
+| Topic | Decision |
+|---|---|
+| Where the tilt is | `tilt` on the state of the map, one for all maps of a picture; 45° by default, 55° at most. `stateAt` stays flat, `seenFrame` and `seenBoxes` say where a thing is seen. A part that leaves its map has a `tilt` of its own, which falls to 0 |
+| Verbs | `tilt`, a field `tilt` on `zoom` into a region for one movement, and `raise` on `highlight` |
+| What a height says | `even`: only "this one", 36 px for all. `value`: the same number as the colour, from 0, 72 px for the highest. Then the figure must show, and a legend on screen must explain the height. The check holds for every picture, whichever verb made it |
+| Height when the map is flatter | The stored height is as seen from the side, so on the frame it is `raise × sin θ`, at every place and every zoom, from 20° on. Below, a country only passes through, and its height shrinks evenly to 0 |
+| Frame rate | 64 to 120 pictures a second in all moves of the five demos, at 1920 × 1080 |
+| Flat is the default | A story without a tilt is drawn by the same code as before, with the same markup |
+
+**Real 3D was not needed** for any criterion of UC-MAP-009 and UC-MAP-010. Of the [triggers](#when-real-3d-is-a-clear-advantage), none came up: the angle stays under 60°, the camera doesn't turn round the map, at most five countries are raised, and no terrain is shown. They stay the test for a later wish.
 
 ## Consequences
 

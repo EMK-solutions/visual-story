@@ -7,7 +7,7 @@
 
 ## Overview
 
-A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, and a country that leaves the map and becomes the legend of a data picture. Later, the map tilts and countries rise out of it.
+A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, a country that leaves the map and becomes the legend of a data picture, and a map that tips back so that countries can rise out of it.
 
 **Built:**
 
@@ -16,8 +16,9 @@ A story can show a map: countries lit in turn, one country in focus, regions col
 | MP1 | Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds |
 | MP2 | Places as markers; a zoom into a country, with up to three numbers beside it |
 | MP3 | Three maps, one on the other: the world, Western Europe, the cantons of Switzerland. [A region that opens into its parts](#a-country-opens-into-its-regions), [a country as the legend](#a-country-as-the-legend) and the next country in its place |
+| MP4 | The angled view: [a map that tips back](#a-map-that-tips-back) with upright names, and countries that [rise out of it](#what-a-height-means) with their numbers |
 
-**Not built yet:** the angled view (MP4), photos inside a country (MP5).
+**Not built yet:** photos inside a country (MP5).
 
 Maps are drawn as SVG from boundary data, not from finished pictures. The aim is to show the capability, not to cover the world.
 
@@ -192,7 +193,18 @@ When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), nam
 
 ## A map that tips back
 
-The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; names, figures, markers, titles and legends stay upright and as large as before. How it is drawn:
+The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; names, figures, markers, titles and legends stay upright and as large as before.
+
+```jsonc
+{ "verb": "highlight", "on": ["europe-de", "europe-fr", "europe-es"], "line": "Our three largest markets are Germany, France and Spain." }
+{ "verb": "tilt", "map": "europe", "line": "Let's take a closer look." }
+{ "verb": "zoom", "into": "europe-de", "line": "Germany comes first." }
+{ "verb": "back", "line": "And that is the whole picture." }
+```
+
+Tip a map once in a story, as a change of view, and not to decorate numbers. Near countries look larger than far ones, so don't compare sizes there. For a movement round the map, mountains or satellite pictures it is the wrong tool: those need [real 3D](../../technical-architecture/adr-004-story-maps.md#when-real-3d-is-a-clear-advantage).
+
+How it is drawn:
 
 - **Sharp at every zoom.** The player works out the outlines for every picture and draws them as lines of 1.5 px on the frame. A browser's own perspective would blur them close up ([ADR-004](../../technical-architecture/adr-004-story-maps.md)).
 - **No jump.** At the start of the tilt the map has the colours, borders and order of the flat one. For that, a story with a tilt is drawn from its first picture on like one that zooms into a map.
@@ -223,6 +235,15 @@ The sides have the country's own colour with 45% black (30% on a light stage), s
 - These rules hold in every picture, also when another verb brings the legend in.
 - A country without data or with a negative value has no height by value.
 - A raised country covers what lies just north of it: 36 px hide about 25 px at 45°. Don't raise Italy when you talk about Switzerland.
+
+Nearly always, countries rise evenly, one by one, each with its figure (`uc-map-010`):
+
+```jsonc
+{ "verb": "highlight", "on": ["europe-de"], "label": "figure", "raise": "even", "line": "Germany brought in 412 million euros." }
+{ "verb": "highlight", "on": ["europe-fr"], "label": "figure", "raise": "even", "line": "France 368." }
+```
+
+By value, with the legend (`map-raise-value`):
 
 ```jsonc
 { "id": "legend", "content": { "kind": "legend", "mapId": "europe", "title": "Revenue, M EUR", "heights": "Height: revenue, from 0" } }
@@ -291,4 +312,6 @@ The five core cases were confirmed on 2026-12-13, in this order of priority: UC-
 
 On the same day (step MP0.6) the product manager accepted the five cases as `Defined`, with their acceptance criteria, the common criteria, the data sets `market-entry`, `sales-by-country` and `offices`, and the details of ADR-004. UC-MAP-012 gained the accepted variant "the camera zooms towards Belgium, where two offices are close together". UC-MAP-011 has a stepped colour scale of three to five steps as its base; the smooth scale is a variant.
 
-On 2026-12-13 (step MP3.1) the product owner accepted the four cases of MP3: UC-MAP-007, UC-MAP-004, UC-MAP-005 and UC-MAP-006. They are `Supported` since 2026-12-14; the product owner's own test of them is open. The other four (013, 009, 010, 008) stay `Proposed`.
+On 2026-12-13 (step MP3.1) the product owner accepted the four cases of MP3: UC-MAP-007, UC-MAP-004, UC-MAP-005 and UC-MAP-006. They are `Supported` since 2026-12-14; the product owner's own test of them is open. UC-MAP-013 and UC-MAP-008 stay `Proposed`.
+
+On 2026-12-14 (MP4) the AI defined UC-MAP-009 and UC-MAP-010, as the product owner asked for no stops. Both are `Supported`; the product owner's own test, and with it the acceptance of their criteria, is open.

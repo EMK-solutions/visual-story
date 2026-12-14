@@ -1,6 +1,6 @@
 # P4 — Angled view (MP4)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress. Runs without approval stops; the product owner tests at the end
+Master plan: [master-plan.md](./master-plan.md) · Status: built; the product owner's test is open
 
 ## Context
 
@@ -440,7 +440,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: the checker finds a test for every *auto* ID once the cases are `Supported`
 - Commit: `test(story): one test per criterion of the angled map (MP4.5a)` · Parallel: no
 
-### [ ] MP4.5b *Eye* criteria, cases `Supported`, docs
+### [x] MP4.5b *Eye* criteria, cases `Supported`, docs
 - Play the four new scripts in the player, with "Play all", step by step and by jumping, dark and light, as films with five moments of each new move. Answers into [Eye criteria](#eye-criteria). Play `uc-map-011`, `-003`, `-004`, `-006`, `-007` once more: unchanged
 - Docs: `use-cases/maps.md` (`Engine` `Supported`, `Demo`, `Gaps` → variants not built), index; `maps.md` (the angled view: an example each, limits; it leaves "Not built yet"); `motion-verbs.md`; `roadmap.md` (MP4); ADR-004 (what was built; **when real 3D would be justified**: terrain or satellite pictures, a free turn of the camera, angles over 60°, hundreds of columns; none of it is needed for these cases); root `AGENTS.md` (feature map: files, tests); `packages/story-core/AGENTS.md`; this file. The master plan's status is the lead's
 - Acceptance: `pnpm check`; checker with 0 errors
@@ -448,7 +448,26 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 
 ## Eye criteria
 
-<!-- filled in MP4.5b: criterion, what was looked at, yes or no -->
+Looked at by the agent on 2026-12-14, in the script lab at 1920 × 1080, on the dark and the light stage. **The product owner's own test is open.**
+
+- **Stills:** every key picture of the five demos, reached by jumping.
+- **Films:** each demo played in a headless Chrome, once with "Play all" and once step by step, and recorded. Each move was looked at as a row of five pictures, and the change from one picture to the next was measured over the whole move, also for single pictures that differ from both their neighbours. This found one fault, which is corrected (MP4.5a.fix); the films of that demo were then made again.
+- **What this can't show:** how the speed feels to a person, and a real projector.
+
+| ID | Result | Reason |
+|---|---|---|
+| AC-MAP-009-14 | Yes | The north is narrower, the south nearer, and the land fades out at the far side: it looks like a plane on a table. Weakest moment: in the first third of the tilt the upper edge of the land comes into the frame as a nearly straight line, for about 0.3 s, before its fade is wide enough |
+| AC-MAP-009-15 | Yes | The change per 0.1 s rises and falls without a peak of its own, in the tilt, the zoom and the way back; no flicker |
+| AC-MAP-009-16 | Yes | Sharp at the deepest zoom (Switzerland in `map-tilt`, at 50°). Borders are 1.5 px everywhere |
+| AC-MAP-009-17 | Yes | Germany, France and Spain in white on their blue, on both stages, also while the map tips. In `map-tilt`, "Zurich" crosses the northern border of Switzerland close up; on a light stage it is dark with a light rim there, which reads, but is the weakest name |
+| AC-MAP-010-12 | Yes | Sides are clearly darker than the tops, with one shadow to the lower right. No stripes and no gaps, also enlarged |
+| AC-MAP-010-13 | Yes | France lies over the side of Germany from the first picture of its rise, and Spain over that of France; nothing changes places on the way |
+| AC-MAP-010-14 | Yes | 36 px in white on the top; the figure is the largest thing on each country. Next to it one sees that all three are equally high |
+| AC-MAP-010-15 | Yes | The tops have exactly the colours of the legend. White figures on Germany and France. On a light stage those of Spain, Italy and the United Kingdom are dark with a light rim; on Italy and the United Kingdom they cross the edge of the country, and read less well than the white ones |
+
+**Played once more:** `uc-map-011`, `-003`, `-004`, `-006` and `-007`, dark and light. All 46 key pictures are the same as those of MP3, pixel by pixel, and the films run smoothly.
+
+**Seen in passing, not new:** after a jump, the first picture after "Play" sometimes comes about 0.4 s late, and the move has then already begun. It happens in the development server with flat maps too (also in the films of MP3), and not with "Play all".
 
 ## Risks and edge cases
 
@@ -514,6 +533,8 @@ Found while building:
 - MP4.4.fix: `explain` refuses a country, or any part, in its place on a tilted map, as the verb takes it off the map, where it would stand upright between lying neighbours. On a flat map and in a corner it works as before. After an `explain` on the flat map, a tilt is refused until `recompose` brings the country back. Drawing it right would need an `explain` that leaves its main item in place; nobody has asked for that.
 - MP4.5a: the tests work out by themselves, with a turn in space, where a point of the tilted map is seen, so `maps/tilt.ts` is not its own judge. Each of the 24 criteria was seen to fail: more than 30 faults were put into engine and demos, one at a time (a label 3 px off, a tilt that jumps, heights that don't start at 0, a check left out).
 - MP4.5a: in AC-MAP-009-10 the labels of the five offices are clear of each other at 45°, as the criterion says. The *dots* of Brussels and Antwerp touch, which the check of the pictures reports; so `map-tilt` has four offices.
+- MP4.5a.fix: the films of MP4.5b showed Italy far too large for one picture, as the map of `map-raise-value` got flat. The height that makes a country look `raise` px high grew without limit at small angles (about 6° for Italy), for every country south of the middle of the frame. Below 20°, which a country only passes through, the height now shrinks evenly to 0, and it is never more than four times `raise`. Stills and all angles from 20° on are as before. Two tests fail without the fix. The criteria have no row for it, as they ask for the height *at the end* of the way down.
+- MP4.5b: `Gaps` is "—" for both cases, as every variant they name is built. `README.md` of the module and `element-library.md` were brought up to date too.
 
 ## Review
 
@@ -548,7 +569,7 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | Raised countries | At most five at once | Three |
 | Sides | The country's own colour, 45% darker (30% on a light stage) | Grey for all |
 | Shadow | Hard edge, to the lower right, weak | None; a soft one costs frame rate |
-| Edge of the tilted map | Fades over up to 18% at the far side, 10% at the slanted ones; lit countries don't fade | 6%, as on a flat map, where it looks cut off |
+| Edge of the tilted map | Fades over up to 18% at the far side, 10% at the slanted ones; lit countries don't fade. In the first third of the tilt it is still nearly straight, for 0.3 s; the fade could start earlier | 6%, as on a flat map, where it looks cut off |
 | Names | Same size near and far | Smaller in the far north |
 | Small countries behind raised ones | They are hidden: in `map-raise-value`, France and Germany cover Belgium and most of Switzerland and Denmark | Raise fewer; tilt less (35°); lower heights |
 | By value, when countries step back | They lie down, as their numbers go | They stay up |

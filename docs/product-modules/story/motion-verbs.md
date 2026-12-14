@@ -194,6 +194,7 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 { "verb": "zoom", "into": "europe-de", "line": "Germany comes first." }
 ```
 
+- Demos: `uc-map-009` (tip back, go to Germany and back), `map-tilt` (with a corner, offices and cantons), `map-tilt-zoom` (in one movement).
 - `to`: 0 to 55 degrees. Omitted: 45. `0` lays the map flat again. It takes 1.6 s (`seconds`) on the curve `glide`, and nothing else changes: not the camera and no colour.
 - In one movement with the camera: `{ "verb": "zoom", "into": "europe-ch", "tilt": 50, "line": "…" }`. `back` and `return` show the earlier picture with its own tilt.
 - The tilt stays through `highlight`, `mark`, `zoom`, `open` and `swap`. `recompose` brings back the tilt of the picture that returns. One picture has one tilt, so maps that lie on each other tip together.
@@ -216,6 +217,7 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 | `value` | rise in proportion to their value, from 0: the highest value of the map's scale is 72 px. Needs a coloured map and the figure on each of these countries |
 | `none` | go down |
 
+- Demos: `uc-map-010` (evenly, one by one), `map-raise-value` (by value, with a legend).
 - All raised countries of a map mean the same: all `even` or all by `value`. [What a height means](./maps.md#what-a-height-means), and the line a legend needs for it.
 - The map must be tipped back by at least 20°. At most five countries stand raised at once. `on` names countries only, not the map and no markers, and no other map may lie over them.
 - A height is measured on the frame, so it stays the same when the camera comes closer. Names, figures and offices stand on top of their country.
