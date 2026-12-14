@@ -1,5 +1,5 @@
 import type { ContentOf } from '../kinds';
-import { RAISE, isRaiseBy, raiseByValue, raiseMeaning, raisedOn } from '../maps/raise';
+import { RAISE, legendIssue, raiseByValue, raiseMeaning, raisedOn } from '../maps/raise';
 import { mapsUnder } from '../maps/stack';
 import { TILT } from '../maps/tilt';
 import type { ColorScale, ElementState } from '../types';
@@ -88,13 +88,9 @@ function assertReadable(draft: StoryDraft, next: Readonly<Record<string, Element
   if (raiseMeaning(draft.elements, next, mapId) === 'mixed') throw new Error('"highlight": the raised countries must mean the same, and some would stand as high as all and others by their value; let the others down with "raise": "none", or lift them the same way');
 }
 
-/** A legend on screen says what the heights mean, or nothing when they mean nothing. */
+/** A legend on screen, also one that this step brings in, says what the heights mean, or nothing when they mean nothing. */
 function assertExplained(draft: StoryDraft, { raise, legend }: Step, { mapId, next }: { mapId: string; next: Readonly<Record<string, ElementState>> }): void {
-  if (raisedOn(draft.elements, next, mapId).length === 0) return;
-  for (const { id, content } of draft.elements) {
-    if (content.kind !== 'legend' || content.mapId !== mapId || (id !== legend && !isVisible(requireStill(draft, 'highlight'), id))) continue;
-    const isByValue = raise === 'value' || !isRaiseBy('even', draft.elements, next, mapId);
-    if (isByValue && content.heights === undefined) throw new Error(`"highlight": countries stand as high as their value, and the legend "${id}" does not say so; give it a line such as "heights": "Height: revenue, from 0"`);
-    if (!isByValue && content.heights !== undefined && !isRaiseBy('value', draft.elements, next, mapId)) throw new Error(`"highlight": the legend "${id}" says "${content.heights}", and the raised countries are all equally high; use "raise": "value", or a legend without "heights"`);
-  }
+  const still = requireStill(draft, 'highlight');
+  const issue = legendIssue(draft.elements, next, mapId, (id) => id === legend || isVisible(still, id), raise === 'value' ? raise : undefined);
+  if (issue !== undefined) throw new Error(`"highlight": ${issue}`);
 }

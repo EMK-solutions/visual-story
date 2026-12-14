@@ -45,7 +45,7 @@ export function withWholeMaps(elements: readonly Element[], states: Record<strin
 /** Regions that show off their map on a still, such as in a corner. */
 export const regionsAlone = (elements: readonly Element[], states: States): string[] => elements.filter(({ id, content }) => content.kind === 'region' && states[id]?.detached === true && shows(states, id)).map(({ id }) => id);
 
-const isSamePlace = (one: ElementState, other: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(one[side] - other[side]) < VISIBLE);
+export const isSamePlace = (one: ElementState, other: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(one[side] - other[side]) < VISIBLE);
 
 export interface MapsComing {
   /** Maps that the new still shows and the one before does not. */

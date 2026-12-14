@@ -1,9 +1,10 @@
+import { getMap, splitRegionRef } from '../maps';
 import { TILT } from '../maps/tilt';
-import type { Camera } from '../types';
+import type { Camera, ElementState } from '../types';
 import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { stillTitle } from './common';
 import { smallMap, type MapLook } from './map-look';
-import { mapsShown } from './map-return';
+import { isSamePlace, mapsShown } from './map-return';
 
 /**
  * A map tips back, as if it lay on a table in front of the viewer, or is laid flat again.
@@ -21,6 +22,7 @@ export interface TiltStep {
 }
 
 const SECONDS = 1.6;
+const VISIBLE = 0.01;
 
 export function tiltMap(draft: StoryDraft, step: TiltStep): StoryDraft {
   const still = requireStill(draft, 'tilt');
@@ -50,5 +52,20 @@ export function tiltLooks(draft: StoryDraft, { tilt, maps, camera }: { tilt: num
   const { states } = requireStill(draft, verb);
   const small = tilt === 0 ? undefined : smallMap(draft.elements, states, maps, camera);
   if (small !== undefined) throw new Error(`"${verb}": a map is tipped back only when it fills the view, and "${small}" does not; show it as large as the view first, or leave it flat`);
+  const standing = tilt === 0 ? undefined : standingAtHome(draft, states, maps);
+  if (standing !== undefined) throw new Error(`"${verb}": "${standing}" was taken off its map where it lies, as "explain" does, and would stand up on the tilted map; bring it back first ("recompose" into its map), or leave the map flat`);
   return Object.fromEntries(maps.map((id) => [id, { tilt }]));
+}
+
+/** A region that has left its map but shows in its place there. */
+function standingAtHome({ elements }: StoryDraft, states: Readonly<Record<string, ElementState>>, maps: readonly string[]): string | undefined {
+  return elements.find(({ id, parentId, content }) => {
+    const [own, whole] = [states[id], states[parentId ?? '']];
+    const at = content.kind === 'region' ? splitRegionRef(content.region) : undefined;
+    const index = at && getMap(at.mapId);
+    const box = index?.regions.find(({ code }) => code === at?.code)?.box;
+    if (!own || own.opacity <= VISIBLE || !whole || !maps.includes(parentId ?? '') || !index || !box) return false;
+    const scale = whole.width / index.width;
+    return isSamePlace(own, { ...own, x: whole.x + box.x * scale, y: whole.y + box.y * scale, width: box.width * scale, height: box.height * scale });
+  })?.id;
 }

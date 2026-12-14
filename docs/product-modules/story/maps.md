@@ -201,6 +201,8 @@ The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; nam
 - **A country that leaves** the map straightens on its way, as it stands upright in a corner, and lies down again when it comes back.
 - **Lines** (`connect`) end at the edge of the country as it is seen, as on a flat map.
 - **Offices close to each other** get closer: two markers that just stand apart on the flat map may touch on the tilted one, as Brussels and Antwerp do at 45°. The check of the pictures says so; leave one out, or zoom in.
+- **Don't tilt the world.** It is allowed and looks weak: the map becomes a strip with much empty stage above it, and its far north gets flat. Tilt Western Europe or a map of cantons, or go from the flat world into a continent first.
+- **`explain` is refused** for a country in its place on a tilted map, as it would stand upright there. Lay the map flat, or send the country to a corner first.
 
 <a id="how-raised-countries-are-drawn"></a>**How raised countries are drawn** (`tilt/raised-paths.ts`, `RaisedRegions`). They lie over all flat countries, from low to high and not from back to front: neighbours reach around each other, and seen from above the higher point is always the nearer one.
 
@@ -218,6 +220,7 @@ The sides have the country's own colour with 45% black (30% on a light stage), s
 
 - By `value`, each raised country must show its figure. A large country looks like more than it is: next to Germany, France seems to have the larger number.
 - A legend on screen must then explain the height, in a line under the colours: `"heights": "Height: revenue, from 0"`. Under such a legend, countries can't rise evenly.
+- These rules hold in every picture, also when another verb brings the legend in.
 - A country without data or with a negative value has no height by value.
 - A raised country covers what lies just north of it: 36 px hide about 25 px at 45°. Don't raise Italy when you talk about Switzerland.
 

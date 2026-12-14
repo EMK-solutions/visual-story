@@ -50,3 +50,29 @@ export function raiseMeaning(elements: readonly Element[], states: States, mapId
   if (raisedOn(elements, states, mapId).length === 0) return 'none';
   return isRaiseBy('even', elements, states, mapId) ? 'even' : isRaiseBy('value', elements, states, mapId) ? 'value' : 'mixed';
 }
+
+/**
+ * What is wrong with the legends of a map whose countries stand raised: one that shows says what
+ * the heights mean, or nothing when they mean nothing. One height may mean both, so both fit it,
+ * unless it is known what is `meant`.
+ */
+export function legendIssue(elements: readonly Element[], states: States, mapId: string, isShown: (id: string) => boolean, meant?: 'even' | 'value'): string | undefined {
+  if (raisedOn(elements, states, mapId).length === 0) return undefined;
+  const isEven = meant !== 'value' && isRaiseBy('even', elements, states, mapId);
+  const isByValue = isRaiseBy('value', elements, states, mapId);
+  for (const { id, content } of elements) {
+    if (content.kind !== 'legend' || content.mapId !== mapId || !isShown(id)) continue;
+    if (!isEven && content.heights === undefined) return `countries stand as high as their value, and the legend "${id}" does not say so; give it a line such as "heights": "Height: revenue, from 0"`;
+    if (!isByValue && content.heights !== undefined) return `the legend "${id}" says "${content.heights}", and the raised countries are all equally high; use "raise": "value", or a legend without "heights"`;
+  }
+  return undefined;
+}
+
+/** The raised country whose height is its number, while that number does not show. */
+export function raisedWithoutFigure(elements: readonly Element[], states: States, mapId: string, isShown: (id: string) => boolean): string | undefined {
+  if (raiseMeaning(elements, states, mapId) !== 'value') return undefined;
+  return raisedOn(elements, states, mapId).find((id) => {
+    const content = elements.find((each) => each.id === id)?.content;
+    return content?.kind === 'region' && (content.figureId === undefined || !isShown(content.figureId));
+  });
+}

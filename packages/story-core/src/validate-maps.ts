@@ -1,7 +1,7 @@
 import type { ContentOf } from './kinds';
 import { getMap, getRegion, splitRegionRef } from './maps';
 import { isOnMap } from './maps/projection';
-import { RAISE } from './maps/raise';
+import { RAISE, legendIssue, raiseMeaning, raisedWithoutFigure } from './maps/raise';
 import { decimalsIssue } from './maps/scale';
 import { TILT } from './maps/tilt';
 import type { ColorScale, Element, Project } from './types';
@@ -105,6 +105,7 @@ function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): strin
   return snapshots.flatMap((still) => [
     ...tiltIssues(still, byId),
     ...raiseIssues(still, byId),
+    ...heightIssues(still, byId),
     ...Object.entries(still.states).flatMap(([id, state]) => {
       const kind = byId.get(id)?.content.kind;
       return [
@@ -142,4 +143,20 @@ function raiseIssues({ id: stillId, states }: Project['story']['snapshots'][numb
     return issue === undefined ? [] : [`snapshot "${stillId}": "${id}" has a "raise", but ${issue}`];
   });
   return raised.length <= RAISE.countries ? strange : [...strange, `snapshot "${stillId}": ${raised.length} countries are raised; at most ${RAISE.countries} can be`];
+}
+
+/** Heights look like numbers, so every picture with them says what they mean, whichever verb made it. */
+function heightIssues({ id: stillId, states }: Project['story']['snapshots'][number], byId: ById): string[] {
+  const isShown = (id: string): boolean => (states[id]?.opacity ?? 0) > VISIBLE;
+  const elements = [...byId.values()];
+  return elements.flatMap(({ id: mapId, content }) => {
+    if (content.kind !== 'map' || !states[mapId]) return [];
+    const hidden = raisedWithoutFigure(elements, states, mapId, isShown);
+    const found = [
+      ...(raiseMeaning(elements, states, mapId) === 'mixed' ? [`the heights on "${mapId}" don't mean the same: either all raised countries are ${RAISE.even} px high, or each is as high as its value says`] : []),
+      ...(hidden === undefined ? [] : [`"${hidden}" stands as high as its value, and its number does not show`]),
+      legendIssue(elements, states, mapId, isShown) ?? [],
+    ].flat();
+    return found.map((issue) => `snapshot "${stillId}": ${issue}`);
+  });
 }

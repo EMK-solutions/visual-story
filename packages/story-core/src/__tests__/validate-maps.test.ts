@@ -190,10 +190,11 @@ describe('validation of heights', () => {
 
   it('accepts a lit country on a map tipped back by 20 degrees or more', () => {
     for (const tilt of [20, 55]) expect(issuesOf(raised(tilt, {}))).toEqual([]);
-    expect(issuesOf(raised(45, { raise: 72, highlight: 0.35 }))).toEqual([]);
+    expect(issuesOf(raised(45, { highlight: 0.35 }))).toEqual([]);
   });
 
   it.each([
+    [45, { raise: 50 }, 'the heights on "europe" don\'t mean the same'],
     [45, { raise: 73 }, 'raise must be between 0 and 72'],
     [45, { raise: -1 }, 'raise must be between 0 and 72'],
     [45, { highlight: 0 }, '"europe-fr" has a "raise", but is not highlighted'],

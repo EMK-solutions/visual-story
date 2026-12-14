@@ -510,7 +510,8 @@ Found while building:
 - MP4.4d: the sides of a country that lights up or steps back are as pale as its top. Before, pale countries had dark sides during a move.
 - MP4.4d: the line about heights in the legend got a higher row: the box cut the tails off "g" and ",".
 - MP4.4d: one more demo, `map-tilt-zoom`: `tilt` on `zoom`, from the flat map, in one movement.
-- MP4.3f: only the verbs for maps are covered. `explain` with a country as its main element takes it off the map without moving it; on a tilted map it then stands upright there.
+- MP4.4.fix: what a height means is now checked in every picture (`validateProject`), and not only in the steps of `highlight`: one meaning per map, a number at each height by value, and a legend that fits. So `grow`, or a verb that comes later, can't bring in a legend that leaves the heights unexplained.
+- MP4.4.fix: `explain` refuses a country, or any part, in its place on a tilted map, as the verb takes it off the map, where it would stand upright between lying neighbours. On a flat map and in a corner it works as before. After an `explain` on the flat map, a tilt is refused until `recompose` brings the country back. Drawing it right would need an `explain` that leaves its main item in place; nobody has asked for that.
 
 ## Review
 
@@ -551,4 +552,9 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | By value, when countries step back | They lie down, as their numbers go | They stay up |
 | A raised country that leaves or opens into its parts | Lies down on the way, as it straightens | It lies down first, then leaves |
 | Names wider than their country (United Kingdom, Italy) | Cross its edge; dark with a light rim on a light stage | `"nameSize"` smaller, or two-letter codes |
+| A country without data | May rise evenly, never by value | Never rises |
+| The whole map fades out | Its raised countries keep their height while it fades | They go down first |
+| Shadow of raised countries | One for all, equally dark, also under a country that fades | One per country, which fades with it; darker where two overlap |
+| Tilted world map | Allowed, with advice against it: the far north gets flat and the map looks like a strip | Refused |
+| `explain` with a country on a tilted map | Refused, with two ways out | The country stays in its place and is explained there |
 | Close up | A raised country keeps its height on screen | It grows with the zoom, like a real block |

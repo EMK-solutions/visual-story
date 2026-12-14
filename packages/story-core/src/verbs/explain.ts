@@ -1,5 +1,5 @@
 import { arrangeBoxes, arrangeInside, bounds, center, contains, inset, type Box, type Size } from './arrange';
-import { commitStill, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { FADE_FIRST_HOLD_SECONDS } from './fade-first';
 import {
   assertDistinct,
@@ -79,6 +79,7 @@ export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
   requireElement(draft, step.main);
   const mainNow = still.states[step.main];
   if (!mainNow || !isVisible(still, step.main)) throw new Error(`"explain": "${step.main}" is not on screen`);
+  assertUpright(draft, step.main);
   assertDistinct(step.children, 'explain');
   for (const id of step.children) {
     requireElement(draft, id);
@@ -135,6 +136,14 @@ export function explain(draft: StoryDraft, step: ExplainStep): StoryDraft {
     });
   });
   return next;
+}
+
+/** The main item is taken off its composite. A part of a map that is tipped back would stand up on it, as the only one. */
+function assertUpright(draft: StoryDraft, mainId: string): void {
+  const { parentId } = requireElement(draft, mainId);
+  const states = fullStates(draft);
+  if (parentId == null || states[mainId]?.detached === true || (states[parentId]?.tilt ?? 0) === 0) return;
+  throw new Error(`"explain": "${mainId}" lies on "${parentId}", which is tipped back, and would stand up on it; lay the map flat first ("tilt" with "to": 0), or send the country to a corner ("decompose" with "into": "corner") and explain it there`);
 }
 
 /** The main item moves to its place alone, in a silent interim snapshot. */

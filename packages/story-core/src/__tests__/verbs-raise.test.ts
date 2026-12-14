@@ -186,6 +186,12 @@ describe('`highlight` with `raise: "value"`', () => {
     expect(() => withScale(steps, map)).toThrow(message);
   });
 
+  it('refuses a legend that says nothing of the heights also when another verb brings it in', () => {
+    const legend: VerbStep = { verb: 'grow', group: ['legend'], lines: ['This is the scale.'] };
+    expect(() => withScale([tilt(), by(['de']), legend])).toThrow('countries stand as high as their value, and the legend "legend" does not say so');
+    expect(() => withScale([tilt(), up(['de']), legend])).not.toThrow();
+  });
+
   it('takes a figure that shows already, and a legend that says what a height means', () => {
     expect(last([tilt(), light('europe-de', { label: 'figure' }), by(['de'], { label: undefined })])).toEqual({ de: 72 });
     expect(last([tilt(), all('explained'), by(['de'])])).toEqual({ de: 72 });

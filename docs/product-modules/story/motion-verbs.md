@@ -267,6 +267,7 @@ Lines run between the **edges** of the two boxes, on the line through their cent
 - an unknown id;
 - `grow`/`travel`/`explain` on an element already on screen (`reshape` moves those);
 - `zoom`, `focus`, or an `explain` main item that is not on screen; an element origin (`enterFrom: <id>`) that is not on screen;
+- `explain` with a country in its place on a map that is tipped back, where it would stand upright;
 - `explain` without one line per child (or `together` with one `line`);
 - `reshape` on an element that has never been placed. An element a zoom faded counts as placed: `reshape` moves it and fades it back in;
 - a move that would zoom more than 4×. A zoom clamps its own zoom to 4×, or to 8× into [a country of a map](#zoom-into-a-region).

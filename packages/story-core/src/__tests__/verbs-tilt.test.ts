@@ -193,6 +193,15 @@ describe('a tilted map and other pictures', () => {
     expect(way.at(-1)).toBeCloseTo(0);
   });
 
+  it('refuses to explain a country in its place on a tilted map, where it would stand up, but not on a flat one or in a corner', () => {
+    const why: VerbStep = { verb: 'explain', main: 'europe-de', children: ['n1'], layout: 'left', together: true, line: 'Why Germany.' };
+    expect(() => story([light('europe-de'), tilt(), why])).toThrow('"explain": "europe-de" lies on "europe", which is tipped back, and would stand up on it; lay the map flat first');
+    expect(() => story([light('europe-de'), why])).not.toThrow();
+    for (const later of [tilt(), into('europe-fr', { others: 'keep', tilt: 45 })]) expect(() => story([light('europe-de'), why, later])).toThrow('"europe-de" was taken off its map where it lies');
+    expect(() => story([light('europe-de'), why, onMap, tilt()])).not.toThrow();
+    expect(() => story([light('europe-de'), tilt(), corner('europe-de'), why])).not.toThrow();
+  });
+
   it('leaves a country off its map flat beside the tilted map', () => {
     const { project, snapshots } = story([light('europe-de'), tilt(45)]);
     const { states } = snapshots.at(-1)!;
