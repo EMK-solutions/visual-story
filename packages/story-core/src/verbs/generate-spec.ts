@@ -84,8 +84,20 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
   }
   const written = toSpec(shape.data);
   const spec = withDefaultLines(kind === 'draft' ? withoutSlips(written, brief) : withLargerAlone(withoutSpotlightLayouts(written)));
+  return checkWrittenSpec(spec, { ...(isKnownIcon ? { isKnownIcon } : {}), kind, hasBreaks: kind === 'revision' });
+}
+
+export interface WrittenSpecOptions {
+  isKnownIcon?: (icon: string) => boolean;
+  kind: 'draft' | 'revision';
+  /** Say lines may have line breaks: the picture stays while the next part is said. */
+  hasBreaks: boolean;
+}
+
+/** The second half of the check: the tidied spec as text, read again and compiled. Also for a draft from a given script (`check-narration.ts`). */
+export function checkWrittenSpec(spec: StoryboardSpec, { isKnownIcon, kind, hasBreaks }: WrittenSpecOptions): Omit<GenerateSpecResult, 'attempts' | 'attemptIssues'> {
   const text = formatStoryboardSpec(spec);
-  const syntax = syntaxIssues(spec, kind);
+  const syntax = syntaxIssues(spec, hasBreaks);
   if (syntax.length > 0) return { ok: false, text, issues: syntax };
   const reread = parseStoryboardSpec(text);
   if (!reread.ok) return { ok: false, text, issues: reread.issues };
@@ -98,7 +110,7 @@ export function checkSpecDraft(reply: string, isKnownIcon?: (icon: string) => bo
 }
 
 /** A new draft without the slips that need no second try. */
-function withoutSlips(written: StoryboardSpec, brief?: string): StoryboardSpec {
+export function withoutSlips(written: StoryboardSpec, brief?: string): StoryboardSpec {
   const listed = withOneList(written);
   const dated = withDatesAsCaptions(listed);
   if (dated === listed) return withoutFieldSlips(listed, brief);
@@ -113,18 +125,18 @@ function withoutFieldSlips(written: StoryboardSpec, brief?: string): StoryboardS
   return withJoinedLines(withSpotlightLeads(withoutIdleFields(tidy), tidy));
 }
 
-/** What the spec text cannot hold: a line break in a name, a label or a caption, and a double quote there. A new draft has no line break in a say line either: the model knows no way to mean one, and a revision only keeps those there are. */
-function syntaxIssues(spec: StoryboardSpec, kind: 'draft' | 'revision'): string[] {
+/** What the spec text cannot hold: a line break in a name, a label or a caption, and a double quote there. A new draft from a brief has no line break in a say line either: the model knows no way to mean one, and a revision only keeps those there are. */
+function syntaxIssues(spec: StoryboardSpec, hasBreaks: boolean): string[] {
   return [
     ...nameIssues('title', spec.title),
     ...spec.scenes.flatMap((scene, sceneIndex) => [
       ...nameIssues(`scene ${sceneIndex + 1} title`, scene.title),
-      ...scene.snapshots.flatMap((snapshot, index) => snapshotIssues(specLabel(sceneIndex, index), snapshot, kind)),
+      ...scene.snapshots.flatMap((snapshot, index) => snapshotIssues(specLabel(sceneIndex, index), snapshot, hasBreaks)),
     ]),
   ];
 }
 
-function snapshotIssues(label: string, snapshot: SpecKeySnapshot, kind: 'draft' | 'revision'): string[] {
+function snapshotIssues(label: string, snapshot: SpecKeySnapshot, hasBreaks: boolean): string[] {
   const body = [...bodyItems(snapshot), ...snapshot.items];
   const items: SpecItem[] = [...(snapshot.title ?? []), ...(snapshot.main ? [snapshot.main] : []), ...(snapshot.headers ?? []), ...body.flatMap((item) => [item, ...(item.subItems ?? [])])];
   return [
@@ -132,7 +144,7 @@ function snapshotIssues(label: string, snapshot: SpecKeySnapshot, kind: 'draft' 
     ...(snapshot.via?.move === 'zoom' ? nameIssues(label, snapshot.via.into) : []),
     ...[...new Set(items.map((item) => item.label))].flatMap((each) => nameIssues(label, each)),
     ...[...new Set(items.flatMap(({ caption }) => caption ?? []))].flatMap((caption) => captionIssues(label, caption)),
-    ...snapshot.say.flatMap((line, index) => (kind === 'draft' && SPEECH_BREAK.test(line) ? [`${label}: say line ${index + 1} has a line break; write it as one line`] : [])),
+    ...snapshot.say.flatMap((line, index) => (!hasBreaks && SPEECH_BREAK.test(line) ? [`${label}: say line ${index + 1} has a line break; write it as one line`] : [])),
   ];
 }
 

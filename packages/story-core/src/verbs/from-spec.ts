@@ -9,6 +9,7 @@ import { compileScript, ScriptError, type ScriptScene, type StoryScript, type Ve
 import { castSpec, type Cast, type CastBodyItem, type CastMention, type CastPicture } from './spec-cast';
 import { checkPictures, isPlainReturn, isSilent, linesOf, oldPatternIssues, originOf } from './spec-check';
 import { withoutMarks } from './spec-marks';
+import { eachSnapshot as changeEach } from './spec-tidy';
 import { DIVIDER_ID, DIVIDER_LABEL, dividerElements } from './spec-divider';
 
 /**
@@ -125,15 +126,22 @@ function isDimIn(picture: CastPicture | undefined, id: string): boolean {
   return owner === undefined ? snapshot.others === 'dim' && !pinned.includes(id) : dimmed.includes(owner);
 }
 
-/** A zoom that shows its element alone, as it looks already: the camera move is the whole picture, and all its lines are spoken over it. */
-function zoomAlone(picture: CastPicture, before: CastPicture | undefined, isAfterSilence = false): VerbStep | undefined {
+/** The element that a zoom shows alone, as it looks already. Undefined for any other picture. */
+function shownAlone(picture: CastPicture, before: CastPicture | undefined): string | undefined {
   const { camera, snapshot, title, main, items, leaving, shapes } = picture;
   const [item] = items;
   if (camera?.move !== 'zoom' || camera.into === undefined || layoutOf(snapshot) !== 'center' || title.length > 0 || main || item?.id !== camera.into) return undefined;
   const isChanged = item.form !== undefined || item.isCaptionNew === true || item.isStatusNew === true || item.newChildren.length > 0 || picture.marks.quiet[item.id] !== undefined || Object.keys(leaving).length + Object.keys(shapes).length > 0;
-  if (isChanged || isDimIn(before?.again ?? before, camera.into)) return undefined;
+  return isChanged || isDimIn(before?.again ?? before, camera.into) ? undefined : camera.into;
+}
+
+/** A zoom that shows its element alone: the camera move is the whole picture, and all its lines are spoken over it. */
+function zoomAlone(picture: CastPicture, before: CastPicture | undefined, isAfterSilence = false): VerbStep | undefined {
+  const { camera, snapshot } = picture;
+  const into = shownAlone(picture, before);
+  if (!camera || into === undefined) return undefined;
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
-  return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: joinLines(snapshot.say), why: whyOf(picture) };
+  return { verb: 'zoom', into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: joinLines(snapshot.say), why: whyOf(picture) };
 }
 
 /** The camera move before a picture, as an interim snapshot. It takes along what stays. */
@@ -159,8 +167,30 @@ const landsOnNothing = ({ camera }: CastPicture): boolean => camera?.move === 'm
 function landingLines(picture: CastPicture): Pick<PlaceStep, 'lines' | 'opening'> {
   const { move, lines } = linesOf(picture);
   if (move === undefined || !landsOnNothing(picture)) return { lines };
-  const hasOpening = picture.title.length > 0 || picture.main !== undefined;
-  return hasOpening ? { opening: move, lines } : { lines: [joinLines([move, ...lines.slice(0, 1)]), ...lines.slice(1)] };
+  return landsOnItem(picture) ? { lines: [joinLines([move, ...lines.slice(0, 1)]), ...lines.slice(1)] } : { opening: move, lines };
+}
+
+/** The line for the move goes on with that of the first item: there is nothing else to see. */
+const landsOnItem = (picture: CastPicture): boolean => landsOnNothing(picture) && linesOf(picture).move !== undefined && picture.title.length === 0 && picture.main === undefined;
+
+/**
+ * The spec with one say line where the compiler would join several with a space: all lines of a zoom
+ * that shows its element alone, and the first two where a move on lands on its first item. They are
+ * joined with a line break, so each stays a speech segment of its own, also when the spec text is
+ * compiled again later. For a given script; a draft from a brief may have them merged.
+ */
+export function withLinesPerBeat(spec: StoryboardSpec): StoryboardSpec {
+  if (spec.scenes.every(({ snapshots }) => snapshots.every(({ say }) => say.length < 2))) return spec;
+  const { pictures } = castSpec(spec);
+  const all = pictures.flat();
+  // How many lines from the first one are one.
+  const joinedIn = (picture: CastPicture): number => (shownAlone(picture, all[all.indexOf(picture) - 1]) !== undefined ? picture.snapshot.say.length : landsOnItem(picture) ? 2 : 1);
+  if (all.every((picture) => joinedIn(picture) < 2)) return spec;
+  return changeEach(spec, (snapshot, scene, index) => {
+    const picture = pictures[scene]?.[index];
+    const count = picture ? joinedIn(picture) : 1;
+    return count < 2 ? snapshot : { ...snapshot, say: [snapshot.say.slice(0, count).join('\n'), ...snapshot.say.slice(count)] };
+  });
 }
 
 const whyOf = ({ snapshot }: CastPicture): string => `via ${viaName(snapshot.via)}${snapshot.name ? ` (${snapshot.name})` : ''}`;

@@ -416,7 +416,7 @@ Interim frames without a spoken segment (silent steps that code adds) are not co
 
 ## Steps
 
-### [ ] TS3.1a Segment numbers become a checked spec (story-core)
+### [x] TS3.1a Segment numbers become a checked spec (story-core)
 - Files in `packages/story-core/src/`:
   - `spec-draft.ts` (change): the two schema builders take the line schema and the number of scenes; exports for the next file
   - `narration-draft.ts` (create): everything of *The answer of the model*

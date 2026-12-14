@@ -87,7 +87,17 @@ type Optionality = <T extends z.ZodType>(schema: T) => z.ZodType<z.output<T> | n
 
 const oneOf = <Value extends string>(values: readonly Value[]) => z.enum(values as readonly [Value, ...Value[]]);
 
-function snapshotSchema(optional: Optionality, minLines: number, line: z.ZodType<string>) {
+/** What differs between the drafts a model answers in. */
+interface DraftShape<Line> {
+  optional: Optionality;
+  /** Fewest say lines. 0 for a reply: the checker then fills them in or asks for them in plain words. */
+  minLines: number;
+  /** One say line: words, or the numbers of the segments of a given script. */
+  line: z.ZodType<Line>;
+  maxScenes: number;
+}
+
+function snapshotSchema<Line>({ optional, minLines, line }: DraftShape<Line>) {
   const say = z.array(line).min(minLines);
   const label = z.string().min(1).max(MAX_LABEL);
   const item = z.object({ label, icon: optional(z.string().max(MAX_NAME)), tone: optional(oneOf(TONE_ROLES)), status: optional(oneOf(SPEC_STATUSES)), caption: optional(z.string().max(MAX_CAPTION)) });
@@ -128,14 +138,15 @@ const readLine = z.string().superRefine((line, context) => {
   if (lineSegments(line).some((segment) => segment.length > MAX_LINE)) context.addIssue({ code: 'too_big', origin: 'string', maximum: MAX_LINE, inclusive: true });
 });
 
-/** `minLines`: a reply without say lines is read all the same, so the checker can fill in or ask for them in plain words. */
-function draftSchema(optional: Optionality, minLines: number, line: z.ZodType<string>) {
-  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(optional, minLines, line)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
+/** The schema of a draft, for this file and `narration-draft.ts`. */
+export function draftSchema<Line>(shape: DraftShape<Line>) {
+  const { optional, maxScenes } = shape;
+  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(shape)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
   return z.object({
     title: z.string().min(1).max(MAX_LABEL),
     style: optional(z.string().max(60)),
     lengthSeconds: optional(z.number().int().min(10).max(600)),
-    scenes: z.array(scene).min(1).max(MAX_SCENES),
+    scenes: z.array(scene).min(1).max(maxScenes),
   });
 }
 
@@ -149,14 +160,22 @@ export const notAppliedReplySchema = z
   .array(notAppliedEntry.extend({ partly: z.boolean().nullish() }).transform((entry) => ({ ...entry, partly: entry.partly ?? false })))
   .max(60);
 
-export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0, readLine).superRefine((draft, context) => {
+/** A draft as far as its camera moves go. */
+interface CameraDraft {
+  scenes: ReadonlyArray<{ snapshots: ReadonlyArray<Pick<DraftSnapshot, 'via' | 'zoomInto'>> }>;
+}
+
+/** Refuses a `zoom-into` that does not say into what. */
+export function checkZoomInto(draft: CameraDraft, context: z.RefinementCtx): void {
   draft.scenes.forEach((scene, sceneIndex) =>
     scene.snapshots.forEach(({ via, zoomInto }, index) => {
       if (via !== 'zoom-into' || zoomInto?.trim()) return;
       context.addIssue({ code: 'custom', path: ['scenes', sceneIndex, 'snapshots', index, 'zoomInto'], message: 'name the element on screen that the camera zooms into' });
     }),
   );
-});
+}
+
+export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema({ optional: (schema) => schema.nullish(), minLines: 0, line: readLine, maxScenes: MAX_SCENES }).superRefine(checkZoomInto);
 
 /** The draft's JSON Schema for models that constrain output to one. Every property is required; null means none. */
 export function specDraftJsonSchema(): Record<string, unknown> {
@@ -172,7 +191,7 @@ export function revisionDraftJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(strictDraft(z.string()).extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
 }
 
-const strictDraft = (line: z.ZodType<string>) => draftSchema((schema) => schema.nullable(), 1, line);
+const strictDraft = (line: z.ZodType<string>) => draftSchema({ optional: (schema) => schema.nullable(), minLines: 1, line, maxScenes: MAX_SCENES });
 
 /** What is wrong with a draft's shape, naming the key snapshot: `1.2 widths: …`. */
 export function draftShapeIssues(error: z.ZodError): string[] {
