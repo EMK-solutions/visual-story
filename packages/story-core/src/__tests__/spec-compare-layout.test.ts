@@ -215,3 +215,20 @@ describe('the compare layout', () => {
     for (const top of tops) expect(top - area).toBeCloseTo(108, 1);
   });
 });
+
+describe('a line break in a say line', () => {
+  const withSay = (...say: string[]) => ({ title: 'T', scenes: [{ title: 'S', snapshots: [{ name: 'k', items: [{ label: 'Paper' }, { label: 'Scanners' }], say }] }] });
+  const changes = (before: ReturnType<typeof withSay>, after: ReturnType<typeof withSay>): string[] => pictureChanges(castSpec(before).pictures[0]![0]!, castSpec(after).pictures[0]![0]!);
+  const SPLIT = withSay('One.\nTwo.', 'Three.');
+
+  it('is part of the picture: another one is a changed say', () => {
+    expect(changes(SPLIT, withSay('One.\nTwo.', 'Three.'))).toEqual([]);
+    expect(changes(SPLIT, withSay('One. Two.', 'Three.'))).toEqual(['say']);
+    expect(changes(SPLIT, withSay('One.', 'Two.\nThree.'))).toEqual(['say']);
+  });
+
+  it('counts in a scene without notes', () => {
+    expect(keptIssues(SPLIT, withSay('One.\nTwo.', 'Three.'), { notes: [] })).toEqual([]);
+    expect(keptIssues(SPLIT, withSay('One. Two.', 'Three.'), { notes: [] })).toEqual(['Scene 1 "S" has no notes; return it exactly as it was']);
+  });
+});

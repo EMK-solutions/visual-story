@@ -31,7 +31,7 @@ Plan and decisions: [master plan](./plans/script-to-draft/master-plan.md). Phase
 | Word | Meaning |
 |---|---|
 | **Speech segment** | The smallest piece of the script with its own time: a sentence or a part of one |
-| **Key frame** | A whole picture. It covers one or more segments: something is shown during the first, then it may stay while the speech goes on |
+| **Key frame** | A whole picture. It covers one or more segments: something is shown during the first, then it may stay while the speech goes on. In a storyboard spec a `say` row that starts with `+` says so: it goes on with the line before it, and the picture stays |
 | **Interim frame** | A step towards a key frame, for example one more item. It has a segment of its own |
 | **Scene** | A titled group of key frames. A sentence may start in one scene and end in the next |
 

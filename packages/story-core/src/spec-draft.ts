@@ -3,6 +3,7 @@ import { layoutEntry } from './layouts/catalogue';
 import { VIA_KEYS, type ViaKey } from './layouts/via';
 import { MAX_GRID_COLUMNS, MIN_GRID_COLUMNS, SPEC_CELLS, SPEC_DIRECTIONS, SPEC_LAYOUT_NAMES, SPEC_LOOKS, SPEC_OTHERS, SPEC_REVEALS, SPEC_SIZES, SPEC_TITLE_LAYOUTS } from './spec-fields';
 import { SPEC_STATUSES } from './spec-items';
+import { lineSegments } from './speech';
 import { layoutOf, specLabel, type SpecCell, type SpecDirection, type SpecItem, type SpecKeySnapshot, type SpecLayout, type SpecLook, type SpecOthers, type SpecReveal, type SpecSize, type SpecStatus, type SpecVia, type StoryboardSpec } from './storyboard-spec';
 import { TONE_ROLES, type ToneRole } from './types';
 import type { TitleLayout } from './verbs/place-types';
@@ -23,6 +24,7 @@ const MAX_ITEMS = 9;
 const MAX_SUB_ITEMS = 6;
 const MAX_GROUPS = 4;
 const MAX_SAY = 18;
+/** Letters of a say line; when a reply is read, of each segment of it. */
 const MAX_LINE = 240;
 /** Longer than a caption may be, so the checker can say by how much. */
 const MAX_CAPTION = 120;
@@ -85,8 +87,8 @@ type Optionality = <T extends z.ZodType>(schema: T) => z.ZodType<z.output<T> | n
 
 const oneOf = <Value extends string>(values: readonly Value[]) => z.enum(values as readonly [Value, ...Value[]]);
 
-function snapshotSchema(optional: Optionality, minLines: number) {
-  const say = z.array(z.string().max(MAX_LINE)).min(minLines);
+function snapshotSchema(optional: Optionality, minLines: number, line: z.ZodType<string>) {
+  const say = z.array(line).min(minLines);
   const label = z.string().min(1).max(MAX_LABEL);
   const item = z.object({ label, icon: optional(z.string().max(MAX_NAME)), tone: optional(oneOf(TONE_ROLES)), status: optional(oneOf(SPEC_STATUSES)), caption: optional(z.string().max(MAX_CAPTION)) });
   const bodyItems = z.array(item.extend({ subItems: optional(z.array(item).max(MAX_SUB_ITEMS)) })).max(MAX_ITEMS);
@@ -121,9 +123,14 @@ function snapshotSchema(optional: Optionality, minLines: number) {
   });
 }
 
+/** A say line as a reply may have it: each of its segments is as long as a line at most. */
+const readLine = z.string().superRefine((line, context) => {
+  if (lineSegments(line).some((segment) => segment.length > MAX_LINE)) context.addIssue({ code: 'too_big', origin: 'string', maximum: MAX_LINE, inclusive: true });
+});
+
 /** `minLines`: a reply without say lines is read all the same, so the checker can fill in or ask for them in plain words. */
-function draftSchema(optional: Optionality, minLines: number) {
-  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(optional, minLines)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
+function draftSchema(optional: Optionality, minLines: number, line: z.ZodType<string>) {
+  const scene = z.object({ title: z.string().min(1).max(60), snapshots: z.array(snapshotSchema(optional, minLines, line)).min(1).max(MAX_SNAPSHOTS_PER_SCENE) });
   return z.object({
     title: z.string().min(1).max(MAX_LABEL),
     style: optional(z.string().max(60)),
@@ -142,7 +149,7 @@ export const notAppliedReplySchema = z
   .array(notAppliedEntry.extend({ partly: z.boolean().nullish() }).transform((entry) => ({ ...entry, partly: entry.partly ?? false })))
   .max(60);
 
-export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0).superRefine((draft, context) => {
+export const specDraftSchema: z.ZodType<SpecDraft> = draftSchema((schema) => schema.nullish(), 0, readLine).superRefine((draft, context) => {
   draft.scenes.forEach((scene, sceneIndex) =>
     scene.snapshots.forEach(({ via, zoomInto }, index) => {
       if (via !== 'zoom-into' || zoomInto?.trim()) return;
@@ -161,7 +168,7 @@ export function revisionDraftJsonSchema(): Record<string, unknown> {
   return z.toJSONSchema(strictDraft().extend({ notApplied: notAppliedSchema }), { unrepresentable: 'any' }) as Record<string, unknown>;
 }
 
-const strictDraft = () => draftSchema((schema) => schema.nullable(), 1);
+const strictDraft = () => draftSchema((schema) => schema.nullable(), 1, z.string().max(MAX_LINE));
 
 /** What is wrong with a draft's shape, naming the key snapshot: `1.2 widths: …`. */
 export function draftShapeIssues(error: z.ZodError): string[] {
@@ -180,7 +187,7 @@ function pathName(path: readonly PropertyKey[]): string {
 /**
  * Fixes slips a model makes in writing, never in meaning: spaces, an icon without
  * its prefix, empty columns, a list given twice, shares (0.2) instead of
- * percentages (20). The checker answers everything else.
+ * percentages (20), blank rows in a say line. The checker answers everything else.
  */
 export function normaliseDraft(draft: SpecDraft): SpecDraft {
   return {
@@ -206,7 +213,7 @@ function normaliseSnapshot(draft: DraftSnapshot): DraftSnapshot {
     widths: percentages(draft.widths),
     heights: percentages(draft.heights),
     at: draft.at?.length ? draft.at.map(({ label, cell }) => ({ label: label.trim(), cell })) : null,
-    say: draft.say.map((line) => line.trim()).filter((line) => line !== ''),
+    say: draft.say.map((line) => lineSegments(line).join('\n').trim()).filter((line) => line !== ''),
   });
 }
 

@@ -1,4 +1,5 @@
 import { layoutEntry, type SpecFieldKey } from '../layouts/catalogue';
+import { joinLines } from '../speech';
 import { bodyItems, bodyLists, everyItem, layoutOf, type SpecItem, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
 import { FEATURES } from './features';
 import { asksForBox, markedBoxes } from './features/box-source';
@@ -205,7 +206,7 @@ export function withJoinedLines(spec: StoryboardSpec): StoryboardSpec {
     if (!picture || snapshot.say.length < 2 || !isOneBeat(picture)) return snapshot;
     const [first = '', ...rest] = snapshot.say;
     const takesMoveLine = picture.camera !== undefined && picture.camera.isPlain !== true;
-    return { ...snapshot, say: takesMoveLine ? [first, rest.join(' ')] : [snapshot.say.join(' ')] };
+    return { ...snapshot, say: takesMoveLine ? [first, joinLines(rest)] : [joinLines(snapshot.say)] };
   });
 }
 

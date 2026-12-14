@@ -2,6 +2,7 @@ import { layoutEntry } from '../layouts/catalogue';
 import { viaName } from '../layouts/via';
 import { keySnapshotGroups, storylineOutline } from '../outline';
 import { bodyItems, bodyLists, layoutOf, specLabel, type SpecKeySnapshot, type SpecSize, type StoryboardSpec } from '../storyboard-spec';
+import { joinLines } from '../speech';
 import type { Project } from '../types';
 import type { GridCell, PlaceBody, PlaceForm, PlaceShape, PlaceStep } from './place-types';
 import { compileScript, ScriptError, type ScriptScene, type StoryScript, type VerbStep } from './script';
@@ -132,7 +133,7 @@ function zoomAlone(picture: CastPicture, before: CastPicture | undefined, isAfte
   const isChanged = item.form !== undefined || item.isCaptionNew === true || item.isStatusNew === true || item.newChildren.length > 0 || picture.marks.quiet[item.id] !== undefined || Object.keys(leaving).length + Object.keys(shapes).length > 0;
   if (isChanged || isDimIn(before?.again ?? before, camera.into)) return undefined;
   const carry = camera.carry.length > 0 ? { carry: camera.carry } : {};
-  return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: snapshot.say.join(' '), why: whyOf(picture) };
+  return { verb: 'zoom', into: camera.into, fill: ALONE_FILL[snapshot.size ?? 'normal'], fadeFirst: true, ...carry, ...(isAfterSilence ? { seconds: SILENT_RETURN.spokenMove } : {}), line: joinLines(snapshot.say), why: whyOf(picture) };
 }
 
 /** The camera move before a picture, as an interim snapshot. It takes along what stays. */
@@ -159,7 +160,7 @@ function landingLines(picture: CastPicture): Pick<PlaceStep, 'lines' | 'opening'
   const { move, lines } = linesOf(picture);
   if (move === undefined || !landsOnNothing(picture)) return { lines };
   const hasOpening = picture.title.length > 0 || picture.main !== undefined;
-  return hasOpening ? { opening: move, lines } : { lines: [[move, ...lines.slice(0, 1)].join(' '), ...lines.slice(1)] };
+  return hasOpening ? { opening: move, lines } : { lines: [joinLines([move, ...lines.slice(0, 1)]), ...lines.slice(1)] };
 }
 
 const whyOf = ({ snapshot }: CastPicture): string => `via ${viaName(snapshot.via)}${snapshot.name ? ` (${snapshot.name})` : ''}`;

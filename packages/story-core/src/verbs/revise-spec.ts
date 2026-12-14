@@ -1,5 +1,6 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { notAppliedReplySchema, toDraft } from '../spec-draft';
+import { LINE_BREAK } from '../speech';
 import { bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
@@ -162,11 +163,16 @@ function withRoomAdvice(before: StoryboardSpec, checked: ReturnType<typeof check
   return roomy ? { ...checked, issues: withRowAdvice(checked.issues, roomy.places) } : checked;
 }
 
+/** Told only where a say line has a break, so any other request stays as it was. */
+const KEEP_BREAKS =
+  'A line break inside a say line means that the picture stays while the next part is said. Keep these breaks where they are, unless a note asks for another picture there.';
+
 /** The prompt: what to change, what to keep, and the current spec as JSON. */
 export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved' | 'feedback'>): string {
   const noted = notedScenes(options.notes);
   const untouched = spec.scenes.map((_, index) => index + 1).filter((scene) => !noted.has(scene));
   const approved = (options.approved ?? []).map((ref) => specLabel(ref.scene - 1, ref.snapshot - 1));
+  const hasBreak = spec.scenes.some(({ snapshots }) => snapshots.some(({ say }) => say.some((line) => LINE_BREAK.test(line))));
   return [
     'Revise this storyboard spec. Apply each note below; change nothing the notes do not ask for.',
     '',
@@ -184,6 +190,7 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'Change only the fields a note names: the guide says which field a note is about ("as an org chart" is layout tree, "equal width" is widths 50 and 50). A note about how things look (size, icons, labels) never changes the layout; one about where a thing stands may: alone in the middle of the screen is layout center without widths, in the middle of one side is the main of a sidebar, in the middle with the others around it stays a ring.',
     'A note that moves a key snapshot or a scene ("this first", "put this in part 2") changes only where it stands: return it there as it is. Say lines and the other key snapshots stay as they are, and a scene that gets empty goes away.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved (the line goes with its item) or the line says the opposite of the change: a line "is in progress" of an item that is blocked now is rewritten. An item moved to another column, row or box takes its subItems and its line along.',
+    ...(hasBreak ? [KEEP_BREAKS] : []),
     'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed, points beside their item instead of under it) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
     'In a timeline the caption is above the line and the label below it. To swap above and below, swap label and caption of every stop, and write the new label in bigger and in every key snapshot of the scene that lists the stop. When a stop is also in an approved key snapshot or in a scene without notes, the swap cannot be done: list the note in notApplied.',
     'Leaving out arrows is lines false, which takes the whole line away: a sequence, sides or cycle has no plain lines. When the note wants lines without arrows, do that and list it in notApplied with partly true.',

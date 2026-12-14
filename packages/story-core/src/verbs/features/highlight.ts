@@ -1,4 +1,5 @@
 import { layoutEntry, type SpecLayoutEntry } from '../../layouts/catalogue';
+import { joinLines } from '../../speech';
 import { everyItem, layoutOf, type SpecKeySnapshot, type StoryboardSpec } from '../../storyboard-spec';
 import { castSpec, type CastPicture } from '../spec-cast';
 import type { SpecFeature } from './types';
@@ -53,7 +54,7 @@ function tidyHighlight(snapshot: SpecKeySnapshot, { written, camera }: CastPictu
   if (!written) return snapshot;
   const kept = Object.fromEntries(Object.entries(snapshot).filter(([key]) => key !== 'reveal' && !IDLE_FIELDS.some((idle) => idle === key))) as unknown as SpecKeySnapshot;
   if (camera) return kept;
-  return { ...kept, say: [kept.say.length > 0 ? kept.say.join(' ') : first.label] };
+  return { ...kept, say: [kept.say.length > 0 ? joinLines(kept.say) : first.label] };
 }
 
 /** What is listed stands out, the rest goes dim. */

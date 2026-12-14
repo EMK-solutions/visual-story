@@ -198,3 +198,31 @@ describe('draftShapeIssues', () => {
     expect(result.success ? [] : draftShapeIssues(result.error)).toEqual([expect.stringMatching(/^spec: /)]);
   });
 });
+
+describe('a line break in a say line', () => {
+  const shapeIssues = (line: string): string[] => {
+    const result = specDraftSchema.safeParse(draftOf({ say: [line] }));
+    return result.success ? [] : draftShapeIssues(result.error);
+  };
+
+  it('starts a segment with a limit of its own', () => {
+    expect(shapeIssues(Array.from({ length: 3 }, () => 'x'.repeat(200)).join('\n'))).toEqual([]);
+    const tooLong = shapeIssues('x'.repeat(241));
+    expect(tooLong).toEqual([expect.stringMatching(/^1\.1 say 1: .*240/)]);
+    expect(shapeIssues(`Short.\n${'x'.repeat(241)}`)).toEqual(tooLong);
+  });
+
+  it('is kept from a spec to a draft and back', () => {
+    const spec = specOf({ name: 'one', layout: 'row', items: [item('a')], say: ['One.\nTwo.', 'Three.'] });
+    expect(toDraft(spec).scenes[0]!.snapshots[0]!.say).toEqual(['One.\nTwo.', 'Three.']);
+    expect(toSpec(toDraft(spec))).toStrictEqual(spec);
+  });
+
+  it('loses the spaces and blank rows around it', () => {
+    expect(normalised({ say: [' One. \r\n\n  Two.\n', ' Three. ', ' \n '] }).say).toEqual(['One.\nTwo.', 'Three.']);
+  });
+
+  it.each([['a draft', specDraftJsonSchema], ['a revision', revisionDraftJsonSchema]])('changes nothing in the JSON schema of %s', (_name, schema) => {
+    expect(JSON.stringify(schema())).toContain('"say":{"minItems":1,"maxItems":18,"type":"array","items":{"type":"string","maxLength":240}}');
+  });
+});

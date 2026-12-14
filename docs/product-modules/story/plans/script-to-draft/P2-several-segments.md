@@ -400,7 +400,7 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 - Acceptance: `pnpm check` passes; `replay.test.ts` and all `verbs-*.test.ts` unchanged
 - Parallel: no (needs TS2.1a)
 
-### [ ] TS2.2b Spec text: `+` continues a line
+### [x] TS2.2b Spec text: `+` continues a line
 - Files in `packages/story-core/src/`:
   - `storyboard-spec.ts`: `parseLine`, `formatSnapshot`, comment of `say` ("a line break starts a further segment")
   - `verbs/from-spec.ts`, `verbs/spec-tidy.ts`, `verbs/features/highlight.ts`: `joinLines` in the named places

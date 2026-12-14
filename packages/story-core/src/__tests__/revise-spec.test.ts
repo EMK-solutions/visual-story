@@ -3,7 +3,7 @@ import { MEDIA_LIBRARY_SPEC } from '../fixtures/specs';
 import { toDraft, type DraftBodyItem, type DraftSnapshot, type SpecDraft } from '../spec-draft';
 import { parseStoryboardSpec, type StoryboardSpec } from '../storyboard-spec';
 import type { ChatMessage } from '../verbs/generate';
-import { reviseStoryboardSpec, unchangedKeySnapshots, type RevisionNote } from '../verbs/revise-spec';
+import { reviseStoryboardSpec, revisionRequest, unchangedKeySnapshots, type RevisionNote } from '../verbs/revise-spec';
 
 function spec(text: string): StoryboardSpec {
   const parsed = parseStoryboardSpec(text);
@@ -308,5 +308,44 @@ describe('unchangedKeySnapshots', () => {
     const kept = unchangedKeySnapshots(original, changed);
     expect([...kept.keys()]).toEqual(['1.1', '2.1']);
     expect(kept.get('2.1')).toEqual({ scene: 2, snapshot: 1 });
+  });
+});
+
+describe('line breaks in say lines', () => {
+  const LINE = 'It spots faces in photos and videos.';
+  const CONTINUED = `${LINE}\nEven from the side.`;
+  const SENTENCE = 'A line break inside a say line means that the picture stays while the next part is said.';
+  const continued = spec(MEDIA_LIBRARY_SPEC.replace(LINE, `${LINE}\n  + Even from the side.`));
+  const replyWith = (change: Partial<DraftSnapshot> = {}): Draft => {
+    const next = JSON.parse(JSON.stringify(toDraft(continued))) as Draft;
+    Object.assign(next.scenes[0]!.snapshots[1]!, change);
+    return next;
+  };
+
+  it('are accepted and kept in an answer, and the request asks to keep them', async () => {
+    const { chat, sent } = scripted(replyWith({ size: 'normal' }));
+    const result = await reviseStoryboardSpec({ spec: continued, notes: [NOTE], guide: 'G', chat });
+    expect(result).toMatchObject({ ok: true, attempts: 1, unchanged: false });
+    expect(result.spec?.scenes[0]?.snapshots[1]?.say).toContain(CONTINUED);
+    expect(result.text).toContain(`  - ${LINE}\n  + Even from the side.\n`);
+    expect(sent[0]![1]!.content).toContain(`${SENTENCE} Keep these breaks where they are, unless a note asks for another picture there.`);
+  });
+
+  it('add only that sentence to the request', () => {
+    const options = { notes: [NOTE] };
+    const plain = revisionRequest(original, options);
+    expect(plain).not.toContain('line break');
+    const rows = revisionRequest(continued, options).split('\n');
+    const others = rows.filter((row) => !row.startsWith(SENTENCE));
+    expect(rows).toHaveLength(others.length + 1);
+    expect(others.join('\n').replace(JSON.stringify(CONTINUED), JSON.stringify(LINE))).toBe(plain);
+  });
+
+  it('belong to an approved picture: without its break it is refused', async () => {
+    const say = continued.scenes[0]!.snapshots[1]!.say.map((line) => line.replace('\n', ' '));
+    const { chat } = scripted(replyWith({ say }));
+    const result = await reviseStoryboardSpec({ spec: continued, notes: [{ scene: 1, snapshot: 1, note: 'Larger' }], approved: [{ scene: 1, snapshot: 2 }], guide: 'G', chat, maxAttempts: 1 });
+    expect(result.ok).toBe(false);
+    expect(result.issues.join('\n')).toMatch(/Key snapshot 1\.2 .*is approved; return it exactly as it was \(it changed: say\)/);
   });
 });

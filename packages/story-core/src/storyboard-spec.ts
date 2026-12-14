@@ -1,6 +1,7 @@
 import { parseLength } from './authoring-outline';
 import { SPEC_FIELDS, findField } from './spec-fields';
 import { separatorsIn } from './spec-items';
+import { lineSegments } from './speech';
 import type { ToneRole } from './types';
 import type { GridCell, PlaceDirection, PlaceLayout, TitleLayout } from './verbs/place-types';
 
@@ -27,6 +28,7 @@ export { formatSpecItem } from './spec-items';
  * - say:
  *   - It spots faces in photos and videos.
  *   - …one line per new item
+ *   + …the picture stays while this is said
  * ```
  *
  * A key snapshot is the whole picture: a title region and a body laid out by
@@ -135,7 +137,7 @@ export interface SpecKeySnapshot {
   reveal?: SpecReveal;
   /** Draw lines from the main element to the items; each layout has its own default. */
   lines?: boolean;
-  /** One sentence per beat: one, or one per new item when items appear one by one. */
+  /** One line per beat: one, or one per new item when items appear one by one. A line break starts a further segment, said while the picture stays. */
   say: string[];
 }
 
@@ -202,12 +204,14 @@ interface Draft {
   scene: SpecScene | null;
   snapshot: SpecKeySnapshot | null;
   inSay: boolean;
+  /** The open `say` field has a line already, which a `+` row can continue. */
+  hasSayLine: boolean;
   issues: string[];
 }
 
 /** Reads the spec text. Only the syntax is checked here; `checkStoryboardSpec` checks the content. */
 export function parseStoryboardSpec(text: string): SpecParseResult {
-  const draft: Draft = { spec: { title: '', scenes: [] }, scene: null, snapshot: null, inSay: false, issues: [] };
+  const draft: Draft = { spec: { title: '', scenes: [] }, scene: null, snapshot: null, inSay: false, hasSayLine: false, issues: [] };
   text.split(/\r?\n/).forEach((line, index) => parseLine(draft, line.trimEnd(), index + 1));
   if (!draft.spec.title) draft.issues.push('The spec needs a "# title" line');
   return draft.issues.length > 0 ? { ok: false, issues: draft.issues, spec: draft.spec } : { ok: true, spec: draft.spec };
@@ -236,8 +240,10 @@ function parseLine(draft: Draft, line: string, lineNo: number): void {
   }
   if (draft.inSay && /^\s+[-*]\s/.test(line)) {
     draft.snapshot.say.push(trimmed.replace(/^[-*]\s+/, '').trim());
+    draft.hasSayLine = true;
     return;
   }
+  if (/^\+(\s|$)/.test(trimmed)) return continueLine(draft, draft.snapshot, trimmed.slice(1).trim(), lineNo);
   draft.inSay = false;
   const body = /^[-*]\s+(.*)$/.exec(trimmed)?.[1];
   if (body === undefined) {
@@ -245,6 +251,14 @@ function parseLine(draft: Draft, line: string, lineNo: number): void {
     return;
   }
   for (const part of fieldParts(body)) parseField(draft, draft.snapshot, part, lineNo);
+}
+
+/** A `+` row: the line before it goes on with a further segment, said while the picture stays. */
+function continueLine(draft: Draft, snapshot: SpecKeySnapshot, words: string, lineNo: number): void {
+  if (!draft.inSay) draft.issues.push(`line ${lineNo}: "+" belongs under "say:"`);
+  else if (!draft.hasSayLine) draft.issues.push(`line ${lineNo}: "+" goes on with the say line before it, and there is none; start with "- "`);
+  else if (!words) draft.issues.push(`line ${lineNo}: "+" needs the words that are said while the picture stays`);
+  else snapshot.say = [...snapshot.say.slice(0, -1), `${snapshot.say.at(-1) ?? ''}\n${words}`];
 }
 
 /** The fields of one line, split at ` · ` outside quotes. A `say` field takes the rest of the line as it is. */
@@ -290,6 +304,7 @@ function parseField(draft: Draft, snapshot: SpecKeySnapshot, part: string, lineN
   const value = (match?.[2] ?? '').trim();
   if (name.toLowerCase() === 'say') {
     draft.inSay = true;
+    draft.hasSayLine = value !== '';
     if (value) snapshot.say.push(value);
     return;
   }
@@ -325,11 +340,12 @@ function formatSnapshot(snapshot: SpecKeySnapshot): string[] {
   const written = (ownLine: boolean): string[] =>
     given.filter((field) => field.ownLine === ownLine).map((field) => `${field.text}: ${field.write(snapshot[field.key])}`);
   const shared = written(false);
+  const said = snapshot.say.map(lineSegments);
   return [
     `### Key snapshot${snapshot.name ? `: ${snapshot.name}` : ''}`,
     ...written(true).map((line) => `- ${line}`),
     ...(shared.length > 0 ? [`- ${shared.join(' · ')}`] : []),
-    ...(snapshot.say.length === 1 ? [`- say: ${snapshot.say[0] ?? ''}`] : ['- say:', ...snapshot.say.map((line) => `  - ${line}`)]),
+    ...(said.length === 1 && said[0]?.length === 1 ? [`- say: ${said[0][0] ?? ''}`] : ['- say:', ...said.flatMap(([first = '', ...more]) => [`  - ${first}`, ...more.map((segment) => `  + ${segment}`)])]),
   ];
 }
 
