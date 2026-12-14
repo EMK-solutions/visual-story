@@ -463,7 +463,7 @@ Interim frames without a spoken segment (silent steps that code adds) are not co
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand: `git diff` of the guide shows only added lines, apart from the note at the top
 - Parallel: yes (with TS3.3; different files)
 
-### [ ] TS3.3 Revisions keep the words (story-core)
+### [x] TS3.3 Revisions keep the words (story-core)
 - Files in `packages/story-core/src/verbs/`:
   - `revise-spec.ts` (change, 566 lines): `keepWords` in `ReviseSpecOptions`; the checker, the request and the comparisons as designed
   - `revision-request.ts` (create): `revisionRequest` and `noteLine` moved here unchanged, then the sentences for `keepWords`. `revise-spec.ts` exports `revisionRequest` from there, so no import changes
