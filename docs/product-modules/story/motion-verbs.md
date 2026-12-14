@@ -165,7 +165,7 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 ```
 
 - `out`: the country in the corner. `in`: a country that is not on screen, of the same map or another. `values`: new values of numbers on screen, as in `count`; a number that is left out keeps its value.
-- It takes 2 s (`seconds`). One outline turns into the other within the first 0.7 s, in place; then the new name comes. The numbers count all the way.
+- It takes 2 s (`seconds`). One outline turns into the other within the first 0.7 s, in place; then the new name comes. The numbers count all the way. If the first country's own map is on screen, the country goes back to its place there instead.
 - The new country has its own proportions and its name beside it, as if it had come there with `decompose`.
 - The same way back with a second `swap`. `recompose` brings back the map as the first country left it, and the one in the corner travels to its place.
 - For countries in a corner only; other elements are refused.

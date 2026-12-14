@@ -532,6 +532,10 @@ All fixed, with the chains in `map-chains.test.ts`.
 
 The random check now also has `grow`, the header, the rail and the centre, and a zoom to a country off its map; and it compares both ends of every silent move. Besides the findings above it showed that a country in a header left a hole in the map beside it when a zoom took it away. A new chain showed that a map which had been hidden for several stills changed its colours while it appeared. Both are fixed. After that it found nothing in 20,000 chains of 3 to 11 steps, nor in 5,000 more in which `place` also brings in maps.
 
+### Round 3 (2026-12-14)
+
+No blocking findings. Three nits: the size check for names skips fewer moves, and `swap` beside the country's own map is described in `motion-verbs.md`; both done when the PR was opened. `recompose` straight from an opened map lets the colour of the outer country fade in with the map: left as it is, rare.
+
 ## For the product owner's test
 
 Play these in `/lab?script=`, with "Play all" and step by step; the criteria are in [acceptance/maps.md](../../use-cases/acceptance/maps.md):

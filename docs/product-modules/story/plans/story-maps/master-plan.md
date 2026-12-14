@@ -108,7 +108,7 @@ Steps:
 
 ### MP3 — Regions, continents and the country as legend (option B)
 
-- Status: in progress
+- Status: done
 - Phase file: [P3-regions-and-legend.md](./P3-regions-and-legend.md)
 - Delivery: branch `feat/story-maps-p3`, PR "feat(story): cantons, continents and country as legend (MP3)", one commit per step
 - Detail: ready · Review: opus · Implementer: opus
@@ -198,3 +198,4 @@ None that block the whole plan.
 - 2026-12-13 MP3: in progress, started by the PM; cantons from Natural Earth
 - 2026-12-13 MP3: phase file written; the PM accepted the plan, the cases and 56 criteria, the canton download and the recommended answers (MP3.1)
 - 2026-12-13 All: the PM asked to run MP3 to MP5 without approval stops and will test at the end
+- 2026-12-14 MP3: review round 1: 4 blocking findings, fixed in 9a98287 with four more found by random step orders; round 2: 2, fixed in 66c65a1; round 3: none. PR opened, merged when CI is green; MP3 done. Open: the PM's own test, see the list in the phase file

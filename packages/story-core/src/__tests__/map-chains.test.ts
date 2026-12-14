@@ -215,8 +215,10 @@ describe('names of countries in several steps', () => {
       });
       expect(Math.max(...heights), key).toBeLessThanOrEqual(Math.max(...ends) + 0.01);
       expect(Math.min(...heights), key).toBeGreaterThanOrEqual(Math.min(...ends) - 0.01);
-      // Off its map a country is as large as the camera makes it.
-      if ([fromSnapshotId, toSnapshotId].some((each) => snapshots.find(({ id }) => id === each)!.states[project.story.elements.find(({ id }) => id === key.split(' ')[0])!.parentId!]?.detached)) continue;
+      // Close to a country off its map, the name is as large as the camera makes it.
+      const stills = [fromSnapshotId, toSnapshotId].map((each) => snapshots.find(({ id }) => id === each)!);
+      const regionId = project.story.elements.find(({ id }) => id === key.split(' ')[0])!.parentId!;
+      if (stills.some(({ states }) => states[regionId]?.detached) && stills.some(({ camera }) => camera!.width < 1920)) continue;
       // The larger end is the close view of a country: type of 40 px, or a figure of 52 px.
       expect(Math.max(...ends), key).toBeLessThan(105);
     }
