@@ -3,7 +3,7 @@ import type { OutlineRing } from '@visual-flow/story-maps';
 
 /** The outlines of a map that is tipped back, as SVG path data on the frame. */
 
-interface Box {
+export interface Box {
   x: number;
   y: number;
   width: number;
@@ -80,14 +80,30 @@ function worldPoints(points: Float64Array, { units, world }: DrawnMap): Float64A
   return moved;
 }
 
-/** A box stays a four-sided shape on the plane, so its corners tell where everything in it is. */
-function isInView({ x, y, width, height: tall }: Box, place: DrawnMap, plane: TiltPlane, frame: Frame, height: number): boolean {
+/**
+ * The upright box on the frame, in pixels, around a box on the map, or at this height above it.
+ * A box stays a four-sided shape on the plane, so its corners tell where everything in it is.
+ * Undefined when all of it lies below the near edge of the plane.
+ */
+export function boxOnFrame({ x, y, width, height: tall }: Box, place: DrawnMap, plane: TiltPlane, height = 0): Box | undefined {
   const [left, right, top] = [worldX(x, place), worldX(x + width, place), worldY(y, place)];
-  if (top > plane.nearEdge) return false;
+  if (top > plane.nearEdge) return undefined;
   const bottom = Math.min(plane.nearEdge, worldY(y + tall, place));
   const corners = [left, right].flatMap((cornerX) => [top, bottom].map((cornerY) => plane.toFrame({ x: cornerX, y: cornerY }, height)));
   const [across, down] = [corners.map((corner) => corner.x), corners.map((corner) => corner.y)];
-  return Math.max(...across) > -MARGIN && Math.min(...across) < frame.designWidth + MARGIN && Math.max(...down) > -MARGIN && Math.min(...down) < frame.designHeight + MARGIN;
+  const [seenLeft, seenTop] = [Math.min(...across), Math.min(...down)];
+  return { x: seenLeft, y: seenTop, width: Math.max(...across) - seenLeft, height: Math.max(...down) - seenTop };
+}
+
+/** The same in the units of the paths: where a photo in a region lies. It stays upright while the outline lies down, as names do, so it is never squeezed. */
+export function photoPlace(box: Box, place: DrawnMap, plane: TiltPlane, height = 0): Box | undefined {
+  const seen = boxOnFrame(box, place, plane, height);
+  return seen && { x: seen.x * PATH_UNITS, y: seen.y * PATH_UNITS, width: seen.width * PATH_UNITS, height: seen.height * PATH_UNITS };
+}
+
+function isInView(box: Box, place: DrawnMap, plane: TiltPlane, frame: Frame, height: number): boolean {
+  const seen = boxOnFrame(box, place, plane, height);
+  return seen !== undefined && seen.x + seen.width > -MARGIN && seen.x < frame.designWidth + MARGIN && seen.y + seen.height > -MARGIN && seen.y < frame.designHeight + MARGIN;
 }
 
 /** Where the line between two corners meets the edge. */

@@ -3,6 +3,8 @@ import { getMap, getRegion, mixColors, regionFill, splitRegionRef, type ContentO
 import { bordersOf, outlinesOf } from '@visual-flow/story-maps';
 import { borderWidth } from './map-border';
 import { HATCH_OPACITY, HatchPattern } from './MapHatch';
+import { PhotoFill } from './PhotoFill';
+import { readyPhoto } from './photos';
 
 /** How a region is drawn in a story that goes close to its map. */
 export interface CloseRegion {
@@ -17,18 +19,7 @@ export interface CloseRegion {
   share?: number;
 }
 
-/** A region of a map in its own box. It shows its colour as far as it is highlighted, and else the land of the map, as faint as that is. */
-export function RegionFace({
-  content,
-  paint,
-  colors,
-  detail,
-  highlight,
-  dim,
-  drawnWidth,
-  cameraScale,
-  close,
-}: {
+interface RegionFaceProps {
   content: ContentOf<'region'>;
   paint: RegionPaint;
   colors: MapColors;
@@ -42,7 +33,10 @@ export function RegionFace({
   cameraScale: number;
   /** In a story that goes close to the map, see `CloseRegion`. */
   close?: CloseRegion;
-}) {
+}
+
+/** A region of a map in its own box. It shows its colour, or its photo, as far as it is highlighted, and else the land of the map, as faint as that is. */
+export function RegionFace({ content, paint, colors, detail, highlight, dim, drawnWidth, cameraScale, close }: RegionFaceProps) {
   const hatchId = useId();
   const ref = splitRegionRef(content.region);
   const map = ref && getMap(ref.mapId);
@@ -51,21 +45,30 @@ export function RegionFace({
   const path = ref && outlines?.regions[ref.code];
   if (!map || !region || !outlines || !path) return null;
   const { box } = region;
-  const fill = regionFill(paint.color, highlight, dim, colors.land);
+  const photo = highlight > 0 ? readyPhoto(paint) : undefined;
+  // Under a photo lies quiet land, so it fades in without a flash of the country's colour, and has no rim of it.
+  const fill = regionFill(photo ? colors.land : paint.color, highlight, dim, colors.land);
   const mapWidth = (drawnWidth * map.width) / box.width;
   const size = close ? { width: Math.ceil(box.width), height: Math.ceil(box.height) } : box;
   const style = close ? { position: 'absolute' as const, left: 0, top: 0, ...size, transform: `scale(${close.restWidth / box.width})`, transformOrigin: '0 0' } : { width: '100%', height: '100%' };
   const strokeWidth = borderWidth(map, mapWidth, cameraScale);
   const share = close?.share;
   const strength = share === undefined ? 1 : Math.min(share, fill.opacity);
+  const picture = photo ? <PhotoFill path={path} box={box} photo={photo} opacity={highlight * (share ?? 1)} /> : null;
+  const border = { stroke: colors.border, strokeWidth, strokeLinejoin: 'round' } as const;
   return (
     <svg viewBox={`${box.x} ${box.y} ${size.width} ${size.height}`} aria-hidden style={{ display: 'block', ...style, overflow: 'visible' }}>
       {share === undefined ? (
-        <path d={path} fill={fill.color} fillRule="evenodd" stroke={colors.border} strokeWidth={strokeWidth} strokeLinejoin="round" opacity={fill.opacity} />
+        <>
+          <path d={path} fill={fill.color} fillRule="evenodd" {...border} opacity={fill.opacity} />
+          {picture}
+          {picture ? <path data-borders="" d={path} fill="none" {...border} opacity={fill.opacity} /> : null}
+        </>
       ) : (
         <>
           <path d={path} fill={mixColors(colors.border, fill.color, strength)} fillRule="evenodd" />
-          <path data-borders="" d={bordersOf(outlines, ref.code)} fill="none" stroke={colors.border} strokeWidth={strokeWidth} strokeLinejoin="round" />
+          {picture}
+          <path data-borders="" d={bordersOf(outlines, ref.code)} fill="none" {...border} />
         </>
       )}
       {paint.isNoData && highlight > 0 ? (

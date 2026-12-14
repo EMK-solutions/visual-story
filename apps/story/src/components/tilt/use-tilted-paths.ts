@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { RAISE, getMap, tiltPlane, type Camera, type ElementState, type Frame, type MapIndex, type OutlineDetail, type RegionPaint, type TiltPlane } from '@visual-flow/story-core';
 import { bordersOf, outlinesOf, ringsOf, sharedBorders, type MapOutlines } from '@visual-flow/story-maps';
 import { RAISED_LEAST, raisedOutline, type RaisedCountry } from './raised-paths';
-import { lyingAt, tiltedPath, type DrawnMap } from './tilted-path';
+import { lyingAt, photoPlace, tiltedPath, type Box, type DrawnMap } from './tilted-path';
 
 /** The shapes of a whole map as a view sees them. Each is found when it is drawn, and kept while nothing moves. */
 
@@ -28,6 +28,8 @@ export interface TiltedPaths {
   bordersAt: (code: string, height?: number) => string;
   /** The transform from map units to the frame around a region: the lines of its hatch lie on the map, too. */
   hatchOf: (code: string, height?: number) => string | undefined;
+  /** Where a region is seen on the frame, for a photo in it, in the units of the paths. */
+  photoBoxOf: (code: string, height?: number) => Box | undefined;
   /** The outline of a country that rises and where its height is measured. Undefined for an unknown one. */
   raisedPlace: (code: string) => Pick<RaisedCountry, 'outline' | 'anchor'> | undefined;
 }
@@ -45,7 +47,8 @@ export function useTiltedPaths(mapId: string, detail: OutlineDetail, box: Elemen
 function tiltedPaths({ map, outlines, world }: { map: MapIndex; outlines: MapOutlines; world: ElementState }, plane: TiltPlane, frame: Frame, camera: Camera): TiltedPaths {
   const place: DrawnMap = { units: { x: 0, y: 0, width: map.width, height: map.height }, world };
   const drawn = kept((path: string, isClosed: boolean) => tiltedPath(ringsOf(path), place, plane, frame, { isClosed }));
-  const anchorOf = (code: string) => map.regions.find((region) => region.code === code)?.anchor;
+  const regionOf = (code: string) => map.regions.find((region) => region.code === code);
+  const anchorOf = (code: string) => regionOf(code)?.anchor;
   const raised = kept((code: string) => {
     const [anchor, outline] = [anchorOf(code), outlines.regions[code]];
     if (!anchor || outline === undefined) return undefined;
@@ -71,6 +74,10 @@ function tiltedPaths({ map, outlines, world }: { map: MapIndex; outlines: MapOut
     hatchOf(code, height = 0) {
       const anchor = anchorOf(code);
       return anchor && lyingAt(anchor, place, plane, frame, camera, height);
+    },
+    photoBoxOf(code, height = 0) {
+      const region = regionOf(code);
+      return region && photoPlace(region.box, place, plane, height);
     },
     raisedPlace: raised,
   };

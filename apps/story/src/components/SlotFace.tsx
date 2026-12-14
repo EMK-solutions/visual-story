@@ -13,7 +13,9 @@ export const DESCENDERS = 0.12;
  */
 function halo(color: string, around: 'light' | 'dark', strength: number): string {
   const channels = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16)).join(', ');
-  if (around === 'dark') return [2, 2, 2, 3, 5].map((blur) => `0 0 ${blur}px rgba(${channels}, ${Number(strength.toFixed(3))})`).join(', ');
+  const faint = (share: number): string => `rgba(${channels}, ${Number((share * strength).toFixed(3))})`;
+  if (around === 'dark') return [2, 2, 2, 3, 5].map((blur) => `0 0 ${blur}px ${faint(1)}`).join(', ');
+  if (strength < 1) return `0 0 3px ${faint(1)}, 0 0 6px ${faint(1)}, 0 1px 14px ${faint(0.85)}`;
   return `0 0 3px ${color}, 0 0 6px ${color}, 0 1px 14px rgba(${channels}, 0.85)`;
 }
 /** The second line of a card is this much of its title's ink. */
@@ -35,6 +37,7 @@ export function SlotFace({
   ink: ownInk,
   haloColor,
   haloStrength = 1,
+  haloAround = tone,
 }: {
   content: SlotContent;
   accent: string;
@@ -60,8 +63,10 @@ export function SlotFace({
   ink?: string;
   /** A soft edge of this colour (`#rrggbb`) around the words, for a label that lies on any colour of a map. */
   haloColor?: string;
-  /** 0 to 1: how strong the edge around dark words is. White ones on a strong colour have none. */
+  /** 0 to 1: how strong the edge is. White words on a strong colour have none. */
   haloStrength?: number;
+  /** Whether the edge is made for light or for dark words, see `halo`. Omitted: as `tone`. */
+  haloAround?: 'light' | 'dark';
 }) {
   const { strong, muted } = INK[tone === 'light' ? 'dark' : 'light'];
   const ink = ownInk ?? strong;
@@ -114,7 +119,7 @@ export function SlotFace({
           lineHeight: 1.15,
           ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS}em 0` }),
           // Not clipped: the halo is larger than the words.
-          ...(haloColor ? { textShadow: haloStrength > 0 ? halo(haloColor, tone, haloStrength) : undefined, overflow: 'visible' } : {}),
+          ...(haloColor ? { textShadow: haloStrength > 0 ? halo(haloColor, haloAround, haloStrength) : undefined, overflow: 'visible' } : {}),
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
