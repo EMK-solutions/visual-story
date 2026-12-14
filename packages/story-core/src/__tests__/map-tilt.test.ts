@@ -86,6 +86,18 @@ describe('a tilted plane', () => {
     }
     expect(tiltPlane(WHOLE, DEMO_FRAME, 0).heightFor({ x: 500, y: 500 }, 72)).toBe(0);
   });
+
+  it('has no height that shoots up, at any angle and also for a country far below the frame', () => {
+    for (const camera of [WHOLE, CLOSE]) {
+      for (const share of [0.1, 0.5, 0.75, 0.9, 1.5, 4]) {
+        const point = { x: camera.x + camera.width / 2, y: camera.y + camera.height * share };
+        const heights = Array.from({ length: 550 }, (_, step) => tiltPlane(camera, DEMO_FRAME, step / 10).heightFor(point, 36));
+        expect(Math.min(...heights), `at ${share}`).toBe(0);
+        expect(Math.max(...heights), `at ${share}`).toBeLessThanOrEqual(4 * 36);
+        expect(Math.max(...heights.slice(1).map((height, step) => Math.abs(height - heights[step]!))), `at ${share}`).toBeLessThan(3);
+      }
+    }
+  });
 });
 
 /** A quiet map with a name below its country (Luxembourg), a name of two lines (the UK), an office, a title and a legend. */

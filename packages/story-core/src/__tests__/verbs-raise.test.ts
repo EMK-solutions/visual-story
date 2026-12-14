@@ -123,6 +123,17 @@ describe('a raised country', () => {
     expect(heights([...raised, tilt(20)])).toEqual({ de: 36, ch: 36 });
   });
 
+  it('keeps its size on the frame all the way down, also in the south', () => {
+    const { project } = story([tilt(), up(['it', 'es', 'pt']), tilt(0)]);
+    const move = resolveTimeline(project).segments.filter(({ kind }) => kind === 'transition').at(-1)!;
+    const wide = (id: string, share: number): number => seenFrame(project, stateAt(project, move.startSeconds + move.durationSeconds * share)).elements.find(({ elementId }) => elementId === id)!.width;
+    for (const id of ['europe-it', 'europe-es', 'europe-pt']) {
+      const widths = Array.from({ length: 61 }, (_, step) => wide(id, Math.min(step / 60, 0.9999)));
+      const most = 1.03 * Math.max(widths[0]!, widths.at(-1)!);
+      expect(Math.max(...widths), id).toBeLessThan(most);
+    }
+  });
+
   it('lands flat in a corner, and rises again when it comes back', () => {
     const { project } = story([...raised, corner('europe-de')]);
     expect(heightsOn(project.story.snapshots.at(-1)!.states)).toEqual({});

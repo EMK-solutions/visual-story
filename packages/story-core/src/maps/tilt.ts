@@ -27,6 +27,8 @@ const VISIBLE = 0.01;
 const NEAR_EDGE = 1.2;
 /** Points far below the frame come behind the eye when the camera is close. They count as at least this share of its distance away, so they stay below the frame. */
 const LEAST_DEPTH = 0.1;
+/** A country far below the frame would have to be endlessly high to be seen higher. Within the frame it takes at most 3.2 times its `raise`. */
+const MOST_HEIGHT = 4;
 
 interface Point {
   x: number;
@@ -37,7 +39,12 @@ export interface TiltPlane {
   tilt: number;
   /** A world point on the frame, in px; `height` above the map in px. `scale`: how much nearer than the middle. */
   toFrame(point: Point, height?: number): Point & { scale: number };
-  /** The height at which the point stands `raise · sin(tilt)` px higher on the frame than its foot. 0 for a flat map. */
+  /**
+   * The height at which the point stands `raise · sin(tilt)` px higher on the frame than its foot,
+   * from `TILT.leastToRaise` on. On a flatter map, through which a country only passes as it lies
+   * down or rises, it shrinks evenly to 0: there, what is nearer the eye also moves down the
+   * frame, and no height could make up for that south of the middle.
+   */
   heightFor(point: Point, raise: number): number;
   /** World y below which nothing is drawn. Infinity for a flat map. */
   nearEdge: number;
@@ -62,9 +69,11 @@ export function tiltPlane(camera: Camera, frame: Frame, tilt: number): TiltPlane
     },
     heightFor(point, raise) {
       if (tilt === 0 || raise === 0) return 0;
+      if (tilt < TILT.leastToRaise) return (tiltPlane(camera, frame, TILT.leastToRaise).heightFor(point, raise) * sin) / Math.sin((TILT.leastToRaise * Math.PI) / 180);
       const { v } = flat(point);
       const top = v * cos * nearer(v, 0) - raise * sin;
-      return (v * cos * eye - top * (eye - v * sin)) / (sin * eye - top * cos);
+      const [over, under] = [v * cos * eye - top * (eye - v * sin), sin * eye - top * cos];
+      return under <= 0 ? MOST_HEIGHT * raise : Math.min(over / under, MOST_HEIGHT * raise);
     },
     nearEdge: tilt === 0 ? Infinity : camera.y + (middle.y + nearest) / scale,
   };
