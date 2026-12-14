@@ -126,7 +126,7 @@ Steps (order of work: 3.1, 3.2a, 3.3a–d, 3.2b–d, 3.4, 3.5):
 
 ### MP4 — Angled view (option C, 2.5D)
 
-- Status: in progress
+- Status: done
 - Phase file: [P4-angled-view.md](./P4-angled-view.md)
 - Delivery: branch `feat/story-maps-p4`, PR "feat(story): angled map view and raised countries (MP4)", one commit per step
 - Detail: ready · Review: opus · Implementer: opus (projection and drawing order)
@@ -200,3 +200,4 @@ None that block the whole plan.
 - 2026-12-14 MP3: review round 1: 4 blocking findings, fixed in 9a98287 with four more found by random step orders; round 2: 2, fixed in 66c65a1; round 3: none. PR opened, merged when CI is green; MP3 done. Open: the PM's own test, see the list in the phase file
 - 2026-12-14 MP3: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/45 (c91c825)
 - 2026-12-14 MP4: in progress; phase file written with a trial of both ways to tilt; deviations taken as recommended
+- 2026-12-14 MP4: review round 1: no blocking findings, 7 nits, fixed in e3e42ca. PR opened, merged when CI is green; MP4 done. Open: the PM's own test, see the list in the phase file
