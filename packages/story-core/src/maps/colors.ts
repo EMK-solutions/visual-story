@@ -9,11 +9,11 @@ export const MAP_FOCUS = { steppedBack: 0.35, dim: 0.55, labelOpacity: 0.5 } as 
 
 /**
  * The `dim` of the map when the camera is close to a country, by what `others` says in the
- * zoom: `dim` for a country that stays in the middle and is talked about, with its neighbours
+ * zoom: `clear` for neighbours with clear contours, as on the whole map, `dim` for a country that stays in the middle and is talked about, with its neighbours
  * around it, `faint` with less of them, and `fade` for one that leaves the map next. The other
  * countries of the story are quiet then and look like the land, so they need no value.
  */
-export const MAP_CLOSE = { dim: 0.7, faint: 0.8, fade: 0.92 } as const;
+export const MAP_CLOSE = { clear: 0, dim: 0.7, faint: 0.8, fade: 0.92 } as const;
 export type MapCloseLevel = keyof typeof MAP_CLOSE;
 
 type Rgb = readonly [number, number, number];

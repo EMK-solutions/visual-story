@@ -1,0 +1,42 @@
+{
+  "id": "map-top-markets",
+  "title": "Our top markets",
+  "intent": "On the angled map, lift our three largest markets with their revenue, then the next two in another colour, all equally high",
+  "theme": { "palette": { "accent": "#5b7db1" } },
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": [
+          "PT",
+          { "code": "ES", "figure": "214" },
+          { "code": "FR", "figure": "368" },
+          "IE",
+          { "code": "GB", "figure": "176", "tone": "accent" },
+          "BE",
+          "NL",
+          "LU",
+          { "code": "DE", "figure": "412" },
+          "CH",
+          "AT",
+          { "code": "IT", "figure": "187", "tone": "accent" },
+          "DK"
+        ]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Top revenue countries",
+      "steps": [
+        { "verb": "tilt", "map": "europe", "line": "Where do we earn the most?", "title": "The map tips back" },
+        { "verb": "highlight", "on": ["europe-de", "europe-fr", "europe-es"], "label": "figure", "raise": "even", "line": "Our top three are Germany, France and Spain, with 412, 368 and 214 million euros.", "title": "The top three" },
+        { "verb": "highlight", "on": ["europe-it", "europe-gb"], "label": "figure", "raise": "even", "line": "Italy and the United Kingdom follow, with 187 and 176.", "title": "The next two" },
+        { "verb": "tilt", "map": "europe", "to": 0, "line": "Five countries, in two groups.", "title": "The whole map" }
+      ]
+    }
+  ]
+}

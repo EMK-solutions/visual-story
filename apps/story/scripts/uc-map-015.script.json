@@ -1,0 +1,40 @@
+{
+  "id": "uc-map-015",
+  "title": "Map and key figures, country by country",
+  "intent": "Split the frame: the map on the left, three key figures on the right. Light up France, then Germany, then Switzerland, and count the figures to the values of each",
+  "theme": { "palette": { "accent": "#7c3aed", "positive": "#0f766e", "warning": "#b45309" } },
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    { "id": "revenue", "tone": "accent", "content": { "kind": "stat", "value": 368, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "margin", "tone": "positive", "content": { "kind": "stat", "value": 19.6, "label": "Margin", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } },
+    { "id": "growth", "tone": "warning", "content": { "kind": "stat", "value": 3.2, "label": "Growth", "prefix": "+", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } }
+  ],
+  "start": { "show": ["europe"], "line": "Let's go through three of our markets.", "title": "Three markets" },
+  "scenes": [
+    {
+      "title": "Country by country",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-fr"], "line": "We start with France.", "title": "France" },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "column", "items": ["revenue", "margin", "growth"] } },
+          "mapAt": "left",
+          "pace": "steady",
+          "reveal": "together",
+          "counting": true,
+          "lines": ["368 million euros, a margin of 19.6 per cent, and growth of 3.2."],
+          "title": "France in numbers"
+        },
+        { "verb": "highlight", "on": ["europe-de"], "others": "dim", "values": { "revenue": 412, "margin": 18.2, "growth": 4.1 }, "line": "Germany is larger, but less profitable.", "title": "Germany in numbers" },
+        { "verb": "highlight", "on": ["europe-ch"], "others": "dim", "values": { "revenue": 41, "margin": 27.5, "growth": 7.3 }, "line": "Switzerland is small, and has the best margin of all.", "title": "Switzerland in numbers" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "sales-in-europe",
+  "title": "Sales in Europe, west, east and north",
+  "note": "Invented figures, not real company data. France is as in the set sales-by-country. Awkward values: Ukraine has no margin (null, not zero); Hungary has negative growth; Estonia is tiny (revenue 4).",
+  "isSample": true,
+  "columns": [
+    { "name": "country", "type": "text" },
+    { "name": "code", "type": "text" },
+    { "name": "part", "type": "text" },
+    { "name": "revenue", "type": "number", "unit": "M EUR" },
+    { "name": "margin", "type": "percent", "unit": "%" },
+    { "name": "growth", "type": "percent", "unit": "%" }
+  ],
+  "rows": [
+    { "country": "France", "code": "FR", "part": "West", "revenue": 368, "margin": 19.6, "growth": 3.2 },
+    { "country": "Belgium", "code": "BE", "part": "West", "revenue": 88, "margin": 18.0, "growth": 4.8 },
+    { "country": "Poland", "code": "PL", "part": "East", "revenue": 142, "margin": 16.4, "growth": 12.8 },
+    { "country": "Czechia", "code": "CZ", "part": "East", "revenue": 63, "margin": 17.9, "growth": 8.1 },
+    { "country": "Hungary", "code": "HU", "part": "East", "revenue": 38, "margin": 12.2, "growth": -1.6 },
+    { "country": "Ukraine", "code": "UA", "part": "East", "revenue": 11, "margin": null, "growth": 2.7 },
+    { "country": "Finland", "code": "FI", "part": "North", "revenue": 57, "margin": 23.1, "growth": 6.5 },
+    { "country": "Sweden", "code": "SE", "part": "North", "revenue": 96, "margin": 21.7, "growth": 5.4 },
+    { "country": "Estonia", "code": "EE", "part": "North", "revenue": 4, "margin": 15.0, "growth": 19.3 }
+  ]
+}

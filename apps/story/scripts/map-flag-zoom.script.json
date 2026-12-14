@@ -1,0 +1,26 @@
+{
+  "id": "map-flag-zoom",
+  "title": "The colour of a country turns into its flag",
+  "intent": "On the map of Europe show Germany and Italy in blue; when the camera goes into one of them, its colour turns into its flag",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", { "code": "DE", "flag": "close" }, "CH", "AT", { "code": "IT", "flag": "close" }, "DK"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Two markets",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-de", "europe-it"], "line": "Today we look at two of them.", "title": "Germany and Italy" },
+        { "verb": "zoom", "into": "europe-de", "others": "fade", "line": "First Germany, our largest market.", "title": "Germany" },
+        { "verb": "zoom", "into": "europe-it", "others": "fade", "line": "Then Italy, where we have work to do.", "title": "Italy" }
+      ]
+    }
+  ]
+}

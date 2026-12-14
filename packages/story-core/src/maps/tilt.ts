@@ -1,6 +1,7 @@
 import { cameraView } from '../camera';
 import type { Camera, Element, ElementState, Frame, FrameState, Project } from '../types';
 import type { Box } from '../verbs/arrange';
+import { pictureHalf } from './half';
 import { getMap, getRegion, splitRegionRef } from './index';
 import { markerCountry } from './marker-country';
 import { projectLonLat } from './projection';
@@ -15,6 +16,8 @@ export const TILT = {
   /** Degrees. Beyond, the horizon would come into the frame. */
   most: 55,
   usual: 45,
+  /** Of a map that a zoom into a country tips back by itself, so that the country can rise. */
+  close: 40,
   /** Distance of the eye, in pixels of a frame 1920 wide, at every zoom. */
   eye: 2200,
   /** Countries rise from this angle on. */
@@ -52,13 +55,13 @@ export interface TiltPlane {
   nearEdge: number;
 }
 
-/** The map as a plane that this camera sees, tipped back around the middle of the frame. */
-export function tiltPlane(camera: Camera, frame: Frame, tilt: number): TiltPlane {
+/** The map as a plane that this camera sees, tipped back around the middle of the frame, or of the half in which it stands (`ElementState.half`). */
+export function tiltPlane(camera: Camera, frame: Frame, tilt: number, half = 0): TiltPlane {
   const angle = (tilt * Math.PI) / 180;
   const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
   const eye = (TILT.eye * frame.designWidth) / DESIGN_WIDTH;
   const { scale } = cameraView(camera, frame);
-  const middle = { x: frame.designWidth / 2, y: frame.designHeight / 2 };
+  const middle = { x: (frame.designWidth * (2 - half)) / 4, y: frame.designHeight / 2 };
   const flat = ({ x, y }: Point): { u: number; v: number } => ({ u: (x - camera.x) * scale - middle.x, v: (y - camera.y) * scale - middle.y });
   const nearer = (v: number, height: number): number => eye / Math.max(eye * LEAST_DEPTH, eye - v * sin - height * cos);
   /** The places, from the middle down, that are seen at the upper and the lower edge of the frame. */
@@ -106,9 +109,10 @@ export function pictureTilt(elements: readonly Element[], states: Readonly<Recor
 export function seenBoxes<T extends ElementState>(elements: readonly Element[], world: Readonly<Record<string, T>>, camera: Camera, frame: Frame): Readonly<Record<string, T>> {
   if (!Object.values(world).some(({ tilt }) => (tilt ?? 0) > 0)) return world;
   const { scale } = cameraView(camera, frame);
+  const half = pictureHalf(elements, world);
   const planes = new Map<number, TiltPlane>();
   const planeAt = (tilt: number): TiltPlane => {
-    const plane = planes.get(tilt) ?? tiltPlane(camera, frame, tilt);
+    const plane = planes.get(tilt) ?? tiltPlane(camera, frame, tilt, half);
     planes.set(tilt, plane);
     return plane;
   };

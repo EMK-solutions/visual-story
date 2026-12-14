@@ -20,6 +20,8 @@ export const PHOTO_WITH_VALUE_ISSUE = 'it has a "photo" and a "value", but the p
 export const PHOTO = {
   /** How strong the black over the photo is, so that white words read on it. */
   veil: 0.2,
+  /** The same on the sides of a raised country, which show the photo too, so that they belong to it whatever is on it. */
+  sideVeil: 0.6,
   /** The picture is this much larger than the region on every side, as a share of the region's box. */
   room: 0.08,
   /** Half the way the picture goes, as the same share. Less than `room`, so its edge never shows. */

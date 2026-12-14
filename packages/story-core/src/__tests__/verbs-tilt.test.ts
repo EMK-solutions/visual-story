@@ -75,7 +75,7 @@ describe('`tilt`', () => {
     expect(() => compile(inGroup, [tilt()], { show: ['group'], line: 'A group.' })).toThrow('"tilt": the map "europe" is part of "group"; only a map on its own can be tipped back');
     expect(() => compile(inGroup, [into('fr', { tilt: 30 })], { show: ['group'], line: 'A group.' })).toThrow('"zoom": the map "europe" is part of "group"');
     const small = { verb: 'place', picture: { body: { layout: 'center', items: ['world'] } }, reveal: 'together', lines: ['The world.'] } as VerbStep;
-    expect(() => story([small, tilt(45, 'world')])).toThrow('"tilt": a map is tipped back only when it fills the view, and "world" does not; show it as large as the view first, or leave it flat');
+    expect(() => story([small, tilt(45, 'world')])).toThrow('"tilt": a map is tipped back only when it fills the view or its half of it, and "world" does not; show it as large as the view first, or leave it flat');
   });
 
   it('is not for an authoring model', () => {

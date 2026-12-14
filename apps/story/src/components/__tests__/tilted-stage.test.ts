@@ -96,7 +96,7 @@ describe('a map that tips back', () => {
     const frankfurt = { name: 'Frankfurt am Main', lon: 8.6821, lat: 50.1109, country: 'DE' };
     const into = (angle: object) => story(['DE', 'CH'], [{ verb: 'mark', markers: ['europe'], line: 'Zurich.' }, { verb: 'zoom', into: 'europe-ch', line: 'Switzerland.', ...angle }], [zurich, frankfurt], '#ffffff');
     expect(inkOf(during(into({ tilt: 50 }), 1 - 1e-6), 'europe-zurich-name')).toBe('#0f172a');
-    expect(inkOf(during(into({}), 1 - 1e-6), 'europe-zurich-name')).toBe('#ffffff');
+    expect(inkOf(during(into({ raise: 'none' }), 1 - 1e-6), 'europe-zurich-name')).toBe('#ffffff');
   });
 });
 

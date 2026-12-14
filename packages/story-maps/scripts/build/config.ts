@@ -117,6 +117,58 @@ const WESTERN_EUROPE: MapConfig = {
 };
 
 /**
+ * All of Europe, for a story that goes from its west to its east or north. Its countries are
+ * smaller than on `western-europe`, which stays the better one for a story about the west. Russia,
+ * Turkey, Kosovo and the smallest states are drawn as land and have no region.
+ */
+const EUROPE: MapConfig = {
+  id: 'europe',
+  title: 'Europe',
+  from: 'countries',
+  projection: 'lambert-azimuthal-equal-area',
+  land: 'others',
+  place: { map: 'world', region: 'EU' },
+  detail: { coarse: 1, fine: 0.2 },
+  maxBytes: { index: 26_000, coarse: 200_000, fine: 420_000 },
+  source: 'Natural Earth v5.1.2, ne_10m_admin_0_countries',
+  centre: [13, 53],
+  width: 1920,
+  height: 1080,
+  // Crete and Norway stay clear of the edges, which fade where the map ends inside the view.
+  margin: 60,
+  regions: [
+    ...WESTERN_EUROPE.regions,
+    { code: 'IS', match: 'ISL', name: 'Iceland' },
+    // The computed place is in the narrow middle. This is the widest part.
+    { code: 'NO', match: 'NOR', name: 'Norway', mainPart: [4, 57.5, 32, 71.5], anchor: [8.9, 61] },
+    { code: 'SE', match: 'SWE', name: 'Sweden' },
+    { code: 'FI', match: 'FIN', name: 'Finland' },
+    { code: 'EE', match: 'EST', name: 'Estonia' },
+    { code: 'LV', match: 'LVA', name: 'Latvia' },
+    { code: 'LT', match: 'LTU', name: 'Lithuania' },
+    { code: 'PL', match: 'POL', name: 'Poland' },
+    { code: 'CZ', match: 'CZE', name: 'Czechia' },
+    { code: 'SK', match: 'SVK', name: 'Slovakia' },
+    { code: 'HU', match: 'HUN', name: 'Hungary' },
+    { code: 'RO', match: 'ROU', name: 'Romania' },
+    { code: 'BG', match: 'BGR', name: 'Bulgaria' },
+    { code: 'MD', match: 'MDA', name: 'Moldova' },
+    { code: 'UA', match: 'UKR', name: 'Ukraine' },
+    { code: 'BY', match: 'BLR', name: 'Belarus' },
+    { code: 'SI', match: 'SVN', name: 'Slovenia' },
+    { code: 'HR', match: 'HRV', name: 'Croatia' },
+    { code: 'BA', match: 'BIH', name: 'Bosnia and Herzegovina' },
+    { code: 'RS', match: 'SRB', name: 'Serbia' },
+    { code: 'ME', match: 'MNE', name: 'Montenegro' },
+    { code: 'MK', match: 'MKD', name: 'North Macedonia' },
+    { code: 'AL', match: 'ALB', name: 'Albania' },
+    { code: 'GR', match: 'GRC', name: 'Greece' },
+    { code: 'CY', match: 'CYP', name: 'Cyprus', labelSide: 'below' },
+    { code: 'MT', match: 'MLT', name: 'Malta', labelSide: 'below' },
+  ],
+};
+
+/**
  * The 26 cantons, with the names of the data set `customers-by-canton`. The neighbours of
  * Switzerland are drawn by the map below. Only a name that would hide its canton stands
  * under it: where the canton next to it begins right there, a name under it would seem to
@@ -210,4 +262,4 @@ const DE_LAENDER: MapConfig = {
 };
 
 /** A map comes after the one it has its `place` on. */
-export const MAP_CONFIGS: readonly MapConfig[] = [WORLD, WESTERN_EUROPE, CH_CANTONS, DE_LAENDER];
+export const MAP_CONFIGS: readonly MapConfig[] = [WORLD, WESTERN_EUROPE, EUROPE, CH_CANTONS, DE_LAENDER];

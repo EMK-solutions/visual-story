@@ -1,7 +1,7 @@
 {
   "id": "uc-map-004",
   "title": "A country leaves the map and becomes the legend",
-  "intent": "From the Europe map, take France to the top-right corner as the legend and show its three key figures",
+  "intent": "From the Europe map, take France to the top-left corner as the legend and show its three key figures",
   "theme": { "palette": { "accent": "#7c3aed", "positive": "#0f766e", "warning": "#b45309" } },
   "elements": [
     {
@@ -9,7 +9,7 @@
       "content": {
         "kind": "map",
         "map": "western-europe",
-        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+        "regions": ["PT", "ES", { "code": "FR", "flag": true }, "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
       }
     },
     { "id": "revenue", "tone": "accent", "content": { "kind": "stat", "value": 368, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },

@@ -188,6 +188,8 @@ export type SlotContent =
       map: string;
       /** The colour scale of regions that have a `value`. */
       scale?: ColorScale;
+      /** How high a raised country stands, in pixels of the frame, the same for all. Omitted: 18. */
+      raiseHeight?: number;
     }
   | {
       /** One region of a map, a child of the `map` element. Its labels are its `text` children. */
@@ -198,6 +200,8 @@ export type SlotContent =
       value?: number | null;
       /** File name of a picture that fills it when it is highlighted, instead of its colour: one in the player's folder `photos`. Not together with `value`. */
       photo?: string;
+      /** It is filled with its flag: `true` wherever it shows, also while it is quiet; `close` only when a zoom goes into it or it stands off its map, as in a corner. Until then it has its colour, which turns into the flag on the way. Not together with `photo`, and `true` not with a `value`. */
+      flag?: RegionFlag;
       /** The child that shows its name. */
       nameId?: string;
       /** The child that shows its figure, below the name. */
@@ -237,8 +241,6 @@ export type SlotContent =
       decimals?: number;
       /** Name of the colour for regions without a value. Omitted: `No data`. */
       noData?: string;
-      /** What the height of a raised country means, such as `Height: revenue, from 0`: a line under the colours. */
-      heights?: string;
     };
 
 /** A stepped colour scale, light to dark. A value on a limit belongs to the higher step. */
@@ -261,6 +263,9 @@ export type TextStyle = 'title' | 'body' | 'caption';
 /** How large the name and the figure of a region or a marker are, against the size they get by themselves. */
 export const NAME_SIZES = ['small', 'normal', 'large'] as const;
 export type NameSize = (typeof NAME_SIZES)[number];
+
+/** When a region shows its flag. */
+export type RegionFlag = true | 'close';
 
 export type TextAlign = 'left' | 'center' | 'right';
 /**
@@ -398,6 +403,8 @@ export interface ElementState {
   highlight?: number;
   /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */
   dim?: number;
+  /** Only for a `map`: 1 when it stands in the left half of the view, -1 in the right one. It is cut off at the middle with a soft edge. Between the two pictures of a move also what lies between. Omitted: it has the whole view. */
+  half?: number;
   /**
    * Only for a `map` on its own: degrees it is tipped back, 0 to 55. Boxes stay those of the flat
    * map: see `maps/tilt.ts`. A part that stands off its map or leaves it has a tilt of its own in

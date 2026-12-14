@@ -1,3 +1,4 @@
+import type { MapSide } from './map-side';
 import type { GroupLayout, TransitionEase } from '../types';
 import type { EnterFields, ExitFields, RevealKeys } from './common';
 import type { TypingFields } from './typing';
@@ -128,6 +129,8 @@ export interface PlaceStep extends EnterFields, ExitFields, TypingFields {
   others?: OthersRule;
   /** Elements on screen that stay put at full opacity, whatever `others` says. */
   stay?: string[];
+  /** The map on screen moves to this half of the view and stays there, and the picture is laid out in the other one. Omitted: a map stays only when `stay` or `others` says so. */
+  mapAt?: MapSide;
   /** Omitted means `one-by-one`. */
   reveal?: PlaceReveal;
   /** One per beat: one per new body item, or a single one with `together` or when nothing is new. Empty: nothing is new, and nobody speaks. */

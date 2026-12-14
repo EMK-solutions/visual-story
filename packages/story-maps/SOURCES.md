@@ -12,7 +12,7 @@ The exact files, with address, size and hash, are in [`sources.json`](./sources.
 | Downloaded | 2026-12-13 |
 | Licence | Public domain, any use including commercial ([terms](https://www.naturalearthdata.com/about/terms-of-use/)) |
 | Credit | Not required. Suggested text: "Made with Natural Earth" |
-| Used for | `western-europe`, `world` |
+| Used for | `western-europe`, `europe`, `world` |
 
 **Disputed borders** are drawn as Natural Earth draws them, by who controls the territory, not by who claims it, with one exception:
 
@@ -39,7 +39,7 @@ The exact files, with address, size and hash, are in [`sources.json`](./sources.
 
 Islands under about 1,300 km² are left out (4 square map units, as on every map). The lines between countries are taken away after the projection (`dissolvedRings`), so no border inside a continent shows, disputed or not. The projection is Equal Earth, centred on 11° E: areas are true, and no country is cut at the edge.
 
-`western-europe` lies on Europe of this map only nearly, as the two have different projections: its `place` is the box with the least distance over all corners (`isExact: false`).
+`western-europe` and `europe` lie on Europe of this map only nearly, as they have another projection: the `place` is the box with the least distance over all corners (`isExact: false`).
 
 ## Natural Earth: regions of countries
 

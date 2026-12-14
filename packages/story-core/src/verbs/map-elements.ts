@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { MAP_IDS, getMap } from '../maps';
+import type { RegionFlag } from '../types';
 import type { MapIndex, MapRegion } from '../maps/types';
 import { lettersBox, regionNameFit } from '../maps/label-size';
+import { flagIssue } from '../maps/flags';
+import { RAISE } from '../maps/raise';
 import { PHOTO_FILE, PHOTO_FILE_ISSUE, PHOTO_WITH_VALUE_ISSUE } from '../maps/photo';
 import { resolveScale, type ScaleWish } from '../maps/scale';
 import { chooseSides } from '../maps/marker-labels';
@@ -38,6 +41,8 @@ export interface InlineMapRegion {
   tone?: ToneRole;
   /** A picture that fills the country when it is highlighted, such as `alps.jpg`: a file in the player's folder `photos`. Not together with `value`. */
   photo?: string;
+  /** It is filled with its flag: `true` from the start on, `close` only in a zoom into it and in a corner. Not together with `photo`, and `true` not with a `value`. */
+  flag?: RegionFlag;
 }
 
 /** A place on the map, such as an office. */
@@ -82,6 +87,8 @@ export interface InlineMapContent {
   nameSize?: NameSize;
   /** How the values become colours. Omitted: four steps with rounded limits in the natural gaps of the data, when a region has a value. */
   scale?: ScaleWish;
+  /** How high raised countries stand, 6 to 72 px, the same for all. Omitted: 18. */
+  raiseHeight?: number;
 }
 
 export interface InlineMapElement {
@@ -100,7 +107,7 @@ const inlineMapContent = z.strictObject({
   kind: z.literal('map'),
   map: text,
   regions: z.array(
-    z.union([text, z.strictObject({ code: text, name: text.optional(), names: z.enum(NAME_FORMS).optional(), nameSize, figure: text.optional(), tone, value: z.number().nullable().optional(), photo: z.string().regex(PHOTO_FILE, PHOTO_FILE_ISSUE).optional() })]),
+    z.union([text, z.strictObject({ code: text, name: text.optional(), names: z.enum(NAME_FORMS).optional(), nameSize, figure: text.optional(), tone, value: z.number().nullable().optional(), photo: z.string().regex(PHOTO_FILE, PHOTO_FILE_ISSUE).optional(), flag: z.union([z.literal(true), z.literal('close')]).optional() })]),
   ),
   markers: z
     .array(
@@ -122,6 +129,7 @@ const inlineMapContent = z.strictObject({
   names: z.enum(NAME_FORMS).optional(),
   nameSize,
   scale: inlineScale.optional(),
+  raiseHeight: z.number().min(RAISE.least).max(RAISE.most).optional(),
 });
 
 /** Strict like its content, so a mistake is reported and nothing is silently left out. */
@@ -166,13 +174,15 @@ export function mapElements({ id, content }: InlineMapElement): Element[] {
     if (seen.has(region.code)) throw new Error(`"${id}": region "${region.code}" is listed twice`);
     // Before the scale, whose own complaint about too few values would hide this one.
     if (wanted.photo !== undefined && wanted.value !== undefined) throw new Error(`"${id}-${region.code.toLowerCase()}": ${PHOTO_WITH_VALUE_ISSUE}`);
+    const flagProblem = flagIssue({ ...wanted, region: `${index.id}/${region.code}` });
+    if (flagProblem !== undefined) throw new Error(`"${id}-${region.code.toLowerCase()}": ${flagProblem}`);
     seen.add(region.code);
     const isCode = (wanted.names ?? content.names) === 'code';
     const name = wanted.name ?? (isCode ? (region.shownCode ?? region.code) : region.name);
     return regionElements(id, index.id, { ...wanted, name, nameSize: wanted.nameSize ?? content.nameSize }, region);
   });
   const scale = mapScale(id, content);
-  const map: Element = { id, content: { kind: 'map', map: index.id, ...(scale ? { scale } : {}) } };
+  const map: Element = { id, content: { kind: 'map', map: index.id, ...(scale ? { scale } : {}), ...(content.raiseHeight === undefined ? {} : { raiseHeight: content.raiseHeight }) } };
   return [map, ...regions, ...markerElements({ id, content }, index, [map, ...regions])];
 }
 
@@ -288,12 +298,12 @@ function mapScale(id: string, { regions, scale }: InlineMapContent): ColorScale 
   }
 }
 
-function regionElements(parentId: string, mapId: string, { code, name, figure, value, tone, photo, nameSize }: InlineMapRegion & { name: string }, region: MapRegion): Element[] {
+function regionElements(parentId: string, mapId: string, { code, name, figure, value, tone, photo, flag, nameSize }: InlineMapRegion & { name: string }, region: MapRegion): Element[] {
   const id = `${parentId}-${code.toLowerCase()}`;
   const nameId = `${id}-name`;
   const figureId = figure === undefined ? undefined : `${id}-figure`;
   return [
-    { id, parentId, content: { kind: 'region', region: `${mapId}/${code}`, ...(value !== undefined ? { value } : {}), ...(photo === undefined ? {} : { photo }), nameId, ...(figureId ? { figureId } : {}), ...sizeOther(nameSize) }, ...(tone ? { tone } : {}) },
+    { id, parentId, content: { kind: 'region', region: `${mapId}/${code}`, ...(value !== undefined ? { value } : {}), ...(photo === undefined ? {} : { photo }), ...(flag === undefined ? {} : { flag }), nameId, ...(figureId ? { figureId } : {}), ...sizeOther(nameSize) }, ...(tone ? { tone } : {}) },
     label(nameId, id, name, { lines: regionNameFit(name, region, nameSize).lines }),
     ...(figureId && figure !== undefined ? [label(figureId, id, figure)] : []),
   ];

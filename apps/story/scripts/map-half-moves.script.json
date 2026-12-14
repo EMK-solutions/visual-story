@@ -1,0 +1,119 @@
+{
+  "id": "map-half-moves",
+  "title": "Every map move beside a number",
+  "intent": "The map stands in the left half for the whole story. It zooms into countries, which rise out of it, lies flat for once and opens Switzerland into its cantons, while the number beside it stays and counts",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": [
+          {
+            "code": "FR",
+            "tone": "primary"
+          },
+          {
+            "code": "DE",
+            "tone": "accent"
+          },
+          {
+            "code": "CH",
+            "tone": "positive"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cantons",
+      "content": {
+        "kind": "map",
+        "map": "ch/cantons",
+        "regions": [
+          {
+            "code": "ZH",
+            "tone": "positive"
+          }
+        ]
+      }
+    },
+    {
+      "id": "revenue",
+      "content": {
+        "kind": "stat",
+        "value": 821,
+        "label": "Revenue, M EUR",
+        "sizedBy": "box",
+        "width": 660
+      }
+    }
+  ],
+  "start": {
+    "show": [
+      "europe",
+      "revenue"
+    ],
+    "mapAt": "left",
+    "line": "The map and the number share the frame."
+  },
+  "scenes": [
+    {
+      "title": "Moves",
+      "steps": [
+        {
+          "verb": "zoom",
+          "into": "europe-fr",
+          "fill": 0.7,
+          "values": {
+            "revenue": 368
+          },
+          "line": "The map goes into France, which rises, and the number counts to its revenue."
+        },
+        {
+          "verb": "zoom",
+          "into": "europe-de",
+          "fill": 0.7,
+          "values": {
+            "revenue": 412
+          },
+          "line": "On to Germany, which rises as France lies down."
+        },
+        {
+          "verb": "tilt",
+          "map": "europe",
+          "to": 0,
+          "line": "The same from straight above."
+        },
+        {
+          "verb": "zoom",
+          "into": "europe-ch",
+          "fill": 0.4,
+          "values": {
+            "revenue": 41
+          },
+          "line": "The next zoom tips the map back again, and Switzerland rises."
+        },
+        {
+          "verb": "open",
+          "region": "europe-ch",
+          "into": "cantons",
+          "line": "It opens into its cantons, still in its half."
+        },
+        {
+          "verb": "highlight",
+          "on": [
+            "cantons-zh"
+          ],
+          "values": {
+            "revenue": 14
+          },
+          "line": "Zurich brings in a third of it."
+        },
+        {
+          "verb": "back",
+          "line": "And back."
+        }
+      ]
+    }
+  ]
+}

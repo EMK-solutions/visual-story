@@ -1,0 +1,63 @@
+{
+  "id": "uc-map-014",
+  "title": "Map on one side, the top markets on the other",
+  "intent": "Show revenue by country on a map, move the map to the left half, and list the five largest markets in the right half",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": [
+          { "code": "PT", "value": 52 },
+          { "code": "ES", "value": 214 },
+          { "code": "FR", "value": 368 },
+          { "code": "IE", "value": null },
+          { "code": "GB", "value": 176 },
+          { "code": "BE", "value": 88 },
+          { "code": "NL", "value": 121 },
+          { "code": "LU", "value": 6 },
+          { "code": "DE", "value": 412 },
+          { "code": "CH", "value": 41 },
+          { "code": "AT", "value": 74 },
+          { "code": "IT", "value": 187 },
+          { "code": "DK", "value": 45 }
+        ]
+      }
+    },
+    { "id": "legend", "content": { "kind": "legend", "mapId": "europe", "title": "Revenue, M EUR" } },
+    {
+      "id": "top",
+      "content": {
+        "kind": "list",
+        "title": "Top five markets, M EUR",
+        "marker": "none",
+        "items": [
+          { "title": "Germany", "flag": { "text": "412", "tone": "primary" } },
+          { "title": "France", "flag": { "text": "368", "tone": "primary" } },
+          { "title": "Spain", "flag": { "text": "214", "tone": "primary" } },
+          { "title": "Italy", "flag": { "text": "187", "tone": "neutral" } },
+          { "title": "United Kingdom", "flag": { "text": "176", "tone": "neutral" } }
+        ]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Where the money comes from",
+      "steps": [
+        { "verb": "highlight", "on": ["europe"], "label": "none", "legend": "legend", "line": "The stronger the colour, the more a country brings in.", "title": "Revenue by country" },
+        {
+          "verb": "place",
+          "mapAt": "left",
+          "pace": "steady",
+          "picture": { "body": { "layout": "center", "items": ["top"] } },
+          "lines": ["Here are the five largest, from Germany with 412 million to the United Kingdom with 176."],
+          "title": "Top five"
+        },
+        { "verb": "highlight", "on": ["europe-de", "europe-fr", "europe-es"], "others": "dim", "line": "The top three alone bring in more than half of our revenue.", "title": "The top three" }
+      ]
+    }
+  ]
+}

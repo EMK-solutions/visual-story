@@ -1,5 +1,6 @@
 import type { Camera, Element, ElementState } from '../types';
 import { mapsUnder } from '../maps/stack';
+import { viewOfMap } from '../maps/half';
 import { TILT } from '../maps/tilt';
 import { mapsShown } from './map-return';
 
@@ -18,6 +19,8 @@ export interface MapLook {
   tilt?: number;
   /** Of a region in its place on a tilted map: how high it stands. */
   raise?: number;
+  /** Of a region that the camera is close to, where the rest of the map does not tell (`ElementState.closeUp`). */
+  closeUp?: true;
   /** Of a region, a marker or a label of one. */
   opacity?: number;
 }
@@ -27,12 +30,13 @@ const VISIBLE = 0.01;
 /** A map at least this share of the view's width fills it. */
 const FILLS_FROM = 0.9;
 
-type Rect = Pick<ElementState, 'x' | 'y' | 'width' | 'height'>;
+type Rect = Pick<ElementState, 'x' | 'y' | 'width' | 'height' | 'half'>;
 
-/** Whether a map fills the view: about as wide as it or wider, with the middle of the view on it. Only such a map can be tipped back. */
+/** Whether a map fills the view, or its half of it: about as wide as it or wider, with the middle of the view on it. Only such a map can be tipped back. */
 function fillsView(map: Rect, camera: Camera): boolean {
-  const [x, y] = [camera.x + camera.width / 2, camera.y + camera.height / 2];
-  return map.width >= camera.width * FILLS_FROM && x >= map.x && x <= map.x + map.width && y >= map.y && y <= map.y + map.height;
+  const view = viewOfMap(camera, map.half);
+  const [x, y] = [view.x + view.width / 2, view.y + view.height / 2];
+  return map.width >= view.width * FILLS_FROM && x >= map.x && x <= map.x + map.width && y >= map.y && y <= map.y + map.height;
 }
 
 /** A map among these that does not fill the view. One that lies on another of them need not: the one under it does. */
@@ -98,7 +102,7 @@ export function withLooks(
     const takesOpacity = content.kind === 'region' || labels.has(id) || markerParts.has(id);
     const seen = look?.opacity !== undefined && takesOpacity && !state.detached ? { ...state, opacity: look.opacity } : state;
     if (content.kind === 'marker') next[id] = { ...seen, highlight: look?.highlight ?? 0 };
-    else if (content.kind === 'region') next[id] = { ...seen, highlight: look?.highlight ?? 0, ...(canRise(state, look, parentId) ? { raise: look?.raise as number } : {}) };
+    else if (content.kind === 'region') next[id] = { ...seen, highlight: look?.highlight ?? 0, ...(canRise(state, look, parentId) ? { raise: look?.raise as number } : {}), ...(look?.closeUp ? { closeUp: true } : {}) };
     else if (content.kind === 'map') next[id] = { ...state, dim: look?.dim ?? 0, ...(tilt > 0 && parentId == null && state.opacity > VISIBLE ? { tilt } : {}) };
     else next[id] = seen;
   }

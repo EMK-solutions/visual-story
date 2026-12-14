@@ -1,3 +1,4 @@
+import type { ShownFlag } from '../RegionFace';
 import { useMemo } from 'react';
 import { RAISE, getMap, tiltPlane, type Camera, type ElementState, type Frame, type MapIndex, type OutlineDetail, type RegionPaint, type TiltPlane } from '@visual-flow/story-core';
 import { bordersOf, outlinesOf, ringsOf, sharedBorders, type MapOutlines } from '@visual-flow/story-maps';
@@ -11,6 +12,7 @@ export interface DrawnRegion {
   id: string;
   code: string;
   paint: RegionPaint;
+  flag?: ShownFlag;
   highlight: number;
   /** How much of it shows on its map, 0 to 1. */
   share: number;
@@ -38,9 +40,9 @@ export interface TiltedPaths {
 export function useTiltedPaths(mapId: string, detail: OutlineDetail, box: ElementState | undefined, camera: Camera, frame: Frame): TiltedPaths | undefined {
   const [map, outlines] = [getMap(mapId), outlinesOf(mapId, detail)];
   return useMemo(
-    () => (map && outlines && box ? tiltedPaths({ map, outlines, world: box }, tiltPlane(camera, frame, box.tilt ?? 0), frame, camera) : undefined),
+    () => (map && outlines && box ? tiltedPaths({ map, outlines, world: box }, tiltPlane(camera, frame, box.tilt ?? 0, box.half), frame, camera) : undefined),
     // By their values: box and camera are new objects in every picture, also while nothing moves.
-    [map, outlines, box?.x, box?.y, box?.width, box?.height, box?.tilt, camera.x, camera.y, camera.width, camera.height, frame],
+    [map, outlines, box?.x, box?.y, box?.width, box?.height, box?.tilt, box?.half, camera.x, camera.y, camera.width, camera.height, frame],
   );
 }
 

@@ -25,6 +25,8 @@ it('has an index for every configured map', () => {
 });
 
 /** Regions of which much of the height is no land: Oceania is mostly sea, and Bremen is two cities with Lower Saxony between them. */
+/** How far the box of a region may differ between the levels, in map units. On a map of all Europe the coarse level leaves out islands as narrow as Sylt. */
+const APART: Readonly<Record<string, number>> = { europe: 5 };
 const SPREAD_OUT: readonly string[] = ['world/OC', 'de/laender/HB'];
 
 describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxBytes, place }) => {
@@ -61,7 +63,7 @@ describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxB
     for (const { code, box, anchor } of index.regions) {
       const drawn = boxOfPath(regions[code]!);
       for (const side of ['x', 'y', 'width', 'height'] as const) {
-        expect(Math.abs(box[side] - drawn[side]), `${code} ${side}`).toBeLessThanOrEqual(2);
+        expect(Math.abs(box[side] - drawn[side]), `${code} ${side}`).toBeLessThanOrEqual(APART[id] ?? 2);
       }
       expect(isInside(regions[code]!, anchor), code).toBe(true);
     }
@@ -70,7 +72,7 @@ describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxB
   it('say where the land of a region is, strip by strip', async () => {
     const { regions } = await loadOutlines(id);
     // A hole of up to 10 units across is a tiny exclave of a neighbour. A name may lie over it.
-    const withoutTiny = (path: string): string => path.split('M').filter((ring) => ring !== '' && boxOfPath(ring).width > 10).map((ring) => `M${ring}`).join('');
+    const withoutTiny = (path: string): string => path.split('M').filter((ring) => ring !== '' && boxOfPath(ring).width > Math.min(10, boxOfPath(path).width / 2)).map((ring) => `M${ring}`).join('');
     for (const { code, box, land = [] } of index.regions) {
       const path = withoutTiny(regions[code]!);
       const height = box.height / land.length;

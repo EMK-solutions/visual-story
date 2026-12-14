@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { compileScript, getMap, getRegion, legendModel, projectLonLat, regionPaint, resolveTimeline, seenFrame, stateAt } from '../../index';
+import { compileScript, getMap, getRegion, projectLonLat, regionPaint, resolveTimeline, seenFrame, stateAt } from '../../index';
 import { lettersBox } from '../../maps/label-size';
 import type { FrameState, Project } from '../../types';
 import { center, type Box } from '../../verbs/arrange';
 import { overlaps } from '../../verbs/free-space';
 import type { VerbStep } from '../../verbs/script';
+import topMarkets from '../../../../../apps/story/scripts/map-top-markets.script.json';
 import { DEMO_SCRIPTS, demo, stepsOf, variantOf } from './demo-scripts';
 import { WHOLE_FRAME, allStills, boxOf, country, isLit, isOnCountry, isQuiet, litCodes, looksOf, officesOf, onFrame, opacityOf, regionsOf, rowsOf, seenAfter, seenInto, shownCodes, stateOf, stillAfter, textOf, valueOf, wayInto } from './maps-helpers';
 
@@ -215,23 +216,6 @@ describe('UC-MAP-010: countries rise out of the map', () => {
   const stills = LINES.map((line) => stillAfter(project, line));
   const [tilt, ...rising] = stepsOf('uc-map-010') as VerbStep[];
 
-  const { elements: scaled } = DEMO_SCRIPTS['uc-map-011'];
-  /** A map coloured by the revenue of the data, with every figure, and two legends: one says what a height means. */
-  const byValue = (steps: readonly VerbStep[], changed: Record<string, number> = {}): Project =>
-    compileScript({
-      ...DEMO_SCRIPTS['uc-map-011'],
-      elements: [
-        { id: 'europe', content: { ...scaled[0]!.content, regions: rowsOf('sales-by-country').map(({ code, revenue }) => ({ code, value: changed[String(code)] ?? revenue, ...(code === 'PT' ? {} : { figure: String(revenue) }) })) } },
-        scaled[1],
-        { id: 'explained', content: { ...scaled[1]!.content, heights: 'Height: revenue, from 0' } },
-      ],
-      scenes: [{ title: 'By value', steps: [tilt, ...steps] }],
-    });
-  const coloured = (legend: string): VerbStep => ({ verb: 'highlight', on: ['europe'], label: 'none', legend, line: 'Revenue by country.' });
-  const up = (codes: readonly string[], rest: object = {}): VerbStep => ({ verb: 'highlight', on: codes.map((code) => country(code).id), raise: 'value', label: 'figure', line: 'Up they go.', ...rest }) as VerbStep;
-  const FIVE = ['DE', 'FR', 'ES', 'IT', 'GB'];
-  const valued = byValue([coloured('explained'), up(FIVE)]);
-  const high = stillAfter(valued, 'Up they go');
   const revenueOf = (code: string): number => Number(valueOf('sales-by-country', code, 'revenue'));
 
   it('AC-MAP-010-1 after each of the three lines exactly the countries named so far are raised, and none before', () => {
@@ -247,7 +231,7 @@ describe('UC-MAP-010: countries rise out of the map', () => {
       // How far the name went up with its country.
       const heights = raisedCodes(project, still).map((code) => onFrame(low, country(code).name).y - onFrame(seen, country(code).name).y);
       expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
-      expect(Math.min(...heights)).toBeGreaterThan(20);
+      expect(Math.min(...heights)).toBeGreaterThan(10);
     }
   });
 
@@ -292,36 +276,37 @@ describe('UC-MAP-010: countries rise out of the map', () => {
     for (const still of stills) expect([still.camera, tiltOf(still)]).toEqual([stills[0]!.camera, 45]);
   });
 
-  it('AC-MAP-010-7 by value, the heights on screen have the ratio of the values, and a country without data or a quiet one is not raised', () => {
-    expect(raisedCodes(valued, high)).toEqual([...FIVE].sort());
-    const seen = seenFrame(valued, high);
-    const low = seenFrame(valued, { ...high, elements: high.elements.map(({ raise: _raise, ...each }) => each) });
-    const heightOf = (code: string): number => onFrame(low, country(code).name).y - onFrame(seen, country(code).name).y;
-    for (const one of FIVE) for (const other of FIVE) expect(Math.abs(heightOf(one) / heightOf(other) / (revenueOf(one) / revenueOf(other)) - 1), `${one} and ${other}`).toBeLessThanOrEqual(0.02);
-    expect(valueOf('sales-by-country', 'IE', 'revenue')).toBeNull();
-    expect(raiseOf(high, country('IE').id)).toBe(0);
-    const some = stillAfter(byValue([up(['DE'])]), 'Up they go');
-    expect(regionsOf(valued).filter(({ id }) => isQuiet(some, id) && raiseOf(some, id) > 0)).toEqual([]);
+  /** The demo with another height of its map. */
+  const withHeight = (raiseHeight: number): Project => {
+    const [europe] = DEMO_SCRIPTS['uc-map-010'].elements;
+    return compileScript({ ...DEMO_SCRIPTS['uc-map-010'], elements: [{ ...europe!, content: { ...europe!.content, raiseHeight } }] } as Parameters<typeof compileScript>[0]);
+  };
+
+  it('AC-MAP-010-7 the height is 18 px by default, or what the map says, for every raised country', () => {
+    const heightsIn = (story: Project): number[] => CODES.map((code) => raiseOf(stillAfter(story, LINES[2]!), country(code).id));
+    expect(heightsIn(project)).toEqual([18, 18, 18]);
+    expect(heightsIn(withHeight(40))).toEqual([40, 40, 40]);
   });
 
-  it('AC-MAP-010-8 by value, the country on the higher step of the colours is the higher one; each shows its figure, and the legend explains the height', () => {
-    const colors = legendModel(valued, 'explained').steps.map(({ color }) => color);
-    const steps = FIVE.map((code) => ({ code, step: colors.indexOf(regionPaint(valued, country(code).id).color), height: raiseOf(high, country(code).id) }));
-    expect(new Set(steps.map(({ step }) => step)).size).toBeGreaterThan(1);
-    expect(steps.every(({ step }) => step >= 0)).toBe(true);
-    for (const one of steps) for (const other of steps) if (one.step > other.step) expect(one.height, `${one.code} over ${other.code}`).toBeGreaterThan(other.height);
-    for (const code of FIVE) expect([opacityOf(high, country(code).figure), textOf(valued, country(code).figure)]).toEqual([1, String(revenueOf(code))]);
-    expect([opacityOf(high, 'explained'), legendModel(valued, 'explained').heights]).toEqual([1, 'Height: revenue, from 0']);
+  it('AC-MAP-010-8 of five top markets, all are equally high, the top three share one colour and the other two another, each with its revenue', () => {
+    const markets = compileScript(topMarkets as Parameters<typeof compileScript>[0]);
+    const still = stillAfter(markets, 'Italy and the United Kingdom follow');
+    const [top, others] = [['DE', 'FR', 'ES'], ['IT', 'GB']];
+    const ranked = rowsOf('sales-by-country').filter(({ revenue }) => revenue !== null).sort((one, other) => Number(other.revenue) - Number(one.revenue)).map(({ code }) => code);
+    expect(ranked.slice(0, 5)).toEqual([...top, ...others]);
+    expect(raisedCodes(markets, still)).toEqual([...top, ...others].sort());
+    expect(new Set([...top, ...others].map((code) => raiseOf(still, country(code).id))).size).toBe(1);
+    const colorsOf = (codes: readonly string[]): string[] => [...new Set(codes.map((code) => regionPaint(markets, country(code).id).color))];
+    expect([colorsOf(top).length, colorsOf(others).length, colorsOf([...top, ...others]).length]).toEqual([1, 1, 2]);
+    for (const code of [...top, ...others]) expect([opacityOf(still, country(code).figure), textOf(markets, country(code).figure)]).toEqual([1, String(revenueOf(code))]);
   });
 
   it.each([
-    ['without the figure', () => byValue([up(['DE'], { label: 'name' })]), 'a height by value needs its number'],
-    ['under a legend without the line', () => byValue([coloured('legend'), up(['DE'])]), 'the legend "legend" does not say so'],
-    ['before such a legend comes', () => byValue([up(['DE']), { verb: 'grow', group: ['legend'], lines: ['The scale.'] }]), 'the legend "legend" does not say so'],
-    ['of a negative value', () => byValue([up(['IT'])], { IT: -3 }), 'a height starts from 0'],
-    ['of a missing value', () => byValue([up(['IE'])]), 'has no value, so it has no height by value'],
-    ['beside even heights', () => byValue([up(['DE'], { raise: 'even' }), up(['FR'])]), 'the raised countries must mean the same'],
-  ])('AC-MAP-010-9 height by value %s is refused, with a reason', (_, build, reason) => {
+    ['a height by value', () => variantOf('uc-map-010', [tilt!, { ...rising[0]!, raise: 'value' } as unknown as VerbStep]), 'raise'],
+    ['a height below 6 px', () => withHeight(5), 'raiseHeight'],
+    ['a height above 72 px', () => withHeight(73), 'raiseHeight'],
+    ['a sixth country', () => variantOf('uc-map-010', [tilt!, { verb: 'highlight', on: ['de', 'fr', 'es', 'it', 'gb', 'pt'].map((code) => `europe-${code}`), raise: 'even', line: 'Six.' }]), 'more than 5 are too much to read'],
+  ])('AC-MAP-010-9 %s is refused, with a reason', (_, build, reason) => {
     expect(build).toThrow(reason);
   });
 
@@ -331,7 +316,7 @@ describe('UC-MAP-010: countries rise out of the map', () => {
   ] as Array<[string, VerbStep]>)('AC-MAP-010-10 %s, the height of Germany is 0 at the end', (_, step) => {
     const way = wayInto(variantOf('uc-map-010', [tilt!, rising[0]!, step]), 'Down again');
     const heights = way.map(({ frame }) => raiseOf(frame, 'europe-de'));
-    expect([heights[0], heights.at(-1)]).toEqual([36, 0]);
+    expect([heights[0], heights.at(-1)]).toEqual([18, 0]);
     expect(onlyGrows(heights.map((height) => -height))).toBe(true);
   });
 
@@ -341,7 +326,7 @@ describe('UC-MAP-010: countries rise out of the map', () => {
     for (const { flat, frame, seconds } of way) {
       const low = seenFrame(there, { ...flat, elements: flat.elements.map(({ raise: _raise, ...each }) => each) });
       const height = onFrame(low, 'europe-de-name').y - onFrame(frame, 'europe-de-name').y;
-      expect(Math.abs(height / (36 * Math.sin(Math.PI / 4)) - 1), `at ${seconds} s`).toBeLessThanOrEqual(0.02);
+      expect(Math.abs(height / (18 * Math.sin(Math.PI / 4)) - 1), `at ${seconds} s`).toBeLessThanOrEqual(0.02);
     }
     expect(raisedCodes(there, way[0]!.flat)).toEqual(['DE', 'ES', 'FR']);
     expect(raisedCodes(there, stillAfter(there, 'Into Germany'))).toEqual(['DE']);

@@ -5,7 +5,8 @@ import { compileScript, projectOutlines, type Project } from '../index';
 import { demo } from './acceptance/demo-scripts';
 import { europe, mapStory } from './map-helpers';
 
-const zoomed = (code: string, fill?: number): Project => mapStory([{ verb: 'zoom', into: `europe-${code.toLowerCase()}`, line: 'Closer.', ...(fill ? { fill } : {}) }], [code]).project;
+// Flat: a tilt brings the near side closer, which has a test of its own.
+const zoomed = (code: string, fill?: number): Project => mapStory([{ verb: 'zoom', into: `europe-${code.toLowerCase()}`, raise: 'none', line: 'Closer.', ...(fill ? { fill } : {}) }], [code]).project;
 const COARSE = [{ mapId: 'western-europe', detail: 'coarse' }];
 const FINE = [{ mapId: 'western-europe', detail: 'fine' }];
 

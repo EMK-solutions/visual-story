@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CORNERS, projectOutlines, stateAt, type Corner } from '../../index';
+import { CORNERS, compileScript, projectOutlines, stateAt, type Corner } from '../../index';
 import type { FrameState } from '../../types';
 import { center } from '../../verbs/arrange';
 import { overlaps } from '../../verbs/free-space';
 import type { VerbStep } from '../../verbs/script';
-import { demo, stepsOf, variantOf } from './demo-scripts';
+import { DEMO_SCRIPTS, demo, stepsOf, variantOf } from './demo-scripts';
 import {
   WHOLE_FRAME,
   allStills,
@@ -77,9 +77,9 @@ describe('UC-MAP-004: a country leaves the map and becomes the legend', () => {
     for (const { frame, seconds } of way) expect(Math.abs(ratioOf(frame, FR.id) / ratioOf(onMap, FR.id) - 1), `at ${seconds} s`).toBeLessThanOrEqual(0.01);
   });
 
-  it('AC-MAP-004-3 after "in detail" France is in the corner top-right', () => {
+  it('AC-MAP-004-3 after "in detail" France is in the corner top-left', () => {
     expect(isFullStrength(landed, FR.id)).toBe(true);
-    expectInCorner(landed, FR, 'top-right');
+    expectInCorner(landed, FR, 'top-left');
   });
 
   it('AC-MAP-004-4 in the corner the name stands beside France, at most 40 px away and without touching it', () => {
@@ -129,7 +129,18 @@ describe('UC-MAP-004: a country leaves the map and becomes the legend', () => {
     for (const seconds of moments(landing, end)) expect(places(stateAt(project, seconds)), `at ${seconds} s`).toEqual(places(landed));
   });
 
-  it.each(CORNERS.filter((corner) => corner !== 'top-right'))('AC-MAP-004-10 in the corner %s France stands there, and the numbers overlap neither France nor its name', (at) => {
+  it('AC-MAP-004-18 with a flag, every still and every move is as without it, and France has its flag', () => {
+    const script = DEMO_SCRIPTS['uc-map-004'];
+    const [europe, ...rest] = script.elements;
+    const regions = (europe as { content: { regions: Array<string | { code: string; flag?: true }> } }).content.regions;
+    const plain = compileScript({ ...script, elements: [{ ...europe, content: { ...europe!.content, regions: regions.map((each) => (typeof each === 'string' ? each : each.code)) } }, ...rest] } as Parameters<typeof compileScript>[0]);
+    const flagged = ({ story }: typeof plain): string[] => story.elements.filter(({ content }) => content.kind === 'region' && content.flag).map(({ id }) => id);
+    expect([flagged(demo('uc-map-004')), flagged(plain)]).toEqual([[FR.id], []]);
+    expect(demo('uc-map-004').story.snapshots).toEqual(plain.story.snapshots);
+    expect(demo('uc-map-004').story.transitions).toEqual(plain.story.transitions);
+  });
+
+  it.each(CORNERS.filter((corner) => corner !== 'top-left'))('AC-MAP-004-10 in the corner %s France stands there, and the numbers overlap neither France nor its name', (at) => {
     const there = variantOf('uc-map-004', [lightFrance, { ...toCorner, at }, numbers]);
     for (const line of [DETAIL, ...LINES]) {
       expectInCorner(stillAfter(there, line), FR, at);
@@ -143,12 +154,12 @@ describe('UC-MAP-004: a country leaves the map and becomes the legend', () => {
     const leaving = wayInto(there, DETAIL);
     expect(leaving[0]!.frame.camera.width).toBeLessThan(WHOLE_FRAME.width / 2);
     for (const { frame, seconds } of leaving) expect(isInside(onFrame(frame, CH.id), WHOLE_FRAME), `at ${seconds} s`).toBe(true);
-    expectInCorner(stillAfter(there, DETAIL), CH, 'top-right');
+    expectInCorner(stillAfter(there, DETAIL), CH, 'top-left');
   });
 
   it('AC-MAP-004-12 Luxembourg is in the corner, larger than on the map, and the story loads the fine outlines', () => {
     const there = variantOf('uc-map-004', [{ verb: 'highlight', on: [LU.id], line: 'The smallest is Luxembourg.' }, { ...toCorner, keep: [LU.id] }]);
-    expectInCorner(stillAfter(there, DETAIL), LU, 'top-right');
+    expectInCorner(stillAfter(there, DETAIL), LU, 'top-left');
     expect(onFrame(stillAfter(there, DETAIL), LU.id).width).toBeGreaterThan(onFrame(stillAfter(there, 'Luxembourg'), LU.id).width);
     expect(projectOutlines(there)).toEqual([{ mapId: 'western-europe', detail: 'fine' }]);
   });
@@ -169,7 +180,7 @@ describe('UC-MAP-005: same picture, next country', () => {
 
   it('AC-MAP-005-1 after the line about Germany it is in the corner at full strength with its name, and France is gone', () => {
     expect([isFullStrength(after, DE.id), opacityOf(after, DE.name)]).toEqual([true, 1]);
-    expectInCorner(after, DE, 'top-right');
+    expectInCorner(after, DE, 'top-left');
     expect(overlaps(onFrame(after, DE.id), onFrame(after, DE.name))).toBe(false);
     expect([opacityOf(after, FR.id), opacityOf(after, FR.name)]).toEqual([0, 0]);
   });

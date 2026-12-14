@@ -38,6 +38,7 @@ export function tiltMap(draft: StoryDraft, step: TiltStep): StoryDraft {
     states: still.states,
     camera: still.camera,
     looks: tiltLooks(draft, { tilt: to, maps: mapsShown(draft.elements, still.states), camera: still.camera }, 'tilt'),
+    isLeaning: false,
     move: { seconds: step.seconds ?? SECONDS, ease: 'glide', path: 'straight' },
   });
 }
@@ -47,14 +48,28 @@ export function assertOnItsOwn(draft: StoryDraft, mapId: string, verb: string): 
   if (parentId !== undefined) throw new Error(`"${verb}": the map "${mapId}" is part of "${parentId}"; only a map on its own can be tipped back`);
 }
 
-/** The new tilt for all `maps` of the picture, as it has one. Refuses a map that does not fill the view, which would look like a card that falls over. `camera`: the view after the step. */
-export function tiltLooks(draft: StoryDraft, { tilt, maps, camera }: { tilt: number; maps: readonly string[]; camera: Camera }, verb: string): Record<string, MapLook> {
-  const { states } = requireStill(draft, verb);
-  const small = tilt === 0 ? undefined : smallMap(draft.elements, states, maps, camera);
-  if (small !== undefined) throw new Error(`"${verb}": a map is tipped back only when it fills the view, and "${small}" does not; show it as large as the view first, or leave it flat`);
-  const standing = tilt === 0 ? undefined : standingAtHome(draft, states, maps);
-  if (standing !== undefined) throw new Error(`"${verb}": "${standing}" was taken off its map where it lies, as "explain" does, and would stand up on the tilted map; bring it back first ("recompose" into its map), or leave the map flat`);
-  return Object.fromEntries(maps.map((id) => [id, { tilt }]));
+interface Tilting {
+  maps: readonly string[];
+  /** The view after the step. */
+  camera: Camera;
+  /** Maps that the step makes larger in their half of the view. */
+  grown?: Readonly<Record<string, ElementState>>;
+}
+
+/** The new tilt for all `maps` of the picture, as it has one. Refuses what `tiltProblem` finds. */
+export function tiltLooks(draft: StoryDraft, { tilt, ...tilting }: Tilting & { tilt: number }, verb: string): Record<string, MapLook> {
+  const problem = tilt === 0 ? undefined : tiltProblem(draft, tilting);
+  if (problem !== undefined) throw new Error(`"${verb}": ${problem}`);
+  return Object.fromEntries(tilting.maps.map((id) => [id, { tilt }]));
+}
+
+/** Why these maps can't be tipped back: one does not fill the view and would look like a card that falls over, or a country stands at its place off the map. */
+export function tiltProblem(draft: StoryDraft, { maps, camera, grown = {} }: Tilting): string | undefined {
+  const states = { ...requireStill(draft, 'tilt').states, ...grown };
+  const small = smallMap(draft.elements, states, maps, camera);
+  if (small !== undefined) return `a map is tipped back only when it fills the view or its half of it, and "${small}" does not; show it as large as the view first, or leave it flat`;
+  const standing = standingAtHome(draft, states, maps);
+  return standing === undefined ? undefined : `"${standing}" was taken off its map where it lies, as "explain" does, and would stand up on the tilted map; bring it back first ("recompose" into its map), or leave the map flat`;
 }
 
 /** A region that has left its map but shows in its place there. */

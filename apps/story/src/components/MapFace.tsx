@@ -4,11 +4,11 @@ import { borderWidth } from './map-border';
 import type { EdgeFades } from './map-view';
 
 /** A mask that fades the sides of the map that lie inside the view. None when no side does. */
-function edgeMask({ left, right, top, bottom }: EdgeFades) {
-  if (Math.max(left, right, top, bottom) < 0.0001) return undefined;
+function edgeMask({ left, right, top, bottom }: EdgeFades, cut: string | undefined) {
+  if (Math.max(left, right, top, bottom) < 0.0001) return cut === undefined ? undefined : { maskImage: cut };
   const percent = (share: number): string => `${Number((share * 100).toFixed(2))}%`;
   const fade = (direction: string, start: number, end: number): string => `linear-gradient(${direction}, transparent, #000 ${percent(start)}, #000 ${percent(1 - end)}, transparent)`;
-  return { maskImage: `${fade('to right', left, right)}, ${fade('to bottom', top, bottom)}`, maskComposite: 'intersect' };
+  return { maskImage: [fade('to right', left, right), fade('to bottom', top, bottom), ...(cut === undefined ? [] : [cut])].join(', '), maskComposite: 'intersect' };
 }
 
 /**
@@ -25,6 +25,7 @@ export function MapFace({
   drawnWidth,
   cameraScale,
   edges,
+  cut,
   isLight = false,
 }: {
   mapId: string;
@@ -38,6 +39,8 @@ export function MapFace({
   drawnWidth: number;
   cameraScale: number;
   edges: EdgeFades;
+  /** The mask of a map in one half of the view, see `halfMask`. */
+  cut?: string;
   /**
    * For a story that goes close to the map, where a browser draws all of it anew in every frame:
    * no coastlines, each border once, and a dimmed map in a solid colour mixed with that of the
@@ -51,7 +54,7 @@ export function MapFace({
   const own = new Set(elements.flatMap(({ parentId, content: each }) => (parentId === mapId && each.kind === 'region' ? [splitRegionRef(each.region)?.code] : [])));
   const strokeWidth = borderWidth(map, drawnWidth, cameraScale);
   return (
-    <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={map.title} style={{ display: 'block', width: '100%', height: '100%', ...edgeMask(edges) }}>
+    <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={map.title} style={{ display: 'block', width: '100%', height: '100%', ...edgeMask(edges, cut) }}>
       <g fill={isLight ? mixColors(colors.border, colors.land, 1 - dim) : colors.land} fillRule="evenodd" {...(isLight ? {} : { stroke: colors.border, strokeWidth, strokeLinejoin: 'round' as const, opacity: 1 - dim })}>
         <path d={outlines.land} />
         {map.regions.map(({ code }) => (own.has(code) ? null : <path key={code} data-region={code} d={outlines.regions[code]} />))}

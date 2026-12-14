@@ -13,6 +13,7 @@ import { boxWithLabels, isInCorner } from './map-corner';
 import { levelsOver } from '../maps/stack';
 import { seenBoxes } from '../maps/tilt';
 import { mapsShown } from './map-return';
+import { mapInHalf, mapToMove, shownPart, type MapSide } from './map-side';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
@@ -122,8 +123,9 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const camera = currentCamera(draft);
   const others = othersInView(draft, [...listed, ...children]);
   const rule = step.others ?? 'leave';
-  const pinned = stayingIds(draft, others, step.stay ?? []);
-  const kept = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep') };
+  const aside = step.mapAt === undefined ? {} : movedMap(draft, step.mapAt, listed);
+  const pinned = stayingIds(draft, others, [...new Set([...(step.stay ?? []), ...Object.keys(aside)])]);
+  const kept = { ...(rule === 'leave' ? {} : stayingStates(draft, others, rule)), ...stayingStates(draft, pinned, 'keep'), ...aside };
   const compact = reshapedInPlace(draft, target, kept, step.picture.shapes);
   const staying = { ...kept, ...compact };
   const stayingForms = Object.fromEntries(Object.keys(compact).map((id): [string, FormChange] => [id, { from: 'whole', to: 'whole', shown: id }]));
@@ -165,7 +167,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
     behind,
     leaving: [...others.filter((id) => !staying[id]), ...parts.leaving.filter((id) => !staying[id])],
     staying,
-    ...withMoved(keptChanges(target, forms, boxes, staying, parts.returning), Object.keys(compact)),
+    ...withMoved(keptChanges(target, forms, boxes, staying, parts.returning), [...Object.keys(compact), ...Object.keys(aside)]),
     fading: parts.fading,
     detaching: parts.detaching,
     returning: parts.returning,
@@ -416,6 +418,8 @@ function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, stayi
   const solid = Object.fromEntries(
     Object.entries(staying).flatMap(([id, state]): Array<[string, ElementState]> => {
       const { kind } = requireElement(draft, id).content;
+      // A map in one half of the view is no backdrop: the other half is what is free.
+      if (kind === 'map' && state.half) return [[id, { ...state, ...shownPart(state, camera) }]];
       return BACKDROPS.has(kind) ? [] : [[id, kind === 'region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state]];
     }),
   );
@@ -433,6 +437,13 @@ function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, stayi
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`${reason}. ${names} ${isOne ? 'stays' : 'stay'} on screen and ${isOne ? 'leaves' : 'leave'} too little room: ${advice}`);
   }
+}
+
+/** The map on screen in one half of the view. */
+function movedMap(draft: StoryDraft, side: MapSide, listed: readonly string[]): Record<string, ElementState> {
+  const id = mapToMove(draft, listed, 'place');
+  const { content } = requireElement(draft, id);
+  return content.kind === 'map' ? { [id]: { ...(draft.current?.states[id] as ElementState), ...mapInHalf(content.map, currentCamera(draft), side) } } : {};
 }
 
 function isUppermost(draft: StoryDraft, mapId: string): boolean {

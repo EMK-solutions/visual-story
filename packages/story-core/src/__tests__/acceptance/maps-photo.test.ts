@@ -6,7 +6,7 @@ import type { VerbStep } from '../../verbs/script';
 import { europe, light } from '../map-helpers';
 import { compile } from '../place-helpers';
 import { DEMO_SCRIPTS, demo, stepsOf } from './demo-scripts';
-import { FRAME_SECONDS, WHOLE_FRAME, allStills, country, highlightOf, isInside, isLit, isOnCountry, isQuiet, looksOf, moments, movesOf, onFrame, opacityOf, quietCodes, regionsOf, shareOfView, stillAfter, wayInto, wholeStory } from './maps-helpers';
+import { FRAME_SECONDS, WHOLE_FRAME, allStills, country, highlightOf, isInside, isLit, isOnCountry, looksOf, moments, movesOf, onFrame, opacityOf, quietCodes, regionsOf, shareOfView, stateOf, stillAfter, wayInto, wholeStory } from './maps-helpers';
 
 const CH = country('CH');
 
@@ -16,17 +16,19 @@ const way = (from: Box, to: Box): number => Math.hypot(to.x - from.x, to.y - fro
 
 describe('UC-MAP-008: a photo inside the country', () => {
   const project = demo('uc-map-008');
-  const [OPENING, CLOSE, BACK] = ['These are our markets', 'Let me take you to Switzerland', 'back to all our markets'];
+  const [OPENING, TIPPED, RISEN, CLOSE, BACK] = ['These are our markets', 'One of them is special', 'It lies right in the middle', 'Let me take you to Switzerland', 'back to all our markets'];
   const still = stillAfter(project, CLOSE);
-  const [zoom] = stepsOf('uc-map-008') as [VerbStep];
-  const [zoomIn] = movesOf(project);
+  const zoom = stepsOf('uc-map-008').find(({ verb }) => verb === 'zoom')!;
+  const [, , zoomIn, zoomOut] = movesOf(project);
   /** The moments of the still after the zoom. */
-  const hold = moments(zoomIn!.startSeconds + zoomIn!.durationSeconds, movesOf(project)[1]!.startSeconds);
+  const hold = moments(zoomIn!.startSeconds + zoomIn!.durationSeconds, zoomOut!.startSeconds);
 
-  it('AC-MAP-008-1 Switzerland is quiet until "Let me take you to Switzerland", then lit with the photo of the script, and all others are quiet', () => {
+  it('AC-MAP-008-1 Switzerland is quiet until "It lies right in the middle", then raised on the tilted map with the photo of the script, and all others are quiet', () => {
     const all = regionsOf(project).map(({ code }) => code).sort();
-    expect(quietCodes(project, stillAfter(project, OPENING))).toEqual(all);
-    expect(isLit(still, CH.id)).toBe(true);
+    for (const line of [OPENING, TIPPED]) expect(quietCodes(project, stillAfter(project, line))).toEqual(all);
+    const risen = stillAfter(project, RISEN);
+    for (const each of [risen, still]) expect([isLit(each, CH.id), stateOf(each, CH.id).raise, stateOf(each, 'europe').tilt]).toEqual([true, 18, 45]);
+    expect(quietCodes(project, risen)).toEqual(all.filter((code) => code !== 'CH'));
     const { regions } = DEMO_SCRIPTS['uc-map-008'].elements[0].content;
     const photo = regions.flatMap((region) => (typeof region === 'object' && region.code === 'CH' ? [region.photo] : []));
     expect([regionPaint(project, CH.id).photo]).toEqual(photo);
@@ -34,17 +36,18 @@ describe('UC-MAP-008: a photo inside the country', () => {
     expect(quietCodes(project, still)).toEqual(all.filter((code) => code !== 'CH'));
   });
 
-  it('AC-MAP-008-2 while the camera moves in, the strength of the photo only grows, from 0 to 1', () => {
-    const strengths = wayInto(project, CLOSE).map(({ frame }) => highlightOf(frame, CH.id));
+  it('AC-MAP-008-2 while the country rises, the strength of the photo only grows, from 0 to 1, and it stays there while the camera moves in', () => {
+    const strengths = wayInto(project, RISEN).map(({ frame }) => highlightOf(frame, CH.id));
     expect([strengths[0], strengths.at(-1)]).toEqual([0, 1]);
     strengths.slice(1).forEach((strength, index) => expect(strength).toBeGreaterThanOrEqual(strengths[index]!));
     expect(strengths.filter((strength) => strength > 0.05 && strength < 0.95).length).toBeGreaterThan(5);
+    expect(new Set(wayInto(project, CLOSE).map(({ frame }) => highlightOf(frame, CH.id)))).toEqual(new Set([1]));
   });
 
-  it('AC-MAP-008-3 then Switzerland takes 0.45 to 0.55 of the view, with its name on it', () => {
+  it('AC-MAP-008-3 then Switzerland takes 0.45 to 0.55 of the view, and no name shows at any moment', () => {
     expect(shareOfView(still, CH.id)).toBeGreaterThanOrEqual(0.45);
     expect(shareOfView(still, CH.id)).toBeLessThanOrEqual(0.55);
-    expect([opacityOf(still, CH.name), isOnCountry(project, still, CH.id)]).toEqual([1, true]);
+    for (const seconds of wholeStory(project)) expect(stateAt(project, seconds).elements.filter(({ elementId, opacity, visible }) => elementId === CH.name && visible && opacity > 0)).toEqual([]);
   });
 
   it('AC-MAP-008-4 at every moment the picture covers the whole box of the country', () => {
@@ -74,10 +77,9 @@ describe('UC-MAP-008: a photo inside the country', () => {
     for (const seconds of times) expect(way(photoBox(box, seconds), photoBox(box, seconds + FRAME_SECONDS)), `at ${seconds} s`).toBeLessThan(0.5);
   });
 
-  it('AC-MAP-008-7 after "back to all our markets" the picture equals the first still, with a quiet Switzerland', () => {
+  it('AC-MAP-008-7 after "back to all our markets" the picture equals the one before the camera moved in', () => {
     const after = stillAfter(project, BACK);
-    expect(looksOf(after)).toEqual(looksOf(stillAfter(project, OPENING)));
-    expect(isQuiet(after, CH.id)).toBe(true);
+    expect(looksOf(after)).toEqual(looksOf(stillAfter(project, RISEN)));
   });
 
   const story = (steps: VerbStep[], region: InlineMapRegion): Project =>
@@ -116,11 +118,14 @@ describe('UC-MAP-008: a photo inside the country', () => {
   });
 
   // How the player draws both: `photo-stage.test.ts` in `apps/story`.
-  it('AC-MAP-008-10 on a light stage the name on the photo is white with a dark edge, and dark beside the country in a corner', () => {
+  it('AC-MAP-008-10 with a name, it is on the country after the zoom, and dark beside it in a corner on a light stage', () => {
     const bright: Project = { ...project, theme: { palette: {}, background: '#f8fafc' } };
     const zoomed = WHOLE_FRAME.width / still.camera.width;
     expect(regionLabelsFit(bright, CH.id, zoomed, true)).toBe(true);
-    expect(regionInk(bright, CH.id, 1, 1)).toEqual({ color: '#ffffff', edge: 0, shade: 1 });
+    const { label: _, ...named } = zoom as VerbStep & { label?: string };
+    const own = story([named as VerbStep], { code: 'CH', photo: 'alps.jpg' });
+    const close = stillAfter(own, CLOSE);
+    expect([opacityOf(close, CH.name), isOnCountry(own, close, CH.id)]).toEqual([1, true]);
     // `fits` 0: the name is not on the land.
     expect(regionInk(bright, CH.id, 1, 0)).toEqual({ color: '#0f172a', edge: 1, shade: 0 });
   });

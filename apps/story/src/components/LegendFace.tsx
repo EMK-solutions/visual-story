@@ -7,7 +7,7 @@ import { stageInk } from './theme';
 export function LegendFace({ project, element }: { project: Project; element: Element }) {
   const hatchId = useId();
   const model = legendModel(project, element.id);
-  const { size, cells, labels, noData, heights } = legendLayout(element, project.story.elements);
+  const { size, cells, labels, noData } = legendLayout(element, project.story.elements);
   const { border } = mapColors(project);
   const ink = stageInk(project);
   const left = cells[0]?.x ?? 0;
@@ -36,11 +36,6 @@ export function LegendFace({ project, element }: { project: Project; element: El
               {model.noData.label}
             </text>
           </>
-        ) : null}
-        {model.heights && heights ? (
-          <text data-heights="" x={heights.x} y={heights.y} dominantBaseline="central">
-            {model.heights}
-          </text>
         ) : null}
       </g>
     </svg>

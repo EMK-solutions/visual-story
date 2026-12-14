@@ -1,0 +1,248 @@
+{
+  "id": "uc-map-016",
+  "title": "Map beside the card of each country",
+  "intent": "Europe on the right, a card with the data of one country on the left. With each country the map moves to its part of Europe, west, east or north, and the next card takes the place of the last",
+  "theme": {
+    "palette": {
+      "accent": "#7c3aed",
+      "positive": "#0f766e",
+      "warning": "#b45309"
+    }
+  },
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "europe",
+        "regions": [
+          {
+            "code": "FR",
+            "tone": "primary",
+            "flag": "close"
+          },
+          {
+            "code": "PL",
+            "tone": "accent",
+            "flag": "close"
+          },
+          {
+            "code": "FI",
+            "tone": "positive",
+            "flag": "close"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all",
+      "tone": "neutral",
+      "content": {
+        "kind": "list",
+        "title": "Revenue, M EUR",
+        "marker": "none",
+        "items": [
+          {
+            "title": "France",
+            "flag": {
+              "text": "368",
+              "tone": "neutral"
+            }
+          },
+          {
+            "title": "Poland",
+            "flag": {
+              "text": "142",
+              "tone": "neutral"
+            }
+          },
+          {
+            "title": "Finland",
+            "flag": {
+              "text": "57",
+              "tone": "neutral"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "card-fr",
+      "tone": "primary",
+      "content": {
+        "kind": "list",
+        "title": "France",
+        "marker": "none",
+        "items": [
+          {
+            "title": "Revenue, M EUR",
+            "flag": {
+              "text": "368",
+              "tone": "primary"
+            }
+          },
+          {
+            "title": "Margin",
+            "flag": {
+              "text": "19.6 %",
+              "tone": "primary"
+            }
+          },
+          {
+            "title": "Growth",
+            "flag": {
+              "text": "+3.2 %",
+              "tone": "primary"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "card-pl",
+      "tone": "accent",
+      "content": {
+        "kind": "list",
+        "title": "Poland",
+        "marker": "none",
+        "items": [
+          {
+            "title": "Revenue, M EUR",
+            "flag": {
+              "text": "142",
+              "tone": "accent"
+            }
+          },
+          {
+            "title": "Margin",
+            "flag": {
+              "text": "16.4 %",
+              "tone": "accent"
+            }
+          },
+          {
+            "title": "Growth",
+            "flag": {
+              "text": "+12.8 %",
+              "tone": "accent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "card-fi",
+      "tone": "positive",
+      "content": {
+        "kind": "list",
+        "title": "Finland",
+        "marker": "none",
+        "items": [
+          {
+            "title": "Revenue, M EUR",
+            "flag": {
+              "text": "57",
+              "tone": "positive"
+            }
+          },
+          {
+            "title": "Margin",
+            "flag": {
+              "text": "23.1 %",
+              "tone": "positive"
+            }
+          },
+          {
+            "title": "Growth",
+            "flag": {
+              "text": "+6.5 %",
+              "tone": "positive"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "start": {
+    "show": [
+      "europe",
+      "all"
+    ],
+    "mapAt": "right",
+    "line": "This is how we are doing in Europe.",
+    "title": "Europe"
+  },
+  "scenes": [
+    {
+      "title": "Part by part",
+      "steps": [
+        {
+          "verb": "highlight",
+          "on": [
+            "europe-fr",
+            "europe-pl",
+            "europe-fi"
+          ],
+          "line": "Three markets stand for its west, its east and its north.",
+          "title": "Three parts of Europe"
+        },
+        {
+          "verb": "zoom",
+          "into": "europe-fr",
+          "fill": 0.4,
+          "replace": {
+            "all": "card-fr"
+          },
+          "line": "In the west, France brings in the most, and grows slowly.",
+          "title": "West: France"
+        },
+        {
+          "verb": "zoom",
+          "into": "europe-pl",
+          "fill": 0.34,
+          "replace": {
+            "card-fr": "card-pl"
+          },
+          "line": "In the east, Poland grows four times as fast.",
+          "title": "East: Poland"
+        },
+        {
+          "verb": "zoom",
+          "into": "europe-fi",
+          "fill": 0.45,
+          "replace": {
+            "card-pl": "card-fi"
+          },
+          "line": "And in the north, Finland has the best margin of the three.",
+          "title": "North: Finland"
+        },
+        {
+          "verb": "place",
+          "mapAt": "right",
+          "pace": "steady",
+          "picture": {
+            "body": {
+              "layout": "center",
+              "items": [
+                "all"
+              ]
+            }
+          },
+          "lines": [
+            "Three parts, three different jobs for next year."
+          ],
+          "title": "All three again"
+        },
+        {
+          "verb": "highlight",
+          "on": [
+            "europe-fr",
+            "europe-pl",
+            "europe-fi"
+          ],
+          "line": "Hold the west, build the east, and learn from the north."
+        }
+      ]
+    }
+  ]
+}

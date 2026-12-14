@@ -1,6 +1,7 @@
 import { cameraOrFrame } from './camera';
 import { isStrokeContent } from './kinds';
 import { lettersBox } from './maps/label-size';
+import { viewOfMap } from './maps/half';
 import { seenBoxes } from './maps/tilt';
 import { isAttached, resolveWorldStates } from './nesting';
 import type { Camera, Element, ElementState, Frame, Project, Snapshot } from './types';
@@ -80,8 +81,8 @@ export function pictureIssues(
       return share > TOLERATED_SHARE && !isRelated(first.id, second.id) ? [{ kind: 'overlap', ids: [first.id, second.id], share }] : [];
     }),
   );
-  const cut = placed.flatMap(({ id, box }): PictureIssue[] => {
-    const share = 1 - sharedArea(box, box, camera) / areaOf(box);
+  const cut = placed.flatMap(({ id, box, view }): PictureIssue[] => {
+    const share = 1 - sharedArea(box, box, view) / areaOf(box);
     return share > TOLERATED_SHARE ? [{ kind: 'cut-off', ids: [id], share }] : [];
   });
   return [...overlaps, ...cut].filter((issue) => !only || issue.ids.some((id) => only.has(id)));
@@ -128,7 +129,7 @@ const markerParts = (elements: readonly Element[]): ReadonlySet<string | undefin
   new Set(elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [id, content.nameId, content.figureId] : [])));
 
 /** World boxes, as they are seen, of what stands on its own in the view: top-level elements, parts out of their composite, and labels and markers on a map. */
-function placedBoxes(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, camera: Camera, frame: Frame): Array<{ id: string; box: ElementState }> {
+function placedBoxes(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, camera: Camera, frame: Frame): Array<{ id: string; box: ElementState; view: Rect }> {
   const world = seenBoxes(elements, resolveWorldStates(elements, states), camera, frame);
   const onMap = markerParts(elements);
   return elements.flatMap((element) => {
@@ -136,10 +137,18 @@ function placedBoxes(elements: readonly Element[], states: Readonly<Record<strin
     const isMapLabel = element.content.kind === 'text' && (onMap.has(element.id) || labelledRegion(elements, element) !== undefined);
     const isFree = !isAttached(element, states[element.id]) || onMap.has(element.id) || isMapLabel;
     if (!box || !isFree || isStrokeContent(element.content) || BACKDROPS.has(element.content.kind)) return [];
-    const inView = sharedArea(box, box, camera);
+    // What is on a map in one half of the view is cut off with it at the middle.
+    const view = isMapLabel || onMap.has(element.id) ? viewOfMap(camera, mapOf(elements, element, world)?.half) : camera;
+    const inView = sharedArea(box, box, view);
     const coversView = inView >= areaOf(camera) * (1 - 1e-6);
-    return box.opacity > VISIBLE && inView > 0 && !coversView ? [{ id: element.id, box: isMapLabel && element.content.kind === 'text' ? lettersBox(box, element.content.lines) : box }] : [];
+    return box.opacity > VISIBLE && inView > 0 && !coversView ? [{ id: element.id, box: isMapLabel && element.content.kind === 'text' ? lettersBox(box, element.content.lines) : box, view }] : [];
   });
+}
+
+/** The map that an element is a part of, at any depth. */
+function mapOf(elements: readonly Element[], { parentId }: Element, world: Readonly<Record<string, ElementState>>): ElementState | undefined {
+  const parent = elements.find(({ id }) => id === parentId);
+  return parent && (parent.content.kind === 'map' ? world[parent.id] : mapOf(elements, parent, world));
 }
 
 function ancestorsOf(elements: readonly Element[], id: string): ReadonlySet<string> {

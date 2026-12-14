@@ -2,7 +2,8 @@ import type { ContentOf } from './kinds';
 import { getMap, getRegion, splitRegionRef } from './maps';
 import { PHOTO_WITH_VALUE_ISSUE } from './maps/photo';
 import { isOnMap } from './maps/projection';
-import { RAISE, legendIssue, raiseMeaning, raisedWithoutFigure } from './maps/raise';
+import { flagIssue } from './maps/flags';
+import { RAISE, isRaisedEvenly, raiseHeight } from './maps/raise';
 import { decimalsIssue } from './maps/scale';
 import { TILT } from './maps/tilt';
 import type { ColorScale, Element, Project } from './types';
@@ -45,6 +46,8 @@ function regionIssues(element: Element, content: ContentOf<'region'>, byId: ById
   if (parent?.kind !== 'map') issues.push('a region must be the child of a map');
   else if (parent.map !== mapId) issues.push(`region "${content.region}" is not on the map "${parent.map}" it is a child of`);
   if (parent?.kind === 'map') issues.push(...valueIssues(element, content, parent.scale));
+  const flagProblem = flagIssue(content);
+  if (flagProblem !== undefined) issues.push(flagProblem);
   for (const [role, id] of [['name', content.nameId], ['figure', content.figureId]] as const) {
     const label = id === undefined ? undefined : byId.get(id);
     if (id !== undefined && (label?.parentId !== element.id || label.content.kind !== 'text')) issues.push(`${role} "${id}" is not a text child of this region`);
@@ -114,6 +117,7 @@ function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): strin
       return [
         ...(state.highlight !== undefined && kind !== 'region' && kind !== 'marker' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region or a marker`] : []),
         ...(state.dim !== undefined && kind !== 'map' ? [`snapshot "${still.id}": "${id}" has a "dim" but is not a map`] : []),
+        ...(state.half !== undefined && kind !== 'map' ? [`snapshot "${still.id}": "${id}" has a "half" but is not a map`] : []),
         ...(state.closeUp !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "closeUp" but is not a region`] : []),
       ];
     }),
@@ -148,18 +152,10 @@ function raiseIssues({ id: stillId, states }: Project['story']['snapshots'][numb
   return raised.length <= RAISE.countries ? strange : [...strange, `snapshot "${stillId}": ${raised.length} countries are raised; at most ${RAISE.countries} can be`];
 }
 
-/** Heights look like numbers, so every picture with them says what they mean, whichever verb made it. */
+/** Heights look like numbers, so all raised countries of a map are equally high, whichever verb made the picture. */
 function heightIssues({ id: stillId, states }: Project['story']['snapshots'][number], byId: ById): string[] {
-  const isShown = (id: string): boolean => (states[id]?.opacity ?? 0) > VISIBLE;
   const elements = [...byId.values()];
-  return elements.flatMap(({ id: mapId, content }) => {
-    if (content.kind !== 'map' || !states[mapId]) return [];
-    const hidden = raisedWithoutFigure(elements, states, mapId, isShown);
-    const found = [
-      ...(raiseMeaning(elements, states, mapId) === 'mixed' ? [`the heights on "${mapId}" don't mean the same: either all raised countries are ${RAISE.even} px high, or each is as high as its value says`] : []),
-      ...(hidden === undefined ? [] : [`"${hidden}" stands as high as its value, and its number does not show`]),
-      legendIssue(elements, states, mapId, isShown) ?? [],
-    ].flat();
-    return found.map((issue) => `snapshot "${stillId}": ${issue}`);
-  });
+  return elements.flatMap(({ id: mapId, content }) =>
+    content.kind !== 'map' || !states[mapId] || isRaisedEvenly(elements, states, mapId) ? [] : [`snapshot "${stillId}": the raised countries on "${mapId}" must all be ${raiseHeight(elements, mapId)} px high`],
+  );
 }

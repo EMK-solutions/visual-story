@@ -25,6 +25,7 @@ import type { PlaceStep } from './place-types';
 import { ease, id, ids, interim, line, seconds, why } from './script-fields';
 import { highlightStep, markStep, openStep, swapStep, tiltAngle, tiltStep } from './script-map-steps';
 import { start, type StartStep } from './start';
+import { MAP_SIDES } from './map-side';
 import { tiltMap, type TiltStep } from './tilt-map';
 import { travel, type TravelStep } from './travel';
 import { drill, zoom, type ZoomStep } from './zoom';
@@ -162,10 +163,13 @@ const cameraFields = { carry: ids.optional(), line: line.optional() };
 const scriptZoomFields = {
   ...cameraFields,
   fill: z.number().min(0.1).max(1).optional(),
-  others: z.enum(['keep', 'dim', 'faint', 'fade']).optional(),
+  others: z.enum(['keep', 'clear', 'dim', 'faint', 'fade']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
   revealAt: z.enum(['right', 'left']).optional(),
   tilt: tiltAngle.optional(),
+  raise: z.enum(['even', 'none']).optional(),
+  values: z.record(id, z.number().finite()).optional(),
+  replace: z.record(id, id).optional(),
 };
 const scriptZoomStep = zoomStep.extend(scriptZoomFields);
 const scriptDrillStep = drillStep.extend(scriptZoomFields);
@@ -380,6 +384,7 @@ const placeStep = z.object({
   }),
   others: z.enum(['leave', 'keep', 'dim']).optional(),
   stay: ids.optional(),
+  mapAt: z.enum(MAP_SIDES).optional(),
   reveal: z.enum(['one-by-one', 'together']).optional(),
   // `place` says how many it needs. None: the picture brings nothing new, and rests in silence.
   lines: z.array(line),
@@ -416,6 +421,7 @@ const startStep = z.object({
   typing: z.boolean().optional(),
   arrange: flat.optional(),
   area: area.optional(),
+  mapAt: z.enum(MAP_SIDES).optional(),
   size: size.optional(),
   line,
   title: z.string().optional(),

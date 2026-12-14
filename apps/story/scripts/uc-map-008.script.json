@@ -1,7 +1,7 @@
 {
   "id": "uc-map-008",
   "title": "A photo inside the country",
-  "intent": "Zoom into Switzerland and show a mountain landscape inside the country while the speaker introduces it, then go back",
+  "intent": "Tilt the map of Europe, let Switzerland rise with a mountain landscape inside, go close while the speaker introduces it, then go back",
   "elements": [
     {
       "id": "europe",
@@ -17,12 +17,15 @@
     {
       "title": "Switzerland",
       "steps": [
+        { "verb": "tilt", "map": "europe", "line": "One of them is special to us.", "title": "The map tips back" },
+        { "verb": "highlight", "on": ["europe-ch"], "label": "none", "raise": "even", "line": "It lies right in the middle.", "title": "Switzerland rises" },
         {
           "verb": "zoom",
           "into": "europe-ch",
           "others": "fade",
+          "label": "none",
           "line": "Let me take you to Switzerland: mountains, lakes, and one of our most loyal markets.",
-          "title": "Switzerland"
+          "title": "Close up"
         },
         { "verb": "back", "line": "And back to all our markets." }
       ]

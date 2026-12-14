@@ -569,6 +569,8 @@ Play these in `/lab?script=`, with "Play all" and step by step; the criteria are
 
 Decided as recommended. Each is a small change if you want it otherwise, except the way to draw.
 
+**The product owner's answers, 2026-12-14** (they replace what this file says above and below): heights are 18 px by default and a setting of the map (`raiseHeight`); height by value is taken out, with `heights` on a legend; `map-raise-value` became `map-top-markets`, where five countries are equally high and the colour tells the top three from the next two.
+
 | Where | Chosen | Other ways |
 |---|---|---|
 | Cases 009 and 010, 32 criteria | As written here | Your changes; then the cases become `Defined (PM, …)` |
