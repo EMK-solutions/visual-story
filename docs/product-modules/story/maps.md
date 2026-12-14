@@ -312,6 +312,6 @@ The five core cases were confirmed on 2026-12-13, in this order of priority: UC-
 
 On the same day (step MP0.6) the product manager accepted the five cases as `Defined`, with their acceptance criteria, the common criteria, the data sets `market-entry`, `sales-by-country` and `offices`, and the details of ADR-004. UC-MAP-012 gained the accepted variant "the camera zooms towards Belgium, where two offices are close together". UC-MAP-011 has a stepped colour scale of three to five steps as its base; the smooth scale is a variant.
 
-On 2026-12-13 (step MP3.1) the product owner accepted the four cases of MP3: UC-MAP-007, UC-MAP-004, UC-MAP-005 and UC-MAP-006. They are `Supported` since 2026-12-14; the product owner's own test of them is open. UC-MAP-013 and UC-MAP-008 stay `Proposed`.
+On 2026-12-13 (step MP3.1) the product owner accepted the four cases of MP3: UC-MAP-007, UC-MAP-004, UC-MAP-005 and UC-MAP-006. They are `Supported` since 2026-12-14; the product owner's own test of them is open. UC-MAP-013 stays `Proposed`; UC-MAP-008 is defined since 2026-12-14 (step MP5.1) and not built yet.
 
 On 2026-12-14 (MP4) the AI defined UC-MAP-009 and UC-MAP-010, as the product owner asked for no stops. Both are `Supported`; the product owner's own test, and with it the acceptance of their criteria, is open.

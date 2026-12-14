@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](../README.md) · use cases in [`maps.md`](../maps.md) · shared criteria in [`common.md`](./common.md)
 
-One section per case that is written out: the five core cases in priority order, then the four of MP3, accepted by the product manager on 2026-12-13, then the two of MP4 (009, 010), which the AI defined on 2026-12-14 and the product owner accepts in the test at the end. Each row is answered yes or no. *auto* rows are tested without a browser, on what `story-core` computes: the picture at a moment (`stateAt`), the map index (`packages/story-core/src/maps/`: region ids, names, boxes, label anchors) and the colour scale. Everything that needs eyes is *eye*.
+One section per case that is written out: the five core cases in priority order, then the four of MP3, accepted by the product manager on 2026-12-13, then the two of MP4 (009, 010) and the one of MP5 (008), which the AI defined on 2026-12-14 and the product owner accepts in the test at the end. Each row is answered yes or no. *auto* rows are tested without a browser, on what `story-core` computes: the picture at a moment (`stateAt`), the map index (`packages/story-core/src/maps/`: region ids, names, boxes, label anchors) and the colour scale. Everything that needs eyes is *eye*.
 
 Rows that start with "Variant" are tested with small test scripts built inside the test. They need no extra demo.
 
@@ -31,8 +31,9 @@ The values are the planned numbers for `highlight` and `dim` (both 0 to 1, see [
 | Tilt | The `tilt` of the map from `stateAt`, in degrees; 0 is flat. A country that is leaving its map has its own |
 | On its place | On a tilted map: the box comes from `seenFrame`, the picture as it is seen. Its distance on screen from the projected label anchor of its country, or from its projected city, is the same as on the flat picture (`stateAt`) of that moment |
 | Raised, height on screen | `raise` from `stateAt` is above 0. The height is the distance on screen between the country's label anchor on the map and on its top, from `tiltPlane` |
+| The picture, its place | The box of the photo in its country from `photoBox`, for the country's box and the time of the story |
 
-The terms from "On screen" to "Outer map, inner map" came with the cases of MP3 and are accepted together with their criteria. The last three came with those of MP4 and are open like them.
+The terms from "On screen" to "Outer map, inner map" came with the cases of MP3 and are accepted together with their criteria. "Tilt", "On its place" and "Raised" came with those of MP4, the last one with that of MP5; they are open like them.
 
 ### UC-MAP-011
 
@@ -255,3 +256,24 @@ Use case: [Countries rise out of the map](../maps.md#uc-map-010-countries-rise-o
 | AC-MAP-010-13 | Where raised countries touch or stand behind each other, the nearer one covers the farther one, also while they rise | eye |
 | AC-MAP-010-14 | The figure is the first thing one reads, so equal heights are not taken for equal numbers | eye |
 | AC-MAP-010-15 | Colours of tops match the legend; names and figures are readable on a dark and on a light stage | eye |
+
+### UC-MAP-008
+
+Use case: [A photo inside the country](../maps.md#uc-map-008-a-photo-inside-the-country) · Data: —
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-008-1 | Until the line "Let me take you to Switzerland", Switzerland is quiet, so no photo shows. After it, Switzerland is lit and its paint is the photo of the script; all other countries are quiet | auto |
+| AC-MAP-008-2 | While the camera moves in, the strength of the photo (`highlight`) only grows, from 0 to 1 | auto |
+| AC-MAP-008-3 | After that line, Switzerland's share of the view is 0.45 to 0.55, and its name is on the country | auto |
+| AC-MAP-008-4 | At every moment of the story, the picture covers the whole box of the country | auto |
+| AC-MAP-008-5 | In the still after the zoom, the picture moves 3 to 12 px on screen in every second, and nothing else moves | auto |
+| AC-MAP-008-6 | The same time gives the same place of the picture, in any order of asking, and the place from one sixtieth of a second to the next differs by less than 0.5 px on screen | auto |
+| AC-MAP-008-7 | After "back to all our markets", the picture equals the first still: Switzerland is quiet | auto |
+| AC-MAP-008-8 | Variants corner, next country, tilted, raised, opened into the cantons: every still and every move is the same as in the same story without the photo | auto |
+| AC-MAP-008-9 | Variant: an address, a folder, another ending, and a photo together with a value are refused, with a reason | auto |
+| AC-MAP-008-10 | Variant, light stage: the name on the photo is white with a dark edge; beside the country in a corner it is dark | auto |
+| AC-MAP-008-11 | The landscape is recognised at once, is sharp and not stretched, and ends exactly at the border, without a coloured rim | eye |
+| AC-MAP-008-12 | The name is readable on the photo on a dark and on a light stage, also where the photo is brightest | eye |
+| AC-MAP-008-13 | The drift is calm, without a jerk, a jump or a stop, and doesn't draw attention from the speaker | eye |
+| AC-MAP-008-14 | Variants tilted and raised: the landscape stays upright and fills the outline, without an empty strip | eye |

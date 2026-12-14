@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the four of MP3 (007, 004, 005, 006) were defined on 2026-12-13 in step MP3.1, the two of MP4 (009, 010) were defined by the AI on 2026-12-14 in step MP4.1 and stay so until the product owner accepts them in the test at the end, as they asked for no stops, and the other two stay `Proposed`. Cases 011, 001 and 002 are supported since MP1, 012 and 003 since MP2, and 007, 004, 005 and 006 since MP3 (the product owner's own test of these four is open); how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the four of MP3 (007, 004, 005, 006) were defined on 2026-12-13 in step MP3.1, the two of MP4 (009, 010) and the one of MP5 (008) were defined by the AI on 2026-12-14 in steps MP4.1 and MP5.1 and stay so until the product owner accepts them in the test at the end, as they asked for no stops, and 013 stays `Proposed`. Cases 011, 001 and 002 are supported since MP1, 012 and 003 since MP2, and 007, 004, 005 and 006 since MP3 (the product owner's own test of these four is open); how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
 
 ## Highlight and colour
 
@@ -335,13 +335,24 @@ Business talks are often about places: where we sell, where we have offices, whi
 |-------|-------|
 | Summary | A landscape fades in within the country's outline and drifts slowly while the speaker introduces the country |
 | Sub-category | Photos |
-| Labels | `layout` |
+| Labels | `layout`, `camera` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
+| Stage | `Defined (AI, 2026-12-14)` |
 | Engine | `NotYet` |
 | Frequency | `Low` |
 | Complexity | `M` |
 | Milestone | `MP5` |
 | Gaps | An image clipped to a region's outline; optional extra of the maps plan (MP5) |
-| Elements | `planned:map`, `planned:region` |
+| Verbs | `start`, `zoom`, `back` |
+| Elements | `map`, `region`, `text` |
 | Demo | — |
+
+**Audience sees:** A quiet map of Western Europe. "Let me take you to Switzerland: mountains, lakes, and one of our most loyal markets": the camera moves in, the neighbours fade, and while the country grows, a landscape appears inside its outline, with snowy peaks over a lake. The name stands on it in white. Then nothing moves but the landscape, which drifts very slowly behind the borders while the speaker goes on. "And back to all our markets": the camera returns, and Switzerland is a quiet country again.
+
+**Author says:** "Zoom into Switzerland and show a mountain landscape inside the country while I introduce it."
+
+**Variants:** The country goes to a corner with its photo; the next country takes its place; on a tilted map; raised; photos in two countries; on a light stage.
+
+**Avoid:** Photos in more than two or three countries at once; a photo with words, faces or a logo, as the outline cuts them; a photo in a country as small as Luxembourg; a photo in a country that is coloured by value; a photo whose licence you don't know.
+
+**Script sketch:** `start` the map, Switzerland with `"photo"` → `zoom` into Switzerland, `others: fade` → `back`.

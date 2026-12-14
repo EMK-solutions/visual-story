@@ -277,7 +277,7 @@ Into the case, under **Variants:** "Germany and its 16 states, opened straight f
 
 After every step: `pnpm check` is green, no file has over 800 lines, the snapshots of `replay.test.ts` are unchanged. Commit message: `feat(story): <what> (MP5.<step>)`, unless the step says otherwise. Steps MP5.2 and MP5.3 don't need each other; **if the phase must get smaller, either can be left out whole.**
 
-### [ ] MP5.1 Case and criteria
+### [x] MP5.1 Case and criteria
 - Files: `docs/product-modules/story/use-cases/maps.md` (008; the sentence about the cases in the intro), `use-cases/acceptance/maps.md` (section 008, the new term, the intro), the index by `check-use-cases --write-index`
 - `Stage` → `Defined (AI, <date>)`; `Engine` stays `NotYet`; `Gaps` as today. Not yet: the rows AC-MAP-007-15 to -20
 - Acceptance: the checker reports 0 errors
