@@ -37,6 +37,8 @@ const BRIEF_EXAMPLE = '## A full example';
 /** What *Output* says in another way for a given script. */
 const SCRIPT_OUTPUT: ReadonlyArray<readonly [brief: string, script: string]> = [
   ['"scenes": [{                  // 1 to 3', '"scenes": [{                  // 1 to 6'],
+  // The title of the example in that part: the one for a brief is close to a script that people may try.
+  ['"title": [{ "label": "AI Media Library", "icon": "layers"', '"title": [{ "label": "New office in May", "icon": "building-2"'],
   ['"say": ["One spoken sentence."] // see Say lines', '"say": [[1], [2, 3]]        // segment numbers, see Pictures for a given script'],
 ];
 

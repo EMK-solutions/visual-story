@@ -149,7 +149,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
       ...(checked.ok && unchanged && notApplied.length === 0 ? [NOTHING_CHANGED] : []),
     ];
     const ok = checked.ok && found.length === 0;
-    last = { ...checked, ok, issues: found, attemptIssues: ok ? last.attemptIssues : [...last.attemptIssues, found], attempts: attempt, notApplied, unchanged, removed: checked.spec ? removedSnapshots(before, checked.spec) : [], moved };
+    last = { ...checked, ok, issues: found, attemptIssues: ok ? last.attemptIssues : [...last.attemptIssues, found], attempts: attempt, notApplied, unchanged, removed: checked.spec ? removedSnapshots(before, checked.spec, options) : [], moved };
     // A fault of the program: asking again would cost money and change nothing.
     if (last.ok || found.some(isChangedWordsIssue)) return last;
     messages.push(
@@ -345,7 +345,7 @@ function becameCardsIssue(where: string, label: string, { label: item, look, whe
 
 /** What a revision got wrong against the notes, beyond what a fresh draft is checked for. */
 function revisionIssues(before: StoryboardSpec, after: StoryboardSpec, options: KeptOptions, notApplied: readonly NotApplied[]): string[] {
-  return [...keptIssues(before, after, options), ...bothIssues(before, after, options.notes, notApplied), ...(options.keepWords ? [] : staleLineIssues(before, after))];
+  return [...keptIssues(before, after, options), ...bothIssues(before, after, options.notes, notApplied, options.keepWords), ...(options.keepWords ? [] : staleLineIssues(before, after))];
 }
 
 /**
@@ -359,7 +359,7 @@ function revisionIssues(before: StoryboardSpec, after: StoryboardSpec, options: 
 function withRefusedKept<T extends CheckedDraft>(before: StoryboardSpec, checked: T, options: ReviseSpecOptions, notApplied: readonly NotApplied[]): T | CheckedDraft {
   const after = draftedSpec(checked);
   if (!after || options.feedback?.trim() || after.scenes.length !== before.scenes.length || revisedScenes(before, after).some((at, index) => at !== index)) return checked;
-  const refused = notedPictures(before, after, options.notes, notApplied).filter(({ isChanged, isRefused }) => isChanged && isRefused);
+  const refused = notedPictures(before, after, options.notes, notApplied, options.keepWords).filter(({ isChanged, isRefused }) => isChanged && isRefused);
   if (refused.length === 0 || refused.some(({ at, isSurelyRefused }) => at === undefined || !isSurelyRefused)) return checked;
   const kept = eachSnapshot(after, (snapshot, scene, index) => {
     const back = refused.find(({ ref, at }) => at === index && ref.scene === scene + 1);
@@ -367,12 +367,14 @@ function withRefusedKept<T extends CheckedDraft>(before: StoryboardSpec, checked
   });
   const { audience, takeaway } = before;
   const spec = { ...kept, ...(audience ? { audience } : {}), ...(takeaway ? { takeaway } : {}) };
-  const now = castSpec(spec).pictures;
+  // The words are compared on their own: a picture stays the same when its list takes over a segment.
+  const picturesOf = (each: StoryboardSpec): CastPicture[][] => castSpec(options.keepWords ? withoutWords(each) : each).pictures;
+  const now = picturesOf(spec);
   const isBack = refused.every(({ old, ref, at = -1 }) => {
     const picture = now[ref.scene - 1]?.[at];
     return picture !== undefined && pictureChanges(old, picture).length === 0 && bringsSame(old, picture);
   });
-  const others = castSpec(after).pictures.flatMap((scene, sceneIndex) => scene.flatMap((picture, index) => (refused.some(({ ref, at }) => at === index && ref.scene === sceneIndex + 1) ? [] : [{ picture, kept: now[sceneIndex]?.[index] }])));
+  const others = picturesOf(after).flatMap((scene, sceneIndex) => scene.flatMap((picture, index) => (refused.some(({ ref, at }) => at === index && ref.scene === sceneIndex + 1) ? [] : [{ picture, kept: now[sceneIndex]?.[index] }])));
   const isRestSame = others.every(({ picture, kept: same }) => same !== undefined && pictureChanges(picture, same).length === 0 && bringsSame(picture, same));
   const isValid = isBack && isRestSame && compileStoryboardSpec(spec, options.isKnownIcon ? { isKnownIcon: options.isKnownIcon } : {}).ok && revisionIssues(before, spec, options, notApplied).length === 0 && (!options.keepWords || isSaidAlike(before, spec));
   return isValid ? { ok: true, spec, text: formatStoryboardSpec(spec), issues: [] } : checked;
@@ -394,13 +396,14 @@ interface NotedPicture {
   isPartly: boolean;
 }
 
-/** Each key snapshot with notes, as it was and as it came back. */
-function notedPictures(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[]): NotedPicture[] {
+/** Each key snapshot with notes, as it was and as it came back. With `keepWords` without its words: one that took over a segment is the same picture, as in `keptIssues`. */
+function notedPictures(was: StoryboardSpec, now: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[], keepWords = false): NotedPicture[] {
+  const [before, after] = keepWords ? [withoutWords(was), withoutWords(now)] : [was, now];
   const refs = new Map(notes.map(({ scene, snapshot }) => [specLabel(scene - 1, snapshot - 1), { scene, snapshot }]));
-  const [was, now] = [castSpec(before).pictures, castSpec(after).pictures];
+  const [oldPictures, newPictures] = [castSpec(before).pictures, castSpec(after).pictures];
   const places = revisedScenes(before, after);
   return [...refs].flatMap(([label, ref]) => {
-    const [scene, revisedScene] = [was[ref.scene - 1] ?? [], now[places[ref.scene - 1] ?? -1] ?? []];
+    const [scene, revisedScene] = [oldPictures[ref.scene - 1] ?? [], newPictures[places[ref.scene - 1] ?? -1] ?? []];
     const old = scene[ref.snapshot - 1];
     if (!old) return [];
     const entries = notApplied.filter((entry) => entry.where.match(/\d+\.\d+/)?.[0] === label);
@@ -413,9 +416,9 @@ function notedPictures(before: StoryboardSpec, after: StoryboardSpec, notes: rea
 }
 
 /** A key snapshot whose notes are all refused must not change by itself, and a note that is partly done must have changed something. */
-export function bothIssues(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[]): string[] {
+export function bothIssues(before: StoryboardSpec, after: StoryboardSpec, notes: readonly RevisionNote[], notApplied: readonly NotApplied[], keepWords = false): string[] {
   const isUnchanged = sameSpec(before, after);
-  return notedPictures(before, after, notes, notApplied).flatMap(({ old: { label }, isChanged, isRefused, isPartly }) => {
+  return notedPictures(before, after, notes, notApplied, keepWords).flatMap(({ old: { label }, isChanged, isRefused, isPartly }) => {
     if (isChanged && isRefused) {
       return [`${label} changed, but its note is in notApplied. Undo the change, or remove the entry, or set partly to true and name the part that is missing`];
     }

@@ -602,3 +602,5 @@ Within the decisions, more exact:
 ## Review
 
 (filled in by the reviewer)
+
+- **TS3.3, mended after review**: with `keepWords` a picture that took over a segment no longer counts as changed against `notApplied`, and the words of a removed picture are never named as gone when its list was shared out. The script guide shows a neutral title in *Output*.

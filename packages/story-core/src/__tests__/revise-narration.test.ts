@@ -217,6 +217,71 @@ describe('a revision in segment numbers', () => {
     expect(spokenSegments(read(result.text))).toEqual(WORDS);
   });
 
+  it('accepts a refused note on a picture that took over the segments of one that goes', async () => {
+    const notes = [
+      { scene: 1, snapshot: 1, note: 'As a song' },
+      { scene: 1, snapshot: 2, note: 'Remove this' },
+    ];
+    const taken = { opening: { say: [[1, 2, 3, 4]] }, rooms: null };
+    const right: Reply = { ...reply(taken), notApplied: refusal('1.1') };
+    const { result } = await revise([right], { notes });
+    expect(result).toMatchObject({ ok: true, attempts: 1, issues: [], notApplied: refusal('1.1'), removed: [{ where: '1.2', name: 'rooms', lines: [] }] });
+    expect(spokenSegments(read(result.text))).toEqual(WORDS);
+
+    const other: Reply = { ...reply({ ...taken, opening: { ...taken.opening, size: 'large' } }), notApplied: refusal('1.1') };
+    const refused = await revise([other], { notes });
+    expect(refused.result).toMatchObject({ ok: false, attempts: 3, issues: [expect.stringContaining('1.1 changed, but its note is in notApplied')] });
+  });
+
+  it('puts an old picture back next to one that took over segments', async () => {
+    const notes = [
+      { scene: 2, snapshot: 2, note: 'As a song' },
+      { scene: 1, snapshot: 2, note: 'Remove this' },
+    ];
+    const draft = reply({ opening: { say: [[1, 2, 3, 4]] }, rooms: null, help: { size: 'large' } });
+    const { result } = await revise([{ ...draft, notApplied: refusal('2.2') }], { notes, maxAttempts: 1 });
+    expect(result).toMatchObject({ ok: true, issues: [] });
+    expect(result.spec?.scenes[1]!.snapshots[1]).toEqual(original.scenes[1]!.snapshots[1]);
+    expect(spokenSegments(read(result.text))).toEqual(WORDS);
+  });
+
+  it('names no words as gone when the list of a removed picture is split over its neighbours', async () => {
+    const spec = read(`# Boxes
+
+## The way
+### Key snapshot: order
+- layout: center
+- items: Order (file-text)
+- say: An order comes in.
+
+### Key snapshot: robot
+- layout: center
+- items: Robot (bot)
+- say:
+  - A robot drives to the shelf.
+  + It lifts the whole box carefully.
+
+### Key snapshot: door
+- layout: center
+- items: Door (door-open)
+- say: The truck waits outside.
+`);
+    const draft = reply({ order: { say: [[1, 2]] }, robot: null, door: { say: [[3, 4]] } }, spec);
+    const { result } = await revise([draft], { spec, notes: [{ scene: 1, snapshot: 2, note: 'Not this one' }] });
+    expect(result.attemptIssues.flat().join()).not.toContain('robot drives');
+    expect(result).toMatchObject({ ok: true, removed: [{ where: '1.2', name: 'robot', labels: ['Robot'], lines: [] }] });
+    expect(spokenSegments(read(result.text))).toEqual(spokenSegments(spec));
+  });
+
+  it('lets two lists become one when only that was asked for', async () => {
+    const apart = read(TEXT.replace('- layout: center\n- items: One weekend (calendar)\n- say: The move takes one weekend.', '- layout: sidebar\n- main: One weekend (calendar)\n- items: May (sun)\n- say:\n  - The move takes one weekend.\n  - It is in May.'));
+    expect(toNarrationDraft(apart).scenes[1]!.snapshots[0]!.say).toEqual([[5], [6]]);
+    const { result } = await revise([reply({ weekend: { say: [[5, 6]] } }, apart)], { spec: apart, notes: [{ scene: 2, snapshot: 1, note: 'No break here' }] });
+    expect(result).toMatchObject({ ok: true, attempts: 1, unchanged: false, notApplied: [] });
+    expect(result.spec?.scenes[1]!.snapshots[0]!.say).toEqual(['The move takes one weekend.\nIt is in May.']);
+    expect(spokenSegments(read(result.text))).toEqual(spokenSegments(apart));
+  });
+
   it('says nothing about lines when items change places: the script has its order', async () => {
     const items = [...original.scenes[0]!.snapshots[1]!.items].reverse();
     const { result } = await revise([reply({ rooms: { items } })], { notes: [{ scene: 1, snapshot: 2, note: 'Quiet work on the left' }] });

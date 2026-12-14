@@ -91,6 +91,7 @@ describe('the guide for a given script', () => {
     expect(scriptGuide).not.toContain('A full example');
     expect(scriptGuide).not.toContain('Face detection');
     expect(scriptGuide).not.toContain('One spoken sentence.');
+    expect(scriptGuide).not.toContain('Media Library');
     expect(scriptGuide).toContain('// 1 to 6');
     expect(scriptGuide).toContain('"say": [[1], [2, 3]]');
   });
@@ -128,6 +129,7 @@ describe('the guide for a given script', () => {
       [SECTION, 'no heading'],
       ['## A full example', 'no heading'],
       ['// 1 to 3', 'no line'],
+      ['"title": [{ "label": "AI Media Library", "icon": "layers"', 'no line'],
       ['["One spoken sentence."]', 'no line'],
     ] as const) {
       expect(file).toContain(part);
