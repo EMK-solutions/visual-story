@@ -3,13 +3,13 @@ import { resolveWorldStates } from '../nesting';
 import { cameraOrFrame } from '../camera';
 import type { Camera, ElementState, TimingWindow, TransitionEase } from '../types';
 import { bounds, center, type Box } from './arrange';
-import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, withRegionsReady, type StoryDraft } from './builder';
 import { partId, verbStates } from './children';
 import { assertDistinct, exitStates, resolveExit, stillTitle, type ExitFields } from './common';
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
 import { isInCorner, regionInCorner } from './map-corner';
 import type { Corner } from './map-layout';
-import { mapsAsBefore, mapsShown, withRegionsBack } from './map-return';
+import { mapsAsBefore, mapsShown, regionsAlone, withRegionsBack } from './map-return';
 
 /** Where the parts that leave a composite land. */
 export type DecomposeTarget = 'header' | 'rail' | 'center' | 'corner';
@@ -180,9 +180,11 @@ export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
   const target = withRegionsBack(draft.elements, found, fullStates(draft));
   const maps = [...new Set([...(composite.content.kind === 'map' ? [step.into] : []), ...mapsShown(draft.elements, target.states)])];
   const parts = new Set(draft.elements.filter(({ parentId }) => parentId === step.into || (parentId !== undefined && maps.includes(parentId))).map(({ id }) => id));
+  // Regions that stood off their map in that picture stand there again.
+  const alone = new Set(regionsAlone(draft.elements, target.states));
   const restored: Record<string, ElementState> = {};
   for (const [id, state] of Object.entries(verbStates(draft.elements, target.states))) {
-    if (!parts.has(id)) restored[id] = state;
+    if (!parts.has(id) || alone.has(id)) restored[id] = state;
   }
   const leaving = Object.entries(still.states)
     .filter(([id, box]) => box.opacity > VISIBLE && !parts.has(id) && (restored[id]?.opacity ?? 0) <= VISIBLE)
@@ -192,14 +194,12 @@ export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
   const gone = exitStates(leaving, still.states, { to: 'place', style: 'fade' }, { camera: still.camera, boxOf: (id) => still.states[id] });
   const isFromCorner = [...parts].some((id) => isInCorner(draft.elements, fullStates(draft), id));
   const before = mapsAsBefore(draft.elements, maps, target, draft, draft.waiting[target.id] ?? draft);
-  return commitStill({ ...draft, held: before.held, faint: before.faint }, {
-    title: step.title ?? target.title,
+  const picture = { title: step.title ?? target.title, states: { ...gone, ...restored }, inside: before.inside, looks: before.looks, park: before.park };
+  const ready = withRegionsReady({ ...draft, held: before.held, faint: before.faint }, picture, [...alone]);
+  return commitStill(ready, {
+    ...picture,
     line: step.line,
-    states: { ...gone, ...restored },
     camera,
-    inside: before.inside,
-    looks: before.looks,
-    park: before.park,
     ...(isFromCorner ? { timing: Object.fromEntries([...leaving.map((id) => [id, EXIT_WINDOW]), ...Object.keys(restored).filter((id) => !isVisible(still, id)).map((id) => [id, MAP_RETURNS])]) } : {}),
     move: { seconds: step.seconds ?? (isFromCorner ? CORNER_SECONDS : 1.4), ease: step.ease ?? (isFromCorner ? 'glide' : 'settle'), path: 'straight' },
   });

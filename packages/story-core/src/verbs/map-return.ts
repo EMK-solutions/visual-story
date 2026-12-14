@@ -1,5 +1,5 @@
-import { isInCorner } from './map-corner';
 import type { MapLook } from './map-look';
+import { resolveWorldStates } from '../nesting';
 import type { Element, ElementState, Snapshot } from '../types';
 
 /**
@@ -34,30 +34,45 @@ const isAway = (state: ElementState | undefined): boolean => state?.detached ===
 /**
  * The new states without the regions that are hidden and off a map which shows: the still then
  * lays them out in their places, and the map is whole. `before`: the still that is left. Only for
- * a map that comes in, or a region that leaves its corner. One that a step takes off a map on
- * screen is gone on purpose.
+ * a map that comes in, or a region that stood off it already, such as in a corner. One that a
+ * step takes off a map on screen is gone on purpose.
  */
 export function withWholeMaps(elements: readonly Element[], states: Record<string, ElementState>, before: States): Record<string, ElementState> {
-  const away = elements.filter(({ id, parentId, content }) => content.kind === 'region' && isAway(states[id]) && shows(states, parentId) && (!shows(before, parentId) || (shows(before, id) && isInCorner(elements, before, id))));
+  const away = elements.filter(({ id, parentId, content }) => content.kind === 'region' && isAway(states[id]) && shows(states, parentId) && (!shows(before, parentId) || (shows(before, id) && before[id]?.detached === true)));
   return away.length === 0 ? states : without(states, withParts(elements, away.map(({ id }) => id)));
 }
+
+/** Regions that show off their map on a still, such as in a corner. */
+export const regionsAlone = (elements: readonly Element[], states: States): string[] => elements.filter(({ id, content }) => content.kind === 'region' && states[id]?.detached === true && shows(states, id)).map(({ id }) => id);
+
+const isSamePlace = (one: ElementState, other: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(one[side] - other[side]) < VISIBLE);
 
 export interface MapsComing {
   /** Maps that the new still shows and the one before does not. */
   maps: string[];
-  /** Their regions that are hidden in another place, or have none on the hidden map, with their labels. */
+  /** Regions that come back off their map, and are hidden in another place now. */
+  alone: string[];
+  /** Regions of the maps that are hidden in another place, or have none on the hidden map, and those in `alone`, all with their labels. */
   away: ReadonlySet<string>;
-  /** Their regions that show on their own, with their labels. They go to the map by themselves. */
-  staying: ReadonlySet<string>;
+  /** Everything that comes, with its parts. Not the regions that show on their own now: they go to the map by themselves. */
+  coming: ReadonlySet<string>;
 }
 
-/** What comes back with the maps of a new still. Undefined when no region of them is away. */
-export function mapsComing(elements: readonly Element[], before: States, next: States): MapsComing | undefined {
+/** What comes back with the maps of a new still. Undefined when nothing of it is away. `alone`: the regions that this still shows off their map. */
+export function mapsComing(elements: readonly Element[], before: States, next: States, alone: readonly string[] = []): MapsComing | undefined {
   const maps = mapsShown(elements, next).filter((id) => !shows(before, id));
   const regions = elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId !== undefined && maps.includes(parentId) && (before[id] ? before[id].detached === true : before[parentId] !== undefined));
-  const idsOf = (areShown: boolean): ReadonlySet<string> => withParts(elements, regions.filter(({ id }) => shows(before, id) === areShown).map(({ id }) => id));
-  const away = idsOf(false);
-  return away.size === 0 ? undefined : { maps, away, staying: idsOf(true) };
+  const world = alone.length === 0 ? {} : resolveWorldStates(elements, before);
+  const returning = alone.filter((id) => {
+    const [was, is] = [before[id], next[id]];
+    // Without a place now it would come out of its map, which waits hidden with all its regions.
+    if (!was) return maps.includes(elements.find((each) => each.id === id)?.parentId ?? '');
+    return is !== undefined && !shows(world, id) && !(was.detached && isSamePlace(was, is));
+  });
+  const away = withParts(elements, [...regions.map(({ id }) => id).filter((id) => !shows(before, id) && !regionsAlone(elements, next).includes(id)), ...returning]);
+  if (away.size === 0) return undefined;
+  const staying = withParts(elements, [...regions.map(({ id }) => id).filter((id) => shows(before, id)), ...alone.filter((id) => !returning.includes(id))]);
+  return { maps, alone: returning, away, coming: new Set([...withParts(elements, [...maps, ...returning])].filter((id) => !staying.has(id))) };
 }
 
 /**
@@ -71,6 +86,20 @@ export function asOneWithMaps(elements: readonly Element[], states: Record<strin
     return content.kind === 'region' && parentId !== undefined && state !== undefined && !state.detached && state.opacity < 1 && states[parentId] !== undefined && !shows(states, parentId) && shows(other, parentId);
   });
   return faded.length === 0 ? states : { ...states, ...Object.fromEntries(faded.map(({ id }) => [id, { ...(states[id] as ElementState), opacity: 1 }])) };
+}
+
+/**
+ * The states of a still with the coming looks of these maps, which are hidden there, so that no
+ * colour runs while they appear. Only for maps that no move into that still shows either.
+ */
+export function withComingLooks(elements: readonly Element[], states: Record<string, ElementState>, maps: readonly string[], looks: Readonly<Record<string, MapLook>>): Record<string, ElementState> {
+  const changed = [...withParts(elements, maps)].flatMap((id): Array<[string, ElementState]> => {
+    const [state, { highlight, dim } = {}] = [states[id], looks[id]];
+    if (!state || state.detached) return [];
+    const isNew = (highlight !== undefined && highlight !== state.highlight) || (dim !== undefined && dim !== state.dim);
+    return isNew ? [[id, { ...state, ...(highlight === undefined ? {} : { highlight }), ...(dim === undefined ? {} : { dim }) }]] : [];
+  });
+  return changed.length === 0 ? states : { ...states, ...Object.fromEntries(changed) };
 }
 
 /**
@@ -100,9 +129,9 @@ export interface MapsBefore extends Waiting {
   park: Record<string, ElementState>;
 }
 
-/** Maps as they were in an earlier picture, with the looks of their parts, also when pictures without them came in between. `now` and `then`: what waits now, and what did in that picture. */
+/** Maps, and the regions that showed off theirs, as they were in an earlier picture, with the looks of their parts, also when pictures without them came in between. `now` and `then`: what waits now, and what did in that picture. */
 export function mapsAsBefore(elements: readonly Element[], maps: readonly string[], { states }: Pick<Snapshot, 'states'>, now: Waiting, then: Waiting): MapsBefore {
-  const on = withParts(elements, maps);
+  const on = withParts(elements, [...maps, ...regionsAlone(elements, states)]);
   const parts = Object.entries(states).filter(([id]) => on.has(id));
   const held = new Set([...[...now.held].filter((id) => !on.has(id)), ...[...then.held].filter((id) => on.has(id))]);
   const lookOf = (id: string, { highlight, dim, opacity }: ElementState): MapLook | undefined => (highlight !== undefined ? { highlight } : dim !== undefined ? { dim } : held.has(id) ? undefined : { opacity });

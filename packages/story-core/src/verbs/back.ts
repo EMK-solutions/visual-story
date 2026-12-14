@@ -129,6 +129,7 @@ function withEachOther(draft: StoryDraft, from: Snapshot, to: Snapshot): { from:
 /**
  * The parts of a map that comes back to a still without it, with the looks they have there: the map
  * is hidden, and they with it. If they were hidden too they would come slower than their map.
+ * Not a region that stands off its map there: nothing here would hide it.
  */
 function asOneWithMap(elements: readonly Element[], before: Readonly<Record<string, ElementState>>, states: Readonly<Record<string, ElementState>>, to: Readonly<Record<string, ElementState>>): Record<string, ElementState> {
   const maps = new Set(elements.filter(({ id, content }) => content.kind === 'map' && !before[id] && states[id]).map(({ id }) => id));
@@ -136,7 +137,7 @@ function asOneWithMap(elements: readonly Element[], before: Readonly<Record<stri
   for (const { id, parentId } of parentOrder(elements)) if (parentId !== undefined && parts.has(parentId)) parts.add(id);
   return Object.fromEntries([...parts].flatMap((id): Array<[string, ElementState]> => {
     const [state, there] = [states[id], to[id]];
-    if (before[id] || !state || !there) return [];
+    if (before[id] || !state || !there || there.detached) return [];
     const { opacity, highlight, dim } = there;
     return [[id, maps.has(id) ? { ...state, ...(dim === undefined ? {} : { dim }) } : { ...state, opacity, ...(highlight === undefined ? {} : { highlight }) }]];
   }));

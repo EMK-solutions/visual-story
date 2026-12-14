@@ -27,6 +27,9 @@ const nextCanton = (out: string, id: string): VerbStep => ({ verb: 'swap', out: 
 const next = (out: string, id: string, values: Record<string, number> = {}): VerbStep => ({ verb: 'swap', out: `europe-${out}`, in: `europe-${id}`, values, line: 'The next one.' });
 const numbers = (items: string[], stay: string): VerbStep => numbersOf(items, `europe-${stay}`);
 const numbersOf = (items: string[], stay: string): VerbStep => ({ verb: 'place', picture: { body: { layout: 'row', items } }, stay: [stay], reveal: 'together', lines: ['Its numbers.'] });
+/** A zoom to a country that has left its map. */
+const closer = (id: string): VerbStep => ({ verb: 'zoom', into: id, line: 'Closer.' });
+const alone = (id: string): VerbStep => ({ verb: 'place', picture: { body: { layout: 'row', items: [id] } }, reveal: 'together', lines: ['Only this.'] });
 const all = mark('europe');
 
 const MARKERS: InlineMapMarker[] = [
@@ -91,6 +94,13 @@ const CHAINS: Record<string, VerbStep[]> = {
   'cantons and back, then the country in the corner': [into('ch'), open, back, corner('ch'), onMap, back],
   'a quiet fade before the corner': [light('europe-ch'), corner('fr', 'top-right', { fadeFirst: true }), onMap, light('europe-es')],
   'back from the second country in the corner': [all, into('fr', { others: 'fade' }), corner('fr'), next('fr', 'es'), back, light('europe-fr')],
+  // Round 2.
+  'the continent opened again, lit and named': [light('world-eu', { label: 'name' }), openWorld, corner('fr'), worldAgain, openWorld],
+  'the country opened after a canton stood for it': [corner('ch'), swapped('europe-ch', 'cantons-zh'), onMap, into('ch', { label: 'name' }), open],
+  'a number close to a country in the corner, and back': [corner('es'), closer('europe-es'), alone('n1'), back],
+  'a number close to a country in the header, and back': [{ verb: 'decompose', from: 'europe', keep: ['europe-es'], line: 'On its own.' }, closer('europe-es'), alone('n1'), back],
+  'a map beside a country in the corner, and that picture again': [light('europe-lu'), corner('lu', 'bottom-left'), { verb: 'grow', group: ['europe'], lines: ['And the map.'] }, swapped('europe-lu', 'cantons-zh'), alone('n1'), onMap],
+  'the same from another corner': [light('europe-lu'), corner('lu', 'bottom-left'), { verb: 'grow', group: ['europe'], lines: ['And the map.'] }, corner('lu', 'top-right'), alone('n1'), onMap],
   'a wide view from a close one': [into('lu'), all, into('es', { others: 'fade' }), back, light('europe', { legend: 'legend' }), back],
 };
 
@@ -110,6 +120,13 @@ describe('a step on a map', () => {
       }
       const shown = new Set(before.story.snapshots.flatMap(({ id }) => Object.keys(shownOn(before, id))));
       for (const { id, content } of before.story.elements) if (shown.has(id)) expect(after.story.elements.find((each) => each.id === id)!.content, `step ${count}, ${id}`).toEqual(content);
+    }
+  });
+
+  it.each(Object.entries(CHAINS))('changes nothing on screen in the moment in which a map gets ready: %s', (_, steps) => {
+    const { project } = story(steps);
+    for (const { id, durationSeconds, fromSnapshotId, toSnapshotId } of project.story.transitions) {
+      if (durationSeconds === 0.1) expect(shownOn(project, toSnapshotId), id).toEqual(shownOn(project, fromSnapshotId));
     }
   });
 
@@ -198,6 +215,8 @@ describe('names of countries in several steps', () => {
       });
       expect(Math.max(...heights), key).toBeLessThanOrEqual(Math.max(...ends) + 0.01);
       expect(Math.min(...heights), key).toBeGreaterThanOrEqual(Math.min(...ends) - 0.01);
+      // Off its map a country is as large as the camera makes it.
+      if ([fromSnapshotId, toSnapshotId].some((each) => snapshots.find(({ id }) => id === each)!.states[project.story.elements.find(({ id }) => id === key.split(' ')[0])!.parentId!]?.detached)) continue;
       // The larger end is the close view of a country: type of 40 px, or a figure of 52 px.
       expect(Math.max(...ends), key).toBeLessThan(105);
     }
@@ -363,6 +382,20 @@ describe('a map that comes back', () => {
     expect(after(name, count)).toEqual(after(name, left));
   });
 
+  it.each([
+    ['a map beside a country in the corner, and that picture again', 4, 'cantons-zh'],
+    ['the same from another corner', 3, 'europe-lu'],
+  ])('brings back a country that stood in a corner beside the map, in its place there: %s', (name, left, id) => {
+    expect(after(name, 6)).toEqual(after(name, left));
+    const { project } = chain(name);
+    const last = project.story.transitions.at(-1)!.id;
+    const { x, y } = after(name, left).shown[id]!;
+    eachMoment(project, ({ elements, label }) => {
+      const { opacity, ...box } = elements[id]!;
+      if (label.startsWith(`${last} `) && opacity > 0.001) expect([box.x, box.y], label).toEqual([expect.closeTo(x), expect.closeTo(y)]);
+    });
+  });
+
   it('lets the name of a quiet country wait again after a fade before the corner', () => {
     expect(after('a quiet fade before the corner', 4).shown['europe-fr-name']).toBeUndefined();
   });
@@ -402,7 +435,7 @@ describe('`place` close to a map', () => {
 
   it.each([
     ['a zoom', [into('ch')], 'europe'],
-    ['`open`', [into('ch'), open], 'europe'],
+    ['`open`', [into('ch'), open], 'cantons'],
   ] as Array<[string, VerbStep[], string]>)('says after %s how to get a view with room', (_, steps, map) => {
     expect(() => story([...steps, alone])).toThrow(`"place": the camera is close to a part of the map "${map}", and the picture has no room in so small a view; go "back" first, or send the region to a corner ("decompose" with "into": "corner")`);
     expect(() => story([into('ch'), back, alone])).not.toThrow();

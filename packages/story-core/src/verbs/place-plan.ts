@@ -10,6 +10,7 @@ import { displayName, splitLines, textFont } from './children';
 import { assertDistinct } from './common';
 import { isEngineLink, linkId } from './explain';
 import { boxWithLabels, isInCorner } from './map-corner';
+import { levelsOver } from '../maps/stack';
 import { mapsShown } from './map-return';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
@@ -433,12 +434,19 @@ function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, stayi
   }
 }
 
+function isUppermost(draft: StoryDraft, mapId: string): boolean {
+  const { content } = requireElement(draft, mapId);
+  const shown = new Set(mapsShown(draft.elements, fullStates(draft)));
+  return content.kind === 'map' && levelsOver(draft.elements.filter(({ id }) => shown.has(id)), content.map) === 0;
+}
+
 /** The picture laid out in the view. Close to a map, other layouts or fewer items are no help when the whole frame would have the room: the refusal then says how to get there. */
 function inView<Placed>(draft: StoryDraft, camera: Camera, lay: (view: Camera) => Placed): Placed {
   try {
     return lay(camera);
   } catch (error) {
-    const [map] = mapsShown(draft.elements, fullStates(draft));
+    // The uppermost one: after `open` the outer map shows around it.
+    const map = mapsShown(draft.elements, fullStates(draft)).find((id) => isUppermost(draft, id));
     const whole = cameraOrFrame(draft.frame, undefined);
     if (map === undefined || camera.width >= whole.width || !fits(() => lay(whole))) throw error;
     throw new Error(`"place": the camera is close to a part of the map "${map}", and the picture has no room in so small a view; go "back" first, or send the region to a corner ("decompose" with "into": "corner")`);

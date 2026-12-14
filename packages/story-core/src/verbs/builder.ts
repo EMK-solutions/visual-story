@@ -5,7 +5,7 @@ import { resolveWorldStates } from '../nesting';
 import { detachPlaced, verbStates, withChildren, withValues, type BoxRoom } from './children';
 import { sizedIds, withCloseUps, withMapSizes } from './map-sizes';
 import { keptBeside } from './map-corner';
-import { asOneWithMaps, mapsAsBefore, mapsComing, mapsShown, withWholeMaps, type Waiting } from './map-return';
+import { asOneWithMaps, mapsAsBefore, mapsComing, mapsShown, regionsAlone, withComingLooks, withWholeMaps, type Waiting } from './map-return';
 import { carriedLooks, faintLooks, mergedLooks, withLooks, withQuietLabels, type MapLook } from './map-look';
 import {
   DEMO_FRAME,
@@ -262,28 +262,30 @@ const WAITING_SECONDS = 0.1;
 /**
  * The draft for a new still with maps that come back. Their regions that faded elsewhere, such
  * as in a corner where another took their place, first go to their places on the hidden map, in
- * a moment without a word. Else they would fly in while they appear. Unchanged when none did.
+ * a moment without a word. Else they would fly in while they appear. So do the regions in
+ * `alone`, to their places off the map. Nothing on screen changes in that moment: only what
+ * comes takes its new look. Unchanged when no region is elsewhere.
  */
-export function withRegionsReady(draft: StoryDraft, options: Pick<CommitOptions, 'title' | 'states' | 'inside' | 'looks' | 'park'>): StoryDraft {
+export function withRegionsReady(draft: StoryDraft, options: Pick<CommitOptions, 'title' | 'states' | 'inside' | 'looks' | 'park'>, alone: readonly string[] = []): StoryDraft {
   const { current } = draft;
-  const coming = current && mapsComing(draft.elements, fullStates(draft), options.states);
-  if (!current || !coming) return draft;
-  const { maps, away, staying } = coming;
-  const others = <T>(all: Readonly<Record<string, T>> = {}): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([id]) => !staying.has(id)));
-  // A region that shows in a corner keeps its name there, whether the name shows on the map or waits.
-  const heldThere = draft.waiting[current.snapshotId]?.held ?? draft.held;
-  const held = new Set([...[...draft.held].filter((id) => !staying.has(id)), ...[...heldThere].filter((id) => staying.has(id))]);
-  const ready = commitStill({ ...draft, held }, {
+  const found = current && mapsComing(draft.elements, fullStates(draft), options.states, alone);
+  if (!current || !found) return draft;
+  const { maps, away, coming } = found;
+  const now = draft.waiting[current.snapshotId] ?? draft;
+  const ofComing = <T>(all: Readonly<Record<string, T>> = {}): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([id]) => coming.has(id)));
+  const others = <T>(all: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([id]) => !coming.has(id)));
+  const held = new Set([...[...draft.held].filter((id) => coming.has(id)), ...[...now.held].filter((id) => !coming.has(id))]);
+  const ready = commitStill({ ...draft, held, faint: { ...others(now.faint), ...ofComing(draft.faint) } }, {
     title: `${options.title} · next`,
     line: '',
     hold: 0,
     kind: 'interim',
     states: {
       ...Object.fromEntries(Object.entries(current.states).filter(([id]) => !away.has(id))),
-      ...Object.fromEntries(maps.map((id) => [id, { ...(options.park?.[id] ?? (options.states[id] as ElementState)), opacity: 0 }])),
+      ...Object.fromEntries([...maps, ...found.alone].map((id) => [id, { ...(options.park?.[id] ?? (options.states[id] as ElementState)), opacity: 0 }])),
     },
-    inside: others(options.inside),
-    looks: others(options.looks),
+    inside: ofComing(options.inside),
+    looks: ofComing(options.looks),
     camera: current.camera,
     move: { seconds: WAITING_SECONDS, ease: 'linear', path: 'straight' },
   });
@@ -291,17 +293,22 @@ export function withRegionsReady(draft: StoryDraft, options: Pick<CommitOptions,
   return { ...ready, held: new Set([...draft.held, ...[...ready.held].filter((id) => !held.has(id))]), faint: draft.faint };
 }
 
-/** The same, with the maps that wait hidden on the still before at full strength, so that each comes as one. */
+/** The same, with the maps that wait hidden on the still before at full strength and in the colours they come with, so that each comes as one. */
 function withMapsReady(draft: StoryDraft, options: CommitOptions): StoryDraft {
   const ready = withRegionsReady(draft, options);
-  const isCurrent = ({ id }: Snapshot): boolean => id === ready.current?.snapshotId;
-  return { ...ready, snapshots: ready.snapshots.map((each) => (isCurrent(each) ? withStates(each, asOneWithMaps(ready.elements, each.states, options.states)) : each)) };
+  const still = previousStill(ready);
+  if (!still) return ready;
+  const from = new Set(ready.transitions.filter(({ toSnapshotId }) => toSnapshotId === still.id).map(({ fromSnapshotId }) => fromSnapshotId));
+  const seen = new Set([still, ...ready.snapshots.filter(({ id }) => from.has(id))].flatMap(({ states }) => mapsShown(ready.elements, states)));
+  const unseen = mapsShown(ready.elements, options.states).filter((id) => !seen.has(id));
+  const states = withComingLooks(ready.elements, asOneWithMaps(ready.elements, still.states, options.states), unseen, options.looks ?? {});
+  return states === still.states ? ready : { ...ready, snapshots: ready.snapshots.map((each) => (each.id === still.id ? withStates(each, states) : each)) };
 }
 
 /** The same before an earlier still shows again, with its maps as they are there. */
 export function withRegionsReadyFor(draft: StoryDraft, target: Snapshot): StoryDraft {
   const { held, faint, ...as } = mapsAsBefore(draft.elements, mapsShown(draft.elements, target.states), target, draft, draft.waiting[target.id] ?? draft);
-  const ready = withRegionsReady({ ...draft, held, faint }, { title: target.title, states: target.states, ...as });
+  const ready = withRegionsReady({ ...draft, held, faint }, { title: target.title, states: target.states, ...as }, regionsAlone(draft.elements, target.states));
   return { ...ready, held: draft.held, faint: draft.faint };
 }
 

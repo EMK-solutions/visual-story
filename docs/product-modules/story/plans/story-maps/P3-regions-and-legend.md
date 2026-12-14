@@ -517,7 +517,20 @@ A check with random chains of all map steps (not in the repository) found four m
 - Regions came slower than their map when it opened a second time after two steps back.
 - `back` could leave the name of a region on a still without its region, and the story was then refused.
 
-After the fixes it found nothing in 20,000 chains of 3 to 11 steps.
+After the fixes it found nothing in 20,000 chains of 3 to 11 steps. It did not look at the silent stills of 0.1 s, at `grow`, at countries in a header, or at a zoom to a country off its map; round 2 found more there.
+
+### Round 2 (2026-12-14, MP3.fix2)
+
+All fixed, with the chains in `map-chains.test.ts`.
+
+| Finding | Fixed |
+|---|---|
+| B5 In the silent still of 0.1 s, a map on screen already took its next look: Europe went grey and lost its name | Only what comes takes its new look there. All the rest keeps what it shows, what waits and what is faint |
+| B6 `back` put a country from a corner or a header on the still with a number, where it had not been | A region off its map stays hidden there |
+| N1 After `open`, the refusal of `place` named the outer map | It names the uppermost one |
+| N2 `recompose` to a picture with a country in a corner beside the map did not restore that country | It stands there again with its colour and its name, and appears in its place |
+
+The random check now also has `grow`, the header, the rail and the centre, and a zoom to a country off its map; and it compares both ends of every silent move. Besides the findings above it showed that a country in a header left a hole in the map beside it when a zoom took it away. A new chain showed that a map which had been hidden for several stills changed its colours while it appeared. Both are fixed. After that it found nothing in 20,000 chains of 3 to 11 steps, nor in 5,000 more in which `place` also brings in maps.
 
 ## For the product owner's test
 
