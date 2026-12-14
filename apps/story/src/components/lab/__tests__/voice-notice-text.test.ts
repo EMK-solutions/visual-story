@@ -84,6 +84,26 @@ describe('voiceNotice for lines that were not heard', () => {
     );
   });
 
+  const further = (number: number, text: string): LineReport => ({ ...line(number, 'missing', text), continues: true });
+  it.each([
+    ['one picture', [line(5, 'missing', 'Five.')], '5 · Five. Its picture shows between its neighbours.'],
+    ['several pictures', [line(5, 'missing', 'Five.'), line(8, 'missing', 'Eight.')], '5 · Five; 8 · Eight. Their pictures show between their neighbours.'],
+    ['a further segment only', [further(6, 'Six.')], '6 · Six.'],
+    ['several further segments only', [further(6, 'Six.'), further(7, 'Seven.')], '6 · Six; 7 · Seven.'],
+    ['one picture and a further segment', [line(5, 'missing', 'Five.'), further(6, 'Six.')], '5 · Five; 6 · Six. The picture of 5 shows between its neighbours.'],
+    [
+      'several pictures and a further segment',
+      [line(5, 'missing', 'Five.'), further(6, 'Six.'), line(8, 'missing', 'Eight.')],
+      '5 · Five; 6 · Six; 8 · Eight. The pictures of 5 and 8 show between their neighbours.',
+    ],
+  ])('says where the pictures of missing lines show: %s', (_case, lines, text) => {
+    expect(heard(...lines)?.text).toBe(`Not heard in the recording: ${text}`);
+  });
+
+  it('says nothing about pictures for a further segment that was heard in part', () => {
+    expect(heard({ ...line(6, 'weak', 'Six.'), continues: true })?.text).toBe('Only partly heard: 6 · Six.');
+  });
+
   it('quotes only the start of a long line', () => {
     expect(heard(line(4, 'weak', 'One two three four five six seven eight nine ten.'))?.text).toBe('Only partly heard: 4 · One two three four five six seven eight …');
   });

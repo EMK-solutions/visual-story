@@ -46,7 +46,7 @@ A step names its target. Any element a step does not name **holds** its box. Tha
 | `place` | "Sales on the left, support and billing on the right" | A whole picture at once: a title region and a body region (`center`, `row`, `column`, `columns`, `grid`, `sidebar`, `ring`). Every box is computed once; the motion comes from comparing the picture with what is on screen. Listed elements that are on screen move (and may change look), new ones enter, the rest leave, stay (`keep`) or dim (`dim`). The camera never moves. `stay` keeps single elements while the others leave. Details: [`place`: the whole picture](#place-the-whole-picture) | 1 per new body item (a child inside a box counts), else 1 |
 | `travel` | "Now let's talk about the team" | The camera pans to empty canvas next to the view, and new elements rise or fade in there. `keep` widens the view to hold elements that must stay visible; `drop` lists elements left behind that leave with an exit. `carry` takes elements along at their place on the frame, without widening the view | 1 |
 
-**A picture that stays while the speech goes on.** A line break in a spoken line (`line`, each of `lines`, `opening`, and the line of `start` and of a `return`) starts a further speech segment. The verb shows what it shows during the first segment; while the others are said, nothing moves. A line with breaks is still one line, so the number of lines a verb asks for stays the same. Blank rows count for nothing. Every segment has its own time on the voice.
+<a id="a-picture-that-stays"></a>**A picture that stays while the speech goes on.** A line break in a spoken line (`line`, each of `lines`, `opening`, and the line of `start` and of a `return`) starts a further speech segment. The verb shows what it shows during the first segment; while the others are said, nothing moves. A line with breaks is still one line, so the number of lines a verb asks for stays the same. Blank rows count for nothing. Every segment has its own time on the voice.
 
 ```json
 { "verb": "place", "picture": { "body": { "layout": "center", "items": ["checkout"] } }, "lines": ["The new checkout had the biggest effect.\nBefore, one in three customers left without paying.\nNow it is one in five."] }
@@ -475,6 +475,7 @@ The side panel holds the steps as collapsible sections (*1 · Start* has a choic
   - **Rerun on…** drafts the active run's brief again with the picked model, as a new run in the same set (`rerunOf`).
   - **`GET /api/models`** lists providers, key status and models, never keys.
 - **Storyboard** (default tab): every section's key frames as full-size stills, one under another. The storyboard scrolls on its own, apart from the side panel.
+  - When a picture of the story [stays for more speech segments](#a-picture-that-stays), every frame lists its segments, numbered as in *4 · Voice*, in place of its line.
   - Each **key frame** has its line and its own *Approve*, a note (*What should change in this frame?*; Enter sends it) and *Needs changes*.
   - *Approve the rest* approves a section's unreviewed frames and leaves the ones sent back alone.
   - A frame whose section was edited after its review shows *Changed since review*.

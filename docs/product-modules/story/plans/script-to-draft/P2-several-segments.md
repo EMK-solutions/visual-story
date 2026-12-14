@@ -417,7 +417,7 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 - Acceptance: `pnpm check` passes; `replay.test.ts` unchanged; `git diff` shows no change in `storyboard-spec-guide.md`, `spec-check.ts` and `spec-compare.ts`
 - Parallel: no (needs TS2.2a)
 
-### [ ] TS2.3 Lab: the storyboard and the notices name all segments
+### [x] TS2.3 Lab: the storyboard and the notices name all segments
 - Files in `apps/story/src/components/lab/`:
   - `beat-lines.ts` (create): `beatLines` (moved), `FrameSegment`, `beatSegments`
   - `Storyboard.tsx`, `StoryboardSheet.tsx`, `StoryboardSection.tsx`, `StoryboardFrame.tsx` (change): imports and the prop `segments`
