@@ -174,7 +174,7 @@ items that are often ordered together move to the same shelf.
 - Acceptance: S1 has 11 lines; nothing else in `apps/story` changes; `git status` shows no ignored or voice files
 - Parallel: no
 
-### [ ] TS0.3 The product manager accepts cases, criteria and scripts (gate)
+### [x] TS0.3 The product manager accepts cases, criteria and scripts (gate)
 - Files: the four cases to `Defined (PM, <date>)`; the index again
 
 ### [ ] TS0.4 Voice trial

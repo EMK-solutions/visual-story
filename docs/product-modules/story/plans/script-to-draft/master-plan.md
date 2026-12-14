@@ -268,3 +268,4 @@ None that block the plan. Choices you may want to change:
 
 <!-- one line per phase event: date, phase, status, commits, PR, review result -->
 - 2026-12-14 Plan approved by the product manager. TS0 in progress
+- 2026-12-14 TS0.1 and TS0.2 done (b5da25e, 525ccaa). TS0.3: cases, criteria and scripts accepted by the product manager

@@ -2,7 +2,7 @@
 
 > **Category:** `VOICE` · [Catalogue](./README.md)
 
-A story today runs on estimated time: each line lasts as long as its words take at 150 words per minute, and there is no sound. These cases are for a story that follows a real voice. The speaker records the story's lines, the words get times, and the pictures, the captions and single items follow them. They are planned for the [voice master plan](../plans/voice-sync/master-plan.md) and ordered by how often a talk needs them. UC-VOICE-004 to 007 belong to the [script-to-draft plan](../plans/script-to-draft/master-plan.md), which starts from a typed script and a generated voice. IDs say nothing about priority. The product manager confirmed all three, and accepted their criteria, on 2026-12-13. The spoken texts below are in [P0](../plans/voice-sync/P0-use-cases.md#spoken-texts). Acceptance criteria and test data are in [acceptance/voice.md](./acceptance/voice.md).
+A story today runs on estimated time: each line lasts as long as its words take at 150 words per minute, and there is no sound. These cases are for a story that follows a real voice. The speaker records the story's lines, the words get times, and the pictures, the captions and single items follow them. They are planned for the [voice master plan](../plans/voice-sync/master-plan.md) and ordered by how often a talk needs them. UC-VOICE-004 to 007 belong to the [script-to-draft plan](../plans/script-to-draft/master-plan.md), which starts from a typed script and a generated voice. IDs say nothing about priority. The product manager confirmed UC-VOICE-001 to 003 with their criteria on 2026-12-13, and UC-VOICE-004 to 007 on 2026-12-14. The spoken texts below are in [P0](../plans/voice-sync/P0-use-cases.md#spoken-texts). Acceptance criteria and test data are in [acceptance/voice.md](./acceptance/voice.md).
 
 ## Voice drives the picture
 
@@ -85,7 +85,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Sub-category | Voice drives the picture |
 | Labels | `voice` |
 | Proposed | AI, 2026-12-14 |
-| Stage | `Proposed` |
+| Stage | `Defined (PM, 2026-12-14)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
@@ -110,7 +110,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Sub-category | Voice drives the picture |
 | Labels | `voice`, `icon`, `text` |
 | Proposed | AI, 2026-12-14 |
-| Stage | `Proposed` |
+| Stage | `Defined (PM, 2026-12-14)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `M` |
@@ -135,7 +135,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Sub-category | Voice drives the picture |
 | Labels | `voice`, `progressive` |
 | Proposed | AI, 2026-12-14 |
-| Stage | `Proposed` |
+| Stage | `Defined (PM, 2026-12-14)` |
 | Engine | `NotYet` |
 | Frequency | `High` |
 | Complexity | `S` |
@@ -158,7 +158,7 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Sub-category | Voice drives the picture |
 | Labels | `voice`, `camera` |
 | Proposed | AI, 2026-12-14 |
-| Stage | `Proposed` |
+| Stage | `Defined (PM, 2026-12-14)` |
 | Engine | `NotYet` |
 | Frequency | `Medium` |
 | Complexity | `M` |
