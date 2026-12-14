@@ -78,7 +78,7 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePane
   }
 
   function remove() {
-    if (!window.confirm('Delete the recording and its words?')) return;
+    if (!window.confirm(saved.origin.source === 'generated' ? 'Delete the generated voice and its words?' : 'Delete the recording and its words?')) return;
     recorder.clearProblem();
     void saved.remove();
   }
@@ -107,7 +107,7 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange }: VoicePane
     }
     const actions = { canRecord, onTranscribe: () => void transcribe(), onRecord: record };
     if (take) return <TakeView url={takeUrl} sound={take.sound} onDiscard={discard} {...actions} />;
-    if (saved.sound) return <SavedView url={saved.sound.url} record={saved.record} busy={saved.busy} onRemove={remove} {...actions} />;
+    if (saved.sound) return <SavedView url={saved.sound.url} record={saved.record} origin={saved.origin} busy={saved.busy} onRemove={remove} {...actions} />;
     if (saved.isLoading) return <Hint>Loading the recording…</Hint>;
     if (saved.isLoadFailed) {
       return (

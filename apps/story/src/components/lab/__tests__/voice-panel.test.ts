@@ -51,4 +51,39 @@ describe('VoicePanel', () => {
     expect(html).toMatch(/>2<\/span><span>Delta\.</);
     expect(html).not.toContain('>3<');
   });
+
+  describe('with a saved voice', () => {
+    const record = { service: 's', lines: ['Alpha.'], transcript: { words: [{ text: 'Alpha', startSeconds: 0, endSeconds: 1 }], durationSeconds: 2 } };
+    const withVoice = (origin: { source?: 'generated'; voice?: string }, saved: { record: typeof record | null } = { record }): string => {
+      const Saved = () =>
+        createElement(VoicePanel, {
+          name: 'story',
+          lines: [line('a', 'Alpha.')],
+          open: true,
+          onOpenChange: () => undefined,
+          saved: { ...useSavedVoice('story', false), hasSound: true, sound: { url: 'blob:x' }, origin, ...saved },
+        });
+      return renderToStaticMarkup(createElement(Saved));
+    };
+
+    it('speaks of a generated voice, not of a recording', () => {
+      const html = withVoice({ source: 'generated', voice: 'Sulafat' });
+      expect(html).toContain('Generated voice: Sulafat');
+      expect(html).toContain('Record my voice');
+      expect(html).not.toContain('Record again');
+    });
+
+    it('says "voice" in the privacy line of a generated voice that is not transcribed', () => {
+      const html = withVoice({ source: 'generated', voice: 'Sulafat' }, { record: null });
+      expect(html).toContain('Sends the voice to Google.');
+      expect(html).not.toContain('Sends the recording');
+    });
+
+    it('keeps the words for an own recording', () => {
+      const html = withVoice({});
+      expect(html).toContain('Record again');
+      expect(html).not.toContain('Generated voice');
+      expect(withVoice({}, { record: null })).toContain('Sends the recording to Google.');
+    });
+  });
 });

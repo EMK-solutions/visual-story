@@ -495,7 +495,7 @@ A record with an empty `lines` (not known) goes on to `segmentTimes`.
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass
 - Parallel: no (needs TS1.1 and TS1.2b)
 
-### [ ] TS1.3a The lab knows a generated voice
+### [x] TS1.3a The lab knows a generated voice
 Nothing new to press yet. The places that say "recording" to a generated voice are put right.
 - Files in `apps/story/src/components/`:
   - `lab/voice-api.ts`: `fetchVoice` also answers `origin` (`{}` when missing). New: `speakScript(request: { name: string; text: string; voice: SpeechVoice; replaceRecording: boolean }): Promise<'made' | 'own-recording'>`, which throws the route's `error` for anything else

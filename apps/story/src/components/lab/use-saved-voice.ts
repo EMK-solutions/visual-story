@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { VoiceRecord } from '@/lib/voice-record';
+import type { VoiceOrigin, VoiceRecord } from '@/lib/voice-record';
 import { deleteVoice, fetchVoice, fetchVoiceSound, saveVoiceLines, saveVoiceSound, transcribeVoice } from './voice-api';
 import { useObjectUrl } from './use-object-url';
 
@@ -15,6 +15,8 @@ export interface SavedVoice {
   hasSound: boolean;
   sound: { url: string } | null;
   record: VoiceRecord | null;
+  /** Who speaks: `{}` for the author's own recording, `source: 'generated'` and the voice's name for a generated voice. */
+  origin: VoiceOrigin;
   isLoading: boolean;
   busy: boolean;
   problem: string | null;
@@ -36,6 +38,7 @@ interface Loaded {
   name: string | null;
   blob: Blob | null;
   record: VoiceRecord | null;
+  origin: VoiceOrigin;
   isLoading: boolean;
   isLoadFailed: boolean;
   busy: boolean;
@@ -46,6 +49,7 @@ const nothingOf = (name: string | null): Loaded => ({
   name,
   blob: null,
   record: null,
+  origin: {},
   isLoading: false,
   isLoadFailed: false,
   busy: false,
@@ -91,7 +95,7 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
     try {
       const saved = await fetchVoice(name);
       const blob = saved.hasSound ? await fetchVoiceSound(name) : null;
-      write({ blob, record: saved.record, isLoading: false });
+      write({ blob, record: saved.record, origin: saved.origin ?? {}, isLoading: false });
     } catch (error) {
       write({ isLoading: false, isLoadFailed: true, problem: messageOf(error) });
     }
@@ -114,7 +118,7 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
         if (take) {
           await saveVoiceSound(name, take.wav, take.lines);
           isSaved = true;
-          write({ blob: take.wav, record: null });
+          write({ blob: take.wav, record: null, origin: {} });
         }
         write({ record: await transcribeVoice(name), busy: false });
       } catch (error) {
@@ -152,7 +156,7 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
     write({ busy: true, problem: null });
     try {
       await deleteVoice(name);
-      write({ blob: null, record: null, busy: false });
+      write({ blob: null, record: null, origin: {}, busy: false });
     } catch (error) {
       write({ busy: false, problem: messageOf(error) });
     }
@@ -161,13 +165,14 @@ export function useSavedVoice(name: string | null, isWanted: boolean): SavedVoic
   const clearProblem = useCallback(() => writer()({ problem: null }), [writer]);
 
   // Until the effect above has run, the values are still those of the story before.
-  const { blob, record, isLoading, isLoadFailed, busy, problem } = loaded.name === name ? loaded : nothingOf(name);
+  const { blob, record, origin, isLoading, isLoadFailed, busy, problem } = loaded.name === name ? loaded : nothingOf(name);
   const url = useObjectUrl(blob);
 
   return {
     hasSound: blob !== null,
     sound: blob && url ? { url } : null,
     record,
+    origin,
     isLoading,
     isLoadFailed,
     busy,

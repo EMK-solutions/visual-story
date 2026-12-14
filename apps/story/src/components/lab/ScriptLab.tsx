@@ -392,7 +392,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
                 problem={savedVoice.problem}
               />
             ) : null}
-            <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} />
+            <StoryViewer key={`${compiled.key}-${voiced.voice ? hash(JSON.stringify(voiced.voice)) : ''}`} project={voiced} soundUrl={savedVoice.sound?.url} voiceLabel={savedVoice.origin.source === 'generated' ? 'Generated voice' : undefined} />
           </>
         ) : (
           <Storyboard project={compiled.project} script={compiled.script} review={review} onReview={(next) => void reviewChanged(next)} />

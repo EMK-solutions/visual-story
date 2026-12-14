@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook } from '@testing-library/react';
-import { compileScript, storyLines, voiceTranscript, type Project } from '@visual-flow/story-core';
+import { captionAt, compileScript, resolveTimeline, storyLines, voiceTranscript, type Project } from '@visual-flow/story-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { VoiceRecord } from '@/lib/voice-record';
 import script from '../../../../scripts/uc-voice-001.script.json';
@@ -16,6 +16,7 @@ const savedWith = (record: VoiceRecord | null): SavedVoice => ({
   hasSound: true,
   sound: { url: 'blob:x' },
   record,
+  origin: {},
   isLoading: false,
   isLoadFailed: false,
   busy: false,
@@ -78,5 +79,22 @@ describe('useLabVoice', () => {
   it('says so when nothing of the story was said', () => {
     const other: VoiceRecord = { ...RECORD, transcript: { durationSeconds: 2, words: [{ text: 'Banana', startSeconds: 0, endSeconds: 1 }] } };
     expect(play(STORY, other).result.current).toEqual({ project: STORY, match: null, change: null, isUnmatched: true });
+  });
+
+  it('AC-VOICE-004-1: a generated voice plays like the same recording', () => {
+    const own = play(STORY, RECORD).result.current;
+    const generated = play(STORY, { ...RECORD, source: 'generated', voice: 'Sulafat' }).result.current;
+    expect(generated.match).toEqual(own.match);
+    expect(generated.project).toEqual(own.project);
+    expect(generated.change).toEqual(own.change);
+    expect(generated.isUnmatched).toBe(own.isUnmatched);
+    const timeline = (project: Project | null) => resolveTimeline(project!);
+    expect(timeline(generated.project)).toEqual(timeline(own.project));
+    const words = RECORD.transcript.words;
+    expect(words.length).toBeGreaterThan(0);
+    for (const word of words) {
+      const middle = (word.startSeconds + word.endSeconds) / 2;
+      expect(captionAt(generated.project!, middle)).toEqual(captionAt(own.project!, middle));
+    }
   });
 });

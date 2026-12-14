@@ -1,4 +1,5 @@
-import type { VoiceRecord } from '@/lib/voice-record';
+import type { SpeechVoice } from '@/lib/narration';
+import type { VoiceOrigin, VoiceRecord } from '@/lib/voice-record';
 import { json } from './lab-api';
 
 /** Browser calls to the dev-only voice routes. Each throws with the route's `error` text. */
@@ -7,10 +8,32 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 const voiceUrl = (name: string, part?: 'sound') => `/api/voice?name=${encodeURIComponent(name)}${part ? `&part=${part}` : ''}`;
 
-/** What is saved beside the story: whether there is a sound, and its transcript record if any. */
-export async function fetchVoice(name: string): Promise<{ hasSound: boolean; record: VoiceRecord | null }> {
-  const data = await json<{ hasSound: boolean; record: VoiceRecord | null }>(await fetch(voiceUrl(name), { cache: 'no-store' }));
-  return { hasSound: data.hasSound, record: data.record };
+/** What is saved beside the story: whether there is a sound, its transcript record if any, and who speaks (`{}` for an own recording). */
+export async function fetchVoice(name: string): Promise<{ hasSound: boolean; record: VoiceRecord | null; origin: VoiceOrigin }> {
+  const data = await json<{ hasSound: boolean; record: VoiceRecord | null; origin?: VoiceOrigin }>(await fetch(voiceUrl(name), { cache: 'no-store' }));
+  return { hasSound: data.hasSound, record: data.record, origin: data.origin ?? {} };
+}
+
+export interface SpeakRequest {
+  name: string;
+  text: string;
+  voice: SpeechVoice;
+  /** The author agreed that their own recording is replaced. */
+  replaceRecording: boolean;
+}
+
+/**
+ * Has the script read in a generated voice and saved beside the story.
+ * Answers `'own-recording'` when the story has a recording of the author's own that was not to be replaced; any other failure throws the route's `error`.
+ */
+export async function speakScript(request: SpeakRequest): Promise<'made' | 'own-recording'> {
+  const response = await fetch('/api/speak', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(request) });
+  if (response.status === 409) {
+    const data = (await response.clone().json().catch(() => ({}))) as { kind?: string };
+    if (data.kind === 'own-recording') return 'own-recording';
+  }
+  await json(response);
+  return 'made';
 }
 
 export async function fetchVoiceSound(name: string): Promise<Blob> {

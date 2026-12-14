@@ -31,10 +31,10 @@ import { backTime, jumpTime, timeInOther } from './viewer-time';
  * Plays one project: the stage, the storyline strip, and the controls.
  * It starts paused. Play goes to the end, or only to the next key snapshot when "Play all" is off.
  * Its controls and keys wait until the outlines of the story's maps are loaded; a jump on the strip before that keeps its time.
- * With a voice it plays on the voice's time, or on estimated time without sound; `soundUrl` is the recording, and then the clock.
+ * With a voice it plays on the voice's time, or on estimated time without sound; `soundUrl` is the recording, and then the clock; `voiceLabel` names it on the timing switch (default "My voice").
  * Give it a `key` per project so a new story starts from the beginning.
  */
-export function StoryViewer({ project, soundUrl = null }: { project: Project; soundUrl?: string | null }) {
+export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project: Project; soundUrl?: string | null; voiceLabel?: string }) {
   const [source, setSource] = useState<TimingSource>('voice');
   const [media, setMedia] = useState<HTMLAudioElement | null>(null);
   const [isSoundOn, setSoundOn] = useSoundChoice();
@@ -202,7 +202,7 @@ export function StoryViewer({ project, soundUrl = null }: { project: Project; so
         onSeek={pauseAt}
         onCaptionsChange={setCaptions}
       >
-        {project.voice ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} /> : null}
+        {project.voice ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}
         {sound !== null && isOnVoice ? <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} /> : null}
       </ViewerControls>
       {sound !== null ? <audio ref={setMedia} src={sound} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" /> : null}
