@@ -4,7 +4,7 @@ import type { StoryChange } from '@/lib/voice-change';
 import { voiceNotice } from '../voice-notice-text';
 
 const record = { service: 's', lines: [], transcript: { words: [], durationSeconds: 1 } };
-const saved = { hasSound: true, record, isLoading: false, isLoadFailed: false, busy: false };
+const saved = { hasSound: true, record, isLoading: false, isLoadFailed: false, busy: false, origin: {} };
 const fits = { change: null, isUnmatched: false, match: null };
 
 const changed = (change: StoryChange) => voiceNotice('a', saved, { ...fits, change });
@@ -106,5 +106,41 @@ describe('voiceNotice for lines that were not heard', () => {
 
   it('quotes only the start of a long line', () => {
     expect(heard(line(4, 'weak', 'One two three four five six seven eight nine ten.'))?.text).toBe('Only partly heard: 4 · One two three four five six seven eight …');
+  });
+});
+
+describe('voiceNotice for a generated voice', () => {
+  const generated = { ...saved, origin: { source: 'generated' as const, voice: 'Sulafat' } };
+
+  it('says where the times are found', () => {
+    expect(voiceNotice('a', { ...generated, record: null }, fits)).toEqual({
+      kind: 'no-voice',
+      text: 'No voice yet: the voice is saved, but its words have no times. Find the times in 1 · Start, Use my script.',
+    });
+  });
+
+  it('says where it is made again when it does not fit', () => {
+    expect(voiceNotice('a', generated, { ...fits, isUnmatched: true })).toEqual({
+      kind: 'no-voice',
+      text: 'The voice does not fit this story. Make it again in 1 · Start, Use my script.',
+    });
+  });
+
+  it.each<[StoryChange, string]>([
+    [{ kind: 'lines', numbers: [3, 5] }, 'Lines 3 and 5 changed since the voice was made, so the story plays on estimated time.'],
+    [{ kind: 'count', before: 12, now: 13 }, 'The story had 12 lines when the voice was made and has 13 now, so it plays on estimated time.'],
+  ])('tells changed lines, and offers to match again: %j', (change, text) => {
+    expect(voiceNotice('a', generated, { ...fits, change })).toMatchObject({ kind: 'no-voice', text, canMatchAgain: true });
+  });
+
+  it('names the lines that were not heard', () => {
+    const lines = [line(5, 'missing', 'Five.'), line(6, 'weak', 'Six.')];
+    expect(voiceNotice('a', generated, { ...fits, match: { voice: { durationSeconds: 1, beats: [] }, lines } })?.text).toBe(
+      'Not heard in the voice: 5 · Five. Its picture shows between its neighbours.\nOnly partly heard: 6 · Six.',
+    );
+  });
+
+  it('says nothing when it plays', () => {
+    expect(voiceNotice('a', generated, fits)).toBeNull();
   });
 });

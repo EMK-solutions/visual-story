@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { outlineBeatCounts, parseOutline, parseStoryboardSpec, storyLines, type StoryScript } from '@visual-flow/story-core';
+import { outlineBeatCounts, parseOutline, parseStoryboardSpec, storyLines, type StoryboardSpec, type StoryScript } from '@visual-flow/story-core';
 import { pauseOtherSounds } from '../single-sound';
 import { StoryViewer } from '../StoryViewer';
 import { BriefPanel } from './BriefPanel';
@@ -9,7 +9,7 @@ import { NarrationPanel } from './NarrationPanel';
 import { StartPanel, type StartSource } from './StartPanel';
 import { useNarration } from './use-narration';
 import { GeneratePanel, slug, type GenerateSectionKey } from './GeneratePanel';
-import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type DraftKind, type GenerateRequest, type GenerateResponse, type ModelChoice } from './lab-api';
+import { fetchOptional, fetchScript, fetchScriptNames, saveScript, type DraftKind, type GenerateRequest, type GenerateResponse, type ModelChoice, type RevisedSpecResponse } from './lab-api';
 import { outlineAttempt, revisionAttempt, runKind, scriptAttempt, specAttempt, type ScriptAttempt, type TestRun } from './test-runs';
 import { SpecPanel, checkSpecText, specMeta } from './SpecPanel';
 import { TestRunsPanel } from './TestRunsPanel';
@@ -23,6 +23,7 @@ import { useSpecRevision } from './use-spec-revision';
 import { PanelSection } from './PanelSection';
 import { Storyboard } from './Storyboard';
 import { hash, useCompiled } from './use-compiled';
+import { saveStoryFiles, type StoryFiles } from './story-files';
 import { useLabVoice } from './use-lab-voice';
 import { useSavedVoice } from './use-saved-voice';
 import { VoiceNotice } from './VoiceNotice';
@@ -45,6 +46,13 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const [name, setName] = useState<string | null>(null);
   /** The saved script being loaded. Anything else shown meanwhile clears it, so a late answer can't replace that. */
   const openingRef = useRef<string | null>(null);
+  /** The story that is open now, for an answer that arrives later. */
+  const nameRef = useRef(name);
+  useEffect(() => {
+    nameRef.current = name;
+  });
+  /** The story that was opened with a script beside it. */
+  const [scriptOf, setScriptOf] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [outline, setOutline] = useState('');
   const [spec, setSpec] = useState('');
@@ -66,6 +74,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const lines = useMemo(() => (compiled.ok ? storyLines(compiled.project) : null), [compiled]);
   const savedVoice = useSavedVoice(name, open.voice || tab === 'play' || startSource === 'script');
   const narration = useNarration({ name, voice: savedVoice });
+  /** The author wrote its words: a revision keeps them, and its name with the voice. */
+  const hasScript = name !== null && (scriptOf === name || narration.saved.includes(name));
   const spoken = useMemo(() => (lines ?? []).map((line) => line.text).filter((line) => line.trim() !== ''), [lines]);
   const labVoice = useLabVoice(compiled.ok ? compiled.project : null, savedVoice);
   const voiced = labVoice.project;
@@ -113,29 +123,40 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     }
   }
 
-  /** Send the storyboard's notes to the model; show the revised spec with the approvals it kept, and log it on the run. */
+  /** Send the storyboard's notes to the model; show the revised spec with the approvals it kept, and log it on the run. A saved story with a script keeps its words and its name. */
   async function reviseWithNotes() {
     if (!parsedSpec.ok) return;
     const before = parsedSpec.spec;
     const run = runs.active;
-    const request = { spec, ...revisionRequest(review, before), ...(run?.feedback.trim() ? { feedback: run.feedback } : {}) };
+    const savedAs = hasScript ? name : null;
+    const keepWords = hasScript || run?.narration !== undefined;
+    const request = { spec, ...revisionRequest(review, before), ...(run?.feedback.trim() ? { feedback: run.feedback } : {}), ...(keepWords ? { keepWords } : {}) };
     const result = await revision.run(request, run?.model ?? models.choice);
-    const revised = result instanceof Error || !result.ok || !result.outline ? null : result.outline;
-    const check = revised ? checkSpecText(revised) : null;
-    const after = revised ? parseStoryboardSpec(revised) : null;
-    const script = check?.ok === true && after?.ok ? check.script : null;
-    const carried = script && after?.ok ? carriedReview(review, before, after.spec, sectionHashes(script)) : null;
-    if (revised && script && carried) {
-      setSpec(revised);
-      setText(JSON.stringify(script, null, 2));
+    const revised = revisedStory(result, review, before);
+    // Another story may be open by now: the revision is then saved, and not shown.
+    if (revised && (savedAs === null || nameRef.current === savedAs)) {
+      setSpec(revised.spec);
+      setText(JSON.stringify(revised.script, null, 2));
       openingRef.current = null;
-      setName(null);
-      setReview(carried);
+      setName(savedAs);
+      setReview(revised.review);
       setTab('storyboard');
     }
     if (run) {
-      const attempt = revisionAttempt(new Date(), request, result, script);
-      runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], ...(carried ? { review: carried } : {}) }));
+      const attempt = revisionAttempt(new Date(), request, result, revised?.script ?? null);
+      runs.update(run.id, (current) => ({ ...current, scripts: [...current.scripts, attempt], ...(revised ? { review: revised.review } : {}) }));
+    }
+    if (revised && savedAs !== null) await saveRevision(savedAs, { ...revised, script: JSON.stringify(revised.script, null, 2) }, run);
+  }
+
+  /** Save the revised story under its name and open it again, with its run. When that fails it stays on screen, so *Save* can try again. */
+  async function saveRevision(target: string, files: StoryFiles, run: TestRun | null) {
+    try {
+      await saveStoryFiles(target, files);
+      if (nameRef.current === target) await openScript(target, run?.id ?? null);
+      else setNote(`The revision is saved as "${target}".`);
+    } catch (error) {
+      setNote(messageOf(error));
     }
   }
 
@@ -180,19 +201,23 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   }, []);
 
   const selectRun = runs.select;
-  const openScript = useCallback(async (next: string) => {
+  const followScript = narration.follow;
+  const openScript = useCallback(async (next: string, runId: string | null = null) => {
     openingRef.current = next;
     try {
-      const [script, outlineText, specText, reviewText] = await Promise.all([
+      const [script, outlineText, specText, reviewText, narrationText] = await Promise.all([
         fetchScript(next),
         fetchOptional(next, 'outline'),
         fetchOptional(next, 'spec'),
         fetchOptional(next, 'review'),
+        fetchOptional(next, 'narration'),
       ]);
       // Name and text change together, so nothing (a recording, an approval) is saved under the name of another story.
       if (openingRef.current !== next) return;
-      selectRun(null);
+      selectRun(runId);
       setName(next);
+      setScriptOf(narrationText === null ? null : next);
+      if (narrationText !== null) followScript(next, narrationText);
       setSaveAs(next);
       setText(script);
       setOutline(outlineText ?? '');
@@ -203,7 +228,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
     } catch (error) {
       setNote(messageOf(error));
     }
-  }, [selectRun]);
+  }, [followScript, selectRun]);
 
   useEffect(() => {
     fetchScriptNames()
@@ -413,6 +438,15 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
       </div>
     </main>
   );
+}
+
+/** The story a revision gave, with the approvals it kept, or null when there is none to show. */
+function revisedStory(result: RevisedSpecResponse | Error, review: StoryReview, before: StoryboardSpec): { spec: string; script: StoryScript; review: StoryReview } | null {
+  if (result instanceof Error || !result.ok || !result.outline) return null;
+  const check = checkSpecText(result.outline);
+  const after = parseStoryboardSpec(result.outline);
+  if (check.ok !== true || !after.ok) return null;
+  return { spec: result.outline, script: check.script, review: carriedReview(review, before, after.spec, sectionHashes(check.script)) };
 }
 
 function messageOf(error: unknown): string {

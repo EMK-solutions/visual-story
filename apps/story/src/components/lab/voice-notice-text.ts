@@ -14,10 +14,12 @@ export interface VoiceNoticeText {
   canMatchAgain?: boolean;
 }
 
-type Saved = Pick<SavedVoice, 'hasSound' | 'record' | 'isLoading' | 'isLoadFailed' | 'busy'>;
+type Saved = Pick<SavedVoice, 'hasSound' | 'record' | 'isLoading' | 'isLoadFailed' | 'busy' | 'origin'>;
 type Voice = Pick<LabVoice, 'change' | 'isUnmatched' | 'match'>;
 
 const OPEN = 'Open 4 · Voice';
+/** Where the voice of a script is made. */
+const AT_START = 'in 1 · Start, Use my script.';
 /** A line is quoted only so far that its reader knows which one it is. */
 const MAX_QUOTED_WORDS = 8;
 
@@ -30,19 +32,22 @@ export function voiceNotice(name: string | null, saved: Saved, voice: Voice): Vo
   if (saved.isLoadFailed) return noVoice('No voice: the recording could not be loaded.', { button: OPEN });
   if (!saved.record && saved.busy) return noVoice('Transcribing your recording…');
   if (!saved.hasSound) return noVoice('No voice yet, so this plays without sound. Press Record, read the lines, press Stop, then Transcribe.', { button: 'Record my voice' });
+  const isGenerated = saved.origin.source === 'generated';
+  if (!saved.record && isGenerated) return noVoice(`No voice yet: the voice is saved, but its words have no times. Find the times ${AT_START}`);
   if (!saved.record) return noVoice('No voice yet: the recording is saved, but not transcribed. Press Transcribe.', { button: OPEN });
-  if (voice.change) return noVoice(changeText(voice.change), { button: OPEN, canMatchAgain: true });
+  if (voice.change) return noVoice(changeText(voice.change, isGenerated), { button: OPEN, canMatchAgain: true });
+  if (voice.isUnmatched && isGenerated) return noVoice(`The voice does not fit this story. Make it again ${AT_START}`);
   if (voice.isUnmatched) return noVoice('The recording does not fit this story. Record it again.', { button: OPEN });
-  const text = unheardText(voice.match?.lines ?? []);
+  const text = unheardText(voice.match?.lines ?? [], isGenerated);
   return text === '' ? null : { kind: 'info', text };
 }
 
-function changeText(change: StoryChange): string {
+function changeText(change: StoryChange, isGenerated: boolean): string {
   if (change.kind === 'count') {
-    return `The story had ${change.before} ${change.before === 1 ? 'line' : 'lines'} when you recorded it and has ${change.now} now, so it plays on estimated time.`;
+    return `The story had ${change.before} ${change.before === 1 ? 'line' : 'lines'} when ${isGenerated ? 'the voice was made' : 'you recorded it'} and has ${change.now} now, so it plays on estimated time.`;
   }
   const { numbers } = change;
-  return `${numbers.length === 1 ? 'Line' : 'Lines'} ${listed(numbers)} changed since the recording, so the story plays on estimated time.`;
+  return `${numbers.length === 1 ? 'Line' : 'Lines'} ${listed(numbers)} changed since ${isGenerated ? 'the voice was made' : 'the recording'}, so the story plays on estimated time.`;
 }
 
 /** "3", "3 and 5", "1, 3 and 5" */
@@ -58,11 +63,11 @@ function picturesText(missing: readonly LineReport[]): string {
   return `${isAll ? 'Their pictures' : `The pictures of ${listed(pictures)}`} show between their neighbours.`;
 }
 
-function unheardText(lines: readonly LineReport[]): string {
+function unheardText(lines: readonly LineReport[], isGenerated: boolean): string {
   const missing = lines.filter((line) => line.status === 'missing');
   const weak = lines.filter((line) => line.status === 'weak');
   return [
-    ...(missing.length > 0 ? [`Not heard in the recording: ${quoted(missing)} ${picturesText(missing)}`.trimEnd()] : []),
+    ...(missing.length > 0 ? [`Not heard in the ${isGenerated ? 'voice' : 'recording'}: ${quoted(missing)} ${picturesText(missing)}`.trimEnd()] : []),
     ...(weak.length > 0 ? [`Only partly heard: ${quoted(weak)}`] : []),
   ].join('\n');
 }

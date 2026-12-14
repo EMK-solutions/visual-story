@@ -487,7 +487,7 @@ Interim frames without a spoken segment (silent steps that code adds) are not co
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass
 - Parallel: no (needs TS3.1b, TS3.2 and TS3.3)
 
-### [ ] TS3.4b A story knows its script
+### [x] TS3.4b A story knows its script
 No new button yet. Everything a drafted story needs afterwards.
 - Files in `apps/story/src/components/lab/`:
   - `use-narration.ts` (change): `follow(name: string, text: string): void` takes over the script of an opened story, unless the box holds text that is not saved. `makeVoice` and `findTimes` answer what happened:

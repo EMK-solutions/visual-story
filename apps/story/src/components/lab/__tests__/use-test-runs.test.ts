@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 it('saves with a run the script it drafted from', async () => {
-  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => new Response(JSON.stringify(init ? {} : { runs: [] })));
+  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => new Response(JSON.stringify(init?.method === 'POST' ? {} : { runs: [] })));
   vi.stubGlobal('fetch', fetchMock);
   const { result } = renderHook(() => useTestRuns());
   await waitFor(() => expect(result.current.set).not.toBeNull());

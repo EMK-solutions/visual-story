@@ -47,8 +47,10 @@ const stateOf = (overrides: Partial<NarrationState> = {}): NarrationState => ({
   view: READY,
   open: vi.fn(async () => undefined),
   useLines: vi.fn(),
-  makeVoice: vi.fn(async () => undefined),
-  findTimes: vi.fn(async () => undefined),
+  isFromStory: false,
+  follow: vi.fn(),
+  makeVoice: vi.fn(async () => ({ kind: 'ready' as const })),
+  findTimes: vi.fn(async () => ({ kind: 'ready' as const })),
   ...overrides,
 });
 
