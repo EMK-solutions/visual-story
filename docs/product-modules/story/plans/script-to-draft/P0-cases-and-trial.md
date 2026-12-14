@@ -168,7 +168,7 @@ items that are often ordered together move to the same shelf.
 - Acceptance: `pnpm --filter @visual-flow/story-core lint` passes; relative links resolve
 - Parallel: no
 
-### [ ] TS0.2 Four test scripts
+### [x] TS0.2 Four test scripts
 - Files: the four `.narration.md` files above (create), text exactly as in the design
 - Tests: none
 - Acceptance: S1 has 11 lines; nothing else in `apps/story` changes; `git status` shows no ignored or voice files
