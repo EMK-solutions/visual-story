@@ -139,7 +139,6 @@ Not planned yet. All `ToDo`.
 
 | Topic | What it adds | Scenario | Notes |
 |---|---|---|---|
-| **Text to speech** | A generated voice read from the story's lines | S3 | Next after voice sync |
 | **Your recording replaces a generated voice** | The scenes stay, the timing follows the new voice | S3 | Mostly built by VS2 |
 | **Bring your audio** | Upload a file with its script | S2 | |
 | **Bring your video** | Video as an element, with placement modes | S1 | |
@@ -150,6 +149,29 @@ Not planned yet. All `ToDo`.
 | **Key-word flash** | Key words pop up as spoken | all | See [Text effects](#text-effects) |
 | **Re-recording a single line** | Replace one line of a recording | S3 | |
 | **Other languages** | Voice and transcript in languages other than English | all | |
+
+## From script to draft
+
+Master plan: [script to draft](./plans/script-to-draft/master-plan.md). Decisions: ADR-006 (written in TS0.5). Product doc: [script to draft](./script-to-draft.md). The generated voice (text to speech) is built here, not under [Voice, later](#voice-later).
+
+| M | Name | Delivers | Testable via | Status |
+|---|------|----------|--------------|--------|
+| TS0 | Cases, test scripts, voice trial | Use cases UC-VOICE-004 to 007 and the stories US-TXT-001 and 002 with criteria, four test scripts, a trial of the speech service, ADR-006 | `pnpm check` (use-case checker) | `InProgress` |
+| TS1 | Voice from a script | Segments from a script, a generated voice, a time per segment, *Use my script* in the Script lab | `/lab` | `ToDo` |
+| TS2 | Pictures that stay while the speech goes on | Several speech segments per picture, also during a camera move; demos `uc-voice-005` to `-007` | `/lab`, demos `uc-voice-005` to `-007` | `ToDo` |
+| TS3 | The AI makes the draft | A draft animation from the segments of a script, with revisions that keep the words, and a test round | `/lab` | `ToDo` |
+
+### Left for the fine-tuning plan
+
+Not planned yet. All `ToDo`.
+
+| Topic | What it adds | Notes |
+|---|---|---|
+| **Visual assets** | Seeing and changing the visual assets of a draft, and adjusting timing | |
+| **Script and pictures side by side** | Script and pictures in one view, with the visual prototypes to choose from: two columns, document with margin, text beside a stage, scene cards | They are about editing; with real drafts from TS3 they will be easier to judge |
+| **Say what to show** | Saying per segment what should be shown, and linking words to new or existing items | |
+| **Sentence across scenes in step mode** | Step mode that plays a sentence to its end across scenes | Step mode stops at the last picture of the first scene today |
+| **Transitions over several segments** | Transitions without a camera move that span several segments | |
 
 ## Notes on order
 
