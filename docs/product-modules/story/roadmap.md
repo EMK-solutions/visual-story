@@ -120,7 +120,7 @@ Master plan: [story maps](./plans/story-maps/master-plan.md). Decisions: [ADR-00
 | MP2 | Markers, zoom and numbers | Markers by longitude and latitude, deep zoom into a country, up to three numbers beside it | `/lab` demos `uc-map-012`, `-003` | `Done` |
 | MP3 | Regions, continents, country as legend | `ch/cantons`, `world`, a country opens into its regions (`open`), a country leaves the map and becomes the legend (`decompose` into a corner), the next country takes its place (`swap`) | `/lab` demos `uc-map-007`, `-004`, `-005`, `-006` | `Done` (the product owner's own test is open) |
 | MP4 | Angled view | Tilted map, raised countries, upright labels (2.5D, still SVG): `tilt`, `raise` on `highlight` | `/lab` demos `uc-map-009`, `-010` | `Done` (the product owner's own test is open) |
-| MP5 | Optional extras | Photo inside a country, a second country's regions | `/lab` demo `uc-map-008` | `ToDo` |
+| MP5 | Optional extras | A photo inside a country (`photo` on a region), a second country's regions: `de/laender` | `/lab` demos `uc-map-008`, `map-photo`, `map-states` | `Done` (the product owner's own test is open) |
 
 ## Voice
 

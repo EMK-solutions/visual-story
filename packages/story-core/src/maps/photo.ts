@@ -15,6 +15,8 @@ export const PHOTO_FILE = /^[a-z0-9][a-z0-9-]*\.(jpg|webp)$/;
 
 export const PHOTO_FILE_ISSUE = 'must be the name of a file in the photos folder, such as "alps.jpg": small letters, digits and "-", and the ending .jpg or .webp';
 
+export const PHOTO_WITH_VALUE_ISSUE = 'it has a "photo" and a "value", but the photo would hide the colour that stands for the value; leave one of them out';
+
 export const PHOTO = {
   /** How strong the black over the photo is, so that white words read on it. */
   veil: 0.2,

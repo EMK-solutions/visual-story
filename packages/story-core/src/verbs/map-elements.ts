@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { MAP_IDS, getMap } from '../maps';
 import type { MapIndex, MapRegion } from '../maps/types';
 import { lettersBox, regionNameFit } from '../maps/label-size';
-import { PHOTO_FILE, PHOTO_FILE_ISSUE } from '../maps/photo';
+import { PHOTO_FILE, PHOTO_FILE_ISSUE, PHOTO_WITH_VALUE_ISSUE } from '../maps/photo';
 import { resolveScale, type ScaleWish } from '../maps/scale';
 import { chooseSides } from '../maps/marker-labels';
 import { countryCode, countryMistake } from '../maps/marker-country';
@@ -164,6 +164,8 @@ export function mapElements({ id, content }: InlineMapElement): Element[] {
     const region = index.regions.find(({ code }) => code === wanted.code);
     if (!region) throw new Error(`"${id}": the map "${index.id}" has no region "${wanted.code}"; it has ${index.regions.map(({ code }) => code).join(', ')}`);
     if (seen.has(region.code)) throw new Error(`"${id}": region "${region.code}" is listed twice`);
+    // Before the scale, whose own complaint about too few values would hide this one.
+    if (wanted.photo !== undefined && wanted.value !== undefined) throw new Error(`"${id}-${region.code.toLowerCase()}": ${PHOTO_WITH_VALUE_ISSUE}`);
     seen.add(region.code);
     const isCode = (wanted.names ?? content.names) === 'code';
     const name = wanted.name ?? (isCode ? (region.shownCode ?? region.code) : region.name);

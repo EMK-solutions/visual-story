@@ -72,7 +72,7 @@ Option B first, then option C. Option D only if a trigger above applies.
 | Overseas territories | Each region has a "main part" that sets its box (French Guiana must not stretch France's box). The rest is optional |
 | Region ids | The level is part of the id (`ch/cantons`), because regions change over time |
 
-Maps, in this order: `western-europe` (countries), `world` (continents only), `ch/cantons`. Optional: `fr/regions` or `de/laender`.
+Maps, in this order: `western-europe` (countries), `world` (continents only), `ch/cantons`. `de/laender` (MP5). Optional: `fr/regions`.
 
 Every new kind must be handled in: `types.ts`, `kinds.ts`, `validate.ts`, `lint.ts` (`BACKDROPS`) and `verbs/place-size.ts` in `story-core`; `Stage.tsx` and `SlotFace.tsx` in `apps/story`; `components/dev/story-structure.ts` in `apps/web`; `hyperframes/seek.ts` (skip list only, export is parked).
 
@@ -101,6 +101,8 @@ Accepted by the product manager on 2026-12-13 (step MP0.6), together with the [a
 | Layers of two maps | Built in MP3: an opened map lies over the map below it, also when both are in one picture (`map-layer.ts`). A map that opens over another one is no fault for the motion lint (`mapsUnder`) |
 | Region in a corner | Built in MP3: `decompose` with `into: "corner"` takes the region itself, with its outline and proportions, into at most 260 × 200 px of the frame, its name beside it. The map leaves completely and the camera returns to the whole frame, so the numbers have all the room. `recompose` brings back the picture as it was |
 | Next region in the corner | Built in MP3: `swap` fades one outline into the other in place and counts the numbers on. The outlines are not reshaped into each other, as France and Germany have nothing in common that the eye could follow |
+| Photo in a region | Built in MP5: a photo is the **paint** of its region (`photo` on the kind `region`), like its tone. It shows as strongly as `highlight`, so there is no new verb, kind or state, and every order of steps holds as before. It drifts on an ellipse that depends only on the time of the story (`photoBox`), so a jump gives the same picture. A script gives a file name and never an address. Rejected: a photo that comes in a step of its own after the colour (a new value in every verb), and a moving clock of its own (a still would no longer be the same picture twice) |
+| Photo and data | A region has a `photo` or a `value`, never both: the photo would hide the colour that stands for the value |
 
 ### Built-in assets
 
@@ -118,6 +120,8 @@ Licence status was checked on the source pages on 2026-12-13. Nothing was downlo
 | [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) | **Avoid** | Not for commercial use under these terms (for that, contact EuroGeographics). The notice "© EuroGeographics for the administrative boundaries" must be visible | Confirmed; the required notice was added |
 
 **Source file of `western-europe`:** `ne_10m_admin_0_countries.geojson`, Natural Earth `v5.1.2`, from Natural Earth's own repository at that tag (public domain, no credit required). Size and hash are fixed in `packages/story-maps/sources.json`, and the build refuses any other file. All detail levels are simplified from this one file.
+
+**`ch/cantons` and `de/laender`** come from `ne_10m_admin_1_states_provinces.geojson` of the same release, with the same licence.
 
 ### Fine outlines
 

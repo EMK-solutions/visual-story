@@ -338,14 +338,14 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Labels | `layout`, `camera` |
 | Proposed | AI, 2026-12-13 |
 | Stage | `Defined (AI, 2026-12-14)` |
-| Engine | `NotYet` |
+| Engine | `Supported` |
 | Frequency | `Low` |
 | Complexity | `M` |
 | Milestone | `MP5` |
-| Gaps | An image clipped to a region's outline; optional extra of the maps plan (MP5) |
+| Gaps | Not built: a photo for a country that is first shown in its colour |
 | Verbs | `start`, `zoom`, `back` |
 | Elements | `map`, `region`, `text` |
-| Demo | — |
+| Demo | `script:uc-map-008` |
 
 **Audience sees:** A quiet map of Western Europe. "Let me take you to Switzerland: mountains, lakes, and one of our most loyal markets": the camera moves in, the neighbours fade, and while the country grows, a landscape appears inside its outline, with snowy peaks over a lake. The name stands on it in white. Then nothing moves but the landscape, which drifts very slowly behind the borders while the speaker goes on. "And back to all our markets": the camera returns, and Switzerland is a quiet country again.
 

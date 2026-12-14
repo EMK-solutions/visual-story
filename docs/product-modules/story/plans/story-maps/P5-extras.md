@@ -1,6 +1,6 @@
 # P5 — Optional extras (MP5)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress. Runs without approval stops; the product owner tests at the end
+Master plan: [master-plan.md](./master-plan.md) · Status: built on 2026-12-14, without approval stops; the product owner's own test is open
 
 ## Context
 
@@ -323,7 +323,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, the snapsho
 - Frame rate: the opening and the way back
 - Acceptance: both lints are empty for the demo; the checker has 0 errors · Parallel: no
 
-### [ ] MP5.4 Tests per criterion, case `Supported`, docs
+### [x] MP5.4 Tests per criterion, case `Supported`, docs
 - Files: `packages/story-core/src/__tests__/acceptance/maps-photo.test.ts` (create): AC-MAP-008-1 to -10, each ID in the name of a test. Row 8 compares five variants with and without the photo, at all stills and 60 moments per move
 - *Eye* criteria 008-11 to -14 and 007-19, -20: both stages, "Play all", step by step and by jumping. Answers into [Eye criteria](#eye-criteria). Play `uc-map-003`, `-007`, `-009` and `-010` once more: unchanged
 - Docs: `use-cases/maps.md` (008 `Supported`, `Demo`, `Gaps` → variants not built: a photo for a country that is first shown in colour), index; `maps.md` (a photo in a country: an example, folder, size, licence rule, missing file, drift; the states of Germany; it leaves "Not built yet"); `motion-verbs.md` only where it lists the fields of a region; `roadmap.md` (MP5); ADR-004 (the photo as paint of a region; drift from the time of the story; file names only; `de/laender`; `fr/regions` not built); root `AGENTS.md` (feature map); this file. The master plan's status is the lead's
@@ -332,7 +332,34 @@ After every step: `pnpm check` is green, no file has over 800 lines, the snapsho
 
 ## Eye criteria
 
-<!-- filled in MP5.4: criterion, what was looked at, yes or no -->
+Looked at by the agent on 2026-12-14, at 1920 × 1080, on the dark and the light stage. **The product owner's own test is open.**
+
+- **Stills:** every key picture of the three demos, reached by jumping; also the first picture after a jump into the middle of a move.
+- **Films:** each demo played in the script lab in a headless Chrome with "Play all", on both stages, and the moves once more step by step. Each film was also searched for single pictures that differ from both their neighbours: none.
+- **What this can't show:** how calm the drift feels to a person, and a real projector.
+
+| ID | Result | Reason |
+|---|---|---|
+| AC-MAP-008-11 | Yes | Sky, snowy peaks, forest and lake are there at once. Sharp close up, proportions as in the file, the edge is the border. No picture of either film has the country's blue in it |
+| AC-MAP-008-12 | Yes | "Switzerland" stands half on the snow and half on the forest, and reads on both stages. It also reads on a purely white test photo, the worst case, only less well |
+| AC-MAP-008-13 | Yes | 5 to 7 px a second, measured every 0.15 s: even, without a step, also from one line to the next |
+| AC-MAP-008-14 | Yes | Upright at every angle, also on raised Switzerland and on France at 45°. No empty strip at the border |
+| AC-MAP-007-19 | Yes | Single lines at every moment of the opening and the way back. Borkum, Juist and a few more islands fade in |
+| AC-MAP-007-20 | Yes | The three stand out from the states around them. "Berlin" and "Hamburg" lie over their city, "Bremen" under its own |
+
+In greyscale, the four steps of the states and the lines of "no data" can be told apart on both stages.
+
+**Earlier maps:** all 23 earlier map demos (`uc-map-003`, `-007`, `-009` and `-010` among them) were drawn by the player before and after MP5, in the middle and at the end of each of their 107 moves, dark and light. The 428 pairs are the same. In one run eleven pictures of `uc-map-004` differed by 1 of 255 in the paint of the cards; their markup is the same, and in four more runs at most one did.
+
+**Pictures a second** (median of five runs, without a limit, 1920 × 1080; the goal is 55):
+
+| Demo | Moves | Standing still, with the drift |
+|---|---|---|
+| `uc-map-008` | Into Switzerland 92, back 73 | 152 |
+| `map-photo` | 72 (the tilt) and more | 209 and more |
+| `map-states` | **Germany opens: 54 to 67 in nine measurements. Back: 54 and 57** | no photo |
+
+Germany's opening is at the goal, not above it: two large maps are painted at once (the cantons' opening: 91). Our own code needs under 2 ms of each picture; the rest is the browser's painting.
 
 ## The trial
 
@@ -379,6 +406,10 @@ Found while building:
 - MP5.3b: frames a second of the opening of Germany straight from the whole map, medians of 4 to 7 runs in nine measurements: 54 to 67; the way back 54 and 57. So it is at the goal of 55 and not well above it (the cantons, which open from close up: 91). Our own code takes under 2 ms of a frame; the rest is the browser painting. Left as it is.
 - MP5.3b: no anchor lets the names of North Rhine-Westphalia and Baden-Württemberg lie wholly on their land by the engine's estimate (six and four places were tried). So on a light stage they are dark with a light edge, as the names of some cantons are, and not white as Bavaria.
 - MP5.3b: AC-MAP-007-17 measures the words of each line and not the boxes of the names, which are wider. With a hyphen in the name the browser also breaks there ("Mecklenburg-", "Western Pomerania"), which the engine's estimate does not know; on this map it makes no difference to a size.
+- **MP5.4: the player's half of AC-MAP-008-10 (a missing file)** is in `photo-stage.test.ts`, as the engine never sees the file. The acceptance test checks the engine's half under the same ID.
+- **MP5.4, fault of 5.2a:** a map whose only value is at the country with the photo was refused with "a colour scale needs at least 3 different values". Now the real reason comes first (`PHOTO_WITH_VALUE_ISSUE`, one text for the script and the project).
+- **MP5.4: random chains once more,** with the states of Germany, their opening and a photo in Germany: 4,500 chains, 31,439 steps, no fault and no difference with and without the photos.
+- **MP5.4: `motion-verbs.md` is unchanged,** as it does not list the fields of a region. They are in `maps.md` and `vocabulary-and-theme.md`.
 
 ## Review
 
@@ -412,5 +443,6 @@ Decided as recommended. Each is a small change if you want it otherwise, except 
 | Missing file | The country shows its colour, and the story plays | A message, and the story waits |
 | Names of the states | English, as the cantons | German, for all or with `"name"` for one |
 | Berlin, Hamburg, Bremen | Name on Berlin and Hamburg, under Bremen | All three under; they would stand on Brandenburg and Lower Saxony |
+| "North Rhine-Westphalia" on a light stage | Dark with a light edge, though its state is strongly coloured: by the engine's estimate the words are a little too wide for white. "Baden-Württemberg" is dark too, because dark reads better on its paler blue | A shorter name of your own: `"name": "NRW"` is white |
 | Small islands | Appear when Germany opens | Left out, as on the map of Europe |
 | France | Not built | `fr/regions` as a step of its own; it needs rules for the overseas regions |
