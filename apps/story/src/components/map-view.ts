@@ -27,6 +27,18 @@ export function moveShare(from: number, to: number, now: number): number {
   return start === end ? 1 : Math.min(1, Math.max(0, (1 / now - start) / (end - start)));
 }
 
+/** How a map is seen: how close, and how far tipped back. */
+export interface MapSeen {
+  zoom: number;
+  tilt: number;
+}
+
+/** How far a move has come between two views of a map: with the camera, or with the tilt when only that changes. */
+export function viewShare(from: MapSeen, to: MapSeen, now: MapSeen): number {
+  const isTilting = Math.abs(from.zoom - to.zoom) < 1e-9 && from.tilt !== to.tilt;
+  return isTilting ? Math.min(1, Math.max(0, (now.tilt - from.tilt) / (to.tilt - from.tilt))) : moveShare(from.zoom, to.zoom, now.zoom);
+}
+
 /** A still with its states as stored too: they say whether a region is in its place on its map. */
 export interface RegionStill extends SeenStill {
   states: Readonly<Record<string, ElementState>>;
@@ -38,6 +50,8 @@ export interface RegionNow {
   mapId: string;
   /** How much wider than the frame the map is drawn now. */
   zoom: number;
+  /** How far it is tipped back now. Omitted: not. */
+  tilt?: number;
   /** The region in the world now. */
   box: Box | undefined;
   /** The label whose ink is asked for, in the world now. */
@@ -50,6 +64,8 @@ export interface RegionNow {
  * box: a bay, a cape or an island takes up the rest. A label whose middle is farther out is off it.
  */
 const LAND_REACH = 0.7;
+/** On a tilted map a country is drawn lower than it is. Its labels lie on it only when they leave this much of its width as air. */
+const TILTED_ROOM = 0.8;
 /** The least share of half a region over which the ink changes, so that it never jumps. */
 const INK_CHANGE = 0.2;
 
@@ -58,18 +74,18 @@ const INK_CHANGE = 0.2;
  * answer of one to that of the other along with the camera, so the ink of a name never jumps.
  * When the region leaves its map or comes back, it goes by how far the label has left the land.
  */
-export function labelsFitNow(project: Project, stills: readonly RegionStill[], { regionId, mapId, zoom: zoomNow, box, labelId, label }: RegionNow): number | undefined {
-  const views = stills.flatMap((still): Array<{ zoom: number; own: boolean; at: Box | undefined; label: Box | undefined; fits: number }> => {
+export function labelsFitNow(project: Project, stills: readonly RegionStill[], { regionId, mapId, zoom: zoomNow, tilt: tiltNow = 0, box, labelId, label }: RegionNow): number | undefined {
+  const views = stills.flatMap((still): Array<MapSeen & { own: boolean; at: Box | undefined; label: Box | undefined; fits: number }> => {
     const at = still.world[regionId];
     const name = still.world[labelId];
     const own = at !== undefined && still.states[regionId]?.detached === true;
-    if (own) return [{ zoom: 1, own, at, label: name, fits: labelsLieOn(project, still, regionId) && regionLabelsFit(project, regionId) ? 1 : 0 }];
-    const zoom = stillZoom(project.frame, still, mapId);
-    return zoom === undefined ? [] : [{ zoom, own, at, label: name, fits: regionLabelsFit(project, regionId, zoom, isCloseUp(at, still.world[mapId], zoom)) ? 1 : 0 }];
+    if (own) return [{ zoom: 1, tilt: 0, own, at, label: name, fits: labelsLieOn(project, still, regionId) && regionLabelsFit(project, regionId) ? 1 : 0 }];
+    const [zoom, tilt] = [stillZoom(project.frame, still, mapId), still.world[mapId]?.tilt ?? 0];
+    return zoom === undefined ? [] : [{ zoom, tilt, own, at, label: name, fits: regionLabelsFit(project, regionId, zoom, isCloseUp(at, still.world[mapId], zoom), tilt > 0 ? TILTED_ROOM : 1) ? 1 : 0 }];
   });
   const [from, to = from] = views;
   if (from === undefined || to === undefined) return undefined;
-  if (from.own === to.own) return from.fits + (to.fits - from.fits) * (from.own ? wayShare(from.at, to.at, box) : moveShare(from.zoom, to.zoom, zoomNow));
+  if (from.own === to.own) return from.fits + (to.fits - from.fits) * (from.own ? wayShare(from.at, to.at, box) : viewShare(from, to, { zoom: zoomNow, tilt: tiltNow }));
   const [onMap, alone] = from.own ? [to, from] : [from, to];
   return onMap.fits + (alone.fits - onMap.fits) * offLand(onMap, { at: box, label });
 }
@@ -110,10 +126,13 @@ function wayShare(from: Box | undefined, to: Box | undefined, now: Box | undefin
   return largest.whole === 0 ? 1 : Math.min(1, Math.max(0, largest.now / largest.whole));
 }
 
-/** Whether a still shows a map wider than the frame: the story then goes close to it. */
+/**
+ * Whether a still shows a map wider than the frame, or tipped back: the story then goes close to it.
+ * The same from its first picture to its last, so that no colour or border changes when a map tips.
+ */
 export function goesClose(project: Project, stills: readonly SeenStill[]): boolean {
   const maps = project.story.elements.filter(({ content }) => content.kind === 'map');
-  return maps.some(({ id }) => stills.some((still) => (stillZoom(project.frame, still, id) ?? 0) > 1));
+  return maps.some(({ id }) => stills.some((still) => (stillZoom(project.frame, still, id) ?? 0) > 1 || (still.world[id]?.tilt ?? 0) > 0));
 }
 
 /**
@@ -151,13 +170,17 @@ export interface EdgeFades {
   bottom: number;
 }
 
+/** The share of a flat map that fades at a side inside the view. */
+export const edgeShare = (isOpening: boolean): number => (isOpening ? OPENING_EDGE_SHARE : EDGE_SHARE);
+
+/** How wide a side of the map fades, for a gap between it and the edge of the view. All in the same measure. `share`: see `edgeShare`. */
+export function edgeFade(gap: number, length: number, view: number, share: number): number {
+  return share * Math.min(length, view) * Math.min(1, Math.max(0, gap) / (FULL_EDGE_AT * share * view));
+}
+
 /** A side of the map fades when it lies inside the view, where the map would look cut off. `isOpening`: see `opensAlone`. */
 export function edgeFades(map: Box, camera: Camera, isOpening = false): EdgeFades {
-  const share = isOpening ? OPENING_EDGE_SHARE : EDGE_SHARE;
-  const fade = (gap: number, length: number, view: number): number => {
-    const width = share * Math.min(length, view) * Math.min(1, Math.max(0, gap) / (FULL_EDGE_AT * share * view));
-    return length > 0 ? width / length : 0;
-  };
+  const fade = (gap: number, length: number, view: number): number => (length > 0 ? edgeFade(gap, length, view, edgeShare(isOpening)) / length : 0);
   return {
     left: fade(map.x - camera.x, map.width, camera.width),
     right: fade(camera.x + camera.width - map.x - map.width, map.width, camera.width),

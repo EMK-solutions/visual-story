@@ -1,5 +1,7 @@
-import { interpolateElementState, type MotionSample } from './interpolate';
-import type { Element, ElementState } from './types';
+import { easeProgress, interpolateElementState, windowProgress, type MotionSample } from './interpolate';
+import { partsMap } from './maps/stack';
+import { pictureTilt } from './maps/tilt';
+import type { Element, ElementState, TimingWindow } from './types';
 
 /**
  * Nested elements. A child (`Element.parentId`) that is attached stores its box
@@ -88,7 +90,8 @@ export function toRelative(world: ElementState, parent: Rect): ElementState {
 
 /**
  * World boxes for one still. An attached child whose parent has no box in the
- * still has none either.
+ * still has none either. A part that stands off its tilted map has `tilt` 0 there,
+ * so it can be told from one in its place, which has none of its own.
  */
 export function resolveWorldStates(
   elements: readonly Element[],
@@ -99,7 +102,8 @@ export function resolveWorldStates(
     const state = states[element.id];
     if (!state) continue;
     if (!isAttached(element, state)) {
-      world[element.id] = stripDetached(state);
+      const isOffMap = element.parentId != null && mapTilt(elements, element, states) > 0;
+      world[element.id] = isOffMap ? { ...stripDetached(state), tilt: 0 } : stripDetached(state);
       continue;
     }
     const parent = world[element.parentId as string];
@@ -108,11 +112,20 @@ export function resolveWorldStates(
   return world;
 }
 
+/** The tilt of the map that an element is a part of, at any depth. 0 for one that is no part of a map. */
+function mapTilt(elements: readonly Element[], { parentId }: Element, states: Readonly<Record<string, ElementState>>): number {
+  const parent = elements.find(({ id }) => id === parentId);
+  if (!parent) return 0;
+  return parent.content.kind === 'map' ? (states[parent.id]?.tilt ?? 0) : mapTilt(elements, parent, states);
+}
+
 export interface NestedMove {
   from: Readonly<Record<string, ElementState>>;
   to: Readonly<Record<string, ElementState>>;
   /** Progress of one element inside the move, 0 to 1 (its timing window already applied). */
   progressOf: (element: Element) => number;
+  /** Progress of the whole move, as the camera has it, without a window: the tilt of the maps follows it. */
+  progress: number;
   /** The same for its opacity alone, where that has a window of its own. */
   opacityOf?: (element: Element) => number | undefined;
   motion: MotionSample;
@@ -160,7 +173,61 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     const end = both.to[element.id];
     if (start || end) world[element.id] = between(start, end, t, move.motion, fade);
   }
-  return world;
+  return withHeights(elements, move, withTilts(elements, move, world));
+}
+
+const VISIBLE = 0.01;
+/** A country that opens into its parts lies down before they come over it, and rises when they are gone. */
+const DOWN_FIRST: TimingWindow = { start: 0, end: 0.3 };
+const UP_LAST: TimingWindow = { start: 0.7, end: 1 };
+
+/**
+ * The boxes with the heights of the raised countries, where these don't go along with the colour.
+ * On a map that comes or goes a country stands as high as where the map shows, so it never moves
+ * while the map fades. Under the map of its parts it lies flat.
+ */
+function withHeights(elements: readonly Element[], { from, to, progress, motion }: NestedMove, world: Record<string, ElementState>): Record<string, ElementState> {
+  const shows = (states: Readonly<Record<string, ElementState>>, id: string): boolean => (states[id]?.opacity ?? 0) > VISIBLE;
+  const changed = elements.flatMap(({ id, parentId, content }): Array<[string, ElementState]> => {
+    const [state, before, after] = [world[id], from[id], to[id]];
+    if (!state || parentId == null || content.kind !== 'region' || (before?.raise ?? 0) === (after?.raise ?? 0) || before?.detached || after?.detached) return [];
+    const parts = partsMap(elements, content.region);
+    if (parts === undefined || shows(from, parts) === shows(to, parts)) {
+      return shows(from, parentId) === shows(to, parentId) ? [] : [[id, { ...state, raise: (shows(from, parentId) ? before : after)?.raise ?? 0 }]];
+    }
+    const share = easeProgress(motion.ease ?? 'settle', windowProgress(progress, shows(to, parts) ? DOWN_FIRST : UP_LAST));
+    return [[id, { ...state, raise: (before?.raise ?? 0) + ((after?.raise ?? 0) - (before?.raise ?? 0)) * share }]];
+  });
+  return changed.length === 0 ? world : { ...world, ...Object.fromEntries(changed) };
+}
+
+/**
+ * The boxes with the tilt of the maps. All maps share one, which goes along with the camera from
+ * that of the one still to that of the other. A still without a map takes that of the other, so a
+ * map never tips while it comes or goes. A part that leaves its map or comes back has a tilt of its
+ * own, which goes along with the part: it straightens on its way. The same object when both stills are flat.
+ */
+function withTilts(elements: readonly Element[], { from, to, progress, progressOf, motion }: NestedMove, world: Record<string, ElementState>): Record<string, ElementState> {
+  const [start, end] = [pictureTilt(elements, from), pictureTilt(elements, to)];
+  const [before, after] = [start ?? end ?? 0, end ?? start ?? 0];
+  if (before === 0 && after === 0) return world;
+  const along = (first: number, last: number, t: number): number => first + (last - first) * easeProgress(motion.ease ?? 'settle', t);
+  const tilt = along(before, after, progress);
+  const parents = new Map(elements.map((element) => [element.id, element]));
+  const isOfMap = ({ parentId }: Element): boolean => {
+    const parent = parentId == null ? undefined : parents.get(parentId);
+    return parent !== undefined && (parent.content.kind === 'map' ? parent.parentId == null : isOfMap(parent));
+  };
+  const tilted = elements.flatMap((element): Array<[string, ElementState]> => {
+    const { id, parentId, content } = element;
+    const state = world[id];
+    if (!state) return [];
+    if (content.kind === 'map' && parentId == null) return tilt > 0 ? [[id, { ...state, tilt }]] : [];
+    const isOff = [from[id] ?? to[id], to[id] ?? from[id]].map((each) => each?.detached === true);
+    if (!isOff.includes(true) || !isOfMap(element)) return [];
+    return [[id, { ...state, tilt: along(isOff[0] ? 0 : before, isOff[1] ? 0 : after, progressOf(element)) }]];
+  });
+  return { ...world, ...Object.fromEntries(tilted) };
 }
 
 /** A label of a region that is off its map at one end of the move at least, and has another place by the region at each. */

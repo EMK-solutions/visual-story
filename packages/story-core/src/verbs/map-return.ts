@@ -45,7 +45,7 @@ export function withWholeMaps(elements: readonly Element[], states: Record<strin
 /** Regions that show off their map on a still, such as in a corner. */
 export const regionsAlone = (elements: readonly Element[], states: States): string[] => elements.filter(({ id, content }) => content.kind === 'region' && states[id]?.detached === true && shows(states, id)).map(({ id }) => id);
 
-const isSamePlace = (one: ElementState, other: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(one[side] - other[side]) < VISIBLE);
+export const isSamePlace = (one: ElementState, other: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(one[side] - other[side]) < VISIBLE);
 
 export interface MapsComing {
   /** Maps that the new still shows and the one before does not. */
@@ -111,7 +111,10 @@ export function withRegionsBack(elements: readonly Element[], still: Snapshot, f
   const regions = elements.filter(({ id, parentId, content }) => content.kind === 'region' && isAway(still.states[id]) && !shows(still.states, parentId) && shows(from, parentId) && from[id]?.detached !== true);
   if (regions.length === 0) return still;
   const parts = withParts(elements, regions.map(({ id }) => id));
-  const onMap = regions.flatMap(({ id, parentId }): Array<[string, ElementState]> => (from[id] && still.states[parentId as string] ? [[id, { ...from[id], opacity: 1 }]] : []));
+  const onMap = regions.flatMap(({ id, parentId }): Array<[string, ElementState]> => {
+    const { raise: _raise, ...state } = from[id] ?? ({} as ElementState);
+    return from[id] && still.states[parentId as string] ? [[id, { ...state, opacity: 1 }]] : [];
+  });
   return { ...still, states: { ...without(still.states, parts), ...Object.fromEntries(onMap) } };
 }
 
@@ -134,7 +137,7 @@ export function mapsAsBefore(elements: readonly Element[], maps: readonly string
   const on = withParts(elements, [...maps, ...regionsAlone(elements, states)]);
   const parts = Object.entries(states).filter(([id]) => on.has(id));
   const held = new Set([...[...now.held].filter((id) => !on.has(id)), ...[...then.held].filter((id) => on.has(id))]);
-  const lookOf = (id: string, { highlight, dim, opacity }: ElementState): MapLook | undefined => (highlight !== undefined ? { highlight } : dim !== undefined ? { dim } : held.has(id) ? undefined : { opacity });
+  const lookOf = (id: string, { highlight, dim, tilt, raise, opacity }: ElementState): MapLook | undefined => (highlight !== undefined ? { highlight, raise: raise ?? 0 } : dim !== undefined ? { dim, tilt: tilt ?? 0 } : held.has(id) ? undefined : { opacity });
   return {
     held,
     faint: Object.fromEntries([...Object.entries(now.faint).filter(([id]) => !on.has(id)), ...Object.entries(then.faint).filter(([id]) => on.has(id))]),

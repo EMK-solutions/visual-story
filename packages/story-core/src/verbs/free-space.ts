@@ -1,5 +1,7 @@
 import { isStrokeContent } from '../kinds';
 import type { ElementState } from '../types';
+import { seenBoxes } from '../maps/tilt';
+import { resolveWorldStates } from '../nesting';
 import { bounds, type Box } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type Still, type StoryDraft } from './builder';
 import { stageIn } from './common';
@@ -97,8 +99,16 @@ export function overlaps(box: Box, camera: Box): boolean {
   return box.x < camera.x + camera.width && box.x + box.width > camera.x && box.y < camera.y + camera.height && box.y + box.height > camera.y;
 }
 
+/** Where an element stands for the viewer now: on a tilted map not where its box lies on the flat one. */
+function seenNow(draft: StoryDraft, id: string): Box | undefined {
+  const world = resolveWorldStates(draft.elements, fullStates(draft));
+  const seen = seenBoxes(draft.elements, world, currentCamera(draft), draft.frame);
+  return seen === world ? draft.current?.states[id] : (seen[id] ?? draft.current?.states[id]);
+}
+
 /** On screen: it shows, and it reaches into the view. An element the camera has left behind is not. */
 export function isOnScreen(draft: StoryDraft, id: string): boolean {
-  const box = draft.current?.states[id];
-  return box !== undefined && isVisible(draft.current, id) && overlaps(box, currentCamera(draft));
+  if (!isVisible(draft.current, id)) return false;
+  const box = seenNow(draft, id);
+  return box !== undefined && overlaps(box, currentCamera(draft));
 }

@@ -1,6 +1,7 @@
 import { MAP_IDS, getMap, splitRegionRef } from '../maps';
 import { MAP_CLOSE } from '../maps/colors';
 import { mapsUnder } from '../maps/stack';
+import { pictureTilt } from '../maps/tilt';
 import type { MapPlace } from '../maps/types';
 import { childrenOf, resolveWorldStates } from '../nesting';
 import type { Camera, Element, ElementState, Frame, TimingWindow } from '../types';
@@ -97,7 +98,7 @@ export function openMap(draft: StoryDraft, step: OpenStep): StoryDraft {
         },
         camera,
         parentSnapshotId: still.snapshotId,
-        looks: { ...looksOf(quiet), [outerId]: { dim: Math.max(isExact ? MAP_CLOSE.fade : 0, outerState.dim ?? 0) }, [inner.id]: { dim: 0 } },
+        looks: { ...looksOf(quiet), [outerId]: { dim: Math.max(isExact ? MAP_CLOSE.fade : 0, outerState.dim ?? 0) }, [inner.id]: { dim: 0, tilt: pictureTilt(draft.elements, still.states) ?? 0 } },
         // It waits where it will lie, so it neither moves nor grows.
         park: { [inner.id]: { ...box, opacity: 0 } },
         timing: {

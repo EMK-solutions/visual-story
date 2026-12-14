@@ -59,7 +59,7 @@ Opening another story or leaving the page throws away an unsaved take. Saving th
 - **An empty stage.** When nothing else would show, the first named item comes with the line and does not wait.
 - **Lines between items** draw when both their ends are there.
 
-Items do not wait while the camera moves, on a map, and in a picture where a text types or a number counts. A picture that opens the story has no move into it, so its items are there from the start.
+Items do not wait while the camera moves, on a map (also not while it tips back or a country rises), and in a picture where a text types or a number counts. A picture that opens the story has no move into it, so its items are there from the start.
 
 The times are in `packages/story-core/src/voice/pacing.ts`, the rule is in `cues.ts`, the names are in `item-names.ts`. What the timeline does with them: [Timing from a voice](./storyline-playback.md#timing-from-a-voice).
 

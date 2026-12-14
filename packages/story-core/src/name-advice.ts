@@ -1,4 +1,5 @@
 import { cameraOrFrame } from './camera';
+import { seenBoxes } from './maps/tilt';
 import { resolveWorldStates } from './nesting';
 import type { Project, Snapshot } from './types';
 
@@ -46,8 +47,8 @@ interface ShownName {
 function shownNames({ story, frame }: Project, still: Snapshot): ShownName[] {
   const nameOwners = new Map(story.elements.flatMap(({ content }) => ((content.kind === 'region' || content.kind === 'marker') && content.nameId !== undefined ? [[content.nameId, content.kind] as const] : [])));
   if (nameOwners.size === 0) return [];
-  const world = resolveWorldStates(story.elements, still.states);
   const view = cameraOrFrame(frame, still.camera);
+  const world = seenBoxes(story.elements, resolveWorldStates(story.elements, still.states), view, frame);
   return story.elements.flatMap(({ id, content }) => {
     const box = world[id];
     const owner = nameOwners.get(id);

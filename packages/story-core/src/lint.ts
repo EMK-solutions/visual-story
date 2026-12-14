@@ -1,6 +1,7 @@
 import { cameraOrFrame } from './camera';
 import { isStrokeContent } from './kinds';
 import { lettersBox } from './maps/label-size';
+import { seenBoxes } from './maps/tilt';
 import { isAttached, resolveWorldStates } from './nesting';
 import type { Camera, Element, ElementState, Frame, Project, Snapshot } from './types';
 import { displayName } from './verbs/children';
@@ -24,8 +25,8 @@ export function offFrameConnectors(project: Project): string[] {
   if (connectors.length === 0) return [];
   const issues: string[] = [];
   for (const snapshot of snapshots) {
-    const world = resolveWorldStates(elements, snapshot.states);
     const camera = cameraOrFrame(project.frame, snapshot.camera);
+    const world = seenBoxes(elements, resolveWorldStates(elements, snapshot.states), camera, project.frame);
     for (const connector of connectors) {
       if (connector.content.kind !== 'connector' || (snapshot.states[connector.id]?.draw ?? 0) <= 0) continue;
       const from = world[connector.content.fromId];
@@ -60,7 +61,7 @@ export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape',
  * Lines and backdrops are fine anywhere, and so are an element and its own parts,
  * and one that covers the whole view (the camera zoomed into it). The boxes of a map's
  * regions overlap by nature and do not count, but their labels do, and so do markers and
- * theirs. Of a label on a map only the letters count: names of neighbours may share air.
+ * theirs, at their places on a tilted map. Of a label on a map only the letters count: names of neighbours may share air.
  * `only`: report an issue only when it involves one of these ids.
  */
 export function pictureIssues(
@@ -70,7 +71,7 @@ export function pictureIssues(
   only?: ReadonlySet<string>,
 ): PictureIssue[] {
   const camera = cameraOrFrame(frame, still.camera);
-  const placed = placedBoxes(elements, still.states, camera);
+  const placed = placedBoxes(elements, still.states, camera, frame);
   const ancestors = new Map(placed.map(({ id }) => [id, ancestorsOf(elements, id)]));
   const isRelated = (a: string, b: string): boolean => Boolean(ancestors.get(a)?.has(b) || ancestors.get(b)?.has(a)) || isOneLabel(elements, a, b);
   const overlaps = placed.flatMap((first, index) =>
@@ -126,9 +127,9 @@ function isOneLabel(elements: readonly Element[], a: string, b: string): boolean
 const markerParts = (elements: readonly Element[]): ReadonlySet<string | undefined> =>
   new Set(elements.flatMap(({ id, content }) => (content.kind === 'marker' ? [id, content.nameId, content.figureId] : [])));
 
-/** World boxes of what stands on its own in the view: top-level elements, parts out of their composite, and labels and markers on a map. */
-function placedBoxes(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, camera: Camera): Array<{ id: string; box: ElementState }> {
-  const world = resolveWorldStates(elements, states);
+/** World boxes, as they are seen, of what stands on its own in the view: top-level elements, parts out of their composite, and labels and markers on a map. */
+function placedBoxes(elements: readonly Element[], states: Readonly<Record<string, ElementState>>, camera: Camera, frame: Frame): Array<{ id: string; box: ElementState }> {
+  const world = seenBoxes(elements, resolveWorldStates(elements, states), camera, frame);
   const onMap = markerParts(elements);
   return elements.flatMap((element) => {
     const box = world[element.id];

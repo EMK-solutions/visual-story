@@ -65,26 +65,29 @@ export interface LegendModel {
   labels: string[];
   /** There when a region of the map has no data. */
   noData?: { label: string; color: string };
+  /** What the height of a raised country means. */
+  heights?: string;
 }
 
 /** The words of a legend, which its size depends on. */
-export function legendText(content: ContentOf<'legend'>, elements: readonly Element[]): { scale: ColorScale; labels: string[]; noData?: string } {
+export function legendText(content: ContentOf<'legend'>, elements: readonly Element[]): { scale: ColorScale; labels: string[]; noData?: string; heights?: string } {
   const map = elements.find(({ id }) => id === content.mapId)?.content;
   const scale = map?.kind === 'map' ? map.scale : undefined;
   if (!scale) throw new Error(`The legend explains the map "${content.mapId}", which has no colour scale`);
   const hasGap = elements.some(({ parentId, content: each }) => parentId === content.mapId && each.kind === 'region' && each.value === null);
   const decimals = content.decimals ?? scaleDecimals(scale);
-  return { scale, labels: scaleEdges(scale).map((value) => formatStat({ ...content, decimals }, roundTo(value, decimals))), ...(hasGap ? { noData: content.noData ?? 'No data' } : {}) };
+  return { scale, labels: scaleEdges(scale).map((value) => formatStat({ ...content, decimals }, roundTo(value, decimals))), ...(hasGap ? { noData: content.noData ?? 'No data' } : {}), ...(content.heights === undefined ? {} : { heights: content.heights }) };
 }
 
 export function legendModel(project: Pick<Project, 'story' | 'theme'>, legendId: string): LegendModel {
   const content = project.story.elements.find(({ id }) => id === legendId)?.content;
   if (content?.kind !== 'legend') throw new Error(`"${legendId}" is not a legend`);
-  const { scale, labels, noData } = legendText(content, project.story.elements);
+  const { scale, labels, noData, heights } = legendText(content, project.story.elements);
   return {
     ...(content.title ? { title: content.title } : {}),
     steps: stepColors(project, scale).map((color, index) => ({ step: index + 1, color })),
     labels,
     ...(noData !== undefined ? { noData: { label: noData, color: mapColors(project).noData } } : {}),
+    ...(heights === undefined ? {} : { heights }),
   };
 }

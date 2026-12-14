@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { countryCode } from './maps/marker-country';
+import { RAISE } from './maps/raise';
+import { TILT } from './maps/tilt';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
@@ -30,6 +32,8 @@ const elementState = box.extend({
   counting: z.boolean().optional(),
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
+  tilt: finite.refine((value) => value >= 0 && value <= TILT.most, `tilt must be between 0 and ${TILT.most}`).optional(),
+  raise: finite.refine((value) => value >= 0 && value <= RAISE.most, `raise must be between 0 and ${RAISE.most}`).optional(),
   closeUp: z.boolean().optional(),
 });
 
@@ -132,6 +136,7 @@ const slotContent = z.discriminatedUnion('kind', [
     suffix: z.string().optional(),
     decimals: z.number().int().min(0).max(6).optional(),
     noData: z.string().min(1).optional(),
+    heights: z.string().min(1).optional(),
   }),
 ]);
 

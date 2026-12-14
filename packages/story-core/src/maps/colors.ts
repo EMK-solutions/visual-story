@@ -45,6 +45,14 @@ export function regionFill(color: string, highlight: number, dim: number, quietL
   return { color: toHex(channels(quietLand).map((quiet, index) => (highlight * (own[index] as number) + land * quiet) / opacity)), opacity };
 }
 
+/** How much black the sides of a raised country have, over the colour of its top. Less on a light stage, where black looks heavy. */
+const WALL_BLACK = { dark: 0.45, light: 0.3 } as const;
+/** Strength of the black shadow that raised countries throw on the map. */
+export const RAISE_SHADOW = { dark: 0.28, light: 0.16 } as const;
+
+/** The sides of a raised country, by the colour of its top. */
+export const wallColor = (color: string, stage: keyof typeof WALL_BLACK): string => mixColors(color, '#000000', WALL_BLACK[stage]);
+
 /** Steps of a colour scale in OKLab: lightness and strength of the first and the last step. */
 const STEPS = {
   dark: { lightness: [0.86, 0.54], chroma: [0.4, 1] },

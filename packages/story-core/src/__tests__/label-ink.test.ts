@@ -57,6 +57,12 @@ describe('the ink of a region on a light stage', () => {
     expect(() => regionLabelsFit(project, 'europe')).toThrow('"europe" is not a region');
   });
 
+  it('leaves air at the edges of the land when asked for', () => {
+    const fitting = (code: string, room?: number) => regionLabelsFit(story(ALL), `europe-${code.toLowerCase()}`, 1, false, room);
+    expect(ALL.filter((code) => fitting(code)).sort()).toEqual(['AT', 'DE', 'ES', 'FR', 'GB', 'IT']);
+    expect(ALL.filter((code) => fitting(code, 0.8)).sort()).toEqual(['DE', 'ES', 'FR', 'IT']);
+  });
+
   it('is left to the stage when that is dark', () => {
     expect(regionInk(mapStory([], ['FR']).project, 'europe-fr', 1)).toBeUndefined();
   });

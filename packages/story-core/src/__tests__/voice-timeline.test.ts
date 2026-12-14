@@ -111,6 +111,17 @@ describe('special places of a story', () => {
     expect(spans(story, voiceOf(10, { b1: 0, b2: 2, b3: 4 })).slice(1, 3)).toEqual([['a>b', 2, 3.8], ['b2', 3.8, 4]]);
   });
 
+  it('ends a tilt that has little time at its whole angle', () => {
+    const project = compileScript({ id: 'tipping', elements: [{ id: 'europe', content: { kind: 'map', map: 'western-europe' } }], start: { show: ['europe'], line: 'Here is Europe.' }, scenes: [{ title: 'Only', steps: [{ verb: 'tilt', map: 'europe', line: 'A closer look.' }, { verb: 'tilt', map: 'europe', to: 0, line: 'Flat.' }] }] });
+    const [first, second, third] = resolveTimeline(project).segments.filter((each) => each.kind === 'hold').map(nameOf) as [string, string, string];
+    const spoken = withVoice(project, voiceOf(12, { [first]: 0, [second]: 4, [third]: 5 }));
+    const tipping = resolveTimeline(spoken).segments.find((each) => each.kind === 'transition')!;
+    expect(tipping.durationSeconds).toBeCloseTo(0.9, 9);
+    const tiltAt = (share: number) => stateAt(spoken, tipping.startSeconds + tipping.durationSeconds * share).elements.find(({ elementId }) => elementId === 'europe')!.tilt ?? 0;
+    expect(tiltAt(0.5)).toBeGreaterThan(5);
+    expect([tiltAt(0), tiltAt(1), tiltAt(1.05)]).toEqual([0, 45, 45]);
+  });
+
   it('allows a beat without length', () => {
     const story = testStory(THREE);
     const voice = voiceOf(10, { b1: 0, b2: 4, b3: 4 });

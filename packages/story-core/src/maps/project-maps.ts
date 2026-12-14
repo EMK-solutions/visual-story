@@ -3,11 +3,12 @@ import { resolveWorldStates } from '../nesting';
 import type { ElementState, Project } from '../types';
 import { mapZoom } from '../verbs/map-sizes';
 import { getMap, getRegion, splitRegionRef } from './index';
+import { scaleAtFoot } from './tilt';
 
 /** How detailed the outlines of a map are. */
 export type OutlineDetail = 'coarse' | 'fine';
 
-/** A story that shows a map, or a region that left it, more than this many times as wide as the frame needs its fine outlines. */
+/** A story that shows a map, or a region that left it, more than this many times as wide as the frame needs its fine outlines. The near side of a tilted map counts. */
 const FINE_FROM = 2;
 const VISIBLE = 0.01;
 
@@ -29,7 +30,7 @@ function closeMaps({ frame, story: { elements, snapshots } }: Project): Readonly
     snapshots.flatMap(({ states, camera }) => {
       const world = resolveWorldStates(elements, states);
       const view = cameraOrFrame(frame, camera);
-      const isClose = (box: ElementState | undefined, width: number): boolean => box !== undefined && box.opacity > VISIBLE && mapZoom({ width }, view) > FINE_FROM;
+      const isClose = (box: ElementState | undefined, width: number): boolean => box !== undefined && box.opacity > VISIBLE && mapZoom({ width }, view) * scaleAtFoot(frame, box.tilt ?? 0) > FINE_FROM;
       return [
         ...maps.flatMap(({ id, map }) => (isClose(world[id], world[id]?.width ?? 0) ? [map] : [])),
         ...elements.flatMap(({ id, content }) => {

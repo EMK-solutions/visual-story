@@ -1,8 +1,12 @@
 import type { ContentOf } from './kinds';
 import { getMap, getRegion, splitRegionRef } from './maps';
 import { isOnMap } from './maps/projection';
+import { RAISE, legendIssue, raiseMeaning, raisedWithoutFigure } from './maps/raise';
 import { decimalsIssue } from './maps/scale';
+import { TILT } from './maps/tilt';
 import type { ColorScale, Element, Project } from './types';
+
+const VISIBLE = 0.01;
 
 /** Reference checks of maps, their regions and their legends. Part of `validateProject`. */
 export function mapIssues({ story }: Project): string[] {
@@ -98,8 +102,11 @@ function repeatedRegions(elements: readonly Element[]): string[] {
 }
 
 function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): string[] {
-  return snapshots.flatMap((still) =>
-    Object.entries(still.states).flatMap(([id, state]) => {
+  return snapshots.flatMap((still) => [
+    ...tiltIssues(still, byId),
+    ...raiseIssues(still, byId),
+    ...heightIssues(still, byId),
+    ...Object.entries(still.states).flatMap(([id, state]) => {
       const kind = byId.get(id)?.content.kind;
       return [
         ...(state.highlight !== undefined && kind !== 'region' && kind !== 'marker' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region or a marker`] : []),
@@ -107,5 +114,49 @@ function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): strin
         ...(state.closeUp !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "closeUp" but is not a region`] : []),
       ];
     }),
-  );
+  ]);
+}
+
+/** Maps of one picture lie on each other or side by side on one plane, so they have one tilt. */
+function tiltIssues({ id: stillId, states }: Project['story']['snapshots'][number], byId: ById): string[] {
+  const onOwnMap = (id: string): boolean => byId.get(id)?.content.kind === 'map' && byId.get(id)?.parentId == null;
+  const strange = Object.entries(states).flatMap(([id, { tilt }]) => (tilt !== undefined && !onOwnMap(id) ? [`snapshot "${stillId}": "${id}" has a "tilt" but is not a map on its own`] : []));
+  const shown = Object.entries(states).filter(([id, { opacity }]) => onOwnMap(id) && opacity > VISIBLE);
+  const isOne = new Set(shown.map(([, { tilt }]) => tilt ?? 0)).size <= 1;
+  return isOne ? strange : [...strange, `snapshot "${stillId}": the maps ${shown.map(([id]) => `"${id}"`).join(' and ')} have different tilts; maps of one picture share one`];
+}
+
+/** Only a lit country in its place on a map that is tipped back far enough can stand raised, and only a few at once. */
+function raiseIssues({ id: stillId, states }: Project['story']['snapshots'][number], byId: ById): string[] {
+  const raised = Object.entries(states).filter(([, { raise }]) => raise !== undefined && raise > 0);
+  const strange = raised.flatMap(([id, { highlight = 0, detached }]) => {
+    const element = byId.get(id);
+    const tilt = states[element?.parentId ?? '']?.tilt ?? 0;
+    const issue =
+      element?.content.kind !== 'region' || detached === true
+        ? 'is not a region in its place on a map'
+        : highlight <= 0
+          ? 'is not highlighted'
+          : tilt < TILT.leastToRaise
+            ? `its map is tipped back by ${tilt} degrees, less than ${TILT.leastToRaise}`
+            : undefined;
+    return issue === undefined ? [] : [`snapshot "${stillId}": "${id}" has a "raise", but ${issue}`];
+  });
+  return raised.length <= RAISE.countries ? strange : [...strange, `snapshot "${stillId}": ${raised.length} countries are raised; at most ${RAISE.countries} can be`];
+}
+
+/** Heights look like numbers, so every picture with them says what they mean, whichever verb made it. */
+function heightIssues({ id: stillId, states }: Project['story']['snapshots'][number], byId: ById): string[] {
+  const isShown = (id: string): boolean => (states[id]?.opacity ?? 0) > VISIBLE;
+  const elements = [...byId.values()];
+  return elements.flatMap(({ id: mapId, content }) => {
+    if (content.kind !== 'map' || !states[mapId]) return [];
+    const hidden = raisedWithoutFigure(elements, states, mapId, isShown);
+    const found = [
+      ...(raiseMeaning(elements, states, mapId) === 'mixed' ? [`the heights on "${mapId}" don't mean the same: either all raised countries are ${RAISE.even} px high, or each is as high as its value says`] : []),
+      ...(hidden === undefined ? [] : [`"${hidden}" stands as high as its value, and its number does not show`]),
+      legendIssue(elements, states, mapId, isShown) ?? [],
+    ].flat();
+    return found.map((issue) => `snapshot "${stillId}": ${issue}`);
+  });
 }

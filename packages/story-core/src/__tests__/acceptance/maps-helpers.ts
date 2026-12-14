@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { getDataSet, getRegion, projectDuration, resolveTimeline, stateAt } from '../../index';
+import { getDataSet, getRegion, projectDuration, resolveTimeline, seenFrame, stateAt } from '../../index';
 import type { Element, ElementFrameState, FrameState, Project, TransitionSegment } from '../../types';
 import type { Box } from '../../verbs/arrange';
 
@@ -44,6 +44,11 @@ export function wayInto(project: Project, words: string): Array<{ seconds: numbe
   const from = endOfLine(project, before.text);
   return Array.from({ length: 61 }, (_, part) => from + ((hold.startSeconds - from) * part) / 60).map((seconds) => ({ seconds, frame: stateAt(project, seconds) }));
 }
+
+/** The same two as the audience sees them: with the tilt of the map and the heights on it. Without a tilt they are equal. */
+export const seenAfter = (project: Project, words: string): FrameState => seenFrame(project, stillAfter(project, words));
+export const seenInto = (project: Project, words: string): Array<{ seconds: number; flat: FrameState; frame: FrameState }> =>
+  wayInto(project, words).map(({ seconds, frame }) => ({ seconds, flat: frame, frame: seenFrame(project, frame) }));
 
 /** The picture at the end of every line, in order. */
 export const allStills = (project: Project): FrameState[] => project.speech.segments.filter(({ text }) => text !== '').map(({ text }) => stillAfter(project, text));
