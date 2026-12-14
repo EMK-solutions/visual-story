@@ -417,7 +417,7 @@ A record with an empty `lines` (not known) goes on to `segmentTimes`.
 
 ## Steps
 
-### [ ] TS1.1 Segments and their times (story-core)
+### [x] TS1.1 Segments and their times (story-core)
 - Files:
   - `packages/story-core/src/voice/narration.ts` (create): `ScriptSegment`, `splitSegments`, `TimedSegment`, `segmentTimes`, as designed. Word lists and numbers are named constants with a comment
   - `packages/story-core/src/index.ts` (change): export the two functions and the two types

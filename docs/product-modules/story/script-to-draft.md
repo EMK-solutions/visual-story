@@ -73,6 +73,25 @@ The four voice cases of this feature, with their criteria, are in [use-cases/voi
 | UC-VOICE-006 | A picture grows in steps, with rests in between | TS2 |
 | UC-VOICE-007 | One sentence runs from one scene into the next | TS2 |
 
+## How a script is cut into segments
+
+A *segment* is a sentence, or a part of a long one. It is the unit that gets a time of its own on the voice. The principle: when in doubt, don't cut. A line break repairs a missing cut; nothing repairs a wrong one. Nothing of the script is lost: the segments, with the white space before each, give the script again, character by character.
+
+1. **A line break always ends a segment.** Blank lines give none; they stay as white space before the next segment.
+2. **A full stop, question mark, exclamation mark or ellipsis ends a sentence** when the next word starts with a capital letter or a digit. No cut after "Dr.", "e.g.", "No. 5", a single letter ("J. Smith"), "U.S.", or a number at the start of a sentence ("1. Checkout"). The point inside "2.4" is never an end.
+3. **A sentence of up to 20 words stays whole.** A longer one is cut at one place, and its parts again while they are longer than 20 words. A place is at least 3 words from both ends, and the first kind that exists counts, the place nearest to the middle winning: after a comma, semicolon, colon or dash; before a word such as "because", "but", "which"; before "and" or "or".
+4. **A list stays whole.** The commas of "a laptop, a badge and a list of passwords" and its "and" are no places to cut. An opening clause ("When a customer opens the app,") ends at its first comma, which is never part of a list.
+
+Examples, with the cuts marked ¦:
+
+| Script | Segments |
+|---|---|
+| Revenue grew by 18 percent, to 2.4 million euros. Dr. Smith agreed. | Revenue grew by 18 percent, to 2.4 million euros. ¦ Dr. Smith agreed. |
+| When a customer opens the app, the map shows the nearest shop, and the list below it shows what is in stock there right now. | When a customer opens the app, the map shows the nearest shop, ¦ and the list below it shows what is in stock there right now. |
+| Every month we look at checkout, refunds, fraud, invoices, reports, support tickets, partner contracts, late deliveries, returns and open questions from the team. | (whole: 23 words, but one list) |
+
+Sentences without a capital letter after the point are not cut ("iPhone sales grew. iPads did not."); a line break helps. The code is `splitSegments` in `packages/story-core/src/voice/narration.ts`; `segmentTimes` gives each segment its start from a transcript, and a segment that was not heard a guessed time between its neighbours.
+
 ## Left for the fine-tuning plan
 
 Not planned here, kept in the [roadmap](./roadmap.md#from-script-to-draft):

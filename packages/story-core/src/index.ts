@@ -289,3 +289,5 @@ export { matchVoice } from './voice/match';
 export type { LineReport, VoiceMatch } from './voice/match';
 export { captionAt, captionParts, MAX_CAPTION_WORDS } from './voice/captions';
 export type { Caption } from './voice/captions';
+export { splitSegments, segmentTimes } from './voice/narration';
+export type { ScriptSegment, TimedSegment } from './voice/narration';
