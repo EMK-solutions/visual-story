@@ -56,10 +56,10 @@ const ELEMENTS: ScriptElement[] = [
 /** The map that a story begins with. */
 const startOf = (steps: readonly VerbStep[]): string[] => [JSON.stringify(steps).includes('"world') ? 'world' : 'europe'];
 /** Only the elements a story uses: the checks go over all of them at every moment. */
-const story = (steps: readonly VerbStep[], show: string[] = startOf(steps)): Compiled => {
+const story = (steps: readonly VerbStep[], show: string[] = startOf(steps), elements: readonly ScriptElement[] = ELEMENTS): Compiled => {
   const isUsed = (id: string): boolean => JSON.stringify([steps, show]).includes(`"${id}`);
   const needs = (id: string): boolean => !/^(cantons|world)/.test(id) || isUsed(id.split('-')[0]!);
-  return compile(ELEMENTS.filter(({ id }) => needs(id) && (!id.endsWith('-legend') || isUsed(id))), steps, { show, line: 'Here we are.' });
+  return compile(elements.filter(({ id }) => needs(id) && (!id.endsWith('-legend') || isUsed(id))), steps, { show, line: 'Here we are.' });
 };
 
 const CHAINS: Record<string, VerbStep[]> = {
@@ -422,6 +422,30 @@ describe('a tilted map, in several steps', () => {
   it('keeps its tilt beside cantons that the camera leaves behind', () => {
     const { snapshots } = story(CHAINS['far from opened cantons that still show on the tilted map']!.slice(0, 4));
     expect(snapshots.at(-1)!.states).toMatchObject({ europe: { tilt: 45 }, cantons: { tilt: 45 } });
+  });
+});
+
+describe('a country with a photo, in several steps', () => {
+  const PHOTOS = new Set(['CH', 'FR']);
+  /** The same elements, in which Switzerland and France have a tone instead of a value, and perhaps a photo. */
+  const elementsWith = (extra: { photo?: string }): ScriptElement[] =>
+    ELEMENTS.map((element) => {
+      const { content } = element;
+      if (element.id !== 'europe' || content.kind !== 'map' || !('regions' in content)) return element;
+      const regions = content.regions.map((each) => (typeof each === 'string' || !PHOTOS.has(each.code) ? each : { code: each.code, figure: 'Figure', tone: 'accent' as const, ...extra }));
+      return { ...element, content: { ...content, regions } } as ScriptElement;
+    });
+  const [plain, withPhoto] = [elementsWith({}), elementsWith({ photo: 'alps.jpg' })];
+  const isByValue = (steps: readonly VerbStep[]): boolean => steps.some((step) => step.verb === 'highlight' && step.raise === 'value');
+
+  it.each(Object.entries(CHAINS).filter(([, steps]) => !isByValue(steps)))('moves and looks in every state as without it: %s', (_, steps) => {
+    const [one, other] = [plain, withPhoto].map((elements) => story(steps, startOf(steps), elements).project) as [Project, Project];
+    expect(other.story.elements.filter(({ content }) => content.kind === 'region' && content.photo === 'alps.jpg')).toHaveLength(2);
+    expect(other.story.snapshots).toEqual(one.story.snapshots);
+    expect(other.story.transitions).toEqual(one.story.transitions);
+    for (const { startSeconds, durationSeconds } of resolveTimeline(one).segments) {
+      for (const share of [0, 0.3, 0.7]) expect(stateAt(other, startSeconds + share * durationSeconds)).toEqual(stateAt(one, startSeconds + share * durationSeconds));
+    }
   });
 });
 

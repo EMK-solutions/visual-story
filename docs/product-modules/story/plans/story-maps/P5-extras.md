@@ -283,7 +283,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, the snapsho
 - Acceptance: the checker reports 0 errors
 - Commit: `docs(story): case for a photo in a country (MP5.1)` · Parallel: no
 
-### [ ] MP5.2a Engine: a region with a photo
+### [x] MP5.2a Engine: a region with a photo
 - Files: `maps/photo.ts` (create, as above), `types.ts`, `validate.ts` (region content), `validate-maps.ts` (`photo` with `value`), `verbs/map-elements.ts` (`InlineMapRegion`, its schema, `regionElements`), `maps/paint.ts` (`RegionPaint.photo`), `maps/label-ink.ts` (`shade`, strong with a photo), `index.ts`
 - Tests:
   - `map-photo.test.ts` (create): `photoBox` covers the box at 200 times over two rounds and at time 0; equal after 40 s; the step of one sixtieth of a second; boxes of other sizes and places; `PHOTO.drift` is under `PHOTO.room`
@@ -367,6 +367,9 @@ So a photo costs nothing that can be measured. The names and islands of Germany 
 6. **Implementer: opus for MP5.2b** (three ways of drawing, no jump between them), sonnet for the rest.
 
 Found while building:
+
+- MP5.2a: a `photo` with a `value` is checked on every map, also on one without a scale, and only that mistake is then reported.
+- MP5.2a: the throw-away check ran 6,000 random chains of 3 to 11 steps (42,000 steps, 9,400 pictures with a photo that shows), each with and without photos on Switzerland and France, on flat, tilted and raised maps. Every still, every move, every refusal and 4 moments of every segment were the same. It also found one thing that is older: when two maps show at once, with four countries raised on the lower and two more on the upper one, the limit of five is found by the check of the whole project and not by `highlight`, so the message names the still and not the step. Left as it is.
 
 ## Review
 

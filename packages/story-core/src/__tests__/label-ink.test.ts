@@ -48,6 +48,20 @@ describe('the ink of a region on a light stage', () => {
     expect(regionInk(project, 'europe-ch', 0, 1)).toEqual(DARK);
   });
 
+  it('is white with a dark edge on a photo, whatever the tone of its country is', () => {
+    const withPhoto = story([{ code: 'CH', photo: 'alps.jpg' }, { code: 'FR', photo: 'alps.jpg', tone: 'warning' }, 'DE']);
+    const ink = (highlight: number, fits: number) => regionInk(withPhoto, 'europe-ch', highlight, fits)!;
+    expect(ink(1, 1)).toEqual({ ...WHITE, shade: 1 });
+    expect(inkOf(withPhoto, 'FR')).toEqual({ ...WHITE, shade: 1 });
+    // Quiet, stepped back, or with its name beside it: dark, as without a photo.
+    for (const [highlight, fits] of [[0, 1], [0.35, 1], [1, 0]] as const) expect(ink(highlight, fits)).toEqual({ ...DARK, shade: 0 });
+    for (const share of Array.from({ length: 101 }, (_, index) => index / 100)) {
+      for (const { edge, shade } of [ink(share, 1), ink(1, share)]) expect(Math.min(edge, shade!)).toBeLessThan(0.3);
+    }
+    expect(inkOf(withPhoto, 'DE')).toEqual(WHITE);
+    expect(regionInk(mapStory([], [{ code: 'FR', photo: 'alps.jpg' }]).project, 'europe-fr', 1)).toBeUndefined();
+  });
+
   it('knows whether the labels fit at a zoom', () => {
     const project = story([{ code: 'CH' }, { code: 'LU' }, { code: 'BE', name: 'LU' }]);
     expect([1, 6.5].map((zoom) => regionLabelsFit(project, 'europe-ch', zoom))).toEqual([false, true]);

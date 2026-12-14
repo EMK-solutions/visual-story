@@ -11,6 +11,8 @@ export interface RegionPaint {
   /** Its step on the map's colour scale, from 1. */
   step?: number;
   isNoData: boolean;
+  /** The file of the picture that fills it instead of `color`. */
+  photo?: string;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -45,10 +47,10 @@ export function mapColors(project: Pick<Project, 'theme'>): MapColors {
 export function regionPaint(project: Pick<Project, 'story' | 'theme'>, regionId: string): RegionPaint {
   const region = project.story.elements.find(({ id }) => id === regionId);
   if (region?.content.kind !== 'region') throw new Error(`"${regionId}" is not a region`);
-  const { value } = region.content;
+  const { value, photo } = region.content;
   const map = project.story.elements.find(({ id }) => id === region.parentId)?.content;
   const scale = map?.kind === 'map' ? map.scale : undefined;
-  if (!scale || value === undefined) return { color: toneHex(project, region.tone ?? 'primary'), isNoData: false };
+  if (!scale || value === undefined) return { color: toneHex(project, region.tone ?? 'primary'), isNoData: false, ...(photo === undefined ? {} : { photo }) };
   if (value === null) return { color: mapColors(project).noData, isNoData: true };
   const step = scaleStep(scale, value);
   return { color: stepColors(project, scale)[step - 1] as string, step, isNoData: false };

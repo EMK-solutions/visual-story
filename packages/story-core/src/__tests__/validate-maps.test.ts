@@ -94,6 +94,15 @@ describe('validation of maps', () => {
     expect(issuesOf(changed(project(), 'europe-fr', { ...FRANCE, value: null }))).toEqual([]);
   });
 
+  it('wants no value on a region with a photo, also not "no data", and a tone for it on a map with a scale', () => {
+    const photo = 'alps.jpg';
+    const refused = ['element "europe-de": it has a "photo" and a "value", but the photo would hide the colour that stands for the value; leave one of them out'];
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo, value: 60 })))).toEqual(refused);
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo, value: null })))).toEqual(refused);
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo })))).toEqual([]);
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo }), { tone: undefined }))).toEqual([expect.stringContaining('it has no "value" on a map that is coloured by value')]);
+  });
+
   it('wants values inside the scale, and none on a map without a scale', () => {
     for (const value of [6, 412]) expect(issuesOf(changed(project(), 'europe-fr', { ...FRANCE, value }))).toEqual([]);
     for (const value of [5, 413]) {

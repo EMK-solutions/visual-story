@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { countryCode } from './maps/marker-country';
+import { PHOTO_FILE, PHOTO_FILE_ISSUE } from './maps/photo';
 import { RAISE } from './maps/raise';
 import { TILT } from './maps/tilt';
 import { resolveTimeline } from './timeline';
@@ -116,7 +117,7 @@ const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),
   // Strict: a mistake in the `regions` of a script's inline map must not turn it into a map without them.
   z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional() }),
-  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
+  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), photo: z.string().regex(PHOTO_FILE, PHOTO_FILE_ISSUE).optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
   z.strictObject({
     kind: z.literal('marker'),
     lon: finite,
