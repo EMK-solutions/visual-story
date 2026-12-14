@@ -18,6 +18,8 @@ The product manager accepted these values with the criteria on 2026-12-13 (step 
 | Item starts | The first moment at which the item's `opacity` is above 0 |
 | Fully visible | `opacity` is 1 |
 | Caption | The text below the picture at a moment, taken from the story's line, not from the transcript |
+| Segment starts, segment ends | The start of its first word and the end of its last word |
+| Nothing changes | Every element has the same box and opacity in `stateAt`, and the camera window is the same |
 
 The shared criterion "No silence over 2.5 s" is checked on the story without a voice. A speaker may pause for as long as they like, and `voice-pauses` does.
 
@@ -76,3 +78,65 @@ Use case: [Items appear as they are named](../voice.md#uc-voice-003-items-appear
 | AC-VOICE-003-9 | With a real recording, each card reads as "named, then shown", also when the names come quickly | eye |
 | AC-VOICE-003-10 | The card that is never named does not look like a mistake | eye |
 | AC-VOICE-003-11 | An item that is alone in its line does not wait for its word. In line 4 of *Local AI Media Library*, read as `voice-clean-read`, the face icon is fully visible at most 1 s after the line starts, and before "recognize" is said | auto |
+
+### UC-VOICE-004
+
+Use case: [A generated voice reads the story](../voice.md#uc-voice-004-a-generated-voice-reads-the-story) · Data: `voice-clean-read`
+
+The product manager has not accepted these criteria yet (2026-12-14). `TS1`.
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-VOICE-004-1 | A voice marked as generated gives the same timeline and captions as a recording with the same words and times | auto |
+| AC-VOICE-004-2 | The voice says the script word for word | eye |
+| AC-VOICE-004-3 | It sounds natural enough to judge the pace of the story, also where a sentence is cut into two segments | eye |
+| AC-VOICE-004-4 | Pictures and voice feel in sync from the first segment to the last | eye |
+
+### UC-VOICE-005
+
+Use case: [The speech goes on while the picture stays](../voice.md#uc-voice-005-the-speech-goes-on-while-the-picture-stays) · Data: —
+
+`TS2`. The icon is never named. The data set comes in TS2, so the section names none until then.
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-VOICE-005-1 | Everything in the picture is fully visible before its second segment starts, also items that are not named | auto |
+| AC-VOICE-005-2 | From then until its last segment ends, nothing changes | auto |
+| AC-VOICE-005-3 | The next picture starts 0 to 0.3 s before its own first segment | auto |
+| AC-VOICE-005-4 | Step mode stops once for the picture, at the end of its last segment | auto |
+| AC-VOICE-005-5 | A caption never holds words of two segments | auto |
+| AC-VOICE-005-6 | Criteria 1, 2 and 5 also hold on estimated time, without a voice | auto |
+| AC-VOICE-005-7 | Variant: a typed text or a counting number is complete before the second segment starts | auto |
+| AC-VOICE-005-8 | Variant: two items named in the first segment still arrive on their words | auto |
+| AC-VOICE-005-9 | Variant: an item first named in the third segment does not wait for it | auto |
+| AC-VOICE-005-10 | The still picture feels calm, not stuck | eye |
+
+### UC-VOICE-006
+
+Use case: [A picture grows in steps, with rests in between](../voice.md#uc-voice-006-a-picture-grows-in-steps-with-rests-in-between) · Data: —
+
+`TS2`.
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-VOICE-006-1 | Each new item arrives during the first segment of its own step | auto |
+| AC-VOICE-006-2 | During the other segments of a step nothing changes | auto |
+| AC-VOICE-006-3 | Items that are on screen do not move when the next one arrives | auto |
+| AC-VOICE-006-4 | Step mode stops once, when the whole picture is there | auto |
+| AC-VOICE-006-5 | It is clear which item the speaker is talking about | eye |
+
+### UC-VOICE-007
+
+Use case: [One sentence runs from one scene into the next](../voice.md#uc-voice-007-one-sentence-runs-from-one-scene-into-the-next) · Data: —
+
+`TS2`.
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-VOICE-007-1 | The move into the next scene starts with its first segment, 0 to 0.3 s before its first word, also in the middle of a sentence | auto |
+| AC-VOICE-007-2 | Segments spoken during a camera move each have their own time, and all their words are in the captions | auto |
+| AC-VOICE-007-3 | Variant: two segments are spoken during one camera move. The move starts with the first, and the new picture comes with the segment after them | auto |
+| AC-VOICE-007-4 | The voice does not pause at the scene change | eye |
+| AC-VOICE-007-5 | The transition reads as one movement with the sentence | eye |
+
+Known limit: in step mode the story stops at the last picture of the first scene, in the middle of the sentence.

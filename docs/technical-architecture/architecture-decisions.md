@@ -17,3 +17,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-003 | 2026-12-11 | [Key snapshot as a picture: regions, layouts, derived motion](./adr-003-key-snapshot-picture.md) | Accepted |
 | ADR-004 | 2026-12-13 | [Story maps: regions drawn from geographic data](./adr-004-story-maps.md) | Accepted |
 | ADR-005 | 2026-12-13 | [A voice with word times drives the story](./adr-005-voice-drives-the-story.md) | Accepted |
+| ADR-006 | 2026-12-14 | [From a speech script to a draft animation](./adr-006-script-to-draft.md) | Accepted |
