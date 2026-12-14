@@ -9,9 +9,17 @@
 
 A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, and a country that leaves the map and becomes the legend of a data picture. Later, the map tilts and countries rise out of it.
 
-**Built (MP1, MP2):** Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds. Places as markers; a zoom into a country, with up to three numbers beside it. **Not built yet:** regions and other maps (MP3), the angled view (MP4).
+**Built:**
 
-Maps are drawn as SVG from boundary data, not from finished pictures. The first map is Western Europe. The aim is to show the capability, not to cover the world.
+| Phase | What a story can show |
+|---|---|
+| MP1 | Western Europe; countries that light up, step back or take a colour by value; names, figures and a legend; dark and light backgrounds |
+| MP2 | Places as markers; a zoom into a country, with up to three numbers beside it |
+| MP3 | Three maps, one on the other: the world, Western Europe, the cantons of Switzerland. [A region that opens into its parts](#a-country-opens-into-its-regions), [a country as the legend](#a-country-as-the-legend) and the next country in its place |
+
+**Not built yet:** the angled view (MP4), photos inside a country (MP5).
+
+Maps are drawn as SVG from boundary data, not from finished pictures. The aim is to show the capability, not to cover the world.
 
 ## Links
 
@@ -19,7 +27,7 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The first 
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
 - Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
-- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`
+- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`, `uc-map-007`, `uc-map-004`, `uc-map-005`, `uc-map-006`; more ways to use them: `map-corner`, `map-cantons-value`, `map-world-to-canton`
 
 ## How to write a map
 
@@ -44,7 +52,7 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 
 **A country in other verbs:** [`zoom`](./motion-verbs.md#zoom-into-a-region) into one takes the camera close to it, and the rest of the map steps back ([how far](#how-much-of-the-map-stays-in-a-zoom)); with `others: 'keep'` only the camera moves. `focus` takes it off the map together with its name; on its way it lies over the map and under titles.
 
-**Limits today:** one built-in map; the author writes the script by hand (an AI author may not write maps yet); the story editor has no map among its demos. Not built: a smooth colour scale, filling from the lowest to the highest value, an outline around the country in focus.
+**Limits today:** [three built-in maps](#built-in-maps), and regions inside a country only for Switzerland; the author writes the script by hand (an AI author may not write maps yet); the story editor has no map among its demos. Not built: a smooth colour scale, filling from the lowest to the highest value, an outline around the country in focus.
 
 ## Places as markers
 
@@ -72,9 +80,23 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 - Borders are as Natural Earth draws them, including disputed areas, except Crimea, which is drawn as part of Ukraine (product owner, 2026-12-13). Variants may come later.
 - A country's name is centred at the height of the country's centre of area, halfway between its borders there. The United Kingdom's is set by hand, in its widest part.
 - The size of a name follows its country: 28, 22 or 18 px on a 1920 frame, the largest at which the words are at most about 1.25 times as wide as the land. 18 is the smallest that still reads, so the names of the Netherlands, Denmark and Portugal go over their borders a little. A name of several words may take two lines ("United / Kingdom"). A figure gets smaller along with its name.
-- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. The build config sets this per country (`labelSide: 'below'`). When the camera is so close that the name fits (from about 7 times), it sits on the country.
+- Luxembourg is smaller than any readable name, so its name (18 px) and figure stand right under it and leave the country visible. So do those of Basel-Stadt and the two Appenzells among the cantons. The build config sets this per country (`labelSide: 'below'`). When the camera is so close that the name fits (from about 7 times), it sits on the country.
 - `names: 'code'` on an inline map, or on one of its regions, shows two letters instead: FR, DE, CH, and UK for the United Kingdom (its ISO code, used in scripts, is GB). A `name` of your own wins.
 - Source credit is shown on the map where a data source requires it.
+
+## Built-in maps
+
+| Map | Regions | Outlines, KB | Lies on |
+|---|---|---|---|
+| `world` | Six continents: `AF` Africa, `AS` Asia, `EU` Europe, `NA` North America, `OC` Oceania, `SA` South America | 150 | — |
+| `western-europe` | [13 countries](#countries-of-western-europe) | 198, close up 401 | Europe of `world`, nearly: the two have different projections |
+| `ch/cantons` | The 26 cantons of Switzerland, by their two letters (`ZH`, `BE`), with English names | 47, close up 69 | Switzerland of `western-europe`, exactly |
+
+A region's code belongs to its map: `BE` is Belgium on one and Bern on the other. `ch/cantons` shows no land around Switzerland.
+
+On `world`, Europe ends at the Urals and the river Ural. Cyprus belongs to Europe; Turkey, Georgia, Armenia and Azerbaijan belong to Asia (product owner, 2026-12-13). Antarctica is not drawn. [Every rule](../../../packages/story-maps/SOURCES.md#continents).
+
+A map that lies on another one is its region in detail: [`open`](./motion-verbs.md#open-a-region) goes from one to the other, and `back` returns. Demos: `uc-map-006` (from the world into Europe, then France and Germany), `map-world-to-canton` (from the world to Zurich and all the way back), `uc-map-007` (Switzerland and its three cantons with the most customers) and `map-cantons-value` (the cantons coloured by customers, and both ways back).
 
 ## Countries of `western-europe`
 
@@ -122,7 +144,7 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 |---|---|---|
 | `dim` (default) | The country stays in the centre and is explained further | Stepped back, but its neighbours can be seen |
 | `faint` | The same, when the neighbours should draw less attention | Fainter |
-| `fade` | The country then travels to the top-right corner and becomes a legend (that move comes with MP3) | Nearly gone |
+| `fade` | The country then travels to the top-right corner and becomes a legend ([how](#a-country-as-the-legend)) | Nearly gone |
 | `keep` | Only the camera moves, as towards two close offices | As it was |
 
 To show numbers of the country beside it, name them in the zoom's [`reveal`](./motion-verbs.md#zoom-into-a-region). Each takes the next colour of the player, or the one its [`tone`](./vocabulary-and-theme.md) names; the theme's `palette` says which colour that is:
@@ -167,6 +189,50 @@ When the camera goes [into a country](./motion-verbs.md#zoom-into-a-region), nam
 - The name comes in the last 40% of the way, when the country is large enough for it. Before, it would lie over the names of the offices there. On the way back it goes first.
 - On a light background a name that fits its country at the end is white there.
 
+## A country opens into its regions
+
+"We count our customers canton by canton." The country splits in place into the map of its parts: [`open`](./motion-verbs.md#open-a-region). The same verb goes from a continent of the world to its countries.
+
+```jsonc
+{ "id": "cantons", "content": { "kind": "map", "map": "ch/cantons", "regions": ["ZH", "BE", "VD"] } }
+// the steps
+{ "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "Let's look at Switzerland." }
+{ "verb": "open", "region": "europe-ch", "into": "cantons", "line": "We count our customers canton by canton." }
+{ "verb": "highlight", "on": ["cantons-zh"], "line": "Most of them are in Zurich." }
+```
+
+- Show the outer map in `start`; the inner one waits off screen until `open`.
+- The inner map starts quiet and without names. Light up three to five regions, or colour all of them by value with a legend in a free corner.
+- `back` closes it again.
+- From the world into Europe, the world is gone a little after the middle of the flight, and Europe's map then grows alone for a moment. The two maps have different projections, so their coasts lie further apart the closer the camera comes. If the world stayed longer, they would show double.
+
+## A country as the legend
+
+"France is one of our largest markets. Let's look at it in detail." The country leaves the map, travels to a corner of the frame with its name, and the numbers about it take the middle: [`decompose` with `into: "corner"`](./motion-verbs.md#a-country-in-a-corner).
+
+```json
+{ "verb": "decompose", "from": "europe", "keep": ["europe-fr"], "into": "corner", "line": "Let's look at it in detail." }
+{ "verb": "place", "picture": { "body": { "layout": "row", "items": ["revenue", "margin", "growth"] } }, "stay": ["europe-fr"], "counting": true, "lines": ["…", "…", "…"] }
+{ "verb": "swap", "out": "europe-fr", "in": "europe-de", "values": { "revenue": 412, "margin": 18.2, "growth": 4.1 }, "line": "Germany is larger, but less profitable." }
+```
+
+
+- The map leaves completely, so the numbers stand on a clean stage. `recompose` brings it back as it was.
+- The name has 40 px, 28 with `nameSize: "small"` and 52 with `"large"`.
+- Give each number a `tone` of its own, and not `primary`, the blue of the country. The demos keep the colours that revenue and margin have beside a country on its map, and add a third one:
+
+  ```json
+  "theme": { "palette": { "accent": "#7c3aed", "positive": "#0f766e", "warning": "#b45309" } }
+  ```
+
+  Revenue is `accent` (purple), margin `positive` (green) and growth `warning` (brown-orange); each has a contrast of at least 4.8 on its card. **Don't leave the `tone` out:** then the player gives out six colours by the place of the element in the story, one of them is the same blue, and it changes when a country is added before it. In `map-corner` the growth of Luxembourg would be blue beside the blue country.
+- With `"sizedBy": "box"` the type follows the card, and the same `width` (660 for "19.6 %") makes the cards equally wide.
+- On a light background the name turns from white to dark as it leaves the land.
+- Demos: `uc-map-004` (France and three numbers), `map-corner` (Switzerland after a zoom and back onto the map, then Luxembourg), `uc-map-005` (France, Germany, France).
+- The next country: [`swap`](./motion-verbs.md#the-next-country) puts Germany in the place of France while the same numbers count to its values. Up to about four countries in a row; for more, a comparison side by side is better.
+- A small country is drawn much larger there than on the map (Luxembourg about 13 times), so the story loads the fine outlines.
+- Don't put a title into the same corner: `place` and `grow` would keep clear of it, but the country names the picture already.
+
 ## How many names at once
 
 For authors, and for the AI guide once AI may author maps (it may not yet).
@@ -180,6 +246,8 @@ This is advice, not an error. `nameAdvice` in `story-core` finds the pictures ov
 
 ## Core use cases
 
-The five core cases were confirmed on 2026-12-13, in this order of priority: UC-MAP-011, UC-MAP-001, UC-MAP-002, UC-MAP-012, UC-MAP-003. The wording of UC-MAP-003 changed to "Switzerland is one of our smaller markets, but the most profitable". The other eight cases stay `Proposed`.
+The five core cases were confirmed on 2026-12-13, in this order of priority: UC-MAP-011, UC-MAP-001, UC-MAP-002, UC-MAP-012, UC-MAP-003. The wording of UC-MAP-003 changed to "Switzerland is one of our smaller markets, but the most profitable". The other eight cases stayed `Proposed` on that day.
 
 On the same day (step MP0.6) the product manager accepted the five cases as `Defined`, with their acceptance criteria, the common criteria, the data sets `market-entry`, `sales-by-country` and `offices`, and the details of ADR-004. UC-MAP-012 gained the accepted variant "the camera zooms towards Belgium, where two offices are close together". UC-MAP-011 has a stepped colour scale of three to five steps as its base; the smooth scale is a variant.
+
+On 2026-12-13 (step MP3.1) the product owner accepted the four cases of MP3: UC-MAP-007, UC-MAP-004, UC-MAP-005 and UC-MAP-006. They are `Supported` since 2026-12-14; the product owner's own test of them is open. The other four (013, 009, 010, 008) stay `Proposed`.

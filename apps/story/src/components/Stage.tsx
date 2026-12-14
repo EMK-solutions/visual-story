@@ -41,7 +41,7 @@ import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
 import { mapLayer } from './map-layer';
-import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow } from './map-view';
+import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow, opensAlone } from './map-view';
 import { markerInk } from './marker-ink';
 import { MarkerFace } from './MarkerFace';
 import { RegionFace } from './RegionFace';
@@ -193,7 +193,7 @@ function StageView({
           const laid = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
           const placed = isCloseStory && (onMap || isMapLabel) ? exactlyPlaced(laid) : laid;
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
-          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, parent.id, parent.parentId, ends, (boxes[parent.parentId]?.width ?? 0) / frame.camera.width) : undefined) : undefined;
+          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, ends, { regionId: parent.id, mapId: parent.parentId, zoom: (boxes[parent.parentId]?.width ?? 0) / frame.camera.width, box: boxes[parent.id], labelId: element.id, label: boxes[element.id] }) : undefined) : undefined;
           const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, boxes }) : undefined);
           const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? onCountry?.color) : undefined;
           return (
@@ -270,7 +270,7 @@ function StageView({
             >
               {under ? <LabelGhost under={under} /> : null}
               {element.content.kind === 'map' ? (
-                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera)} isLight={isLightMap} />
+                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera, opensAlone(project.story.elements, element.content.map))} isLight={isLightMap} />
               ) : null}
               {element.content.kind === 'region' ? (
                 <RegionFace

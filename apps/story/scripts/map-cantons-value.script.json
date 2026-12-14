@@ -1,0 +1,54 @@
+{
+  "id": "map-cantons-value",
+  "title": "The cantons coloured by customers, and back to Europe",
+  "intent": "Open Switzerland into its cantons, colour them by their number of customers, name the three highest, then go back to the country and to Europe",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    {
+      "id": "cantons",
+      "content": {
+        "kind": "map",
+        "map": "ch/cantons",
+        "regions": [
+          { "code": "ZH", "value": 1240 }, { "code": "BE", "value": 860 }, { "code": "LU", "value": 340 }, { "code": "UR", "value": 12 },
+          { "code": "SZ", "value": 95 }, { "code": "OW", "value": 18 }, { "code": "NW", "value": 21 }, { "code": "GL", "value": 26 },
+          { "code": "ZG", "value": 210 }, { "code": "FR", "value": 190 }, { "code": "SO", "value": 175 }, { "code": "BS", "value": 520 },
+          { "code": "BL", "value": 230 }, { "code": "SH", "value": 60 }, { "code": "AR", "value": 35 }, { "code": "AI", "value": 0 },
+          { "code": "SG", "value": 380 }, { "code": "GR", "value": 88 }, { "code": "AG", "value": 560 }, { "code": "TG", "value": 205 },
+          { "code": "TI", "value": 260 }, { "code": "VD", "value": 740 }, { "code": "VS", "value": 225 }, { "code": "NE", "value": 130 },
+          { "code": "GE", "value": 690 }, { "code": "JU", "value": 44 }
+        ]
+      }
+    },
+    { "id": "legend", "content": { "kind": "legend", "mapId": "cantons", "title": "Customers" } }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Switzerland",
+      "steps": [
+        { "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "Let's look at Switzerland.", "title": "Switzerland" },
+        { "verb": "open", "region": "europe-ch", "into": "cantons", "line": "We count our customers canton by canton.", "title": "The cantons" },
+        {
+          "verb": "highlight",
+          "on": ["cantons"],
+          "label": "none",
+          "legend": "legend",
+          "legendAt": "top-left",
+          "line": "The darker a canton, the more customers we have there.",
+          "title": "Customers by canton"
+        },
+        { "verb": "highlight", "on": ["cantons-zh", "cantons-be", "cantons-vd"], "line": "Zurich, Bern and Vaud are ahead.", "title": "The three highest" },
+        { "verb": "back", "line": "Back to the whole country," },
+        { "verb": "back", "line": "and to all our markets." }
+      ]
+    }
+  ]
+}

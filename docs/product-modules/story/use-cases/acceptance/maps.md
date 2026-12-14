@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](../README.md) · use cases in [`maps.md`](../maps.md) · shared criteria in [`common.md`](./common.md)
 
-One section per core case, in priority order. Each row is answered yes or no. *auto* rows are tested without a browser, on what `story-core` computes: the picture at a moment (`stateAt`), the map index (`packages/story-core/src/maps/`: region ids, names, boxes, label anchors) and the colour scale. Everything that needs eyes is *eye*.
+One section per case that is written out: the five core cases in priority order, then the four of MP3, accepted by the product manager on 2026-12-13. Each row is answered yes or no. *auto* rows are tested without a browser, on what `story-core` computes: the picture at a moment (`stateAt`), the map index (`packages/story-core/src/maps/`: region ids, names, boxes, label anchors) and the colour scale. Everything that needs eyes is *eye*.
 
 Rows that start with "Variant" are tested with small test scripts built inside the test. They need no extra demo.
 
@@ -24,6 +24,12 @@ The values are the planned numbers for `highlight` and `dim` (both 0 to 1, see [
 | Size on screen | Box size times camera scale. "The same" means within 2% |
 | Label on its country | The middle of the label lies inside the country's box, both from `stateAt` (the stricter check against the outline is a test of MP1.1). Exception: a name set to sit below its country stands directly under it, centred |
 | Data order | The order of the rows in the data set |
+| On screen | Place and size in pixels of the 1920 × 1080 frame, from the element's box and the camera |
+| In the corner | Country and name are both wholly inside the frame and at least 40 px from its edges; both lie in the half of the frame on the corner's side and in the quarter of its height at the corner (for `top-right`: the right half, the upper quarter). The country's box is at most 260 px wide and 200 px high |
+| Lands | The end of the move in which a country goes to a corner or a map fills the view |
+| Outer map, inner map | Where a region opens: the map the region is on, and the map of its parts |
+
+The terms from "On screen" down came with the cases of MP3 and are accepted together with their criteria.
 
 ### UC-MAP-011
 
@@ -116,3 +122,87 @@ Use case: [Zoom from the map into a country and show its numbers](../maps.md#uc-
 | AC-MAP-003-10 | At the deepest zoom the outline is smooth and Switzerland is still recognisable | eye |
 | AC-MAP-003-11 | No jump or flicker is visible when the level of outline detail changes during the zoom | eye |
 | AC-MAP-003-12 | The numbers are readable from the back of a room and sit clearly beside the country | eye |
+
+### UC-MAP-007
+
+Use case: [A country opens into its regions](../maps.md#uc-map-007-a-country-opens-into-its-regions) · Data: `customers-by-canton`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-007-1 | After the line "canton by canton", all 26 cantons are visible (`opacity` 1), all are quiet, and none shows a name or a figure | auto |
+| AC-MAP-007-2 | In that still, the box around the outlines of all 26 cantons and the box around Switzerland's outline on the map of Europe, both as drawn, are the same on screen, each side within 3 px. *Changed on 2026-12-14: it said "boxes" without saying which. The index has Switzerland's box from the coarse outline, rounded, which alone is 3.07 px off; nobody sees that box* | auto |
+| AC-MAP-007-3 | At every moment of the opening, the middle of the box around the cantons is within 3 px on screen of the middle of Switzerland's box | auto |
+| AC-MAP-007-4 | At every moment of the opening, Switzerland is at full strength or every canton has `opacity` 1: the land is never see-through and never flashes | auto |
+| AC-MAP-007-5 | In that still, Switzerland's share of the view is 0.8 to 0.95, and all of it is inside the frame | auto |
+| AC-MAP-007-6 | After line n of "Zurich", "Bern", "Vaud", exactly n cantons are lit, in the order of their customers in the data, and all others are quiet | auto |
+| AC-MAP-007-7 | Each lit canton shows its name on the canton, and a quiet canton shows none | auto |
+| AC-MAP-007-8 | Variant, back to the country: the camera and every element's box, `highlight`, `dim` and `opacity` equal the still before the opening | auto |
+| AC-MAP-007-9 | Variant, coloured by customers: of any two cantons, the one with more customers never has the lower step | auto |
+| AC-MAP-007-10 | Variant, coloured by customers: Appenzell Innerrhoden (0 customers) has the lowest step, not the "no data" colour; the legend has no entry "No data", and its end labels are 0 and 1,240 | auto |
+| AC-MAP-007-11 | Variant, coloured by customers: the legend overlaps no canton's box | auto |
+| AC-MAP-007-12 | The opening looks as if the country itself splits: its outline does not jump, shift or show double, and no gap shows between two cantons or between a canton and the neighbouring countries | eye |
+| AC-MAP-007-13 | Borders between cantons are even and clearly seen, also around the smallest cantons | eye |
+| AC-MAP-007-14 | The three names are readable from the back of a room, and it is clear which canton each belongs to | eye |
+
+### UC-MAP-004
+
+Use case: [A country leaves the map and becomes the legend](../maps.md#uc-map-004-a-country-leaves-the-map-and-becomes-the-legend) · Data: `sales-by-country`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-004-1 | France is the same element on the map and in the corner, and is at full strength at every moment of the move | auto |
+| AC-MAP-004-2 | At every moment of the move, France's width over its height is the same as on the map, within 1%: it is never stretched | auto |
+| AC-MAP-004-3 | After the line "in detail", France is in the corner `top-right` | auto |
+| AC-MAP-004-4 | In the corner, the name stands beside France: the two boxes do not overlap, and are at most 40 px apart | auto |
+| AC-MAP-004-5 | The map and all other countries have `opacity` 0 by the middle of the move, and stay so as long as France is in the corner | auto |
+| AC-MAP-004-6 | No number starts before France lands | auto |
+| AC-MAP-004-7 | The three numbers end at France's revenue (368), margin (19.6%) and growth (3.2%) from the data, each before its line ends | auto |
+| AC-MAP-004-8 | In every still with numbers, no number overlaps France, its name or another number, and all are inside the frame | auto |
+| AC-MAP-004-9 | From the landing on, France and its name do not move while the numbers build | auto |
+| AC-MAP-004-10 | Variant, each of the three other corners: France is in that corner, and the numbers overlap neither France nor its name | auto |
+| AC-MAP-004-11 | Variant, after a zoom into Switzerland: it stays wholly inside the frame at every moment of the move and is in the corner at its end | auto |
+| AC-MAP-004-12 | Variant, Luxembourg: it is in the corner, larger than on the map, and the story loads the fine outlines | auto |
+| AC-MAP-004-13 | Variant, back onto the map: the camera and every visible element's box, `highlight`, `dim` and `opacity` equal the still with France lit | auto |
+| AC-MAP-004-14 | The way to the corner looks like one movement, without a stop, a jump or a flash | eye |
+| AC-MAP-004-15 | The name is readable at every moment of the move, on a dark and on a light stage, and its colour does not jump | eye |
+| AC-MAP-004-16 | In the corner, France is recognised at once and its outline is smooth; so is Luxembourg's | eye |
+| AC-MAP-004-17 | A viewer who sees only the last picture can say which country the numbers are about | eye |
+
+### UC-MAP-005
+
+Use case: [Same picture, next country](../maps.md#uc-map-005-same-picture-next-country) · Data: `sales-by-country`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-005-1 | After the line about Germany, Germany is in the corner `top-right` at full strength with its name beside it, and France and its name have `opacity` 0 | auto |
+| AC-MAP-005-2 | After that line, the numbers show Germany's revenue (412), margin (18.2%) and growth (4.1%) from the data | auto |
+| AC-MAP-005-3 | The boxes of the three numbers are the same at every moment, from the first still with three numbers to the last still | auto |
+| AC-MAP-005-4 | Each number goes straight from the old to the new value, in one direction, and reaches it before the line ends (revenue and growth only rise, margin only falls) | auto |
+| AC-MAP-005-5 | At every moment of the change, the `opacity` of the two countries adds up to at least 0.9: the corner is never empty | auto |
+| AC-MAP-005-6 | At no moment of the change do both names have an `opacity` above 0.2: no two names on top of each other | auto |
+| AC-MAP-005-7 | Germany's width over its height is the same as on the map, within 1%: it does not take the shape of France | auto |
+| AC-MAP-005-8 | After the line "And France once more", every visible element's box, `highlight`, `opacity` and number equal the still before Germany | auto |
+| AC-MAP-005-9 | Variant, back onto the map after Germany: Germany and France are in their places on the map, and the map and the camera equal the still before France left | auto |
+| AC-MAP-005-10 | The change of country is noticed at once, although nothing else moves | eye |
+| AC-MAP-005-11 | The change of the two outlines looks clean, with no ghost of the old country | eye |
+
+### UC-MAP-006
+
+Use case: [From continent to country](../maps.md#uc-map-006-from-continent-to-country) · Data: `market-entry`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-006-1 | The first still shows exactly six continents (Africa, Asia, Europe, North America, Oceania, South America), all quiet and without names. Antarctica is not shown | auto |
+| AC-MAP-006-2 | After the line "Most of our business is in Europe", Europe is lit and shows its name on the continent; the other five are quiet | auto |
+| AC-MAP-006-3 | After the line "these 13 countries", the map of Western Europe fills the view, each side within 1 px, and the world map has `opacity` 0 | auto |
+| AC-MAP-006-4 | In that still, all 13 countries are visible and quiet, and neither a country nor a continent shows a name | auto |
+| AC-MAP-006-5 | At every moment of the opening, at least one of the two maps has `opacity` 1: no moment with a faint or empty picture | auto |
+| AC-MAP-006-6 | During the opening, the view only gets narrower, and the middle of the country map stays inside the frame | auto |
+| AC-MAP-006-7 | While both maps show (`opacity` above 0.05), the 13 capitals lie on almost the same place on both maps: on screen at most 12 px apart on average and 25 px at most | auto |
+| AC-MAP-006-8 | After the next two lines, France and then Germany are lit, each with its name, and the other countries are quiet | auto |
+| AC-MAP-006-9 | Variant, back to the world: the camera and every element's box, `highlight`, `dim` and `opacity` equal the still with Europe lit | auto |
+| AC-MAP-006-10 | Variant, on into Switzerland: after a `zoom`, its share of the view is 0.45 to 0.55, as in UC-MAP-003 | auto |
+| AC-MAP-006-11 | The flight into Europe looks like one movement, without a jump, a flash or a stop | eye |
+| AC-MAP-006-12 | No coast shows double so that a viewer would notice while the maps change over | eye |
+| AC-MAP-006-13 | The continents are recognised at once, and the map does not look cut off or stretched | eye |
+| AC-MAP-006-14 | Names and borders are readable on a dark and on a light stage | eye |

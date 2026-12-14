@@ -1,8 +1,9 @@
 import { isStrokeContent } from '../kinds';
 import type { ElementState } from '../types';
 import { bounds, type Box } from './arrange';
-import { currentCamera, isVisible, requireElement, type Still, type StoryDraft } from './builder';
+import { currentCamera, fullStates, isVisible, requireElement, type Still, type StoryDraft } from './builder';
 import { stageIn } from './common';
+import { boxWithLabels, isInCorner } from './map-corner';
 
 /**
  * Where a group goes when the author names no `area`: the largest free band of
@@ -19,6 +20,8 @@ export interface FreeStage {
 
 /** Bands are compared by area; below and right win near-ties, so reading order stays natural. */
 const PREFERENCE: readonly Side[] = ['below', 'right', 'above', 'left'];
+/** Beside a region in a corner: a band as wide as the view, above or below, so a row keeps its size in each of the four corners. */
+const CORNER_PREFERENCE: readonly Side[] = ['below', 'above', 'right', 'left'];
 const TIE = 0.75;
 /** Space kept between existing content and the band, as a share of the view height. */
 export const BAND_GAP = 0.05;
@@ -27,15 +30,21 @@ export function freeStage(draft: StoryDraft, still: Still, exclude: readonly str
   const full = stageIn(still.camera);
   const occupied = bounds(othersInView(draft, still, exclude));
   if (!occupied) return { stage: full, side: null };
-  return largestBand(full, occupied, still.camera.height * BAND_GAP) ?? { stage: full, side: null };
+  return largestBand(full, occupied, still.camera.height * BAND_GAP, hasCornerRegion(draft, exclude)) ?? { stage: full, side: null };
+}
+
+/** Whether a region stands in a corner, other than those in `exclude`. */
+export function hasCornerRegion(draft: StoryDraft, exclude: readonly string[] = []): boolean {
+  const states = fullStates(draft);
+  return draft.elements.some(({ id, content }) => content.kind === 'region' && !exclude.includes(id) && isVisible(draft.current, id) && isInCorner(draft.elements, states, id));
 }
 
 /** The largest band of `stage` beside `taken`, `gap` away from it, and its side. Null when nothing is left. */
-export function largestBand(stage: Box, taken: Box, gap: number): { stage: Box; side: Side } | null {
+export function largestBand(stage: Box, taken: Box, gap: number, isCorner = false): { stage: Box; side: Side } | null {
   const bands = bandsAround(stage, taken, gap);
   const largest = Math.max(...PREFERENCE.map((side) => area(bands[side])));
   if (largest <= 0) return null;
-  const side = PREFERENCE.find((item) => area(bands[item]) >= largest * TIE) ?? 'below';
+  const side = (isCorner ? CORNER_PREFERENCE : PREFERENCE).find((item) => area(bands[item]) >= largest * TIE) ?? 'below';
   return { stage: bands[side], side };
 }
 
@@ -59,7 +68,9 @@ export function anchorToSide(placed: Record<string, ElementState>, free: FreeSta
 function othersInView(draft: StoryDraft, still: Still, exclude: readonly string[]): Box[] {
   const skip = new Set(exclude);
   const boxes: Box[] = [];
-  for (const [id, box] of Object.entries(still.states)) {
+  const now = fullStates(draft);
+  for (const [id, state] of Object.entries(still.states)) {
+    const box = requireElement(draft, id).content.kind === 'region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state;
     if (skip.has(id) || box.opacity <= 0.01 || box.width <= 0) continue;
     if (isStrokeContent(requireElement(draft, id).content)) continue;
     if (overlaps(box, still.camera)) boxes.push(box);

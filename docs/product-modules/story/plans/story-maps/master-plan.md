@@ -47,6 +47,8 @@ This plan adds maps built from geographic data, drawn as SVG (option B), then an
 
 ## Phases
 
+**Since 2026-12-13:** the PM asked for all phases, MP5 included, without approval stops, and tests at the end. ⏸ gates and previews no longer stop the work: the recommended option is taken and listed in the phase file under "For the product owner's test". A new download or package still needs a yes. Before every merge, `origin/dev` is brought in and the check run again.
+
 ### MP0 — Use cases, acceptance pattern, decisions
 
 - Status: done
@@ -106,21 +108,21 @@ Steps:
 
 ### MP3 — Regions, continents and the country as legend (option B)
 
-- Status: todo
-- Phase file: `P3-regions-and-legend.md` (written when the phase starts)
+- Status: done
+- Phase file: [P3-regions-and-legend.md](./P3-regions-and-legend.md)
 - Delivery: branch `feat/story-maps-p3`, PR "feat(story): cantons, continents and country as legend (MP3)", one commit per step
-- Detail: needed · Review: opus · Implementer: sonnet
+- Detail: ready · Review: opus · Implementer: opus
 - Use cases: 007, 004, 005, 006
-- Blocking questions:
-  1. Source for the cantons? Options: A Natural Earth (public domain, coarser), B swissBOUNDARIES3D (sharper, source must be named on the map). Recommended: A; switch to B only if the outlines look poor in MP3.2.
+- Blocking questions (answered by the PM, 2026-12-13): cantons from Natural Earth (public domain); switch to swissBOUNDARIES3D only if the outlines look poor in MP3.2. The download for them is approved. On the world map Europe ends at the Urals; Cyprus is Europe, Turkey and the Caucasus are Asia
 
-Steps:
-- MP3.1 ⏸ Cases 007, 004, 005, 006 written in full with criteria and the data set `customers-by-canton`; PM accepts
-- MP3.2 `ch/cantons`: a country opens into its regions
-- MP3.3 A region leaves the map for a corner while the map fades (`corner` target in `verbs/decompose.ts`, reusing its fitting code); then the next country takes its place
-  - From MP2: use `others: 'fade'` by default here; first fix round 2, nits 1 and 2 in the P2 review (`closeUp` on a region that left its map, the ink of Luxembourg's name)
-- MP3.4 `world` (continents) and the move from continent to country map
-- MP3.5 Four demos, tests, *eye* check; cases → `Supported`
+Steps (order of work: 3.1, 3.2a, 3.3a–d, 3.2b–d, 3.4, 3.5):
+- MP3.1 ⏸ Cases 007, 004, 005, 006 written in full with criteria and the data set `customers-by-canton`; accepted by the PM
+- MP3.2a Two nits from MP2; room for new steps
+- MP3.2b–d `ch/cantons`: a country opens into its regions (verb `open`); demo `uc-map-007`. **Preview before the commit**
+- MP3.3a–b A region leaves the map for a corner while the map fades (`decompose … into: 'corner'`); demo `uc-map-004`. **Preview before the commit**
+- MP3.3c–d The next country takes its place (verb `swap`); demo `uc-map-005`. **Preview before the commit**
+- MP3.4a–c `world` (continents) and the flight from continent to country map; demo `uc-map-006`. **Preview before the commit**
+- MP3.5 One test per *auto* criterion, *eye* check, docs; cases → `Supported`
 
 ### MP4 — Angled view (option C, 2.5D)
 
@@ -141,7 +143,7 @@ Steps:
 
 ### MP5 — Optional extras
 
-- Status: todo (starts only if you ask for it)
+- Status: todo
 - Phase file: `P5-extras.md` (written when the phase starts)
 - Delivery: branch `feat/story-maps-p5`, PR "feat(story): photo in a country, more regions (MP5)", one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -192,3 +194,8 @@ None that block the whole plan.
 - 2026-12-13 MP2: in progress, started by the PM; phase file written, questions answered and deviations approved
 - 2026-12-13 MP2: the PM saw the previews: marker sizes kept and made adjustable (`nameSize`), three levels for the rest of the map in a zoom (`others`), number colours as in the theme; `origin/dev` merged in (3b0bc5d)
 - 2026-12-13 MP2: review round 1: 2 blocking findings, fixed in 3fa43f1; round 2: none, four nits left open. PR opened, merged when CI is green; MP2 done. Open: both demos watched at real speed by the PM
+- 2026-12-13 MP2: merged into `dev`, PR https://github.com/EMK-solutions/visual-story/pull/41 (2111123)
+- 2026-12-13 MP3: in progress, started by the PM; cantons from Natural Earth
+- 2026-12-13 MP3: phase file written; the PM accepted the plan, the cases and 56 criteria, the canton download and the recommended answers (MP3.1)
+- 2026-12-13 All: the PM asked to run MP3 to MP5 without approval stops and will test at the end
+- 2026-12-14 MP3: review round 1: 4 blocking findings, fixed in 9a98287 with four more found by random step orders; round 2: 2, fixed in 66c65a1; round 3: none. PR opened, merged when CI is green; MP3 done. Open: the PM's own test, see the list in the phase file

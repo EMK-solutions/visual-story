@@ -126,9 +126,16 @@ describe('place refuses a crowded picture', () => {
 describe('committed scripts and specs', () => {
   const scripts = import.meta.glob('../../../../apps/story/scripts/*.script.json', { eager: true, import: 'default' });
 
-  it('still compile, without a crowded key snapshot', () => {
+  it('are all here', () => {
     expect(Object.keys(scripts).length).toBeGreaterThan(10);
-    for (const [path, script] of Object.entries(scripts)) expect(crowdedSnapshots(compileScript(script)), path).toEqual([]);
+  });
+
+  // One test per script: together they come near the time limit on a slow computer.
+  it.each(Object.keys(scripts))('%s still compiles, without a crowded key snapshot', (path) => {
+    expect(crowdedSnapshots(compileScript(scripts[path]))).toEqual([]);
+  });
+
+  it('still compile as specs', () => {
     for (const text of [APP_BOXES_SPEC, APP_CONTAINERS_SPEC, MEDIA_LIBRARY_SPEC, MEDIA_QUESTION_SPEC, PLATFORM_SPEC]) {
       const parsed = parseStoryboardSpec(text);
       expect(parsed.ok && compileStoryboardSpec(parsed.spec).ok).toBe(true);

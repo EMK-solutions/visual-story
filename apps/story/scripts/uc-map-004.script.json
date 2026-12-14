@@ -1,0 +1,53 @@
+{
+  "id": "uc-map-004",
+  "title": "A country leaves the map and becomes the legend",
+  "intent": "From the Europe map, take France to the top-right corner as the legend and show its three key figures",
+  "theme": { "palette": { "accent": "#7c3aed", "positive": "#0f766e", "warning": "#b45309" } },
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    { "id": "revenue", "tone": "accent", "content": { "kind": "stat", "value": 368, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
+    { "id": "margin", "tone": "positive", "content": { "kind": "stat", "value": 19.6, "label": "Margin", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } },
+    { "id": "growth", "tone": "warning", "content": { "kind": "stat", "value": 3.2, "label": "Growth", "prefix": "+", "suffix": " %", "decimals": 1, "sizedBy": "box", "width": 660 } }
+  ],
+  "start": {
+    "show": ["europe"],
+    "line": "These are our markets in Western Europe.",
+    "title": "Western Europe"
+  },
+  "scenes": [
+    {
+      "title": "France",
+      "steps": [
+        {
+          "verb": "highlight",
+          "on": ["europe-fr"],
+          "line": "France is one of our largest markets.",
+          "title": "France"
+        },
+        {
+          "verb": "decompose",
+          "from": "europe",
+          "keep": ["europe-fr"],
+          "into": "corner",
+          "line": "Let's look at it in detail.",
+          "title": "France in detail"
+        },
+        {
+          "verb": "place",
+          "picture": { "body": { "layout": "row", "items": ["revenue", "margin", "growth"] } },
+          "stay": ["europe-fr"],
+          "counting": true,
+          "lines": ["We made 368 million euros there,", "with a margin of 19.6 per cent,", "and we grew by 3.2 per cent."],
+          "title": "Its numbers"
+        }
+      ]
+    }
+  ]
+}

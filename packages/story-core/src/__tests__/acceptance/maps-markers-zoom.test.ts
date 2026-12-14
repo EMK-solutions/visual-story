@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, getRegion, projectLonLat, regionFill, regionPaint, resolveTimeline, stateAt } from '../../index';
 import type { FrameState, Project } from '../../types';
-import { center, type Box } from '../../verbs/arrange';
+import { center } from '../../verbs/arrange';
 import { overlaps } from '../../verbs/free-space';
 import { lettersBox } from '../../maps/label-size';
 import type { InlineMapMarker } from '../../verbs/map-elements';
@@ -10,12 +10,14 @@ import { europe, mark, officeStory } from '../map-helpers';
 import { compile } from '../place-helpers';
 import { demo } from './demo-scripts';
 import {
+  WHOLE_FRAME,
   allStills,
   boxOf,
   country,
   endOfLine,
   highlightOf,
   isFullStrength,
+  isInside,
   moments,
   movesOf,
   officesOf,
@@ -24,6 +26,7 @@ import {
   regionsOf,
   rowsOf,
   shareOfView,
+  shownNumber,
   startOf,
   stateOf,
   stillAfter,
@@ -32,8 +35,6 @@ import {
 } from './maps-helpers';
 
 const EUROPE = getMap('western-europe')!;
-const isInside = (inner: Box, outer: Box): boolean =>
-  inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.width <= outer.x + outer.width && inner.y + inner.height <= outer.y + outer.height;
 
 describe('UC-MAP-012: offices or sites appear as markers', () => {
   const project = demo('uc-map-012');
@@ -163,11 +164,6 @@ describe('UC-MAP-003: zoom from the map into a country and show its numbers', ()
   const LINE = 'Switzerland is one of our smaller markets';
   const still = stillAfter(project, LINE);
   const NUMBERS = { revenue: 'revenue', margin: 'margin' } as const;
-  const shownNumber = (frame: FrameState, id: string): number => {
-    const { value, counted } = stateOf(frame, id);
-    if (value === undefined) throw new Error(`"${id}" shows no number`);
-    return value * (counted ?? 1);
-  };
   const dimOf = (frame: FrameState): number => stateOf(frame, 'europe').dim ?? 0;
   /** A zoom into a country of the data, with its revenue and margin. */
   const zoomInto = (code: string, rest: Partial<Extract<VerbStep, { verb: 'zoom' }>> = {}): Project => {
@@ -204,7 +200,7 @@ describe('UC-MAP-003: zoom from the map into a country and show its numbers', ()
     const [move] = movesOf(project);
     expect(move!.toSnapshotId).toBe(resolveTimeline(project).segments.flatMap((segment) => (segment.kind === 'hold' ? [segment.snapshotId] : []))[1]);
     for (const seconds of moments(move!.startSeconds, move!.startSeconds + move!.durationSeconds)) {
-      expect(isInside(onFrame(stateAt(project, seconds), CH), { x: 0, y: 0, width: 1920, height: 1080 }), `at ${seconds} s`).toBe(true);
+      expect(isInside(onFrame(stateAt(project, seconds), CH), WHOLE_FRAME), `at ${seconds} s`).toBe(true);
     }
   });
 

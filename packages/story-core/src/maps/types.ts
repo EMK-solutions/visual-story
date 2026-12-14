@@ -19,18 +19,31 @@ export interface MapIndex {
   height: number;
   projection: MapProjection;
   regions: MapRegion[];
+  /** Where this map lies on the map of one of its regions' parents, so that a story can open the one into the other. Omitted: on none. */
+  place?: MapPlace;
 }
 
-/** Lambert azimuthal equal-area on a sphere; `centre` is longitude, latitude. */
+export interface MapPlace {
+  /** The outer map and the region on it that this map shows in detail. */
+  map: string;
+  region: string;
+  /** This whole map, in units of the outer map; same shape as this map. */
+  box: Box;
+  /** Both maps have the same projection, so every place lies on itself. False: nearly. */
+  isExact: boolean;
+}
+
+/** Both on a sphere, with true areas: Lambert for a part of the world, Equal Earth for all of it. */
 export interface MapProjection {
-  type: 'lambert-azimuthal-equal-area';
+  type: 'lambert-azimuthal-equal-area' | 'equal-earth';
+  /** Longitude, latitude. Equal Earth uses the longitude; its latitude is 0. */
   centre: [number, number];
   scale: number;
   translate: [number, number];
 }
 
 export interface MapRegion {
-  /** For countries ISO 3166-1 alpha-2. */
+  /** For countries ISO 3166-1 alpha-2, for the regions of a country ISO 3166-2 without the country, for continents two letters. */
   code: string;
   name: string;
   box: Box;

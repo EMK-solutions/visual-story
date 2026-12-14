@@ -184,6 +184,37 @@ describe('data set offices', () => {
   });
 });
 
+describe('data set customers-by-canton', () => {
+  const rows = rowsOf('customers-by-canton');
+  const customers = (code: string) => Number(rows.find((row) => row.code === code)?.customers);
+
+  it('holds the 26 cantons, once each, with the codes used in Switzerland', () => {
+    const codes = rows.map((row) => row.code).sort();
+    expect(codes).toEqual('AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'.split(' '));
+    expect(new Set(rows.map((row) => row.canton)).size).toBe(26);
+  });
+
+  it('has Zurich, Bern and Vaud as the three highest, in this order', () => {
+    const highest = [...rows].sort((a, b) => Number(b.customers) - Number(a.customers)).slice(0, 3);
+    expect(highest.map((row) => row.canton)).toEqual(['Zurich', 'Bern', 'Vaud']);
+  });
+
+  it('has exactly one canton without customers, as a real zero, and no missing value', () => {
+    expect(rows.filter((row) => row.customers === 0).map((row) => row.code)).toEqual(['AI']);
+    expect(rows.every((row) => row.customers !== null)).toBe(true);
+  });
+
+  it('has two very small cantons with many customers and the largest canton with few', () => {
+    for (const code of ['BS', 'GE']) expect(customers(code)).toBeGreaterThan(500);
+    expect(customers('GR')).toBeLessThan(100);
+  });
+
+  it('says in its note that the figures are invented and that the zero is no missing value', () => {
+    const note = getDataSet('customers-by-canton')?.note ?? '';
+    for (const words of ['Invented', 'Appenzell Innerrhoden', 'not a missing one']) expect(note).toContain(words);
+  });
+});
+
 const LOCAL_AI_LINES = [
   'Can local AI power your photo and video library?',
   'Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private?',

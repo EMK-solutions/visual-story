@@ -65,8 +65,8 @@ export function placeTitle(title: PlaceTitle, area: Box, specs: Readonly<Record<
 
 const scaled = (size: Size, by: number): Size => ({ width: size.width * by, height: size.height * by });
 
-/** The largest band of `area` beside the boxes that reach into it. Null when none is left. */
-export function freeArea(area: Box, taken: readonly Box[], gap: number): Box | null {
+/** The largest band of `area` beside the boxes that reach into it. Null when none is left. `isCorner`: one of them is a region in a corner. */
+export function freeArea(area: Box, taken: readonly Box[], gap: number, isCorner = false): Box | null {
   const occupied = bounds(taken.filter((box) => overlaps(box, area)));
-  return occupied ? (largestBand(area, occupied, gap)?.stage ?? null) : area;
+  return occupied ? (largestBand(area, occupied, gap, isCorner)?.stage ?? null) : area;
 }
