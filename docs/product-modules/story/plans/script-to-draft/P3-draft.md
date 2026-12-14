@@ -434,7 +434,7 @@ Interim frames without a spoken segment (silent steps that code adds) are not co
 - Acceptance: `pnpm --filter @visual-flow/story-core test`, `typecheck` and `lint` pass; no existing test changed
 - Parallel: no
 
-### [ ] TS3.1b The model drafts from a script (story-core)
+### [x] TS3.1b The model drafts from a script (story-core)
 - Files in `packages/story-core/src/`:
   - `verbs/narration-times.ts` (create): `StepTime`, `stepTimes`, `timeHints`, the two constants
   - `verbs/generate-narration.ts` (create): `GenerateFromNarrationOptions`, `generateSpecFromNarration`, `narrationRequest`

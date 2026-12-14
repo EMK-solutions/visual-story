@@ -86,4 +86,9 @@ function changedSegment(spec: StoryboardSpec, segments: readonly string[]): numb
   return at === undefined ? undefined : at + 1;
 }
 
-const changedWordsIssue = (number: number): string => `The words of the draft are not those of the script (segment ${number}). This is a fault of the program, not of the answer.`;
+const CHANGED_WORDS = 'The words of the draft are not those of the script';
+
+const changedWordsIssue = (number: number): string => `${CHANGED_WORDS} (segment ${number}). This is a fault of the program, not of the answer.`;
+
+/** The issue that no other answer can mend. */
+export const isChangedWordsIssue = (issue: string): boolean => issue.startsWith(CHANGED_WORDS);
