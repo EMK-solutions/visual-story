@@ -69,6 +69,8 @@ export interface TestRun {
   rerunOf?: string;
   /** What the run drafted. Absent: an outline (runs before KS3). */
   kind?: DraftKind;
+  /** The run drafted from a script the author wrote, which is then in `brief`: its name, if it was saved, and the seconds per segment that the model was told (null: estimated). Absent: a brief. */
+  narration?: { name: string | null; seconds: number[] | null };
   /** The drafted outline, or the drafted spec for a `spec` run. */
   outline: OutlineAttempt;
   scripts: ScriptAttempt[];

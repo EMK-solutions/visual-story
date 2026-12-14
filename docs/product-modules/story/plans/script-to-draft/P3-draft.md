@@ -474,7 +474,7 @@ Interim frames without a spoken segment (silent steps that code adds) are not co
 - Acceptance: `pnpm --filter @visual-flow/story-core test`, `typecheck` and `lint` pass; `revise-spec.test.ts` is unchanged
 - Parallel: yes (with TS3.2)
 
-### [ ] TS3.4a Routes
+### [x] TS3.4a Routes
 - Files in `apps/story/src/`:
   - `app/api/spec-agent/route.ts`, `app/api/revise-agent/route.ts` (change): as designed
   - `components/lab/lab-api.ts` (change): `draftFromNarration(narration: { text: string; seconds: number[] | null }, model: ModelChoice | null): Promise<DraftOutlineResponse>`; `keepWords?: boolean` in `ReviseSpecRequest`

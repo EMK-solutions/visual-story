@@ -112,12 +112,23 @@ export interface DraftOutlineResponse extends ModelReport {
 /** What *Describe* drafts: a storyboard spec (KS3), or an outline (v1). */
 export type DraftKind = 'spec' | 'outline';
 
+/** A script the author wrote, and the spoken seconds of each of its segments; null: estimated. */
+export interface NarrationRequest {
+  text: string;
+  seconds: number[] | null;
+}
+
 /** Brief → storyboard spec. Answers in the outline's shape, with the spec text in `outline`, so runs log both alike. */
-export async function draftSpec(brief: string, model: ModelChoice | null): Promise<DraftOutlineResponse> {
+export const draftSpec = (brief: string, model: ModelChoice | null): Promise<DraftOutlineResponse> => askForSpec({ brief }, model);
+
+/** Script → storyboard spec with the author's words. Answers as `draftSpec` does. */
+export const draftFromNarration = (narration: NarrationRequest, model: ModelChoice | null): Promise<DraftOutlineResponse> => askForSpec({ narration }, model);
+
+async function askForSpec(request: { brief: string } | { narration: NarrationRequest }, model: ModelChoice | null): Promise<DraftOutlineResponse> {
   const response = await fetch('/api/spec-agent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(model ? { brief, model } : { brief }),
+    body: JSON.stringify(model ? { ...request, model } : request),
   });
   const result = await json<Omit<DraftOutlineResponse, 'outline'> & { spec: string | null }>(response);
   const { spec, ...rest } = result;
@@ -130,6 +141,8 @@ export interface ReviseSpecRequest {
   notes: RevisionNote[];
   approved: KeySnapshotRef[];
   feedback?: string;
+  /** The words are those of the author's script, and stay as they are. */
+  keepWords?: boolean;
 }
 
 /** A revision's answer: the outline's shape (the spec text in `outline`), plus the notes not carried out and the key snapshots that are gone or moved. */

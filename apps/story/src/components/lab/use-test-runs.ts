@@ -7,8 +7,8 @@ import { EMPTY_REVIEW } from './review';
 const SET_KEY = 'story-lab:test-set';
 const SAVE_DELAY_MS = 600;
 
-/** The model picked for a new run, and the run it replays, if any. */
-export type RunOrigin = Pick<TestRun, 'model' | 'rerunOf' | 'kind'>;
+/** The model picked for a new run, the run it replays, if any, and the script it drafts from. */
+export type RunOrigin = Pick<TestRun, 'model' | 'rerunOf' | 'kind' | 'narration'>;
 
 export interface TestRunsState {
   set: string | null;
