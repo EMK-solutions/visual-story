@@ -87,6 +87,16 @@ describe('a tilted plane', () => {
     expect(tiltPlane(WHOLE, DEMO_FRAME, 0).heightFor({ x: 500, y: 500 }, 72)).toBe(0);
   });
 
+  it('lifts neighbours equally where they meet, also when the anchor of one is far out of view', () => {
+    for (const tilt of [20, 45, 55]) {
+      const { heightFor, toFrame } = tiltPlane(CLOSE, DEMO_FRAME, tilt);
+      const at = (share: number) => ({ x: CLOSE.x + CLOSE.width / 2, y: CLOSE.y + CLOSE.height * share });
+      const rise = (height: number): number => toFrame(at(0.5)).y - toFrame(at(0.5), height).y;
+      for (const away of [1.6, 3, -2]) expect(Math.abs(rise(heightFor(at(away), 36)) - rise(heightFor(at(0.5), 36))), `${away} at ${tilt}`).toBeLessThan(6);
+      for (const away of [3, -3]) expect(heightFor(at(away), 36)).toBeCloseTo(heightFor(at(0.5), 36), 6);
+    }
+  });
+
   it('has no height that shoots up, at any angle and also for a country far below the frame', () => {
     for (const camera of [WHOLE, CLOSE]) {
       for (const share of [0.1, 0.5, 0.75, 0.9, 1.5, 4]) {

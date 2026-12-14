@@ -27,7 +27,7 @@ const VISIBLE = 0.01;
 const NEAR_EDGE = 1.2;
 /** Points far below the frame come behind the eye when the camera is close. They count as at least this share of its distance away, so they stay below the frame. */
 const LEAST_DEPTH = 0.1;
-/** A country far below the frame would have to be endlessly high to be seen higher. Within the frame it takes at most 3.2 times its `raise`. */
+/** A limit for high frames. In a wide one, no country needs more than 3.2 times its `raise`. */
 const MOST_HEIGHT = 4;
 
 interface Point {
@@ -43,7 +43,9 @@ export interface TiltPlane {
    * The height at which the point stands `raise · sin(tilt)` px higher on the frame than its foot,
    * from `TILT.leastToRaise` on. On a flatter map, through which a country only passes as it lies
    * down or rises, it shrinks evenly to 0: there, what is nearer the eye also moves down the
-   * frame, and no height could make up for that south of the middle.
+   * frame, and no height could make up for that south of the middle. A point out of view counts as
+   * nearer to the middle, the further out it lies: its country reaches into the view there, and
+   * stands as high as its neighbours.
    */
   heightFor(point: Point, raise: number): number;
   /** World y below which nothing is drawn. Infinity for a flat map. */
@@ -59,6 +61,9 @@ export function tiltPlane(camera: Camera, frame: Frame, tilt: number): TiltPlane
   const middle = { x: frame.designWidth / 2, y: frame.designHeight / 2 };
   const flat = ({ x, y }: Point): { u: number; v: number } => ({ u: (x - camera.x) * scale - middle.x, v: (y - camera.y) * scale - middle.y });
   const nearer = (v: number, height: number): number => eye / Math.max(eye * LEAST_DEPTH, eye - v * sin - height * cos);
+  /** The places, from the middle down, that are seen at the upper and the lower edge of the frame. */
+  const [first, last] = [eye * cos > middle.y * sin ? (-middle.y * eye) / (eye * cos - middle.y * sin) : -Infinity, (middle.y * eye) / (eye * cos + middle.y * sin)];
+  const inView = (v: number): number => (v > last ? Math.max(0, 2 * last - v) : v < first ? Math.min(0, 2 * first - v) : v);
   const nearest = (NEAR_EDGE * middle.y * eye) / (middle.y * sin + eye * cos);
   return {
     tilt,
@@ -70,7 +75,7 @@ export function tiltPlane(camera: Camera, frame: Frame, tilt: number): TiltPlane
     heightFor(point, raise) {
       if (tilt === 0 || raise === 0) return 0;
       if (tilt < TILT.leastToRaise) return (tiltPlane(camera, frame, TILT.leastToRaise).heightFor(point, raise) * sin) / Math.sin((TILT.leastToRaise * Math.PI) / 180);
-      const { v } = flat(point);
+      const v = inView(flat(point).v);
       const top = v * cos * nearer(v, 0) - raise * sin;
       const [over, under] = [v * cos * eye - top * (eye - v * sin), sin * eye - top * cos];
       return under <= 0 ? MOST_HEIGHT * raise : Math.min(over / under, MOST_HEIGHT * raise);

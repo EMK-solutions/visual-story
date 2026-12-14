@@ -30,7 +30,8 @@ export function TiltedMapFace({ project, mapId, content, boxes, left, colors, de
   const map = getMap(content.map);
   const box = boxes[mapId];
   const paths = useTiltedPaths(content.map, detail, box, camera, project.frame);
-  if (!map || !box || !paths) return null;
+  // A map that waits or has gone stays in the picture with opacity 0: finding its shapes would cost as much as showing it.
+  if (!map || !box || !paths || box.opacity === 0) return null;
   const regions = regionsOn(project, mapId, boxes);
   const own = new Set(regions.map(({ code }) => code));
   const drawn = regions.filter(({ id }) => !left.has(id)).sort((one, other) => levelOf(one) - levelOf(other));

@@ -1,6 +1,6 @@
 # P4 — Angled view (MP4)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: built; the product owner's test is open
+Master plan: [master-plan.md](./master-plan.md) · Status: done (reviewed 2026-12-14); the product owner's test is open
 
 ## Context
 
@@ -84,7 +84,7 @@ export function seenFrame(project: Project, frame: FrameState): FrameState;
 
 `heightFor` solves exactly, so that heights on the frame stay in proportion wherever a country lies. With `Y0` the place of the foot below the middle, `r = raise · sinθ` and `Y = Y0 − r`: `h = (v·cosθ·D − Y·(D − v·sinθ)) / (sinθ·D − Y·cosθ)`.
 
-**Why a pass of its own:** `stateAt` and `blendSnapshots` stay the flat truth and stay pure, so existing stories are the same by construction. The player and the two lints call `seenFrame` or `seenBoxes` after them. No other code needs them: `hyperframes/` is parked, and the slide editor shows no maps.
+**Why a pass of its own:** `stateAt` and `blendSnapshots` stay the flat truth and stay pure, so existing stories are the same by construction. The player, the two lints, the advice about names (`name-advice.ts`) and the question what is in view when `place` takes over (`isOnScreen` in `verbs/free-space.ts`, `unwantedLinks` in `verbs/place-plan.ts`) call `seenFrame` or `seenBoxes` after them. No other code needs them: `hyperframes/` is parked, and the slide editor shows no maps.
 
 What `seenBoxes` does, only for maps with a tilt above 0:
 
@@ -475,7 +475,7 @@ Looked at by the agent on 2026-12-14, in the script lab at 1920 × 1080, on the 
 |---|---|
 | Frame rate. The trial gave 45 to 107 for five rising countries, about the goal and no reserve | Limit of five; two SVGs; the remedies in MP4.3f and MP4.4d |
 | A jump when the tilt starts, as another component draws the map | One way of painting for the whole story (`goesClose`); tested just above 0°; looked at from 0 to 0.1° |
-| Someone draws or checks a picture without `seenFrame` | Only `Stage`, `lint.ts` and `motion-lint.ts` do today; the rule goes into `AGENTS.md` |
+| Someone draws or checks a picture without `seenFrame` | `Stage`, `lint.ts`, `motion-lint.ts`, `name-advice.ts`, `free-space.ts` and `place-plan.ts` do it. The last three were missing until the review (MP4.fix); the rule is in `AGENTS.md` |
 | Labels of close cities meet on the tilted map | The lint reports it. The places of labels around a marker are not chosen anew for the tilt. If the five offices of `map-tilt` are reported, use four |
 | After a zoom in the far north or south, the edge of the map comes into view | It fades. The zoom keeps its window inside the flat map as today |
 | A raised country hides a small one behind it | A limit of the view, said in the docs and under "Avoid" |
@@ -538,7 +538,21 @@ Found while building:
 
 ## Review
 
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+### Round 1 (2026-12-14, MP4.fix)
+
+Nothing blocking, seven nits, all fixed. Tests for 1 to 6 and for the advice about names failed before the fixes, except the new check of flat maps (6), which guards what holds already.
+
+| Finding | Fixed |
+|---|---|
+| N1 What is in view was judged on the flat map: close to Switzerland at 45°, Luxembourg is seen, but `place` took it for hidden, so it vanished at once and its name jumped 356 px | `isOnScreen` and `unwantedLinks` look at the seen boxes. Flat stories are the same |
+| N2 Evenly raised neighbours stood unequally when the anchor of one lies out of view (36 against 25 px at 45°, 52 against 12 at 20°) | `heightFor` counts a point out of view as nearer to the middle, the further out it lies, without a jump while the camera moves. Far out, it is as high as a country in the middle. **Limit:** below about 30°, countries whose anchors are both in view, one in the middle and one at the lower edge, still differ where they meet, as each is measured at its own place |
+| N3 At half the highest value, a height by value was the 36 px of an even one, so mixed meanings passed | A height by value keeps 0.05 px away from 36, so a height alone tells what it means |
+| N4 A tilted map with opacity 0 was worked out for every picture | It draws nothing |
+| N5 The sides of raised countries were new shapes in every picture, as their key was the height | The key is the number of the level |
+| N6 Only the frame of a flat map was tested, not its drawing | The markup of `uc-map-001` and `uc-map-011` at five moments is compared with a stored hash. The state before MP4 gives the same two hashes |
+| N7 The advice about names counted on the flat map; `voice.md` didn't name the new moves | `nameAdvice` uses the seen boxes; `voice.md` says that items don't wait while a map tips or a country rises |
+
+**Frame rate** of `map-raise-value` after N4 and N5, measured as in MP4.4d, median of 7 runs, old and new one after the other: five countries rise 114 (before 111), into Germany 72 (72), way back 53 (55), flat again 65 (64). So neither change is felt here, where the map never has opacity 0. The way back is the slowest move of all demos; MP4.4d had measured 64 for it on the same computer.
 
 ## For the product owner's test
 

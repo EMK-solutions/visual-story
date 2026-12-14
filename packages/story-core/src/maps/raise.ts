@@ -16,6 +16,8 @@ export const RAISE = {
 
 /** Heights this close are the same, in pixels. */
 const SAME = 0.01;
+/** A height by value keeps this far from the one of all countries, in pixels. Nobody sees it, and so a height alone tells what it means. */
+const APART = 0.05;
 
 type States = Readonly<Record<string, ElementState>>;
 
@@ -23,7 +25,8 @@ type States = Readonly<Record<string, ElementState>>;
 export function raiseByValue({ max }: ColorScale, value: number): number {
   if (max <= 0) throw new Error(`a height by value needs a value above 0, and the highest of this map is ${max}`);
   if (value < 0) throw new Error(`a height starts from 0, and this value is ${value}`);
-  return (RAISE.most * value) / max;
+  const height = (RAISE.most * value) / max;
+  return Math.abs(height - RAISE.even) < APART ? RAISE.even + APART : height;
 }
 
 const isSame = (one: number, other: number): boolean => Math.abs(one - other) < SAME;
@@ -32,7 +35,7 @@ const isSame = (one: number, other: number): boolean => Math.abs(one - other) < 
 export const raisedOn = (elements: readonly Element[], states: States, mapId: string): string[] =>
   elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId === mapId && (states[id]?.raise ?? 0) > 0 && states[id]?.detached !== true).map(({ id }) => id);
 
-/** Whether the raised countries of a map stand as they do when all are equally high (`even`), or by their value. One country may do both. */
+/** Whether the raised countries of a map stand as they do when all are equally high (`even`), or by their value. No country does both. */
 export function isRaiseBy(meaning: 'even' | 'value', elements: readonly Element[], states: States, mapId: string): boolean {
   const heights = raisedOn(elements, states, mapId).map((id) => ({ id, raise: states[id]?.raise ?? 0 }));
   if (meaning === 'even') return heights.every(({ raise }) => isSame(raise, RAISE.even));
@@ -53,12 +56,11 @@ export function raiseMeaning(elements: readonly Element[], states: States, mapId
 
 /**
  * What is wrong with the legends of a map whose countries stand raised: one that shows says what
- * the heights mean, or nothing when they mean nothing. One height may mean both, so both fit it,
- * unless it is known what is `meant`.
+ * the heights mean, or nothing when they mean nothing.
  */
-export function legendIssue(elements: readonly Element[], states: States, mapId: string, isShown: (id: string) => boolean, meant?: 'even' | 'value'): string | undefined {
+export function legendIssue(elements: readonly Element[], states: States, mapId: string, isShown: (id: string) => boolean): string | undefined {
   if (raisedOn(elements, states, mapId).length === 0) return undefined;
-  const isEven = meant !== 'value' && isRaiseBy('even', elements, states, mapId);
+  const isEven = isRaiseBy('even', elements, states, mapId);
   const isByValue = isRaiseBy('value', elements, states, mapId);
   for (const { id, content } of elements) {
     if (content.kind !== 'legend' || content.mapId !== mapId || !isShown(id)) continue;

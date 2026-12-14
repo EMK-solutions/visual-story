@@ -89,8 +89,8 @@ function assertReadable(draft: StoryDraft, next: Readonly<Record<string, Element
 }
 
 /** A legend on screen, also one that this step brings in, says what the heights mean, or nothing when they mean nothing. */
-function assertExplained(draft: StoryDraft, { raise, legend }: Step, { mapId, next }: { mapId: string; next: Readonly<Record<string, ElementState>> }): void {
+function assertExplained(draft: StoryDraft, { legend }: Step, { mapId, next }: { mapId: string; next: Readonly<Record<string, ElementState>> }): void {
   const still = requireStill(draft, 'highlight');
-  const issue = legendIssue(draft.elements, next, mapId, (id) => id === legend || isVisible(still, id), raise === 'value' ? raise : undefined);
+  const issue = legendIssue(draft.elements, next, mapId, (id) => id === legend || isVisible(still, id));
   if (issue !== undefined) throw new Error(`"highlight": ${issue}`);
 }

@@ -90,6 +90,12 @@ describe('raisedParts', () => {
     expect(PLANE.heightFor(map.regions.find(({ code }) => code === 'GB')!.anchor, 31)).toBe(gb!.height);
   });
 
+  it('numbers the levels, and so the number of a shape stays while its country rises', () => {
+    const at = (share: number) => raisedParts(raised({ IT: 33 * share, DE: 72 * share }), PLANE).map(({ kind, code, level }) => `${kind} ${code} ${level}`);
+    expect(at(1)).toEqual(['side DE 0', 'side IT 0', 'top IT 0', 'side DE 1', 'top DE 1']);
+    expect(at(0.3)).toEqual(at(1));
+  });
+
   it('draws nothing for countries on the map', () => {
     expect(raisedParts(raised({ IT: 0, FR: 0 }), PLANE)).toEqual([]);
   });

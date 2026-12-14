@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentScriptSchema, compileScript, getMap, pictureTilt, projectLonLat, resolveTimeline, resolveWorldStates, stateAt, tiltPlane } from '../index';
+import { agentScriptSchema, compileScript, getMap, nameAdvice, pictureTilt, projectLonLat, resolveTimeline, resolveWorldStates, seenFrame, stateAt, tiltPlane } from '../index';
 import type { ElementFrameState, Project } from '../types';
 import type { ScriptElement } from '../verbs/cards';
 import type { VerbStep } from '../verbs/script';
@@ -208,5 +208,33 @@ describe('a tilted map and other pictures', () => {
     const world = resolveWorldStates(project.story.elements, { ...states, 'europe-de': { x: 60, y: 60, width: 200, height: 180, opacity: 1, detached: true } });
     expect(world['europe-de']!.tilt).toBe(0);
     expect(world['europe-fr']).not.toHaveProperty('tilt');
+  });
+});
+
+describe('what is in view', () => {
+  /** Close to Switzerland on the flat map, Luxembourg is just out of view; on the tilted one it is seen at the top. */
+  const close = [into('europe-ch'), light('europe-lu')];
+  const withSmall = (steps: readonly VerbStep[]): Compiled =>
+    compile([{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: ['CH', 'LU'] } }], steps, { show: ['europe'], line: 'Here.' });
+
+  it('goes by the tilted picture: a country seen there moves from its place into the next picture', () => {
+    const { project } = withSmall([tilt(), ...close, only(['europe-lu'])]);
+    const move = resolveTimeline(project).segments.filter(({ kind }) => kind === 'transition').at(-1)!;
+    const seenAt = (seconds: number, id: string) => seenFrame(project, stateAt(project, seconds)).elements.find(({ elementId }) => elementId === id)!;
+    for (const id of ['europe-lu', 'europe-lu-name']) {
+      const [before, after] = [seenAt(move.startSeconds - 0.01, id), seenAt(move.startSeconds + 0.001, id)];
+      expect([before.opacity, after.opacity], id).toEqual([1, expect.closeTo(1, 2)]);
+      for (const side of ['x', 'y', 'width'] as const) expect(Math.abs(after[side] - before[side]), `${side} of ${id}`).toBeLessThan(1);
+    }
+  });
+
+  it('counts the names that are seen', () => {
+    const regions = getMap('western-europe')!.regions.map(({ code }) => code);
+    const all = light(regions.map((code) => `europe-${code.toLowerCase()}`));
+    const namesNear = (steps: readonly VerbStep[]): number | undefined => {
+      const { project, snapshots } = compile([{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions } }], [all, ...steps, into('europe-nl', { others: 'keep' })], { show: ['europe'], line: 'Here.' });
+      return nameAdvice(project).find(({ snapshotId }) => snapshotId === snapshots.at(-1)!.id)?.count;
+    };
+    expect([namesNear([]), namesNear([tilt()])]).toEqual([undefined, 6]);
   });
 });

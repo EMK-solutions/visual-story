@@ -177,8 +177,8 @@ The middle of the frame stays where it is, so a country that a zoom centres stay
 | Where the tilt is | `tilt` on the state of the map, one for all maps of a picture; 45° by default, 55° at most. `stateAt` stays flat, `seenFrame` and `seenBoxes` say where a thing is seen. A part that leaves its map has a `tilt` of its own, which falls to 0 |
 | Verbs | `tilt`, a field `tilt` on `zoom` into a region for one movement, and `raise` on `highlight` |
 | What a height says | `even`: only "this one", 36 px for all. `value`: the same number as the colour, from 0, 72 px for the highest. Then the figure must show, and a legend on screen must explain the height. The check holds for every picture, whichever verb made it |
-| Height when the map is flatter | The stored height is as seen from the side, so on the frame it is `raise × sin θ`, at every place and every zoom, from 20° on. Below, a country only passes through, and its height shrinks evenly to 0 |
-| Frame rate | 64 to 120 pictures a second in all moves of the five demos, at 1920 × 1080 |
+| Height when the map is flatter | The stored height is as seen from the side, so on the frame it is `raise × sin θ`, at every place in view and every zoom, from 20° on. Below, a country only passes through, and its height shrinks evenly to 0 |
+| Frame rate | 53 to 120 pictures a second in all moves of the five demos, at 1920 × 1080. The slowest is the way back to five raised countries |
 | Flat is the default | A story without a tilt is drawn by the same code as before, with the same markup |
 
 **Real 3D was not needed** for any criterion of UC-MAP-009 and UC-MAP-010. Of the [triggers](#when-real-3d-is-a-clear-advantage), none came up: the angle stays under 60°, the camera doesn't turn round the map, at most five countries are raised, and no terrain is shown. They stay the test for a later wish.

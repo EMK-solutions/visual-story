@@ -29,13 +29,13 @@ export function RaisedRegions({ regions, paths, colors, dim, stage }: {
   return (
     <g data-raised="">
       <path data-shadow="" d={shadow} opacity={RAISE_SHADOW[stage]} />
-      {parts.map(({ kind, code, path, height }) => {
+      {parts.map(({ kind, code, path, height, level }) => {
         const region = regions.find((each) => each.code === code);
         if (!region) return null;
         const { paint, highlight, share } = region;
         const fill = regionFill(paint.color, highlight, dim, colors.land);
         return kind === 'side' ? (
-          <path key={`${code} ${height}`} data-side={code} d={path} fill={mixColors(colors.border, wallColor(fill.color, stage), Math.min(share, fill.opacity))} />
+          <path key={`${code} ${level}`} data-side={code} d={path} fill={mixColors(colors.border, wallColor(fill.color, stage), Math.min(share, fill.opacity))} />
         ) : (
           <TiltedRegionOnMap key={code} code={code} path={path} borders={paths.bordersAt(code, height)} paint={paint} highlight={highlight} share={share} dim={dim} colors={colors} hatch={paths.hatchOf(code, height)} />
         );

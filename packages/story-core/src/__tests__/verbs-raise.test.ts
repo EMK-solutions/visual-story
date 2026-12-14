@@ -43,7 +43,7 @@ describe('a height', () => {
   const scale = { min: 6, max: 412, breaks: [100, 300] };
 
   it('is in proportion to a value, from 0, and the highest value of the scale is 72 px', () => {
-    expect([0, 103, 206, 412].map((value) => raiseByValue(scale, value))).toEqual([0, 18, 36, RAISE.most]);
+    expect([0, 103, 206, 412].map((value) => raiseByValue(scale, value))).toEqual([0, 18, expect.closeTo(36, 1), RAISE.most]);
     expect(() => raiseByValue(scale, -1)).toThrow('starts from 0');
     expect(() => raiseByValue({ min: -9, max: 0, breaks: [-6, -3] }, 0)).toThrow('needs a value above 0');
   });
@@ -163,6 +163,8 @@ describe('a raised country', () => {
 });
 
 describe('`highlight` with `raise: "value"`', () => {
+  /** By its value Spain would stand as high as all do evenly. */
+  const HALF = expect.closeTo(36, 1);
   const VALUES = { DE: 412, FR: 368, ES: 206, IT: -3, IE: null, LU: 0, CH: 41 };
   const named = (id: string, content: object = {}): ScriptElement => ({ id, content: { kind: 'legend', mapId: 'europe', ...content } }) as ScriptElement;
   const withScale = (steps: readonly VerbStep[], { values = VALUES, scale = {} }: { values?: Record<string, number | null>; scale?: object | null } = {}): Compiled => {
@@ -174,9 +176,9 @@ describe('`highlight` with `raise: "value"`', () => {
   const last = (steps: readonly VerbStep[]): Record<string, number> => heightsOn(withScale(steps).snapshots.at(-1)!.states);
 
   it('lifts countries in proportion to their value, measured by the highest of the map', () => {
-    expect(last([tilt(), by(['de', 'es'])])).toEqual({ de: 72, es: 36 });
-    expect(last([tilt(), by(['es'])])).toEqual({ es: 36 });
-    expect(last([tilt(), by(['es']), by(['fr'])])).toEqual({ es: 36, fr: (72 * 368) / 412 });
+    expect(last([tilt(), by(['de', 'es'])])).toEqual({ de: 72, es: HALF });
+    expect(last([tilt(), by(['es'])])).toEqual({ es: HALF });
+    expect(last([tilt(), by(['es']), by(['fr'])])).toEqual({ es: HALF, fr: (72 * 368) / 412 });
     expect(last([tilt(), by(['lu'])])).toEqual({});
   });
 
@@ -197,6 +199,15 @@ describe('`highlight` with `raise: "value"`', () => {
     expect(() => withScale(steps, map)).toThrow(message);
   });
 
+  it('knows a height by value from an even one, also at half the highest value', () => {
+    expect(() => withScale([tilt(), up(['fr']), by(['es'])])).toThrow('must mean the same');
+    expect(() => withScale([tilt(), by(['es']), up(['fr'])])).toThrow('must mean the same');
+    expect(() => withScale([tilt(), up(['es']), by(['fr'])])).toThrow('must mean the same');
+    expect(() => withScale([tilt(), all('explained'), up(['es'])])).toThrow('all equally high');
+    expect(last([tilt(), by(['es']), light('europe-de', { others: 'dim' })])).toEqual({});
+    expect(last([tilt(), up(['es']), light('europe-de', { others: 'dim' })])).toEqual({ es: 36 });
+  });
+
   it('refuses a legend that says nothing of the heights also when another verb brings it in', () => {
     const legend: VerbStep = { verb: 'grow', group: ['legend'], lines: ['This is the scale.'] };
     expect(() => withScale([tilt(), by(['de']), legend])).toThrow('countries stand as high as their value, and the legend "legend" does not say so');
@@ -206,11 +217,11 @@ describe('`highlight` with `raise: "value"`', () => {
   it('takes a figure that shows already, and a legend that says what a height means', () => {
     expect(last([tilt(), light('europe-de', { label: 'figure' }), by(['de'], { label: undefined })])).toEqual({ de: 72 });
     expect(last([tilt(), all('explained'), by(['de'])])).toEqual({ de: 72 });
-    expect(last([tilt(), by(['es'], { legend: 'explained' })])).toEqual({ es: 36 });
+    expect(last([tilt(), by(['es'], { legend: 'explained' })])).toEqual({ es: HALF });
   });
 
   it('lets those down whose figures go when they step back', () => {
     expect(last([tilt(), by(['de', 'fr']), light('europe-es', { others: 'dim' })])).toEqual({});
-    expect(last([tilt(), by(['de', 'fr']), by(['es'], { others: 'dim' })])).toEqual({ es: 36 });
+    expect(last([tilt(), by(['de', 'fr']), by(['es'], { others: 'dim' })])).toEqual({ es: HALF });
   });
 });

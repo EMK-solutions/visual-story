@@ -124,6 +124,8 @@ export interface RaisedPart {
   path: string;
   /** Height above the map, in pixels. */
   height: number;
+  /** Which level it belongs to, from the lowest. Unlike its height, this stays while countries rise. */
+  level: number;
 }
 
 /**
@@ -133,16 +135,16 @@ export interface RaisedPart {
 export function raisedParts(countries: readonly RaisedCountry[], plane: TiltPlane): RaisedPart[] {
   const levels = heightLevels(countries.map(({ raise }) => raise));
   const farFirst = [...countries].sort((one, other) => one.anchor.y - other.anchor.y);
-  return levels.flatMap((level, index) => {
+  return levels.flatMap((top, index) => {
     const from = levels[index - 1] ?? 0;
     const reaching = farFirst.filter(({ raise }) => raise > from);
     const sides = reaching.map(({ code, outline, anchor, raise }): RaisedPart => {
-      const [low, height] = [Math.max(0, from - SEAM), Math.min(raise, level)].map((each) => plane.heightFor(anchor, each)) as [number, number];
-      return { kind: 'side', code, height, path: wallPath(outline, plane, low, height) };
+      const [low, height] = [Math.max(0, from - SEAM), Math.min(raise, top)].map((each) => plane.heightFor(anchor, each)) as [number, number];
+      return { kind: 'side', code, height, level: index, path: wallPath(outline, plane, low, height) };
     });
-    const tops = reaching.filter(({ raise }) => raise <= level).sort((one, other) => one.raise - other.raise).map(({ code, outline, anchor, raise }): RaisedPart => {
+    const tops = reaching.filter(({ raise }) => raise <= top).sort((one, other) => one.raise - other.raise).map(({ code, outline, anchor, raise }): RaisedPart => {
       const height = plane.heightFor(anchor, raise);
-      return { kind: 'top', code, height, path: topPath(outline, plane, height) };
+      return { kind: 'top', code, height, level: index, path: topPath(outline, plane, height) };
     });
     return [...sides, ...tops];
   });

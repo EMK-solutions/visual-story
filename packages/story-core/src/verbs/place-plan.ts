@@ -11,6 +11,7 @@ import { assertDistinct } from './common';
 import { isEngineLink, linkId } from './explain';
 import { boxWithLabels, isInCorner } from './map-corner';
 import { levelsOver } from '../maps/stack';
+import { seenBoxes } from '../maps/tilt';
 import { mapsShown } from './map-return';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
@@ -517,7 +518,7 @@ function sameBox(a: Box | undefined, b: Box | undefined): boolean {
  */
 export function unwantedLinks(draft: StoryDraft, plan: PicturePlan): string[] {
   const wanted = new Set(plan.links.map((link) => linkId(link.from, link.to, link)));
-  const world = resolveWorldStates(draft.elements, fullStates(draft));
+  const world = seenBoxes(draft.elements, resolveWorldStates(draft.elements, fullStates(draft)), plan.camera, draft.frame);
   // The line of a timeline joins the dots, and the plan knows the stops they are part of. No other part stands for its element.
   const stopOf = new Map(draft.elements.flatMap(({ id, content }) => (content.kind === 'card' && content.dotId ? [[content.dotId, id] as const] : [])));
   const placed = (id: string): string => stopOf.get(id) ?? id;

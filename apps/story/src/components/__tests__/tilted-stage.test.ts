@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { compileScript, projectDuration, resolveTimeline, type Project } from '@visual-flow/story-core';
 import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
 import { createElement } from 'react';
@@ -159,6 +160,14 @@ describe('countries that stand raised', () => {
     expect(sideOf(partOf(during(leaving, 0.4), 'europe-de'))).toBeDefined();
     expect(sideOf(partOf(during(leaving, 1 - 1e-6), 'europe-de'))).toBeUndefined();
   });
+
+  it('are not worked out, nor is their map, when it no longer shows', () => {
+    const leaving = story(['DE'], [tilt(), raise('europe-de'), away]);
+    expect(partOf(during(leaving, 0.2), 'europe')).toContain('<path');
+    const gone = partOf(during(leaving, 0.8), 'europe');
+    expect(gone).toContain('opacity:0;');
+    expect(gone).not.toContain('<path');
+  });
 });
 
 describe('a story without a tilt', () => {
@@ -166,5 +175,16 @@ describe('a story without a tilt', () => {
     const project = compileScript(lightUp);
     const end = projectDuration(project);
     for (const share of [0, 0.3, 0.6, 1]) expect(stage(project, end * share)).not.toContain(FRAME_BOX);
+  });
+
+  it.each([
+    ['uc-map-001', lightUp, 'db24634c82063975'],
+    ['uc-map-011', byValue, '3a1eb81fc90b1ddc'],
+  ])('is drawn as before there were tilted maps: %s', (_, script, hash) => {
+    const project = compileScript(script);
+    const end = projectDuration(project);
+    const markup = [0, 0.2, 0.3, 0.6, 1].map((share) => stage(project, end * share)).join('');
+    // The markup before MP4. Change the hash only when flat maps are meant to look different.
+    expect(createHash('sha256').update(markup).digest('hex').slice(0, 16)).toBe(hash);
   });
 });
