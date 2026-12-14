@@ -187,7 +187,7 @@ Steps:
 
 ### TS3: The AI makes the draft
 
-- Status: todo
+- Status: in progress
 - Phase file: `P3-draft.md`
 - Delivery: branch `feat/story-script-to-draft-p3`, PR "feat(story): a draft animation from a script (TS3)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -280,3 +280,4 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS2 planned and started in its own worktree (`feat/story-script-to-draft-p2`)
 - 2026-12-14 TS1 done: PR #52 squash-merged into `dev` (d134056)
 - 2026-12-14 TS2.1 to TS2.4 done. Review: no blocking findings, 3 plan findings and 2 nits. Decided by the lead and told to the product manager: without a voice, step mode also rests at the end of the last segment of a picture that stays; flowing dashes and the drift of a photo may go on. TS3 is being planned
+- 2026-12-14 TS3 planned in `P3-draft.md`; steps split into TS3.1a and b, TS3.2, TS3.3, TS3.4a to c, TS3.5, TS3.6. Open for the product manager: the model of the four test drafts (blocks TS3.6 only)
