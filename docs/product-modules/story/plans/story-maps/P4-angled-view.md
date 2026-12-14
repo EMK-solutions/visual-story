@@ -361,7 +361,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Acceptance: the checker reports 0 errors
 - Commit: `docs(story): cases for the angled map (MP4.1)` · Parallel: no
 
-### [ ] MP4.2 The trial, into ADR-004
+### [x] MP4.2 The trial, into ADR-004
 - Files: `docs/technical-architecture/adr-004-story-maps.md`: the tilt is projected by the engine; the figures and what was seen, short, from [The trial](#the-trial); the geometry in three lines; heights are px on the frame; why raised parts are drawn by height; the line "left to the trial in MP4.2" replaced; a remark that the figures come from a page of its own and the player is checked in MP4.3f
 - Acceptance: no open sentence about the tilt choice left in the ADR
 - Commit: `docs(story): the map is tilted by projection (MP4.2)` · Parallel: no
