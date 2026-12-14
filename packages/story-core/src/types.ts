@@ -235,6 +235,8 @@ export type SlotContent =
       decimals?: number;
       /** Name of the colour for regions without a value. Omitted: `No data`. */
       noData?: string;
+      /** What the height of a raised country means, such as `Height: revenue, from 0`: a line under the colours. */
+      heights?: string;
     };
 
 /** A stepped colour scale, light to dark. A value on a limit belongs to the higher step. */

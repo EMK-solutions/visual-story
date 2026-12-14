@@ -18,7 +18,7 @@ export const highlightStep = z.strictObject({
   on: ids,
   others: z.enum(['keep', 'dim']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
-  raise: z.enum(['even', 'none']).optional(),
+  raise: z.enum(['even', 'value', 'none']).optional(),
   legend: id.optional(),
   legendAt: z.enum(CORNERS).optional(),
   line,

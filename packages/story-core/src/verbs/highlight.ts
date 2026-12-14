@@ -27,8 +27,9 @@ export interface HighlightStep {
   /** The labels that appear: `figure` is name and figure. Labels already shown on these regions stay. Omitted: `name`. */
   label?: 'none' | 'name' | 'figure';
   /**
-   * Out of a map that is tipped back by 20 degrees or more: the named regions rise to one height (`even`)
-   * or go down (`none`). At most five stand raised at once. Omitted: all heights stay as they are.
+   * Out of a map that is tipped back by 20 degrees or more: the named regions rise to one height (`even`),
+   * to one in proportion to their value (`value`, with their figures), or go down (`none`). At most
+   * five stand raised at once, all in the same way. Omitted: heights stay as they are.
    */
   raise?: RaiseChoice;
   /** A legend of this map that appears with the step, by fading in place. */

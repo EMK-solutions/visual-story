@@ -32,17 +32,21 @@ const isSame = (one: number, other: number): boolean => Math.abs(one - other) < 
 export const raisedOn = (elements: readonly Element[], states: States, mapId: string): string[] =>
   elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId === mapId && (states[id]?.raise ?? 0) > 0 && states[id]?.detached !== true).map(({ id }) => id);
 
-/** What the heights on a map say. `mixed`: they do not all say the same. */
-export function raiseMeaning(elements: readonly Element[], states: States, mapId: string): 'none' | 'even' | 'value' | 'mixed' {
+/** Whether the raised countries of a map stand as they do when all are equally high (`even`), or by their value. One country may do both. */
+export function isRaiseBy(meaning: 'even' | 'value', elements: readonly Element[], states: States, mapId: string): boolean {
   const heights = raisedOn(elements, states, mapId).map((id) => ({ id, raise: states[id]?.raise ?? 0 }));
-  if (heights.length === 0) return 'none';
-  if (heights.every(({ raise }) => isSame(raise, RAISE.even))) return 'even';
+  if (meaning === 'even') return heights.every(({ raise }) => isSame(raise, RAISE.even));
   const map = elements.find(({ id }) => id === mapId)?.content;
   const scale = map?.kind === 'map' ? map.scale : undefined;
-  const saysValue = heights.every(({ id, raise }) => {
+  return heights.every(({ id, raise }) => {
     const content = elements.find((each) => each.id === id)?.content;
     const value = content?.kind === 'region' ? content.value : undefined;
     return scale !== undefined && scale.max > 0 && value != null && value >= 0 && isSame(raise, raiseByValue(scale, value));
   });
-  return saysValue ? 'value' : 'mixed';
+}
+
+/** What the heights on a map say. `mixed`: they do not all say the same. */
+export function raiseMeaning(elements: readonly Element[], states: States, mapId: string): 'none' | 'even' | 'value' | 'mixed' {
+  if (raisedOn(elements, states, mapId).length === 0) return 'none';
+  return isRaiseBy('even', elements, states, mapId) ? 'even' : isRaiseBy('value', elements, states, mapId) ? 'value' : 'mixed';
 }

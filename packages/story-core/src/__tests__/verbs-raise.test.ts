@@ -150,3 +150,50 @@ describe('a raised country', () => {
     expect(new Set(way(project, 'europe-de', 1))).toEqual(new Set([36]));
   });
 });
+
+describe('`highlight` with `raise: "value"`', () => {
+  const VALUES = { DE: 412, FR: 368, ES: 206, IT: -3, IE: null, LU: 0, CH: 41 };
+  const named = (id: string, content: object = {}): ScriptElement => ({ id, content: { kind: 'legend', mapId: 'europe', ...content } }) as ScriptElement;
+  const withScale = (steps: readonly VerbStep[], { values = VALUES, scale = {} }: { values?: Record<string, number | null>; scale?: object | null } = {}): Compiled => {
+    const regions = Object.entries(values).map(([code, value]) => ({ code, ...(value === null || code === 'CH' ? {} : { figure: String(value) }), ...(scale === null ? {} : { value }) }));
+    return compile([{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions, ...(scale === null ? {} : { scale }) } } as ScriptElement, named('legend'), named('explained', { heights: 'Height: revenue, from 0' })].slice(0, scale === null ? 1 : 3), steps, { show: ['europe'], line: 'Here.' });
+  };
+  const by = (codes: string[], rest: Partial<Extract<VerbStep, { verb: 'highlight' }>> = {}): VerbStep => light(codes.map((code) => `europe-${code}`), { raise: 'value', label: 'figure', ...rest });
+  const all = (legend?: string): VerbStep => light('europe', { label: 'none', ...(legend ? { legend } : {}) });
+  const last = (steps: readonly VerbStep[]): Record<string, number> => heightsOn(withScale(steps).snapshots.at(-1)!.states);
+
+  it('lifts countries in proportion to their value, measured by the highest of the map', () => {
+    expect(last([tilt(), by(['de', 'es'])])).toEqual({ de: 72, es: 36 });
+    expect(last([tilt(), by(['es'])])).toEqual({ es: 36 });
+    expect(last([tilt(), by(['es']), by(['fr'])])).toEqual({ es: 36, fr: (72 * 368) / 412 });
+    expect(last([tilt(), by(['lu'])])).toEqual({});
+  });
+
+  it.each([
+    ['a map without a scale', [tilt(), by(['de'])], '"europe" has no "scale"', { scale: null }],
+    ['a country without data', [tilt(), by(['ie'], { label: 'name' })], '"europe-ie" has no value'],
+    ['a negative value', [tilt(), by(['it'])], '"europe-it" can\'t rise by value: a height starts from 0'],
+    ['a map with nothing above 0', [tilt(), by(['de'])], 'needs a value above 0, and the highest of this map is 0', { values: { DE: 0, FR: -1, ES: -2 } }],
+    ['a figure that does not show', [tilt(), by(['de'], { label: 'name' })], 'that of "europe-de" does not show; add "label": "figure"'],
+    ['a country without a figure', [tilt(), by(['ch'], { label: undefined })], 'that of "europe-ch" does not show'],
+    ['a legend on screen that says nothing of it', [tilt(), all('legend'), by(['de'])], 'the legend "legend" does not say so; give it a line such as "heights"'],
+    ['a legend that comes and says nothing of it', [tilt(), by(['de'], { legend: 'legend' })], 'the legend "legend" does not say so'],
+    ['a legend that comes later and says nothing of it', [tilt(), by(['de']), all('legend')], 'the legend "legend" does not say so'],
+    ['equal heights under a legend that explains others', [tilt(), all('explained'), up(['de'])], 'the legend "explained" says "Height: revenue, from 0", and the raised countries are all equally high'],
+    ['equal heights beside others', [tilt(), by(['de']), up(['fr'])], 'the raised countries must mean the same'],
+    ['heights by value beside equal ones', [tilt(), up(['de']), by(['fr'])], 'the raised countries must mean the same'],
+  ] as Array<[string, VerbStep[], string, Parameters<typeof withScale>[1]?]>)('refuses %s', (_, steps, message, map) => {
+    expect(() => withScale(steps, map)).toThrow(message);
+  });
+
+  it('takes a figure that shows already, and a legend that says what a height means', () => {
+    expect(last([tilt(), light('europe-de', { label: 'figure' }), by(['de'], { label: undefined })])).toEqual({ de: 72 });
+    expect(last([tilt(), all('explained'), by(['de'])])).toEqual({ de: 72 });
+    expect(last([tilt(), by(['es'], { legend: 'explained' })])).toEqual({ es: 36 });
+  });
+
+  it('lets those down whose figures go when they step back', () => {
+    expect(last([tilt(), by(['de', 'fr']), light('europe-es', { others: 'dim' })])).toEqual({});
+    expect(last([tilt(), by(['de', 'fr']), by(['es'], { others: 'dim' })])).toEqual({ es: 36 });
+  });
+});

@@ -136,6 +136,7 @@ const slotContent = z.discriminatedUnion('kind', [
     suffix: z.string().optional(),
     decimals: z.number().int().min(0).max(6).optional(),
     noData: z.string().min(1).optional(),
+    heights: z.string().min(1).optional(),
   }),
 ]);
 

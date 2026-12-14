@@ -101,6 +101,23 @@ describe('the size of a legend', () => {
     expect(sizeOf(legendOf({ title: 'Revenue' }), VALUES).height).toBeLessThan(full.height);
   });
 
+  it('has one line more for what a height means, which is as wide as its words', () => {
+    const plain = sizeOf(legendOf());
+    for (const [values, gap] of [[undefined, LEGEND.rowGap], [VALUES, LEGEND.noDataGap]] as const) {
+      const [without, short] = [sizeOf(legendOf(), values), sizeOf(legendOf({ heights: 'By value' }), values)];
+      expect(short).toEqual({ width: without.width, height: without.height + gap + LEGEND.cell.height });
+    }
+    const long = legendOf({ heights: 'Height: revenue in million euros in the last full year, from 0' });
+    expect(sizeOf(long).width).toBeGreaterThan(plain.width);
+    const { project } = story(long);
+    const { heights, noData, size } = legendLayout(project.story.elements.find(({ id }) => id === 'legend')!, project.story.elements);
+    expect(heights!.x).toBe(noData!.x);
+    expect([heights!.y > noData!.y + noData!.height, heights!.y < size.height]).toEqual([true, true]);
+    expect(legendModel(project, 'legend').heights).toContain('Height: revenue');
+    expect(legendModel(story().project, 'legend')).not.toHaveProperty('heights');
+    expect(() => story(legendOf({ heights: '' }))).toThrow('heights');
+  });
+
   it('gets wider for long labels, so that they do not touch', () => {
     const { elements } = story(legendOf({ suffix: ' million EUR' })).project.story;
     const { cells, size } = legendLayout(elements.find(({ id }) => id === 'legend')!, elements);

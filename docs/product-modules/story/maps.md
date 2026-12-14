@@ -202,6 +202,24 @@ The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; nam
 - **Lines** (`connect`) end at the edge of the country as it is seen, as on a flat map.
 - **Offices close to each other** get closer: two markers that just stand apart on the flat map may touch on the tilted one, as Brussels and Antwerp do at 45°. The check of the pictures says so; leave one out, or zoom in.
 
+<a id="what-a-height-means"></a>**What a height means.** On a tilted map countries can [rise](./motion-verbs.md#raised-countries), at most five at once. A height looks like a number, so it must not say something it doesn't mean:
+
+| `raise` | What the height says | Use it when |
+|---|---|---|
+| `even` | Only "this one": all stand equally high, 36 px. The figure on the country carries the value | Nearly always |
+| `value` | The same number as the colour, the region's `value`, in proportion and from 0: twice the value is twice as high. 72 px is the highest value of the whole map, not of the raised countries, so heights of different steps can be compared | The map is coloured by value, and the differences are the point |
+
+- By `value`, each raised country must show its figure. A large country looks like more than it is: next to Germany, France seems to have the larger number.
+- A legend on screen must then explain the height, in a line under the colours: `"heights": "Height: revenue, from 0"`. Under such a legend, countries can't rise evenly.
+- A country without data or with a negative value has no height by value.
+- A raised country covers what lies just north of it: 36 px hide about 25 px at 45°. Don't raise Italy when you talk about Switzerland.
+
+```jsonc
+{ "id": "legend", "content": { "kind": "legend", "mapId": "europe", "title": "Revenue, M EUR", "heights": "Height: revenue, from 0" } }
+// the step, on a map that is tilted and coloured
+{ "verb": "highlight", "on": ["europe-de", "europe-fr"], "label": "figure", "raise": "value", "line": "Germany and France tower above the rest." }
+```
+
 ## A country opens into its regions
 
 "We count our customers canton by canton." The country splits in place into the map of its parts: [`open`](./motion-verbs.md#open-a-region). The same verb goes from a continent of the world to its countries.

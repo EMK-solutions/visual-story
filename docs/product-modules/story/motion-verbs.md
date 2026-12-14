@@ -213,11 +213,13 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 |---|---|
 | omitted | stay as high as they are |
 | `even` | rise to 36 px, all equally high. The height says nothing about a number: show the figure for that |
+| `value` | rise in proportion to their value, from 0: the highest value of the map's scale is 72 px. Needs a coloured map and the figure on each of these countries |
 | `none` | go down |
 
+- All raised countries of a map mean the same: all `even` or all by `value`. [What a height means](./maps.md#what-a-height-means), and the line a legend needs for it.
 - The map must be tipped back by at least 20°. At most five countries stand raised at once. `on` names countries only, not the map and no markers, and no other map may lie over them.
 - A height is measured on the frame, so it stays the same when the camera comes closer. Names, figures and offices stand on top of their country.
-- A country stays raised through `highlight` (also with `others: "dim"`), `mark` and a `zoom` into it. It goes down when it gets quiet, such as in a `zoom` into another country, when it opens into its parts, when the map is laid flatter than 20°, and on its way to a corner. `back`, `return` and `recompose` raise it again.
+- A country stays raised through `highlight` (also with `others: "dim"`), `mark` and a `zoom` into it. It goes down when it gets quiet, such as in a `zoom` into another country, when its figure goes in `others: "dim"` and it stands by `value`, when it opens into its parts, when the map is laid flatter than 20°, and on its way to a corner. `back`, `return` and `recompose` raise it again.
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 

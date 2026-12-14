@@ -416,7 +416,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Docs: `motion-verbs.md` (`raise`)
 - Acceptance: byte-identical · Parallel: no
 
-### [ ] MP4.4b Engine: height by value, and what the legend says about it
+### [x] MP4.4b Engine: height by value, and what the legend says about it
 - Files: `verbs/highlight.ts` (`raise: "value"`), `types.ts` and `validate.ts` (`heights?: string` of the legend, not empty), `verbs/map-layout.ts` (`legendLayout`: one line more at the bottom), `maps/paint.ts` (`legendText`, `legendModel.heights`), `verbs/script-map-steps.ts`, `apps/story/src/components/LegendFace.tsx` (draws the line)
 - Tests `verbs-raise.test.ts`: every error for `value` in [What a height means](#what-a-height-means); mixed heights; the measure is the scale's highest value, also when only small countries are named; the highest value gives 72 and 0 gives 0; a step with `legend` that brings in one with and without `heights`; no legend at all is fine. `legend.test.ts`: without `heights` the same layout as before; with it one line more, and the longest line sets the width
 - Docs: `maps.md` (what a height means), `motion-verbs.md`
@@ -495,6 +495,10 @@ Found while building:
 - MP4.4a: a country that opens into its parts lies down in the first 30% of the move, before the inner map covers it, and rises in the last 30% on the way back. Else it would stand beside its own parts for a moment.
 - MP4.4a: two more errors of `raise`: a country that stands off its map, and one under another map that shows (`open`): it would rise behind that map.
 - MP4.4a: the seen box of a raised country goes from its foot to its top, so a line ends at what the audience sees.
+- MP4.4b: when countries raised by value step back (`others: "dim"`), their figures go, so they lie down. Evenly raised ones stay up.
+- MP4.4b: one more error: countries rise evenly while a legend on screen says what a height means. And the legend is checked in every `highlight`, also when it comes after the countries rose.
+- MP4.4b: a country without data may rise evenly, as that height says nothing about its number. It can't rise by value.
+- MP4.4b: a throw-away check ran random chains of 3 to 11 steps, 13,000 of them, with 5,300 pictures of raised countries. It found no fault; four chains stand in `map-chains.test.ts`.
 - MP4.3f: only the verbs for maps are covered. `explain` with a country as its main element takes it off the map without moving it; on a tilted map it then stands upright there.
 
 ## Review
