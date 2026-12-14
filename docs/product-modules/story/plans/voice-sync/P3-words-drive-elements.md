@@ -331,7 +331,7 @@ You need a microphone and a quiet room. You read three short texts aloud; they a
 
 1. Open `http://localhost:3002/lab?script=test-voice-normal` and click *4 · Voice*.
 2. Click *Record*. Read the 12 lines as you would in a talk. Before the last line ("Let's start with face detection …") wait two seconds. Click *Stop*, then *Transcribe*.
-3. Open the *Play* tab, choose *My voice*, switch *Play all* on, and click *Play*. Watch it to the end.
+3. Open the *Play* tab, choose *My voice*, and click *Play* (*Play all* is on). Watch it to the end.
 4. Pause and go on once or twice, and drag the time slider to another place. Then switch *Play all* off and click → a few times.
 
 **2. Slowly (3 minutes)**

@@ -209,3 +209,4 @@ None that block the whole plan.
 - 2026-12-13 VS3 planned in detail and started; the deviations are listed in its phase file and change no scope
 - 2026-12-14 VS3.1 to VS3.3 built, checked in the browser with invented sound and reviewed (opus): no blocking findings, six small ones fixed (28cca3a, read by the lead). Open: the test round (VS3.4) and the findings (VS3.5)
 - 2026-12-14 VS3 merged (PR 44, 2192cb6). The test round is prepared: `test-voice-normal`, `test-voice-slow`, `test-quick-list`, and `test-icons-first` with the product manager's first recording (local, not committed)
+- 2026-12-14 The product manager saw no voice and no sound: the app on port 3001 runs from another checkout, and recordings are git-ignored, so they stay in the checkout where they were made. No code was lost between the voice and the map pull requests (39 to 47 compared). *Play all* is on by default now, at their request
