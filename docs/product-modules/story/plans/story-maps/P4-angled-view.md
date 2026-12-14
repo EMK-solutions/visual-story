@@ -354,7 +354,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 
 **Frame rate** means: as in MP2.3b: production build, 1920 × 1080, no frame limit, median of 5 runs, at least 55.
 
-### [ ] MP4.1 Cases and criteria
+### [x] MP4.1 Cases and criteria
 - Files: `docs/product-modules/story/use-cases/maps.md` (009, 010), `use-cases/acceptance/maps.md` (two sections, three terms, the sentence above the terms), the index by `check-use-cases --write-index`
 - `Stage` → `Defined (AI, <date>)`, not `PM`: the product owner asked for no stops and accepts at the end. One sentence in the intro of both files says so
 - `Engine` stays `NotYet`, `Gaps` as today. Leave `tilt` out of `Verbs` until MP4.3b, as the checker knows only verbs that exist

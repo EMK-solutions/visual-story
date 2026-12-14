@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](../README.md) · use cases in [`maps.md`](../maps.md) · shared criteria in [`common.md`](./common.md)
 
-One section per case that is written out: the five core cases in priority order, then the four of MP3, accepted by the product manager on 2026-12-13. Each row is answered yes or no. *auto* rows are tested without a browser, on what `story-core` computes: the picture at a moment (`stateAt`), the map index (`packages/story-core/src/maps/`: region ids, names, boxes, label anchors) and the colour scale. Everything that needs eyes is *eye*.
+One section per case that is written out: the five core cases in priority order, then the four of MP3, accepted by the product manager on 2026-12-13, then the two of MP4 (009, 010), which the AI defined on 2026-12-14 and the product owner accepts in the test at the end. Each row is answered yes or no. *auto* rows are tested without a browser, on what `story-core` computes: the picture at a moment (`stateAt`), the map index (`packages/story-core/src/maps/`: region ids, names, boxes, label anchors) and the colour scale. Everything that needs eyes is *eye*.
 
 Rows that start with "Variant" are tested with small test scripts built inside the test. They need no extra demo.
 
@@ -28,8 +28,11 @@ The values are the planned numbers for `highlight` and `dim` (both 0 to 1, see [
 | In the corner | Country and name are both wholly inside the frame and at least 40 px from its edges; both lie in the half of the frame on the corner's side and in the quarter of its height at the corner (for `top-right`: the right half, the upper quarter). The country's box is at most 260 px wide and 200 px high |
 | Lands | The end of the move in which a country goes to a corner or a map fills the view |
 | Outer map, inner map | Where a region opens: the map the region is on, and the map of its parts |
+| Tilt | The `tilt` of the map from `stateAt`, in degrees; 0 is flat. A country that is leaving its map has its own |
+| On its place | On a tilted map: the box comes from `seenFrame`, the picture as it is seen. Its distance on screen from the projected label anchor of its country, or from its projected city, is the same as on the flat picture (`stateAt`) of that moment |
+| Raised, height on screen | `raise` from `stateAt` is above 0. The height is the distance on screen between the country's label anchor on the map and on its top, from `tiltPlane` |
 
-The terms from "On screen" down came with the cases of MP3 and are accepted together with their criteria.
+The terms from "On screen" to "Outer map, inner map" came with the cases of MP3 and are accepted together with their criteria. The last three came with those of MP4 and are open like them.
 
 ### UC-MAP-011
 
@@ -206,3 +209,49 @@ Use case: [From continent to country](../maps.md#uc-map-006-from-continent-to-co
 | AC-MAP-006-12 | No coast shows double so that a viewer would notice while the maps change over | eye |
 | AC-MAP-006-13 | The continents are recognised at once, and the map does not look cut off or stretched | eye |
 | AC-MAP-006-14 | Names and borders are readable on a dark and on a light stage | eye |
+
+### UC-MAP-009
+
+Use case: [The map tips back](../maps.md#uc-map-009-the-map-tips-back) · Data: `sales-by-country`, `offices`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-009-1 | Until the line "Let's take a closer look", the map is flat: tilt 0 | auto |
+| AC-MAP-009-2 | After that line the tilt is between 40 and 50 degrees. The camera, and `highlight`, `dim` and `opacity` of everything, are as in the still before | auto |
+| AC-MAP-009-3 | While the map tips, the tilt only grows and never passes its last value | auto |
+| AC-MAP-009-4 | While the map tips, the three names stay upright and as large on screen as before, within 2% | auto |
+| AC-MAP-009-5 | Every visible name is on its place at every moment of the story, within 1 px | auto |
+| AC-MAP-009-6 | After the line "Germany comes first", Germany is lit with its name, the other two are quiet, the middle of Germany is at most 5% of the frame's width and height from the middle of the frame, and the tilt is as before | auto |
+| AC-MAP-009-7 | During that zoom the tilt doesn't change, and the view only gets narrower | auto |
+| AC-MAP-009-8 | After "the whole picture", camera, boxes, `highlight`, `dim`, `opacity` and tilt equal the still after the tilt | auto |
+| AC-MAP-009-9 | Variant, in one movement (`zoom` with a tilt): at every moment, tilt and camera have come equally far, within 2% | auto |
+| AC-MAP-009-10 | Variant, the five offices as markers: each marker is on its place within 1 px and as large on screen as on the flat map; no two labels cover each other | auto |
+| AC-MAP-009-11 | Variant, Germany leaves the tilted map for a corner: its own tilt only falls, and is 0 when it lands, with the proportions of its outline on the flat map within 1% | auto |
+| AC-MAP-009-12 | Variant, laid flat again: the picture equals the still before the tilt | auto |
+| AC-MAP-009-13 | Variant, a title over the map: its box on screen is the same before, during and after the tilt | auto |
+| AC-MAP-009-14 | The map looks like a plane seen at an angle, not like a squeezed picture, and doesn't look cut off at its edges | eye |
+| AC-MAP-009-15 | The tilt starts and ends softly; no line jumps or flickers when it starts | eye |
+| AC-MAP-009-16 | Outlines and borders are sharp at the deepest zoom, with borders equally thick near and far | eye |
+| AC-MAP-009-17 | Names are readable on a dark and on a light stage | eye |
+
+### UC-MAP-010
+
+Use case: [Countries rise out of the map](../maps.md#uc-map-010-countries-rise-out-of-the-map) · Data: `sales-by-country`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-010-1 | After each of the three lines, exactly the countries named so far are raised; before the first one, none is | auto |
+| AC-MAP-010-2 | All raised countries are equally high on screen, within 1 px | auto |
+| AC-MAP-010-3 | Each raised country shows its name and its revenue from the data (412, 368, 214), and no other country shows a figure | auto |
+| AC-MAP-010-4 | Name and figure stand on the top of the raised country: on their place at its height, within 1 px, at every moment in which they show | auto |
+| AC-MAP-010-5 | While a country rises its height only grows, and the countries raised before don't move | auto |
+| AC-MAP-010-6 | Camera and tilt are the same in all three stills | auto |
+| AC-MAP-010-7 | Variant, height by value: for any two raised countries, the heights on screen have the ratio of their values, within 2%; a country without data and a quiet one are not raised | auto |
+| AC-MAP-010-8 | Variant, height by value: of two raised countries on different colour steps, the one with the higher step is the higher one; each shows its figure, and the legend has its line about the height | auto |
+| AC-MAP-010-9 | Variant: height by value without the figure, without the line in the legend on screen, of a negative or missing value, or mixed with even heights is refused, with a reason | auto |
+| AC-MAP-010-10 | Variant, laid flat, or sent to a corner: the height is 0 at the end | auto |
+| AC-MAP-010-11 | Variant, into raised Germany: its height on screen stays the same within 2%, and the others go down | auto |
+| AC-MAP-010-12 | A raised country looks solid and belongs to the map: sides in a darker shade of its colour, a shadow on the map, no stripes or gaps | eye |
+| AC-MAP-010-13 | Where raised countries touch or stand behind each other, the nearer one covers the farther one, also while they rise | eye |
+| AC-MAP-010-14 | The figure is the first thing one reads, so equal heights are not taken for equal numbers | eye |
+| AC-MAP-010-15 | Colours of tops match the legend; names and figures are readable on a dark and on a light stage | eye |
