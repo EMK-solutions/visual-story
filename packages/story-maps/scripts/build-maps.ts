@@ -10,12 +10,12 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sources from '../sources.json';
 import { buildMap, type BuiltMap } from './build/build-map';
-import { cantonShapes } from './build/cantons';
 import { MAP_CONFIGS, type MapConfig, type MapSource } from './build/config';
 import { continentShapes } from './build/continents';
 import { applyCorrections, CORRECTIONS } from './build/corrections';
 import { formatIndex, formatOutlines } from './build/format';
 import { countryFeatures, countryShapes, type SourceShape } from './build/geometry';
+import { partShapes } from './build/parts';
 import { placeOnMap } from './build/place-map';
 import { readSource } from './build/sources';
 
@@ -35,7 +35,8 @@ async function readJson(name: string): Promise<unknown> {
 
 async function readShapes(): Promise<Record<MapSource, SourceShape[]>> {
   const countries = applyCorrections(countryFeatures(await readJson('ne_10m_admin_0_countries.geojson')), CORRECTIONS);
-  return { countries: countryShapes(countries), continents: continentShapes(countries), cantons: cantonShapes(await readJson('ne_10m_admin_1_states_provinces.geojson')) };
+  const parts = await readJson('ne_10m_admin_1_states_provinces.geojson');
+  return { countries: countryShapes(countries), continents: continentShapes(countries), cantons: partShapes(parts, 'CHE'), laender: partShapes(parts, 'DEU') };
 }
 
 /** Every map, and where it lies on another one, for which all of them have to be there. */

@@ -311,7 +311,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, the snapsho
 - Frame rate: the zoom, the drift after it, and the moves of `map-photo`. The trial gave the same rate with and without a photo ([below](#the-trial)). Under 55: take a picture of 1200 px width; still under: note the figures and go on
 - Acceptance: `crowdedSnapshots` and `motionIssues` are empty for both; frame rate · Parallel: no
 
-### [ ] MP5.3a Build: the states of Germany
+### [x] MP5.3a Build: the states of Germany
 - Files in `packages/story-maps/`: `scripts/build/parts.ts` (`cantons.ts` renamed: `partShapes(value: unknown, country: string): SourceShape[]`, `country` by `adm0_a3`), `scripts/build/config.ts` (`MapSource` gets `laender`; `DE_LAENDER`, as above), `scripts/build-maps.ts` (reads the file once for both countries), `src/index.ts` (`FILES`), generated files `de/laender`, `SOURCES.md` (names, the three settings by hand, the islands, the fit of the outline); `packages/story-core/src/maps/index.ts` (one import, one entry), `maps/generated/de/laender.index.json`
 - Tests: `build-map.test.ts`: the new name; shapes of two countries from one file; a missing state stops the build with its name. `laender.test.ts` (create, as `cantons.test.ts`; what both need moves to a helper in `__tests__`): 16 regions; Munich, Stuttgart, Berlin, Potsdam, Bremen, Bremerhaven, Hamburg, Wiesbaden, Schwerin, Hanover, Düsseldorf, Mainz, Saarbrücken, Dresden, Magdeburg, Kiel, Erfurt lie on their state and on no other; `land` is empty; `place` is exact; the outline without pieces under 4 square units of `western-europe`: 99% of the corners within 0.17 units, all within 1 unit (3 px); Brandenburg's name is not on Berlin
 - Acceptance: `build:maps --check`; all other generated files unchanged; every limit holds; byte-identical. When figures are far from those in this plan, stop and report · Parallel: yes, beside MP5.2a and MP5.2b (both touch no file of this step)
@@ -374,6 +374,8 @@ Found while building:
 - MP5.2b: the tests of the photo in the outline are in a file of their own, `photo-stage.test.ts`, with a stand-in for `Image` in `photo-helpers.ts`; `map-stage.test.ts` is long enough. The sources are in `apps/story/scripts/photos/SOURCES.md`, beside the page that paints `alps.jpg`.
 - MP5.2b: a plain white picture was the worst case for a name. It can be read on both stages, so `PHOTO.veil` stays at 0.2. No rim shows along the coast of France, so only the borders are drawn over a photo in a close story, as without one.
 - MP5.2c: frames a second, median of 5 runs (Chrome without a frame limit, 1920 × 1080): `uc-map-008` zoom 92, drift 152, back 73; the slowest move of `map-photo` is the tilt with 72, its drift runs at 209 and more. The drift was measured in pictures 0.15 s apart: 5 to 7 px a second, without a step. So the photo stays at 1600 px.
+- MP5.3a: every figure of the build is as in this plan: index 8.8 KB, coarse 60 KB, fine 145 KB, `place` exact at (792.8, 247.5), 651.1 × 366.2. The world, Western Europe and the cantons did not change.
+- MP5.3a: `generated.test.ts` wants land over most of the height of a region. Bremen is let off, as Oceania is: it is two cities with Lower Saxony between them.
 
 ## Review
 

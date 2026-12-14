@@ -27,6 +27,10 @@ const FILES: Readonly<Record<string, Readonly<Partial<Record<OutlineDetail, () =
     coarse: () => new URL('./generated/ch/cantons.coarse.json', import.meta.url),
     fine: () => new URL('./generated/ch/cantons.fine.json', import.meta.url),
   },
+  'de/laender': {
+    coarse: () => new URL('./generated/de/laender.coarse.json', import.meta.url),
+    fine: () => new URL('./generated/de/laender.fine.json', import.meta.url),
+  },
 };
 
 /** One value per file: a level is loaded, fails and is tried again on its own. */

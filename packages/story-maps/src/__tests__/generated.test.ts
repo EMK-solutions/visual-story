@@ -24,6 +24,9 @@ it('has an index for every configured map', () => {
   expect(MAP_IDS).toEqual(MAP_CONFIGS.map(({ id }) => id));
 });
 
+/** Regions of which much of the height is no land: Oceania is mostly sea, and Bremen is two cities with Lower Saxony between them. */
+const SPREAD_OUT: readonly string[] = ['world/OC', 'de/laender/HB'];
+
 describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxBytes, place }) => {
   const index = getMap(id)!;
   const levels = wanted.fine === undefined ? (['coarse'] as const) : (['coarse', 'fine'] as const);
@@ -71,8 +74,7 @@ describe.each(MAP_CONFIGS)('generated files of $id', ({ id, detail: wanted, maxB
     for (const { code, box, land = [] } of index.regions) {
       const path = withoutTiny(regions[code]!);
       const height = box.height / land.length;
-      // Oceania is mostly sea.
-      expect(land.filter(([left, right]) => right > left).length, code).toBeGreaterThan(land.length * (id === 'world' && code === 'OC' ? 0.3 : 0.6));
+      expect(land.filter(([left, right]) => right > left).length, code).toBeGreaterThan(land.length * (SPREAD_OUT.includes(`${id}/${code}`) ? 0.3 : 0.6));
       land.forEach(([left, right], strip) => {
         if (left === right) return;
         for (const down of [0.1, 0.5, 0.9]) {
