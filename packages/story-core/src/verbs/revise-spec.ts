@@ -1,5 +1,6 @@
 import { layoutEntry } from '../layouts/catalogue';
 import { notAppliedReplySchema, toDraft } from '../spec-draft';
+import { LINE_BREAK } from '../speech';
 import { bodyItems, formatStoryboardSpec, layoutOf, parseStoryboardSpec, specLabel, type SpecKeySnapshot, type StoryboardSpec } from '../storyboard-spec';
 import { stripFence, type ChatFn, type ChatMessage } from './generate';
 import { checkSpecDraft, type GenerateSpecResult } from './generate-spec';
@@ -8,7 +9,7 @@ import { oldLookAdvice } from './old-look';
 import { drawnWords, isDrawnSame } from './drawn-words';
 import { compileStoryboardSpec } from './from-spec';
 import { lostItemIssues, lostSnapshotIssues, removedSnapshots, type RemovedSnapshot } from './lost-snapshots';
-import { bareLabelIssues, draftedSpec, lostTextIssues } from './revised-lines';
+import { bareLabelIssues, draftedSpec, lostTextIssues, withOldLines } from './revised-lines';
 import { isSceneThere, matchSnapshots, movedIssue, movedSnapshots, type MovedSnapshot } from './moved-snapshots';
 import { rowCards, withRowAdvice } from './row-cards';
 import { linesOf } from './spec-check';
@@ -99,7 +100,7 @@ export async function reviseStoryboardSpec(options: ReviseSpecOptions): Promise<
   let isToldOfMoves = false;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const reply = await options.chat(messages);
-    const { draft, notApplied } = splitReply(reply);
+    const { draft, notApplied } = splitReply(before, reply);
     const replied = withRoomAdvice(before, withHead(checkSpecDraft(draft, options.isKnownIcon, 'revision'), before), options);
     // Before the last attempt the model is told instead: it may have done the work and listed the note by mistake.
     const checked = attempt === maxAttempts ? withRefusedKept(before, replied, options, notApplied) : replied;
@@ -162,11 +163,16 @@ function withRoomAdvice(before: StoryboardSpec, checked: ReturnType<typeof check
   return roomy ? { ...checked, issues: withRowAdvice(checked.issues, roomy.places) } : checked;
 }
 
+/** Told only where a say line has a break, so any other request stays as it was. */
+const KEEP_BREAKS =
+  'A line break inside a say line means that the picture stays while the next part is said. Keep these breaks where they are, unless a note asks for another picture there.';
+
 /** The prompt: what to change, what to keep, and the current spec as JSON. */
 export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOptions, 'notes' | 'approved' | 'feedback'>): string {
   const noted = notedScenes(options.notes);
   const untouched = spec.scenes.map((_, index) => index + 1).filter((scene) => !noted.has(scene));
   const approved = (options.approved ?? []).map((ref) => specLabel(ref.scene - 1, ref.snapshot - 1));
+  const hasBreak = spec.scenes.some(({ snapshots }) => snapshots.some(({ say }) => say.some((line) => LINE_BREAK.test(line))));
   return [
     'Revise this storyboard spec. Apply each note below; change nothing the notes do not ask for.',
     '',
@@ -184,6 +190,7 @@ export function revisionRequest(spec: StoryboardSpec, options: Pick<ReviseSpecOp
     'Change only the fields a note names: the guide says which field a note is about ("as an org chart" is layout tree, "equal width" is widths 50 and 50). A note about how things look (size, icons, labels) never changes the layout; one about where a thing stands may: alone in the middle of the screen is layout center without widths, in the middle of one side is the main of a sidebar, in the middle with the others around it stays a ring.',
     'A note that moves a key snapshot or a scene ("this first", "put this in part 2") changes only where it stands: return it there as it is. Say lines and the other key snapshots stay as they are, and a scene that gets empty goes away.',
     'Keep the say lines word for word, unless their item is added, removed, renamed or moved (the line goes with its item) or the line says the opposite of the change: a line "is in progress" of an item that is blocked now is rewritten. An item moved to another column, row or box takes its subItems and its line along.',
+    ...(hasBreak ? [KEEP_BREAKS] : []),
     'Never make a different change in place of the one asked. When a note, or part of it, cannot be done with the spec\'s fields (a place by coordinates, a speed, points beside their item instead of under it) or is already so, leave that part as it is and list it in notApplied: where (such as 1.2), partly and a short reason the person can act on.',
     'In a timeline the caption is above the line and the label below it. To swap above and below, swap label and caption of every stop, and write the new label in bigger and in every key snapshot of the scene that lists the stop. When a stop is also in an approved key snapshot or in a scene without notes, the swap cannot be done: list the note in notApplied.',
     'Leaving out arrows is lines false, which takes the whole line away: a sequence, sides or cycle has no plain lines. When the note wants lines without arrows, do that and list it in notApplied with partly true.',
@@ -203,16 +210,18 @@ function noteLine(note: RevisionNote): string {
   return `- ${where}${note.line ? ` (line: "${note.line}")` : ''}: ${note.note.trim()}`;
 }
 
-/** The reply's `notApplied` list, and the rest of the reply as the draft to check. */
-function splitReply(reply: string): { draft: string; notApplied: NotApplied[] } {
+/** The reply's `notApplied` list, and the rest of the reply, with the old line breaks, as the draft to check. */
+function splitReply(before: StoryboardSpec, reply: string): { draft: string; notApplied: NotApplied[] } {
   let json: unknown;
   try {
     json = JSON.parse(stripFence(reply));
   } catch {
     return { draft: reply, notApplied: [] };
   }
-  if (!json || typeof json !== 'object' || Array.isArray(json) || !('notApplied' in json)) return { draft: reply, notApplied: [] };
-  const { notApplied, ...rest } = withoutEmptyScenes(json as Record<string, unknown>);
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return { draft: reply, notApplied: [] };
+  const kept = withOldLines(before, json as Record<string, unknown>);
+  if (!('notApplied' in kept)) return { draft: JSON.stringify(kept), notApplied: [] };
+  const { notApplied, ...rest } = withoutEmptyScenes(kept);
   const parsed = notAppliedReplySchema.safeParse(notApplied ?? []);
   return { draft: JSON.stringify(rest), notApplied: parsed.success ? parsed.data : [] };
 }

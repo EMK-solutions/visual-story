@@ -94,18 +94,18 @@ Use case: [A generated voice reads the story](../voice.md#uc-voice-004-a-generat
 
 ### UC-VOICE-005
 
-Use case: [The speech goes on while the picture stays](../voice.md#uc-voice-005-the-speech-goes-on-while-the-picture-stays) · Data: —
+Use case: [The speech goes on while the picture stays](../voice.md#uc-voice-005-the-speech-goes-on-while-the-picture-stays) · Data: `voice-still-picture`, `voice-quick-list`
 
-`TS2`. The icon is never named. The data set comes in TS2, so the section names none until then.
+`TS2`. The icon is never named.
 
 | ID | Criterion | Check |
 |---|---|---|
 | AC-VOICE-005-1 | Everything in the picture is fully visible before its second segment starts, also items that are not named | auto |
-| AC-VOICE-005-2 | From then until its last segment ends, nothing changes | auto |
+| AC-VOICE-005-2 | From then until its last segment ends, nothing changes. Ambient motion (the flowing dashes of a connector, the slow drift of a photo in a country) may go on | auto |
 | AC-VOICE-005-3 | The next picture starts 0 to 0.3 s before its own first segment | auto |
 | AC-VOICE-005-4 | Step mode stops once for the picture, at the end of its last segment | auto |
 | AC-VOICE-005-5 | A caption never holds words of two segments | auto |
-| AC-VOICE-005-6 | Criteria 1, 2 and 5 also hold on estimated time, without a voice | auto |
+| AC-VOICE-005-6 | Criteria 1, 2, 4 and 5 also hold on estimated time, without a voice | auto |
 | AC-VOICE-005-7 | Variant: a typed text or a counting number is complete before the second segment starts | auto |
 | AC-VOICE-005-8 | Variant: two items named in the first segment still arrive on their words | auto |
 | AC-VOICE-005-9 | Variant: an item first named in the third segment does not wait for it | auto |
@@ -113,21 +113,21 @@ Use case: [The speech goes on while the picture stays](../voice.md#uc-voice-005-
 
 ### UC-VOICE-006
 
-Use case: [A picture grows in steps, with rests in between](../voice.md#uc-voice-006-a-picture-grows-in-steps-with-rests-in-between) · Data: —
+Use case: [A picture grows in steps, with rests in between](../voice.md#uc-voice-006-a-picture-grows-in-steps-with-rests-in-between) · Data: `voice-still-picture`
 
 `TS2`.
 
 | ID | Criterion | Check |
 |---|---|---|
 | AC-VOICE-006-1 | Each new item arrives during the first segment of its own step | auto |
-| AC-VOICE-006-2 | During the other segments of a step nothing changes | auto |
+| AC-VOICE-006-2 | During the other segments of a step nothing changes. Ambient motion (the flowing dashes of a connector, the slow drift of a photo in a country) may go on | auto |
 | AC-VOICE-006-3 | Items that are on screen do not move when the next one arrives | auto |
 | AC-VOICE-006-4 | Step mode stops once, when the whole picture is there | auto |
 | AC-VOICE-006-5 | It is clear which item the speaker is talking about | eye |
 
 ### UC-VOICE-007
 
-Use case: [One sentence runs from one scene into the next](../voice.md#uc-voice-007-one-sentence-runs-from-one-scene-into-the-next) · Data: —
+Use case: [One sentence runs from one scene into the next](../voice.md#uc-voice-007-one-sentence-runs-from-one-scene-into-the-next) · Data: `voice-across-scenes`
 
 `TS2`.
 

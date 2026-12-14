@@ -132,7 +132,7 @@ describe('hasSameWords', () => {
 });
 
 describe('voiceTranscript', () => {
-  it.each([...VOICE_SETS, 'voice-quick-list'])('gives a valid transcript for %s', (id) => {
+  it.each([...VOICE_SETS, 'voice-quick-list', 'voice-still-picture', 'voice-across-scenes'])('gives a valid transcript for %s', (id) => {
     expect(transcriptSchema.safeParse(voiceTranscript(id)).success).toBe(true);
   });
 

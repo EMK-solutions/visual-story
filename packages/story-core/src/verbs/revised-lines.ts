@@ -9,6 +9,27 @@ const SHORT_LINE_WORDS = 3;
 export const plain = (line: string): string => line.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?,;:…]+$/, '');
 const isSentence = (line: string): boolean => plain(line).split(' ').length > SHORT_LINE_WORDS;
 
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const oneSpaced = (line: string): string => line.trim().replace(/\s+/g, ' ');
+
+/**
+ * A reply whose say lines differ from the old ones only in white space gets the old ones back, so a
+ * line break that the model drops does not merge two speech segments. First the lines of the key
+ * snapshot of the same name count, then those of the whole story: a line may move. The reply is not
+ * checked yet, so what has another shape passes as it is.
+ */
+export function withOldLines(before: StoryboardSpec, reply: Record<string, unknown>): Record<string, unknown> {
+  const olds = before.scenes.flatMap(({ snapshots }) => snapshots);
+  const restored = (snapshot: unknown): unknown => {
+    if (!isRecord(snapshot) || !Array.isArray(snapshot.say)) return snapshot;
+    const known = [...olds.filter(({ name }) => name !== undefined && name === snapshot.name), ...olds].flatMap(({ say }) => say);
+    const oldLine = (line: unknown): unknown => (typeof line === 'string' ? (known.find((old) => oneSpaced(old) === oneSpaced(line)) ?? line) : line);
+    return { ...snapshot, say: snapshot.say.map(oldLine) };
+  };
+  if (!Array.isArray(reply.scenes)) return reply;
+  return { ...reply, scenes: reply.scenes.map((scene: unknown) => (isRecord(scene) && Array.isArray(scene.snapshots) ? { ...scene, snapshots: scene.snapshots.map(restored) } : scene)) };
+}
+
 /** The draft of a reply, also of one that does not compile. */
 export function draftedSpec({ spec, text }: Pick<GenerateSpecResult, 'spec' | 'text'>): StoryboardSpec | undefined {
   if (spec || !text) return spec;

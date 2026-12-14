@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { stopTime, storylineOutline, withoutVoice, type Project } from '@visual-flow/story-core';
+import { stillTime, stopTime, storylineOutline, withoutVoice, type Project } from '@visual-flow/story-core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -157,6 +157,25 @@ describe('a story with its recording', () => {
     switchPlayAll();
     fireEvent.click(third);
     expect(sound().currentTime).toBe(voice.stops[2].restSeconds);
+  });
+});
+
+describe('a picture that stays, on estimated time', () => {
+  const STAYS = withoutVoice(voiceDemo('voice-across-scenes'));
+  const outline = storylineOutline(STAYS);
+
+  it('opens at its start, and the first step moves on at once', () => {
+    show(STAYS);
+    expect(time()).toBe(label(stillTime(outline.stops[0]), outline.durationSeconds));
+    press('Next key snapshot');
+    expect(time()).toBe(label(stopTime(outline.stops[0]), outline.durationSeconds));
+    expect(button('Pause')).not.toBeNull();
+  });
+
+  it('plays from its start with Play all on', () => {
+    show(STAYS);
+    press('Play');
+    expect(Number(slider().value)).toBeLessThan(1);
   });
 });
 

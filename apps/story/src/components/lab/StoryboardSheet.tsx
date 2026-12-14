@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ScriptError, compileScript, keySnapshotGroups, motionIssues, stopTime, storylineOutline, type Project, type RevisionNote } from '@visual-flow/story-core';
 import { Stage } from '../Stage';
-import { beatLines } from './Storyboard';
+import { beatLines } from './beat-lines';
 import { fetchRuns, sheetRows, spokenLines, stepStills, type SheetRow, type StepStill, type TestRun } from './test-runs';
 
 /** Key snapshots per row of the sheet. */

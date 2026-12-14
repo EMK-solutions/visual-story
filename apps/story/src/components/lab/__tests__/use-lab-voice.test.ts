@@ -32,6 +32,20 @@ const play = (project: Project | null, record: VoiceRecord | null) =>
     initialProps: { project, record },
   });
 
+/** Two pictures, the first with `lines[0]`; a line break starts a further segment. */
+const staying = (...lines: [string, string]): Project =>
+  compileScript({
+    id: 'stays',
+    title: 'Stays',
+    elements: ['One', 'Two'].map((text) => ({ id: text.toLowerCase(), content: { kind: 'text', text } })),
+    scenes: [{ title: 'Only', steps: lines.map((line, index) => ({ verb: 'place', picture: { body: { layout: 'center', items: [index === 0 ? 'one' : 'two'] } }, lines: [line] })) }],
+  });
+/** A record of these segments, said one word every 0.4 s. */
+const recordOfSegments = (segments: string[]): VoiceRecord => {
+  const words = segments.join(' ').split(' ').map((text, index) => ({ text, startSeconds: index * 0.4, endSeconds: index * 0.4 + 0.4 }));
+  return { service: 'test', lines: segments, transcript: { words, durationSeconds: words.length * 0.4 } };
+};
+
 const FIRST = LINES.find((line) => line !== '');
 /** The story with another text in its first spoken line. */
 const edited: Project = {
@@ -70,6 +84,20 @@ describe('useLabVoice', () => {
     expect(result.current).toEqual({ project: edited, match: null, change: { kind: 'lines', numbers: [1] }, isUnmatched: false });
     rerender({ project: STORY, record: RECORD });
     expect(result.current.project?.voice).toBeDefined();
+  });
+
+  it('fits a record of the segments of a picture that stays, also after one has moved to the next picture', () => {
+    const record = recordOfSegments(['Sales went up.', 'Nobody expected that.', 'Here is why.']);
+    const before = staying('Sales went up.\nNobody expected that.', 'Here is why.');
+    const after = staying('Sales went up.', 'Nobody expected that.\nHere is why.');
+    expect(storyLines(before).flatMap((line) => line.text || [])).toEqual(record.lines);
+    const { result, rerender } = play(before, record);
+    for (const [project, continued] of [[before, [false, true, false]], [after, [false, false, true]]] as const) {
+      rerender({ project, record });
+      expect(result.current).toMatchObject({ change: null, isUnmatched: false });
+      expect(result.current.match?.lines.map((line) => line.status)).toEqual(['found', 'found', 'found']);
+      expect(result.current.match?.lines.map((line) => line.continues ?? false)).toEqual(continued);
+    }
   });
 
   it('matches a record whose lines are not known', () => {

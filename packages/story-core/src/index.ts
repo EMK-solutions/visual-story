@@ -55,6 +55,7 @@ export type {
   TimingWindow,
   VoiceBeat,
   VoiceCue,
+  VoicePart,
   VoiceWord,
   Camera,
 } from './types';
@@ -77,9 +78,9 @@ export type { PresetLine, PresetSlot, StoryPreset } from './preset';
 export { loadProject, migrateProject, parseProject, ProjectValidationError } from './load';
 export { projectSchema, validateProject } from './validate';
 export type { ValidationResult } from './validate';
-export { DEFAULT_WORDS_PER_MINUTE, MIN_SPEECH_SECONDS, estimateSpeechSeconds, segmentSeconds } from './speech';
-export type { SpeechEstimateOptions } from './speech';
-export { keySnapshotGroups, nextStop, previousStop, stopTime, storylineOutline } from './outline';
+export { DEFAULT_WORDS_PER_MINUTE, MIN_SPEECH_SECONDS, estimateSpeechSeconds, joinLines, lineSegments, segmentIdsOf, segmentSeconds, speechReader } from './speech';
+export type { SpeechEstimateOptions, SpokenSegments } from './speech';
+export { keySnapshotGroups, nextStop, previousStop, stillTime, stopTime, storylineOutline } from './outline';
 export type { KeySnapshotGroup, OutlineBeat, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
 export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';

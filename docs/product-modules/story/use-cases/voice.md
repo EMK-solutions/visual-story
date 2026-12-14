@@ -115,9 +115,9 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Frequency | `High` |
 | Complexity | `M` |
 | Milestone | `TS2` |
-| Gaps | Several speech segments for one picture; moves, typing and counting within the first segment; captions never across segments (TS2) |
+| Gaps | The *eye* criteria are not judged yet |
 | Elements | `icon-label`, `text` |
-| Demo | — |
+| Demo | `script:uc-voice-005` |
 
 **Audience sees:** A picture with a title and an icon appears with the first sentence. The icon is never named. The speaker goes on for two paragraphs, and the picture rests: nothing moves, nothing is added. Only when the speaker moves on to the next topic does the next picture come, a moment before its first words.
 
@@ -140,9 +140,9 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Frequency | `High` |
 | Complexity | `S` |
 | Milestone | `TS2` |
-| Gaps | Several speech segments for one step of a picture that grows (TS2) |
+| Gaps | The *eye* criteria are not judged yet |
 | Elements | `card` |
-| Demo | — |
+| Demo | `script:uc-voice-006` |
 
 **Audience sees:** "Three things made the difference." The first card comes with its sentence and stays while the speaker explains it in two more sentences. Then the second card comes, and so on. Cards that are on screen do not move when the next one arrives. When the third card has been explained, the picture is complete.
 
@@ -163,9 +163,9 @@ A story today runs on estimated time: each line lasts as long as its words take 
 | Frequency | `Medium` |
 | Complexity | `M` |
 | Milestone | `TS2` |
-| Gaps | Several speech segments spoken during one camera move; the move starts with the first of them, also in the middle of a sentence (TS2) |
+| Gaps | The *eye* criteria are not judged yet |
 | Elements | `icon-label` |
-| Demo | — |
+| Demo | `script:uc-voice-007` |
 
 **Audience sees:** "That's why we looked at the shelves first," ends the first scene. "And to see what we found there," is spoken while the camera moves on. "Let's walk through one single order." brings the first picture of the next scene. The voice does not pause at the change, and the move reads as one movement with the sentence.
 

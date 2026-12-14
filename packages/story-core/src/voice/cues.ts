@@ -1,6 +1,7 @@
 /**
  * When single items of a picture arrive: on their word, when one line names two
  * or more new items of the same kind. Otherwise everything arrives with the line.
+ * Of a beat with several speech segments only the first one counts: the picture stays during the others.
  */
 import { isStrokeContent } from '../kinds';
 import { resolveTimeline } from '../timeline';
@@ -29,7 +30,7 @@ export function matchedCues(project: Project, voice: ProjectVoice): Map<string, 
     const waits = new Set(kinds.flatMap((alike) => waitingItems(inArrivalOrder(alike, move), names)));
     const waiting = inArrivalOrder(items.filter((item) => waits.has(item)), move);
     if (waiting.length === 0) return;
-    const endSeconds = blocks[index + 1]?.startSeconds ?? voice.durationSeconds;
+    const endSeconds = block.hold.moreStartSeconds?.[0] ?? blocks[index + 1]?.startSeconds ?? voice.durationSeconds;
     cues.set(block.hold.beatId, cuesOf({ project, move, waiting, names, words, endSeconds }));
   });
   return cues;
@@ -58,6 +59,7 @@ interface WaitingBeat {
   waiting: readonly Element[];
   names: ReadonlyMap<string, number>;
   words: readonly VoiceWord[];
+  /** End of the first speech segment. */
   endSeconds: number;
 }
 

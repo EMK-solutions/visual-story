@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Project } from '../types';
+import type { Project, VoicePart } from '../types';
 import { captionAt, captionParts, MAX_CAPTION_WORDS } from '../voice/captions';
-import { testStory, withVoice } from './voice-helpers';
+import { testStory, withSegments, withVoice } from './voice-helpers';
 
 const sentence = (count: number): string => Array.from({ length: count }, (_, index) => `w${index + 1}`).join(' ');
 const split = (text: string): string[] => captionParts(text).map((part) => part.join(' '));
@@ -133,5 +133,62 @@ describe('captions on estimated time', () => {
     expect(captionAt(story, 15)).toBeNull();
     expect(shown(story, 16.5)).toEqual(['The end.', null]);
     expect(shown(story, 19)).toEqual(['The end.', null]);
+  });
+});
+
+describe('captions of a picture with several speech segments, on estimated time', () => {
+  // Holds at 0–2 and 3–12; the second one says its segments from 3, 6 and 9 on.
+  const middle = sentence(15);
+  const story = withSegments(testStory([{ id: 'first', shot: 'a', text: 'Hello.' }, { id: 'stay', shot: 'b', text: LONG, seconds: 3 }]), 'stay', [middle, 'The end.'], 3);
+  const texts = [LONG, middle, 'The end.'];
+
+  it('never holds words of two segments', () => {
+    for (let step = 0; step <= 180; step += 1) {
+      const time = 3 + step / 20;
+      const index = Math.min(2, Math.floor(step / 60));
+      const words = shown(story, time)?.[0] ?? '';
+      expect(captionParts(texts[index]).map((part) => part.join(' '))).toContain(words);
+    }
+  });
+
+  it('starts each segment with a caption of its own', () => {
+    expect(shown(story, 5.99)?.[0]).toBe('eight nine ten eleven twelve thirteen.');
+    expect(shown(story, 6)?.[0]).toBe(split(middle)[0]);
+    expect(shown(story, 8.99)?.[0]).toBe(split(middle)[1]);
+    expect(shown(story, 9)).toEqual(['The end.', null]);
+    expect(shown(story, 12)).toEqual(['The end.', null]);
+  });
+
+  it('shows the first part of the first segment during the move', () => {
+    expect(shown(story, 2.5)).toEqual(['One two three four five six seven,', null]);
+  });
+});
+
+describe('captions of a picture with several speech segments, with a voice', () => {
+  const story = withSegments(testStory([{ id: 'stay', shot: 'a', text: 'Red apples grow.' }, { id: 'next', shot: 'b', text: 'The end.' }]), 'stay', ['Blue boats sail.', LONG]);
+  const red = { startSeconds: 0, words: [said(0, 1), said(1, 1.5), said(2, 2)] };
+  const blue = { startSeconds: 3, words: [said(0, 3), said(1, 3.5), said(2, 4)] };
+  const long = { startSeconds: 6, words: [said(0, 6), said(6, 9), said(7, 9.5)] };
+  const voiced = (more: VoicePart[]) => withVoice(story, { durationSeconds: 15, beats: [{ beatId: 'stay', ...red, more }, { beatId: 'next', startSeconds: 11.8, words: [said(0, 12)] }] });
+
+  it('marks the right word in each segment, and starts each one with its first word', () => {
+    const project = voiced([blue, long]);
+    expect(shown(project, 1.5)).toEqual(['Red apples grow.', 'apples']);
+    expect(shown(project, 2.9)).toEqual(['Red apples grow.', null]);
+    expect(shown(project, 3)).toEqual(['Blue boats sail.', 'Blue']);
+    expect(shown(project, 4)).toEqual(['Blue boats sail.', 'sail.']);
+    expect(shown(project, 6)).toEqual(['One two three four five six seven,', 'One']);
+    expect(shown(project, 9.5)).toEqual(['eight nine ten eleven twelve thirteen.', 'eight']);
+    expect(shown(project, 12)).toEqual(['The end.', 'The']);
+    expect(captionAt(project, 3)?.beatId).toBe('stay');
+  });
+
+  it('shows nothing for a segment that was not heard, once the one before it has been said', () => {
+    // It starts at 2 s, while the last word of the first segment is still said until 2.5 s.
+    const project = voiced([{ startSeconds: 2 }, long]);
+    expect(shown(project, 2.4)).toEqual(['Red apples grow.', 'grow.']);
+    expect(captionAt(project, 2.5)).toBeNull();
+    expect(captionAt(project, 5.9)).toBeNull();
+    expect(shown(project, 6)).toEqual(['One two three four five six seven,', 'One']);
   });
 });

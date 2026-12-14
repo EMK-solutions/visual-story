@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { loadProject } from '../load';
 import type { Project, ProjectVoice, VoiceCue } from '../types';
 import { validateProject } from '../validate';
-import { withoutVoice } from '../voice/project-voice';
-import { PAYMENTS, headingStep, rowStep, scriptStory, testStory, withVoice } from './voice-helpers';
+import { heardWords, withoutVoice } from '../voice/project-voice';
+import { PAYMENTS, headingStep, rowStep, scriptStory, testStory, withSegments, withVoice } from './voice-helpers';
 
 const STORY = testStory([
   { id: 'b1', shot: 'a', text: 'One two three.' },
@@ -123,5 +123,62 @@ describe('withoutVoice', () => {
 
   it('gives the same object when there is no voice', () => {
     expect(withoutVoice(STORY)).toBe(STORY);
+  });
+});
+
+describe('further speech segments', () => {
+  const story = withSegments(STORY, 'b1', ['Six.', 'Seven eight nine ten.']);
+  const part = (startSeconds: number, words?: unknown) => ({ startSeconds, ...(words ? { words } : {}) });
+  const voiceWith = (more: unknown, nextStart = 5) => ({ durationSeconds: 9, beats: [{ beatId: 'b1', startSeconds: 1, ...(more ? { more } : {}) }, { beatId: 'b2', startSeconds: nextStart }, { beatId: 'b3', startSeconds: 9 }] });
+  const issues = (voice: unknown, project = story): string[] => {
+    const result = validateProject({ ...project, voice });
+    return result.ok ? [] : result.issues;
+  };
+
+  it('are kept when the project is checked and loaded', () => {
+    const voice = voiceWith([part(2, [word(0, 2, 2.5)]), part(5, [word(0, 5, 5.5), word(3, 5.5, 6)])]);
+    expect(issues(voice)).toEqual([]);
+    expect(loadProject(JSON.stringify({ ...story, voice })).voice).toEqual(voice);
+  });
+
+  it.each([
+    ['an empty list', voiceWith([]), 'voice.beats.0.more'],
+    ['a start that is no number', voiceWith([part(Number.NaN), part(3)]), 'voice.beats.0.more.0.startSeconds'],
+    ['a start before the beat', voiceWith([part(0.5), part(3)]), 'before its beat'],
+    ['starts that go down', voiceWith([part(3), part(2)]), 'must not go down'],
+    ['a next beat that starts before the last segment', voiceWith([part(2), part(6)]), 'voice.beats.1.startSeconds'],
+    ['a start after the end', { durationSeconds: 9, beats: [{ beatId: 'b1', startSeconds: 1, more: [part(2), part(9.1)] }] }, 'within the sound'],
+    ['a word that ends before it starts', voiceWith([part(2), part(3, [word(0, 4, 3.5)])]), 'voice.beats.0.more.1.words.0'],
+    ['indexes that do not rise', voiceWith([part(2), part(3, [word(1, 3, 3.5), word(1, 3.5, 4)])]), 'indexes must rise'],
+    ['words that overlap', voiceWith([part(2), part(3, [word(0, 3, 3.5), word(1, 3.4, 4)])]), 'before the one before it ends'],
+  ])('refuse %s', (_, voice, message) => {
+    const found = issues(voice);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatch(/^voice\./);
+    expect(found[0]).toContain(message);
+  });
+
+  it.each([
+    ['too few', story, [part(2)], '2 further segments and 1 time'],
+    ['none', story, undefined, '2 further segments and 0 times'],
+    ['some for a beat with one segment', STORY, [part(2), part(3)], '0 further segments and 2 times'],
+  ])('report times that do not fit: %s', (_, project, more, message) => {
+    expect(issues(voiceWith(more), project)).toEqual([`voice: beat "b1" has ${message} for them`]);
+  });
+
+  it('report a word number that only another segment has', () => {
+    // The first segment has 3 words, the second 1 and the third 4.
+    const third = word(3, 4, 4.5);
+    expect(issues(voiceWith([part(2, [word(1, 2, 2.5)]), part(4, [third])]))).toEqual(['voice: beat "b1" has no word 1, its line has 1']);
+    const { beats, durationSeconds } = voiceWith([part(5), part(5)]);
+    expect(issues({ durationSeconds, beats: beats.map((beat, index) => (index === 0 ? { ...beat, words: [third] } : beat)) })).toEqual(['voice: beat "b1" has no word 3, its line has 3']);
+  });
+
+  it('heardWords gives the words of all segments in order', () => {
+    const [first, second, third] = [word(0, 1, 1.5), word(0, 2, 2.5), word(1, 4, 4.5)];
+    expect(heardWords({ beatId: 'b1', startSeconds: 1, words: [first], more: [{ startSeconds: 2, words: [second] }, { startSeconds: 3 }, { startSeconds: 4, words: [third] }] })).toEqual([first, second, third]);
+    expect(heardWords({ beatId: 'b1', startSeconds: 1, more: [{ startSeconds: 2, words: [second] }] })).toEqual([second]);
+    expect(heardWords({ beatId: 'b1', startSeconds: 1 })).toEqual([]);
+    expect(heardWords(undefined)).toEqual([]);
   });
 });

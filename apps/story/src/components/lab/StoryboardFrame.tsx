@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from 'react';
 import { stopTime, type KeySnapshotGroup, type Project } from '@visual-flow/story-core';
 import { Stage } from '../Stage';
+import type { FrameSegment } from './beat-lines';
 import { FrameCommentBox, FrameCommentList } from './FrameComment';
 import { FrameStrip, type CommentMark } from './FrameStrip';
 import { frameComments, stripFrames, type FrameComment, type StripFrame } from './frame-strip';
@@ -17,6 +18,8 @@ interface StoryboardFrameProps {
   /** `1.2`: section and key snapshot number. */
   label: string;
   lines: Record<string, string>;
+  /** Each beat's numbered speech segments, listed in place of its line; omitted when no picture stays for more than one. */
+  segments?: Record<string, FrameSegment[]>;
   status: SectionStatus;
   review: StoryReview;
   /** Set (a verdict) or clear (null) the entry of the key snapshot or of one step; omitted on a read-only board. */
@@ -36,7 +39,7 @@ export const STATUS_LOOK: Record<SectionStatus | 'partial', { label: string; cla
  * interim snapshots leading to it are thumbnails below; choosing one shows it
  * large instead, and the comment box is then about that step.
  */
-export function StoryboardFrame({ project, group, section, frame, label, lines, status, review, onReview }: StoryboardFrameProps) {
+export function StoryboardFrame({ project, group, section, frame, label, lines, segments, status, review, onReview }: StoryboardFrameProps) {
   const panelId = useId();
   /** The chosen interim step; undefined shows the key snapshot. */
   const [step, setStep] = useState<number | undefined>(undefined);
@@ -65,15 +68,23 @@ export function StoryboardFrame({ project, group, section, frame, label, lines, 
   /** An approval outlives its comment; a change request without one is cleared. */
   const remove = ({ frame: item, entry }: FrameComment) => save(item, entry.verdict === 'approved' ? 'approved' : null, '');
   const look = STATUS_LOOK[status];
+  const said = segments?.[shown.beat.beatId] ?? [];
 
   return (
     <li data-testid="storyboard-frame" data-status={status} className="storyboard-frame flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-2">
-        <p className="min-w-0 flex-1 text-sm text-slate-800">
-          <span className="mr-2 font-semibold text-slate-500">{shown.label}</span>
-          {lines[shown.beat.beatId] ?? ''}
-          {shown.beat.joined ? <span className="text-slate-400"> (kept from the last section)</span> : null}
-        </p>
+        {said.length > 0 ? (
+          <div className="flex min-w-0 flex-1 items-baseline gap-2 text-sm text-slate-800">
+            <span className="font-semibold text-slate-500">{shown.label}</span>
+            <SegmentList segments={said} isJoined={shown.beat.joined} />
+          </div>
+        ) : (
+          <p className="min-w-0 flex-1 text-sm text-slate-800">
+            <span className="mr-2 font-semibold text-slate-500">{shown.label}</span>
+            {lines[shown.beat.beatId] ?? ''}
+            {shown.beat.joined ? <KeptNote /> : null}
+          </p>
+        )}
         <span className={`rounded-full px-2 py-0.5 text-xs ${look.className}`}>{look.label}</span>
       </div>
       <div
@@ -109,3 +120,22 @@ export function StoryboardFrame({ project, group, section, frame, label, lines, 
     </li>
   );
 }
+
+/** The segments that are said while the frame shows, numbered as in the voice panel. */
+function SegmentList({ segments, isJoined }: { segments: readonly FrameSegment[]; isJoined: boolean }) {
+  return (
+    <ol aria-label="Speech segments" className="flex min-w-0 flex-1 flex-col gap-0.5">
+      {segments.map(({ number, text }, index) => (
+        <li key={index} className="flex items-baseline gap-2">
+          {number === null ? null : <span className="w-5 shrink-0 text-right text-xs tabular-nums text-slate-400">{number}</span>}
+          <span className="min-w-0">
+            {text}
+            {isJoined && index === segments.length - 1 ? <KeptNote /> : null}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const KeptNote = () => <span className="text-slate-400"> (kept from the last section)</span>;

@@ -1,17 +1,17 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { storylineOutline, type Project } from '@visual-flow/story-core';
+import { speechReader, storylineOutline, type Project } from '@visual-flow/story-core';
 import { Badge } from '@/components/ui/badge';
 
 /** Scenes in order, each beat with its snapshot, kind, hold time and sentence. */
 export function StorylineTree({ project }: { project: Project }) {
   const t = useTranslations('dataStructures.storyline');
   const outline = storylineOutline(project);
-  const textBySegment = new Map(project.speech.segments.map((segment) => [segment.id, segment.text]));
-  const segmentByBeat = new Map(
+  const read = speechReader(project.speech);
+  const textByBeat = new Map(
     project.story.sceneIds.flatMap((sceneId) =>
-      (project.story.scenes[sceneId]?.beats ?? []).map((beat) => [beat.id, beat.speechSegmentId] as const),
+      (project.story.scenes[sceneId]?.beats ?? []).map((beat) => [beat.id, read(beat).map(({ text }) => text).join(' ')] as const),
     ),
   );
 
@@ -41,7 +41,7 @@ export function StorylineTree({ project }: { project: Project }) {
                   <span className="ml-2 font-mono text-xs text-muted-foreground">
                     {beat.beatId} → {beat.snapshotId}
                   </span>
-                  <span className="block text-muted-foreground">“{textBySegment.get(segmentByBeat.get(beat.beatId) ?? '') ?? ''}”</span>
+                  <span className="block text-muted-foreground">“{textByBeat.get(beat.beatId) ?? ''}”</span>
                 </span>
                 <span className="font-mono text-xs text-muted-foreground md:text-right">
                   {beat.startSeconds.toFixed(1)} s · {beat.durationSeconds.toFixed(1)} s

@@ -1,5 +1,6 @@
 import { resolveTimeline } from './timeline';
 import type { HoldSegment, Project, SnapshotKind, Timeline, VoiceBeat } from './types';
+import { heardWords } from './voice/project-voice';
 
 /** One beat on the storyline, with the time its picture is held. */
 export interface OutlineBeat {
@@ -17,7 +18,7 @@ export interface OutlineBeat {
   isStop: boolean;
   /** Only with a voice: start of the beat's time, with the move into its picture. */
   enterSeconds?: number;
-  /** Only with a voice: where a step rests, at the end of the spoken line. */
+  /** With a voice, and without one on a picture with several speech segments: where a step rests, at the end of what is spoken. */
   restSeconds?: number;
 }
 
@@ -42,7 +43,7 @@ export interface StorylineOutline {
  */
 export function storylineOutline(project: Project): StorylineOutline {
   const timeline = resolveTimeline(project);
-  const voiceTimes = project.voice ? voiceTimesOf(project.voice.beats, timeline) : null;
+  const beatTimes: ReadonlyMap<string, BeatTimes> = project.voice ? voiceTimesOf(project.voice.beats, timeline) : estimatedTimesOf(timeline);
   const holds = new Map<string, HoldSegment>();
   for (const segment of timeline.segments) {
     if (segment.kind === 'hold') holds.set(segment.beatId, segment);
@@ -71,7 +72,7 @@ export function storylineOutline(project: Project): StorylineOutline {
         durationSeconds: shared?.durationSeconds ?? 0,
         joined: !hold,
         isStop: !!hold && kind === 'key' && (voiceStops?.has(beat.id) ?? true),
-        ...(shared ? voiceTimes?.get(shared.beatId) : undefined),
+        ...(shared ? beatTimes.get(shared.beatId) : undefined),
       };
     });
     const last = beats[beats.length - 1];
@@ -94,7 +95,23 @@ export function storylineOutline(project: Project): StorylineOutline {
   };
 }
 
-type VoiceTimes = Required<Pick<OutlineBeat, 'enterSeconds' | 'restSeconds'>>;
+type BeatTimes = Pick<OutlineBeat, 'enterSeconds' | 'restSeconds'>;
+type VoiceTimes = Required<BeatTimes>;
+
+/** Just before the end of a hold, so the picture still stands; the very end for the last one. */
+function endOfHold({ startSeconds, durationSeconds }: HoldSegment, isLast: boolean): number {
+  const end = startSeconds + durationSeconds;
+  return isLast ? end : end - Math.min(INSIDE_HOLD, durationSeconds / 2);
+}
+
+/** Without a voice only a picture that stays for more speech segments has a rest of its own, at its end: one step shows all of it. */
+function estimatedTimesOf({ segments }: Timeline): Map<string, BeatTimes> {
+  return new Map(
+    segments.flatMap((segment, index) =>
+      segment.kind === 'hold' && segment.moreSegmentIds ? [[segment.beatId, { restSeconds: endOfHold(segment, index === segments.length - 1) }] as const] : [],
+    ),
+  );
+}
 
 /**
  * Per hold, when its beat starts and where a step rests on it. A voice speaks
@@ -108,8 +125,7 @@ function voiceTimesOf(beats: readonly VoiceBeat[], { segments }: Timeline): Map<
   segments.forEach((segment, index) => {
     if (segment.kind !== 'hold') return;
     const end = segment.startSeconds + segment.durationSeconds;
-    const isLast = index === segments.length - 1;
-    times.set(segment.beatId, { enterSeconds, restSeconds: isLast ? end : end - Math.min(INSIDE_HOLD, segment.durationSeconds / 2) });
+    times.set(segment.beatId, { enterSeconds, restSeconds: endOfHold(segment, index === segments.length - 1) });
     if (index === 0 || listed.has(segment.beatId)) enterSeconds = end;
   });
   return times;
@@ -128,9 +144,9 @@ function voiceStopsOf(beats: readonly VoiceBeat[], { segments }: Timeline, isKey
   const holds = segments.flatMap((segment) => (segment.kind === 'hold' && (segment === last || voiceOf.has(segment.beatId)) ? [segment] : []));
   let spokenUntil = 0;
   const rests = holds.filter((hold, index) => {
-    spokenUntil = voiceOf.get(hold.beatId)?.words?.at(-1)?.endSeconds ?? spokenUntil;
+    spokenUntil = heardWords(voiceOf.get(hold.beatId)).at(-1)?.endSeconds ?? spokenUntil;
     const next = holds[index + 1];
-    const isNextSilent = next !== undefined && isKey(next.snapshotId) && (voiceOf.get(next.beatId)?.words ?? []).length === 0;
+    const isNextSilent = next !== undefined && isKey(next.snapshotId) && heardWords(voiceOf.get(next.beatId)).length === 0;
     return !isNextSilent || spokenUntil <= hold.startSeconds + hold.durationSeconds + ROUNDING;
   });
   return new Set(rests.map((hold) => hold.beatId));
@@ -168,9 +184,14 @@ const ROUNDING = 1e-6;
 /** Small step inside a hold, so a paused jump lands on the still rather than the move before it. */
 const INSIDE_HOLD = 0.05;
 
-/** Playhead time at which step mode rests on a stop. With a voice, the end of its line. */
+/** Playhead time just after the start of a hold: the move into its picture is over. */
+export function stillTime({ startSeconds, durationSeconds }: OutlineBeat): number {
+  return startSeconds + Math.min(INSIDE_HOLD, durationSeconds / 2);
+}
+
+/** Playhead time at which step mode rests on a stop. With a voice, or with several speech segments, the end of what is spoken there. */
 export function stopTime(stop: OutlineBeat): number {
-  return stop.restSeconds ?? stop.startSeconds + Math.min(INSIDE_HOLD, stop.durationSeconds / 2);
+  return stop.restSeconds ?? stillTime(stop);
 }
 
 /** The next stop after `timeSeconds`, or null at the end. */
@@ -186,7 +207,7 @@ export function previousStop(outline: StorylineOutline, timeSeconds: number): Ou
   const passed = outline.stops.filter((stop) => stopTime(stop) <= timeSeconds + 1e-6);
   const last = passed[passed.length - 1];
   if (!last) return outline.stops[0] ?? null;
-  // With a voice the last stop rests at the very end of its hold.
+  // The last stop can rest at the very end of its hold.
   const isResting = last.restSeconds !== undefined && Math.abs(timeSeconds - last.restSeconds) <= 1e-6;
   const holding = isResting || timeSeconds < last.startSeconds + last.durationSeconds;
   if (!holding) return last;

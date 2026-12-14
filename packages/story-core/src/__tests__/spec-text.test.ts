@@ -338,3 +338,57 @@ describe('layoutOf and bodyItems', () => {
     expect(labels(bodyItems(tree))).toEqual(['I0', 'I1']);
   });
 });
+
+describe('a say line continued with "+"', () => {
+  const sayIn = (fields: string): string[] => snapshotOf(fields).say;
+  const issuesIn = (fields: string): string[] => {
+    const result = parseStoryboardSpec(`${HEAD}${fields}`);
+    return result.ok ? [] : result.issues;
+  };
+
+  it('is one line with a line break per "+" row', () => {
+    const text = `- layout: center · items: Checkout (shopping-cart)
+- say:
+  - The new checkout had the biggest effect.
+  + Before, one in three customers left without paying.
+  + Now it is one in five.
+  - And that is it.`;
+    expect(sayIn(text)).toEqual(['The new checkout had the biggest effect.\nBefore, one in three customers left without paying.\nNow it is one in five.', 'And that is it.']);
+  });
+
+  it.each([
+    ['after "- say: X" on one row', '- say: One.\n  + Two.', ['One.\nTwo.']],
+    ['without indentation', '- say:\n  - One.\n+ Two.\n  - Three.', ['One.\nTwo.', 'Three.']],
+    ['with tabs', '- say:\n\t- One.\n\t+\tTwo.', ['One.\nTwo.']],
+    ['with deeper indentation and blank rows', '- say:\n  - One.\n\n      +   Two.  ', ['One.\nTwo.']],
+    ['with \\r\\n', '- say:\r\n  - One.\r\n  + Two.\r\n', ['One.\nTwo.']],
+  ])('is read %s', (_name, fields, say) => {
+    expect(sayIn(fields)).toEqual(say);
+  });
+
+  it.each([
+    ['before any line', '- say:\n  + Two.', 'line 6: "+" goes on with the say line before it, and there is none; start with "- "'],
+    ['before any line of a second say field', '- say: One.\n- say:\n  + Two.', 'line 7: "+" goes on with the say line before it, and there is none; start with "- "'],
+    ['with nothing after it', '- say: One.\n  +  ', 'line 6: "+" needs the words that are said while the picture stays'],
+    ['under another field', '- items: A\n  + Two.', 'line 6: "+" belongs under "say:"'],
+    ['when a field has closed say', '- say: One.\n- items: A\n  + Two.', 'line 7: "+" belongs under "say:"'],
+    ['as a number', '- say: One.\n+5 percent', 'line 6: expected a "- field: value" line'],
+  ])('is refused %s', (_name, fields, issue) => {
+    expect(issuesIn(fields)).toEqual([issue]);
+  });
+
+  it.each([
+    ['one continued line alone', ['One.\nTwo.\nThree.']],
+    ['the second of three', ['One.', 'Two.\nStill two.', 'Three.']],
+    ['segments that start with "- " or "+ "', ['- One.\n- Two.\n+ Three.']],
+  ])('is written and read again: %s', (_name, say) => {
+    expect(roundTrip({ name: 'one', items: [], say }).say).toEqual(say);
+  });
+
+  it('is written as "+" rows, and a single line without a break as before', () => {
+    const written = (...say: string[]): string => formatStoryboardSpec(specOf({ name: 'one', items: [], say }));
+    expect(written('One.\nTwo.')).toBe(`${HEAD}- say:\n  - One.\n  + Two.\n`);
+    expect(written('One.', 'Two.')).toBe(`${HEAD}- say:\n  - One.\n  - Two.\n`);
+    expect(written('One.')).toBe(`${HEAD}- say: One.\n`);
+  });
+});

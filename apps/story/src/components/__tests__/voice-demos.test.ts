@@ -23,6 +23,25 @@ describe('the voice demos', () => {
     expect(cuedItems('voice-clean-read')).toEqual([]);
   });
 
+  it.each([
+    ['voice-still-picture', 'uc-voice-005', 36.62],
+    ['voice-still-picture', 'uc-voice-006', 36.62],
+    ['voice-across-scenes', 'uc-voice-007', 24.04],
+  ])('%s is a valid story for %s of %f seconds', (setId, scriptId, seconds) => {
+    const project = voiceDemo(setId, scriptId);
+    expect(validateProject(project)).toMatchObject({ ok: true });
+    expect(project.story.id).toBe(`story-${scriptId}`);
+    expect(projectDuration(project)).toBeCloseTo(seconds, 6);
+  });
+
+  it('are the first story of a data set when none is named', () => {
+    expect(voiceDemo('voice-still-picture')).toEqual(voiceDemo('voice-still-picture', 'uc-voice-005'));
+  });
+
+  it('refuse a story that does not read the data set', () => {
+    expect(() => voiceDemo('voice-quick-list', 'uc-voice-005')).toThrow('No demo story "uc-voice-005" for the data set "voice-quick-list"');
+  });
+
   it('refuse a data set that reads no demo story', () => {
     expect(() => voiceDemo('voice-unknown')).toThrow(/voice-unknown/);
     expect(() => voiceDemo('offices')).toThrow(/offices/);

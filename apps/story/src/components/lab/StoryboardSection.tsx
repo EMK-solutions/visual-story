@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { keySnapshotGroups, type OutlineScene, type Project } from '@visual-flow/story-core';
+import type { FrameSegment } from './beat-lines';
 import { frameKey, frameStatus, summarise, type FrameRef, type FrameReview, type SectionReview, type StoryReview } from './review';
 import { STATUS_LOOK, StoryboardFrame } from './StoryboardFrame';
 
@@ -10,6 +11,8 @@ interface StoryboardSectionProps {
   index: number;
   scene: OutlineScene;
   lines: Record<string, string>;
+  /** Each beat's numbered speech segments; omitted when no picture stays for more than one. */
+  segments?: Record<string, FrameSegment[]>;
   hash: string | undefined;
   review: StoryReview;
   /** Entries to set (an entry) or clear (null, by key); omitted on a read-only board. */
@@ -17,7 +20,7 @@ interface StoryboardSectionProps {
 }
 
 /** One section of the storyboard: its key snapshots, each with its review and its interim snapshots as thumbnails. */
-export function StoryboardSection({ project, index, scene, lines, hash, review, onReview }: StoryboardSectionProps) {
+export function StoryboardSection({ project, index, scene, lines, segments, hash, review, onReview }: StoryboardSectionProps) {
   const groups = useMemo(() => keySnapshotGroups(scene), [scene]);
   const entries = groups.map((_, frameIndex) => review.frames[frameKey(scene.title, frameIndex + 1)]);
   const statuses = entries.map((entry) => frameStatus(entry, hash));
@@ -74,6 +77,7 @@ export function StoryboardSection({ project, index, scene, lines, hash, review, 
               frame={frame}
               label={`${index + 1}.${frame}`}
               lines={lines}
+              {...(segments ? { segments } : {})}
               status={statuses[frameIndex] ?? 'unreviewed'}
               review={review}
               {...(onReview && hash

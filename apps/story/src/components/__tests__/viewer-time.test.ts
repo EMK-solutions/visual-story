@@ -1,7 +1,7 @@
-import { stopTime, storylineOutline, withoutVoice, type OutlineBeat, type StorylineOutline } from '@visual-flow/story-core';
+import { stillTime, stopTime, storylineOutline, withoutVoice, type OutlineBeat, type StorylineOutline } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { voiceDemo } from '../voice-demos';
-import { currentStop, jumpTime, timeInOther } from '../viewer-time';
+import { backTime, currentStop, isStill, jumpTime, timeInOther } from '../viewer-time';
 
 const VOICED = voiceDemo('voice-clean-read');
 const voice = storylineOutline(VOICED);
@@ -76,5 +76,37 @@ describe('currentStop', () => {
   it('is none while a line plays that is no stop', () => {
     const outline = { ...voice, stops: voice.stops.filter((_, index) => index !== 3) };
     expect(currentStop(outline, voice.stops[3].enterSeconds! + 0.1)).toBeUndefined();
+  });
+});
+
+describe('a picture that stays, on estimated time', () => {
+  const spoken = voiceDemo('voice-across-scenes');
+  const outline = storylineOutline(withoutVoice(spoken));
+  const [stay, next] = outline.stops;
+
+  it('is jumped to at its end, and at its start when the whole story plays', () => {
+    expect(jumpTime(stay, false)).toBe(stopTime(stay));
+    expect(jumpTime(stay, true)).toBe(stillTime(stay));
+    expect(timeInOther(storylineOutline(spoken), outline, 0)).toBe(stopTime(stay));
+    expect(timeInOther(storylineOutline(spoken), outline, 0, true)).toBe(stillTime(stay));
+  });
+
+  it('never goes forward on a step back', () => {
+    expect(backTime(outline, stopTime(next))).toBe(stopTime(stay));
+    expect(backTime(outline, stopTime(stay))).toBe(stillTime(stay));
+    expect(backTime(outline, 5)).toBe(stillTime(stay));
+  });
+
+  it('is a still at its start and at its end', () => {
+    expect([stillTime(stay), stopTime(stay), 5].map((seconds) => isStill(outline, seconds))).toEqual([true, true, false]);
+  });
+});
+
+describe('backTime before the first picture', () => {
+  it('goes to the start of the story, never forward to the picture', () => {
+    const outline = storylineOutline(withoutVoice(voiceDemo('voice-still-picture', 'uc-voice-006')));
+    const first = outline.stops[0]!;
+    expect(first.startSeconds).toBeGreaterThan(4);
+    expect(backTime(outline, 4)).toBe(0);
   });
 });

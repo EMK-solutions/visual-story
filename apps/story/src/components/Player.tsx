@@ -62,6 +62,9 @@ type FixtureId =
   | 'uc-voice-001'
   | 'uc-voice-002'
   | 'uc-voice-003'
+  | 'uc-voice-005'
+  | 'uc-voice-006'
+  | 'uc-voice-007'
   | UseCaseDemoId;
 
 /** A story is built when it is opened, so the panel stays quick with many of them. */
@@ -111,6 +114,9 @@ const FIXTURES: Record<FixtureId, { label: string; build: () => Project }> = {
   'uc-voice-001': { label: 'Follow the voice', build: () => voiceDemo('voice-clean-read') },
   'uc-voice-002': { label: 'Follow the voice, with pauses', build: () => voiceDemo('voice-pauses') },
   'uc-voice-003': { label: 'Items follow their words', build: () => voiceDemo('voice-quick-list') },
+  'uc-voice-005': { label: 'Picture stays, speech goes on', build: () => voiceDemo('voice-still-picture', 'uc-voice-005') },
+  'uc-voice-006': { label: 'Grows in steps', build: () => voiceDemo('voice-still-picture', 'uc-voice-006') },
+  'uc-voice-007': { label: 'Sentence across scenes', build: () => voiceDemo('voice-across-scenes') },
 };
 
 const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: FixtureId[] }> }> = [
@@ -127,7 +133,7 @@ const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: Fi
       { title: 'Numbers and emphasis', items: ['c05-quarterly-kpis', 'kl4-05-workstream-status-risk', 'kl4-11-keep-pro-bright'] },
       { title: 'Steps and time', items: ['c03-onboarding-steps', 'kl5-02-timeline-history', 'kl5-16-cycle-feedback'] },
       { title: 'Structure', items: ['kl5-04-tree-org-chart', 'kl5-08-compare-old-new', 'kl5-10-sides-pricing-engine', 'kl5-14-bullets-agenda'] },
-      { title: 'Voice', items: ['uc-voice-001', 'uc-voice-002', 'uc-voice-003'] },
+      { title: 'Voice', items: ['uc-voice-001', 'uc-voice-002', 'uc-voice-003', 'uc-voice-005', 'uc-voice-006', 'uc-voice-007'] },
     ],
   },
   {

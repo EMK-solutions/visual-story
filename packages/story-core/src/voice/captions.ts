@@ -1,6 +1,7 @@
 /** The spoken sentence at a time, in parts short enough to read, with the word that is being said. */
+import { speechReader } from '../speech';
 import { resolveTimeline } from '../timeline';
-import type { Project, ProjectVoice, VoiceWord } from '../types';
+import type { HoldSegment, Project, ProjectVoice, VoiceWord } from '../types';
 import { lineWords } from './word-units';
 
 export const MAX_CAPTION_WORDS = 12;
@@ -93,16 +94,20 @@ function spokenCaptions(project: Project, voice: ProjectVoice): TimedCaption[] {
   const texts = lineTexts(project);
   const captions: TimedCaption[] = [];
   let silentFrom = 0;
-  for (const { beatId, startSeconds, words = [] } of voice.beats) {
-    const text = texts.get(beatId) ?? '';
-    if (text.trim() === '') continue;
-    if (words.length === 0) {
-      // A line that was not heard has no caption and ends the one before, but not while that is still spoken.
-      captions.push({ startSeconds: Math.max(startSeconds, silentFrom), beatId, words: [], times: [] });
-      continue;
-    }
-    captions.push(...spokenParts(beatId, text, words));
-    silentFrom = words[words.length - 1].endSeconds;
+  for (const beat of voice.beats) {
+    const { beatId } = beat;
+    // One text per speech segment, each with its own words and start.
+    [beat, ...(beat.more ?? [])].forEach(({ startSeconds, words = [] }, index) => {
+      const text = texts.get(beatId)?.[index] ?? '';
+      if (text.trim() === '') return;
+      if (words.length === 0) {
+        // A segment that was not heard has no caption and ends the one before, but not while that is still spoken.
+        captions.push({ startSeconds: Math.max(startSeconds, silentFrom), beatId, words: [], times: [] });
+        return;
+      }
+      captions.push(...spokenParts(beatId, text, words));
+      silentFrom = words[words.length - 1].endSeconds;
+    });
   }
   return captions;
 }
@@ -123,30 +128,40 @@ function spokenParts(beatId: string, text: string, words: readonly VoiceWord[]):
 
 // ---- On estimated time -------------------------------------------------------------
 
-/** The parts share the hold by their number of words; the move right before it already shows the first one. */
+/** The move right before a hold already shows the first part of what is said in it. */
 function estimatedCaptions(project: Project): TimedCaption[] {
   const texts = lineTexts(project);
   const { segments } = resolveTimeline(project);
   return segments.flatMap((segment, index): TimedCaption[] => {
-    const hold = segment.kind === 'hold' ? segment : segments[index + 1];
-    const beatId = hold?.kind === 'hold' ? hold.beatId : '';
-    const parts = captionParts(texts.get(beatId) ?? '');
-    if (parts.length === 0 || segment.kind !== 'hold') {
-      return [{ startSeconds: segment.startSeconds, beatId, words: parts[0] ?? [], times: [] }];
-    }
+    if (segment.kind === 'hold') return heldCaptions(segment, texts.get(segment.beatId) ?? []);
+    const next = segments[index + 1];
+    const beatId = next?.kind === 'hold' ? next.beatId : '';
+    const [words = []] = captionParts(texts.get(beatId)?.[0] ?? '');
+    return [{ startSeconds: segment.startSeconds, beatId, words, times: [] }];
+  });
+}
+
+/** The parts of each speech segment share the time of that segment by their number of words. */
+function heldCaptions(hold: HoldSegment, texts: readonly string[]): TimedCaption[] {
+  const starts = [hold.startSeconds, ...(hold.moreStartSeconds ?? [])];
+  return texts.flatMap((text, index): TimedCaption[] => {
+    const from = starts[index];
+    const seconds = index + 1 < starts.length ? starts[index + 1] - from : hold.durationSeconds - (from - hold.startSeconds);
+    const parts = captionParts(text);
+    if (parts.length === 0) return [{ startSeconds: from, beatId: hold.beatId, words: [], times: [] }];
     const count = parts.reduce((sum, part) => sum + part.length, 0);
     let passed = 0;
     return parts.map((words) => {
-      const startSeconds = segment.startSeconds + (segment.durationSeconds * passed) / count;
+      const startSeconds = from + (seconds * passed) / count;
       passed += words.length;
-      return { startSeconds, beatId, words, times: [] };
+      return { startSeconds, beatId: hold.beatId, words, times: [] };
     });
   });
 }
 
-/** The line of each beat. */
-function lineTexts(project: Project): Map<string, string> {
-  const texts = new Map(project.speech.segments.map((segment) => [segment.id, segment.text]));
+/** What is said in each beat, one text per speech segment. */
+function lineTexts(project: Project): Map<string, string[]> {
+  const read = speechReader(project.speech);
   const beats = project.story.sceneIds.flatMap((sceneId) => project.story.scenes[sceneId]?.beats ?? []);
-  return new Map(beats.map((beat) => [beat.id, texts.get(beat.speechSegmentId) ?? '']));
+  return new Map(beats.map((beat) => [beat.id, read(beat).map(({ text }) => text)]));
 }

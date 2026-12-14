@@ -11,7 +11,7 @@ Today the timing of a story is a guess: each line lasts as long as its words tak
 
 Voice is a layer on the story. Adding, replacing or removing it never changes snapshots, scenes or lines. A different voice on the same story changes only the timing.
 
-Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2): the story plays with the recording in the lab, with captions (step 4). And (VS3): items that one line names [arrive on their words](#how-items-follow-their-words). The player shows three demos without sound, in the group *Voice*. The test round with real recordings, for VS2 and VS3 together, is still to come.
+Built so far (VS1): recording in the lab, transcription, and the words with their times (steps 1 to 3 [below](#what-the-user-does-in-the-lab)). Also (VS2): the story plays with the recording in the lab, with captions (step 4). And (VS3): items that one line names [arrive on their words](#how-items-follow-their-words). And (TS2): a picture can stay [while the speech goes on](./script-to-draft.md). The player shows six demos without sound, in the group *Voice*. The test round with real recordings, for VS2 and VS3 together, is still to come.
 
 ## The three scenarios
 
@@ -31,7 +31,7 @@ The first plan builds the part they share, and the second half of S3: *record th
 4. Plays the story on the *Play* tab. Once the recording has its words, the story plays with *My voice*: pictures start as the speaker starts each line, and captions show the spoken sentence. *Estimated* plays it as before, and *Sound* turns the recording off ([how the player does it](./storyline-playback.md#playing-with-a-voice)). One sound plays at a time: the player of the panel and the story pause each other, and *Record* pauses both. When the story's words have changed since the recording, it plays on estimated time. The *Storyboard* tab and everything that is saved stay without the voice.
 5. Changes the story later. The *Play* tab then names the changed lines and plays on estimated time. *Match again* takes the lines of now as the ones that were read and matches the same words with them, so the voice plays again; the recording and its words stay as they are. That suits a small correction. Recording again replaces the voice and keeps the scenes. Another comma or a new picture without words is no change.
 
-   Lines that were not heard, or only in part, are listed above the stage while the voice plays: a line left out while reading, or a changed one after *Match again*.
+   Lines that were not heard, or only in part, are listed above the stage while the voice plays: a line left out while reading, or a changed one after *Match again*. When a picture stays for more speech segments, each segment is a numbered line of its own, in the panel and in this list. The list says where the picture of a missing line shows; for a missing further segment it does not, as that picture is on screen anyway.
 
 Opening another story or leaving the page throws away an unsaved take. Saving the story under another name makes a copy of the story only: the recording stays with the old name, and the new story has none.
 
@@ -53,6 +53,8 @@ Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file hold
 - **A picture without words** shows in the pause: it starts when the line before it ends. When there is no pause, it starts early enough for its move and takes that time from the end of the line before, at most half of it. The lines around it stay on their words.
 - **A still on the way** (an interim snapshot without words, as some verbs create) is not a picture of its own. It belongs to the move into the next picture.
 - **A line that was not heard** gets a time between its neighbours, like a picture without words, and is reported. When something else was said in its place, it starts with those words, because it is probably the line in other words.
+- **A picture that stays for more speech segments** gets one time per segment. Its first segment starts like any line. A further one starts exactly on its first word, without a lead, because nothing moves: every move is over before the first segment ends.
+- **A segment that was not heard** gets a place in the gap. When it is the first one of its picture, the picture comes in that gap and is complete before the next segment that was heard. When it is a further one, the picture simply stays, without a caption. The report has one line per segment; `continues` marks a further one.
 - **Words outside the story** ("um", a sentence added) change nothing: the picture holds.
 
 ## How items follow their words
@@ -68,6 +70,7 @@ Beside `<name>.voice.wav` (in the shared voice folder, not in git) the file hold
 - **Little time.** When the next line follows at once, the last items arrive faster, in 0.25 s at least, so that the picture is complete before it changes again. An item never comes before the old picture has left, also when its word is said earlier; names that are said until then follow each other 0.1 s apart.
 - **An empty stage.** When nothing else would show, the first named item comes with the line and does not wait.
 - **Lines between items** draw when both their ends are there.
+- **Several speech segments.** When the picture stays for more segments, only the first one counts: an item that a later segment names first counts as not named, and every item and line is there before the second segment starts.
 
 Items do not wait while the camera moves, on a map (also not while it tips back or a country rises), and in a picture where a text types or a number counts. A picture that opens the story has no move into it, so its items are there from the start.
 
@@ -80,6 +83,9 @@ The times are in `packages/story-core/src/voice/pacing.ts`, the rule is in `cues
 | UC-VOICE-001 | Pictures follow the voice | VS2 |
 | UC-VOICE-002 | Captions follow the voice | VS2 |
 | UC-VOICE-003 | Items appear as they are named | VS3 |
+| UC-VOICE-005 | The speech goes on while the picture stays | TS2 |
+| UC-VOICE-006 | A picture grows in steps, with rests in between | TS2 |
+| UC-VOICE-007 | One sentence runs from one scene into the next | TS2 |
 
 ## Links
 

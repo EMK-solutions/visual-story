@@ -1,0 +1,34 @@
+{
+  "id": "uc-voice-006",
+  "title": "Three things, one by one",
+  "intent": "Show one card per point and keep it while the speaker explains it",
+  "elements": [
+    { "id": "heading", "tone": "primary", "content": { "kind": "text", "text": "Quarter review" } },
+    { "id": "checkout", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:shopping-cart", "title": "Checkout" } },
+    { "id": "partners", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:handshake", "title": "Partners" } },
+    { "id": "support", "content": { "kind": "card", "variant": "icon-top", "icon": "lucide:headphones", "title": "Support" } },
+    { "id": "app", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:smartphone", "title": "Mobile app" } }
+  ],
+  "scenes": [
+    {
+      "title": "The third quarter",
+      "steps": [
+        {
+          "verb": "place", "opening": "Three things made the difference.", "keys": "last",
+          "picture": { "title": { "items": ["heading"] }, "body": { "layout": "row", "items": ["checkout", "partners", "support"] } },
+          "lines": ["The new checkout had the biggest effect.\nBefore, one in three customers left without paying.\nNow it is one in five.", "The partner program came second.\nTwelve shops now sell our products,\nand each of them brings customers we never met before.", "Faster support was the third.\nMost questions get an answer within two hours."]
+        }
+      ]
+    },
+    {
+      "title": "What comes next",
+      "steps": [
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["heading"] }, "body": { "layout": "center", "items": ["app"], "size": "hero" } },
+          "lines": ["So we have one priority for the last quarter.\nThe mobile app comes first, and everything else waits."]
+        }
+      ]
+    }
+  ]
+}

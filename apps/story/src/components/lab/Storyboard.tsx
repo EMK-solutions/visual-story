@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { keySnapshotGroups, storylineOutline, type Project } from '@visual-flow/story-core';
+import { beatLines, beatSegments } from './beat-lines';
 import { frameComments, stripFrames } from './frame-strip';
 import { frameKey, frameStatus, sectionHashes, withFrame, type FrameRef, type FrameReview, type StoryReview } from './review';
 import { StoryboardSection } from './StoryboardSection';
@@ -24,6 +25,7 @@ export function Storyboard({ project, script, review, onReview }: StoryboardProp
   const outline = useMemo(() => storylineOutline(project), [project]);
   const hashes = useMemo(() => sectionHashes(script), [script]);
   const lines = useMemo(() => beatLines(project), [project]);
+  const segments = useMemo(() => beatSegments(project), [project]);
   const counts = useMemo(() => {
     let total = 0;
     let approved = 0;
@@ -59,6 +61,7 @@ export function Storyboard({ project, script, review, onReview }: StoryboardProp
           index={index}
           scene={scene}
           lines={lines}
+          {...(segments ? { segments } : {})}
           hash={hashes[index]}
           review={review}
           {...(onReview ? { onReview: apply } : {})}
@@ -66,14 +69,4 @@ export function Storyboard({ project, script, review, onReview }: StoryboardProp
       ))}
     </div>
   );
-}
-
-/** Each beat's spoken line, by beat id. */
-export function beatLines(project: Project): Record<string, string> {
-  const segments = new Map(project.speech.segments.map((segment) => [segment.id, segment.text]));
-  const lines: Record<string, string> = {};
-  for (const scene of Object.values(project.story.scenes)) {
-    for (const beat of scene.beats) lines[beat.id] = segments.get(beat.speechSegmentId) ?? '';
-  }
-  return lines;
 }

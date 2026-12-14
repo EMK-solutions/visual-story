@@ -52,7 +52,7 @@ The line below the strip reads "Key snapshot *n* of *N*: *title*". [Captions](#c
 
 ## Estimated speech timing
 
-Without a voice, the words give the time. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. Real voice timing is an optional layer, `Project.voice` (next section), and leaves the speech segments unchanged ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)).
+Without a voice, the words give the time. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. A beat with several segments holds its picture for the sum of them, each with its own minimum of 1.5 s; its moves come before the hold, and typing and counting run over the first segment only, so nothing moves during the others. In step mode such a picture rests at the end of its last segment, as with a voice: 0.05 s before the next move, or at the very end of the story. The next step then moves at once. Every other picture rests at the start of its hold. Real voice timing is an optional layer, `Project.voice` (next section), and leaves the speech segments unchanged ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)).
 
 ## Timing from a voice
 
@@ -61,10 +61,11 @@ With `Project.voice` the same segments get other times; their number, kind and o
 - Each beat that the voice lists starts where the voice says, with the move into its picture. It lasts until the next listed beat starts, the last one until the sound ends.
 - Everything between two listed holds (moves, their `via` legs, stills on the way) keeps its proportions. It is shortened, never lengthened, when it would take more than 90% of the beat. So a move always ends before the next one starts, and a pause holds the picture.
 - The hold takes the rest. Typed text and counting numbers take their share of it, as without a voice.
+- When the picture stays for more speech segments, the voice also gives the start of each further one (`more`). Everything then moves within the first segment: the 90% and the cues below count up to its end, not to the end of the beat. The hold is still one, and lasts until the next beat.
 
 **Items inside a line.** A beat of the voice can have *cues*: the time in which one new item of its picture arrives. The last move into the picture is then stretched until the last cued item is there, and each of these items gets its own window in it. A new line between elements draws in the 0.3 s after both its ends are there. Everything else moves at the same second and in the same way as without cues, and the hold takes what is left, at least a moment. Cues count only while the camera stands still, and not on a map or when a text types or a number counts in that picture. Where they come from: [voice.md](./voice.md).
 
-**Step mode.** With a voice the line is spoken while the picture moves, so a step that stopped at the start of the hold would cut the sentence. A step therefore rests where the time of its line ends: one step, one line. That is 0.05 s before the next move starts, or in the middle of a hold shorter than 0.1 s; the last stop is the very end of the sound. The outline then gives two more times per beat: `enterSeconds`, when its move starts, and `restSeconds`, where the step rests (`stopTime` uses it).
+**Step mode.** With a voice the line is spoken while the picture moves, so a step that stopped at the start of the hold would cut the sentence. A step therefore rests where the time of its line ends: one step, one line. That is 0.05 s before the next move starts, or in the middle of a hold shorter than 0.1 s; the last stop is the very end of the sound. A picture that stays for several speech segments is one stop too, at the end of the last of them. The outline then gives two more times per beat: `enterSeconds`, when its move starts, and `restSeconds`, where the step rests (`stopTime` uses it). On estimated time only a picture with several segments has `restSeconds`, and no beat has `enterSeconds`.
 
 Two kinds of key snapshot are no stops with a voice, because a step would rest there in the middle of a sentence. The step plays on to the next stop, and the strip shows a tick instead of a dot:
 
@@ -82,21 +83,23 @@ When the project has a voice, the controls get a switch with two timings:
 - **My voice** plays on the times of the voice, with the recording when the viewer has one. Without it (the demos) the switch says *Voice (no sound)*.
 - **Estimated** plays the same story on [estimated time](#estimated-speech-timing), silently.
 
-Switching pauses, and shows the same picture in the other timing.
+Switching pauses, and shows the same picture in the other timing. With *Play all* on, *Estimated* shows a picture with several segments at its start, so that *Play* leaves none out.
 
 **The sound is the clock.** While there is a recording, the story reads its time from the audio element (`useMediaPlayhead`, the same interface as `usePlayhead`), so pictures and voice cannot drift apart. The element's own events count too: a pause from a media key pauses the story. Any media element can be the clock, so a video can be one later.
 
 **Sound** turns the recording off and on. It only mutes: timing, captions and steps stay the same, also while playing. The choice holds for every story until the page is reloaded.
 
-**Steps and jumps.** A step plays one line and stops at its end, exactly. A jump on the strip goes to the end of the line too, where its picture is complete. With *Play all* on it goes to the start of the line, so that *Play* gives the whole sentence.
+**Steps and jumps.** A step plays one line and stops at its end, exactly. A jump on the strip goes to the end of the line too, where its picture is complete. With *Play all* on it goes to the start of the line, so that *Play* gives the whole sentence. On estimated time the same holds for a picture with several speech segments.
+
+When the first picture of a story has several segments, the story still opens at the start of it on estimated time, so that *Play* shows all its captions. The first step does not wait for them: it moves on at once. **←** goes from the end of that picture to its start.
 
 ## Captions
 
 `captionAt(project, t)` gives the caption at a time: the words that show, and the one being said. It is always the story's own line, never the transcript, so "um", repeated words and misheard words do not show.
 
-- A line of more than 12 words shows in parts (`captionParts`), broken where a reader would pause: after a full stop or a comma, or before a word like "and" or "while". A caption never holds words of two lines.
-- **With a voice**, a part shows from its first word until the next part or line is spoken. It stays during a pause and a picture without words, with no word marked. Nothing shows before the first line. A line that was not heard has no caption.
-- **On estimated time**, the parts share the hold by their number of words, and no word is marked, because nothing is spoken.
+- A line of more than 12 words shows in parts (`captionParts`), broken where a reader would pause: after a full stop or a comma, or before a word like "and" or "while". A caption never holds words of two lines, or of two speech segments of one picture.
+- **With a voice**, a part shows from its first word until the next part or line is spoken. It stays during a pause and a picture without words, with no word marked. Nothing shows before the first line. A line that was not heard has no caption. Each speech segment of a picture that stays is handled like a line here, with its own words.
+- **On estimated time**, the parts of a speech segment share the time of that segment by their number of words. The move before a picture already shows the first part of its first segment. No word is marked, because nothing is spoken.
 
 The player shows them in a band between the stage and the strip (`Captions`). The band is two rows high, also when it is empty, so nothing below it moves. The word being said gets another background and nothing else, so the text never wraps anew while the mark moves.
 
@@ -106,4 +109,4 @@ The player shows them in a band between the stage and the strip (`Captions`). Th
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
 | Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts`, `map-view.ts`, `marker-ink.ts`; `packages/story-maps/src/borders.ts`, `inside.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `map-view.test.ts`, `map-stage.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts`, `story-viewer-voice.test.ts`, `viewer-time.test.ts`, `use-media-playhead.test.ts`, `packages/story-maps/src/__tests__/borders.test.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-several-segments.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `map-view.test.ts`, `map-stage.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts`, `story-viewer-voice.test.ts`, `viewer-time.test.ts`, `use-media-playhead.test.ts`, `packages/story-maps/src/__tests__/borders.test.ts` |

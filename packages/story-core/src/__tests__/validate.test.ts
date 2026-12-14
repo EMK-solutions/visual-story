@@ -232,3 +232,53 @@ describe('validateProject: nested elements', () => {
     expect(loadProject(JSON.stringify(value))).toEqual(value);
   });
 });
+
+describe('validateProject: a beat with several speech segments', () => {
+  const speech: Project['speech'] = {
+    segments: [
+      { id: 'seg-a', text: 'First.' },
+      { id: 'seg-b', text: 'Second.' },
+      { id: 'seg-c', text: 'Third.' },
+      { id: 'quiet', text: ' ' },
+    ],
+  };
+  const withBeat = (speechSegmentId: string, moreSegmentIds?: string[]): Project =>
+    project({ scenes: { s1: { id: 's1', beats: [{ id: 'b', snapshotId: 'a', speechSegmentId, ...(moreSegmentIds ? { moreSegmentIds } : {}) }] } } }, { speech });
+
+  it('accepts further segments, and keeps them', () => {
+    const value = withBeat('seg-a', ['seg-b', 'seg-c']);
+    expect(validateProject(value)).toEqual({ ok: true, project: value });
+    expect(loadProject(JSON.stringify(value))).toEqual(value);
+  });
+
+  it('reports an unknown segment', () => {
+    expect(issuesOf(withBeat('seg-a', ['seg-b', 'x']))).toEqual(['beat "b": unknown speech segment "x"']);
+  });
+
+  it.each([
+    ['seg-a', ['seg-b', 'seg-a'], 'seg-a'],
+    ['seg-a', ['seg-b', 'seg-b'], 'seg-b'],
+  ])('reports a segment that is listed twice: %s, %j', (first, more, repeated) => {
+    expect(issuesOf(withBeat(first, more))).toEqual([`beat "b": speech segment "${repeated}" is listed twice`]);
+  });
+
+  it.each([
+    ['quiet', ['seg-b']],
+    ['seg-a', ['quiet']],
+  ])('reports a segment without words: %s, %j', (first, more) => {
+    expect(issuesOf(withBeat(first, more))).toEqual(['beat "b": speech segment "quiet" has no words; a beat with several segments needs words in each']);
+  });
+
+  it('accepts a silent beat with one segment', () => {
+    expect(issuesOf(withBeat('quiet'))).toEqual([]);
+  });
+
+  it('rejects an empty list', () => {
+    expect(issuesOf(withBeat('seg-a', []))).toEqual([expect.stringContaining('moreSegmentIds')]);
+  });
+
+  it('lets two beats share a segment', () => {
+    const scenes = { s1: { id: 's1', beats: [{ id: 'b1', snapshotId: 'a', speechSegmentId: 'seg-a', moreSegmentIds: ['seg-b'] }, { id: 'b2', snapshotId: 'b', speechSegmentId: 'seg-b' }] } };
+    expect(issuesOf(project({ scenes }, { speech }))).toEqual([]);
+  });
+});

@@ -132,6 +132,29 @@ Default in brackets. "Reads" lists the layouts that act on the field. The checke
 - with `zoom into`, `move on` or `back`, one more line may come first: it is spoken during the camera move. Without it the move is silent and the first line starts as the first item appears. A new `main` takes that line itself;
 - `via: back` that lists nothing takes exactly 1 line.
 
+**A line that goes on (`+`).** A row with `-` is a line: something new is shown. A row with `+` goes on with the line before it: the picture stays while this is said. Each row is a speech segment of its own, but a line with its `+` rows counts as **one** line in the rules above.
+
+```
+### Key snapshot: checkout
+- layout: center · items: Checkout (shopping-cart)
+- say:
+  - The new checkout had the biggest effect.
+  + Before, one in three customers left without paying.
+  + Now it is one in five.
+```
+
+The line for a camera move may go on in the same way. The camera moves during the first segment, the view it arrived at rests during the others, and the new item comes with the next `-` line:
+
+```
+- via: zoom into Shelves · items: One order
+- say:
+  - and to see what we found there,
+  + and what it costs us every day,
+  - let's walk through one single order.
+```
+
+A `+` needs a space after it, a `say` line before it, and words. In the spec's data and in the JSON of a model the rows are one `say` string with line breaks. A model may keep such breaks in a revision; in a new draft they are refused for now, as the guide does not explain them yet.
+
 An element is **on screen** only if it is visible and inside the current view. A listed element that is still on the canvas but outside the view (the camera has moved on) counts as new: it enters at its place and needs its own line. Example: `a, b`, the camera moves right, then `a, c`: two lines.
 
 Kept elements move in the first beat. A key snapshot that only repeats the one before it is an issue, and so are two or more in a row that each add one item to the same picture (put all items in one key snapshot; boxes are exempt).

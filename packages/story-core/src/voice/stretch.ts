@@ -8,7 +8,7 @@ export interface CuedMove {
   move: TransitionSegment;
   cues: readonly VoiceCue[];
   lastSnapshotId: string;
-  /** End of the beat's block. */
+  /** End of the beat's first speech segment. With one segment, the end of its block. */
   endSeconds: number;
 }
 

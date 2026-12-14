@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { compileScript, type StoryScript } from '../verbs/script';
-import { resolveTimeline, stateAt } from '../timeline';
-import type { Project, ProjectVoice, TimelineSegment } from '../types';
+import { resolveTimeline, speechAt, stateAt } from '../timeline';
+import type { HoldSegment, Project, ProjectVoice, TimelineSegment } from '../types';
 import { withoutVoice } from '../voice/project-voice';
 import { MOVE_SHARE } from '../voice/retime';
-import { nameOf, testStory, voiceOf, withVoice, type TestBeat } from './voice-helpers';
+import { nameOf, testStory, voiceOf, withSegments, withVoice, type TestBeat } from './voice-helpers';
 
 const THREE: TestBeat[] = [
   { id: 'b1', shot: 'a', text: 'One.' },
@@ -170,5 +170,53 @@ describe('the picture at a time', () => {
   it('follows only the second voice when it takes the place of the first', () => {
     const voice = voiceOf(9, { b1: 0, b2: 2, b3: 6 });
     for (const time of [0, 2.5, 4, 6.5, 9]) expect(stateAt({ ...first, voice }, time)).toEqual(stateAt(withVoice(story, voice), time));
+  });
+});
+
+describe('a beat with several speech segments and a voice made by hand', () => {
+  const story = withSegments(testStory(THREE), 'b2', ['And more.', 'And more still.'], 2);
+  const voiceWith = (more?: number[]): ProjectVoice => {
+    const { beats, durationSeconds } = voiceOf(20, { b1: 0, b2: 5, b3: 12 });
+    return { durationSeconds, beats: beats.map((beat) => (beat.beatId === 'b2' && more ? { ...beat, more: more.map((startSeconds) => ({ startSeconds })) } : beat)) };
+  };
+  /** The hold of `b2`, after checks that hold for every voice. */
+  function stayOf(voice: ProjectVoice, project = story): HoldSegment {
+    const { segments } = timed(project, voice);
+    const holds = segments.filter((segment): segment is HoldSegment => segment.kind === 'hold');
+    expect(holds.map(({ beatId }) => beatId)).toEqual(['b1', 'b2', 'b3']);
+    for (const { startSeconds, durationSeconds } of segments) {
+      expect(Number.isFinite(startSeconds)).toBe(true);
+      expect(Number.isFinite(durationSeconds) && durationSeconds >= 0).toBe(true);
+    }
+    for (let time = 0; time <= voice.durationSeconds; time += 0.5) expect(() => [stateAt(withVoice(project, voice), time), speechAt(withVoice(project, voice), time)]).not.toThrow();
+    return holds[1];
+  }
+
+  it('takes the starts of the further segments from the voice', () => {
+    expect(stayOf(voiceWith([7, 9]))).toMatchObject({ startSeconds: 6, durationSeconds: 6, moreStartSeconds: [7, 9] });
+    const project = withVoice(story, voiceWith([7, 9]));
+    expect([5.5, 6.9, 7, 9, 12.5].map((time) => speechAt(project, time)?.text)).toEqual(['Two.', 'Two.', 'And more.', 'And more still.', 'Three.']);
+  });
+
+  it('starts them at the end of the beat when the voice does not say', () => {
+    expect(stayOf(voiceWith())).toMatchObject({ startSeconds: 6, durationSeconds: 6, moreStartSeconds: [12, 12] });
+    expect(stayOf(voiceWith([7]))).toMatchObject({ moreStartSeconds: [7, 12] });
+  });
+
+  it('keeps starts outside the beat within it', () => {
+    expect(stayOf(voiceWith([1, 50]))).toMatchObject({ startSeconds: 5, durationSeconds: 7, moreStartSeconds: [5, 12] });
+    expect(stayOf(voiceWith([50, 60]))).toMatchObject({ startSeconds: 6, moreStartSeconds: [12, 12] });
+  });
+
+  it('ignores times for segments that the beat does not have', () => {
+    const plain = testStory(THREE);
+    expect(timed(plain, voiceWith([5.1]))).toEqual(timed(plain, voiceWith()));
+  });
+
+  it('keeps the segments of a beat that is not listed in proportion', () => {
+    // b2 (6 s) and the moves around it (1 s each) come before b3, in 90% of 8 s.
+    const hold = stayOf(voiceOf(20, { b1: 0, b3: 12 }));
+    expect(hold).toMatchObject({ startSeconds: expect.closeTo(12.9, 9), durationSeconds: expect.closeTo(5.4, 9) });
+    expect(hold.moreStartSeconds).toEqual([expect.closeTo(14.7, 9), expect.closeTo(16.5, 9)]);
   });
 });

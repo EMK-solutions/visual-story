@@ -42,16 +42,27 @@ function changeText(change: StoryChange): string {
     return `The story had ${change.before} ${change.before === 1 ? 'line' : 'lines'} when you recorded it and has ${change.now} now, so it plays on estimated time.`;
   }
   const { numbers } = change;
-  const listed = numbers.length === 1 ? `Line ${numbers[0]}` : `Lines ${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`;
-  return `${listed} changed since the recording, so the story plays on estimated time.`;
+  return `${numbers.length === 1 ? 'Line' : 'Lines'} ${listed(numbers)} changed since the recording, so the story plays on estimated time.`;
+}
+
+/** "3", "3 and 5", "1, 3 and 5" */
+const listed = (numbers: readonly number[]): string => (numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}` : numbers.join(''));
+
+/** Where the pictures of the missing lines show. The picture of a further segment is on screen anyway. */
+function picturesText(missing: readonly LineReport[]): string {
+  const pictures = missing.filter((line) => !line.continues).map(({ number }) => number);
+  if (pictures.length === 0) return '';
+  const isOne = pictures.length === 1;
+  const isAll = pictures.length === missing.length;
+  if (isOne) return `${isAll ? 'Its picture' : `The picture of ${listed(pictures)}`} shows between its neighbours.`;
+  return `${isAll ? 'Their pictures' : `The pictures of ${listed(pictures)}`} show between their neighbours.`;
 }
 
 function unheardText(lines: readonly LineReport[]): string {
   const missing = lines.filter((line) => line.status === 'missing');
   const weak = lines.filter((line) => line.status === 'weak');
-  const pictures = missing.length === 1 ? 'Its picture shows between its neighbours.' : 'Their pictures show between their neighbours.';
   return [
-    ...(missing.length > 0 ? [`Not heard in the recording: ${quoted(missing)} ${pictures}`] : []),
+    ...(missing.length > 0 ? [`Not heard in the recording: ${quoted(missing)} ${picturesText(missing)}`.trimEnd()] : []),
     ...(weak.length > 0 ? [`Only partly heard: ${quoted(weak)}`] : []),
   ].join('\n');
 }

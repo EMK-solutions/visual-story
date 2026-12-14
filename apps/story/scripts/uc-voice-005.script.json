@@ -1,0 +1,32 @@
+{
+  "id": "uc-voice-005",
+  "title": "What made the difference",
+  "intent": "Keep one picture while the speaker explains the quarter",
+  "elements": [
+    { "id": "heading", "tone": "primary", "content": { "kind": "text", "text": "Quarter review" } },
+    { "id": "growth", "tone": "positive", "content": { "kind": "icon", "icon": "lucide:trending-up" } },
+    { "id": "app", "content": { "kind": "card", "variant": "icon-top", "surface": "none", "icon": "lucide:smartphone", "title": "Mobile app" } }
+  ],
+  "scenes": [
+    {
+      "title": "The third quarter",
+      "steps": [
+        {
+          "verb": "place", "opening": "", "pace": "quick",
+          "picture": { "title": { "items": ["heading"] }, "body": { "layout": "center", "items": ["growth"], "size": "hero" } },
+          "lines": ["Three things made the difference.\nThe new checkout had the biggest effect.\nBefore, one in three customers left without paying.\nNow it is one in five.\nThe partner program came second.\nTwelve shops now sell our products,\nand each of them brings customers we never met before.\nFaster support was the third.\nMost questions get an answer within two hours."]
+        }
+      ]
+    },
+    {
+      "title": "What comes next",
+      "steps": [
+        {
+          "verb": "place", "pace": "quick",
+          "picture": { "title": { "items": ["heading"] }, "body": { "layout": "center", "items": ["app"], "size": "hero" } },
+          "lines": ["So we have one priority for the last quarter.\nThe mobile app comes first, and everything else waits."]
+        }
+      ]
+    }
+  ]
+}
