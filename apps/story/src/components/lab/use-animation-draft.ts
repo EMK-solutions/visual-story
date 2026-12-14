@@ -186,14 +186,15 @@ export function useAnimationDraft(options: AnimationDraftOptions): AnimationDraf
 
   // The panel makes the voice and finds its times in one go; its step says which of them runs.
   const { step, name } = narration;
+  const isRunning = shown.phase !== null;
   useEffect(() => {
     if (isRunningRef.current && step === 'timing' && currentRef.current?.phase === 'voice') change('times', false);
     // A voice made by hand: what the last draft said about it is no longer true.
-    if (!isRunningRef.current && step !== 'idle') setShown(NOTHING);
-  }, [change, step]);
+    // `isRunning` is of the same render as `step`: an effect that comes late must not wipe a draft that ended meanwhile.
+    if (!isRunning && step !== 'idle') setShown(NOTHING);
+  }, [change, isRunning, step]);
 
   // With another script in the panel the messages are gone. The draft itself changes the name while it runs.
-  const isRunning = shown.phase !== null;
   const seenRef = useRef({ name, isRunning });
   useEffect(() => {
     const before = seenRef.current;

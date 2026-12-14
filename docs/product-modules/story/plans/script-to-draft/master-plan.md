@@ -187,7 +187,7 @@ Steps:
 
 ### TS3: The AI makes the draft
 
-- Status: in progress
+- Status: in review
 - Phase file: `P3-draft.md`
 - Delivery: branch `feat/story-script-to-draft-p3`, PR "feat(story): a draft animation from a script (TS3)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -286,3 +286,4 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS3.2 (44a5f8e), TS3.3 (89b7dd1, b1755b0), TS3.4a (cf6508d) and TS3.4b (6e09bbd) done
 - 2026-12-14 Model of the drafts: the product manager first chose `gpt-6-luna`, then asked for a check and a stronger OpenAI model if needed. Compared on the four scripts: `gpt-6.2-sol` ([report](./tests/ts3-model-choice.md))
 - 2026-12-14 TS3.4c done: preview accepted by the product manager with one fix to do, a generated voice that said its last sentence twice (TS3.4d)
+- 2026-12-14 TS3.4d (53786d7) and TS3.5 (de3ed35) done. Review of TS3: 3 blocking findings (a hand edit forgot the script, a version kept nowhere, a wrong cut of a voice), 1 plan finding, 5 nits; all fixed in a059aaa, being checked again. TS3.6 waits for it
