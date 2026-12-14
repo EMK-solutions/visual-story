@@ -5,12 +5,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import lightUp from '../../../scripts/uc-map-001.script.json';
 import inFocus from '../../../scripts/uc-map-002.script.json';
-import mapZoom from '../../../scripts/map-zoom.script.json';
+import mapZoomScript from '../../../scripts/map-zoom.script.json';
 import byValue from '../../../scripts/uc-map-011.script.json';
 import offices from '../../../scripts/uc-map-012.script.json';
 import { borderWidth } from '../map-border';
 import { RegionFace } from '../RegionFace';
 import { Stage } from '../Stage';
+
+/** The demo with flat maps. What a tilted one draws is in `tilted-stage.test.ts`. */
+const mapZoom = {
+  ...mapZoomScript,
+  scenes: mapZoomScript.scenes.map((scene) => ({ ...scene, steps: scene.steps.map((step) => (step.verb === 'zoom' && !('others' in step && step.others === 'keep') ? { ...step, raise: 'none' } : step)) })),
+};
 
 const LIGHT_UP = compileScript(lightUp);
 const IN_FOCUS = compileScript(inFocus);
@@ -408,7 +414,7 @@ describe('close to a country', () => {
   });
 
   it('draws the other countries just like the land at every level of `others`', () => {
-    const script = (others: string) => ({ ...mapZoom, scenes: [{ title: 'One', steps: [{ verb: 'zoom', into: 'europe-ch', others, line: 'Here.' }] }] });
+    const script = (others: string) => ({ ...mapZoom, scenes: [{ title: 'One', steps: [{ verb: 'zoom', into: 'europe-ch', others, raise: 'none', line: 'Here.' }] }] });
     const lands = (['dim', 'faint', 'fade'] as const).flatMap((others) =>
       [compileScript(script(others)).theme, LIGHT_STAGE.theme].map((theme) => {
         const story: Project = { ...compileScript(script(others)), theme };

@@ -2,10 +2,11 @@ import { describeIssue, pictureIssues } from '../lint';
 import { resolveWorldStates } from '../nesting';
 import type { ElementState, TimingWindow } from '../types';
 import { REST_SECONDS } from './back';
-import { commitStill, fullStates, requireElement, type StoryDraft } from './builder';
+import { commitStill, fullStates, isLeaning, requireElement, type StoryDraft } from './builder';
 import { assertOrigin, entryBoxes, exitStates, resolveEnter, resolveExit, revealKind, staggerWindows, stillTitle, type Enter, type MotionContext } from './common';
 import { addLink, linkId } from './explain';
 import { FADE_FIRST_HOLD_SECONDS, fadeFirst } from './fade-first';
+import { mapsShown } from './map-return';
 import { planPicture, unwantedLinks, type PicturePlan } from './place-plan';
 import type { PlaceStep } from './place-types';
 import { descendants } from './regroup';
@@ -296,6 +297,8 @@ function commitPicture(draft: StoryDraft, step: PlaceStep, plan: PicturePlan, st
     ...(still.kind ? { kind: still.kind } : {}),
     states: { ...carried(draft, [...plan.behind, ...plan.returning, ...(still.isLeaving ? [] : plan.leaving)]), ...fadedOut(draft, plan.outgoing), ...hidden, ...plan.staying, ...gone, ...withCounting(draft, withTyping(draft, shown, still.typed, step.typing), still.counted, step.counting) },
     camera: plan.camera,
+    // The whole map shows again, so a tilt that went with a close view ends.
+    ...(step.mapAt !== undefined && isLeaning(draft) ? { looks: Object.fromEntries(mapsShown(draft.elements, fullStates(draft)).map((id) => [id, { tilt: 0 }])) } : {}),
     isParkedInRoom: true,
     park: { ...plan.growing, ...entries(step, plan, still.arriving, context) },
     timing: still.timing,

@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import type { MapIndex, MapRegion } from './types';
 import cantons from './generated/ch/cantons.index.json';
+import europe from './generated/europe.index.json';
 import laender from './generated/de/laender.index.json';
 import westernEurope from './generated/western-europe.index.json';
 import world from './generated/world.index.json';
@@ -49,7 +50,7 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
   .refine(({ regions }) => new Set(regions.map(({ code }) => code)).size === regions.length, { message: 'duplicate region code', path: ['regions'] });
 
 /** The generated files; each new map is one `import` line and one entry here. */
-const RAW_MAPS: readonly unknown[] = [world, westernEurope, cantons, laender];
+const RAW_MAPS: readonly unknown[] = [world, westernEurope, europe, cantons, laender];
 
 const MAPS: ReadonlyMap<string, MapIndex> = new Map(
   RAW_MAPS.map((raw) => {

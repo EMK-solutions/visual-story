@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { IconShape, SlotContent, TextAlign } from '@visual-flow/story-core';
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
@@ -18,6 +19,25 @@ function halo(color: string, around: 'light' | 'dark', strength: number): string
   if (strength < 1) return `0 0 3px ${faint(1)}, 0 0 6px ${faint(1)}, 0 1px 14px ${faint(0.85)}`;
   return `0 0 3px ${color}, 0 0 6px ${color}, 0 1px 14px rgba(${channels}, 0.85)`;
 }
+/** A plate behind words: its colour (`#rrggbb`), and how strong it is, 0 to 1. */
+export interface Plate {
+  color: string;
+  strength: number;
+}
+
+/** The most that a plate hides. A little of the flag still shows through. */
+const PLATE_OPACITY = 0.82;
+
+/** Words on a plate that is as wide as they are. */
+function OnPlate({ plate, children }: { plate: Plate; children: ReactNode }) {
+  const background = `color-mix(in srgb, ${plate.color} ${Math.round(plate.strength * PLATE_OPACITY * 100)}%, transparent)`;
+  return (
+    <span data-plate="" style={{ display: 'inline-block', padding: '0.04em 0.42em 0.08em', borderRadius: '0.32em', background }}>
+      {children}
+    </span>
+  );
+}
+
 /** The second line of a card is this much of its title's ink. */
 const CAPTION_INK = 80;
 
@@ -38,6 +58,7 @@ export function SlotFace({
   haloColor,
   haloStrength = 1,
   haloAround = tone,
+  plate,
 }: {
   content: SlotContent;
   accent: string;
@@ -67,6 +88,8 @@ export function SlotFace({
   haloStrength?: number;
   /** Whether the edge is made for light or for dark words, see `halo`. Omitted: as `tone`. */
   haloAround?: 'light' | 'dark';
+  /** A plate behind the words of a title or caption, for a name on a flag or a photo. */
+  plate?: Plate;
 }) {
   const { strong, muted } = INK[tone === 'light' ? 'dark' : 'light'];
   const ink = ownInk ?? strong;
@@ -123,7 +146,7 @@ export function SlotFace({
         }}
       >
         {marker ? <span style={{ color: accent, marginRight: '0.45em' }}>{marker}</span> : null}
-        <TypedText text={content.text} letters={letters} />
+        {plate ? <OnPlate plate={plate}><TypedText text={content.text} letters={letters} /></OnPlate> : <TypedText text={content.text} letters={letters} />}
       </span>
     );
   }

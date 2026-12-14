@@ -71,6 +71,7 @@ export function interpolateElementState(
   const value = from.value == null && to.value == null ? undefined : lerp(from.value ?? to.value ?? 0, to.value ?? from.value ?? 0, travel);
   const highlight = blendLook(from.highlight, to.highlight, travel);
   const dim = blendLook(from.dim, to.dim, travel);
+  const half = blendLook(from.half, to.half, travel);
   const raise = blendLook(from.raise, to.raise, travel);
   return {
     x: place.x,
@@ -83,6 +84,7 @@ export function interpolateElementState(
     ...(value != null ? { value } : {}),
     ...(highlight != null ? { highlight } : {}),
     ...(dim != null ? { dim } : {}),
+    ...(half != null ? { half } : {}),
     ...(raise != null ? { raise } : {}),
   };
 }

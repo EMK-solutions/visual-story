@@ -23,18 +23,25 @@ export function PhotoTimeProvider({ seconds, children }: { seconds: number; chil
  * A photo inside an outline, over its quiet fill and under its borders. It fills the box without
  * being stretched (`slice`), so nothing has to know how large the file is.
  */
-export function PhotoFill({ path, box, photo, opacity }: { path: string; box: PhotoPlace; photo: string; opacity: number }) {
+export function PhotoFill({ path, box, photo, opacity, isSide = false }: {
+  path: string;
+  box: PhotoPlace;
+  photo: string;
+  opacity: number;
+  /** For the sides of a raised country: darker, and the outline is made of stripes that may lie over each other. */
+  isSide?: boolean;
+}) {
   const clipId = useId();
   const seconds = useContext(PhotoTimeContext);
   const place = photoBox(box, seconds);
   return (
     <g data-photo={photo} opacity={opacity}>
       <clipPath id={clipId}>
-        <path d={path} clipRule="evenodd" />
+        <path d={path} clipRule={isSide ? 'nonzero' : 'evenodd'} />
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
         <image href={photoAddress(photo)} {...place} preserveAspectRatio="xMidYMid slice" />
-        <rect {...place} opacity={PHOTO.veil} />
+        <rect {...place} opacity={isSide ? PHOTO.sideVeil : PHOTO.veil} />
       </g>
     </g>
   );

@@ -29,7 +29,7 @@ export interface DecomposeStep extends ExitFields, FadeFirstFields {
   keep: string[];
   /** Omitted means `header`. */
   into?: DecomposeTarget;
-  /** The corner for `into: 'corner'`. Omitted: `top-right`. */
+  /** The corner for `into: 'corner'`. Omitted: `top-left`, where one starts to read: the country, then its name. */
   at?: Corner;
   line: string;
   title?: string;
@@ -128,7 +128,7 @@ function toCorner(draft: StoryDraft, step: DecomposeStep, keep: readonly string[
   if (regionId === undefined || keep.length !== 1) throw new Error(`"decompose": "into": "corner" takes one region of a map, and "keep" names ${keep.length}`);
   const { content } = requireElement(draft, regionId);
   if (content.kind !== 'region') throw new Error(`"decompose": "${regionId}" is a ${content.kind}; only a region of a map can stand in a corner`);
-  const { region, labels } = regionInCorner(draft, regionId, step.at ?? 'top-right');
+  const { region, labels } = regionInCorner(draft, regionId, step.at ?? 'top-left');
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   const leaving = Object.entries(still.states)
     .filter(([id, box]) => id !== regionId && box.opacity > VISIBLE && !isStrokeContent(requireElement(draft, id).content))

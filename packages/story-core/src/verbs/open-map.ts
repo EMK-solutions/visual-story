@@ -6,16 +6,18 @@ import type { MapPlace } from '../maps/types';
 import { childrenOf, resolveWorldStates } from '../nesting';
 import type { Camera, Element, ElementState, Frame, TimingWindow } from '../types';
 import { MAX_MAP_ZOOM, type Box } from './arrange';
-import { commitStill, fullStates, requireElement, requireStill, withView, type StoryDraft } from './builder';
+import { commitStill, fullStates, isLeaning, requireElement, requireStill, withView, type StoryDraft } from './builder';
 import { FADE_WHILE_LEAVING, stillTitle } from './common';
 import { markersOn } from './highlight-markers';
 import type { MapLook } from './map-look';
-import { besides, isRegionInPlace } from './zoom-region';
+import { halfNow, mapInHalf } from './map-side';
+import { besidesMap, isRegionInPlace } from './zoom-region';
 
 /**
  * A region opens into the map of its parts: a country into its cantons, a continent into its
  * countries. The inner map lies in its place on the outer one all the time, and only the
- * camera moves, until the inner map fills the view.
+ * camera moves, until the inner map fills the view. In one half of the view the camera stays, and
+ * both maps grow together until the inner one fills the half.
  */
 export interface OpenStep {
   /** A region in its place on a map on screen. */
@@ -70,19 +72,23 @@ export function openMap(draft: StoryDraft, step: OpenStep): StoryDraft {
   const outer = world[outerId] as ElementState;
   const box = onOuter(place.box, outer, requireElement(draft, outerId));
   assertStaysInPlace(draft, inner.id, box);
-  const camera = viewOf(box, draft.frame);
-  if (still.camera.width / camera.width > MAX_MAP_ZOOM) throw new Error(`"open": "${step.region}" is still small on the map; zoom into it first`);
+  const half = halfNow(draft, outerId);
+  const aside = half === 0 ? undefined : inHalf(draft, inner, { box, outer, half });
+  const camera = aside ? still.camera : viewOf(box, draft.frame);
+  if ((aside ? aside.inner.width / box.width : still.camera.width / camera.width) > MAX_MAP_ZOOM) throw new Error(`"open": "${step.region}" is still small on the map; zoom into it first`);
 
   const kind = kindOf(place);
   const isExact = kind === 'exact';
+  // A map that tipped back only to raise the country lies flat again, so its parts are seen from above.
+  const tilt = isLeaning(draft) ? 0 : (pictureTilt(draft.elements, still.states) ?? 0);
   const regions = childrenOf(draft.elements, outerId).filter(({ content }) => content.kind === 'region');
   const quiet = [...regions, ...childrenOf(draft.elements, inner.id).filter(({ content }) => content.kind === 'region')];
   // A marker on the map goes out on its city. One that waits stands above it, so these don't wait.
   const going = markersOn(draft, outerId).flatMap((marker) => [marker.id, ...labelsOf(marker)].filter((id) => !draft.held.has(id)));
   const waiting = [...quiet.flatMap(labelsOf), ...markersOn(draft, inner.id).flatMap((marker) => [marker.id, ...labelsOf(marker)])];
-  const faded = besides(draft, [], [outerId, inner.id, ...mapsUnder(draft.elements, outerId)]);
+  const faded = besidesMap(draft, [], [outerId, inner.id, ...mapsUnder(draft.elements, outerId)], outerId);
   const seconds = step.seconds ?? SECONDS[kind];
-  const outerState = still.states[outerId] as ElementState;
+  const outerState = { ...(still.states[outerId] as ElementState), ...aside?.outer };
   return {
     ...commitStill(
       // Names wait until a step asks for them, and so do the markers of the inner map.
@@ -93,23 +99,34 @@ export function openMap(draft: StoryDraft, step: OpenStep): StoryDraft {
         states: {
           ...still.states,
           ...Object.fromEntries(faded.map((id) => [id, { ...(still.states[id] as ElementState), opacity: 0 }])),
-          ...(isExact ? {} : { [outerId]: { ...outerState, opacity: 0 } }),
-          [inner.id]: { ...box, opacity: 1 },
+          [outerId]: isExact ? outerState : { ...outerState, opacity: 0 },
+          [inner.id]: { ...(aside?.inner ?? box), opacity: 1 },
         },
         camera,
         parentSnapshotId: still.snapshotId,
-        looks: { ...looksOf(quiet), [outerId]: { dim: Math.max(isExact ? MAP_CLOSE.fade : 0, outerState.dim ?? 0) }, [inner.id]: { dim: 0, tilt: pictureTilt(draft.elements, still.states) ?? 0 } },
+        looks: { ...looksOf(quiet), [outerId]: { dim: Math.max(isExact ? MAP_CLOSE[half === 0 ? 'fade' : 'dim'] : 0, outerState.dim ?? 0), tilt }, [inner.id]: { dim: 0, tilt } },
         // It waits where it will lie, so it neither moves nor grows.
-        park: { [inner.id]: { ...box, opacity: 0 } },
+        park: { [inner.id]: { ...box, ...(half === 0 ? {} : { half }), opacity: 0 } },
         timing: {
           ...Object.fromEntries(faded.map((id) => [id, FADE_WHILE_LEAVING])),
-          ...changeOver(draft.elements, { innerId: inner.id, outerId, place }),
+          ...movingWhole(changeOver(draft.elements, { innerId: inner.id, outerId, place }), half === 0 ? [] : [inner.id, outerId]),
         },
         move: { seconds, ease: 'glide', path: 'straight' },
       },
     ),
     views: withView(draft, seconds).views,
   };
+}
+
+/** The windows, with those of maps that grow only for how much of them shows: both grow in step over the whole move. */
+const movingWhole = (timing: Readonly<Record<string, TimingWindow>>, growing: readonly string[]): Record<string, TimingWindow> =>
+  Object.fromEntries(Object.entries(timing).map(([id, window]) => [id, growing.includes(id) ? { ...window, only: 'opacity' as const } : window]));
+
+/** The boxes of both maps when the inner one fills its half of the view. It stays in its place on the outer one. */
+function inHalf(draft: StoryDraft, inner: Element, { box, outer, half }: { box: Box; outer: Box; half: number }): { inner: Box & { half: number }; outer: Box } {
+  const target = mapInHalf(inner.content.kind === 'map' ? inner.content.map : '', requireStill(draft, 'open').camera, half > 0 ? 'left' : 'right');
+  const by = target.width / box.width;
+  return { inner: target, outer: { x: target.x + (outer.x - box.x) * by, y: target.y + (outer.y - box.y) * by, width: outer.width * by, height: outer.height * by } };
 }
 
 const looksOf = (quiet: readonly Element[]): Record<string, MapLook> => Object.fromEntries(quiet.map(({ id }) => [id, { highlight: 0 }]));
@@ -121,7 +138,7 @@ export function closingTiming(elements: readonly Element[], from: Readonly<Recor
     const place = content.kind === 'map' && parentId == null ? getMap(content.map)?.place : undefined;
     if (!place || !shows(from, id) || shows(to, id)) continue;
     const outer = elements.find((each) => each.parentId == null && each.content.kind === 'map' && each.content.map === place.map && shows(to, each.id));
-    if (outer) return backwards(changeOver(elements, { innerId: id, outerId: outer.id, place }));
+    if (outer) return movingWhole(backwards(changeOver(elements, { innerId: id, outerId: outer.id, place })), from[id]?.half ? [id, outer.id] : []);
   }
   return {};
 }

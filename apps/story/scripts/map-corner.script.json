@@ -9,7 +9,7 @@
       "content": {
         "kind": "map",
         "map": "western-europe",
-        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", { "code": "LU", "flag": "close" }, "DE", { "code": "CH", "flag": "close" }, "AT", "IT", "DK"]
       }
     },
     { "id": "ch-revenue", "tone": "accent", "content": { "kind": "stat", "value": 41, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },
@@ -26,13 +26,12 @@
     {
       "title": "Switzerland",
       "steps": [
-        { "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "Switzerland is one of our smaller markets.", "title": "Switzerland" },
+        { "verb": "zoom", "into": "europe-ch", "label": "none", "others": "fade", "line": "Switzerland is one of our smaller markets.", "title": "Switzerland" },
         {
           "verb": "decompose",
           "from": "europe",
           "keep": ["europe-ch"],
           "into": "corner",
-          "at": "top-left",
           "line": "Let's look at it in detail.",
           "title": "Switzerland in detail"
         },
@@ -62,6 +61,7 @@
           "from": "europe",
           "keep": ["europe-lu"],
           "into": "corner",
+          "at": "top-right",
           "line": "It is easy to miss on the map.",
           "title": "Luxembourg in detail"
         },

@@ -140,6 +140,7 @@ export interface NestedMove {
  *   parent's interpolated box, so it never drifts out of the composite.
  * - A child detached at either end interpolates between its two world boxes, so it
  *   flies out of (or back into) its parent smoothly and may resize.
+ * - So do markers and all labels on a map that grows in its half of the view: they keep their size.
  * - So do the labels of a region that leaves its map or comes back, when they stand at
  *   another place by it then: size and place of the name would else follow the product of
  *   two curves, and it would grow beyond both its sizes half-way.
@@ -152,6 +153,7 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     return ends;
   };
   const regions = new Set(elements.filter(({ content }) => content.kind === 'region').map(({ id }) => id));
+  const onMap = sizedOnMaps(elements);
   for (const element of parentOrder(elements)) {
     const from = move.from[element.id];
     const to = move.to[element.id];
@@ -163,7 +165,7 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
       world[element.id] = stripDetached(between(custom?.from ?? from, custom?.to ?? to, t, move.motion, fade));
       continue;
     }
-    if (from?.detached !== true && to?.detached !== true && !changesSide(element, move, regions)) {
+    if (from?.detached !== true && to?.detached !== true && !changesSide(element, move, regions) && !keepsSizeOnMap(element, move, onMap)) {
       const parent = world[element.parentId];
       if (parent) world[element.id] = toWorld(between(from, to, t, move.motion, fade), parent);
       continue;
@@ -235,6 +237,18 @@ function changesSide({ id, parentId }: Element, { from, to }: NestedMove, region
   if (parentId == null || !regions.has(parentId) || (from[parentId]?.detached !== true && to[parentId]?.detached !== true)) return false;
   const [before, after] = [from[id], to[id]];
   return before !== undefined && after !== undefined && (['x', 'y', 'width', 'height'] as const).some((side) => Math.abs(before[side] - after[side]) > SAME_SHARE);
+}
+
+/** What keeps its size while its map grows, as a map does in one half of the view. The box of a map grows in step with the clock of its labels only there (`glide`). */
+function keepsSizeOnMap(element: Element, { from, to, motion }: NestedMove, onMap: ReadonlyMap<string, string>): boolean {
+  const mapId = onMap.get(element.id);
+  const [before, after] = mapId === undefined ? [] : [from[mapId], to[mapId]];
+  return motion.ease === 'glide' && before !== undefined && after !== undefined && from[element.id] !== undefined && to[element.id] !== undefined && Boolean(before.half || after.half) && Math.abs(before.width - after.width) > SAME_SHARE;
+}
+
+/** Markers and the labels of both markers and regions, with the map they stand on. */
+function sizedOnMaps(elements: readonly Element[]): ReadonlyMap<string, string> {
+  return new Map(elements.flatMap(({ id, parentId, content }): Array<[string, string]> => (parentId == null || (content.kind !== 'marker' && content.kind !== 'region') ? [] : [...(content.kind === 'marker' ? [id] : []), content.nameId, content.figureId].flatMap((each) => (each === undefined ? [] : [[each, parentId]])))));
 }
 
 function between(from: ElementState | undefined, to: ElementState | undefined, t: number, motion: MotionSample, fade?: number): ElementState {

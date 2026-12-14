@@ -164,7 +164,7 @@ Use case: [A country leaves the map and becomes the legend](../maps.md#uc-map-00
 |---|---|---|
 | AC-MAP-004-1 | France is the same element on the map and in the corner, and is at full strength at every moment of the move | auto |
 | AC-MAP-004-2 | At every moment of the move, France's width over its height is the same as on the map, within 1%: it is never stretched | auto |
-| AC-MAP-004-3 | After the line "in detail", France is in the corner `top-right` | auto |
+| AC-MAP-004-3 | After the line "in detail", France is in the corner `top-left` | auto |
 | AC-MAP-004-4 | In the corner, the name stands beside France: the two boxes do not overlap, and are at most 40 px apart | auto |
 | AC-MAP-004-5 | The map and all other countries have `opacity` 0 by the middle of the move, and stay so as long as France is in the corner | auto |
 | AC-MAP-004-6 | No number starts before France lands | auto |
@@ -179,6 +179,10 @@ Use case: [A country leaves the map and becomes the legend](../maps.md#uc-map-00
 | AC-MAP-004-15 | The name is readable at every moment of the move, on a dark and on a light stage, and its colour does not jump | eye |
 | AC-MAP-004-16 | In the corner, France is recognised at once and its outline is smooth; so is Luxembourg's | eye |
 | AC-MAP-004-17 | A viewer who sees only the last picture can say which country the numbers are about | eye |
+| AC-MAP-004-18 | With a flag, every still and every move is as without it, and France has its flag | auto |
+| AC-MAP-004-19 | The flag is recognised at once from the first picture on, and its white and black parts don't get lost in the stage | eye |
+| AC-MAP-004-20 | The name on the flag is readable on every part of it, also on white, on a dark and on a light stage | eye |
+| AC-MAP-004-21 | Variants corner and zoom with `"flag": "close"`: the colour turns into the flag softly, in one movement with the camera or the country | eye |
 
 ### UC-MAP-005
 
@@ -186,7 +190,7 @@ Use case: [Same picture, next country](../maps.md#uc-map-005-same-picture-next-c
 
 | ID | Criterion | Check |
 |---|---|---|
-| AC-MAP-005-1 | After the line about Germany, Germany is in the corner `top-right` at full strength with its name beside it, and France and its name have `opacity` 0 | auto |
+| AC-MAP-005-1 | After the line about Germany, Germany is in the corner `top-left` at full strength with its name beside it, and France and its name have `opacity` 0 | auto |
 | AC-MAP-005-2 | After that line, the numbers show Germany's revenue (412), margin (18.2%) and growth (4.1%) from the data | auto |
 | AC-MAP-005-3 | The boxes of the three numbers are the same at every moment, from the first still with three numbers to the last still | auto |
 | AC-MAP-005-4 | Each number goes straight from the old to the new value, in one direction, and reaches it before the line ends (revenue and growth only rise, margin only falls) | auto |
@@ -255,15 +259,15 @@ Use case: [Countries rise out of the map](../maps.md#uc-map-010-countries-rise-o
 | AC-MAP-010-4 | Name and figure stand on the top of the raised country: on their place at its height, within 1 px, at every moment in which they show | auto |
 | AC-MAP-010-5 | While a country rises its height only grows, and the countries raised before don't move | auto |
 | AC-MAP-010-6 | Camera and tilt are the same in all three stills | auto |
-| AC-MAP-010-7 | Variant, height by value: for any two raised countries, the heights on screen have the ratio of their values, within 2%; a country without data and a quiet one are not raised | auto |
-| AC-MAP-010-8 | Variant, height by value: of two raised countries on different colour steps, the one with the higher step is the higher one; each shows its figure, and the legend has its line about the height | auto |
-| AC-MAP-010-9 | Variant: height by value without the figure, without the line in the legend on screen, of a negative or missing value, or mixed with even heights is refused, with a reason | auto |
+| AC-MAP-010-7 | The height is 18 px by default, or what the map says (`raiseHeight`), for every raised country | auto |
+| AC-MAP-010-8 | Variant, top markets: the five countries with the highest revenue in the data are raised, all equally high; the top three share one colour, the other two another one; each shows its revenue | auto |
+| AC-MAP-010-9 | Variant: a height by value, a height of the map below 6 or above 72 px, and a sixth raised country are refused, with a reason | auto |
 | AC-MAP-010-10 | Variant, laid flat, or sent to a corner: the height is 0 at the end | auto |
 | AC-MAP-010-11 | Variant, into raised Germany: its height on screen stays the same within 2%, and the others go down | auto |
 | AC-MAP-010-12 | A raised country looks solid and belongs to the map: sides in a darker shade of its colour, a shadow on the map, no stripes or gaps | eye |
 | AC-MAP-010-13 | Where raised countries touch or stand behind each other, the nearer one covers the farther one, also while they rise | eye |
 | AC-MAP-010-14 | The figure is the first thing one reads, so equal heights are not taken for equal numbers | eye |
-| AC-MAP-010-15 | Colours of tops match the legend; names and figures are readable on a dark and on a light stage | eye |
+| AC-MAP-010-15 | Colours of tops are the same as on the flat map; names and figures are readable on a dark and on a light stage | eye |
 
 ### UC-MAP-008
 
@@ -271,17 +275,57 @@ Use case: [A photo inside the country](../maps.md#uc-map-008-a-photo-inside-the-
 
 | ID | Criterion | Check |
 |---|---|---|
-| AC-MAP-008-1 | Until the line "Let me take you to Switzerland", Switzerland is quiet, so no photo shows. After it, Switzerland is lit and its paint is the photo of the script; all other countries are quiet | auto |
-| AC-MAP-008-2 | While the camera moves in, the strength of the photo (`highlight`) only grows, from 0 to 1 | auto |
-| AC-MAP-008-3 | After that line, Switzerland's share of the view is 0.45 to 0.55, and its name is on the country | auto |
+| AC-MAP-008-1 | Until the line "It lies right in the middle", Switzerland is quiet, so no photo shows. After it, Switzerland is lit and raised (18 px) on the map tipped back by 45°, and its paint is the photo of the script; all other countries are quiet | auto |
+| AC-MAP-008-2 | While Switzerland rises, the strength of the photo (`highlight`) only grows, from 0 to 1; while the camera moves in, it stays 1 | auto |
+| AC-MAP-008-3 | After the line "Let me take you to Switzerland", Switzerland's share of the view is 0.45 to 0.55, and no name shows at any moment of the story | auto |
 | AC-MAP-008-4 | At every moment of the story, the picture covers the whole box of the country | auto |
 | AC-MAP-008-5 | In the still after the zoom, the picture moves 3 to 12 px on screen in every second, and nothing else moves | auto |
 | AC-MAP-008-6 | The same time gives the same place of the picture, in any order of asking, and the place from one sixtieth of a second to the next differs by less than 0.5 px on screen | auto |
-| AC-MAP-008-7 | After "back to all our markets", the picture equals the first still: Switzerland is quiet | auto |
+| AC-MAP-008-7 | After "back to all our markets", the picture equals the one before the camera moved in | auto |
 | AC-MAP-008-8 | Variants corner, next country, tilted, raised, opened into the cantons: every still and every move is the same as in the same story without the photo | auto |
 | AC-MAP-008-9 | Variant: an address, a folder, another ending, and a photo together with a value are refused, with a reason | auto |
-| AC-MAP-008-10 | Variant, light stage: the name on the photo is white with a dark edge; beside the country in a corner it is dark | auto |
+| AC-MAP-008-10 | Variant with the name: after the zoom, it is on the country (there it gets its plate); beside the country in a corner it is dark on a light stage | auto |
 | AC-MAP-008-11 | The landscape is recognised at once, is sharp and not stretched, and ends exactly at the border, without a coloured rim | eye |
-| AC-MAP-008-12 | The name is readable on the photo on a dark and on a light stage, also where the photo is brightest | eye |
+| AC-MAP-008-12 | Variant with the name: it is readable on the photo on a dark and on a light stage, also where the photo is brightest | eye |
 | AC-MAP-008-13 | The drift is calm, without a jerk, a jump or a stop, and doesn't draw attention from the speaker | eye |
-| AC-MAP-008-14 | Variants tilted and raised: the landscape stays upright and fills the outline, without an empty strip | eye |
+| AC-MAP-008-14 | Tilted and raised: the landscape stays upright and fills the outline, without an empty strip, and the sides look like a part of it, without the colour of the country | eye |
+
+### UC-MAP-014
+
+Use case: [Map on one side, a ranking on the other](../maps.md#uc-map-014-map-on-one-side-a-ranking-on-the-other) · Data: `sales-by-country`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-014-1 | After the line "Here are the five largest", all 13 countries are wholly in the left half and the list is wholly in the right half | auto |
+| AC-MAP-014-2 | The list shows the five largest markets of the data, in order, with their revenue | auto |
+| AC-MAP-014-3 | The map has the same size in every still, and moves in one direction only | auto |
+| AC-MAP-014-4 | The countries keep their colours while the map moves: `highlight` is 1 for all with data at every moment of the move | auto |
+| AC-MAP-014-5 | After the line "The top three", Germany, France and Spain are at full strength with their names, all others step back, and the list hasn't moved | auto |
+| AC-MAP-014-6 | Both halves look balanced, and the map has no hard edge at the middle | eye |
+| AC-MAP-014-7 | A viewer sees at once that the list belongs to the map | eye |
+
+### UC-MAP-015
+
+Use case: [Map and key figures, country by country](../maps.md#uc-map-015-map-and-key-figures-country-by-country) · Data: `sales-by-country`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-015-1 | In every still from the line "368 million euros" on, all 13 countries are wholly in the left half and the three figures wholly in the right half | auto |
+| AC-MAP-015-2 | After each line about a country, the figures are its revenue, margin and growth from the data, and only that country is at full strength, with its name | auto |
+| AC-MAP-015-3 | From the still with France's figures on, the map and the three figures keep their boxes at every moment | auto |
+| AC-MAP-015-4 | Each figure goes straight from the old to the new value, in one direction | auto |
+| AC-MAP-015-5 | The figures start counting together with the country lighting up, so it is clear that they belong to it | eye |
+| AC-MAP-015-6 | On the map, the eye finds the next country at once, also Switzerland | eye |
+
+### UC-MAP-016
+
+Use case: [Map beside the card of each country](../maps.md#uc-map-016-map-beside-the-card-of-each-country) · Data: `sales-in-europe`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-MAP-016-1 | After each line about a country, it is wholly in the right half, within 60 px of its middle from left to right and at least 1.4 times as wide as at the start, and its card is wholly in the left half | auto |
+| AC-MAP-016-2 | After each line about a country, only its card shows, with its revenue, margin and growth from the data, and only that country is at full strength and raised, with its neighbours as clear as on the whole map | auto |
+| AC-MAP-016-3 | While the map moves, the card changes in one place and the camera stands still | auto |
+| AC-MAP-016-4 | After the last line, all of Europe is back in its half at its first size, with the three countries lit | auto |
+| AC-MAP-016-5 | It is clear at every stop which part of Europe the map shows | eye |
+| AC-MAP-016-6 | The map seems to lie behind a window: it fades at the middle, and nothing of it reaches the card | eye |

@@ -20,6 +20,7 @@ export type {
   ListMarker,
   MarkerSide,
   NameSize,
+  RegionFlag,
   GroupLayout,
   TextStyle,
   TextAlign,
@@ -256,10 +257,14 @@ export { MARKER, MARKER_LABEL, chooseSides, markerLabelBoxes } from './maps/mark
 export type { MarkerLabel } from './maps/marker-labels';
 export { markerCountry } from './maps/marker-country';
 export { isOnMap, projectLonLat } from './maps/projection';
+export { pictureHalf, viewOfMap } from './maps/half';
 export { TILT, pictureTilt, seenBoxes, seenFrame, tiltPlane } from './maps/tilt';
 export type { TiltPlane } from './maps/tilt';
 export { PHOTO, PHOTO_FILE, photoBox } from './maps/photo';
-export { RAISE, raiseByValue, raiseMeaning } from './maps/raise';
+export { RAISE, raiseHeight } from './maps/raise';
+export { MAP_SIDES, mapInHalf, shownPart, type MapSide } from './verbs/map-side';
+export { getFlag } from './maps/flags';
+export type { Flag } from './maps/flags';
 export { projectMaps, projectOutlines, type OutlineDetail } from './maps/project-maps';
 export type { MapCloseLevel } from './maps/colors';
 export { mixColors, MAP_CLOSE, MAP_COLORS, MAP_FOCUS, RAISE_SHADOW, regionFill, relativeLuminance, retint, scaleColors, wallColor } from './maps/colors';

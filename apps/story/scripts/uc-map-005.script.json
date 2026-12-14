@@ -9,7 +9,7 @@
       "content": {
         "kind": "map",
         "map": "western-europe",
-        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+        "regions": ["PT", "ES", { "code": "FR", "flag": true }, "IE", "GB", "BE", "NL", "LU", { "code": "DE", "flag": true }, "CH", "AT", "IT", "DK"]
       }
     },
     { "id": "revenue", "tone": "accent", "content": { "kind": "stat", "value": 368, "label": "Revenue, M EUR", "sizedBy": "box", "width": 660 } },

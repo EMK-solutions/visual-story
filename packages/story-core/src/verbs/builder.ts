@@ -83,6 +83,8 @@ export interface StoryDraft {
   departures: Readonly<Record<string, string>>;
   /** By still: what waited and what was faint on it, for a map that comes back as it was there. */
   waiting: Readonly<Record<string, Waiting>>;
+  /** Stills on which the map is tipped back only because a zoom raised its country. The tilt ends with the close view: a step that shows the whole map or opens the country lays it flat. */
+  leaning: ReadonlySet<string>;
 }
 
 /** How the move into a still spends its time. Every verb has its own defaults. */
@@ -127,6 +129,8 @@ export interface CommitOptions {
   inside?: Readonly<Record<string, ElementState>>;
   /** New looks of maps, regions and their labels. The others look as on the still before. */
   looks?: Readonly<Record<string, MapLook>>;
+  /** Whether the tilt of the new still goes with a close view (`StoryDraft.leaning`). Omitted: as on the still before. */
+  isLeaning?: boolean;
 }
 
 const VISIBLE = 0.01;
@@ -164,6 +168,7 @@ export function startStory(options: StartStoryOptions): StoryDraft {
     views: [],
     departures: {},
     waiting: {},
+    leaning: new Set(),
   };
 }
 
@@ -192,6 +197,9 @@ export function isVisible(still: Still | null, id: string): boolean {
   const state = still?.states[id];
   return state != null && state.opacity > VISIBLE;
 }
+
+/** Whether the map on screen is tipped back only for the country that the view is close to. */
+export const isLeaning = (draft: StoryDraft): boolean => draft.current !== null && draft.leaning.has(draft.current.snapshotId);
 
 export function requireStill(draft: StoryDraft, verb: string): Still {
   if (!draft.current) throw new Error(`"${verb}" needs an opening still first`);
@@ -353,7 +361,9 @@ export function commitStill(start: StoryDraft, asked: CommitOptions): StoryDraft
         },
       ]
     : [...draft.transitions];
-  const next = { ...draft, snapshots: [...snapshots, snapshot], transitions };
+  const isTipped = Object.values(states).some(({ tilt }) => tilt !== undefined);
+  const leaning = isTipped && (options.isLeaning ?? isLeaning(draft)) ? new Set([...draft.leaning, snapshotId]) : draft.leaning;
+  const next = { ...draft, snapshots: [...snapshots, snapshot], transitions, leaning };
   return onStill(addBeat(next, sceneId, snapshotId, options.line, options.hold), { snapshotId, states: verbStates(draft.elements, states), camera: options.camera });
 }
 

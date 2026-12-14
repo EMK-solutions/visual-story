@@ -33,6 +33,7 @@ const elementState = box.extend({
   counting: z.boolean().optional(),
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
+  half: z.union([z.literal(1), z.literal(-1)]).optional(),
   tilt: finite.refine((value) => value >= 0 && value <= TILT.most, `tilt must be between 0 and ${TILT.most}`).optional(),
   raise: finite.refine((value) => value >= 0 && value <= RAISE.most, `raise must be between 0 and ${RAISE.most}`).optional(),
   closeUp: z.boolean().optional(),
@@ -116,8 +117,8 @@ const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('list'), titleId: id.optional(), marker: z.enum(['bullet', 'number', 'none']).optional(), surface: z.literal('none').optional() }),
   z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),
   // Strict: a mistake in the `regions` of a script's inline map must not turn it into a map without them.
-  z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional() }),
-  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), photo: z.string().regex(PHOTO_FILE, PHOTO_FILE_ISSUE).optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
+  z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional(), raiseHeight: finite.min(RAISE.least).max(RAISE.most).optional() }),
+  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), photo: z.string().regex(PHOTO_FILE, PHOTO_FILE_ISSUE).optional(), flag: z.union([z.literal(true), z.literal('close')]).optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
   z.strictObject({
     kind: z.literal('marker'),
     lon: finite,
@@ -137,7 +138,6 @@ const slotContent = z.discriminatedUnion('kind', [
     suffix: z.string().optional(),
     decimals: z.number().int().min(0).max(6).optional(),
     noData: z.string().min(1).optional(),
-    heights: z.string().min(1).optional(),
   }),
 ]);
 

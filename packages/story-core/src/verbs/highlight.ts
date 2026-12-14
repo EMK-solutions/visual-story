@@ -5,7 +5,10 @@ import type { Element, TransitionEase } from '../types';
 import type { Box } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { assertDistinct, stillTitle } from './common';
+import { assertCounted } from './count';
+import { exchanged, type ExchangeFields } from './exchange';
 import { cornerBox, legendSize, type Corner } from './map-layout';
+import { halfNow, viewOfMap } from './map-side';
 import { mergedLooks, type MapLook } from './map-look';
 import { raiseLooks, type RaiseChoice } from './raise-regions';
 import { faintElsewhere, isMarker, markerLooks, markersOn, type Marker } from './highlight-markers';
@@ -15,7 +18,7 @@ import { faintElsewhere, isMarker, markerLooks, markersOn, type Marker } from '.
  * map, its parts and the camera stay where they are. `others` says what those that were
  * lit or shown before do.
  */
-export interface HighlightStep {
+export interface HighlightStep extends ExchangeFields {
   /** Regions and markers of one map, or the map itself: all its regions. A marker must show already (`mark`). */
   on: string[];
   /**
@@ -27,15 +30,17 @@ export interface HighlightStep {
   /** The labels that appear: `figure` is name and figure. Labels already shown on these regions stay. Omitted: `name`. */
   label?: 'none' | 'name' | 'figure';
   /**
-   * Out of a map that is tipped back by 20 degrees or more: the named regions rise to one height (`even`),
-   * to one in proportion to their value (`value`, with their figures), or go down (`none`). At most
-   * five stand raised at once, all in the same way. Omitted: heights stay as they are.
+   * Out of a map that is tipped back by 20 degrees or more: the named regions rise (`even`), all to the
+   * height that their map names (`raiseHeight`), or go down (`none`). At most five stand raised at
+   * once. Omitted: heights stay as they are.
    */
   raise?: RaiseChoice;
   /** A legend of this map that appears with the step, by fading in place. */
   legend?: string;
-  /** The corner of the view for the legend. Omitted: `bottom-left`. */
+  /** The corner of the view, or of the half in which the map stands, for the legend. Omitted: `bottom-left`. */
   legendAt?: Corner;
+  /** New values of numbers on screen, as in `count`: they count while the region lights up. Omitted: none change. */
+  values?: Record<string, number>;
   line: string;
   title?: string;
   seconds?: number;
@@ -43,6 +48,8 @@ export interface HighlightStep {
 }
 
 const VISIBLE = 0.01;
+/** With numbers that count to new values, so that the eye can follow both. */
+const COUNTING_SECONDS = 1.6;
 
 interface Region {
   id: string;
@@ -71,19 +78,23 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
     ...Object.fromEntries(named.flatMap((region) => [[region.id, { highlight: 1 }], ...labelLooks(region, 1)])),
     ...onMarkers.looks,
   };
+  assertCounted(draft, step.values ?? {}, 'highlight');
+  const isCounting = Object.keys(step.values ?? {}).length > 0;
+  const exchange = exchanged(draft, step.replace, 'highlight');
   const legend = legendBox(draft, step, mapId);
   const entering = (opacity: number) => (legend && step.legend !== undefined ? { [step.legend]: { ...legend, opacity } } : {});
   return commitStill(
-    { ...draft, held, faint: { ...faintElsewhere(draft, mapId), ...onMarkers.faint } },
+    { ...draft, held, values: { ...draft.values, ...step.values }, faint: { ...faintElsewhere(draft, mapId), ...onMarkers.faint } },
     {
       title: stillTitle(draft, step.on, draft.title, step.title),
       line: step.line,
-      states: { ...still.states, ...entering(1) },
-      park: entering(0),
+      states: { ...still.states, ...entering(1), ...exchange.states },
+      park: { ...entering(0), ...exchange.park },
+      timing: exchange.timing,
       camera: still.camera,
       looks: mergedLooks(looks, raiseLooks(draft, step, { mapId, named: [...namedIds] })),
       // A marker that grows stays on its place only when its box and its size follow one curve.
-      move: { seconds: step.seconds ?? 1, ease: step.ease ?? (markersOn(draft, mapId).length > 0 ? 'glide' : 'settle'), path: 'straight' },
+      move: { seconds: step.seconds ?? (isCounting ? COUNTING_SECONDS : 1), ease: step.ease ?? (markersOn(draft, mapId).length > 0 ? 'glide' : 'settle'), path: 'straight' },
     },
   );
 }
@@ -122,7 +133,7 @@ function legendBox(draft: StoryDraft, { legend, legendAt }: HighlightStep, mapId
   if (isVisible(still, legend)) throw new Error(`"highlight": the legend "${legend}" is on screen already`);
   const unit = still.camera.width / draft.frame.designWidth;
   const { width, height } = legendSize(element, draft.elements);
-  return cornerBox({ width: width * unit, height: height * unit }, still.camera, legendAt ?? 'bottom-left');
+  return cornerBox({ width: width * unit, height: height * unit }, viewOfMap(still.camera, halfNow(draft, mapId)), legendAt ?? 'bottom-left');
 }
 
 function labelsToShow({ id, content }: Region, label: 'none' | 'name' | 'figure'): string[] {

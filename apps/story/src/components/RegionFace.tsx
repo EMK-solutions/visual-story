@@ -1,10 +1,17 @@
 import { useId } from 'react';
-import { getMap, getRegion, mixColors, regionFill, splitRegionRef, type ContentOf, type MapColors, type OutlineDetail, type RegionPaint } from '@visual-flow/story-core';
+import { getMap, getRegion, mixColors, regionFill, splitRegionRef, type ContentOf, type Flag, type MapColors, type OutlineDetail, type RegionPaint } from '@visual-flow/story-core';
 import { bordersOf, outlinesOf } from '@visual-flow/story-maps';
 import { borderWidth } from './map-border';
 import { HATCH_OPACITY, HatchPattern } from './MapHatch';
+import { FlagFill } from './FlagFill';
 import { PhotoFill } from './PhotoFill';
 import { readyPhoto } from './photos';
+
+/**
+ * The line around a country with a flag: how strong it is, and how much wider than a border. The
+ * bands of two neighbours, such as France and Germany, would else run into each other.
+ */
+export const FLAG_EDGE = { opacity: 0.9, width: 2.2 } as const;
 
 /** How a region is drawn in a story that goes close to its map. */
 export interface CloseRegion {
@@ -17,6 +24,14 @@ export interface CloseRegion {
    * Without a line along the coast, which would have the colour of the sea. Omitted: it lies elsewhere, perhaps over other things.
    */
   share?: number;
+}
+
+/** The flag of a country, and how much of it shows, 0 to 1. */
+export interface ShownFlag {
+  flag: Flag;
+  opacity: number;
+  /** The colour of its outline: white bands would be lost on a light stage, and black ones on a dark one. */
+  edge: string;
 }
 
 interface RegionFaceProps {
@@ -33,10 +48,11 @@ interface RegionFaceProps {
   cameraScale: number;
   /** In a story that goes close to the map, see `CloseRegion`. */
   close?: CloseRegion;
+  flag?: ShownFlag;
 }
 
 /** A region of a map in its own box. It shows its colour, or its photo, as far as it is highlighted, and else the land of the map, as faint as that is. */
-export function RegionFace({ content, paint, colors, detail, highlight, dim, drawnWidth, cameraScale, close }: RegionFaceProps) {
+export function RegionFace({ content, paint, colors, detail, highlight, dim, drawnWidth, cameraScale, close, flag }: RegionFaceProps) {
   const hatchId = useId();
   const ref = splitRegionRef(content.region);
   const map = ref && getMap(ref.mapId);
@@ -55,6 +71,8 @@ export function RegionFace({ content, paint, colors, detail, highlight, dim, dra
   const share = close?.share;
   const strength = share === undefined ? 1 : Math.min(share, fill.opacity);
   const picture = photo ? <PhotoFill path={path} box={box} photo={photo} opacity={highlight * (share ?? 1)} /> : null;
+  // A quiet country is as faint as its map.
+  const flagOpacity = flag ? flag.opacity * (highlight + (1 - highlight) * (1 - dim)) * (share ?? 1) : 0;
   const border = { stroke: colors.border, strokeWidth, strokeLinejoin: 'round' } as const;
   return (
     <svg viewBox={`${box.x} ${box.y} ${size.width} ${size.height}`} aria-hidden style={{ display: 'block', ...style, overflow: 'visible' }}>
@@ -63,12 +81,20 @@ export function RegionFace({ content, paint, colors, detail, highlight, dim, dra
           <path d={path} fill={fill.color} fillRule="evenodd" {...border} opacity={fill.opacity} />
           {picture}
           {picture ? <path data-borders="" d={path} fill="none" {...border} opacity={fill.opacity} /> : null}
+          {flag ? (
+            <>
+              <FlagFill path={path} box={box} flag={flag.flag} opacity={flagOpacity} />
+              <path data-flag-edge="" d={path} fill="none" {...border} stroke={flag.edge} strokeWidth={strokeWidth * FLAG_EDGE.width} opacity={flagOpacity * FLAG_EDGE.opacity} />
+            </>
+          ) : null}
         </>
       ) : (
         <>
           <path d={path} fill={mixColors(colors.border, fill.color, strength)} fillRule="evenodd" />
           {picture}
+          {flag ? <FlagFill path={path} box={box} flag={flag.flag} opacity={flagOpacity} /> : null}
           <path data-borders="" d={bordersOf(outlines, ref.code)} fill="none" {...border} />
+          {flag ? <path data-flag-edge="" d={path} fill="none" {...border} stroke={flag.edge} strokeWidth={strokeWidth * FLAG_EDGE.width} opacity={flagOpacity * FLAG_EDGE.opacity} /> : null}
         </>
       )}
       {paint.isNoData && highlight > 0 ? (

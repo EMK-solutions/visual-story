@@ -27,8 +27,8 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The aim is
 - Plan and phases: [story maps master plan](./plans/story-maps/master-plan.md)
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
 - Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
-- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`, `uc-map-007`, `uc-map-004`, `uc-map-005`, `uc-map-006`; more ways to use them: `map-corner`, `map-cantons-value`, `map-world-to-canton`
-- Tilted map: `/lab?script=uc-map-009`, `map-tilt`, `map-tilt-zoom`; raised countries: `uc-map-010`, `map-raise-value`
+- Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`, `uc-map-007`, `uc-map-004`, `uc-map-005`, `uc-map-006`, `uc-map-014`, `uc-map-015`, `uc-map-016`; more ways to use them: `map-corner`, `map-flag-zoom`, `map-half-moves`, `map-cantons-value`, `map-world-to-canton`
+- Tilted map: `/lab?script=uc-map-009`, `map-tilt`, `map-tilt-zoom`; raised countries: `uc-map-010`, `map-top-markets`
 - A photo in a country: `/lab?script=uc-map-008`, `map-photo`; the states of Germany: `map-states`
 
 ## How to write a map
@@ -49,6 +49,8 @@ A map is written inline in a story script. `regions` lists the countries the sto
 | `value` | The number that gives the country its colour. `null` means no data |
 | `tone` | The colour of a country without a value. Omitted: `primary` |
 | `photo` | A picture that fills the country when it is lit, instead of its colour. Not together with `value`. [A photo inside a country](#a-photo-inside-a-country) |
+| `flag` | `true` fills the country with its flag; `"close"` turns its colour into the flag in a zoom or on the way to a corner. [A flag in a country](#a-flag-in-a-country) |
+| `raiseHeight` | On the map: how high its [raised countries](#what-a-height-means) stand, 6 to 72 px. Omitted: 18 |
 | `scale` | `steps` (3, 4 or 5), your own `breaks`, or a `tone`. See [Colour by value](#colour-by-value) |
 
 Show the map in `start`, where it fills the view. Then use the verb [`highlight`](./motion-verbs.md#highlight-on-a-map): countries light up with their names, `others: 'dim'` lets the rest step back, `label` chooses between no label, the name, or name and figure, and `legend` brings in the legend.
@@ -93,10 +95,13 @@ Show the map in `start`, where it fills the view. Then use the verb [`highlight`
 |---|---|---|---|
 | `world` | Six continents: `AF` Africa, `AS` Asia, `EU` Europe, `NA` North America, `OC` Oceania, `SA` South America | 150 | — |
 | `western-europe` | [13 countries](#countries-of-western-europe) | 198, close up 401 | Europe of `world`, nearly: the two have different projections |
+| `europe` | 39 countries: those of `western-europe`, and the north, east and south-east of Europe | 195, close up 395 | Europe of `world`, nearly |
 | `ch/cantons` | The 26 cantons of Switzerland, by their two letters (`ZH`, `BE`), with English names | 47, close up 69 | Switzerland of `western-europe`, exactly |
 | `de/laender` | The 16 states of Germany, by the two letters of their ISO code (`BY`, `NW`), with English names | 60, close up 145 | Germany of `western-europe`, exactly |
 
 A region's code belongs to its map: `BE` is Belgium on one, Bern on another and Berlin on a third. `ch/cantons` and `de/laender` show no land around their country.
+
+**`western-europe` or `europe`?** Take `western-europe` for a story about the west: its countries are larger, and the cantons and states open from it, not from `europe`. Take `europe` when the story goes to the north or the east. On `europe`, Russia, Turkey, Kosovo, Andorra, Monaco, San Marino, Liechtenstein and the Vatican are plain land: they can't be highlighted.
 
 On `world`, Europe ends at the Urals and the river Ural. Cyprus belongs to Europe; Turkey, Georgia, Armenia and Azerbaijan belong to Asia (product owner, 2026-12-13). Antarctica is not drawn. [Every rule](../../../packages/story-maps/SOURCES.md#continents).
 
@@ -146,9 +151,10 @@ Checked on 2026-12-13 in pictures of the three demos, also made smaller and pale
 
 | `others` | When | The rest of the map |
 |---|---|---|
-| `dim` (default) | The country stays in the centre and is explained further | Stepped back, but its neighbours can be seen |
+| `clear` (default beside numbers, in [one half](#map-and-numbers-side-by-side)) | The country is one of several, and its neighbours show where it is | As clear as on the whole map |
+| `dim` (default in the whole view) | The country stays in the centre and is explained further | Stepped back, but its neighbours can be seen |
 | `faint` | The same, when the neighbours should draw less attention | Fainter |
-| `fade` | The country then travels to the top-right corner and becomes a legend ([how](#a-country-as-the-legend)) | Nearly gone |
+| `fade` | The country then travels to the top-left corner and becomes a legend ([how](#a-country-as-the-legend)) | Nearly gone |
 | `keep` | Only the camera moves, as towards two close offices | As it was |
 
 To show numbers of the country beside it, name them in the zoom's [`reveal`](./motion-verbs.md#zoom-into-a-region). Each takes the next colour of the player, or the one its [`tone`](./vocabulary-and-theme.md) names; the theme's `palette` says which colour that is:
@@ -221,36 +227,29 @@ How it is drawn:
 <a id="how-raised-countries-are-drawn"></a>**How raised countries are drawn** (`tilt/raised-paths.ts`, `RaisedRegions`). They lie over all flat countries, from low to high and not from back to front: neighbours reach around each other, and seen from above the higher point is always the nearer one.
 
 1. One shadow for all, to the lower right, with a hard edge. Where two overlap it isn't darker.
-2. Level by level, the sides of every country that reaches the level, then the tops that end there. Only the sides that face the viewer are drawn. Heights within 3 px are one level.
+2. Level by level, the sides of every country that reaches the level, then the tops that end there. Only the sides that face the viewer are drawn. Heights within 3 px are one level; more than one shows only while some countries rise and others stand.
 
-The sides have the country's own colour with 45% black (30% on a light stage), so a pale country has pale sides. The top keeps the colour of the legend exactly. A raised country that leaves the map loses its sides while it straightens up. A raised country can hide a small one behind it; leave the small one out of that step, or tilt less.
+The sides have the country's own colour with 45% black (30% on a light stage), so a pale country has pale sides. A country with a photo has the photo on its sides too, 60% darker. The top keeps the colour of the legend exactly. A raised country that leaves the map loses its sides while it straightens up. A raised country can hide a small one behind it; leave the small one out of that step, or tilt less.
 
-<a id="what-a-height-means"></a>**What a height means.** On a tilted map countries can [rise](./motion-verbs.md#raised-countries), at most five at once. A height looks like a number, so it must not say something it doesn't mean:
+<a id="what-a-height-means"></a>**What a height means.** On a tilted map countries can [rise](./motion-verbs.md#raised-countries), at most five at once. All raised countries of a map are equally high, so a height says only "this one".
 
-| `raise` | What the height says | Use it when |
-|---|---|---|
-| `even` | Only "this one": all stand equally high, 36 px. The figure on the country carries the value | Nearly always |
-| `value` | The same number as the colour, the region's `value`, in proportion and from 0: twice the value is twice as high. 72 px is the highest value of the whole map, not of the raised countries, so heights of different steps can be compared | The map is coloured by value, and the differences are the point |
+- **How high:** 18 px. `"raiseHeight"` on the map sets another height for all its countries, from 6 to 72 px.
+- **Differences between countries** are for colours and figures, not for heights. A height by value was tried and taken out: it looked awkward, and a large country looks like more than it is. Columns that grow out of a country are an idea for later.
+- A raised country covers what lies just north of it: 18 px hide about 13 px at 45°. The higher, the more: with 72 px, Germany and France hide Belgium and most of Switzerland.
 
-- By `value`, each raised country must show its figure. A large country looks like more than it is: next to Germany, France seems to have the larger number.
-- A legend on screen must then explain the height, in a line under the colours: `"heights": "Height: revenue, from 0"`. Under such a legend, countries can't rise evenly.
-- These rules hold in every picture, also when another verb brings the legend in.
-- A country without data or with a negative value has no height by value.
-- A raised country covers what lies just north of it: 36 px hide about 25 px at 45°. Don't raise Italy when you talk about Switzerland.
-
-Nearly always, countries rise evenly, one by one, each with its figure (`uc-map-010`):
+One by one, each with its figure (`uc-map-010`):
 
 ```jsonc
 { "verb": "highlight", "on": ["europe-de"], "label": "figure", "raise": "even", "line": "Germany brought in 412 million euros." }
 { "verb": "highlight", "on": ["europe-fr"], "label": "figure", "raise": "even", "line": "France 368." }
 ```
 
-By value, with the legend (`map-raise-value`):
+**The top countries in two groups** (`map-top-markets`): all rise equally, and the colour tells the top three from the next two. Give the second group a `tone`, and a colour for it in the theme, paler than the first:
 
 ```jsonc
-{ "id": "legend", "content": { "kind": "legend", "mapId": "europe", "title": "Revenue, M EUR", "heights": "Height: revenue, from 0" } }
-// the step, on a map that is tilted and coloured
-{ "verb": "highlight", "on": ["europe-de", "europe-fr"], "label": "figure", "raise": "value", "line": "Germany and France tower above the rest." }
+"theme": { "palette": { "accent": "#5b7db1" } }
+// regions of the map: Germany, France and Spain in "primary", which needs no words
+{ "code": "IT", "figure": "187", "tone": "accent" }
 ```
 
 ## A country opens into its regions
@@ -289,8 +288,8 @@ By value, with the legend (`map-raise-value`):
 - **Licence:** the repository is public, so a committed photo is published. Only your own pictures or ones without conditions (CC0, public domain), each with a row in [`SOURCES.md`](../../../apps/story/scripts/photos/SOURCES.md).
 - **Not with a `value`:** the photo would hide the colour that stands for it.
 - **A missing file** stops nothing: the country shows its colour. So does a file that doesn't come within 8 seconds. A file you add later shows after a reload of the page.
-- The drift follows the time of the story, so it stands still when the story stops, also between two steps. The photo is 20% darker than the file, so that a white name reads on it.
-- On a tilted map the photo stays upright, like a view through a window. The sides of a raised country keep its `tone`.
+- The drift follows the time of the story, so it stands still when the story stops, also between two steps. The photo is 20% darker than the file. A name on it stands on a plate ([A flag in a country](#a-flag-in-a-country)).
+- On a tilted map the photo stays upright, like a view through a window. The sides of a raised country show the photo too, darker, so they always match it (`uc-map-008`).
 - Best for one to three countries, and not for tiny ones such as Luxembourg.
 
 ## A country as the legend
@@ -318,7 +317,57 @@ By value, with the legend (`map-raise-value`):
 - Demos: `uc-map-004` (France and three numbers), `map-corner` (Switzerland after a zoom and back onto the map, then Luxembourg), `uc-map-005` (France, Germany, France).
 - The next country: [`swap`](./motion-verbs.md#the-next-country) puts Germany in the place of France while the same numbers count to its values. Up to about four countries in a row; for more, a comparison side by side is better.
 - A small country is drawn much larger there than on the map (Luxembourg about 13 times), so the story loads the fine outlines.
+- The corner is the top-left one, as one reads the country first and then its name. `at` names another.
 - Don't put a title into the same corner: `place` and `grow` would keep clear of it, but the country names the picture already.
+
+## A flag in a country
+
+`flag` on a country fills its outline with its flag, instead of its colour:
+
+| `flag` | When the flag shows | Demo |
+|---|---|---|
+| `true` | From the first picture on, also while the country is quiet | `uc-map-004`, `uc-map-005` |
+| `"close"` | On the whole map the country has its colour. While the camera goes into it, or while it goes to a corner, the colour turns into the flag, and back again on the way back | `map-flag-zoom`, `map-corner` |
+
+```jsonc
+"regions": [{ "code": "FR", "flag": true }, { "code": "DE", "flag": "close" }]
+```
+
+- **For one or a few countries on a map.** With more, the map is overloaded; take `"close"` then, so that only the country you talk about has its flag.
+- **Bands share out the country** as they share out the flag, so they are stretched to its outline. The Swiss cross keeps its shape: it stands in the middle from west to east, as large as the land around it allows, so all of it shows at every size.
+- **A clear line in the ink of the stage** (white on a dark stage, dark on a light one) goes around every country with a flag. It keeps the flags of two neighbours apart, such as France and Germany, and white parts visible on a light stage and black ones on a dark stage. It has the same width at every size of the map.
+- **There are flags for** Austria, Belgium, Bulgaria, Czechia, Denmark, Estonia, Finland, France, Germany, Hungary, Iceland, Ireland, Italy, Latvia, Lithuania, Luxembourg, the Netherlands, Norway, Poland, Romania, Spain, Sweden, Switzerland, Ukraine and the United Kingdom, drawn by our own code (`maps/flags.ts`). Spain has the civil flag, without the coat of arms. The other countries have none yet, such as Portugal, whose flag is not the same without its coat of arms; asking for one is an error.
+- Best for flags with bands and a compact country. The crosses of Denmark and the United Kingdom get broken up by their islands.
+- On a tilted map the flag lies on the land, and the sides of a raised country show it darker.
+- Not together with a `photo`. Not `true` together with a `value`, as the flag would hide the colour that stands for it; `"close"` goes with a value.
+
+**A name on a flag or a photo** stands on a small plate in the colour of the stage, so it reads on white, black and everything between. On the way to a corner, where the name comes to stand beside the country, the plate fades. A picture needs no name when the speaker says it: `"label": "none"` on `highlight` and `zoom` (`uc-map-008`).
+
+## Map and numbers side by side
+
+`"mapAt": "left"` or `"right"` puts the map into one half of the frame, and the other half is free for numbers, a list or a chart:
+
+```jsonc
+{ "verb": "place", "mapAt": "left", "picture": { "body": { "layout": "column", "items": ["revenue", "margin", "growth"] } }, "reveal": "together", "lines": ["368 million euros, …"] }
+// the next country: it lights up while the same numbers count to its values
+{ "verb": "highlight", "on": ["europe-de"], "others": "dim", "values": { "revenue": 412, "margin": 18.2, "growth": 4.1 }, "line": "Germany is larger, but less profitable." }
+```
+
+- **The map keeps its size when its countries fit in the half.** Western Europe does: it only moves aside, and what lies beyond the countries (the far east of the picture) fades out at the middle. A wider map, such as the world, gets smaller.
+- `mapAt` works on `place` and on `start`. The map keeps its half in the steps after; list it in `stay` in the next `place`.
+- `highlight` works as on the whole map: names, `others: "dim"`, colour by value.
+- **The map moves inside its half:** `zoom` into a country and from one country to the next, `tilt`, `highlight` with `raise`, `open` and `back`. The camera stands still, so what is in the other half stays where it is; the map grows and moves behind the line in the middle, where it fades out softly.
+- **The neighbours stay as clear as on the whole map** in a `zoom`, and the country rises out of the map ([how](./motion-verbs.md#zoom-raises-the-country)). `others` (`dim`, `faint`, `fade`) makes the neighbours fainter.
+- **The numbers go along in the same step.** `values` on `zoom` counts the numbers to those of the country. `replace` puts one element in the place of another: `{ "card-fr": "card-pl" }` shows the card of Poland where the card of France was. Both work on `highlight` too.
+- The whole map again: `place` with the same `mapAt`, or `back`.
+- **Not in a half:** `reveal` on `zoom`, as it puts numbers beside the country, where there is no room. Show them in the other half.
+
+```jsonc
+// Europe stands on the right; the map goes to Poland, and its card takes the place of the last one
+{ "verb": "zoom", "into": "europe-pl", "fill": 0.34, "replace": { "card-fr": "card-pl" }, "line": "In the east, Poland grows four times as fast." }
+```
+
+- Demos: `uc-map-014` (a map coloured by revenue, and the five largest markets), `uc-map-015` (three figures, country by country), `uc-map-016` (a card per country, while the map goes to the west, east and north), `map-half-moves` (zoom, tilt, raise and the cantons, all in the left half).
 
 ## How many names at once
 
@@ -338,5 +387,7 @@ The five core cases were confirmed on 2026-12-13, in this order of priority: UC-
 On the same day (step MP0.6) the product manager accepted the five cases as `Defined`, with their acceptance criteria, the common criteria, the data sets `market-entry`, `sales-by-country` and `offices`, and the details of ADR-004. UC-MAP-012 gained the accepted variant "the camera zooms towards Belgium, where two offices are close together". UC-MAP-011 has a stepped colour scale of three to five steps as its base; the smooth scale is a variant.
 
 On 2026-12-13 (step MP3.1) the product owner accepted the four cases of MP3: UC-MAP-007, UC-MAP-004, UC-MAP-005 and UC-MAP-006. They are `Supported` since 2026-12-14; the product owner's own test of them is open. UC-MAP-013 stays `Proposed`; UC-MAP-008: see below.
+
+After the product owner's test on 2026-12-14, UC-MAP-014, UC-MAP-015 and UC-MAP-016 (map and numbers side by side) were added. Their wording and criteria are from the AI; the acceptance is open.
 
 On 2026-12-14 (MP4) the AI defined UC-MAP-009 and UC-MAP-010, as the product owner asked for no stops. Both are `Supported`; the product owner's own test, and with it the acceptance of their criteria, is open. The same holds for UC-MAP-008 (MP5), and for the six criteria of UC-MAP-007 about Germany.

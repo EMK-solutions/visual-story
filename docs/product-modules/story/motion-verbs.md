@@ -76,7 +76,7 @@ Demo: *Camera moves* in the story player (`cameraMovesStory`).
 | `figure` | name and figure; every named region needs a `figure` |
 | `none` | nothing; labels that show already stay |
 
-`legend` names a legend of this map, which fades in with the step in a corner of the view: `legendAt` is `bottom-left` (default), `bottom-right`, `top-left` or `top-right`. It stays for the steps after. To colour a map by value, give the regions a `value` ([map](./vocabulary-and-theme.md)) and light the whole map: `{ "verb": "highlight", "on": ["europe"], "label": "none", "legend": "legend", "line": "This is our revenue by country." }`.
+`legend` names a legend of this map, which fades in with the step in a corner of the view: `legendAt` is `bottom-left` (default), `bottom-right`, `top-left` or `top-right`. It stays for the steps after. `values` sets numbers that are on screen (`{ "revenue": 412 }`): they count to their new values while the countries light up, and the move then takes 1.6 s. To colour a map by value, give the regions a `value` ([map](./vocabulary-and-theme.md)) and light the whole map: `{ "verb": "highlight", "on": ["europe"], "label": "none", "legend": "legend", "line": "This is our revenue by country." }`.
 
 **Markers in `highlight`:** `on` may name markers that show already, alone or with regions. Naming the map still means its regions. Regions and the map follow the first table, also when the step names only markers.
 
@@ -113,12 +113,16 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 
 | `others` | The country | The map and its other countries | Markers of other countries, and other elements |
 |---|---|---|---|
-| `dim` (default) | full strength, with its label | stepped back (`dim` 0.7), their names hidden | gone |
+| `clear` (default in one half of the view) | full strength, with its label | as clear as on the whole map, all quiet, their names hidden | gone |
+| `dim` (default in the whole view) | the same | stepped back (`dim` 0.7), their names hidden | gone |
 | `faint` | the same | fainter (`dim` 0.8) | gone |
 | `fade` | the same | nearly gone (`dim` 0.92) | gone |
 | `keep` | as it was | as they were | as they were: only the camera moves |
 
 - [Which level when](./maps.md#how-much-of-the-map-stays-in-a-zoom). The other countries of the story always look like the land around them.
+- <a id="zoom-raises-the-country"></a>**The country rises** (`raise: "even"`, the default): a flat map tips back by 40° in the same move, and a tilted one keeps its tilt. The map lies flat again when the close view ends: with `back`, with `open`, and when `place` with `mapAt` shows the whole map. It stays tipped back when a step asked for the tilt (`tilt`).
+  - Flat instead: `"raise": "none"`, or `"tilt": 0`. With a tilt under 20° or with `keep` nothing rises either.
+  - Where the map can't be tipped back (it is part of a group, or the view is wider than the map), the zoom lands on a flat one.
 - `fill`: the share of the view the country fills, in its width or its height. Omitted: 0.5. The map is drawn at most 8 times as wide as the frame, and a move comes at most 8× closer, so Luxembourg fills only about a quarter. The view may also get wider, so a story can go from Switzerland to France.
 - The view stays inside the map, so a country at its edge (Portugal) may stand off centre. Not with `carry`, where the country lands beside what is carried.
 - `label`: `name` (default), `figure` or `none`. A label that shows already stays. Not with `keep`.
@@ -149,7 +153,7 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 { "verb": "place", "picture": { "body": { "layout": "row", "items": ["revenue", "margin", "growth"] } }, "stay": ["europe-fr"], "counting": true, "lines": ["…", "…", "…"] }
 ```
 
-- `at`: `top-right` (default), `top-left`, `bottom-right` or `bottom-left`. `keep` names exactly one country, on its map or in another corner.
+- `at`: `top-left` (default), `top-right`, `bottom-right` or `bottom-left`. `keep` names exactly one country, on its map or in another corner.
 - The country keeps its proportions and is as large as fits 260 × 200 px. Its name stands beside it, 40 px high ([`nameSize`](./maps.md#larger-or-smaller-names) changes that), also when it did not show before. Its figure does not show there.
 - One movement of 1.6 s on the curve `glide`. The map and everything else fade in the first 45% of it.
 - The camera shows the whole frame afterwards, also after a zoom. So `place` (with the country in `stay`) and `grow` have all the room, and keep clear of the country and its name in all four corners.
@@ -213,15 +217,14 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 | `raise` | The named countries |
 |---|---|
 | omitted | stay as high as they are |
-| `even` | rise to 36 px, all equally high. The height says nothing about a number: show the figure for that |
-| `value` | rise in proportion to their value, from 0: the highest value of the map's scale is 72 px. Needs a coloured map and the figure on each of these countries |
+| `even` | rise, all equally high: 18 px, or the `raiseHeight` of the map. The height says nothing about a number: show the figure for that |
 | `none` | go down |
 
-- Demos: `uc-map-010` (evenly, one by one), `map-raise-value` (by value, with a legend).
-- All raised countries of a map mean the same: all `even` or all by `value`. [What a height means](./maps.md#what-a-height-means), and the line a legend needs for it.
+- Demos: `uc-map-010` (one by one), `map-top-markets` (the top three and the next two, in two colours).
+- All raised countries of a map are equally high: `raiseHeight` (6 to 72 px) on the map sets another height for all of them. [What a height means](./maps.md#what-a-height-means).
 - The map must be tipped back by at least 20°. At most five countries stand raised at once. `on` names countries only, not the map and no markers, and no other map may lie over them.
 - A height is measured on the frame, so it stays the same when the camera comes closer. Names, figures and offices stand on top of their country.
-- A country stays raised through `highlight` (also with `others: "dim"`), `mark` and a `zoom` into it. It goes down when it gets quiet, such as in a `zoom` into another country, when its figure goes in `others: "dim"` and it stands by `value`, when it opens into its parts, when the map is laid flatter than 20°, and on its way to a corner. `back`, `return` and `recompose` raise it again.
+- A country stays raised through `highlight` (also with `others: "dim"`), `mark` and a `zoom` into it. A `zoom` raises its country by itself ([how](#zoom-raises-the-country)). It goes down when it gets quiet, such as in a `zoom` into another country, when it opens into its parts, when the map is laid flatter than 20°, and on its way to a corner. `back`, `return` and `recompose` raise it again.
 
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
@@ -291,6 +294,8 @@ Lines run between the **edges** of the two boxes, on the line through their cent
 Demo: `apps/story/scripts/place-layouts.script.json` (lab: `/lab?script=place-layouts`).
 
 **Regions.** All numbers are for the 1920×1080 frame and scale with the camera window (`unit = camera.width / designWidth`). The side margin is 5% of the width. With a title, the title band runs from 7% to 23% of the height and the body from 27% to 93%; without one the body runs from 7% to 93%. Items in a title or in a track are 40 apart; items stacked in a column get a gap between 24 and 64. A text is never set below 20 px and an icon never below 48 px; a dimmed element has opacity 0.4, and a card, a number, a list or a box with a fill 0.55, as its words fade over the faded fill.
+
+**A map in one half.** `"mapAt": "left"` or `"right"` moves the map on screen into that half and lays the picture out in the other one, in one movement ([Map and numbers side by side](./maps.md#map-and-numbers-side-by-side)). From then on `zoom`, `tilt`, `raise` and `open` move the map inside its half, and the camera stands still; `zoom` and `highlight` then take `values` (numbers count on) and `replace` (one element in the place of another). The whole frame must be in view, and the map is not listed in the picture. In a later `place`, the map in `stay` keeps its half. `start` takes `mapAt` too, not together with `area`.
 
 **Layouts** (the body). Each region is its own grid or flex layout, measured once.
 

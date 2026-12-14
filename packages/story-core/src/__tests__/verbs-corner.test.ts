@@ -51,10 +51,10 @@ describe('a country in a corner', () => {
     expect(isInCorner(project.story.elements, snapshots.at(-1)!.states, `europe-${code}`)).toBe(true);
   });
 
-  it('is the top-right one when no other is named, and follows `nameSize`', () => {
+  it('is the top-left one when no other is named, and follows `nameSize`', () => {
     const fonts = (['small', 'normal', 'large'] as const).map((nameSize) => {
       const { world } = story('fr', [toCorner('fr')], { nameSize });
-      expectInCorner([world(-1)['europe-fr'], world(-1)['europe-fr-name']], 'top-right');
+      expectInCorner([world(-1)['europe-fr'], world(-1)['europe-fr-name']], 'top-left');
       return textFont(world(-1)['europe-fr-name']!.height);
     });
     expect(fonts).toEqual([28, 40, 52].map((font) => expect.closeTo(font, 0)));
@@ -160,8 +160,8 @@ describe('numbers beside a country in a corner', () => {
     const { project, snapshots } = story('fr', [toCorner('fr')]);
     const { states } = snapshots.at(-1)!;
     const block = boxWithLabels(project.story.elements, states, 'europe-fr')!;
-    expect(block.x).toBeLessThan(states['europe-fr']!.x - 100);
-    expect(block.x + block.width).toBeCloseTo(states['europe-fr']!.x + states['europe-fr']!.width);
+    expect(block.x).toBeCloseTo(states['europe-fr']!.x);
+    expect(block.x + block.width).toBeGreaterThan(states['europe-fr']!.x + states['europe-fr']!.width + 100);
   });
 });
 

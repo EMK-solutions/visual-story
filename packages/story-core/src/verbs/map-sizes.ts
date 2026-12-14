@@ -7,15 +7,17 @@ import type { Box } from './arrange';
 import { HELD_DROP, withChildren, type BoxRoom } from './children';
 import { mapSize, markerBoxes, regionBox, regionLayout } from './map-layout';
 
+/** Maps this close, in world units, are in the same place. */
+const SAME_PLACE = 0.01;
 /** How far over its place a marker waits, in frame pixels, so that it drops in. */
 const DROP = 40;
 
 /** Width of the whole map on the frame over the frame's width: 1 when it fills the view, 6.5 close to Switzerland. */
 export const mapZoom = (map: Pick<Box, 'width'>, camera: Pick<Camera, 'width'>): number => map.width / camera.width;
 
-/** Whether a still shows a region as a zoom into it leaves it: lit, with the rest of its map as faint as `zoom` makes it, and the camera closer than a view of the whole map. After `others: 'keep'` no region is. Later steps may change both looks while the camera stays; the still then says so itself (`closeUp`). */
+/** Whether a still shows a region as a zoom into it leaves it: lit, with the rest of its map as faint as `zoom` makes it, and the camera closer than a view of the whole map. After `others: 'keep'` no region is, and after `clear` the still says so itself. Later steps may change both looks while the camera stays; the still then says so itself (`closeUp`). */
 export function isCloseUp(region: Pick<ElementState, 'highlight' | 'closeUp'> | undefined, map: Pick<ElementState, 'dim'> | undefined, zoom: number): boolean {
-  return zoom > 1 && (region?.closeUp === true || (region?.highlight === 1 && (map?.dim ?? 0) >= Math.min(...Object.values(MAP_CLOSE))));
+  return zoom > 1 && (region?.closeUp === true || (region?.highlight === 1 && (map?.dim ?? 0) >= MAP_CLOSE.dim));
 }
 
 /**
@@ -34,8 +36,13 @@ export function withCloseUps(elements: readonly Element[], states: Record<string
     const map = world[parentId as string];
     return map === undefined ? 0 : mapZoom(map, camera);
   };
+  /** In one half of the view the map moves, and not the camera. */
+  const isSameMap = ({ parentId }: Element): boolean => {
+    const [was, is] = [worlds.before[parentId as string], worlds.now[parentId as string]];
+    return !is?.half || (was !== undefined && (['x', 'y', 'width'] as const).every((side) => Math.abs(was[side] - is[side]) < SAME_PLACE));
+  };
   const isClose = (world: Readonly<Record<string, ElementState>>, region: Element): boolean => isCloseUp(world[region.id], world[region.parentId as string], zoomIn(world, region));
-  const kept = regions.filter((region) => isClose(worlds.before, region) && zoomIn(worlds.now, region) > 1 && !isClose(worlds.now, region));
+  const kept = regions.filter((region) => isSameMap(region) && isClose(worlds.before, region) && zoomIn(worlds.now, region) > 1 && !isClose(worlds.now, region));
   return kept.length === 0 ? states : { ...states, ...Object.fromEntries(kept.map(({ id }) => [id, { ...(states[id] as ElementState), closeUp: true }])) };
 }
 

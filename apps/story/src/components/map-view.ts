@@ -1,4 +1,4 @@
-import { cameraOrFrame, childrenOf, getMap, isCloseUp, mapZoom, regionLabelsFit, type Camera, type Element, type ElementState, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
+import { viewOfMap, cameraOrFrame, childrenOf, getFlag, getMap, isCloseUp, isInCorner, mapZoom, regionLabelsFit, type Camera, type Element, type ElementState, type Flag, type Frame, type PlacedBox, type Project, type Snapshot } from '@visual-flow/story-core';
 
 /** How a map is seen: how close the camera is, and how much of its edge shows. */
 
@@ -118,6 +118,64 @@ function labelsLieOn({ story }: Project, { world }: SeenStill, regionId: string)
   );
 }
 
+/** The share of the way to its corner after which a country with `flag: 'close'` begins to show its flag. */
+const FLAG_FROM = 0.35;
+/** The share of the way to its corner over which the plate behind the name of a country goes. By the end the name has left the land. */
+const PLATE_GOES = { from: 0.15, to: 0.6 } as const;
+
+/** Where a region is now, and the view. */
+export interface RegionPlace {
+  box: Box | undefined;
+  camera: Camera;
+}
+
+/**
+ * The flag of a region and how much of it shows, 0 to 1. One with `flag: true` always shows it. One
+ * with `close` shows it in a corner and in a zoom into it, and on the way there its colour turns
+ * into the flag. Where the region does not show at one end of a move, that end says nothing, so a
+ * country that takes the place of another one brings its flag with it.
+ */
+export function flagNow(project: Project, stills: readonly RegionStill[], element: Element, now: RegionPlace): { flag: Flag; opacity: number } | undefined {
+  const { id, parentId, content } = element;
+  const flag = content.kind === 'region' && content.flag !== undefined ? getFlag(content.region) : undefined;
+  if (!flag || content.kind !== 'region') return undefined;
+  if (content.flag === true) return { flag, opacity: 1 };
+  const { elements } = project.story;
+  const [from, to = from] = stills
+    .filter(({ world }) => (world[id]?.opacity ?? 0) > 0.01)
+    .map((still) => {
+      const zoom = stillZoom(project.frame, still, parentId ?? '') ?? 1;
+      const flies = isInCorner(elements, still.states, id);
+      return { at: still.world[id], camera: cameraOrFrame(project.frame, still.snapshot.camera), flies, shows: flies || isCloseUp(still.states[id], still.world[parentId ?? ''], zoom) ? 1 : 0 };
+    });
+  if (!from || !to) return undefined;
+  const isFlight = from.flies !== to.flies;
+  // In one half of the view the camera stands still, and the map moves with the country on it.
+  const isMapMoving = isFlight || isSameBox(from.camera, to.camera);
+  const way = isMapMoving ? wayShare(from.at, to.at, now.box) : wayShare(from.camera, to.camera, now.camera);
+  const share = from.shows + (to.shows - from.shows) * way;
+  const opacity = isFlight && from.shows !== to.shows ? Math.max(0, (share - FLAG_FROM) / (1 - FLAG_FROM)) : share;
+  return opacity > 0 ? { flag, opacity } : undefined;
+}
+
+/**
+ * How strong the plate behind the name of a region is, 0 to 1. On a flag or a photo no ink reads
+ * everywhere, so the name stands on a plate in the colour of the stage. `cover`: how much of the
+ * flag or photo shows. Beside the country, as in a corner, the name lies on the stage and needs none.
+ */
+export function plateNow({ story: { elements } }: Project, stills: readonly RegionStill[], regionId: string, box: Box | undefined, cover: number): number {
+  if (cover === 0) return 0;
+  const ends = stills.filter(({ world }) => (world[regionId]?.opacity ?? 0) > 0.01).map(({ states, world }) => ({ at: world[regionId], flies: isInCorner(elements, states, regionId) }));
+  const [from, to = from] = ends;
+  if (!from || !to || (from.flies && to.flies)) return 0;
+  if (from.flies === to.flies) return cover;
+  const way = wayShare(from.at, to.at, box);
+  const gone = Math.min(1, Math.max(0, ((from.flies ? 1 - way : way) - PLATE_GOES.from) / (PLATE_GOES.to - PLATE_GOES.from)));
+  return cover * (1 - gone);
+}
+
+const isSameBox = (one: Box, other: Box): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => one[side] === other[side]);
+
 /** How far a box has come between two others, 0 to 1, by the side that changes most. 1 when both are the same. */
 function wayShare(from: Box | undefined, to: Box | undefined, now: Box | undefined): number {
   if (!from || !to || !now) return 1;
@@ -178,8 +236,31 @@ export function edgeFade(gap: number, length: number, view: number, share: numbe
   return share * Math.min(length, view) * Math.min(1, Math.max(0, gap) / (FULL_EDGE_AT * share * view));
 }
 
-/** A side of the map fades when it lies inside the view, where the map would look cut off. `isOpening`: see `opensAlone`. */
-export function edgeFades(map: Box, camera: Camera, isOpening = false): EdgeFades {
+/**
+ * The soft edge at the middle of the view where a map in one half is cut off, as shares of the
+ * view's width. It lies mostly in the gap before what stands in the other half, so that no
+ * country of the map fades.
+ */
+const HALF_EDGE = { inside: 0.0125, beyond: 0.025 } as const;
+
+/**
+ * The mask that cuts off at the middle of the view what lies on a map in one half of it: the map, a
+ * country or a label. `half`: `ElementState.half` of the map. Undefined when nothing of the box is cut off.
+ */
+export function halfMask(box: Box, camera: Camera, half = 0): { maskImage: string } | undefined {
+  if (half === 0 || box.width <= 0) return undefined;
+  const view = viewOfMap(camera, half);
+  const [inside, beyond] = [HALF_EDGE.inside, HALF_EDGE.beyond].map((share) => share * half * camera.width) as [number, number];
+  const middle = half > 0 ? view.x + view.width : view.x;
+  const [clear, solid] = [middle + beyond, middle - inside];
+  if (half > 0 ? box.x + box.width <= solid : box.x >= solid) return undefined;
+  const at = (x: number): string => `${Number((((x - box.x) / box.width) * 100).toFixed(3))}%`;
+  return { maskImage: `linear-gradient(to right, ${half > 0 ? `#000 ${at(solid)}, transparent ${at(clear)}` : `transparent ${at(clear)}, #000 ${at(solid)}`})` };
+}
+
+/** A side of the map fades when it lies inside the view, or its half of it, where the map would look cut off. `isOpening`: see `opensAlone`. */
+export function edgeFades(map: Box & Pick<ElementState, 'half'>, whole: Camera, isOpening = false): EdgeFades {
+  const camera = viewOfMap(whole, map.half);
   const fade = (gap: number, length: number, view: number): number => (length > 0 ? edgeFade(gap, length, view, edgeShare(isOpening)) / length : 0);
   return {
     left: fade(map.x - camera.x, map.width, camera.width),

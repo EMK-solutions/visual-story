@@ -1,5 +1,6 @@
 import { isStrokeContent } from './kinds';
 import { BACKDROPS } from './lint';
+import { viewOfMap } from './maps/half';
 import { mapsUnder } from './maps/stack';
 import { seenFrame } from './maps/tilt';
 import { resolveTimeline, stateAt } from './timeline';
@@ -41,7 +42,7 @@ interface Rect {
   height: number;
 }
 
-function clipped(box: Rect, camera: Camera): Rect | null {
+function clipped(box: Rect, camera: Rect): Rect | null {
   const x = Math.max(box.x, camera.x);
   const y = Math.max(box.y, camera.y);
   const width = Math.min(box.x + box.width, camera.x + camera.width) - x;
@@ -70,9 +71,9 @@ function rootOf(elements: readonly Element[], id: string, seen: ReadonlySet<stri
 }
 
 /** How much of the smaller visible box the two share, or 0 when they only touch or the overlap is a sliver. */
-function shareOf(first: ElementFrameState, second: ElementFrameState, camera: Camera, frameWidth: number): number {
-  const a = clipped(first, camera);
-  const b = clipped(second, camera);
+function shareOf(first: ElementFrameState, second: ElementFrameState, camera: Camera, frameWidth: number, viewOf: (id: string) => Rect): number {
+  const a = clipped(first, viewOf(first.elementId));
+  const b = clipped(second, viewOf(second.elementId));
   if (!a || !b) return 0;
   const across = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
   const down = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
@@ -99,10 +100,13 @@ function crossingsAt(project: Project, seconds: number, minOpacity: number): Cro
     return element != null && state.opacity > minOpacity && !isStrokeContent(element.content) && !BACKDROPS.has(element.content.kind);
   });
   const ids = new Set(seen.map((state) => state.elementId));
+  // A map in one half of the view is cut off at the middle, with all that is on it.
+  const halves = new Map(states.flatMap((state) => (state.half ? [[state.elementId, viewOfMap(camera, state.half)] as const] : [])));
+  const viewOf = (id: string): Rect => [id, ...ancestorIds(elements, id)].map((each) => halves.get(each)).find((view) => view !== undefined) ?? camera;
   const found: Crossing[] = [];
   seen.forEach((first, index) => {
     for (const second of seen.slice(index + 1)) {
-      const share = shareOf(first, second, camera, project.frame.designWidth);
+      const share = shareOf(first, second, camera, project.frame.designWidth, viewOf);
       if (share <= CROSSING_SHARE) continue;
       if (ancestorIds(elements, first.elementId).has(second.elementId) || ancestorIds(elements, second.elementId).has(first.elementId)) continue;
       const roots: [string, string] = [rootOf(elements, first.elementId, ids), rootOf(elements, second.elementId, ids)];
@@ -134,6 +138,16 @@ function poppingPairs(project: Project, move: TransitionSegment): string[] {
   });
 }
 
+/** Whether one element takes the place of the other: both stand still in the same box, and one goes while the other comes (`replace`). */
+function isReplaced(project: Project, move: TransitionSegment, [first, second]: readonly string[]): boolean {
+  const [before, after] = [move.startSeconds, move.startSeconds + move.durationSeconds].map((seconds) => new Map(stateAt(project, seconds).elements.map((state) => [state.elementId, state])));
+  const ends = [before?.get(first ?? ''), before?.get(second ?? ''), after?.get(first ?? ''), after?.get(second ?? '')];
+  const [from, other, to, next] = ends;
+  if (!from || !other || !to || !next) return false;
+  const isOneBox = ends.every((state) => state !== undefined && (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(state[side] - from[side]) < 1));
+  return isOneBox && from.opacity > SEEN_OPACITY !== other.opacity > SEEN_OPACITY && to.opacity > SEEN_OPACITY !== next.opacity > SEEN_OPACITY && from.opacity > SEEN_OPACITY !== to.opacity > SEEN_OPACITY;
+}
+
 function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
   const base = { fromSnapshotId: move.fromSnapshotId, toSnapshotId: move.toSnapshotId };
   const standing = new Set([...crossingsAt(project, move.startSeconds, SEEN_OPACITY), ...crossingsAt(project, move.startSeconds + move.durationSeconds, SEEN_OPACITY)].map(({ ids }) => pairKey(ids)));
@@ -147,7 +161,7 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
     const seconds = move.startSeconds + (move.durationSeconds * index) / (SAMPLES + 1);
     for (const { ids, share } of crossingsAt(project, seconds, SEEN_OPACITY)) {
       const key = pairKey(ids);
-      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share) continue;
+      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share || isReplaced(project, move, ids)) continue;
       worst.set(key, { kind: 'crossing', ...base, seconds, elements: [...ids], overlap: share });
     }
     const frame = seenAt(project, seconds);

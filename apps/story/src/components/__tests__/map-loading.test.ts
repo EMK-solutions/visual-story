@@ -32,7 +32,7 @@ const CLOSE = compileScript({
   id: 'close',
   elements: [{ id: 'one', content: { kind: 'map', map: 'western-europe', regions: ['CH'] } }],
   start: { show: ['one'], line: 'Here it is.' },
-  scenes: [{ title: 'Scene', steps: [{ verb: 'zoom', into: 'one-ch', line: 'Closer.' }] }],
+  scenes: [{ title: 'Scene', steps: [{ verb: 'zoom', into: 'one-ch', raise: 'none', line: 'Closer.' }] }],
 });
 const COARSE = [{ mapId: 'western-europe', detail: 'coarse' }] as const;
 const FINE = [{ mapId: 'western-europe', detail: 'fine' }] as const;

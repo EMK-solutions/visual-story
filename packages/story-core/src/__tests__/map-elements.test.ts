@@ -56,7 +56,7 @@ describe('a map written inline', () => {
   it('names the map in the message for an unknown code, and refuses an unknown map and a code listed twice', () => {
     expect(() => inline(['XX'])).toThrow('the map "western-europe" has no region "XX"; it has PT, ES, FR');
     expect(() => inline(['FR', { code: 'FR' }])).toThrow('region "FR" is listed twice');
-    expect(() => mapElements({ id: 'a', content: { kind: 'map', map: 'atlantis', regions: [] } })).toThrow('unknown map "atlantis"; there is "world", "western-europe", "ch/cantons"');
+    expect(() => mapElements({ id: 'a', content: { kind: 'map', map: 'atlantis', regions: [] } })).toThrow('unknown map "atlantis"; there is "world", "western-europe", "europe", "ch/cantons"');
   });
 
   it('reports a mistake in the regions instead of dropping them', () => {

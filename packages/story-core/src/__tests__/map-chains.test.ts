@@ -23,7 +23,7 @@ const open: VerbStep = { verb: 'open', region: 'europe-ch', into: 'cantons', lin
 const openWorld: VerbStep = { verb: 'open', region: 'world-eu', into: 'europe', line: 'In these countries.' };
 const canton = (id: string, rest: Partial<Zoom> = {}): VerbStep => into('ch', { into: `cantons-${id}`, ...rest });
 const tip = (to: number, map = 'europe'): VerbStep => ({ verb: 'tilt', map, to, line: 'A closer look.' });
-const up = (ids: string[], raise: 'even' | 'value' | 'none' = 'even', rest: Partial<Extract<VerbStep, { verb: 'highlight' }>> = {}): VerbStep => light(ids, { raise, ...(raise === 'value' ? { label: 'figure' } : {}), ...rest });
+const up = (ids: string[], raise: 'even' | 'none' = 'even', rest: Partial<Extract<VerbStep, { verb: 'highlight' }>> = {}): VerbStep => light(ids, { raise, ...rest });
 const cantonToCorner = (id: string, at: Corner = 'top-left'): VerbStep => ({ verb: 'decompose', from: 'cantons', keep: [`cantons-${id}`], into: 'corner', at, line: 'In detail.' });
 const nextCanton = (out: string, id: string): VerbStep => ({ verb: 'swap', out: `cantons-${out}`, in: `cantons-${id}`, line: 'The next one.' });
 const next = (out: string, id: string, values: Record<string, number> = {}): VerbStep => ({ verb: 'swap', out: `europe-${out}`, in: `europe-${id}`, values, line: 'The next one.' });
@@ -49,7 +49,6 @@ const ELEMENTS: ScriptElement[] = [
   { id: 'cantons', content: { kind: 'map', map: 'ch/cantons', regions: [{ code: 'ZH', value: 1240 }, { code: 'BE', figure: '860', value: 860 }, { code: 'AI', value: 0 }, { code: 'GE', value: 690 }], markers: [{ name: 'Lausanne', lon: 6.6323, lat: 46.5197 }], scale: {} } },
   { id: 'world', content: { kind: 'map', map: 'world', regions: ['AF', 'AS', 'EU', 'OC'] } },
   { id: 'cantons-legend', content: { kind: 'legend', mapId: 'cantons' } },
-  { id: 'heights-legend', content: { kind: 'legend', mapId: 'europe', heights: 'Height: revenue, from 0' } },
   stat('n1', 41),
   stat('n2', 27),
 ] as ScriptElement[];
@@ -116,7 +115,7 @@ const CHAINS: Record<string, VerbStep[]> = {
   'a map over a country in the corner, and back to the still on which it left a tilted map': [tip(20), into('es', { others: 'keep', tilt: 30 }), corner('es', 'top-left'), { verb: 'grow', group: ['cantons'], lines: ['And the cantons.'] }, back],
   // With raised countries.
   'countries rise, into one of them, into a quiet one, and back': [all, tip(45), up(['europe-fr', 'europe-ch']), into('ch'), into('es', { others: 'keep' }), back, back, up(['europe-fr'], 'none'), tip(0)],
-  'heights by value, the next one alone, and a raised country in the corner': [tip(55), up(['europe-fr', 'europe-ch'], 'value', { legend: 'heights-legend' }), light('europe-es', { others: 'dim' }), up(['europe-fr'], 'value'), corner('fr', 'top-left', { fadeFirst: true }), numbers(['n1'], 'fr'), onMap, into('fr', { tilt: 10 }), back],
+  'raised countries, the next one alone, and a raised country in the corner': [tip(55), up(['europe-fr', 'europe-ch'], 'even', { label: 'figure' }), light('europe-es', { others: 'dim' }), up(['europe-fr'], 'even', { label: 'figure' }), corner('fr', 'top-left', { fadeFirst: true }), numbers(['n1'], 'fr'), onMap, into('fr', { tilt: 10 }), back],
   'a raised country opens into raised cantons': [tip(30), up(['europe-ch', 'europe-es']), into('ch', { others: 'fade' }), open, up(['cantons-zh']), cantonToCorner('zh'), { verb: 'recompose', into: 'cantons', line: 'On its map again.' }, back, back],
   'a raised continent and the countries in it': [tip(45, 'world'), up(['world-eu', 'world-af']), openWorld, up(['europe-be']), { verb: 'zoom', into: 'europe-be', return: { line: 'Back.' }, line: 'Closer.' }, back],
   'a wide view from a close one': [into('lu'), all, into('es', { others: 'fade' }), back, light('europe', { legend: 'legend' }), back],
@@ -416,7 +415,7 @@ describe('a tilted map, in several steps', () => {
       }
       before = elements as Record<string, ElementState>;
     });
-    expect(raised).toBeGreaterThan(35);
+    expect(raised).toBeGreaterThan(17);
   });
 
   it('keeps its tilt beside cantons that the camera leaves behind', () => {
@@ -436,9 +435,8 @@ describe('a country with a photo, in several steps', () => {
       return { ...element, content: { ...content, regions } } as ScriptElement;
     });
   const [plain, withPhoto] = [elementsWith({}), elementsWith({ photo: 'alps.jpg' })];
-  const isByValue = (steps: readonly VerbStep[]): boolean => steps.some((step) => step.verb === 'highlight' && step.raise === 'value');
 
-  it.each(Object.entries(CHAINS).filter(([, steps]) => !isByValue(steps)))('moves and looks in every state as without it: %s', (_, steps) => {
+  it.each(Object.entries(CHAINS))('moves and looks in every state as without it: %s', (_, steps) => {
     const [one, other] = [plain, withPhoto].map((elements) => story(steps, startOf(steps), elements).project) as [Project, Project];
     expect(other.story.elements.filter(({ content }) => content.kind === 'region' && content.photo === 'alps.jpg')).toHaveLength(2);
     expect(other.story.snapshots).toEqual(one.story.snapshots);

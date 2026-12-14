@@ -193,7 +193,7 @@ describe('validation of tilts', () => {
 describe('validation of heights', () => {
   /** The first still with a tilt of the map and other states of France. */
   const raised = (tilt: number, france: Partial<ElementState>): Project => {
-    const base = withState('europe-fr', { highlight: 1, raise: 36, ...france });
+    const base = withState('europe-fr', { highlight: 1, raise: 18, ...france });
     return { ...base, story: { ...base.story, snapshots: base.story.snapshots.map((still) => ({ ...still, states: { ...still.states, europe: { ...still.states.europe!, tilt } } })) } };
   };
 
@@ -203,7 +203,7 @@ describe('validation of heights', () => {
   });
 
   it.each([
-    [45, { raise: 50 }, 'the heights on "europe" don\'t mean the same'],
+    [45, { raise: 50 }, 'the raised countries on "europe" must all be 18 px high'],
     [45, { raise: 73 }, 'raise must be between 0 and 72'],
     [45, { raise: -1 }, 'raise must be between 0 and 72'],
     [45, { highlight: 0 }, '"europe-fr" has a "raise", but is not highlighted'],

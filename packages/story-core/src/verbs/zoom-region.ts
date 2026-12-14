@@ -1,36 +1,52 @@
 import { getMap, splitRegionRef } from '../maps';
 import { MAP_CLOSE, type MapCloseLevel } from '../maps/colors';
 import { markerCountry } from '../maps/marker-country';
+import { raiseHeight } from '../maps/raise';
 import { mapsUnder } from '../maps/stack';
+import { TILT, pictureTilt } from '../maps/tilt';
 import { childrenOf, isAttached, resolveWorldStates } from '../nesting';
-import type { Camera, Element, ElementState, Frame, TimingWindow } from '../types';
+import type { Camera, Element, ElementState, TimingWindow } from '../types';
 import { MAX_MAP_ZOOM, center, type Box } from './arrange';
-import { commitStill, fullStates, isVisible, requireElement, requireStill, returnTo, spoken, withView, type StoryDraft } from './builder';
+import { commitStill, fullStates, isLeaning, isVisible, requireElement, requireStill, returnTo, spoken, withView, type StoryDraft } from './builder';
 import { assertCarried, carried, lineage, shownPart } from './carry';
 import { FADE_WHILE_LEAVING, LEAVING, assertDistinct, stillTitle } from './common';
+import { assertCounted } from './count';
 import { withCounting } from './counting';
 import { faintElsewhere, markersOn } from './highlight-markers';
 import { mergedLooks, type MapLook } from './map-look';
 import { mapsShown } from './map-return';
+import { exchanged, type ExchangeFields } from './exchange';
+import { enlarged, halfNow, viewOfMap } from './map-side';
 import { REGION_NUMBERS, numbersBeside, type NumbersSide } from './region-numbers';
 import { measureStat } from './stat-size';
-import { assertOnItsOwn, tiltLooks } from './tilt-map';
+import { mapOver, type RaiseChoice } from './raise-regions';
+import { assertOnItsOwn, tiltLooks, tiltProblem } from './tilt-map';
 import { clearWindow, type ZoomStep } from './zoom';
 
 /**
  * The camera goes into a region that lies in its place on a map. Unlike a zoom into
  * another element it may come up to 8× closer, it may also go to a region that needs a
  * wider view than the one it leaves, and the region stays a part of its map.
+ *
+ * In a map that stands in one half of the view the camera stays, and the map gets larger in its
+ * half. What stands in the other one stays too, and `values` and `replace` change it in the same move.
  */
-export interface RegionZoomFields {
-  /** How much of the rest of the map stays, from all to nearly nothing (`MAP_CLOSE`). `keep`: nothing changes but the camera. With the others the names and markers of other regions go, and all other elements leave. Omitted: `dim`. */
+export interface RegionZoomFields extends ExchangeFields {
+  /** New values of numbers on screen, as in `count`: they count while the map moves. Only for a map in one half of the view. */
+  values?: Record<string, number>;
+  /** How much of the rest of the map stays, from all to nearly nothing (`MAP_CLOSE`). `keep`: nothing changes but the camera. With the others the names and markers of other regions go, and all other elements leave. Omitted: `dim`, or `clear` in one half of the view. */
   others?: 'keep' | MapCloseLevel;
   /** The labels of the region that appear: `figure` is name and figure. Not with `keep`. Omitted: `name`. */
   label?: 'none' | 'name' | 'figure';
   /** The side of the region on which the numbers in `reveal` stand. Omitted: `right`. */
   revealAt?: NumbersSide;
-  /** Degrees by which the map is tipped back at the end, 0 to 55: it tips while the camera moves, in one movement. Omitted: it stays as it is. */
+  /** Degrees by which the map is tipped back at the end, 0 to 55: it tips while the camera moves, in one movement. Omitted: it stays as it is, and a flat one tips back by `TILT.close` for a country that rises. */
   tilt?: number;
+  /**
+   * Whether the region rises out of the tilted map. Omitted: it does, wherever the map can be tipped
+   * back, unless the step asks for a `tilt` too flat for it or changes nothing on the map (`others: 'keep'`).
+   */
+  raise?: RaiseChoice;
 }
 
 const VISIBLE = 0.01;
@@ -71,36 +87,46 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
   for (const [field, advice] of Object.entries(REFUSED)) {
     if (step[field as keyof typeof REFUSED] !== undefined) throw new Error(`"${verb}": "${field}" does not go with "${step.into}", a region in its place on a map; ${advice}`);
   }
-  const level = step.others ?? 'dim';
+  if (step.others === 'keep' && step.raise !== undefined) throw new Error(`"${verb}": "raise" does not go with "others": "keep", which changes nothing on the map; raise it with "highlight"`);
+  const level = step.others ?? (halfNow(before, requireElement(before, step.into).parentId as string) === 0 ? 'dim' : 'clear');
   if (level === 'keep' && step.label !== undefined) throw new Error(`"${verb}": "label" does not go with "others": "keep", which changes nothing on the map; use "highlight" to show a label`);
   const start = withoutWaiting(withNumbers(before, step, verb), step.reveal ?? []);
   const isUsedBefore = (id: string): boolean => before.snapshots.some(({ states }) => states[id] !== undefined);
   const still = requireStill(start, verb);
   const region = requireElement(start, step.into);
+  const half = halfNow(start, region.parentId as string);
+  assertBesideHalf(start, step, half, verb);
   const world = resolveWorldStates(start.elements, fullStates(start));
   const [target, map] = [world[step.into] as ElementState, world[region.parentId as string] as ElementState];
   const carry = step.carry ?? [];
   const onMap = carry.find((id) => isPartOf(start, id, region) || lineage(start, step.into).includes(id));
   if (onMap !== undefined) throw new Error(`"${verb}": "${onMap}" cannot be in "carry": it belongs to the map the camera moves over`);
   assertCarried(start, carry, verb);
-  const close = regionWindow(target, map, still.camera, start.frame, step.fill ?? HALF);
+  const view = viewOfMap(still.camera, half);
+  const close = regionWindow(target, map, { view, camera: still.camera }, step.fill ?? HALF);
   const beside = step.reveal && revealed(start, step, { target, window: close });
   const window = beside
     ? beside.window
     : carry.length === 0 ? insideMap(close, map) : clearWindow(target, still.camera, close, carry.flatMap((id) => still.states[shownPart(start, id) ?? id] ?? []));
   const { draft, looks, faded, timing } = level === 'keep' ? { draft: start, looks: {}, faded: [], timing: {} } : fading(start, region, { level, label: step.label ?? 'name', carry }, verb);
-  const moved = { ...still.states, ...carried(start, carry, still.camera, window), ...beside?.states };
+  const exchange = exchanged(start, step.replace, verb);
+  const camera = half === 0 ? window : still.camera;
+  const grown = half === 0 ? {} : grownMaps(start, window, view);
+  const moved = { ...still.states, ...carried(start, carry, still.camera, camera), ...beside?.states, ...grown, ...exchange.states };
   const seconds = step.seconds ?? ZOOM_SECONDS;
-  const next = commitStill(draft, {
+  const rising = risen(start, step, { camera, faded, grown }, verb);
+  const next = commitStill({ ...draft, values: { ...draft.values, ...step.values } }, {
     title: stillTitle(start, [step.into], start.title, step.title),
     ...spoken(step.line),
     states: { ...moved, ...Object.fromEntries(faded.map((id) => [id, { ...(moved[id] as ElementState), opacity: 0 }])) },
-    camera: window,
+    camera,
     parentSnapshotId: still.snapshotId,
-    looks: mergedLooks(looks, tipped(start, step, { camera: window, faded }, verb)),
-    timing: { ...timing, ...Object.fromEntries(Object.keys(beside?.states ?? {}).map((id) => [id, NUMBERS_COME])) },
+    looks: mergedLooks(looks, rising.looks),
+    ...(rising.isLeaning === undefined ? {} : { isLeaning: rising.isLeaning }),
+    // A map that grows takes the whole move for it, as its names do.
+    timing: { ...timing, ...exchange.timing, ...Object.fromEntries(Object.keys(grown).map((id) => [id, { ...FADE_WHILE_LEAVING, only: 'opacity' as const }])), ...Object.fromEntries(Object.keys(beside?.states ?? {}).map((id) => [id, NUMBERS_COME])) },
     // They wait where they will stand, so they come up in their place. One of an earlier zoom has no box there (`withoutWaiting`), and comes up in its place by that.
-    ...(beside ? { park: Object.fromEntries(Object.entries(beside.states).flatMap(([id, { counting: _counting, ...state }]) => (isUsedBefore(id) ? [] : [[id, { ...state, opacity: 0 }]]))) } : {}),
+    park: { ...exchange.park, ...Object.fromEntries(Object.entries(beside?.states ?? {}).flatMap(([id, { counting: _counting, ...state }]) => (isUsedBefore(id) ? [] : [[id, { ...state, opacity: 0 }]]))) },
     // Markers and names keep their size and their place only when box and camera follow one curve.
     move: { seconds, ease: 'glide', path: 'straight' },
   });
@@ -112,12 +138,65 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
   });
 }
 
-/** The tilt the zoom asks for, for the maps that stay. Nothing when it asks for none: they keep theirs. */
-function tipped(draft: StoryDraft, { into, tilt }: ZoomStep, { camera, faded }: { camera: Camera; faded: readonly string[] }, verb: string): Record<string, MapLook> {
-  if (tilt === undefined) return {};
-  assertOnItsOwn(draft, requireElement(draft, into).parentId as string, verb);
+interface Landing {
+  camera: Camera;
+  faded: readonly string[];
+  grown: Readonly<Record<string, ElementState>>;
+}
+
+interface Rising {
+  looks: Record<string, MapLook>;
+  /** Omitted: the tilt stays, and so does what it goes with. */
+  isLeaning?: boolean;
+}
+
+/**
+ * The tilt of the maps that stay, and the height of the region. A country in a close view stands
+ * raised, as that shows best what the picture is about; a flat map tips back for it. It is a
+ * preference: where the map can't be tipped back, the zoom lands on a flat one.
+ */
+function risen(draft: StoryDraft, { into, tilt, raise, others }: ZoomStep, { camera, faded, grown }: Landing, verb: string): Rising {
+  const mapId = requireElement(draft, into).parentId as string;
   const maps = mapsShown(draft.elements, requireStill(draft, verb).states).filter((id) => !faded.includes(id));
-  return tiltLooks(draft, { tilt, maps, camera }, verb);
+  const up = { [into]: { raise: raiseHeight(draft.elements, mapId) } };
+  const over = mapOver(draft, mapId);
+  if (raise === 'even' && over !== undefined) throw new Error(`"${verb}": "raise" would lift "${into}" under the map "${over}", which lies on it; go back first`);
+  if (raise === 'even' && tilt !== undefined && tilt < TILT.leastToRaise) throw new Error(`"${verb}": a country rises only out of a map that is tipped back by ${TILT.leastToRaise} degrees or more, and "tilt" is ${tilt}`);
+  const isUp = raise !== 'none' && others !== 'keep' && over === undefined;
+  if (tilt !== undefined) {
+    assertOnItsOwn(draft, mapId, verb);
+    return { looks: mergedLooks(tiltLooks(draft, { tilt, maps, camera, grown }, verb), isUp ? up : {}), isLeaning: false };
+  }
+  if (raise === 'none') {
+    // A tilt that came only with a raised country goes with it.
+    const flat = isLeaning(draft) ? Object.fromEntries(maps.map((id) => [id, { tilt: 0 }])) : {};
+    return { looks: mergedLooks(flat, { [into]: { raise: 0 } }) };
+  }
+  if (!isUp) return { looks: {} };
+  const now = pictureTilt(draft.elements, requireStill(draft, verb).states) ?? 0;
+  // A slight tilt was asked for by an earlier step, and stays.
+  if (now > 0 && (raise === undefined || now >= TILT.leastToRaise)) return { looks: up };
+  if (raise === 'even') assertOnItsOwn(draft, mapId, verb);
+  else if (requireElement(draft, mapId).parentId !== undefined || tiltProblem(draft, { maps, camera, grown }) !== undefined) return { looks: {} };
+  return { looks: mergedLooks(tiltLooks(draft, { tilt: TILT.close, maps, camera, grown }, verb), up), isLeaning: true };
+}
+
+/** The maps in one half of the view, larger, so that `window` fills the half. Maps that lie on one another grow together. */
+export function grownMaps(draft: StoryDraft, window: Box, view: Box): Record<string, ElementState> {
+  const { states } = requireStill(draft, 'zoom');
+  return Object.fromEntries(mapsShown(draft.elements, states).map((id) => [id, { ...(states[id] as ElementState), ...enlarged(states[id] as ElementState, window, view) }]));
+}
+
+/** What a zoom can do beside a map in one half of the view, and what only there. */
+function assertBesideHalf(draft: StoryDraft, { into, reveal, carry, values, replace }: ZoomStep, half: number, verb: string): void {
+  if (half === 0) {
+    const field = values !== undefined ? 'values' : replace !== undefined ? 'replace' : undefined;
+    if (field) throw new Error(`"${verb}": "${field}" changes what stands beside a map in one half of the view, and the map of "${into}" has the whole view; all else leaves when the camera goes into it`);
+    return;
+  }
+  if (reveal !== undefined) throw new Error(`"${verb}": "reveal" puts numbers beside "${into}", and its map has only one half of the view; show them in the other half ("place", or "replace" in this step)`);
+  if (carry !== undefined) throw new Error(`"${verb}": "carry" is not needed, as the map of "${into}" stands in one half of the view and what is in the other one stays`);
+  assertCounted(draft, values ?? {}, verb);
 }
 
 /** The draft with the numbers of `reveal` drawn as large as their boxes. Refuses what can't stand beside a region. */
@@ -184,10 +263,10 @@ function isPartOf(draft: StoryDraft, id: string, region: Element): boolean {
   return family.includes(region.parentId as string) && family.every((each) => each === region.parentId || states[each]?.detached !== true);
 }
 
-/** A window of the frame's shape, centred on the region. The map is drawn at most `MAX_MAP_ZOOM` times as wide as the frame, and a move comes at most as much closer. */
-function regionWindow(target: Box, map: Box, from: Camera, frame: Frame, share: number): Camera {
-  const aspect = frame.designWidth / frame.designHeight;
-  const width = Math.max(target.width / share, (target.height / share) * aspect, map.width / MAX_MAP_ZOOM, from.width / MAX_MAP_ZOOM);
+/** A window of the shape of the view, or of the half that the map has, centred on the region. The map is drawn at most `MAX_MAP_ZOOM` times as wide as the frame, and a move comes at most as much closer. */
+function regionWindow(target: Box, map: Box, { view, camera }: { view: Box; camera: Camera }, share: number): Camera {
+  const aspect = view.width / view.height;
+  const width = Math.max(target.width / share, (target.height / share) * aspect, (map.width * view.width) / camera.width / MAX_MAP_ZOOM, view.width / MAX_MAP_ZOOM);
   const middle = center(target);
   return { x: middle.x - width / 2, y: middle.y - width / aspect / 2, width, height: width / aspect };
 }
@@ -227,12 +306,12 @@ function fading(start: StoryDraft, region: Element, { level, label, carry }: Fad
   const held = new Set([...start.held, ...waiting].filter((id) => !shown.has(id)));
   const far = markersOutside(start, region, mapId);
   const faint = { ...faintElsewhere(start, mapId), ...Object.fromEntries(far.map((id) => [id, 0])) };
-  const faded = besides(start, [region.id, ...carry], [...lineage(start, region.id), ...mapsUnder(start.elements, mapId)]);
+  const faded = besidesMap(start, [region.id, ...carry], [...lineage(start, region.id), ...mapsUnder(start.elements, mapId)], mapId);
   return {
     draft: { ...start, held, faint },
     looks: {
       [mapId]: { dim: MAP_CLOSE[level] },
-      [region.id]: { highlight: 1 },
+      [region.id]: { highlight: 1, ...(level === 'clear' ? { closeUp: true as const } : {}) },
       ...Object.fromEntries(others.map(({ id }) => [id, { highlight: 0 }])),
       ...Object.fromEntries([content.nameId, content.figureId].flatMap((id) => (id !== undefined && !held.has(id) ? [[id, { opacity: 1 }]] : []))),
     },
@@ -252,6 +331,17 @@ function markersOutside(draft: StoryDraft, region: Element, mapId: string): stri
   const code = region.content.kind === 'region' ? splitRegionRef(region.content.region)?.code : undefined;
   if (!index || code === undefined) return [];
   return markersOn(draft, mapId).flatMap(({ id, content }) => (markerCountry(index, content) === code ? [] : [id, content.nameId, content.figureId].filter((each) => each !== undefined)));
+}
+
+/** The same without what stands in the other half of the view than the map `mapId`. */
+export function besidesMap(draft: StoryDraft, stay: readonly string[], holders: readonly string[], mapId: string): string[] {
+  const { states, camera } = requireStill(draft, 'zoom');
+  const view = viewOfMap(camera, halfNow(draft, mapId));
+  const isInView = (id: string): boolean => {
+    const { x } = center(states[id] as ElementState);
+    return x >= view.x && x <= view.x + view.width;
+  };
+  return besides(draft, stay, holders).filter((id) => halfNow(draft, mapId) === 0 || isInView(id));
 }
 
 /** Everything that stands on its own on the still except `stay`, what belongs to them, and `holders`: the map, what holds it and the maps under it. Connectors go with their ends. */

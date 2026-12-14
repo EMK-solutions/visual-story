@@ -1,4 +1,4 @@
-import { DEFAULT_PALETTE, MAP_COLORS, compileScript, photoBox, regionFill, resolveTimeline, wallColor, type Project } from '@visual-flow/story-core';
+import { DEFAULT_PALETTE, MAP_COLORS, PHOTO, compileScript, photoBox, regionFill, resolveTimeline, wallColor, type Project } from '@visual-flow/story-core';
 import { loadOutlines } from '@visual-flow/story-maps';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -20,7 +20,7 @@ const story = (steps: object[], photo: string | null = READY, background?: strin
     scenes: [{ title: 'One', steps }],
   });
 const light = (rest: object = {}) => ({ verb: 'highlight', on: ['europe-ch'], line: 'Switzerland.', ...rest });
-const zoom = { verb: 'zoom', into: 'europe-ch', line: 'Closer.' };
+const zoom = { verb: 'zoom', into: 'europe-ch', raise: 'none', line: 'Closer.' };
 const tilt = { verb: 'tilt', map: 'europe', to: 45, line: 'Tipped.' };
 const corner = { verb: 'decompose', from: 'europe', keep: ['europe-ch'], into: 'corner', line: 'In detail.' };
 
@@ -107,12 +107,17 @@ describe('a photo on a tilted map', () => {
     expect(part).not.toMatch(/<image[^>]*transform/);
   });
 
-  it('lies on the top of a raised country, whose sides keep its tone', () => {
+  it('lies on the top of a raised country and darker on its sides, with nothing of its tone', () => {
     const raised = partOf(during(story([tilt, light({ raise: 'even' })]), 1), 'europe');
-    const side = new RegExp(`data-side="CH" d="[^"]*" fill="${wallColor(DEFAULT_PALETTE.accent, 'dark')}"`);
+    const side = new RegExp(`data-side="CH" d="[^"]*" fill="${wallColor(LAND, 'dark')}"`);
     expect(raised).toMatch(side);
-    expect(raised.search(side)).toBeLessThan(raised.indexOf('<image '));
-    expect(pictureIn(raised).y).toBeLessThan(pictureIn(partOf(during(story([tilt, light()]), 1), 'europe')).y - 20 * PATH_UNITS);
+    const sideAt = raised.search(side);
+    const topAt = raised.indexOf('data-region="CH"');
+    const [onSide, onTop] = [raised.slice(sideAt, topAt), raised.slice(topAt)];
+    for (const each of [onSide, onTop]) expect(each).toContain('data-photo="alps.jpg"');
+    expect([onSide, onTop].map((each) => numberIn(each, /<rect [^>]* opacity="([\d.]+)"/))).toEqual([PHOTO.sideVeil, PHOTO.veil]);
+    expect(raised).not.toContain(wallColor(DEFAULT_PALETTE.accent, 'dark'));
+    expect(pictureIn(onTop).y).toBeLessThan(pictureIn(onSide).y - 10 * PATH_UNITS);
   });
 
   it('goes with a country that leaves the map, without a jump', () => {
@@ -128,15 +133,21 @@ describe('a name on a photo', () => {
   const edgeOf = (html: string, name = 'europe-ch-name'): string | undefined => /text-shadow:([^;"]*)/.exec(partOf(html, name))?.[1];
   const inkOf = (html: string): string | undefined => /[;"]color:(#[0-9a-f]{6})/.exec(partOf(html, 'europe-ch-name'))?.[1];
 
-  it('is white with a dark edge, as on a dark stage, on a light one too', () => {
+  it('stands on a plate in the colour of the stage, with the ink of the stage and no edge', () => {
     const closeUp = [undefined, '#f8fafc'].map((background) => during(story([zoom], READY, background), 1));
-    expect(closeUp.map(inkOf)).toEqual(['#f8fafc', '#ffffff']);
-    expect(edgeOf(closeUp[1]!)).toBe(edgeOf(closeUp[0]!)!.replaceAll('#0b1220', DEFAULT_PALETTE.ink).replace('11, 18, 32', '15, 23, 42'));
+    expect(closeUp.map(inkOf)).toEqual(['#f8fafc', DEFAULT_PALETTE.ink]);
+    expect(closeUp.map((html) => /data-plate="" style="[^"]*in srgb, (#[0-9a-f]{6}) 82%/.exec(partOf(html, 'europe-ch-name'))?.[1])).toEqual(['#0b1220', '#f8fafc']);
+    expect(closeUp.map((html) => edgeOf(html))).toEqual([undefined, undefined]);
+  });
+
+  it('has no plate on a country whose photo is missing', () => {
+    expect(partOf(during(story([zoom], MISSING), 1), 'europe-ch-name')).not.toContain('data-plate');
   });
 
   it('is dark with a light edge beside its country in a corner', () => {
     const html = during(story([zoom, corner], READY, '#f8fafc'), 1);
     expect(inkOf(html)).toBe('#0f172a');
+    expect(partOf(html, 'europe-ch-name')).not.toContain('data-plate');
     expect(edgeOf(html)).toContain('rgba(248, 250, 252, 1)');
   });
 

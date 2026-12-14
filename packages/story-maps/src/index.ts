@@ -23,6 +23,10 @@ const FILES: Readonly<Record<string, Readonly<Partial<Record<OutlineDetail, () =
     coarse: () => new URL('./generated/western-europe.coarse.json', import.meta.url),
     fine: () => new URL('./generated/western-europe.fine.json', import.meta.url),
   },
+  europe: {
+    coarse: () => new URL('./generated/europe.coarse.json', import.meta.url),
+    fine: () => new URL('./generated/europe.fine.json', import.meta.url),
+  },
   'ch/cantons': {
     coarse: () => new URL('./generated/ch/cantons.coarse.json', import.meta.url),
     fine: () => new URL('./generated/ch/cantons.fine.json', import.meta.url),

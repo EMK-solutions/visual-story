@@ -11,7 +11,7 @@ const story = (code: string, steps: object[]): Project =>
     start: { show: ['europe'], line: 'Europe.' },
     scenes: [{ title: 'One', steps }],
   });
-const zoomTo = (id: string) => ({ verb: 'zoom', into: id, line: 'Closer.' });
+const zoomTo = (id: string) => ({ verb: 'zoom', into: id, raise: 'none', line: 'Closer.' });
 const takeOut = (id: string, into = 'header') => ({ verb: 'decompose', from: 'europe', keep: [id], into, line: 'On its own.' });
 const putBack = { verb: 'recompose', into: 'europe', line: 'Back.' };
 

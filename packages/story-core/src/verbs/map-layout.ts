@@ -257,10 +257,6 @@ export const LEGEND = {
   noDataGap: 18,
   /** Between that cell and its name. */
   noDataTextGap: 14,
-  /** Between that row and the line about heights. */
-  rowGap: 12,
-  /** The line about heights: as high as its letters with their tails, or its box cuts them off. */
-  heightsRow: 36,
 } as const;
 
 export interface LegendLayout {
@@ -270,15 +266,13 @@ export interface LegendLayout {
   /** Middle of each label under the edges of the cells, and the top of their row. */
   labels: { x: number[]; y: number };
   noData?: Box;
-  /** Left end and middle of the line that says what a height means. */
-  heights?: { x: number; y: number };
 }
 
-/** Where the parts of a legend lie: title, a bar of cells with the limits under their edges, a row for "No data" and one for what a height means. */
+/** Where the parts of a legend lie: title, a bar of cells with the limits under their edges, and a row for "No data". */
 export function legendLayout(legend: Element, elements: readonly Element[]): LegendLayout {
   const { content } = legend;
   if (content.kind !== 'legend') throw new Error(`"${legend.id}" is not a legend`);
-  const { labels, noData, scale, heights } = legendText(content, elements);
+  const { labels, noData, scale } = legendText(content, elements);
   const widths = labels.map((text) => lineEms(text) * LEGEND.font);
   const width = Math.max(LEGEND.cell.width, ...widths.slice(1).map((each, index) => (each + (widths[index] as number)) / 2 + LEGEND.labelGap));
   const left = (widths[0] as number) / 2;
@@ -288,19 +282,16 @@ export function legendLayout(legend: Element, elements: readonly Element[]): Leg
   const labelsTop = top + LEGEND.cell.height;
   const noDataCell = noData === undefined ? undefined : { x: left, y: labelsTop + LEGEND.labelHeight + LEGEND.noDataGap, ...LEGEND.cell };
   const bottom = noDataCell ? noDataCell.y + noDataCell.height : labelsTop + LEGEND.labelHeight;
-  const heightsTop = bottom + (noDataCell ? LEGEND.rowGap : LEGEND.noDataGap);
   const ends = [
     barEnd + (widths.at(-1) as number) / 2,
     left + lineEms(content.title ?? '') * LEGEND.titleFont,
     ...(noDataCell ? [noDataCell.x + noDataCell.width + LEGEND.noDataTextGap + lineEms(noData ?? '') * LEGEND.font] : []),
-    ...(heights === undefined ? [] : [left + lineEms(heights) * LEGEND.font]),
   ];
   return {
-    size: { width: Math.max(...ends), height: heights === undefined ? bottom : heightsTop + LEGEND.heightsRow },
+    size: { width: Math.max(...ends), height: bottom },
     cells,
     labels: { x: [left, ...cells.map((cell) => cell.x + cell.width)], y: labelsTop },
     ...(noDataCell ? { noData: noDataCell } : {}),
-    ...(heights === undefined ? {} : { heights: { x: left, y: heightsTop + LEGEND.heightsRow / 2 } }),
   };
 }
 
@@ -314,7 +305,7 @@ export type Corner = (typeof CORNERS)[number];
 const CORNER_MARGIN = 0.05;
 
 /** A box of a size in a corner of the view. */
-export function cornerBox({ width, height }: Size, view: Camera, corner: Corner): Box {
+export function cornerBox({ width, height }: Size, view: Box, corner: Corner): Box {
   const margin = view.height * CORNER_MARGIN;
   return {
     x: corner.endsWith('left') ? view.x + margin : view.x + view.width - margin - width,
