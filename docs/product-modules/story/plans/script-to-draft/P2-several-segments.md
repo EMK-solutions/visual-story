@@ -350,7 +350,7 @@ Yes, without rework. An answer such as `say: [[3], [4, 5]]` becomes two lines: t
 
 ## Steps
 
-### [ ] TS2.1a Several segments per beat, on estimated time
+### [x] TS2.1a Several segments per beat, on estimated time
 - Files in `packages/story-core/src/`:
   - `types.ts` (change): `Beat.moreSegmentIds`, `HoldSegment.moreSegmentIds` and `moreStartSeconds`. (`VoicePart` and `VoiceBeat.more` come in TS2.1b)
   - `speech.ts` (change): `SpokenSegments`, `segmentIdsOf`, `speechReader`, `LINE_BREAK`. `index.ts` exports the two functions and the type

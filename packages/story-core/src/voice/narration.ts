@@ -3,6 +3,7 @@
  * each segment on a recording of it. The principle of the cut: when in doubt,
  * don't cut. A line break repairs a missing cut; nothing repairs a wrong one.
  */
+import { LINE_BREAK } from '../speech';
 import { alignWords, type LineStatus } from './align';
 import type { Transcript } from './transcript';
 import { lineWords } from './word-units';
@@ -31,7 +32,6 @@ export const MAX_LIST_ITEM_WORDS = 8;
 /** A cut leaves at least this many words on both sides. */
 const MIN_PART_WORDS = 3;
 
-const LINE_BREAK = /[\r\n\u2028\u2029]/;
 const CLOSING_MARKS = /["'’”»)\]]+$/;
 const OPENING_MARKS = /^["'“‘«(\[]+/;
 const SENTENCE_END = /[.?!…]$/;

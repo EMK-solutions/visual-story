@@ -52,6 +52,16 @@ export function testStory(beats: readonly TestBeat[], moves: Record<string, Part
 
 export const withVoice = (project: Project, voice: ProjectVoice): Project => ({ ...project, voice });
 
+/** The story with further speech segments for one beat: `s-<beat>-2`, `-3` and so on. Without `seconds` their length is estimated. */
+export function withSegments(project: Project, beatId: string, texts: readonly string[], seconds?: number): Project {
+  const more = texts.map((text, index) => ({ id: `s-${beatId}-${index + 2}`, text, ...(seconds === undefined ? {} : { durationSeconds: seconds }) }));
+  const scenes = Object.entries(project.story.scenes).map(([id, scene]) => [
+    id,
+    { ...scene, beats: scene.beats.map((beat) => (beat.id === beatId ? { ...beat, moreSegmentIds: more.map((segment) => segment.id) } : beat)) },
+  ]);
+  return { ...project, speech: { segments: [...project.speech.segments, ...more] }, story: { ...project.story, scenes: Object.fromEntries(scenes) } };
+}
+
 /** A voice from beat ids and their starts. */
 export function voiceOf(durationSeconds: number, starts: Record<string, number>): ProjectVoice {
   return { durationSeconds, beats: Object.entries(starts).map(([beatId, startSeconds]) => ({ beatId, startSeconds })) };

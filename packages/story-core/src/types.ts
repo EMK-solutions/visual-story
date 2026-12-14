@@ -511,6 +511,8 @@ export interface Beat {
   id: string;
   snapshotId: string;
   speechSegmentId: string;
+  /** Further speech segments, in order, spoken while the picture stays. Left out when there are none. */
+  moreSegmentIds?: string[];
 }
 
 /** A part of the storyline: an ordered list of beats. */
@@ -702,6 +704,10 @@ export interface HoldSegment {
   kind: 'hold';
   snapshotId: string;
   speechSegmentId: string;
+  /** As in the beat. Comes with `moreStartSeconds`, or both are left out. */
+  moreSegmentIds?: string[];
+  /** Start of each further segment, in seconds of the story. Same length as `moreSegmentIds`. */
+  moreStartSeconds?: number[];
   beatId: string;
   sceneId: string;
   startSeconds: number;

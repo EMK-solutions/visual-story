@@ -3,11 +3,12 @@ import { countryCode } from './maps/marker-country';
 import { PHOTO_FILE, PHOTO_FILE_ISSUE } from './maps/photo';
 import { RAISE } from './maps/raise';
 import { TILT } from './maps/tilt';
+import { segmentIdsOf } from './speech';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
-import { NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Element, type Project, type SlotContent, type Snapshot } from './types';
+import { NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Beat, type Element, type Project, type SlotContent, type Snapshot } from './types';
 import { projectVoiceSchema, voiceIssues } from './voice/project-voice';
 
 /**
@@ -213,7 +214,7 @@ const storyMenu = z.object({
   motion: z.enum(['direct', 'return']).optional(),
 });
 
-const beat = z.object({ id, snapshotId: id, speechSegmentId: id });
+const beat = z.object({ id, snapshotId: id, speechSegmentId: id, moreSegmentIds: z.array(id).min(1).optional() });
 
 const scene = z.object({ id, title: z.string().optional(), beats: z.array(beat), menu: storyMenu.optional() });
 
@@ -295,12 +296,28 @@ export function validateProject(value: unknown): ValidationResult {
 const ICON_REF = /^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*$/;
 const LEGACY_ICON = /^[a-z][a-z0-9-]*$/;
 
+/** What is wrong with the speech of a beat. `texts`: the words of every segment by its id. */
+function beatSpeechIssues(use: Beat, texts: ReadonlyMap<string, string>): string[] {
+  const ids = segmentIdsOf(use);
+  const uniqueIds = [...new Set(ids)];
+  const unknown = uniqueIds.filter((id) => !texts.has(id)).map((id) => `beat "${use.id}": unknown speech segment "${id}"`);
+  if (!use.moreSegmentIds) return unknown;
+  const repeated = uniqueIds.filter((id) => ids.indexOf(id) !== ids.lastIndexOf(id));
+  const silent = uniqueIds.filter((id) => texts.get(id)?.trim() === '');
+  return [
+    ...unknown,
+    ...repeated.map((id) => `beat "${use.id}": speech segment "${id}" is listed twice`),
+    ...silent.map((id) => `beat "${use.id}": speech segment "${id}" has no words; a beat with several segments needs words in each`),
+  ];
+}
+
 function referenceIssues(project: Project): string[] {
   const issues: string[] = [];
   const { story } = project;
   const elementIds = idSet(story.elements, 'element', issues);
   const snapshotIds = idSet(story.snapshots, 'snapshot', issues);
-  const segmentIds = idSet(project.speech.segments, 'speech segment', issues);
+  idSet(project.speech.segments, 'speech segment', issues);
+  const texts = new Map(project.speech.segments.map((segment) => [segment.id, segment.text]));
   idSet(story.transitions, 'transition', issues);
   const scenes = story.sceneIds.map((sceneId) => {
     const found = story.scenes[sceneId];
@@ -335,9 +352,7 @@ function referenceIssues(project: Project): string[] {
   for (const item of scenes) {
     for (const use of item?.beats ?? []) {
       if (!snapshotIds.has(use.snapshotId)) issues.push(`beat "${use.id}": unknown snapshot "${use.snapshotId}"`);
-      if (!segmentIds.has(use.speechSegmentId)) {
-        issues.push(`beat "${use.id}": unknown speech segment "${use.speechSegmentId}"`);
-      }
+      issues.push(...beatSpeechIssues(use, texts));
     }
   }
   for (const move of story.transitions) {

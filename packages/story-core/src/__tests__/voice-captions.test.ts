@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Project } from '../types';
 import { captionAt, captionParts, MAX_CAPTION_WORDS } from '../voice/captions';
-import { testStory, withVoice } from './voice-helpers';
+import { testStory, withSegments, withVoice } from './voice-helpers';
 
 const sentence = (count: number): string => Array.from({ length: count }, (_, index) => `w${index + 1}`).join(' ');
 const split = (text: string): string[] => captionParts(text).map((part) => part.join(' '));
@@ -133,5 +133,33 @@ describe('captions on estimated time', () => {
     expect(captionAt(story, 15)).toBeNull();
     expect(shown(story, 16.5)).toEqual(['The end.', null]);
     expect(shown(story, 19)).toEqual(['The end.', null]);
+  });
+});
+
+describe('captions of a picture with several speech segments, on estimated time', () => {
+  // Holds at 0–2 and 3–12; the second one says its segments from 3, 6 and 9 on.
+  const middle = sentence(15);
+  const story = withSegments(testStory([{ id: 'first', shot: 'a', text: 'Hello.' }, { id: 'stay', shot: 'b', text: LONG, seconds: 3 }]), 'stay', [middle, 'The end.'], 3);
+  const texts = [LONG, middle, 'The end.'];
+
+  it('never holds words of two segments', () => {
+    for (let step = 0; step <= 180; step += 1) {
+      const time = 3 + step / 20;
+      const index = Math.min(2, Math.floor(step / 60));
+      const words = shown(story, time)?.[0] ?? '';
+      expect(captionParts(texts[index]).map((part) => part.join(' '))).toContain(words);
+    }
+  });
+
+  it('starts each segment with a caption of its own', () => {
+    expect(shown(story, 5.99)?.[0]).toBe('eight nine ten eleven twelve thirteen.');
+    expect(shown(story, 6)?.[0]).toBe(split(middle)[0]);
+    expect(shown(story, 8.99)?.[0]).toBe(split(middle)[1]);
+    expect(shown(story, 9)).toEqual(['The end.', null]);
+    expect(shown(story, 12)).toEqual(['The end.', null]);
+  });
+
+  it('shows the first part of the first segment during the move', () => {
+    expect(shown(story, 2.5)).toEqual(['One two three four five six seven,', null]);
   });
 });

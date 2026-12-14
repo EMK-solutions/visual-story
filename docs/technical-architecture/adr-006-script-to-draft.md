@@ -48,7 +48,7 @@ Today a story starts from a description, the AI writes the spoken lines, and a v
 | Time of a segment | From `alignWords(segments, words)`, which needs no story. A segment lasts from its first word to the first word of the next one |
 | Files | The generated voice uses the place of a recording (`<name>.voice.wav`, `<name>.voice.json`) with a new field `source: generated`; a story has one voice at a time. The lab asks before it replaces an own recording. The script is `<name>.narration.md`, in git like the spec |
 | Service boundary | `apps/story/src/lib/server/speak/`: one interface, one adapter, like `transcribe/`. The key stays on the server; the route is dev-only |
-| Several segments per frame | A beat keeps its `speechSegmentId` and gets an optional list of further segments during which its picture stays. Existing stories are unchanged. Engine code reads a beat's speech through one shared function |
+| Several segments per frame | A beat keeps its `speechSegmentId` and gets an optional list of further segments, `moreSegmentIds`, during which its picture stays. Existing stories are unchanged. Engine code reads a beat's speech through one shared function |
 | When things move | Moves, typing, counting and waiting for words happen within the first segment of a beat. To show something later, the AI uses an interim frame. Captions never hold words of two segments |
 | AI input and answer | Input: numbered segments with seconds. Answer: today's JSON draft with segment numbers in place of `say`. Breakdown and pictures come from **one** answer, without a stop for approval |
 | Checks | Every number once and in order; the pictures compile as today. Problems go back to the model, up to 3 tries, as in `generateStoryboardSpec` |

@@ -3,6 +3,7 @@ import { BACKDROPS } from './lint';
 import { viewOfMap } from './maps/half';
 import { mapsUnder } from './maps/stack';
 import { seenFrame } from './maps/tilt';
+import { speechReader } from './speech';
 import { resolveTimeline, stateAt } from './timeline';
 import type { Camera, Element, ElementFrameState, FrameState, Project, TransitionSegment } from './types';
 import { displayName } from './verbs/children';
@@ -210,11 +211,12 @@ export interface Silence {
  * A check for the story as written: for a project with a voice, pass `withoutVoice(project)`.
  */
 export function silences(project: Project, limit: number = SILENCE_LIMIT_SECONDS): Silence[] {
+  const read = speechReader(project.speech);
   const found: Silence[] = [];
   let quietSince = 0;
   for (const segment of resolveTimeline(project).segments) {
     if (segment.kind !== 'hold' || segment.durationSeconds <= 0) continue;
-    if (!project.speech.segments.some(({ id, text }) => id === segment.speechSegmentId && text !== '')) continue;
+    if (read(segment).every(({ text }) => text === '')) continue;
     const length = segment.startSeconds - quietSince;
     if (length > limit) found.push({ snapshotId: segment.snapshotId, seconds: segment.startSeconds, length });
     quietSince = segment.startSeconds + segment.durationSeconds;

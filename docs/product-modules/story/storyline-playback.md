@@ -52,7 +52,7 @@ The line below the strip reads "Key snapshot *n* of *N*: *title*". [Captions](#c
 
 ## Estimated speech timing
 
-Without a voice, the words give the time. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. Real voice timing is an optional layer, `Project.voice` (next section), and leaves the speech segments unchanged ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)).
+Without a voice, the words give the time. When a speech segment has no `durationSeconds`, `estimateSpeechSeconds(text)` gives its hold: 150 words a minute, at least 1.5 s. An explicit duration always wins, which is how a short interim hold or a silent beat is set. A beat with several segments holds its picture for the sum of them, each with its own minimum of 1.5 s; its moves come before the hold, and typing and counting run over the first segment only, so nothing moves during the others. Real voice timing is an optional layer, `Project.voice` (next section), and leaves the speech segments unchanged ([ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)).
 
 ## Timing from a voice
 
@@ -94,9 +94,9 @@ Switching pauses, and shows the same picture in the other timing.
 
 `captionAt(project, t)` gives the caption at a time: the words that show, and the one being said. It is always the story's own line, never the transcript, so "um", repeated words and misheard words do not show.
 
-- A line of more than 12 words shows in parts (`captionParts`), broken where a reader would pause: after a full stop or a comma, or before a word like "and" or "while". A caption never holds words of two lines.
+- A line of more than 12 words shows in parts (`captionParts`), broken where a reader would pause: after a full stop or a comma, or before a word like "and" or "while". A caption never holds words of two lines, or of two speech segments of one picture.
 - **With a voice**, a part shows from its first word until the next part or line is spoken. It stays during a pause and a picture without words, with no word marked. Nothing shows before the first line. A line that was not heard has no caption.
-- **On estimated time**, the parts share the hold by their number of words, and no word is marked, because nothing is spoken.
+- **On estimated time**, the parts of a speech segment share the time of that segment by their number of words. The move before a picture already shows the first part of its first segment. No word is marked, because nothing is spoken.
 
 The player shows them in a band between the stage and the strip (`Captions`). The band is two rows high, also when it is empty, so nothing below it moves. The word being said gets another background and nothing else, so the text never wraps anew while the mark moves.
 

@@ -1,9 +1,11 @@
-import type { SpeechSegment } from './types';
+import type { Speech, SpeechSegment } from './types';
 
 /** Conversational narration pace. Real voice timing replaces the estimate. */
 export const DEFAULT_WORDS_PER_MINUTE = 150;
 /** Shortest hold an estimate gives, so a still with a short line can still be read. */
 export const MIN_SPEECH_SECONDS = 1.5;
+/** A line break in a text to speak: it always starts a new segment. */
+export const LINE_BREAK = /[\r\n\u2028\u2029]/;
 
 export interface SpeechEstimateOptions {
   wordsPerMinute?: number;
@@ -23,4 +25,21 @@ export function estimateSpeechSeconds(text: string, options: SpeechEstimateOptio
 /** The stored duration, or the estimate when the segment has none. */
 export function segmentSeconds(segment: SpeechSegment): number {
   return segment.durationSeconds ?? estimateSpeechSeconds(segment.text);
+}
+
+/** What says which segments are spoken: a beat, or its hold. */
+export interface SpokenSegments {
+  speechSegmentId: string;
+  moreSegmentIds?: readonly string[];
+}
+
+/** The ids of everything that is said, in order. Never empty. */
+export function segmentIdsOf({ speechSegmentId, moreSegmentIds = [] }: SpokenSegments): string[] {
+  return [speechSegmentId, ...moreSegmentIds];
+}
+
+/** Looks the segments up. An unknown id gives `{ id, text: '' }`. */
+export function speechReader(speech: Speech): (spoken: SpokenSegments) => SpeechSegment[] {
+  const segments = new Map(speech.segments.map((segment) => [segment.id, segment]));
+  return (spoken) => segmentIdsOf(spoken).map((id) => segments.get(id) ?? { id, text: '' });
 }

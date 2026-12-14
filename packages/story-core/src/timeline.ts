@@ -3,7 +3,7 @@ import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
 import { windowed } from './interpolate';
 import { COUNTING_SHARE, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
-import { segmentSeconds } from './speech';
+import { segmentIdsOf, segmentSeconds } from './speech';
 import { retimed } from './voice/retime';
 import type {
   Camera,
@@ -34,12 +34,14 @@ interface OrderedBeat {
   beatId: string;
   snapshotId: string;
   speechSegmentId: string;
+  moreSegmentIds?: string[];
 }
 
 /**
  * Walk scenes and beats in order.
  *
- * A different next snapshot emits a transition, then a hold for that beat's speech.
+ * A different next snapshot emits a transition, then one hold for that beat's speech,
+ * also when the beat has several speech segments.
  * When the next scene's first beat references the same snapshot as the previous
  * scene's last beat, that hold is not replayed: playback stays on the picture
  * already held. A later beat that references the snapshot again (after another
@@ -61,9 +63,9 @@ export function resolveTimeline(project: Project): Timeline {
 
   for (const current of beats) {
     if (!previous) {
-      const durationSeconds = speechDuration(project.speech, current.speechSegmentId);
-      segments.push(holdSegment(current, time, durationSeconds));
-      time += durationSeconds;
+      const hold = holdSegment(project.speech, current, time);
+      segments.push(hold);
+      time += hold.durationSeconds;
       previous = current;
       continue;
     }
@@ -86,9 +88,9 @@ export function resolveTimeline(project: Project): Timeline {
       }
     }
 
-    const durationSeconds = speechDuration(project.speech, current.speechSegmentId);
-    segments.push(holdSegment(current, time, durationSeconds));
-    time += durationSeconds;
+    const hold = holdSegment(project.speech, current, time);
+    segments.push(hold);
+    time += hold.durationSeconds;
     previous = current;
   }
 
@@ -265,13 +267,15 @@ export function heldSnapshotId(project: Project, timeSeconds: number): string | 
   return located.segment.snapshotId;
 }
 
-/** Speech under the playhead. During a move, this is the sentence of the still being entered. */
+/** Speech under the playhead. During a move, this is the first segment of the still being entered. */
 export function speechAt(project: Project, timeSeconds: number): SpeechSegment | null {
   const timeline = resolveTimeline(project);
-  const located = locate(timeline, clampTime(timeSeconds, timeline.durationSeconds));
+  const time = clampTime(timeSeconds, timeline.durationSeconds);
+  const located = locate(timeline, time);
   if (!located) return null;
   if (located.segment.kind === 'hold') {
-    return findSpeech(project.speech, located.segment.speechSegmentId);
+    const started = (located.segment.moreStartSeconds ?? []).filter((startSeconds) => startSeconds <= time).length;
+    return findSpeech(project.speech, segmentIdsOf(located.segment)[started]);
   }
   const next = timeline.segments[located.index + 1];
   if (next?.kind === 'hold') return findSpeech(project.speech, next.speechSegmentId);
@@ -289,8 +293,9 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     const world = resolveWorldStates(project.story.elements, snapshot.states);
     // A still that shows again (`back`, `return`) keeps its text whole.
     const isAgain = isShownBefore(timeline, located);
-    const letters = isAgain ? 1 : Math.min(1, located.progress / TYPING_SHARE);
-    const counted = isAgain ? 1 : located.progress / COUNTING_SHARE;
+    const progress = firstSegmentProgress({ segment: located.segment, progress: located.progress }, time);
+    const letters = isAgain ? 1 : Math.min(1, progress / TYPING_SHARE);
+    const counted = isAgain ? 1 : progress / COUNTING_SHARE;
     return project.story.elements.map((element) =>
       counting(typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters), snapshot.states[element.id]?.counting === true, counted),
     );
@@ -313,6 +318,14 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     const isCounting = !isAgain && to.states[element.id]?.counting === true && from.states[element.id]?.counting !== true;
     return counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0);
   });
+}
+
+/** How much of the first speech segment has passed. Without further segments: the progress of the hold, unchanged. */
+function firstSegmentProgress({ segment, progress }: LocatedHold, time: number): number {
+  const end = segment.moreStartSeconds?.[0];
+  if (end === undefined) return progress;
+  const seconds = end - segment.startSeconds;
+  return seconds <= 0 ? 1 : Math.min(1, (time - segment.startSeconds) / seconds);
 }
 
 /** Whether the still being held or entered was held earlier in the story. */
@@ -345,7 +358,7 @@ function orderedBeats(project: Project): OrderedBeat[] {
     if (!scene) throw new Error(`Story sceneIds references unknown scene "${sceneId}"`);
     scene.beats.forEach((beat, beatIndex) => {
       requireSnapshot(project.story, beat.snapshotId);
-      speechDuration(project.speech, beat.speechSegmentId);
+      for (const segmentId of segmentIdsOf(beat)) speechDuration(project.speech, segmentId);
       beats.push({
         sceneId,
         sceneIndex,
@@ -353,17 +366,26 @@ function orderedBeats(project: Project): OrderedBeat[] {
         beatId: beat.id,
         snapshotId: beat.snapshotId,
         speechSegmentId: beat.speechSegmentId,
+        ...(beat.moreSegmentIds ? { moreSegmentIds: beat.moreSegmentIds } : {}),
       });
     });
   });
   return beats;
 }
 
-function holdSegment(beat: OrderedBeat, startSeconds: number, durationSeconds: number): HoldSegment {
+/** One hold for everything that is said in a beat: as long as its segments together. */
+function holdSegment(speech: Speech, beat: OrderedBeat, startSeconds: number): HoldSegment {
+  let durationSeconds = speechDuration(speech, beat.speechSegmentId);
+  const moreStartSeconds = (beat.moreSegmentIds ?? []).map((segmentId) => {
+    const start = startSeconds + durationSeconds;
+    durationSeconds += speechDuration(speech, segmentId);
+    return start;
+  });
   return {
     kind: 'hold',
     snapshotId: beat.snapshotId,
     speechSegmentId: beat.speechSegmentId,
+    ...(beat.moreSegmentIds ? { moreSegmentIds: beat.moreSegmentIds, moreStartSeconds } : {}),
     beatId: beat.beatId,
     sceneId: beat.sceneId,
     startSeconds,
@@ -421,6 +443,12 @@ function transitionSegment(transition: Transition, startSeconds: number): Transi
 interface LocatedSegment {
   index: number;
   segment: TimelineSegment;
+  progress: number;
+}
+
+/** A located segment of kind `hold`. */
+interface LocatedHold {
+  segment: HoldSegment;
   progress: number;
 }
 
