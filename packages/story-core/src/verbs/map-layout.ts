@@ -9,7 +9,7 @@ import { childrenOf } from '../nesting';
 import type { Camera, Element } from '../types';
 import { center, type Box, type Size } from './arrange';
 import { STATEMENT_FONT, textFont, textSize, type CompositeLayout } from './children';
-import { lineEms, splitLines } from './letters';
+import { lineEms, splitName } from './letters';
 import { freePlace, isTaken, type LabelLine } from './name-place';
 
 /**
@@ -146,9 +146,14 @@ function labelBlock(region: Element, elements: readonly Element[], scale: number
     { id: figureId, height: FIGURE_HEIGHT },
   ].flatMap(({ id, height }) => {
     const label = children.find((child) => child.id === id);
-    return label?.content.kind === 'text' ? [{ id: label.id, content: label.content, ...textSize(label.content.text, height * scale, label.content.lines) }] : [];
+    return label?.content.kind === 'text' ? [{ id: label.id, content: label.content, ...textSize(label.content.text, height * scale, label.content.lines, splitName) }] : [];
   });
   return { labels, overlap, height: labels.reduce((sum, { height }) => sum + height, 0) - overlap * Math.max(0, labels.length - 1) };
+}
+
+/** A region's name in type of `font` frame pixels, and its figure under it, around x = 0 and from y = 0 down. */
+export function labelBoxesAt(region: Element, elements: readonly Element[], font: number): Record<string, Box> {
+  return placedLabels(labelBlock(region, elements, font / NAME_FONTS[0]), 0, 0);
 }
 
 /** The boxes of the labels around a vertical line, from `top` down. */
@@ -168,7 +173,7 @@ function linesOf(block: LabelBlock): LabelLine[] {
   return block.labels.map(({ id, content: { text, lines } }) => {
     const box = boxes[id] as Box;
     const letters = lettersBox(box, lines);
-    const words = textFont(box.height, lines) * Math.max(...(lines === 2 ? splitLines(text, lineEms) : [text]).map(lineEms));
+    const words = textFont(box.height, lines) * Math.max(...(lines === 2 ? splitName(text) : [text]).map(lineEms));
     return { top: letters.y, bottom: letters.y + letters.height, box: box.width, words };
   });
 }
@@ -252,6 +257,10 @@ export const LEGEND = {
   noDataGap: 18,
   /** Between that cell and its name. */
   noDataTextGap: 14,
+  /** Between that row and the line about heights. */
+  rowGap: 12,
+  /** The line about heights: as high as its letters with their tails, or its box cuts them off. */
+  heightsRow: 36,
 } as const;
 
 export interface LegendLayout {
@@ -261,13 +270,15 @@ export interface LegendLayout {
   /** Middle of each label under the edges of the cells, and the top of their row. */
   labels: { x: number[]; y: number };
   noData?: Box;
+  /** Left end and middle of the line that says what a height means. */
+  heights?: { x: number; y: number };
 }
 
-/** Where the parts of a legend lie: title, a bar of cells with the limits under their edges, and a row for "No data". */
+/** Where the parts of a legend lie: title, a bar of cells with the limits under their edges, a row for "No data" and one for what a height means. */
 export function legendLayout(legend: Element, elements: readonly Element[]): LegendLayout {
   const { content } = legend;
   if (content.kind !== 'legend') throw new Error(`"${legend.id}" is not a legend`);
-  const { labels, noData, scale } = legendText(content, elements);
+  const { labels, noData, scale, heights } = legendText(content, elements);
   const widths = labels.map((text) => lineEms(text) * LEGEND.font);
   const width = Math.max(LEGEND.cell.width, ...widths.slice(1).map((each, index) => (each + (widths[index] as number)) / 2 + LEGEND.labelGap));
   const left = (widths[0] as number) / 2;
@@ -276,16 +287,20 @@ export function legendLayout(legend: Element, elements: readonly Element[]): Leg
   const barEnd = left + cells.length * width;
   const labelsTop = top + LEGEND.cell.height;
   const noDataCell = noData === undefined ? undefined : { x: left, y: labelsTop + LEGEND.labelHeight + LEGEND.noDataGap, ...LEGEND.cell };
+  const bottom = noDataCell ? noDataCell.y + noDataCell.height : labelsTop + LEGEND.labelHeight;
+  const heightsTop = bottom + (noDataCell ? LEGEND.rowGap : LEGEND.noDataGap);
   const ends = [
     barEnd + (widths.at(-1) as number) / 2,
     left + lineEms(content.title ?? '') * LEGEND.titleFont,
     ...(noDataCell ? [noDataCell.x + noDataCell.width + LEGEND.noDataTextGap + lineEms(noData ?? '') * LEGEND.font] : []),
+    ...(heights === undefined ? [] : [left + lineEms(heights) * LEGEND.font]),
   ];
   return {
-    size: { width: Math.max(...ends), height: noDataCell ? noDataCell.y + noDataCell.height : labelsTop + LEGEND.labelHeight },
+    size: { width: Math.max(...ends), height: heights === undefined ? bottom : heightsTop + LEGEND.heightsRow },
     cells,
     labels: { x: [left, ...cells.map((cell) => cell.x + cell.width)], y: labelsTop },
     ...(noDataCell ? { noData: noDataCell } : {}),
+    ...(heights === undefined ? {} : { heights: { x: left, y: heightsTop + LEGEND.heightsRow / 2 } }),
   };
 }
 

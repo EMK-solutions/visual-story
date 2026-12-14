@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { boxOfPath, isInside, ringsOf } from '../../../src/__tests__/path-rings';
 import { buildMap } from '../build-map';
 import type { MapConfig } from '../config';
-import { countryFeatures, type CountryFeature } from '../geometry';
+import { countryFeatures, countryShapes, type CountryFeature } from '../geometry';
+import { partShapes } from '../parts';
 
 function country(adm0: string, ...rings: Position[][]): CountryFeature {
   return {
@@ -28,30 +29,38 @@ const EAST = country('BBB', [...[...BORDER].reverse(), [15, 45], [15, 55]], ISLE
 const NEIGHBOUR = country('CCC', [[15, 45], [15, 55], [25, 55], [25, 45]]);
 const FAR_AWAY = country('FAR', square(150, -40, 10));
 const COUNTRIES = [NEIGHBOUR, EAST, WEST, FAR_AWAY];
+const SHAPES = countryShapes(COUNTRIES);
 
 const CONFIG: MapConfig = {
   id: 'test',
   title: 'Test',
+  from: 'countries',
+  projection: 'lambert-azimuthal-equal-area',
+  land: 'others',
+  detail: { coarse: 0.8, fine: 0.05 },
+  maxBytes: { index: 1000, coarse: 1000, fine: 1000 },
   source: 'hand-written',
   centre: [10, 50],
   width: 1000,
   height: 600,
   margin: 20,
   regions: [
-    { code: 'AA', adm0: 'AAA', name: 'West', mainPart: [0, 40, 20, 60] },
-    { code: 'BB', adm0: 'BBB', name: 'East' },
+    { code: 'AA', match: 'AAA', name: 'West', mainPart: [0, 40, 20, 60] },
+    { code: 'BB', match: 'BBB', name: 'East' },
   ],
 };
 
 function single(feature: CountryFeature): ReturnType<typeof buildMap> {
-  return buildMap([...COUNTRIES, feature], {
+  return buildMap(countryShapes([...COUNTRIES, feature]), {
     ...CONFIG,
-    regions: [...CONFIG.regions, { code: 'XX', adm0: feature.properties.ADM0_A3, name: 'Extra' }],
+    regions: [...CONFIG.regions, { code: 'XX', match: feature.properties.ADM0_A3, name: 'Extra' }],
   });
 }
 
 describe('buildMap', () => {
-  const { index, outlines, fine } = buildMap(COUNTRIES, CONFIG);
+  const built = buildMap(SHAPES, CONFIG);
+  const { index, outlines } = built;
+  const fine = built.fine!;
 
   it('draws a shared border with the same points in both countries', () => {
     const west = ringsOf(outlines.regions.AA!).flat().map(String);
@@ -106,14 +115,14 @@ describe('buildMap', () => {
 
   it('takes the anchor of the config when there is one', () => {
     const regions = [{ ...CONFIG.regions[0]!, anchor: CONFIG.centre }];
-    const built = buildMap(COUNTRIES, { ...CONFIG, regions });
+    const built = buildMap(SHAPES, { ...CONFIG, regions });
     const [x, y] = built.index.projection.translate;
     expect(built.index.regions[0]!.anchor.x).toBeCloseTo(x, 0);
     expect(built.index.regions[0]!.anchor.y).toBeCloseTo(y, 0);
   });
 
   it('gives the same result twice, with one hash in both files', () => {
-    expect(buildMap(COUNTRIES, CONFIG)).toEqual({ index, outlines, fine });
+    expect(buildMap(SHAPES, CONFIG)).toMatchObject({ index, outlines, fine });
     expect(index.hash).toMatch(/^[0-9a-f]{16}$/);
     expect(outlines.hash).toBe(index.hash);
   });
@@ -127,10 +136,29 @@ describe('buildMap', () => {
     expect(Object.keys(fine.regions)).toEqual(['AA', 'BB']);
   });
 
+  it('has no fine level when the config wants none', () => {
+    const { index: plain, fine: none, outlines: same } = buildMap(SHAPES, { ...CONFIG, detail: { coarse: 0.8 } });
+    expect(none).toBeUndefined();
+    expect(plain.fineHash).toBeUndefined();
+    expect(same).toEqual(outlines);
+  });
+
+  it('draws nothing but its regions without land, and then wants a region for every shape', () => {
+    const alone = buildMap(countryShapes([EAST, WEST]), { ...CONFIG, land: 'none' });
+    expect(alone.outlines.land).toBe('');
+    expect(Object.keys(alone.outlines.regions)).toEqual(['AA', 'BB']);
+    expect(() => buildMap(SHAPES, { ...CONFIG, land: 'none' })).toThrow('no region for CCC, FAR');
+  });
+
+  it('gives the corners of its regions in degrees, without those of land that is not drawn', () => {
+    expect(buildMap(SHAPES, CONFIG).corners).toContainEqual([10.6, 47]);
+    expect(buildMap(SHAPES, CONFIG).corners.some(([lon]) => lon < 0)).toBe(false);
+  });
+
   it('names an unknown country and an empty main part', () => {
     const regions = (change: object) => [{ ...CONFIG.regions[0]!, ...change }];
-    expect(() => buildMap(COUNTRIES, { ...CONFIG, regions: regions({ adm0: 'ZZZ' }) })).toThrow('"ZZZ"');
-    expect(() => buildMap(COUNTRIES, { ...CONFIG, regions: regions({ mainPart: [100, 0, 110, 10] }) })).toThrow('AAA');
+    expect(() => buildMap(SHAPES, { ...CONFIG, regions: regions({ match: 'ZZZ' }) })).toThrow('"ZZZ"');
+    expect(() => buildMap(SHAPES, { ...CONFIG, regions: regions({ mainPart: [100, 0, 110, 10] }) })).toThrow('AAA');
   });
 });
 
@@ -139,5 +167,33 @@ describe('countryFeatures', () => {
     expect(() => countryFeatures({ type: 'Topology' })).toThrow('feature collection');
     expect(() => countryFeatures({ features: [WEST, { type: 'Feature', properties: {}, geometry: null }] })).toThrow('feature 1');
     expect(countryFeatures({ features: COUNTRIES })).toEqual(COUNTRIES);
+  });
+});
+
+describe('partShapes', () => {
+  const canton = (code: string, west: number) => ({ type: 'Feature', properties: { adm0_a3: 'CHE', iso_3166_2: code }, geometry: { type: 'Polygon', coordinates: [[...square(west, 46, 1), [west, 46]]] } });
+  const french = { type: 'Feature', properties: { adm0_a3: 'FRA', iso_3166_2: 'FR-74' }, geometry: null };
+  const config: MapConfig = { ...CONFIG, from: 'cantons', land: 'none', regions: [{ code: 'ZH', match: 'CH-ZH', name: 'Zurich' }, { code: 'BE', match: 'CH-BE', name: 'Bern' }] };
+
+  it('takes the parts of a country out of the regions of all countries, matched by their code', () => {
+    const berlin = { ...canton('DE-BE', 13), properties: { adm0_a3: 'DEU', iso_3166_2: 'DE-BE' } };
+    const features = [french, canton('CH-BE', 7), berlin, canton('CH-ZH', 8)];
+    expect(partShapes({ features }, 'DEU').map(({ key }) => key)).toEqual(['DE-BE']);
+    const shapes = partShapes({ features }, 'CHE');
+    expect(shapes.map(({ key }) => key)).toEqual(['CH-BE', 'CH-ZH']);
+    const [zurich, bern] = buildMap(shapes, config).index.regions;
+    expect(zurich!.box.x).toBeGreaterThan(bern!.box.x);
+  });
+
+  it('stops at a missing canton, at one that is there twice and at one without a place in the config', () => {
+    const build = (...codes: string[]) => () => buildMap(partShapes({ features: codes.map((code, index) => canton(code, 7 + index)) }, 'CHE'), config);
+    expect(build('CH-ZH')).toThrow('region BE (Bern): 0 shapes');
+    expect(build('CH-ZH', 'CH-BE', 'CH-ZH')).toThrow('region ZH (Zurich): 2 shapes');
+    expect(build('CH-ZH', 'CH-BE', 'CH-XX')).toThrow('CH-XX');
+  });
+
+  it('refuses data of another shape', () => {
+    expect(() => partShapes({ type: 'Topology' }, 'CHE')).toThrow('feature collection');
+    expect(() => partShapes({ features: [{ ...french, properties: { adm0_a3: 'CHE', iso_3166_2: 'CH-ZH' } }] }, 'CHE')).toThrow('feature 0');
   });
 });

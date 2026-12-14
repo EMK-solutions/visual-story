@@ -1,0 +1,31 @@
+{
+  "id": "uc-map-008",
+  "title": "A photo inside the country",
+  "intent": "Zoom into Switzerland and show a mountain landscape inside the country while the speaker introduces it, then go back",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", { "code": "CH", "photo": "alps.jpg" }, "AT", "IT", "DK"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Switzerland",
+      "steps": [
+        {
+          "verb": "zoom",
+          "into": "europe-ch",
+          "others": "fade",
+          "line": "Let me take you to Switzerland: mountains, lakes, and one of our most loyal markets.",
+          "title": "Switzerland"
+        },
+        { "verb": "back", "line": "And back to all our markets." }
+      ]
+    }
+  ]
+}

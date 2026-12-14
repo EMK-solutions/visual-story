@@ -5,5 +5,12 @@
     "bytes": 13287234,
     "gitBlob": "5ebc66e25fc1af01edaebe9375c546655e04cf1e",
     "licence": "Public domain (Natural Earth)"
+  },
+  {
+    "name": "ne_10m_admin_1_states_provinces.geojson",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson",
+    "bytes": 40726851,
+    "gitBlob": "4a8438f98ac7dfec7dc1739b1eaf91398ad33f22",
+    "licence": "Public domain (Natural Earth)"
   }
 ]

@@ -1,0 +1,43 @@
+{
+  "id": "map-photo",
+  "title": "The photo in other stories",
+  "intent": "Switzerland with its photo close up, lit on the map, tilted, raised, close up on the tilted map, and in a corner, where France takes its place",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": [{ "code": "CH", "photo": "alps.jpg", "names": "code" }, "FR"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Close up",
+      "steps": [
+        { "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "This is Switzerland, the country of mountains and lakes.", "title": "Switzerland" },
+        { "verb": "back", "line": "It lies in the middle of our markets." }
+      ]
+    },
+    {
+      "title": "On the tilted map",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-ch"], "line": "You find it at once.", "title": "On the map" },
+        { "verb": "tilt", "map": "europe", "line": "Let's look at it from another side.", "title": "A closer look" },
+        { "verb": "highlight", "on": ["europe-ch"], "raise": "even", "line": "It stands out from its neighbours.", "title": "It stands out" },
+        { "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "And close up, it is a landscape of its own.", "title": "Close up" },
+        { "verb": "back", "line": "Back to the whole map." },
+        { "verb": "tilt", "map": "europe", "to": 0, "line": "And flat again.", "title": "Flat again" }
+      ]
+    },
+    {
+      "title": "In a corner",
+      "steps": [
+        { "verb": "decompose", "from": "europe", "keep": ["europe-ch"], "into": "corner", "line": "It keeps its picture beside the numbers.", "title": "Switzerland in a corner" },
+        { "verb": "swap", "out": "europe-ch", "in": "europe-fr", "line": "And France takes its place, in its colour.", "title": "France" }
+      ]
+    }
+  ]
+}

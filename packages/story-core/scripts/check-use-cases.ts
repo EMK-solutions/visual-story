@@ -62,7 +62,7 @@ function loadContext(readme: string): CatalogueContext {
   return {
     categories: parseCategories(readme),
     labels: parseLabels(readme),
-    verbs: parseVerbs(read(join(CORE, 'verbs/script.ts'))),
+    verbs: parseVerbs(['verbs/script.ts', 'verbs/script-map-steps.ts'].map((file) => read(join(CORE, file))).join('\n')),
     kinds: parseKinds(read(join(CORE, 'types.ts'))),
     fixtures: parseExports(read(join(CORE, 'index.ts'))),
     milestones: parseMilestones(read(join(ROOT, 'docs/product-modules/story/roadmap.md'))),

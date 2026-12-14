@@ -1,0 +1,27 @@
+{
+  "id": "uc-map-010",
+  "title": "Countries rise out of the map",
+  "intent": "On the angled map, let Germany, France and Spain rise one after the other, each with its revenue",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", { "code": "ES", "figure": "214" }, { "code": "FR", "figure": "368" }, "IE", "GB", "BE", "NL", "LU", { "code": "DE", "figure": "412" }, "CH", "AT", "IT", "DK"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Where the money came from",
+      "steps": [
+        { "verb": "tilt", "map": "europe", "line": "Where did the money come from?", "title": "The map tips back" },
+        { "verb": "highlight", "on": ["europe-de"], "label": "figure", "raise": "even", "line": "Germany brought in 412 million euros.", "title": "Germany" },
+        { "verb": "highlight", "on": ["europe-fr"], "label": "figure", "raise": "even", "line": "France 368.", "title": "France" },
+        { "verb": "highlight", "on": ["europe-es"], "label": "figure", "raise": "even", "line": "And Spain 214.", "title": "Spain" }
+      ]
+    }
+  ]
+}

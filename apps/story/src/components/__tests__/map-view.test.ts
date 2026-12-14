@@ -2,7 +2,9 @@ import { compileScript, type Element, type ElementState } from '@visual-flow/sto
 import { describe, expect, it } from 'vitest';
 import mapZoom from '../../../scripts/map-zoom.script.json';
 import offices from '../../../scripts/uc-map-012.script.json';
-import { edgeFades, exactlyPlaced, frameRest, goesClose, moveShare } from '../map-view';
+import worldDemo from '../../../scripts/uc-map-006.script.json';
+import cantonsDemo from '../../../scripts/uc-map-007.script.json';
+import { edgeFades, exactlyPlaced, frameRest, goesClose, moveShare, opensAlone, viewShare } from '../map-view';
 
 const FRAME = { x: 0, y: 0, width: 1920, height: 1080 };
 const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -35,6 +37,21 @@ describe('edgeFades', () => {
   });
 });
 
+describe('a map that opens out of another one', () => {
+  it('stands alone on its way only when the two have different projections and are both in the story', () => {
+    const [world, cantons] = [worldDemo, cantonsDemo].map((script) => compileScript(script).story.elements);
+    expect([opensAlone(world!, 'western-europe'), opensAlone(world!, 'world')]).toEqual([true, false]);
+    expect([opensAlone(cantons!, 'ch/cantons'), opensAlone(cantons!, 'western-europe')]).toEqual([false, false]);
+  });
+
+  it('then has a wider fade, which is gone without a jump when the map fills the view', () => {
+    expect(edgeFades({ x: 480, y: 270, width: 960, height: 540 }, FRAME, true).right).toBeCloseTo(0.16);
+    expect(edgeFades(FRAME, FRAME, true)).toEqual(NONE);
+    const widths = Array.from({ length: 61 }, (_, step) => 1920 - step * 8).map((width) => edgeFades({ x: (1920 - width) / 2, y: 0, width, height: 1080 }, FRAME, true).left);
+    widths.slice(1).forEach((width, index) => expect(width - widths[index]!).toBeLessThan(0.003));
+  });
+});
+
 describe('moveShare', () => {
   it('is 1 between two equal cameras', () => {
     expect(moveShare(1, 1, 1)).toBe(1);
@@ -46,6 +63,16 @@ describe('moveShare', () => {
       expect([moveShare(from, to, from), moveShare(from, to, to)]).toEqual([0, 1]);
       expect(moveShare(from, to, 1 / ((1 / from + 1 / to) / 2))).toBeCloseTo(0.5);
     }
+  });
+});
+
+describe('viewShare', () => {
+  it('goes with the tilt when the camera stands still, and with the camera in any other move', () => {
+    const [flat, tipped, close] = [{ zoom: 1, tilt: 0 }, { zoom: 1, tilt: 45 }, { zoom: 4, tilt: 45 }];
+    expect([0, 9, 45].map((tilt) => viewShare(flat, tipped, { zoom: 1, tilt }))).toEqual([0, 0.2, 1]);
+    expect(viewShare(tipped, flat, { zoom: 1, tilt: 9 })).toBeCloseTo(0.8);
+    expect(viewShare(flat, close, { zoom: 2, tilt: 30 })).toBe(moveShare(1, 4, 2));
+    expect(viewShare(tipped, tipped, tipped)).toBe(1);
   });
 });
 
@@ -73,6 +100,11 @@ describe('a story that goes close', () => {
 
   it('has a still with the map wider than the frame', () => {
     expect([isClose(mapZoom), isClose(offices)]).toEqual([true, false]);
+  });
+
+  it('or one with the map tipped back', () => {
+    const tipped = { ...offices, scenes: [...offices.scenes, { title: 'Closer', steps: [{ verb: 'tilt', map: 'europe', line: 'Closer.' }] }] };
+    expect(isClose(tipped)).toBe(true);
   });
 
   it('places its elements by the transform alone, at the same place', () => {

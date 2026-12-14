@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMap, getRegion, isLabelBelow, labelsFitLand, nameFit, nameFont, regionNameFit, regionNameFont, resolveWorldStates, textFont } from '../index';
 import { labelHeight } from '../maps/label-size';
+import { splitLines, splitName } from '../verbs/letters';
 import { mapElements, type InlineMapRegion } from '../verbs/map-elements';
 import { withChildren } from '../verbs/children';
 import { regionLayout } from '../verbs/map-layout';
@@ -22,6 +23,17 @@ describe('the size of a name', () => {
     expect(nameFit('United Kingdom', 130)).toEqual({ font: 28, lines: 2 });
     expect(nameFit('United Kingdom', 10)).toEqual({ font: 18, lines: 2 });
     expect(nameFit('Luxembourg', 10)).toEqual({ font: 18 });
+  });
+
+  it('may break a name after a hyphen, as a browser does, but one word only to make it larger', () => {
+    expect(splitName('North Rhine-Westphalia')).toEqual(['North Rhine-', 'Westphalia']);
+    expect(splitName('Schleswig-Holstein')).toEqual(['Schleswig-', 'Holstein']);
+    expect([splitName('United Kingdom'), splitName('Hesse'), splitName('Covid-19'), splitName('-x')]).toEqual([['United', 'Kingdom'], ['Hesse'], ['Covid-19'], ['-x']]);
+    // Other texts keep their lines, and so the stories that have them their sizes.
+    expect(splitLines('Schleswig-Holstein', (line) => line.length)).toEqual(['Schleswig-Holstein']);
+    expect([400, 150, 10].map((room) => nameFit('Schleswig-Holstein', room))).toEqual([{ font: 28 }, { font: 28, lines: 2 }, { font: 18 }]);
+    const landscape = getRegion('ch/cantons/BL')!;
+    expect((['small', 'normal', 'large'] as const).map((size) => regionNameFit(landscape.name, landscape, size).lines)).toEqual([undefined, undefined, undefined]);
   });
 
   it('is this for the countries of Western Europe', () => {

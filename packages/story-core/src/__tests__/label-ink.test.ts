@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMap, projectDuration, regionInk, regionLabelsFit, resolveTimeline, stateAt } from '../index';
+import { compileScript, getMap, projectDuration, regionInk, regionLabelsFit, resolveTimeline, stateAt } from '../index';
 import type { Project } from '../types';
 import type { InlineMapRegion } from '../verbs/map-elements';
 import { light, mapStory } from './map-helpers';
@@ -26,6 +26,12 @@ describe('the ink of a region on a light stage', () => {
     expect(inkOf(story([{ code: 'FR', figure: '368 million EUR' }]), 'FR')).toEqual(DARK);
   });
 
+  it('is white for North Rhine-Westphalia, also with its figure: a browser breaks its name after the hyphen', () => {
+    const states = (figure?: string): Project =>
+      onLight(compileScript({ id: 'states', elements: [{ id: 's', content: { kind: 'map', map: 'de/laender', regions: [{ code: 'NW', ...(figure ? { figure } : {}) }] } }], start: { show: ['s'], line: 'States.' }, scenes: [{ title: 'One', steps: [] }] }));
+    for (const figure of [undefined, '92 M']) expect(regionInk(states(figure), 's-nw', 1)).toEqual(WHITE);
+  });
+
   it('is dark under a country, however short the words are', () => {
     expect(inkOf(story([{ code: 'LU', name: 'l' }]), 'LU')).toEqual(DARK);
   });
@@ -48,6 +54,20 @@ describe('the ink of a region on a light stage', () => {
     expect(regionInk(project, 'europe-ch', 0, 1)).toEqual(DARK);
   });
 
+  it('is white with a dark edge on a photo, whatever the tone of its country is', () => {
+    const withPhoto = story([{ code: 'CH', photo: 'alps.jpg' }, { code: 'FR', photo: 'alps.jpg', tone: 'warning' }, 'DE']);
+    const ink = (highlight: number, fits: number) => regionInk(withPhoto, 'europe-ch', highlight, fits)!;
+    expect(ink(1, 1)).toEqual({ ...WHITE, shade: 1 });
+    expect(inkOf(withPhoto, 'FR')).toEqual({ ...WHITE, shade: 1 });
+    // Quiet, stepped back, or with its name beside it: dark, as without a photo.
+    for (const [highlight, fits] of [[0, 1], [0.35, 1], [1, 0]] as const) expect(ink(highlight, fits)).toEqual({ ...DARK, shade: 0 });
+    for (const share of Array.from({ length: 101 }, (_, index) => index / 100)) {
+      for (const { edge, shade } of [ink(share, 1), ink(1, share)]) expect(Math.min(edge, shade!)).toBeLessThan(0.3);
+    }
+    expect(inkOf(withPhoto, 'DE')).toEqual(WHITE);
+    expect(regionInk(mapStory([], [{ code: 'FR', photo: 'alps.jpg' }]).project, 'europe-fr', 1)).toBeUndefined();
+  });
+
   it('knows whether the labels fit at a zoom', () => {
     const project = story([{ code: 'CH' }, { code: 'LU' }, { code: 'BE', name: 'LU' }]);
     expect([1, 6.5].map((zoom) => regionLabelsFit(project, 'europe-ch', zoom))).toEqual([false, true]);
@@ -55,6 +75,12 @@ describe('the ink of a region on a light stage', () => {
     expect([6, 8].map((zoom) => regionLabelsFit(project, 'europe-lu', zoom))).toEqual([false, true]);
     expect([6, 8].map((zoom) => regionLabelsFit(story([{ code: 'LU', names: 'code' }]), 'europe-lu', zoom))).toEqual([true, true]);
     expect(() => regionLabelsFit(project, 'europe')).toThrow('"europe" is not a region');
+  });
+
+  it('leaves air at the edges of the land when asked for', () => {
+    const fitting = (code: string, room?: number) => regionLabelsFit(story(ALL), `europe-${code.toLowerCase()}`, 1, false, room);
+    expect(ALL.filter((code) => fitting(code)).sort()).toEqual(['AT', 'DE', 'ES', 'FR', 'GB', 'IT']);
+    expect(ALL.filter((code) => fitting(code, 0.8)).sort()).toEqual(['DE', 'ES', 'FR', 'IT']);
   });
 
   it('is left to the stage when that is dark', () => {

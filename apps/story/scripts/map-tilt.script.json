@@ -1,0 +1,52 @@
+{
+  "id": "map-tilt",
+  "title": "The tilted map in other stories",
+  "intent": "Germany leaves a tilted map for a corner and comes back, offices on it, into Switzerland and its cantons, then flat again",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["DE", "CH"],
+        "markers": [
+          { "name": "Zurich", "lon": 8.5417, "lat": 47.3769, "country": "CH" },
+          { "name": "Frankfurt am Main", "lon": 8.6821, "lat": 50.1109, "country": "DE" },
+          { "name": "Madrid", "lon": -3.7038, "lat": 40.4168, "country": "ES" },
+          { "name": "Brussels", "lon": 4.3517, "lat": 50.8503, "country": "BE" }
+        ]
+      }
+    },
+    {
+      "id": "cantons",
+      "content": {
+        "kind": "map",
+        "map": "ch/cantons",
+        "regions": ["ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL", "SH", "AR", "AI", "SG", "GR", "AG", "TG", "TI", "VD", "VS", "NE", "GE", "JU"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "This is where we work.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Germany",
+      "steps": [
+        { "verb": "tilt", "map": "europe", "line": "Let's take a closer look.", "title": "A closer look" },
+        { "verb": "decompose", "from": "europe", "keep": ["europe-de"], "into": "corner", "line": "Germany is our largest market.", "title": "Germany in a corner" },
+        { "verb": "recompose", "into": "europe", "line": "It lies in the middle of the others.", "title": "Germany on the map" }
+      ]
+    },
+    {
+      "title": "Our offices",
+      "steps": [
+        { "verb": "mark", "markers": ["europe"], "line": "We have four offices.", "title": "Four offices" },
+        { "verb": "zoom", "into": "europe-ch", "others": "fade", "tilt": 50, "line": "Switzerland is where we started.", "title": "Switzerland" },
+        { "verb": "open", "region": "europe-ch", "into": "cantons", "line": "We know it canton by canton.", "title": "The cantons" },
+        { "verb": "highlight", "on": ["cantons-zh", "cantons-be"], "line": "Most of our customers are in Zurich and Bern.", "title": "Zurich and Bern" },
+        { "verb": "back", "line": "Together they are one market." },
+        { "verb": "back", "line": "And one of several." },
+        { "verb": "tilt", "map": "europe", "to": 0, "line": "And that is our map.", "title": "Flat again" }
+      ]
+    }
+  ]
+}

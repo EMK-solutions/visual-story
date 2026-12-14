@@ -33,8 +33,25 @@ describe('map index', () => {
 
   it('splits a reference at the last slash', () => {
     expect(splitRegionRef('ch/cantons/ZH')).toEqual({ mapId: 'ch/cantons', code: 'ZH' });
-    expect(getRegion('ch/cantons/ZH')).toBeUndefined();
+    expect(getRegion('ch/cantons/ZH')?.name).toBe('Zurich');
+    // A map has its own codes: the same two letters are Belgium on another one.
+    expect([getRegion('ch/cantons/BE')?.name, getRegion('western-europe/BE')?.name]).toEqual(['Bern', 'Belgium']);
     for (const ref of ['ZH', '/ZH', 'ch/']) expect(splitRegionRef(ref)).toBeUndefined();
+  });
+
+  it('says where a map lies on another one: on a region that exists, in its own shape', () => {
+    const placed = MAP_IDS.map((id) => getMap(id)!).filter(({ place }) => place !== undefined);
+    expect(placed.map(({ id }) => id)).toContain('ch/cantons');
+    for (const { id, place, width, height } of placed) {
+      const { map, region, box } = place!;
+      const outer = getRegion(`${map}/${region}`);
+      expect(outer, id).toBeDefined();
+      expect(Math.abs(box.width / box.height / (width / height) - 1), id).toBeLessThan(0.005);
+      // The region lies in the middle of the box, more or less.
+      expect(box.x < outer!.anchor.x && outer!.anchor.x < box.x + box.width && box.y < outer!.anchor.y && outer!.anchor.y < box.y + box.height, id).toBe(true);
+    }
+    const { place: _, ...without } = EUROPE;
+    expect(mapIndexSchema.safeParse({ ...without, place: { map: 'world', region: 'EU', box: { x: 0, y: 0, width: 0, height: 1 }, isExact: false } }).success).toBe(false);
   });
 
   it('refuses a region code used twice', () => {
@@ -57,5 +74,18 @@ describe('projectLonLat', () => {
     const berlin = projectLonLat(EUROPE, 13.4, 52.52);
     expect(berlin.x).toBeGreaterThan(paris.x);
     expect(berlin.y).toBeLessThan(paris.y);
+  });
+
+  it('draws the world with Equal Earth: straight latitudes, the middle where the index says, and both sides of 180° beside each other', () => {
+    const world = getMap('world')!;
+    const { centre, scale, translate } = world.projection;
+    const middle = projectLonLat(world, centre[0], 0);
+    expect([middle.x, middle.y]).toEqual([expect.closeTo(translate[0], 6), expect.closeTo(translate[1], 6)]);
+    expect(projectLonLat(world, -100, 45).y).toBeCloseTo(projectLonLat(world, 120, 45).y, 9);
+    expect(projectLonLat(world, 179.999, 10).x).toBeCloseTo(projectLonLat(world, -179.999, 10).x, 1);
+    expect(projectLonLat(world, -179, 10).x).toBeGreaterThan(projectLonLat(world, 179, 10).x);
+    // The published width and height of the whole earth on a sphere of radius 1.
+    expect((projectLonLat(world, centre[0] + 179.9999, 0).x - translate[0]) / scale).toBeCloseTo(2.7066, 3);
+    expect((translate[1] - projectLonLat(world, 0, 90).y) / scale).toBeCloseTo(1.3173, 3);
   });
 });

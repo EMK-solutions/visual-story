@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DATA_SETS, dataSetSchema, getDataSet } from '../fixtures/data-sets';
+import { getMap } from '../maps';
 
 const SET = {
   id: 'market-entry',
@@ -181,6 +182,63 @@ describe('data set offices', () => {
   it('says in its note which values are awkward', () => {
     const note = getDataSet('offices')?.note ?? '';
     for (const word of ['Invented', 'Brussels', 'Antwerp', 'Frankfurt am Main']) expect(note).toContain(word);
+  });
+});
+
+describe('data set customers-by-canton', () => {
+  const rows = rowsOf('customers-by-canton');
+  const customers = (code: string) => Number(rows.find((row) => row.code === code)?.customers);
+
+  it('holds the 26 cantons, once each, with the codes used in Switzerland', () => {
+    const codes = rows.map((row) => row.code).sort();
+    expect(codes).toEqual('AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'.split(' '));
+    expect(new Set(rows.map((row) => row.canton)).size).toBe(26);
+  });
+
+  it('has Zurich, Bern and Vaud as the three highest, in this order', () => {
+    const highest = [...rows].sort((a, b) => Number(b.customers) - Number(a.customers)).slice(0, 3);
+    expect(highest.map((row) => row.canton)).toEqual(['Zurich', 'Bern', 'Vaud']);
+  });
+
+  it('has exactly one canton without customers, as a real zero, and no missing value', () => {
+    expect(rows.filter((row) => row.customers === 0).map((row) => row.code)).toEqual(['AI']);
+    expect(rows.every((row) => row.customers !== null)).toBe(true);
+  });
+
+  it('has two very small cantons with many customers and the largest canton with few', () => {
+    for (const code of ['BS', 'GE']) expect(customers(code)).toBeGreaterThan(500);
+    expect(customers('GR')).toBeLessThan(100);
+  });
+
+  it('says in its note that the figures are invented and that the zero is no missing value', () => {
+    const note = getDataSet('customers-by-canton')?.note ?? '';
+    for (const words of ['Invented', 'Appenzell Innerrhoden', 'not a missing one']) expect(note).toContain(words);
+  });
+});
+
+describe('data set sales-by-state', () => {
+  const rows = rowsOf('sales-by-state');
+
+  it('holds the 16 states with the names and codes of the map, in its order', () => {
+    expect(rows).toHaveLength(16);
+    expect(rows.map(({ state, code }) => ({ name: state, code }))).toEqual(getMap('de/laender')!.regions.map(({ name, code }) => ({ name, code })));
+  });
+
+  it('adds up to Germany in sales-by-country', () => {
+    const total = rowsOf('sales-by-country').find(({ code }) => code === 'DE')!.revenue;
+    expect(total).toBe(412);
+    expect(rows.reduce((sum, { revenue }) => sum + Number(revenue ?? 0), 0)).toBe(total);
+  });
+
+  it('has one missing number, one real zero, and two tiny states that are strong', () => {
+    const codesWith = (revenue: number | null) => rows.filter((row) => row.revenue === revenue).map(({ code }) => code);
+    expect([codesWith(null), codesWith(0)]).toEqual([['SL'], ['MV']]);
+    for (const code of ['BE', 'HH']) expect(Number(rows.find((row) => row.code === code)!.revenue)).toBeGreaterThan(20);
+  });
+
+  it('says in its note that the figures are invented and that the missing number is no zero', () => {
+    const note = getDataSet('sales-by-state')?.note ?? '';
+    for (const words of ['Invented', 'Saarland has no number (null)', 'not the 0']) expect(note).toContain(words);
   });
 });
 

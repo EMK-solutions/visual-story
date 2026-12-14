@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BACKGROUND, DEFAULT_PALETTE, MAP_COLORS, mapColors, regionFill, regionPaint, relativeLuminance, scaleColors, stageLook, validateProject } from '../index';
+import { DEFAULT_BACKGROUND, DEFAULT_PALETTE, MAP_COLORS, mapColors, regionFill, regionPaint, relativeLuminance, scaleColors, stageLook, validateProject, wallColor } from '../index';
 import type { Project } from '../types';
 import { mapStory } from './map-helpers';
 
@@ -10,6 +10,17 @@ const contrast = (one: string, other: string): number => {
   const [lighter, darker] = [relativeLuminance(one), relativeLuminance(other)].sort((a, b) => b - a) as [number, number];
   return (lighter + 0.05) / (darker + 0.05);
 };
+
+describe('the sides of a raised country', () => {
+  it.each(['dark', 'light'] as const)('are clearly darker than its top for every step of the colours, on a %s stage', (stage) => {
+    for (const steps of [1, 3, 5]) {
+      for (const color of [...scaleColors(BLUE, steps, stage), MAP_COLORS[stage].noData, MAP_COLORS[stage].land]) {
+        expect(relativeLuminance(wallColor(color, stage))).toBeLessThan(relativeLuminance(color));
+        expect(contrast(color, wallColor(color, stage))).toBeGreaterThan(1.3);
+      }
+    }
+  });
+});
 
 describe('the fill of a region', () => {
   it('is its colour when lit, whatever the map does', () => {

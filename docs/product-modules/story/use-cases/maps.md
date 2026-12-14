@@ -2,7 +2,7 @@
 
 > **Category:** `MAP` · [Catalogue](./README.md)
 
-Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the other eight stay `Proposed`. Cases 011, 001 and 002 are supported since MP1, 012 and 003 since MP2; how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
+Business talks are often about places: where we sell, where we have offices, which country grows fastest. A map makes that visible at once, and it works best when the speaker's words steer it: countries light up as they are named, the focus passes from one to the next, a country opens into its numbers. These cases are planned for the [story maps plan](../plans/story-maps/master-plan.md) and ordered by how often a business presentation needs them (rank 1 first, within each section). IDs say nothing about priority. The five core cases (011, 001, 002, 012, 003) were confirmed by the product manager on 2026-12-13 in step MP0.4 and defined (accepted with their criteria and data sets) on the same day in step MP0.6 of [P0](../plans/story-maps/P0-use-cases.md); the four of MP3 (007, 004, 005, 006) were defined on 2026-12-13 in step MP3.1, the two of MP4 (009, 010) and the one of MP5 (008) were defined by the AI on 2026-12-14 in steps MP4.1 and MP5.1 and stay so until the product owner accepts them in the test at the end, as they asked for no stops, and 013 stays `Proposed`. Cases 011, 001 and 002 are supported since MP1, 012 and 003 since MP2, and 007, 004, 005 and 006 since MP3 (the product owner's own test of these four is open); how to write them is in [Maps](../maps.md#how-to-write-a-map). Acceptance criteria and test data live in [`acceptance/maps.md`](./acceptance/maps.md), not here.
 
 ## Highlight and colour
 
@@ -142,60 +142,85 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 | Field | Value |
 |-------|-------|
-| Summary | Switzerland's outline splits into cantons, then single cantons light up |
+| Summary | Switzerland, close up, splits into its 26 cantons in place, then the cantons with the most customers light up one by one |
 | Sub-category | Regions and detail |
-| Labels | `nested`, `progressive` |
+| Labels | `nested`, `progressive`, `camera`, `data` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
-| Engine | `NotYet` |
+| Stage | `Defined (PM, 2026-12-13)` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `MP3` |
-| Gaps | Map `ch/cantons` and the step from a country to its regions (MP3) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | — |
+| Verbs | `start`, `zoom`, `open`, `highlight` |
+| Elements | `map`, `region`, `text` |
+| Demo | `script:uc-map-007` |
+
+**Audience sees:** Western Europe. "Let's look at Switzerland": the camera moves in, the other countries fade. "We count our customers canton by canton": the camera comes a little closer, borders appear inside Switzerland, and its blue gives way to 26 quiet cantons. The outline stays where it is. "Most of them are in Zurich", "then Bern", "and Vaud": each of the three lights up with its name, and the earlier ones stay lit.
+
+**Author says:** "Zoom into Switzerland, open it into its cantons, and light up the three with the most customers."
+
+**Variants:** All cantons coloured by their number of customers, with a small legend in the free corner; back to the country and to Europe at the end; Germany and its 16 states, opened straight from the whole map (`script:map-states`).
+
+**Avoid:** Names on all 26 cantons: three to five are enough ([How many names at once](../maps.md#how-many-names-at-once)); opening a country while it is still small on the map; a canton with no customers that looks like a canton without data.
+
+**Script sketch:** `start` the map → `zoom` into Switzerland, `others: fade` → `open` into the cantons → `highlight` Zurich, Bern, Vaud, one line each.
 
 ### UC-MAP-004: A country leaves the map and becomes the legend
 
 | Field | Value |
 |-------|-------|
-| Summary | A lit country shrinks and glides to a corner with its name beside it while the other countries fade, and the data picture builds in the free space |
+| Summary | A lit country shrinks and glides to a corner with its name beside it while the map fades, and the data picture builds in the free space |
 | Sub-category | Regions and detail |
 | Labels | `data`, `layout`, `camera` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
-| Engine | `NotYet` |
+| Stage | `Defined (PM, 2026-12-13)` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `MP3` |
-| Gaps | A region that detaches from the map as the same element and moves to a corner as the legend of a data picture (MP3) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | — |
+| Verbs | `start`, `highlight`, `decompose`, `place` |
+| Elements | `map`, `region`, `stat`, `text` |
+| Demo | `script:uc-map-004` |
 
-**Audience sees:** Western Europe with France lit. "Let's look at France in detail": the other countries fade, France shrinks and glides to the top-right corner with its name beside it, and the data picture builds in the free space.
+**Audience sees:** Western Europe. "France is one of our largest markets": France lights up with its name. "Let's look at it in detail": the map and the other countries fade, France shrinks and glides to the top-right corner, and its name comes to stand beside it. Then the space below is free for the data. "We made 368 million euros there", "with a margin of 19.6 per cent", "and we grew by 3.2 per cent": three large numbers appear one by one and count up. France stays in its corner and says what the numbers are about.
 
 **Author says:** "From the Europe map, take France to the top-right corner as the legend and show its three key figures."
 
-**Variants:** Other corners; back onto the map at the end.
+**Variants:** Another corner; the camera is close to the country before it leaves; back onto the map at the end; a very small country (Luxembourg), which grows instead of shrinking.
 
-**Avoid:** Starting the data before France has landed.
+**Avoid:** Starting the data before the country has landed; a second legend for the same country; a title in the same corner.
+
+**Script sketch:** `start` the map → `highlight` France → `decompose` the map, keep France, `into: corner` → `place` three numbers, France stays → (variant) `recompose`.
 
 ### UC-MAP-005: Same picture, next country
 
 | Field | Value |
 |-------|-------|
-| Summary | The legend changes from France to Germany and the same figures count to the new values; the layout stays |
+| Summary | The country in the corner changes from France to Germany and the same figures count to the new values; the layout stays |
 | Sub-category | Regions and detail |
-| Labels | `data`, `recap` |
+| Labels | `data`, `recap`, `layout` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
-| Engine | `NotYet` |
+| Stage | `Defined (PM, 2026-12-13)` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `M` |
 | Milestone | `MP3` |
-| Gaps | Needs UC-MAP-004; swapping the legend country while the figures re-count (MP3) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | — |
+| Verbs | `start`, `highlight`, `decompose`, `place`, `swap` |
+| Elements | `map`, `region`, `stat`, `text` |
+| Demo | `script:uc-map-005` |
+
+**Audience sees:** France in the top-right corner, its three figures below. "Germany is larger, but less profitable": Germany takes the place of France, its name takes the place of the other name, and the figures count from the French values to the German ones. Nothing else moves, so the eye can compare. "And France once more": the same way back.
+
+**Author says:** "Keep the picture and show the same three figures for Germany, then go back to France."
+
+**Variants:** A third country; back onto the map, with the last country returning to its place.
+
+**Avoid:** Figures that change places or units between two countries; more than about four countries in a row, where a comparison side by side is better.
+
+**Script sketch:** after UC-MAP-004: `swap` France for Germany with the new `values` → `swap` back.
 
 ### UC-MAP-006: From continent to country
 
@@ -205,14 +230,25 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Regions and detail |
 | Labels | `camera`, `nested`, `progressive` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
-| Engine | `NotYet` |
+| Stage | `Defined (PM, 2026-12-13)` |
+| Engine | `Supported` |
 | Frequency | `Medium` |
 | Complexity | `L` |
 | Milestone | `MP3` |
-| Gaps | Map `world` with continents and the camera step from a continent to its countries (MP3) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | — |
+| Verbs | `start`, `highlight`, `open` |
+| Elements | `map`, `region`, `text` |
+| Demo | `script:uc-map-006` |
+
+**Audience sees:** A quiet map of the world with six continents. "We sell on three continents": nothing moves yet. "Most of our business is in Europe": Europe lights up with its name. "And there, in these 13 countries": the camera flies into Europe in one movement, the colour and the name go, the borders of the countries appear on the way, and Western Europe fills the view. "We started in France", "then Germany": the countries light up as in UC-MAP-001.
+
+**Author says:** "Start with the world, go into Europe, and then show the countries we entered first."
+
+**Variants:** All continents coloured by a value; from the country map on into one country; back to the world at the end.
+
+**Avoid:** Names on all continents and countries at the same time; staying on the world map when only one continent matters.
+
+**Script sketch:** `start` the world → `highlight` Europe → `open` Europe into Western Europe → `highlight` France, Germany.
 
 ## Routes
 
@@ -243,14 +279,25 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Angled view |
 | Labels | `camera` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
-| Engine | `NotYet` |
+| Stage | `Defined (AI, 2026-12-14)` |
+| Engine | `Supported` |
 | Frequency | `Low` |
 | Complexity | `L` |
 | Milestone | `MP4` |
-| Gaps | Tilted map view (2.5D, still SVG) with upright labels (MP4) |
-| Elements | `planned:map` |
-| Demo | — |
+| Gaps | — |
+| Verbs | `start`, `highlight`, `tilt`, `zoom`, `back` |
+| Elements | `map`, `region`, `text` |
+| Demo | `script:uc-map-009` |
+
+**Audience sees:** A flat map of Western Europe. "Our three largest markets are Germany, France and Spain": the three light up with their names. "Let's take a closer look": the map tips back, as if it lay on a table in front of the viewer. The far north gets narrower, the south comes closer, and the names stay upright and as large as they were. "Germany comes first": in one calm movement the camera goes over the tilted map to Germany, the rest steps back, and Germany stands in the middle with its name. "And that is the whole picture": the camera goes back, and the map is still tilted.
+
+**Author says:** "Show our three largest markets on the map, then tip the map back and go to Germany."
+
+**Variants:** Tip and go in one movement; markers on the tilted map; lay the map flat again; a country leaves the tilted map for a corner and straightens on the way; from the tilted map on into the regions of a country; on a light stage.
+
+**Avoid:** Comparing sizes of countries on a tilted map, as near ones look larger; tipping back and forth more than once in a story; many names in the north, where they come close together; tilting only for effect while the speaker explains numbers.
+
+**Script sketch:** `start` the map → `highlight` Germany, France, Spain → `tilt` → `zoom` into Germany → `back`.
 
 ### UC-MAP-010: Countries rise out of the map
 
@@ -260,14 +307,25 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Sub-category | Angled view |
 | Labels | `data`, `progressive` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
-| Engine | `NotYet` |
+| Stage | `Defined (AI, 2026-12-14)` |
+| Engine | `Supported` |
 | Frequency | `Low` |
 | Complexity | `L` |
 | Milestone | `MP4` |
-| Gaps | Needs UC-MAP-009; raised regions with a number each (MP4) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | — |
+| Verbs | `start`, `tilt`, `highlight` |
+| Elements | `map`, `region`, `text` |
+| Demo | `script:uc-map-010` |
+
+**Audience sees:** A map of Western Europe. "Where did the money come from?": the map tips back. "Germany brought in 412 million euros": Germany lights up and rises out of the map like a piece of a puzzle, with sides and a shadow, its name and 412 on top. "France 368": France rises beside it. "And Spain 214": Spain rises. Then the three stand equally high over the grey map, each with its number.
+
+**Author says:** "On the angled map, let Germany, France and Spain rise one after the other, each with its revenue."
+
+**Variants:** Height by value on a map coloured by value, with a legend that says what the height means; go into a raised country; lay the map flat, and the countries go down; a raised country leaves for a corner; on a light stage.
+
+**Avoid:** More than five raised countries; a raised country in front of a small one you talk about, as it hides it; height by value without figures; height and colour that show two different numbers.
+
+**Script sketch:** `start` the map → `tilt` → `highlight` Germany with figure, `raise: even` → `highlight` France → `highlight` Spain.
 
 ## Photos
 
@@ -277,13 +335,24 @@ Business talks are often about places: where we sell, where we have offices, whi
 |-------|-------|
 | Summary | A landscape fades in within the country's outline and drifts slowly while the speaker introduces the country |
 | Sub-category | Photos |
-| Labels | `layout` |
+| Labels | `layout`, `camera` |
 | Proposed | AI, 2026-12-13 |
-| Stage | `Proposed` |
-| Engine | `NotYet` |
+| Stage | `Defined (AI, 2026-12-14)` |
+| Engine | `Supported` |
 | Frequency | `Low` |
 | Complexity | `M` |
 | Milestone | `MP5` |
-| Gaps | An image clipped to a region's outline; optional extra of the maps plan (MP5) |
-| Elements | `planned:map`, `planned:region` |
-| Demo | — |
+| Gaps | Not built: a photo for a country that is first shown in its colour |
+| Verbs | `start`, `zoom`, `back` |
+| Elements | `map`, `region`, `text` |
+| Demo | `script:uc-map-008` |
+
+**Audience sees:** A quiet map of Western Europe. "Let me take you to Switzerland: mountains, lakes, and one of our most loyal markets": the camera moves in, the neighbours fade, and while the country grows, a landscape appears inside its outline, with snowy peaks over a lake. The name stands on it in white. Then nothing moves but the landscape, which drifts very slowly behind the borders while the speaker goes on. "And back to all our markets": the camera returns, and Switzerland is a quiet country again.
+
+**Author says:** "Zoom into Switzerland and show a mountain landscape inside the country while I introduce it."
+
+**Variants:** The country goes to a corner with its photo; the next country takes its place; on a tilted map; raised; photos in two countries; on a light stage.
+
+**Avoid:** Photos in more than two or three countries at once; a photo with words, faces or a logo, as the outline cuts them; a photo in a country as small as Luxembourg; a photo in a country that is coloured by value; two neighbouring photos in a zoom with `others: "keep"`, as the second one competes with the first; a photo whose licence you don't know.
+
+**Script sketch:** `start` the map, Switzerland with `"photo"` → `zoom` into Switzerland, `others: fade` → `back`.

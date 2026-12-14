@@ -1,7 +1,7 @@
-import { getMap, lettersBox, regionInk, splitRegionRef, stageLook, type Element, type ElementState, type Project, type RegionInk } from '@visual-flow/story-core';
+import { cameraOrFrame, getMap, lettersBox, regionInk, splitRegionRef, stageLook, tiltPlane, type Element, type ElementState, type Project, type RegionInk } from '@visual-flow/story-core';
 import { isOnRegion, outlinesOf } from '@visual-flow/story-maps';
 import { outlineDetail } from './use-map-outlines';
-import { moveShare, stillZoom, type SeenStill } from './map-view';
+import { stillZoom, viewShare, type MapSeen, type SeenStill } from './map-view';
 
 /** Where the letters of a label are looked up, as shares of their box. */
 const ACROSS = [0, 0.25, 0.5, 0.75, 1];
@@ -15,12 +15,29 @@ function regionUnder(project: Project, label: Element, map: Element, still: Seen
   const known = landUnder.get(still.snapshot) ?? new Map<string, string | undefined>();
   landUnder.set(still.snapshot, known);
   if (known.has(label.id)) return known.get(label.id);
-  const found = findRegion(project, still.world[label.id], map, still.world[map.id]);
+  const found = findRegion(project, label, map, still);
   known.set(label.id, found);
   return found;
 }
 
-function findRegion(project: Project, box: ElementState | undefined, map: Element, whole: ElementState | undefined): string | undefined {
+/**
+ * The part of the flat map that a label covers. On a tilted map it stands upright at its marker and
+ * the land lies down, so it covers more of it from north to south.
+ */
+function coveredBox(project: Project, label: Element, still: SeenStill, whole: ElementState | undefined): ElementState | undefined {
+  const box = still.world[label.id];
+  const marker = project.story.elements.find(({ content }) => content.kind === 'marker' && (content.nameId === label.id || content.figureId === label.id));
+  const dot = marker && still.world[marker.id];
+  const tilt = whole?.tilt ?? 0;
+  if (!box || !dot || tilt === 0) return box;
+  const at = { x: dot.x + dot.width / 2, y: dot.y + dot.height / 2 };
+  const { scale } = tiltPlane(cameraOrFrame(project.frame, still.snapshot.camera), project.frame, tilt).toFrame(at);
+  const [across, down] = [1 / scale, 1 / (scale * Math.cos((tilt * Math.PI) / 180))];
+  return { ...box, x: at.x + (box.x - at.x) * across, y: at.y + (box.y - at.y) * down, width: box.width * across, height: box.height * down };
+}
+
+function findRegion(project: Project, label: Element, map: Element, still: SeenStill): string | undefined {
+  const [box, whole] = [coveredBox(project, label, still, still.world[map.id]), still.world[map.id]];
   const { elements } = project.story;
   const index = map.content.kind === 'map' ? getMap(map.content.map) : undefined;
   const outlines = index && outlinesOf(index.id, outlineDetail(project, index.id));
@@ -39,12 +56,15 @@ function findRegion(project: Project, box: ElementState | undefined, map: Elemen
  * on a lit country in a strong colour, and undefined anywhere else. In a zoom it changes
  * along with the camera, as the land gets large enough for the label (`labelsFitNow`).
  */
-export function markerInk(project: Project, label: Element, map: Element, stills: readonly SeenStill[], now: { zoom: number; boxes: Readonly<Record<string, { highlight?: number }>> }): RegionInk | undefined {
+export function markerInk(project: Project, label: Element, map: Element, stills: readonly SeenStill[], now: MapSeen & { boxes: Readonly<Record<string, { highlight?: number }>> }): RegionInk | undefined {
   if (stageLook(project) === 'dark') return undefined;
   const under = stills.map((still) => regionUnder(project, label, map, still));
   const regionId = under.at(-1) ?? under[0];
   if (regionId === undefined) return undefined;
-  const [from = 1, to = from] = stills.flatMap((still) => stillZoom(project.frame, still, map.id) ?? []);
+  const [from = { zoom: 1, tilt: 0 }, to = from] = stills.flatMap((still): MapSeen[] => {
+    const zoom = stillZoom(project.frame, still, map.id);
+    return zoom === undefined ? [] : [{ zoom, tilt: still.world[map.id]?.tilt ?? 0 }];
+  });
   const [before, after] = [under[0], under.at(-1)].map((id) => (id === regionId ? 1 : 0)) as [number, number];
-  return regionInk(project, regionId, now.boxes[regionId]?.highlight ?? 0, before + (after - before) * moveShare(from, to, now.zoom));
+  return regionInk(project, regionId, now.boxes[regionId]?.highlight ?? 0, before + (after - before) * viewShare(from, to, now));
 }

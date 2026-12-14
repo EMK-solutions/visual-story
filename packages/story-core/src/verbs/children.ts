@@ -108,11 +108,11 @@ const LETTER_SLACK = 1.04;
 /** `textWidth`, and more for a line of wide letters such as capitals. Only `place` and storyboard specs measure so: the other verbs keep their sizes. */
 const lineWidth = (text: string, height: number): number => Math.max(textWidth(text, height), Math.ceil((lineEms(text) * LETTER_SLACK * STATEMENT_FONT + STATEMENT_PADDING) * height));
 
-/** The box of a text whose one line is `height` high: the words on one line, or shared out over two. */
-export function textSize(text: string, height: number, lines: 1 | 2 = 1): Size {
+/** The box of a text whose one line is `height` high: the words on one line, or shared out over two. `split`: how they are shared out. */
+export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: typeof splitLines = splitLines): Size {
   const widthOf = (line: string): number => lineWidth(line, height);
   if (lines === 1) return { width: widthOf(text), height };
-  return { width: Math.max(...splitLines(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
+  return { width: Math.max(...split(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
 }
 
 /** Font size of a text in a box `height` high. */

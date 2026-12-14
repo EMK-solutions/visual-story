@@ -1,0 +1,47 @@
+{
+  "id": "map-world-to-canton",
+  "title": "From the world to a canton and back",
+  "intent": "Go from the world into Europe, into Switzerland and its cantons, light up Zurich, and go all the way back",
+  "elements": [
+    {
+      "id": "world",
+      "content": {
+        "kind": "map",
+        "map": "world",
+        "regions": ["AF", "AS", "EU", "NA", "OC", "SA"]
+      }
+    },
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    },
+    {
+      "id": "cantons",
+      "content": {
+        "kind": "map",
+        "map": "ch/cantons",
+        "regions": ["ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL", "SH", "AR", "AI", "SG", "GR", "AG", "TG", "TI", "VD", "VS", "NE", "GE", "JU"]
+      }
+    }
+  ],
+  "start": { "show": ["world"], "line": "We sell on three continents.", "title": "The world" },
+  "scenes": [
+    {
+      "title": "From the world to Zurich",
+      "steps": [
+        { "verb": "highlight", "on": ["world-eu"], "line": "Most of our business is in Europe.", "title": "Europe" },
+        { "verb": "open", "region": "world-eu", "into": "europe", "line": "And there, in these 13 countries.", "title": "13 countries" },
+        { "verb": "zoom", "into": "europe-ch", "others": "fade", "line": "One of them is Switzerland.", "title": "Switzerland" },
+        { "verb": "open", "region": "europe-ch", "into": "cantons", "line": "We count our customers there canton by canton.", "title": "The cantons" },
+        { "verb": "highlight", "on": ["cantons-zh"], "line": "Most of them are in Zurich.", "title": "Zurich" },
+        { "verb": "back", "line": "That is Switzerland," },
+        { "verb": "back", "line": "one of 13 countries," },
+        { "verb": "back", "line": "on one of three continents." }
+      ]
+    }
+  ]
+}

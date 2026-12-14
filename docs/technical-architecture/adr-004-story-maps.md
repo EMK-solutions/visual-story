@@ -49,6 +49,7 @@ Any one of these is enough:
 3. A free orbit around the map, where objects hide each other correctly.
 4. Hundreds of columns or arcs at once, or animating tens of thousands of outline points.
 5. City scenes with buildings.
+6. An angle of more than about 60°, where a flat sheet looks like one.
 
 Highlights, zooms, a tilted map, raised countries and a few columns do not need it. 3D also costs a large extra library, a GPU for export, a second text and theme system, and a hand-over whenever a country becomes a slide element.
 
@@ -63,13 +64,15 @@ Option B first, then option C. Option D only if a trigger above applies.
 | Data in two places | A light index in `packages/story-core/src/maps/` (ids, names, boxes, label anchors, projection settings), so layout and `stateAt` stay pure. Outlines in a new package `packages/story-maps`, loaded only when a story uses that map |
 | Build | A script in `packages/story-maps` turns source data into both outputs. Geo libraries are build-time only. Only generated files and source notes are committed |
 | Projection | Equal-area, one per map (not Mercator). Markers convert longitude and latitude with one small pure function in `story-core`. A country in a corner reuses the same outline, so it does not change shape in flight |
+| Projections | Two, named in the index (`projection.type`): Lambert azimuthal equal-area for a part of the world, Equal Earth for `world` (MP3). Both have true areas. `projectLonLat` knows both formulas; the tests compare them with d3-geo |
+| Maps on each other | A map can have a `place`: the map and region that it shows in detail, the box in which it lies there, and whether it fits exactly (the same projection) or nearly. The build computes it, so a story needs no numbers, and the verb `open` goes from one map to the other (MP3). Rejected: one map with all levels (every story would load all outlines), and computing each point between two projections in every frame (2.5 to 6 ms before anything is painted) |
 | Borders | Line width divided by the camera scale, so borders stay even during a zoom |
-| Tilt | Belongs to the map, not the story camera, so titles stay flat. A region that leaves blends its tilt back to 0 |
+| Tilt | Belongs to the map, not the story camera, so titles stay flat. A region that leaves blends its tilt back to 0. The engine projects every point of the tilted plane itself, instead of a CSS transform (decided by a trial, 2026-12-14, see [below](#the-tilted-map)) |
 | Detail levels | Coarse, or fine for a story that goes more than twice as close somewhere: one complete file per level, and one level for the whole story. No cross-fade (changed on 2026-12-13, see [below](#fine-outlines)) |
 | Overseas territories | Each region has a "main part" that sets its box (French Guiana must not stretch France's box). The rest is optional |
 | Region ids | The level is part of the id (`ch/cantons`), because regions change over time |
 
-Maps, in this order: `western-europe` (countries), `world` (continents only), `ch/cantons`. Optional: `fr/regions` or `de/laender`.
+Maps, in this order: `western-europe` (countries), `world` (continents only), `ch/cantons`. `de/laender` (MP5). Optional: `fr/regions`.
 
 Every new kind must be handled in: `types.ts`, `kinds.ts`, `validate.ts`, `lint.ts` (`BACKDROPS`) and `verbs/place-size.ts` in `story-core`; `Stage.tsx` and `SlotFace.tsx` in `apps/story`; `components/dev/story-structure.ts` in `apps/web`; `hyperframes/seek.ts` (skip list only, export is parked).
 
@@ -94,6 +97,12 @@ Accepted by the product manager on 2026-12-13 (step MP0.6), together with the [a
 | Close view | Built in MP2: a zoom into a country takes the map to at most 8 times the width of the frame, and a move comes at most 8× closer; everything else keeps the limit of 4 per move. The country fills half of the view (Luxembourg about a quarter). The rest of the map gets `dim` 0.7, 0.8 or 0.92 (`MAP_CLOSE`, `others`), the other countries look like the land, and names have sizes of their own there |
 | Numbers beside a country | Built in MP2: up to three `stat` elements in a column beside it, placed by the engine (`region-numbers.ts`), never on the country |
 | Borders in numbers | 1.5 px on the frame, divided by the camera scale |
+| A region opens into its map | Built in MP3: the verb `open` puts the inner map into its `place` from the start, and the camera goes to it. With the same projection one change-over is enough (30 to 70% of the way). With another one, the region goes quiet first, then the inner map comes (15 to 40%), then the outer one goes (40 to 62%), while both are small on the screen (`CHANGE_OVER`). Coasts of the two maps then lie further apart as the camera comes closer, so the outer map can't stay longer without showing double |
+| Layers of two maps | Built in MP3: an opened map lies over the map below it, also when both are in one picture (`map-layer.ts`). A map that opens over another one is no fault for the motion lint (`mapsUnder`) |
+| Region in a corner | Built in MP3: `decompose` with `into: "corner"` takes the region itself, with its outline and proportions, into at most 260 × 200 px of the frame, its name beside it. The map leaves completely and the camera returns to the whole frame, so the numbers have all the room. `recompose` brings back the picture as it was |
+| Next region in the corner | Built in MP3: `swap` fades one outline into the other in place and counts the numbers on. The outlines are not reshaped into each other, as France and Germany have nothing in common that the eye could follow |
+| Photo in a region | Built in MP5: a photo is the **paint** of its region (`photo` on the kind `region`), like its tone. It shows as strongly as `highlight`, so there is no new verb, kind or state, and every order of steps holds as before. It drifts on an ellipse that depends only on the time of the story (`photoBox`), so a jump gives the same picture. A script gives a file name and never an address. Rejected: a photo that comes in a step of its own after the colour (a new value in every verb), and a moving clock of its own (a still would no longer be the same picture twice) |
+| Photo and data | A region has a `photo` or a `value`, never both: the photo would hide the colour that stands for the value |
 
 ### Built-in assets
 
@@ -111,6 +120,8 @@ Licence status was checked on the source pages on 2026-12-13. Nothing was downlo
 | [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) | **Avoid** | Not for commercial use under these terms (for that, contact EuroGeographics). The notice "© EuroGeographics for the administrative boundaries" must be visible | Confirmed; the required notice was added |
 
 **Source file of `western-europe`:** `ne_10m_admin_0_countries.geojson`, Natural Earth `v5.1.2`, from Natural Earth's own repository at that tag (public domain, no credit required). Size and hash are fixed in `packages/story-maps/sources.json`, and the build refuses any other file. All detail levels are simplified from this one file.
+
+**`ch/cantons` and `de/laender`** come from `ne_10m_admin_1_states_provinces.geojson` of the same release, with the same licence.
 
 ### Fine outlines
 
@@ -131,12 +142,57 @@ Rules that follow: use Natural Earth first; do not ship GADM or GISCO data; if s
 
 Disputed borders: we follow Natural Earth, which draws who controls the territory, except for Crimea: it is drawn as part of Ukraine (product owner, 2026-12-13). The build moves it before any map is made. Business users will notice, so `maps.md` documents the choice. Variants may come later.
 
+### The tilted map
+
+Decided on 2026-12-14 (MP4.2) with a trial. All stored boxes, and so every verb, stay on the flat map; the tilt is applied **after** the flat camera.
+
+**Geometry.** `u`, `v` are the place of a point on the frame with the flat camera, from the middle of the frame, right and down. θ is the angle, up to 55°, `D` the distance of the eye, 2200 px at every zoom, and `h` a height above the map:
+
+- `s = D / (D − v·sinθ − h·cosθ)`
+- `x = middle + u·s`
+- `y = middle + (v·cosθ − h·sinθ)·s`
+
+The middle of the frame stays where it is, so a country that a zoom centres stays centred and keeps its width. Rejected: a tilt in map space (every verb and box would change), and squeezing the map without perspective (looks like a wide, flat map).
+
+**The trial.** Throw-away pages outside the repository with the real outlines: a flight of 1.8 s from all of Europe, flat, to Switzerland 6.5× closer at 50°, and back, three times each, at 1920 × 1080 without a frame limit. The figures vary a lot from run to run, so only large differences count.
+
+| Way | Frames a second | Own code per frame | At the deepest zoom |
+|---|---|---|---|
+| Flat, as before, fine outlines | 70 to 127 | 0.03 ms | sharp |
+| A: CSS `matrix3d`, fine | 84 to 156 | 0.03 ms | **blurred**, borders faint and unevenly thin |
+| A, coarse | 96 to 208 | 0.03 ms | — |
+| B: projected by the engine, fine | 75 to 115 | 2.1 to 2.5 ms | sharp, borders 1.5 px everywhere |
+| B, coarse | 95 to 133 | 1.4 to 1.8 ms | — |
+| B with three to five raised countries | 45 to 107 | 2.2 to 3.7 ms | sharp |
+| B with eleven raised countries | 19 to 57 | 4.4 to 7.4 ms | — |
+
+**B, the projection by the engine, is chosen.** CSS blurs close up, and upright labels and raised countries need the projected points anyway. These figures come from pages of their own, not from the story player; in the real player (MP4.3f, 2026-12-14) every move of `uc-map-009` and `map-tilt` ran at 74 to 116 frames a second with 4 to 5 ms of own code, so nothing is simplified while the picture moves.
+
+**Raised countries.**
+
+- A height is in px of the frame, as borders and markers are. It stays the same when the camera comes closer and does not grow into a tower. 36 and 72 px look right; above that, small islands turn into pillars.
+- At most five at once: eleven were too slow, and too much to read.
+- They are drawn from the lowest height to the highest, walls before tops, not from back to front. The viewer looks down, so on every line of sight the higher point is the nearer one. "Back to front" is wrong for neighbours that reach around each other, such as Italy and France.
+
+**Built in MP4 (2026-12-14).**
+
+| Topic | Decision |
+|---|---|
+| Where the tilt is | `tilt` on the state of the map, one for all maps of a picture; 45° by default, 55° at most. `stateAt` stays flat, `seenFrame` and `seenBoxes` say where a thing is seen. A part that leaves its map has a `tilt` of its own, which falls to 0 |
+| Verbs | `tilt`, a field `tilt` on `zoom` into a region for one movement, and `raise` on `highlight` |
+| What a height says | `even`: only "this one", 36 px for all. `value`: the same number as the colour, from 0, 72 px for the highest. Then the figure must show, and a legend on screen must explain the height. The check holds for every picture, whichever verb made it |
+| Height when the map is flatter | The stored height is as seen from the side, so on the frame it is `raise × sin θ`, at every place in view and every zoom, from 20° on. Below, a country only passes through, and its height shrinks evenly to 0 |
+| Frame rate | 53 to 120 pictures a second in all moves of the five demos, at 1920 × 1080. The slowest is the way back to five raised countries |
+| Flat is the default | A story without a tilt is drawn by the same code as before, with the same markup |
+
+**Real 3D was not needed** for any criterion of UC-MAP-009 and UC-MAP-010. Of the [triggers](#when-real-3d-is-a-clear-advantage), none came up: the angle stays under 60°, the camera doesn't turn round the map, at most five countries are raised, and no terrain is shown. They stay the test for a later wish.
+
 ## Consequences
 
 - Maps, highlight, markers, zoom and a country that becomes the legend come from one set of kinds and two new tween values. Existing stories are unchanged.
 - A new package, `packages/story-maps`, holds large generated files. Only maps that a story uses are loaded, and the player waits for the outlines before it plays, so seeking never shows an empty map.
 - Overlapping boxes of neighbouring countries are not a fault for the lints (`lint.ts`, `motion-lint.ts`).
-- The tilt choice (CSS or engine projection) is left to the trial in MP4.2 and recorded here then.
+- A tilted map is drawn from projected points ([below](#the-tilted-map)). `stateAt` stays the flat truth; whoever draws or judges a picture puts the tilt on top of it.
 - story-core still imports no deck types ([ADR-002](./adr-002-story-engine.md)).
 
 ## Out of scope

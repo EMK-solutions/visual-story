@@ -1,7 +1,9 @@
 import { isStrokeContent } from './kinds';
 import { BACKDROPS } from './lint';
+import { mapsUnder } from './maps/stack';
+import { seenFrame } from './maps/tilt';
 import { resolveTimeline, stateAt } from './timeline';
-import type { Camera, Element, ElementFrameState, Project, TransitionSegment } from './types';
+import type { Camera, Element, ElementFrameState, FrameState, Project, TransitionSegment } from './types';
 import { displayName } from './verbs/children';
 
 /** What is wrong while the picture moves. Reported, never raised: no draft or build fails on it. */
@@ -79,6 +81,9 @@ function shareOf(first: ElementFrameState, second: ElementFrameState, camera: Ca
   return (across * down) / Math.min(a.width * a.height, b.width * b.height);
 }
 
+/** The picture at a moment as it is seen, so with the labels of a tilted map at their places. */
+const seenAt = (project: Project, seconds: number): FrameState => seenFrame(project, stateAt(project, seconds));
+
 interface Crossing {
   ids: [string, string];
   share: number;
@@ -87,7 +92,7 @@ interface Crossing {
 /** The pairs of elements that are seen and cross over each other at one moment. */
 function crossingsAt(project: Project, seconds: number, minOpacity: number): Crossing[] {
   const { elements } = project.story;
-  const { elements: states, camera } = stateAt(project, seconds);
+  const { elements: states, camera } = seenAt(project, seconds);
   const kinds = new Map(elements.map((element) => [element.id, element]));
   const seen = states.filter((state) => {
     const element = kinds.get(state.elementId);
@@ -101,6 +106,8 @@ function crossingsAt(project: Project, seconds: number, minOpacity: number): Cro
       if (share <= CROSSING_SHARE) continue;
       if (ancestorIds(elements, first.elementId).has(second.elementId) || ancestorIds(elements, second.elementId).has(first.elementId)) continue;
       const roots: [string, string] = [rootOf(elements, first.elementId, ids), rootOf(elements, second.elementId, ids)];
+      // A map that opens out of another one lies on it by design.
+      if (mapsUnder(elements, roots[0]).includes(roots[1]) || mapsUnder(elements, roots[1]).includes(roots[0])) continue;
       if (roots[0] !== roots[1]) found.push({ ids: roots, share });
     }
   });
@@ -111,8 +118,8 @@ const pairKey = (ids: readonly string[]): string => [...ids].sort().join('|');
 
 /** The pairs in which one element enters out of the other, along the line between them: an item of a ring comes out of its hub by design. */
 function poppingPairs(project: Project, move: TransitionSegment): string[] {
-  const states = new Map(stateAt(project, move.startSeconds).elements.map((state) => [state.elementId, state]));
-  const after = new Map(stateAt(project, move.startSeconds + move.durationSeconds).elements.map((state) => [state.elementId, state]));
+  const states = new Map(seenAt(project, move.startSeconds).elements.map((state) => [state.elementId, state]));
+  const after = new Map(seenAt(project, move.startSeconds + move.durationSeconds).elements.map((state) => [state.elementId, state]));
   const seen = new Set([...after.values()].filter((state) => state.opacity > SEEN_OPACITY).map((state) => state.elementId));
   const entersFrom = (id: string, hub: string): boolean => {
     const [own, other] = [states.get(id), states.get(hub)];
@@ -133,8 +140,8 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
   const popping = new Set(poppingPairs(project, move));
   const worst = new Map<string, MotionIssue>();
   const blanks: MotionIssue[] = [];
-  const before = stateAt(project, move.startSeconds).camera;
-  const after = stateAt(project, move.startSeconds + move.durationSeconds).camera;
+  const before = seenAt(project, move.startSeconds).camera;
+  const after = seenAt(project, move.startSeconds + move.durationSeconds).camera;
   const travels = Math.hypot(after.x - before.x, after.y - before.y) >= TRAVEL_SHARE * before.width;
   for (let index = 1; index <= SAMPLES; index += 1) {
     const seconds = move.startSeconds + (move.durationSeconds * index) / (SAMPLES + 1);
@@ -143,7 +150,7 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
       if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share) continue;
       worst.set(key, { kind: 'crossing', ...base, seconds, elements: [...ids], overlap: share });
     }
-    const frame = stateAt(project, seconds);
+    const frame = seenAt(project, seconds);
     const isBlank = frame.elements.every((state) => state.opacity <= BLANK_OPACITY || !clipped(state, frame.camera));
     if (isBlank && !travels) blanks.push({ kind: 'empty', ...base, seconds, elements: [] });
   }

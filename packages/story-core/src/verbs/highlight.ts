@@ -6,7 +6,8 @@ import type { Box } from './arrange';
 import { commitStill, fullStates, isVisible, requireElement, requireStill, type StoryDraft } from './builder';
 import { assertDistinct, stillTitle } from './common';
 import { cornerBox, legendSize, type Corner } from './map-layout';
-import type { MapLook } from './map-look';
+import { mergedLooks, type MapLook } from './map-look';
+import { raiseLooks, type RaiseChoice } from './raise-regions';
 import { faintElsewhere, isMarker, markerLooks, markersOn, type Marker } from './highlight-markers';
 
 /**
@@ -25,6 +26,12 @@ export interface HighlightStep {
   others?: 'keep' | 'dim';
   /** The labels that appear: `figure` is name and figure. Labels already shown on these regions stay. Omitted: `name`. */
   label?: 'none' | 'name' | 'figure';
+  /**
+   * Out of a map that is tipped back by 20 degrees or more: the named regions rise to one height (`even`),
+   * to one in proportion to their value (`value`, with their figures), or go down (`none`). At most
+   * five stand raised at once, all in the same way. Omitted: heights stay as they are.
+   */
+  raise?: RaiseChoice;
   /** A legend of this map that appears with the step, by fading in place. */
   legend?: string;
   /** The corner of the view for the legend. Omitted: `bottom-left`. */
@@ -74,7 +81,7 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
       states: { ...still.states, ...entering(1) },
       park: entering(0),
       camera: still.camera,
-      looks,
+      looks: mergedLooks(looks, raiseLooks(draft, step, { mapId, named: [...namedIds] })),
       // A marker that grows stays on its place only when its box and its size follow one curve.
       move: { seconds: step.seconds ?? 1, ease: step.ease ?? (markersOn(draft, mapId).length > 0 ? 'glide' : 'settle'), path: 'straight' },
     },

@@ -5,9 +5,13 @@
  */
 import { z } from 'zod';
 import type { MapIndex, MapRegion } from './types';
+import cantons from './generated/ch/cantons.index.json';
+import laender from './generated/de/laender.index.json';
 import westernEurope from './generated/western-europe.index.json';
+import world from './generated/world.index.json';
 
 const pairSchema = z.tuple([z.number(), z.number()]);
+const boxSchema = z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() });
 
 export const mapIndexSchema: z.ZodType<MapIndex> = z
   .object({
@@ -20,17 +24,18 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
     width: z.number().positive(),
     height: z.number().positive(),
     projection: z.object({
-      type: z.literal('lambert-azimuthal-equal-area'),
+      type: z.enum(['lambert-azimuthal-equal-area', 'equal-earth']),
       centre: pairSchema,
       scale: z.number().positive(),
       translate: pairSchema,
     }),
+    place: z.object({ map: z.string().min(1), region: z.string().min(1), box: boxSchema, isExact: z.boolean() }).optional(),
     regions: z
       .array(
         z.object({
           code: z.string().regex(/^[A-Za-z0-9-]+$/, 'code must be letters, digits or "-"'),
           name: z.string().min(1),
-          box: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }),
+          box: boxSchema,
           anchor: z.object({ x: z.number(), y: z.number() }),
           labelRoom: z.number().nonnegative(),
           close: z.object({ zoom: z.number().min(1), y: z.number(), room: z.number().nonnegative(), smallRoom: z.number().nonnegative() }).optional(),
@@ -44,7 +49,7 @@ export const mapIndexSchema: z.ZodType<MapIndex> = z
   .refine(({ regions }) => new Set(regions.map(({ code }) => code)).size === regions.length, { message: 'duplicate region code', path: ['regions'] });
 
 /** The generated files; each new map is one `import` line and one entry here. */
-const RAW_MAPS: readonly unknown[] = [westernEurope];
+const RAW_MAPS: readonly unknown[] = [world, westernEurope, cantons, laender];
 
 const MAPS: ReadonlyMap<string, MapIndex> = new Map(
   RAW_MAPS.map((raw) => {

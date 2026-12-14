@@ -94,6 +94,15 @@ describe('validation of maps', () => {
     expect(issuesOf(changed(project(), 'europe-fr', { ...FRANCE, value: null }))).toEqual([]);
   });
 
+  it('wants no value on a region with a photo, also not "no data", and a tone for it on a map with a scale', () => {
+    const photo = 'alps.jpg';
+    const refused = ['element "europe-de": it has a "photo" and a "value", but the photo would hide the colour that stands for the value; leave one of them out'];
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo, value: 60 })))).toEqual(refused);
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo, value: null })))).toEqual(refused);
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo })))).toEqual([]);
+    expect(issuesOf(changed(project(), 'europe-de', region('DE', { photo }), { tone: undefined }))).toEqual(['element "europe-de": it has a "photo" and no "tone" on a map that is coloured by value, so without its photo it would look like the highest step; give it a "tone" of its own']);
+  });
+
   it('wants values inside the scale, and none on a map without a scale', () => {
     for (const value of [6, 412]) expect(issuesOf(changed(project(), 'europe-fr', { ...FRANCE, value }))).toEqual([]);
     for (const value of [5, 413]) {
@@ -152,5 +161,65 @@ describe('validation of maps', () => {
     expect(issuesOf(withState('europe-fr', { dim: 1 }))[0]).toContain('"europe-fr" has a "dim" but is not a map');
     expect(issuesOf(withState('europe', { closeUp: true }))[0]).toContain('"europe" has a "closeUp" but is not a region');
     expect(issuesOf(withState('europe-fr', { closeUp: true }))).toEqual([]);
+  });
+});
+
+describe('validation of tilts', () => {
+  it('accepts a map that is tipped back', () => {
+    for (const tilt of [0, 45, 55]) expect(issuesOf(withState('europe', { tilt }))).toEqual([]);
+  });
+
+  it('refuses an angle out of range', () => {
+    for (const tilt of [-1, 56]) expect(issuesOf(withState('europe', { tilt })).join()).toContain('tilt must be between 0 and 55');
+  });
+
+  it('refuses a tilt of anything but a map on its own', () => {
+    expect(issuesOf(withState('europe-fr', { tilt: 45 }))).toEqual([expect.stringContaining('"europe-fr" has a "tilt" but is not a map on its own')]);
+  });
+
+  it('refuses two maps of one picture with different tilts', () => {
+    const base = withState('europe', { tilt: 45 });
+    const world: Element = { id: 'world', content: { kind: 'map', map: 'world' } };
+    const beside = (state: Partial<ElementState>): Project => {
+      const [still] = base.story.snapshots;
+      return { ...base, story: { ...base.story, elements: [...base.story.elements, world], snapshots: [{ ...still!, states: { ...still!.states, world: { ...still!.states.europe!, ...state } } }] } };
+    };
+    expect(issuesOf(beside({ tilt: 30 }))).toEqual([expect.stringContaining('"europe" and "world" have different tilts')]);
+    expect(issuesOf(beside({}))).toEqual([]);
+    expect(issuesOf(beside({ tilt: 30, opacity: 0 }))).toEqual([]);
+  });
+});
+
+describe('validation of heights', () => {
+  /** The first still with a tilt of the map and other states of France. */
+  const raised = (tilt: number, france: Partial<ElementState>): Project => {
+    const base = withState('europe-fr', { highlight: 1, raise: 36, ...france });
+    return { ...base, story: { ...base.story, snapshots: base.story.snapshots.map((still) => ({ ...still, states: { ...still.states, europe: { ...still.states.europe!, tilt } } })) } };
+  };
+
+  it('accepts a lit country on a map tipped back by 20 degrees or more', () => {
+    for (const tilt of [20, 55]) expect(issuesOf(raised(tilt, {}))).toEqual([]);
+    expect(issuesOf(raised(45, { highlight: 0.35 }))).toEqual([]);
+  });
+
+  it.each([
+    [45, { raise: 50 }, 'the heights on "europe" don\'t mean the same'],
+    [45, { raise: 73 }, 'raise must be between 0 and 72'],
+    [45, { raise: -1 }, 'raise must be between 0 and 72'],
+    [45, { highlight: 0 }, '"europe-fr" has a "raise", but is not highlighted'],
+    [45, { detached: true }, '"europe-fr" has a "raise", but is not a region in its place on a map'],
+    [19, {}, '"europe-fr" has a "raise", but its map is tipped back by 19 degrees, less than 20'],
+  ])('refuses on a tilt of %s: %o', (tilt, france, issue) => {
+    expect(issuesOf(raised(tilt, france)).join()).toContain(issue);
+  });
+
+  it('refuses the height of a map, and a sixth country', () => {
+    expect(issuesOf(withState('europe', { raise: 36, tilt: 45 }))).toEqual([expect.stringContaining('"europe" has a "raise", but is not a region')]);
+    const base = raised(45, {});
+    const [still] = base.story.snapshots;
+    const more = ['DE', 'ES', 'IT', 'AT', 'PT'].map((code): Element => ({ id: code, parentId: 'europe', content: { kind: 'region', region: `western-europe/${code}` }, tone: 'primary' }));
+    const states = { ...still!.states, ...Object.fromEntries(more.map(({ id }) => [id, still!.states['europe-fr']!])) };
+    const six = withElements({ ...base, story: { ...base.story, snapshots: [{ ...still!, states }] } }, [...base.story.elements.filter(({ content }) => content.kind !== 'region' || !more.some((each) => each.content.kind === 'region' && each.content.region === content.region)), ...more]);
+    expect(issuesOf(six).join()).toContain('6 countries are raised; at most 5 can be');
   });
 });

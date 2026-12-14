@@ -1,6 +1,7 @@
 import { getMap, splitRegionRef } from '../maps';
 import { MAP_CLOSE, type MapCloseLevel } from '../maps/colors';
 import { markerCountry } from '../maps/marker-country';
+import { mapsUnder } from '../maps/stack';
 import { childrenOf, isAttached, resolveWorldStates } from '../nesting';
 import type { Camera, Element, ElementState, Frame, TimingWindow } from '../types';
 import { MAX_MAP_ZOOM, center, type Box } from './arrange';
@@ -9,9 +10,11 @@ import { assertCarried, carried, lineage, shownPart } from './carry';
 import { FADE_WHILE_LEAVING, LEAVING, assertDistinct, stillTitle } from './common';
 import { withCounting } from './counting';
 import { faintElsewhere, markersOn } from './highlight-markers';
-import type { MapLook } from './map-look';
+import { mergedLooks, type MapLook } from './map-look';
+import { mapsShown } from './map-return';
 import { REGION_NUMBERS, numbersBeside, type NumbersSide } from './region-numbers';
 import { measureStat } from './stat-size';
+import { assertOnItsOwn, tiltLooks } from './tilt-map';
 import { clearWindow, type ZoomStep } from './zoom';
 
 /**
@@ -26,6 +29,8 @@ export interface RegionZoomFields {
   label?: 'none' | 'name' | 'figure';
   /** The side of the region on which the numbers in `reveal` stand. Omitted: `right`. */
   revealAt?: NumbersSide;
+  /** Degrees by which the map is tipped back at the end, 0 to 55: it tips while the camera moves, in one movement. Omitted: it stays as it is. */
+  tilt?: number;
 }
 
 const VISIBLE = 0.01;
@@ -92,7 +97,7 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
     states: { ...moved, ...Object.fromEntries(faded.map((id) => [id, { ...(moved[id] as ElementState), opacity: 0 }])) },
     camera: window,
     parentSnapshotId: still.snapshotId,
-    looks,
+    looks: mergedLooks(looks, tipped(start, step, { camera: window, faded }, verb)),
     timing: { ...timing, ...Object.fromEntries(Object.keys(beside?.states ?? {}).map((id) => [id, NUMBERS_COME])) },
     // They wait where they will stand, so they come up in their place. One of an earlier zoom has no box there (`withoutWaiting`), and comes up in its place by that.
     ...(beside ? { park: Object.fromEntries(Object.entries(beside.states).flatMap(([id, { counting: _counting, ...state }]) => (isUsedBefore(id) ? [] : [[id, { ...state, opacity: 0 }]]))) } : {}),
@@ -105,6 +110,14 @@ export function zoomRegion(before: StoryDraft, step: ZoomStep, verb: string): St
     ...namesLeave(next, region, still.snapshotId),
     ...Object.fromEntries((step.reveal ?? []).map((id) => [id, LEAVING])),
   });
+}
+
+/** The tilt the zoom asks for, for the maps that stay. Nothing when it asks for none: they keep theirs. */
+function tipped(draft: StoryDraft, { into, tilt }: ZoomStep, { camera, faded }: { camera: Camera; faded: readonly string[] }, verb: string): Record<string, MapLook> {
+  if (tilt === undefined) return {};
+  assertOnItsOwn(draft, requireElement(draft, into).parentId as string, verb);
+  const maps = mapsShown(draft.elements, requireStill(draft, verb).states).filter((id) => !faded.includes(id));
+  return tiltLooks(draft, { tilt, maps, camera }, verb);
 }
 
 /** The draft with the numbers of `reveal` drawn as large as their boxes. Refuses what can't stand beside a region. */
@@ -214,7 +227,7 @@ function fading(start: StoryDraft, region: Element, { level, label, carry }: Fad
   const held = new Set([...start.held, ...waiting].filter((id) => !shown.has(id)));
   const far = markersOutside(start, region, mapId);
   const faint = { ...faintElsewhere(start, mapId), ...Object.fromEntries(far.map((id) => [id, 0])) };
-  const faded = besides(start, [region.id, ...carry], lineage(start, region.id));
+  const faded = besides(start, [region.id, ...carry], [...lineage(start, region.id), ...mapsUnder(start.elements, mapId)]);
   return {
     draft: { ...start, held, faint },
     looks: {
@@ -241,8 +254,8 @@ function markersOutside(draft: StoryDraft, region: Element, mapId: string): stri
   return markersOn(draft, mapId).flatMap(({ id, content }) => (markerCountry(index, content) === code ? [] : [id, content.nameId, content.figureId].filter((each) => each !== undefined)));
 }
 
-/** Everything that stands on its own on the still except `stay`, what belongs to them, and `holders`, the map and what holds it. Connectors go with their ends. */
-function besides(draft: StoryDraft, stay: readonly string[], holders: readonly string[]): string[] {
+/** Everything that stands on its own on the still except `stay`, what belongs to them, and `holders`: the map, what holds it and the maps under it. Connectors go with their ends. */
+export function besides(draft: StoryDraft, stay: readonly string[], holders: readonly string[]): string[] {
   return Object.keys(draft.current?.states ?? {}).filter(
     (id) => isVisible(draft.current, id) && requireElement(draft, id).content.kind !== 'connector' && !holders.includes(id) && !lineage(draft, id).some((each) => stay.includes(each)),
   );

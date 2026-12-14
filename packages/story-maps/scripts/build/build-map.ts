@@ -1,16 +1,18 @@
 import type { MapIndex, MapProjection, MapRegion } from '@visual-flow/story-core';
 import type { MapOutlines } from '../../src/types';
-import type { MapConfig, RegionConfig } from './config';
-import { clippedProjection, d3Projection, fitProjection, mainPolygons, planarRings, regionFeatures, type CountryFeature, type Ring } from './geometry';
+import type { LonLat, MapConfig, RegionConfig } from './config';
+import { clippedProjection, d3Projection, fitProjection, mainPolygons, planarRings, regionShapes, type Ring, type SourceShape } from './geometry';
 import { closeRoom, labelAnchor, labelRoom, narrowestRoom } from './label-anchor';
-import { landStrips } from './land-strips';
-import { largestRing, outlinesHash, simplifyDetailed, simplifyTogether, toPath } from './outlines';
+import { landStrips, landWithHoles } from './land-strips';
+import { dissolvedRings, largestRing, outlinesHash, simplifyDetailed, simplifyTogether, toPath } from './outlines';
 
 export interface BuiltMap {
   index: MapIndex;
   outlines: MapOutlines;
-  /** The same map with more corners on the lines of its regions, complete, for a story that goes close. */
-  fine: MapOutlines;
+  /** The same map with more corners on the lines of its regions, complete, for a story that goes close. Omitted: the config wants none. */
+  fine?: MapOutlines;
+  /** All corners of its regions in the source, to find out where the map lies on another one. */
+  corners: LonLat[];
 }
 
 const LAND = 'land';
@@ -53,22 +55,25 @@ function outlinesOf({ id, regions }: MapConfig, detail: MapOutlines['detail'], s
   return { id, detail, hash: outlinesHash(drawn), ...drawn };
 }
 
-/** Turns source features into the three generated files of one map. Pure: the same input gives the same output. */
-export function buildMap(features: readonly CountryFeature[], config: MapConfig): BuiltMap {
-  const chosen = regionFeatures(features, config.regions);
+/** Turns the shapes of a source into the generated files of one map. Pure: the same input gives the same output. */
+export function buildMap(source: readonly SourceShape[], config: MapConfig): BuiltMap {
+  const chosen = regionShapes(source, config.regions);
   const parts = config.regions.map((region, index) => mainPolygons(chosen[index]!, region.mainPart));
   const projection = fitProjection(config, parts);
   const clipped = clippedProjection(projection, config);
 
-  const others = features.filter((feature) => !chosen.includes(feature));
-  const source = {
-    ...Object.fromEntries(config.regions.map(({ code }, index) => [code, planarRings(parts[index]!, clipped)])),
-    [LAND]: others.flatMap((feature) => planarRings(mainPolygons(feature), clipped)),
+  const others = source.filter((shape) => !chosen.includes(shape));
+  if (config.land === 'none' && others.length > 0) throw new Error(`${config.id} has no region for ${others.map(({ key }) => key).join(', ')}`);
+  const ringsOf = (part: (typeof parts)[number]): Ring[] => (config.isDissolved ? dissolvedRings(planarRings(part, clipped)) : planarRings(part, clipped));
+  const drawn = {
+    ...Object.fromEntries(config.regions.map(({ code }, index) => [code, ringsOf(parts[index]!)])),
+    [LAND]: others.flatMap((shape) => planarRings(mainPolygons(shape), clipped)),
   };
   // Boxes, anchors and land come from the coarse outlines, so a story lies the same with both.
-  const shapes = simplifyTogether(source);
+  const shapes = simplifyTogether(drawn, config.detail.coarse);
   const coarse = outlinesOf(config, 'coarse', shapes);
-  const fine = outlinesOf(config, 'fine', simplifyDetailed(source, new Set(config.regions.map(({ code }) => code))));
+  const { detail } = config;
+  const fine = detail.fine === undefined ? undefined : outlinesOf(config, 'fine', simplifyDetailed(drawn, new Set(config.regions.map(({ code }) => code)), { coarse: detail.coarse, fine: detail.fine }));
   const regions = config.regions.map((region): MapRegion => {
     const rings = shapes[region.code]!;
     const anchor = anchorOf(region, rings, projection);
@@ -76,12 +81,13 @@ export function buildMap(features: readonly CountryFeature[], config: MapConfig)
     const box = boxOf(rings);
     const zoom = round1(closeZoom(box, config));
     const close = closeRoom(largestRing(rings), anchor, CLOSE.letters / zoom);
-    return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box, anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), close: { zoom, y: round1(close.y), room: round1(close.room), smallRoom: round1(narrowestRoom(largestRing(rings), { x: anchor.x, y: close.y }, CLOSE.smallLetters / zoom)) }, land: landStrips(largestRing(rings), box), ...(labelSide === undefined ? {} : { labelSide }) };
+    return { code, name, ...(shownCode === undefined ? {} : { shownCode }), box, anchor, labelRoom: round1(labelRoom(largestRing(rings), anchor)), close: { zoom, y: round1(close.y), room: round1(close.room), smallRoom: round1(narrowestRoom(largestRing(rings), { x: anchor.x, y: close.y }, CLOSE.smallLetters / zoom)) }, land: landStrips(landWithHoles(rings), box), ...(labelSide === undefined ? {} : { labelSide }) };
   });
   const { id, title, attribution, width, height } = config;
   return {
-    index: { id, title, source: config.source, ...(attribution === undefined ? {} : { attribution }), hash: coarse.hash, fineHash: fine.hash, width, height, projection, regions },
+    index: { id, title, source: config.source, ...(attribution === undefined ? {} : { attribution }), hash: coarse.hash, ...(fine ? { fineHash: fine.hash } : {}), width, height, projection, regions },
     outlines: coarse,
-    fine,
+    ...(fine ? { fine } : {}),
+    corners: parts.flatMap(({ coordinates }) => coordinates.flat(2).map(([lon, lat]): LonLat => [lon!, lat!])),
   };
 }

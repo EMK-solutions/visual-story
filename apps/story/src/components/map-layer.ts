@@ -1,11 +1,13 @@
-import { getMap, splitRegionRef, type Element, type ElementState } from '@visual-flow/story-core';
+import { getMap, levelsOver, splitRegionRef, type Element, type ElementState } from '@visual-flow/story-core';
 
 /**
  * Everything on a map lies under the strokes and all other elements, also under a box or
  * a lane, which have the lowest layers of those. So it counts from below 0. By depth, as
  * for other nested elements, a country would cover a title or the legend.
+ * A map that another one of the story shows a part of lies wholly under it, with its names.
  */
 const MAP_LAYER = -10000;
+const baseOf = (elements: readonly Element[], map: string): number => MAP_LAYER * (1 + levelsOver(elements, map));
 /** A lit region lies above a quiet one, so that its colour covers the border they share. */
 const REGION = { quiet: 3000, lit: 1000 };
 const LABEL = 6000;
@@ -48,19 +50,23 @@ function hasLeftMap({ id, parentId, content }: Element, stills: readonly DrawnSt
  * `boxes`: the picture now, with widths on the frame under `frameScale`. `stills`: what it is between, so that no layer changes during a move.
  */
 export function mapLayer(elements: readonly Element[], element: Element, boxes: Readonly<Record<string, { width: number; highlight?: number }>>, stills: readonly DrawnStill[], frameScale = 1): number | undefined {
-  const { kind } = element.content;
+  const { content } = element;
+  const { kind } = content;
   const parent = element.parentId == null ? undefined : elements.find(({ id }) => id === element.parentId);
-  if (kind === 'map') return parent ? undefined : MAP_LAYER;
+  if (content.kind === 'map') return parent ? undefined : baseOf(elements, content.map);
   const box = boxes[element.id];
   if (kind === 'region') {
     if (parent?.content.kind !== 'map' || parent.parentId != null) return undefined;
-    return hasLeftMap(element, stills) ? LEFT.region + Math.min(LEFT.mostWidth, Math.round(box?.width ?? 0)) : MAP_LAYER + REGION.quiet + Math.round(REGION.lit * (box?.highlight ?? 0));
+    return hasLeftMap(element, stills) ? LEFT.region + Math.min(LEFT.mostWidth, Math.round(box?.width ?? 0)) : baseOf(elements, parent.content.map) + REGION.quiet + Math.round(REGION.lit * (box?.highlight ?? 0));
   }
   if (parent?.content.kind === 'map' && parent.parentId == null) {
-    if (kind === 'marker') return MAP_LAYER + MARKER.dot + Math.max(0, MARKER.mostWidth - Math.round((box?.width ?? 0) * frameScale));
-    if (kind === 'text') return MAP_LAYER + MARKER.label;
+    const base = baseOf(elements, parent.content.map);
+    if (kind === 'marker') return base + MARKER.dot + Math.max(0, MARKER.mostWidth - Math.round((box?.width ?? 0) * frameScale));
+    if (kind === 'text') return base + MARKER.label;
   }
   if (parent?.content.kind !== 'region' || stills.some(({ states }) => states[element.id]?.detached === true)) return undefined;
   if (mapLayer(elements, parent, boxes, stills) === undefined) return undefined;
-  return hasLeftMap(parent, stills) ? LEFT.label : MAP_LAYER + LABEL;
+  if (hasLeftMap(parent, stills)) return LEFT.label;
+  const map = elements.find(({ id }) => id === parent.parentId)?.content;
+  return map?.kind === 'map' ? baseOf(elements, map.map) + LABEL : undefined;
 }

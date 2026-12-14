@@ -30,7 +30,7 @@ export function parseMilestones(roadmap: string): Set<string> {
   return new Set([...roadmap.matchAll(/^\| (MP?\d+|VS\d+|Later) \|/gm)].map((m) => m[1]));
 }
 
-/** Story-script verbs: the step literals in `verbs/script.ts`, plus the opening `start`. */
+/** Story-script verbs: the step literals in `verbs/script.ts` and `verbs/script-map-steps.ts`, plus the opening `start`. */
 export function parseVerbs(scriptSource: string): Set<string> {
   const verbs = new Set([...scriptSource.matchAll(/verb: z\.literal\('([a-z-]+)'\)/g)].map((m) => m[1]));
   verbs.add('start');

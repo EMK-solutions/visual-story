@@ -1,6 +1,7 @@
 import { isStrokeContent } from '../kinds';
 import { BACKDROPS } from '../lint';
 import { resolveWorldStates } from '../nesting';
+import { cameraOrFrame } from '../camera';
 import type { Camera, Element, ElementState } from '../types';
 import type { Box, Size } from './arrange';
 import { currentCamera, fullStates, isVisible, requireElement, type StoryDraft } from './builder';
@@ -8,6 +9,10 @@ import { lineage } from './carry';
 import { displayName, splitLines, textFont } from './children';
 import { assertDistinct } from './common';
 import { isEngineLink, linkId } from './explain';
+import { boxWithLabels, isInCorner } from './map-corner';
+import { levelsOver } from '../maps/stack';
+import { seenBoxes } from '../maps/tilt';
+import { mapsShown } from './map-return';
 import { BAND_GAP, isOnScreen, overlaps } from './free-space';
 import { lineEms } from './letters';
 import { boxAroundPart, fadingParts, isComingApart, insideChildren, isGrowingBack, isPart, leavingChildren, pictureForms, pictureRooms, shownId, type FormChange } from './place-forms';
@@ -122,7 +127,7 @@ export function planPicture(draft: StoryDraft, step: PlaceStep): PicturePlan {
   const compact = reshapedInPlace(draft, target, kept, step.picture.shapes);
   const staying = { ...kept, ...compact };
   const stayingForms = Object.fromEntries(Object.keys(compact).map((id): [string, FormChange] => [id, { from: 'whole', to: 'whole', shown: id }]));
-  const placed = placeRegions(target, step.picture, forms, camera, staying, draft);
+  const placed = inView(draft, camera, (view) => placeRegions(target, step.picture, forms, view, staying, draft));
   const boxes = withDimmed(placed.boxes, (step.picture.dimmed ?? []).map((id) => forms[id]?.shown ?? id), (id) => dimOpacity(requireElement(draft, id)));
   // A card grows with the part it gets, and its others make room.
   const isCardFilled = Object.keys(inside).some((id) => requireElement(draft, id).content.kind === 'card');
@@ -407,13 +412,19 @@ function isBareCard(draft: StoryDraft, id: string): boolean {
  * Backdrops are made to lie behind others, so they take no room.
  */
 function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, staying: Readonly<Record<string, ElementState>>, lay: (room: Box) => Placed): Placed {
-  const solid = Object.fromEntries(Object.entries(staying).filter(([id]) => !BACKDROPS.has(requireElement(draft, id).content.kind)));
+  const now = fullStates(draft);
+  const solid = Object.fromEntries(
+    Object.entries(staying).flatMap(([id, state]): Array<[string, ElementState]> => {
+      const { kind } = requireElement(draft, id).content;
+      return BACKDROPS.has(kind) ? [] : [[id, kind === 'region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state]];
+    }),
+  );
   const inTheWay = Object.keys(solid).filter((id) => overlaps(solid[id] as ElementState, area));
   if (inTheWay.length === 0) return lay(area);
   const isOne = inTheWay.length === 1;
   const names = listNames(draft, inTheWay);
   const advice = `list ${isOne ? 'it' : 'them'} in the picture, or let the others leave`;
-  const room = freeArea(area, Object.values(solid), camera.height * BAND_GAP);
+  const room = freeArea(area, Object.values(solid), camera.height * BAND_GAP, inTheWay.some((id) => isInCorner(draft.elements, now, id)));
   if (!room) throw new Error(`"place": no room beside ${names}; ${advice}`);
   try {
     return lay(room);
@@ -421,6 +432,25 @@ function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, stayi
     if (!fits(() => lay(area))) throw error;
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(`${reason}. ${names} ${isOne ? 'stays' : 'stay'} on screen and ${isOne ? 'leaves' : 'leave'} too little room: ${advice}`);
+  }
+}
+
+function isUppermost(draft: StoryDraft, mapId: string): boolean {
+  const { content } = requireElement(draft, mapId);
+  const shown = new Set(mapsShown(draft.elements, fullStates(draft)));
+  return content.kind === 'map' && levelsOver(draft.elements.filter(({ id }) => shown.has(id)), content.map) === 0;
+}
+
+/** The picture laid out in the view. Close to a map, other layouts or fewer items are no help when the whole frame would have the room: the refusal then says how to get there. */
+function inView<Placed>(draft: StoryDraft, camera: Camera, lay: (view: Camera) => Placed): Placed {
+  try {
+    return lay(camera);
+  } catch (error) {
+    // The uppermost one: after `open` the outer map shows around it.
+    const map = mapsShown(draft.elements, fullStates(draft)).find((id) => isUppermost(draft, id));
+    const whole = cameraOrFrame(draft.frame, undefined);
+    if (map === undefined || camera.width >= whole.width || !fits(() => lay(whole))) throw error;
+    throw new Error(`"place": the camera is close to a part of the map "${map}", and the picture has no room in so small a view; go "back" first, or send the region to a corner ("decompose" with "into": "corner")`);
   }
 }
 
@@ -488,7 +518,7 @@ function sameBox(a: Box | undefined, b: Box | undefined): boolean {
  */
 export function unwantedLinks(draft: StoryDraft, plan: PicturePlan): string[] {
   const wanted = new Set(plan.links.map((link) => linkId(link.from, link.to, link)));
-  const world = resolveWorldStates(draft.elements, fullStates(draft));
+  const world = seenBoxes(draft.elements, resolveWorldStates(draft.elements, fullStates(draft)), plan.camera, draft.frame);
   // The line of a timeline joins the dots, and the plan knows the stops they are part of. No other part stands for its element.
   const stopOf = new Map(draft.elements.flatMap(({ id, content }) => (content.kind === 'card' && content.dotId ? [[content.dotId, id] as const] : [])));
   const placed = (id: string): string => stopOf.get(id) ?? id;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  DEFAULT_PALETTE,
   FIRST_LINE_MARGIN,
   STOP_TEXT_MARGIN,
   blendSnapshots,
@@ -25,12 +26,16 @@ import {
   mapColors,
   regionInk,
   regionPaint,
+  seenFrame,
   splitRegionRef,
   stageBackground,
   stageLook,
+  type Camera,
   type Element,
   type ElementState,
+  type Frame,
   type Project,
+  type RegionInk,
   type StoryMenu,
   type TextAlign,
   type TransitionEase,
@@ -41,12 +46,15 @@ import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
 import { mapLayer } from './map-layer';
-import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow } from './map-view';
+import { edgeFades, exactlyPlaced, frameRest, goesClose, labelsFitNow, opensAlone } from './map-view';
 import { markerInk } from './marker-ink';
 import { MarkerFace } from './MarkerFace';
+import { PhotoTimeProvider } from './PhotoFill';
 import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
+import { TiltedMapFace } from './tilt/TiltedMapFace';
+import { TiltedRegionFace } from './tilt/TiltedRegionFace';
 import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
 import { outlineDetail, useMapOutlines } from './use-map-outlines';
 
@@ -111,12 +119,15 @@ function StageView({
 }: StageProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
-  const frame = pose
+  const flat = pose
     ? blendSnapshots(project, pose.fromSnapshotId, pose.toSnapshotId, pose.progress, pose.motion)
     : stateAt(project, timeSeconds);
+  // What lies on a tilted map stands at its place there. The map itself is projected from its flat box.
+  const frame = seenFrame(project, flat);
   const drawn = { elements: frame.elements, stills: pose ? [pose.fromSnapshotId, pose.toSnapshotId].flatMap((id) => project.story.snapshots.filter((still) => still.id === id)) : snapshotsAt(project, timeSeconds) };
   const resting = restingBoxes(project);
   const boxes = Object.fromEntries(frame.elements.map((item) => [item.elementId, item]));
+  const flatBoxes = flat === frame ? boxes : Object.fromEntries(flat.elements.map((item) => [item.elementId, item]));
   const ends = drawn.stills.map((still) => ({ snapshot: still, states: still.states, world: worldStatesOf(project, still) }));
   const isCloseStory = goesClose(project, project.story.snapshots.map((snapshot) => ({ snapshot, world: worldStatesOf(project, snapshot) })));
   const depths = nestingDepths(project.story.elements);
@@ -140,12 +151,13 @@ function StageView({
 
   return (
     <CustomIconsProvider icons={project.assets?.icons}>
+    <PhotoTimeProvider seconds={timeSeconds}>
     <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined} style={stageStyle(project)}>
       <div className="stage-canvas" style={{ transform: `scale(${scale})` }}>
         <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
         <Strokes project={project} frame={frame} />
         {project.story.elements.map((element, index) => {
-          const box = boxes[element.id];
+          const box = (element.content.kind === 'region' ? flatBoxes : boxes)[element.id];
           const rest = resting[element.id];
           if (!box || !rest) return null;
           const kind = element.content.kind;
@@ -171,6 +183,10 @@ function StageView({
           // A map with the stage behind it, and a region in its place there.
           const isLightMap = isCloseStory && kind === 'map' && !element.parentId;
           const onLightMap = isCloseStory && kind === 'region' && parent?.content.kind === 'map' && !parent.parentId && !hasLeft ? boxes[parent.id] : undefined;
+          const isTiltedMap = isLightMap && (box.tilt ?? 0) > 0;
+          const isOnTiltedMap = (onLightMap?.tilt ?? 0) > 0;
+          // On its way off a tilted map or back: its own tilt says how far it still lies down.
+          const isLeavingTilted = kind === 'region' && hasLeft && (box.tilt ?? 0) > 0;
           const textStyle = content.kind === 'text' ? content.style : undefined;
           // Also as the heading of a zoom into its stop, so its words do not hop when the move starts.
           const side = towardsDot(project.story.elements, element);
@@ -193,8 +209,8 @@ function StageView({
           const laid = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
           const placed = isCloseStory && (onMap || isMapLabel) ? exactlyPlaced(laid) : laid;
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
-          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, parent.id, parent.parentId, ends, (boxes[parent.parentId]?.width ?? 0) / frame.camera.width) : undefined) : undefined;
-          const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, boxes }) : undefined);
+          const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, ends, { regionId: parent.id, mapId: parent.parentId, zoom: (boxes[parent.parentId]?.width ?? 0) / frame.camera.width, tilt: boxes[parent.parentId]?.tilt ?? 0, box: flatBoxes[parent.id], labelId: element.id, label: flatBoxes[element.id] }) : undefined) : undefined;
+          const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, tilt: boxes[parent.id]?.tilt ?? 0, boxes }) : undefined);
           const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? onCountry?.color) : undefined;
           return (
             <article
@@ -223,7 +239,7 @@ function StageView({
                 opacity: onLightMap ? onLightMap.opacity : opacity,
                 transform: placed.transform,
                 transformOrigin: 'center center',
-                zIndex: mapLayer(project.story.elements, element, boxes, ends, view.scale) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
+                zIndex: mapLayer(project.story.elements, element, flatBoxes, ends, view.scale) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000),
                 background: shape
                   ? shape.background
                   : lane
@@ -245,6 +261,7 @@ function StageView({
                   : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
+                ...(isTiltedMap || isLeavingTilted ? overFrame(project.frame, frame.camera) : {}),
                 overflow: under?.label || kind === 'region' || isMapLabel ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -269,10 +286,14 @@ function StageView({
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
-              {element.content.kind === 'map' ? (
-                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera)} isLight={isLightMap} />
+              {element.content.kind === 'map' && isTiltedMap ? (
+                <TiltedMapFace project={project} mapId={element.id} content={element.content} boxes={flatBoxes} left={leftOf(drawn.stills)} colors={colors} detail={outlineDetail(project, element.content.map)} camera={frame.camera} isOpening={opensAlone(project.story.elements, element.content.map)} />
+              ) : element.content.kind === 'map' ? (
+                <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera, opensAlone(project.story.elements, element.content.map))} isLight={isLightMap} />
               ) : null}
-              {element.content.kind === 'region' ? (
+              {element.content.kind === 'region' && isLeavingTilted ? (
+                <TiltedRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} stage={stageLook(project)} />
+              ) : element.content.kind === 'region' && !isOnTiltedMap ? (
                 <RegionFace
                   content={element.content}
                   paint={regionPaint(project, element.id)}
@@ -310,7 +331,7 @@ function StageView({
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
-                {...(isMapLabel ? { haloColor: stageBackground(project), haloStrength: onCountry?.edge ?? 1 } : {})}
+                {...(isMapLabel ? labelHalo(project, onCountry) : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
@@ -321,9 +342,23 @@ function StageView({
         </div>
       </div>
     </div>
+    </PhotoTimeProvider>
     </CustomIconsProvider>
   );
 }
+
+/** The edge around the words of a map: in the colour of the stage, or dark around white words on a photo, where it is bright. */
+function labelHalo(project: Project, ink: RegionInk | undefined): { haloColor: string; haloStrength: number; haloAround?: 'light' } {
+  if (ink?.shade !== undefined && ink.shade > ink.edge) return { haloColor: DEFAULT_PALETTE.ink, haloStrength: ink.shade, haloAround: 'light' };
+  return { haloColor: stageBackground(project), haloStrength: ink?.edge ?? 1 };
+}
+
+/** A box that covers the frame, whatever the camera does, so its content is in pixels of the frame. */
+const overFrame = ({ designWidth, designHeight }: Frame, { x, y, width }: Camera) =>
+  ({ left: 0, top: 0, width: designWidth, height: designHeight, transform: `translate(${x}px, ${y}px) scale(${width / designWidth})`, transformOrigin: '0 0' }) as const;
+
+/** The elements that stand off their parent at one end of the move. */
+const leftOf = (stills: Project['story']['snapshots']): ReadonlySet<string> => new Set(stills.flatMap(({ states }) => Object.keys(states).filter((id) => states[id]?.detached === true)));
 
 function panelOpacity(
   menu: StoryMenu | undefined,

@@ -14,13 +14,18 @@ import { focus, type FocusStep } from './focus';
 import { grow, type GrowStep } from './grow';
 import { highlight, type HighlightStep } from './highlight';
 import { mark, type MarkStep } from './mark';
+import { openMap, type OpenStep } from './open-map';
+import { swap, type SwapStep } from './swap';
 import { inlineMapElement, inlineMapMistakes, mapLabels } from './map-elements';
 import { CORNERS } from './map-layout';
 import { reshape, type ReshapeStep } from './reshape';
 import { place } from './place';
 import { bodyIds } from './place-layouts';
 import type { PlaceStep } from './place-types';
+import { ease, id, ids, interim, line, seconds, why } from './script-fields';
+import { highlightStep, markStep, openStep, swapStep, tiltAngle, tiltStep } from './script-map-steps';
 import { start, type StartStep } from './start';
+import { tiltMap, type TiltStep } from './tilt-map';
 import { travel, type TravelStep } from './travel';
 import { drill, zoom, type ZoomStep } from './zoom';
 import { isRegionInPlace } from './zoom-region';
@@ -59,6 +64,9 @@ export type VerbStep =
   | ({ verb: 'connect' } & ConnectStep & StepTrace)
   | ({ verb: 'highlight' } & HighlightStep & StepTrace)
   | ({ verb: 'mark' } & MarkStep & StepTrace)
+  | ({ verb: 'open' } & OpenStep & StepTrace)
+  | ({ verb: 'swap' } & SwapStep & StepTrace)
+  | ({ verb: 'tilt' } & TiltStep & StepTrace)
   | ({ verb: 'place' } & PlaceStep & StepTrace);
 
 export interface ScriptScene {
@@ -80,19 +88,11 @@ export interface StoryScript {
   assets?: ProjectAssets;
 }
 
-const id = z.string().min(1);
-const ids = z.array(id).min(1);
-const line = z.string().min(1);
-/** Every snapshot the step makes is an interim snapshot (the storyboard spec marks the steps leading to a key snapshot). */
-const interim = z.boolean().optional();
 const revealKeys = z.enum(['last', 'each']);
-const seconds = z.number().positive().max(10);
 const size = z.object({ width: z.number().positive(), height: z.number().positive() });
 const area = z.enum(['full', 'top', 'bottom', 'left', 'right']);
 const flat = z.enum(['row', 'column', 'grid']);
-const ease = z.enum(['linear', 'arrive', 'settle', 'depart']);
 const entrance = z.enum(['fade', 'rise']);
-const why = z.string().max(500).optional();
 /** `place`, a side of the view (`left` `right` `top` `bottom`), `center`, or the id of an element on screen. */
 const origin = z.string().min(1);
 const enterFields = {
@@ -165,6 +165,7 @@ const scriptZoomFields = {
   others: z.enum(['keep', 'dim', 'faint', 'fade']).optional(),
   label: z.enum(['none', 'name', 'figure']).optional(),
   revealAt: z.enum(['right', 'left']).optional(),
+  tilt: tiltAngle.optional(),
 };
 const scriptZoomStep = zoomStep.extend(scriptZoomFields);
 const scriptDrillStep = drillStep.extend(scriptZoomFields);
@@ -260,6 +261,9 @@ const decomposeStep = z.object({
   ease: ease.optional(),
 });
 
+/** With a corner for a region of a map. An authoring model does not get maps yet. */
+const scriptDecomposeStep = decomposeStep.extend({ into: z.enum(['header', 'rail', 'center', 'corner']).optional(), at: z.enum(CORNERS).optional() });
+
 const boxesStep = z.object({
   verb: z.literal('boxes'),
   why,
@@ -325,36 +329,6 @@ const connectStep = z.object({
   why,
   interim,
   links: ids,
-  line,
-  title: z.string().optional(),
-  seconds: seconds.optional(),
-  ease: ease.optional(),
-});
-
-/** Strict, so a misspelled field is an issue. Maps are not for an authoring model yet, so it does not get this step. */
-const highlightStep = z.strictObject({
-  verb: z.literal('highlight'),
-  why,
-  interim,
-  on: ids,
-  others: z.enum(['keep', 'dim']).optional(),
-  label: z.enum(['none', 'name', 'figure']).optional(),
-  legend: id.optional(),
-  legendAt: z.enum(CORNERS).optional(),
-  line,
-  title: z.string().optional(),
-  seconds: seconds.optional(),
-  ease: ease.optional(),
-});
-
-/** Strict and not for an authoring model, like `highlightStep`. */
-const markStep = z.strictObject({
-  verb: z.literal('mark'),
-  why,
-  interim,
-  markers: ids,
-  label: z.enum(['none', 'name', 'figure']).optional(),
-  together: z.literal(true).optional(),
   line,
   title: z.string().optional(),
   seconds: seconds.optional(),
@@ -448,8 +422,8 @@ const startStep = z.object({
   interim,
 });
 
-const commonSteps = [growStep, reshapeStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
-/** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. Nor are `highlight` and `mark`. */
+const commonSteps = [growStep, reshapeStep, explainStep, focusStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
+/** Steps an authoring model may write. `place`, `back` and silent camera moves are not among them: they are what a storyboard spec compiles to. Nor are `highlight`, `mark`, `open`, `swap` and `tilt`. */
 const agentSteps = [growStep, reshapeStep, zoomStep, drillStep, travelStep, explainStep, focusStep, decomposeStep, regroupStep, boxesStep, recomposeStep, countStep, connectStep] as const;
 
 export const storyScriptSchema = z.object({
@@ -462,7 +436,7 @@ export const storyScriptSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptZoomStep, scriptDrillStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep])),
+        steps: z.array(z.discriminatedUnion('verb', [...commonSteps, scriptDecomposeStep, scriptZoomStep, scriptDrillStep, scriptTravelStep, backStep, placeStep, highlightStep, markStep, openStep, swapStep, tiltStep])),
       }),
     )
     .min(1),
@@ -568,6 +542,9 @@ function actedOn(step: VerbStep): string[] {
     case 'connect':
     case 'highlight':
     case 'mark':
+    case 'open':
+    case 'swap':
+    case 'tilt':
     case 'back':
       return [];
   }
@@ -609,6 +586,9 @@ function movedIds(step: VerbStep): string[] {
     case 'connect':
     case 'highlight':
     case 'mark':
+    case 'open':
+    case 'swap':
+    case 'tilt':
     case 'back':
       return actedOn(step);
   }
@@ -657,6 +637,12 @@ function runVerb(draft: StoryDraft, step: VerbStep): StoryDraft {
       return highlight(draft, step);
     case 'mark':
       return mark(draft, step);
+    case 'open':
+      return openMap(draft, step);
+    case 'swap':
+      return swap(draft, step);
+    case 'tilt':
+      return tiltMap(draft, step);
     case 'place':
       return place(draft, step);
     case 'back':

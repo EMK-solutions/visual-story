@@ -101,3 +101,76 @@ describe('nested elements in the timeline', () => {
     expect(blended?.width).toBeCloseTo(timed.width);
   });
 });
+
+const EUROPE: ElementState = { x: 0, y: 0, width: 1920, height: 1080, opacity: 1 };
+const FRANCE: ElementState = { x: 0.4, y: 0.5, width: 0.2, height: 0.25, opacity: 1, highlight: 1 };
+const CORNER: ElementState = { x: 1600, y: 60, width: 250, height: 200, opacity: 1, highlight: 1, detached: true };
+type Ends = [Record<string, ElementState>, Record<string, ElementState>];
+
+/** Two maps and France, from one still to the other in 1 s, from second 2 on. */
+function tiltedProject([a, b]: Ends, move: Partial<Project['story']['transitions'][number]> = {}): Project {
+  const base = nestedProject(childRel);
+  return {
+    ...base,
+    story: {
+      ...base.story,
+      elements: [
+        { id: 'europe', content: { kind: 'map', map: 'western-europe' } },
+        { id: 'fr', parentId: 'europe', content: { kind: 'region', region: 'western-europe/FR' } },
+        { id: 'world', content: { kind: 'map', map: 'world' } },
+      ],
+      snapshots: [{ id: 'a', title: 'A', states: a }, { id: 'b', title: 'B', states: b, camera: { x: 480, y: 270, width: 960, height: 540 } }],
+      transitions: [{ id: 'move', fromSnapshotId: 'a', toSnapshotId: 'b', durationSeconds: 1, ease: 'glide', ...move }],
+    },
+  };
+}
+
+const MOMENTS = [0.05, 0.3, 0.5, 0.75, 0.95];
+/** How far the camera has come, 0 to 1. */
+const cameraShare = (project: Project, time: number): number => stateAt(project, time).camera.x / 480;
+
+describe('the tilt of maps in the timeline', () => {
+  it('follows the camera and not the window of the map', () => {
+    const project = tiltedProject([{ europe: EUROPE }, { europe: { ...EUROPE, dim: 0.7, tilt: 40 } }], { timing: { europe: { start: 0, end: 0.3 } } });
+    expect(validateProject(project).ok).toBe(true);
+    for (const share of MOMENTS) expect(box(project, 2 + share, 'europe').tilt).toBeCloseTo(40 * cameraShare(project, 2 + share), 6);
+    expect(box(project, 2.3, 'europe').dim).toBeCloseTo(0.7);
+    expect(box(project, 1, 'europe')).not.toHaveProperty('tilt');
+    expect(box(project, 4, 'europe').tilt).toBe(40);
+  });
+
+  it('stays while a map comes or goes', () => {
+    const faded = { ...EUROPE, opacity: 0 };
+    for (const ends of [[{ europe: faded }, { europe: { ...EUROPE, tilt: 40 } }], [{ europe: { ...EUROPE, tilt: 40 } }, { europe: faded }], [{}, { europe: { ...EUROPE, tilt: 40 } }]] as Ends[]) {
+      for (const share of MOMENTS) expect(box(tiltedProject(ends), 2 + share, 'europe').tilt).toBeCloseTo(40);
+    }
+  });
+
+  it('is one for two maps, whatever their windows', () => {
+    const project = tiltedProject([{ europe: { ...EUROPE, opacity: 0, tilt: 10 }, world: { ...EUROPE, tilt: 20 } }, { europe: { ...EUROPE, tilt: 50 }, world: { ...EUROPE, opacity: 0 } }], { timing: { world: { start: 0, end: 0.4 } } });
+    for (const share of MOMENTS) {
+      expect(box(project, 2 + share, 'europe').tilt).toBeCloseTo(20 + 30 * cameraShare(project, 2 + share), 6);
+      expect(box(project, 2 + share, 'world').tilt).toBe(box(project, 2 + share, 'europe').tilt);
+    }
+  });
+
+  it('falls to 0 for a country on its way to a corner, along with the country, and grows on the way back', () => {
+    const [on, off] = [{ europe: { ...EUROPE, tilt: 40 }, fr: FRANCE }, { europe: { ...EUROPE, opacity: 0 }, fr: CORNER }];
+    const window = { timing: { fr: { start: 0.2, end: 0.8 } } };
+    const [there, back] = [tiltedProject([on, off], window), tiltedProject([off, on], window)];
+    const way = (project: Project, share: number): number => (box(project, 2 + share, 'fr').x - box(project, 2, 'fr').x) / (box(project, 4, 'fr').x - box(project, 2, 'fr').x);
+    for (const share of MOMENTS) {
+      expect(box(there, 2 + share, 'fr').tilt).toBeCloseTo(40 * (1 - way(there, share)), 6);
+      expect(box(back, 2 + share, 'fr').tilt).toBeCloseTo(40 * way(back, share), 6);
+    }
+    expect(box(there, 1, 'fr')).not.toHaveProperty('tilt');
+    expect(box(there, 2.95, 'europe').tilt).toBeCloseTo(40);
+  });
+
+  it('runs backwards when the move does', () => {
+    const project = tiltedProject([{ europe: EUROPE }, { europe: { ...EUROPE, tilt: 40 } }]);
+    const tiltOf = (from: string, to: string, share: number) => blendSnapshots(project, from, to, share).elements.find(({ elementId }) => elementId === 'europe')!.tilt ?? 0;
+    for (const share of MOMENTS) expect(tiltOf('b', 'a', share)).toBeCloseTo(tiltOf('a', 'b', 1 - share), 6);
+    expect(tiltOf('b', 'a', 0.05)).toBeGreaterThan(39);
+  });
+});
