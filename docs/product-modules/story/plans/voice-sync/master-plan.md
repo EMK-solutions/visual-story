@@ -146,7 +146,7 @@ Steps, in build order (the demo comes before the screens):
 
 ### VS3 — Items follow words inside a sentence
 
-- Status: in progress
+- Status: built and merged; the test round (VS3.4) and the findings (VS3.5) are open
 - Phase file: [P3-words-drive-elements.md](./P3-words-drive-elements.md)
 - Delivery: branch `feat/story-voice-p3`, PR "feat(story): items appear as they are named (VS3)", one commit per step
 - Detail: needed · Review: opus · Implementer: opus
@@ -208,3 +208,5 @@ None that block the whole plan.
 - 2026-12-13 VS2 merged (PR 43, 26fe16d)
 - 2026-12-13 VS3 planned in detail and started; the deviations are listed in its phase file and change no scope
 - 2026-12-14 VS3.1 to VS3.3 built, checked in the browser with invented sound and reviewed (opus): no blocking findings, six small ones fixed (28cca3a, read by the lead). Open: the test round (VS3.4) and the findings (VS3.5)
+- 2026-12-14 VS3 merged (PR 44, 2192cb6). The test round is prepared: `test-voice-normal`, `test-voice-slow`, `test-quick-list`, and `test-icons-first` with the product manager's first recording (local, not committed)
+- 2026-12-14 The product manager saw no voice and no sound: the app on port 3001 runs from another checkout, and recordings are git-ignored, so they stay in the checkout where they were made. No code was lost between the voice and the map pull requests (39 to 47 compared). *Play all* is on by default now, at their request

@@ -7,7 +7,7 @@
 
 ## Overview
 
-The web player shows a story the way an audience gets it: one continuous animation, with the key snapshots marked as the "slides" of the storyline. A story opens paused on its first picture. The **Play all** switch, off by default, sets how far Play goes.
+The web player shows a story the way an audience gets it: one continuous animation, with the key snapshots marked as the "slides" of the storyline. A story opens paused on its first picture. The **Play all** switch, on by default, sets how far Play goes.
 
 - **Play all on** runs every beat to the end, interim snapshots included, at the speech timing.
 - **Play all off** is step mode, the limited PowerPoint-like mode: **Play** takes one step.

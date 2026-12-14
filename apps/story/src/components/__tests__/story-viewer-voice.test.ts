@@ -14,6 +14,7 @@ const SOUND = 'blob:recording';
 const show = (project: Project, soundUrl?: string | null) => render(createElement(StoryViewer, { project, soundUrl }));
 const button = (name: string) => screen.queryByRole('button', { name });
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const switchPlayAll = () => fireEvent.click(screen.getByRole('switch', { name: 'Play all' }));
 const slider = () => screen.getByRole<HTMLInputElement>('slider', { name: 'Time' });
 const goTo = (seconds: number) => fireEvent.change(slider(), { target: { value: String(seconds) } });
 const time = () => screen.getByTestId('time').textContent;
@@ -89,6 +90,21 @@ describe('the timing switch', () => {
 });
 
 describe('a story with its recording', () => {
+  it('opens with Play all on, so Play does not stop at the first line', () => {
+    show(VOICED, SOUND);
+    expect(screen.getByRole<HTMLInputElement>('switch', { name: 'Play all' }).checked).toBe(true);
+    press('Play');
+    const end = stopTime(voice.stops[0]);
+    playOn(end + 0.02);
+    expect(sound().paused).toBe(false);
+    press('Pause');
+    switchPlayAll();
+    goTo(0);
+    press('Play');
+    playOn(end + 0.02);
+    expect(sound().paused).toBe(true);
+  });
+
   it('steps from the end of a line to the end of the next', () => {
     show(VOICED, SOUND);
     press('Next key snapshot');
@@ -106,8 +122,12 @@ describe('a story with its recording', () => {
     show(VOICED, SOUND);
     goTo(12);
     press('Restart');
-    expect(time()).toBe(label(0, voice.durationSeconds));
     expect(sound().currentTime).toBe(0);
+    expect(sound().paused).toBe(false);
+    switchPlayAll();
+    goTo(12);
+    press('Restart');
+    expect(time()).toBe(label(0, voice.durationSeconds));
     expect(sound().paused).toBe(true);
   });
 
@@ -124,10 +144,10 @@ describe('a story with its recording', () => {
     show(VOICED, SOUND);
     const third = screen.getAllByTestId('storyline-stop')[2];
     fireEvent.click(third);
-    expect(sound().currentTime).toBe(voice.stops[2].restSeconds);
-    fireEvent.click(screen.getByRole('switch', { name: 'Play all' }));
-    fireEvent.click(third);
     expect(sound().currentTime).toBe(voice.stops[2].enterSeconds);
+    switchPlayAll();
+    fireEvent.click(third);
+    expect(sound().currentTime).toBe(voice.stops[2].restSeconds);
   });
 });
 
@@ -144,7 +164,6 @@ describe('the sound switch', () => {
 
   it('turns only the sound off, and keeps the choice for the next story', () => {
     show(VOICED, SOUND);
-    fireEvent.click(screen.getByRole('switch', { name: 'Play all' }));
     press('Play');
     playOn(7);
     const before = { time: time(), caption: screen.getByTestId('speech').innerHTML };
