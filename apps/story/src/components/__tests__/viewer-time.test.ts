@@ -101,3 +101,12 @@ describe('a picture that stays, on estimated time', () => {
     expect([stillTime(stay), stopTime(stay), 5].map((seconds) => isStill(outline, seconds))).toEqual([true, true, false]);
   });
 });
+
+describe('backTime before the first picture', () => {
+  it('goes to the start of the story, never forward to the picture', () => {
+    const outline = storylineOutline(withoutVoice(voiceDemo('voice-still-picture', 'uc-voice-006')));
+    const first = outline.stops[0]!;
+    expect(first.startSeconds).toBeGreaterThan(4);
+    expect(backTime(outline, 4)).toBe(0);
+  });
+});

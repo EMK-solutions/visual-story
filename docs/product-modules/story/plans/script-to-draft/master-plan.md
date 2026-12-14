@@ -159,7 +159,7 @@ Steps:
 
 ### TS1: Voice from a script, with a time per segment
 
-- Status: in review
+- Status: done
 - Phase file: `P1-voice-from-script.md`
 - Delivery: branch `feat/story-script-to-draft-p1`, PR "feat(story): hear a script, with a time per segment (TS1)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -172,7 +172,7 @@ Steps:
 
 ### TS2: Pictures that stay while the speech goes on
 
-- Status: in progress
+- Status: in review
 - Phase file: `P2-several-segments.md`
 - Delivery: branch `feat/story-script-to-draft-p2`, PR "feat(story): several speech segments per picture (TS2)"
 - Detail: needed · Review: opus · Implementer: opus (timeline, matching)
@@ -278,3 +278,5 @@ None that block the plan. Choices you may want to change:
 - 2026-12-14 TS1.1 (8d3966e), TS1.2a (2754ab8), TS1.2b (0ece831) done. The product manager approved both additions to the lab: the list of saved scripts and *Use the lines of the open story*
 - 2026-12-14 TS1.2c (895c66e), TS1.3a (6465caa) done. TS1.3b: the product manager accepted the screen. Review of TS1: 4 blocking findings and all nits fixed, second round without blocking findings
 - 2026-12-14 TS2 planned and started in its own worktree (`feat/story-script-to-draft-p2`)
+- 2026-12-14 TS1 done: PR #52 squash-merged into `dev` (d134056)
+- 2026-12-14 TS2.1 to TS2.4 done. Review: no blocking findings, 3 plan findings and 2 nits. Decided by the lead and told to the product manager: without a voice, step mode also rests at the end of the last segment of a picture that stays; flowing dashes and the drift of a photo may go on. TS3 is being planned

@@ -46,7 +46,8 @@ export function backTime(outline: StorylineOutline, seconds: number): number | n
   if (!stop) return null;
   const rest = stopTime(stop);
   if (rest < seconds - 1e-6) return rest;
-  return stop.enterSeconds === undefined ? stillTime(stop) : 0;
+  // Before the first picture, during an opening, its start still lies ahead: back means the start of the story.
+  return stop.enterSeconds === undefined && stillTime(stop) <= seconds + 1e-6 ? stillTime(stop) : 0;
 }
 
 /** Whether a paused story shows a finished picture here: where a step rests, and on estimated time also where a jump goes. */
