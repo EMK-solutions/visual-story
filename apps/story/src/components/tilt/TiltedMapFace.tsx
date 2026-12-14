@@ -1,13 +1,11 @@
-import { useId, useMemo } from 'react';
-import { getMap, mixColors, regionFill, regionPaint, splitRegionRef, tiltPlane, type Camera, type ContentOf, type Element, type ElementState, type Frame, type MapColors, type OutlineDetail, type Project, type RegionPaint, type TiltPlane } from '@visual-flow/story-core';
+import { useMemo } from 'react';
+import { getMap, mixColors, regionPaint, splitRegionRef, tiltPlane, type Camera, type ContentOf, type Element, type ElementState, type Frame, type MapColors, type MapIndex, type OutlineDetail, type Project, type RegionPaint, type TiltPlane } from '@visual-flow/story-core';
 import { bordersOf, outlinesOf, ringsOf, sharedBorders, type MapOutlines } from '@visual-flow/story-maps';
-import { BORDER_PIXELS } from '../map-border';
-import { HATCH_OPACITY, HatchPattern } from '../MapHatch';
 import { tiltedEdgeMask } from './tilted-edges';
-import { PATH_UNITS, tiltedPath, type DrawnMap } from './tilted-path';
+import { lyingAt, pathViewBox, tiltedPath, type DrawnMap } from './tilted-path';
+import { TILTED_STROKE, TiltedRegionOnMap } from './TiltedRegionOnMap';
 
 const LAYER = { position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%' } as const;
-const STROKE = { fill: 'none', strokeWidth: BORDER_PIXELS * PATH_UNITS, strokeLinejoin: 'round' } as const;
 
 /** A region of the story in its place on the map. */
 interface DrawnRegion {
@@ -39,7 +37,6 @@ export function TiltedMapFace({ project, mapId, content, boxes, left, colors, de
   /** See `opensAlone`. */
   isOpening: boolean;
 }) {
-  const hatchId = useId();
   const map = getMap(content.map);
   const outlines = outlinesOf(content.map, detail);
   const box = boxes[mapId];
@@ -49,38 +46,29 @@ export function TiltedMapFace({ project, mapId, content, boxes, left, colors, de
   const own = new Set(regions.map(({ code }) => code));
   const drawn = regions.filter(({ id }) => !left.has(id)).sort((one, other) => levelOf(one) - levelOf(other));
   const dim = box.dim ?? 0;
-  const { designWidth, designHeight } = project.frame;
-  const viewBox = `0 0 ${designWidth * PATH_UNITS} ${designHeight * PATH_UNITS}`;
+  const viewBox = pathViewBox(project.frame);
   return (
     <>
       <svg viewBox={viewBox} role="img" aria-label={map.title} style={{ ...LAYER, ...tiltedEdgeMask(box, paths.plane, camera, project.frame, isOpening) }}>
         <g fill={mixColors(colors.border, colors.land, 1 - dim)} fillRule="evenodd">
           <path d={paths.closed(outlines.land)} />
           {map.regions.map(({ code }) => (own.has(code) ? null : <path key={code} data-region={code} d={paths.closed(outlines.regions[code] ?? '')} />))}
-          <path data-borders="" d={paths.open(sharedBorders(outlines, own))} stroke={colors.border} {...STROKE} />
+          <path data-borders="" d={paths.open(sharedBorders(outlines, own))} stroke={colors.border} {...TILTED_STROKE} />
         </g>
       </svg>
       <svg viewBox={viewBox} aria-hidden style={LAYER}>
-        {drawn.map(({ id, code, paint, highlight, share }) => {
-          const fill = regionFill(paint.color, highlight, dim, colors.land);
-          const path = paths.closed(outlines.regions[code] ?? '');
-          const anchor = map.regions.find((region) => region.code === code)?.anchor;
-          return (
-            <g key={id} data-region={code}>
-              <path d={path} fill={mixColors(colors.border, fill.color, Math.min(share, fill.opacity))} fillRule="evenodd" />
-              <path data-borders="" d={paths.open(bordersOf(outlines, code))} stroke={colors.border} {...STROKE} />
-              {paint.isNoData && highlight > 0 && anchor ? (
-                <>
-                  <HatchPattern id={`${hatchId}-${code}`} color={colors.border} on={paths.hatchOn(anchor)} />
-                  <path d={path} fill={`url(#${hatchId}-${code})`} fillRule="evenodd" opacity={HATCH_OPACITY * highlight * share} />
-                </>
-              ) : null}
-            </g>
-          );
-        })}
+        {drawn.map(({ id, code, paint, highlight, share }) => (
+          <TiltedRegionOnMap key={id} code={code} path={paths.closed(outlines.regions[code] ?? '')} borders={paths.open(bordersOf(outlines, code))} paint={paint} highlight={highlight} share={share} dim={dim} colors={colors} hatch={hatchOf(map, code, paths)} />
+        ))}
       </svg>
     </>
   );
+}
+
+/** Where the lines of the hatch of a region lie. */
+function hatchOf(map: MapIndex, code: string, paths: TiltedPaths): string | undefined {
+  const anchor = map.regions.find((region) => region.code === code)?.anchor;
+  return anchor && paths.hatchOn(anchor);
 }
 
 /** A lit region lies above a quiet one, as on a flat map (`mapLayer`). */
@@ -121,15 +109,10 @@ function tiltedPaths(place: DrawnMap, plane: TiltPlane, frame: Frame, camera: Ca
     known.set(path, drawn);
     return drawn;
   };
-  const { units, world } = place;
   return {
     plane,
     closed: (path) => seen(path, true),
     open: (path) => seen(path, false),
-    hatchOn(anchor) {
-      const at = plane.toFrame({ x: world.x + (anchor.x * world.width) / units.width, y: world.y + (anchor.y * world.height) / units.height });
-      const by = ((world.width / units.width) * frame.designWidth * at.scale * PATH_UNITS) / camera.width;
-      return `translate(${at.x * PATH_UNITS} ${at.y * PATH_UNITS}) scale(${by} ${by * Math.cos((plane.tilt * Math.PI) / 180)}) translate(${-anchor.x} ${-anchor.y})`;
-    },
+    hatchOn: (anchor) => lyingAt(anchor, place, plane, frame, camera),
   };
 }

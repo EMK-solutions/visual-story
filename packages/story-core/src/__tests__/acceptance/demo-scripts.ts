@@ -7,6 +7,7 @@ import cornerDemo from '../../../../../apps/story/scripts/uc-map-004.script.json
 import nextDemo from '../../../../../apps/story/scripts/uc-map-005.script.json';
 import worldDemo from '../../../../../apps/story/scripts/uc-map-006.script.json';
 import cantonsDemo from '../../../../../apps/story/scripts/uc-map-007.script.json';
+import tiltDemo from '../../../../../apps/story/scripts/uc-map-009.script.json';
 import voiceDemo from '../../../../../apps/story/scripts/uc-voice-001.script.json';
 import quickListDemo from '../../../../../apps/story/scripts/uc-voice-003.script.json';
 import { compileScript, parseScript } from '../../index';
@@ -14,7 +15,7 @@ import type { Project } from '../../types';
 import type { VerbStep } from '../../verbs/script';
 
 /** The demo script of each case, as the player shows it. `common.test.ts` checks that none is missing. */
-export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo, 'uc-map-003': zoomDemo, 'uc-map-004': cornerDemo, 'uc-map-005': nextDemo, 'uc-map-006': worldDemo, 'uc-map-007': cantonsDemo, 'uc-voice-001': voiceDemo, 'uc-voice-003': quickListDemo } as const;
+export const DEMO_SCRIPTS = { 'uc-map-011': valueDemo, 'uc-map-001': lightUpDemo, 'uc-map-002': focusDemo, 'uc-map-012': officesDemo, 'uc-map-003': zoomDemo, 'uc-map-004': cornerDemo, 'uc-map-005': nextDemo, 'uc-map-006': worldDemo, 'uc-map-007': cantonsDemo, 'uc-map-009': tiltDemo, 'uc-voice-001': voiceDemo, 'uc-voice-003': quickListDemo } as const;
 export type DemoId = keyof typeof DEMO_SCRIPTS;
 export const DEMO_IDS = Object.keys(DEMO_SCRIPTS) as DemoId[];
 

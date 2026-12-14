@@ -1,4 +1,4 @@
-import type { Frame, TiltPlane } from '@visual-flow/story-core';
+import type { Camera, Frame, TiltPlane } from '@visual-flow/story-core';
 import type { OutlineRing } from '@visual-flow/story-maps';
 
 /** The outlines of a map that is tipped back, as SVG path data on the frame. */
@@ -22,6 +22,16 @@ export const PATH_UNITS = 10;
 const LEAST = 0.6;
 /** A ring this far outside the frame is left out, in pixels. Room for the border. */
 const MARGIN = 4;
+
+/** The view box of a picture as large as the frame, in the units of the paths. */
+export const pathViewBox = ({ designWidth, designHeight }: Frame): string => `0 0 ${designWidth * PATH_UNITS} ${designHeight * PATH_UNITS}`;
+
+/** The transform from map units to the picture around a point: the lines of a hatch lie on the map, too. */
+export function lyingAt(point: { x: number; y: number }, place: DrawnMap, plane: TiltPlane, { designWidth }: Frame, camera: Camera): string {
+  const at = plane.toFrame({ x: worldX(point.x, place), y: worldY(point.y, place) });
+  const by = ((place.world.width / place.units.width) * designWidth * at.scale * PATH_UNITS) / camera.width;
+  return `translate(${at.x * PATH_UNITS} ${at.y * PATH_UNITS}) scale(${by} ${by * Math.cos((plane.tilt * Math.PI) / 180)}) translate(${-point.x} ${-point.y})`;
+}
 
 interface PathOptions {
   /** Rings are closed, borders are lines with two ends. */

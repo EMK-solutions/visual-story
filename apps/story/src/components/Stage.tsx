@@ -51,6 +51,7 @@ import { RegionFace } from './RegionFace';
 import { DESCENDERS, SlotFace } from './SlotFace';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
+import { TiltedRegionFace } from './tilt/TiltedRegionFace';
 import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
 import { outlineDetail, useMapOutlines } from './use-map-outlines';
 
@@ -180,6 +181,8 @@ function StageView({
           const onLightMap = isCloseStory && kind === 'region' && parent?.content.kind === 'map' && !parent.parentId && !hasLeft ? boxes[parent.id] : undefined;
           const isTiltedMap = isLightMap && (box.tilt ?? 0) > 0;
           const isOnTiltedMap = (onLightMap?.tilt ?? 0) > 0;
+          // On its way off a tilted map or back: its own tilt says how far it still lies down.
+          const isLeavingTilted = kind === 'region' && hasLeft && (box.tilt ?? 0) > 0;
           const textStyle = content.kind === 'text' ? content.style : undefined;
           // Also as the heading of a zoom into its stop, so its words do not hop when the move starts.
           const side = towardsDot(project.story.elements, element);
@@ -254,7 +257,7 @@ function StageView({
                   : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
-                ...(isTiltedMap ? overFrame(project.frame, frame.camera) : {}),
+                ...(isTiltedMap || isLeavingTilted ? overFrame(project.frame, frame.camera) : {}),
                 overflow: under?.label || kind === 'region' || isMapLabel ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -284,7 +287,9 @@ function StageView({
               ) : element.content.kind === 'map' ? (
                 <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera, opensAlone(project.story.elements, element.content.map))} isLight={isLightMap} />
               ) : null}
-              {element.content.kind === 'region' && !isOnTiltedMap ? (
+              {element.content.kind === 'region' && isLeavingTilted ? (
+                <TiltedRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} />
+              ) : element.content.kind === 'region' && !isOnTiltedMap ? (
                 <RegionFace
                   content={element.content}
                   paint={regionPaint(project, element.id)}

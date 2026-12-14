@@ -161,7 +161,7 @@ The middle of the frame stays where it is, so a country that a zoom centres stay
 | B with three to five raised countries | 45 to 107 | 2.2 to 3.7 ms | sharp |
 | B with eleven raised countries | 19 to 57 | 4.4 to 7.4 ms | — |
 
-**B, the projection by the engine, is chosen.** CSS blurs close up, and upright labels and raised countries need the projected points anyway. These figures come from pages of their own, not from the story player; the player is measured in MP4.3f and the result is added here.
+**B, the projection by the engine, is chosen.** CSS blurs close up, and upright labels and raised countries need the projected points anyway. These figures come from pages of their own, not from the story player; in the real player (MP4.3f, 2026-12-14) every move of `uc-map-009` and `map-tilt` ran at 74 to 116 frames a second with 4 to 5 ms of own code, so nothing is simplified while the picture moves.
 
 **Raised countries.**
 

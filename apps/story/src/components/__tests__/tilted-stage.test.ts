@@ -1,5 +1,5 @@
 import { compileScript, projectDuration, resolveTimeline, type Project } from '@visual-flow/story-core';
-import { loadOutlines } from '@visual-flow/story-maps';
+import { loadOutlines, outlinesOf } from '@visual-flow/story-maps';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import lightUp from '../../../scripts/uc-map-001.script.json';
 import byValue from '../../../scripts/uc-map-011.script.json';
 import { PATH_UNITS } from '../tilt/tilted-path';
 import { Stage } from '../Stage';
+import { outlineDetail } from '../use-map-outlines';
 
 const story = (regions: string[], steps: object[], markers: object[] = [], background?: string): Project =>
   compileScript({
@@ -95,6 +96,44 @@ describe('a map that tips back', () => {
     const into = (angle: object) => story(['DE', 'CH'], [{ verb: 'mark', markers: ['europe'], line: 'Zurich.' }, { verb: 'zoom', into: 'europe-ch', line: 'Switzerland.', ...angle }], [zurich, frankfurt], '#ffffff');
     expect(inkOf(during(into({ tilt: 50 }), 1 - 1e-6), 'europe-zurich-name')).toBe('#0f172a');
     expect(inkOf(during(into({}), 1 - 1e-6), 'europe-zurich-name')).toBe('#ffffff');
+  });
+});
+
+describe('a country that leaves a tilted map and comes back', () => {
+  const away = { verb: 'decompose', from: 'europe', keep: ['europe-de'], into: 'corner', line: 'Germany.' };
+  const gone = story(['DE'], [tilt(), away]);
+  const back = story(['DE'], [tilt(), away, { verb: 'recompose', into: 'europe', line: 'Back.' }]);
+  /** The outline of a country by itself, as its points on the frame. */
+  const pointsOf = (html: string): Array<[number, number]> => {
+    const path = /<path d="([^"]+)"/.exec(partOf(html, 'europe-de'))?.[1] ?? expect.fail('no outline');
+    return [...path.matchAll(/(-?\d+) (-?\d+)/g)].map(([, x, y]) => [Number(x) / PATH_UNITS, Number(y) / PATH_UNITS]);
+  };
+  const shapeOf = (html: string): number => {
+    const points = pointsOf(html);
+    const [across, down] = [points.map(([x]) => x), points.map(([, y]) => y)];
+    return (Math.max(...across) - Math.min(...across)) / (Math.max(...down) - Math.min(...down));
+  };
+
+  it('begins where it lies on the map, and is drawn by itself only', () => {
+    const [onMap, leaving] = [during(story(['DE'], [tilt()]), 1 - 1e-6), during(gone, 0)];
+    const lying = /<g data-region="DE"><path d="([^"]+)"/.exec(partOf(onMap, 'europe'))?.[1];
+    expect(/<path d="([^"]+)"/.exec(partOf(leaving, 'europe-de'))?.[1]).toBe(lying);
+    expect(partOf(leaving, 'europe')).not.toContain('<g data-region="DE"');
+  });
+
+  it('straightens up on its way, and lies down on the way back', () => {
+    const shares = [0, 0.2, 0.4, 0.6, 0.8];
+    const [there, home] = [gone, back].map((project) => shares.map((share) => shapeOf(during(project, share || 0.02))));
+    for (const [index, shape] of there!.slice(1).entries()) expect(shape).toBeLessThan(there![index]! + 1e-3);
+    expect(there!.at(-1)!).toBeLessThan(there![0]! * 0.85);
+    expect(home!.at(-1)!).toBeGreaterThan(home![0]! * 1.1);
+  });
+
+  it('stands in the corner as any region there, with outlines of the same level', () => {
+    const outlines = outlinesOf('western-europe', outlineDetail(gone, 'western-europe'))!;
+    const html = stage(gone, projectDuration(gone) - 0.001);
+    expect(partOf(html, 'europe-de')).not.toContain(FRAME_BOX);
+    expect(partOf(html, 'europe-de')).toContain(outlines.regions.DE);
   });
 });
 

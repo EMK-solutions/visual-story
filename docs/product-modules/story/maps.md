@@ -28,6 +28,7 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The aim is
 - Milestones MP0 to MP5: [roadmap](./roadmap.md#maps)
 - Use cases: [use-cases/maps.md](./use-cases/maps.md) and their [acceptance criteria](./use-cases/acceptance/maps.md)
 - Demos: `/lab?script=uc-map-001`, `uc-map-002`, `uc-map-011`, `uc-map-012`, `uc-map-003`, `uc-map-007`, `uc-map-004`, `uc-map-005`, `uc-map-006`; more ways to use them: `map-corner`, `map-cantons-value`, `map-world-to-canton`
+- Tilted map: `/lab?script=uc-map-009`, `map-tilt`
 
 ## How to write a map
 
@@ -197,6 +198,7 @@ The verb [`tilt`](./motion-verbs.md#tilt-a-map) lays a map back, up to 55°; nam
 - **No jump.** At the start of the tilt the map has the colours, borders and order of the flat one. For that, a story with a tilt is drawn from its first picture on like one that zooms into a map.
 - **The far side and the slanted sides fade out**, the more the map is tilted, so it doesn't look cut off. Countries of the story never fade at the edge.
 - **Ink on a light stage.** A country looks lower on a tilted map, and the name of an office covers more of the land behind it. Where a name no longer lies on its country, it turns dark during the tilt.
+- **A country that leaves** the map straightens on its way, as it stands upright in a corner, and lies down again when it comes back.
 - **Lines** (`connect`) end at the edge of the country as it is seen, as on a flat map.
 - **Offices close to each other** get closer: two markers that just stand apart on the flat map may touch on the tilted one, as Brussels and Antwerp do at 45°. The check of the pictures says so; leave one out, or zoom in.
 

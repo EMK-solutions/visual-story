@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import smallCountry from '../../../../apps/story/scripts/map-small-country.script.json';
 import smallCountryCodes from '../../../../apps/story/scripts/map-small-country-codes.script.json';
+import tiltedCase from '../../../../apps/story/scripts/uc-map-009.script.json';
+import tiltedVariants from '../../../../apps/story/scripts/map-tilt.script.json';
 import { DEMO_FRAME, cameraOrFrame, compileScript, getMap, resolveWorldStates, withMapSizes, type InlineMapMarker, type InlineMapRegion, type VerbStep } from '../index';
 import { crowdedSnapshots, pictureIssues } from '../lint';
 import { motionIssues } from '../motion-lint';
@@ -111,6 +113,12 @@ describe('picture rules on a tilted map', () => {
     const { project, snapshots } = mapStory([light('europe'), ...steps, ...tilted(to)], regions);
     return pictureIssues(project.story.elements, snapshots.at(-1)!, project.frame);
   };
+
+  it.each([['uc-map-009', tiltedCase], ['map-tilt', tiltedVariants]])('say nothing about the demo %s, in stills and in moves', (_, script) => {
+    const project = compileScript(script);
+    expect(project.story.snapshots.some(({ states }) => (states.europe?.tilt ?? 0) > 0)).toBe(true);
+    expect([crowdedSnapshots(project), motionIssues(project)]).toEqual([[], []]);
+  });
 
   it('find two names that only the tilt brings together', () => {
     const names = [{ code: 'BE', name: 'Kingdom of it all' }, { code: 'NL', name: 'Kingdom of it all x' }];

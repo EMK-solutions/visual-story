@@ -1,0 +1,27 @@
+{
+  "id": "uc-map-009",
+  "title": "The map tips back",
+  "intent": "Show our three largest markets on the map, then tip the map back and go to Germany",
+  "elements": [
+    {
+      "id": "europe",
+      "content": {
+        "kind": "map",
+        "map": "western-europe",
+        "regions": ["PT", "ES", "FR", "IE", "GB", "BE", "NL", "LU", "DE", "CH", "AT", "IT", "DK"]
+      }
+    }
+  ],
+  "start": { "show": ["europe"], "line": "These are our markets in Western Europe.", "title": "Western Europe" },
+  "scenes": [
+    {
+      "title": "Our largest markets",
+      "steps": [
+        { "verb": "highlight", "on": ["europe-de", "europe-fr", "europe-es"], "line": "Our three largest markets are Germany, France and Spain.", "title": "Germany, France and Spain" },
+        { "verb": "tilt", "map": "europe", "line": "Let's take a closer look.", "title": "A closer look" },
+        { "verb": "zoom", "into": "europe-de", "line": "Germany comes first.", "title": "Germany" },
+        { "verb": "back", "line": "And that is the whole picture." }
+      ]
+    }
+  ]
+}

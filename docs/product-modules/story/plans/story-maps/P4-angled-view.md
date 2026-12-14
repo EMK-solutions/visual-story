@@ -403,7 +403,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Look: a test story with Germany, France and Spain lit at 0, 0.1, 15, 30, 45 and 55°, and at 6.5× in Switzerland
 - Acceptance: no jump from 0 to 0.1°; sharp at 6.5×; existing demos draw the same · Parallel: no
 
-### [ ] MP4.3f Player: a region that leaves; demo `uc-map-009`
+### [x] MP4.3f Player: a region that leaves; demo `uc-map-009`
 - Files: `apps/story/src/components/tilt/TiltedRegionFace.tsx` (create), `Stage.tsx`; `apps/story/scripts/uc-map-009.script.json` (the lines of the case, the regions of `uc-map-003`, a `start` line "These are our markets in Western Europe."), `apps/story/scripts/map-tilt.script.json` (the variants in one story: five offices on the flat map, `tilt`, `zoom` with `"tilt": 50` into Switzerland, `open` the cantons, `back` twice, Germany to the corner and back, `tilt` to 0)
 - Tests: `map-stage.test.ts`: a leaving region is drawn at its own tilt, and by `RegionFace` at 0; the level of the outlines is the same throughout
 - Look: the tilt at 0, 0.05, 0.25, 0.5, 0.75 and 1; the zoom at 0.25, 0.5, 0.75 and 1; Germany to the corner at the same moments; everything of `map-tilt`
@@ -489,6 +489,9 @@ Found while building:
 - MP4.3e: the far side and the slanted sides of a tilted map fade wider than the 6% of a flat one: up to 18% and 10% from 45° on, growing with the tilt. With 6% the map looked cut off in the empty stage above it.
 - MP4.3e: the ink of a label changes along with the tilt when the camera stands still (`viewShare`), and the land under the name of a marker is looked up as the name covers it on the tilted map. Else "Zurich" was white on pale land in a light picture.
 - MP4.3e: the tests of the tilted stage have a file of their own, `tilted-stage.test.ts`.
+- MP4.3f: `map-tilt` has four offices, as the markers of Brussels and Antwerp touch at 45°, which the check of the pictures reports. And Germany goes to the corner before the offices appear: a country that leaves covers the names of offices on it at once, on a flat map too (since MP3, `map-layer.ts`). Whether that should change is open.
+- MP4.3f: frame rate in the real player (production bundle of `Stage`, 1920 × 1080, no frame limit, median of 5 runs). `uc-map-009`: tilt 77, zoom 77, way back 74 frames a second. `map-tilt`: tilt 94, zoom at 50° 78, into the cantons 116, way back 86, flat again 87. Own code 4 to 5 ms. So B stays by rule 1, with no simplifications.
+- MP4.3f: only the verbs for maps are covered. `explain` with a country as its main element takes it off the map without moving it; on a tilted map it then stands upright there.
 
 ## Review
 
@@ -501,7 +504,7 @@ Play these in `/lab?script=`, with "Play all" and step by step; the criteria are
 | Demo | What to look at |
 |---|---|
 | `uc-map-009` | The map tips back, names stay upright, the camera goes to Germany and back |
-| `map-tilt` | Offices on the tilted map; tip and go in one movement; into the cantons; Germany straightens on its way to the corner; flat again |
+| `map-tilt` | Germany straightens on its way to the corner and lies down again; offices on the tilted map; into Switzerland while the map tips a little more; into the cantons and back; flat again |
 | `uc-map-010` | Germany, France and Spain rise one after the other, with their numbers |
 | `map-raise-value` | Height by revenue on the coloured map, with the legend |
 | `uc-map-011`, `uc-map-003`, `uc-map-004`, `uc-map-006`, `uc-map-007` | Look as before |
