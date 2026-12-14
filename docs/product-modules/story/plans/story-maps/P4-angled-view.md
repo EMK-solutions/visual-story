@@ -434,7 +434,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Frame rate while countries rise and in the zoom to raised Germany. If under 55, one after the other: skip points nearer than 1 px in walls; take heights within 8 px as one while they rise; leave the shadow out while they rise. Still under 55: keep the best, note the figures in Deviations, go on
 - Acceptance: both lints are empty; frame rate · Parallel: no
 
-### [ ] MP4.5a One test per *auto* criterion
+### [x] MP4.5a One test per *auto* criterion
 - Files: `packages/story-core/src/__tests__/acceptance/maps-angled.test.ts` (009, 010), `demo-scripts.ts` (the two demos), `maps-helpers.ts` (`seenAfter`, `seenInto`: the same as `stillAfter`, `wayInto` through `seenFrame`)
 - 24 tests, each with its whole ID in its name, figures read from the data set. Moments of a move: 60, evenly spread. No test goes through all demos at once (MP3.5a.fix). The common criteria run over both demos by themselves
 - Acceptance: the checker finds a test for every *auto* ID once the cases are `Supported`
@@ -512,6 +512,8 @@ Found while building:
 - MP4.4d: one more demo, `map-tilt-zoom`: `tilt` on `zoom`, from the flat map, in one movement.
 - MP4.4.fix: what a height means is now checked in every picture (`validateProject`), and not only in the steps of `highlight`: one meaning per map, a number at each height by value, and a legend that fits. So `grow`, or a verb that comes later, can't bring in a legend that leaves the heights unexplained.
 - MP4.4.fix: `explain` refuses a country, or any part, in its place on a tilted map, as the verb takes it off the map, where it would stand upright between lying neighbours. On a flat map and in a corner it works as before. After an `explain` on the flat map, a tilt is refused until `recompose` brings the country back. Drawing it right would need an `explain` that leaves its main item in place; nobody has asked for that.
+- MP4.5a: the tests work out by themselves, with a turn in space, where a point of the tilted map is seen, so `maps/tilt.ts` is not its own judge. Each of the 24 criteria was seen to fail: more than 30 faults were put into engine and demos, one at a time (a label 3 px off, a tilt that jumps, heights that don't start at 0, a check left out).
+- MP4.5a: in AC-MAP-009-10 the labels of the five offices are clear of each other at 45°, as the criterion says. The *dots* of Brussels and Antwerp touch, which the check of the pictures reports; so `map-tilt` has four offices.
 
 ## Review
 
