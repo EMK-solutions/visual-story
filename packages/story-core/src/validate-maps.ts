@@ -1,7 +1,9 @@
 import type { ContentOf } from './kinds';
 import { getMap, getRegion, splitRegionRef } from './maps';
 import { isOnMap } from './maps/projection';
+import { RAISE } from './maps/raise';
 import { decimalsIssue } from './maps/scale';
+import { TILT } from './maps/tilt';
 import type { ColorScale, Element, Project } from './types';
 
 const VISIBLE = 0.01;
@@ -102,6 +104,7 @@ function repeatedRegions(elements: readonly Element[]): string[] {
 function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): string[] {
   return snapshots.flatMap((still) => [
     ...tiltIssues(still, byId),
+    ...raiseIssues(still, byId),
     ...Object.entries(still.states).flatMap(([id, state]) => {
       const kind = byId.get(id)?.content.kind;
       return [
@@ -120,4 +123,23 @@ function tiltIssues({ id: stillId, states }: Project['story']['snapshots'][numbe
   const shown = Object.entries(states).filter(([id, { opacity }]) => onOwnMap(id) && opacity > VISIBLE);
   const isOne = new Set(shown.map(([, { tilt }]) => tilt ?? 0)).size <= 1;
   return isOne ? strange : [...strange, `snapshot "${stillId}": the maps ${shown.map(([id]) => `"${id}"`).join(' and ')} have different tilts; maps of one picture share one`];
+}
+
+/** Only a lit country in its place on a map that is tipped back far enough can stand raised, and only a few at once. */
+function raiseIssues({ id: stillId, states }: Project['story']['snapshots'][number], byId: ById): string[] {
+  const raised = Object.entries(states).filter(([, { raise }]) => raise !== undefined && raise > 0);
+  const strange = raised.flatMap(([id, { highlight = 0, detached }]) => {
+    const element = byId.get(id);
+    const tilt = states[element?.parentId ?? '']?.tilt ?? 0;
+    const issue =
+      element?.content.kind !== 'region' || detached === true
+        ? 'is not a region in its place on a map'
+        : highlight <= 0
+          ? 'is not highlighted'
+          : tilt < TILT.leastToRaise
+            ? `its map is tipped back by ${tilt} degrees, less than ${TILT.leastToRaise}`
+            : undefined;
+    return issue === undefined ? [] : [`snapshot "${stillId}": "${id}" has a "raise", but ${issue}`];
+  });
+  return raised.length <= RAISE.countries ? strange : [...strange, `snapshot "${stillId}": ${raised.length} countries are raised; at most ${RAISE.countries} can be`];
 }

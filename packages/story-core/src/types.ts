@@ -400,6 +400,8 @@ export interface ElementState {
    * the world boxes of a picture, never on a stored still. Omitted means 0.
    */
   tilt?: number;
+  /** Only for a `region` in its place on a tilted map: how high it stands, 0 to 72 px of the frame, as seen from the side. Omitted means 0. */
+  raise?: number;
   /** Only for a `region`: its labels keep the size of the close view a zoom gave them, although its look says nothing of a zoom any more. Set as long as the camera stays there. */
   closeUp?: boolean;
 }

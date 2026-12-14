@@ -180,3 +180,36 @@ describe('validation of tilts', () => {
     expect(issuesOf(beside({ tilt: 30, opacity: 0 }))).toEqual([]);
   });
 });
+
+describe('validation of heights', () => {
+  /** The first still with a tilt of the map and other states of France. */
+  const raised = (tilt: number, france: Partial<ElementState>): Project => {
+    const base = withState('europe-fr', { highlight: 1, raise: 36, ...france });
+    return { ...base, story: { ...base.story, snapshots: base.story.snapshots.map((still) => ({ ...still, states: { ...still.states, europe: { ...still.states.europe!, tilt } } })) } };
+  };
+
+  it('accepts a lit country on a map tipped back by 20 degrees or more', () => {
+    for (const tilt of [20, 55]) expect(issuesOf(raised(tilt, {}))).toEqual([]);
+    expect(issuesOf(raised(45, { raise: 72, highlight: 0.35 }))).toEqual([]);
+  });
+
+  it.each([
+    [45, { raise: 73 }, 'raise must be between 0 and 72'],
+    [45, { raise: -1 }, 'raise must be between 0 and 72'],
+    [45, { highlight: 0 }, '"europe-fr" has a "raise", but is not highlighted'],
+    [45, { detached: true }, '"europe-fr" has a "raise", but is not a region in its place on a map'],
+    [19, {}, '"europe-fr" has a "raise", but its map is tipped back by 19 degrees, less than 20'],
+  ])('refuses on a tilt of %s: %o', (tilt, france, issue) => {
+    expect(issuesOf(raised(tilt, france)).join()).toContain(issue);
+  });
+
+  it('refuses the height of a map, and a sixth country', () => {
+    expect(issuesOf(withState('europe', { raise: 36, tilt: 45 }))).toEqual([expect.stringContaining('"europe" has a "raise", but is not a region')]);
+    const base = raised(45, {});
+    const [still] = base.story.snapshots;
+    const more = ['DE', 'ES', 'IT', 'AT', 'PT'].map((code): Element => ({ id: code, parentId: 'europe', content: { kind: 'region', region: `western-europe/${code}` }, tone: 'primary' }));
+    const states = { ...still!.states, ...Object.fromEntries(more.map(({ id }) => [id, still!.states['europe-fr']!])) };
+    const six = withElements({ ...base, story: { ...base.story, snapshots: [{ ...still!, states }] } }, [...base.story.elements.filter(({ content }) => content.kind !== 'region' || !more.some((each) => each.content.kind === 'region' && each.content.region === content.region)), ...more]);
+    expect(issuesOf(six).join()).toContain('6 countries are raised; at most 5 can be');
+  });
+});

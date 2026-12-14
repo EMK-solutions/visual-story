@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { countryCode } from './maps/marker-country';
+import { RAISE } from './maps/raise';
 import { TILT } from './maps/tilt';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent } from './kinds';
@@ -32,6 +33,7 @@ const elementState = box.extend({
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
   tilt: finite.refine((value) => value >= 0 && value <= TILT.most, `tilt must be between 0 and ${TILT.most}`).optional(),
+  raise: finite.refine((value) => value >= 0 && value <= RAISE.most, `raise must be between 0 and ${RAISE.most}`).optional(),
   closeUp: z.boolean().optional(),
 });
 

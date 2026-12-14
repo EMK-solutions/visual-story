@@ -410,7 +410,7 @@ After every step: `pnpm check` is green, no file has over 800 lines, and the sna
 - Frame rate in the tilt, the zoom and the way back, then the [decision rule](#the-trial). The result goes into ADR-004, one line
 - Acceptance: `crowdedSnapshots` and `motionIssues` are empty for both scripts; frame rate, or rule 4 · Parallel: no
 
-### [ ] MP4.4a Engine: heights, all the same
+### [x] MP4.4a Engine: heights, all the same
 - Files: `maps/raise.ts` (create: `RAISE`, `raiseMeaning`, `raiseByValue`), `types.ts` (`raise`), `validate.ts`, `validate-maps.ts`, `interpolate.ts` (`raise` by `blendLook`), `maps/tilt.ts` (`seenBoxes` with the height of a region, also for markers on it), `verbs/map-look.ts` (`raise`, and when it is dropped), `verbs/highlight.ts` (`raise`: `even` and `none`), `verbs/decompose.ts` and `verbs/back.ts` (`raise` goes with `highlight`), `verbs/script-map-steps.ts`, `voice/arrivals.ts`, `index.ts`
 - Tests `verbs-raise.test.ts`: `even`, `none`, omitted; a flat map, 19° and 20°; a marker and the map in `on`; the sixth country; after `zoom`, `back`, `tilt` to 5° and to 0, `decompose`, `recompose`, `others: "dim"` (stepped back, still raised), and when quiet again. `map-tilt.test.ts`: labels and a marker on a raised country. `validate-maps.test.ts`: each new issue. `voice-arrivals.test.ts`: a move that raises does not wait
 - Docs: `motion-verbs.md` (`raise`)
@@ -491,6 +491,10 @@ Found while building:
 - MP4.3e: the tests of the tilted stage have a file of their own, `tilted-stage.test.ts`.
 - MP4.3f: `map-tilt` has four offices, as the markers of Brussels and Antwerp touch at 45°, which the check of the pictures reports. And Germany goes to the corner before the offices appear: a country that leaves covers the names of offices on it at once, on a flat map too (since MP3, `map-layer.ts`). Whether that should change is open.
 - MP4.3f: frame rate in the real player (production bundle of `Stage`, 1920 × 1080, no frame limit, median of 5 runs). `uc-map-009`: tilt 77, zoom 77, way back 74 frames a second. `map-tilt`: tilt 94, zoom at 50° 78, into the cantons 116, way back 86, flat again 87. Own code 4 to 5 ms. So B stays by rule 1, with no simplifications.
+- MP4.4a: when a map comes or goes, its countries stay as high as where it shows, as with the tilt, so nothing is stored on a hidden map. `asOneWithMap` in `back.ts` needed no height for that.
+- MP4.4a: a country that opens into its parts lies down in the first 30% of the move, before the inner map covers it, and rises in the last 30% on the way back. Else it would stand beside its own parts for a moment.
+- MP4.4a: two more errors of `raise`: a country that stands off its map, and one under another map that shows (`open`): it would rise behind that map.
+- MP4.4a: the seen box of a raised country goes from its foot to its top, so a line ends at what the audience sees.
 - MP4.3f: only the verbs for maps are covered. `explain` with a country as its main element takes it off the map without moving it; on a tilted map it then stands upright there.
 
 ## Review

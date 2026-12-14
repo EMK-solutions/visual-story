@@ -202,6 +202,23 @@ Every other verb keeps the markers as they are, also how faint they are; `back` 
 - Only a map that fills the view is tipped back: at least 90% of its width, with the middle of the view on the map. A map that a step makes smaller, as `place` may do, lies flat there. So does a map in a view wider than itself, such as after a `zoom` into Oceania on the world. A map brought in anew is flat too.
 - Refused, each with what to do instead: an element that is no map, is not on screen or is part of a group; a map that does not fill the view; the tilt it has already; `tilt` on a `zoom` into anything but a region in its place.
 
+<a id="raised-countries"></a>**Countries rise out of a tilted map:** `raise` on `highlight`.
+
+```json
+{ "verb": "tilt", "map": "europe", "line": "Where did the money come from?" }
+{ "verb": "highlight", "on": ["europe-de"], "label": "figure", "raise": "even", "line": "Germany brought in 412 million euros." }
+```
+
+| `raise` | The named countries |
+|---|---|
+| omitted | stay as high as they are |
+| `even` | rise to 36 px, all equally high. The height says nothing about a number: show the figure for that |
+| `none` | go down |
+
+- The map must be tipped back by at least 20°. At most five countries stand raised at once. `on` names countries only, not the map and no markers, and no other map may lie over them.
+- A height is measured on the frame, so it stays the same when the camera comes closer. Names, figures and offices stand on top of their country.
+- A country stays raised through `highlight` (also with `others: "dim"`), `mark` and a `zoom` into it. It goes down when it gets quiet, such as in a `zoom` into another country, when it opens into its parts, when the map is laid flatter than 20°, and on its way to a corner. `back`, `return` and `recompose` raise it again.
+
 **`zoom` or `focus`?** `zoom` moves the *camera*: a peek at a part, usually followed by a return. `focus` moves the *elements*: the child takes the header or rail, the rest leaves, and the story continues about that child (its parts come in with `explain` or `grow` in the free space below or beside it). `focus` keeps the camera's scale, so the next cards read at the usual size.
 
 ### Entrances and exits

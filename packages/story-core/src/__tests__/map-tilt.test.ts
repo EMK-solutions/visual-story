@@ -163,6 +163,30 @@ describe('seen boxes', () => {
     }
   });
 
+  it('stand on top of a raised country, with its offices, and leave the others on the map', () => {
+    const { toFrame } = tiltPlane(WHOLE, DEMO_FRAME, 45);
+    const up = 36 * Math.sin(Math.PI / 4);
+    const high = seenBoxes(elements, { ...tilted, 'europe-de': { ...tilted['europe-de']!, raise: 36 } }, WHOLE, DEMO_FRAME);
+    for (const id of ['europe-de-name', 'europe-de-figure']) {
+      expect(sizeOf(high[id]!)).toEqual(sizeOf(seen[id]!));
+      expect(seen[id]!.y - high[id]!.y).toBeCloseTo(up, 6);
+      expect(high[id]!.x).not.toBe(seen[id]!.x);
+    }
+    for (const id of ['europe-gb-name', 'europe-zurich-name']) expect(high[id]).toEqual(seen[id]);
+    expect(high['europe-de']!.y).toBeLessThan(seen['europe-de']!.y);
+    expect(high['europe-de']!.y + high['europe-de']!.height).toBeCloseTo(seen['europe-de']!.y + seen['europe-de']!.height, 6);
+    // Frankfurt stands on Germany, at the height of Germany's anchor.
+    const office = compile([{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: ['DE'], markers: [{ name: 'Frankfurt', lon: 8.6821, lat: 50.1109 }] } }], [mark('europe')], { show: ['europe'], line: 'Here.' }).project.story;
+    const world = resolveWorldStates(office.elements, office.snapshots.at(-1)!.states);
+    const at = (raise: number): Record<string, ElementState> => ({ ...world, europe: { ...world.europe!, tilt: 45 }, 'europe-de': { ...world['europe-de']!, raise } });
+    const [low, top] = [0, 36].map((raise) => seenBoxes(office.elements, at(raise), WHOLE, DEMO_FRAME)) as [Record<string, ElementState>, Record<string, ElementState>];
+    const plane = tiltPlane(WHOLE, DEMO_FRAME, 45);
+    const city = projectLonLat(getMap('western-europe')!, 8.6821, 50.1109);
+    const rise = toFrame(city).y - plane.toFrame(city, plane.heightFor(getRegion('western-europe/DE')!.anchor, 36)).y;
+    expect(rise).toBeGreaterThan(up * 0.9);
+    for (const id of ['europe-frankfurt', 'europe-frankfurt-name']) expect(low[id]!.y - top[id]!.y).toBeCloseTo(rise, 6);
+  });
+
   it('leave a title, the legend and the map alone', () => {
     for (const id of ['legend', 'europe']) expect(seen[id]).toBe(tilted[id]);
     const title: ElementState = { x: 100, y: 40, width: 600, height: 80, opacity: 1 };

@@ -1,6 +1,7 @@
-import { easeProgress, interpolateElementState, type MotionSample } from './interpolate';
+import { easeProgress, interpolateElementState, windowProgress, type MotionSample } from './interpolate';
+import { partsMap } from './maps/stack';
 import { pictureTilt } from './maps/tilt';
-import type { Element, ElementState } from './types';
+import type { Element, ElementState, TimingWindow } from './types';
 
 /**
  * Nested elements. A child (`Element.parentId`) that is attached stores its box
@@ -172,7 +173,32 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     const end = both.to[element.id];
     if (start || end) world[element.id] = between(start, end, t, move.motion, fade);
   }
-  return withTilts(elements, move, world);
+  return withHeights(elements, move, withTilts(elements, move, world));
+}
+
+const VISIBLE = 0.01;
+/** A country that opens into its parts lies down before they come over it, and rises when they are gone. */
+const DOWN_FIRST: TimingWindow = { start: 0, end: 0.3 };
+const UP_LAST: TimingWindow = { start: 0.7, end: 1 };
+
+/**
+ * The boxes with the heights of the raised countries, where these don't go along with the colour.
+ * On a map that comes or goes a country stands as high as where the map shows, so it never moves
+ * while the map fades. Under the map of its parts it lies flat.
+ */
+function withHeights(elements: readonly Element[], { from, to, progress, motion }: NestedMove, world: Record<string, ElementState>): Record<string, ElementState> {
+  const shows = (states: Readonly<Record<string, ElementState>>, id: string): boolean => (states[id]?.opacity ?? 0) > VISIBLE;
+  const changed = elements.flatMap(({ id, parentId, content }): Array<[string, ElementState]> => {
+    const [state, before, after] = [world[id], from[id], to[id]];
+    if (!state || parentId == null || content.kind !== 'region' || (before?.raise ?? 0) === (after?.raise ?? 0) || before?.detached || after?.detached) return [];
+    const parts = partsMap(elements, content.region);
+    if (parts === undefined || shows(from, parts) === shows(to, parts)) {
+      return shows(from, parentId) === shows(to, parentId) ? [] : [[id, { ...state, raise: (shows(from, parentId) ? before : after)?.raise ?? 0 }]];
+    }
+    const share = easeProgress(motion.ease ?? 'settle', windowProgress(progress, shows(to, parts) ? DOWN_FIRST : UP_LAST));
+    return [[id, { ...state, raise: (before?.raise ?? 0) + ((after?.raise ?? 0) - (before?.raise ?? 0)) * share }]];
+  });
+  return changed.length === 0 ? world : { ...world, ...Object.fromEntries(changed) };
 }
 
 /**

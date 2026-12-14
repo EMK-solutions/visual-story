@@ -1,7 +1,8 @@
 import { cameraView } from '../camera';
 import type { Camera, Element, ElementState, Frame, FrameState, Project } from '../types';
 import type { Box } from '../verbs/arrange';
-import { getMap, getRegion } from './index';
+import { getMap, getRegion, splitRegionRef } from './index';
+import { markerCountry } from './marker-country';
 import { projectLonLat } from './projection';
 import type { MapIndex } from './types';
 
@@ -84,8 +85,8 @@ export function pictureTilt(elements: readonly Element[], states: Readonly<Recor
 
 /**
  * The boxes as they are seen: labels and markers of a tilted map stand upright at their place
- * on it, as large as they are. A region has the box around it as it is seen, so a line ends at
- * it; its outline the player projects from the flat box. Everything else keeps its box. The same object when nothing is tilted. `world`: the boxes of
+ * on it, as large as they are, and on top of a country that stands raised. A region has the box
+ * around it as it is seen, with its sides when it is raised, so a line ends at it; its outline the player projects from the flat box. Everything else keeps its box. The same object when nothing is tilted. `world`: the boxes of
  * a still (`resolveWorldStates`) or of a moment.
  */
 export function seenBoxes<T extends ElementState>(elements: readonly Element[], world: Readonly<Record<string, T>>, camera: Camera, frame: Frame): Readonly<Record<string, T>> {
@@ -99,51 +100,78 @@ export function seenBoxes<T extends ElementState>(elements: readonly Element[], 
   };
   const indexes = new Map(elements.flatMap(({ id, content }) => (content.kind === 'map' ? [[id, getMap(content.map)] as const] : [])));
   const moved = elements.flatMap((element): Array<[string, T]> => {
-    const on = placeOnMap(element, world, indexes);
+    const on = placeOnMap(element, elements, world, indexes);
     return (on?.parts ?? []).flatMap((id): Array<[string, T]> => {
       const box = world[id];
       const tilt = box?.tilt ?? on?.tilt ?? 0;
       if (!box || !on || tilt === 0) return [];
-      const seen = planeAt(tilt).toFrame(on.at);
+      const plane = planeAt(tilt);
+      const seen = plane.toFrame(on.at, on.raised && plane.heightFor(on.raised.at, on.raised.by));
       return [[id, { ...box, x: box.x + camera.x + seen.x / scale - on.at.x, y: box.y + camera.y + seen.y / scale - on.at.y }]];
     });
   });
   const regions = elements.flatMap(({ id, parentId, content }): Array<[string, T]> => {
     const box = content.kind === 'region' ? world[id] : undefined;
     const tilt = box?.tilt ?? world[parentId ?? '']?.tilt ?? 0;
-    return box && tilt > 0 ? [[id, { ...box, ...aroundSeen(box, planeAt(tilt), camera, scale) }]] : [];
+    const raised = raisedAt(content, box);
+    return box && tilt > 0 ? [[id, { ...box, ...aroundSeen(box, planeAt(tilt), { camera, scale, height: raised ? planeAt(tilt).heightFor(raised.at, raised.by) : 0 }) }]] : [];
   });
   return { ...world, ...Object.fromEntries([...moved, ...regions]) };
 }
 
-/** The box around a flat box as it is seen on the plane, in the world. */
-function aroundSeen({ x, y, width, height }: Box, plane: TiltPlane, camera: Camera, scale: number): Box {
-  const corners = [x, x + width].flatMap((across) => [y, y + height].map((down) => plane.toFrame({ x: across, y: down })));
+/** The box around a flat box as it is seen on the plane, from its foot to its top, in the world. `height`: of its top above the map. */
+function aroundSeen({ x, y, width, height: deep }: Box, plane: TiltPlane, { camera, scale, height }: { camera: Camera; scale: number; height: number }): Box {
+  const levels = height === 0 ? [0] : [0, height];
+  const corners = [x, x + width].flatMap((across) => [y, y + deep].flatMap((down) => levels.map((level) => plane.toFrame({ x: across, y: down }, level))));
   const [across, down] = [corners.map((corner) => corner.x), corners.map((corner) => corner.y)];
   const [left, top] = [Math.min(...across), Math.min(...down)];
   return { x: camera.x + left / scale, y: camera.y + top / scale, width: (Math.max(...across) - left) / scale, height: (Math.max(...down) - top) / scale };
+}
+
+/** A raised country: the point where its height is measured, in the world, and that height as seen from the side. */
+interface Raised {
+  at: Point;
+  by: number;
+}
+
+/** Where a region stands raised now. Its anchor is a share of its box, so it holds on the way to a corner too. Undefined for one that lies on the map. */
+function raisedAt(content: Element['content'], box: ElementState | undefined): Raised | undefined {
+  const region = content.kind === 'region' && box?.raise ? getRegion(content.region) : undefined;
+  return region && box ? { at: shareOf(region.anchor, region.box, box), by: box.raise as number } : undefined;
+}
+
+/** The raised country that a marker stands on. */
+function raisedUnder(elements: readonly Element[], { parentId, content }: Element, index: MapIndex, world: Readonly<Record<string, ElementState>>): Raised | undefined {
+  const raised = elements.filter((each) => each.parentId === parentId && each.content.kind === 'region' && (world[each.id]?.raise ?? 0) > 0);
+  if (raised.length === 0 || content.kind !== 'marker') return undefined;
+  const code = markerCountry(index, content);
+  // Of one that leaves the map it is the height now, so its offices go down while it goes.
+  const country = raised.find((each) => each.content.kind === 'region' && splitRegionRef(each.content.region)?.code === code);
+  return country && raisedAt(country.content, world[country.id]);
 }
 
 interface PlaceOnMap {
   /** The point of the map on which the parts stand, in the world. */
   at: Point;
   tilt: number;
+  /** The raised country on which they stand. */
+  raised: Raised | undefined;
   /** Ids of what stands there upright. */
   parts: string[];
 }
 
 /** The place of a region's labels, or of a marker and its labels. Undefined for other elements. */
-function placeOnMap({ id, parentId, content }: Element, world: Readonly<Record<string, ElementState>>, indexes: ReadonlyMap<string, MapIndex | undefined>): PlaceOnMap | undefined {
+function placeOnMap(element: Element, elements: readonly Element[], world: Readonly<Record<string, ElementState>>, indexes: ReadonlyMap<string, MapIndex | undefined>): PlaceOnMap | undefined {
+  const { id, parentId, content } = element;
   if ((content.kind !== 'region' && content.kind !== 'marker') || parentId === undefined) return undefined;
   const map = world[parentId];
   const labels = [content.nameId, content.figureId].filter((each) => each !== undefined);
   if (content.kind === 'region') {
     const [own, region] = [world[id], getRegion(content.region)];
-    // A share of its box now, so it holds on the way to a corner too.
-    return own && region && { at: shareOf(region.anchor, region.box, own), tilt: own.tilt ?? map?.tilt ?? 0, parts: labels };
+    return own && region && { at: shareOf(region.anchor, region.box, own), tilt: own.tilt ?? map?.tilt ?? 0, raised: raisedAt(content, own), parts: labels };
   }
   const index = indexes.get(parentId);
-  return map && index && { at: shareOf(projectLonLat(index, content.lon, content.lat), { x: 0, y: 0, width: index.width, height: index.height }, map), tilt: map.tilt ?? 0, parts: [id, ...labels] };
+  return map && index && { at: shareOf(projectLonLat(index, content.lon, content.lat), { x: 0, y: 0, width: index.width, height: index.height }, map), tilt: map.tilt ?? 0, raised: raisedUnder(elements, element, index, world), parts: [id, ...labels] };
 }
 
 /** A point in a box of map units, at the same place in another box. */

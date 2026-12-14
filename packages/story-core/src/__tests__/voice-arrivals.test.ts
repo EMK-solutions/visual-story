@@ -89,6 +89,17 @@ describe('a move that cannot wait for single items', () => {
     expect(comes([{ tilt: 45 }, { opacity: 0 }])).toEqual([['title']]);
   });
 
+  it('is one in which a country rises', () => {
+    const script = { id: 'rising', elements: [{ id: 'europe', content: { kind: 'map', map: 'western-europe', regions: ['FR'] } }, text('title')], start: { show: ['europe'], line: 'Here is Europe.' }, scenes: [{ title: 'Only', steps: [{ verb: 'highlight', on: ['europe-fr'], label: 'none', line: 'France.' }] }] };
+    const { story: compiled, ...rest } = compileScript(script);
+    const comes = (raise: number[], opacity = 1): string[][] =>
+      arrivals({ ...rest, story: { ...compiled, snapshots: compiled.snapshots.map((each, index) => ({ ...each, states: { ...each.states, europe: { ...each.states.europe!, tilt: 45, ...(index === 1 ? { opacity } : {}) }, 'europe-fr': { ...each.states['europe-fr']!, highlight: 1, raise: raise[index] }, title: { x: 60, y: 60, width: 400, height: 80, opacity: index } } })) } });
+    expect(comes([36, 36])).toEqual([['title']]);
+    expect(comes([0, 36])).toEqual([[]]);
+    // On a map that goes it stays as high as it was.
+    expect(comes([36, 0], 0)).toEqual([['title']]);
+  });
+
   it('is one with an unknown still', () => {
     expect(arrivingItems(story, move, 'nope')).toEqual([]);
     expect(ids(story, { ...move, fromSnapshotId: 'nope' })).toEqual([]);

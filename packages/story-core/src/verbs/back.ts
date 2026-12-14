@@ -172,7 +172,7 @@ function neighbours({ transitions, snapshots }: StoryDraft, stillId: string): Sn
 
 function hiddenLike(states: Readonly<Record<string, ElementState>>, isWanted: (id: string) => boolean): Record<string, ElementState> {
   return Object.fromEntries(
-    Object.entries(states).flatMap(([id, { typing: _typing, counting: _counting, tilt: _tilt, ...state }]) => (isWanted(id) ? [[id, state.draw === undefined ? { ...state, opacity: 0 } : { ...state, draw: 0 }]] : [])),
+    Object.entries(states).flatMap(([id, { typing: _typing, counting: _counting, tilt: _tilt, raise: _raise, ...state }]) => (isWanted(id) ? [[id, state.draw === undefined ? { ...state, opacity: 0 } : { ...state, draw: 0 }]] : [])),
   );
 }
 
