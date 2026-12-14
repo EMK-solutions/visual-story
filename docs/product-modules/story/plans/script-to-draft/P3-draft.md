@@ -451,7 +451,7 @@ Interim frames without a spoken segment (silent steps that code adds) are not co
 - Acceptance: `pnpm --filter @visual-flow/story-core test`, `typecheck` and `lint` pass
 - Parallel: no (needs TS3.1a)
 
-### [ ] TS3.2 The guide for a given script
+### [x] TS3.2 The guide for a given script
 - Files:
   - `docs/product-modules/story/storyboard-spec-guide.md` (change): the section and the example above, at the end; the note for people at the top says who gets which part
   - `apps/story/src/lib/server/guide.ts` (change): `loadSpecGuide` cuts the section, `loadScriptSpecGuide` (new)

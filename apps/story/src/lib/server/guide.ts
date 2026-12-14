@@ -30,14 +30,56 @@ export async function loadOutlineGuide(): Promise<string> {
   return instructions(outline).replace('{{ICONS}}', preferredIcons(script));
 }
 
-/**
- * The storyboard spec guide, the system prompt for brief → spec. `{{LAYOUTS}}`
- * gets the layout catalogue from code, `{{VIA}}` the camera moves and `{{ICONS}}` the preferred icon names.
- */
-export async function loadSpecGuide(): Promise<string> {
-  const [spec, script] = await Promise.all([readFile(SPEC_GUIDE_PATH, 'utf8'), readFile(SCRIPT_GUIDE_PATH, 'utf8')]);
-  return instructions(spec).replace('{{LAYOUTS}}', layoutCatalogueText()).replace('{{VIA}}', viaTableText()).replace('{{ICONS}}', preferredIcons(script));
+/** The part of the spec guide for a script the author wrote. It is the last one. */
+const SCRIPT_SECTION = '## Pictures for a given script';
+/** Its `say` lines are words, which a given script has numbers for. */
+const BRIEF_EXAMPLE = '## A full example';
+/** What *Output* says in another way for a given script. */
+const SCRIPT_OUTPUT: ReadonlyArray<readonly [brief: string, script: string]> = [
+  ['"scenes": [{                  // 1 to 3', '"scenes": [{                  // 1 to 6'],
+  ['"say": ["One spoken sentence."] // see Say lines', '"say": [[1], [2, 3]]        // segment numbers, see Pictures for a given script'],
+];
+
+/** Where a heading of the spec guide starts. It throws when there is none, so an edit of the guide can't break a cut unseen. */
+function headingAt(guide: string, heading: string): number {
+  const at = guide.search(new RegExp(`^${heading}\\s*$`, 'm'));
+  if (at < 0) throw new Error(`The storyboard spec guide has no heading "${heading}"`);
+  return at;
 }
+
+/** Where the part for a given script starts. What stands after it would be missing for a brief. */
+function scriptSectionAt(guide: string): number {
+  const at = headingAt(guide, SCRIPT_SECTION);
+  if (/^## /m.test(guide.slice(at + SCRIPT_SECTION.length))) throw new Error(`"${SCRIPT_SECTION}" must be the last part of the storyboard spec guide`);
+  return at;
+}
+
+/** The spec guide without the part for a given script. */
+export const briefGuideOf = (text: string): string => text.slice(0, scriptSectionAt(text)).trimEnd();
+
+/** The spec guide for a given script: without the example of a brief, and with segment numbers in *Output*. */
+export function scriptGuideOf(text: string): string {
+  const [section, example] = [scriptSectionAt(text), headingAt(text, BRIEF_EXAMPLE)];
+  return SCRIPT_OUTPUT.reduce((guide, [brief, script]) => {
+    if (!guide.includes(brief)) throw new Error(`The storyboard spec guide has no line with ${brief}`);
+    return guide.replace(brief, script);
+  }, `${text.slice(0, example).trimEnd()}\n\n${text.slice(section)}`);
+}
+
+/**
+ * The storyboard spec guide, or the part of it that `partOf` takes. `{{LAYOUTS}}` gets the layout
+ * catalogue from code, `{{VIA}}` the camera moves and `{{ICONS}}` the preferred icon names.
+ */
+async function filledSpecGuide(partOf: (text: string) => string): Promise<string> {
+  const [spec, script] = await Promise.all([readFile(SPEC_GUIDE_PATH, 'utf8'), readFile(SCRIPT_GUIDE_PATH, 'utf8')]);
+  return partOf(instructions(spec)).replace('{{LAYOUTS}}', layoutCatalogueText()).replace('{{VIA}}', viaTableText()).replace('{{ICONS}}', preferredIcons(script));
+}
+
+/** The system prompt for brief → spec. */
+export const loadSpecGuide = (): Promise<string> => filledSpecGuide(briefGuideOf);
+
+/** The system prompt for a script the author wrote → spec, and for its revisions. */
+export const loadScriptSpecGuide = (): Promise<string> => filledSpecGuide(scriptGuideOf);
 
 /** The paragraph after "Prefer these names:" in the script guide. */
 export function preferredIcons(scriptGuide: string): string {
