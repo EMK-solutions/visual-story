@@ -129,7 +129,9 @@ Use case: [Zoom from the map into a country and show its numbers](../maps.md#uc-
 
 ### UC-MAP-007
 
-Use case: [A country opens into its regions](../maps.md#uc-map-007-a-country-opens-into-its-regions) · Data: `customers-by-canton`
+Use case: [A country opens into its regions](../maps.md#uc-map-007-a-country-opens-into-its-regions) · Data: `customers-by-canton`, `sales-by-state`
+
+The rows of the variant Germany (15 to 20) were added by the AI on 2026-12-14, the day they were built: open until the product owner's test.
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -147,6 +149,12 @@ Use case: [A country opens into its regions](../maps.md#uc-map-007-a-country-ope
 | AC-MAP-007-12 | The opening looks as if the country itself splits: its outline does not jump, shift or show double, and no gap shows between two cantons or between a canton and the neighbouring countries | eye |
 | AC-MAP-007-13 | Borders between cantons are even and clearly seen, also around the smallest cantons | eye |
 | AC-MAP-007-14 | The three names are readable from the back of a room, and it is clear which canton each belongs to | eye |
+| AC-MAP-007-15 | Variant, Germany: opened straight from the whole map, all 16 states are visible and quiet, and Germany's share of the view is 0.8 to 0.95 | auto |
+| AC-MAP-007-16 | Variant, Germany: at every moment of the opening, Germany is at full strength or every state has `opacity` 1 | auto |
+| AC-MAP-007-17 | Variant, Germany: the name of every state is on its state, that of Bremen under it; no two of the 16 names cover each other when each stands in its place | auto |
+| AC-MAP-007-18 | Variant, Germany coloured by revenue: the state with more revenue never has the lower step; Mecklenburg-Western Pomerania (0) has the lowest step and Saarland (no number) the "no data" colour; the revenues add up to Germany's 412 | auto |
+| AC-MAP-007-19 | Variant, Germany: its outline doesn't jump or show double when it opens; only small islands appear off the coast | eye |
+| AC-MAP-007-20 | Variant, Germany: Berlin, Hamburg and Bremen are found at once when they light up, and it is clear whose name is whose | eye |
 
 ### UC-MAP-004
 

@@ -160,7 +160,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 
 **Author says:** "Zoom into Switzerland, open it into its cantons, and light up the three with the most customers."
 
-**Variants:** All cantons coloured by their number of customers, with a small legend in the free corner; back to the country and to Europe at the end.
+**Variants:** All cantons coloured by their number of customers, with a small legend in the free corner; back to the country and to Europe at the end; Germany and its 16 states, opened straight from the whole map (`script:map-states`).
 
 **Avoid:** Names on all 26 cantons: three to five are enough ([How many names at once](../maps.md#how-many-names-at-once)); opening a country while it is still small on the map; a canton with no customers that looks like a canton without data.
 

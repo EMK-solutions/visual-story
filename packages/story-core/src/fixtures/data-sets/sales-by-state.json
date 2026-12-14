@@ -1,0 +1,29 @@
+{
+  "id": "sales-by-state",
+  "title": "Sales by state, Germany",
+  "note": "Invented figures, not real company data. They add up to the 412 of Germany in sales-by-country. Awkward values: Saarland has no number (null), which is not the 0 of Mecklenburg-Western Pomerania; Berlin and Hamburg are tiny and strong; Bavaria, the largest state by area, is second.",
+  "isSample": true,
+  "columns": [
+    { "name": "state", "type": "text" },
+    { "name": "code", "type": "text" },
+    { "name": "revenue", "type": "number", "unit": "M EUR" }
+  ],
+  "rows": [
+    { "state": "Baden-Württemberg", "code": "BW", "revenue": 71 },
+    { "state": "Bavaria", "code": "BY", "revenue": 84 },
+    { "state": "Berlin", "code": "BE", "revenue": 24 },
+    { "state": "Brandenburg", "code": "BB", "revenue": 6 },
+    { "state": "Bremen", "code": "HB", "revenue": 2 },
+    { "state": "Hamburg", "code": "HH", "revenue": 22 },
+    { "state": "Hesse", "code": "HE", "revenue": 38 },
+    { "state": "Mecklenburg-Western Pomerania", "code": "MV", "revenue": 0 },
+    { "state": "Lower Saxony", "code": "NI", "revenue": 31 },
+    { "state": "North Rhine-Westphalia", "code": "NW", "revenue": 92 },
+    { "state": "Rhineland-Palatinate", "code": "RP", "revenue": 14 },
+    { "state": "Saarland", "code": "SL", "revenue": null },
+    { "state": "Saxony", "code": "SN", "revenue": 13 },
+    { "state": "Saxony-Anhalt", "code": "ST", "revenue": 4 },
+    { "state": "Schleswig-Holstein", "code": "SH", "revenue": 8 },
+    { "state": "Thuringia", "code": "TH", "revenue": 3 }
+  ]
+}
