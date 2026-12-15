@@ -1,0 +1,695 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-factory",
+        "content": {
+          "kind": "drawing",
+          "width": 800,
+          "height": 440,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M48 363 H752",
+                "fill": "none",
+                "stroke": "#36516e",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M90 360 V179 L246 91 V179 L400 91 V179 L554 91 V179 H710 V360 Z",
+                "fill": "#152d4d",
+                "stroke": "#6598ce",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M126 226 H672",
+                "fill": "none",
+                "stroke": "#36516e",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 137,
+                "y": 252,
+                "width": 140,
+                "height": 108,
+                "rx": 8,
+                "fill": "#0b1b31",
+                "stroke": "#36516e",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 330,
+                "y": 252,
+                "width": 140,
+                "height": 108,
+                "rx": 8,
+                "fill": "#0b1b31",
+                "stroke": "#36516e",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 523,
+                "y": 252,
+                "width": 140,
+                "height": 108,
+                "rx": 8,
+                "fill": "#0b1b31",
+                "stroke": "#36516e",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M158 276 H256 M351 276 H449 M544 276 H642",
+                "fill": "none",
+                "stroke": "#6598ce",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M90 179 L246 91 M246 179 L400 91 M400 179 L554 91",
+                "fill": "none",
+                "stroke": "#a3cef8",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-line-light",
+        "content": {
+          "kind": "drawing",
+          "width": 140,
+          "height": 108,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 136,
+                "height": 104,
+                "rx": 8,
+                "fill": "#245db2",
+                "stroke": "#96ceff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 70,
+                "y": 77,
+                "fill": "#ffffff",
+                "fontSize": 68,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-name",
+        "content": {
+          "kind": "text",
+          "text": "Northwind",
+          "style": "title",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-upgrade",
+        "content": {
+          "kind": "text",
+          "text": "Line 3 upgrade",
+          "style": "body",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-line-3-upgrade",
+        "content": {
+          "kind": "text",
+          "text": "Line 3 upgrade"
+        }
+      },
+      {
+        "id": "m2-new-press",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-new-press-icon",
+          "titleId": "m2-new-press-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 270
+        }
+      },
+      {
+        "id": "m2-new-press-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:anvil"
+        },
+        "parentId": "m2-new-press"
+      },
+      {
+        "id": "m2-new-press-title",
+        "content": {
+          "kind": "text",
+          "text": "New press",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-new-press"
+      },
+      {
+        "id": "m2-sensors",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-sensors-icon",
+          "titleId": "m2-sensors-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 270
+        }
+      },
+      {
+        "id": "m2-sensors-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:radar"
+        },
+        "parentId": "m2-sensors"
+      },
+      {
+        "id": "m2-sensors-title",
+        "content": {
+          "kind": "text",
+          "text": "Sensors",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-sensors"
+      },
+      {
+        "id": "m2-safety-gates",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-safety-gates-icon",
+          "titleId": "m2-safety-gates-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 270
+        }
+      },
+      {
+        "id": "m2-safety-gates-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:fence"
+        },
+        "parentId": "m2-safety-gates"
+      },
+      {
+        "id": "m2-safety-gates-title",
+        "content": {
+          "kind": "text",
+          "text": "Safety gates",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-safety-gates"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Factory exterior",
+        "kind": "key",
+        "states": {
+          "m1-name": {
+            "x": 100,
+            "y": 422,
+            "width": 590,
+            "height": 168,
+            "opacity": 1
+          },
+          "m1-upgrade": {
+            "x": 100,
+            "y": 526,
+            "width": 600,
+            "height": 104,
+            "opacity": 0
+          },
+          "m1-factory": {
+            "x": 725,
+            "y": 227,
+            "width": 1100,
+            "height": 605,
+            "opacity": 1
+          },
+          "m1-line-light": {
+            "x": 1444.125,
+            "y": 573.5,
+            "width": 192.5,
+            "height": 148.5,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "Line three lights up",
+        "kind": "key",
+        "states": {
+          "m1-name": {
+            "x": 100,
+            "y": 350,
+            "width": 590,
+            "height": 168,
+            "opacity": 1
+          },
+          "m1-upgrade": {
+            "x": 100,
+            "y": 526,
+            "width": 600,
+            "height": 104,
+            "opacity": 1
+          },
+          "m1-factory": {
+            "x": 725,
+            "y": 227,
+            "width": 1100,
+            "height": 605,
+            "opacity": 1
+          },
+          "m1-line-light": {
+            "x": 1444.125,
+            "y": 573.5,
+            "width": 192.5,
+            "height": 148.5,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-s1",
+        "title": "New press",
+        "kind": "interim",
+        "states": {
+          "m2-line-3-upgrade": {
+            "x": 3759.0265679012346,
+            "y": 90.38320987654322,
+            "width": 641.9468641975309,
+            "height": 143.2335802469136,
+            "opacity": 1
+          },
+          "m2-new-press": {
+            "x": 3216,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m2-new-press-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-new-press-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-sensors": {
+            "x": 3805.3333333333335,
+            "y": 702.5264197530864,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 0
+          },
+          "m2-sensors-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-sensors-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-s2",
+        "title": "Sensors",
+        "kind": "interim",
+        "states": {
+          "m2-line-3-upgrade": {
+            "x": 3759.0265679012346,
+            "y": 90.38320987654322,
+            "width": 641.9468641975309,
+            "height": 143.2335802469136,
+            "opacity": 1
+          },
+          "m2-new-press": {
+            "x": 3216,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m2-sensors": {
+            "x": 3805.3333333333335,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m2-new-press-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-new-press-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-sensors-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-sensors-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-safety-gates": {
+            "x": 4394.666666666667,
+            "y": 702.5264197530864,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 0
+          },
+          "m2-safety-gates-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-safety-gates-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-s3",
+        "title": "Safety gates",
+        "states": {
+          "m2-line-3-upgrade": {
+            "x": 3759.0265679012346,
+            "y": 90.38320987654322,
+            "width": 641.9468641975309,
+            "height": 143.2335802469136,
+            "opacity": 1
+          },
+          "m2-new-press": {
+            "x": 3216,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m2-sensors": {
+            "x": 3805.3333333333335,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m2-safety-gates": {
+            "x": 4394.666666666667,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m2-new-press-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-new-press-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-sensors-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-sensors-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-safety-gates-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-safety-gates-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-mixed-story-2-scene-1"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Northwind",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          }
+        ]
+      },
+      "m2-mixed-story-2-scene-1": {
+        "id": "m2-mixed-story-2-scene-1",
+        "title": "The Three Upgrades",
+        "beats": [
+          {
+            "id": "m2-mixed-story-2-beat-1",
+            "snapshotId": "m2-mixed-story-2-s1",
+            "speechSegmentId": "m2-mixed-story-2-seg-1"
+          },
+          {
+            "id": "m2-mixed-story-2-beat-2",
+            "snapshotId": "m2-mixed-story-2-s2",
+            "speechSegmentId": "m2-mixed-story-2-seg-2"
+          },
+          {
+            "id": "m2-mixed-story-2-beat-3",
+            "snapshotId": "m2-mixed-story-2-s3",
+            "speechSegmentId": "m2-mixed-story-2-seg-3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.7,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m1-upgrade": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-line-light": {
+            "start": 0,
+            "end": 0.7
+          }
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-tx-1",
+        "fromSnapshotId": "m2-mixed-story-2-s1",
+        "toSnapshotId": "m2-mixed-story-2-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m2-mixed-story-2-tx-2",
+        "fromSnapshotId": "m2-mixed-story-2-s2",
+        "toSnapshotId": "m2-mixed-story-2-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m2-mixed-story-2-s1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Northwind."
+      },
+      {
+        "id": "m1-s2",
+        "text": "This is the Line 3 upgrade."
+      },
+      {
+        "id": "m2-mixed-story-2-seg-1",
+        "text": "First, the new press."
+      },
+      {
+        "id": "m2-mixed-story-2-seg-2",
+        "text": "Next, sensors."
+      },
+      {
+        "id": "m2-mixed-story-2-seg-3",
+        "text": "And safety gates."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#3b82f6"
+    }
+  }
+}

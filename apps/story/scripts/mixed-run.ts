@@ -15,6 +15,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Project } from '@visual-flow/story-core';
+import { withDemoVoice } from '../src/components/voice-demos';
 import { demoSegments, isDemo } from './mixed-words';
 import { parseFlags, postJson, reviseFrom, slugOf, writeNew } from './run-http';
 
@@ -68,6 +70,8 @@ async function main(): Promise<number> {
   await writeFile(kept, JSON.stringify({ demo: id, segments, ...data }, null, 2), { encoding: 'utf8', flag: 'wx' });
   console.log(`${id} ${variant}: ${summary(data)}`);
   console.log(`Answer kept in ${kept}`);
+  // A voice demo's v2 plays on the time of the demo's recording, as its v1 does.
+  if (data.project != null) data.project = withDemoVoice(id, data.project as Project);
   const keep = data.project != null && (data.ok === true || on.has('keep-faults'));
   if (on.has('gallery')) console.log(keep ? await toGallery(id, variant, data, kept) : 'Not in the gallery: the final answer has faults.');
   if (!on.has('save')) return 0;
