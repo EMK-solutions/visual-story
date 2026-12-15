@@ -1,7 +1,7 @@
 # Pattern gallery (GAL): master plan
 
 Plan folder: `docs/product-modules/story/plans/pattern-gallery/` (this file is `master-plan.md`)
-Status: in progress: G0 and G1.1 to G1.7 done; waiting for the author's marks (G0.6, G1.8)
+Status: in progress: G0 and G1 done; GR (rework before the next review) in progress
 Tracking: [gallery.md](./gallery.md), one row per pattern with the status of each version and the author's marks
 Follows: [visual appeal, Phase 1](../../test-plans/visual-appeal-phase1.md) and [next rounds](../visual-appeal/next-rounds.md)
 
@@ -117,7 +117,7 @@ A result that breaks a rule is undone by the main agent with the file list from 
 
 ### G0: The gallery page
 
-- Status: InProgress (G0.1 to G0.5 done 2026-12-15; G0.6 open)
+- Status: Done (2026-12-15)
 - Estimate: Claude Code 1 to 1.5 h active; the author 5 min; no paid calls
 
 Steps:
@@ -136,11 +136,11 @@ Steps:
   *Sonnet; Opus checks it in the browser*
 - [x] **G0.4** First entry: the warehouse as `GAL-CIN-01`, with version A (Sol's run `via`, copied from the gitignored set), B (`warehouse-spec-only`) and C (`gold-warehouse`). *Haiku copies A and fills the row; Opus writes `pattern.json`*
 - [x] **G0.5** One test over all entries: every version compiles, speaks its words and has no overlaps. *Sonnet*
-- [ ] **G0.6** ⏸ The author opens the page and marks the warehouse once, to try it.
+- [x] **G0.6** ⏸ The author opens the page and marks the warehouse once, to try it.
 
 ### G1: The core, and the test of the free level
 
-- Status: InProgress (G1.1 to G1.7 done 2026-12-15; G1.8 and G1.9 open)
+- Status: Done (2026-12-15)
 - Estimate: Claude Code 3 to 4 h active; the author 30 to 40 min; paid calls about $2 to $5
 - Patterns: the 8 marked G1 in [gallery.md](./gallery.md)
 
@@ -152,18 +152,47 @@ Steps:
 - [x] **G1.5** The runner for version D, `run-briefs free <pattern> --model <id>`. It sends three things: the words with their segment numbers, a short reference of the project format (elements, states, camera, transitions, custom icons), and one small example. It then compiles the answer, runs lint and the word check, and sends the faults back, for up to two rounds. It records answer size, time, cost and faults per round. Nothing is run from the answer: it is data only. *Opus writes the reference and the instructions; Sonnet builds the runner with tests on stored answers*
 - [x] **G1.6** Version D for 4 patterns with `gpt-6.2-sol` (budget $4; another model only if the author agrees). *The main agent runs it; Haiku fills the results into `gallery.md`*
 - [x] **G1.7** Counts for every version (`variety`, lint) into `gallery.md`. *Haiku*
-- [ ] **G1.8** ⏸ The author marks all G1 versions in the gallery.
-- [ ] **G1.9** Lessons and decisions. *Opus*
+- [x] **G1.8** ⏸ The author marks all G1 versions in the gallery.
+- [x] **G1.9** Lessons and decisions. *Opus*
   - **The free level:** if D gets close to C in the author's marks, an ADR proposes to build it (ADR-007); otherwise the strong free patterns become new verbs.
   - **The to-fix list,** sorted again by the marks.
   - **The scope of G2 and G3:** whether they are still needed in full.
   - ⏸ The author agrees.
 
+### GR: Rework before the next review
+
+- Status: InProgress (started 2026-12-15)
+- Why: the G1 marks (see [Lessons](#lessons)). The pictures a model can make are held to cards, icons and one-line text; the same engine faults come back in almost every note; and the author cannot mark every round by hand
+- Estimate: Claude Code 5 to 7 h active; the author 30 to 40 min at the end; paid calls about $5 to $8
+- Decision taken with the author (2026-12-15): remove the limit before the next review; a judge model checks every version before the author sees it
+
+Steps:
+- [ ] **GR.1** Engine faults named in several marks. *Opus*
+  - A counting number is not seen before it counts; it counts at one speed (a few presets), quickly, and then shows its final value (M1).
+  - The second line of a card sits too close to the first (C1).
+  - The end of an arrow shows a dot (P4).
+  - Interim snapshots get their marks on the player's ruler (C6).
+- [ ] **GR.2** Richer looks for every element. *Opus; Sonnet for the tests*
+  - Cards: a surface with shadow, soft glow or an outline, instead of flat white paper (C2).
+  - A number without its card (P5).
+  - Text: weight (bold), several lines, its own colour.
+  - Lines and arrows: colour and width (P6).
+- [ ] **GR.3** The **drawing** kind: a model draws its own picture as SVG (shapes, paths, gradients, text), checked against an allow-list and drawn as React elements, never as HTML. Its parts can draw themselves and come in one after another. [ADR-007](../../../../technical-architecture/adr-007-free-pictures.md) records the decision. *Opus*
+- [ ] **GR.4** Picture checks that a model gets back as faults (C3 to C5): text too small; a large empty part of the frame; an element whose size jumps between neighbouring pictures; more words on screen than can be read in the time. *Opus designs; Sonnet builds with tests*
+- [ ] **GR.5** The judge. *Opus writes the rubric; Sonnet builds the runner*
+  - Stills are drawn to PNG by the installed Chrome through `puppeteer-core`, which is already in the workspace, so nothing is downloaded. They go to `apps/story/test-runs/gallery-judge/` and are never committed.
+  - A vision model gets the words, the segments and the key stills with the interim stills between them, and answers good, fix or bad with notes, along the rubric from the marks.
+  - It runs over all 26 marked versions, and the agreement with the author is reported per version. Budget $3.
+- [ ] **GR.6** The free guide again: the new kinds, the lessons from the marks, and one example cut from a C version the author marked good. *Opus*
+- [ ] **GR.7** Version D again for all 8 G1 patterns, made with the new guide, the checks and one judge round (budget $4). The gallery shows the judge's notes beside each version. *The main agent runs it*
+- [ ] **GR.8** ⏸ The author marks the new D versions.
+
 ### G2: The rest of the common patterns
 
-- Status: ToDo
+- Status: ToDo, after GR
 - Estimate: Claude Code 3 to 4 h active; the author 30 to 40 min; paid calls about $1
-- Patterns: the 11 marked G2; the scope may shrink after G1.9
+- Patterns: the 11 marked G2
+- Change after G1.9: version A is made only where a spec still makes sense (*Calm*); D is made for every pattern, with the judge, before the author marks
 
 Steps:
 - [ ] **G2.1** Words. *Opus*
@@ -208,9 +237,35 @@ Filled after each phase: what the marks showed, and what changed in the plan or 
 - The file names of D versions contain the model's name, `d-gpt-6.2-sol.project.json`, so the gallery now accepts a "." in a version's file name.
 - Time: about 1 h 15 min active.
 
+**G1 marks (G1.8 and G1.9, 2026-12-15)**
+- **26 marks.** Best version per pattern: C three times (warehouse, one among many, steps in order), D twice (number that changes, whole and its parts). Version A was never best and was **bad** three times out of eight (one among many, three points, whole and its parts).
+- **The author's main finding:** through the spec, the model can only use a few plain parts: cards, icons with labels and short lines of text. The pictures look forced into them. The free versions, C and D, are better even where they still need fixes.
+- **Faults that come back in many notes** (new items in the [to-fix list](../visual-appeal/to-fix.md)):
+
+  | Fault | Marks |
+  |---|---|
+  | A counting number shows 0 too long; its speed changes | 4 |
+  | A large empty part of the frame | 6 |
+  | Text or icons too small | 5 |
+  | The picture does not match the words, or shows more text than can be read | 5 |
+  | An element changes size between neighbouring pictures without reason | 4 |
+  | Colour without meaning (red reads as a problem, green as a success) | 3 |
+  | Card paper looks flat | 3 |
+  | The second line of a card is too close to the first | 3 |
+  | Things appear all at once while the words name them one by one | 3 |
+  | An icon in the title above icons in the picture | 2 |
+  | Arrows: a dot at the end; not centred on the row | 2 |
+  | Interim snapshots have no mark on the player's ruler | 2 |
+
+- **Decisions:**
+  - Build the free level: [ADR-007](../../../../technical-architecture/adr-007-free-pictures.md), proposed. A model writes the whole picture, including its own drawings. The spec stays for *Calm* stories.
+  - Insert the phase **GR** before G2: engine faults, richer looks, the drawing kind, checks and a judge. The author's next review is of D versions that the judge has already seen.
+  - G2 and G3 stay in scope. D is made for every pattern; A only where it makes sense.
+- Time: G1.9 about 30 minutes.
+
 ## Not in this plan
 
 - Fixing items of the [to-fix list](../visual-appeal/to-fix.md); they wait for the G1 marks.
-- The judge models (round 3).
-- Building the free level; this plan only tests it.
+- A second judge model and its calibration over all phases (round 3); GR builds the first judge.
+- The free level as a product feature in the lab; GR builds its parts and tests them in the gallery.
 - The *Motion style* setting itself; the gallery labels versions with a style, so its guide can later draw on them.

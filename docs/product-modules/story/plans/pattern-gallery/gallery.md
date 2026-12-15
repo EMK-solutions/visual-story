@@ -1,6 +1,6 @@
 # Pattern gallery: tracking
 
-> **Status:** `InProgress` (G0 built; the first entry is in the gallery). Part of the [master plan](./master-plan.md). Updated after every step that makes, counts or marks a version. The marks themselves live in `apps/story/gallery/marks.json`; this page gives a short summary of them.
+> **Status:** `InProgress` (G0 and G1 done and marked; GR, the rework before the next review, in progress). Part of the [master plan](./master-plan.md). Updated after every step that makes, counts or marks a version. The marks themselves live in `apps/story/gallery/marks.json`; this page gives a short summary of them.
 
 ## How to read it
 
@@ -22,14 +22,14 @@
 | ID | Pattern | Group | Phase | Use case | Words | A Sol | B best today | C free | D free by model | Best | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | GAL-CIN-01 | A place with a route (the warehouse) | Cinematic | G0 | – | Done | Done; 🔧 basic, but fills the frame | Done; 👎 the worst: empty pictures | Done; 👍 | – | C | Marks from the author's verdict of 2026-12-15 |
-| GAL-DATA-01 | One big number | Numbers and data | G1 | | Done | Done | Done | – | – | | To mark (G1.8) |
-| GAL-DATA-02 | A number that changes | Numbers and data | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
-| GAL-LIST-01 | Three points, one at a time, with icons | Lists | G1 | | Done | Done | Done | – | – | | To mark (G1.8) |
-| GAL-FLOW-01 | Steps in order | Process and flow | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
-| GAL-COMP-01 | Before and after | Comparison | G1 | | Done | Done | Done | – | – | | To mark (G1.8) |
-| GAL-STRUCT-01 | A whole and its parts (a card opens) | Structure | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
-| GAL-EMPH-01 | One among many (spotlight) | Emphasis | G1 | | Done | Done | Done | Done | – | | To mark (G1.8) |
-| GAL-DRILL-01 | Overview, one detail, back | Overview and details | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
+| GAL-DATA-01 | One big number | Numbers and data | G1 |  | Done | Done; 👍 the label repeats on every card | Done; 👍 cards of two sizes look odd when still | – | – |  | Marked 2026-12-15 |
+| GAL-DATA-02 | A number that changes | Numbers and data | G1 |  | Done | Done; 🔧 counting shows 0 too long; card lines too close | Done; 🔧 card sizes change between pictures | Done; 👍 card lines too close | Done; 👍 very good; bigger icon, keep 2 days aligned | D | Marked 2026-12-15 |
+| GAL-LIST-01 | Three points, one at a time, with icons | Lists | G1 |  | Done | Done; 👎 forced into cards | Done; 🔧 opening doesn't show *slow*; colours without meaning | – | – |  | Marked 2026-12-15 |
+| GAL-FLOW-01 | Steps in order | Process and flow | G1 |  | Done | Done; 🔧 first picture doesn't fit; arrows off the row; red reads as a problem | Done; not marked | Done; 👍 faded icons too faint; empty bottom | Done; 🔧 too much text changing fast; labels too thin | C | Marked 2026-12-15 |
+| GAL-COMP-01 | Before and after | Comparison | G1 |  | Done | Done; 👍 flat paper; text could be bigger | Done; 👍 flat paper | – | – |  | Marked 2026-12-15 |
+| GAL-STRUCT-01 | A whole and its parts (a card opens) | Structure | G1 |  | Done | Done; 👎 forced into cards; too small | Done; 🔧 basic; parts don't follow the words | Done; 🔧 content not in step with the words; empty space in cards | Done; not marked | D | Marked 2026-12-15 |
+| GAL-EMPH-01 | One among many (spotlight) | Emphasis | G1 |  | Done | Done; 👎 the meaning is lost; green for *little difference* | Done; 🔧 six labels at once are too much to read | Done; 👍 great; more space under the heading | – | C | Marked 2026-12-15 |
+| GAL-DRILL-01 | Overview, one detail, back | Overview and details | G1 |  | Done | Done; 🔧 counting; text too small; detour through the middle | Done; 🔧 sizes jump; icon in the title | Done; 🔧 colours; card too big; header unclear | Done; 🔧 alignment; card ratio changes |  | Marked 2026-12-15 |
 | GAL-DATA-03 | Two numbers compared | Numbers and data | G2 | | ToDo | ToDo | ToDo | – | – | | |
 | GAL-DATA-04 | A total and its parts | Numbers and data | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
 | GAL-DATA-05 | Amounts as units (one icon = 10) | Numbers and data | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
