@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { DEMO_STORIES, type FixtureId } from '../src/components/demo-stories';
 import { demoSegments } from './mixed-words';
 import { writeNew } from './run-http';
-import { KEPT_V1, USE_CASES } from './mixed-cases';
+import { KEPT_V1, USE_CASES } from '../src/components/use-case-versions';
 
 const GROUP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'gallery', 'use-cases');
 

@@ -1,4 +1,10 @@
-import type { FixtureId } from '../src/components/demo-stories';
+import type { FixtureId } from './demo-stories';
+
+/**
+ * The versions of the player's use cases (plan: docs/product-modules/story/plans/mixed-mode).
+ * v1 is the story as it was built before mixed mode; v2 is a mixed-mode draft of the same words,
+ * served from `use-cases/v2/` by `/api/use-cases/v2`. Shared by the player and the runners.
+ */
 
 /** The player's use cases, in its order: each gets a mixed-mode v2. */
 export const USE_CASES: readonly FixtureId[] = [
@@ -47,3 +53,8 @@ export const KEPT_V1: readonly FixtureId[] = [
   'uc-voice-006',
   'uc-voice-007',
 ];
+
+/** The author's marks on whole stories: the version they marked best. */
+export const BEST_VERSION: Partial<Record<FixtureId, 'v1' | 'v2'>> = { 'kl5-02-timeline-history': 'v1' };
+
+export const hasV1 = (id: FixtureId): boolean => KEPT_V1.includes(id);

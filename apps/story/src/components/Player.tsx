@@ -4,6 +4,9 @@ import { useMemo, useState } from 'react';
 import { PanelSection } from './lab/PanelSection';
 import { StoryViewer } from './StoryViewer';
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
+import { UseCaseRow, type StoryVersion } from './UseCaseRow';
+import { USE_CASES } from './use-case-versions';
+import { useV2Ids, useV2Project } from './use-v2';
 
 const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: FixtureId[] }> }> = [
   {
@@ -45,8 +48,13 @@ const SECTIONS: Array<{ title: string; groups: Array<{ title?: string; items: Fi
 ];
 
 export function Player() {
-  const [fixtureId, setFixtureId] = useState<FixtureId>('beyond-slides');
-  const project = useMemo(() => DEMO_STORIES[fixtureId].build(), [fixtureId]);
+  const [current, setCurrent] = useState<{ id: FixtureId; version: StoryVersion }>({ id: 'beyond-slides', version: 'v1' });
+  const fixtureId = current.id;
+  const v2Ids = useV2Ids();
+  const v2 = useV2Project(current.version === 'v2' ? fixtureId : null);
+  const v1 = useMemo(() => (current.version === 'v1' ? DEMO_STORIES[fixtureId].build() : null), [fixtureId, current.version]);
+  const project = v1 ?? (v2.status === 'ready' ? v2.project : null);
+  const select = (id: FixtureId, version: StoryVersion = 'v1') => setCurrent({ id, version });
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   return (
@@ -65,26 +73,30 @@ export function Player() {
             <PanelSection
               key={section.title}
               title={section.title}
-              meta={!open && holdsCurrent ? DEMO_STORIES[fixtureId].label : undefined}
+              meta={!open && holdsCurrent ? `${DEMO_STORIES[fixtureId].label}${USE_CASES.includes(fixtureId) ? ` ${current.version}` : ''}` : undefined}
               open={open}
               onOpenChange={(next) => setOpenSections((current) => ({ ...current, [section.title]: next }))}
             >
               {section.groups.map((group) => (
                 <div key={group.title ?? section.title}>
                   {group.title ? <h3 className="px-2 pt-1 text-xs text-slate-500">{group.title}</h3> : null}
-                  {group.items.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-current={fixtureId === id ? 'true' : undefined}
-                      onClick={() => setFixtureId(id)}
-                      className={`block w-full rounded-md px-2 py-1 text-left text-sm ${
-                        fixtureId === id ? 'bg-slate-900 text-white' : 'text-slate-800 hover:bg-white'
-                      }`}
-                    >
-                      {DEMO_STORIES[id].label}
-                    </button>
-                  ))}
+                  {group.items.map((id) =>
+                    USE_CASES.includes(id) ? (
+                      <UseCaseRow key={id} id={id} hasV2={v2Ids.has(id)} current={current} onSelect={select} />
+                    ) : (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-current={fixtureId === id ? 'true' : undefined}
+                        onClick={() => select(id)}
+                        className={`block w-full rounded-md px-2 py-1 text-left text-sm ${
+                          fixtureId === id ? 'bg-slate-900 text-white' : 'text-slate-800 hover:bg-white'
+                        }`}
+                      >
+                        {DEMO_STORIES[id].label}
+                      </button>
+                    ),
+                  )}
                 </div>
               ))}
             </PanelSection>
@@ -95,7 +107,11 @@ export function Player() {
         <header>
           <h1 className="text-lg font-semibold">Visual Story</h1>
         </header>
-        <StoryViewer key={fixtureId} project={project} />
+        {project ? (
+          <StoryViewer key={`${fixtureId}-${current.version}`} project={project} />
+        ) : (
+          <p className="text-sm text-slate-500">{v2.status === 'failed' ? 'This v2 could not be loaded.' : 'Loading v2…'}</p>
+        )}
       </div>
     </main>
   );
