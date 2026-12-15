@@ -446,7 +446,8 @@ function cardShadow(selection: number, surface?: ElementLook['surface'], color =
 
 function stack(kind: string, width: number): number {
   const rank =
-    kind === 'lane' || kind === 'group'
+    // A drawing is a picture behind the parts that tell: cards, numbers, words.
+    kind === 'lane' || kind === 'group' || kind === 'drawing'
       ? 0
       : kind === 'shape'
         ? 1
