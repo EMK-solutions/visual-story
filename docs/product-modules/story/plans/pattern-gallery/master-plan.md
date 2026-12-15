@@ -167,23 +167,23 @@ Steps:
 - Decision taken with the author (2026-12-15): remove the limit before the next review; a judge model checks every version before the author sees it
 
 Steps:
-- [ ] **GR.1** Engine faults named in several marks. *Opus*
+- [x] **GR.1** Engine faults named in several marks. *Opus*
   - A counting number is not seen before it counts; it counts at one speed (a few presets), quickly, and then shows its final value (M1).
   - The second line of a card sits too close to the first (C1).
   - The end of an arrow shows a dot (P4).
   - Interim snapshots get their marks on the player's ruler (C6).
-- [ ] **GR.2** Richer looks for every element. *Opus; Sonnet for the tests*
+- [x] **GR.2** Richer looks for every element. *Opus; Sonnet for the tests*
   - Cards: a surface with shadow, soft glow or an outline, instead of flat white paper (C2).
   - A number without its card (P5).
   - Text: weight (bold), several lines, its own colour.
   - Lines and arrows: colour and width (P6).
-- [ ] **GR.3** The **drawing** kind: a model draws its own picture as SVG (shapes, paths, gradients, text), checked against an allow-list and drawn as React elements, never as HTML. Its parts can draw themselves and come in one after another. [ADR-007](../../../../technical-architecture/adr-007-free-pictures.md) records the decision. *Opus*
-- [ ] **GR.4** Picture checks that a model gets back as faults (C3 to C5): text too small; a large empty part of the frame; an element whose size jumps between neighbouring pictures; more words on screen than can be read in the time. *Opus designs; Sonnet builds with tests*
-- [ ] **GR.5** The judge. *Opus writes the rubric; Sonnet builds the runner*
+- [x] **GR.3** The **drawing** kind: a model draws its own picture as SVG (shapes, paths, gradients, text), checked against an allow-list and drawn as React elements, never as HTML. Its parts can draw themselves and come in one after another. [ADR-007](../../../../technical-architecture/adr-007-free-pictures.md) records the decision. *Opus*
+- [x] **GR.4** Picture checks that a model gets back as faults (C3 to C5): text too small; a large empty part of the frame; an element whose size jumps between neighbouring pictures; more words on screen than can be read in the time. *Opus designs; Sonnet builds with tests*
+- [x] **GR.5** The judge. *Opus writes the rubric; Sonnet builds the runner*
   - Stills are drawn to PNG by the installed Chrome through `puppeteer-core`, which is already in the workspace, so nothing is downloaded. They go to `apps/story/test-runs/gallery-judge/` and are never committed.
   - A vision model gets the words, the segments and the key stills with the interim stills between them, and answers good, fix or bad with notes, along the rubric from the marks.
   - It runs over all 26 marked versions, and the agreement with the author is reported per version. Budget $3.
-- [ ] **GR.6** The free guide again: the new kinds, the lessons from the marks, and one example cut from a C version the author marked good. *Opus*
+- [x] **GR.6** The free guide again: the new kinds, the lessons from the marks, and one example cut from a C version the author marked good. *Opus*
 - [ ] **GR.7** Version D again for all 8 G1 patterns, made with the new guide, the checks and one judge round (budget $4). The gallery shows the judge's notes beside each version. *The main agent runs it*
 - [ ] **GR.8** ⏸ The author marks the new D versions.
 
