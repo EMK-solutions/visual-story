@@ -1,0 +1,65 @@
+# Pattern gallery: tracking
+
+> **Status:** `ToDo`. Part of the [master plan](./master-plan.md). Updated after every step that makes, counts or marks a version. The marks themselves live in `apps/story/gallery/marks.json`; this page gives a short summary of them.
+
+## How to read it
+
+| Value | Meaning |
+|---|---|
+| `ToDo` | Planned for this version |
+| `InProgress` | Being made |
+| `Done` | Made, in the pattern's folder, and it passes the check over all entries |
+| `–` | Not planned: this version would not differ from another |
+| 👍 / 🔧 / 👎 | The author's mark: good, fix, bad |
+
+**Columns:**
+- **Phase:** where the pattern is made.
+- **Use case:** the ID in the [use-case catalogue](../../use-cases/README.md), filled in G1.1.
+- **Best:** the version the author prefers.
+
+## Patterns
+
+| ID | Pattern | Group | Phase | Use case | Words | A Sol | B best today | C free | D free by model | Best | Note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| GAL-CIN-01 | A place with a route (the warehouse) | Cinematic | G0 | – | Done | Made, to move (G0.4); 🔧 basic, but fills the frame | Made, to move (G0.4); 👎 the worst: empty pictures | Made, to move (G0.4); 👍 | – | C | Marks from the author's verdict of 2026-12-15 |
+| GAL-DATA-01 | One big number | Numbers and data | G1 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-DATA-02 | A number that changes | Numbers and data | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
+| GAL-LIST-01 | Three points, one at a time, with icons | Lists | G1 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-FLOW-01 | Steps in order | Process and flow | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
+| GAL-COMP-01 | Before and after | Comparison | G1 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-STRUCT-01 | A whole and its parts (a card opens) | Structure | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
+| GAL-EMPH-01 | One among many (spotlight) | Emphasis | G1 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-DRILL-01 | Overview, one detail, back | Overview and details | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
+| GAL-DATA-03 | Two numbers compared | Numbers and data | G2 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-DATA-04 | A total and its parts | Numbers and data | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-DATA-05 | Amounts as units (one icon = 10) | Numbers and data | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-LIST-02 | A checklist with status | Lists | G2 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-FLOW-02 | A loop | Process and flow | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-COMP-02 | Two options side by side | Comparison | G2 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-STRUCT-02 | Hub and spokes | Structure | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-EMPH-02 | The takeaway at the end | Emphasis | G2 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-TIME-01 | Milestones | Timelines | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-REL-01 | Cause and effect, in a chain | Relationships | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-NAV-01 | Agenda, then a chapter change | Openings and navigation | G2 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-FLOW-03 | A branch (yes / no) | Process and flow | G3 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-STRUCT-03 | Layers | Structure | G3 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-TIME-02 | Now, next, later | Timelines | G3 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-REL-02 | Inputs, system, outputs | Relationships | G3 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-NAV-02 | Title and goal | Openings and navigation | G3 | | ToDo | ToDo | ToDo | – | – | | |
+| GAL-MAP-01 | Where we are | Maps | G3 | | ToDo | – (a spec can't make maps) | ToDo | ToDo | – | | |
+| GAL-MAP-02 | Countries by value | Maps | G3 | | ToDo | – (a spec can't make maps) | ToDo | – | – | | |
+| GAL-CIN-02 | One thing becomes another | Cinematic | G3 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-CIN-03 | Small next to huge (scale) | Cinematic | G3 | | ToDo | ToDo | ToDo | ToDo | – | | |
+| GAL-CIN-04 | One world the camera travels through | Cinematic | G3 | | ToDo | ToDo | ToDo | ToDo | – | | |
+
+**Totals:** 30 patterns. 8 in G1, 11 in G2 and 10 in G3, plus the warehouse.
+
+## Counts
+
+Filled by G1.7, G2.5 and G3.4 from `run-briefs variety` and lint: one row per version.
+
+| ID | Version | Key stills | Carry or transform % | Camera % | Replace % | Leads | Median fill % | Faults | Answer size, time, cost (A and D) |
+|---|---|---|---|---|---|---|---|---|---|
+| GAL-CIN-01 | A | 8 | 0 | 0 | 100 | 4/8 | 34 | 0 | – |
+| GAL-CIN-01 | B | 8 | 56 | 11 | 44 | 5/8 | 45 | 0 | – |
+| GAL-CIN-01 | C | 15 | 93 | 57 | 7 | 12/15 | 57 | 217 (parcels that cross) | – |

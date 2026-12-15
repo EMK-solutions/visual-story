@@ -1,6 +1,6 @@
 # Do the verbs limit the model? Authoring levels
 
-> **Status:** `ToDo` (analysis and proposal, 2026-12-15). The decision follows the experiment in [gallery phase G1](./gallery-plan.md); it then gets an ADR.
+> **Status:** `ToDo` (analysis and proposal, 2026-12-15). The decision follows the experiment in [gallery phase G1](../pattern-gallery/master-plan.md); it then gets an ADR.
 
 ## Short answer
 

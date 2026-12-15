@@ -1,6 +1,6 @@
 # Visual appeal: next rounds (proposal)
 
-> **Status:** `ToDo`. Decided on 2026-12-15: *Motion style* yes; the gallery comes first, before the small fixes ([gallery plan](./gallery-plan.md)). Whether a model may write free scenes is tested in the gallery ([authoring levels](./authoring-levels.md)). Follows [Phase 1](../../test-plans/visual-appeal-phase1.md). Replaces Phases 2 to 4 of the first plan.
+> **Status:** `ToDo`. Decided on 2026-12-15: *Motion style* yes; the gallery comes first, before the small fixes ([gallery plan](../pattern-gallery/master-plan.md)). Whether a model may write free scenes is tested in the gallery ([authoring levels](./authoring-levels.md)). Follows [Phase 1](../../test-plans/visual-appeal-phase1.md). Replaces Phases 2 to 4 of the first plan.
 
 ## What round 1 taught us
 
@@ -83,7 +83,7 @@ At first the author looks at every pair. The share of pairs shown to the author 
 
 ## Order (decided 2026-12-15)
 
-1. **Round 2, the gallery,** phases G0 and G1 ([plan](./gallery-plan.md)). It may change what needs a small fix and what needs rebuilding.
+1. **Round 2, the gallery,** phases G0 and G1 ([plan](../pattern-gallery/master-plan.md)). It may change what needs a small fix and what needs rebuilding.
 2. **The fixes** from the to-fix list, sorted again by the G1 marks.
 3. **Motion style:** the setting, *Calm* as the default, and the guide for *Calm* first.
 4. **Round 3,** the judges, calibrated on the gallery's marks.
