@@ -86,16 +86,16 @@ The filled prompts are written to `prompts/` beside this plan: the three mixed v
 
 | Step | What | Status |
 |---|---|---|
-| MX.1 | Mixed answer: types, assembly, faults, tests on invented answers | ToDo |
-| MX.2 | Guide: the choice part (three variants); the free guide without its suggestions; prompts written to `prompts/` | ToDo |
-| MX.3 | Route `/api/mixed-agent` and runner `scripts/mixed-run.ts` (use case id → words → answer → project file) | ToDo |
-| MX.4 | Trial: the 8 rebuilt use cases with `open`; 4 of them also with `layouts-first` and `free-first`; judge; look at the stills | ToDo |
+| MX.1 | Mixed answer: types, assembly, faults, tests on invented answers | Done |
+| MX.2 | Guide: the choice part (three variants); the free guide without its suggestions; prompts written to `prompts/` | Done |
+| MX.3 | Route `/api/mixed-agent` and runner `scripts/mixed-run.ts` (use case id → words → answer → project file); `--gallery` adds a draft as a version of `gallery/use-cases/<id>/` (set up by `scripts/mixed-gallery.ts`) | Done |
+| MX.4 | Trial: the 8 rebuilt use cases with all three variants, as gallery versions (group *Use cases (mixed mode)*); judge; look at the stills | InProgress |
 | MX.5 | v2 of all 24 with the best variant. The player gets v1 and v2 switches; the 8 v1 leave it; Food bank v1 is marked Best | ToDo |
 | MX.6 | ⏸ The author reviews the trial and v2 | ToDo |
-| KF1 | Frame labels in story-core (Sonnet sub-agent) | ToDo |
+| KF1 | Frame labels in story-core (`frame-labels.ts`, Sonnet sub-agent) | Done |
 | KF2 | The key-frame page: v1 kept and v2 stories, the gallery versions; filters, grouping | ToDo |
 | KF3 | Marking: select, the 1–4 keys, notes, `frame-marks.json` | ToDo |
-| KF4 | The top bar: Watch, Make, Review | ToDo |
+| KF4 | The top bar: Watch, Make, Review (`SiteBar`; the pages keep their addresses) | Done |
 
 **Budget** for model calls in this plan:
 - **$12** for drafts and revisions;

@@ -1,0 +1,18 @@
+{
+  "id": "GAL-UC-23",
+  "title": "Grows in steps",
+  "group": "Use cases (mixed mode)",
+  "phase": "MX",
+  "useCase": "uc-voice-006",
+  "about": "v1 is the story of the player today; the other versions are mixed-mode drafts of the same words.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "v1",
+      "label": "v1, the player today",
+      "style": "guided",
+      "fixture": "uc-voice-006",
+      "source": "storyboard spec of the KL rounds, or a voice demo"
+    }
+  ]
+}

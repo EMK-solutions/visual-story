@@ -1,0 +1,1104 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-billing",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-billing-icon",
+          "titleId": "m1-billing-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 275
+        },
+        "fit": "reflow"
+      },
+      {
+        "id": "m1-billing-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:wallet"
+        },
+        "parentId": "m1-billing"
+      },
+      {
+        "id": "m1-billing-title",
+        "content": {
+          "kind": "text",
+          "text": "Billing",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-billing"
+      },
+      {
+        "id": "m1-reports",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-reports-icon",
+          "titleId": "m1-reports-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 303
+        },
+        "fit": "reflow"
+      },
+      {
+        "id": "m1-reports-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:chart-column"
+        },
+        "parentId": "m1-reports"
+      },
+      {
+        "id": "m1-reports-title",
+        "content": {
+          "kind": "text",
+          "text": "Reports",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-reports"
+      },
+      {
+        "id": "m1-alerts",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-alerts-icon",
+          "titleId": "m1-alerts-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 273
+        },
+        "fit": "reflow"
+      },
+      {
+        "id": "m1-alerts-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:bell"
+        },
+        "parentId": "m1-alerts"
+      },
+      {
+        "id": "m1-alerts-title",
+        "content": {
+          "kind": "text",
+          "text": "Alerts",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-alerts"
+      },
+      {
+        "id": "m1-users",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-users-icon",
+          "titleId": "m1-users-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 269
+        },
+        "fit": "reflow"
+      },
+      {
+        "id": "m1-users-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "parentId": "m1-users"
+      },
+      {
+        "id": "m1-users-title",
+        "content": {
+          "kind": "text",
+          "text": "Users",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-users"
+      },
+      {
+        "id": "m1-excel",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-excel-icon",
+          "titleId": "m1-excel-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 144
+        }
+      },
+      {
+        "id": "m1-excel-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-spreadsheet"
+        },
+        "parentId": "m1-excel"
+      },
+      {
+        "id": "m1-excel-title",
+        "content": {
+          "kind": "text",
+          "text": "Excel",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-excel"
+      },
+      {
+        "id": "m1-pdf",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-pdf-icon",
+          "titleId": "m1-pdf-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 144
+        }
+      },
+      {
+        "id": "m1-pdf-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-text"
+        },
+        "parentId": "m1-pdf"
+      },
+      {
+        "id": "m1-pdf-title",
+        "content": {
+          "kind": "text",
+          "text": "PDF",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-pdf"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Billing",
+        "kind": "interim",
+        "states": {
+          "m1-billing": {
+            "x": 99.04326923076925,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-billing-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-billing-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 541.0432692307693,
+            "y": 597.9807692307693,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 0
+          },
+          "m1-reports-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-reports-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Reports",
+        "kind": "interim",
+        "states": {
+          "m1-billing": {
+            "x": 99.04326923076925,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 541.0432692307693,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-billing-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-billing-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-reports-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-reports-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-alerts": {
+            "x": 983.0432692307693,
+            "y": 597.9807692307693,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 0
+          },
+          "m1-alerts-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-alerts-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Alerts",
+        "kind": "interim",
+        "states": {
+          "m1-billing": {
+            "x": 99.04326923076925,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 541.0432692307693,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-alerts": {
+            "x": 983.0432692307693,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-billing-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-billing-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-reports-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-reports-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-alerts-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-alerts-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-users": {
+            "x": 1425.0432692307693,
+            "y": 597.9807692307693,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 0
+          },
+          "m1-users-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-users-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Users",
+        "states": {
+          "m1-billing": {
+            "x": 99.04326923076925,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 541.0432692307693,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-alerts": {
+            "x": 983.0432692307693,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-users": {
+            "x": 1425.0432692307693,
+            "y": 250.09615384615392,
+            "width": 395.9134615384615,
+            "height": 579.8076923076923,
+            "opacity": 1
+          },
+          "m1-billing-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-billing-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-reports-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-reports-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-alerts-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-alerts-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-users-icon": {
+            "x": 0.1721311475409836,
+            "y": 0.1044776119402985,
+            "width": 0.6557377049180327,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-users-title": {
+            "x": 0.13114754098360656,
+            "y": 0.6567164179104478,
+            "width": 0.7377049180327869,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s5",
+        "title": "Billing · settle",
+        "kind": "interim",
+        "states": {
+          "m1-billing": {
+            "x": 96,
+            "y": 61.5,
+            "width": 394.8214285714286,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 530.8214285714287,
+            "y": 61.5,
+            "width": 435.0214285714286,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-alerts": {
+            "x": 1005.8428571428572,
+            "y": 61.5,
+            "width": 391.95000000000005,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-users": {
+            "x": 1437.7928571428572,
+            "y": 61.5,
+            "width": 386.2071428571429,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-billing-icon": {
+            "x": 0.07272727272727272,
+            "y": 0.14285714285714285,
+            "width": 0.36363636363636365,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-billing-title": {
+            "x": 0.5236363636363637,
+            "y": 0.2714285714285714,
+            "width": 0.3890909090909091,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-reports-icon": {
+            "x": 0.066006600660066,
+            "y": 0.14285714285714285,
+            "width": 0.33003300330033003,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-reports-title": {
+            "x": 0.4752475247524752,
+            "y": 0.2714285714285714,
+            "width": 0.44554455445544555,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-alerts-icon": {
+            "x": 0.07326007326007326,
+            "y": 0.14285714285714285,
+            "width": 0.3663003663003663,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-alerts-title": {
+            "x": 0.5274725274725275,
+            "y": 0.2714285714285714,
+            "width": 0.38461538461538464,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-users-icon": {
+            "x": 0.07434944237918216,
+            "y": 0.14285714285714285,
+            "width": 0.37174721189591076,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-users-title": {
+            "x": 0.5353159851301115,
+            "y": 0.2714285714285714,
+            "width": 0.3754646840148699,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-excel": {
+            "x": 414.62857142857143,
+            "y": 686.4771428571429,
+            "width": 206.74285714285713,
+            "height": 384.7714285714286,
+            "opacity": 0
+          },
+          "m1-excel-icon": {
+            "x": 0.08333333333333333,
+            "y": 0.1044776119402985,
+            "width": 0.8333333333333334,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-excel-title": {
+            "x": 0.16666666666666666,
+            "y": 0.6567164179104478,
+            "width": 0.6666666666666666,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s6",
+        "title": "Excel",
+        "kind": "interim",
+        "states": {
+          "m1-billing": {
+            "x": 96,
+            "y": 61.5,
+            "width": 394.8214285714286,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 530.8214285714287,
+            "y": 61.5,
+            "width": 435.0214285714286,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-alerts": {
+            "x": 1005.8428571428572,
+            "y": 61.5,
+            "width": 391.95000000000005,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-users": {
+            "x": 1437.7928571428572,
+            "y": 61.5,
+            "width": 386.2071428571429,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-excel": {
+            "x": 414.62857142857143,
+            "y": 455.61428571428576,
+            "width": 206.74285714285713,
+            "height": 384.7714285714286,
+            "opacity": 1
+          },
+          "m1-billing-icon": {
+            "x": 0.07272727272727272,
+            "y": 0.14285714285714285,
+            "width": 0.36363636363636365,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-billing-title": {
+            "x": 0.5236363636363637,
+            "y": 0.2714285714285714,
+            "width": 0.3890909090909091,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-reports-icon": {
+            "x": 0.066006600660066,
+            "y": 0.14285714285714285,
+            "width": 0.33003300330033003,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-reports-title": {
+            "x": 0.4752475247524752,
+            "y": 0.2714285714285714,
+            "width": 0.44554455445544555,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-alerts-icon": {
+            "x": 0.07326007326007326,
+            "y": 0.14285714285714285,
+            "width": 0.3663003663003663,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-alerts-title": {
+            "x": 0.5274725274725275,
+            "y": 0.2714285714285714,
+            "width": 0.38461538461538464,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-users-icon": {
+            "x": 0.07434944237918216,
+            "y": 0.14285714285714285,
+            "width": 0.37174721189591076,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-users-title": {
+            "x": 0.5353159851301115,
+            "y": 0.2714285714285714,
+            "width": 0.3754646840148699,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-excel-icon": {
+            "x": 0.08333333333333333,
+            "y": 0.1044776119402985,
+            "width": 0.8333333333333334,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-excel-title": {
+            "x": 0.16666666666666666,
+            "y": 0.6567164179104478,
+            "width": 0.6666666666666666,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 1298.6285714285714,
+            "y": 686.4771428571429,
+            "width": 206.74285714285713,
+            "height": 384.7714285714286,
+            "opacity": 0
+          },
+          "m1-pdf-icon": {
+            "x": 0.08333333333333333,
+            "y": 0.1044776119402985,
+            "width": 0.8333333333333334,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-pdf-title": {
+            "x": 0.16666666666666666,
+            "y": 0.6567164179104478,
+            "width": 0.6666666666666666,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s7",
+        "title": "PDF",
+        "states": {
+          "m1-billing": {
+            "x": 96,
+            "y": 61.5,
+            "width": 394.8214285714286,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 530.8214285714287,
+            "y": 61.5,
+            "width": 435.0214285714286,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-alerts": {
+            "x": 1005.8428571428572,
+            "y": 61.5,
+            "width": 391.95000000000005,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-users": {
+            "x": 1437.7928571428572,
+            "y": 61.5,
+            "width": 386.2071428571429,
+            "height": 201.00000000000003,
+            "opacity": 1
+          },
+          "m1-excel": {
+            "x": 414.62857142857143,
+            "y": 455.61428571428576,
+            "width": 206.74285714285713,
+            "height": 384.7714285714286,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 1298.6285714285714,
+            "y": 455.61428571428576,
+            "width": 206.74285714285713,
+            "height": 384.7714285714286,
+            "opacity": 1
+          },
+          "m1-billing-icon": {
+            "x": 0.07272727272727272,
+            "y": 0.14285714285714285,
+            "width": 0.36363636363636365,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-billing-title": {
+            "x": 0.5236363636363637,
+            "y": 0.2714285714285714,
+            "width": 0.3890909090909091,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-reports-icon": {
+            "x": 0.066006600660066,
+            "y": 0.14285714285714285,
+            "width": 0.33003300330033003,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-reports-title": {
+            "x": 0.4752475247524752,
+            "y": 0.2714285714285714,
+            "width": 0.44554455445544555,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-alerts-icon": {
+            "x": 0.07326007326007326,
+            "y": 0.14285714285714285,
+            "width": 0.3663003663003663,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-alerts-title": {
+            "x": 0.5274725274725275,
+            "y": 0.2714285714285714,
+            "width": 0.38461538461538464,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-users-icon": {
+            "x": 0.07434944237918216,
+            "y": 0.14285714285714285,
+            "width": 0.37174721189591076,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-users-title": {
+            "x": 0.5353159851301115,
+            "y": 0.2714285714285714,
+            "width": 0.3754646840148699,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-excel-icon": {
+            "x": 0.08333333333333333,
+            "y": 0.1044776119402985,
+            "width": 0.8333333333333334,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-excel-title": {
+            "x": 0.16666666666666666,
+            "y": 0.6567164179104478,
+            "width": 0.6666666666666666,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.08333333333333333,
+            "y": 0.1044776119402985,
+            "width": 0.8333333333333334,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-pdf-title": {
+            "x": 0.16666666666666666,
+            "y": 0.6567164179104478,
+            "width": 0.6666666666666666,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "Features and exports",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-5",
+            "snapshotId": "m1-mixed-story-1-s5",
+            "speechSegmentId": "m1-mixed-story-1-seg-5"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-6",
+            "snapshotId": "m1-mixed-story-1-s6",
+            "speechSegmentId": "m1-mixed-story-1-seg-6"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-7",
+            "snapshotId": "m1-mixed-story-1-s7",
+            "speechSegmentId": "m1-mixed-story-1-seg-7",
+            "moreSegmentIds": [
+              "m1-mixed-story-1-seg-8"
+            ]
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-4",
+        "fromSnapshotId": "m1-mixed-story-1-s4",
+        "toSnapshotId": "m1-mixed-story-1-s5",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-billing": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-reports": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-alerts": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-users": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-billing-icon": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-billing-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-reports-icon": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-reports-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-alerts-icon": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-alerts-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-users-icon": {
+            "start": 0.2,
+            "end": 1
+          },
+          "m1-users-title": {
+            "start": 0.2,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-5",
+        "fromSnapshotId": "m1-mixed-story-1-s5",
+        "toSnapshotId": "m1-mixed-story-1-s6",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-6",
+        "fromSnapshotId": "m1-mixed-story-1-s6",
+        "toSnapshotId": "m1-mixed-story-1-s7",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "Billing"
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "Reports"
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "Alerts"
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "Users"
+      },
+      {
+        "id": "m1-mixed-story-1-seg-5",
+        "text": "",
+        "durationSeconds": 0
+      },
+      {
+        "id": "m1-mixed-story-1-seg-6",
+        "text": "It exports to Excel."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-7",
+        "text": "And PDF."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-8",
+        "text": "Everything works together."
+      }
+    ]
+  }
+}

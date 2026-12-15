@@ -1,0 +1,18 @@
+{
+  "id": "GAL-UC-06",
+  "title": "Zoom into Genetics",
+  "group": "Use cases (mixed mode)",
+  "phase": "MX",
+  "useCase": "kl3-04-zoom-sidebar-biology",
+  "about": "v1 is the story of the player today; the other versions are mixed-mode drafts of the same words.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "v1",
+      "label": "v1, the player today",
+      "style": "guided",
+      "fixture": "kl3-04-zoom-sidebar-biology",
+      "source": "storyboard spec of the KL rounds, or a voice demo"
+    }
+  ]
+}

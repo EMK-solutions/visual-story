@@ -1,0 +1,1169 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-now",
+        "content": {
+          "kind": "text",
+          "text": "Now"
+        }
+      },
+      {
+        "id": "m1-next",
+        "content": {
+          "kind": "text",
+          "text": "Next"
+        }
+      },
+      {
+        "id": "m1-later",
+        "content": {
+          "kind": "text",
+          "text": "Later"
+        }
+      },
+      {
+        "id": "m1-food-drive",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-food-drive-icon",
+          "titleId": "m1-food-drive-title",
+          "width": 438,
+          "height": 205
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-food-drive-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:package"
+        },
+        "tone": "accent",
+        "parentId": "m1-food-drive"
+      },
+      {
+        "id": "m1-food-drive-title",
+        "content": {
+          "kind": "text",
+          "text": "Food drive",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-food-drive"
+      },
+      {
+        "id": "m1-cleanup",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-cleanup-icon",
+          "titleId": "m1-cleanup-title",
+          "captionId": "m1-cleanup-caption",
+          "width": 438,
+          "height": 205
+        }
+      },
+      {
+        "id": "m1-cleanup-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:leaf"
+        },
+        "parentId": "m1-cleanup"
+      },
+      {
+        "id": "m1-cleanup-title",
+        "content": {
+          "kind": "text",
+          "text": "Cleanup",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-cleanup"
+      },
+      {
+        "id": "m1-cleanup-caption",
+        "content": {
+          "kind": "text",
+          "text": "This weekend",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m1-cleanup"
+      },
+      {
+        "id": "m1-coat-collection",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-coat-collection-icon",
+          "titleId": "m1-coat-collection-title",
+          "captionId": "m1-coat-collection-caption",
+          "width": 438,
+          "height": 205
+        }
+      },
+      {
+        "id": "m1-coat-collection-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:shirt"
+        },
+        "parentId": "m1-coat-collection"
+      },
+      {
+        "id": "m1-coat-collection-title",
+        "content": {
+          "kind": "text",
+          "text": "Coat collection",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-coat-collection"
+      },
+      {
+        "id": "m1-coat-collection-caption",
+        "content": {
+          "kind": "text",
+          "text": "Winter coats",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m1-coat-collection"
+      },
+      {
+        "id": "m1-summer-camp",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-summer-camp-icon",
+          "titleId": "m1-summer-camp-title",
+          "width": 438,
+          "height": 205
+        }
+      },
+      {
+        "id": "m1-summer-camp-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:tent"
+        },
+        "parentId": "m1-summer-camp"
+      },
+      {
+        "id": "m1-summer-camp-title",
+        "content": {
+          "kind": "text",
+          "text": "Summer camp",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-summer-camp"
+      },
+      {
+        "id": "m1-school-supplies",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-school-supplies-icon",
+          "titleId": "m1-school-supplies-title",
+          "width": 438,
+          "height": 205
+        }
+      },
+      {
+        "id": "m1-school-supplies-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:pencil"
+        },
+        "parentId": "m1-school-supplies"
+      },
+      {
+        "id": "m1-school-supplies-title",
+        "content": {
+          "kind": "text",
+          "text": "School supplies",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-school-supplies"
+      },
+      {
+        "id": "m1-annual-gala",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-annual-gala-icon",
+          "titleId": "m1-annual-gala-title",
+          "width": 438,
+          "height": 205
+        }
+      },
+      {
+        "id": "m1-annual-gala-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:sparkles"
+        },
+        "parentId": "m1-annual-gala"
+      },
+      {
+        "id": "m1-annual-gala-title",
+        "content": {
+          "kind": "text",
+          "text": "Annual gala",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-annual-gala"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Food drive",
+        "kind": "interim",
+        "states": {
+          "m1-now": {
+            "x": 302.70303030303035,
+            "y": 75.60000000000001,
+            "width": 135.92727272727274,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-food-drive": {
+            "x": 117.9733333333333,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-food-drive-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-food-drive-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup": {
+            "x": 117.9733333333333,
+            "y": 617.6539421613395,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 0
+          },
+          "m1-cleanup-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-cleanup-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Cleanup",
+        "kind": "interim",
+        "states": {
+          "m1-now": {
+            "x": 302.70303030303035,
+            "y": 75.60000000000001,
+            "width": 135.92727272727274,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-food-drive": {
+            "x": 117.9733333333333,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-cleanup": {
+            "x": 117.9733333333333,
+            "y": 475.7302891933029,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-food-drive-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-food-drive-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-cleanup-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 890.8909090909092,
+            "y": 126,
+            "width": 138.21818181818182,
+            "height": 84,
+            "opacity": 0
+          },
+          "m1-coat-collection": {
+            "x": 707.3066666666666,
+            "y": 353.3190867579909,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 0
+          },
+          "m1-coat-collection-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-coat-collection-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-coat-collection-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Coat collection",
+        "kind": "interim",
+        "states": {
+          "m1-now": {
+            "x": 302.70303030303035,
+            "y": 75.60000000000001,
+            "width": 135.92727272727274,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-food-drive": {
+            "x": 117.9733333333333,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-cleanup": {
+            "x": 117.9733333333333,
+            "y": 475.7302891933029,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 890.8909090909092,
+            "y": 75.60000000000001,
+            "width": 138.21818181818182,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-coat-collection": {
+            "x": 707.3066666666666,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-food-drive-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-food-drive-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-cleanup-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-coat-collection-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-coat-collection-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-coat-collection-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1470.678787878788,
+            "y": 126,
+            "width": 157.3090909090909,
+            "height": 84,
+            "opacity": 0
+          },
+          "m1-summer-camp": {
+            "x": 1296.64,
+            "y": 353.3190867579909,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 0
+          },
+          "m1-summer-camp-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-summer-camp-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Summer camp",
+        "kind": "interim",
+        "states": {
+          "m1-now": {
+            "x": 302.70303030303035,
+            "y": 75.60000000000001,
+            "width": 135.92727272727274,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-food-drive": {
+            "x": 117.9733333333333,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-cleanup": {
+            "x": 117.9733333333333,
+            "y": 475.7302891933029,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 890.8909090909092,
+            "y": 75.60000000000001,
+            "width": 138.21818181818182,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-coat-collection": {
+            "x": 707.3066666666666,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1470.678787878788,
+            "y": 75.60000000000001,
+            "width": 157.3090909090909,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-summer-camp": {
+            "x": 1296.64,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-food-drive-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-food-drive-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-cleanup-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-coat-collection-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-coat-collection-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-coat-collection-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-summer-camp-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-summer-camp-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-school-supplies": {
+            "x": 1296.64,
+            "y": 617.6539421613395,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 0
+          },
+          "m1-school-supplies-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-school-supplies-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s5",
+        "title": "School supplies",
+        "kind": "interim",
+        "states": {
+          "m1-now": {
+            "x": 302.70303030303035,
+            "y": 75.60000000000001,
+            "width": 135.92727272727274,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-food-drive": {
+            "x": 117.9733333333333,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-cleanup": {
+            "x": 117.9733333333333,
+            "y": 475.7302891933029,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 890.8909090909092,
+            "y": 75.60000000000001,
+            "width": 138.21818181818182,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-coat-collection": {
+            "x": 707.3066666666666,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1470.678787878788,
+            "y": 75.60000000000001,
+            "width": 157.3090909090909,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-summer-camp": {
+            "x": 1296.64,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-school-supplies": {
+            "x": 1296.64,
+            "y": 475.7302891933029,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-food-drive-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-food-drive-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-cleanup-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-coat-collection-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-coat-collection-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-coat-collection-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-summer-camp-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-summer-camp-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-school-supplies-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-school-supplies-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-annual-gala": {
+            "x": 1296.64,
+            "y": 881.988797564688,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 0
+          },
+          "m1-annual-gala-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-annual-gala-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s6",
+        "title": "Annual gala",
+        "states": {
+          "m1-now": {
+            "x": 302.70303030303035,
+            "y": 75.60000000000001,
+            "width": 135.92727272727274,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-food-drive": {
+            "x": 117.9733333333333,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-cleanup": {
+            "x": 117.9733333333333,
+            "y": 475.7302891933029,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 890.8909090909092,
+            "y": 75.60000000000001,
+            "width": 138.21818181818182,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-coat-collection": {
+            "x": 707.3066666666666,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1470.678787878788,
+            "y": 75.60000000000001,
+            "width": 157.3090909090909,
+            "height": 84,
+            "opacity": 1
+          },
+          "m1-summer-camp": {
+            "x": 1296.64,
+            "y": 211.39543378995432,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-school-supplies": {
+            "x": 1296.64,
+            "y": 475.7302891933029,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-annual-gala": {
+            "x": 1296.64,
+            "y": 740.0651445966514,
+            "width": 505.38666666666677,
+            "height": 236.53942161339427,
+            "opacity": 1
+          },
+          "m1-food-drive-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-food-drive-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-cleanup-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-cleanup-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-coat-collection-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-coat-collection-title": {
+            "x": 0.3287671232876712,
+            "y": 0.2707317073170732,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-coat-collection-caption": {
+            "x": 0.3287671232876712,
+            "y": 0.4853658536585366,
+            "width": 0.6164383561643836,
+            "height": 0.24390243902439024,
+            "opacity": 1
+          },
+          "m1-summer-camp-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-summer-camp-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-school-supplies-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-school-supplies-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          },
+          "m1-annual-gala-icon": {
+            "x": 0.045662100456621,
+            "y": 0.25609756097560976,
+            "width": 0.228310502283105,
+            "height": 0.4878048780487805,
+            "opacity": 1
+          },
+          "m1-annual-gala-title": {
+            "x": 0.3287671232876712,
+            "y": 0.3439024390243902,
+            "width": 0.6164383561643836,
+            "height": 0.3121951219512195,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "Now, Next, Later",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-5",
+            "snapshotId": "m1-mixed-story-1-s5",
+            "speechSegmentId": "m1-mixed-story-1-seg-5"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-6",
+            "snapshotId": "m1-mixed-story-1-s6",
+            "speechSegmentId": "m1-mixed-story-1-seg-6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-next": {
+            "start": 0,
+            "end": 0.5
+          },
+          "m1-coat-collection": {
+            "start": 0.35,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-later": {
+            "start": 0,
+            "end": 0.5
+          },
+          "m1-summer-camp": {
+            "start": 0.35,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-4",
+        "fromSnapshotId": "m1-mixed-story-1-s4",
+        "toSnapshotId": "m1-mixed-story-1-s5",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-5",
+        "fromSnapshotId": "m1-mixed-story-1-s5",
+        "toSnapshotId": "m1-mixed-story-1-s6",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "The food drive is happening now."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "Join us for the weekend cleanup."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "Next up is the winter coat collection."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "Later, we have summer camp."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-5",
+        "text": "We’ll collect school supplies, too."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-6",
+        "text": "And our annual gala is coming up."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#0f766e"
+    }
+  }
+}

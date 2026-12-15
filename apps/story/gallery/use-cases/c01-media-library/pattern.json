@@ -1,0 +1,32 @@
+{
+  "id": "GAL-UC-01",
+  "title": "AI Media Library",
+  "group": "Use cases (mixed mode)",
+  "phase": "MX",
+  "useCase": "c01-media-library",
+  "about": "Rebuilt: the old v1 left the player. The versions are mixed-mode drafts of its words.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "open",
+      "label": "Mixed, open",
+      "style": "cinematic",
+      "file": "open-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run open, test-runs/mixed/c01-media-library-open-gpt-6.2-sol-2026-12-15T17-14-05.451Z.json"
+    },
+    {
+      "id": "free-first",
+      "label": "Mixed, free-first",
+      "style": "cinematic",
+      "file": "free-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/c01-media-library-free-first-gpt-6.2-sol-2026-12-15T17-16-59.923Z.json"
+    },
+    {
+      "id": "layouts-first",
+      "label": "Mixed, layouts-first",
+      "style": "cinematic",
+      "file": "layouts-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run layouts-first, test-runs/mixed/c01-media-library-layouts-first-gpt-6.2-sol-2026-12-15T17-19-56.496Z.json"
+    }
+  ]
+}

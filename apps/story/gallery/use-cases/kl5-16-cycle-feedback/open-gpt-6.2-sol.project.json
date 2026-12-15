@@ -1,0 +1,711 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-listen-to-customers",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-listen-to-customers-icon",
+          "titleId": "m1-listen-to-customers-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 399,
+          "height": 323
+        }
+      },
+      {
+        "id": "m1-listen-to-customers-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:ear"
+        },
+        "parentId": "m1-listen-to-customers"
+      },
+      {
+        "id": "m1-listen-to-customers-title",
+        "content": {
+          "kind": "text",
+          "text": "Listen to customers",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-listen-to-customers"
+      },
+      {
+        "id": "m1-share-with-team",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-share-with-team-icon",
+          "titleId": "m1-share-with-team-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 399,
+          "height": 323
+        }
+      },
+      {
+        "id": "m1-share-with-team-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "parentId": "m1-share-with-team"
+      },
+      {
+        "id": "m1-share-with-team-title",
+        "content": {
+          "kind": "text",
+          "text": "Share with team",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-share-with-team"
+      },
+      {
+        "id": "m1-fix-the-problem",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-fix-the-problem-icon",
+          "titleId": "m1-fix-the-problem-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 399,
+          "height": 323
+        }
+      },
+      {
+        "id": "m1-fix-the-problem-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:wrench"
+        },
+        "parentId": "m1-fix-the-problem"
+      },
+      {
+        "id": "m1-fix-the-problem-title",
+        "content": {
+          "kind": "text",
+          "text": "Fix the problem",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-fix-the-problem"
+      },
+      {
+        "id": "m1-tell-customers",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-tell-customers-icon",
+          "titleId": "m1-tell-customers-title",
+          "captionId": "m1-tell-customers-caption",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 399,
+          "height": 323
+        }
+      },
+      {
+        "id": "m1-tell-customers-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:message-square"
+        },
+        "parentId": "m1-tell-customers"
+      },
+      {
+        "id": "m1-tell-customers-title",
+        "content": {
+          "kind": "text",
+          "text": "Tell customers",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-tell-customers"
+      },
+      {
+        "id": "m1-tell-customers-caption",
+        "content": {
+          "kind": "text",
+          "text": "Then listen again",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m1-tell-customers"
+      },
+      {
+        "id": "m1-listen-to-customers--share-with-team",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-listen-to-customers",
+          "toId": "m1-share-with-team",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-share-with-team--fix-the-problem",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-share-with-team",
+          "toId": "m1-fix-the-problem",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-fix-the-problem--tell-customers",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-fix-the-problem",
+          "toId": "m1-tell-customers",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-tell-customers--listen-to-customers",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-tell-customers",
+          "toId": "m1-listen-to-customers",
+          "arrow": "end"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Listen to customers",
+        "kind": "interim",
+        "states": {
+          "m1-listen-to-customers": {
+            "x": 714.5884435765274,
+            "y": 75.59999999999997,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-share-with-team": {
+            "x": 1333.1768871530548,
+            "y": 579.7332996114194,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 0
+          },
+          "m1-listen-to-customers--share-with-team": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-share-with-team-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-share-with-team-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Share with team",
+        "kind": "interim",
+        "states": {
+          "m1-listen-to-customers": {
+            "x": 714.5884435765274,
+            "y": 75.59999999999997,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-share-with-team": {
+            "x": 1333.1768871530548,
+            "y": 341.3335019429032,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-share-with-team-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-share-with-team-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-listen-to-customers--share-with-team": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-fix-the-problem": {
+            "x": 714.5884435765274,
+            "y": 845.4668015543225,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 0
+          },
+          "m1-share-with-team--fix-the-problem": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-fix-the-problem-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-fix-the-problem-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Fix the problem",
+        "kind": "interim",
+        "states": {
+          "m1-listen-to-customers": {
+            "x": 714.5884435765274,
+            "y": 75.59999999999997,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-share-with-team": {
+            "x": 1333.1768871530548,
+            "y": 341.3335019429032,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-fix-the-problem": {
+            "x": 714.5884435765274,
+            "y": 607.0670038858063,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-share-with-team-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-share-with-team-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-fix-the-problem-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-fix-the-problem-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-listen-to-customers--share-with-team": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-share-with-team--fix-the-problem": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-tell-customers": {
+            "x": 96.00000000000006,
+            "y": 579.7332996114194,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 0
+          },
+          "m1-fix-the-problem--tell-customers": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-tell-customers--listen-to-customers": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-tell-customers-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-tell-customers-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-tell-customers-caption": {
+            "x": 0.06015037593984962,
+            "y": 0.6811145510835913,
+            "width": 0.8796992481203008,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Tell customers",
+        "states": {
+          "m1-listen-to-customers": {
+            "x": 714.5884435765274,
+            "y": 75.59999999999997,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-share-with-team": {
+            "x": 1333.1768871530548,
+            "y": 341.3335019429032,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-fix-the-problem": {
+            "x": 714.5884435765274,
+            "y": 607.0670038858063,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-tell-customers": {
+            "x": 96.00000000000006,
+            "y": 341.3335019429032,
+            "width": 490.82311284694504,
+            "height": 397.33299611419363,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-listen-to-customers-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-share-with-team-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-share-with-team-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-fix-the-problem-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-fix-the-problem-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-tell-customers-icon": {
+            "x": 0.34962406015037595,
+            "y": 0.08668730650154799,
+            "width": 0.3007518796992481,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-tell-customers-title": {
+            "x": 0.06015037593984962,
+            "y": 0.544891640866873,
+            "width": 0.8796992481203008,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-tell-customers-caption": {
+            "x": 0.06015037593984962,
+            "y": 0.6811145510835913,
+            "width": 0.8796992481203008,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-listen-to-customers--share-with-team": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-share-with-team--fix-the-problem": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-fix-the-problem--tell-customers": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-tell-customers--listen-to-customers": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "From listening to action",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-listen-to-customers--share-with-team": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-share-with-team--fix-the-problem": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-fix-the-problem--tell-customers": {
+            "start": 0.6,
+            "end": 1
+          },
+          "m1-tell-customers--listen-to-customers": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "First, listen to customers."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "Share what you hear with the team."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "Fix the problem."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "Tell customers what changed, then listen again."
+      }
+    ]
+  }
+}

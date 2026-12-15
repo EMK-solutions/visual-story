@@ -1,0 +1,32 @@
+{
+  "id": "GAL-UC-03",
+  "title": "Now, next, later",
+  "group": "Use cases (mixed mode)",
+  "phase": "MX",
+  "useCase": "kl2-06-columns-now-next-later",
+  "about": "Rebuilt: the old v1 left the player. The versions are mixed-mode drafts of its words.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "open",
+      "label": "Mixed, open",
+      "style": "cinematic",
+      "file": "open-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run open, test-runs/mixed/kl2-06-columns-now-next-later-open-gpt-6.2-sol-2026-12-15T17-14-54.717Z.json"
+    },
+    {
+      "id": "free-first",
+      "label": "Mixed, free-first",
+      "style": "cinematic",
+      "file": "free-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/kl2-06-columns-now-next-later-free-first-gpt-6.2-sol-2026-12-15T17-17-48.141Z.json"
+    },
+    {
+      "id": "layouts-first",
+      "label": "Mixed, layouts-first",
+      "style": "cinematic",
+      "file": "layouts-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run layouts-first, test-runs/mixed/kl2-06-columns-now-next-later-layouts-first-gpt-6.2-sol-2026-12-15T17-20-23.489Z.json"
+    }
+  ]
+}
