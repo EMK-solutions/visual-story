@@ -137,7 +137,7 @@ export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 export { MAX_MAP_ZOOM, MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
-export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont, withChildren } from './verbs/children';
+export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont, textWidth, withChildren } from './verbs/children';
 export type { CompositeLayout } from './verbs/children';
 export { STOP_TEXT_MARGIN, towardsDot } from './verbs/stop-card';
 export { FIRST_LINE_MARGIN, SECOND_LINE, drawnAlignOf, shareUnderIcon, underIcon } from './verbs/icon-top-text';

@@ -185,7 +185,8 @@ async function main(): Promise<number> {
       spent += result.costUsd ?? 0;
       const record: JudgeRecord = { patternId, versionId, verdict: result.answer.verdict, summary: result.answer.summary, issueCount: result.answer.issues.length, model: result.model, costUsd: result.costUsd, seconds: result.seconds };
       await writeFile(join(dir, 'judge.json'), JSON.stringify({ ...record, provider: result.provider, calls: result.calls, stills: stills.map((still) => still.label), answer: result.answer }, null, 2), { encoding: 'utf8', flag: 'wx' });
-      console.log(`${patternId} ${versionId}: ${result.answer.verdict} - ${result.answer.issues.length} issues - ${result.seconds} s - ${result.costUsd ?? 'unknown'} USD (total ${spent.toFixed(4)}) - ${((Date.now() - started) / 1000).toFixed(1)} s round trip`);
+      const scores = result.answer.scores ? ` [${Object.entries(result.answer.scores).map(([name, { score }]) => `${name} ${score}`).join(', ')}]` : '';
+      console.log(`${patternId} ${versionId}: ${result.answer.verdict}${scores} - ${result.answer.issues.length} issues - ${result.seconds} s - ${result.costUsd ?? 'unknown'} USD (total ${spent.toFixed(4)}) - ${((Date.now() - started) / 1000).toFixed(1)} s round trip`);
     }
   } finally {
     await browser.close();

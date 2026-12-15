@@ -19,6 +19,8 @@ const body = z
     segments: z.array(z.string().trim().min(1).max(600)).min(1).max(MAX_SEGMENTS),
     variant: z.enum(MIXED_VARIANTS).default('open'),
     model: modelField,
+    /** The author's expected style, in a few words. */
+    style: z.string().trim().min(1).max(400).optional(),
     /** Notes on an earlier answer: the model revises that answer. */
     revise: z.object({ answer: z.string().min(2).max(400000), notes: z.string().trim().min(1).max(12000) }).strict().optional(),
   })
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
     const { chat, usage } = createChat(choice, MIXED_SCHEMA);
     const messages: ChatMessage[] = [
       { role: 'system', content: guide },
-      { role: 'user', content: scriptRequest(parsed.data.segments) },
+      { role: 'user', content: scriptRequest(parsed.data.segments, parsed.data.style) },
     ];
     const { revise } = parsed.data;
     if (revise) messages.push({ role: 'assistant', content: revise.answer }, { role: 'user', content: reviseNote(revise.notes) });

@@ -29,4 +29,13 @@ describe('JudgeNotes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hide issues' }));
     expect(screen.queryByTestId('judge-issues')).toBeNull();
   });
+
+  it('shows the scores with their reasons when the answer has them, and none otherwise', () => {
+    expect(render(createElement(JudgeNotes, { judgement })).queryByTestId('judge-scores')).toBeNull();
+    cleanup();
+    const scores = { meaning: { score: 4, reason: 'Shows the idea.' }, style: { score: 2, reason: 'Cartoon people.' } };
+    render(createElement(JudgeNotes, { judgement: { ...judgement, scores } }));
+    expect(screen.getByTestId('judge-scores').textContent).toBe('meaning 4style 2');
+    expect(screen.getByTitle('Cartoon people.').textContent).toBe('style 2');
+  });
 });

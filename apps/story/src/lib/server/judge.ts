@@ -25,8 +25,8 @@ export function numberedSegments(project: Project): { numberOf: Map<string, numb
   return { numberOf, text };
 }
 
-/** The whole text prompt: the rubric, the words, and the list of stills that follow as images. */
-export function judgePrompt(rubric: string, project: Project, stills: readonly JudgeStill[]): string {
+/** The whole text prompt: the rubric, the words, the expected style if there is one, and the list of stills that follow as images. */
+export function judgePrompt(rubric: string, project: Project, stills: readonly JudgeStill[], style?: string): string {
   const { numberOf, text } = numberedSegments(project);
   const list = stills
     .map((still) => {
@@ -34,7 +34,8 @@ export function judgePrompt(rubric: string, project: Project, stills: readonly J
       return still.kind === 'key' ? `- ${still.label} (key): shown while segment ${number ?? '?'} is spoken` : `- ${still.label} (interim): passed on the way, no segment of its own`;
     })
     .join('\n');
-  return `${rubric.trim()}\n\n## The spoken words, in numbered segments\n\n${text}\n\n## The stills, in order\n\nThe images follow in this order, each after a line with its label.\n\n${list}\n\nAnswer with the JSON object only.`;
+  const expected = style ? `\n\n## Expected style\n\n${style}` : '';
+  return `${rubric.trim()}\n\n## The spoken words, in numbered segments\n\n${text}${expected}\n\n## The stills, in order\n\nThe images follow in this order, each after a line with its label.\n\n${list}\n\nAnswer with the JSON object only.`;
 }
 
 /** The first JSON object in a reply, also when the model wrapped it in a code fence or prose. */

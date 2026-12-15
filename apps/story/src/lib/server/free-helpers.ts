@@ -64,6 +64,26 @@ function stepPictures(
 }
 
 /** A free scene with its helpers turned into plain project parts. */
+const stateOf = (snapshot: Json, id: string): Json | undefined => {
+  const states = snapshot.states;
+  const state = isRecord(states) ? states[id] : undefined;
+  return isRecord(state) ? state : undefined;
+};
+
+/** Digits after the point of a written number, at most 2: 4.6 has 1. */
+const digitsOf = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? Math.min(2, (String(value).split('.')[1] ?? '').length) : 0);
+
+/** A number keeps the decimals it is written with (4.6 shows as 4.6, not 5), in its content or in any picture, unless it sets its own. */
+export function withStatDecimals(elements: readonly Element[], snapshots: readonly Json[]): Element[] {
+  return elements.map((element) => {
+    const { content } = element;
+    if (content.kind !== 'stat' || content.decimals !== undefined) return element;
+    const values = [content.value, ...snapshots.map((snapshot) => stateOf(snapshot, element.id)?.value)];
+    const decimals = Math.max(...values.map(digitsOf));
+    return decimals === 0 ? element : { ...element, content: { ...content, decimals } };
+  });
+}
+
 export function expandFreeScene(scene: Json): ExpandedScene {
   const { elements, faults } = expandedElements(scene);
   if (faults.length > 0) return { scene, faults };
@@ -81,5 +101,5 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     beats = split.beats;
     transitions = split.transitions;
   }
-  return { scene: { ...scene, elements, snapshots, beats, transitions }, faults };
+  return { scene: { ...scene, elements: withStatDecimals(elements, snapshots), snapshots, beats, transitions }, faults };
 }

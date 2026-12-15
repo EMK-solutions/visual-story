@@ -41,6 +41,14 @@ describe('designFaults', () => {
     expect(faults.join(' ')).not.toContain('icons too small');
   });
 
+  it('names a one-line text that its box would cut off, and not one that fits', () => {
+    const caption = (id: string, words: string) => ({ id, content: { kind: 'text', text: words, style: 'caption' } });
+    const states = { title: box(160, 100, 1600, 160), card: box(560, 300, 800, 500), narrow: box(160, 860, 280, 96), wide: box(900, 860, 700, 96) };
+    const faults = designFaults(story([text('title', 'Nine days'), card, caption('narrow', 'Manager call'), caption('wide', 'Manager call')], [{ states }])).join(' ');
+    expect(faults).toContain('text cut off with "…": "narrow"');
+    expect(faults).not.toContain('"wide"');
+  });
+
   it('names a large empty band and a picture that is mostly empty', () => {
     const faults = designFaults(story([text('title', 'Alone')], [{ states: { title: box(760, 100, 400, 120) } }]));
     expect(faults.some((fault) => fault.includes('covers only'))).toBe(true);

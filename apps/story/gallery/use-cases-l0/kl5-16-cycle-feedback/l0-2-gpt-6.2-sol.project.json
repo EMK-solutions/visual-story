@@ -1,0 +1,776 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-customer",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "outline"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-customer-label",
+        "content": {
+          "kind": "text",
+          "text": "Customers",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-team-label",
+        "content": {
+          "kind": "text",
+          "text": "Team",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-peer-a",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-peer-b",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-peer-c",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-loop",
+        "content": {
+          "kind": "drawing",
+          "width": 900,
+          "height": 400,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M20 165 Q450 20 880 165 M840 117 L880 165 L820 177",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 10,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M880 235 Q450 380 20 235 M80 223 L20 235 L60 283",
+                "fill": "none",
+                "stroke": "tone:accent",
+                "strokeWidth": 10,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-share",
+        "content": {
+          "kind": "drawing",
+          "width": 950,
+          "height": 540,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M16 270 H442",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 10,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M442 270 C640 270 650 61 920 61 M886 35 L920 61 L886 87 M442 270 H920 M886 244 L920 270 L886 296 M442 270 C640 270 650 479 920 479 M886 453 L920 479 L886 505",
+                    "fill": "none",
+                    "stroke": "tone:primary",
+                    "strokeWidth": 10,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 442,
+                    "cy": 270,
+                    "r": 16,
+                    "fill": "tone:primary"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-module-left",
+        "content": {
+          "kind": "drawing",
+          "width": 330,
+          "height": 280,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 8 H322 L292 75 L322 140 L292 205 L322 272 H32 Q8 272 8 248 V32 Q8 8 32 8 Z",
+                "fill": "#233e63"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 77 H192 M54 109 H146",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-module-right",
+        "content": {
+          "kind": "drawing",
+          "width": 330,
+          "height": 280,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 8 H298 Q322 8 322 32 V248 Q322 272 298 272 H32 L2 205 L32 140 L2 75 Z",
+                "fill": "#233e63"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 266,
+                "cy": 80,
+                "r": 11,
+                "fill": "tone:primary"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-fixed",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:check",
+          "shape": "circle"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-return",
+        "content": {
+          "kind": "drawing",
+          "width": 900,
+          "height": 200,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M880 100 H24 M72 56 L24 100 L72 144",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 10,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-question",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:question",
+          "shape": "outline"
+        },
+        "tone": "accent"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "An open conversation",
+        "kind": "key",
+        "states": {
+          "m1-customer": {
+            "x": 144,
+            "y": 350,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1476,
+            "y": 350,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-customer-label": {
+            "x": 94,
+            "y": 680,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-team-label": {
+            "x": 1426,
+            "y": 680,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-loop": {
+            "x": 510,
+            "y": 300,
+            "width": 900,
+            "height": 400,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-share": {
+            "x": 490,
+            "y": 230,
+            "width": 950,
+            "height": 540,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "One message reaches the whole team",
+        "kind": "key",
+        "states": {
+          "m1-customer": {
+            "x": 144,
+            "y": 350,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-customer-label": {
+            "x": 94,
+            "y": 680,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-team-label": {
+            "x": 1426,
+            "y": 818,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-share": {
+            "x": 490,
+            "y": 230,
+            "width": 950,
+            "height": 540,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-module-left": {
+            "x": 500,
+            "y": 342,
+            "width": 396,
+            "height": 336,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-module-right": {
+            "x": 1024,
+            "y": 342,
+            "width": 396,
+            "height": 336,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-fixed": {
+            "x": 878,
+            "y": 428,
+            "width": 164,
+            "height": 164,
+            "opacity": 0
+          },
+          "m1-peer-a": {
+            "x": 1535.3333333333333,
+            "y": 200,
+            "width": 181.33333333333334,
+            "height": 181.33333333333334,
+            "opacity": 1
+          },
+          "m1-peer-b": {
+            "x": 1535.3333333333333,
+            "y": 409.33333333333337,
+            "width": 181.33333333333334,
+            "height": 181.33333333333334,
+            "opacity": 1
+          },
+          "m1-peer-c": {
+            "x": 1535.3333333333333,
+            "y": 618.6666666666667,
+            "width": 181.33333333333334,
+            "height": 181.33333333333334,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "The break closes",
+        "kind": "key",
+        "states": {
+          "m1-module-left": {
+            "x": 588,
+            "y": 342,
+            "width": 396,
+            "height": 336,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-module-right": {
+            "x": 936,
+            "y": 342,
+            "width": 396,
+            "height": 336,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-fixed": {
+            "x": 878,
+            "y": 428,
+            "width": 164,
+            "height": 164,
+            "opacity": 1
+          },
+          "m1-return": {
+            "x": 510,
+            "y": 400,
+            "width": 900,
+            "height": 200,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 320,
+          "y": 150,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "The fix goes back to customers",
+        "kind": "key",
+        "states": {
+          "m1-customer": {
+            "x": 144,
+            "y": 350,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1476,
+            "y": 350,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-customer-label": {
+            "x": 94,
+            "y": 680,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-team-label": {
+            "x": 1426,
+            "y": 680,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-return": {
+            "x": 510,
+            "y": 400,
+            "width": 900,
+            "height": 200,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-fixed": {
+            "x": 556,
+            "y": 312,
+            "width": 152,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-loop": {
+            "x": 510,
+            "y": 300,
+            "width": 900,
+            "height": 400,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-question": {
+            "x": 1060,
+            "y": 614,
+            "width": 162,
+            "height": 162,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "The conversation starts again",
+        "kind": "key",
+        "states": {
+          "m1-customer": {
+            "x": 144,
+            "y": 350,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1476,
+            "y": 350,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-customer-label": {
+            "x": 94,
+            "y": 680,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-team-label": {
+            "x": 1426,
+            "y": 680,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-loop": {
+            "x": 510,
+            "y": 300,
+            "width": 900,
+            "height": 400,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-question": {
+            "x": 770,
+            "y": 614,
+            "width": 162,
+            "height": 162,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Listen, share, fix, and follow up",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 1.45,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-loop": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-team": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-share": {
+            "start": 0.2,
+            "end": 0.82
+          },
+          "m1-peer-a": {
+            "start": 0.63,
+            "end": 0.9
+          },
+          "m1-peer-b": {
+            "start": 0.67,
+            "end": 0.94
+          },
+          "m1-peer-c": {
+            "start": 0.71,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 1.5,
+        "ease": "linear",
+        "path": "straight",
+        "timing": {
+          "m1-customer": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-customer-label": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-team-label": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-peer-a": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-peer-b": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-peer-c": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-share": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-module-left": {
+            "start": 0.13,
+            "end": 0.8
+          },
+          "m1-module-right": {
+            "start": 0.13,
+            "end": 0.8
+          },
+          "m1-fixed": {
+            "start": 0.8,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1.25,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-module-left": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-module-right": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-return": {
+            "start": 0.22,
+            "end": 0.95
+          },
+          "m1-fixed": {
+            "start": 0.32,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-fixed": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-return": {
+            "start": 0,
+            "end": 0.34
+          },
+          "m1-question": {
+            "start": 0.18,
+            "end": 0.76
+          },
+          "m1-loop": {
+            "start": 0.31,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Our best ideas come from our customers, so we never stop talking to them."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Whatever they tell us, the whole team hears about it."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Then we fix what's broken."
+      },
+      {
+        "id": "m1-s4",
+        "text": "We let customers know what we changed,"
+      },
+      {
+        "id": "m1-s5",
+        "text": "and we ask them again what they think."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa"
+    }
+  },
+  "assets": {
+    "icons": {
+      "question": {
+        "viewBox": "0 0 24 24",
+        "paths": [
+          "M8 8a4 4 0 1 1 6.8 2.9C13.1 12.4 12 13 12 15",
+          "M12 19h.01"
+        ],
+        "strokeWidth": 2
+      }
+    }
+  }
+}

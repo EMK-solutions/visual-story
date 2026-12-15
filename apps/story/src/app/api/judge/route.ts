@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   try {
     const rubric = await readFile(RUBRIC_PATH, 'utf8');
     const sent = new Set(images.map((image) => image.label));
-    const prompt = judgePrompt(rubric, compiled.project, stills.filter((still) => sent.has(still.label)));
+    const prompt = judgePrompt(rubric, compiled.project, stills.filter((still) => sent.has(still.label)), found.entry.pattern?.style);
     const usage = emptyUsage();
     const answer = await askJudge(visionFor(choice, usage), prompt, images);
     const report = modelReport(choice, usage, started);

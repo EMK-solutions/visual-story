@@ -24,6 +24,15 @@ export function JudgeNotes({ judgement }: { judgement: GalleryJudgement }) {
           {judgement.model}, {judgement.at}
         </span>
       </p>
+      {judgement.scores ? (
+        <ul data-testid="judge-scores" className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          {Object.entries(judgement.scores).map(([name, { score, reason }]) => (
+            <li key={name} title={reason}>
+              <span className="text-slate-500">{name}</span> <span className={`font-semibold ${score >= 4 ? 'text-green-700' : score >= 3 ? 'text-amber-700' : 'text-red-700'}`}>{score}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <p>{judgement.summary}</p>
       {count > 0 ? (
         <button type="button" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} className="self-start text-xs text-slate-700 underline">

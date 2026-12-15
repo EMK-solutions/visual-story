@@ -1,0 +1,847 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-starter",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-starter-icon",
+          "titleId": "m1-starter-title",
+          "captionId": "m1-starter-caption",
+          "align": "center"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-starter-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user"
+        },
+        "tone": "primary",
+        "parentId": "m1-starter"
+      },
+      {
+        "id": "m1-starter-title",
+        "content": {
+          "kind": "text",
+          "text": "Starter",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-starter"
+      },
+      {
+        "id": "m1-starter-caption",
+        "content": {
+          "kind": "text",
+          "text": "Free, 3 projects max",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m1-starter"
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-team-icon",
+          "titleId": "m1-team-title",
+          "captionId": "m1-team-caption",
+          "align": "center"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-team-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "tone": "primary",
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-title",
+        "content": {
+          "kind": "text",
+          "text": "Team",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-caption",
+        "content": {
+          "kind": "text",
+          "text": "Shared folders, comments",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-business",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-business-icon",
+          "titleId": "m1-business-title",
+          "captionId": "m1-business-caption",
+          "align": "center"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-business-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2"
+        },
+        "tone": "primary",
+        "parentId": "m1-business"
+      },
+      {
+        "id": "m1-business-title",
+        "content": {
+          "kind": "text",
+          "text": "Business",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-business"
+      },
+      {
+        "id": "m1-business-caption",
+        "content": {
+          "kind": "text",
+          "text": "SSO, named support",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m1-business"
+      },
+      {
+        "id": "m2-team",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-team-icon",
+          "titleId": "m2-team-title",
+          "captionId": "m2-team-caption",
+          "align": "center"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m2-team-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "tone": "primary",
+        "parentId": "m2-team"
+      },
+      {
+        "id": "m2-team-title",
+        "content": {
+          "kind": "text",
+          "text": "Team",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-team"
+      },
+      {
+        "id": "m2-team-caption",
+        "content": {
+          "kind": "text",
+          "text": "Shared folders, comments",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m2-team"
+      },
+      {
+        "id": "m2-starter",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-starter-icon",
+          "titleId": "m2-starter-title",
+          "captionId": "m2-starter-caption",
+          "align": "center"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m2-starter-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user"
+        },
+        "tone": "primary",
+        "parentId": "m2-starter"
+      },
+      {
+        "id": "m2-starter-title",
+        "content": {
+          "kind": "text",
+          "text": "Starter",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-starter"
+      },
+      {
+        "id": "m2-starter-caption",
+        "content": {
+          "kind": "text",
+          "text": "Free, 3 projects max",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m2-starter"
+      },
+      {
+        "id": "m2-business",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-business-icon",
+          "titleId": "m2-business-title",
+          "captionId": "m2-business-caption",
+          "align": "center"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m2-business-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2"
+        },
+        "tone": "primary",
+        "parentId": "m2-business"
+      },
+      {
+        "id": "m2-business-title",
+        "content": {
+          "kind": "text",
+          "text": "Business",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-business"
+      },
+      {
+        "id": "m2-business-caption",
+        "content": {
+          "kind": "text",
+          "text": "SSO, named support",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m2-business"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-lineup",
+        "title": "Three equal options",
+        "kind": "key",
+        "states": {
+          "m1-starter": {
+            "x": 90,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 685,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 1
+          },
+          "m1-business": {
+            "x": 1280,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 1
+          },
+          "m1-starter-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-starter-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-starter-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-team-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-team-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-business-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-business-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-business-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-solo",
+        "title": "Starter in focus",
+        "kind": "key",
+        "states": {
+          "m1-starter": {
+            "x": 90,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 685,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.76
+          },
+          "m1-business": {
+            "x": 1280,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.76
+          },
+          "m1-starter-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-starter-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-starter-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-team-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-team-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-business-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-business-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-business-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-group",
+        "title": "Team in focus",
+        "kind": "key",
+        "states": {
+          "m1-starter": {
+            "x": 90,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.76
+          },
+          "m1-team": {
+            "x": 685,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 1
+          },
+          "m1-business": {
+            "x": 1280,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.76
+          },
+          "m1-starter-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-starter-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-starter-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-team-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-team-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-business-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-business-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-business-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-company",
+        "title": "Business in focus",
+        "kind": "key",
+        "states": {
+          "m1-starter": {
+            "x": 90,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.76
+          },
+          "m1-team": {
+            "x": 685,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.76
+          },
+          "m1-business": {
+            "x": 1280,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 1
+          },
+          "m1-starter-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-starter-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-starter-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-team-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-team-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m1-business-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m1-business-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m1-business-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-website",
+        "title": "Team leads the pricing row",
+        "kind": "key",
+        "states": {
+          "m2-team": {
+            "x": 3210,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 1
+          },
+          "m2-starter": {
+            "x": 3805,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.8
+          },
+          "m2-business": {
+            "x": 4400,
+            "y": 265,
+            "width": 550,
+            "height": 550,
+            "opacity": 0.8
+          },
+          "m2-team-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m2-team-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m2-team-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m2-starter-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m2-starter-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m2-starter-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          },
+          "m2-business-icon": {
+            "x": 0.3125,
+            "y": 0.08668730650154799,
+            "width": 0.375,
+            "height": 0.3715170278637771,
+            "opacity": 1
+          },
+          "m2-business-title": {
+            "x": 0.075,
+            "y": 0.544891640866873,
+            "width": 0.85,
+            "height": 0.19814241486068113,
+            "opacity": 1
+          },
+          "m2-business-caption": {
+            "x": 0.075,
+            "y": 0.6811145510835913,
+            "width": 0.85,
+            "height": 0.15479876160990713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Compare the plans",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-lineup",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-solo",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-group",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-company",
+            "speechSegmentId": "m1-s4"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Website pricing",
+        "beats": [
+          {
+            "id": "m2-b5",
+            "snapshotId": "m2-website",
+            "speechSegmentId": "m2-s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-lineup",
+        "toSnapshotId": "m1-solo",
+        "durationSeconds": 0.7,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-solo",
+        "toSnapshotId": "m1-group",
+        "durationSeconds": 0.7,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-group",
+        "toSnapshotId": "m1-company",
+        "durationSeconds": 0.7,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-company",
+        "toSnapshotId": "m2-website",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "We now sell the product in three plans."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Starter is for one person trying it out. It is free, with up to three projects."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Team is for groups who work together. It adds shared folders and comments."
+      },
+      {
+        "id": "m1-s4",
+        "text": "Business is for whole companies. It adds single sign-on and a named contact for support."
+      },
+      {
+        "id": "m2-s5",
+        "text": "Most of our customers start on Team, so that is the plan we will show first on the website."
+      }
+    ]
+  }
+}

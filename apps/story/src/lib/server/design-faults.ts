@@ -1,4 +1,4 @@
-import { kindSpec, resolveWorldStates, type Element, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
+import { kindSpec, resolveWorldStates, textWidth, type Element, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 
 /**
  * Picture checks that the author's G1 marks asked for (C3 to C5, C7), as faults a model gets back:
@@ -81,16 +81,27 @@ const isBackdrop = ({ element, box }: Seen, frameArea: number): boolean => {
 /** An id without its numbers, so `parcel-12` and `parcel-45` are one kind. */
 const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
+/** How much wider than its box the estimate may make a line before the player cuts it: the estimate is generous (labels needing 1.24 × showed whole, 1.31 × were cut). */
+const CUT_SLACK = 1.28;
+
 function sizeFaults(name: string, seen: Seen[]): string[] {
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
   const isUnit = (element: Element): boolean => element.content.kind === 'icon' && (kinds.get(kindOf(element.id)) ?? 0) >= DESIGN_LIMITS.units;
-  const small = { text: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, stat: [] as Array<[string, number]> };
+  const small = { text: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, cardIcon: [] as Array<[string, number]>, cut: [] as Array<[string, number]>, stat: [] as Array<[string, number]> };
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
     if (kind === 'text' && element.parentId === undefined && box.height < DESIGN_LIMITS.textHeight) small.text.push([element.id, box.height]);
-    if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) small.icon.push([element.id, Math.min(box.width, box.height)]);
+    if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) {
+      const size = Math.min(box.width, box.height);
+      if (element.parentId === undefined) small.icon.push([element.id, size]);
+      else small.cardIcon.push([element.parentId, size]);
+    }
+    if (element.content.kind === 'text' && element.content.lines !== 2 && element.content.style !== 'body') {
+      const needed = textWidth(element.content.text, box.height);
+      if (needed > box.width * CUT_SLACK) small.cut.push([element.id, needed]);
+    }
     if (kind === 'stat' && box.height < DESIGN_LIMITS.statHeight) small.stat.push([element.id, box.height]);
     if (element.content.kind === 'drawing') {
       const fit = Math.min(box.width / element.content.width, box.height / element.content.height);
@@ -102,6 +113,8 @@ function sizeFaults(name: string, seen: Seen[]): string[] {
   return [
     ...(small.text.length ? [`${name}: text too small to read: ${list(small.text)}. A text box must be at least ${DESIGN_LIMITS.textHeight} high as seen, camera included; its letters are about half of it.`] : []),
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
+    ...(small.cardIcon.length ? [`${name}: cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). A card's icon grows with the card: make each card larger, or the area that arranges it, so its icon is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
+    ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.`] : []),
     ...(small.stat.length ? [`${name}: numbers too small: ${list(small.stat)}. Make each at least ${DESIGN_LIMITS.statHeight} high as seen.`] : []),
   ];
 }

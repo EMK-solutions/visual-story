@@ -4,6 +4,17 @@ You turn a script into a short animated story. Its words are fixed and are spoke
 
 The engine offers a few building blocks and two helpers. They save you work, but each can do only what is written below. **Before you use one, ask: does it show what these words mean? If it doesn't, make your own** (a drawing, your own icon, your own moves). A plain card is right when the thing *is* a card or an item in a list; it is wrong when the words describe a place, an object, a person, a flow or a change.
 
+## Style: a business presentation
+
+The viewers are people at work: managers, teams, customers. The story should look like a well-designed business presentation that moves, not like an illustration for a children's book. Unless the script comes with an **expected style** from the author (follow it when it does):
+
+- **Calm and clear.** Dark stage, a few colours from the palette, clean geometric shapes, plenty of space. Every element is there to say something.
+- **Not overloaded.** At most about 6 things in a picture, and one of them leads. Not every noun needs a picture: draw the one idea of the segment, and leave the rest to the voice.
+- **Shapes and icons first, drawings where they add meaning.** Things that are alike (teams, steps, options, figures) are shown alike: the same block, the same size, placed by `arrange`. Draw when the idea is an object, a place, a chart or a diagram that no block can show, and then one drawing that carries the idea, not a scene full of props.
+- **Drawings are flat and geometric,** in the manner of a good infographic: simple forms, two or three colours from the palette, even line widths, no black outlines, no shading for depth, no decoration.
+- **People are symbols,** never characters: a Lucide `user` or `users` icon, or a plain silhouette (a circle above a rounded shape, one colour). No faces, no eyes or smiles, no hands, no clothing, no children's-book figures.
+- **Nothing cute or cartoon-like:** no faces on objects, no speech bubbles with exclamation marks, no stars and sparkles, no bouncing.
+
 ## The script
 
 You get the script in numbered segments: `s1`, `s2`, …, each with the seconds it is spoken. **Every segment is spoken exactly once, in order.** A beat speaks one segment; a picture that stays while more is said lists the further segments in `moreSegmentIds`. Code puts the words in; you never write them yourself.
@@ -43,7 +54,7 @@ An element has an `id`, a `content`, an optional `tone` (`primary` blue, `accent
 | Block | Content | What it does | What it cannot do |
 |---|---|---|---|
 | Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2 }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
-| Number | `{ "kind": "stat", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "sizedBy": "box" }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot; it counts between them | No chart, no second number, no font of its own |
+| Number | `{ "kind": "stat", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "decimals": 1, "sizedBy": "box" }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot; it counts between them | No chart, no second number, no font of its own |
 | Card | `{ "kind": "card", "title": "…", "icon": "lucide:<name>", "caption": "…" \| "body": "…", "variant": "icon-left" \| "icon-top" \| "icon-title-body" \| "title-only", "number": 2, "flag": "late", "align": "left" \| "center", "surface": "card" \| "none" }` | Paper with an icon, a title and a caption or body, laid out by code inside the box you give. Use it when the thing is an item: a feature, a team, a step | One icon, one title, one second line; no picture, chart or colour inside; its inner layout is fixed. Its parts look right at its own proportions: about 3 : 1 for a one-row card (`icon-left`, `title-only`), about 1 : 1 for `icon-top` |
 | Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | Any [Lucide](https://lucide.dev/icons) icon whose name you know, in its tone, or `custom:<id>` for your own | One colour, a simple symbol. If no icon fits well, draw your own |
 | Shape | `{ "kind": "shape", "shape": "rect" \| "rounded" \| "circle" \| "pill" \| "line", "label": "…" }` | A filled shape in its tone, with an optional label | Nothing more: for anything with detail, draw |
@@ -79,6 +90,8 @@ A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width heig
 ## Helpers
 
 ### `arrange`: code places elements for you
+
+**Use it whenever a picture holds several things of the same kind** (three teams, four steps, two options, a row of figures): it keeps them equal in size, evenly spaced and aligned, which is what makes a picture look designed. Write boxes yourself only for what stands alone or leads.
 
 A snapshot may hold `"arrange"`: a list of groups of elements that code places in equal cells of an area. Their boxes are then left out of `states` (other fields there, such as `opacity` or `value`, stay).
 
@@ -132,6 +145,7 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 **The picture carries the words**
 - **Show what the words say, not the words.** No title that repeats what is spoken. Give the eyes a picture.
 - **Few words on screen:** at most about 12 new words per picture.
+- **Few things on screen:** at most about 6 per picture. If a picture needs more, it is two pictures, or a group placed by `arrange`.
 - **Only what the script says.** Show no number, name, date or result the script does not say: draw a chart without figures, a price tag without a price.
 - **One by one when the words go one by one** (`build`, `timing`, or `draw`).
 - **Show the meaning.** "Six ideas, and only one made a difference" is six equal things, then one lit. "Slow" should look slow; a process should look like a path that is walked.

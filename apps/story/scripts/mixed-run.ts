@@ -52,7 +52,9 @@ function summary(data: MixedAnswer): string {
 async function main(): Promise<number> {
   const { values, on, positional } = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery']);
   const id = positional[0] ?? '';
-  if (!isDemo(id)) throw new Error(`Usage: mixed-run <demo id> [--variant ${VARIANTS.join('|')}] … Unknown demo "${id}"`);
+  const group = values.get('group') ?? 'use-cases';
+  if (!GROUP.test(group)) throw new Error(`Unknown gallery group "${group}"`);
+  if (!(group === 'use-cases' ? isDemo(id) : GROUP.test(id))) throw new Error(`Usage: mixed-run <demo id> [--variant ${VARIANTS.join('|')}] … Unknown demo "${id}"`);
   const variant = values.get('variant') ?? 'open';
   if (!VARIANTS.includes(variant)) throw new Error(`Unknown variant "${variant}"`);
   const provider = values.get('provider') ?? null;
@@ -62,12 +64,11 @@ async function main(): Promise<number> {
   const [runFile, notes] = [values.get('revise'), values.get('notes')];
   if ((runFile === undefined) !== (notes === undefined)) throw new Error('--revise and --notes go together');
   const revise = runFile && notes ? await reviseFrom(runFile, notes) : undefined;
-  const group = values.get('group') ?? 'use-cases';
-  if (!GROUP.test(group)) throw new Error(`Unknown gallery group "${group}"`);
   if (group !== 'use-cases' && on.has('save')) throw new Error('--save keeps the old words: not with --group');
-  const segments = group === 'use-cases' ? demoSegments(id) : await groupSegments(group, id);
+  const segments = group === 'use-cases' && isDemo(id) ? demoSegments(id) : await groupSegments(group, id);
+  const style = group === 'use-cases' ? undefined : await groupStyle(group, id);
   const host = new URL(values.get('host') ?? 'http://localhost:3001');
-  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
+  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(style ? { style } : {}), ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
@@ -101,6 +102,12 @@ async function main(): Promise<number> {
 }
 
 /** The project as a new version of the demo's gallery pattern; the version id counts up. */
+/** The expected style of a use case in another gallery group, from its `pattern.json`. */
+async function groupStyle(group: string, id: string): Promise<string | undefined> {
+  const pattern = JSON.parse(await readFile(join(GALLERY_ROOT, group, id, 'pattern.json'), 'utf8')) as { style?: unknown };
+  return typeof pattern.style === 'string' ? pattern.style : undefined;
+}
+
 /** The words of a use case in another gallery group: its paragraphs, in order. */
 async function groupSegments(group: string, id: string): Promise<string[]> {
   const text = await readFile(join(GALLERY_ROOT, group, id, 'words.narration.md'), 'utf8');

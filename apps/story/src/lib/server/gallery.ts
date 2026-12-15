@@ -145,8 +145,8 @@ async function summaryOf(entry: PatternEntry): Promise<GalleryPatternSummary> {
       return { id, label, style, ...(source !== undefined ? { source } : {}), ok: compiled.ok, issues: compiled.ok ? [] : compiled.issues };
     }),
   );
-  const { id, title, group, phase, useCase, about } = pattern;
-  return { id, title, group, phase, useCase, ...(about !== undefined ? { about } : {}), words: await readWords(entry), versions };
+  const { id, title, group, phase, useCase, about, style } = pattern;
+  return { id, title, group, phase, useCase, ...(about !== undefined ? { about } : {}), ...(style !== undefined ? { style } : {}), words: await readWords(entry), versions };
 }
 
 /** Every pattern sorted by phase, then id; a broken `pattern.json` is in `problems` and hides no other. */

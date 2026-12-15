@@ -36,6 +36,8 @@ export const galleryPatternSchema = z.object({
   phase: z.enum(['G0', 'G1', 'G2', 'G3', 'MX']),
   useCase: z.string().nullable(),
   about: z.string().optional(),
+  /** The style the author expects, in a few words: given to the model that writes the story and to the judge. */
+  style: z.string().max(400).optional(),
   words: z.string().regex(/^[a-z0-9-]+\.narration\.md$/),
   versions: z.array(galleryVersionSchema).min(1),
 });
@@ -86,6 +88,7 @@ export interface GalleryPatternSummary {
   phase: GalleryPatternFile['phase'];
   useCase: string | null;
   about?: string;
+  style?: string;
   /** The text of the words file. */
   words: string;
   versions: GalleryVersionSummary[];
@@ -124,6 +127,8 @@ export interface GalleryVersionAnswer {
 
 /** The judge model's latest notes on a version (`test-runs/gallery-judge/`). */
 export interface GalleryJudgement {
+  /** 1 to 5 per criterion of the rubric; left out in answers to the rubric before the criteria. */
+  scores?: Record<string, { score: number; reason: string }>;
   verdict: Verdict;
   summary: string;
   issues: { still: string; point: number; severity: 'major' | 'minor'; note: string }[];

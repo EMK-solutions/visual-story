@@ -22,12 +22,28 @@ describe('judgePrompt', () => {
     expect(prompt).toContain('- key 2 (key): shown while segment 2 is spoken');
     expect(prompt).toContain('- interim 1→2 (interim)');
   });
+
+  it('gives the expected style after the words, only when there is one', () => {
+    expect(prompt).not.toContain('## Expected style');
+    const styled = judgePrompt('# Rubric text', project, judgeStills(project), 'Dashboard look.');
+    expect(styled).toContain('## Expected style\n\nDashboard look.');
+    expect(styled.indexOf('## Expected style')).toBeGreaterThan(styled.indexOf('3. At last the third thing.'));
+  });
 });
 
 describe('parseJudgeAnswer', () => {
   it('accepts a valid answer, also inside a code fence', () => {
     expect(parseJudgeAnswer(JSON.stringify(GOOD))).toEqual({ ok: true, answer: GOOD });
     expect(parseJudgeAnswer(`\`\`\`json\n${JSON.stringify(GOOD)}\n\`\`\``).ok).toBe(true);
+  });
+
+  it('accepts the six scores and refuses a score outside 1 to 5 or a missing criterion', () => {
+    const score = (value: number) => ({ score: value, reason: 'why' });
+    const scores = { meaning: score(4), clarity: score(3), style: score(2), layout: score(4), flow: score(3.5), accuracy: score(5) };
+    expect(parseJudgeAnswer(JSON.stringify({ ...GOOD, scores })).ok).toBe(true);
+    expect(parseJudgeAnswer(JSON.stringify({ ...GOOD, scores: { ...scores, style: score(6) } })).ok).toBe(false);
+    const { flow: _flow, ...missing } = scores;
+    expect(parseJudgeAnswer(JSON.stringify({ ...GOOD, scores: missing })).ok).toBe(false);
   });
 
   it('refuses text that is not JSON and a verdict that is not one', () => {

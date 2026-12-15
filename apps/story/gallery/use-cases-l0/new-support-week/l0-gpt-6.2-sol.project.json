@@ -1,0 +1,904 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-heading",
+        "content": {
+          "kind": "text",
+          "text": "Support desk",
+          "style": "title",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-grid",
+        "content": {
+          "kind": "drawing",
+          "width": 1680,
+          "height": 680,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 814,
+                "height": 314,
+                "rx": 24,
+                "fill": "#17243a",
+                "stroke": "#34445e",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 864,
+                "y": 2,
+                "width": 814,
+                "height": 314,
+                "rx": 24,
+                "fill": "#17243a",
+                "stroke": "#34445e",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 364,
+                "width": 814,
+                "height": 314,
+                "rx": 24,
+                "fill": "#17243a",
+                "stroke": "#34445e",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 864,
+                "y": 364,
+                "width": 814,
+                "height": 314,
+                "rx": 24,
+                "fill": "#17243a",
+                "stroke": "#34445e",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M49 129 H108 V145 Q94 145 94 159 Q94 173 108 173 V189 H49 V173 Q63 173 63 159 Q63 145 49 145 Z M80 141 V148 M80 156 V163 M80 171 V178"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 940,
+                    "cy": 159,
+                    "r": 30
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M940 141 V159 L953 167"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M51 487 H106 V532 H51 Z M63 501 H94 M63 516 H87"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M912 487 H968 V548 L961 542 L954 548 L947 542 L940 548 L933 542 L926 548 L919 542 L912 548 Z M925 502 H954 M925 516 H954 M925 530 H944"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-reply-highlight",
+        "content": {
+          "kind": "drawing",
+          "width": 816,
+          "height": 318,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 810,
+                "height": 312,
+                "rx": 24,
+                "fill": "#142b2e",
+                "stroke": "#4ade80",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 78,
+                "cy": 159,
+                "r": 30,
+                "fill": "none",
+                "stroke": "#4ade80",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M78 141 V159 L91 167",
+                "fill": "none",
+                "stroke": "#4ade80",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M731 112 L770 151 M749 151 H770 V130",
+                "fill": "none",
+                "stroke": "#4ade80",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-billing-highlight",
+        "content": {
+          "kind": "drawing",
+          "width": 816,
+          "height": 318,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 810,
+                "height": 312,
+                "rx": 24,
+                "fill": "#30271e",
+                "stroke": "#fbbf24",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M50 125 H106 V186 L99 180 L92 186 L85 180 L78 186 L71 180 L64 186 L57 180 L50 186 Z M63 140 H92 M63 154 H92 M63 168 H82",
+                "fill": "none",
+                "stroke": "#fbbf24",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-tickets",
+        "content": {
+          "kind": "stat",
+          "value": 1200,
+          "label": "Tickets answered",
+          "sizedBy": "box"
+        },
+        "tone": "neutral",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-reply",
+        "content": {
+          "kind": "stat",
+          "value": 2,
+          "label": "First reply",
+          "suffix": " h",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-rating",
+        "content": {
+          "kind": "stat",
+          "value": 4.6,
+          "label": "Rating",
+          "suffix": "/5",
+          "sizedBy": "box"
+        },
+        "tone": "neutral",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-billing",
+        "content": {
+          "kind": "stat",
+          "value": 30,
+          "label": "Billing · >2 days",
+          "sizedBy": "box"
+        },
+        "tone": "warning",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-handoff",
+        "content": {
+          "kind": "drawing",
+          "width": 840,
+          "height": 560,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 4,
+                "width": 702,
+                "height": 552,
+                "rx": 32,
+                "fill": "#17243a",
+                "stroke": "#34445e",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "fill": "#93c5fd"
+              },
+              "children": [
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 170,
+                    "cy": 198,
+                    "r": 31
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M118 292 V282 C118 252 141 237 170 237 C199 237 222 252 222 282 V292 Z"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 285,
+                    "cy": 198,
+                    "r": 31
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M233 292 V282 C233 252 256 237 285 237 C314 237 337 252 337 282 V292 Z"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "fill": "#c4b5fd"
+              },
+              "children": [
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 511,
+                    "cy": 198,
+                    "r": 31
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M459 292 V282 C459 252 482 237 511 237 C540 237 563 252 563 282 V292 Z"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 101,
+                "y": 308,
+                "width": 495,
+                "height": 14,
+                "rx": 7,
+                "fill": "#64748b"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 227,
+                "y": 403,
+                "fill": "#e2e8f0",
+                "fontSize": 46,
+                "fontWeight": 600,
+                "textAnchor": "middle"
+              },
+              "text": "Support"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 511,
+                "y": 403,
+                "fill": "#e2e8f0",
+                "fontSize": 46,
+                "fontWeight": 600,
+                "textAnchor": "middle"
+              },
+              "text": "Finance"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M732 280 H819 M793 254 L819 280 L793 306",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-overview",
+        "title": "The weekly dashboard",
+        "kind": "key",
+        "states": {
+          "m1-heading": {
+            "x": 120,
+            "y": 77,
+            "width": 1000,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-grid": {
+            "x": 120,
+            "y": 258,
+            "width": 1680,
+            "height": 680,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-figures--step-1",
+        "title": "Weekly figures (1/4)",
+        "kind": "interim",
+        "states": {
+          "m1-heading": {
+            "x": 120,
+            "y": 77,
+            "width": 1000,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-grid": {
+            "x": 120,
+            "y": 258,
+            "width": 1680,
+            "height": 680,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-reply-highlight": {
+            "x": 982,
+            "y": 258,
+            "width": 816,
+            "height": 318,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-billing-highlight": {
+            "x": 982,
+            "y": 620,
+            "width": 816,
+            "height": 318,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-tickets": {
+            "x": 244,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 1106,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 0
+          },
+          "m1-rating": {
+            "x": 244,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 0
+          },
+          "m1-billing": {
+            "x": 1106,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-figures--step-2",
+        "title": "Weekly figures (2/4)",
+        "kind": "interim",
+        "states": {
+          "m1-heading": {
+            "x": 120,
+            "y": 77,
+            "width": 1000,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-grid": {
+            "x": 120,
+            "y": 258,
+            "width": 1680,
+            "height": 680,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-reply-highlight": {
+            "x": 982,
+            "y": 258,
+            "width": 816,
+            "height": 318,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-billing-highlight": {
+            "x": 982,
+            "y": 620,
+            "width": 816,
+            "height": 318,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-tickets": {
+            "x": 244,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 1106,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-rating": {
+            "x": 244,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 0
+          },
+          "m1-billing": {
+            "x": 1106,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-figures--step-3",
+        "title": "Weekly figures (3/4)",
+        "kind": "interim",
+        "states": {
+          "m1-heading": {
+            "x": 120,
+            "y": 77,
+            "width": 1000,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-grid": {
+            "x": 120,
+            "y": 258,
+            "width": 1680,
+            "height": 680,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-reply-highlight": {
+            "x": 982,
+            "y": 258,
+            "width": 816,
+            "height": 318,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-billing-highlight": {
+            "x": 982,
+            "y": 620,
+            "width": 816,
+            "height": 318,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-tickets": {
+            "x": 244,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 1106,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-rating": {
+            "x": 244,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-billing": {
+            "x": 1106,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-figures",
+        "title": "Weekly figures",
+        "kind": "key",
+        "states": {
+          "m1-heading": {
+            "x": 120,
+            "y": 77,
+            "width": 1000,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-grid": {
+            "x": 120,
+            "y": 258,
+            "width": 1680,
+            "height": 680,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-reply-highlight": {
+            "x": 982,
+            "y": 258,
+            "width": 816,
+            "height": 318,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-billing-highlight": {
+            "x": 982,
+            "y": 620,
+            "width": 816,
+            "height": 318,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-tickets": {
+            "x": 244,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 1106,
+            "y": 294,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-rating": {
+            "x": 244,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          },
+          "m1-billing": {
+            "x": 1106,
+            "y": 656,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-action",
+        "title": "Finance joins the desk",
+        "kind": "key",
+        "states": {
+          "m1-heading": {
+            "x": 120,
+            "y": 77,
+            "width": 1000,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-handoff": {
+            "x": 120,
+            "y": 366,
+            "width": 840,
+            "height": 560,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-billing-highlight": {
+            "x": 982,
+            "y": 487,
+            "width": 816,
+            "height": 318,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-billing": {
+            "x": 1106,
+            "y": 523,
+            "width": 658,
+            "height": 245,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Support dashboard",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-overview",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2--step-1",
+            "snapshotId": "m1-figures--step-1",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b2--step-2",
+            "snapshotId": "m1-figures--step-2",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b2--step-3",
+            "snapshotId": "m1-figures--step-3",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b2--step-4",
+            "snapshotId": "m1-figures",
+            "speechSegmentId": "m1-s5"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-action",
+            "speechSegmentId": "m1-s6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-overview",
+        "toSnapshotId": "m1-figures--step-1",
+        "durationSeconds": 0.6,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-figures",
+        "toSnapshotId": "m1-action",
+        "durationSeconds": 1.45,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-grid": {
+            "start": 0,
+            "end": 0.42
+          },
+          "m1-tickets": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-reply": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-reply-highlight": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-rating": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-billing": {
+            "start": 0.35,
+            "end": 1
+          },
+          "m1-billing-highlight": {
+            "start": 0.35,
+            "end": 1
+          },
+          "m1-handoff": {
+            "start": 0.44,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-figures--build-1",
+        "fromSnapshotId": "m1-figures--step-1",
+        "toSnapshotId": "m1-figures--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "m1-figures--build-2",
+        "fromSnapshotId": "m1-figures--step-2",
+        "toSnapshotId": "m1-figures--step-3",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "m1-figures--build-3",
+        "fromSnapshotId": "m1-figures--step-3",
+        "toSnapshotId": "m1-figures",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is how the support team did last week."
+      },
+      {
+        "id": "m1-s2",
+        "text": "We answered twelve hundred tickets, about the same as the week before."
+      },
+      {
+        "id": "m1-s3",
+        "text": "The first answer came within two hours on average, down from five."
+      },
+      {
+        "id": "m1-s4",
+        "text": "Customers rated us four point six out of five."
+      },
+      {
+        "id": "m1-s5",
+        "text": "The one thing that went the wrong way: thirty tickets waited more than two days, all of them about billing."
+      },
+      {
+        "id": "m1-s6",
+        "text": "Next week, one person from finance will sit with the team to clear those."
+      }
+    ]
+  }
+}

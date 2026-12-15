@@ -1,0 +1,1047 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-branch",
+        "content": {
+          "kind": "drawing",
+          "width": 1351,
+          "height": 374,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M675.5 8 V188 M8 366 V188 H1343 V366 M453 188 V366 M898 188 V366",
+                "fill": "none",
+                "stroke": "tone:neutral",
+                "strokeOpacity": 0.65,
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-dana",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-dana-icon",
+          "titleId": "m1-dana-title",
+          "captionId": "m1-dana-caption"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-dana-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user"
+        },
+        "tone": "primary",
+        "parentId": "m1-dana"
+      },
+      {
+        "id": "m1-dana-title",
+        "content": {
+          "kind": "text",
+          "text": "Dana Kim",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-dana"
+      },
+      {
+        "id": "m1-dana-caption",
+        "content": {
+          "kind": "text",
+          "text": "Operations",
+          "tone": "dark",
+          "style": "caption"
+        },
+        "parentId": "m1-dana"
+      },
+      {
+        "id": "m1-leo",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-leo-icon",
+          "titleId": "m1-leo-title"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-leo-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user"
+        },
+        "tone": "primary",
+        "parentId": "m1-leo"
+      },
+      {
+        "id": "m1-leo-title",
+        "content": {
+          "kind": "text",
+          "text": "Leo",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-leo"
+      },
+      {
+        "id": "m1-priya",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-priya-icon",
+          "titleId": "m1-priya-title"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-priya-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user"
+        },
+        "tone": "primary",
+        "parentId": "m1-priya"
+      },
+      {
+        "id": "m1-priya-title",
+        "content": {
+          "kind": "text",
+          "text": "Priya",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-priya"
+      },
+      {
+        "id": "m1-sam",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-sam-icon",
+          "titleId": "m1-sam-title"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-sam-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user"
+        },
+        "tone": "primary",
+        "parentId": "m1-sam"
+      },
+      {
+        "id": "m1-sam-title",
+        "content": {
+          "kind": "text",
+          "text": "Sam",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-sam"
+      },
+      {
+        "id": "m1-nina",
+        "content": {
+          "kind": "card",
+          "variant": "icon-left",
+          "iconId": "m1-nina-icon",
+          "titleId": "m1-nina-title"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-nina-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user"
+        },
+        "tone": "primary",
+        "parentId": "m1-nina"
+      },
+      {
+        "id": "m1-nina-title",
+        "content": {
+          "kind": "text",
+          "text": "Nina",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-nina"
+      },
+      {
+        "id": "m1-parcel",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:package",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-destination",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:map-pin",
+          "shape": "plain"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-delivery",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-parcel",
+          "toId": "m1-destination",
+          "arrow": "end",
+          "flow": "forward",
+          "route": "straight"
+        },
+        "tone": "neutral",
+        "look": {
+          "lineWidth": 8
+        }
+      },
+      {
+        "id": "m1-cart",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:shopping-cart",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-price",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:tag",
+          "shape": "plain"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-building",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-gear",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:settings",
+          "shape": "plain"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-laptop",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:laptop",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-power",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:power-off",
+          "shape": "plain"
+        },
+        "tone": "warning"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-overview",
+        "title": "Dana and the Team",
+        "kind": "key",
+        "states": {
+          "m1-dana": {
+            "x": 650,
+            "y": 174,
+            "width": 620,
+            "height": 207,
+            "opacity": 1
+          },
+          "m1-branch": {
+            "x": 284.5,
+            "y": 395,
+            "width": 1351,
+            "height": 374,
+            "opacity": 1
+          },
+          "m1-leo": {
+            "x": 80,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-priya": {
+            "x": 525,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-sam": {
+            "x": 970,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-nina": {
+            "x": 1415,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-dana-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-dana-title": {
+            "x": 0.32727272727272727,
+            "y": 0.16428571428571428,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-dana-caption": {
+            "x": 0.32727272727272727,
+            "y": 0.4785714285714286,
+            "width": 0.6181818181818182,
+            "height": 0.35714285714285715,
+            "opacity": 1
+          },
+          "m1-leo-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-leo-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-priya-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-priya-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-sam-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-sam-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-nina-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-nina-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-logistics",
+        "title": "Delivery",
+        "kind": "key",
+        "states": {
+          "m1-leo": {
+            "x": 80,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-priya": {
+            "x": 525,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-sam": {
+            "x": 970,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-nina": {
+            "x": 1415,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-parcel": {
+            "x": 335,
+            "y": 170,
+            "width": 440,
+            "height": 440,
+            "opacity": 1
+          },
+          "m1-destination": {
+            "x": 1225,
+            "y": 250,
+            "width": 280,
+            "height": 280,
+            "opacity": 1
+          },
+          "m1-delivery": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-leo-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-leo-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-priya-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-priya-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-sam-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-sam-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-nina-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-nina-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-purchasing",
+        "title": "Purchasing",
+        "kind": "key",
+        "states": {
+          "m1-leo": {
+            "x": 80,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-priya": {
+            "x": 525,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-sam": {
+            "x": 970,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-nina": {
+            "x": 1415,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-cart": {
+            "x": 515,
+            "y": 145,
+            "width": 490,
+            "height": 490,
+            "opacity": 1
+          },
+          "m1-price": {
+            "x": 1100,
+            "y": 265,
+            "width": 250,
+            "height": 250,
+            "opacity": 1
+          },
+          "m1-leo-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-leo-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-priya-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-priya-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-sam-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-sam-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-nina-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-nina-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-facilities",
+        "title": "Facilities",
+        "kind": "key",
+        "states": {
+          "m1-leo": {
+            "x": 80,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-priya": {
+            "x": 525,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-sam": {
+            "x": 970,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-nina": {
+            "x": 1415,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-building": {
+            "x": 515,
+            "y": 145,
+            "width": 490,
+            "height": 490,
+            "opacity": 1
+          },
+          "m1-gear": {
+            "x": 1100,
+            "y": 265,
+            "width": 250,
+            "height": 250,
+            "opacity": 1
+          },
+          "m1-leo-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-leo-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-priya-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-priya-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-sam-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-sam-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-nina-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-nina-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-support",
+        "title": "Laptop Support",
+        "kind": "key",
+        "states": {
+          "m1-leo": {
+            "x": 80,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-priya": {
+            "x": 525,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-sam": {
+            "x": 970,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 0.54
+          },
+          "m1-nina": {
+            "x": 1415,
+            "y": 790.3863636363636,
+            "width": 425,
+            "height": 135.22727272727272,
+            "opacity": 1
+          },
+          "m1-laptop": {
+            "x": 515,
+            "y": 145,
+            "width": 490,
+            "height": 490,
+            "opacity": 1
+          },
+          "m1-power": {
+            "x": 1100,
+            "y": 265,
+            "width": 250,
+            "height": 250,
+            "opacity": 1
+          },
+          "m1-leo-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-leo-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-priya-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-priya-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-sam-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-sam-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-nina-icon": {
+            "x": 0.045454545454545456,
+            "y": 0.14285714285714285,
+            "width": 0.22727272727272727,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-nina-title": {
+            "x": 0.32727272727272727,
+            "y": 0.2714285714285714,
+            "width": 0.6181818181818182,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Who Keeps Operations Running",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-overview",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-logistics",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-purchasing",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-facilities",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-support",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-overview",
+        "toSnapshotId": "m1-logistics",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-dana": {
+            "start": 0,
+            "end": 0.42
+          },
+          "m1-branch": {
+            "start": 0,
+            "end": 0.42
+          },
+          "m1-parcel": {
+            "start": 0.42,
+            "end": 0.75
+          },
+          "m1-delivery": {
+            "start": 0.56,
+            "end": 1
+          },
+          "m1-destination": {
+            "start": 0.66,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-logistics",
+        "toSnapshotId": "m1-purchasing",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-parcel": {
+            "start": 0,
+            "end": 0.44
+          },
+          "m1-delivery": {
+            "start": 0,
+            "end": 0.44
+          },
+          "m1-destination": {
+            "start": 0,
+            "end": 0.44
+          },
+          "m1-cart": {
+            "start": 0.44,
+            "end": 0.83
+          },
+          "m1-price": {
+            "start": 0.58,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-purchasing",
+        "toSnapshotId": "m1-facilities",
+        "durationSeconds": 0.65,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-cart": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-price": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-building": {
+            "start": 0.45,
+            "end": 0.9
+          },
+          "m1-gear": {
+            "start": 0.52,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-facilities",
+        "toSnapshotId": "m1-support",
+        "durationSeconds": 0.9,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-building": {
+            "start": 0,
+            "end": 0.44
+          },
+          "m1-gear": {
+            "start": 0,
+            "end": 0.44
+          },
+          "m1-laptop": {
+            "start": 0.44,
+            "end": 0.83
+          },
+          "m1-power": {
+            "start": 0.64,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Dana Kim runs operations, and four people work with her."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Leo makes sure everything gets where it needs to go."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Priya buys what we need, at the right price."
+      },
+      {
+        "id": "m1-s4",
+        "text": "Sam keeps our buildings running."
+      },
+      {
+        "id": "m1-s5",
+        "text": "And Nina is the one you call when your laptop won't start."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#3b82f6",
+      "accent": "#a78bfa",
+      "positive": "#34d399",
+      "warning": "#fbbf24",
+      "neutral": "#94a3b8"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { frameAt } from '@visual-flow/story-core';
 import { cells } from '../free-arrange';
-import { expandFreeScene } from '../free-helpers';
+import { expandFreeScene, withStatDecimals } from '../free-helpers';
 import { assembleMixedProject } from '../mixed-story';
 
 const segments = [
@@ -75,5 +75,29 @@ describe('expandFreeScene', () => {
     const plain = scene({ states: { team: { x: 0, y: 0, width: 200, height: 200, opacity: 1 } } }, { id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' });
     const { scene: expanded } = expandFreeScene({ ...plain, elements: elements.slice(0, 2) });
     expect((expanded.snapshots as unknown[]).length).toBe(1);
+  });
+});
+
+describe('faults of a card made by code', () => {
+  it('names the card, not its icon, when its icon is too small', () => {
+    const one = [{ id: 's1', text: 'Four people in one team.' }];
+    const people = ['leo', 'priya', 'sam', 'nina'].map((id) => ({ id, content: { kind: 'card', title: id, icon: 'lucide:user', variant: 'icon-left' } }));
+    const row = { ids: people.map((person) => person.id), layout: 'row', area: { x: 100, y: 460, width: 1720, height: 156 }, gap: 32, fit: 'fill' };
+    const answer = { scenes: [{ title: 'Team', mode: 'free', elements: people, snapshots: [{ id: 'p1', title: 'One team', kind: 'key', camera: { x: 0, y: 0, width: 1920, height: 1080 }, states: {}, arrange: [row] }], beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }], transitions: [] }] };
+    const faults = assembleMixedProject(answer, one, 'cards').faults.join(' ');
+    expect(faults).toContain('cards too small for their icons: "leo"');
+    expect(faults).not.toContain('"leo-icon"');
+  });
+});
+
+describe('withStatDecimals', () => {
+  const stat = (value: number, decimals?: number) => ({ id: 'rating', content: { kind: 'stat' as const, value, label: 'Rating', ...(decimals === undefined ? {} : { decimals }) } });
+  const decimalsOf = (element: { content: { kind: string } }) => (element.content.kind === 'stat' ? (element.content as { decimals?: number }).decimals : undefined);
+
+  it('keeps the decimals a number is written with, also in a picture, and leaves whole numbers and set decimals alone', () => {
+    expect(decimalsOf(withStatDecimals([stat(4.6)], [])[0]!)).toBe(1);
+    expect(decimalsOf(withStatDecimals([stat(4)], [{ states: { rating: { value: 4.25 } } }])[0]!)).toBe(2);
+    expect(decimalsOf(withStatDecimals([stat(1200)], [])[0]!)).toBeUndefined();
+    expect(decimalsOf(withStatDecimals([stat(4.6, 0)], [])[0]!)).toBe(0);
   });
 });

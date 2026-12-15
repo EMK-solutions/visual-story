@@ -92,3 +92,33 @@ Many use cases were written in the KL rounds to exercise one layout. Their words
 - **The model invented numbers** the script never says (prices and margins in Pricing engine). After this round the guide says: show no number, name, date or result the script does not say.
 - Smaller faults: a 3 % churn in orange (a problem colour for good news).
 - **Open question for the next round:** with drawings this strong, are `arrange` and `build` worth keeping? They cost little in the guide; they may matter for stories with many like items, which these 8 lack.
+
+## Round 2 of L0 (2026-12-15)
+
+The author asked for a business style, more `arrange`, fewer elements, no cartoon people, stories that suit plain shapes and icons, an *expected style* per story, and a judge with criteria. 5 stories, gpt-6.2-sol: $0.59 for drafts (one failed run included), $0.30 for the judge (the two round-1 drafts scored again for comparison).
+
+**What changed**
+- The guide got a section *Style: a business presentation*: calm, at most about 6 things per picture, shapes and icons first, flat geometric drawings, people as symbols (no faces, hands or clothing), nothing cute. `arrange` is to be used whenever a picture holds several things of one kind.
+- **Expected style:** `style` in a gallery pattern, a few words from the author. `mixed-run --group` sends it with the script (the model follows it) and the judge gets it too.
+- Three new stories that suit icons and shapes: *Three pricing plans* (`GAL-UCL-09`), *Support team: one week in numbers* (`10`), *How we hire* (`11`). Org chart (`04`) and Feedback loop (`06`) again, with "people as simple symbols" as their style.
+- **The judge scores six criteria** from 1 to 5 with a reason each (`gallery/judge-rubric.md`): meaning, clarity, style, layout, flow, accuracy. The verdict follows from them (good: all 4 or more). The gallery shows the scores beside the verdict.
+
+**Results** (judge scores: meaning, clarity, style, layout, flow, accuracy)
+
+| Story | Round 1 | Round 2 | Elements in round 2 |
+|---|---|---|---|
+| Org chart | 4 4 **2** 4 3 **1** (fix) | 4 4 **5** 4 4 **5** (good) | 5 cards, 8 icons, 1 drawing; `arrange` in 5 pictures |
+| Feedback loop | 4 4 **2** 4 4 5 (fix) | 4 4 **5** 4 3 5 (fix) | 7 icons, 5 drawings; `arrange` once |
+| Three pricing plans | — | 3 4 5 4 4 5 (fix) | 6 cards; `arrange` in 5 pictures |
+| Support week | — | 3 3 5 4 4 **1** (fix) | 4 numbers in a grid with `build` (one per segment) |
+| How we hire | — | 3 4 4 4 5 5 (fix) | 5 icons on a line with arrows; `arrange` in 7 pictures |
+
+- **The style rule worked:** no faces anywhere; people are icons in circles. Style went from 2 to 5 for both re-runs.
+- **The model now uses the helpers** when the story fits them: `arrange` in all 5, the first `build`, cards for plans and people.
+- **Meaning is the weak point now (3):** the plainer pictures name things more than they show them. Round 1 drew more meaning, round 2 is more businesslike: the next round should find the middle (a drawing for the one idea, blocks for the rest).
+- **The scores name the fault:** style 2 for "every person is drawn as a character with a face", accuracy 1 for an invented price comparison, and accuracy 1 for a rating of 4.6 shown as 5/5.
+
+**Engine faults found and fixed**
+- **A number lost its decimals:** 4.6 was shown as 5, as the guide never named `decimals`. Free scenes now keep the decimals a number is written with (`withStatDecimals`), and the guide names `decimals`.
+- **Text cut off with "…" was not a fault:** "Manager call" and a card's caption were cut by their box. A new design fault names a one-line text that needs more than 1.28 × its box (labels needing 1.24 × showed whole, 1.31 × were cut).
+- **A card's icon too small was named by its part** ("leo-icon"), which the model never wrote; it failed all three attempts. The fault now names the card and says to make the card or its area larger; the next run passed on the first attempt.
