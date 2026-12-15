@@ -181,6 +181,13 @@
       "verdict": "fix",
       "note": "Good, but the cards content appears not in sync with their speech segments and I don't see respective interim frames in the play timeline (only key frames).\nThe cards have too much empty space on the right and their sub-title gap to the title is too big. \nThe same could probably fit vertical layout of cards, but it depends on text length and could be user's feedback during editing",
       "at": "2026-12-15T13:11:59.466Z"
+    },
+    {
+      "patternId": "GAL-UC-13",
+      "versionId": "v1",
+      "verdict": "good",
+      "note": "Marked Best by the author (2026-12-15), as the whole story.",
+      "at": "2026-12-15T17:18:32.729Z"
     }
   ],
   "best": {
@@ -188,6 +195,7 @@
     "GAL-DATA-02": "d-sol",
     "GAL-EMPH-01": "c",
     "GAL-FLOW-01": "c",
-    "GAL-STRUCT-01": "d-sol"
+    "GAL-STRUCT-01": "d-sol",
+    "GAL-UC-13": "v1"
   }
 }
