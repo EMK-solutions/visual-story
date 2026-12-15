@@ -13,7 +13,7 @@
  * becomes a version of the demo's pattern in `gallery/use-cases/<demo>/` (`mixed-gallery.ts` made it).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Project } from '@visual-flow/story-core';
 import { withDemoVoice } from '../src/components/voice-demos';
@@ -32,6 +32,8 @@ interface MixedAnswer {
   error?: string;
   attempts?: Array<{ seconds: number; answerChars: number; modes: string[]; faults: string[] }>;
   project?: unknown;
+  answer?: unknown;
+  guideVersion?: string;
   model?: string;
   seconds?: number;
   costUsd?: number | null;
@@ -86,6 +88,9 @@ async function main(): Promise<number> {
     return 1;
   }
   console.log(`Project saved to ${target}`);
+  // The model's answer beside it, so the player can show what each picture was made from.
+  const answer = { demo: id, variant, model: data.model, guideVersion: data.guideVersion, run: basename(kept), answer: data.answer };
+  await writeNew(join(V2_DIR, `${id}.answer.json`), `${JSON.stringify(answer, null, 2)}\n`);
   return 0;
 }
 

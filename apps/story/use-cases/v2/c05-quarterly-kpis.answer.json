@@ -1,0 +1,78 @@
+{
+  "demo": "c05-quarterly-kpis",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "c05-quarterly-kpis-free-first-gpt-6.2-sol-2026-12-15T17-30-42.559Z.json",
+  "answer": {
+    "title": "A Stronger Business",
+    "scenes": [
+      {
+        "title": "Business results",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Three results",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "+24%",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": "Revenue growth"
+              },
+              {
+                "label": "1,200",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": "New customers"
+              },
+              {
+                "label": "3%",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": "Churn, down to"
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "stat",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "demo": "kl2-17-leftovers-logo-corner",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl2-17-leftovers-logo-corner-free-first-gpt-6.2-sol-2026-12-15T17-18-09.233Z.json",
+  "answer": {
+    "title": "Northwind: Line 3 Upgrade",
+    "palette": {
+      "primary": "#3b82f6"
+    },
+    "scenes": [
+      {
+        "title": "Northwind",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "factory",
+            "content": {
+              "kind": "drawing",
+              "width": 800,
+              "height": 440,
+              "parts": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M48 363 H752",
+                    "fill": "none",
+                    "stroke": "#36516e",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M90 360 V179 L246 91 V179 L400 91 V179 L554 91 V179 H710 V360 Z",
+                    "fill": "#152d4d",
+                    "stroke": "#6598ce",
+                    "strokeWidth": 5,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M126 226 H672",
+                    "fill": "none",
+                    "stroke": "#36516e",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 137,
+                    "y": 252,
+                    "width": 140,
+                    "height": 108,
+                    "rx": 8,
+                    "fill": "#0b1b31",
+                    "stroke": "#36516e",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 330,
+                    "y": 252,
+                    "width": 140,
+                    "height": 108,
+                    "rx": 8,
+                    "fill": "#0b1b31",
+                    "stroke": "#36516e",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 523,
+                    "y": 252,
+                    "width": 140,
+                    "height": 108,
+                    "rx": 8,
+                    "fill": "#0b1b31",
+                    "stroke": "#36516e",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M158 276 H256 M351 276 H449 M544 276 H642",
+                    "fill": "none",
+                    "stroke": "#6598ce",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M90 179 L246 91 M246 179 L400 91 M400 179 L554 91",
+                    "fill": "none",
+                    "stroke": "#a3cef8",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "line-light",
+            "content": {
+              "kind": "drawing",
+              "width": 140,
+              "height": 108,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 2,
+                    "y": 2,
+                    "width": 136,
+                    "height": 104,
+                    "rx": 8,
+                    "fill": "#245db2",
+                    "stroke": "#96ceff",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 70,
+                    "y": 77,
+                    "fontSize": 68,
+                    "fontWeight": 700,
+                    "textAnchor": "middle",
+                    "fill": "#ffffff"
+                  },
+                  "text": "3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "Northwind",
+              "style": "title",
+              "align": "left"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "upgrade",
+            "content": {
+              "kind": "text",
+              "text": "Line 3 upgrade",
+              "style": "body",
+              "align": "left"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "Factory exterior",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "name": {
+                "x": 100,
+                "y": 422,
+                "width": 590,
+                "height": 168,
+                "opacity": 1
+              },
+              "upgrade": {
+                "x": 100,
+                "y": 526,
+                "width": 600,
+                "height": 104,
+                "opacity": 0
+              },
+              "factory": {
+                "x": 725,
+                "y": 227,
+                "width": 1100,
+                "height": 605,
+                "opacity": 1
+              },
+              "line-light": {
+                "x": 1444.125,
+                "y": 573.5,
+                "width": 192.5,
+                "height": 148.5,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "Line three lights up",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "name": {
+                "x": 100,
+                "y": 350,
+                "width": 590,
+                "height": 168,
+                "opacity": 1
+              },
+              "upgrade": {
+                "x": 100,
+                "y": 526,
+                "width": 600,
+                "height": 104,
+                "opacity": 1
+              },
+              "factory": {
+                "x": 725,
+                "y": 227,
+                "width": 1100,
+                "height": 605,
+                "opacity": 1
+              },
+              "line-light": {
+                "x": 1444.125,
+                "y": 573.5,
+                "width": 192.5,
+                "height": 148.5,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 0.7,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "upgrade": {
+                "start": 0.2,
+                "end": 1
+              },
+              "line-light": {
+                "start": 0,
+                "end": 0.7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "The Three Upgrades",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Line equipment",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [
+              {
+                "label": "Line 3 upgrade",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "New press",
+                "icon": "anvil",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Sensors",
+                "icon": "radar",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Safety gates",
+                "icon": "fence",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "demo": "kl5-16-cycle-feedback",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl5-16-cycle-feedback-free-first-gpt-6.2-sol-2026-12-15T17-19-05.697Z.json",
+  "answer": {
+    "title": "The Customer Feedback Loop",
+    "scenes": [
+      {
+        "title": "From listening to action",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "feedback loop",
+            "via": null,
+            "zoomInto": null,
+            "layout": "cycle",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Listen to customers",
+                "icon": "ear",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Share with team",
+                "icon": "users",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Fix the problem",
+                "icon": "wrench",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Tell customers",
+                "icon": "megaphone",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": true,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

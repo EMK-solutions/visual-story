@@ -15,9 +15,13 @@ import {
   stopTime,
   storylineOutline,
   withoutVoice,
+  type OutlineBeat,
   type Project,
 } from '@visual-flow/story-core';
+import type { FrameOrigin } from '@/lib/frame-origins';
 import { Captions } from './Captions';
+import { FrameInspector } from './FrameInspector';
+import { KeyFrameRail } from './KeyFrameRail';
 import { SoundSwitch } from './SoundSwitch';
 import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
@@ -33,9 +37,21 @@ import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
  * It starts paused. Play goes to the end, or only to the next key snapshot when "Play all" is off.
  * Its controls and keys wait until the outlines of the story's maps are loaded; a jump on the strip before that keeps its time.
  * With a voice it plays on the voice's time, or on estimated time without sound; `soundUrl` is the recording, and then the clock; `voiceLabel` names it on the timing switch (default "My voice").
+ * With `frames`, a rail of its key frames and an inspector of the current one show below the controls.
  * Give it a `key` per project so a new story starts from the beginning.
  */
-export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project: Project; soundUrl?: string | null; voiceLabel?: string }) {
+export function StoryViewer({
+  project,
+  soundUrl = null,
+  voiceLabel,
+  frames,
+}: {
+  project: Project;
+  soundUrl?: string | null;
+  voiceLabel?: string;
+  /** How each key snapshot was made, by id; empty when nothing is known. */
+  frames?: { origins: ReadonlyMap<string, FrameOrigin> };
+}) {
   const [source, setSource] = useState<TimingSource>('voice');
   const [media, setMedia] = useState<HTMLAudioElement | null>(null);
   const [isSoundOn, setSoundOn] = useSoundChoice();
@@ -88,6 +104,10 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
     },
     [setPlaying, setTimeSeconds],
   );
+
+  const keyStops = useMemo(() => outline.stops.filter((stop) => stop.isStop), [outline]);
+  const currentKey = currentStopIndex(keyStops, timeSeconds);
+  const pickKey = useCallback((index: number) => pauseAt(jumpTime(keyStops[index], playAll)), [keyStops, playAll, pauseAt]);
 
   const stepForward = useCallback(() => {
     const from = timeSeconds === openSeconds ? leaveSeconds : timeSeconds;
@@ -214,6 +234,16 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
       <p data-testid="frame" className="text-sm text-slate-600">
         {frameLabel}
       </p>
+      {frames ? (
+        <>
+          <KeyFrameRail project={played} stops={keyStops} timeOf={stopTime} currentIndex={currentKey} onPick={pickKey} />
+          <FrameInspector
+            project={played}
+            snapshotId={keyStops[currentKey]?.snapshotId ?? null}
+            origin={frames.origins.get(keyStops[currentKey]?.snapshotId ?? '')}
+          />
+        </>
+      ) : null}
       {menuLive ? (
         <p data-testid="menu-hint" className="text-sm text-slate-500">
           {menu?.presentation === 'rearrange'
@@ -223,4 +253,13 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
       ) : null}
     </>
   );
+}
+
+/** The key frame the playhead is on or has passed last; the first before it reaches one. */
+function currentStopIndex(stops: readonly OutlineBeat[], timeSeconds: number): number {
+  let current = 0;
+  stops.forEach((stop, index) => {
+    if ((stop.enterSeconds ?? stop.startSeconds) <= timeSeconds + 1e-6) current = index;
+  });
+  return current;
 }

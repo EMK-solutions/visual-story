@@ -1,0 +1,95 @@
+{
+  "demo": "kl4-05-workstream-status-risk",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl4-05-workstream-status-risk-free-first-gpt-6.2-sol-2026-12-15T17-30-51.283Z.json",
+  "answer": {
+    "title": "Cloud Migration Status",
+    "scenes": [
+      {
+        "title": "Migration Workstreams",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Workstream status",
+            "via": null,
+            "zoomInto": null,
+            "layout": "column",
+            "title": [
+              {
+                "label": "New cloud provider",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Network",
+                "icon": "network",
+                "tone": "positive",
+                "status": "done",
+                "caption": null
+              },
+              {
+                "label": "Database",
+                "icon": "database",
+                "tone": "warning",
+                "status": "in-progress",
+                "caption": "Blocked on a licence decision"
+              },
+              {
+                "label": "Applications",
+                "icon": "layers",
+                "tone": "negative",
+                "status": "blocked",
+                "caption": null
+              },
+              {
+                "label": "Security review",
+                "icon": "shield-check",
+                "tone": null,
+                "status": "todo",
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-label",
+            "size": null,
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

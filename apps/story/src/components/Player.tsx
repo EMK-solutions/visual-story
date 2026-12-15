@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { USE_CASE_DEMO_IDS, useCaseSpec, type UseCaseDemoId } from '@visual-flow/story-core';
+import { frameOrigins, type FrameSourceInput } from '@/lib/frame-origins';
 import { PanelSection } from './lab/PanelSection';
 import { StoryViewer } from './StoryViewer';
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
@@ -16,6 +18,14 @@ export function Player() {
   const v2 = useV2Project(current.version === 'v2' ? fixtureId : null);
   const v1 = useMemo(() => (current.version === 'v1' ? DEMO_STORIES[fixtureId].build() : null), [fixtureId, current.version]);
   const project = v1 ?? (v2.status === 'ready' ? v2.project : null);
+  const frames = useMemo(() => {
+    if (project === null) return undefined;
+    const source: FrameSourceInput | null =
+      current.version === 'v2'
+        ? v2.status === 'ready' ? { kind: 'mixed', answer: v2.answer } : null
+        : isSpecCase(fixtureId) ? { kind: 'spec', spec: useCaseSpec(fixtureId) } : null;
+    return { origins: frameOrigins(project, source) };
+  }, [project, current.version, v2, fixtureId]);
   const select = (id: FixtureId, version: StoryVersion = 'v1') => setCurrent({ id, version });
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
@@ -70,7 +80,7 @@ export function Player() {
           <h1 className="text-lg font-semibold">Visual Story</h1>
         </header>
         {project ? (
-          <StoryViewer key={`${fixtureId}-${current.version}`} project={project} />
+          <StoryViewer key={`${fixtureId}-${current.version}`} project={project} frames={frames} />
         ) : (
           <p className="text-sm text-slate-500">{v2.status === 'failed' ? 'This v2 could not be loaded.' : 'Loading v2…'}</p>
         )}
@@ -78,3 +88,6 @@ export function Player() {
     </main>
   );
 }
+
+/** The use cases whose v1 is a stored storyboard spec. */
+const isSpecCase = (id: string): id is UseCaseDemoId => (USE_CASE_DEMO_IDS as readonly string[]).includes(id);

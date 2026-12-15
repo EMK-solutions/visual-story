@@ -27,3 +27,14 @@ export async function readV2(id: string, dir = v2Dir()): Promise<Project | null>
     return null;
   }
 }
+
+/** The model's answer a v2 was made from (`<demo id>.answer.json`), or null when there is none. */
+export async function readV2Answer(id: string, dir = v2Dir()): Promise<unknown> {
+  if (!ID.test(id)) return null;
+  try {
+    const saved: unknown = JSON.parse(await readFile(path.join(dir, `${id}.answer.json`), 'utf8'));
+    return typeof saved === 'object' && saved !== null && 'answer' in saved ? saved.answer : null;
+  } catch {
+    return null;
+  }
+}

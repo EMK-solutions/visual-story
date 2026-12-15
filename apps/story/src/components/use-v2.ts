@@ -19,7 +19,7 @@ export function useV2Ids(): ReadonlySet<string> {
   return ids;
 }
 
-export type V2State = { status: 'idle' } | { status: 'loading' } | { status: 'ready'; project: Project } | { status: 'failed' };
+export type V2State = { status: 'idle' } | { status: 'loading' } | { status: 'ready'; project: Project; answer: unknown } | { status: 'failed' };
 
 /** The v2 project of one use case; idle when `id` is null. */
 export function useV2Project(id: string | null): V2State {
@@ -32,8 +32,8 @@ export function useV2Project(id: string | null): V2State {
     let live = true;
     setState({ status: 'loading' });
     fetch(`/api/use-cases/v2/${encodeURIComponent(id)}`)
-      .then((response) => (response.ok ? (response.json() as Promise<{ project: Project }>) : Promise.reject(new Error(String(response.status)))))
-      .then((data) => live && setState({ status: 'ready', project: data.project }))
+      .then((response) => (response.ok ? (response.json() as Promise<{ project: Project; answer?: unknown }>) : Promise.reject(new Error(String(response.status)))))
+      .then((data) => live && setState({ status: 'ready', project: data.project, answer: data.answer ?? null }))
       .catch(() => live && setState({ status: 'failed' }));
     return () => {
       live = false;

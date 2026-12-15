@@ -1,0 +1,69 @@
+'use client';
+
+import type { Project } from '@visual-flow/story-core';
+import { shownElements, type FrameOrigin } from '@/lib/frame-origins';
+import { JsonTree } from './JsonTree';
+
+/** How the current key frame was made: layouts or free, which elements are the engine's and which the model's own, and its source as JSON. */
+export function FrameInspector({ project, snapshotId, origin }: { project: Project; snapshotId: string | null; origin: FrameOrigin | undefined }) {
+  if (snapshotId === null) return null;
+  const snapshot = project.story.snapshots.find((each) => each.id === snapshotId);
+  if (!snapshot) return null;
+  const elements = shownElements(project, snapshotId);
+  const custom = elements.filter((element) => element.maker === 'custom');
+  const kinds = countKinds(elements.filter((element) => element.maker === 'built-in').map((element) => element.kind));
+  const known = origin ?? { mode: 'unknown' as const };
+  const compiled = { snapshot, elements: project.story.elements.filter((element) => elements.some((shown) => shown.id === element.id)) };
+  return (
+    <details data-testid="frame-inspector" className="rounded-md bg-white px-3 py-2 text-sm">
+      <summary className="cursor-pointer select-none">
+        <span className="font-medium">How this frame was made</span> <OriginBadge origin={known} />
+      </summary>
+      <div className="mt-2 flex flex-col gap-2">
+        <p className="text-slate-700">{originText(known)}</p>
+        <p className="text-slate-700">
+          <span className="font-medium">Engine kinds:</span> {kinds.length > 0 ? kinds.join(', ') : 'none'}
+        </p>
+        <p className="text-slate-700">
+          <span className="font-medium">Made by the model:</span>{' '}
+          {custom.length > 0 ? custom.map((element) => `${element.id} (${element.note ?? element.kind})`).join(', ') : 'nothing'}
+        </p>
+        {known.mode === 'unknown' ? null : (
+          <section>
+            <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">As written</h3>
+            <JsonTree value={known.source} />
+          </section>
+        )}
+        <details>
+          <summary className="cursor-pointer text-xs font-semibold tracking-wide text-slate-500 uppercase">As compiled (boxes the engine plays)</summary>
+          <JsonTree value={compiled} openDepth={1} />
+        </details>
+      </div>
+    </details>
+  );
+}
+
+function OriginBadge({ origin }: { origin: FrameOrigin }) {
+  const [text, style] =
+    origin.mode === 'layouts'
+      ? [`layout: ${origin.layout}`, 'bg-amber-100 text-amber-900']
+      : origin.mode === 'free'
+        ? ['free', 'bg-emerald-100 text-emerald-900']
+        : ['source unknown', 'bg-slate-100 text-slate-600'];
+  return <span className={`ml-1 rounded px-1.5 py-0.5 text-xs ${style}`}>{text}</span>;
+}
+
+function originText(origin: FrameOrigin): string {
+  if (origin.mode === 'layouts') {
+    return `Scene ${origin.scene} "${origin.sceneTitle}": a built-in layout, "${origin.layout}". The model (or the spec) wrote the items; code chose every position, size and move.`;
+  }
+  if (origin.mode === 'free') return `Scene ${origin.scene} "${origin.sceneTitle}": free. The model wrote every element, box and move itself.`;
+  return 'No record of how this frame was made: a hand-made or scripted story.';
+}
+
+/** "card ×3, text ×2", most first. */
+function countKinds(kinds: readonly string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([kind, count]) => (count > 1 ? `${kind} ×${count}` : kind));
+}

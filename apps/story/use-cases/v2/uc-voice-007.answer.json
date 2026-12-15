@@ -1,0 +1,756 @@
+{
+  "demo": "uc-voice-007",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "uc-voice-007-free-first-gpt-6.2-sol-2026-12-15T17-46-15.205Z.json",
+  "answer": {
+    "title": "One Order in Basel",
+    "palette": {
+      "primary": "#38bdf8"
+    },
+    "scenes": [
+      {
+        "title": "Morning dispatch",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "dispatch",
+            "content": {
+              "kind": "drawing",
+              "width": 1000,
+              "height": 720,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 1000,
+                    "height": 720,
+                    "rx": 36,
+                    "fill": "#13243d"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 761,
+                    "cy": 154,
+                    "r": 74,
+                    "fill": "#fbbf64"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M55 423H945M55 581H945",
+                    "fill": "none",
+                    "stroke": "#36506a",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M90 542V256L363 146L636 256V542Z",
+                    "fill": "#203a55",
+                    "stroke": "#577792",
+                    "strokeWidth": 5,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 144,
+                    "y": 295,
+                    "width": 420,
+                    "height": 247,
+                    "rx": 15,
+                    "fill": "#0b172a"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M168 321H540M168 342H540M168 363H540",
+                    "fill": "none",
+                    "stroke": "#36506a",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 198,
+                    "y": 414,
+                    "width": 110,
+                    "height": 89,
+                    "rx": 6,
+                    "fill": "#d9a06b"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 320,
+                    "y": 391,
+                    "width": 121,
+                    "height": 112,
+                    "rx": 6,
+                    "fill": "#edbd86"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 454,
+                    "y": 431,
+                    "width": 93,
+                    "height": 72,
+                    "rx": 6,
+                    "fill": "#b77b52"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M253 414V443M380 391V424M500 431V453",
+                    "fill": "none",
+                    "stroke": "#f8dfb5",
+                    "strokeWidth": 10
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M170 511H609",
+                    "fill": "none",
+                    "stroke": "#7796ae",
+                    "strokeWidth": 16,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 589,
+                    "y": 365,
+                    "width": 230,
+                    "height": 178,
+                    "rx": 14,
+                    "fill": "#3ba7cf"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M819 421H865L917 472V544H819Z",
+                    "fill": "#8adcf2"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M839 440H857L889 474H839Z",
+                    "fill": "#203a55"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 652,
+                    "cy": 548,
+                    "r": 36,
+                    "fill": "#0b172a",
+                    "stroke": "#7796ae",
+                    "strokeWidth": 8
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 860,
+                    "cy": 548,
+                    "r": 36,
+                    "fill": "#0b172a",
+                    "stroke": "#7796ae",
+                    "strokeWidth": 8
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M98 644H348M383 644H501",
+                    "fill": "none",
+                    "stroke": "#36506a",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "volume",
+            "tone": "primary",
+            "look": {
+              "surface": "none"
+            },
+            "content": {
+              "kind": "stat",
+              "value": 900,
+              "prefix": "≈",
+              "label": "parcels each morning",
+              "sizedBy": "box"
+            }
+          },
+          {
+            "id": "basel",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Basel",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "morning",
+            "title": "Morning at the loading bay",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "dispatch": {
+                "x": 80,
+                "y": 144,
+                "width": 1100,
+                "height": 792,
+                "opacity": 1
+              },
+              "basel": {
+                "x": 1240,
+                "y": 307,
+                "width": 590,
+                "height": 100,
+                "opacity": 1
+              },
+              "volume": {
+                "x": 1240,
+                "y": 425,
+                "width": 590,
+                "height": 310,
+                "opacity": 1,
+                "counting": true
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "morning",
+            "speechSegmentId": "s1"
+          }
+        ],
+        "transitions": []
+      },
+      {
+        "title": "Where the time goes",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Time comparison",
+            "via": null,
+            "zoomInto": null,
+            "layout": "compare",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [],
+            "columns": [
+              [
+                {
+                  "label": "2",
+                  "icon": null,
+                  "tone": null,
+                  "status": null,
+                  "caption": "hours"
+                }
+              ],
+              [
+                {
+                  "label": "5",
+                  "icon": null,
+                  "tone": "warning",
+                  "status": null,
+                  "caption": "hours"
+                }
+              ]
+            ],
+            "rows": null,
+            "headers": [
+              {
+                "label": "Packing"
+              },
+              {
+                "label": "Finding items"
+              }
+            ],
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "stat",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Down the aisle",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "aisle",
+            "content": {
+              "kind": "drawing",
+              "width": 1000,
+              "height": 600,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 1000,
+                    "height": 600,
+                    "rx": 28,
+                    "fill": "#14253c"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M50 570L435 318H565L950 570Z",
+                    "fill": "#213a55"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M500 540V350",
+                    "fill": "none",
+                    "stroke": "#fbbf64",
+                    "strokeWidth": 6,
+                    "strokeDasharray": "18 18"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M50 60L422 171V324L50 550Z",
+                    "fill": "#0c192a",
+                    "stroke": "#688ba5",
+                    "strokeWidth": 8,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M950 60L578 171V324L950 550Z",
+                    "fill": "#0c192a",
+                    "stroke": "#688ba5",
+                    "strokeWidth": 8,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M75 211L157 222V151L75 131ZM178 225L264 237V178L178 157ZM286 240L365 250V213L286 195ZM83 350L173 329V251L83 261ZM205 322L285 303V251L205 255ZM79 493L161 444V377L79 408Z",
+                    "fill": "#d9a06b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M921 210L833 222V139L921 117ZM804 225L727 237V180L804 160ZM699 240L629 250V212L699 194ZM916 346L830 326V251L916 261ZM797 320L719 302V253L797 254ZM915 489L834 440V377L915 406ZM809 425L736 381V338L809 366Z",
+                    "fill": "#edbd86"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M50 208L422 253M50 361L422 276M950 208L578 253M950 361L578 276M192 103V464M317 140V389M808 103V464M683 140V389",
+                    "fill": "none",
+                    "stroke": "#688ba5",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M435 318V211H565V318M464 107H536M481 144H519",
+                    "fill": "none",
+                    "stroke": "#426480",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "order",
+            "content": {
+              "kind": "drawing",
+              "width": 740,
+              "height": 600,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 5,
+                    "y": 39,
+                    "width": 730,
+                    "height": 555,
+                    "rx": 32,
+                    "fill": "#203a55",
+                    "stroke": "#688ba5",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 255,
+                    "y": 7,
+                    "width": 230,
+                    "height": 62,
+                    "rx": 21,
+                    "fill": "#688ba5"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M54 204H686M54 502H686",
+                    "fill": "none",
+                    "stroke": "#426480",
+                    "strokeWidth": 4
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "order-label",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "One order",
+              "style": "body",
+              "align": "center"
+            }
+          },
+          {
+            "id": "lamp",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:lamp-desk",
+              "shape": "plain"
+            }
+          },
+          {
+            "id": "cable",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:cable",
+              "shape": "plain"
+            }
+          },
+          {
+            "id": "screws",
+            "content": {
+              "kind": "drawing",
+              "width": 160,
+              "height": 160,
+              "parts": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M21 65L48 47H113L139 65L80 90Z",
+                    "fill": "#688ba5",
+                    "stroke": "#b9e8f8",
+                    "strokeWidth": 5,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M52 55L64 29M42 39L69 50M49 47L70 56M87 68L105 31M94 33L116 43M90 46L110 55M86 57L105 66",
+                    "fill": "none",
+                    "stroke": "#e2f5fc",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M21 65L80 90L139 65V119L80 143L21 119Z",
+                    "fill": "#203a55",
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 6,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M80 90V143",
+                    "fill": "none",
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 6
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "shelves",
+            "title": "The shelf aisle",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "aisle": {
+                "x": 160,
+                "y": 60,
+                "width": 1600,
+                "height": 960,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "single",
+            "title": "Pull out one order",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "aisle": {
+                "x": 80,
+                "y": 264,
+                "width": 920,
+                "height": 552,
+                "opacity": 1
+              },
+              "order": {
+                "x": 1060,
+                "y": 240,
+                "width": 740,
+                "height": 600,
+                "opacity": 1
+              },
+              "order-label": {
+                "x": 1130,
+                "y": 331,
+                "width": 600,
+                "height": 105,
+                "opacity": 1
+              },
+              "lamp": {
+                "x": 1130,
+                "y": 503,
+                "width": 160,
+                "height": 160,
+                "opacity": 0
+              },
+              "cable": {
+                "x": 1350,
+                "y": 503,
+                "width": 160,
+                "height": 160,
+                "opacity": 0
+              },
+              "screws": {
+                "x": 1570,
+                "y": 503,
+                "width": 160,
+                "height": 160,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "filled",
+            "title": "Lamp, cable, screws",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "aisle": {
+                "x": 80,
+                "y": 264,
+                "width": 920,
+                "height": 552,
+                "opacity": 1
+              },
+              "order": {
+                "x": 1060,
+                "y": 240,
+                "width": 740,
+                "height": 600,
+                "opacity": 1
+              },
+              "order-label": {
+                "x": 1130,
+                "y": 331,
+                "width": 600,
+                "height": 105,
+                "opacity": 1
+              },
+              "lamp": {
+                "x": 1130,
+                "y": 503,
+                "width": 160,
+                "height": 160,
+                "opacity": 1
+              },
+              "cable": {
+                "x": 1350,
+                "y": 503,
+                "width": 160,
+                "height": 160,
+                "opacity": 1
+              },
+              "screws": {
+                "x": 1570,
+                "y": 503,
+                "width": 160,
+                "height": 160,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "shelves",
+            "speechSegmentId": "s4",
+            "moreSegmentIds": [
+              "s5"
+            ]
+          },
+          {
+            "id": "b2",
+            "snapshotId": "single",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "filled",
+            "speechSegmentId": "s7"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "shelves",
+            "toSnapshotId": "single",
+            "durationSeconds": 1.4,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "aisle": {
+                "start": 0,
+                "end": 0.76
+              },
+              "order": {
+                "start": 0.35,
+                "end": 0.88
+              },
+              "order-label": {
+                "start": 0.62,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "single",
+            "toSnapshotId": "filled",
+            "durationSeconds": 2.5,
+            "ease": "linear",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "lamp": {
+                "start": 0.36,
+                "end": 0.53
+              },
+              "cable": {
+                "start": 0.59,
+                "end": 0.75
+              },
+              "screws": {
+                "start": 0.83,
+                "end": 1
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

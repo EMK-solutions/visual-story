@@ -1,0 +1,144 @@
+{
+  "demo": "kl5-02-timeline-history",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl5-02-timeline-history-free-first-gpt-6.2-sol-2026-12-15T17-31-10.078Z.json",
+  "answer": {
+    "title": "Our story",
+    "scenes": [
+      {
+        "title": "Our story",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Opening",
+            "via": null,
+            "zoomInto": null,
+            "layout": "center",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Our story",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "text",
+            "size": "hero",
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Pantry milestones",
+            "via": null,
+            "zoomInto": null,
+            "layout": "timeline",
+            "title": [
+              {
+                "label": "Our story",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Church basement",
+                "icon": "church",
+                "tone": null,
+                "status": null,
+                "caption": "1999"
+              },
+              {
+                "label": "First warehouse",
+                "icon": "warehouse",
+                "tone": null,
+                "status": null,
+                "caption": "2006"
+              },
+              {
+                "label": "Mobile pantry van",
+                "icon": "truck",
+                "tone": null,
+                "status": null,
+                "caption": "2014"
+              },
+              {
+                "label": "3× as many families",
+                "icon": "users",
+                "tone": null,
+                "status": null,
+                "caption": "2020"
+              },
+              {
+                "label": "1,000,000 meals",
+                "icon": "utensils",
+                "tone": "accent",
+                "status": null,
+                "caption": "2024"
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": null,
+            "size": null,
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": true,
+            "say": [
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1799 @@
+{
+  "demo": "uc-voice-002",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "uc-voice-002-free-first-gpt-6.2-sol-2026-12-15T17-39-03.588Z.json",
+  "answer": {
+    "title": "Can Your PC Power Your Photo Library?",
+    "palette": {
+      "primary": "#38bdf8",
+      "accent": "#a78bfa",
+      "positive": "#34d399",
+      "warning": "#fbbf24"
+    },
+    "scenes": [
+      {
+        "title": "A library that stays home",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "pc",
+            "content": {
+              "kind": "drawing",
+              "width": 760,
+              "height": 510,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 8,
+                    "y": 8,
+                    "width": 744,
+                    "height": 424,
+                    "rx": 34,
+                    "fill": "#172b47",
+                    "stroke": "#5797ba",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 32,
+                    "y": 32,
+                    "width": 696,
+                    "height": 376,
+                    "rx": 18,
+                    "fill": "#0b182b"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 62,
+                    "y": 76,
+                    "width": 306,
+                    "height": 284,
+                    "rx": 16,
+                    "fill": "#7dd3fc"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 278,
+                    "cy": 140,
+                    "r": 31,
+                    "fill": "#fef3c7"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M62 310L173 169L249 260L292 213L368 298V344Q368 360 352 360H78Q62 360 62 344Z",
+                    "fill": "#196684"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 392,
+                    "y": 76,
+                    "width": 306,
+                    "height": 284,
+                    "rx": 16,
+                    "fill": "#373169"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M524 168L586 218L524 268Z",
+                    "fill": "#ede9fe"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M327 432H433L454 477H306Z",
+                    "fill": "#5797ba"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 250,
+                    "y": 477,
+                    "width": 260,
+                    "height": 19,
+                    "rx": 9,
+                    "fill": "#91adc9"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "chip",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:cpu",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "cloud",
+            "tone": "neutral",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:cloud",
+              "shape": "plain"
+            }
+          },
+          {
+            "id": "lock",
+            "tone": "positive",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:lock",
+              "shape": "circle"
+            }
+          },
+          {
+            "id": "boundary",
+            "content": {
+              "kind": "drawing",
+              "width": 1030,
+              "height": 860,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 5,
+                    "y": 5,
+                    "width": 1020,
+                    "height": 850,
+                    "rx": 54,
+                    "fill": "#0e2535",
+                    "stroke": "#34d399",
+                    "strokeWidth": 5,
+                    "strokeDasharray": "13 13"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "private",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "On your PC",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "The library",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "pc": {
+                "x": 428,
+                "y": 224,
+                "width": 1064,
+                "height": 714,
+                "opacity": 1
+              },
+              "chip": {
+                "x": 871,
+                "y": 70,
+                "width": 178,
+                "height": 144,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "The privacy boundary",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "boundary": {
+                "x": 130,
+                "y": 110,
+                "width": 1030,
+                "height": 860,
+                "opacity": 1
+              },
+              "pc": {
+                "x": 246,
+                "y": 330,
+                "width": 798,
+                "height": 535.5,
+                "opacity": 1
+              },
+              "chip": {
+                "x": 573,
+                "y": 180,
+                "width": 144,
+                "height": 130,
+                "opacity": 1
+              },
+              "private": {
+                "x": 375,
+                "y": 863,
+                "width": 540,
+                "height": 90,
+                "opacity": 1
+              },
+              "cloud": {
+                "x": 1405,
+                "y": 369,
+                "width": 327,
+                "height": 278,
+                "opacity": 0.55
+              },
+              "lock": {
+                "x": 1084,
+                "y": 432,
+                "width": 152,
+                "height": 152,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 1.3,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "lock": {
+                "start": 0.65,
+                "end": 1
+              },
+              "cloud": {
+                "start": 0.45,
+                "end": 0.9
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Search the library by what’s in it",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "query",
+            "content": {
+              "kind": "text",
+              "text": "A sailboat at sunset",
+              "style": "body",
+              "align": "left"
+            }
+          },
+          {
+            "id": "searchbar",
+            "content": {
+              "kind": "drawing",
+              "width": 1110,
+              "height": 136,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 3,
+                    "y": 3,
+                    "width": 1104,
+                    "height": 130,
+                    "rx": 36,
+                    "fill": "#152945",
+                    "stroke": "#38bdf8",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 69,
+                    "cy": 60,
+                    "r": 21,
+                    "fill": "none",
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 6
+                  }
+                },
+                {
+                  "tag": "line",
+                  "attrs": {
+                    "x1": 84,
+                    "y1": 75,
+                    "x2": 102,
+                    "y2": 93,
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "sail",
+            "content": {
+              "kind": "drawing",
+              "width": 600,
+              "height": 375,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 600,
+                    "height": 375,
+                    "rx": 20,
+                    "fill": "#954d76"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 402,
+                    "cy": 162,
+                    "r": 79,
+                    "fill": "#ffbb82"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M0 253Q150 234 300 253T600 253V355Q600 375 580 375H20Q0 375 0 355Z",
+                    "fill": "#3b386c"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M269 98L269 269H161Z",
+                    "fill": "#fff1da"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M280 131L354 269H280Z",
+                    "fill": "#f9c8bb"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M137 279H374L343 309H168Z",
+                    "fill": "#181c37"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M375 321H481 M97 340H219 M405 350H535",
+                    "stroke": "#aa7095",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "play",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:play",
+              "shape": "circle"
+            }
+          },
+          {
+            "id": "faces",
+            "content": {
+              "kind": "drawing",
+              "width": 1100,
+              "height": 470,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 536,
+                    "height": 470,
+                    "rx": 24,
+                    "fill": "#183652"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 564,
+                    "y": 0,
+                    "width": 536,
+                    "height": 470,
+                    "rx": 24,
+                    "fill": "#2f2853"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M94 419Q94 290 200 290Q306 290 306 419M278 419Q278 313 376 313Q474 313 474 419",
+                    "fill": "#4179a7"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M693 419Q693 290 828 290Q963 290 963 419",
+                    "fill": "#7960a7"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 200,
+                    "cy": 215,
+                    "r": 62,
+                    "fill": "#c98662"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 376,
+                    "cy": 247,
+                    "r": 52,
+                    "fill": "#f0be91"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 828,
+                    "cy": 205,
+                    "r": 72,
+                    "fill": "#c98662"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M143 204Q151 147 204 152Q248 154 260 200Q222 175 190 184Z M330 239Q338 196 376 195Q417 195 426 239Q379 215 330 239Z M759 192Q776 130 828 133Q879 134 897 189Q856 158 817 168Z",
+                    "fill": "#242138"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M177 219h3m39 0h3m-32 24q10 9 20 0m147 5h3m31 0h3m-27 20q9 7 18 0m415-58h3m45 0h3m-42 28q14 10 28 0",
+                    "fill": "none",
+                    "stroke": "#503343",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M117 169v-32h32m103 0h32v32m0 96v32h-32m-103 0h-32v-32 M735 149v-32h32m122 0h32v32m0 113v32h-32m-122 0h-32v-32",
+                    "fill": "none",
+                    "stroke": "#34d399",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M309 208v-26h26m83 0h26v26m0 78v26h-26m-83 0h-26v-26",
+                    "fill": "none",
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 6
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 1041,
+                    "cy": 412,
+                    "r": 33,
+                    "fill": "#57428c"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M1033 396l23 16-23 16Z",
+                    "fill": "#ede9fe"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "match",
+            "tone": "positive",
+            "content": {
+              "kind": "chip",
+              "text": "Same person",
+              "icon": "lucide:user-check"
+            }
+          },
+          {
+            "id": "similar",
+            "content": {
+              "kind": "drawing",
+              "width": 620,
+              "height": 385,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 2,
+                    "y": 2,
+                    "width": 616,
+                    "height": 381,
+                    "rx": 24,
+                    "fill": "#615a9d",
+                    "stroke": "#a78bfa",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 468,
+                    "cy": 145,
+                    "r": 65,
+                    "fill": "#f8aba2"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M4 241Q155 233 310 247T616 245V357Q616 381 592 381H28Q4 381 4 357Z",
+                    "fill": "#303664"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M348 120V266H246Z",
+                    "fill": "#fde7df"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M360 151L422 266H360Z",
+                    "fill": "#f4b3c4"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M225 276H451L423 307H255Z",
+                    "fill": "#171d3b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M91 292h102m234 39h92m-388 19h140",
+                    "fill": "none",
+                    "stroke": "#8e84bc",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "resemblance",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:images",
+              "shape": "circle"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "Words find a video",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "searchbar": {
+                "x": 405,
+                "y": 101,
+                "width": 1110,
+                "height": 136,
+                "opacity": 1
+              },
+              "query": {
+                "x": 543,
+                "y": 118,
+                "width": 914,
+                "height": 102,
+                "opacity": 1,
+                "typing": true
+              },
+              "sail": {
+                "x": 450,
+                "y": 301,
+                "width": 1020,
+                "height": 637.5,
+                "opacity": 1
+              },
+              "play": {
+                "x": 1299,
+                "y": 767,
+                "width": 130,
+                "height": 130,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "One face across two formats",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "faces": {
+                "x": 124,
+                "y": 133,
+                "width": 1672,
+                "height": 714.4,
+                "opacity": 1
+              },
+              "match": {
+                "x": 735,
+                "y": 873,
+                "width": 450,
+                "height": 96,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "A visual match",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "sail": {
+                "x": 101,
+                "y": 250,
+                "width": 900,
+                "height": 562.5,
+                "opacity": 1
+              },
+              "similar": {
+                "x": 1090,
+                "y": 307,
+                "width": 728.5,
+                "height": 452.375,
+                "opacity": 1
+              },
+              "resemblance": {
+                "x": 985,
+                "y": 474,
+                "width": 120,
+                "height": 120,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s5"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 1.2,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "match": {
+                "start": 0.65,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 0.6,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "resemblance": {
+                "start": 0.55,
+                "end": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Turn pictures and speech into searchable text",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "invoice",
+            "content": {
+              "kind": "drawing",
+              "width": 470,
+              "height": 640,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 470,
+                    "height": 640,
+                    "rx": 22,
+                    "fill": "#edf4fa"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 48,
+                    "y": 103,
+                    "fontSize": 58,
+                    "fontWeight": 700,
+                    "fill": "#132944"
+                  },
+                  "text": "Invoice"
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M49 160H250M49 191H194M49 274H421M49 342H421M49 410H421",
+                    "fill": "none",
+                    "stroke": "#91a9be",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 33,
+                    "y": 459,
+                    "width": 404,
+                    "height": 119,
+                    "rx": 16,
+                    "fill": "#c8edfc",
+                    "stroke": "#0083ad",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 55,
+                    "y": 534,
+                    "fontSize": 43,
+                    "fontWeight": 700,
+                    "fill": "#132944"
+                  },
+                  "text": "Total"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 413,
+                    "y": 534,
+                    "fontSize": 50,
+                    "fontWeight": 700,
+                    "textAnchor": "end",
+                    "fill": "#132944"
+                  },
+                  "text": "$48.00"
+                }
+              ]
+            }
+          },
+          {
+            "id": "wave",
+            "content": {
+              "kind": "drawing",
+              "width": 540,
+              "height": 400,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 540,
+                    "height": 400,
+                    "rx": 35,
+                    "fill": "#262348"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M51 201h30m24-32v64m31-101v138m31-173v208m31-140v72m31-151v230m31-261v292m31-205v118m31-161v204m31-123v42m31-94v146m31-113v80m31-64v48m31-24h12",
+                    "fill": "none",
+                    "stroke": "#a78bfa",
+                    "strokeWidth": 10,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "out",
+            "content": {
+              "kind": "drawing",
+              "width": 735,
+              "height": 320,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 2,
+                    "y": 2,
+                    "width": 731,
+                    "height": 316,
+                    "rx": 32,
+                    "fill": "#122941",
+                    "stroke": "#3a6787",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "line",
+                  "attrs": {
+                    "x1": 40,
+                    "x2": 695,
+                    "y1": 142,
+                    "y2": 142,
+                    "stroke": "#3a6787",
+                    "strokeWidth": 3
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "field",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Total",
+              "style": "body",
+              "align": "left"
+            }
+          },
+          {
+            "id": "amount",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "$48.00",
+              "style": "title",
+              "align": "left"
+            }
+          },
+          {
+            "id": "transcript",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Meet me by the pier.",
+              "style": "body",
+              "align": "left"
+            }
+          },
+          {
+            "id": "hit",
+            "tone": "accent",
+            "content": {
+              "kind": "chip",
+              "text": "pier",
+              "icon": "lucide:search"
+            }
+          },
+          {
+            "id": "arrow",
+            "tone": "primary",
+            "look": {
+              "lineWidth": 8
+            },
+            "content": {
+              "kind": "connector",
+              "fromId": "invoice",
+              "toId": "out",
+              "arrow": "end",
+              "route": "straight"
+            }
+          },
+          {
+            "id": "arrow2",
+            "tone": "accent",
+            "look": {
+              "lineWidth": 8
+            },
+            "content": {
+              "kind": "connector",
+              "fromId": "wave",
+              "toId": "out",
+              "arrow": "end",
+              "route": "straight"
+            }
+          },
+          {
+            "id": "more",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:ellipsis",
+              "shape": "outline"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "A field lifted from paper",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "invoice": {
+                "x": 214,
+                "y": 151,
+                "width": 564,
+                "height": 768,
+                "opacity": 1
+              },
+              "out": {
+                "x": 997,
+                "y": 351,
+                "width": 735,
+                "height": 320,
+                "opacity": 1
+              },
+              "field": {
+                "x": 1059,
+                "y": 373,
+                "width": 610,
+                "height": 102,
+                "opacity": 1
+              },
+              "amount": {
+                "x": 1059,
+                "y": 498,
+                "width": 325,
+                "height": 149,
+                "opacity": 1
+              },
+              "arrow": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "A word found in speech",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "wave": {
+                "x": 132,
+                "y": 278,
+                "width": 702,
+                "height": 520,
+                "opacity": 1
+              },
+              "out": {
+                "x": 997,
+                "y": 351,
+                "width": 735,
+                "height": 320,
+                "opacity": 1
+              },
+              "transcript": {
+                "x": 1045,
+                "y": 369,
+                "width": 646,
+                "height": 109,
+                "opacity": 1,
+                "typing": true
+              },
+              "hit": {
+                "x": 1415,
+                "y": 521,
+                "width": 265,
+                "height": 95,
+                "opacity": 1
+              },
+              "arrow2": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "Room for more",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "wave": {
+                "x": 132,
+                "y": 278,
+                "width": 702,
+                "height": 520,
+                "opacity": 0.48
+              },
+              "out": {
+                "x": 997,
+                "y": 351,
+                "width": 735,
+                "height": 320,
+                "opacity": 0.55
+              },
+              "transcript": {
+                "x": 1045,
+                "y": 369,
+                "width": 646,
+                "height": 109,
+                "opacity": 0.6
+              },
+              "hit": {
+                "x": 1415,
+                "y": 521,
+                "width": 265,
+                "height": 95,
+                "opacity": 0.6
+              },
+              "arrow2": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 0.5,
+                "draw": 1
+              },
+              "more": {
+                "x": 1260,
+                "y": 723,
+                "width": 208,
+                "height": 174,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s7"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s8"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 1.15,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "field": {
+                "start": 0,
+                "end": 0.2
+              },
+              "amount": {
+                "start": 0,
+                "end": 0.2
+              },
+              "wave": {
+                "start": 0.05,
+                "end": 0.5
+              },
+              "transcript": {
+                "start": 0.35,
+                "end": 0.78
+              },
+              "hit": {
+                "start": 0.8,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 0.6,
+            "ease": "settle",
+            "path": "straight",
+            "via": []
+          }
+        ]
+      },
+      {
+        "title": "The prototype and the first close-up",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "bench",
+            "content": {
+              "kind": "drawing",
+              "width": 960,
+              "height": 520,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 2,
+                    "y": 2,
+                    "width": 956,
+                    "height": 516,
+                    "rx": 32,
+                    "fill": "#0d1c33",
+                    "stroke": "#365675",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M2 75H958",
+                    "fill": "none",
+                    "stroke": "#365675",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 43,
+                    "cy": 39,
+                    "r": 8,
+                    "fill": "#7dd3fc"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 73,
+                    "cy": 39,
+                    "r": 8,
+                    "fill": "#5d7393"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 103,
+                    "cy": 39,
+                    "r": 8,
+                    "fill": "#5d7393"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M203 259H278M325 259H398M549 259H620M668 259H756",
+                    "fill": "none",
+                    "stroke": "#527b9c",
+                    "strokeWidth": 5,
+                    "strokeDasharray": "8 10"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 63,
+                    "y": 180,
+                    "width": 140,
+                    "height": 158,
+                    "rx": 15,
+                    "fill": "#193b55",
+                    "stroke": "#38bdf8",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M83 306L123 249L149 278L169 252L183 277V306Z",
+                    "fill": "#38bdf8"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 162,
+                    "cy": 220,
+                    "r": 15,
+                    "fill": "#bae6fd"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 398,
+                    "y": 180,
+                    "width": 151,
+                    "height": 158,
+                    "rx": 17,
+                    "fill": "#1c3553",
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 442,
+                    "y": 229,
+                    "width": 63,
+                    "height": 61,
+                    "rx": 8,
+                    "fill": "none",
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M457 214v15m30-15v15m-30 61v15m30-15v15m-60-62h15m-15 31h15m63-31h15m-15 31h15",
+                    "stroke": "#7dd3fc",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 756,
+                    "y": 180,
+                    "width": 140,
+                    "height": 158,
+                    "rx": 15,
+                    "fill": "#142843",
+                    "stroke": "#527b9c",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M83 409H264M83 440H203M389 409H558M389 440H498M736 409H878M736 440H846",
+                    "fill": "none",
+                    "stroke": "#304968",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "caption",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Proof of concept",
+              "style": "body",
+              "align": "center"
+            }
+          },
+          {
+            "id": "snag",
+            "tone": "warning",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:triangle-alert",
+              "shape": "circle"
+            }
+          },
+          {
+            "id": "check",
+            "tone": "positive",
+            "look": {
+              "surface": "glow"
+            },
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:check",
+              "shape": "circle"
+            }
+          },
+          {
+            "id": "portrait",
+            "content": {
+              "kind": "drawing",
+              "width": 780,
+              "height": 500,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 780,
+                    "height": 500,
+                    "rx": 24,
+                    "fill": "#273657"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 600,
+                    "cy": 143,
+                    "r": 96,
+                    "fill": "#38456b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M132 500L309 320L449 500ZM502 500L633 269L780 446V500Z",
+                    "fill": "#304463"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M195 500Q225 364 390 364Q555 364 585 500Z",
+                    "fill": "#6b58a1"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M362 337H418V405Q390 437 362 405Z",
+                    "fill": "#a96d54"
+                  }
+                },
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "cx": 390,
+                    "cy": 249,
+                    "rx": 89,
+                    "ry": 111,
+                    "fill": "#cd906e"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M299 248Q278 160 349 133Q444 97 479 189L478 222Q455 174 413 176Q358 215 307 210Z",
+                    "fill": "#252338"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M350 246h6m68 0h6m-60 61q20 14 40 0",
+                    "fill": "none",
+                    "stroke": "#583742",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "focus",
+            "content": {
+              "kind": "drawing",
+              "width": 300,
+              "height": 330,
+              "parts": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M9 68V9H68M232 9H291V68M291 262V321H232M68 321H9V262",
+                    "fill": "none",
+                    "stroke": "#34d399",
+                    "strokeWidth": 9,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 105,
+                    "cy": 166,
+                    "r": 5,
+                    "fill": "#a7f3d0"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 195,
+                    "cy": 166,
+                    "r": 5,
+                    "fill": "#a7f3d0"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 150,
+                    "cy": 204,
+                    "r": 5,
+                    "fill": "#a7f3d0"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "person",
+            "tone": "positive",
+            "content": {
+              "kind": "chip",
+              "text": "Recognized",
+              "icon": "lucide:user-check"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "A workbench",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "bench": {
+                "x": 192,
+                "y": 206,
+                "width": 1536,
+                "height": 832,
+                "opacity": 1
+              },
+              "caption": {
+                "x": 445,
+                "y": 76,
+                "width": 1030,
+                "height": 112,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "The snag",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "bench": {
+                "x": 192,
+                "y": 206,
+                "width": 1536,
+                "height": 832,
+                "opacity": 1
+              },
+              "caption": {
+                "x": 445,
+                "y": 76,
+                "width": 1030,
+                "height": 112,
+                "opacity": 1
+              },
+              "snag": {
+                "x": 1133,
+                "y": 551,
+                "width": 182,
+                "height": 140,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "A working result",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "bench": {
+                "x": 192,
+                "y": 206,
+                "width": 1536,
+                "height": 832,
+                "opacity": 1
+              },
+              "caption": {
+                "x": 445,
+                "y": 76,
+                "width": 1030,
+                "height": 112,
+                "opacity": 1
+              },
+              "check": {
+                "x": 1434,
+                "y": 544,
+                "width": 160,
+                "height": 160,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p4",
+            "title": "A face in focus",
+            "kind": "key",
+            "camera": {
+              "x": 260,
+              "y": 146.25,
+              "width": 1400,
+              "height": 787.5
+            },
+            "states": {
+              "portrait": {
+                "x": 492,
+                "y": 240,
+                "width": 936,
+                "height": 600,
+                "opacity": 1
+              },
+              "focus": {
+                "x": 810,
+                "y": 367,
+                "width": 300,
+                "height": 330,
+                "opacity": 1,
+                "draw": 1
+              },
+              "person": {
+                "x": 1107,
+                "y": 718,
+                "width": 285,
+                "height": 90,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s9"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s10"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s11"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s12"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 0.85,
+            "ease": "arrive",
+            "path": "straight",
+            "via": []
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 0.65,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "snag": {
+                "start": 0,
+                "end": 0.55
+              },
+              "check": {
+                "start": 0.4,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t3",
+            "fromSnapshotId": "p3",
+            "toSnapshotId": "p4",
+            "durationSeconds": 1.25,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "bench": {
+                "start": 0,
+                "end": 0.5
+              },
+              "caption": {
+                "start": 0,
+                "end": 0.4
+              },
+              "check": {
+                "start": 0,
+                "end": 0.4
+              },
+              "portrait": {
+                "start": 0.24,
+                "end": 0.68
+              },
+              "focus": {
+                "start": 0.5,
+                "end": 0.83
+              },
+              "person": {
+                "start": 0.82,
+                "end": 1
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

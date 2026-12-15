@@ -1,0 +1,789 @@
+{
+  "demo": "kl3-04-zoom-sidebar-biology",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl3-04-zoom-sidebar-biology-free-first-gpt-6.2-sol-2026-12-15T17-30-35.529Z.json",
+  "answer": {
+    "title": "A Closer Look at Genetics",
+    "palette": {
+      "primary": "#38bdf8",
+      "accent": "#a78bfa"
+    },
+    "scenes": [
+      {
+        "title": "Four topics",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Topic preview",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Cells",
+                "icon": "circle-dot",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Genetics",
+                "icon": "dna",
+                "tone": "accent",
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Ecology",
+                "icon": "leaf",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Evolution",
+                "icon": "git-branch",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          },
+          {
+            "name": "Genetics closeup",
+            "via": "zoom-into",
+            "zoomInto": "Genetics",
+            "layout": "center",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": null,
+            "size": null,
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                5
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Inside genetics",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "helix",
+            "content": {
+              "kind": "drawing",
+              "width": 800,
+              "height": 400,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 253,
+                    "y": 57,
+                    "width": 260,
+                    "height": 275,
+                    "rx": 30,
+                    "fill": "#211d45"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M95 267V116 M145 279V104 M194 251V132 M248 219V164 M333 242V142 M384 272V111 M435 277V106 M486 252V131 M537 211V172 M621 230V153 M671 266V117 M721 279V104",
+                    "fill": "none",
+                    "stroke": "#597096",
+                    "strokeWidth": 9,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M55 237 C161 344 207 235 270 192 S391 53 483 129 S622 322 746 270",
+                    "fill": "none",
+                    "stroke": "#38bdf8",
+                    "strokeWidth": 13,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M55 147 C161 40 207 149 270 192 S391 331 483 255 S622 62 746 114",
+                    "fill": "none",
+                    "stroke": "#a78bfa",
+                    "strokeWidth": 13,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 62,
+                    "y": 64,
+                    "fontSize": 43,
+                    "fontWeight": 700,
+                    "fill": "#e0f2fe"
+                  },
+                  "text": "DNA"
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M267 309V326H499V309",
+                    "fill": "none",
+                    "stroke": "#c4b5fd",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 383,
+                    "y": 379,
+                    "fontSize": 43,
+                    "fontWeight": 700,
+                    "textAnchor": "middle",
+                    "fill": "#ede9fe"
+                  },
+                  "text": "Gene"
+                }
+              ]
+            }
+          },
+          {
+            "id": "family",
+            "content": {
+              "kind": "drawing",
+              "width": 800,
+              "height": 400,
+              "parts": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M202 139C202 202 282 196 337 246 M598 139C598 202 518 196 463 246",
+                    "fill": "none",
+                    "stroke": "#617495",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M315 244L338 248L333 225 M485 244L462 248L467 225",
+                    "fill": "none",
+                    "stroke": "#617495",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 92,
+                    "y": 22,
+                    "width": 220,
+                    "height": 116,
+                    "rx": 58,
+                    "fill": "#142841",
+                    "stroke": "#38bdf8",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 488,
+                    "y": 22,
+                    "width": 220,
+                    "height": 116,
+                    "rx": 58,
+                    "fill": "#251d44",
+                    "stroke": "#a78bfa",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 202,
+                    "cy": 80,
+                    "r": 33,
+                    "fill": "#38bdf8"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M598 43L635 80L598 117L561 80Z",
+                    "fill": "#a78bfa"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 246,
+                    "y": 254,
+                    "width": 308,
+                    "height": 132,
+                    "rx": 66,
+                    "fill": "#182441",
+                    "stroke": "#dbeafe",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 342,
+                    "cy": 320,
+                    "r": 34,
+                    "fill": "#38bdf8"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M458 282L496 320L458 358L420 320Z",
+                    "fill": "#a78bfa"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "mutation",
+            "content": {
+              "kind": "drawing",
+              "width": 800,
+              "height": 400,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 58,
+                    "y": 57,
+                    "width": 684,
+                    "height": 117,
+                    "rx": 38,
+                    "fill": "#162540"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 58,
+                    "y": 226,
+                    "width": 684,
+                    "height": 117,
+                    "rx": 38,
+                    "fill": "#162540"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M400 178V217 M385 203L400 218L415 203",
+                    "fill": "none",
+                    "stroke": "#93a7c4",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "g",
+                  "children": [
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 140,
+                        "cy": 115,
+                        "r": 27,
+                        "fill": "#38bdf8"
+                      }
+                    },
+                    {
+                      "tag": "rect",
+                      "attrs": {
+                        "x": 243,
+                        "y": 88,
+                        "width": 54,
+                        "height": 54,
+                        "rx": 9,
+                        "fill": "#a78bfa"
+                      }
+                    },
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 400,
+                        "cy": 115,
+                        "r": 27,
+                        "fill": "#38bdf8"
+                      }
+                    },
+                    {
+                      "tag": "rect",
+                      "attrs": {
+                        "x": 503,
+                        "y": 88,
+                        "width": 54,
+                        "height": 54,
+                        "rx": 9,
+                        "fill": "#a78bfa"
+                      }
+                    },
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 660,
+                        "cy": 115,
+                        "r": 27,
+                        "fill": "#38bdf8"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "g",
+                  "children": [
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 140,
+                        "cy": 284,
+                        "r": 27,
+                        "fill": "#38bdf8"
+                      }
+                    },
+                    {
+                      "tag": "rect",
+                      "attrs": {
+                        "x": 243,
+                        "y": 257,
+                        "width": 54,
+                        "height": 54,
+                        "rx": 9,
+                        "fill": "#a78bfa"
+                      }
+                    },
+                    {
+                      "tag": "rect",
+                      "attrs": {
+                        "x": 373,
+                        "y": 257,
+                        "width": 54,
+                        "height": 54,
+                        "rx": 9,
+                        "fill": "#a78bfa"
+                      }
+                    },
+                    {
+                      "tag": "rect",
+                      "attrs": {
+                        "x": 503,
+                        "y": 257,
+                        "width": 54,
+                        "height": 54,
+                        "rx": 9,
+                        "fill": "#a78bfa"
+                      }
+                    },
+                    {
+                      "tag": "circle",
+                      "attrs": {
+                        "cx": 660,
+                        "cy": 284,
+                        "r": 27,
+                        "fill": "#38bdf8"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 351,
+                    "y": 238,
+                    "width": 98,
+                    "height": 93,
+                    "rx": 20,
+                    "fill": "none",
+                    "stroke": "#f8fafc",
+                    "strokeWidth": 4
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "specimens",
+            "content": {
+              "kind": "drawing",
+              "width": 800,
+              "height": 400,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 24,
+                    "y": 40,
+                    "width": 468,
+                    "height": 320,
+                    "rx": 28,
+                    "fill": "#e0f2fe"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M257 64V336",
+                    "fill": "none",
+                    "stroke": "#a3c9db",
+                    "strokeWidth": 3,
+                    "strokeDasharray": "8 9"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M133 285C58 242 70 144 177 92C213 181 194 258 133 285Z",
+                    "fill": "#168174"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M129 313Q136 222 171 132 M140 247L110 206 M149 214L176 187",
+                    "fill": "none",
+                    "stroke": "#b3f4e4",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M359 285C322 275 298 248 287 217L320 226C298 207 289 179 296 150L331 171C317 144 329 113 364 88C397 112 410 143 396 171L431 151C438 181 428 209 405 228L441 219C428 253 401 275 359 285Z",
+                    "fill": "#168174"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M358 313L364 126 M360 251L322 219 M361 226L407 183 M362 199L330 168",
+                    "fill": "none",
+                    "stroke": "#b3f4e4",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 538,
+                    "y": 65,
+                    "width": 237,
+                    "height": 285,
+                    "rx": 26,
+                    "fill": "#ece9fc"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 593,
+                    "y": 45,
+                    "width": 127,
+                    "height": 44,
+                    "rx": 16,
+                    "fill": "#a78bfa"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 657,
+                    "y": 143,
+                    "fontSize": 40,
+                    "fontWeight": 700,
+                    "textAnchor": "middle",
+                    "fill": "#251d44"
+                  },
+                  "text": "Leaf edges"
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M568 192H744 M568 255H744",
+                    "fill": "none",
+                    "stroke": "#b6acd3",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 657,
+                    "y": 232,
+                    "fontSize": 40,
+                    "textAnchor": "middle",
+                    "fill": "#251d44"
+                  },
+                  "text": "Smooth"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 657,
+                    "y": 303,
+                    "fontSize": 40,
+                    "textAnchor": "middle",
+                    "fill": "#251d44"
+                  },
+                  "text": "Lobed"
+                }
+              ]
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "A stretch of DNA",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "helix": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 1
+              },
+              "family": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "Passed from parents",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "helix": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 0
+              },
+              "family": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 1
+              },
+              "mutation": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "One position changes",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "family": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 0
+              },
+              "mutation": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 1
+              },
+              "specimens": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "p4",
+            "title": "Compare leaf edges",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "mutation": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 0
+              },
+              "specimens": {
+                "x": 120,
+                "y": 120,
+                "width": 1680,
+                "height": 840,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s7"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s8"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s9"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 0.6,
+            "ease": "linear",
+            "path": "straight",
+            "via": [],
+            "timing": {}
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 0.6,
+            "ease": "linear",
+            "path": "straight",
+            "via": [],
+            "timing": {}
+          },
+          {
+            "id": "t3",
+            "fromSnapshotId": "p3",
+            "toSnapshotId": "p4",
+            "durationSeconds": 0.7,
+            "ease": "linear",
+            "path": "straight",
+            "via": [],
+            "timing": {}
+          }
+        ]
+      }
+    ]
+  }
+}

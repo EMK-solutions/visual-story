@@ -1,0 +1,216 @@
+{
+  "demo": "kl3-10-back-saas-whole",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl3-10-back-saas-whole-free-first-gpt-6.2-sol-2026-12-15T17-18-25.529Z.json",
+  "answer": {
+    "title": "Everything Together",
+    "scenes": [
+      {
+        "title": "Features and exports",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Feature grid",
+            "via": null,
+            "zoomInto": null,
+            "layout": "grid",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Billing",
+                "icon": "wallet",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Reports",
+                "icon": "chart-column",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Alerts",
+                "icon": "bell",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Users",
+                "icon": "users",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": 2,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          },
+          {
+            "name": "Export formats",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Excel",
+                "icon": "table-2",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "PDF",
+                "icon": "file-text",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                5
+              ],
+              [
+                6
+              ]
+            ]
+          },
+          {
+            "name": "Connected whole",
+            "via": null,
+            "zoomInto": null,
+            "layout": "ring",
+            "title": [],
+            "titleLayout": null,
+            "main": {
+              "label": "Together",
+              "icon": "workflow",
+              "tone": "accent",
+              "status": null,
+              "caption": null
+            },
+            "mainLook": "icon",
+            "items": [
+              {
+                "label": "Billing",
+                "icon": "wallet",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Reports",
+                "icon": "chart-column",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Alerts",
+                "icon": "bell",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Users",
+                "icon": "users",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Excel",
+                "icon": "table-2",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "PDF",
+                "icon": "file-text",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "normal",
+            "bigger": "Together",
+            "reveal": "together",
+            "lines": true,
+            "say": [
+              [
+                7
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

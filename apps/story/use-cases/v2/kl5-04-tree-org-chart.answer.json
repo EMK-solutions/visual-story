@@ -1,0 +1,96 @@
+{
+  "demo": "kl5-04-tree-org-chart",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl5-04-tree-org-chart-free-first-gpt-6.2-sol-2026-12-15T17-31-18.024Z.json",
+  "answer": {
+    "title": "Meet the Operations Team",
+    "scenes": [
+      {
+        "title": "Operations team",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Team tree",
+            "via": null,
+            "zoomInto": null,
+            "layout": "tree",
+            "title": [],
+            "titleLayout": null,
+            "main": {
+              "label": "Dana Kim",
+              "icon": "user",
+              "tone": "accent",
+              "status": null,
+              "caption": "Head of Operations"
+            },
+            "mainLook": "icon-label",
+            "items": [
+              {
+                "label": "Leo",
+                "icon": "truck",
+                "tone": null,
+                "status": null,
+                "caption": "Logistics"
+              },
+              {
+                "label": "Priya",
+                "icon": "shopping-cart",
+                "tone": null,
+                "status": null,
+                "caption": "Procurement"
+              },
+              {
+                "label": "Sam",
+                "icon": "building-2",
+                "tone": null,
+                "status": null,
+                "caption": "Facilities"
+              },
+              {
+                "label": "Nina",
+                "icon": "monitor",
+                "tone": null,
+                "status": null,
+                "caption": "IT support"
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": true,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

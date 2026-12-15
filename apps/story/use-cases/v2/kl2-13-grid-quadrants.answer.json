@@ -1,0 +1,140 @@
+{
+  "demo": "kl2-13-grid-quadrants",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl2-13-grid-quadrants-free-first-gpt-6.2-sol-2026-12-15T17-28-55.182Z.json",
+  "answer": {
+    "title": "Our SWOT",
+    "scenes": [
+      {
+        "title": "Strengths, weaknesses, opportunities and threats",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "SWOT quadrants",
+            "via": null,
+            "zoomInto": null,
+            "layout": "grid",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Strength",
+                "icon": null,
+                "tone": "positive",
+                "status": null,
+                "caption": null,
+                "subItems": [
+                  {
+                    "label": "Loyal donors",
+                    "icon": "heart",
+                    "tone": null,
+                    "status": null,
+                    "caption": null
+                  }
+                ]
+              },
+              {
+                "label": "Weakness",
+                "icon": null,
+                "tone": "negative",
+                "status": null,
+                "caption": null,
+                "subItems": [
+                  {
+                    "label": "Small staff",
+                    "icon": "users",
+                    "tone": null,
+                    "status": null,
+                    "caption": null
+                  }
+                ]
+              },
+              {
+                "label": "Opportunity",
+                "icon": null,
+                "tone": "accent",
+                "status": null,
+                "caption": null,
+                "subItems": [
+                  {
+                    "label": "New city grants",
+                    "icon": "building-2",
+                    "tone": null,
+                    "status": null,
+                    "caption": null
+                  }
+                ]
+              },
+              {
+                "label": "Threat",
+                "icon": null,
+                "tone": "warning",
+                "status": null,
+                "caption": null,
+                "subItems": [
+                  {
+                    "label": "Rising costs",
+                    "icon": "trending-up",
+                    "tone": null,
+                    "status": null,
+                    "caption": null
+                  }
+                ]
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": [
+              {
+                "label": "Strength",
+                "cell": "top-left"
+              },
+              {
+                "label": "Weakness",
+                "cell": "top-right"
+              },
+              {
+                "label": "Opportunity",
+                "cell": "bottom-left"
+              },
+              {
+                "label": "Threat",
+                "cell": "bottom-right"
+              }
+            ],
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": null,
+            "size": null,
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
