@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTING_SHARE, TYPING_SHARE } from '../frame-sample';
+import { COUNTING_SECONDS, COUNTING_SHARE, TYPING_SHARE } from '../frame-sample';
 import { silences } from '../motion-lint';
 import { nextStop, previousStop, stillTime, stopTime, storylineOutline } from '../outline';
 import { resolveTimeline, speechAt, stateAt } from '../timeline';
@@ -104,13 +104,14 @@ describe('typing and counting with several speech segments', () => {
   const dotAt = (project: Project, time: number): ElementFrameState => stateAt(project, time).elements[0];
 
   it.each([
-    ['typing', 'letters', TYPING_SHARE],
-    ['counting', 'counted', COUNTING_SHARE],
-  ] as const)('%s is done at its share of the first segment, and nothing changes afterwards', (flag, value, share) => {
+    ['typing', 'letters', 2 * TYPING_SHARE],
+    // A count takes the same short time in every story, never more than its share of the segment.
+    ['counting', 'counted', Math.min(COUNTING_SECONDS, 2 * COUNTING_SHARE)],
+  ] as const)('%s is done within the first segment, and nothing changes afterwards', (flag, value, seconds) => {
     const project = entering({ [flag]: true });
-    const done = 3 + 2 * share;
+    const done = 3 + seconds;
     expect(dotAt(project, 3)[value]).toBe(0);
-    expect(dotAt(project, 3 + share)[value]).toBeCloseTo(0.5);
+    expect(dotAt(project, 3 + seconds / 2)[value]).toBeCloseTo(0.5);
     expect(dotAt(project, done - 0.01)[value]).toBeLessThan(1);
     const rest = dotAt(project, done + 0.001);
     expect(rest).not.toHaveProperty(value);

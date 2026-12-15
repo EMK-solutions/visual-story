@@ -145,7 +145,8 @@ describe('UC-VOICE-005: variants', () => {
       ['on estimated time', story, onEstimate(story)],
     ] as const)('AC-VOICE-005-7 is complete before the second segment starts, %s', (_time, of, { start, end }) => {
       const progressAt = (seconds: number) => stateAt(of, seconds).elements.find(({ elementId }) => elementId === 'new')?.[progress] ?? 1;
-      expect(progressAt((start(2) + end(2)) / 2)).toBeLessThan(1);
+      // It runs at the start of the line (a count is quick, about a second) and is done long before the next one.
+      expect(progressAt(start(2) + 0.25)).toBeLessThan(1);
       expectComplete(of, ['heading', 'new'], start(3) - JUST_BEFORE);
       expectNoChange(of, start(3), end(4));
     });

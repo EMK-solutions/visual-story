@@ -1,10 +1,10 @@
 import { STAT_CAPTION_FONT, STAT_NUMBER_FONT, STAT_SIDE, formatStat, statHeight, type StatContent } from '@visual-flow/story-core';
 
 /** Space between the number and its caption, at the natural size of a stat that follows its box. */
-const GAP = 8;
+const GAP = 18;
 const CAPTION_LINE = 1.15;
 /** Type sizes of one that does not. */
-const FIXED = { number: 112, caption: 34, side: 44, gap: 8 };
+const FIXED = { number: 112, caption: 34, side: 44, gap: 16 };
 
 /**
  * A large number and its label. With `content.sizedBy` the type follows `height`, the box
@@ -32,10 +32,12 @@ export function StatFace({
 }) {
   const final = value ?? content.value;
   const shown = formatStat(content, final * counted);
+  // A number that will count is not seen before it starts: no long 0.
+  const digits = counted <= 0 ? ('hidden' as const) : ('visible' as const);
   if (content.sizedBy !== 'box' || height === undefined) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: FIXED.gap, width: '100%', padding: `0 ${FIXED.side}px`, boxSizing: 'border-box' }}>
-        <span style={{ fontSize: FIXED.number, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
+        <span style={{ fontSize: FIXED.number, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums', visibility: digits }}>{shown}</span>
         <span style={{ fontSize: FIXED.caption, fontWeight: 600, color: muted }}>{content.label}</span>
       </div>
     );
@@ -47,7 +49,7 @@ export function StatFace({
       {/* The number in its final width sets the box, so the digits that come do not move it. */}
       <span style={{ display: 'grid', fontSize: STAT_NUMBER_FONT * scale, fontWeight: 750, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
         <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{formatStat(content, final)}</span>
-        <span style={{ gridArea: '1 / 1', color: accent }}>{shown}</span>
+        <span style={{ gridArea: '1 / 1', color: accent, visibility: digits }}>{shown}</span>
       </span>
       {/* With room for two lines a caption of one keeps it too, so the numbers of a row stand on one line. */}
       {content.label || content.labelLines ? (

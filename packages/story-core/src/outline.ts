@@ -35,6 +35,15 @@ export interface StorylineOutline {
   scenes: OutlineScene[];
   /** Every stop in order. A return to an earlier key snapshot is a stop again. */
   stops: OutlineBeat[];
+  /** Interim snapshots that a move passes through (`via`), with the moment it passes each, in story order. They have no beat. */
+  passes: OutlinePass[];
+}
+
+/** A moment when a move passes an interim snapshot on its way. */
+export interface OutlinePass {
+  snapshotId: string;
+  title: string;
+  timeSeconds: number;
 }
 
 /**
@@ -92,7 +101,17 @@ export function storylineOutline(project: Project): StorylineOutline {
     durationSeconds: timeline.durationSeconds,
     scenes,
     stops: scenes.flatMap((scene) => scene.beats.filter((beat) => beat.isStop)),
+    passes: passesOf(timeline, snapshots),
   };
+}
+
+/** A leg of a move that another leg follows ends on a snapshot it passes through. */
+function passesOf(timeline: ReturnType<typeof resolveTimeline>, snapshots: ReadonlyMap<string, { title?: string }>): OutlinePass[] {
+  return timeline.segments.flatMap((segment, index) => {
+    const next = timeline.segments[index + 1];
+    if (segment.kind !== 'transition' || next?.kind !== 'transition') return [];
+    return [{ snapshotId: segment.toSnapshotId, title: snapshots.get(segment.toSnapshotId)?.title ?? segment.toSnapshotId, timeSeconds: segment.startSeconds + segment.durationSeconds }];
+  });
 }
 
 type BeatTimes = Pick<OutlineBeat, 'enterSeconds' | 'restSeconds'>;

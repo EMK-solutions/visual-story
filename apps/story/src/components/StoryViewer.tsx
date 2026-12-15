@@ -188,7 +188,7 @@ export function StoryViewer({ project, soundUrl = null, voiceLabel }: { project:
         wholeText={!playing && isStill(outline, timeSeconds)}
       />
       {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
-      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} />
+      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt} />
       <ViewerControls
         timeSeconds={timeSeconds}
         durationSeconds={duration}

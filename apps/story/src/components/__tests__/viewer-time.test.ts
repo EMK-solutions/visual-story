@@ -39,7 +39,7 @@ describe('timeInOther', () => {
     const beat = (beatId: string, startSeconds: number, joined = false): OutlineBeat => ({
       beatId, sceneId: 's', snapshotId: beatId, title: beatId, kind: 'key', startSeconds, durationSeconds: 2, joined, isStop: !joined,
     });
-    const outline = (beats: OutlineBeat[]): StorylineOutline => ({ durationSeconds: 10, stops: [], scenes: [{ sceneId: 's', title: 's', startSeconds: 0, endSeconds: 10, beats }] });
+    const outline = (beats: OutlineBeat[]): StorylineOutline => ({ durationSeconds: 10, stops: [], passes: [], scenes: [{ sceneId: 's', title: 's', startSeconds: 0, endSeconds: 10, beats }] });
     const from = outline([beat('a', 0), beat('b', 3), beat('join', 3, true)]);
     const to = outline([beat('a', 0), { ...beat('b', 6), restSeconds: 7.5 }, { ...beat('join', 6, true), restSeconds: 9 }]);
     expect(timeInOther(from, to, 4)).toBe(7.5);
