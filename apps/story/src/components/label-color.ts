@@ -35,8 +35,6 @@ export function labelColor(project: Project, drawn: Drawn, element: Element): st
   const parent = parentOf(project, element);
   if (parent && parent.content.kind !== 'group' && onPaper(project, drawn, element)) return undefined;
   const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
-  // An author who asks for ink or neutral means that colour as it is: dark words on a light drawing or paper.
-  if (element.tone === 'ink' || element.tone === 'neutral') return toneColor(project, element.tone);
   const tone = element.tone ?? (parent?.content.kind === 'card' && hasLeft ? parent.tone : undefined);
   return tone && TELLING_TONES.has(tone) ? wordColor(project, toneColor(project, tone)) : undefined;
 }

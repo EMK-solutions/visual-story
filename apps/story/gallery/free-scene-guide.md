@@ -33,11 +33,11 @@ One JSON object, nothing else:
 
 An element has an `id`, a `content`, and an optional `tone`. The tone is a colour role: `primary`, `accent`, `neutral`, `ink`, `positive`, `warning` or `negative`.
 
-**Colours you get.** The stage is dark navy. A text without a tone is drawn light, for the dark stage. `tone: ink` is dark navy (`#0f172a`) and `neutral` grey: use them for words that lie on light paper or a light drawing, never on the dark stage. `primary` is blue, `accent` violet, `positive` green, `warning` amber, `negative` red. Inside a drawing you choose every colour yourself: make sure words contrast with what lies behind them.
+**Colours you get.** The stage is dark navy, and words are drawn light for it. For words that lie on light paper or a light drawing, give the text's content `"tone": "dark"`: they are then drawn dark. The element's `tone` colours numbers, icons, shapes and lines: `primary` is blue, `accent` violet, `positive` green, `warning` amber, `negative` red, `neutral` grey. Inside a drawing you choose every colour yourself: make sure words contrast with what lies behind them.
 
 | Kind | Content | Looks like |
 |---|---|---|
-| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right" }` | Words on the stage, on one line. The box height sets the size of the letters: they are about half as high as the box. Give the box enough width: about 0.3 × box height per letter |
+| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark" }` (`tone` only for words on light paper) | Words on the stage, on one line. The box height sets the size of the letters: they are about half as high as the box. Give the box enough width: about 0.3 × box height per letter |
 | Number | `{ "kind": "stat", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "sizedBy": "box" }` | A large number with a label, **on a white card**. Its value can change from snapshot to snapshot (state `value`), and it counts between them |
 | Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | A [Lucide](https://lucide.dev/icons) icon, or one of yours as `custom:<id>` |
 | Shape | `{ "kind": "shape", "shape": "rect" \| "rounded" \| "circle" \| "pill" \| "line", "label": "…" }` | A filled shape in its tone, with an optional label |
