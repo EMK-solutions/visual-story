@@ -8,8 +8,8 @@ export interface Drawn {
 }
 
 /** A card or a list drawn without its fill: only its parts show. */
-export function isSurfaceless({ content }: Element): boolean {
-  return (content.kind === 'card' || content.kind === 'list') && content.surface === 'none';
+export function isSurfaceless({ content, look }: Element): boolean {
+  return look?.surface === 'none' || ((content.kind === 'card' || content.kind === 'list') && content.surface === 'none');
 }
 
 /**

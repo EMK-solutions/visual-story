@@ -50,7 +50,7 @@ describe('Stage', () => {
       { id: 'list', content: { kind: 'list', titleId: 'name', ...(surface ? { surface } : {}) } },
       { id: 'name', parentId: 'list', content: { kind: 'text', text: 'Causes', style: 'title' } },
     ];
-    expect(partOf(stage(list()), 'list')).toContain('background:#f8fafc');
+    expect(partOf(stage(list()), 'list')).toContain('background:linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)');
     expect(partOf(stage(list('none')), 'list')).toContain('background:transparent');
     expect(partOf(stage(list('none')), 'list')).toContain('box-shadow:none');
     expect(partOf(stage(list('none')), 'name')).toContain('color:#f8fafc');

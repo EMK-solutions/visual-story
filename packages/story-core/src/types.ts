@@ -1,5 +1,7 @@
 /** In-memory story document. Loadable from JSON. No database. */
 
+import type { DrawingContent } from './drawing';
+
 /**
  * 2: `kind` moved from the beat to the snapshot, speech durations may be estimated,
  * and a project may carry a theme and custom icon assets. `loadProject` migrates 1.
@@ -87,6 +89,8 @@ export type SlotContent =
       route?: ConnectorRoute;
     }
   | { kind: 'path'; points: Array<{ x: number; y: number }> }
+  /** A picture the model draws itself as SVG nodes (ADR-007), scaled into its box. */
+  | DrawingContent
   | { kind: 'lane'; title: string }
   | {
       /**
@@ -312,12 +316,28 @@ export interface Element {
   fit?: ElementFit;
   /** Colour role from `Project.theme`. Omitted means the renderer's default for the kind. */
   tone?: ToneRole;
+  /** How it looks beyond its kind: paper, weight of its words, width of its line. */
+  look?: ElementLook;
   /**
    * The composite this element is part of, such as a `group`. An attached child's
    * state is stored as fractions (0–1) of the parent's box, so it moves with the
    * parent. Its parent's kind must allow children (`KindSpec.canHaveChildren`).
    */
   parentId?: string;
+}
+
+/** How an element looks beyond its kind (ADR-007). */
+export interface ElementLook {
+  /**
+   * The paper of a card-like element. `raised` (the default): light paper with depth;
+   * `flat`: plain paper; `glow`: a soft halo in its tone; `outline`: a border in its tone;
+   * `none`: no paper, it stands on the stage.
+   */
+  surface?: 'raised' | 'flat' | 'glow' | 'outline' | 'none';
+  /** Weight of a text's letters. Omitted: by its style. */
+  weight?: 'regular' | 'bold';
+  /** Width of a connector's or path's line in design pixels. Omitted: 10. Its colour is its tone. */
+  lineWidth?: number;
 }
 
 /**

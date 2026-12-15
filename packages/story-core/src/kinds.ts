@@ -147,6 +147,14 @@ export const KIND_REGISTRY: Registry = {
     title: none,
     icon: none,
   },
+  drawing: {
+    baseSize: { width: 640, height: 480 },
+    isCard: false,
+    isStroke: false,
+    canHaveChildren: false,
+    title: () => 'Drawing',
+    icon: none,
+  },
   chip: {
     baseSize: { width: 200, height: 56 },
     isCard: true,

@@ -6,6 +6,7 @@ import {
   type FrameState,
   type Project,
 } from '@visual-flow/story-core';
+import { toneColor } from './theme';
 
 const INK = '#7dd3fc';
 const WIDTH = 10;
@@ -32,8 +33,11 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
           : null;
     if (!points) return [];
     const arrow = element.content.kind === 'connector' && element.content.arrow === 'end' && draw > 0.98;
+    const width = element.look?.lineWidth ?? WIDTH;
+    // The head grows with a wider line.
+    const head = Math.max(1, width / WIDTH);
     // Under a head the line stops where the head is wide enough to hide its end: no dot shows past the head.
-    const drawn = arrow ? trimEnd(points, HEAD_LENGTH - HEAD_COVER) : points;
+    const drawn = arrow ? trimEnd(points, (HEAD_LENGTH - HEAD_COVER) * head) : points;
     const length = polylineLength(drawn);
     const paint = strokePaint(length, draw, box.flowPhase);
     return [
@@ -44,6 +48,9 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
         paint,
         opacity: box.opacity,
         arrow,
+        width,
+        head,
+        ink: element.tone ? toneColor(project, element.tone) : INK,
       },
     ];
   });
@@ -63,14 +70,14 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
             <marker
               key={stroke.id}
               id={`${storyId}-arrow-${stroke.id}`}
-              markerWidth={HEAD_LENGTH}
-              markerHeight={HEAD_LENGTH}
-              refX={HEAD_COVER}
-              refY={HEAD_LENGTH / 2}
+              markerWidth={HEAD_LENGTH * stroke.head}
+              markerHeight={HEAD_LENGTH * stroke.head}
+              refX={HEAD_COVER * stroke.head}
+              refY={(HEAD_LENGTH * stroke.head) / 2}
               orient="auto"
               markerUnits="userSpaceOnUse"
             >
-              <path d={`M0 0 L${HEAD_LENGTH} ${HEAD_LENGTH / 2} L0 ${HEAD_LENGTH} Z`} fill={INK} />
+              <path d={`M0 0 L${HEAD_LENGTH * stroke.head} ${(HEAD_LENGTH * stroke.head) / 2} L0 ${HEAD_LENGTH * stroke.head} Z`} fill={stroke.ink} />
             </marker>
           ))}
         {painted
@@ -81,7 +88,7 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
                 d={stroke.d}
                 fill="none"
                 stroke="white"
-                strokeWidth={WIDTH}
+                strokeWidth={stroke.width}
                 strokeLinecap="butt"
                 strokeDasharray={`${stroke.paint.clipLength} ${stroke.length}`}
               />
@@ -94,8 +101,8 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
           data-stroke-id={stroke.id}
           d={stroke.d}
           fill="none"
-          stroke={INK}
-          strokeWidth={WIDTH}
+          stroke={stroke.ink}
+          strokeWidth={stroke.width}
           strokeLinecap={stroke.arrow ? 'butt' : 'round'}
           strokeLinejoin="round"
           strokeDasharray={stroke.paint.dasharray}

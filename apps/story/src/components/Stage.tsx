@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_PALETTE,
+  type ElementLook,
   FIRST_LINE_MARGIN,
   STOP_TEXT_MARGIN,
   blendSnapshots,
@@ -42,6 +43,7 @@ import {
   type TextAlign,
   type TransitionEase,
 } from '@visual-flow/story-core';
+import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
@@ -182,7 +184,7 @@ function StageView({
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
           const onMap = kind === 'map' || kind === 'region' || kind === 'marker';
-          const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
+          const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || kind === 'drawing' || isSurfaceless(element);
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
@@ -276,15 +278,15 @@ function StageView({
                           ? 'transparent'
                           : onList
                             ? '#eef2f7'
-                            : '#f8fafc',
-                border: group ? `3px solid ${boxColors(color).edge}` : undefined,
+                            : paperOf(element.look?.surface),
+                border: group ? `3px solid ${boxColors(color).edge}` : !bare && !shape && !lane && !chip && !onList && element.look?.surface === 'outline' ? `4px solid ${color}` : undefined,
                 boxSizing: group || side || under ? 'border-box' : undefined,
                 borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
                 boxShadow: shape
                   ? shape.shadow
                   : lane || bare || group || chip || onList
                     ? 'none'
-                    : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
+                    : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0, element.look?.surface, color),
                 ...(isTiltedMap || isLeavingTilted ? overFrame(project.frame, frame.camera) : {}),
                 ...(kind === 'map' || hasLeft || isOnTiltedMap ? {} : halfMask(box, frame.camera, half)),
                 overflow: under?.label || kind === 'region' || isMapLabel ? 'visible' : 'hidden',
@@ -311,6 +313,7 @@ function StageView({
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
+              {element.content.kind === 'drawing' ? <DrawingFace elementId={element.id} content={element.content} {...(project.theme?.palette ? { palette: project.theme.palette } : {})} draw={box.draw ?? 1} /> : null}
               {element.content.kind === 'map' && isTiltedMap ? (
                 <TiltedMapFace project={project} mapId={element.id} content={element.content} boxes={flatBoxes} left={leftOf(drawn.stills)} flagOf={flagOf} colors={colors} detail={outlineDetail(project, element.content.map)} camera={frame.camera} isOpening={opensAlone(project.story.elements, element.content.map)} />
               ) : element.content.kind === 'map' ? (
@@ -360,6 +363,7 @@ function StageView({
                 {...(isMapLabel ? labelHalo(project, onCountry, plate?.strength) : {})}
                 {...(plate ? { plate } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
+                {...(element.look?.weight ? { weight: element.look.weight } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
               {under && under.share < 1 ? <span style={{ flexGrow: 1 }} /> : null}
@@ -422,8 +426,20 @@ const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { le
 /** z-index step per nesting level, above any kind rank and the selection lift, so a child sits on its parent. */
 const NEST_LAYER = 200000;
 
-function cardShadow(selection: number): string {
-  const lift = '0 18px 50px rgba(0, 0, 0, 0.28)';
+/** Card paper (`Element.look.surface`): light paper with depth by default, plain when flat. */
+function paperOf(surface: ElementLook['surface']): string {
+  return surface === 'flat' || surface === 'outline' || surface === 'glow' ? '#f8fafc' : 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)';
+}
+
+function cardShadow(selection: number, surface?: ElementLook['surface'], color = '#7dd3fc'): string {
+  const lift =
+    surface === 'flat'
+      ? '0 18px 50px rgba(0, 0, 0, 0.28)'
+      : surface === 'outline'
+        ? 'none'
+        : surface === 'glow'
+          ? `0 0 0 2px color-mix(in srgb, ${color} 60%, transparent), 0 0 64px color-mix(in srgb, ${color} 55%, transparent)`
+          : 'inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.18), 0 24px 60px rgba(0, 0, 0, 0.32)';
   if (selection <= 0.001) return lift;
   return `0 0 0 3px rgba(125, 211, 252, ${selection}), ${lift}`;
 }
