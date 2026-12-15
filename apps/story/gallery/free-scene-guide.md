@@ -46,7 +46,7 @@ An element has an `id`, a `content`, and an optional `tone`. The tone is a colou
 | Path | `{ "kind": "path", "points": [ { "x": 0, "y": 0 }, … ] }` | A line through world points. Its box is not used; give it `{ "x": 0, "y": 0, "width": 1, "height": 1 }` |
 | **Drawing** | `{ "kind": "drawing", "width": 400, "height": 300, "parts": [ … ], "gradients": [ … ] }` | **A picture you draw yourself** in SVG shapes, scaled into its box. See below |
 
-**You are not limited to cards and icons.** Draw what the words are about: a shelf, a road, a bar chart, a funnel, a clock, a little scene, a person at a desk. A story that is only cards with an icon and a label looks forced. Use a card where a card is the right thing; draw where a picture says it better.
+**Elements are your choice.** Use the kinds above, drawings, or both: whatever shows the meaning of the words best.
 
 ### Drawings
 
@@ -67,7 +67,7 @@ A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width heig
 - **Tags:** `g` (a group with `children`), `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text` (its words in `text`).
 - **Attributes** (camelCase): `x y width height rx ry cx cy r x1 y1 x2 y2 d points fill stroke opacity fillOpacity strokeOpacity strokeWidth strokeLinecap strokeLinejoin strokeDasharray transform fontSize fontWeight textAnchor`. Nothing else is allowed: no `style`, no `class`, no links, no images.
 - **Colours:** `#rrggbb`, `none`, `tone:<role>` (the theme's colour of that role), or `url(#<id>)` for one of the drawing's own `gradients` (linear or radial, 2 to 8 stops; `x1 y1 x2 y2` from 0 to 1 set a linear one's direction).
-- **At most 400 nodes**, groups at most 6 deep. A drawing of 20 to 80 nodes is typical.
+- **At most 400 nodes**, groups at most 6 deep.
 - **It comes in by parts:** its state `draw` (0 to 1) brings its top-level parts in one after another. Lines (`fill: none` with a `stroke`) draw themselves, the rest fades in. Order the top-level parts in the order they should appear, and set `draw: 0` where it is first seen, `draw: 1` in the next picture, to build it up while it is spoken. Without `draw` it is whole.
 - **Words in a drawing** are part of the picture: keep them few and large (fontSize at least 1/10 of the drawing's height when the drawing fills the frame).
 - To move, grow or bring in one part of a picture on its own, make that part a separate element (its own drawing, shape or icon) so it has its own box in every snapshot.
@@ -150,7 +150,7 @@ These rules come from a designer's notes on earlier stories. Each one was broken
 **Colour and look**
 - **Few colours, each with a meaning.** Red and orange read as a problem, green as a success, grey as "not the point". Never colour a disappointing result green. Text must stand out clearly from what it lies on.
 - **No icon in a title above a picture made of icons.**
-- **Cards are not the only paper.** Use `glow` for the one thing that matters, `none` for a number that stands on its own, a drawing for a place, a chart or a scene.
+- **Paper has a look.** `glow` for the one thing that matters, `none` for a number that stands on its own.
 - **Nothing overlaps** unless it is meant to lie on top. Nothing important is cut off by the camera.
 
 ## Checks

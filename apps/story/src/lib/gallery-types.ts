@@ -33,7 +33,7 @@ export const galleryPatternSchema = z.object({
   id: patternId,
   title: z.string().min(1),
   group: z.string().min(1),
-  phase: z.enum(['G0', 'G1', 'G2', 'G3']),
+  phase: z.enum(['G0', 'G1', 'G2', 'G3', 'MX']),
   useCase: z.string().nullable(),
   about: z.string().optional(),
   words: z.string().regex(/^[a-z0-9-]+\.narration\.md$/),

@@ -23,7 +23,7 @@ export function freeNote(faults: string): string {
 
 /** The message that asks for a revision after a designer looked at the drawn pictures of the answer. */
 export function reviseNote(notes: string): string {
-  return `## A designer looked at the pictures of your story\n\n${notes.trim()}\n\nRevise the story so that every note is fixed, keeping what works. Draw where a drawing shows the idea better than a card. Answer with the whole corrected JSON object, nothing else.`;
+  return `## A designer looked at the pictures of your story\n\n${notes.trim()}\n\nRevise the story so that every note is fixed, keeping what works. Answer with the whole corrected JSON object, nothing else.`;
 }
 
 export type FreeAssembly = { ok: true; project: Project } | { ok: false; faults: string[] };

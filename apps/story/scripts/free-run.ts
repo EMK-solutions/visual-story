@@ -12,9 +12,9 @@
  * issues of a judge's answer (`judge.json` of `judge-run`).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { request } from 'node:http';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { postJson, reviseFrom, slugOf, writeNew } from './run-http';
 
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GALLERY_DIR = join(STORY_DIR, 'gallery');
@@ -65,57 +65,6 @@ function parseArgs(argv: string[]): Options {
   return { folder, model: values.get('model') ?? null, provider: values.get('provider') ?? null, host: values.get('host') ?? 'http://localhost:3001', save, letter, keepFaults, revise, notes };
 }
 
-/** POST JSON with node:http, so a slow model is not cut off by fetch's header timeout. */
-function postJson(host: URL, path: string, body: unknown): Promise<{ status: number; data: FreeAnswer }> {
-  return new Promise((resolve, reject) => {
-    const payload = JSON.stringify(body);
-    const req = request(
-      { hostname: host.hostname, port: host.port, path, method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }, timeout: 0 },
-      (response) => {
-        const chunks: Buffer[] = [];
-        response.on('data', (chunk: Buffer) => chunks.push(chunk));
-        response.on('end', () => {
-          const text = Buffer.concat(chunks).toString('utf8');
-          let data: FreeAnswer;
-          try {
-            data = JSON.parse(text) as FreeAnswer;
-          } catch {
-            data = { error: text.slice(0, 300) };
-          }
-          resolve({ status: response.statusCode ?? 0, data });
-        });
-      },
-    );
-    req.on('error', reject);
-    req.write(payload);
-    req.end();
-  });
-}
-
-/** The earlier answer and the judge's issues as notes, one line each. */
-async function reviseFrom(runFile: string, judgeFile: string): Promise<{ answer: string; notes: string }> {
-  const run = JSON.parse(await readFile(runFile, 'utf8')) as { answer?: unknown };
-  if (typeof run.answer !== 'string') throw new Error(`${runFile} has no answer`);
-  const judged = JSON.parse(await readFile(judgeFile, 'utf8')) as { answer?: { summary?: string; issues?: Array<{ still: string; note: string; severity: string }> } };
-  const answer = judged.answer;
-  if (!answer?.issues) throw new Error(`${judgeFile} has no judge answer`);
-  const notes = [answer.summary ?? '', ...answer.issues.map((issue) => `- ${issue.still} (${issue.severity}): ${issue.note}`)].join('\n');
-  return { answer: run.answer, notes };
-}
-
-const slugOf = (text: string): string => text.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
-
-/** Writes a file that must not exist yet. Returns false when it does. */
-async function writeNew(file: string, text: string): Promise<boolean> {
-  try {
-    await writeFile(file, text, { encoding: 'utf8', flag: 'wx' });
-    return true;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'EEXIST') return false;
-    throw error;
-  }
-}
-
 function summary(data: FreeAnswer): string {
   const attempts = data.attempts ?? [];
   const faults = attempts.map((attempt) => attempt.faults.length).join(', ');
@@ -130,7 +79,7 @@ async function main(): Promise<number> {
   if (options.provider !== null && !PROVIDERS.includes(options.provider)) throw new Error(`Unknown provider "${options.provider}"`);
   const model = options.provider ? { provider: options.provider, ...(options.model ? { model: options.model } : {}) } : undefined;
   const revise = options.revise && options.notes ? await reviseFrom(options.revise, options.notes) : undefined;
-  const { status, data } = await postJson(new URL(options.host), '/api/free-agent', { words, ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
+  const { status, data } = await postJson<FreeAnswer>(new URL(options.host), '/api/free-agent', { words, ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
