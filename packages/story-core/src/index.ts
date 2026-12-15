@@ -309,3 +309,4 @@ export { splitSegments, segmentTimes } from './voice/narration';
 export type { ScriptSegment, TimedSegment } from './voice/narration';
 export { DRAWING_LIMITS, DRAWING_TAGS, drawingContentSchema, drawingIssues, drawingReveal, gradientLink, scopedGradientId, toneOfColour } from './drawing';
 export type { DrawingAttrs, DrawingContent, DrawingGradient, DrawingGradientStop, DrawingNode, DrawingTag } from './drawing';
+export { countBucket, frameLabels, type Arrangement as FrameArrangement, type ElementType, type FrameLabels, type FrameRole, type MoveIn } from './frame-labels';
