@@ -1,0 +1,34 @@
+import type { GalleryList, GalleryVersionAnswer, MarkChange, MarksFile } from '@/lib/gallery-types';
+
+/** Browser calls to the gallery routes. Each throws a `GalleryApiError` with the route's plain `error` text. */
+export class GalleryApiError extends Error {
+  readonly issues: string[];
+
+  constructor(message: string, issues: string[] = []) {
+    super(message);
+    this.name = 'GalleryApiError';
+    this.issues = issues;
+  }
+}
+
+async function read<T>(response: Response): Promise<T> {
+  const data = (await response.json().catch(() => ({}))) as T & { error?: string; issues?: string[] };
+  if (!response.ok) throw new GalleryApiError(data.error ?? `Request failed (${response.status})`, Array.isArray(data.issues) ? data.issues : []);
+  return data;
+}
+
+export async function fetchGallery(): Promise<GalleryList & { problems?: string[] }> {
+  return read(await fetch('/api/gallery', { cache: 'no-store' }));
+}
+
+export async function fetchVersion(patternId: string, versionId: string): Promise<GalleryVersionAnswer> {
+  const query = new URLSearchParams({ pattern: patternId, version: versionId });
+  return read(await fetch(`/api/gallery/version?${query.toString()}`, { cache: 'no-store' }));
+}
+
+export async function postMarkChange(change: MarkChange): Promise<MarksFile> {
+  const answer = await read<{ marks: MarksFile }>(
+    await fetch('/api/gallery/marks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) }),
+  );
+  return answer.marks;
+}

@@ -55,6 +55,9 @@ export function Player() {
         <a href="/lab" className="rounded-md bg-white px-2 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100">
           Script lab →
         </a>
+        <a href="/lab/gallery" className="rounded-md bg-white px-2 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100">
+          Pattern gallery →
+        </a>
         {SECTIONS.map((section) => {
           const open = openSections[section.title] ?? false;
           const holdsCurrent = section.groups.some((group) => group.items.includes(fixtureId));

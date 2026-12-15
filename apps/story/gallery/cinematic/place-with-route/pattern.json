@@ -1,0 +1,14 @@
+{
+  "id": "GAL-CIN-01",
+  "title": "A place with a route",
+  "group": "Cinematic",
+  "phase": "G0",
+  "useCase": null,
+  "about": "One order walked through a warehouse: the route grows from stop to stop, then 400 m shrink to 40 m. The first entry of the gallery, from the Phase 1 ceiling test.",
+  "words": "words.narration.md",
+  "versions": [
+    { "id": "a", "label": "Sol's draft", "style": "calm", "file": "a.spec.md", "source": "gpt-6.2-sol, run run-20261214-211033-via of set set-20261214-173015" },
+    { "id": "b", "label": "Best today, by hand (spec)", "style": "guided", "file": "b.spec.md", "source": "Claude Code, Phase 1 (also apps/story/scripts/warehouse-spec-only.spec.md)" },
+    { "id": "c", "label": "Free, by hand", "style": "cinematic", "fixture": "gold-warehouse", "source": "Claude Code, Phase 1: packages/story-core/src/fixtures/gold-warehouse.ts" }
+  ]
+}

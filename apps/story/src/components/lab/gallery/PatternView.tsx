@@ -1,0 +1,38 @@
+'use client';
+
+import { useState } from 'react';
+import type { GalleryPatternSummary, MarksFile } from '@/lib/gallery-types';
+import { markOf } from './gallery-view';
+import { VersionBlock } from './VersionBlock';
+
+/** One pattern: what it is, its words, and its versions stacked. Only one version plays at a time. */
+export function PatternView({ pattern, marks, onMarks }: { pattern: GalleryPatternSummary; marks: MarksFile; onMarks: (marks: MarksFile) => void }) {
+  const [playing, setPlaying] = useState<string | null>(null);
+  return (
+    <article className="flex min-w-0 flex-col gap-4">
+      <header className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold">{pattern.title}</h2>
+        <p className="text-xs text-slate-600">
+          <span className="font-mono">{pattern.id}</span> · {pattern.group} · {pattern.phase} · {pattern.useCase ?? 'no use case'}
+        </p>
+        {pattern.about ? <p className="text-sm text-slate-700">{pattern.about}</p> : null}
+      </header>
+      <blockquote data-testid="gallery-words" className="whitespace-pre-line rounded-md border-l-4 border-slate-300 bg-white p-3 text-sm text-slate-800">
+        {pattern.words}
+      </blockquote>
+      {pattern.versions.map((version) => (
+        <VersionBlock
+          key={`${pattern.id}-${version.id}`}
+          patternId={pattern.id}
+          version={version}
+          mark={markOf(marks, pattern.id, version.id)}
+          isBest={marks.best[pattern.id] === version.id}
+          onMarks={onMarks}
+          isPlaying={playing === version.id}
+          onPlay={() => setPlaying(version.id)}
+          onClose={() => setPlaying(null)}
+        />
+      ))}
+    </article>
+  );
+}

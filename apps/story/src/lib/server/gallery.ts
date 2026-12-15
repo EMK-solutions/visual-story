@@ -1,0 +1,168 @@
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import {
+  compileScript,
+  compileStoryboardSpec,
+  lineWords,
+  parseProject,
+  parseStoryboardSpec,
+  pictureIssues,
+  storyLines,
+  varietyReport,
+  type Project,
+} from '@visual-flow/story-core';
+import { DEMO_STORIES } from '@/components/demo-stories';
+import {
+  galleryPatternSchema,
+  type GalleryCounts,
+  type GalleryPatternFile,
+  type GalleryPatternSummary,
+  type GalleryVersionFile,
+} from '@/lib/gallery-types';
+import { galleryRoot } from './gallery-marks';
+
+export type Compiled = { ok: true; project: Project } | { ok: false; issues: string[] };
+
+const fail = (...issues: string[]): Compiled => ({ ok: false, issues });
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/** The issues an error carries (`ScriptError`, `ProjectValidationError`), or its message. */
+function issuesOf(error: unknown): string[] {
+  const issues = typeof error === 'object' && error !== null && 'issues' in error ? (error as { issues: unknown }).issues : null;
+  if (Array.isArray(issues) && issues.length > 0) return issues.map((issue) => (typeof issue === 'string' ? issue : JSON.stringify(issue)));
+  return [messageOf(error)];
+}
+
+/** One folder per pattern, found by its `pattern.json`: `<root>/<group>/<pattern>/`. */
+export interface PatternEntry {
+  dir: string;
+  pattern: GalleryPatternFile;
+}
+
+const isFolder = async (dir: string): Promise<string[]> => {
+  try {
+    return (await readdir(dir, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  } catch {
+    return [];
+  }
+};
+
+/** Every readable `pattern.json`, and a plain line for each one that is not. */
+export async function findPatterns(root: string = galleryRoot()): Promise<{ entries: PatternEntry[]; problems: string[] }> {
+  const entries: PatternEntry[] = [];
+  const problems: string[] = [];
+  for (const group of await isFolder(root)) {
+    for (const folder of await isFolder(path.join(root, group))) {
+      const dir = path.join(root, group, folder);
+      const label = `${group}/${folder}`;
+      let text: string;
+      try {
+        text = await readFile(path.join(dir, 'pattern.json'), 'utf8');
+      } catch {
+        continue;
+      }
+      try {
+        const parsed = galleryPatternSchema.safeParse(JSON.parse(text));
+        if (parsed.success) entries.push({ dir, pattern: parsed.data });
+        else problems.push(`${label}: ${parsed.error.issues.map((issue) => `${issue.path.join('.')} ${issue.message}`).join('; ')}`);
+      } catch (error) {
+        problems.push(`${label}: pattern.json is not JSON (${messageOf(error)})`);
+      }
+    }
+  }
+  return { entries, problems };
+}
+
+function compileSpecText(text: string): Compiled {
+  const parsed = parseStoryboardSpec(text);
+  if (!parsed.ok) return fail(...parsed.issues);
+  const compiled = compileStoryboardSpec(parsed.spec, { id: 'spec' });
+  return compiled.ok ? { ok: true, project: compiled.project } : fail(...compiled.issues);
+}
+
+async function compileFile(dir: string, file: string): Promise<Compiled> {
+  const name = path.basename(file);
+  if (name !== file) return fail('The file name must not have a path');
+  const text = await readFile(path.join(dir, name), 'utf8');
+  if (name.endsWith('.spec.md')) return compileSpecText(text);
+  const json: unknown = JSON.parse(text);
+  return { ok: true, project: name.endsWith('.script.json') ? compileScript(json) : parseProject(json) };
+}
+
+/** A version compiled to a project; never throws. */
+export async function compileVersion(entry: PatternEntry, version: GalleryVersionFile): Promise<Compiled> {
+  try {
+    if (version.fixture !== undefined) {
+      const fixture = (DEMO_STORIES as Record<string, { build: () => Project } | undefined>)[version.fixture];
+      return fixture ? { ok: true, project: fixture.build() } : fail(`No demo story "${version.fixture}"`);
+    }
+    return await compileFile(entry.dir, version.file ?? '');
+  } catch (error) {
+    return fail(...issuesOf(error));
+  }
+}
+
+/** Key stills with a cut-off or an overlap, counted as `run-briefs measure` does. */
+function pictureFaults(project: Project): number {
+  const { story, frame } = project;
+  return story.snapshots
+    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key')
+    .reduce((total, snapshot) => total + pictureIssues(story.elements, snapshot, frame).length, 0);
+}
+
+const joinedWords = (text: string): string => lineWords(text).join(' ');
+
+/** What a version shows beside its stills; the words are those of the pattern's words file. */
+export function versionCounts(project: Project, words: string): GalleryCounts {
+  const report = varietyReport(project);
+  const share = (value: number): number | null => (report.pictureChanges === 0 ? null : value);
+  const spoken = storyLines(project).map((line) => line.text).join(' ');
+  return {
+    keyStills: report.keyStills,
+    seconds: report.seconds,
+    carryOrTransform: share(report.carryOrTransformShare),
+    camera: share(report.camera.share),
+    replace: share(report.replace.share),
+    leads: report.leads,
+    medianFill: report.medianFill,
+    pictureFaults: pictureFaults(project),
+    motionFaults: report.motionFaults,
+    wordsMatch: joinedWords(spoken) === joinedWords(words),
+  };
+}
+
+async function readWords(entry: PatternEntry): Promise<string> {
+  const name = path.basename(entry.pattern.words);
+  return readFile(path.join(entry.dir, name), 'utf8').catch(() => '');
+}
+
+async function summaryOf(entry: PatternEntry): Promise<GalleryPatternSummary> {
+  const { pattern } = entry;
+  const versions = await Promise.all(
+    pattern.versions.map(async (version) => {
+      const { id, label, style, source } = version;
+      const compiled = await compileVersion(entry, version);
+      return { id, label, style, ...(source !== undefined ? { source } : {}), ok: compiled.ok, issues: compiled.ok ? [] : compiled.issues };
+    }),
+  );
+  const { id, title, group, phase, useCase, about } = pattern;
+  return { id, title, group, phase, useCase, ...(about !== undefined ? { about } : {}), words: await readWords(entry), versions };
+}
+
+/** Every pattern sorted by phase, then id; a broken `pattern.json` is in `problems` and hides no other. */
+export async function listPatterns(root: string = galleryRoot()): Promise<{ patterns: GalleryPatternSummary[]; problems: string[] }> {
+  const { entries, problems } = await findPatterns(root);
+  const patterns = await Promise.all(entries.map(summaryOf));
+  patterns.sort((a, b) => a.phase.localeCompare(b.phase) || a.id.localeCompare(b.id));
+  return { patterns, problems };
+}
+
+/** One pattern and one of its versions, or null when either is not there. */
+export async function findVersion(patternId: string, versionId: string, root: string = galleryRoot()): Promise<{ entry: PatternEntry; version: GalleryVersionFile } | null> {
+  const { entries } = await findPatterns(root);
+  const entry = entries.find((candidate) => candidate.pattern.id === patternId);
+  const version = entry?.pattern.versions.find((candidate) => candidate.id === versionId);
+  return entry && version ? { entry, version } : null;
+}
+
+export const wordsOf = readWords;

@@ -1,6 +1,6 @@
 # Pattern gallery: tracking
 
-> **Status:** `ToDo`. Part of the [master plan](./master-plan.md). Updated after every step that makes, counts or marks a version. The marks themselves live in `apps/story/gallery/marks.json`; this page gives a short summary of them.
+> **Status:** `InProgress` (G0 built; the first entry is in the gallery). Part of the [master plan](./master-plan.md). Updated after every step that makes, counts or marks a version. The marks themselves live in `apps/story/gallery/marks.json`; this page gives a short summary of them.
 
 ## How to read it
 
@@ -21,7 +21,7 @@
 
 | ID | Pattern | Group | Phase | Use case | Words | A Sol | B best today | C free | D free by model | Best | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| GAL-CIN-01 | A place with a route (the warehouse) | Cinematic | G0 | – | Done | Made, to move (G0.4); 🔧 basic, but fills the frame | Made, to move (G0.4); 👎 the worst: empty pictures | Made, to move (G0.4); 👍 | – | C | Marks from the author's verdict of 2026-12-15 |
+| GAL-CIN-01 | A place with a route (the warehouse) | Cinematic | G0 | – | Done | Done; 🔧 basic, but fills the frame | Done; 👎 the worst: empty pictures | Done; 👍 | – | C | Marks from the author's verdict of 2026-12-15 |
 | GAL-DATA-01 | One big number | Numbers and data | G1 | | ToDo | ToDo | ToDo | – | – | | |
 | GAL-DATA-02 | A number that changes | Numbers and data | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
 | GAL-LIST-01 | Three points, one at a time, with icons | Lists | G1 | | ToDo | ToDo | ToDo | – | – | | |

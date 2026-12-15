@@ -1,7 +1,7 @@
 # Pattern gallery (GAL): master plan
 
 Plan folder: `docs/product-modules/story/plans/pattern-gallery/` (this file is `master-plan.md`)
-Status: not started (approved by the author on 2026-12-15)
+Status: in progress: G0 built, waiting for the author to try the page (G0.6)
 Tracking: [gallery.md](./gallery.md), one row per pattern with the status of each version and the author's marks
 Follows: [visual appeal, Phase 1](../../test-plans/visual-appeal-phase1.md) and [next rounds](../visual-appeal/next-rounds.md)
 
@@ -51,7 +51,7 @@ The patterns, in 12 groups, are listed in [gallery.md](./gallery.md): 30 in all,
 
 | What | Where |
 |---|---|
-| A pattern: ID, group, use case, words, notes | `apps/story/gallery/<group>/<pattern>/pattern.md` |
+| A pattern: ID, group, use case, words, notes | `apps/story/gallery/<group>/<pattern>/pattern.json` |
 | Its words, as a script the runner can read | `words.narration.md` in the same folder |
 | Versions | `a.spec.md`; `b.spec.md` or `b.script.json`; `c.project.json`, or a fixture in `packages/story-core/src/fixtures/gallery/` when it is written as code; `d-<model>.project.json` |
 | Sol's runs and the model runs for D | `apps/story/test-runs/` as today (git-ignored). The chosen answer is copied into the pattern's folder |
@@ -117,25 +117,25 @@ A result that breaks a rule is undone by the main agent with the file list from 
 
 ### G0: The gallery page
 
-- Status: ToDo
+- Status: InProgress (G0.1 to G0.5 done 2026-12-15; G0.6 open)
 - Estimate: Claude Code 1 to 1.5 h active; the author 5 min; no paid calls
 
 Steps:
-- [ ] **G0.1** Data format and loader. `pattern.md` front matter (id, group, title, use case, phase, styles per version); `gallery.ts` reads all patterns and their versions with Zod and compiles each version to a project: spec → `compileStoryboardSpec`, script → `compileScript`, project → `parseProject`, fixture → by id. Tests with two small invented patterns. *Sonnet, from this step's text; Opus checks*
-- [ ] **G0.2** Routes, dev only:
+- [x] **G0.1** Data format and loader. `pattern.json` (id, group, title, use case, phase, words file, versions with a style each; types in `apps/story/src/lib/gallery-types.ts`); `gallery.ts` reads all patterns and their versions with Zod and compiles each version to a project: spec → `compileStoryboardSpec`, script → `compileScript`, project → `parseProject`, fixture → by id. Tests with two small invented patterns. *Sonnet, from this step's text; Opus checks*
+- [x] **G0.2** Routes, dev only:
   - `GET /api/gallery`: the list;
   - `GET /api/gallery/<id>/<version>`: the project and its counts from `varietyReport` and lint;
   - `POST /api/gallery/marks`: Zod, writes `marks.json` atomically, changes only the one mark it receives, and keeps a dated copy of the previous file in `apps/story/test-runs/gallery-marks/`.
 
   Tests. *Sonnet*
-- [ ] **G0.3** Page `/lab/gallery`:
+- [x] **G0.3** Page `/lab/gallery`:
   - a list of groups and patterns with their status;
   - a pattern shows its words, then its versions side by side, each as a row of key stills (reusing `StoryboardFrame`), a *Play* button, its counts, and **good / fix / bad** with a note;
   - the author's earlier marks show when it opens.
 
   *Sonnet; Opus checks it in the browser*
-- [ ] **G0.4** First entry: the warehouse as `GAL-CIN-01`, with version A (Sol's run `via`, copied from the gitignored set), B (`warehouse-spec-only`) and C (`gold-warehouse`). *Haiku copies A and fills the row; Opus writes `pattern.md`*
-- [ ] **G0.5** One test over all entries: every version compiles, speaks its words and has no overlaps. *Sonnet*
+- [x] **G0.4** First entry: the warehouse as `GAL-CIN-01`, with version A (Sol's run `via`, copied from the gitignored set), B (`warehouse-spec-only`) and C (`gold-warehouse`). *Haiku copies A and fills the row; Opus writes `pattern.json`*
+- [x] **G0.5** One test over all entries: every version compiles, speaks its words and has no overlaps. *Sonnet*
 - [ ] **G0.6** ⏸ The author opens the page and marks the warehouse once, to try it.
 
 ### G1: The core, and the test of the free level
@@ -145,7 +145,7 @@ Steps:
 - Patterns: the 8 marked G1 in [gallery.md](./gallery.md)
 
 Steps:
-- [ ] **G1.1** Words for the 8 patterns, each in `pattern.md` and `words.narration.md`. *Opus*
+- [ ] **G1.1** Words for the 8 patterns, each in `pattern.json` and `words.narration.md`. *Opus*
 - [ ] **G1.2** Version A: a case set `apps/story/scripts/briefs/gallery-g1.json`, so `run-briefs draft` can read the words from a pattern folder. If the case loader needs it, a small change takes a path in place of a name. Sol drafts all 8 (budget $1). *Sonnet for the loader change; the main agent runs the drafts; Haiku copies each answer to `a.spec.md` and fills `gallery.md`*
 - [ ] **G1.3** Version B for all 8: the best through spec or story script. *Opus*
 - [ ] **G1.4** Version C for the patterns where free makes a difference (about 5). *Opus*
@@ -192,7 +192,11 @@ Steps:
 
 Filled after each phase: what the marks showed, and what changed in the plan or the to-fix list because of it.
 
-*None yet.*
+**G0 (2026-12-15)**
+- Two Sonnet sub-agents built the server side and the page in parallel, against a contract written first (`apps/story/src/lib/gallery-types.ts`). Both kept to their files; the page agent used `fireEvent`, as `user-event` is not installed in `apps/story`.
+- G0.4: copying Sol's answer was one command, so the main agent did it instead of a Haiku agent. Your verdict of 2026-12-15 is in `marks.json` as the first three marks.
+- After a look in the browser: five stills per row instead of three, and the player kept to a readable width.
+- Time: about 25 minutes active, of which about 2 minutes for each of the two sub-agents running in parallel.
 
 ## Not in this plan
 
