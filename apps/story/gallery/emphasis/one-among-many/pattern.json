@@ -27,6 +27,13 @@
       "style": "guided",
       "file": "c.project.json",
       "source": "Claude Code, G1"
+    },
+    {
+      "id": "e",
+      "label": "Free by gpt-6.2-sol, with drawings, revised after the judge",
+      "style": "cinematic",
+      "file": "e-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run GR.7: first draft test-runs/gallery-free/one-among-many-gpt-6.2-sol-2026-12-15T13-38-00.443Z.json; judge test-runs/gallery-judge/2026-12-15T13-41-20.767Z/GAL-EMPH-01/e0/judge.json; revision test-runs/gallery-free/one-among-many-gpt-6.2-sol-2026-12-15T13-43-15.738Z.json; Claude Code set \"tone\": \"dark\" on the words that lie on a light drawing (tests-title, phone-name, result-title)"
     }
   ]
 }

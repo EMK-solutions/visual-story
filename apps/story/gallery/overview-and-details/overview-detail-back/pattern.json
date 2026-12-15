@@ -34,6 +34,13 @@
       "style": "cinematic",
       "file": "d-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, free-run, test-runs/gallery-free/overview-detail-back-gpt-6.2-sol-2026-12-15T10-38-27.113Z.json"
+    },
+    {
+      "id": "e",
+      "label": "Free by gpt-6.2-sol, with drawings, revised after the judge",
+      "style": "cinematic",
+      "file": "e-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run GR.7: first draft test-runs/gallery-free/overview-detail-back-gpt-6.2-sol-2026-12-15T13-39-42.000Z.json; judge test-runs/gallery-judge/2026-12-15T13-41-33.953Z/GAL-DRILL-01/e0/judge.json; revision test-runs/gallery-free/overview-detail-back-gpt-6.2-sol-2026-12-15T13-43-25.463Z.json"
     }
   ]
 }

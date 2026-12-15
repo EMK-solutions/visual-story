@@ -54,6 +54,21 @@
 
 **Totals:** 30 patterns. 8 in G1, 11 in G2 and 10 in G3, plus the warehouse.
 
+## Version E (GR)
+
+Free by `gpt-6.2-sol` with drawings, the design checks and one round of the judge's notes, for all 8 G1 patterns: `e-gpt-6.2-sol.project.json` in each pattern folder. The judge's latest notes show beside every version in the gallery.
+
+| ID | E | Judge | Author |
+|---|---|---|---|
+| GAL-DATA-01 | Done | fix | to mark (GR.8) |
+| GAL-DATA-02 | Done | fix | to mark (GR.8) |
+| GAL-LIST-01 | Done | fix | to mark (GR.8) |
+| GAL-FLOW-01 | Done | fix | to mark (GR.8) |
+| GAL-COMP-01 | Done | fix | to mark (GR.8) |
+| GAL-STRUCT-01 | Done | fix | to mark (GR.8) |
+| GAL-EMPH-01 | Done | fix | to mark (GR.8) |
+| GAL-DRILL-01 | Done | fix | to mark (GR.8) |
+
 ## Counts
 
 Filled by G1.7, G2.5 and G3.4 from `run-briefs variety` and lint: one row per version.

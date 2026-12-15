@@ -1,7 +1,7 @@
 # Pattern gallery (GAL): master plan
 
 Plan folder: `docs/product-modules/story/plans/pattern-gallery/` (this file is `master-plan.md`)
-Status: in progress: G0 and G1 done; GR (rework before the next review) in progress
+Status: in progress: G0 and G1 done; GR built, waiting for the author's marks (GR.8)
 Tracking: [gallery.md](./gallery.md), one row per pattern with the status of each version and the author's marks
 Follows: [visual appeal, Phase 1](../../test-plans/visual-appeal-phase1.md) and [next rounds](../visual-appeal/next-rounds.md)
 
@@ -161,7 +161,7 @@ Steps:
 
 ### GR: Rework before the next review
 
-- Status: InProgress (started 2026-12-15)
+- Status: InProgress (GR.1 to GR.7 done 2026-12-15; GR.8, the author's marks, open)
 - Why: the G1 marks (see [Lessons](#lessons)). The pictures a model can make are held to cards, icons and one-line text; the same engine faults come back in almost every note; and the author cannot mark every round by hand
 - Estimate: Claude Code 5 to 7 h active; the author 30 to 40 min at the end; paid calls about $5 to $8
 - Decision taken with the author (2026-12-15): remove the limit before the next review; a judge model checks every version before the author sees it
@@ -184,7 +184,7 @@ Steps:
   - A vision model gets the words, the segments and the key stills with the interim stills between them, and answers good, fix or bad with notes, along the rubric from the marks.
   - It runs over all 26 marked versions, and the agreement with the author is reported per version. Budget $3.
 - [x] **GR.6** The free guide again: the new kinds, the lessons from the marks, and one example cut from a C version the author marked good. *Opus*
-- [ ] **GR.7** Version D again for all 8 G1 patterns, made with the new guide, the checks and one judge round (budget $4). The gallery shows the judge's notes beside each version. *The main agent runs it*
+- [x] **GR.7** Version D again for all 8 G1 patterns, made with the new guide, the checks and one judge round (budget $4). The gallery shows the judge's notes beside each version. *The main agent runs it*
 - [ ] **GR.8** ⏸ The author marks the new D versions.
 
 ### G2: The rest of the common patterns
@@ -262,6 +262,34 @@ Filled after each phase: what the marks showed, and what changed in the plan or 
   - Insert the phase **GR** before G2: engine faults, richer looks, the drawing kind, checks and a judge. The author's next review is of D versions that the judge has already seen.
   - G2 and G3 stay in scope. D is made for every pattern; A only where it makes sense.
 - Time: G1.9 about 30 minutes.
+
+**GR (2026-12-15)**
+- **Engine:**
+  - A counting number is hidden until it counts, then counts in about a second.
+  - More room under a number.
+  - Arrow heads without a dot.
+  - Ruler marks for interim snapshots that a move passes through.
+- **Looks:** card paper with depth by default (`raised`); `flat`, `glow`, `outline` and `none` to choose; bold text; lines in their tone and width.
+- **The `drawing` kind** ([ADR-007](../../../../technical-architecture/adr-007-free-pictures.md)): SVG nodes as JSON with an allow-list, gradients and theme colours, parts that come in one after another. Drawings lie behind cards, numbers and words.
+- **Design checks** in the free loop: text, icons and numbers too small as seen, also words inside a drawing; a mostly empty frame or an empty band; a card that changes its shape; too many new words at once.
+  - Over the G1 versions they find what the author's notes found: small labels in the D versions, empty bottoms, cards that change shape.
+- **The judge** (`gpt-6.2-sol`, rubric in `apps/story/gallery/judge-rubric.md`) over the 29 versions: **$0.97**, about 10 to 20 s each.
+  - **Its verdicts don't separate yet:** 28 times *fix* and once *bad*, and that *bad* went to a version the author marked good. Agreement with the author is about half, only because *fix* is the most common mark.
+  - **Its notes are good and close to the author's.** For *one among many*, version A, it asked on its own for six equal units with one lit, and called the green of "made little difference" a fault: the author's two notes.
+  - Next: a score or a ranking in place of the three verdicts, calibrated on the marks.
+- **Version E** (free by `gpt-6.2-sol`, with drawings, the checks and one judge round), for all 8 G1 patterns:
+  - The first drafts went almost entirely to drawings: scenes with people, shelves, browsers, charts.
+  - The judge's notes went back to the model for one revision.
+  - Cost: drafts $0.63, revisions $0.80, judging $0.40: **about $1.85** (budget $4). Every answer passed the checks, 7 of 8 in one round.
+- **Found while looking at the stills:**
+  - A text with `tone: ink` is drawn light on the dark stage, the same as before. Earlier versions rely on this.
+  - So the guide now asks for the text's own `"tone": "dark"` for words on light paper.
+  - Claude Code set that by hand on 7 texts of two E versions, which lie on a light drawing. Their `pattern.json` records it.
+- **Not fixed yet** (for the author's review and later rounds):
+  - Text inside a drawing can't be checked against what lies behind it.
+  - A drawing is checked only as one box: words in it may be cut or crowded.
+  - The first draft (`e0`) is not in the gallery. Its answer and the judge's notes on it are in `test-runs/`.
+- Time: GR about 2 h 15 min active, with three Sonnet sub-agents: the judge runner, about 4 min; the judge notes in the gallery, about 1 min.
 
 ## Not in this plan
 

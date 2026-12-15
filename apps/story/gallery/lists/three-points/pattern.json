@@ -20,6 +20,13 @@
       "style": "calm",
       "file": "b.spec.md",
       "source": "Claude Code, G1"
+    },
+    {
+      "id": "e",
+      "label": "Free by gpt-6.2-sol, with drawings, revised after the judge",
+      "style": "cinematic",
+      "file": "e-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run GR.7: first draft test-runs/gallery-free/three-points-gpt-6.2-sol-2026-12-15T13-38-42.032Z.json; judge test-runs/gallery-judge/2026-12-15T13-40-25.342Z/GAL-LIST-01/e0/judge.json; revision test-runs/gallery-free/three-points-gpt-6.2-sol-2026-12-15T13-44-14.806Z.json"
     }
   ]
 }

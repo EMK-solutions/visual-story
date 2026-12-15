@@ -1,0 +1,1194 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "board",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 880,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1720,
+                "height": 880,
+                "rx": 48,
+                "fill": "#f0f4f9"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 1718,
+                "height": 878,
+                "rx": 47,
+                "fill": "none",
+                "stroke": "#d8e2ed",
+                "strokeWidth": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "tests-title",
+        "content": {
+          "kind": "text",
+          "text": "Onboarding tests",
+          "style": "title",
+          "align": "left",
+          "tone": "dark"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "checklist",
+        "content": {
+          "kind": "drawing",
+          "width": 240,
+          "height": 260,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 67,
+                "y": 19,
+                "width": 106,
+                "height": 142,
+                "rx": 16,
+                "fill": "#ffffff",
+                "stroke": "#29476c",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M82 58l7 7 13-15 M82 91l7 7 13-15 M82 124l7 7 13-15",
+                "fill": "none",
+                "stroke": "#3563a4",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M116 59h39 M116 92h39 M116 125h39",
+                "fill": "none",
+                "stroke": "#8ca5c5",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 120,
+                "y": 231,
+                "fill": "#182e4a",
+                "fontSize": 44,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Checklist"
+            }
+          ]
+        }
+      },
+      {
+        "id": "email",
+        "content": {
+          "kind": "drawing",
+          "width": 240,
+          "height": 260,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 48,
+                "y": 38,
+                "width": 144,
+                "height": 104,
+                "rx": 16,
+                "fill": "#ffffff",
+                "stroke": "#29476c",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 49l56 44q10 7 20 0l56-44",
+                "fill": "none",
+                "stroke": "#3563a4",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M60 129l36-29 M180 129l-36-29",
+                "fill": "none",
+                "stroke": "#8ca5c5",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 120,
+                "y": 231,
+                "fill": "#182e4a",
+                "fontSize": 44,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Email"
+            }
+          ]
+        }
+      },
+      {
+        "id": "tour",
+        "content": {
+          "kind": "drawing",
+          "width": 240,
+          "height": 260,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 47,
+                "y": 33,
+                "width": 146,
+                "height": 114,
+                "rx": 14,
+                "fill": "#ffffff",
+                "stroke": "#29476c",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M49 61h142",
+                "fill": "none",
+                "stroke": "#8ca5c5",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 63,
+                "cy": 47,
+                "r": 4,
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 77,
+                "cy": 47,
+                "r": 4,
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 120,
+                "cy": 104,
+                "r": 28,
+                "fill": "#d5e4f6"
+              }
+            },
+            {
+              "tag": "polygon",
+              "attrs": {
+                "points": "113,88 113,120 138,104",
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 120,
+                "y": 231,
+                "fill": "#182e4a",
+                "fontSize": 44,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Tour"
+            }
+          ]
+        }
+      },
+      {
+        "id": "guide",
+        "content": {
+          "kind": "drawing",
+          "width": 240,
+          "height": 260,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M120 49q-32-23-75-9v101q43-14 75 9q32-23 75-9V40q-43-14-75 9Z",
+                "fill": "#ffffff",
+                "stroke": "#29476c",
+                "strokeWidth": 6,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M120 49v101",
+                "fill": "none",
+                "stroke": "#3563a4",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M59 71q23-5 47 4 M59 94q23-5 47 4 M59 117q23-5 47 4 M134 75q24-9 47-4 M134 98q24-9 47-4 M134 121q24-9 47-4",
+                "fill": "none",
+                "stroke": "#8ca5c5",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 120,
+                "y": 231,
+                "fill": "#182e4a",
+                "fontSize": 44,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Guide"
+            }
+          ]
+        }
+      },
+      {
+        "id": "reminder",
+        "content": {
+          "kind": "drawing",
+          "width": 240,
+          "height": 260,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M120 27c-25 0-41 19-41 44v19c0 13-7 24-19 35h120c-12-11-19-22-19-35V71c0-25-16-44-41-44Z",
+                "fill": "#ffffff",
+                "stroke": "#29476c",
+                "strokeWidth": 6,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M120 27V15 M104 140q16 22 32 0",
+                "fill": "none",
+                "stroke": "#3563a4",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M66 40l-13-12 M174 40l13-12",
+                "fill": "none",
+                "stroke": "#8ca5c5",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 120,
+                "y": 231,
+                "fill": "#182e4a",
+                "fontSize": 44,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Reminder"
+            }
+          ]
+        }
+      },
+      {
+        "id": "phone",
+        "content": {
+          "kind": "drawing",
+          "width": 140,
+          "height": 140,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M27 11h86q21 0 21 21v62q0 21-21 21H63l-27 18v-18h-9q-21 0-21-21V32q0-21 21-21Z",
+                "fill": "#ffffff",
+                "stroke": "#29476c",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M43 38q-8 6-3 18q12 27 39 37q13 5 22-7l-2-8l-18-9l-8 8q-12-6-20-18l7-9l-9-16Z",
+                "fill": "#3563a4",
+                "stroke": "#3563a4",
+                "strokeWidth": 3,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M80 41q13 2 16 15 M83 28q22 4 26 24",
+                "fill": "none",
+                "stroke": "#3563a4",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "phone-name",
+        "content": {
+          "kind": "text",
+          "text": "Call",
+          "style": "caption",
+          "align": "center",
+          "tone": "dark"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "test-rail",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 54,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M120 27h1480",
+                "fill": "none",
+                "stroke": "#bacce1",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 120,
+                "cy": 27,
+                "r": 11,
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 416,
+                "cy": 27,
+                "r": 11,
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 712,
+                "cy": 27,
+                "r": 11,
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1008,
+                "cy": 27,
+                "r": 11,
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1304,
+                "cy": 27,
+                "r": 11,
+                "fill": "#3563a4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1600,
+                "cy": 27,
+                "r": 11,
+                "fill": "#3563a4"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "result-title",
+        "content": {
+          "kind": "text",
+          "text": "Little change in retention",
+          "style": "title",
+          "align": "left",
+          "tone": "dark"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "five-results",
+        "content": {
+          "kind": "drawing",
+          "width": 1424,
+          "height": 290,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 16,
+                "y": 0,
+                "width": 1392,
+                "height": 290,
+                "rx": 26,
+                "fill": "#ffffff"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M55 119h1314",
+                "fill": "none",
+                "stroke": "#5c7696",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeDasharray": "14 12"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M120 119v-15 M416 119v12 M1008 119v-19 M1304 119v13",
+                "fill": "none",
+                "stroke": "#29476c",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 120,
+                "cy": 104,
+                "r": 14,
+                "fill": "#29476c",
+                "stroke": "#ffffff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 416,
+                "cy": 131,
+                "r": 14,
+                "fill": "#29476c",
+                "stroke": "#ffffff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 712,
+                "cy": 119,
+                "r": 14,
+                "fill": "#29476c",
+                "stroke": "#ffffff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1008,
+                "cy": 100,
+                "r": 14,
+                "fill": "#29476c",
+                "stroke": "#ffffff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1304,
+                "cy": 132,
+                "r": 14,
+                "fill": "#29476c",
+                "stroke": "#ffffff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M55 220h66",
+                "fill": "none",
+                "stroke": "#5c7696",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeDasharray": "14 12"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 148,
+                "y": 236,
+                "fill": "#314969",
+                "fontSize": 46,
+                "fontWeight": 700
+              },
+              "text": "No change"
+            }
+          ]
+        }
+      },
+      {
+        "id": "chart",
+        "content": {
+          "kind": "drawing",
+          "width": 1620,
+          "height": 830,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 50,
+                "y": 143,
+                "fill": "#182e4a",
+                "fontSize": 86,
+                "fontWeight": 700
+              },
+              "text": "Customer retention"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M50 305v391",
+                "fill": "none",
+                "stroke": "#68809d",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 50,
+                    "y": 271,
+                    "fill": "#314969",
+                    "fontSize": 55,
+                    "fontWeight": 700
+                  },
+                  "text": "Without call"
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 50,
+                    "y": 310,
+                    "width": 500,
+                    "height": 110,
+                    "fill": "#8298b6"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 195,
+                    "y": 535,
+                    "fill": "#225747",
+                    "fontSize": 55,
+                    "fontWeight": 700
+                  },
+                  "text": "With welcome call"
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 50,
+                    "y": 575,
+                    "width": 1000,
+                    "height": 110,
+                    "fill": "#168368"
+                  }
+                },
+                {
+                  "tag": "line",
+                  "attrs": {
+                    "x1": 550,
+                    "y1": 591,
+                    "x2": 550,
+                    "y2": 669,
+                    "stroke": "#b8eadb",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round",
+                    "strokeDasharray": "8 8"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "doubling",
+        "content": {
+          "kind": "text",
+          "text": "2× retention",
+          "style": "title",
+          "align": "left"
+        },
+        "tone": "positive",
+        "look": {
+          "weight": "bold"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Six trials on one strip",
+        "kind": "key",
+        "states": {
+          "board": {
+            "x": 100,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          },
+          "tests-title": {
+            "x": 180,
+            "y": 191,
+            "width": 1200,
+            "height": 150,
+            "opacity": 1
+          },
+          "checklist": {
+            "x": 100,
+            "y": 414,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "email": {
+            "x": 396,
+            "y": 414,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "tour": {
+            "x": 692,
+            "y": 414,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "guide": {
+            "x": 988,
+            "y": 414,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "reminder": {
+            "x": 1284,
+            "y": 414,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "phone": {
+            "x": 1630,
+            "y": 434,
+            "width": 140,
+            "height": 140,
+            "opacity": 1
+          },
+          "phone-name": {
+            "x": 1580,
+            "y": 586,
+            "width": 240,
+            "height": 90,
+            "opacity": 1
+          },
+          "test-rail": {
+            "x": 100,
+            "y": 701,
+            "width": 1720,
+            "height": 54,
+            "opacity": 1
+          },
+          "result-title": {
+            "x": 180,
+            "y": 133,
+            "width": 1344,
+            "height": 150,
+            "opacity": 0
+          },
+          "five-results": {
+            "x": 100,
+            "y": 592,
+            "width": 1424,
+            "height": 290,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Five results cluster at no change",
+        "kind": "key",
+        "states": {
+          "board": {
+            "x": 100,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          },
+          "tests-title": {
+            "x": 180,
+            "y": 191,
+            "width": 1200,
+            "height": 150,
+            "opacity": 0
+          },
+          "checklist": {
+            "x": 100,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "email": {
+            "x": 396,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "tour": {
+            "x": 692,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "guide": {
+            "x": 988,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "reminder": {
+            "x": 1284,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 1
+          },
+          "phone": {
+            "x": 1630,
+            "y": 325,
+            "width": 140,
+            "height": 140,
+            "opacity": 0.49
+          },
+          "phone-name": {
+            "x": 1580,
+            "y": 477,
+            "width": 240,
+            "height": 90,
+            "opacity": 0.58
+          },
+          "test-rail": {
+            "x": 100,
+            "y": 701,
+            "width": 1720,
+            "height": 54,
+            "opacity": 0
+          },
+          "result-title": {
+            "x": 180,
+            "y": 133,
+            "width": 1344,
+            "height": 150,
+            "opacity": 1
+          },
+          "five-results": {
+            "x": 100,
+            "y": 592,
+            "width": 1424,
+            "height": 290,
+            "opacity": 1,
+            "draw": 1
+          },
+          "chart": {
+            "x": 150,
+            "y": 125,
+            "width": 1620,
+            "height": 830,
+            "opacity": 0,
+            "draw": 0
+          },
+          "doubling": {
+            "x": 1235,
+            "y": 679,
+            "width": 530,
+            "height": 150,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "The welcome call doubles retention",
+        "kind": "key",
+        "states": {
+          "board": {
+            "x": 100,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          },
+          "checklist": {
+            "x": 100,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 0
+          },
+          "email": {
+            "x": 396,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 0
+          },
+          "tour": {
+            "x": 692,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 0
+          },
+          "guide": {
+            "x": 988,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 0
+          },
+          "reminder": {
+            "x": 1284,
+            "y": 305,
+            "width": 240,
+            "height": 260,
+            "opacity": 0
+          },
+          "phone-name": {
+            "x": 1580,
+            "y": 477,
+            "width": 240,
+            "height": 90,
+            "opacity": 0
+          },
+          "result-title": {
+            "x": 180,
+            "y": 133,
+            "width": 1344,
+            "height": 150,
+            "opacity": 0
+          },
+          "five-results": {
+            "x": 100,
+            "y": 592,
+            "width": 1424,
+            "height": 290,
+            "opacity": 0,
+            "draw": 1
+          },
+          "chart": {
+            "x": 150,
+            "y": 125,
+            "width": 1620,
+            "height": 830,
+            "opacity": 1,
+            "draw": 1
+          },
+          "phone": {
+            "x": 200,
+            "y": 569,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "doubling": {
+            "x": 1235,
+            "y": 679,
+            "width": 530,
+            "height": 150,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 40,
+          "y": 22.5,
+          "width": 1840,
+          "height": 1035
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "The welcome call",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.45,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "test-rail": {
+            "start": 0,
+            "end": 0.24
+          },
+          "tests-title": {
+            "start": 0,
+            "end": 0.29
+          },
+          "phone": {
+            "start": 0,
+            "end": 0.52
+          },
+          "phone-name": {
+            "start": 0,
+            "end": 0.52
+          },
+          "checklist": {
+            "start": 0.13,
+            "end": 0.49
+          },
+          "email": {
+            "start": 0.15,
+            "end": 0.51
+          },
+          "tour": {
+            "start": 0.17,
+            "end": 0.53
+          },
+          "guide": {
+            "start": 0.19,
+            "end": 0.55
+          },
+          "reminder": {
+            "start": 0.21,
+            "end": 0.57
+          },
+          "result-title": {
+            "start": 0.29,
+            "end": 0.62
+          },
+          "five-results": {
+            "start": 0.44,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 2.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "result-title": {
+            "start": 0,
+            "end": 0.22
+          },
+          "checklist": {
+            "start": 0,
+            "end": 0.22
+          },
+          "email": {
+            "start": 0,
+            "end": 0.22
+          },
+          "tour": {
+            "start": 0,
+            "end": 0.22
+          },
+          "guide": {
+            "start": 0,
+            "end": 0.22
+          },
+          "reminder": {
+            "start": 0,
+            "end": 0.22
+          },
+          "five-results": {
+            "start": 0,
+            "end": 0.22
+          },
+          "phone-name": {
+            "start": 0,
+            "end": 0.22
+          },
+          "phone": {
+            "start": 0.21,
+            "end": 0.64
+          },
+          "chart": {
+            "start": 0.46,
+            "end": 0.87
+          },
+          "doubling": {
+            "start": 0.83,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "We tested six onboarding ideas this quarter."
+      },
+      {
+        "id": "s2",
+        "text": "Five made little difference."
+      },
+      {
+        "id": "s3",
+        "text": "One of them, the welcome call, doubled the share of customers who stay."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#3563a4",
+      "ink": "#182e4a",
+      "positive": "#126b55"
+    }
+  }
+}

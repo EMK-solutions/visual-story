@@ -1,0 +1,1808 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "wall",
+        "content": {
+          "kind": "drawing",
+          "width": 1920,
+          "height": 1080,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1920,
+                "height": 1080,
+                "fill": "url(#wash)"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M90 160H1830 M90 380H1830 M90 600H1830 M430 120V660 M1010 120V660 M1590 120V660",
+                "fill": "none",
+                "stroke": "#d9cdb7",
+                "strokeWidth": 2,
+                "strokeLinecap": "round",
+                "strokeDasharray": "2 14"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 850,
+                "width": 1920,
+                "height": 230,
+                "fill": "#e7dcc7"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "wash",
+              "kind": "linear",
+              "x1": 0,
+              "y1": 0,
+              "x2": 0,
+              "y2": 1,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#fbf8f0"
+                },
+                {
+                  "offset": 1,
+                  "color": "#eee4d2"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "overview",
+        "content": {
+          "kind": "drawing",
+          "width": 1740,
+          "height": 520,
+          "parts": [
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(140 0)"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M200 300V505",
+                    "fill": "none",
+                    "stroke": "#9ba3a2",
+                    "strokeWidth": 12
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 55,
+                    "y": 70,
+                    "width": 290,
+                    "height": 240,
+                    "rx": 24,
+                    "fill": "#d7dedc",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 74,
+                    "y": 90,
+                    "width": 252,
+                    "height": 136,
+                    "rx": 12,
+                    "fill": "#34485b"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 201,
+                    "cy": 153,
+                    "r": 36,
+                    "fill": "none",
+                    "stroke": "#f0ddbd",
+                    "strokeWidth": 8
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M228 179L253 204",
+                    "fill": "none",
+                    "stroke": "#f0ddbd",
+                    "strokeWidth": 9,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M93 274H153",
+                    "fill": "none",
+                    "stroke": "#87979c",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 295,
+                    "cy": 272,
+                    "r": 14,
+                    "fill": "#ce633b"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(720 0)"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M200 300V505",
+                    "fill": "none",
+                    "stroke": "#9ba3a2",
+                    "strokeWidth": 12
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 55,
+                    "y": 70,
+                    "width": 290,
+                    "height": 240,
+                    "rx": 24,
+                    "fill": "#d7dedc",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 74,
+                    "y": 90,
+                    "width": 252,
+                    "height": 136,
+                    "rx": 12,
+                    "fill": "#34485b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M217 110L245 138L192 191L157 199L164 163Z M200 128L228 155 M157 199H244",
+                    "fill": "none",
+                    "stroke": "#f0ddbd",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M93 274H153",
+                    "fill": "none",
+                    "stroke": "#87979c",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 295,
+                    "cy": 272,
+                    "r": 14,
+                    "fill": "#ce633b"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(1300 0)"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M200 300V505",
+                    "fill": "none",
+                    "stroke": "#9ba3a2",
+                    "strokeWidth": 12
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 55,
+                    "y": 70,
+                    "width": 290,
+                    "height": 240,
+                    "rx": 24,
+                    "fill": "#d7dedc",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 74,
+                    "y": 90,
+                    "width": 252,
+                    "height": 136,
+                    "rx": 12,
+                    "fill": "#34485b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M161 111H217L240 134V205H161Z M217 111V135H239 M178 156H222 M178 178H218",
+                    "fill": "none",
+                    "stroke": "#f0ddbd",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M93 274H153",
+                    "fill": "none",
+                    "stroke": "#87979c",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 295,
+                    "cy": 272,
+                    "r": 14,
+                    "fill": "#ce633b"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "testing",
+        "content": {
+          "kind": "drawing",
+          "width": 1160,
+          "height": 550,
+          "parts": [
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "rx": 303,
+                    "ry": 22,
+                    "cx": 329,
+                    "cy": 493,
+                    "fill": "#e5dac5"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M104 409V484 M560 409V484",
+                    "fill": "none",
+                    "stroke": "#26364b",
+                    "strokeWidth": 19,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M51 391H622L568 340H97Z",
+                    "fill": "#ddbf94",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 44,
+                    "y": 391,
+                    "width": 583,
+                    "height": 30,
+                    "rx": 8,
+                    "fill": "#26364b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M128 340V289Q128 220 195 207L246 206Q294 213 323 257L355 303L321 334L262 290V340Z",
+                    "fill": "#809eaa",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M191 180V218Q215 245 243 213V176Z",
+                    "fill": "#d89a75",
+                    "stroke": "#26364b",
+                    "strokeWidth": 6
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M177 109Q174 76 219 66Q266 67 275 105L270 154Q264 193 225 196Q188 195 179 158Z",
+                    "fill": "#e9ad8a",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M176 137Q164 119 169 90Q176 57 219 56Q260 53 278 85L275 116Q254 110 243 89Q222 114 176 118Z",
+                    "fill": "#26364b"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 248,
+                    "cy": 133,
+                    "r": 5,
+                    "fill": "#26364b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M243 160Q251 164 258 159",
+                    "fill": "none",
+                    "stroke": "#26364b",
+                    "strokeWidth": 3,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 462,
+                    "y": 130,
+                    "width": 154,
+                    "height": 112,
+                    "rx": 12,
+                    "fill": "#34485b",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 477,
+                    "y": 145,
+                    "width": 124,
+                    "height": 74,
+                    "rx": 5,
+                    "fill": "#cddde3"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M491 162H526 M491 178H579 M491 194H548 M539 244V266 M507 267H570",
+                    "fill": "none",
+                    "stroke": "#536d82",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M387 234L570 312L528 384L338 326Z",
+                    "fill": "#fffdf7",
+                    "stroke": "#26364b",
+                    "strokeWidth": 6,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M393 258L410 265L403 277L386 270Z M382 279L399 286L392 298L375 291Z M371 300L388 307L381 319L364 312Z",
+                    "fill": "none",
+                    "stroke": "#536d82",
+                    "strokeWidth": 3,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M390 263L394 269L410 261 M379 284L383 290L399 282 M420 274L527 318 M409 295L516 339 M398 316L504 358",
+                    "fill": "none",
+                    "stroke": "#536d82",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M331 292L357 285Q375 278 388 286L401 297Q407 304 399 310L383 305Q369 322 349 322L320 312Z",
+                    "fill": "#e9ad8a",
+                    "stroke": "#26364b",
+                    "strokeWidth": 5,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M398 268L380 312",
+                    "fill": "none",
+                    "stroke": "#b54d2e",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M665 346V367H1125V346 M895 367V433Q895 454 874 454H203Q182 454 182 475V531",
+                    "fill": "none",
+                    "stroke": "#bd582f",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M171 521L182 535L193 521",
+                    "fill": "none",
+                    "stroke": "#bd582f",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 665,
+                    "y": 143,
+                    "width": 221,
+                    "height": 179,
+                    "rx": 19,
+                    "fill": "#f4dbaf",
+                    "stroke": "#a7462b",
+                    "strokeWidth": 6
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M666 181H885 M711 132V159 M838 132V159",
+                    "fill": "none",
+                    "stroke": "#a7462b",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 775,
+                    "y": 270,
+                    "fill": "#692c23",
+                    "fontSize": 56,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "Day 1"
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 904,
+                    "y": 143,
+                    "width": 221,
+                    "height": 179,
+                    "rx": 19,
+                    "fill": "#f4dbaf",
+                    "stroke": "#a7462b",
+                    "strokeWidth": 6
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M905 181H1124 M950 132V159 M1077 132V159",
+                    "fill": "none",
+                    "stroke": "#a7462b",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 1014,
+                    "y": 270,
+                    "fill": "#692c23",
+                    "fontSize": 56,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "Day 2"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "approvals",
+        "content": {
+          "kind": "drawing",
+          "width": 1080,
+          "height": 510,
+          "parts": [
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M670 416V460Q670 474 684 474H680Q665 474 665 488V500",
+                    "fill": "none",
+                    "stroke": "#bd582f",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 18,
+                    "y": 42,
+                    "width": 1044,
+                    "height": 390,
+                    "rx": 30,
+                    "fill": "#d8c5a6",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M61 83H1019 M61 398H1019",
+                    "fill": "none",
+                    "stroke": "#a79171",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(47 104)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 229,
+                    "height": 274,
+                    "rx": 16,
+                    "fill": "#fffdf6",
+                    "stroke": "#26364b",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 114,
+                    "cy": 89,
+                    "r": 43,
+                    "fill": "#dfede3",
+                    "stroke": "#416b55",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M94 89L109 103L135 75",
+                    "fill": "none",
+                    "stroke": "#416b55",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M28 218H201 M39 205Q61 166 73 191Q87 215 101 187Q115 171 123 194Q135 207 179 181",
+                    "fill": "none",
+                    "stroke": "#26364b",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(299 104)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 229,
+                    "height": 274,
+                    "rx": 16,
+                    "fill": "#fffdf6",
+                    "stroke": "#26364b",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 114,
+                    "cy": 89,
+                    "r": 43,
+                    "fill": "#dfede3",
+                    "stroke": "#416b55",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M94 89L109 103L135 75",
+                    "fill": "none",
+                    "stroke": "#416b55",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M28 218H201 M41 201Q61 179 79 196Q95 207 113 183Q128 170 139 192Q152 206 181 188",
+                    "fill": "none",
+                    "stroke": "#26364b",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(551 104)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 229,
+                    "height": 274,
+                    "rx": 16,
+                    "fill": "#fff0da",
+                    "stroke": "#af4b2b",
+                    "strokeWidth": 5,
+                    "strokeDasharray": "12 8"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 114,
+                    "cy": 89,
+                    "r": 43,
+                    "fill": "#f3d4ac",
+                    "stroke": "#af4b2b",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M114 63V90L134 102 M28 218H201",
+                    "fill": "none",
+                    "stroke": "#af4b2b",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(803 104)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 229,
+                    "height": 274,
+                    "rx": 16,
+                    "fill": "#fff0da",
+                    "stroke": "#af4b2b",
+                    "strokeWidth": 5,
+                    "strokeDasharray": "12 8"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 114,
+                    "cy": 89,
+                    "r": 43,
+                    "fill": "#f3d4ac",
+                    "stroke": "#af4b2b",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M114 63V90L134 102 M28 218H201",
+                    "fill": "none",
+                    "stroke": "#af4b2b",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "notes",
+        "content": {
+          "kind": "drawing",
+          "width": 1080,
+          "height": 542,
+          "parts": [
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "rx": 501,
+                    "ry": 22,
+                    "cx": 539,
+                    "cy": 438,
+                    "fill": "#e5dac5"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M92 327V431 M648 327V431",
+                    "fill": "none",
+                    "stroke": "#26364b",
+                    "strokeWidth": 21,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M33 306L94 252H645L706 306Z",
+                    "fill": "#d9b889",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 28,
+                    "y": 305,
+                    "width": 684,
+                    "height": 37,
+                    "rx": 9,
+                    "fill": "#26364b"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M920 270L947 210 M898 324V406 M898 402L830 426 M898 402L967 426",
+                    "fill": "none",
+                    "stroke": "#26364b",
+                    "strokeWidth": 12,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 830,
+                    "cy": 432,
+                    "r": 11,
+                    "fill": "#26364b"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 967,
+                    "cy": 432,
+                    "r": 11,
+                    "fill": "#26364b"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M825 262H948Q978 262 986 284L988 302Q987 323 962 324H818Q792 324 795 300Q800 266 825 262Z",
+                    "fill": "#9fb6c0",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M873 118Q875 97 896 99L1006 113Q1028 117 1023 140L1006 213Q1002 234 979 232L876 220Q851 216 856 194Z",
+                    "fill": "#9fb6c0",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M896 126L997 139 M890 151L991 164 M885 176L985 189",
+                    "fill": "none",
+                    "stroke": "#6c899a",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M157 39H578L657 119V294H157Z",
+                    "fill": "#fffdf7",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M578 39V119H657",
+                    "fill": "#e9ddc6",
+                    "stroke": "#26364b",
+                    "strokeWidth": 7,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 190,
+                    "y": 115,
+                    "fill": "#26364b",
+                    "fontSize": 57,
+                    "fontWeight": 700
+                  },
+                  "text": "Release notes"
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M191 152H538 M191 175H464",
+                    "fill": "none",
+                    "stroke": "#8b969e",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 183,
+                    "y": 198,
+                    "width": 448,
+                    "height": 76,
+                    "rx": 12,
+                    "fill": "#fff0da",
+                    "stroke": "#af4b2b",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 407,
+                    "y": 253,
+                    "fill": "#762f23",
+                    "fontSize": 55,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "Owner: Unassigned"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "belt",
+        "content": {
+          "kind": "drawing",
+          "width": 1740,
+          "height": 148,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M123 72V131H176V72 M575 72V131H628V72 M1112 72V131H1165V72 M1564 72V131H1617V72",
+                "fill": "#53687b",
+                "stroke": "#26364b",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 4,
+                "width": 1734,
+                "height": 80,
+                "rx": 38,
+                "fill": "#26364b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M41 25H1699",
+                "fill": "none",
+                "stroke": "#a3b1b4",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeDasharray": "22 15"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M42 59H1688",
+                "fill": "none",
+                "stroke": "#53687b",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1634 46L1653 59L1634 72 M1663 46L1682 59L1663 72",
+                "fill": "none",
+                "stroke": "#ded7c6",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M307 16H372 M887 16H952 M1467 16H1532",
+                "fill": "none",
+                "stroke": "#b5c0bc",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "stop-test",
+        "content": {
+          "kind": "drawing",
+          "width": 134,
+          "height": 132,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 93,
+                "y": 36,
+                "width": 24,
+                "height": 85,
+                "rx": 7,
+                "fill": "#a94630",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 78,
+                "y": 112,
+                "width": 53,
+                "height": 16,
+                "rx": 7,
+                "fill": "#53687b",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 41,
+                "width": 119,
+                "height": 38,
+                "rx": 9,
+                "fill": "#b84932",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M19 72L35 48 M47 72L63 48 M75 72L91 48",
+                "fill": "none",
+                "stroke": "#ffefd3",
+                "strokeWidth": 10
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 105,
+                "cy": 21,
+                "r": 13,
+                "fill": "#e36e46",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "stop-approval",
+        "content": {
+          "kind": "drawing",
+          "width": 134,
+          "height": 132,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 93,
+                "y": 36,
+                "width": 24,
+                "height": 85,
+                "rx": 7,
+                "fill": "#a94630",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 78,
+                "y": 112,
+                "width": 53,
+                "height": 16,
+                "rx": 7,
+                "fill": "#53687b",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 41,
+                "width": 119,
+                "height": 38,
+                "rx": 9,
+                "fill": "#b84932",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M19 72L35 48 M47 72L63 48 M75 72L91 48",
+                "fill": "none",
+                "stroke": "#ffefd3",
+                "strokeWidth": 10
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 105,
+                "cy": 21,
+                "r": 13,
+                "fill": "#e36e46",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "stop-notes",
+        "content": {
+          "kind": "drawing",
+          "width": 134,
+          "height": 132,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 93,
+                "y": 36,
+                "width": 24,
+                "height": 85,
+                "rx": 7,
+                "fill": "#a94630",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 78,
+                "y": 112,
+                "width": 53,
+                "height": 16,
+                "rx": 7,
+                "fill": "#53687b",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 41,
+                "width": 119,
+                "height": 38,
+                "rx": 9,
+                "fill": "#b84932",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M19 72L35 48 M47 72L63 48 M75 72L91 48",
+                "fill": "none",
+                "stroke": "#ffefd3",
+                "strokeWidth": 10
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 105,
+                "cy": 21,
+                "r": 13,
+                "fill": "#e36e46",
+                "stroke": "#26364b",
+                "strokeWidth": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "release",
+        "content": {
+          "kind": "drawing",
+          "width": 160,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 28L39 4H155L124 28Z",
+                "fill": "#f5bd79",
+                "stroke": "#26364b",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M124 28L155 4V82L124 107Z",
+                "fill": "#c56535",
+                "stroke": "#26364b",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 28H124V107H5Z",
+                "fill": "#eb9a54",
+                "stroke": "#26364b",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 28L88 4H109L76 28V58L65 50L54 58Z",
+                "fill": "#ffebc5",
+                "stroke": "#26364b",
+                "strokeWidth": 3,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M20 88H42 M20 77H34",
+                "fill": "none",
+                "stroke": "#26364b",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Three barriers down",
+        "kind": "key",
+        "states": {
+          "wall": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "overview": {
+            "x": 90,
+            "y": 153,
+            "width": 1740,
+            "height": 520,
+            "opacity": 1
+          },
+          "testing": {
+            "x": 100,
+            "y": 105,
+            "width": 1160,
+            "height": 550,
+            "opacity": 0,
+            "draw": 0
+          },
+          "belt": {
+            "x": 90,
+            "y": 772,
+            "width": 1740,
+            "height": 148,
+            "opacity": 1
+          },
+          "stop-test": {
+            "x": 363,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 1
+          },
+          "stop-approval": {
+            "x": 943,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 1
+          },
+          "stop-notes": {
+            "x": 1523,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 1
+          },
+          "release": {
+            "x": 111,
+            "y": 660,
+            "width": 160,
+            "height": 112,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Held at the test bench",
+        "kind": "key",
+        "states": {
+          "wall": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "overview": {
+            "x": 90,
+            "y": 153,
+            "width": 1740,
+            "height": 520,
+            "opacity": 0
+          },
+          "testing": {
+            "x": 100,
+            "y": 105,
+            "width": 1160,
+            "height": 550,
+            "opacity": 1,
+            "draw": 1
+          },
+          "approvals": {
+            "x": 380,
+            "y": 138,
+            "width": 1080,
+            "height": 510,
+            "opacity": 0,
+            "draw": 0
+          },
+          "belt": {
+            "x": 90,
+            "y": 772,
+            "width": 1740,
+            "height": 148,
+            "opacity": 1
+          },
+          "stop-test": {
+            "x": 363,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 1
+          },
+          "stop-approval": {
+            "x": 943,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 0.65
+          },
+          "stop-notes": {
+            "x": 1523,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 0.65
+          },
+          "release": {
+            "x": 202,
+            "y": 660,
+            "width": 160,
+            "height": 112,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "Waiting for signatures",
+        "kind": "key",
+        "states": {
+          "wall": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "testing": {
+            "x": 100,
+            "y": 105,
+            "width": 1160,
+            "height": 550,
+            "opacity": 0,
+            "draw": 1
+          },
+          "approvals": {
+            "x": 380,
+            "y": 138,
+            "width": 1080,
+            "height": 510,
+            "opacity": 1,
+            "draw": 1
+          },
+          "notes": {
+            "x": 725,
+            "y": 130,
+            "width": 1080,
+            "height": 542,
+            "opacity": 0,
+            "draw": 0
+          },
+          "belt": {
+            "x": 90,
+            "y": 772,
+            "width": 1740,
+            "height": 148,
+            "opacity": 1
+          },
+          "stop-test": {
+            "x": 363,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 0
+          },
+          "stop-approval": {
+            "x": 943,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 1
+          },
+          "stop-notes": {
+            "x": 1523,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 0.65
+          },
+          "release": {
+            "x": 782,
+            "y": 660,
+            "width": 160,
+            "height": 112,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p4",
+        "title": "No one at the last stop",
+        "kind": "key",
+        "states": {
+          "wall": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "approvals": {
+            "x": 380,
+            "y": 138,
+            "width": 1080,
+            "height": 510,
+            "opacity": 0,
+            "draw": 1
+          },
+          "notes": {
+            "x": 725,
+            "y": 130,
+            "width": 1080,
+            "height": 542,
+            "opacity": 1,
+            "draw": 1
+          },
+          "belt": {
+            "x": 90,
+            "y": 772,
+            "width": 1740,
+            "height": 148,
+            "opacity": 1
+          },
+          "stop-approval": {
+            "x": 943,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 0
+          },
+          "stop-notes": {
+            "x": 1523,
+            "y": 650,
+            "width": 134,
+            "height": 132,
+            "opacity": 1
+          },
+          "release": {
+            "x": 1362,
+            "y": 660,
+            "width": 160,
+            "height": 112,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Held at the Line",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.25,
+        "ease": "linear",
+        "path": "straight",
+        "timing": {
+          "overview": {
+            "start": 0,
+            "end": 0.25
+          },
+          "testing": {
+            "start": 0.25,
+            "end": 1
+          },
+          "release": {
+            "start": 0,
+            "end": 0.48
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.35,
+        "ease": "linear",
+        "path": "straight",
+        "timing": {
+          "testing": {
+            "start": 0,
+            "end": 0.24
+          },
+          "stop-test": {
+            "start": 0,
+            "end": 0.22
+          },
+          "release": {
+            "start": 0.22,
+            "end": 0.84
+          },
+          "approvals": {
+            "start": 0.24,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1.35,
+        "ease": "linear",
+        "path": "straight",
+        "timing": {
+          "approvals": {
+            "start": 0,
+            "end": 0.24
+          },
+          "stop-approval": {
+            "start": 0,
+            "end": 0.22
+          },
+          "release": {
+            "start": 0.22,
+            "end": 0.84
+          },
+          "notes": {
+            "start": 0.24,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Three things slow our releases down."
+      },
+      {
+        "id": "s2",
+        "text": "Manual testing takes two days."
+      },
+      {
+        "id": "s3",
+        "text": "Every release needs four sign-offs."
+      },
+      {
+        "id": "s4",
+        "text": "And nobody owns the release notes."
+      }
+    ]
+  }
+}

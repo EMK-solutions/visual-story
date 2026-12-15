@@ -1,0 +1,1635 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "stage",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 920,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1760,
+                "height": 920,
+                "rx": 46,
+                "fill": "url(#night)"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 271,
+                "cy": 459,
+                "r": 218,
+                "fill": "#2e3858"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 271,
+                "cy": 459,
+                "r": 239,
+                "fill": "none",
+                "stroke": "#465271",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M56 821 H506 M548 65 V855",
+                "fill": "none",
+                "stroke": "#465271",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M89 146 h27 m-13 -13 v26 M446 696 h22 m-11 -11 v22",
+                "fill": "none",
+                "stroke": "#8799be",
+                "strokeWidth": 3,
+                "strokeLinecap": "round"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "night",
+              "kind": "linear",
+              "x1": 0,
+              "y1": 0,
+              "x2": 1,
+              "y2": 1,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#202743"
+                },
+                {
+                  "offset": 1,
+                  "color": "#11172b"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "customer",
+        "content": {
+          "kind": "drawing",
+          "width": 450,
+          "height": 550,
+          "parts": [
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 207,
+                "ry": 26,
+                "cx": 227,
+                "cy": 499,
+                "fill": "#11172b",
+                "opacity": 0.55
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M70 458 V346 Q70 308 104 308 H161 Q198 308 201 354 L205 458Z",
+                "fill": "#53638b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M96 472 L104 361 Q116 305 177 295 L240 302 Q286 314 310 375 L330 467Z",
+                "fill": "#8589df"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M172 264 L172 306 Q188 336 221 327 Q242 322 242 301 L233 259Z",
+                "fill": "#c68172"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M157 145 Q175 116 227 124 Q273 129 276 174 L280 202 L296 224 Q298 231 280 237 Q277 285 239 293 Q198 298 170 262 Q145 231 148 191Z",
+                "fill": "#efaf94"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M154 231 Q120 195 137 154 Q140 117 188 109 Q226 83 266 114 Q294 134 275 163 Q261 176 240 161 Q216 152 201 174 L181 215Z",
+                "fill": "#11172b"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 17,
+                "ry": 22,
+                "cx": 171,
+                "cy": 217,
+                "fill": "#efaf94"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 260,
+                "cy": 201,
+                "r": 5,
+                "fill": "#202743"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M253 254 Q264 258 273 251",
+                "fill": "none",
+                "stroke": "#a55b5c",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M148 355 Q173 352 188 374 L219 420 L301 427 L302 458 H192 Q180 458 170 444 L130 390 Q120 364 148 355Z",
+                "fill": "#a1a4f1"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M299 427 L327 422 Q348 419 365 440 L367 454 H300Z",
+                "fill": "#efaf94"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M322 452 L345 352 Q347 343 356 343 H428 Q437 343 434 353 L412 457Z",
+                "fill": "#c2cee9"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M330 448 L353 355 H426 L405 448Z",
+                "fill": "#93a6cf"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 247,
+                "y": 450,
+                "width": 168,
+                "height": 13,
+                "rx": 6,
+                "fill": "#dee6fa"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 19,
+                "y": 463,
+                "width": 419,
+                "height": 23,
+                "rx": 11,
+                "fill": "#63749f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M56 488 V510 M398 488 V510",
+                "fill": "none",
+                "stroke": "#46577f",
+                "strokeWidth": 13,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "browser",
+        "content": {
+          "kind": "drawing",
+          "width": 1130,
+          "height": 736,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 8,
+                "y": 15,
+                "width": 1114,
+                "height": 718,
+                "rx": 37,
+                "fill": "#0d1324",
+                "opacity": 0.65
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 1128,
+                "height": 712,
+                "rx": 36,
+                "fill": "#f3f5fc"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M37 1 H1093 Q1129 1 1129 37 V82 H1 V37 Q1 1 37 1Z",
+                "fill": "#dce3f5"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 50,
+                "cy": 42,
+                "r": 9,
+                "fill": "#7987ad"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 79,
+                "cy": 42,
+                "r": 9,
+                "fill": "#9ba9c8"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 108,
+                "cy": 42,
+                "r": 9,
+                "fill": "#b0bdd8"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 390,
+                "y": 28,
+                "width": 350,
+                "height": 28,
+                "rx": 14,
+                "fill": "#edf1fa"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "email-thread",
+        "content": {
+          "kind": "drawing",
+          "width": 1000,
+          "height": 240,
+          "parts": [
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(30 34)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 9,
+                    "width": 220,
+                    "height": 154,
+                    "rx": 23,
+                    "fill": "#e8b18b"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 220,
+                    "height": 154,
+                    "rx": 23,
+                    "fill": "#ffe4cf"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M8 20 L96 91 Q110 102 124 91 L212 20 M10 135 L72 82 M210 135 L148 82",
+                    "fill": "none",
+                    "stroke": "#a95d36",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M268 113 H367 M344 94 L367 113 L344 132",
+                "fill": "none",
+                "stroke": "#bc7949",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(390 34)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 9,
+                    "width": 220,
+                    "height": 154,
+                    "rx": 23,
+                    "fill": "#e8b18b"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 220,
+                    "height": 154,
+                    "rx": 23,
+                    "fill": "#ffe4cf"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M8 20 L96 91 Q110 102 124 91 L212 20 M10 135 L72 82 M210 135 L148 82",
+                    "fill": "none",
+                    "stroke": "#a95d36",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M628 113 H727 M704 94 L727 113 L704 132",
+                "fill": "none",
+                "stroke": "#bc7949",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(750 34)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 9,
+                    "width": 220,
+                    "height": 154,
+                    "rx": 23,
+                    "fill": "#e8b18b"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 220,
+                    "height": 154,
+                    "rx": 23,
+                    "fill": "#ffe4cf"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M8 20 L96 91 Q110 102 124 91 L212 20 M10 135 L72 82 M210 135 L148 82",
+                    "fill": "none",
+                    "stroke": "#a95d36",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "calendar",
+        "content": {
+          "kind": "drawing",
+          "width": 930,
+          "height": 240,
+          "parts": [
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 5,
+                    "y": 27,
+                    "width": 920,
+                    "height": 201,
+                    "rx": 26,
+                    "fill": "#e5d5c9"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 5,
+                    "y": 18,
+                    "width": 920,
+                    "height": 201,
+                    "rx": 26,
+                    "fill": "#ffffff",
+                    "stroke": "#dfcabb",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M5 45 Q5 18 31 18 H899 Q925 18 925 45 V65 H5Z",
+                    "fill": "#bc7949"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M70 9 V35 M860 9 V35",
+                    "fill": "none",
+                    "stroke": "#704628",
+                    "strokeWidth": 11,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M189 65 V219 M373 65 V219 M557 65 V219 M741 65 V219",
+                    "fill": "none",
+                    "stroke": "#dfcabb",
+                    "strokeWidth": 3
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 97,
+                    "y": 151,
+                    "fill": "#503b36",
+                    "fontSize": 62,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "1"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 281,
+                    "y": 151,
+                    "fill": "#503b36",
+                    "fontSize": 62,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "2"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 465,
+                    "y": 151,
+                    "fill": "#503b36",
+                    "fontSize": 62,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "3"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 649,
+                    "y": 151,
+                    "fill": "#503b36",
+                    "fontSize": 62,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "4"
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M80 181 H114 M264 181 H298 M448 181 H482 M632 181 H666",
+                    "fill": "none",
+                    "stroke": "#bc7949",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 750,
+                    "y": 74,
+                    "width": 165,
+                    "height": 135,
+                    "rx": 17,
+                    "fill": "#daeee4"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 833,
+                    "y": 137,
+                    "fill": "#205c4f",
+                    "fontSize": 62,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "5"
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 816,
+                    "cy": 176,
+                    "r": 22,
+                    "fill": "#2d7967"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M823 168 H813 Q808 168 808 172 Q808 176 813 176 H819 Q824 176 824 180 Q824 184 819 184 H809 M816 164 V188",
+                    "fill": "none",
+                    "stroke": "#ffffff",
+                    "strokeWidth": 3,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M847 176 L857 186 L874 163",
+                    "fill": "none",
+                    "stroke": "#205c4f",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "button-raised",
+        "content": {
+          "kind": "drawing",
+          "width": 650,
+          "height": 268,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 646,
+                "height": 264,
+                "rx": 70,
+                "fill": "#e4defd"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 22,
+                "y": 27,
+                "width": 606,
+                "height": 217,
+                "rx": 54,
+                "fill": "#34288b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 22,
+                "y": 19,
+                "width": 606,
+                "height": 205,
+                "rx": 54,
+                "fill": "#6254d2"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 325,
+                "cy": 121,
+                "r": 36,
+                "fill": "#e4defd"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M337 109 H321 Q312 109 312 115 Q312 121 321 121 H329 Q338 121 338 127 Q338 133 329 133 H311 M325 103 V139",
+                "fill": "none",
+                "stroke": "#4939b7",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M267 104 A61 61 0 1 1 275 157 M263 77 L266 106 L295 102",
+                "fill": "none",
+                "stroke": "#ffffff",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "button-pressed",
+        "content": {
+          "kind": "drawing",
+          "width": 650,
+          "height": 268,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 646,
+                "height": 264,
+                "rx": 70,
+                "fill": "#e4defd"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 30,
+                "y": 31,
+                "width": 590,
+                "height": 211,
+                "rx": 51,
+                "fill": "#34288b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 30,
+                "y": 44,
+                "width": 590,
+                "height": 197,
+                "rx": 49,
+                "fill": "#4f41b6"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M82 48 H568",
+                "fill": "none",
+                "stroke": "#3c3098",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 325,
+                "cy": 140,
+                "r": 36,
+                "fill": "#e4defd"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M337 128 H321 Q312 128 312 134 Q312 140 321 140 H329 Q338 140 338 146 Q338 152 329 152 H311 M325 122 V158",
+                "fill": "none",
+                "stroke": "#4939b7",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M267 123 A61 61 0 1 1 275 176 M263 96 L266 125 L295 121",
+                "fill": "none",
+                "stroke": "#ffffff",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "pointer",
+        "content": {
+          "kind": "drawing",
+          "width": 130,
+          "height": 130,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M10 10 L33 102 L53 73 L80 106 L97 92 L71 61 L106 55Z",
+                "fill": "#202743",
+                "stroke": "#ffffff",
+                "strokeWidth": 7,
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "click",
+        "content": {
+          "kind": "drawing",
+          "width": 100,
+          "height": 100,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 28 V7 M34 35 L20 20 M28 54 H7 M76 37 L89 24 M37 75 L23 88",
+                "fill": "none",
+                "stroke": "#ffdf8f",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "sunrise",
+        "content": {
+          "kind": "drawing",
+          "width": 260,
+          "height": 260,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 12,
+                "y": 12,
+                "width": 236,
+                "height": 230,
+                "rx": 24,
+                "fill": "url(#dawn)",
+                "stroke": "#aabbdc",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M52 66 H91 M171 92 H209",
+                "fill": "none",
+                "stroke": "#ffffff",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M88 175 A42 42 0 0 1 172 175Z",
+                "fill": "#f0ad55"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M130 113 V98 M92 126 L80 114 M168 126 L180 114 M77 154 L63 150 M183 154 L197 150",
+                "fill": "none",
+                "stroke": "#d98b32",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M15 181 Q66 152 122 181 Q177 205 245 171 V216 Q245 239 221 239 H39 Q15 239 15 216Z",
+                "fill": "#b3cba8"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M15 208 Q80 204 128 188 Q193 167 245 201 V216 Q245 239 221 239 H39 Q15 239 15 216Z",
+                "fill": "#79a78e"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M130 15 V238 M15 174 H245",
+                "fill": "none",
+                "stroke": "#f3f5fc",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 231,
+                "width": 252,
+                "height": 15,
+                "rx": 7,
+                "fill": "#c7d3eb"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "dawn",
+              "kind": "linear",
+              "x1": 0,
+              "y1": 0,
+              "x2": 0,
+              "y2": 1,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#ced9f6"
+                },
+                {
+                  "offset": 1,
+                  "color": "#fbeddf"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "morning-caption",
+        "content": {
+          "kind": "text",
+          "text": "Next morning",
+          "style": "caption",
+          "align": "left"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "wallet",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 440,
+          "parts": [
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 205,
+                "ry": 21,
+                "cx": 249,
+                "cy": 394,
+                "fill": "#dde5ef"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M45 205 Q45 151 98 145 L368 119 Q410 115 417 157 L429 328 H45Z",
+                "fill": "#206c5b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M80 242 V205 Q80 168 116 168 H355 Q394 168 394 209 V242Z",
+                "fill": "#163e3a"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 213,
+                "cy": 210,
+                "r": 76,
+                "fill": "#d99842"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 208,
+                "cy": 206,
+                "r": 69,
+                "fill": "#ffd884",
+                "stroke": "#f0af51",
+                "strokeWidth": 7
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M227 174 H203 Q188 174 188 184 Q188 194 203 194 H216 Q231 194 231 204 Q231 214 216 214 H188 M208 162 V226",
+                "fill": "none",
+                "stroke": "#9b5f2a",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M45 211 Q111 223 178 225 H293 Q370 225 429 210 V332 Q429 377 384 377 H90 Q45 377 45 332Z",
+                "fill": "#368873"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M47 214 Q110 226 178 228 H293 Q367 228 427 213",
+                "fill": "none",
+                "stroke": "#9ccdbb",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M62 235 V329 Q62 359 93 359 H381 Q412 359 412 329 V235",
+                "fill": "none",
+                "stroke": "#87bbaa",
+                "strokeWidth": 3,
+                "strokeDasharray": "6 8"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M426 264 H370 Q339 264 339 295 Q339 326 370 326 H426 Q447 326 447 305 V285 Q447 264 426 264Z",
+                "fill": "#246c5d"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 370,
+                "cy": 295,
+                "r": 10,
+                "fill": "#b7dec9"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 429,
+                "cy": 102,
+                "r": 55,
+                "fill": "#2a7966",
+                "stroke": "#f3f5fc",
+                "strokeWidth": 8
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M404 102 L422 120 L453 84",
+                "fill": "none",
+                "stroke": "#ffffff",
+                "strokeWidth": 10,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "intro",
+        "title": "Open the thread",
+        "kind": "interim",
+        "states": {
+          "stage": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 126,
+            "y": 328,
+            "width": 450,
+            "height": 550,
+            "opacity": 1
+          },
+          "browser": {
+            "x": 627,
+            "y": 167,
+            "width": 1130,
+            "height": 736,
+            "opacity": 1
+          },
+          "email-thread": {
+            "x": 692,
+            "y": 302,
+            "width": 1000,
+            "height": 240,
+            "opacity": 1,
+            "draw": 0.2
+          },
+          "calendar": {
+            "x": 727,
+            "y": 555,
+            "width": 930,
+            "height": 240,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "thread-complete",
+        "title": "Three in sequence",
+        "kind": "interim",
+        "states": {
+          "stage": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 126,
+            "y": 328,
+            "width": 450,
+            "height": 550,
+            "opacity": 1
+          },
+          "browser": {
+            "x": 627,
+            "y": 167,
+            "width": 1130,
+            "height": 736,
+            "opacity": 1
+          },
+          "email-thread": {
+            "x": 692,
+            "y": 302,
+            "width": 1000,
+            "height": 240,
+            "opacity": 1,
+            "draw": 1
+          },
+          "calendar": {
+            "x": 727,
+            "y": 555,
+            "width": 930,
+            "height": 240,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p1",
+        "title": "The back-and-forth",
+        "kind": "key",
+        "states": {
+          "stage": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 126,
+            "y": 328,
+            "width": 450,
+            "height": 550,
+            "opacity": 1
+          },
+          "browser": {
+            "x": 627,
+            "y": 167,
+            "width": 1130,
+            "height": 736,
+            "opacity": 1
+          },
+          "email-thread": {
+            "x": 692,
+            "y": 302,
+            "width": 1000,
+            "height": 240,
+            "opacity": 1,
+            "draw": 1
+          },
+          "calendar": {
+            "x": 727,
+            "y": 555,
+            "width": 930,
+            "height": 240,
+            "opacity": 1,
+            "draw": 1
+          },
+          "button-raised": {
+            "x": 867,
+            "y": 418,
+            "width": 650,
+            "height": 268,
+            "opacity": 0
+          },
+          "pointer": {
+            "x": 1530,
+            "y": 683,
+            "width": 130,
+            "height": 130,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "hover",
+        "title": "Ready to press",
+        "kind": "interim",
+        "states": {
+          "stage": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 126,
+            "y": 328,
+            "width": 450,
+            "height": 550,
+            "opacity": 1
+          },
+          "browser": {
+            "x": 627,
+            "y": 167,
+            "width": 1130,
+            "height": 736,
+            "opacity": 1
+          },
+          "email-thread": {
+            "x": 692,
+            "y": 302,
+            "width": 1000,
+            "height": 240,
+            "opacity": 0
+          },
+          "calendar": {
+            "x": 727,
+            "y": 555,
+            "width": 930,
+            "height": 240,
+            "opacity": 0
+          },
+          "button-raised": {
+            "x": 867,
+            "y": 418,
+            "width": 650,
+            "height": 268,
+            "opacity": 1
+          },
+          "button-pressed": {
+            "x": 867,
+            "y": 418,
+            "width": 650,
+            "height": 268,
+            "opacity": 0
+          },
+          "pointer": {
+            "x": 1412,
+            "y": 615,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "click": {
+            "x": 1320,
+            "y": 516,
+            "width": 100,
+            "height": 100,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "One successful click",
+        "kind": "key",
+        "states": {
+          "stage": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 126,
+            "y": 328,
+            "width": 450,
+            "height": 550,
+            "opacity": 1
+          },
+          "browser": {
+            "x": 627,
+            "y": 167,
+            "width": 1130,
+            "height": 736,
+            "opacity": 1
+          },
+          "button-raised": {
+            "x": 867,
+            "y": 418,
+            "width": 650,
+            "height": 268,
+            "opacity": 0
+          },
+          "button-pressed": {
+            "x": 867,
+            "y": 418,
+            "width": 650,
+            "height": 268,
+            "opacity": 1
+          },
+          "pointer": {
+            "x": 1364,
+            "y": 560,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "click": {
+            "x": 1320,
+            "y": 516,
+            "width": 100,
+            "height": 100,
+            "opacity": 1
+          },
+          "sunrise": {
+            "x": 702,
+            "y": 438,
+            "width": 208,
+            "height": 208,
+            "opacity": 0
+          },
+          "morning-caption": {
+            "x": 927,
+            "y": 496,
+            "width": 300,
+            "height": 92,
+            "opacity": 0
+          },
+          "wallet": {
+            "x": 1227,
+            "y": 350,
+            "width": 495,
+            "height": 418.8461538462,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "Refund settled",
+        "kind": "key",
+        "states": {
+          "stage": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 126,
+            "y": 328,
+            "width": 450,
+            "height": 550,
+            "opacity": 1
+          },
+          "browser": {
+            "x": 627,
+            "y": 167,
+            "width": 1130,
+            "height": 736,
+            "opacity": 1
+          },
+          "button-pressed": {
+            "x": 867,
+            "y": 418,
+            "width": 650,
+            "height": 268,
+            "opacity": 0
+          },
+          "pointer": {
+            "x": 1364,
+            "y": 560,
+            "width": 130,
+            "height": 130,
+            "opacity": 0
+          },
+          "click": {
+            "x": 1320,
+            "y": 516,
+            "width": 100,
+            "height": 100,
+            "opacity": 0
+          },
+          "sunrise": {
+            "x": 702,
+            "y": 438,
+            "width": 208,
+            "height": 208,
+            "opacity": 1
+          },
+          "morning-caption": {
+            "x": 927,
+            "y": 496,
+            "width": 300,
+            "height": 92,
+            "opacity": 1
+          },
+          "wallet": {
+            "x": 1227,
+            "y": 335,
+            "width": 495,
+            "height": 418.8461538462,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Back by Breakfast",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "opening-reveal",
+        "fromSnapshotId": "intro",
+        "toSnapshotId": "p1",
+        "durationSeconds": 2.25,
+        "ease": "linear",
+        "path": "straight",
+        "via": [
+          {
+            "snapshotId": "thread-complete",
+            "durationSeconds": 1.35
+          }
+        ]
+      },
+      {
+        "id": "one-click",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.35,
+        "ease": "linear",
+        "path": "straight",
+        "via": [
+          {
+            "snapshotId": "hover",
+            "durationSeconds": 1.05
+          }
+        ],
+        "timing": {
+          "email-thread": {
+            "start": 0,
+            "end": 0.22
+          },
+          "calendar": {
+            "start": 0,
+            "end": 0.22
+          },
+          "button-raised": {
+            "start": 0.24,
+            "end": 1
+          },
+          "pointer": {
+            "start": 0.43,
+            "end": 1
+          },
+          "button-pressed": {
+            "start": 0.83,
+            "end": 1
+          },
+          "click": {
+            "start": 0.9,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "next-morning",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "click": {
+            "start": 0,
+            "end": 0.12
+          },
+          "pointer": {
+            "start": 0,
+            "end": 0.2
+          },
+          "button-pressed": {
+            "start": 0.08,
+            "end": 0.3
+          },
+          "wallet": {
+            "start": 0.32,
+            "end": 0.78
+          },
+          "sunrise": {
+            "start": 0.54,
+            "end": 0.92
+          },
+          "morning-caption": {
+            "start": 0.62,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Before the change, a refund took three emails and five days."
+      },
+      {
+        "id": "s2",
+        "text": "Now the customer clicks one button."
+      },
+      {
+        "id": "s3",
+        "text": "The money is back the next morning."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#6254d2",
+      "ink": "#202743"
+    }
+  }
+}

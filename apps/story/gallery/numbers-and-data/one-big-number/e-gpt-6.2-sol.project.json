@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "annualGrid",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 390,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 520,
+                "height": 390,
+                "rx": 28,
+                "fill": "#102e3c"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 32,
+                "y": 67,
+                "fill": "#e0f8f1",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "52 weeks"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 96V88H488V96",
+                "fill": "none",
+                "stroke": "#5e8995",
+                "strokeWidth": 2,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 19,
+                "y": 104,
+                "width": 482,
+                "height": 254,
+                "rx": 18,
+                "fill": "#194153"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 128H488 M32 192H488 M32 256H488 M32 320H488",
+                "fill": "none",
+                "stroke": "#8fcac3",
+                "strokeWidth": 26,
+                "strokeDasharray": "24 12"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M36 138v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z M36 202v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z M36 266v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z M36 330v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z m36 0v10l10 -10z",
+                "fill": "#8fcac3"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M38 127l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 M38 191l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 M38 255l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 M38 319l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9 m24 5l4 4 8 -9",
+                "fill": "none",
+                "stroke": "#155153",
+                "strokeWidth": 2.6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "weekHighlight",
+        "content": {
+          "kind": "drawing",
+          "width": 36,
+          "height": 48,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 34,
+                "height": 46,
+                "rx": 8,
+                "fill": "#267675",
+                "stroke": "#bdffdc",
+                "strokeWidth": 1.5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M6 9H30V35H20L10 43V35H6Z",
+                "fill": "#bdffdc"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 21L16 25L24 16",
+                "fill": "none",
+                "stroke": "#155153",
+                "strokeWidth": 2.8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "metricCard",
+        "content": {
+          "kind": "drawing",
+          "width": 620,
+          "height": 578,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 618,
+                "height": 576,
+                "rx": 38,
+                "fill": "#ffffff",
+                "stroke": "#d2e3e3",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M46 147H574",
+                "fill": "none",
+                "stroke": "#d2e3e3",
+                "strokeWidth": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "lastYear",
+        "content": {
+          "kind": "text",
+          "text": "Last year",
+          "style": "caption",
+          "align": "center",
+          "tone": "dark"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "division",
+        "content": {
+          "kind": "text",
+          "text": "48,000 ÷ 52 weeks ≈",
+          "style": "caption",
+          "align": "center",
+          "tone": "dark"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "volume",
+        "content": {
+          "kind": "stat",
+          "value": 48000,
+          "label": "",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "annualUnit",
+        "content": {
+          "kind": "text",
+          "text": "support tickets answered",
+          "style": "caption",
+          "align": "center",
+          "tone": "dark"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "weeklyUnit",
+        "content": {
+          "kind": "text",
+          "text": "per week",
+          "style": "caption",
+          "align": "center",
+          "tone": "dark"
+        },
+        "tone": "ink",
+        "look": {
+          "weight": "bold"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Support requests answered over the year",
+        "kind": "key",
+        "states": {
+          "annualGrid": {
+            "x": 104,
+            "y": 150,
+            "width": 1040,
+            "height": 780,
+            "opacity": 1
+          },
+          "weekHighlight": {
+            "x": 588,
+            "y": 618,
+            "width": 72,
+            "height": 96,
+            "opacity": 0
+          },
+          "metricCard": {
+            "x": 1200,
+            "y": 251,
+            "width": 620,
+            "height": 578,
+            "opacity": 1
+          },
+          "lastYear": {
+            "x": 1240,
+            "y": 277,
+            "width": 540,
+            "height": 100,
+            "opacity": 1
+          },
+          "division": {
+            "x": 1240,
+            "y": 277,
+            "width": 540,
+            "height": 100,
+            "opacity": 0
+          },
+          "volume": {
+            "x": 1240,
+            "y": 411,
+            "width": 540,
+            "height": 280,
+            "opacity": 1,
+            "value": 48000
+          },
+          "annualUnit": {
+            "x": 1224,
+            "y": 694,
+            "width": 572,
+            "height": 92,
+            "opacity": 1
+          },
+          "weeklyUnit": {
+            "x": 1224,
+            "y": 694,
+            "width": 572,
+            "height": 92,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Annual total divided across 52 weeks",
+        "kind": "key",
+        "states": {
+          "annualGrid": {
+            "x": 104,
+            "y": 150,
+            "width": 1040,
+            "height": 780,
+            "opacity": 1
+          },
+          "weekHighlight": {
+            "x": 588,
+            "y": 618,
+            "width": 72,
+            "height": 96,
+            "opacity": 1
+          },
+          "metricCard": {
+            "x": 1200,
+            "y": 251,
+            "width": 620,
+            "height": 578,
+            "opacity": 1
+          },
+          "lastYear": {
+            "x": 1240,
+            "y": 277,
+            "width": 540,
+            "height": 100,
+            "opacity": 0
+          },
+          "division": {
+            "x": 1240,
+            "y": 277,
+            "width": 540,
+            "height": 100,
+            "opacity": 1
+          },
+          "volume": {
+            "x": 1240,
+            "y": 411,
+            "width": 540,
+            "height": 280,
+            "opacity": 1,
+            "value": 923
+          },
+          "annualUnit": {
+            "x": 1224,
+            "y": 694,
+            "width": 572,
+            "height": 92,
+            "opacity": 0
+          },
+          "weeklyUnit": {
+            "x": 1224,
+            "y": 694,
+            "width": 572,
+            "height": 92,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "From annual total to weekly average",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.25,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "weekHighlight": {
+            "start": 0,
+            "end": 0.26
+          },
+          "lastYear": {
+            "start": 0.06,
+            "end": 0.23
+          },
+          "division": {
+            "start": 0.25,
+            "end": 0.49
+          },
+          "annualUnit": {
+            "start": 0.3,
+            "end": 0.47
+          },
+          "volume": {
+            "start": 0.45,
+            "end": 0.91
+          },
+          "weeklyUnit": {
+            "start": 0.72,
+            "end": 0.96
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Last year, our support team answered 48,000 tickets."
+      },
+      {
+        "id": "s2",
+        "text": "That is more than 900 every week."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#155b59",
+      "ink": "#102e3c"
+    }
+  }
+}

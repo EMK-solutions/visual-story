@@ -1,0 +1,1260 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "studio",
+        "content": {
+          "kind": "drawing",
+          "width": 1920,
+          "height": 1080,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1920,
+                "height": 1080,
+                "fill": "url(#paper)"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 821,
+                "ry": 448,
+                "cx": 960,
+                "cy": 539,
+                "fill": "#ffffff",
+                "opacity": 0.36
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "paper",
+              "kind": "linear",
+              "x1": 0,
+              "y1": 0,
+              "x2": 1,
+              "y2": 1,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#faf9ff"
+                },
+                {
+                  "offset": 1,
+                  "color": "#e5eaf4"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "closed-base",
+        "content": {
+          "kind": "drawing",
+          "width": 600,
+          "height": 35,
+          "parts": [
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 287,
+                "ry": 8,
+                "cx": 300,
+                "cy": 26,
+                "fill": "#aaa5c5",
+                "opacity": 0.31
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M20 0H580V9Q580 20 561 23H39Q20 20 20 9Z",
+                "fill": "#29264e"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M38 5H562",
+                "fill": "none",
+                "stroke": "#7774a2",
+                "strokeWidth": 1.5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 281,
+                "y": 11,
+                "width": 38,
+                "height": 4,
+                "rx": 2,
+                "fill": "#b7adff"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "housing-rails",
+        "content": {
+          "kind": "drawing",
+          "width": 660,
+          "height": 368,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M10 10V360 M650 10V360",
+                "fill": "none",
+                "stroke": "#cdd3e5",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M10 10V360 M650 10V360 M10 23H32 M10 183H32 M10 303H32 M628 23H650 M628 183H650 M628 303H650",
+                "fill": "none",
+                "stroke": "#99a5c2",
+                "strokeWidth": 2,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 10,
+                "cy": 23,
+                "r": 4,
+                "fill": "#a2aec8"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 650,
+                "cy": 23,
+                "r": 4,
+                "fill": "#a2aec8"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 10,
+                "cy": 183,
+                "r": 4,
+                "fill": "#a2aec8"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 650,
+                "cy": 183,
+                "r": 4,
+                "fill": "#a2aec8"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 10,
+                "cy": 303,
+                "r": 4,
+                "fill": "#a2aec8"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 650,
+                "cy": 303,
+                "r": 4,
+                "fill": "#a2aec8"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "app",
+        "content": {
+          "kind": "drawing",
+          "width": 600,
+          "height": 200,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 6,
+                "width": 600,
+                "height": 194,
+                "rx": 17,
+                "fill": "#29264e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 600,
+                "height": 192,
+                "rx": 17,
+                "fill": "#5147b2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 10,
+                "y": 10,
+                "width": 580,
+                "height": 171,
+                "rx": 10,
+                "fill": "#fbfaff"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M20 10H580Q590 10 590 20V35H10V20Q10 10 20 10Z",
+                "fill": "#ddd8f4"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 24,
+                "cy": 22,
+                "r": 3,
+                "fill": "#6153c2"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 36,
+                "cy": 22,
+                "r": 3,
+                "fill": "#877bd3"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 48,
+                "cy": 22,
+                "r": 3,
+                "fill": "#a69bdf"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 225,
+                "y": 17,
+                "width": 150,
+                "height": 10,
+                "rx": 5,
+                "fill": "#f7f5ff"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 28,
+                "y": 49,
+                "width": 290,
+                "height": 117,
+                "rx": 11,
+                "fill": "#d7d0fa"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 252,
+                "cy": 81,
+                "r": 16,
+                "fill": "#fff7d9"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M28 143L98 81L163 133L196 104L278 155H28Z",
+                "fill": "#8477d9"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M45 155L130 107L197 148L237 125L305 155Z",
+                "fill": "#5549ad"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 344,
+                "y": 61,
+                "width": 159,
+                "height": 10,
+                "rx": 5,
+                "fill": "#51477b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 344,
+                "y": 82,
+                "width": 215,
+                "height": 5,
+                "rx": 2.5,
+                "fill": "#c3bddb"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 344,
+                "y": 94,
+                "width": 187,
+                "height": 5,
+                "rx": 2.5,
+                "fill": "#c3bddb"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 344,
+                "y": 106,
+                "width": 139,
+                "height": 5,
+                "rx": 2.5,
+                "fill": "#c3bddb"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 344,
+                "y": 140,
+                "width": 72,
+                "height": 26,
+                "rx": 8,
+                "fill": "#5147b2"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M374 153l4 4 8-9",
+                "fill": "none",
+                "stroke": "#ffffff",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "engine-shell",
+        "content": {
+          "kind": "drawing",
+          "width": 600,
+          "height": 88,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 5,
+                "width": 600,
+                "height": 83,
+                "rx": 15,
+                "fill": "#314d56"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 600,
+                "height": 81,
+                "rx": 15,
+                "fill": "#6a8e94"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M15 0H585Q600 0 600 15V19H0V15Q0 0 15 0Z",
+                "fill": "#a4bec0"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 20H600 M27 28V68 M573 28V68",
+                "fill": "none",
+                "stroke": "#547980",
+                "strokeWidth": 1.5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M39 74H561",
+                "fill": "none",
+                "stroke": "#8eb0b3",
+                "strokeWidth": 1.5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 14,
+                "cy": 45,
+                "r": 3,
+                "fill": "#bdd2d3"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 586,
+                "cy": 45,
+                "r": 3,
+                "fill": "#bdd2d3"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "data-shell",
+        "content": {
+          "kind": "drawing",
+          "width": 600,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 6,
+                "width": 600,
+                "height": 106,
+                "rx": 15,
+                "fill": "#35435e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 600,
+                "height": 104,
+                "rx": 15,
+                "fill": "#788bad"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M15 0H585Q600 0 600 15V19H0V15Q0 0 15 0Z",
+                "fill": "#abbad5"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 20H600 M27 29V90 M573 29V90",
+                "fill": "none",
+                "stroke": "#63799f",
+                "strokeWidth": 1.5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M39 97H561",
+                "fill": "none",
+                "stroke": "#9daecd",
+                "strokeWidth": 1.5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 14,
+                "cy": 45,
+                "r": 3,
+                "fill": "#cad7eb"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 586,
+                "cy": 45,
+                "r": 3,
+                "fill": "#cad7eb"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "app-cue",
+        "content": {
+          "kind": "drawing",
+          "width": 86,
+          "height": 40,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 82,
+                "height": 36,
+                "rx": 11,
+                "fill": "none",
+                "stroke": "#b2671e",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M49 24l12 6-5 1-1 5z",
+                "fill": "#29264e",
+                "stroke": "#ffffff",
+                "strokeWidth": 1.4,
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "mechanism",
+        "content": {
+          "kind": "drawing",
+          "width": 440,
+          "height": 75,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 12,
+                "y": 21,
+                "width": 416,
+                "height": 35,
+                "rx": 17.5,
+                "fill": "#305964",
+                "stroke": "#b5d3d4",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M38 38H409",
+                "fill": "none",
+                "stroke": "#78a8ad",
+                "strokeWidth": 2,
+                "strokeDasharray": "5 6"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 100,
+                "cy": 38,
+                "r": 15,
+                "fill": "#9fcaca",
+                "stroke": "#244852",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 100,
+                "cy": 38,
+                "r": 5,
+                "fill": "#305964"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M291 4H306L309 13L316 17L325 15L332 27L326 34V42L332 48L325 60L316 58L309 62L306 71H291L288 62L281 58L272 60L265 48L271 42V34L265 27L272 15L281 17L288 13Z",
+                "fill": "#bbdcda",
+                "stroke": "#305964",
+                "strokeWidth": 2,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 298.5,
+                "cy": 38,
+                "r": 16,
+                "fill": "#faf0da",
+                "stroke": "#305964",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 298.5,
+                "cy": 38,
+                "r": 5,
+                "fill": "#b2671e"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "records",
+        "content": {
+          "kind": "drawing",
+          "width": 460,
+          "height": 92,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M15 22Q15 9 77 9Q139 9 139 22V70Q139 84 77 84Q15 84 15 70Z",
+                "fill": "#475f8b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M15 39Q15 52 77 52Q139 52 139 39 M15 55Q15 68 77 68Q139 68 139 55",
+                "fill": "none",
+                "stroke": "#abc1e5",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 62,
+                "ry": 13,
+                "cx": 77,
+                "cy": 22,
+                "fill": "#d1e0f7"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M139 56H280",
+                "fill": "none",
+                "stroke": "#c2d3ee",
+                "strokeWidth": 2,
+                "strokeLinecap": "round",
+                "strokeDasharray": "4 6"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 332,
+                "y": 9,
+                "width": 119,
+                "height": 74,
+                "rx": 7,
+                "fill": "#d6e2f5"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M339 9H444Q451 9 451 16V26H332V16Q332 9 339 9Z",
+                "fill": "#b1c5e5"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 333,
+                "y": 47,
+                "width": 117,
+                "height": 20,
+                "fill": "#ffedcc"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M332 26H451 M332 47H451 M332 67H451 M358 26V83 M398 26V83",
+                "fill": "none",
+                "stroke": "#9aafd1",
+                "strokeWidth": 1
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M340 36h10 M367 36h19 M408 36h28 M340 75h10 M367 75h22 M408 75h20",
+                "fill": "none",
+                "stroke": "#697fa6",
+                "strokeWidth": 2,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 422,
+                "cy": 57,
+                "r": 5,
+                "fill": "#b2671e",
+                "stroke": "#ffedcc",
+                "strokeWidth": 1.5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "action-thread",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 1120,
+              "y": 412
+            },
+            {
+              "x": 1120,
+              "y": 629
+            },
+            {
+              "x": 1120,
+              "y": 898
+            },
+            {
+              "x": 1120,
+              "y": 910
+            },
+            {
+              "x": 1344,
+              "y": 910
+            }
+          ]
+        },
+        "tone": "accent",
+        "look": {
+          "lineWidth": 5
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Closed case",
+        "kind": "key",
+        "states": {
+          "studio": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "closed-base": {
+            "x": 240,
+            "y": 735,
+            "width": 1440,
+            "height": 84,
+            "opacity": 1
+          },
+          "housing-rails": {
+            "x": 300,
+            "y": 264,
+            "width": 1320,
+            "height": 736,
+            "opacity": 0
+          },
+          "app": {
+            "x": 240,
+            "y": 255,
+            "width": 1440,
+            "height": 480,
+            "opacity": 1
+          },
+          "engine-shell": {
+            "x": 360,
+            "y": 494,
+            "width": 1200,
+            "height": 176,
+            "opacity": 0
+          },
+          "data-shell": {
+            "x": 360,
+            "y": 704,
+            "width": 1200,
+            "height": 224,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Three pieces on one housing",
+        "kind": "key",
+        "states": {
+          "studio": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "closed-base": {
+            "x": 240,
+            "y": 735,
+            "width": 1440,
+            "height": 84,
+            "opacity": 0
+          },
+          "housing-rails": {
+            "x": 300,
+            "y": 264,
+            "width": 1320,
+            "height": 736,
+            "opacity": 1
+          },
+          "app": {
+            "x": 360,
+            "y": 80,
+            "width": 1200,
+            "height": 400,
+            "opacity": 1
+          },
+          "engine-shell": {
+            "x": 360,
+            "y": 540,
+            "width": 1200,
+            "height": 176,
+            "opacity": 1
+          },
+          "data-shell": {
+            "x": 360,
+            "y": 776,
+            "width": 1200,
+            "height": 224,
+            "opacity": 1
+          },
+          "app-cue": {
+            "x": 1034,
+            "y": 346,
+            "width": 172,
+            "height": 80,
+            "opacity": 0
+          },
+          "mechanism": {
+            "x": 523,
+            "y": 553,
+            "width": 880,
+            "height": 150,
+            "opacity": 0
+          },
+          "records": {
+            "x": 500,
+            "y": 796,
+            "width": 920,
+            "height": 184,
+            "opacity": 0
+          },
+          "action-thread": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2-app",
+        "title": "A customer clicks",
+        "kind": "interim",
+        "states": {
+          "studio": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "housing-rails": {
+            "x": 300,
+            "y": 264,
+            "width": 1320,
+            "height": 736,
+            "opacity": 1
+          },
+          "app": {
+            "x": 360,
+            "y": 80,
+            "width": 1200,
+            "height": 400,
+            "opacity": 1
+          },
+          "engine-shell": {
+            "x": 360,
+            "y": 540,
+            "width": 1200,
+            "height": 176,
+            "opacity": 1
+          },
+          "data-shell": {
+            "x": 360,
+            "y": 776,
+            "width": 1200,
+            "height": 224,
+            "opacity": 1
+          },
+          "app-cue": {
+            "x": 1034,
+            "y": 346,
+            "width": 172,
+            "height": 80,
+            "opacity": 1
+          },
+          "mechanism": {
+            "x": 523,
+            "y": 553,
+            "width": 880,
+            "height": 150,
+            "opacity": 0
+          },
+          "records": {
+            "x": 500,
+            "y": 796,
+            "width": 920,
+            "height": 184,
+            "opacity": 0
+          },
+          "action-thread": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2-engine",
+        "title": "The mechanism takes over",
+        "kind": "interim",
+        "states": {
+          "studio": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "housing-rails": {
+            "x": 300,
+            "y": 264,
+            "width": 1320,
+            "height": 736,
+            "opacity": 1
+          },
+          "app": {
+            "x": 360,
+            "y": 80,
+            "width": 1200,
+            "height": 400,
+            "opacity": 1
+          },
+          "engine-shell": {
+            "x": 360,
+            "y": 540,
+            "width": 1200,
+            "height": 176,
+            "opacity": 1
+          },
+          "data-shell": {
+            "x": 360,
+            "y": 776,
+            "width": 1200,
+            "height": 224,
+            "opacity": 1
+          },
+          "app-cue": {
+            "x": 1034,
+            "y": 346,
+            "width": 172,
+            "height": 80,
+            "opacity": 0.78
+          },
+          "mechanism": {
+            "x": 523,
+            "y": 553,
+            "width": 880,
+            "height": 150,
+            "opacity": 1
+          },
+          "records": {
+            "x": 500,
+            "y": 796,
+            "width": 920,
+            "height": 184,
+            "opacity": 0
+          },
+          "action-thread": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.3
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "The action reaches its record",
+        "kind": "key",
+        "states": {
+          "studio": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "housing-rails": {
+            "x": 300,
+            "y": 264,
+            "width": 1320,
+            "height": 736,
+            "opacity": 1
+          },
+          "app": {
+            "x": 360,
+            "y": 80,
+            "width": 1200,
+            "height": 400,
+            "opacity": 1
+          },
+          "engine-shell": {
+            "x": 360,
+            "y": 540,
+            "width": 1200,
+            "height": 176,
+            "opacity": 1
+          },
+          "data-shell": {
+            "x": 360,
+            "y": 776,
+            "width": 1200,
+            "height": 224,
+            "opacity": 1
+          },
+          "app-cue": {
+            "x": 1034,
+            "y": 346,
+            "width": 172,
+            "height": 80,
+            "opacity": 0.64
+          },
+          "mechanism": {
+            "x": 523,
+            "y": 553,
+            "width": 880,
+            "height": 150,
+            "opacity": 1
+          },
+          "records": {
+            "x": 500,
+            "y": 796,
+            "width": 920,
+            "height": 184,
+            "opacity": 1
+          },
+          "action-thread": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Beneath the surface",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "closed-base": {
+            "start": 0,
+            "end": 0.19
+          },
+          "app": {
+            "start": 0,
+            "end": 0.8
+          },
+          "housing-rails": {
+            "start": 0.53,
+            "end": 0.96
+          },
+          "engine-shell": {
+            "start": 0.55,
+            "end": 0.94
+          },
+          "data-shell": {
+            "start": 0.43,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.6,
+        "ease": "linear",
+        "path": "straight",
+        "via": [
+          {
+            "snapshotId": "p2-app",
+            "durationSeconds": 0.6
+          },
+          {
+            "snapshotId": "p2-engine",
+            "durationSeconds": 0.6
+          }
+        ]
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Our platform looks like one product."
+      },
+      {
+        "id": "s2",
+        "text": "Inside, it has three parts:"
+      },
+      {
+        "id": "s3",
+        "text": "the app that customers see, the engine that does the work, and the data underneath it."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#5147b2",
+      "accent": "#b2671e"
+    }
+  }
+}
