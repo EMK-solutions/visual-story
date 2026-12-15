@@ -4,8 +4,8 @@
       "patternId": "GAL-CIN-01",
       "versionId": "a",
       "verdict": "fix",
-      "note": "Still basic, but much better than b: big icons and cards fill the frame, without empty space or too much text.",
-      "at": "2026-12-15T00:00:00.000Z"
+      "note": "Big icons with short labels - good. Cards are good, but card's paper looks too simplistic - could add minor effects like glow, shadow,...",
+      "at": "2026-12-15T10:44:44.653Z"
     },
     {
       "patternId": "GAL-CIN-01",
@@ -20,9 +20,174 @@
       "verdict": "good",
       "note": "Looks great.",
       "at": "2026-12-15T10:40:37.553Z"
+    },
+    {
+      "patternId": "GAL-COMP-01",
+      "versionId": "a",
+      "verdict": "good",
+      "note": "Good, but card's paper could look better with some effects. 1.3 - text could be bigger - a lot of empty space",
+      "at": "2026-12-15T11:30:24.218Z"
+    },
+    {
+      "patternId": "GAL-COMP-01",
+      "versionId": "b",
+      "verdict": "good",
+      "note": "Good, but card's paper could look better with some effects.",
+      "at": "2026-12-15T10:48:57.839Z"
+    },
+    {
+      "patternId": "GAL-DATA-01",
+      "versionId": "a",
+      "verdict": "good",
+      "note": "\"Ticket answered\" is repeated in each card. Could move it to the frame title and make the text below number shorter",
+      "at": "2026-12-15T11:02:27.548Z"
+    },
+    {
+      "patternId": "GAL-DATA-01",
+      "versionId": "b",
+      "verdict": "good",
+      "note": "Different card size is good for transition, but feels less natural in stale. I would see 1.3 after with two cards of same size, but depends on context - hard to say without script",
+      "at": "2026-12-15T11:05:07.111Z"
+    },
+    {
+      "patternId": "GAL-DATA-02",
+      "versionId": "b",
+      "verdict": "fix",
+      "note": "1.1 - card's height is too big if shown as stale, but ok if shown quickly as start of transition. 1.3. is better. Why using different card size in 1.3 than in 1.2? Growing number count - same comment as in Sole's draft - it's engine to fix I guess.",
+      "at": "2026-12-15T11:20:05.082Z"
+    },
+    {
+      "patternId": "GAL-DATA-02",
+      "versionId": "c",
+      "verdict": "good",
+      "note": "Subtitle text in card is too close to main - not just here, but in pretty all examples - engine?",
+      "at": "2026-12-15T11:22:24.607Z"
+    },
+    {
+      "patternId": "GAL-DATA-02",
+      "versionId": "a",
+      "verdict": "fix",
+      "note": "Good overall, except: (1) 2nd row text in card too close to the 1st row, (2) Not sure number counters are needed here, and if they are used their timing must be fixed - it should count always in the same speed (or have few speed presets) and the zero should not be shown too long. It should feel as number is hidden, then it counts fast and final number is shown",
+      "at": "2026-12-15T11:18:36.105Z"
+    },
+    {
+      "patternId": "GAL-DATA-02",
+      "versionId": "d-sol",
+      "verdict": "good",
+      "note": "Very good overall, but multiple improvements to do: \n- snapshot 1: bigger Invoice icon without circle border and bigger label below it (or even no label - it repeats frame titile)\n- snapshot 3: \"2 days\" should stay left, so this card is aligned with its blue bar below.\nBut this type of improvement could be a feedback cycle during content creation",
+      "at": "2026-12-15T11:28:13.134Z"
+    },
+    {
+      "patternId": "GAL-DRILL-01",
+      "versionId": "a",
+      "verdict": "fix",
+      "note": "growing number in card - fix in the engine - common issue across examples\nsnapshot 3: text is too small\ntransition to snapshot 4: it's better if icon and label travel directly to their place in snapshot 4 without passing via center first - does engine enforce this ?",
+      "at": "2026-12-15T11:40:19.640Z"
+    },
+    {
+      "patternId": "GAL-DRILL-01",
+      "versionId": "b",
+      "verdict": "fix",
+      "note": "Why \"Mobile apps\" is bigger in the 1st snapshot? We introduce 4 projects first - it should zoom on transition after.\nMarks of some interim snaphsots are missing in the player ruler (side comment)\nShapshot 2: if icons are shown as main frame content, another icon in frame title feels off - better to keep only label in the title. Could be that engine enforces too much or/and some of its presets should be adjusted.\nSnapshot 3: mobile app is again bigger than others. Also, why entire row raises a bit (from  interim snapshot before)\n",
+      "at": "2026-12-15T11:50:05.498Z"
+    },
+    {
+      "patternId": "GAL-DRILL-01",
+      "versionId": "c",
+      "verdict": "fix",
+      "note": "Colours don't fit (font - bg)\nBigger frame title\nsnapshot 2: too big card -need more padding space around the card. Card could be smaller than in next snapshot\nsnapshot 3: need more padding around card (but could be. Mobile app text is not aligned with the rest. Icons and text of card's title and of its content are the same size - header is not easy to understand. Overall, find other way to show it visually - e.g. big mobile app icon and label on the left and its smaller itmes on the right, or if it stays inside card - shomehow differently\nSnapshot 4: Mobile app label not alinged. Mobile app card - Ok, but could try to show icons of \"2 teams\" and \"Ships in June\" smaller (Not sure). Frame title - bigger. Colours must fit in the right side. Empty space in the bottom",
+      "at": "2026-12-15T12:03:14.665Z"
+    },
+    {
+      "patternId": "GAL-DRILL-01",
+      "versionId": "d-sol",
+      "verdict": "fix",
+      "note": "snapshot 1: Align frame title left side with content left side\n\"Also on the roadmap\" in the same size or bigger as \"new mobile app\" and in the same row below projects - grid where one row is mobile app left and project icons right and 2nd row are titles\nsnapshot 2: add margin on top of the frame, reduce card size\nsnapshot 3: mobile app card ratio should stay consistent across neigburing snapshots as general rule. Other two icons and their lables could be bigger (at least text size)\nsnapshot 4 - similar comments as 1",
+      "at": "2026-12-15T12:13:01.884Z"
+    },
+    {
+      "patternId": "GAL-EMPH-01",
+      "versionId": "a",
+      "verdict": "bad",
+      "note": "The story meaning is not well reflected. Cards is likely wrong way (influenced by engine?). The \"6 ideas\" could be shown as boxes, not as number inside card, then 5 + 1 boxes.  \"Made little difference\" is shown green and looks like achievement. \"Onboarding ideas\" is enought as short text in card.",
+      "at": "2026-12-15T12:20:25.152Z"
+    },
+    {
+      "patternId": "GAL-EMPH-01",
+      "versionId": "b",
+      "verdict": "fix",
+      "note": "If the 6 icons with labels are shown at once and stay short, it's too much to read - user can't read that fast. So, this picture is good if they are introduced gradually first one by one. If the message is \"we have 6, but only 1 of 6...\" I would show only boxes and then add label to one of them. But this view is a good typical pattern if all 6 are flashed and then the each is introducded, or if each appears one by one with a small zoom like current.",
+      "at": "2026-12-15T12:27:28.843Z"
+    },
+    {
+      "patternId": "GAL-EMPH-01",
+      "versionId": "c",
+      "verdict": "good",
+      "note": "This one is great. Just fix spacing - add more below header, which will reduce empty space in the bottom",
+      "at": "2026-12-15T12:29:54.508Z"
+    },
+    {
+      "patternId": "GAL-FLOW-01",
+      "versionId": "a",
+      "verdict": "fix",
+      "note": "1st snapshot doesn't fit at all. It's better to show \"4 steps\" (or similar) as first appearing element (title) of frame 2\nSnapshot 2 is OK, except arrows: they should be centred in the same row as icons. The arrow pointer has dot - engine to fix . Also, what drives colour selection? Red feels like an issue.",
+      "at": "2026-12-15T12:35:27.121Z"
+    },
+    {
+      "patternId": "GAL-FLOW-01",
+      "versionId": "c",
+      "verdict": "good",
+      "note": "Overall great, with minor fixes:\n- initially shown icons are faded too much - not well visible. Not sure fade is even needed - increased size of selected is enough. Or could show them as not filled and then fill one by one (with zoom as current)\n- Keep the title size, - just move it if needed (is it even needed?)\n- too much empty space in the bottom",
+      "at": "2026-12-15T12:41:42.312Z"
+    },
+    {
+      "patternId": "GAL-FLOW-01",
+      "versionId": "d-sol",
+      "verdict": "fix",
+      "note": "Overall, the visuals are clean (except labels below should be bold or/and a bit bigger). The main issue is that:\n- Speech say one thing\n- two other related text are shown (title, bottom)\n- and this is changing quite fast, so user can't grasp it all.\nPlus, if process is shown, it would feel more intuitive if the icons stay in the respective column of the process",
+      "at": "2026-12-15T12:48:58.179Z"
+    },
+    {
+      "patternId": "GAL-LIST-01",
+      "versionId": "a",
+      "verdict": "bad",
+      "note": "It looks like the AI model was forced to produce content limited to very few UI elements like card",
+      "at": "2026-12-15T12:50:37.862Z"
+    },
+    {
+      "patternId": "GAL-LIST-01",
+      "versionId": "b",
+      "verdict": "fix",
+      "note": "1st snapshot does not reflect the meaning of \"3 things slow...\". It shows one and no visual of \"slow down\"\nSnapshot 2: Good, but using multiple colours should have a meaning. Also, Icon in the title + icons as main content is probably pattern to avoid - double check what UX experts say.\nAlso, this story would better match \"process flow\" visuals where it is more clear that these come in sequence and could show time in segment. Maybe change the story to fit category of \"3 points\" better.",
+      "at": "2026-12-15T12:58:02.848Z"
+    },
+    {
+      "patternId": "GAL-STRUCT-01",
+      "versionId": "a",
+      "verdict": "bad",
+      "note": "Again, it feels like AI model is forced to use only simple cards and icons with titles... \nPlus, icons and labels too small - engine could possibly catch such cases as feedback to AI model later.",
+      "at": "2026-12-15T13:00:19.391Z"
+    },
+    {
+      "patternId": "GAL-STRUCT-01",
+      "versionId": "b",
+      "verdict": "fix",
+      "note": "Feels vary basic. Stays too long showing only Platform. When \"Inside it has three parts\" starts I would expect the transition to show 3 items. All 3 items stay without animation when speech names one. Could be Ok, but I would expect some animation or gradual exposure (e.g. show icons at once, then labels one by one, or small zoom in, or show 3 placeholder circles and replace with icon one by one)",
+      "at": "2026-12-15T13:06:34.477Z"
+    },
+    {
+      "patternId": "GAL-STRUCT-01",
+      "versionId": "c",
+      "verdict": "fix",
+      "note": "Good, but the cards content appears not in sync with their speech segments and I don't see respective interim frames in the play timeline (only key frames).\nThe cards have too much empty space on the right and their sub-title gap to the title is too big. \nThe same could probably fit vertical layout of cards, but it depends on text length and could be user's feedback during editing",
+      "at": "2026-12-15T13:11:59.466Z"
     }
   ],
   "best": {
-    "GAL-CIN-01": "c"
+    "GAL-CIN-01": "c",
+    "GAL-DATA-02": "d-sol",
+    "GAL-EMPH-01": "c",
+    "GAL-FLOW-01": "c",
+    "GAL-STRUCT-01": "d-sol"
   }
 }
