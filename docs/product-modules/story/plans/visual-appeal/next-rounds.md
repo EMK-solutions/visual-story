@@ -1,6 +1,6 @@
 # Visual appeal: next rounds (proposal)
 
-> **Status:** `ToDo` (proposal, waiting for the author's go-ahead). Follows [Phase 1](../../test-plans/visual-appeal-phase1.md). Replaces Phases 2 to 4 of the first plan.
+> **Status:** `ToDo`. Decided on 2026-12-15: *Motion style* yes; the gallery comes first, before the small fixes ([gallery plan](./gallery-plan.md)). Whether a model may write free scenes is tested in the gallery ([authoring levels](./authoring-levels.md)). Follows [Phase 1](../../test-plans/visual-appeal-phase1.md). Replaces Phases 2 to 4 of the first plan.
 
 ## What round 1 taught us
 
@@ -81,11 +81,11 @@ Each phase changes one thing: the guide for one style, one item of the to-fix li
 
 At first the author looks at every pair. The share of pairs shown to the author goes down as long as the judges keep agreeing with them.
 
-## Order I propose
+## Order (decided 2026-12-15)
 
-1. **Small fixes that make every draft look better without a model:** larger icons and text (P2), no zero before a count (M1), arrow ends (P4), a zoom that is seen (M2).
-2. **Motion style:** the setting, *Calm* as the default, and the guide written for *Calm* first.
-3. **Round 2,** the gallery, on top of the fixed look.
-4. **Round 3,** the judges.
+1. **Round 2, the gallery,** phases G0 and G1 ([plan](./gallery-plan.md)). It may change what needs a small fix and what needs rebuilding.
+2. **The fixes** from the to-fix list, sorted again by the G1 marks.
+3. **Motion style:** the setting, *Calm* as the default, and the guide for *Calm* first.
+4. **Round 3,** the judges, calibrated on the gallery's marks.
 5. **Guided style:** the guide part, and a number that changes and a card that opens in the spec (M3, M4).
 6. **Cinematic:** units, things that turn into others, routes (M6). The largest piece; only once the others work.
