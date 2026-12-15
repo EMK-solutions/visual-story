@@ -1,8 +1,33 @@
 # Why the drafts look plain: Phase 1
 
-> **Status:** `InProgress` (the work is done; two confirmations by the author are open, see [Open](#open)). Date: 2026-12-14. Standard: [visual-standard.md](../visual-standard.md).
+> **Status:** `Done` (the author judged the three warehouse versions on 2026-12-15, see [The author's verdict](#the-authors-verdict); the demo sorting is still open). Date: 2026-12-14. Standard: [visual-standard.md](../visual-standard.md).
 
-## Answer
+## The author's verdict
+
+Given on 2026-12-15, after watching the three warehouse versions. **It overrules my scores where they disagree.**
+
+| Version | My score | The author |
+|---|---|---|
+| Gold, hand-made | 15 | Looks great |
+| Sol's draft | 3 | Still basic, but **much better** than the spec-only version: big icons and cards fill the frame, without empty space or too much text |
+| Spec only, hand-made | 10 | **The worst of the three** |
+
+What the author saw in the spec-only version:
+
+- **Too empty:** key pictures 3 and 4, and the interim pictures before picture 4, show few small things in a large empty frame.
+- **Arrows from the centre:** a main item in the middle with arrows out to its parts (`ring` with `main`) does not look good. It is rarely the right picture, and it needs work anyway. It is not the main focus now.
+- **Good:** picture 5, the three items in a row with arrows, is clear and simple. Only the arrow ends need a fix.
+- **Counting numbers:** a number that counts up shows its zero for a long time first. Better not to show the zero at all before the quick count.
+
+**What this changes in the findings below:**
+
+1. **My scorecard weighs motion far too much against the stills.** I gave the spec-only version 10 points for carrying things over and zooming. That motion came at the cost of empty pictures, and the author prefers full, plain pictures. A sum of points can't be trusted as long as one judge sets them. The next rounds compare two versions side by side instead ([next rounds](../plans/visual-appeal/next-rounds.md)).
+2. **"The guide holds the motion back" is still true, but lifting the brakes alone makes it worse.** The layouts that carry and zoom (`ring`, `center` with one small item, a zoom into one item) draw small things in a large frame. So the look of those layouts has to be fixed **before or together with** a guide that asks for them.
+3. **Not every story needs to move as much as the gold version.** How much a story moves should be a choice: see *Motion style* in [next rounds](../plans/visual-appeal/next-rounds.md#motion-style).
+
+Everything to fix that this round found is in one list: [to fix](../plans/visual-appeal/to-fix.md).
+
+## Answer (before the author's verdict)
 
 **There are two causes, and they need two fixes.**
 
@@ -107,6 +132,19 @@ So a picture of one icon stays empty whatever the model asks for.
 
 ## The gold version
 
+**What "made by hand" means.** The gold version runs entirely on our engine: the project format, the timeline (`resolveTimeline`, `stateAt`), the camera, easing, timing windows per element, lines that draw themselves (`path`, `draw`), a number that counts (`value`, `counting`), and the player's `Stage`. Only the **authoring layers** were skipped. No spec, no story script and no verb laid it out: I wrote the box (x, y, width, height, opacity) of every element in every one of its 25 pictures, the camera of each, and the timing of the moves (`fixtures/gold-warehouse.ts`, about 350 lines).
+
+What is missing, so that a spec or a script could produce it:
+
+| Missing | Today |
+|---|---|
+| Amounts as units: one icon for 10 parcels, in a grid | Only by placing 90 boxes by hand |
+| One element becoming another: an hour block turning into a shelf | A verb can carry an element, not change its kind or look into another's |
+| A place with a route: a hall, stops on the way, a line that grows from stop to stop, a walker | Only `path` and `lane` placed by hand; no layout or verb for it |
+| A number that changes from one value to another (400 → 40) | The engine can (`count` in a script); a spec can't say it |
+| Numbers that stand freely on the stage, without a white card | A `stat` is always on a card; gold uses plain text, which can't count |
+
+
 It speaks the words of `script-warehouse`, unchanged (a test checks this). What it does that the draft does not:
 
 1. **An amount you can see.** One parcel becomes 90; one box stands for 10 parcels.
@@ -151,7 +189,10 @@ It is a project with boxes placed by hand (`fixtures/gold-warehouse.ts`), not a 
 
 I looked at the demos as stills next to each other and read their counts. I did not watch each one from start to end.
 
-## Recommendation
+## Recommendation (before the author's verdict)
+
+Replaced by [next rounds](../plans/visual-appeal/next-rounds.md). Kept for the record:
+
 
 By the plan's rule, *held back* leads to Phase 2 and *can't be said* to Phase 4. Both are true here, for different lines of the scorecard:
 

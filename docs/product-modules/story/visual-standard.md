@@ -1,6 +1,6 @@
 # Visual standard
 
-> **Status:** `InProgress` (first version, 2026-12-14; the author's confirmation is open). Used by the [Phase 1 report](./test-plans/visual-appeal-phase1.md).
+> **Status:** `InProgress` (first version, 2026-12-14). **The sum of points proved unreliable:** in round 1 it ranked a version above Sol's draft that the author found the worst of three ([verdict](./test-plans/visual-appeal-phase1.md#the-authors-verdict)). Use the lines as reasons in a side-by-side comparison, not as a total; see [next rounds](./plans/visual-appeal/next-rounds.md). Used by the [Phase 1 report](./test-plans/visual-appeal-phase1.md).
 
 What "looks good" means for a story, so that drafts, demos and later changes are judged by the same measure. The standard comes from films and studies **outside** this project. Our own demos are judged by it; they are not part of it.
 
