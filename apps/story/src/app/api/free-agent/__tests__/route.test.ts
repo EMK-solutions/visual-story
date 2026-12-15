@@ -68,6 +68,17 @@ describe('POST /api/free-agent', () => {
     expect(second[2]!.content).toContain('no beat speaks: s2');
   });
 
+  it('revises an earlier answer along a designer\'s notes', async () => {
+    mocks.chat.mockResolvedValueOnce(GOOD);
+    const data = await (await post({ words: WORDS, revise: { answer: BAD, notes: '- key 1 (major): the frame is empty' } })).json();
+    expect(data.ok).toBe(true);
+    const first = mocks.chat.mock.calls[0]![0] as ChatMessage[];
+    expect(first.map(({ role }) => role)).toEqual(['user', 'assistant', 'user']);
+    expect(first[1]!.content).toBe(BAD);
+    expect(first[2]!.content).toContain('A designer looked at the pictures');
+    expect(first[2]!.content).toContain('the frame is empty');
+  });
+
   it('gives up after three attempts and keeps the last answer', async () => {
     mocks.chat.mockResolvedValue(BAD);
     const data = await (await post({ words: WORDS })).json();

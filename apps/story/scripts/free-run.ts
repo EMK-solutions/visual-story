@@ -2,11 +2,14 @@
  * Ask the running story dev server to write a whole story project (the free level) for the words
  * of one pattern folder, and keep the answer.
  *
- *   pnpm --filter @visual-flow/story free-run <folder under gallery/> [--model <id>] [--provider <id>] [--host <url>] [--save]
+ *   pnpm --filter @visual-flow/story free-run <folder under gallery/> [--model <id>] [--provider <id>] [--host <url>]
+ *     [--save] [--letter <d>] [--keep-faults] [--revise <run file> --notes <judge.json>]
  *
  * The whole answer goes to a new file `test-runs/gallery-free/<slug>-<model>-<time>.json`. With `--save`
- * and an answer without faults, the project goes to `d-<model>.project.json` in the pattern folder;
- * an existing file is never overwritten.
+ * and an answer without faults (or any answer, with `--keep-faults`), the project goes to
+ * `<letter>-<model>.project.json` in the pattern folder; an existing file is never overwritten.
+ * With `--revise`, the model starts from the answer of an earlier run file and revises it along the
+ * issues of a judge's answer (`judge.json` of `judge-run`).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
@@ -24,6 +27,10 @@ interface Options {
   provider: string | null;
   host: string;
   save: boolean;
+  letter: string;
+  keepFaults: boolean;
+  revise: string | null;
+  notes: string | null;
 }
 
 interface FreeAnswer {
@@ -40,15 +47,22 @@ function parseArgs(argv: string[]): Options {
   const values = new Map<string, string>();
   const positional: string[] = [];
   let save = false;
+  let keepFaults = false;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] as string;
     if (arg === '--save') save = true;
+    else if (arg === '--keep-faults') keepFaults = true;
     else if (arg.startsWith('--')) values.set(arg.slice(2), argv[++index] ?? '');
     else positional.push(arg);
   }
   const folder = positional[0];
   if (!folder) throw new Error('Usage: free-run <folder under gallery/> [--model <id>] [--provider <id>] [--host <url>] [--save]');
-  return { folder, model: values.get('model') ?? null, provider: values.get('provider') ?? null, host: values.get('host') ?? 'http://localhost:3001', save };
+  const letter = values.get('letter') ?? 'd';
+  if (!/^[a-z][a-z0-9]{0,3}$/.test(letter)) throw new Error('--letter is a short lower-case name such as d or e');
+  const revise = values.get('revise') ?? null;
+  const notes = values.get('notes') ?? null;
+  if ((revise === null) !== (notes === null)) throw new Error('--revise and --notes go together');
+  return { folder, model: values.get('model') ?? null, provider: values.get('provider') ?? null, host: values.get('host') ?? 'http://localhost:3001', save, letter, keepFaults, revise, notes };
 }
 
 /** POST JSON with node:http, so a slow model is not cut off by fetch's header timeout. */
@@ -78,6 +92,17 @@ function postJson(host: URL, path: string, body: unknown): Promise<{ status: num
   });
 }
 
+/** The earlier answer and the judge's issues as notes, one line each. */
+async function reviseFrom(runFile: string, judgeFile: string): Promise<{ answer: string; notes: string }> {
+  const run = JSON.parse(await readFile(runFile, 'utf8')) as { answer?: unknown };
+  if (typeof run.answer !== 'string') throw new Error(`${runFile} has no answer`);
+  const judged = JSON.parse(await readFile(judgeFile, 'utf8')) as { answer?: { summary?: string; issues?: Array<{ still: string; note: string; severity: string }> } };
+  const answer = judged.answer;
+  if (!answer?.issues) throw new Error(`${judgeFile} has no judge answer`);
+  const notes = [answer.summary ?? '', ...answer.issues.map((issue) => `- ${issue.still} (${issue.severity}): ${issue.note}`)].join('\n');
+  return { answer: run.answer, notes };
+}
+
 const slugOf = (text: string): string => text.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
 
 /** Writes a file that must not exist yet. Returns false when it does. */
@@ -104,7 +129,8 @@ async function main(): Promise<number> {
   const words = await readFile(join(folder, 'words.narration.md'), 'utf8');
   if (options.provider !== null && !PROVIDERS.includes(options.provider)) throw new Error(`Unknown provider "${options.provider}"`);
   const model = options.provider ? { provider: options.provider, ...(options.model ? { model: options.model } : {}) } : undefined;
-  const { status, data } = await postJson(new URL(options.host), '/api/free-agent', { words, ...(model ? { model } : {}) });
+  const revise = options.revise && options.notes ? await reviseFrom(options.revise, options.notes) : undefined;
+  const { status, data } = await postJson(new URL(options.host), '/api/free-agent', { words, ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
@@ -117,11 +143,11 @@ async function main(): Promise<number> {
   console.log(summary(data));
   console.log(`Answer kept in ${runFile}`);
   if (!options.save) return 0;
-  if (!data.ok || data.project === undefined) {
+  if (data.project === undefined || data.project === null || (!data.ok && !options.keepFaults)) {
     console.log('Not saved: the final answer has faults.');
     return 1;
   }
-  const target = join(folder, `d-${modelSlug}.project.json`);
+  const target = join(folder, `${options.letter}-${modelSlug}.project.json`);
   if (!(await writeNew(target, `${JSON.stringify(data.project, null, 2)}\n`))) {
     console.log(`Not saved: ${target} exists already and is never overwritten.`);
     return 1;
