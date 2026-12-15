@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { GalleryCounts, GalleryVersionSummary, Mark, MarksFile } from '@/lib/gallery-types';
+import type { GalleryCounts, GalleryJudgement, GalleryVersionSummary, Mark, MarksFile } from '@/lib/gallery-types';
 import type { Project } from '@visual-flow/story-core';
 import { StoryViewer } from '../../StoryViewer';
 import { GalleryApiError, fetchVersion } from './gallery-api';
 import { countParts } from './gallery-view';
+import { JudgeNotes } from './JudgeNotes';
 import { KeyStills } from './KeyStills';
 import { MarkControls } from './MarkControls';
 
@@ -20,7 +21,7 @@ interface VersionBlockProps {
   onClose: () => void;
 }
 
-type Loaded = { state: 'loading' } | { state: 'ready'; project: Project; counts: GalleryCounts } | { state: 'failed'; issues: string[] };
+type Loaded = { state: 'loading' } | { state: 'ready'; project: Project; counts: GalleryCounts; judgement?: GalleryJudgement } | { state: 'failed'; issues: string[] };
 
 /** One version of a pattern: its marks, counts, key stills and a player. The project loads when the block mounts. */
 export function VersionBlock({ patternId, version, mark, isBest, onMarks, isPlaying, onPlay, onClose }: VersionBlockProps) {
@@ -30,7 +31,7 @@ export function VersionBlock({ patternId, version, mark, isBest, onMarks, isPlay
     let isCurrent = true;
     setLoaded({ state: 'loading' });
     fetchVersion(patternId, version.id)
-      .then((answer) => isCurrent && setLoaded({ state: 'ready', project: answer.project, counts: answer.counts }))
+      .then((answer) => isCurrent && setLoaded({ state: 'ready', project: answer.project, counts: answer.counts, judgement: answer.judgement }))
       .catch((error: unknown) => {
         if (!isCurrent) return;
         const issues = error instanceof GalleryApiError && error.issues.length > 0 ? error.issues : [error instanceof Error ? error.message : String(error)];
@@ -84,6 +85,7 @@ function Body({ loaded, isPlaying }: { loaded: Loaded; isPlaying: boolean }) {
         ))}
         {loaded.counts.wordsMatch ? null : <span className="font-semibold text-red-700">words differ</span>}
       </p>
+      {loaded.judgement ? <JudgeNotes judgement={loaded.judgement} /> : null}
       {isPlaying ? (
         <div className="max-w-4xl">
           <StoryViewer project={loaded.project} />

@@ -118,4 +118,16 @@ export interface GalleryCounts {
 export interface GalleryVersionAnswer {
   project: Project;
   counts: GalleryCounts;
+  /** The judge model's latest notes; absent when none exist. */
+  judgement?: GalleryJudgement;
+}
+
+/** The judge model's latest notes on a version (`test-runs/gallery-judge/`). */
+export interface GalleryJudgement {
+  verdict: Verdict;
+  summary: string;
+  issues: { still: string; point: number; severity: 'major' | 'minor'; note: string }[];
+  model: string;
+  /** ISO time of the run. */
+  at: string;
 }
