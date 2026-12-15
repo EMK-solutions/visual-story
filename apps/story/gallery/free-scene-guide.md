@@ -42,6 +42,47 @@ An element has an `id`, a `content`, and an optional `tone`. The tone is a colou
 | Chip | `{ "kind": "chip", "text": "…", "icon": "lucide:<name>" }` | A small pill with words |
 | Arrow | `{ "kind": "connector", "fromId": "a", "toId": "b", "arrow": "end", "route": "straight" \| "elbow" }` | A line from one element to another; its box is not used |
 | Path | `{ "kind": "path", "points": [ { "x": 0, "y": 0 }, … ] }` | A line through world points. Its box is not used; give it `{ "x": 0, "y": 0, "width": 1, "height": 1 }` |
+| **Drawing** | `{ "kind": "drawing", "width": 400, "height": 300, "parts": [ … ], "gradients": [ … ] }` | **A picture you draw yourself** in SVG shapes, scaled into its box. See below |
+
+**You are not limited to cards and icons.** Draw what the words are about: a shelf, a road, a bar chart, a funnel, a clock, a little scene, a person at a desk. A story that is only cards with an icon and a label looks forced. Use a card where a card is the right thing; draw where a picture says it better.
+
+### Drawings
+
+A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width height` and scaled into its box, keeping its shape. Make its box the same shape as `width` × `height`.
+
+```json
+{ "kind": "drawing", "width": 400, "height": 240,
+  "gradients": [ { "id": "sky", "kind": "linear", "stops": [ { "offset": 0, "color": "#e0f2fe" }, { "offset": 1, "color": "tone:primary" } ] } ],
+  "parts": [
+    { "tag": "rect", "attrs": { "x": 0, "y": 0, "width": 400, "height": 240, "rx": 24, "fill": "url(#sky)" } },
+    { "tag": "g", "attrs": { "transform": "translate(40 60)" }, "children": [
+      { "tag": "rect", "attrs": { "x": 0, "y": 0, "width": 60, "height": 120, "rx": 8, "fill": "tone:accent" } },
+      { "tag": "rect", "attrs": { "x": 90, "y": 40, "width": 60, "height": 80, "rx": 8, "fill": "tone:accent", "opacity": 0.6 } } ] },
+    { "tag": "path", "attrs": { "d": "M20 200 C120 140 260 220 380 120", "fill": "none", "stroke": "#0f172a", "strokeWidth": 8, "strokeLinecap": "round" } },
+    { "tag": "text", "attrs": { "x": 200, "y": 230, "fontSize": 28, "fontWeight": 700, "textAnchor": "middle", "fill": "#0f172a" }, "text": "Q3" } ] }
+```
+
+- **Tags:** `g` (a group with `children`), `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text` (its words in `text`).
+- **Attributes** (camelCase): `x y width height rx ry cx cy r x1 y1 x2 y2 d points fill stroke opacity fillOpacity strokeOpacity strokeWidth strokeLinecap strokeLinejoin strokeDasharray transform fontSize fontWeight textAnchor`. Nothing else is allowed: no `style`, no `class`, no links, no images.
+- **Colours:** `#rrggbb`, `none`, `tone:<role>` (the theme's colour of that role), or `url(#<id>)` for one of the drawing's own `gradients` (linear or radial, 2 to 8 stops; `x1 y1 x2 y2` from 0 to 1 set a linear one's direction).
+- **At most 400 nodes**, groups at most 6 deep. A drawing of 20 to 80 nodes is typical.
+- **It comes in by parts:** its state `draw` (0 to 1) brings its top-level parts in one after another. Lines (`fill: none` with a `stroke`) draw themselves, the rest fades in. Order the top-level parts in the order they should appear, and set `draw: 0` where it is first seen, `draw: 1` in the next picture, to build it up while it is spoken. Without `draw` it is whole.
+- **Words in a drawing** are part of the picture: keep them few and large (fontSize at least 1/10 of the drawing's height when the drawing fills the frame).
+- To move, grow or bring in one part of a picture on its own, make that part a separate element (its own drawing, shape or icon) so it has its own box in every snapshot.
+
+### Looks
+
+Any element may have a `look`:
+
+```json
+{ "id": "total", "content": { … }, "tone": "accent", "look": { "surface": "glow", "weight": "bold", "lineWidth": 6 } }
+```
+
+| Field | Values |
+|---|---|
+| `surface` | For card-like elements (a number, a chip, a card): `raised` (default: paper with depth), `flat`, `glow` (a soft halo in its tone, for the one thing that matters), `outline` (a border in its tone), `none` (no paper: a number stands freely on the stage) |
+| `weight` | For a text: `regular` or `bold` |
+| `lineWidth` | For an arrow or path: 4 to 30. Its colour is its `tone` |
 
 ## Snapshots
 
@@ -84,11 +125,30 @@ Every key snapshot after the first needs a transition into it. Keep moves betwee
 
 ## What makes it good
 
+These rules come from a designer's notes on earlier stories. Each one was broken often.
+
+**The picture carries the words**
+- **Show what the words say, not the words.** Don't put a title on the screen that repeats what is spoken, or a label that repeats the title. A viewer listens and looks; give the eyes a picture.
+- **Few words on screen.** At most about 12 new words per picture. A viewer can't read more while listening.
+- **One by one when the words go one by one.** If the line names three things in turn, bring them in in turn (interim snapshots, `timing`, or `draw` of a drawing), not all at once.
+- **Show the meaning.** "Six ideas, and only one made a difference" is six equal boxes, then one lit; not a card with the number 6. "Slow" should look slow, a "process" should look like a path that is walked.
+
+**Size and space**
 - **One thing leads each picture,** clearly larger than the rest.
-- **The frame is used.** Nothing important is tiny: the box of a heading is at least 140 units high, of a label at least 90, of a small note at least 60 (the letters are half of that). Leave no large empty areas unless the emptiness is the point.
+- **Large enough to read on a laptop:** as seen through the camera, a heading's box is at least 140 high, a label's at least 90 (letters are half of the box), an icon at least 120 across, a number's card at least 220 high. Labels under icons are the most common fault: make them big and bold.
+- **The frame is used.** No empty band at the bottom or top, no lone small thing in a big frame, unless the emptiness is the point. Leave a margin of about 80 around the edges.
+- **Align.** The left edge of a title lines up with the content below it. Things in a row share their centre line; arrows run on that line between them.
+
+**From picture to picture**
 - **Pictures grow out of each other.** What stays moves to its new place instead of disappearing; a number changes its `value` instead of being replaced.
+- **What stays keeps its shape.** A card doesn't change from tall to wide between two pictures unless that change means something. An item that stays in a process keeps its column.
+- **Things go straight to their new place,** not through the middle of the frame.
 - **The camera moves for a reason:** into what is being said, and back out to show the whole.
-- **Few colours,** and each one means something.
+
+**Colour and look**
+- **Few colours, each with a meaning.** Red and orange read as a problem, green as a success, grey as "not the point". Never colour a disappointing result green. Text must stand out clearly from what it lies on.
+- **No icon in a title above a picture made of icons.**
+- **Cards are not the only paper.** Use `glow` for the one thing that matters, `none` for a number that stands on its own, a drawing for a place, a chart or a scene.
 - **Nothing overlaps** unless it is meant to lie on top. Nothing important is cut off by the camera.
 
 ## Checks
@@ -100,4 +160,7 @@ Your answer is checked; if it fails, you get the faults back and answer again wi
 - no two seen elements overlap in a key snapshot;
 - nothing seen is cut off by the camera;
 - moves don't make seen elements cross each other badly;
-- no long silence.
+- no long silence;
+- text, icons and numbers are large enough as seen, the frame is not mostly empty, a card keeps its shape between neighbouring pictures, and not too many words appear at once.
+
+Drawings, shapes and other backdrops may lie behind other elements.

@@ -458,7 +458,7 @@ function stack(kind: string, width: number): number {
             ? 2
             : 1;
   // A wide plate or shape is the backdrop. A smaller one, such as a card or a bar, sits on top of it.
-  const within = kind === 'plate' || kind === 'shape' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
+  const within = kind === 'plate' || kind === 'shape' || kind === 'drawing' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
   return rank * 10000 + within;
 }
 
