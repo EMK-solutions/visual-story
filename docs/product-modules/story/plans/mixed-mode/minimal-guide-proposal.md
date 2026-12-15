@@ -1,6 +1,6 @@
 # Proposal: start from a minimal guide, add presets one at a time
 
-Status: `ToDo` (proposal, waiting for the author's review). Date 2026-12-15.
+Status: `InProgress`. Proposed 2026-12-15; the author chose to join L0 and L1 and to start on 8 use cases with new words.
 
 ## Why
 
@@ -69,8 +69,26 @@ Many use cases were written in the KL rounds to exercise one layout. Their words
 
 | Step | What | Status |
 |---|---|---|
-| ML.1 | The author agrees on the levels and on new words for the use cases | ToDo |
-| ML.2 | New words for the 24 use cases (archive the old ones) | ToDo |
-| ML.3 | `arrange` in the engine, with tests; the L0 guide (`mixed-l0`) | ToDo |
-| ML.4 | Run L0 on the 24, as gallery versions; look at the stills; the author reviews | ToDo |
+| ML.1 | The author agrees on the levels and on new words for the use cases (L0 and L1 joined) | Done |
+| ML.2 | New words, first for 8 use cases: `apps/story/gallery/use-cases-l0/` (group *Use cases L0 (new words)*); the old words stay in `gallery/use-cases/` | Done for 8 |
+| ML.3 | `arrange`, `build` and inline cards for free scenes (`free-arrange.ts`, `free-build.ts`, `free-helpers.ts`); the guide `mixed/l0-guide.md` (variant `l0`; copy in `prompts/mixed-l0.md`) | Done |
+| ML.4 | Run L0 on the 8, as gallery versions (`GAL-UCL-01` to `08`); look at the stills; ⏸ the author reviews | InProgress |
 | ML.5 | Each further level, one at a time, kept only if it wins | ToDo |
+
+## What was built (ML.3)
+
+- **Building blocks with their limits.** The guide lists each block (text, number, card, icon, shape, chip, line, path, drawing) with what it does and **what it cannot do**, and opens with: before you use one, ask whether it shows what the words mean; if not, make your own.
+- **`arrange`** (`free-arrange.ts`): equal cells of an area in a row, column, grid or the middle; each element keeps its proportions (a drawing its own, an icon square, a card its natural size).
+- **`build`** (`free-build.ts`): one key snapshot with everything in place, and `steps`, one per segment of its beat. Code writes the in-between pictures as interim snapshots with a beat each, retargets the move into the snapshot to its first step, and adds the moves between steps. Any element can be a step; a card's or group's parts come with it (opacity is multiplied down the tree). `enter`: fade, rise, left, right, grow. `reflow`: arranged elements share the area until the rest arrive.
+- **Inline cards** are expanded by the engine's `expandCards`, and every composite's parts get their boxes from `withChildren`, so a card is laid out inside whatever box it is given.
+- **No status** in this guide; Lucide icons are open, with "draw your own" when none fits; the word "brief" is gone.
+
+## First round of L0 (ML.4, 2026-12-15)
+
+8 use cases with new words, gpt-6.2-sol: all passed, 4 on the first attempt; $1.39 for drafts, $0.28 for the judge (*fix* for all, 6 to 10 issues). 90 to 390 s per draft.
+
+- **The model drew almost everything:** 82 drawings, 9 texts, 3 numbers; **no card, no `arrange`, no `build`** in any of the 8. One story in 5 scenes (Now, next, later), the others in one.
+- **The pictures show the meaning**, not a list: Migration status became lanes from the current cloud to the new one, with a lock for the licence and a barrier for applications; Onboarding a workspace that fills up into a first report; Quarterly results a ring of customers with a gap for those who left.
+- **The model invented numbers** the script never says (prices and margins in Pricing engine). After this round the guide says: show no number, name, date or result the script does not say.
+- Smaller faults: a 3 % churn in orange (a problem colour for good news).
+- **Open question for the next round:** with drawings this strong, are `arrange` and `build` worth keeping? They cost little in the guide; they may matter for stories with many like items, which these 8 lack.

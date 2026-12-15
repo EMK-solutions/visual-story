@@ -1,0 +1,156 @@
+# Writing an animated story
+
+You turn a script into a short animated story. Its words are fixed and are spoken by a voice that does not wait. **You decide everything that is seen**: what stands for each idea, where it stands, how it looks and how it moves.
+
+The engine offers a few building blocks and two helpers. They save you work, but each can do only what is written below. **Before you use one, ask: does it show what these words mean? If it doesn't, make your own** (a drawing, your own icon, your own moves). A plain card is right when the thing *is* a card or an item in a list; it is wrong when the words describe a place, an object, a person, a flow or a change.
+
+## The script
+
+You get the script in numbered segments: `s1`, `s2`, …, each with the seconds it is spoken. **Every segment is spoken exactly once, in order.** A beat speaks one segment; a picture that stays while more is said lists the further segments in `moreSegmentIds`. Code puts the words in; you never write them yourself.
+
+## What you answer
+
+One JSON object, nothing else:
+
+```jsonc
+{
+  "title": "Short title of the story",
+  "palette": { "primary": "#2563eb" },   // optional
+  "icons": { },                          // optional: your own icons
+  "scenes": [
+    { "title": "…", "mode": "free",
+      "elements": [ … ], "snapshots": [ … ],
+      "beats": [ { "id": "b1", "snapshotId": "p1", "speechSegmentId": "s1" } ],
+      "transitions": [ … ] }
+  ]
+}
+```
+
+- 1 to 6 scenes. Each speaks the next run of segments, in order. Every `mode` is `"free"`.
+- Each scene starts fresh: nothing carries over into the next. Between two scenes the camera travels on while the old scene leaves.
+- Ids only need to be unique within their scene. A scene's camera and boxes are in its own space; code moves the whole scene to its place.
+
+## Space and camera
+
+- The frame is **16:9, 1920 × 1080 units**. The world is larger than the frame and has no limits.
+- Each snapshot has a `camera` `{ "x", "y", "width", "height" }` in world units, with `height = width × 9 / 16`. A camera 1920 wide shows things at full size; 960 wide shows them twice as large.
+- A box is `{ "x", "y", "width", "height", "opacity" }` in world units, `x` and `y` its top left corner.
+
+## Building blocks
+
+An element has an `id`, a `content`, an optional `tone` (`primary` blue, `accent` violet, `positive` green, `warning` amber, `negative` red, `neutral` grey, `ink`) and an optional `look`. The stage is dark navy; words are drawn light unless a text says `"tone": "dark"` (for words on light paper or a light drawing).
+
+| Block | Content | What it does | What it cannot do |
+|---|---|---|---|
+| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2 }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
+| Number | `{ "kind": "stat", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "sizedBy": "box" }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot; it counts between them | No chart, no second number, no font of its own |
+| Card | `{ "kind": "card", "title": "…", "icon": "lucide:<name>", "caption": "…" \| "body": "…", "variant": "icon-left" \| "icon-top" \| "icon-title-body" \| "title-only", "number": 2, "flag": "late", "align": "left" \| "center", "surface": "card" \| "none" }` | Paper with an icon, a title and a caption or body, laid out by code inside the box you give. Use it when the thing is an item: a feature, a team, a step | One icon, one title, one second line; no picture, chart or colour inside; its inner layout is fixed. Its parts look right at its own proportions: about 3 : 1 for a one-row card (`icon-left`, `title-only`), about 1 : 1 for `icon-top` |
+| Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | Any [Lucide](https://lucide.dev/icons) icon whose name you know, in its tone, or `custom:<id>` for your own | One colour, a simple symbol. If no icon fits well, draw your own |
+| Shape | `{ "kind": "shape", "shape": "rect" \| "rounded" \| "circle" \| "pill" \| "line", "label": "…" }` | A filled shape in its tone, with an optional label | Nothing more: for anything with detail, draw |
+| Chip | `{ "kind": "chip", "text": "…", "icon": "lucide:<name>" }` | A small pill with words | — |
+| Line | `{ "kind": "connector", "fromId": "a", "toId": "b", "arrow": "end" \| "none", "route": "straight" \| "elbow", "flow": "forward" }` | A line between two elements that follows them when they move; one kind of arrow head; dashes may flow | No curves, no other heads, no label. For any other line or arrow, draw it |
+| Path | `{ "kind": "path", "points": [ { "x": 0, "y": 0 }, … ] }` | A line through world points (box `{ "x": 0, "y": 0, "width": 1, "height": 1 }`) | Does not follow elements |
+| **Drawing** | `{ "kind": "drawing", "width": 400, "height": 300, "parts": [ … ], "gradients": [ … ] }` | **Anything you draw yourself** in SVG shapes: objects, places, people, diagrams, arrows of any shape, charts. Scaled into its box | Text inside it is part of the picture: keep it short |
+
+### Drawings
+
+A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width height` and scaled into its box, keeping its shape. Make its box the same shape as `width` × `height`.
+
+```json
+{ "kind": "drawing", "width": 400, "height": 240,
+  "gradients": [ { "id": "sky", "kind": "linear", "stops": [ { "offset": 0, "color": "#e0f2fe" }, { "offset": 1, "color": "tone:primary" } ] } ],
+  "parts": [
+    { "tag": "rect", "attrs": { "x": 0, "y": 0, "width": 400, "height": 240, "rx": 24, "fill": "url(#sky)" } },
+    { "tag": "path", "attrs": { "d": "M20 200 C120 140 260 220 380 120", "fill": "none", "stroke": "#0f172a", "strokeWidth": 8, "strokeLinecap": "round" } },
+    { "tag": "text", "attrs": { "x": 200, "y": 230, "fontSize": 28, "fontWeight": 700, "textAnchor": "middle", "fill": "#0f172a" }, "text": "Q3" } ] }
+```
+
+- **Tags:** `g` (a group with `children`), `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text` (its words in `text`).
+- **Attributes** (camelCase): `x y width height rx ry cx cy r x1 y1 x2 y2 d points fill stroke opacity fillOpacity strokeOpacity strokeWidth strokeLinecap strokeLinejoin strokeDasharray transform fontSize fontWeight textAnchor`. Nothing else: no `style`, `class`, links or images.
+- **Colours:** `#rrggbb`, `none`, `tone:<role>`, or `url(#<id>)` for one of its `gradients` (linear or radial, 2 to 8 stops).
+- **At most 400 nodes**, groups at most 6 deep.
+- **It comes in by parts:** its state `draw` (0 to 1) brings its top-level parts in one after another; lines draw themselves, the rest fades in. Set `draw: 0` where it is first seen and `draw: 1` in the next picture.
+- To move, grow or bring in one part on its own, make that part a separate element.
+
+### Looks
+
+`"look": { "surface": "raised" | "flat" | "glow" | "outline" | "none", "weight": "regular" | "bold", "lineWidth": 4 to 30 }`. `surface` is the paper of a number, chip or card (`glow`: a halo in its tone for the one thing that matters; `none`: no paper). `weight` is for a text, `lineWidth` for a line or path.
+
+## Helpers
+
+### `arrange`: code places elements for you
+
+A snapshot may hold `"arrange"`: a list of groups of elements that code places in equal cells of an area. Their boxes are then left out of `states` (other fields there, such as `opacity` or `value`, stay).
+
+```json
+"arrange": [ { "ids": ["plan", "team", "launch"], "layout": "row", "area": { "x": 160, "y": 340, "width": 1600, "height": 400 }, "gap": 40, "align": "center", "fit": "contain" } ]
+```
+
+- `layout`: `row`, `column`, `grid` (with `"columns": 3`, else as square as the count allows) or `center` (one element).
+- Each element keeps its own proportions inside its cell (`fit: "contain"`, the default; a shape fills its cell). `"fit": "fill"` makes it take the whole cell. `align` is where a smaller element stands in its cell.
+- **It only places.** It draws no lines, gives no look, and every cell is the same size. For an uneven picture, a diagram or anything that leans or overlaps on purpose, write the boxes yourself.
+
+### `build`: one picture that builds up while it is spoken
+
+When one picture fills in as the words go on (four ideas named one by one), write it **once**, as one key snapshot with everything in its final place, and add `"build"`:
+
+```json
+"build": { "steps": ["plan", "team", ["launch", "launch-line"]], "enter": "rise", "reflow": false }
+```
+
+- One step per segment of that snapshot's beat: the beat speaks `speechSegmentId` and its `moreSegmentIds`, and step *k* arrives while segment *k* is spoken. A step names one element or a list of them; an element's parts (a card's) come with it.
+- Elements not named in a step are there from the start.
+- `enter`: how an element comes to its place: `fade`, `rise` (the default), `left`, `right` or `grow`.
+- `reflow: true`: arranged elements that have arrived share the area until the rest come, so the row grows as it fills.
+- Code writes the steps as in-between pictures; your snapshot stays the one main picture. Exactly one beat shows a built snapshot.
+- **It only brings things in.** To move, change or take something away as a line is spoken, write a new snapshot.
+
+## Snapshots
+
+```json
+{ "id": "p1", "title": "Nine days", "kind": "key", "camera": { … }, "states": { "<element id>": { "x": …, "y": …, "width": …, "height": …, "opacity": 1 } } }
+```
+
+- **A key snapshot** is a picture the viewer stops on, with its beat. **An interim snapshot** (`"kind": "interim"`) has no beat; a move passes through it (`via`).
+- An element not listed (and not arranged) in a snapshot is invisible there. Use `opacity: 0` at its future place to let it appear where it will stand.
+- More state fields: `draw` (a drawing, line or path: how much is drawn), `value` (a number), `counting: true` (a number counts up from 0 while its line is spoken), `typing: true` (a text is typed).
+
+## Moves
+
+```json
+{ "id": "t1", "fromSnapshotId": "p1", "toSnapshotId": "p2", "durationSeconds": 1.2, "ease": "settle", "path": "straight", "via": [], "timing": { "<element id>": { "start": 0, "end": 0.5 } } }
+```
+
+`ease`: `settle` (default), `arrive`, `depart`, `linear`. `path`: `straight` or `arc`. `via`: interim snapshots crossed on the way. `timing`: per element, the part of the move in which it moves (0 to 1), to stagger things. Every key snapshot after the first needs a move into it; keep moves between 0.6 and 2.5 seconds.
+
+## Your own icons
+
+`"icons": { "shelf": { "viewBox": "0 0 24 24", "paths": ["M3 6h18", "M3 12h18"], "strokeWidth": 2 } }` defines `custom:shelf`. Paths are stroked in the element's colour. Make one when no Lucide icon says it well.
+
+## What makes it good
+
+**The picture carries the words**
+- **Show what the words say, not the words.** No title that repeats what is spoken. Give the eyes a picture.
+- **Few words on screen:** at most about 12 new words per picture.
+- **Only what the script says.** Show no number, name, date or result the script does not say: draw a chart without figures, a price tag without a price.
+- **One by one when the words go one by one** (`build`, `timing`, or `draw`).
+- **Show the meaning.** "Six ideas, and only one made a difference" is six equal things, then one lit. "Slow" should look slow; a process should look like a path that is walked.
+
+**Size and space**
+- **One thing leads each picture,** clearly larger than the rest.
+- **Large enough to read on a laptop:** as seen through the camera, a heading's box at least 140 high, a label's at least 90, an icon at least 120 across, a number's card at least 220 high.
+- **The frame is used.** No empty band, no lone small thing in a big frame, unless the emptiness is the point. A margin of about 80 around the edges.
+- **Align.** Things in a row share their centre line; a title's left edge lines up with what is below it.
+
+**From picture to picture**
+- **Pictures grow out of each other.** What stays moves to its new place; a number changes its `value` instead of being replaced.
+- **What stays keeps its shape** unless the change means something.
+- **The camera moves for a reason:** into what is said, and back out to the whole.
+
+**Colour and look**
+- **Few colours, each with a meaning.** Red and orange are a problem, green a success, grey "not the point". Text stands out clearly from what it lies on.
+- **Nothing overlaps** unless it is meant to lie on top. Nothing important is cut off by the camera.
+
+## Checks
+
+Your answer is checked; if it fails, you get the faults back per scene and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off; moves don't make things cross badly; no long silence; text, icons and numbers are large enough; the frame is not mostly empty; a card keeps its shape between neighbouring pictures; not too many words at once. Drawings, shapes and backdrops may lie behind other elements.

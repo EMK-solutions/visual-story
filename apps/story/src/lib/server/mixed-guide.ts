@@ -6,10 +6,11 @@ import { loadScriptSpecGuide } from './guide';
 /**
  * The system prompt of mixed mode: the frame (`mixed/mixed-guide.md`) with the advice of one
  * variant on choosing, then the spec guide for a given script (Part A) and the free guide without
- * its own answer format (Part B).
+ * its own answer format (Part B). The variant `l0` is a guide of its own (`mixed/l0-guide.md`):
+ * free scenes only, with the building blocks, their limits and two helpers (`arrange`, `build`).
  */
 
-export const MIXED_VARIANTS = ['open', 'layouts-first', 'free-first'] as const;
+export const MIXED_VARIANTS = ['open', 'layouts-first', 'free-first', 'l0'] as const;
 export type MixedVariant = (typeof MIXED_VARIANTS)[number];
 
 const MIXED_DIR = path.resolve(process.cwd(), 'mixed');
@@ -42,6 +43,7 @@ export function composeMixedGuide(frame: string, choice: string, specGuide: stri
 }
 
 export async function loadMixedGuide(variant: MixedVariant): Promise<string> {
+  if (variant === 'l0') return readFile(path.join(MIXED_DIR, 'l0-guide.md'), 'utf8');
   const [frame, choice, specGuide, freeGuide] = await Promise.all([
     readFile(path.join(MIXED_DIR, 'mixed-guide.md'), 'utf8'),
     readFile(path.join(MIXED_DIR, `choice-${variant}.md`), 'utf8'),

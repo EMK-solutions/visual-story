@@ -1,0 +1,1147 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-workspace",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 860,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 1716,
+                "height": 856,
+                "rx": 35,
+                "fill": "url(#panel)",
+                "stroke": "#334866",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M3 94H1717",
+                "stroke": "#334866",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 38,
+                "y": 26,
+                "width": 42,
+                "height": 42,
+                "rx": 12,
+                "fill": "#60a5fa"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M49 55l8-15 6 9 6-9",
+                "fill": "none",
+                "stroke": "#101b30",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 103,
+                "y": 61,
+                "fill": "#e2e8f0",
+                "fontSize": 46,
+                "fontWeight": 700
+              },
+              "text": "Workspace"
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1590,
+                "cy": 47,
+                "r": 6,
+                "fill": "#6480a2"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1626,
+                "cy": 47,
+                "r": 6,
+                "fill": "#6480a2"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1662,
+                "cy": 47,
+                "r": 6,
+                "fill": "#6480a2"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "panel",
+              "kind": "linear",
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#172944"
+                },
+                {
+                  "offset": 1,
+                  "color": "#101b30"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-stopwatch",
+        "content": {
+          "kind": "drawing",
+          "width": 760,
+          "height": 560,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M102 218H230 M25 302H187 M92 386H216",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "opacity": 0.65,
+                "strokeWidth": 15,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 458,
+                "cy": 313,
+                "r": 227,
+                "fill": "#20395c"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M458 107V56 M410 53H506 M597 149L629 112",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 19,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 458,
+                "cy": 313,
+                "r": 192,
+                "fill": "#111f36",
+                "stroke": "#93c5fd",
+                "strokeWidth": 13
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M458 147A166 166 0 0 1 613 254",
+                "fill": "none",
+                "stroke": "#34d399",
+                "strokeWidth": 15,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M458 171v20 M600 313h-20 M458 455v-20 M316 313h20",
+                "fill": "none",
+                "stroke": "#6480a2",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M458 313L562 225",
+                "fill": "none",
+                "stroke": "#dbeafe",
+                "strokeWidth": 14,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 458,
+                "cy": 313,
+                "r": 18,
+                "fill": "#34d399"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M699 181v38 M680 200h38",
+                "stroke": "#34d399",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-account",
+        "content": {
+          "kind": "drawing",
+          "width": 420,
+          "height": 440,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 25,
+                "y": 48,
+                "width": 370,
+                "height": 372,
+                "rx": 44,
+                "fill": "#dbeafe"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M173 57V32Q173 15 190 15H230Q247 15 247 32V57Q247 74 230 74H190Q173 74 173 57Z",
+                "fill": "#60a5fa",
+                "stroke": "#172944",
+                "strokeWidth": 8
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 210,
+                "cy": 196,
+                "r": 89,
+                "fill": "#bfdbfe"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 210,
+                "cy": 175,
+                "r": 31,
+                "fill": "#1e40af"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M152 245Q159 213 210 211Q261 213 268 245Q247 267 210 267Q173 267 152 245Z",
+                "fill": "#1e40af"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M119 321H301 M149 353H271",
+                "stroke": "#7594b4",
+                "strokeWidth": 12,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 350,
+                "cy": 374,
+                "r": 43,
+                "fill": "#34d399",
+                "stroke": "#dbeafe",
+                "strokeWidth": 9
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M332 373l12 12 24-25",
+                "fill": "none",
+                "stroke": "#064e3b",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-data",
+        "content": {
+          "kind": "drawing",
+          "width": 340,
+          "height": 340,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 12,
+                "y": 26,
+                "width": 186,
+                "height": 238,
+                "rx": 23,
+                "fill": "#1e3557",
+                "stroke": "#6480a2",
+                "strokeWidth": 5,
+                "transform": "rotate(-9 105 145)"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M40 83h106 M40 112h106 M40 141h77 M40 170h77",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "opacity": 0.7,
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "transform": "rotate(-9 105 145)"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M99 130C99 106 149 87 211 87S323 106 323 130V272C323 296 273 315 211 315S99 296 99 272Z",
+                "fill": "#1e3a68",
+                "stroke": "#93c5fd",
+                "strokeWidth": 7
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 112,
+                "ry": 43,
+                "cx": 211,
+                "cy": 130,
+                "fill": "#60a5fa",
+                "stroke": "#93c5fd",
+                "strokeWidth": 7
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M99 178C99 202 149 221 211 221S323 202 323 178 M99 225C99 249 149 268 211 268S323 249 323 225",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 7
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 280,
+                "cy": 235,
+                "r": 7,
+                "fill": "#34d399"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-flow",
+        "content": {
+          "kind": "drawing",
+          "width": 300,
+          "height": 100,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 68C93 68 125 32 211 32H280M252 9l28 23-28 23",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 59,
+                "y": 49,
+                "width": 24,
+                "height": 24,
+                "rx": 5,
+                "fill": "#bfdbfe"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 126,
+                "y": 29,
+                "width": 24,
+                "height": 24,
+                "rx": 5,
+                "fill": "#bfdbfe"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 197,
+                "y": 20,
+                "width": 24,
+                "height": 24,
+                "rx": 5,
+                "fill": "#34d399"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "drawing",
+          "width": 460,
+          "height": 300,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M30 223Q167 302 329 238Q405 208 428 141",
+                "fill": "none",
+                "stroke": "#a78bfa",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "9 12"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 103,
+                "cy": 157,
+                "r": 76,
+                "fill": "#4c3980",
+                "stroke": "#c4b5fd",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 103,
+                "cy": 136,
+                "r": 25,
+                "fill": "#ddd6fe"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M52 197Q61 163 103 163Q145 163 154 197Q133 218 103 218Q73 218 52 197Z",
+                "fill": "#ddd6fe"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 350,
+                "cy": 151,
+                "r": 76,
+                "fill": "#4c3980",
+                "stroke": "#c4b5fd",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 350,
+                "cy": 130,
+                "r": 25,
+                "fill": "#ddd6fe"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M299 191Q308 157 350 157Q392 157 401 191Q380 212 350 212Q320 212 299 191Z",
+                "fill": "#ddd6fe"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 226,
+                "cy": 135,
+                "r": 94,
+                "fill": "#6351a1",
+                "stroke": "#ddd6fe",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 226,
+                "cy": 109,
+                "r": 31,
+                "fill": "#ede9fe"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M163 184Q174 143 226 143Q278 143 289 184Q264 211 226 211Q188 211 163 184Z",
+                "fill": "#ede9fe"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 403,
+                "cy": 210,
+                "r": 29,
+                "fill": "#34d399",
+                "stroke": "#172944",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M391 211l8 8 16-18",
+                "fill": "none",
+                "stroke": "#064e3b",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-report",
+        "content": {
+          "kind": "drawing",
+          "width": 1180,
+          "height": 650,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 13,
+                "width": 1170,
+                "height": 628,
+                "rx": 36,
+                "fill": "#0b1527"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 4,
+                "width": 1170,
+                "height": 625,
+                "rx": 36,
+                "fill": "#eff6ff"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 65,
+                "y": 103,
+                "fill": "#172944",
+                "fontSize": 58,
+                "fontWeight": 700
+              },
+              "text": "First report"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 860,
+                "y": 43,
+                "width": 255,
+                "height": 80,
+                "rx": 40,
+                "fill": "#a7f3d0"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M890 82l12 12 24-25",
+                "fill": "none",
+                "stroke": "#065f46",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 947,
+                "y": 99,
+                "fill": "#065f46",
+                "fontSize": 46,
+                "fontWeight": 700
+              },
+              "text": "Ready"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M66 150H1114 M91 255H788 M91 329H788 M91 403H788 M91 477H788 M91 551H788",
+                "fill": "none",
+                "stroke": "#c0d4ea",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 127,
+                    "y": 428,
+                    "width": 90,
+                    "height": 123,
+                    "rx": 9,
+                    "fill": "url(#bars)"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 260,
+                    "y": 365,
+                    "width": 90,
+                    "height": 186,
+                    "rx": 9,
+                    "fill": "url(#bars)"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 393,
+                    "y": 396,
+                    "width": 90,
+                    "height": 155,
+                    "rx": 9,
+                    "fill": "url(#bars)"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 526,
+                    "y": 316,
+                    "width": 90,
+                    "height": 235,
+                    "rx": 9,
+                    "fill": "url(#bars)"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 659,
+                    "y": 275,
+                    "width": 90,
+                    "height": 276,
+                    "rx": 9,
+                    "fill": "url(#bars)"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 975,
+                "cy": 370,
+                "r": 93,
+                "fill": "none",
+                "stroke": "#dbeafe",
+                "strokeWidth": 36
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M975 277A93 93 0 1 1 889 405",
+                "fill": "none",
+                "stroke": "#2563eb",
+                "strokeWidth": 36
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M884 387A93 93 0 0 1 921 294",
+                "fill": "none",
+                "stroke": "#a78bfa",
+                "strokeWidth": 36
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "bars",
+              "kind": "linear",
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#60a5fa"
+                },
+                {
+                  "offset": 1,
+                  "color": "#2563eb"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "A quick start",
+        "kind": "key",
+        "states": {
+          "m1-workspace": {
+            "x": 100,
+            "y": 110,
+            "width": 1720,
+            "height": 860,
+            "opacity": 1
+          },
+          "m1-stopwatch": {
+            "x": 512,
+            "y": 264,
+            "width": 760,
+            "height": 560,
+            "opacity": 1
+          },
+          "m1-account": {
+            "x": 792,
+            "y": 375,
+            "width": 336,
+            "height": 352,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "A new identity",
+        "kind": "key",
+        "states": {
+          "m1-workspace": {
+            "x": 100,
+            "y": 110,
+            "width": 1720,
+            "height": 860,
+            "opacity": 1
+          },
+          "m1-stopwatch": {
+            "x": 659,
+            "y": 352,
+            "width": 460,
+            "height": 338.9473684211,
+            "opacity": 0
+          },
+          "m1-account": {
+            "x": 687,
+            "y": 250,
+            "width": 546,
+            "height": 572,
+            "opacity": 1
+          },
+          "m1-data": {
+            "x": 298,
+            "y": 414,
+            "width": 340,
+            "height": 340,
+            "opacity": 0
+          },
+          "m1-flow": {
+            "x": 679,
+            "y": 501,
+            "width": 357,
+            "height": 119,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Existing records flow in",
+        "kind": "key",
+        "states": {
+          "m1-workspace": {
+            "x": 100,
+            "y": 110,
+            "width": 1720,
+            "height": 860,
+            "opacity": 1
+          },
+          "m1-account": {
+            "x": 1082,
+            "y": 313,
+            "width": 462,
+            "height": 484,
+            "opacity": 1
+          },
+          "m1-data": {
+            "x": 280,
+            "y": 383,
+            "width": 374,
+            "height": 374,
+            "opacity": 1
+          },
+          "m1-flow": {
+            "x": 679,
+            "y": 501,
+            "width": 357,
+            "height": 119,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-team": {
+            "x": 1222,
+            "y": 484,
+            "width": 460,
+            "height": 300,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Room for colleagues",
+        "kind": "key",
+        "states": {
+          "m1-workspace": {
+            "x": 100,
+            "y": 110,
+            "width": 1720,
+            "height": 860,
+            "opacity": 1
+          },
+          "m1-account": {
+            "x": 795,
+            "y": 372,
+            "width": 336,
+            "height": 352,
+            "opacity": 1
+          },
+          "m1-data": {
+            "x": 199,
+            "y": 410,
+            "width": 306,
+            "height": 306,
+            "opacity": 1
+          },
+          "m1-flow": {
+            "x": 527,
+            "y": 511,
+            "width": 240,
+            "height": 80,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-team": {
+            "x": 1173,
+            "y": 368,
+            "width": 552,
+            "height": 360,
+            "opacity": 1
+          },
+          "m1-report": {
+            "x": 530,
+            "y": 315,
+            "width": 1180,
+            "height": 650,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "The finished report",
+        "kind": "key",
+        "states": {
+          "m1-workspace": {
+            "x": 100,
+            "y": 110,
+            "width": 1720,
+            "height": 860,
+            "opacity": 1
+          },
+          "m1-account": {
+            "x": 257,
+            "y": 251,
+            "width": 168,
+            "height": 176,
+            "opacity": 1
+          },
+          "m1-data": {
+            "x": 245,
+            "y": 452,
+            "width": 192,
+            "height": 192,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 203,
+            "y": 688,
+            "width": 276,
+            "height": 180,
+            "opacity": 1
+          },
+          "m1-flow": {
+            "x": 527,
+            "y": 511,
+            "width": 240,
+            "height": 80,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-report": {
+            "x": 530,
+            "y": 253,
+            "width": 1180,
+            "height": 650,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "A workspace comes together",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.65,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-stopwatch": {
+            "start": 0,
+            "end": 0.4
+          },
+          "m1-account": {
+            "start": 0.4,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 0.95,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-account": {
+            "start": 0,
+            "end": 0.69
+          },
+          "m1-data": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-flow": {
+            "start": 0.58,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-team": {
+            "start": 0.48,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.3,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-flow": {
+            "start": 0,
+            "end": 0.18
+          },
+          "m1-account": {
+            "start": 0,
+            "end": 0.68
+          },
+          "m1-data": {
+            "start": 0,
+            "end": 0.63
+          },
+          "m1-team": {
+            "start": 0.08,
+            "end": 0.72
+          },
+          "m1-report": {
+            "start": 0.7,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Getting started is quick."
+      },
+      {
+        "id": "m1-s2",
+        "text": "You create your account,"
+      },
+      {
+        "id": "m1-s3",
+        "text": "connect the data you already have,"
+      },
+      {
+        "id": "m1-s4",
+        "text": "and bring your colleagues in."
+      },
+      {
+        "id": "m1-s5",
+        "text": "Then your first report is ready, with no setup at all."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa",
+      "accent": "#a78bfa",
+      "positive": "#34d399"
+    }
+  }
+}

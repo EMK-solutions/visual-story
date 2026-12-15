@@ -1,6 +1,7 @@
 import { checkNarrationDraft, compileStoryboardSpec, parseProject, ProjectValidationError, type Project } from '@visual-flow/story-core';
 import { assembleFreeProject, type FreeSegment } from './free-story';
 import { freeFaults } from './free-faults';
+import { expandFreeScene } from './free-helpers';
 import { joinParts } from './mixed-join';
 
 /**
@@ -91,8 +92,10 @@ function layoutsPart(scene: Json, first: number, texts: readonly string[], optio
   return compiled.ok ? { project: compiled.project, faults: [] } : { project: null, faults: compiled.issues };
 }
 
-/** A free scene as a free project of its own, with the script's segment ids. */
-function freePart(scene: Json, answer: Json, segments: readonly FreeSegment[], id: string): Pick<MixedPart, 'project' | 'faults'> {
+/** A free scene as a free project of its own, with the script's segment ids. Its helpers (cards, `arrange`, `build`) are applied first. */
+function freePart(written: Json, answer: Json, segments: readonly FreeSegment[], id: string): Pick<MixedPart, 'project' | 'faults'> {
+  const { scene, faults } = expandFreeScene(written);
+  if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
     snapshots: scene.snapshots,

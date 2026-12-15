@@ -1,0 +1,18 @@
+{
+  "id": "GAL-UCL-07",
+  "title": "Quarterly results",
+  "group": "Use cases L0 (new words)",
+  "phase": "MX",
+  "useCase": "c05-quarterly-kpis",
+  "about": "The same facts as the use case, written as a presenter would say them, with no layout words. The old words stay in gallery/use-cases/c05-quarterly-kpis/.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0",
+      "label": "Mixed, l0",
+      "style": "cinematic",
+      "file": "l0-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/c05-quarterly-kpis-l0-gpt-6.2-sol-2026-12-15T21-30-54.684Z.json"
+    }
+  ]
+}

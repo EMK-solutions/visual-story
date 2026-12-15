@@ -2,15 +2,17 @@
  * Ask the running story dev server to write a story in mixed mode for the words of one player demo
  * (a use case or a voice demo), and keep the answer.
  *
- *   pnpm --filter @visual-flow/story mixed-run <demo id> [--variant open|layouts-first|free-first]
+ *   pnpm --filter @visual-flow/story mixed-run <demo id> [--variant open|layouts-first|free-first|l0]
  *     [--model <id>] [--provider <id>] [--host <url>] [--save] [--keep-faults]
- *     [--gallery] [--revise <run file> --notes <judge.json>]
+ *     [--gallery] [--group <gallery group>] [--revise <run file> --notes <judge.json>]
  *
  * The words are the spoken lines of the demo as it is today (its v1), so v1 and v2 say the same.
  * The whole answer goes to a new file `test-runs/mixed/<demo>-<variant>-<model>-<time>.json`. With
  * `--save` and an answer without faults (or any, with `--keep-faults`), the project goes to
  * `use-cases/v2/<demo>.project.json`; an existing file is never overwritten. With `--gallery`, it
  * becomes a version of the demo's pattern in `gallery/use-cases/<demo>/` (`mixed-gallery.ts` made it).
+ * With `--group <name>`, the words are those of `gallery/<name>/<demo>/words.narration.md` (new words for
+ * the same use case) and `--gallery` adds the version there; `--save` is refused, as v2 keeps the old words.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -23,8 +25,9 @@ import { parseFlags, postJson, reviseFrom, slugOf, writeNew } from './run-http';
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUNS_DIR = join(STORY_DIR, 'test-runs', 'mixed');
 const V2_DIR = join(STORY_DIR, 'use-cases', 'v2');
-const GALLERY_DIR = join(STORY_DIR, 'gallery', 'use-cases');
-const VARIANTS = ['open', 'layouts-first', 'free-first'];
+const GALLERY_ROOT = join(STORY_DIR, 'gallery');
+const GROUP = /^[a-z0-9-]+$/;
+const VARIANTS = ['open', 'layouts-first', 'free-first', 'l0'];
 const PROVIDERS = ['anthropic', 'openai', 'google', 'ollama'];
 
 interface MixedAnswer {
@@ -59,7 +62,10 @@ async function main(): Promise<number> {
   const [runFile, notes] = [values.get('revise'), values.get('notes')];
   if ((runFile === undefined) !== (notes === undefined)) throw new Error('--revise and --notes go together');
   const revise = runFile && notes ? await reviseFrom(runFile, notes) : undefined;
-  const segments = demoSegments(id);
+  const group = values.get('group') ?? 'use-cases';
+  if (!GROUP.test(group)) throw new Error(`Unknown gallery group "${group}"`);
+  if (group !== 'use-cases' && on.has('save')) throw new Error('--save keeps the old words: not with --group');
+  const segments = group === 'use-cases' ? demoSegments(id) : await groupSegments(group, id);
   const host = new URL(values.get('host') ?? 'http://localhost:3001');
   const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
   if (status !== 200) {
@@ -75,7 +81,7 @@ async function main(): Promise<number> {
   // A voice demo's v2 plays on the time of the demo's recording, as its v1 does.
   if (data.project != null) data.project = withDemoVoice(id, data.project as Project);
   const keep = data.project != null && (data.ok === true || on.has('keep-faults'));
-  if (on.has('gallery')) console.log(keep ? await toGallery(id, variant, data, kept) : 'Not in the gallery: the final answer has faults.');
+  if (on.has('gallery')) console.log(keep ? await toGallery(group, id, variant, data, kept) : 'Not in the gallery: the final answer has faults.');
   if (!on.has('save')) return 0;
   if (data.project == null || (!data.ok && !on.has('keep-faults'))) {
     console.log('Not saved: the final answer has faults.');
@@ -95,8 +101,14 @@ async function main(): Promise<number> {
 }
 
 /** The project as a new version of the demo's gallery pattern; the version id counts up. */
-async function toGallery(id: string, variant: string, data: MixedAnswer, runFile: string): Promise<string> {
-  const dir = join(GALLERY_DIR, id);
+/** The words of a use case in another gallery group: its paragraphs, in order. */
+async function groupSegments(group: string, id: string): Promise<string[]> {
+  const text = await readFile(join(GALLERY_ROOT, group, id, 'words.narration.md'), 'utf8');
+  return text.split(/\r?\n\s*\r?\n/).map((part) => part.trim()).filter((part) => part !== '');
+}
+
+async function toGallery(group: string, id: string, variant: string, data: MixedAnswer, runFile: string): Promise<string> {
+  const dir = join(GALLERY_ROOT, group, id);
   const patternFile = join(dir, 'pattern.json');
   const pattern = JSON.parse(await readFile(patternFile, 'utf8')) as { versions: Array<{ id: string }> };
   const taken = new Set(pattern.versions.map((version) => version.id));
@@ -107,7 +119,7 @@ async function toGallery(id: string, variant: string, data: MixedAnswer, runFile
   const source = `${data.model ?? 'model'}, mixed-run ${variant}, test-runs/mixed/${runFile.split(/[\\/]/).at(-1)}${data.ok ? '' : ' (with faults)'}`;
   const version = { id: versionId, label: `Mixed, ${variant}`, style: 'cinematic', file, source };
   await writeFile(patternFile, `${JSON.stringify({ ...pattern, versions: [...pattern.versions, version] }, null, 2)}\n`, 'utf8');
-  return `Gallery: ${id} version ${versionId}`;
+  return `Gallery: ${group}/${id} version ${versionId}`;
 }
 
 main().then(

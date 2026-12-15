@@ -1,0 +1,1600 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-map",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 920,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1760,
+                "height": 920,
+                "rx": 46,
+                "fill": "#101d32",
+                "stroke": "#263954",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 353,
+                "y": 24,
+                "width": 244,
+                "height": 872,
+                "rx": 34,
+                "fill": "#192a41"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1353,
+                "y": 24,
+                "width": 244,
+                "height": 872,
+                "rx": 34,
+                "fill": "#142e49"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M33 199H1727",
+                "stroke": "#31455e",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M432 110C411 110 405 81 426 73C429 42 476 33 491 63C519 54 541 74 536 94C534 105 526 110 514 110Z",
+                "fill": "#30465e",
+                "stroke": "#a3b8cd",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1432 110C1411 110 1405 81 1426 73C1429 42 1476 33 1491 63C1519 54 1541 74 1536 94C1534 105 1526 110 1514 110Z",
+                "fill": "#235077",
+                "stroke": "#73ceff",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 475,
+                "y": 164,
+                "fill": "#dce8f4",
+                "fontSize": 42,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Current cloud"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1475,
+                "y": 164,
+                "fill": "#dcefff",
+                "fontSize": 42,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "New cloud"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-focus",
+        "content": {
+          "kind": "drawing",
+          "width": 1690,
+          "height": 148,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 1686,
+                "height": 144,
+                "rx": 30,
+                "fill": "#213953",
+                "stroke": "#466682",
+                "fillOpacity": 0.74,
+                "strokeWidth": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-tracks",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 920,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M475 294H1475M475 460H1475M475 626H1475M475 792H1475",
+                "fill": "none",
+                "stroke": "#59728e",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "7 17"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1430 280L1444 294L1430 308M1430 446L1444 460L1430 474M1430 612L1444 626L1430 640M1430 778L1444 792L1430 806",
+                "fill": "none",
+                "stroke": "#7895b2",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1475,
+                "cy": 460,
+                "r": 22,
+                "fill": "#142e49",
+                "stroke": "#597c9d",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1475,
+                "cy": 626,
+                "r": 22,
+                "fill": "#142e49",
+                "stroke": "#597c9d",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1475,
+                "cy": 792,
+                "r": 22,
+                "fill": "#142e49",
+                "stroke": "#597c9d",
+                "strokeWidth": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-meter",
+        "content": {
+          "kind": "drawing",
+          "width": 580,
+          "height": 130,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 10,
+                "y": 92,
+                "width": 560,
+                "height": 20,
+                "rx": 10,
+                "fill": "#324a65"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 10,
+                "y": 92,
+                "width": 280,
+                "height": 20,
+                "rx": 10,
+                "fill": "#62c9ff"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 290,
+                "cy": 102,
+                "r": 13,
+                "fill": "#d6f4ff",
+                "stroke": "#62c9ff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 290,
+                "y": 74,
+                "fill": "#e4f5ff",
+                "fontSize": 70,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "½"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-networkLabel",
+        "content": {
+          "kind": "text",
+          "text": "Network",
+          "style": "caption",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-databaseLabel",
+        "content": {
+          "kind": "text",
+          "text": "Database",
+          "style": "caption",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-appLabel",
+        "content": {
+          "kind": "text",
+          "text": "Applications",
+          "style": "caption",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-securityLabel",
+        "content": {
+          "kind": "text",
+          "text": "Security",
+          "style": "caption",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-networkTrail",
+        "content": {
+          "kind": "drawing",
+          "width": 1000,
+          "height": 36,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M14 18H979",
+                "stroke": "#57dca6",
+                "strokeOpacity": 0.18,
+                "strokeWidth": 26,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M14 18H979",
+                "stroke": "#57dca6",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 14,
+                "cy": 18,
+                "r": 9,
+                "fill": "#b2f7d9"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-databaseTrail",
+        "content": {
+          "kind": "drawing",
+          "width": 650,
+          "height": 24,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 12H638",
+                "stroke": "#62c9ff",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 12,
+                "cy": 12,
+                "r": 8,
+                "fill": "#bcf0ff"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-network",
+        "content": {
+          "kind": "drawing",
+          "width": 132,
+          "height": 132,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 66,
+                "cy": 66,
+                "r": 61,
+                "fill": "#143d39",
+                "stroke": "#65e3ad",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M66 54V70M39 83V70H93V83",
+                "fill": "none",
+                "stroke": "#b6f5d9",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 52,
+                "y": 30,
+                "width": 28,
+                "height": 24,
+                "rx": 5,
+                "fill": "#b6f5d9"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 26,
+                "y": 83,
+                "width": 26,
+                "height": 23,
+                "rx": 5,
+                "fill": "#b6f5d9"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 83,
+                "width": 26,
+                "height": 23,
+                "rx": 5,
+                "fill": "#b6f5d9"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-database",
+        "content": {
+          "kind": "drawing",
+          "width": 132,
+          "height": 132,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 66,
+                "cy": 66,
+                "r": 61,
+                "fill": "#173d60",
+                "stroke": "#68cbff",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M36 43V88C36 106 96 106 96 88V43Z",
+                "fill": "#245982",
+                "stroke": "#bfefff",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 30,
+                "ry": 13,
+                "cx": 66,
+                "cy": 43,
+                "fill": "#417eac",
+                "stroke": "#bfefff",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M36 64C36 82 96 82 96 64",
+                "fill": "none",
+                "stroke": "#bfefff",
+                "strokeWidth": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-applications",
+        "content": {
+          "kind": "drawing",
+          "width": 132,
+          "height": 132,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 66,
+                "cy": 66,
+                "r": 61,
+                "fill": "#243a55",
+                "stroke": "#a6bfd8",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 29,
+                "y": 35,
+                "width": 74,
+                "height": 60,
+                "rx": 8,
+                "fill": "#354f6c",
+                "stroke": "#e0eefa",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M30 51H102M42 66H61V83H42ZM72 66H90M72 81H90",
+                "fill": "none",
+                "stroke": "#e0eefa",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-security",
+        "content": {
+          "kind": "drawing",
+          "width": 132,
+          "height": 132,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 66,
+                "cy": 66,
+                "r": 61,
+                "fill": "#233246",
+                "stroke": "#99aabf",
+                "strokeWidth": 5,
+                "strokeDasharray": "8 7"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M66 29L96 41V61C96 81 86 94 66 105C46 94 36 81 36 61V41Z",
+                "fill": "#35465b",
+                "stroke": "#dbe6f3",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-check",
+        "content": {
+          "kind": "drawing",
+          "width": 92,
+          "height": 92,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 46,
+                "cy": 46,
+                "r": 41,
+                "fill": "#59dfa6"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M27 46L40 59L66 33",
+                "fill": "none",
+                "stroke": "#10362e",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-licence",
+        "content": {
+          "kind": "drawing",
+          "width": 238,
+          "height": 144,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 7,
+                "width": 230,
+                "height": 130,
+                "rx": 22,
+                "fill": "#362d25",
+                "stroke": "#ffc877",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M99 50V40A20 20 0 0 1 139 40V50",
+                "fill": "none",
+                "stroke": "#ffc877",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 91,
+                "y": 47,
+                "width": 56,
+                "height": 33,
+                "rx": 7,
+                "fill": "#ffc877"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 119,
+                "cy": 62,
+                "r": 5,
+                "fill": "#493424"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 119,
+                "y": 123,
+                "fill": "#ffe2af",
+                "fontSize": 44,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Licence"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-barrier",
+        "content": {
+          "kind": "drawing",
+          "width": 204,
+          "height": 136,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 80V119M172 80V119M18 120H48M157 120H187",
+                "fill": "none",
+                "stroke": "#efa4a1",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 42,
+                "width": 194,
+                "height": 46,
+                "rx": 11,
+                "fill": "#703b43",
+                "stroke": "#ff9f9c",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M42 80L64 50M91 80L113 50M140 80L162 50",
+                "fill": "none",
+                "stroke": "#ffc1bc",
+                "strokeWidth": 10,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-reviewLink",
+        "content": {
+          "kind": "drawing",
+          "width": 230,
+          "height": 24,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 12H222",
+                "stroke": "#b6a6ff",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "7 12"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-calendar",
+        "content": {
+          "kind": "drawing",
+          "width": 300,
+          "height": 144,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 14,
+                "width": 292,
+                "height": 126,
+                "rx": 22,
+                "fill": "#292542",
+                "stroke": "#b6a6ff",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M66 6V25M234 6V25M6 77H294",
+                "fill": "none",
+                "stroke": "#b6a6ff",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 150,
+                "y": 65,
+                "fill": "#eee9ff",
+                "fontSize": 44,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Review date"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 84,
+                "y": 92,
+                "width": 132,
+                "height": 32,
+                "rx": 8,
+                "fill": "none",
+                "stroke": "#b6a6ff",
+                "strokeWidth": 3,
+                "strokeDasharray": "7 6"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "The halfway view",
+        "kind": "key",
+        "states": {
+          "m1-map": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "m1-focus": {
+            "x": 115,
+            "y": 300,
+            "width": 1690,
+            "height": 148,
+            "opacity": 0
+          },
+          "m1-tracks": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "m1-meter": {
+            "x": 765,
+            "y": 118,
+            "width": 580,
+            "height": 130,
+            "opacity": 1
+          },
+          "m1-networkLabel": {
+            "x": 139,
+            "y": 328,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-databaseLabel": {
+            "x": 139,
+            "y": 494,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-appLabel": {
+            "x": 139,
+            "y": 660,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-securityLabel": {
+            "x": 139,
+            "y": 826,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-networkTrail": {
+            "x": 543,
+            "y": 356,
+            "width": 1000,
+            "height": 36,
+            "opacity": 0.35,
+            "draw": 1
+          },
+          "m1-databaseTrail": {
+            "x": 543,
+            "y": 531,
+            "width": 487.5,
+            "height": 18,
+            "opacity": 0.46
+          },
+          "m1-network": {
+            "x": 1489,
+            "y": 308,
+            "width": 132,
+            "height": 132,
+            "opacity": 1
+          },
+          "m1-database": {
+            "x": 959,
+            "y": 474,
+            "width": 132,
+            "height": 132,
+            "opacity": 1
+          },
+          "m1-applications": {
+            "x": 489,
+            "y": 640,
+            "width": 132,
+            "height": 132,
+            "opacity": 1
+          },
+          "m1-security": {
+            "x": 489,
+            "y": 806,
+            "width": 132,
+            "height": 132,
+            "opacity": 1
+          },
+          "m1-check": {
+            "x": 1660,
+            "y": 328,
+            "width": 92,
+            "height": 92,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "Network at the destination",
+        "kind": "key",
+        "states": {
+          "m1-map": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "m1-focus": {
+            "x": 115,
+            "y": 300,
+            "width": 1690,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-tracks": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 0.65
+          },
+          "m1-meter": {
+            "x": 765,
+            "y": 118,
+            "width": 580,
+            "height": 130,
+            "opacity": 0.55
+          },
+          "m1-networkLabel": {
+            "x": 139,
+            "y": 328,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-databaseLabel": {
+            "x": 139,
+            "y": 494,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-appLabel": {
+            "x": 139,
+            "y": 660,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-securityLabel": {
+            "x": 139,
+            "y": 826,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-networkTrail": {
+            "x": 543,
+            "y": 356,
+            "width": 1000,
+            "height": 36,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-databaseTrail": {
+            "x": 543,
+            "y": 531,
+            "width": 487.5,
+            "height": 18,
+            "opacity": 0.36
+          },
+          "m1-network": {
+            "x": 1479,
+            "y": 298,
+            "width": 152,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-database": {
+            "x": 959,
+            "y": 474,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-applications": {
+            "x": 489,
+            "y": 640,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-security": {
+            "x": 489,
+            "y": 806,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-check": {
+            "x": 1660,
+            "y": 328,
+            "width": 92,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-licence": {
+            "x": 1201,
+            "y": 468,
+            "width": 238,
+            "height": 144,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Database reaches the licence hold",
+        "kind": "key",
+        "states": {
+          "m1-map": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "m1-focus": {
+            "x": 115,
+            "y": 466,
+            "width": 1690,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-tracks": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 0.65
+          },
+          "m1-meter": {
+            "x": 765,
+            "y": 118,
+            "width": 580,
+            "height": 130,
+            "opacity": 0.55
+          },
+          "m1-networkLabel": {
+            "x": 139,
+            "y": 328,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-databaseLabel": {
+            "x": 139,
+            "y": 494,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-appLabel": {
+            "x": 139,
+            "y": 660,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-securityLabel": {
+            "x": 139,
+            "y": 826,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-networkTrail": {
+            "x": 543,
+            "y": 356,
+            "width": 1000,
+            "height": 36,
+            "opacity": 0.34
+          },
+          "m1-databaseTrail": {
+            "x": 543,
+            "y": 529.23,
+            "width": 583.375,
+            "height": 21.54,
+            "opacity": 1
+          },
+          "m1-network": {
+            "x": 1489,
+            "y": 308,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-database": {
+            "x": 1045,
+            "y": 464,
+            "width": 152,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-applications": {
+            "x": 489,
+            "y": 640,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-security": {
+            "x": 489,
+            "y": 806,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-check": {
+            "x": 1660,
+            "y": 328,
+            "width": 92,
+            "height": 92,
+            "opacity": 0.55
+          },
+          "m1-licence": {
+            "x": 1201,
+            "y": 468,
+            "width": 238,
+            "height": 144,
+            "opacity": 1
+          },
+          "m1-barrier": {
+            "x": 650,
+            "y": 592,
+            "width": 204,
+            "height": 136,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Applications blocked at the start",
+        "kind": "key",
+        "states": {
+          "m1-map": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "m1-focus": {
+            "x": 115,
+            "y": 632,
+            "width": 1690,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-tracks": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 0.65
+          },
+          "m1-meter": {
+            "x": 765,
+            "y": 118,
+            "width": 580,
+            "height": 130,
+            "opacity": 0.55
+          },
+          "m1-networkLabel": {
+            "x": 139,
+            "y": 328,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-databaseLabel": {
+            "x": 139,
+            "y": 494,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-appLabel": {
+            "x": 139,
+            "y": 660,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-securityLabel": {
+            "x": 139,
+            "y": 826,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.64
+          },
+          "m1-networkTrail": {
+            "x": 543,
+            "y": 356,
+            "width": 1000,
+            "height": 36,
+            "opacity": 0.34
+          },
+          "m1-databaseTrail": {
+            "x": 543,
+            "y": 529.23,
+            "width": 583.375,
+            "height": 21.54,
+            "opacity": 0.42
+          },
+          "m1-network": {
+            "x": 1489,
+            "y": 308,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-database": {
+            "x": 1055,
+            "y": 474,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-applications": {
+            "x": 479,
+            "y": 630,
+            "width": 152,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-security": {
+            "x": 489,
+            "y": 806,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.55
+          },
+          "m1-check": {
+            "x": 1660,
+            "y": 328,
+            "width": 92,
+            "height": 92,
+            "opacity": 0.55
+          },
+          "m1-licence": {
+            "x": 1201,
+            "y": 468,
+            "width": 238,
+            "height": 144,
+            "opacity": 0.55
+          },
+          "m1-barrier": {
+            "x": 650,
+            "y": 641,
+            "width": 204,
+            "height": 136,
+            "opacity": 1
+          },
+          "m1-reviewLink": {
+            "x": 631,
+            "y": 860,
+            "width": 230,
+            "height": 24,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-calendar": {
+            "x": 861,
+            "y": 800,
+            "width": 300,
+            "height": 144,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "A blank slot for the security review",
+        "kind": "key",
+        "states": {
+          "m1-map": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "m1-focus": {
+            "x": 115,
+            "y": 798,
+            "width": 1690,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-tracks": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 0.65
+          },
+          "m1-meter": {
+            "x": 765,
+            "y": 118,
+            "width": 580,
+            "height": 130,
+            "opacity": 0.72
+          },
+          "m1-networkLabel": {
+            "x": 139,
+            "y": 328,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.72
+          },
+          "m1-databaseLabel": {
+            "x": 139,
+            "y": 494,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.72
+          },
+          "m1-appLabel": {
+            "x": 139,
+            "y": 660,
+            "width": 295,
+            "height": 92,
+            "opacity": 0.72
+          },
+          "m1-securityLabel": {
+            "x": 139,
+            "y": 826,
+            "width": 295,
+            "height": 92,
+            "opacity": 1
+          },
+          "m1-networkTrail": {
+            "x": 543,
+            "y": 356,
+            "width": 1000,
+            "height": 36,
+            "opacity": 0.42
+          },
+          "m1-databaseTrail": {
+            "x": 543,
+            "y": 529.23,
+            "width": 583.375,
+            "height": 21.54,
+            "opacity": 0.5
+          },
+          "m1-network": {
+            "x": 1489,
+            "y": 308,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.68
+          },
+          "m1-database": {
+            "x": 1055,
+            "y": 474,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.68
+          },
+          "m1-applications": {
+            "x": 489,
+            "y": 640,
+            "width": 132,
+            "height": 132,
+            "opacity": 0.68
+          },
+          "m1-security": {
+            "x": 479,
+            "y": 796,
+            "width": 152,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-check": {
+            "x": 1660,
+            "y": 328,
+            "width": 92,
+            "height": 92,
+            "opacity": 0.68
+          },
+          "m1-licence": {
+            "x": 1201,
+            "y": 468,
+            "width": 238,
+            "height": 144,
+            "opacity": 0.68
+          },
+          "m1-barrier": {
+            "x": 650,
+            "y": 641,
+            "width": 204,
+            "height": 136,
+            "opacity": 0.68
+          },
+          "m1-reviewLink": {
+            "x": 631,
+            "y": 860,
+            "width": 230,
+            "height": 24,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-calendar": {
+            "x": 861,
+            "y": 800,
+            "width": 300,
+            "height": 144,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Four migration lanes",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 1.35,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-focus": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-networkTrail": {
+            "start": 0.08,
+            "end": 0.72
+          },
+          "m1-network": {
+            "start": 0.3,
+            "end": 0.82
+          },
+          "m1-check": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 2.25,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "m1-focus": {
+            "start": 0,
+            "end": 0.36
+          },
+          "m1-database": {
+            "start": 0.12,
+            "end": 0.82
+          },
+          "m1-databaseTrail": {
+            "start": 0.12,
+            "end": 0.82
+          },
+          "m1-licence": {
+            "start": 0.68,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1.05,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-focus": {
+            "start": 0,
+            "end": 0.66
+          },
+          "m1-barrier": {
+            "start": 0.37,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.65,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-focus": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-security": {
+            "start": 0.19,
+            "end": 0.63
+          },
+          "m1-reviewLink": {
+            "start": 0.43,
+            "end": 0.84
+          },
+          "m1-calendar": {
+            "start": 0.69,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "We're halfway through the move to our new cloud provider, so here's where each team stands."
+      },
+      {
+        "id": "m1-s2",
+        "text": "The network team is done. Everything they own already runs on the new provider."
+      },
+      {
+        "id": "m1-s3",
+        "text": "The database team is making good progress, but they can't finish until we decide on the licence."
+      },
+      {
+        "id": "m1-s4",
+        "text": "The applications team is stuck and can't move anything yet."
+      },
+      {
+        "id": "m1-s5",
+        "text": "And nobody has looked at security yet. That review still needs a date."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#55b9f3"
+    }
+  }
+}

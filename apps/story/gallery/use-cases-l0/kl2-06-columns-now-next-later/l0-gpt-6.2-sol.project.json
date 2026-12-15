@@ -1,0 +1,1820 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-centre",
+        "content": {
+          "kind": "drawing",
+          "width": 1400,
+          "height": 760,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 12,
+                "y": 12,
+                "width": 1376,
+                "height": 720,
+                "rx": 60,
+                "fill": "#193449"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1120,
+                "cy": 145,
+                "r": 83,
+                "fill": "#f7cd80"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 512Q270 366 499 505T938 513T1388 491V662H12Z",
+                "fill": "#295357"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 654H1388V672Q1388 732 1328 732H72Q12 732 12 672Z",
+                "fill": "#3c7770"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M660 578H743L918 732H481Z",
+                "fill": "#edb890"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M303 335H1097V613H303Z",
+                "fill": "#ce795e"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M252 343L700 140L1148 343Z",
+                "fill": "#843f4c",
+                "stroke": "#f4a57d",
+                "strokeWidth": 12,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M561 613V384L700 290L839 384V613Z",
+                "fill": "#f2c69b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M632 613V480A68 68 0 0 1 768 480V613Z",
+                "fill": "#ffde92"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M632 480Q632 432 666 417V583L632 613ZM768 480Q768 432 734 417V583L768 613Z",
+                "fill": "#315565"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M362 536V457A58 58 0 0 1 478 457V536ZM922 536V457A58 58 0 0 1 1038 457V536Z",
+                "fill": "#ffd995"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M420 402V535M365 477H475M980 402V535M925 477H1035",
+                "fill": "none",
+                "stroke": "#854952",
+                "strokeWidth": 9
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 700,
+                "cy": 351,
+                "r": 22,
+                "fill": "#315565"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M688 351H712M700 339V363",
+                "stroke": "#ffe3a2",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M146 652V456M1251 650V456",
+                "stroke": "#6b493f",
+                "strokeWidth": 16
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M71 519L145 337L225 519ZM1166 519L1251 319L1334 519Z",
+                "fill": "#53a28c"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-calendar",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 290,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 17,
+                "y": 28,
+                "width": 325,
+                "height": 247,
+                "rx": 30,
+                "fill": "#fff2d8"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M17 91V58Q17 28 47 28H312Q342 28 342 58V91Z",
+                "fill": "#e18369"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M88 15V49M270 15V49",
+                "stroke": "#30485a",
+                "strokeWidth": 15,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M52 147H308M52 206H308M110 113V248M180 113V248M250 113V248",
+                "stroke": "#ddcbb1",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 81,
+                "cy": 124,
+                "r": 14,
+                "fill": "#2c827d"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 216,
+                "cy": 177,
+                "r": 14,
+                "fill": "#2c827d"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 283,
+                "cy": 226,
+                "r": 14,
+                "fill": "#2c827d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-groceries",
+        "content": {
+          "kind": "drawing",
+          "width": 700,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 310,
+                "ry": 32,
+                "cx": 350,
+                "cy": 576,
+                "fill": "#14283b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 295L150 229H551L647 295L577 449H124Z",
+                "fill": "#865344"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M224 348L200 133Q194 82 238 58Q285 33 309 76L379 299Z",
+                "fill": "#eeb45e"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M219 127L277 105M230 179L297 153M242 231L318 200",
+                "stroke": "#fff0bc",
+                "strokeWidth": 12,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M362 324V159Q362 144 376 144H495Q509 144 509 159V324Z",
+                "fill": "#f1ddac"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M362 188H509V276H362Z",
+                "fill": "#468e81"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 73,
+                "ry": 20,
+                "cx": 435,
+                "cy": 148,
+                "fill": "#fff5d6",
+                "stroke": "#b1ab95",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M422 239Q425 211 454 209Q454 236 422 239Z",
+                "fill": "#f1ddac"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M115 323Q82 266 122 227Q147 205 177 228Q219 200 242 241Q263 290 222 334Z",
+                "fill": "#dc6d5d"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M177 232Q170 204 186 190M180 218Q214 186 232 202Q219 227 180 218Z",
+                "fill": "#68a47b",
+                "stroke": "#4f8465",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 295L350 338L647 295L594 528L350 574L106 528Z",
+                "fill": "#d99d69"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M350 338L647 295L594 528L350 574Z",
+                "fill": "#b97a54"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 295L350 338L302 382L16 330ZM350 338L647 295L684 330L397 382Z",
+                "fill": "#f1c38d"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M210 488Q154 449 172 426Q187 408 210 430Q233 408 248 426Q266 449 210 488Z",
+                "fill": "#fff2d8"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-park",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 880,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1720,
+                "height": 880,
+                "rx": 55,
+                "fill": "#b9dcd5"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1355,
+                "cy": 155,
+                "r": 88,
+                "fill": "#ffe4a4"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 448Q300 205 594 407Q892 235 1169 411Q1434 291 1720 385V825Q1720 880 1665 880H55Q0 880 0 825Z",
+                "fill": "#64a88c"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M814 435C716 542 1127 551 1031 683C991 739 827 790 644 880H1175C1376 759 1392 653 1220 575C1102 520 911 504 861 435Z",
+                "fill": "#ebc78e"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M157 496V267M1535 527V290",
+                "stroke": "#715849",
+                "strokeWidth": 27
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M39 310Q28 223 92 207Q85 122 160 123Q242 117 250 198Q313 211 290 291Q270 353 184 333Q100 378 39 310ZM1413 326Q1394 255 1452 224Q1444 147 1523 144Q1617 143 1617 220Q1681 244 1658 313Q1639 370 1555 353Q1482 378 1413 326Z",
+                "fill": "#347d70"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M95 760Q146 733 195 759M1462 744Q1513 715 1566 737M261 525Q300 504 335 519",
+                "fill": "none",
+                "stroke": "#347d70",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 548,
+                "ry": 48,
+                "cx": 892,
+                "cy": 768,
+                "fill": "#304e50",
+                "opacity": 0.16
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M506 570L454 744L402 748M507 573L602 675L553 751H505",
+                "fill": "none",
+                "stroke": "#354659",
+                "strokeWidth": 40,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M454 542Q454 492 512 462L609 415L646 480L570 560Q532 599 478 596Z",
+                "fill": "#d27062"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 653,
+                "cy": 407,
+                "r": 44,
+                "fill": "#9a5f48"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M608 407Q593 343 654 351Q702 354 707 392L666 380L638 407Z",
+                "fill": "#2c394a"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M593 487L661 549L712 681",
+                "fill": "none",
+                "stroke": "#ae7156",
+                "strokeWidth": 26,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 714,
+                "cy": 686,
+                "r": 19,
+                "fill": "#ffda84"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M711 712L750 692L768 722L730 743Z",
+                "fill": "#e68464",
+                "stroke": "#fff1cb",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1188 533L1177 733H1122M1218 533L1260 733H1312",
+                "fill": "none",
+                "stroke": "#354659",
+                "strokeWidth": 36,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1137 546L1147 420Q1167 381 1210 387Q1265 393 1270 447L1277 560Z",
+                "fill": "#efb85d"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1202,
+                "cy": 335,
+                "r": 45,
+                "fill": "#ecc29b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1157 333Q1147 283 1196 277Q1248 273 1250 332L1221 312L1187 319L1172 343Z",
+                "fill": "#57444b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1152 438L1089 496L1015 530M1256 438L1261 497L1096 551",
+                "fill": "none",
+                "stroke": "#ecc29b",
+                "strokeWidth": 22,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M894 559Q993 508 1096 551Q1075 590 1095 635Q1158 761 1010 776Q851 780 867 682Q873 643 894 559Z",
+                "fill": "#315767"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 101,
+                "ry": 23,
+                "cx": 997,
+                "cy": 553,
+                "fill": "#192f42",
+                "stroke": "#558482",
+                "strokeWidth": 8
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1015,
+                "cy": 530,
+                "r": 16,
+                "fill": "#ffda84"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1096,
+                "cy": 551,
+                "r": 16,
+                "fill": "#ffda84"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-window",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 880,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1720,
+                "height": 880,
+                "rx": 55,
+                "fill": "#354b66"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M107 657V265Q107 118 263 118H1457Q1613 118 1613 265V657Z",
+                "fill": "#8eaac2",
+                "stroke": "#d5e5ec",
+                "strokeWidth": 18
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M117 581Q417 505 706 589T1220 557T1603 587V650H117Z",
+                "fill": "#e6f0ef"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M558 125V650M1162 125V650",
+                "stroke": "#d5e5ec",
+                "strokeWidth": 15
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M213 264h32m-16-16v32m164 112h42m-21-21v42m869-183h30m-15-15v30m173 130h44m-22-22v44M304 510h26m-13-13v26m1061 0h30m-15-15v30M787 189h30m-15-15v30m207-38h24m-12-12v24",
+                "stroke": "#f4fbfa",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 711H1720V825Q1720 880 1665 880H55Q0 880 0 825Z",
+                "fill": "#46546a"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 585,
+                "ry": 43,
+                "cx": 860,
+                "cy": 793,
+                "fill": "#2c3d53"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M377 786V262H1343V786M329 788H425M1295 788H1391",
+                "fill": "none",
+                "stroke": "#243649",
+                "strokeWidth": 21,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M604 319Q590 296 609 289Q632 281 616 261M857 316Q843 295 861 288Q883 280 869 261M1111 320Q1095 296 1115 288Q1136 280 1125 262",
+                "fill": "none",
+                "stroke": "#ffe2a9",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M595 325L537 350L477 414L435 590L503 611L539 519L531 691H711L707 506L740 550L795 515L737 402L661 350L638 325Z",
+                "fill": "#398b88",
+                "stroke": "#306b71",
+                "strokeWidth": 8,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M613 358V680M546 574L579 554M685 573L656 554",
+                "fill": "none",
+                "stroke": "#b4dbcf",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1091 326L1050 349L986 397L935 538L996 561L1039 498L1026 691H1200L1195 510L1225 602L1299 580L1250 411L1174 346L1136 326Z",
+                "fill": "#a57ba7",
+                "stroke": "#765779",
+                "strokeWidth": 8,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1115 357V681M1052 571L1082 552M1177 572L1150 552",
+                "fill": "none",
+                "stroke": "#e8c8df",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M813 341Q799 294 853 287Q907 281 910 340L977 365Q1010 377 1025 422L1079 626L1007 649L967 525L978 721H744L752 523L712 649L640 626L695 422Q712 378 746 366Z",
+                "fill": "#e7a54e",
+                "stroke": "#b67940",
+                "strokeWidth": 8,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M813 341Q856 311 910 340L864 392Z",
+                "fill": "#ffe1a3"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M864 390V714M753 481H966M746 547H973M747 616H976M694 497L752 517M1024 496L966 517",
+                "fill": "none",
+                "stroke": "#b67940",
+                "strokeWidth": 7
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M804 758Q857 736 911 758",
+                "fill": "none",
+                "stroke": "#59677a",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-camp",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 880,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1720,
+                "height": 880,
+                "rx": 55,
+                "fill": "#94d3d5"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1310,
+                "cy": 158,
+                "r": 92,
+                "fill": "#ffe39b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 465L370 174L646 441L964 134L1414 466L1720 315V625H0Z",
+                "fill": "#5a8791"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M288 238L370 174L473 272L383 243L347 271ZM855 238L964 134L1083 224L998 209L957 252L917 216Z",
+                "fill": "#d9eeee"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 499Q470 413 753 505Q1098 424 1720 485V825Q1720 880 1665 880H55Q0 880 0 825Z",
+                "fill": "#4b967d"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M274 880C574 733 1047 674 1117 511L1167 516C1163 661 860 780 774 880Z",
+                "fill": "#e8bd80"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M105 588L217 303L331 588ZM1381 629L1498 341L1616 629ZM1522 665L1628 413L1720 652Z",
+                "fill": "#265c58"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M980 574L1162 363L1341 575Z",
+                "fill": "#f9cb6b",
+                "stroke": "#744b47",
+                "strokeWidth": 8,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1162 363L1341 575L1450 546L1296 342Z",
+                "fill": "#d58a54"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1090 575L1162 444L1237 575Z",
+                "fill": "#514754"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M683 680L660 777H622M710 685L757 752L791 731",
+                "fill": "none",
+                "stroke": "#344a5e",
+                "strokeWidth": 30,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M644 696L653 588Q678 550 727 571L757 689Z",
+                "fill": "#edb65d"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M719 592L773 633L809 593",
+                "fill": "none",
+                "stroke": "#c18766",
+                "strokeWidth": 20,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 708,
+                "cy": 525,
+                "r": 41,
+                "fill": "#c18766"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M664 523Q656 475 702 475Q749 474 754 515L783 522L780 532L711 520Z",
+                "fill": "#f4dc9a"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M878 574L860 646H827M910 576L947 620L973 605",
+                "fill": "none",
+                "stroke": "#344a5e",
+                "strokeWidth": 23,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M853 581L858 507Q879 474 915 492L943 579Z",
+                "fill": "#eee5cf"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M855 521Q884 499 893 527L895 570L849 575Z",
+                "fill": "#78699a"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 897,
+                "cy": 463,
+                "r": 33,
+                "fill": "#88604f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M860 464Q855 421 895 422Q932 421 934 453L908 444L882 461Z",
+                "fill": "#343846"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-table",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 880,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1720,
+                "height": 880,
+                "rx": 55,
+                "fill": "#eac18d"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 195H1720M0 414H1720M0 648H1720",
+                "stroke": "#d1a778",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M78 273Q256 224 387 253M1220 132Q1454 97 1650 140M658 757Q859 714 1072 750",
+                "fill": "none",
+                "stroke": "#d1a778",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(1040 233) rotate(11)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 10,
+                    "y": 18,
+                    "width": 400,
+                    "height": 481,
+                    "rx": 24,
+                    "fill": "#8b665f",
+                    "opacity": 0.25
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 400,
+                    "height": 481,
+                    "rx": 24,
+                    "fill": "#f3eee1"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 400,
+                    "height": 458,
+                    "rx": 24,
+                    "fill": "#397d77"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 100,
+                    "y": 91,
+                    "width": 228,
+                    "height": 119,
+                    "rx": 12,
+                    "fill": "#fff3d7"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M137 131H293M137 170H257",
+                    "stroke": "#c4ad99",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M39 47H5M39 114H5M39 181H5M39 248H5M39 315H5M39 382H5",
+                    "stroke": "#cee4d5",
+                    "strokeWidth": 12,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(1010 705) rotate(-15)"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M0 0H365V31H0Z",
+                    "fill": "#db745e"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M365 0L419 15L365 31Z",
+                    "fill": "#fff0c9"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M402 10L419 15L402 20Z",
+                    "fill": "#39475b"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 33,
+                    "height": 31,
+                    "rx": 5,
+                    "fill": "#fff0c9"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M27 47H392V78H27Z",
+                    "fill": "#706797"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M392 47L446 62L392 78Z",
+                    "fill": "#fff0c9"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M429 57L446 62L429 67Z",
+                    "fill": "#39475b"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 27,
+                    "y": 47,
+                    "width": 33,
+                    "height": 31,
+                    "rx": 5,
+                    "fill": "#fff0c9"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1462,
+                "y": 353,
+                "width": 101,
+                "height": 59,
+                "rx": 14,
+                "fill": "#f6ead7",
+                "transform": "rotate(17 1512 382)"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-bag",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 440,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M135 82V63Q135 27 180 27Q225 27 225 63V82",
+                "fill": "none",
+                "stroke": "#80505e",
+                "strokeWidth": 16
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M87 150Q27 151 25 228V338Q25 379 83 379M272 150Q333 151 335 228V338Q335 379 277 379",
+                "fill": "none",
+                "stroke": "#854d5b",
+                "strokeWidth": 25
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M63 370L69 188Q73 79 180 73Q287 79 291 188L297 370Q297 410 256 414H104Q63 410 63 370Z",
+                "fill": "#d77566",
+                "stroke": "#a5595d",
+                "strokeWidth": 8
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M84 207Q87 109 180 103Q273 109 276 207",
+                "fill": "none",
+                "stroke": "#ffcb96",
+                "strokeWidth": 7
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 103,
+                "y": 251,
+                "width": 154,
+                "height": 114,
+                "rx": 26,
+                "fill": "#f0a17c"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M110 276H249M223 276V300",
+                "stroke": "#9b5761",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M155 205L179 163L205 205Z",
+                "fill": "#ffe2a2"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m5-hall",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 880,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1720,
+                "height": 880,
+                "rx": 55,
+                "fill": "#422f4e"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 584H1720V825Q1720 880 1665 880H55Q0 880 0 825Z",
+                "fill": "#613e56"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M168 537V306A110 110 0 0 1 388 306V537ZM1332 537V306A110 110 0 0 1 1552 306V537Z",
+                "fill": "#253b58",
+                "stroke": "#ad776f",
+                "strokeWidth": 11
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M278 203V536M170 376H386M1442 203V536M1334 376H1550",
+                "stroke": "#ad776f",
+                "strokeWidth": 8
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M62 66Q449 300 860 106Q1271 300 1658 66",
+                "fill": "none",
+                "stroke": "#bf967e",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M93 85h1m78 40h1m82 32h1m89 24h1m94 9h1m97 0h1m101-12h1m96-28h1m92-34h1m65 0h1m92 34h1m96 28h1m101 12h1m97 0h1m94-9h1m89-24h1m82-32h1m78-40h1",
+                "stroke": "#ffe1a0",
+                "strokeWidth": 18,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 481,
+                "ry": 139,
+                "cx": 860,
+                "cy": 691,
+                "fill": "#cf876f"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 443,
+                "ry": 115,
+                "cx": 860,
+                "cy": 691,
+                "fill": "#e7a783"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M722 165L531 712Q852 836 1189 712L998 165Z",
+                "fill": "#ffcf89",
+                "opacity": 0.13
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M860 45V117M786 143Q860 197 934 143M816 147V127M860 165V133M904 147V127",
+                "fill": "none",
+                "stroke": "#f4ca8a",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M814 123h1m44 5h1m44-5h1",
+                "stroke": "#fff0b8",
+                "strokeWidth": 15,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M146 710L173 822H362L394 710ZM1326 710L1358 822H1547L1574 710Z",
+                "fill": "#c1a8ae"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 125,
+                "ry": 30,
+                "cx": 270,
+                "cy": 708,
+                "fill": "#f5dec3"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 125,
+                "ry": 30,
+                "cx": 1450,
+                "cy": 708,
+                "fill": "#f5dec3"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M271 703V650M1450 703V650",
+                "stroke": "#ffebbb",
+                "strokeWidth": 11,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M271 641Q253 634 271 608Q289 634 271 641ZM1450 641Q1432 634 1450 608Q1468 634 1450 641Z",
+                "fill": "#ffc073"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 223,
+                "ry": 29,
+                "cx": 865,
+                "cy": 753,
+                "fill": "#9d615c",
+                "opacity": 0.45
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M765 559L760 659L719 735H679M790 557L811 658L834 736H873",
+                "fill": "none",
+                "stroke": "#34435a",
+                "strokeWidth": 31,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M719 586L728 450Q758 410 806 438L832 580Z",
+                "fill": "#367c79"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 775,
+                "cy": 389,
+                "r": 43,
+                "fill": "#a66d58"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M730 396Q709 350 756 338Q808 321 822 378L790 367L764 381Z",
+                "fill": "#353346"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M730 467L677 433L649 369M808 457L866 476L914 438",
+                "fill": "none",
+                "stroke": "#a66d58",
+                "strokeWidth": 22,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M970 610L956 677L925 736H898M1010 610L1016 676L1058 733H1090",
+                "fill": "none",
+                "stroke": "#774957",
+                "strokeWidth": 24,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M949 463Q979 423 1024 451L1032 521L1093 639Q1002 686 904 636L950 522Z",
+                "fill": "#e9ad68"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 985,
+                "cy": 396,
+                "r": 42,
+                "fill": "#ebbb94"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M943 402Q929 351 980 346Q1027 342 1032 386L1042 436L1015 430L1003 383Q976 407 943 402Z",
+                "fill": "#523c51"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M956 470L930 462L914 438M1024 465L1080 435L1106 373",
+                "fill": "none",
+                "stroke": "#ebbb94",
+                "strokeWidth": 21,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M587 367l-13-18m588 16l15-16m-544 154l-20 9m595-17l17 8m-546-204l10-15m381 5l-9-17",
+                "stroke": "#ffd699",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "A full calendar",
+        "kind": "key",
+        "states": {
+          "m1-centre": {
+            "x": 90,
+            "y": 130,
+            "width": 1400,
+            "height": 760,
+            "opacity": 1
+          },
+          "m1-calendar": {
+            "x": 1190,
+            "y": 148,
+            "width": 576,
+            "height": 464,
+            "opacity": 1
+          },
+          "m1-groceries": {
+            "x": 1048,
+            "y": 375,
+            "width": 700,
+            "height": 620,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "The first donation",
+        "kind": "key",
+        "states": {
+          "m1-centre": {
+            "x": 130,
+            "y": 191,
+            "width": 1190,
+            "height": 646,
+            "opacity": 1
+          },
+          "m1-calendar": {
+            "x": 1350,
+            "y": 118,
+            "width": 360,
+            "height": 290,
+            "opacity": 0
+          },
+          "m1-groceries": {
+            "x": 980,
+            "y": 236,
+            "width": 805,
+            "height": 713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 58,
+          "y": 54,
+          "width": 1792,
+          "height": 1008
+        }
+      },
+      {
+        "id": "m2-p1",
+        "title": "Working side by side",
+        "kind": "key",
+        "states": {
+          "m2-park": {
+            "x": 3220,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-p1",
+        "title": "Coats against the snow",
+        "kind": "key",
+        "states": {
+          "m3-window": {
+            "x": 6340,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-p1",
+        "title": "Up the trail",
+        "kind": "key",
+        "states": {
+          "m4-camp": {
+            "x": 9460,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          },
+          "m4-table": {
+            "x": 9460,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 0
+          },
+          "m4-bag": {
+            "x": 10050,
+            "y": 655,
+            "width": 135,
+            "height": 165,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-p2",
+        "title": "Ready to pack for school",
+        "kind": "key",
+        "states": {
+          "m4-camp": {
+            "x": 9460,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 0
+          },
+          "m4-table": {
+            "x": 9460,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          },
+          "m4-bag": {
+            "x": 9650,
+            "y": 173,
+            "width": 570,
+            "height": 697,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m5-p1",
+        "title": "Under the gala lights",
+        "kind": "key",
+        "states": {
+          "m5-hall": {
+            "x": 12580,
+            "y": 100,
+            "width": 1720,
+            "height": 880,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 12480,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-main",
+      "m4-main",
+      "m5-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "The doors are open",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Room for another pair of hands",
+        "beats": [
+          {
+            "id": "m2-b1",
+            "snapshotId": "m2-p1",
+            "speechSegmentId": "m2-s3"
+          }
+        ]
+      },
+      "m3-main": {
+        "id": "m3-main",
+        "title": "Warmth to spare",
+        "beats": [
+          {
+            "id": "m3-b1",
+            "snapshotId": "m3-p1",
+            "speechSegmentId": "m3-s4"
+          }
+        ]
+      },
+      "m4-main": {
+        "id": "m4-main",
+        "title": "The same bag, a new adventure",
+        "beats": [
+          {
+            "id": "m4-b1",
+            "snapshotId": "m4-p1",
+            "speechSegmentId": "m4-s5"
+          },
+          {
+            "id": "m4-b2",
+            "snapshotId": "m4-p2",
+            "speechSegmentId": "m4-s6"
+          }
+        ]
+      },
+      "m5-main": {
+        "id": "m5-main",
+        "title": "One last night together",
+        "beats": [
+          {
+            "id": "m5-b1",
+            "snapshotId": "m5-p1",
+            "speechSegmentId": "m5-s7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-calendar": {
+            "start": 0,
+            "end": 0.5
+          },
+          "m1-groceries": {
+            "start": 0.3,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m4-t1",
+        "fromSnapshotId": "m4-p1",
+        "toSnapshotId": "m4-p2",
+        "durationSeconds": 0.9,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m4-camp": {
+            "start": 0,
+            "end": 0.55
+          },
+          "m4-table": {
+            "start": 0.18,
+            "end": 0.76
+          },
+          "m4-bag": {
+            "start": 0.1,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m2-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-p1",
+        "toSnapshotId": "m3-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-3",
+        "fromSnapshotId": "m3-p1",
+        "toSnapshotId": "m4-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-4",
+        "fromSnapshotId": "m4-p2",
+        "toSnapshotId": "m5-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "There's a lot going on at the centre over the next few months."
+      },
+      {
+        "id": "m1-s2",
+        "text": "This month it's the food drive."
+      },
+      {
+        "id": "m2-s3",
+        "text": "And this weekend, everyone is welcome at the park cleanup."
+      },
+      {
+        "id": "m3-s4",
+        "text": "When it gets cold, we'll be collecting winter coats."
+      },
+      {
+        "id": "m4-s5",
+        "text": "In the summer, the kids go off to camp."
+      },
+      {
+        "id": "m4-s6",
+        "text": "Before school starts, we'll gather school supplies."
+      },
+      {
+        "id": "m5-s7",
+        "text": "And we'll finish the year with our annual gala."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#38aab5"
+    }
+  }
+}

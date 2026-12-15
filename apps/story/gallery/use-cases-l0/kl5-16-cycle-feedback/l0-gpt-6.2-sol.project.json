@@ -1,0 +1,1224 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-stage",
+        "content": {
+          "kind": "drawing",
+          "width": 1920,
+          "height": 1080,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M90 887H1830M110 190H1810",
+                "stroke": "#20354e",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M90 887h454m832 0h454",
+                "stroke": "#355572",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M320 181v18m640-18v18m640-18v18M320 878v18m640-18v18m640-18v18",
+                "stroke": "#46617c",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M587 961h746",
+                "stroke": "#233e59",
+                "strokeWidth": 3,
+                "strokeLinecap": "round",
+                "strokeDasharray": "2 18"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-customer",
+        "content": {
+          "kind": "drawing",
+          "width": 480,
+          "height": 480,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 240,
+                "cy": 217,
+                "r": 192,
+                "fill": "#102c42",
+                "stroke": "#28536b",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 203,
+                "ry": 24,
+                "cx": 240,
+                "cy": 426,
+                "fill": "#0a1728"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M96 415v-40q2-88 96-109h90q74 11 98 97l42 16-10 36z",
+                "fill": "#1685a1"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M190 261v29q33 33 74-2v-38",
+                "fill": "#c88164"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M148 154q5-69 76-72 66-3 79 57l-6 62-21 43q-20 31-58 27-52-6-62-47z",
+                "fill": "#efaf86"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M149 210q-49-33-30-99 14-51 63-60 20-29 67-20 69 14 58 89-34 5-57-35-27 41-77 55v55q-10-20-24-10z",
+                "fill": "#233c59"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M237 166h1m33-3h1m-33 62q14 8 29-3",
+                "fill": "none",
+                "stroke": "#492f38",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M354 382l43-22 20 5q12 6 3 18l-39 23z",
+                "fill": "#efaf86"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M86 419h333",
+                "stroke": "#55d4f4",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "drawing",
+          "width": 480,
+          "height": 480,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 240,
+                "cy": 217,
+                "r": 192,
+                "fill": "#241e43",
+                "stroke": "#544376",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 204,
+                "ry": 24,
+                "cx": 240,
+                "cy": 426,
+                "fill": "#0a1728"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M45 401v-54q0-72 53-72h37q61 0 61 70v56m91 0v-69q0-70 62-70h29q55 0 55 75v64z",
+                "fill": "#6054ac"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 113,
+                "cy": 224,
+                "r": 49,
+                "fill": "#b67656"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M66 228q-19-31-2-60 18-27 62-16 27 5 36 30-27 20-70 16l-5 35z",
+                "fill": "#332743"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 363,
+                "cy": 213,
+                "r": 50,
+                "fill": "#f0bd9f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M312 209q-15-60 29-70 36-24 65 8 20 22 3 62-6-30-38-43-15 32-59 43z",
+                "fill": "#563453"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M145 408v-67q0-82 71-82h35q76 0 76 83v66z",
+                "fill": "#9985ed"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 233,
+                "cy": 205,
+                "r": 60,
+                "fill": "#d49373"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M174 206q-17-44 7-66 19-37 53-22 25-13 48 13 21 17 10 57-32-3-52-33-17 29-49 34v25z",
+                "fill": "#26324f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M94 224h1m24 0h1m86-13h1m36 0h1m98 1h1m26 0h1m-165 26q14 8 29-2",
+                "fill": "none",
+                "stroke": "#492f38",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M53 418h374",
+                "stroke": "#b2a2fa",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-feedback",
+        "content": {
+          "kind": "drawing",
+          "width": 340,
+          "height": 220,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M52 23h236q31 0 31 31v96q0 31-31 31H112l-61 25 10-25h-9q-31 0-31-31V54q0-31 31-31z",
+                "fill": "#55d4f4"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M155 126h34m-26 15h18m-30-28q0-10-9-18-11-11-11-26a41 41 0 0 1 81 0q0 15-11 26-9 8-9 18",
+                "fill": "none",
+                "stroke": "#17304b",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M175 51l-12 20 16 6-11 19",
+                "fill": "none",
+                "stroke": "#9a401f",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-listening",
+        "content": {
+          "kind": "drawing",
+          "width": 300,
+          "height": 168,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M39 12h222q25 0 25 25v69q0 25-25 25h-9l10 26-55-26H39q-25 0-25-25V37q0-25 25-25z",
+                "fill": "#302854",
+                "stroke": "#b2a2fa",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M109 72h1m39 0h1m39 0h1",
+                "stroke": "#e3daff",
+                "strokeWidth": 14,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-broadcast",
+        "content": {
+          "kind": "drawing",
+          "width": 425,
+          "height": 290,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 34C119 34 106 179 170 213M12 34C165 34 166 147 285 172M12 34C200 34 244 80 402 107",
+                "fill": "none",
+                "stroke": "#55d4f4",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "4 12"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M154 213l19 6-5-20m100-24 21 1-10-17m105-47 23-4-16-13",
+                "fill": "none",
+                "stroke": "#55d4f4",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-base",
+        "content": {
+          "kind": "drawing",
+          "width": 380,
+          "height": 300,
+          "parts": [
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 179,
+                "ry": 30,
+                "cx": 190,
+                "cy": 257,
+                "fill": "#0a1728"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M181 8h18v208h-18zM108 218h164q23 0 23 26v8H85v-8q0-26 23-26z",
+                "fill": "#879db6"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M90 251h200",
+                "stroke": "#425b77",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-rays",
+        "content": {
+          "kind": "drawing",
+          "width": 530,
+          "height": 500,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M99 220h332l87 219q-246 83-506 0z",
+                "fill": "#fce48e",
+                "fillOpacity": 0.15
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M265 58V14M113 96L83 67m333 29 30-29M62 180l-40-9m446 9 40-9",
+                "fill": "none",
+                "stroke": "#fce48e",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-leftShade",
+        "content": {
+          "kind": "drawing",
+          "width": 180,
+          "height": 170,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M80 8H177L165 42L179 70L157 104L175 130L161 162H12Z",
+                "fill": "#fce48e"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-rightShade",
+        "content": {
+          "kind": "drawing",
+          "width": 212,
+          "height": 170,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M29 8H132L200 162H13L27 130L9 104L31 70L17 42Z",
+                "fill": "#fce48e"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-delivery",
+        "content": {
+          "kind": "drawing",
+          "width": 390,
+          "height": 160,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M373 22C222 18 126 56 24 124",
+                "fill": "none",
+                "stroke": "#73e6b5",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeDasharray": "4 14"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M39 91l-21 37 43 3",
+                "fill": "none",
+                "stroke": "#73e6b5",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-envelope",
+        "content": {
+          "kind": "drawing",
+          "width": 350,
+          "height": 248,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M24 98L174 17l152 81v121q0 16-16 16H40q-16 0-16-16z",
+                "fill": "#32846e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 61,
+                "y": 40,
+                "width": 228,
+                "height": 156,
+                "rx": 14,
+                "fill": "#dbfff1"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 175,
+                "cy": 103,
+                "r": 39,
+                "fill": "#a2f2ce"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M155 103l14 14 28-31",
+                "fill": "none",
+                "stroke": "#176b56",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M24 100l150 82 152-82v119q0 16-16 16H40q-16 0-16-16z",
+                "fill": "#73e6b5"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 222l96-65m190 65-97-65",
+                "fill": "none",
+                "stroke": "#49b996",
+                "strokeWidth": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-question",
+        "content": {
+          "kind": "drawing",
+          "width": 340,
+          "height": 220,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M52 23h236q31 0 31 31v96q0 31-31 31h-9l10 25-61-25H52q-31 0-31-31V54q0-31 31-31z",
+                "fill": "#b2a2fa"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M145 77c0-28 52-29 52 0 0 20-27 18-27 42m0 24h1",
+                "fill": "none",
+                "stroke": "#302854",
+                "strokeWidth": 11,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-reply",
+        "content": {
+          "kind": "drawing",
+          "width": 300,
+          "height": 168,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M39 12h222q25 0 25 25v69q0 25-25 25H93l-55 26 10-26h-9q-25 0-25-25V37q0-25 25-25z",
+                "fill": "#123747",
+                "stroke": "#55d4f4",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M109 72h1m39 0h1m39 0h1",
+                "stroke": "#b4f2ff",
+                "strokeWidth": 14,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-loop",
+        "content": {
+          "kind": "drawing",
+          "width": 788,
+          "height": 470,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M759 132C713 36 386-36 42 81",
+                "fill": "none",
+                "stroke": "#b2a2fa",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "4 14"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M62 58L35 84l36 4",
+                "fill": "none",
+                "stroke": "#b2a2fa",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M36 306c99 164 431 189 711 90",
+                "fill": "none",
+                "stroke": "#55d4f4",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "4 14"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M722 388l32 6-22 24",
+                "fill": "none",
+                "stroke": "#55d4f4",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "An idea across the table",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-customer": {
+            "x": 80,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1360,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-feedback": {
+            "x": 565,
+            "y": 264,
+            "width": 425,
+            "height": 275,
+            "opacity": 1
+          },
+          "m1-listening": {
+            "x": 1009,
+            "y": 529,
+            "width": 345,
+            "height": 193.2,
+            "opacity": 1
+          },
+          "m1-broadcast": {
+            "x": 1232,
+            "y": 274,
+            "width": 425,
+            "height": 290,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "One message reaches three people",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-customer": {
+            "x": 80,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 0.54
+          },
+          "m1-team": {
+            "x": 1360,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-feedback": {
+            "x": 912,
+            "y": 211,
+            "width": 340,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-broadcast": {
+            "x": 1232,
+            "y": 274,
+            "width": 425,
+            "height": 290,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-base": {
+            "x": 780,
+            "y": 632,
+            "width": 254.6,
+            "height": 201,
+            "opacity": 1
+          },
+          "m1-leftShade": {
+            "x": 774,
+            "y": 525,
+            "width": 120.6,
+            "height": 113.9,
+            "opacity": 1
+          },
+          "m1-rightShade": {
+            "x": 917,
+            "y": 550,
+            "width": 142.04,
+            "height": 113.9,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "The pieces meet and the lamp lights",
+        "kind": "key",
+        "states": {
+          "m1-base": {
+            "x": 764,
+            "y": 509,
+            "width": 380,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-rays": {
+            "x": 689,
+            "y": 278,
+            "width": 530,
+            "height": 500,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-leftShade": {
+            "x": 774,
+            "y": 351,
+            "width": 180,
+            "height": 170,
+            "opacity": 1
+          },
+          "m1-rightShade": {
+            "x": 922,
+            "y": 351,
+            "width": 212,
+            "height": 170,
+            "opacity": 1
+          },
+          "m1-delivery": {
+            "x": 458,
+            "y": 510,
+            "width": 390,
+            "height": 160,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-envelope": {
+            "x": 1100,
+            "y": 425,
+            "width": 224,
+            "height": 158.72,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 240,
+          "y": 135,
+          "width": 1440,
+          "height": 810
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "The update travels back",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-customer": {
+            "x": 80,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1360,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 0.72
+          },
+          "m1-base": {
+            "x": 1090,
+            "y": 538.9,
+            "width": 243.2,
+            "height": 192,
+            "opacity": 1
+          },
+          "m1-rays": {
+            "x": 1042,
+            "y": 391.06,
+            "width": 339.2,
+            "height": 320,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-leftShade": {
+            "x": 1096.4,
+            "y": 437.78,
+            "width": 115.2,
+            "height": 108.8,
+            "opacity": 1
+          },
+          "m1-rightShade": {
+            "x": 1191.12,
+            "y": 437.78,
+            "width": 135.68,
+            "height": 108.8,
+            "opacity": 1
+          },
+          "m1-delivery": {
+            "x": 458,
+            "y": 510,
+            "width": 390,
+            "height": 160,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-envelope": {
+            "x": 622,
+            "y": 305,
+            "width": 385,
+            "height": 272.8,
+            "opacity": 1
+          },
+          "m1-loop": {
+            "x": 566,
+            "y": 247,
+            "width": 788,
+            "height": 470,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-question": {
+            "x": 1130,
+            "y": 286,
+            "width": 238,
+            "height": 154,
+            "opacity": 0
+          },
+          "m1-reply": {
+            "x": 524,
+            "y": 531,
+            "width": 240,
+            "height": 134.4,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "The next conversation begins",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-customer": {
+            "x": 80,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1360,
+            "y": 335,
+            "width": 480,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-loop": {
+            "x": 566,
+            "y": 247,
+            "width": 788,
+            "height": 470,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-question": {
+            "x": 905,
+            "y": 273,
+            "width": 425,
+            "height": 275,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 580,
+            "y": 473,
+            "width": 315,
+            "height": 176.4,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "From one voice to the whole team and back",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-listening": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-feedback": {
+            "start": 0,
+            "end": 0.62
+          },
+          "m1-broadcast": {
+            "start": 0.48,
+            "end": 1
+          },
+          "m1-base": {
+            "start": 0.57,
+            "end": 1
+          },
+          "m1-leftShade": {
+            "start": 0.57,
+            "end": 1
+          },
+          "m1-rightShade": {
+            "start": 0.57,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 1.05,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-stage": {
+            "start": 0,
+            "end": 0.26
+          },
+          "m1-customer": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-team": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-feedback": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-broadcast": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-rays": {
+            "start": 0.79,
+            "end": 1
+          },
+          "m1-leftShade": {
+            "start": 0.15,
+            "end": 0.79
+          },
+          "m1-rightShade": {
+            "start": 0.15,
+            "end": 0.79
+          },
+          "m1-base": {
+            "start": 0.15,
+            "end": 0.79
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1.35,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-base": {
+            "start": 0,
+            "end": 0.54
+          },
+          "m1-leftShade": {
+            "start": 0,
+            "end": 0.54
+          },
+          "m1-rightShade": {
+            "start": 0,
+            "end": 0.54
+          },
+          "m1-rays": {
+            "start": 0,
+            "end": 0.54
+          },
+          "m1-envelope": {
+            "start": 0.37,
+            "end": 1
+          },
+          "m1-delivery": {
+            "start": 0.51,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.55,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-base": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-leftShade": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-rightShade": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-rays": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-envelope": {
+            "start": 0,
+            "end": 0.34
+          },
+          "m1-delivery": {
+            "start": 0,
+            "end": 0.34
+          },
+          "m1-question": {
+            "start": 0.3,
+            "end": 0.71
+          },
+          "m1-loop": {
+            "start": 0.32,
+            "end": 1
+          },
+          "m1-reply": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Our best ideas come from our customers, so we never stop talking to them."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Whatever they tell us, the whole team hears about it."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Then we fix what's broken."
+      },
+      {
+        "id": "m1-s4",
+        "text": "We let customers know what we changed,"
+      },
+      {
+        "id": "m1-s5",
+        "text": "and we ask them again what they think."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#55d4f4"
+    }
+  }
+}

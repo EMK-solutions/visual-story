@@ -1,0 +1,18 @@
+{
+  "id": "GAL-UCL-08",
+  "title": "Four-corner assessment",
+  "group": "Use cases L0 (new words)",
+  "phase": "MX",
+  "useCase": "kl2-13-grid-quadrants",
+  "about": "The same facts as the use case, written as a presenter would say them, with no layout words. The old words stay in gallery/use-cases/kl2-13-grid-quadrants/.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0",
+      "label": "Mixed, l0",
+      "style": "cinematic",
+      "file": "l0-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/kl2-13-grid-quadrants-l0-gpt-6.2-sol-2026-12-15T21-32-29.551Z.json"
+    }
+  ]
+}
