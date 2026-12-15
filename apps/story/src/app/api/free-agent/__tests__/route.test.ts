@@ -19,8 +19,8 @@ const reply = (beats: unknown[]) =>
   JSON.stringify({
     elements: [{ id: 'note', content: { kind: 'text', text: 'Sales', style: 'caption', align: 'center' } }],
     snapshots: [
-      { id: 'p1', title: 'One', kind: 'key', camera, states: { note: box(760, 400, 400, 80) } },
-      { id: 'p2', title: 'Two', kind: 'key', camera, states: { note: box(760, 500, 400, 80) } },
+      { id: 'p1', title: 'One', kind: 'key', camera, states: { note: box(160, 300, 1600, 480) } },
+      { id: 'p2', title: 'Two', kind: 'key', camera, states: { note: box(160, 320, 1600, 480) } },
     ],
     scenes: [{ id: 'main', title: 'Sales', beats }],
     transitions: [{ id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 1.2, ease: 'settle', path: 'straight' }],

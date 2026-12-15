@@ -1,3 +1,4 @@
+import { designFaults } from './design-faults';
 import { describeMotionIssue, motionIssues, pictureIssues, silences, type Project } from '@visual-flow/story-core';
 
 /** One numbered segment of the words, as the model sees it. */
@@ -96,6 +97,6 @@ function silenceFaults(project: Project): string[] {
 
 /** Plain-English faults of an assembled project, one line each, most important first, at most `MAX_FAULTS`. */
 export function freeFaults(project: Project, segments: readonly FreeSegment[]): string[] {
-  const found = [...segmentFaults(project, segments), ...pictureFaults(project), ...motionFaults(project), ...silenceFaults(project)];
+  const found = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project), ...motionFaults(project), ...silenceFaults(project)];
   return found.length <= MAX_FAULTS ? found : [...found.slice(0, MAX_FAULTS - 1), `... and ${found.length - MAX_FAULTS + 1} more faults.`];
 }

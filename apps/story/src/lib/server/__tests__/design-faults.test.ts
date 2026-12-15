@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import type { Project } from '@visual-flow/story-core';
+import { assembleFreeProject, freeSegments } from '../free-story';
+import { designFaults, shownWords } from '../design-faults';
+
+const camera = { x: 0, y: 0, width: 1920, height: 1080 };
+type States = Record<string, { x: number; y: number; width: number; height: number; opacity: number }>;
+
+function story(elements: unknown[], pictures: Array<{ states: States; camera?: typeof camera }>): Project {
+  const segments = freeSegments(pictures.map((_, index) => `Line number ${index + 1}.`).join('\n'));
+  const answer = {
+    elements,
+    snapshots: pictures.map((picture, index) => ({ id: `p${index + 1}`, title: `P${index + 1}`, kind: 'key', camera: picture.camera ?? camera, states: picture.states })),
+    scenes: [{ id: 'main', title: 'Main', beats: pictures.map((_, index) => ({ id: `b${index + 1}`, snapshotId: `p${index + 1}`, speechSegmentId: `s${index + 1}` })) }],
+    transitions: pictures.slice(1).map((_, index) => ({ id: `t${index + 1}`, fromSnapshotId: `p${index + 1}`, toSnapshotId: `p${index + 2}`, durationSeconds: 1 })),
+  };
+  const result = assembleFreeProject(answer, segments, 'design-test');
+  if (!result.ok) throw new Error(result.faults.join('; '));
+  return result.project;
+}
+
+const text = (id: string, words: string) => ({ id, content: { kind: 'text', text: words, style: 'title' } });
+const card = { id: 'card', content: { kind: 'stat', value: 9, label: 'days' } };
+const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height, opacity: 1 });
+
+describe('designFaults', () => {
+  it('finds nothing in a full, readable picture', () => {
+    expect(designFaults(story([text('title', 'Nine days'), card], [{ states: { title: box(160, 100, 1600, 160), card: box(560, 340, 800, 600) } }]))).toEqual([]);
+  });
+
+  it('names text that is too small as seen, the camera included', () => {
+    const far = { x: 0, y: 0, width: 3840, height: 2160 };
+    const faults = designFaults(story([text('title', 'Nine days'), card], [{ camera: far, states: { title: box(0, 0, 3000, 140), card: box(0, 300, 3600, 1800) } }]));
+    expect(faults).toEqual([expect.stringContaining('text too small to read: "title" (70)')]);
+  });
+
+  it('lets many small icons of one kind stand as units', () => {
+    const units = Array.from({ length: 8 }, (_, index) => ({ id: `unit-${index + 1}`, content: { kind: 'icon', icon: 'lucide:box' } }));
+    const states = Object.fromEntries(units.map((unit, index) => [unit.id, box(100 + index * 220, 400, 60, 60)]));
+    const faults = designFaults(story([...units, text('title', 'Eight boxes')], [{ states: { ...states, title: box(160, 100, 1600, 160) } }]));
+    expect(faults.join(' ')).not.toContain('icons too small');
+  });
+
+  it('names a large empty band and a picture that is mostly empty', () => {
+    const faults = designFaults(story([text('title', 'Alone')], [{ states: { title: box(760, 100, 400, 120) } }]));
+    expect(faults.some((fault) => fault.includes('covers only'))).toBe(true);
+    expect(faults.some((fault) => fault.includes('bottom'))).toBe(true);
+  });
+
+  it('names a card that changes its shape between neighbouring pictures', () => {
+    const faults = designFaults(story([text('title', 'Nine days'), card], [
+      { states: { title: box(160, 100, 1600, 160), card: box(560, 340, 800, 600) } },
+      { states: { title: box(160, 100, 1600, 160), card: box(160, 340, 1600, 600) } },
+    ]));
+    expect(faults).toEqual([expect.stringContaining('the card "card" changes its shape')]);
+  });
+
+  it('names too many new words at once', () => {
+    const long = text('long', 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen');
+    const faults = designFaults(story([long], [{ states: { long: box(60, 400, 1800, 200) } }]));
+    expect(faults.some((fault) => fault.includes('15 new words'))).toBe(true);
+  });
+
+  it('counts the words of a drawing', () => {
+    expect(shownWords({ id: 'd', content: { kind: 'drawing', width: 10, height: 10, parts: [{ tag: 'g', children: [{ tag: 'text', text: 'Aisle four' }] }] } })).toEqual(['Aisle', 'four']);
+  });
+});
