@@ -1,8 +1,28 @@
 {
   "marks": [
-    { "patternId": "GAL-CIN-01", "versionId": "a", "verdict": "fix", "note": "Still basic, but much better than b: big icons and cards fill the frame, without empty space or too much text.", "at": "2026-12-15T00:00:00.000Z" },
-    { "patternId": "GAL-CIN-01", "versionId": "b", "verdict": "bad", "note": "The worst of the three: key pictures 3 and 4, and the interim pictures before 4, are mostly empty. Arrows from a centre item (ring with main) look poor. Picture 5 is good, except the arrow ends. A counting number shows its zero too long.", "at": "2026-12-15T00:00:00.000Z" },
-    { "patternId": "GAL-CIN-01", "versionId": "c", "verdict": "good", "note": "Looks great.", "at": "2026-12-15T00:00:00.000Z" }
+    {
+      "patternId": "GAL-CIN-01",
+      "versionId": "a",
+      "verdict": "fix",
+      "note": "Still basic, but much better than b: big icons and cards fill the frame, without empty space or too much text.",
+      "at": "2026-12-15T00:00:00.000Z"
+    },
+    {
+      "patternId": "GAL-CIN-01",
+      "versionId": "b",
+      "verdict": "bad",
+      "note": "The worst of the three: key pictures 3 and 4, and the interim pictures before 4, are mostly empty. Arrows from a centre item (ring with main) look poor. Picture 5 is good, except the arrow ends. A counting number shows its zero too long.",
+      "at": "2026-12-15T00:00:00.000Z"
+    },
+    {
+      "patternId": "GAL-CIN-01",
+      "versionId": "c",
+      "verdict": "good",
+      "note": "Looks great.",
+      "at": "2026-12-15T10:40:37.553Z"
+    }
   ],
-  "best": { "GAL-CIN-01": "c" }
+  "best": {
+    "GAL-CIN-01": "c"
+  }
 }

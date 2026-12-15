@@ -1,0 +1,25 @@
+{
+  "id": "GAL-LIST-01",
+  "title": "Three points, one at a time, with icons",
+  "group": "Lists",
+  "phase": "G1",
+  "useCase": null,
+  "about": "Three points come in one at a time, each with its own icon.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113102-gal-list-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "calm",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    }
+  ]
+}

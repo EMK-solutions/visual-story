@@ -1,7 +1,7 @@
 # Pattern gallery (GAL): master plan
 
 Plan folder: `docs/product-modules/story/plans/pattern-gallery/` (this file is `master-plan.md`)
-Status: in progress: G0 built, waiting for the author to try the page (G0.6)
+Status: in progress: G0 and G1.1 to G1.7 done; waiting for the author's marks (G0.6, G1.8)
 Tracking: [gallery.md](./gallery.md), one row per pattern with the status of each version and the author's marks
 Follows: [visual appeal, Phase 1](../../test-plans/visual-appeal-phase1.md) and [next rounds](../visual-appeal/next-rounds.md)
 
@@ -140,18 +140,18 @@ Steps:
 
 ### G1: The core, and the test of the free level
 
-- Status: ToDo
+- Status: InProgress (G1.1 to G1.7 done 2026-12-15; G1.8 and G1.9 open)
 - Estimate: Claude Code 3 to 4 h active; the author 30 to 40 min; paid calls about $2 to $5
 - Patterns: the 8 marked G1 in [gallery.md](./gallery.md)
 
 Steps:
-- [ ] **G1.1** Words for the 8 patterns, each in `pattern.json` and `words.narration.md`. *Opus*
-- [ ] **G1.2** Version A: a case set `apps/story/scripts/briefs/gallery-g1.json`, so `run-briefs draft` can read the words from a pattern folder. If the case loader needs it, a small change takes a path in place of a name. Sol drafts all 8 (budget $1). *Sonnet for the loader change; the main agent runs the drafts; Haiku copies each answer to `a.spec.md` and fills `gallery.md`*
-- [ ] **G1.3** Version B for all 8: the best through spec or story script. *Opus*
-- [ ] **G1.4** Version C for the patterns where free makes a difference (about 5). *Opus*
-- [ ] **G1.5** The runner for version D, `run-briefs free <pattern> --model <id>`. It sends three things: the words with their segment numbers, a short reference of the project format (elements, states, camera, transitions, custom icons), and one small example. It then compiles the answer, runs lint and the word check, and sends the faults back, for up to two rounds. It records answer size, time, cost and faults per round. Nothing is run from the answer: it is data only. *Opus writes the reference and the instructions; Sonnet builds the runner with tests on stored answers*
-- [ ] **G1.6** Version D for 4 patterns with `gpt-6.2-sol` (budget $4; another model only if the author agrees). *The main agent runs it; Haiku fills the results into `gallery.md`*
-- [ ] **G1.7** Counts for every version (`variety`, lint) into `gallery.md`. *Haiku*
+- [x] **G1.1** Words for the 8 patterns, each in `pattern.json` and `words.narration.md`. *Opus*
+- [x] **G1.2** Version A: a case set `apps/story/scripts/briefs/gallery-g1.json`, so `run-briefs draft` can read the words from a pattern folder. If the case loader needs it, a small change takes a path in place of a name. Sol drafts all 8 (budget $1). *Sonnet for the loader change; the main agent runs the drafts; Haiku copies each answer to `a.spec.md` and fills `gallery.md`*
+- [x] **G1.3** Version B for all 8: the best through spec or story script. *Opus*
+- [x] **G1.4** Version C for the patterns where free makes a difference (about 5). *Opus*
+- [x] **G1.5** The runner for version D, `run-briefs free <pattern> --model <id>`. It sends three things: the words with their segment numbers, a short reference of the project format (elements, states, camera, transitions, custom icons), and one small example. It then compiles the answer, runs lint and the word check, and sends the faults back, for up to two rounds. It records answer size, time, cost and faults per round. Nothing is run from the answer: it is data only. *Opus writes the reference and the instructions; Sonnet builds the runner with tests on stored answers*
+- [x] **G1.6** Version D for 4 patterns with `gpt-6.2-sol` (budget $4; another model only if the author agrees). *The main agent runs it; Haiku fills the results into `gallery.md`*
+- [x] **G1.7** Counts for every version (`variety`, lint) into `gallery.md`. *Haiku*
 - [ ] **G1.8** ⏸ The author marks all G1 versions in the gallery.
 - [ ] **G1.9** Lessons and decisions. *Opus*
   - **The free level:** if D gets close to C in the author's marks, an ADR proposes to build it (ADR-007); otherwise the strong free patterns become new verbs.
@@ -197,6 +197,16 @@ Filled after each phase: what the marks showed, and what changed in the plan or 
 - G0.4: copying Sol's answer was one command, so the main agent did it instead of a Haiku agent. Your verdict of 2026-12-15 is in `marks.json` as the first three marks.
 - After a look in the browser: five stills per row instead of three, and the player kept to a readable width.
 - Time: about 25 minutes active, of which about 2 minutes for each of the two sub-agents running in parallel.
+
+**G1 (2026-12-15)**
+- G1.2: no loader change was needed; a case's `narration` takes a path (`../gallery/<group>/<pattern>/words`). Sol drafted all 8 on the first try.
+- G1.5: the runner is `pnpm --filter @visual-flow/story free-run <group>/<pattern> --provider openai --model gpt-6.2-sol [--save]` with the route `/api/free-agent`, not a `run-briefs` command. The reference is [`free-scene-guide.md`](../../../../../apps/story/gallery/free-scene-guide.md). It sends no example story yet. It allows up to 3 attempts. Built by a Sonnet sub-agent (about 2 minutes, 15 tests on invented answers).
+- G1.6: all 4 D runs ended without faults, 3 in one round and 1 in two, for **$0.20 in all** (budget $4). The answers are 5k to 19k characters and took 22 to 83 seconds.
+- **Found while making C:** the letters of a `text` are only about half as high as its box (`STATEMENT_FONT` 0.52). The first guide said a heading needs 70 units, which gives letters of 36 px: too small. The guide now asks for at least 140 for a heading and 90 for a label. **The 4 D versions were made with the old guide**, so some of their labels are small.
+- C versions are written as `c.project.json`. The small scripts that wrote them were not kept in the repository.
+- Haiku was not used: copying the answers and filling the counts took one command each.
+- The file names of D versions contain the model's name, `d-gpt-6.2-sol.project.json`, so the gallery now accepts a "." in a version's file name.
+- Time: about 1 h 15 min active.
 
 ## Not in this plan
 

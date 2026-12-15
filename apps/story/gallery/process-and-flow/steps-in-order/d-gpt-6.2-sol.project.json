@@ -1,0 +1,960 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "h1",
+        "content": {
+          "kind": "text",
+          "text": "From checkout to tracking",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "h2",
+        "content": {
+          "kind": "text",
+          "text": "Online checkout",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "h3",
+        "content": {
+          "kind": "text",
+          "text": "Off the shelf",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "h4",
+        "content": {
+          "kind": "text",
+          "text": "The handoff",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "h5",
+        "content": {
+          "kind": "text",
+          "text": "Follow your parcel",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "journey",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:journey",
+          "shape": "plain"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "checkout",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:checkout",
+          "shape": "plain"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "shelf",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:shelf",
+          "shape": "plain"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "handoff",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:handoff",
+          "shape": "plain"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "tracking",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:tracking",
+          "shape": "plain"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "pay",
+        "content": {
+          "kind": "text",
+          "text": "01  Pay",
+          "style": "body",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "pick",
+        "content": {
+          "kind": "text",
+          "text": "02  Pick",
+          "style": "body",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "collect",
+        "content": {
+          "kind": "text",
+          "text": "03  Collect",
+          "style": "body",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "track",
+        "content": {
+          "kind": "text",
+          "text": "04  Track",
+          "style": "body",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "rail1",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "rail2",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "rail3",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "rail4",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "primary"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "The four-step route",
+        "kind": "key",
+        "states": {
+          "h1": {
+            "x": 200,
+            "y": 114,
+            "width": 1520,
+            "height": 114,
+            "opacity": 1
+          },
+          "h2": {
+            "x": 200,
+            "y": 128,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "journey": {
+            "x": 484,
+            "y": 290,
+            "width": 952,
+            "height": 462,
+            "opacity": 1
+          },
+          "checkout": {
+            "x": 700,
+            "y": 314,
+            "width": 520,
+            "height": 462,
+            "opacity": 0
+          },
+          "pay": {
+            "x": 178,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "pick": {
+            "x": 590,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "collect": {
+            "x": 994,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "track": {
+            "x": 1406,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "rail1": {
+            "x": 178,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.45
+          },
+          "rail2": {
+            "x": 590,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.45
+          },
+          "rail3": {
+            "x": 994,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.45
+          },
+          "rail4": {
+            "x": 1406,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.45
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Payment confirmed",
+        "kind": "key",
+        "states": {
+          "h1": {
+            "x": 200,
+            "y": 100,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "h2": {
+            "x": 200,
+            "y": 114,
+            "width": 1520,
+            "height": 114,
+            "opacity": 1
+          },
+          "h3": {
+            "x": 200,
+            "y": 128,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "journey": {
+            "x": 484,
+            "y": 266,
+            "width": 952,
+            "height": 462,
+            "opacity": 0
+          },
+          "checkout": {
+            "x": 700,
+            "y": 290,
+            "width": 520,
+            "height": 462,
+            "opacity": 1
+          },
+          "shelf": {
+            "x": 700,
+            "y": 314,
+            "width": 520,
+            "height": 462,
+            "opacity": 0
+          },
+          "pay": {
+            "x": 178,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "pick": {
+            "x": 590,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 0.62
+          },
+          "collect": {
+            "x": 994,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 0.62
+          },
+          "track": {
+            "x": 1406,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 0.62
+          },
+          "rail1": {
+            "x": 178,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 1
+          },
+          "rail2": {
+            "x": 590,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.18
+          },
+          "rail3": {
+            "x": 994,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.18
+          },
+          "rail4": {
+            "x": 1406,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.18
+          }
+        },
+        "camera": {
+          "x": 80,
+          "y": 45,
+          "width": 1760,
+          "height": 990
+        }
+      },
+      {
+        "id": "p3",
+        "title": "Items picked",
+        "kind": "key",
+        "states": {
+          "h2": {
+            "x": 200,
+            "y": 100,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "h3": {
+            "x": 200,
+            "y": 114,
+            "width": 1520,
+            "height": 114,
+            "opacity": 1
+          },
+          "h4": {
+            "x": 200,
+            "y": 128,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "checkout": {
+            "x": 700,
+            "y": 266,
+            "width": 520,
+            "height": 462,
+            "opacity": 0
+          },
+          "shelf": {
+            "x": 700,
+            "y": 290,
+            "width": 520,
+            "height": 462,
+            "opacity": 1
+          },
+          "handoff": {
+            "x": 670,
+            "y": 314,
+            "width": 580,
+            "height": 462,
+            "opacity": 0
+          },
+          "pay": {
+            "x": 178,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "pick": {
+            "x": 590,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "collect": {
+            "x": 994,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 0.62
+          },
+          "track": {
+            "x": 1406,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 0.62
+          },
+          "rail1": {
+            "x": 178,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.5
+          },
+          "rail2": {
+            "x": 590,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 1
+          },
+          "rail3": {
+            "x": 994,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.18
+          },
+          "rail4": {
+            "x": 1406,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.18
+          }
+        },
+        "camera": {
+          "x": 96,
+          "y": 54,
+          "width": 1728,
+          "height": 972
+        }
+      },
+      {
+        "id": "p4",
+        "title": "Parcel collected",
+        "kind": "key",
+        "states": {
+          "h3": {
+            "x": 200,
+            "y": 100,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "h4": {
+            "x": 200,
+            "y": 114,
+            "width": 1520,
+            "height": 114,
+            "opacity": 1
+          },
+          "h5": {
+            "x": 200,
+            "y": 128,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "shelf": {
+            "x": 700,
+            "y": 266,
+            "width": 520,
+            "height": 462,
+            "opacity": 0
+          },
+          "handoff": {
+            "x": 670,
+            "y": 290,
+            "width": 580,
+            "height": 462,
+            "opacity": 1
+          },
+          "tracking": {
+            "x": 700,
+            "y": 314,
+            "width": 520,
+            "height": 462,
+            "opacity": 0
+          },
+          "pay": {
+            "x": 178,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "pick": {
+            "x": 590,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "collect": {
+            "x": 994,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "track": {
+            "x": 1406,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 0.62
+          },
+          "rail1": {
+            "x": 178,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.5
+          },
+          "rail2": {
+            "x": 590,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.5
+          },
+          "rail3": {
+            "x": 994,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 1
+          },
+          "rail4": {
+            "x": 1406,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.18
+          }
+        },
+        "camera": {
+          "x": 64,
+          "y": 36,
+          "width": 1792,
+          "height": 1008
+        }
+      },
+      {
+        "id": "p5",
+        "title": "Tracking link received",
+        "kind": "key",
+        "states": {
+          "h4": {
+            "x": 200,
+            "y": 100,
+            "width": 1520,
+            "height": 114,
+            "opacity": 0
+          },
+          "h5": {
+            "x": 200,
+            "y": 114,
+            "width": 1520,
+            "height": 114,
+            "opacity": 1
+          },
+          "handoff": {
+            "x": 670,
+            "y": 266,
+            "width": 580,
+            "height": 462,
+            "opacity": 0
+          },
+          "tracking": {
+            "x": 700,
+            "y": 280,
+            "width": 520,
+            "height": 482,
+            "opacity": 1
+          },
+          "pay": {
+            "x": 178,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "pick": {
+            "x": 590,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "collect": {
+            "x": 994,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "track": {
+            "x": 1406,
+            "y": 837,
+            "width": 336,
+            "height": 62,
+            "opacity": 1
+          },
+          "rail1": {
+            "x": 178,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.72
+          },
+          "rail2": {
+            "x": 590,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.72
+          },
+          "rail3": {
+            "x": 994,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 0.72
+          },
+          "rail4": {
+            "x": 1406,
+            "y": 920,
+            "width": 336,
+            "height": 14,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "The parcel's journey",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "h1": {
+            "start": 0,
+            "end": 0.4
+          },
+          "journey": {
+            "start": 0,
+            "end": 0.44
+          },
+          "h2": {
+            "start": 0.44,
+            "end": 0.88
+          },
+          "checkout": {
+            "start": 0.46,
+            "end": 1
+          },
+          "rail1": {
+            "start": 0.48,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.75,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "h2": {
+            "start": 0,
+            "end": 0.4
+          },
+          "checkout": {
+            "start": 0,
+            "end": 0.44
+          },
+          "h3": {
+            "start": 0.44,
+            "end": 0.88
+          },
+          "shelf": {
+            "start": 0.46,
+            "end": 1
+          },
+          "rail2": {
+            "start": 0.48,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 0.75,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "h3": {
+            "start": 0,
+            "end": 0.4
+          },
+          "shelf": {
+            "start": 0,
+            "end": 0.44
+          },
+          "h4": {
+            "start": 0.44,
+            "end": 0.88
+          },
+          "handoff": {
+            "start": 0.46,
+            "end": 1
+          },
+          "rail3": {
+            "start": 0.48,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "h4": {
+            "start": 0,
+            "end": 0.4
+          },
+          "handoff": {
+            "start": 0,
+            "end": 0.44
+          },
+          "h5": {
+            "start": 0.44,
+            "end": 0.88
+          },
+          "tracking": {
+            "start": 0.46,
+            "end": 1
+          },
+          "rail4": {
+            "start": 0.48,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Every order goes through four steps."
+      },
+      {
+        "id": "s2",
+        "text": "The customer pays online."
+      },
+      {
+        "id": "s3",
+        "text": "The warehouse picks the items."
+      },
+      {
+        "id": "s4",
+        "text": "A courier collects the parcel."
+      },
+      {
+        "id": "s5",
+        "text": "And the customer gets a tracking link."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#2563eb"
+    }
+  },
+  "assets": {
+    "icons": {
+      "journey": {
+        "viewBox": "0 0 48 24",
+        "paths": [
+          "M7 15h6c3 0 4-6 7-6h8c3 0 4 6 7 6h6",
+          "M7 15a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z",
+          "M23 9a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z",
+          "M33 12a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z",
+          "M45 15a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z",
+          "M9 15h4c3 0 4-6 6-6m4 0h5l1 1m4 3 2 2h4",
+          "M19 9h4m6 3h4"
+        ],
+        "strokeWidth": 1.6
+      },
+      "checkout": {
+        "viewBox": "0 0 28 24",
+        "paths": [
+          "M3 17V5a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v12",
+          "M1.5 17h25v1.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2Z",
+          "M11 17h6",
+          "M7 7h8v6H7Zm0 2.5h8",
+          "m17.5 11 1.8 1.8 3-3.3"
+        ],
+        "strokeWidth": 1.35
+      },
+      "shelf": {
+        "viewBox": "0 0 26 24",
+        "paths": [
+          "M2 3v18M24 3v18M2 12h22M2 20h22",
+          "M5 12V5h7v7M8.5 5v2",
+          "M5 20v-5h6v5",
+          "M15 20v-5h6v5",
+          "M16 7h6m-3-3 3 3-3 3"
+        ],
+        "strokeWidth": 1.35
+      },
+      "handoff": {
+        "viewBox": "0 0 30 24",
+        "paths": [
+          "M10 15V6l5-2.5L20 6v9l-5 2.5Z",
+          "m10 6 5 2.5L20 6m-5 2.5v9",
+          "M2 18h3l4 2h8l3-2m8-6h-4l-4 3h-3",
+          "M2 15h3l4 2h3m16-2h-4l-4 3"
+        ],
+        "strokeWidth": 1.35
+      },
+      "tracking": {
+        "viewBox": "0 0 24 24",
+        "paths": [
+          "M8 1.8h8a2 2 0 0 1 2 2v16.4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V3.8a2 2 0 0 1 2-2Z",
+          "M10 4.5h4m-3.5 15h3",
+          "m11.1 10.7 1.8-1.8a1.8 1.8 0 0 1 2.55 2.55l-1.5 1.5",
+          "m12.9 13.3-1.8 1.8a1.8 1.8 0 0 1-2.55-2.55l1.5-1.5",
+          "m10.8 13.2 2.4-2.4M20.5 7l2-1.3m-2 4.1H23"
+        ],
+        "strokeWidth": 1.35
+      }
+    }
+  }
+}

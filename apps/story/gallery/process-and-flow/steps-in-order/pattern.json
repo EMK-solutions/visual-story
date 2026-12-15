@@ -1,0 +1,39 @@
+{
+  "id": "GAL-FLOW-01",
+  "title": "Steps in order",
+  "group": "Process and flow",
+  "phase": "G1",
+  "useCase": null,
+  "about": "Four steps, one leading to the next.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113123-gal-flow-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "guided",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "c",
+      "label": "Free, by hand",
+      "style": "cinematic",
+      "file": "c.project.json",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "d-sol",
+      "label": "Free, by gpt-6.2-sol",
+      "style": "cinematic",
+      "file": "d-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run, test-runs/gallery-free/steps-in-order-gpt-6.2-sol-2026-12-15T10-36-15.135Z.json"
+    }
+  ]
+}

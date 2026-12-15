@@ -1,0 +1,25 @@
+{
+  "id": "GAL-DATA-01",
+  "title": "One big number",
+  "group": "Numbers and data",
+  "phase": "G1",
+  "useCase": null,
+  "about": "One number fills the frame, then a second number puts it in scale.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113040-gal-data-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "calm",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    }
+  ]
+}

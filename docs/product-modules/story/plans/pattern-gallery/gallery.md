@@ -22,14 +22,14 @@
 | ID | Pattern | Group | Phase | Use case | Words | A Sol | B best today | C free | D free by model | Best | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | GAL-CIN-01 | A place with a route (the warehouse) | Cinematic | G0 | – | Done | Done; 🔧 basic, but fills the frame | Done; 👎 the worst: empty pictures | Done; 👍 | – | C | Marks from the author's verdict of 2026-12-15 |
-| GAL-DATA-01 | One big number | Numbers and data | G1 | | ToDo | ToDo | ToDo | – | – | | |
-| GAL-DATA-02 | A number that changes | Numbers and data | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
-| GAL-LIST-01 | Three points, one at a time, with icons | Lists | G1 | | ToDo | ToDo | ToDo | – | – | | |
-| GAL-FLOW-01 | Steps in order | Process and flow | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
-| GAL-COMP-01 | Before and after | Comparison | G1 | | ToDo | ToDo | ToDo | – | – | | |
-| GAL-STRUCT-01 | A whole and its parts (a card opens) | Structure | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
-| GAL-EMPH-01 | One among many (spotlight) | Emphasis | G1 | | ToDo | ToDo | ToDo | ToDo | – | | |
-| GAL-DRILL-01 | Overview, one detail, back | Overview and details | G1 | | ToDo | ToDo | ToDo | ToDo | ToDo | | |
+| GAL-DATA-01 | One big number | Numbers and data | G1 | | Done | Done | Done | – | – | | To mark (G1.8) |
+| GAL-DATA-02 | A number that changes | Numbers and data | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
+| GAL-LIST-01 | Three points, one at a time, with icons | Lists | G1 | | Done | Done | Done | – | – | | To mark (G1.8) |
+| GAL-FLOW-01 | Steps in order | Process and flow | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
+| GAL-COMP-01 | Before and after | Comparison | G1 | | Done | Done | Done | – | – | | To mark (G1.8) |
+| GAL-STRUCT-01 | A whole and its parts (a card opens) | Structure | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
+| GAL-EMPH-01 | One among many (spotlight) | Emphasis | G1 | | Done | Done | Done | Done | – | | To mark (G1.8) |
+| GAL-DRILL-01 | Overview, one detail, back | Overview and details | G1 | | Done | Done | Done | Done | Done | | To mark (G1.8) |
 | GAL-DATA-03 | Two numbers compared | Numbers and data | G2 | | ToDo | ToDo | ToDo | – | – | | |
 | GAL-DATA-04 | A total and its parts | Numbers and data | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
 | GAL-DATA-05 | Amounts as units (one icon = 10) | Numbers and data | G2 | | ToDo | ToDo | ToDo | ToDo | – | | |
@@ -63,3 +63,30 @@ Filled by G1.7, G2.5 and G3.4 from `run-briefs variety` and lint: one row per ve
 | GAL-CIN-01 | A | 8 | 0 | 0 | 100 | 4/8 | 34 | 0 | – |
 | GAL-CIN-01 | B | 8 | 56 | 11 | 44 | 5/8 | 45 | 0 | – |
 | GAL-CIN-01 | C | 15 | 93 | 57 | 7 | 12/15 | 57 | 217 (parcels that cross) | – |
+| GAL-DATA-01 | A | 1 | – | – | – | 0/1 | 40 | 0 | – |
+| GAL-DATA-01 | B | 2 | – | – | – | 2/2 | 50 | 0 | – |
+| GAL-DATA-02 | A | 3 | 0 | 0 | 100 | 2/3 | 43 | 0 | – |
+| GAL-DATA-02 | B | 3 | 0 | 0 | 100 | 3/3 | 47 | 0 | – |
+| GAL-DATA-02 | C | 3 | 100 | 0 | 0 | 2/3 | 62 | 0 | – |
+| GAL-DATA-02 | D | 3 | 100 | 100 | 0 | 3/3 | 47 | 0 | 4.9k chars, 22 s, $0.02, 1 round |
+| GAL-LIST-01 | A | 3 | 0 | 0 | 100 | 2/3 | 30 | 0 | – |
+| GAL-LIST-01 | B | 2 | – | – | – | 1/2 | 44 | 0 | – |
+| GAL-FLOW-01 | A | 2 | 0 | 0 | 100 | 1/2 | 25 | 0 | – |
+| GAL-FLOW-01 | B | 2 | – | – | – | 1/2 | 43 | 0 | – |
+| GAL-FLOW-01 | C | 5 | 100 | 0 | 0 | 4/5 | 43 | 0 | – |
+| GAL-FLOW-01 | D | 5 | 100 | 0 | 0 | 5/5 | 56 | 0 | 10.5k chars, 62 s, $0.05, 1 round |
+| GAL-COMP-01 | A | 3 | 0 | 0 | 100 | 2/3 | 21 | 0 | – |
+| GAL-COMP-01 | B | 2 | – | – | – | 0/2 | 46 | 0 | – |
+| GAL-STRUCT-01 | A | 3 | 100 | 0 | 0 | 2/3 | 20 | 0 | – |
+| GAL-STRUCT-01 | B | 2 | – | – | – | 1/2 | 45 | 0 | – |
+| GAL-STRUCT-01 | C | 3 | 50 | 0 | 100 | 0/3 | 38 | 0 | – |
+| GAL-STRUCT-01 | D | 3 | 100 | 100 | 0 | 2/3 | 59 | 0 | 7.5k chars, 48 s, $0.04, 1 round |
+| GAL-EMPH-01 | A | 2 | 0 | 0 | 100 | 1/2 | 38 | 0 | – |
+| GAL-EMPH-01 | B | 3 | 100 | 0 | 0 | 2/3 | 73 | 0 | – |
+| GAL-EMPH-01 | C | 3 | 100 | 0 | 0 | 1/3 | 45 | 0 | – |
+| GAL-DRILL-01 | A | 4 | 50 | 0 | 50 | 3/4 | 43 | 0 | – |
+| GAL-DRILL-01 | B | 3 | 100 | 100 | 0 | 2/3 | 56 | 0 | – |
+| GAL-DRILL-01 | C | 4 | 100 | 100 | 0 | 0/4 | 42 | 0 | – |
+| GAL-DRILL-01 | D | 4 | 100 | 100 | 0 | 4/4 | 55 | 0 | 18.6k chars, 83 s, $0.08, 2 rounds |
+
+"–" in the share columns: the version has no move between key stills that counts. The A runs cost about $0.20 for all 8 together; the run files do not record a cost per draft.

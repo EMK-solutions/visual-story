@@ -22,7 +22,7 @@ export const galleryVersionSchema = z
     id: versionId,
     label: z.string().min(1),
     style: z.enum(GALLERY_STYLES),
-    file: z.string().regex(/^[a-z0-9-]+\.(spec\.md|script\.json|project\.json)$/).optional(),
+    file: z.string().regex(/^[a-z0-9][a-z0-9.-]*\.(spec\.md|script\.json|project\.json)$/).optional(),
     fixture: z.string().min(1).optional(),
     source: z.string().optional(),
   })

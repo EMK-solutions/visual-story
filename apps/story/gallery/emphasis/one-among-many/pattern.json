@@ -1,0 +1,32 @@
+{
+  "id": "GAL-EMPH-01",
+  "title": "One among many (spotlight)",
+  "group": "Emphasis",
+  "phase": "G1",
+  "useCase": null,
+  "about": "Six things, then five fade and one stands out.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113158-gal-emph-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "guided",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "c",
+      "label": "Free, by hand",
+      "style": "guided",
+      "file": "c.project.json",
+      "source": "Claude Code, G1"
+    }
+  ]
+}

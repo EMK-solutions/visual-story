@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "theme": {
+    "palette": {
+      "primary": "#2563eb",
+      "accent": "#f59e0b",
+      "neutral": "#64748b",
+      "surface": "#f8fafc",
+      "ink": "#0f172a",
+      "positive": "#10b981",
+      "warning": "#d9a05b"
+    }
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Our platform looks like one product."
+      },
+      {
+        "id": "s2",
+        "text": "Inside, it has three parts:"
+      },
+      {
+        "id": "s3",
+        "text": "the app that customers see, the engine that does the work, and the data underneath it."
+      }
+    ]
+  },
+  "story": {
+    "id": "gal-struct-01-c",
+    "elements": [
+      {
+        "id": "whole",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "whole-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:layers",
+          "shape": "plain"
+        },
+        "tone": "surface"
+      },
+      {
+        "id": "whole-label",
+        "content": {
+          "kind": "text",
+          "text": "One product",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Platform",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "app-layer",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "app-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:smartphone",
+          "shape": "plain"
+        },
+        "tone": "surface"
+      },
+      {
+        "id": "app-label",
+        "content": {
+          "kind": "text",
+          "text": "App",
+          "style": "title"
+        }
+      },
+      {
+        "id": "app-caption",
+        "content": {
+          "kind": "text",
+          "text": "what customers see",
+          "style": "caption"
+        }
+      },
+      {
+        "id": "engine-layer",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "engine-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:cog",
+          "shape": "plain"
+        },
+        "tone": "surface"
+      },
+      {
+        "id": "engine-label",
+        "content": {
+          "kind": "text",
+          "text": "Engine",
+          "style": "title"
+        }
+      },
+      {
+        "id": "engine-caption",
+        "content": {
+          "kind": "text",
+          "text": "does the work",
+          "style": "caption"
+        }
+      },
+      {
+        "id": "data-layer",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "data-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:database",
+          "shape": "plain"
+        },
+        "tone": "surface"
+      },
+      {
+        "id": "data-label",
+        "content": {
+          "kind": "text",
+          "text": "Data",
+          "style": "title"
+        }
+      },
+      {
+        "id": "data-caption",
+        "content": {
+          "kind": "text",
+          "text": "underneath it",
+          "style": "caption"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "one",
+        "title": "One product",
+        "kind": "key",
+        "states": {
+          "whole": {
+            "x": 560,
+            "y": 220,
+            "width": 800,
+            "height": 600,
+            "opacity": 1
+          },
+          "whole-icon": {
+            "x": 830,
+            "y": 300,
+            "width": 260,
+            "height": 260,
+            "opacity": 1
+          },
+          "whole-label": {
+            "x": 610,
+            "y": 620,
+            "width": 700,
+            "height": 140,
+            "opacity": 1
+          },
+          "app-layer": {
+            "x": 600,
+            "y": 250,
+            "width": 720,
+            "height": 170,
+            "opacity": 0
+          },
+          "engine-layer": {
+            "x": 600,
+            "y": 440,
+            "width": 720,
+            "height": 170,
+            "opacity": 0
+          },
+          "data-layer": {
+            "x": 600,
+            "y": 630,
+            "width": 720,
+            "height": 170,
+            "opacity": 0
+          }
+        }
+      },
+      {
+        "id": "split",
+        "title": "Three parts",
+        "kind": "key",
+        "states": {
+          "whole": {
+            "x": 330,
+            "y": 140,
+            "width": 1260,
+            "height": 830,
+            "opacity": 0
+          },
+          "title": {
+            "x": 660,
+            "y": 30,
+            "width": 600,
+            "height": 110,
+            "opacity": 1
+          },
+          "app-layer": {
+            "x": 360,
+            "y": 170,
+            "width": 1200,
+            "height": 230,
+            "opacity": 1
+          },
+          "engine-layer": {
+            "x": 360,
+            "y": 440,
+            "width": 1200,
+            "height": 230,
+            "opacity": 1
+          },
+          "data-layer": {
+            "x": 360,
+            "y": 710,
+            "width": 1200,
+            "height": 230,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "named",
+        "title": "App, engine, data",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 660,
+            "y": 30,
+            "width": 600,
+            "height": 110,
+            "opacity": 1
+          },
+          "app-layer": {
+            "x": 360,
+            "y": 170,
+            "width": 1200,
+            "height": 230,
+            "opacity": 1
+          },
+          "engine-layer": {
+            "x": 360,
+            "y": 440,
+            "width": 1200,
+            "height": 230,
+            "opacity": 1
+          },
+          "data-layer": {
+            "x": 360,
+            "y": 710,
+            "width": 1200,
+            "height": 230,
+            "opacity": 1
+          },
+          "app-icon": {
+            "x": 420,
+            "y": 205,
+            "width": 160,
+            "height": 160,
+            "opacity": 1
+          },
+          "app-label": {
+            "x": 640,
+            "y": 192,
+            "width": 860,
+            "height": 116,
+            "opacity": 1
+          },
+          "app-caption": {
+            "x": 640,
+            "y": 318,
+            "width": 860,
+            "height": 64,
+            "opacity": 1
+          },
+          "engine-icon": {
+            "x": 420,
+            "y": 475,
+            "width": 160,
+            "height": 160,
+            "opacity": 1
+          },
+          "engine-label": {
+            "x": 640,
+            "y": 462,
+            "width": 860,
+            "height": 116,
+            "opacity": 1
+          },
+          "engine-caption": {
+            "x": 640,
+            "y": 588,
+            "width": 860,
+            "height": 64,
+            "opacity": 1
+          },
+          "data-icon": {
+            "x": 420,
+            "y": 745,
+            "width": 160,
+            "height": 160,
+            "opacity": 1
+          },
+          "data-label": {
+            "x": 640,
+            "y": 732,
+            "width": 860,
+            "height": 116,
+            "opacity": 1
+          },
+          "data-caption": {
+            "x": 640,
+            "y": 858,
+            "width": 860,
+            "height": 64,
+            "opacity": 1
+          }
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Platform",
+        "beats": [
+          {
+            "id": "beat-one",
+            "snapshotId": "one",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "beat-split",
+            "snapshotId": "split",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "beat-named",
+            "snapshotId": "named",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "one-to-split",
+        "fromSnapshotId": "one",
+        "toSnapshotId": "split",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "app-layer": {
+            "start": 0.2,
+            "end": 0.8
+          },
+          "engine-layer": {
+            "start": 0.3,
+            "end": 0.9
+          },
+          "data-layer": {
+            "start": 0.4,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "split-to-named",
+        "fromSnapshotId": "split",
+        "toSnapshotId": "named",
+        "durationSeconds": 2.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "app-icon": {
+            "start": 0.1,
+            "end": 0.45
+          },
+          "app-label": {
+            "start": 0.15000000000000002,
+            "end": 0.5
+          },
+          "app-caption": {
+            "start": 0.2,
+            "end": 0.55
+          },
+          "engine-icon": {
+            "start": 0.35,
+            "end": 0.7
+          },
+          "engine-label": {
+            "start": 0.39999999999999997,
+            "end": 0.75
+          },
+          "engine-caption": {
+            "start": 0.44999999999999996,
+            "end": 0.7999999999999999
+          },
+          "data-icon": {
+            "start": 0.6,
+            "end": 0.95
+          },
+          "data-label": {
+            "start": 0.65,
+            "end": 1
+          },
+          "data-caption": {
+            "start": 0.7,
+            "end": 1
+          }
+        }
+      }
+    ]
+  }
+}

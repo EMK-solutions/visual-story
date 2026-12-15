@@ -1,0 +1,39 @@
+{
+  "id": "GAL-DRILL-01",
+  "title": "Overview, one detail, back",
+  "group": "Overview and details",
+  "phase": "G1",
+  "useCase": null,
+  "about": "Four projects, a closer look into one, and back to all four.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113207-gal-drill-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "guided",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "c",
+      "label": "Free, by hand",
+      "style": "cinematic",
+      "file": "c.project.json",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "d-sol",
+      "label": "Free, by gpt-6.2-sol",
+      "style": "cinematic",
+      "file": "d-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run, test-runs/gallery-free/overview-detail-back-gpt-6.2-sol-2026-12-15T10-38-27.113Z.json"
+    }
+  ]
+}

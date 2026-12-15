@@ -1,0 +1,39 @@
+{
+  "id": "GAL-STRUCT-01",
+  "title": "A whole and its parts",
+  "group": "Structure",
+  "phase": "G1",
+  "useCase": null,
+  "about": "One thing that opens up into its three parts.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113144-gal-struct-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "guided",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "c",
+      "label": "Free, by hand",
+      "style": "guided",
+      "file": "c.project.json",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "d-sol",
+      "label": "Free, by gpt-6.2-sol",
+      "style": "guided",
+      "file": "d-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run, test-runs/gallery-free/whole-and-parts-gpt-6.2-sol-2026-12-15T10-37-03.986Z.json"
+    }
+  ]
+}

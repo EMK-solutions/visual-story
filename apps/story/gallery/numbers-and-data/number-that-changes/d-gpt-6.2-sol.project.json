@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "heading",
+        "content": {
+          "kind": "text",
+          "text": "The first invoice",
+          "style": "title",
+          "align": "left"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "closingHeading",
+        "content": {
+          "kind": "text",
+          "text": "A shorter wait, built in",
+          "style": "title",
+          "align": "left"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "wait",
+        "content": {
+          "kind": "stat",
+          "value": 9,
+          "label": "from signup to invoice",
+          "suffix": " days",
+          "sizedBy": "box"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "invoice",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-text",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "invoiceLabel",
+        "content": {
+          "kind": "text",
+          "text": "First invoice",
+          "style": "body",
+          "align": "center"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "saved",
+        "content": {
+          "kind": "stat",
+          "value": 7,
+          "label": "saved on every first invoice",
+          "suffix": " days",
+          "sizedBy": "box"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "waitBar",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "savedBar",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "signup",
+        "content": {
+          "kind": "text",
+          "text": "Signup",
+          "style": "caption",
+          "align": "left"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "savedLabel",
+        "content": {
+          "kind": "text",
+          "text": "Time saved",
+          "style": "caption",
+          "align": "center"
+        },
+        "tone": "ink"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "The original wait",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 190,
+            "y": 138,
+            "width": 1530,
+            "height": 100,
+            "opacity": 1
+          },
+          "wait": {
+            "x": 190,
+            "y": 288,
+            "width": 970,
+            "height": 434,
+            "opacity": 1,
+            "value": 9
+          },
+          "invoice": {
+            "x": 1300,
+            "y": 339,
+            "width": 320,
+            "height": 260,
+            "opacity": 1
+          },
+          "invoiceLabel": {
+            "x": 1240,
+            "y": 631,
+            "width": 440,
+            "height": 52,
+            "opacity": 1
+          },
+          "waitBar": {
+            "x": 190,
+            "y": 815,
+            "width": 1530,
+            "height": 42,
+            "opacity": 1
+          },
+          "signup": {
+            "x": 190,
+            "y": 881,
+            "width": 200,
+            "height": 46,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "The wait shrinks",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 190,
+            "y": 138,
+            "width": 1530,
+            "height": 100,
+            "opacity": 1
+          },
+          "closingHeading": {
+            "x": 190,
+            "y": 138,
+            "width": 1530,
+            "height": 100,
+            "opacity": 0
+          },
+          "wait": {
+            "x": 190,
+            "y": 288,
+            "width": 970,
+            "height": 434,
+            "opacity": 1,
+            "value": 2
+          },
+          "invoice": {
+            "x": 1300,
+            "y": 339,
+            "width": 320,
+            "height": 260,
+            "opacity": 1
+          },
+          "invoiceLabel": {
+            "x": 1240,
+            "y": 631,
+            "width": 440,
+            "height": 52,
+            "opacity": 1
+          },
+          "saved": {
+            "x": 190,
+            "y": 288,
+            "width": 970,
+            "height": 434,
+            "opacity": 0
+          },
+          "waitBar": {
+            "x": 190,
+            "y": 815,
+            "width": 340,
+            "height": 42,
+            "opacity": 1
+          },
+          "savedBar": {
+            "x": 550,
+            "y": 815,
+            "width": 1,
+            "height": 42,
+            "opacity": 0
+          },
+          "signup": {
+            "x": 190,
+            "y": 881,
+            "width": 200,
+            "height": 46,
+            "opacity": 1
+          },
+          "savedLabel": {
+            "x": 850,
+            "y": 881,
+            "width": 570,
+            "height": 46,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 120,
+          "y": 67.5,
+          "width": 1680,
+          "height": 945
+        }
+      },
+      {
+        "id": "p3",
+        "title": "The time customers get back",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 190,
+            "y": 138,
+            "width": 1530,
+            "height": 100,
+            "opacity": 0
+          },
+          "closingHeading": {
+            "x": 190,
+            "y": 138,
+            "width": 1530,
+            "height": 100,
+            "opacity": 1
+          },
+          "wait": {
+            "x": 1220,
+            "y": 381,
+            "width": 500,
+            "height": 250,
+            "opacity": 1,
+            "value": 2
+          },
+          "invoice": {
+            "x": 1300,
+            "y": 339,
+            "width": 320,
+            "height": 260,
+            "opacity": 0
+          },
+          "invoiceLabel": {
+            "x": 1240,
+            "y": 631,
+            "width": 440,
+            "height": 52,
+            "opacity": 0
+          },
+          "saved": {
+            "x": 190,
+            "y": 288,
+            "width": 970,
+            "height": 434,
+            "opacity": 1,
+            "value": 7
+          },
+          "waitBar": {
+            "x": 190,
+            "y": 815,
+            "width": 340,
+            "height": 42,
+            "opacity": 1
+          },
+          "savedBar": {
+            "x": 550,
+            "y": 815,
+            "width": 1170,
+            "height": 42,
+            "opacity": 1
+          },
+          "signup": {
+            "x": 190,
+            "y": 881,
+            "width": 200,
+            "height": 46,
+            "opacity": 1
+          },
+          "savedLabel": {
+            "x": 850,
+            "y": 881,
+            "width": 570,
+            "height": 46,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "From signup to invoice",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 0.9,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "wait": {
+            "start": 0.05,
+            "end": 0.9
+          },
+          "waitBar": {
+            "start": 0.05,
+            "end": 0.9
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.3,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "heading": {
+            "start": 0,
+            "end": 0.22
+          },
+          "closingHeading": {
+            "start": 0.25,
+            "end": 0.62
+          },
+          "invoice": {
+            "start": 0,
+            "end": 0.2
+          },
+          "invoiceLabel": {
+            "start": 0,
+            "end": 0.2
+          },
+          "wait": {
+            "start": 0.2,
+            "end": 0.72
+          },
+          "saved": {
+            "start": 0.72,
+            "end": 1
+          },
+          "savedBar": {
+            "start": 0.35,
+            "end": 0.93
+          },
+          "savedLabel": {
+            "start": 0.72,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Today, a new customer waits nine days for their first invoice."
+      },
+      {
+        "id": "s2",
+        "text": "With the new billing flow, they wait two."
+      },
+      {
+        "id": "s3",
+        "text": "Seven days sooner, every time."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#2455B6",
+      "positive": "#15734F",
+      "ink": "#14233B"
+    }
+  }
+}

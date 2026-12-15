@@ -1,0 +1,42 @@
+[
+  {
+    "id": "gal-data-01",
+    "title": "One big number",
+    "narration": "../gallery/numbers-and-data/one-big-number/words"
+  },
+  {
+    "id": "gal-data-02",
+    "title": "A number that changes",
+    "narration": "../gallery/numbers-and-data/number-that-changes/words"
+  },
+  {
+    "id": "gal-list-01",
+    "title": "Three points, one at a time, with icons",
+    "narration": "../gallery/lists/three-points/words"
+  },
+  {
+    "id": "gal-flow-01",
+    "title": "Steps in order",
+    "narration": "../gallery/process-and-flow/steps-in-order/words"
+  },
+  {
+    "id": "gal-comp-01",
+    "title": "Before and after",
+    "narration": "../gallery/comparison/before-and-after/words"
+  },
+  {
+    "id": "gal-struct-01",
+    "title": "A whole and its parts",
+    "narration": "../gallery/structure/whole-and-parts/words"
+  },
+  {
+    "id": "gal-emph-01",
+    "title": "One among many (spotlight)",
+    "narration": "../gallery/emphasis/one-among-many/words"
+  },
+  {
+    "id": "gal-drill-01",
+    "title": "Overview, one detail, back",
+    "narration": "../gallery/overview-and-details/overview-detail-back/words"
+  }
+]
