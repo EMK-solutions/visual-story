@@ -1,0 +1,816 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-strength",
+        "content": {
+          "kind": "group",
+          "titleId": "m1-strength-title",
+          "layout": "column",
+          "width": 548,
+          "height": 288
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-strength-title",
+        "content": {
+          "kind": "text",
+          "text": "Strength"
+        },
+        "parentId": "m1-strength"
+      },
+      {
+        "id": "m1-weakness",
+        "content": {
+          "kind": "group",
+          "titleId": "m1-weakness-title",
+          "layout": "column",
+          "width": 548,
+          "height": 288
+        },
+        "tone": "negative"
+      },
+      {
+        "id": "m1-weakness-title",
+        "content": {
+          "kind": "text",
+          "text": "Weakness"
+        },
+        "parentId": "m1-weakness"
+      },
+      {
+        "id": "m1-opportunity",
+        "content": {
+          "kind": "group",
+          "titleId": "m1-opportunity-title",
+          "layout": "column",
+          "width": 548,
+          "height": 288
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-opportunity-title",
+        "content": {
+          "kind": "text",
+          "text": "Opportunity"
+        },
+        "parentId": "m1-opportunity"
+      },
+      {
+        "id": "m1-threat",
+        "content": {
+          "kind": "group",
+          "titleId": "m1-threat-title",
+          "layout": "column",
+          "width": 548,
+          "height": 288
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m1-threat-title",
+        "content": {
+          "kind": "text",
+          "text": "Threat"
+        },
+        "parentId": "m1-threat"
+      },
+      {
+        "id": "m1-loyal-donors",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-loyal-donors-icon",
+          "titleId": "m1-loyal-donors-title",
+          "width": 492
+        },
+        "parentId": "m1-strength"
+      },
+      {
+        "id": "m1-loyal-donors-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:heart"
+        },
+        "parentId": "m1-loyal-donors"
+      },
+      {
+        "id": "m1-loyal-donors-title",
+        "content": {
+          "kind": "text",
+          "text": "Loyal donors",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-loyal-donors"
+      },
+      {
+        "id": "m1-small-staff",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-small-staff-icon",
+          "titleId": "m1-small-staff-title",
+          "width": 492
+        },
+        "parentId": "m1-weakness"
+      },
+      {
+        "id": "m1-small-staff-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "parentId": "m1-small-staff"
+      },
+      {
+        "id": "m1-small-staff-title",
+        "content": {
+          "kind": "text",
+          "text": "Small staff",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-small-staff"
+      },
+      {
+        "id": "m1-new-city-grants",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-new-city-grants-icon",
+          "titleId": "m1-new-city-grants-title",
+          "width": 492
+        },
+        "parentId": "m1-opportunity"
+      },
+      {
+        "id": "m1-new-city-grants-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2"
+        },
+        "parentId": "m1-new-city-grants"
+      },
+      {
+        "id": "m1-new-city-grants-title",
+        "content": {
+          "kind": "text",
+          "text": "New city grants",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-new-city-grants"
+      },
+      {
+        "id": "m1-rising-costs",
+        "content": {
+          "kind": "card",
+          "iconId": "m1-rising-costs-icon",
+          "titleId": "m1-rising-costs-title",
+          "width": 492
+        },
+        "parentId": "m1-threat"
+      },
+      {
+        "id": "m1-rising-costs-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:trending-up"
+        },
+        "parentId": "m1-rising-costs"
+      },
+      {
+        "id": "m1-rising-costs-title",
+        "content": {
+          "kind": "text",
+          "text": "Rising costs",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-rising-costs"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Strength",
+        "kind": "interim",
+        "states": {
+          "m1-strength": {
+            "x": 129.76,
+            "y": 93.7614598540146,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-strength-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-loyal-donors": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-loyal-donors-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-loyal-donors-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-weakness": {
+            "x": 1013.76,
+            "y": 338.6077080291971,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 0
+          },
+          "m1-weakness-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-small-staff": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-small-staff-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-small-staff-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Weakness",
+        "kind": "interim",
+        "states": {
+          "m1-strength": {
+            "x": 129.76,
+            "y": 93.7614598540146,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-weakness": {
+            "x": 1013.76,
+            "y": 93.7614598540146,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-strength-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-loyal-donors": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-weakness-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-small-staff": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-loyal-donors-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-loyal-donors-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-small-staff-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-small-staff-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-opportunity": {
+            "x": 129.76,
+            "y": 823.007708029197,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 0
+          },
+          "m1-opportunity-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-new-city-grants": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-new-city-grants-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-new-city-grants-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Opportunity",
+        "kind": "interim",
+        "states": {
+          "m1-strength": {
+            "x": 129.76,
+            "y": 93.7614598540146,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-weakness": {
+            "x": 1013.76,
+            "y": 93.7614598540146,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-opportunity": {
+            "x": 129.76,
+            "y": 578.1614598540145,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-strength-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-loyal-donors": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-weakness-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-small-staff": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-opportunity-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-new-city-grants": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-loyal-donors-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-loyal-donors-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-small-staff-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-small-staff-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-new-city-grants-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-new-city-grants-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-threat": {
+            "x": 1013.76,
+            "y": 823.007708029197,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 0
+          },
+          "m1-threat-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-rising-costs": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-rising-costs-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-rising-costs-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Threat",
+        "states": {
+          "m1-strength": {
+            "x": 129.76,
+            "y": 93.7614598540146,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-weakness": {
+            "x": 1013.76,
+            "y": 93.7614598540146,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-opportunity": {
+            "x": 129.76,
+            "y": 578.1614598540145,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-threat": {
+            "x": 1013.76,
+            "y": 578.1614598540145,
+            "width": 776.48,
+            "height": 408.07708029197084,
+            "opacity": 1
+          },
+          "m1-strength-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-loyal-donors": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-weakness-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-small-staff": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-opportunity-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-new-city-grants": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-threat-title": {
+            "x": 0.051094890510948905,
+            "y": 0.09722222222222222,
+            "width": 0.8978102189781022,
+            "height": 0.25,
+            "opacity": 1
+          },
+          "m1-rising-costs": {
+            "x": 0.051094890510948905,
+            "y": 0.4166666666666667,
+            "width": 0.8978102189781022,
+            "height": 0.4861111111111111,
+            "opacity": 1
+          },
+          "m1-loyal-donors-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-loyal-donors-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-small-staff-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-small-staff-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-new-city-grants-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-new-city-grants-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          },
+          "m1-rising-costs-icon": {
+            "x": 0.04065040650406504,
+            "y": 0.14285714285714285,
+            "width": 0.2032520325203252,
+            "height": 0.7142857142857143,
+            "opacity": 1
+          },
+          "m1-rising-costs-title": {
+            "x": 0.2926829268292683,
+            "y": 0.2714285714285714,
+            "width": 0.6585365853658537,
+            "height": 0.45714285714285713,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "Strengths, weaknesses, opportunities and threats",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-weakness": {
+            "start": 0,
+            "end": 0.6666666666666666
+          },
+          "m1-small-staff": {
+            "start": 0.3333333333333333,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-opportunity": {
+            "start": 0,
+            "end": 0.6666666666666666
+          },
+          "m1-new-city-grants": {
+            "start": 0.3333333333333333,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-threat": {
+            "start": 0,
+            "end": 0.6666666666666666
+          },
+          "m1-rising-costs": {
+            "start": 0.3333333333333333,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "Our strengths are loyal donors."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "Our weakness is a small staff."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "Our opportunity is new city grants."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "Our threat is rising costs."
+      }
+    ]
+  }
+}

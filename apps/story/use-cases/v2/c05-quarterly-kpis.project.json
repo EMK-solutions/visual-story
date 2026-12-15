@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-24",
+        "content": {
+          "kind": "stat",
+          "value": 24,
+          "label": "Revenue growth",
+          "prefix": "+",
+          "suffix": "%",
+          "sizedBy": "box",
+          "width": 561,
+          "labelLines": 2
+        }
+      },
+      {
+        "id": "m1-1-200",
+        "content": {
+          "kind": "stat",
+          "value": 1200,
+          "label": "New customers",
+          "sizedBy": "box",
+          "width": 561,
+          "labelLines": 2
+        }
+      },
+      {
+        "id": "m1-3",
+        "content": {
+          "kind": "stat",
+          "value": 3,
+          "label": "Churn, down to",
+          "suffix": "%",
+          "sizedBy": "box",
+          "width": 561,
+          "labelLines": 2
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Revenue growth",
+        "kind": "interim",
+        "states": {
+          "m1-24": {
+            "x": 96,
+            "y": 337.30481283422466,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 1,
+            "value": 24,
+            "counting": true
+          },
+          "m1-1-200": {
+            "x": 685.3333333333334,
+            "y": 580.5390374331552,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 0,
+            "value": 1200
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "New customers",
+        "kind": "interim",
+        "states": {
+          "m1-3": {
+            "x": 1274.6666666666667,
+            "y": 580.5390374331552,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 0,
+            "value": 3
+          },
+          "m1-24": {
+            "x": 96,
+            "y": 337.30481283422466,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 1,
+            "value": 24
+          },
+          "m1-1-200": {
+            "x": 685.3333333333334,
+            "y": 337.30481283422466,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 1,
+            "value": 1200,
+            "counting": true
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Churn, down to",
+        "states": {
+          "m1-3": {
+            "x": 1274.6666666666667,
+            "y": 337.30481283422466,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 1,
+            "value": 3,
+            "counting": true
+          },
+          "m1-24": {
+            "x": 96,
+            "y": 337.30481283422466,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 1,
+            "value": 24
+          },
+          "m1-1-200": {
+            "x": 685.3333333333334,
+            "y": 337.30481283422466,
+            "width": 549.3333333333334,
+            "height": 405.39037433155084,
+            "opacity": 1,
+            "value": 1200
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "Business results",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3",
+            "moreSegmentIds": [
+              "m1-mixed-story-1-seg-4"
+            ]
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "Revenue is up 24%."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "We gained 1,200 new customers."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "Churn is down to 3%."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "Thank you, team."
+      }
+    ]
+  }
+}

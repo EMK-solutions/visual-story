@@ -1,0 +1,662 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-sign-up",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-sign-up-icon",
+          "titleId": "m1-sign-up-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 233,
+          "height": 300
+        }
+      },
+      {
+        "id": "m1-sign-up-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user-check"
+        },
+        "parentId": "m1-sign-up"
+      },
+      {
+        "id": "m1-sign-up-title",
+        "content": {
+          "kind": "text",
+          "text": "Sign up",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-sign-up"
+      },
+      {
+        "id": "m1-connect-data",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-connect-data-icon",
+          "titleId": "m1-connect-data-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 233,
+          "height": 300
+        }
+      },
+      {
+        "id": "m1-connect-data-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:database"
+        },
+        "parentId": "m1-connect-data"
+      },
+      {
+        "id": "m1-connect-data-title",
+        "content": {
+          "kind": "text",
+          "text": "Connect data",
+          "tone": "dark",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-connect-data"
+      },
+      {
+        "id": "m1-invite-your-team",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-invite-your-team-icon",
+          "titleId": "m1-invite-your-team-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 233,
+          "height": 300
+        }
+      },
+      {
+        "id": "m1-invite-your-team-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "parentId": "m1-invite-your-team"
+      },
+      {
+        "id": "m1-invite-your-team-title",
+        "content": {
+          "kind": "text",
+          "text": "Invite your team",
+          "tone": "dark",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-invite-your-team"
+      },
+      {
+        "id": "m1-first-report",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-first-report-icon",
+          "titleId": "m1-first-report-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 233,
+          "height": 300
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-first-report-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:chart-column"
+        },
+        "tone": "accent",
+        "parentId": "m1-first-report"
+      },
+      {
+        "id": "m1-first-report-title",
+        "content": {
+          "kind": "text",
+          "text": "First report",
+          "tone": "dark",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-first-report"
+      },
+      {
+        "id": "m1-sign-up--connect-data",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-sign-up",
+          "toId": "m1-connect-data",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-connect-data--invite-your-team",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-connect-data",
+          "toId": "m1-invite-your-team",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-invite-your-team--first-report",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-invite-your-team",
+          "toId": "m1-first-report",
+          "arrow": "end"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Sign up",
+        "kind": "interim",
+        "states": {
+          "m1-sign-up": {
+            "x": 96,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-sign-up-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-sign-up-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.21333333333333335,
+            "opacity": 1
+          },
+          "m1-connect-data": {
+            "x": 555.5,
+            "y": 585,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 0
+          },
+          "m1-sign-up--connect-data": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-connect-data-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-connect-data-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Connect data",
+        "kind": "interim",
+        "states": {
+          "m1-sign-up": {
+            "x": 96,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-connect-data": {
+            "x": 555.5,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-sign-up-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-sign-up-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.21333333333333335,
+            "opacity": 1
+          },
+          "m1-connect-data-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-connect-data-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-sign-up--connect-data": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-invite-your-team": {
+            "x": 1015,
+            "y": 585,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 0
+          },
+          "m1-connect-data--invite-your-team": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-invite-your-team-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-invite-your-team-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Invite your team",
+        "kind": "interim",
+        "states": {
+          "m1-sign-up": {
+            "x": 96,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-connect-data": {
+            "x": 555.5,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-invite-your-team": {
+            "x": 1015,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-sign-up-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-sign-up-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.21333333333333335,
+            "opacity": 1
+          },
+          "m1-connect-data-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-connect-data-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-invite-your-team-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-invite-your-team-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-sign-up--connect-data": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-connect-data--invite-your-team": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-first-report": {
+            "x": 1474.5,
+            "y": 585,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 0
+          },
+          "m1-invite-your-team--first-report": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-first-report-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-first-report-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "First report",
+        "states": {
+          "m1-sign-up": {
+            "x": 96,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-connect-data": {
+            "x": 555.5,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-invite-your-team": {
+            "x": 1015,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-first-report": {
+            "x": 1474.5,
+            "y": 315.00000000000006,
+            "width": 349.5,
+            "height": 450,
+            "opacity": 1
+          },
+          "m1-sign-up-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-sign-up-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.21333333333333335,
+            "opacity": 1
+          },
+          "m1-connect-data-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-connect-data-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-invite-your-team-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-invite-your-team-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-first-report-icon": {
+            "x": 0.24248927038626608,
+            "y": 0.09333333333333334,
+            "width": 0.5150214592274678,
+            "height": 0.4,
+            "opacity": 1
+          },
+          "m1-first-report-title": {
+            "x": 0.10300429184549356,
+            "y": 0.5866666666666667,
+            "width": 0.7939914163090128,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-sign-up--connect-data": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-connect-data--invite-your-team": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-invite-your-team--first-report": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "From signup to report",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-sign-up--connect-data": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-connect-data--invite-your-team": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-invite-your-team--first-report": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "First, sign up."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "Then connect your data."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "Next, invite your team."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "And then see your first report."
+      }
+    ]
+  }
+}

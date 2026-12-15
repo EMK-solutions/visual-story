@@ -11,6 +11,7 @@ describe('the real gallery', () => {
     expect(entries.length).toBeGreaterThan(0);
   });
 
+  // Every version of the whole gallery: about 1 s alone, longer when the workspace runs all tests at once.
   it('compiles every version, says the words of the pattern, and has no picture faults in files', async () => {
     const { entries } = await findPatterns(REAL_ROOT);
     for (const entry of entries) {
@@ -25,5 +26,5 @@ describe('the real gallery', () => {
         if (version.fixture === undefined) expect(counts.pictureFaults, `${label} picture faults`).toBe(0);
       }
     }
-  });
+  }, 30_000);
 });

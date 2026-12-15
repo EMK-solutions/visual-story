@@ -13,6 +13,13 @@
       "style": "guided",
       "fixture": "c05-quarterly-kpis",
       "source": "storyboard spec of the KL rounds, or a voice demo"
+    },
+    {
+      "id": "free-first",
+      "label": "Mixed, free-first",
+      "style": "cinematic",
+      "file": "free-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/c05-quarterly-kpis-free-first-gpt-6.2-sol-2026-12-15T17-30-42.559Z.json"
     }
   ]
 }

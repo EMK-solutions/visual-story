@@ -13,6 +13,13 @@
       "style": "guided",
       "fixture": "kl5-14-bullets-agenda",
       "source": "storyboard spec of the KL rounds, or a voice demo"
+    },
+    {
+      "id": "free-first",
+      "label": "Mixed, free-first",
+      "style": "cinematic",
+      "file": "free-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/kl5-14-bullets-agenda-free-first-gpt-6.2-sol-2026-12-15T17-33-39.498Z.json"
     }
   ]
 }

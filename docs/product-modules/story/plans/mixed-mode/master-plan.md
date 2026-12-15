@@ -89,17 +89,30 @@ The filled prompts are written to `prompts/` beside this plan: the three mixed v
 | MX.1 | Mixed answer: types, assembly, faults, tests on invented answers | Done |
 | MX.2 | Guide: the choice part (three variants); the free guide without its suggestions; prompts written to `prompts/` | Done |
 | MX.3 | Route `/api/mixed-agent` and runner `scripts/mixed-run.ts` (use case id → words → answer → project file); `--gallery` adds a draft as a version of `gallery/use-cases/<id>/` (set up by `scripts/mixed-gallery.ts`) | Done |
-| MX.4 | Trial: the 8 rebuilt use cases with all three variants, as gallery versions (group *Use cases (mixed mode)*); judge; look at the stills | InProgress |
-| MX.5 | v2 of all 24 with the best variant. The player gets v1 and v2 switches; the 8 v1 leave it; Food bank v1 is marked Best | ToDo |
+| MX.4 | Trial: the 8 rebuilt use cases with all three variants, as gallery versions (group *Use cases (mixed mode)*); judge; look at the stills | Done |
+| MX.5 | v2 of all 24 with the best variant. The player gets v1 and v2 switches; the 8 v1 leave it; Food bank v1 is marked Best | Done (variant `free-first`) |
 | MX.6 | ⏸ The author reviews the trial and v2 | ToDo |
 | KF1 | Frame labels in story-core (`frame-labels.ts`, Sonnet sub-agent) | Done |
-| KF2 | The key-frame page: v1 kept and v2 stories, the gallery versions; filters, grouping | ToDo |
-| KF3 | Marking: select, the 1–4 keys, notes, `frame-marks.json` | ToDo |
+| KF2 | The key-frame page: v1 kept and v2 stories, the gallery versions; filters, grouping (`/review/frames`, Sonnet sub-agent) | Done |
+| KF3 | Marking: select, the 1–4 keys, notes, `frame-marks.json` | Done |
 | KF4 | The top bar: Watch, Make, Review (`SiteBar`; the pages keep their addresses) | Done |
 
 **Budget** for model calls in this plan:
 - **$12** for drafts and revisions;
 - **$2** for the judge.
+
+## Results and lessons (2026-12-15)
+
+**Trial (MX.4):** 23 drafts (8 rebuilt use cases × 3 variants, Goal stays visible `open` run earlier), each passed on its first attempt, $0.95 in all. Stories that have at least one free scene: `open` 2 of 8, `free-first` 4 of 8, `layouts-first` 1 of 8. The judge (gpt-6.2-sol, $0.97) says *fix* for all 24 versions with 6 to 12 issues each, so it does not tell the variants apart; the choice was made on the stills.
+
+**Choice:** `free-first`, the only variant that gives free scenes often. Free scenes draw the things the words name (a library window with a face, a picture and a sound wave; a face being recognised); layout scenes still look like v1 (one white card, one number).
+
+**v2 (MX.5):** all 24 in `apps/story/use-cases/v2/`, $1.75 for the 16 kept ones. Short use cases mostly stay layouts; long stories and the voice demos go free (4 of the 6 voice demos are all or mostly free). Free answers need a second or third attempt more often (6 of 16; faults sent back to the model), and take 100 to 190 s instead of 6 to 12 s. A voice demo's v2 is put on the demo's own recording (`withDemoVoice`).
+
+**Lessons**
+- The layouts part is two thirds of the prompt and fits a numbered script well; a model told *prefer free* still takes layouts for short, list-like words.
+- The judge counts issues but does not rank; to rank variants it needs to compare two versions side by side.
+- Mixed scenes start fresh: nothing carries from one scene into the next. A later step could let a free scene start from the last picture of a layout scene.
 
 ## Advice: main key snapshots (not built)
 
