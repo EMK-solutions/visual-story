@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { parseStoryboardSpec, spokenSegments, stateAt, storyLines, toNarrationDraft } from '@visual-flow/story-core';
+import { assembleMixedProject, sceneNumbers } from '../mixed-story';
+import { renamed } from '../mixed-join';
+
+const SPEC = `# Our Food Bank Story
+Style: warm · Length: 30 s
+
+## The story over time
+### Key snapshot: our story
+- layout: center
+- items: Our story
+- look: text · size: hero
+- say: Our story.
+### Key snapshot: food bank timeline
+- layout: timeline
+- items: Church basement — 1999, First warehouse — 2006, Mobile pantry van — 2014
+- reveal: one by one · lines: yes
+- say:
+  - We opened in a church basement in 1999.
+  - In 2006, we had our first warehouse.
+  - In 2014, our mobile pantry van hit the road.
+`;
+
+const parsed = parseStoryboardSpec(SPEC);
+if (!parsed.ok) throw new Error(parsed.issues.join('; '));
+const spec = parsed.spec;
+const layoutScene = toNarrationDraft(spec).scenes[0];
+const texts = spokenSegments(spec);
+const closing = 'Thank you for being part of it.';
+const segments = [...texts, closing].map((text, index) => ({ id: `s${index + 1}`, text }));
+const last = segments.length;
+
+/** A free scene that speaks the last segment with one big drawing. */
+const freeScene = {
+  title: 'Thanks',
+  mode: 'free',
+  elements: [
+    { id: 'heart', content: { kind: 'drawing', width: 400, height: 300, parts: [{ tag: 'circle', attrs: { cx: 200, cy: 150, r: 120, fill: '#f43f5e' } }] } },
+    { id: 'thanks', content: { kind: 'text', text: 'Thank you', style: 'title', align: 'center' } },
+  ],
+  snapshots: [
+    {
+      id: 'p1',
+      title: 'Thanks',
+      kind: 'key',
+      camera: { x: 0, y: 0, width: 1920, height: 1080 },
+      states: { heart: { x: 560, y: 120, width: 800, height: 600, opacity: 1 }, thanks: { x: 360, y: 760, width: 1200, height: 200, opacity: 1 } },
+    },
+  ],
+  beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: `s${last}` }],
+  transitions: [],
+};
+
+const answer = { title: 'Food bank', scenes: [{ ...layoutScene, mode: 'layouts' }, freeScene] };
+
+describe('sceneNumbers', () => {
+  it('reads the say lists of a layouts scene and the segment ids of a free scene', () => {
+    expect(sceneNumbers({ mode: 'layouts', snapshots: [{ say: [[1], [2, 3]] }] })).toEqual([1, 2, 3]);
+    expect(sceneNumbers({ mode: 'free', beats: [{ speechSegmentId: 's4', moreSegmentIds: ['s5'] }] })).toEqual([4, 5]);
+  });
+});
+
+describe('renamed', () => {
+  it('renames ids, references and the keys of id-keyed records, never other words', () => {
+    const value = { id: 'a', style: 'a', parentId: 'a', triggerIds: ['a', 'x'], states: { a: { x: 1 } }, text: 'a' };
+    const out = renamed(value, (id) => (id === 'a' ? 'm1-a' : id));
+    expect(out).toEqual({ id: 'm1-a', style: 'a', parentId: 'm1-a', triggerIds: ['m1-a', 'x'], states: { 'm1-a': { x: 1 } }, text: 'a' });
+  });
+});
+
+describe('assembleMixedProject', () => {
+  it('joins a layouts scene and a free scene into one story that speaks the script in order', () => {
+    const assembled = assembleMixedProject(answer, segments, 'mixed-test');
+    expect(assembled.faults).toEqual([]);
+    expect(assembled.parts.map((part) => [part.mode, part.first, part.last])).toEqual([
+      ['layouts', 1, last - 1],
+      ['free', last, last],
+    ]);
+    const project = assembled.project;
+    if (!project) throw new Error('no project');
+    const spoken = storyLines(project)
+      .map(({ text }) => text)
+      .filter((text) => text.trim() !== '');
+    expect(spoken).toEqual(segments.map(({ text }) => text));
+    expect(project.story.transitions.some((each) => each.id === 'scene-move-1')).toBe(true);
+  });
+
+  it('puts the free scene to the right of the layouts scene', () => {
+    const project = assembleMixedProject(answer, segments, 'mixed-test').project;
+    if (!project) throw new Error('no project');
+    const heart = project.story.snapshots.find((each) => each.id === 'm2-p1');
+    const firstCamera = project.story.snapshots[0]?.camera;
+    expect(heart?.camera?.x).toBeGreaterThan((firstCamera?.x ?? 0) + (firstCamera?.width ?? 0));
+    expect(() => stateAt(project, 1)).not.toThrow();
+  });
+
+  it('asks for the segments in order when a scene skips some', () => {
+    const skipping = { scenes: [{ ...layoutScene, mode: 'layouts' }, { ...freeScene, beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: `s${last + 1}` }] }] };
+    const { faults, project } = assembleMixedProject(skipping, segments, 'x');
+    expect(project).toBeNull();
+    expect(faults.join(' ')).toMatch(/segment/);
+  });
+
+  it('names the scene and its mode with the faults of a free scene', () => {
+    const broken = { scenes: [{ ...layoutScene, mode: 'layouts' }, { ...freeScene, snapshots: [] }] };
+    const { faults } = assembleMixedProject(broken, segments, 'x');
+    expect(faults[0]).toMatch(/^Scene 2 "Thanks" \(free\):/);
+  });
+
+  it('refuses an answer without scenes or with an unknown mode', () => {
+    expect(assembleMixedProject({}, segments, 'x').faults[0]).toMatch(/scenes/);
+    expect(assembleMixedProject({ scenes: [{ mode: 'slides' }] }, segments, 'x').faults[0]).toMatch(/mode/);
+  });
+});
