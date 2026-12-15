@@ -33,6 +33,8 @@ One JSON object, nothing else:
 
 An element has an `id`, a `content`, and an optional `tone`. The tone is a colour role: `primary`, `accent`, `neutral`, `ink`, `positive`, `warning` or `negative`.
 
+**Colours you get.** The stage is dark navy. A text without a tone is drawn light, for the dark stage. `tone: ink` is dark navy (`#0f172a`) and `neutral` grey: use them for words that lie on light paper or a light drawing, never on the dark stage. `primary` is blue, `accent` violet, `positive` green, `warning` amber, `negative` red. Inside a drawing you choose every colour yourself: make sure words contrast with what lies behind them.
+
 | Kind | Content | Looks like |
 |---|---|---|
 | Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right" }` | Words on the stage, on one line. The box height sets the size of the letters: they are about half as high as the box. Give the box enough width: about 0.3 × box height per letter |
