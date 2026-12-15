@@ -61,6 +61,12 @@ describe('designFaults', () => {
     expect(faults.some((fault) => fault.includes('15 new words'))).toBe(true);
   });
 
+  it('names words in a drawing that are too small as seen', () => {
+    const drawing = { id: 'scene', content: { kind: 'drawing', width: 1000, height: 500, parts: [{ tag: 'text', attrs: { x: 10, y: 400, fontSize: 40 }, text: 'Dock' }] } };
+    const faults = designFaults(story([drawing], [{ states: { scene: box(160, 140, 800, 400) } }]));
+    expect(faults.join(' ')).toContain('"scene: its words"');
+  });
+
   it('counts the words of a drawing', () => {
     expect(shownWords({ id: 'd', content: { kind: 'drawing', width: 10, height: 10, parts: [{ tag: 'g', children: [{ tag: 'text', text: 'Aisle four' }] }] } })).toEqual(['Aisle', 'four']);
   });

@@ -11,6 +11,8 @@ export const DESIGN_LIMITS = {
   textHeight: 80,
   /** Smallest icon as seen. */
   iconSize: 96,
+  /** Smallest letters of a text inside a drawing as seen (its font size). */
+  drawingFont: 36,
   /** Smallest number card as seen. */
   statHeight: 180,
   /** The seen things together should cover at least this share of the frame (their bounding box). A single card in the middle covers about 17%. */
@@ -66,6 +68,11 @@ function drawingWords(parts: ReadonlyArray<{ text?: string; children?: ReadonlyA
   return parts.map((part) => [part.text ?? '', drawingWords(part.children ?? [])].join(' ')).join(' ');
 }
 
+/** Font sizes of the words in a drawing; a text without one is drawn at 16. */
+function drawingFonts(parts: ReadonlyArray<{ tag: string; attrs?: { fontSize?: number }; children?: ReadonlyArray<unknown> }>): number[] {
+  return parts.flatMap((part) => [...(part.tag === 'text' ? [part.attrs?.fontSize ?? 16] : []), ...drawingFonts((part.children ?? []) as typeof parts)]);
+}
+
 const isBackdrop = ({ element, box }: Seen, frameArea: number): boolean => {
   const kind = element.content.kind;
   return (kind === 'plate' || kind === 'lane' || kind === 'shape' || kind === 'map') && box.width * box.height > frameArea * 0.5;
@@ -85,6 +92,11 @@ function sizeFaults(name: string, seen: Seen[]): string[] {
     if (kind === 'text' && element.parentId === undefined && box.height < DESIGN_LIMITS.textHeight) small.text.push([element.id, box.height]);
     if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) small.icon.push([element.id, Math.min(box.width, box.height)]);
     if (kind === 'stat' && box.height < DESIGN_LIMITS.statHeight) small.stat.push([element.id, box.height]);
+    if (element.content.kind === 'drawing') {
+      const fit = Math.min(box.width / element.content.width, box.height / element.content.height);
+      const smallest = Math.min(...drawingFonts(element.content.parts));
+      if (Number.isFinite(smallest) && smallest * fit < DESIGN_LIMITS.drawingFont) small.text.push([`${element.id}: its words`, smallest * fit * 2]);
+    }
   }
   const list = (items: Array<[string, number]>): string => items.map(([id, size]) => `"${id}" (${Math.round(size)})`).join(', ');
   return [
