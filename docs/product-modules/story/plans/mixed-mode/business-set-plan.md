@@ -136,3 +136,23 @@ What it shows:
 | `l0-by-content` | 4 | 4 | 4 | 3 | 3 | 4 | 18 | 4 | 3 | $0.36 (+ $0.47 for a first run that kept 3 faults) |
 
   Moves, resizes and camera moves are counted between neighbouring key frames. The pace part works: the same words give more than three times as much motion, at about the same scores. Both still miss the drop of dark mode as a visible exit, and neither follows the carried-over parts from October into November.
+
+## Figure, no chip, scenes from the author, by-content pace (2026-12-16)
+
+- **Figure instead of Number:** the guide's block is `{ "kind": "figure", … }` (the engine's `stat`, sized by its box); the panel preset is `figure` (`stat` still read). A figure counts to its `value` while its line is spoken from 0, or from `countFrom`: above the value it counts down (`ElementState.countFrom`, `StatFace`).
+- **No chip in the guide:** the block is gone; presets `status` and `plan` still draw their pill inside. A line on trends: a chart shows only the values the words give.
+- **Scenes from the author** (`script-to-draft.md`, *Scenes the author describes*): `# title` and `> what it shows` lines in the script, never spoken. The lab's *Draft animation* sends them to the model; `mixed-agent` takes `scenes` and faults an answer with other scenes; a gallery use case gives them in `words.scenes.md`. BIZ-16 has two scenes (October, November), because a scene starts fresh and the board must stay on screen within one.
+- **Re-run at pace `by-content`** (all ok on attempt 3, $0.87 drafts, $0.15 judge):
+
+| Story | Pace | Meaning | Clarity | Style | Layout | Flow | Accuracy | Moves | Resizes | Camera moves | Key frames |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| BIZ-16 board | calm | 4 | 4 | 5 | 3 | 3 | 5 | 5 | 0 | 0 | 11 |
+| BIZ-16 board | by-content | 4 | 4 | 4 | 3 | 3 | 4 | 18 | 4 | 3 | 11 |
+| BIZ-16 board | by-content, scenes | 4 | 4 | 4 | 3 | 3 | 3 | 10 | 0 | 1 | 10 |
+| BIZ-01 support review | calm | 4 | 3 | 3 | 3 | 4 | 3 | 0 | 0 | 0 | 7 |
+| BIZ-01 support review | by-content | 3 | 3 | 4 | 4 | 4 | 3 | 0 | 0 | 2 | 7 |
+| BIZ-04 ERP status | calm | 3 | 4 | 5 | 4 | 4 | 3 | 0 | 0 | 2 | 7 |
+| BIZ-04 ERP status | by-content | 3 | 4 | 5 | 4 | 3 | 5 | 0 | 0 | 2 | 3 |
+
+  The pace chose as it should: the two dashboards stayed calm (figures and status), the board moved. With the author's scenes the board follows them: the portal opens into its four parts, and in November its done half stays under October while its open half sits In progress, so it spans both months. The judge still finds dark mode left in November's Planned column until it leaves, and the month change mostly a relabelled board. Flow stays at 3 to 4 everywhere: pictures that replace the one before are still the main weakness.
+

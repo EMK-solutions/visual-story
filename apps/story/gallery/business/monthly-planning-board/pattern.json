@@ -21,6 +21,13 @@
       "style": "cinematic",
       "file": "l0-by-content-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run l0-by-content, test-runs/mixed/monthly-planning-board-l0-by-content-gpt-6.2-sol-2026-12-16T12-28-38.734Z.json"
+    },
+    {
+      "id": "l0-by-content-scenes",
+      "label": "Mixed, l0-by-content-scenes",
+      "style": "cinematic",
+      "file": "l0-by-content-scenes-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-scenes, test-runs/mixed/monthly-planning-board-l0-by-content-scenes-gpt-6.2-sol-2026-12-16T15-24-06.295Z.json"
     }
   ]
 }

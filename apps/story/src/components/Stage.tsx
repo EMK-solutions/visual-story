@@ -358,7 +358,7 @@ function StageView({
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
                 {...(box.value != null ? { value: box.value } : {})}
                 {...(box.letters != null && !wholeText ? { letters: box.letters } : {})}
-                {...(box.counted != null && !wholeText ? { counted: box.counted } : {})}
+                {...(box.counted != null && !wholeText ? { counted: box.counted, ...(box.countFrom != null ? { countFrom: box.countFrom } : {}) } : {})}
                 height={element.fit === 'reflow' ? box.height : rest.height}
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}

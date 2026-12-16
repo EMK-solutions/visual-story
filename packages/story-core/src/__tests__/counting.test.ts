@@ -62,3 +62,16 @@ describe('a number that counts up while its line is spoken', () => {
     expect(next.story.snapshots.at(-1)!.states.sales!.counting).toBeUndefined();
   });
 });
+
+describe('a number that counts down', () => {
+  it('starts at countFrom and keeps it with the frame while it counts', () => {
+    const project = scripted([]);
+    const snapshot = project.story.snapshots[0]!;
+    const down: Project = { ...project, story: { ...project.story, snapshots: [{ ...snapshot, states: { ...snapshot.states, sales: { ...snapshot.states.sales!, countFrom: 5000 } } }, ...project.story.snapshots.slice(1)] } };
+    const [hold] = holds(down);
+    const frame = stateAt(down, hold!.startSeconds + hold!.durationSeconds * 0.3).elements.find((element) => element.elementId === 'sales');
+    expect(frame?.countFrom).toBe(5000);
+    expect(frame?.counted).toBeGreaterThan(0);
+    expect(frame?.counted).toBeLessThan(1);
+  });
+});

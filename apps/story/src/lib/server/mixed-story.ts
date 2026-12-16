@@ -33,6 +33,8 @@ export interface MixedAssembly {
 
 export interface MixedOptions {
   isKnownIcon?: (icon: string) => boolean;
+  /** The author's scenes: the answer must have these, speaking these segments. */
+  scenes?: ReadonlyArray<{ title: string; first: number; last: number }>;
 }
 
 type Json = Record<string, unknown>;
@@ -79,6 +81,17 @@ function rangeFaults(ranges: ReadonlyArray<readonly [number, number] | null>, co
 
 const rangeOf = (numbers: readonly number[]): [number, number] | null => (numbers.length === 0 ? null : [Math.min(...numbers), Math.max(...numbers)]);
 
+/** The answer keeps the author's scenes: as many, each speaking the segments the author gave it. */
+export function authorSceneFaults(ranges: ReadonlyArray<readonly [number, number] | null>, scenes: MixedOptions['scenes'] = []): string[] {
+  if (scenes.length === 0) return [];
+  const wanted = scenes.map((scene, index) => `${index + 1} "${scene.title}": s${scene.first} to s${scene.last}`).join('; ');
+  if (ranges.length !== scenes.length) return [`The author gave ${scenes.length} scenes and the answer has ${ranges.length}. Make exactly the author's scenes: ${wanted}.`];
+  return scenes.flatMap((scene, index) => {
+    const range = ranges[index];
+    return range && range[0] === scene.first && range[1] === scene.last ? [] : [`Scene ${index + 1} must speak the segments of the author's scene "${scene.title}": s${scene.first} to s${scene.last}.`];
+  });
+}
+
 /** A layouts scene as a draft of its own, its segments counted from 1, checked and compiled. */
 function layoutsPart(scene: Json, first: number, texts: readonly string[], options: MixedOptions, id: string): Pick<MixedPart, 'project' | 'faults'> {
   const snapshots = (Array.isArray(scene.snapshots) ? scene.snapshots.filter(isRecord) : []).map((snapshot) => ({
@@ -119,7 +132,7 @@ export function assembleMixedProject(answer: unknown, segments: readonly FreeSeg
   const shape = scenesOf(answer);
   if (shape.faults.length > 0 || !isRecord(answer)) return { project: null, parts: [], faults: shape.faults };
   const ranges = shape.scenes.map((scene) => rangeOf(sceneNumbers(scene)));
-  const faults = rangeFaults(ranges, segments.length);
+  const faults = [...rangeFaults(ranges, segments.length), ...authorSceneFaults(ranges, options.scenes)];
   if (faults.length > 0) return { project: null, parts: [], faults };
   const parts = shape.scenes.map((scene, index): MixedPart => {
     const [first, last] = ranges[index] as [number, number];

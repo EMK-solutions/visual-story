@@ -33,6 +33,7 @@ const elementState = box.extend({
   value: finite.optional(),
   typing: z.boolean().optional(),
   counting: z.boolean().optional(),
+  countFrom: finite.optional(),
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
   half: z.union([z.literal(1), z.literal(-1)]).optional(),

@@ -14,6 +14,8 @@ import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './VoiceControls';
 /** A start can be a little late, and the first sound must not be cut. */
 export const PLAY_LEAD_SECONDS = 0.1;
 
+/** Scene lines are optional: the model then makes these scenes; they are never read aloud. */
+const SCRIPT_PLACEHOLDER = 'Write or paste what the voice should say.\n\nOptional scenes: a line "# Title" starts a scene, lines "> …" say what it should show. They are never read aloud.';
 const PRIVACY = 'Sends the text and the voice to Google. With a free key, Google may use them to improve its products. Draft animation also sends the text to the chosen model.';
 const PROGRESS: Record<'speaking' | 'timing', string> = {
   speaking: 'Making the voice… This takes about a quarter of the speaking time.',
@@ -86,7 +88,7 @@ export function NarrationPanel({ narration, story, draft, isBlocked, hold, pictu
         disabled={isDrafting}
         onChange={(event) => narration.setText(event.target.value)}
         rows={8}
-        placeholder="Write or paste what the voice should say."
+        placeholder={SCRIPT_PLACEHOLDER}
         className="rounded-md border border-slate-300 bg-white p-2 text-sm disabled:opacity-60"
       />
       {story && text.trim() === '' && lines.length > 0 ? (

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { composeL0Guide, DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide } from '../mixed-guide';
+import { composeL0Guide, DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, scriptRequest } from '../mixed-guide';
 
 const PARTS_DIR = path.join(__dirname, '..', '..', '..', '..', 'mixed', 'l0', 'parts');
 
@@ -27,5 +27,21 @@ describe('the l0 guide in parts', () => {
     const lively = await loadMixedGuide('l0', { ...DEFAULT_GUIDE_SETTINGS, pace: 'lively', author: 'Our logo is never animated.' });
     expect(lively).toContain('## Pace: lively');
     expect(lively).toContain('Our logo is never animated.');
+  });
+});
+
+describe('scriptRequest', () => {
+  it('adds the scenes of the author with segment ids', () => {
+    const request = scriptRequest(['One.', 'Two.', 'Three.'], undefined, [{ title: 'Start', description: 'A board.', first: 1, last: 2 }, { title: 'End', description: '', first: 3, last: 3 }]);
+    expect(request).toContain('1. "Start" speaks segments s1 to s2. A board.');
+    expect(request).toContain('2. "End" speaks segment s3.');
+    expect(scriptRequest(['One.'])).not.toContain('scenes');
+  });
+
+  it('offers figures and no chips in the default guide', async () => {
+    const guide = await loadMixedGuide('l0');
+    expect(guide).toContain('| Figure |');
+    expect(guide).toContain('countFrom');
+    expect(guide).not.toMatch(/\bchip/i);
   });
 });

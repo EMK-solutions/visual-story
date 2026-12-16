@@ -17,6 +17,7 @@ export function StatFace({
   muted,
   value,
   counted = 1,
+  countFrom = 0,
   height,
 }: {
   content: StatContent;
@@ -27,13 +28,15 @@ export function StatFace({
   value?: number;
   /** Share of the number it has counted up to. */
   counted?: number;
+  /** Where the count starts: 0 counts up, a number above the value counts down. */
+  countFrom?: number;
   /** Height of the box in design pixels, before the box is scaled on its way to another one. */
   height?: number;
 }) {
   const final = value ?? content.value;
-  const shown = formatStat(content, final * counted);
-  // A number that will count is not seen before it starts: no long 0.
-  const digits = counted <= 0 ? ('hidden' as const) : ('visible' as const);
+  const shown = formatStat(content, countFrom + (final - countFrom) * counted);
+  // A number that will count up from 0 is not seen before it starts: no long 0. One that starts elsewhere shows where it starts.
+  const digits = counted <= 0 && countFrom === 0 ? ('hidden' as const) : ('visible' as const);
   if (content.sizedBy !== 'box' || height === undefined) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: FIXED.gap, width: '100%', padding: `0 ${FIXED.side}px`, boxSizing: 'border-box' }}>

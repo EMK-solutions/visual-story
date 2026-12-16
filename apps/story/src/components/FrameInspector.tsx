@@ -108,7 +108,7 @@ function motionLines(motion: FrameMotion): string[] {
     ...named('number changes', motion.counts),
     ...named('drawn', motion.draws),
     ...named('typed', motion.typed),
-    ...named('count up', motion.counting),
+    ...named('count up or down', motion.counting),
   ];
 }
 

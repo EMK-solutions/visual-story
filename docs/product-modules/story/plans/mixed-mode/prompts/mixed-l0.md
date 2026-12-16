@@ -60,11 +60,10 @@ An element has an `id`, a `content`, an optional `tone` (`primary` blue, `accent
 | Block | Content | What it does | What it cannot do |
 |---|---|---|---|
 | Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2 }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
-| Number | `{ "kind": "stat", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "decimals": 1, "sizedBy": "box" }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot; it counts between them | No chart, no second number, no font of its own |
-| **Panel** | `{ "kind": "panel", "width": 520, "height": 720, "paper": "light" \| "dark" \| "none", "children": [ … ], "arrange": [ … ], "preset": "…" }` | **A piece of paper you fill with any blocks**, a panel included: texts, numbers, icons, chips, lines, drawings. It moves, grows and fades as one; its children come with it. See *Panels* below | Nothing of its own but the paper: what it shows is what you put on it |
+| Figure | `{ "kind": "figure", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "decimals": 1 }` | A large number with its label, sized by its box, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot and it counts between them, up or down; it can also count while its line is spoken (see *Snapshots*) | No chart, no second number, no font of its own |
+| **Panel** | `{ "kind": "panel", "width": 520, "height": 720, "paper": "light" \| "dark" \| "none", "children": [ … ], "arrange": [ … ], "preset": "…" }` | **A piece of paper you fill with any blocks**, a panel included: texts, figures, icons, shapes, lines, drawings. It moves, grows and fades as one; its children come with it. See *Panels* below | Nothing of its own but the paper: what it shows is what you put on it |
 | Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | Any [Lucide](https://lucide.dev/icons) icon whose name you know, in its tone, or `custom:<id>` for your own | One colour, a simple symbol. If no icon fits well, draw your own |
 | Shape | `{ "kind": "shape", "shape": "rect" \| "rounded" \| "circle" \| "pill" \| "line", "label": "…" }` | A filled shape in its tone, with an optional label | Nothing more: for anything with detail, draw |
-| Chip | `{ "kind": "chip", "text": "…", "icon": "lucide:<name>" }` | A small pill with words | — |
 | Line | `{ "kind": "connector", "fromId": "a", "toId": "b", "arrow": "end" \| "none", "route": "straight" \| "elbow", "flow": "forward" }` | A line between two elements that follows them when they move; one kind of arrow head; dashes may flow | No curves, no other heads, no label. For any other line or arrow, draw it |
 | Path | `{ "kind": "path", "points": [ { "x": 0, "y": 0 }, … ] }` | A line through world points (box `{ "x": 0, "y": 0, "width": 1, "height": 1 }`) | Does not follow elements |
 | **Drawing** | `{ "kind": "drawing", "width": 400, "height": 300, "parts": [ … ], "gradients": [ … ] }` | **Anything you draw yourself** in SVG shapes: objects, places, people, diagrams, arrows of any shape, charts. Scaled into its box | Text inside it is part of the picture: keep it short |
@@ -97,25 +96,25 @@ A panel is drawn in its own units, `0 0 width height`, like a drawing, and scale
 { "id": "team", "tone": "primary", "content": { "kind": "panel", "width": 520, "height": 720, "paper": "light",
   "children": [
     { "id": "team-name", "content": { "kind": "text", "text": "Team", "style": "title" }, "box": { "x": 50, "y": 40, "width": 420, "height": 90 } },
-    { "id": "team-price", "content": { "kind": "stat", "value": 12, "prefix": "$", "label": "per user a month" }, "box": { "x": 50, "y": 150, "width": 420, "height": 220 } },
+    { "id": "team-price", "content": { "kind": "figure", "value": 12, "prefix": "$", "label": "per user a month" }, "box": { "x": 50, "y": 150, "width": 420, "height": 220 } },
     { "id": "team-chart", "content": { "kind": "drawing", "width": 400, "height": 200, "parts": [ … ] }, "box": { "x": 60, "y": 420, "width": 400, "height": 200 } } ] } }
 ```
 
 - **`children`**: any elements, each with a `box` in the panel's units. Their ids are ids of the scene like any other: a snapshot may set a child's `opacity`, `value` or `draw`, a `build` step may name a child, and a line may join two children. Their boxes come from the panel; leave them out of `states`.
 - **`arrange`** inside a panel places its children in equal cells of an area in its units, as the snapshot's `arrange` does (then they need no `box`).
-- **`paper`**: `light` (the default: white paper; its words are drawn dark), `dark` (a tinted pane in the panel's tone with a fine edge, words light) or `none` (only its children show). A number on a panel needs no paper of its own.
+- **`paper`**: `light` (the default: white paper; its words are drawn dark), `dark` (a tinted pane in the panel's tone with a fine edge, words light) or `none` (only its children show). A figure on a panel needs no paper of its own.
 - **Presets** fill a panel with ready-made children; use one only if it is the thing the words mean, and add your own children beside it if needed. Each has a default size:
   - `item` (640 × 200): `"icon"`, `"title"`, `"caption"`: an icon beside a title and a line;
-  - `stat` (440 × 280): `"value"`, `"label"`, `"prefix"`, `"suffix"`, `"decimals"`: one figure;
+  - `figure` (440 × 280): `"value"`, `"label"`, `"prefix"`, `"suffix"`, `"decimals"`: one figure on its own paper, a KPI tile;
   - `person` (360 × 420): `"name"`, `"role"`, `"icon"`: a person symbol over a name and role;
   - `plan` (520 × 720): `"name"`, `"price"`, `"per"`, `"features"` (up to 5), `"badge"`: a price plan;
   - `status` (640 × 260): `"title"`, `"state"`, `"stateTone"` (`positive`, `warning`, `negative`, `neutral`), `"note"`: a status with its word in colour.
-  Their children are named `<panel id>--<part>` (`team--price`, `team--feature-2`): use those ids to light, dim or build them.
-- **Panels hold panels:** a dashboard is a dark panel holding four `stat` panels placed by its own `arrange`.
+  Their children are named `<panel id>--<part>` (`team--figure`, `team--feature-2`): use those ids to light, dim or build them.
+- **Panels hold panels:** a dashboard is a dark panel holding four `figure` panels placed by its own `arrange`.
 
 ### Looks
 
-`"look": { "surface": "raised" | "flat" | "glow" | "outline" | "none", "weight": "regular" | "bold", "lineWidth": 4 to 30 }`. `surface` is the paper of a number, chip or light panel (`glow`: a halo in its tone for the one thing that matters; `none`: no paper). `weight` is for a text, `lineWidth` for a line or path.
+`"look": { "surface": "raised" | "flat" | "glow" | "outline" | "none", "weight": "regular" | "bold", "lineWidth": 4 to 30 }`. `surface` is the paper of a figure or a light panel (`glow`: a halo in its tone for the one thing that matters; `none`: no paper). `weight` is for a text, `lineWidth` for a line or path.
 
 ## Helpers
 
@@ -157,7 +156,7 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 
 - **A key snapshot** is a picture the viewer stops on, with its beat. **An interim snapshot** (`"kind": "interim"`) has no beat; a move passes through it (`via`).
 - An element not listed (and not arranged) in a snapshot is invisible there. Use `opacity: 0` at its future place to let it appear where it will stand.
-- More state fields: `draw` (a drawing, line or path: how much is drawn), `value` (a number), `counting: true` (a number counts up from 0 while its line is spoken), `typing: true` (a text is typed).
+- More state fields: `draw` (a drawing, line or path: how much is drawn), `value` (a figure), `counting: true` (a figure counts to its `value` while its line is spoken: from 0, or from `countFrom`, so `"countFrom": 30, "value": 0` counts down), `typing: true` (a text is typed).
 
 ## Moves
 
@@ -177,18 +176,18 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 - **Show what the words say, not the words.** No title that repeats what is spoken. Give the eyes a picture.
 - **Few words on screen:** at most about 12 new words per picture.
 - **Few things on screen:** at most about 6 per picture. If a picture needs more, it is two pictures, or a group placed by `arrange`.
-- **Only what the script says.** Show no number, name, date or result the script does not say: draw a chart without figures, a price tag without a price.
+- **Only what the script says.** Show no number, name, date or result the script does not say: draw a chart without figures, a price tag without a price. A chart or trend shows only the values the words give: two months named are two points, not a line through invented months between them.
 - **One by one when the words go one by one** (`build`, `timing`, or `draw`).
 - **Show the meaning.** "Six ideas, and only one made a difference" is six equal things, then one lit. "Slow" should look slow; a process should look like a path that is walked.
 
 **Size and space**
 - **One thing leads each picture,** clearly larger than the rest.
-- **Large enough to read on a laptop:** as seen through the camera, a heading's box at least 140 high, a label's at least 90, an icon at least 120 across, a number at least 220 high.
+- **Large enough to read on a laptop:** as seen through the camera, a heading's box at least 140 high, a label's at least 90, an icon at least 120 across, a figure at least 220 high.
 - **The frame is used.** No empty band, no lone small thing in a big frame, unless the emptiness is the point. A margin of about 80 around the edges.
 - **Align.** Things in a row share their centre line; a title's left edge lines up with what is below it.
 
 **From picture to picture**
-- **Pictures grow out of each other.** What stays moves to its new place; a number changes its `value` instead of being replaced.
+- **Pictures grow out of each other.** What stays moves to its new place; a figure changes its `value` instead of being replaced.
 - **What stays keeps its shape** unless the change means something.
 - **The camera moves for a reason:** into what is said, and back out to the whole.
 
@@ -198,4 +197,4 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 
 ## Checks
 
-Your answer is checked; if it fails, you get the faults back per scene and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off; moves don't make things cross badly; no long silence; text, icons and numbers are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring pictures; not too many words at once. Drawings, shapes and backdrops may lie behind other elements.
+Your answer is checked; if it fails, you get the faults back per scene and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off; moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring pictures; not too many words at once. Drawings, shapes and backdrops may lie behind other elements.

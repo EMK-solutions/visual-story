@@ -16,11 +16,13 @@
  * With `--group <name> --set <set>`, every id of that set in `scripts/briefs/<group>.json` is run in turn
  * (`{ "sets": { "<set>": ["<id>", …] } }`), one after another. `--pace` picks the pace part of the `l0`
  * guide (default calm); a gallery version made with another pace is named after it (`l0-lively`).
+ * A use case of a group with `words.scenes.md` beside its words (the same words with scene lines,
+ * `# title` and `> what it shows`) is run with those scenes, and its version ends in `-scenes`.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Project } from '@visual-flow/story-core';
+import { scenePlan, type Project, type SceneNote } from '@visual-flow/story-core';
 import { withDemoVoice } from '../src/components/voice-demos';
 import { demoSegments, isDemo } from './mixed-words';
 import { parseFlags, postJson, reviseFrom, slugOf, writeNew } from './run-http';
@@ -82,8 +84,6 @@ async function runOne(id: string, { values, on }: Flags): Promise<number> {
   if (!VARIANTS.includes(variant)) throw new Error(`Unknown variant "${variant}"`);
   const pace = values.get('pace');
   if (pace !== undefined && !PACES.includes(pace)) throw new Error(`Unknown pace "${pace}": ${PACES.join(', ')}`);
-  // The name of the run and of its gallery version: the variant, and the pace when it is not the default.
-  const label = pace && pace !== 'calm' ? `${variant}-${pace}` : variant;
   const provider = values.get('provider') ?? null;
   if (provider !== null && !PROVIDERS.includes(provider)) throw new Error(`Unknown provider "${provider}"`);
   const modelId = values.get('model') ?? null;
@@ -92,10 +92,12 @@ async function runOne(id: string, { values, on }: Flags): Promise<number> {
   if ((runFile === undefined) !== (notes === undefined)) throw new Error('--revise and --notes go together');
   const revise = runFile && notes ? await reviseFrom(runFile, notes) : undefined;
   if (group !== 'use-cases' && on.has('save')) throw new Error('--save keeps the old words: not with --group');
-  const segments = group === 'use-cases' && isDemo(id) ? demoSegments(id) : await groupSegments(group, id);
+  const { segments, scenes } = group === 'use-cases' && isDemo(id) ? { segments: demoSegments(id), scenes: [] } : await groupWords(group, id);
   const style = group === 'use-cases' ? undefined : await groupStyle(group, id);
+  // The name of the run and of its gallery version: the variant, the pace when it is not the default, and "scenes" when the author gave some.
+  const label = [variant, ...(pace && pace !== 'calm' ? [pace] : []), ...(scenes.length > 0 ? ['scenes'] : [])].join('-');
   const host = new URL(values.get('host') ?? 'http://localhost:3001');
-  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(pace ? { guide: { pace } } : {}), ...(style ? { style } : {}), ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
+  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(scenes.length > 0 ? { scenes } : {}), ...(pace ? { guide: { pace } } : {}), ...(style ? { style } : {}), ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
@@ -135,10 +137,22 @@ async function groupStyle(group: string, id: string): Promise<string | undefined
   return typeof pattern.style === 'string' ? pattern.style : undefined;
 }
 
-/** The words of a use case in another gallery group: its paragraphs, in order. */
-async function groupSegments(group: string, id: string): Promise<string[]> {
-  const text = await readFile(join(GALLERY_ROOT, group, id, 'words.narration.md'), 'utf8');
-  return text.split(/\r?\n\s*\r?\n/).map((part) => part.trim()).filter((part) => part !== '');
+const paragraphs = (text: string): string[] => text.split(/\r?\n\s*\r?\n/).map((part) => part.trim()).filter((part) => part !== '');
+
+/**
+ * The words of a use case in another gallery group: its paragraphs, in order. Its scenes, when it
+ * has some, are those of `words.scenes.md` beside it: the same words with scene lines (`# title`,
+ * `> what it shows`), which must say exactly what the words say.
+ */
+async function groupWords(group: string, id: string): Promise<{ segments: string[]; scenes: SceneNote[] }> {
+  const dir = join(GALLERY_ROOT, group, id);
+  const words = paragraphs(await readFile(join(dir, 'words.narration.md'), 'utf8'));
+  const scened = await readFile(join(dir, 'words.scenes.md'), 'utf8').catch(() => null);
+  if (scened === null) return { segments: words, scenes: [] };
+  const plan = scenePlan(scened, paragraphs);
+  if (plan.problems.length > 0) throw new Error(plan.problems.join('\n'));
+  if (plan.segments.join('\n') !== words.join('\n')) throw new Error(`${dir}/words.scenes.md does not say what words.narration.md says`);
+  return { segments: words, scenes: plan.scenes };
 }
 
 async function toGallery(group: string, id: string, variant: string, data: MixedAnswer, runFile: string): Promise<string> {

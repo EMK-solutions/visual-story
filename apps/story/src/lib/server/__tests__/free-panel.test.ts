@@ -114,3 +114,17 @@ describe('chips of a free scene', () => {
     expect(out.elements.map((element) => (element.content as { sizedBy?: string }).sizedBy)).toEqual(['box', 'content']);
   });
 });
+
+describe('figures of a free scene', () => {
+  it('reads a figure as a number with its label that follows its box, and the old preset name too', () => {
+    const { elements, faults } = expandPanels([
+      { id: 'kpi', content: { kind: 'figure', value: 40, label: 'Users' } },
+      { id: 'tile', content: { kind: 'panel', preset: 'figure', value: 7, label: 'Days' } },
+      { id: 'old', content: { kind: 'panel', preset: 'stat', value: 3, label: 'Weeks' } },
+    ]);
+    expect(faults).toEqual([]);
+    const kpi = elements.find((element) => element.id === 'kpi');
+    expect(kpi?.content).toEqual({ kind: 'stat', value: 40, label: 'Users', sizedBy: 'box' });
+    expect(elements.map((element) => element.id)).toEqual(expect.arrayContaining(['tile--figure', 'old--figure']));
+  });
+});

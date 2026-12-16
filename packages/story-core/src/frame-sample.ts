@@ -51,6 +51,7 @@ export function countedShare(elapsed: number, segmentSeconds: number): number {
 }
 
 /** A counting stat shows this share of its value, eased as a move is. `progress` is that of the count, over its share of the hold. */
-export function counting(frame: ElementFrameState, isCounting: boolean, progress: number): ElementFrameState {
-  return isCounting && progress < 1 ? { ...frame, counted: easeProgress('settle', progress) } : frame;
+export function counting(frame: ElementFrameState, isCounting: boolean, progress: number, countFrom?: number): ElementFrameState {
+  if (!isCounting || progress >= 1) return frame;
+  return { ...frame, counted: easeProgress('settle', progress), ...(countFrom != null ? { countFrom } : {}) };
 }

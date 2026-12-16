@@ -31,6 +31,11 @@ const body = z
       })
       .strict()
       .optional(),
+    /** The author's scenes: what each should show, and the segments it speaks (1-based). */
+    scenes: z
+      .array(z.object({ title: z.string().trim().min(1).max(200), description: z.string().max(3000), first: z.number().int().min(1), last: z.number().int().min(1) }).strict())
+      .max(12)
+      .optional(),
     /** Notes on an earlier answer: the model revises that answer. */
     revise: z.object({ answer: z.string().min(2).max(400000), notes: z.string().trim().min(1).max(12000) }).strict().optional(),
   })
@@ -75,12 +80,16 @@ export async function POST(request: NextRequest) {
   if (choice instanceof NextResponse) return choice;
   const started = Date.now();
   const segments: FreeSegment[] = parsed.data.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
+  const scenes = parsed.data.scenes ?? [];
+  if (scenes.some((scene, index) => scene.first > scene.last || scene.last > segments.length || scene.first !== (index === 0 ? 1 : (scenes[index - 1]?.last ?? 0) + 1)) || (scenes.length > 0 && scenes.at(-1)?.last !== segments.length)) {
+    return NextResponse.json({ error: 'The scenes must take the segments in order, from the first to the last.' }, { status: 400 });
+  }
   try {
     const guide = await loadMixedGuide(parsed.data.variant, { ...DEFAULT_GUIDE_SETTINGS, ...parsed.data.guide });
     const { chat, usage } = createChat(choice, MIXED_SCHEMA);
     const messages: ChatMessage[] = [
       { role: 'system', content: guide },
-      { role: 'user', content: scriptRequest(parsed.data.segments, parsed.data.style) },
+      { role: 'user', content: scriptRequest(parsed.data.segments, parsed.data.style, scenes) },
     ];
     const { revise } = parsed.data;
     if (revise) messages.push({ role: 'assistant', content: revise.answer }, { role: 'user', content: reviseNote(revise.notes) });
@@ -91,7 +100,7 @@ export async function POST(request: NextRequest) {
       const attemptStarted = Date.now();
       answer = await chat(messages);
       const value = parseAnswer(answer);
-      const assembled = value === null ? null : assembleMixedProject(value, segments, 'mixed-story', { isKnownIcon });
+      const assembled = value === null ? null : assembleMixedProject(value, segments, 'mixed-story', { isKnownIcon, scenes });
       const faults = assembled === null ? ['The answer is not valid JSON.'] : assembled.faults;
       attempts.push({ seconds: Math.round((Date.now() - attemptStarted) / 100) / 10, answerChars: answer.length, modes: assembled?.parts.map((part) => part.mode) ?? [], faults });
       project = assembled?.project ?? project;

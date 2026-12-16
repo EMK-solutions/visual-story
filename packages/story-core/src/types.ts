@@ -419,6 +419,11 @@ export interface ElementState {
    * has its value before the line ends. What `typing` is for a text.
    */
   counting?: boolean;
+  /**
+   * Where a `counting` stat starts instead of 0: above its value it counts down (`countFrom: 120`
+   * with `value: 0`), below it counts up from there. Shown from the start of the move into the still.
+   */
+  countFrom?: number;
   /** For a `region`: 0 looks like the rest of the map, 1 shows its own colour. For a `marker`: 0 is normal, 1 is emphasised, and its box is larger. Omitted means 0. */
   highlight?: number;
   /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */

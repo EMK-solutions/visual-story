@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseStoryboardSpec, spokenSegments, stateAt, storyLines, toNarrationDraft } from '@visual-flow/story-core';
-import { assembleMixedProject, sceneNumbers } from '../mixed-story';
+import { assembleMixedProject, authorSceneFaults, sceneNumbers } from '../mixed-story';
 import { renamed } from '../mixed-join';
 
 const SPEC = `# Our Food Bank Story
@@ -111,5 +111,19 @@ describe('assembleMixedProject', () => {
   it('refuses an answer without scenes or with an unknown mode', () => {
     expect(assembleMixedProject({}, segments, 'x').faults[0]).toMatch(/scenes/);
     expect(assembleMixedProject({ scenes: [{ mode: 'slides' }] }, segments, 'x').faults[0]).toMatch(/mode/);
+  });
+});
+
+describe('authorSceneFaults', () => {
+  const scenes = [{ title: 'October', first: 1, last: 3 }, { title: 'November', first: 4, last: 5 }];
+
+  it('passes an answer with the scenes of the author', () => {
+    expect(authorSceneFaults([[1, 3], [4, 5]], scenes)).toEqual([]);
+    expect(authorSceneFaults([[1, 5]], [])).toEqual([]);
+  });
+
+  it('asks for the scenes of the author when there are more or other ones', () => {
+    expect(authorSceneFaults([[1, 2], [3, 5]], scenes)).toEqual(['Scene 1 must speak the segments of the author\'s scene "October": s1 to s3.', 'Scene 2 must speak the segments of the author\'s scene "November": s4 to s5.']);
+    expect(authorSceneFaults([[1, 1], [2, 3], [4, 5]], scenes)[0]).toContain('The author gave 2 scenes and the answer has 3');
   });
 });

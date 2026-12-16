@@ -17,14 +17,16 @@ const positive = (value: unknown): number | undefined => (typeof value === 'numb
 
 export const PANEL_PAPERS = ['light', 'dark', 'none'] as const;
 export type PanelPaper = (typeof PANEL_PAPERS)[number];
-export const PANEL_PRESETS = ['item', 'stat', 'person', 'plan', 'status'] as const;
+export const PANEL_PRESETS = ['item', 'figure', 'person', 'plan', 'status'] as const;
 type Preset = (typeof PANEL_PRESETS)[number];
+/** Older names of presets, still read. */
+const PRESET_ALIASES: Readonly<Record<string, Preset>> = { stat: 'figure' };
 
 /** Size of a panel's units when the model gives none. */
 const PRESET_SIZE: Record<Preset | 'none', { width: number; height: number }> = {
   none: { width: 600, height: 400 },
   item: { width: 640, height: 200 },
-  stat: { width: 440, height: 280 },
+  figure: { width: 440, height: 280 },
   person: { width: 360, height: 420 },
   plan: { width: 520, height: 720 },
   status: { width: 640, height: 260 },
@@ -54,14 +56,14 @@ export function expandPanels(written: readonly Json[]): Panels {
 
 function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, out: Panels): void {
   const content = isRecord(element.content) ? element.content : {};
-  const sized = sizedChip(element, content);
+  const sized = sizedChip(asFigure(element, content), content);
   const fitted = parent ? onPaper(sized, isRecord(sized.content) ? sized.content : content, parent.paper) : sized;
   if (content.kind !== 'panel') {
     out.elements.push(parent ? { ...fitted, parentId: parent.id } : fitted);
     return;
   }
   const id = String(element.id);
-  const preset = PANEL_PRESETS.find((name) => name === content.preset);
+  const preset = PANEL_PRESETS.find((name) => name === content.preset) ?? (typeof content.preset === 'string' ? PRESET_ALIASES[content.preset] : undefined);
   if (content.preset !== undefined && !preset) out.faults.push(`Panel "${id}": unknown preset "${String(content.preset)}"; the presets are ${PANEL_PRESETS.join(', ')}.`);
   const paper = PANEL_PAPERS.find((name) => name === content.paper) ?? 'light';
   const size = { width: positive(content.width) ?? PRESET_SIZE[preset ?? 'none'].width, height: positive(content.height) ?? PRESET_SIZE[preset ?? 'none'].height };
@@ -85,6 +87,15 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
     const { box: _box, ...plain } = child.element;
     addElement(plain, { id, paper }, out);
   }
+}
+
+/**
+ * A figure of a free scene is the engine's `stat` (a number with its label) that follows its box:
+ * `{ "kind": "figure", "value", "label", … }`. A `stat` written as such is read the same way.
+ */
+function asFigure(element: Json, content: Json): Json {
+  if (content.kind !== 'figure' && content.kind !== 'stat') return element;
+  return { ...element, content: { ...content, kind: 'stat', ...(content.sizedBy === undefined ? { sizedBy: 'box' } : {}) } };
 }
 
 /** A chip of a free scene follows its box: its words and icon grow with the box the model gives it (a fixed size left the icon tiny). */
@@ -133,7 +144,7 @@ function presetChildren(id: string, preset: Preset, content: Json, size: { width
       ...(caption ? [textChild(`${id}--caption`, caption, 'caption', { x: left, y: pad + side * 0.55, width: w - left - pad, height: side * 0.45 })] : []),
     ];
   }
-  if (preset === 'stat') {
+  if (preset === 'figure') {
     const value = typeof content.value === 'number' ? content.value : 0;
     const stat = { kind: 'stat', value, label: text(content.label) ?? '', ...pick(content, ['prefix', 'suffix', 'decimals']), sizedBy: 'box' };
     return [{ element: { id: `${id}--figure`, ...(tone ? { tone } : {}), content: stat }, box: { x: pad, y: pad, width: w - pad * 2, height: h - pad * 2 } }];
