@@ -3,7 +3,7 @@ import { kindSpec, resolveWorldStates, textWidth, type Element, type ElementStat
 /**
  * Picture checks that the author's G1 marks asked for (C3 to C5, C7), as faults a model gets back:
  * text and icons too small on screen, a large empty part of the frame, a card that changes its
- * shape between neighbouring pictures, and more new words on screen than can be read.
+ * shape between neighbouring pictures. There is no count of words: a picture may show as many as it needs.
  * All sizes are as seen, through the snapshot's camera, in design pixels of the 1920 × 1080 frame.
  */
 export const DESIGN_LIMITS = {
@@ -23,8 +23,6 @@ export const DESIGN_LIMITS = {
   emptyBand: 0.24,
   /** A card's width to height may change by this factor between neighbouring key pictures. */
   shapeChange: 1.3,
-  /** New words on screen in one picture, beyond those a viewer reads while it is spoken. */
-  newWords: 14,
 } as const;
 
 interface Seen {
@@ -46,26 +44,6 @@ export function seenElements(project: Project, snapshot: Snapshot): Seen[] {
     if (!state || state.opacity < SEEN_OPACITY || kindSpec(element.content.kind).isStroke) return [];
     return [{ element, box: { x: (state.x - camera.x) * scale, y: (state.y - camera.y) * scale, width: state.width * scale, height: state.height * scale } }];
   });
-}
-
-/** The words an element shows. */
-export function shownWords(element: Element): string[] {
-  const { content } = element;
-  const text =
-    content.kind === 'text' || content.kind === 'chip'
-      ? content.text
-      : content.kind === 'stat'
-        ? content.label
-        : content.kind === 'shape'
-          ? (content.label ?? '')
-          : content.kind === 'drawing'
-            ? drawingWords(content.parts)
-            : '';
-  return text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
-}
-
-function drawingWords(parts: ReadonlyArray<{ text?: string; children?: ReadonlyArray<{ text?: string }> }>): string {
-  return parts.map((part) => [part.text ?? '', drawingWords(part.children ?? [])].join(' ')).join(' ');
 }
 
 /** Font sizes of the words in a drawing; a text without one is drawn at 16. */
@@ -149,32 +127,16 @@ function shapeFaults(name: string, before: Seen[], now: Seen[]): string[] {
   });
 }
 
-/**
- * Words that are new in a picture: on an element not seen in the picture just before (an in-between
- * step of a build counts as a picture), unless the same words were seen there, as when a new scene
- * brings back the board of the one before.
- */
-function wordFaults(name: string, before: Seen[], now: Seen[]): string[] {
-  const shown = new Set(before.map(({ element }) => element.id));
-  const read = new Set(before.map(({ element }) => shownWords(element).join(' ')).filter((words) => words !== ''));
-  const fresh = now.filter(({ element }) => !shown.has(element.id) && !read.has(shownWords(element).join(' '))).flatMap(({ element }) => shownWords(element));
-  return fresh.length > DESIGN_LIMITS.newWords ? [`${name}: ${fresh.length} new words appear at once; a viewer can't read that many while listening. Show fewer words, or bring them in one by one with their line.`] : [];
-}
-
 /** The design faults of the key pictures, in story order of the snapshots. */
 export function designFaults(project: Project): string[] {
   const { frame } = project;
+  const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
   let before: Seen[] = [];
-  let lastKey: Seen[] = [];
-  // Every picture counts for the words (the steps of a build bring them in one by one); the rest is judged on key pictures.
-  return project.story.snapshots.flatMap((snapshot) => {
+  return keys.flatMap((snapshot) => {
     const name = `Picture "${snapshot.title || snapshot.id}"`;
     const seen = seenElements(project, snapshot);
-    const words = wordFaults(name, before, seen);
+    const faults = [...sizeFaults(name, seen), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen)];
     before = seen;
-    if ((snapshot.kind ?? 'key') !== 'key') return words;
-    const faults = [...sizeFaults(name, seen), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, lastKey, seen), ...words];
-    lastKey = seen;
     return faults;
   });
 }

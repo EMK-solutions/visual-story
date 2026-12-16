@@ -50,3 +50,26 @@ export function measureStat(content: StatContent): StatMeasure {
   const min = content.label ? LEAST_CAPTION / STAT_CAPTION_FONT : LEAST_NUMBER / STAT_NUMBER_FONT;
   return { size: { width, height: statHeight(content) }, min, most: STAT_MOST };
 }
+
+/** How a stat that follows its box is drawn in a box: the scale of its natural size, and the lines of its label. */
+export interface StatFit {
+  scale: number;
+  lines: 1 | 2;
+}
+
+/** A label of two lines is taken only when it lets the type grow by more than this. */
+const TWO_LINES_GAIN = 1.08;
+
+/**
+ * The scale at which a stat fits its box both ways, so that neither its number nor its label is cut
+ * at the sides of a narrow box. A label of one line that would be small goes on two lines when the box
+ * has the height for them; `labelLines: 2` always has two. Without a width, the height alone sets the scale.
+ */
+export function statFit(content: StatContent, width: number | undefined, height: number): StatFit {
+  const fit = (shape: StatContent): number => Math.min(height / statHeight(shape), width === undefined ? Infinity : width / measureStat(shape).size.width);
+  if (content.labelLines) return { scale: fit(content), lines: 2 };
+  const one = fit(content);
+  if (!content.label || width === undefined) return { scale: one, lines: 1 };
+  const two = fit({ ...content, labelLines: 2 });
+  return two > one * TWO_LINES_GAIN ? { scale: two, lines: 2 } : { scale: one, lines: 1 };
+}

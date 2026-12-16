@@ -363,6 +363,7 @@ function StageView({
                 {...(box.letters != null && !wholeText ? { letters: box.letters } : {})}
                 {...(box.counted != null && !wholeText ? { counted: box.counted, ...(box.countFrom != null ? { countFrom: box.countFrom } : {}) } : {})}
                 height={element.fit === 'reflow' ? box.height : rest.height}
+                width={element.fit === 'reflow' ? box.width : rest.width}
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}

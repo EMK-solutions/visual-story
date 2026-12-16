@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Project } from '@visual-flow/story-core';
 import { assembleFreeProject, freeSegments } from '../free-story';
-import { designFaults, shownWords } from '../design-faults';
+import { designFaults } from '../design-faults';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 type States = Record<string, { x: number; y: number; width: number; height: number; opacity: number }>;
@@ -63,33 +63,14 @@ describe('designFaults', () => {
     expect(faults).toEqual([expect.stringContaining('the card "card" changes its shape')]);
   });
 
-  it('names too many new words at once', () => {
-    const long = text('long', 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen');
-    const faults = designFaults(story([long], [{ states: { long: box(60, 400, 1800, 200) } }]));
-    expect(faults.some((fault) => fault.includes('15 new words'))).toBe(true);
-  });
-
-  it('counts words against the picture just before, so lines that come one by one in between pictures pass', () => {
-    const lines = ['alpha beta gamma delta epsilon', 'zeta eta theta iota kappa', 'lambda mu nu xi omicron', 'pi rho sigma tau upsilon'].map((words, index) => text(`l${index + 1}`, words));
-    const shown = (count: number): States => Object.fromEntries(lines.slice(0, count).map((line, index) => [line.id, box(160, 100 + index * 220, 1600, 200)]));
-    const pictures = [1, 2, 3, 4].map((count) => ({ states: shown(count) }));
-    expect(designFaults(story(lines, pictures)).join(' ')).not.toContain('new words');
-    expect(designFaults(story(lines, [pictures[3] as { states: States }])).join(' ')).toContain('20 new words');
-  });
-
-  it('does not count words that were on the picture before on another element, as a board brought back by a new scene', () => {
-    const words = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen';
-    const faults = designFaults(story([text('old', words), text('again', words)], [{ states: { old: box(60, 400, 1800, 200) } }, { states: { again: box(60, 400, 1800, 200) } }]));
-    expect(faults.filter((fault) => fault.includes('new words'))).toHaveLength(1);
+  it('has no count of words: a picture may show as many as it needs', () => {
+    const page = text('page', 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty');
+    expect(designFaults(story([page], [{ states: { page: box(60, 300, 1800, 480) } }])).join(' ')).not.toContain('at once');
   });
 
   it('names words in a drawing that are too small as seen', () => {
     const drawing = { id: 'scene', content: { kind: 'drawing', width: 1000, height: 500, parts: [{ tag: 'text', attrs: { x: 10, y: 400, fontSize: 40 }, text: 'Dock' }] } };
     const faults = designFaults(story([drawing], [{ states: { scene: box(160, 140, 800, 400) } }]));
     expect(faults.join(' ')).toContain('"scene: its words"');
-  });
-
-  it('counts the words of a drawing', () => {
-    expect(shownWords({ id: 'd', content: { kind: 'drawing', width: 10, height: 10, parts: [{ tag: 'g', children: [{ tag: 'text', text: 'Aisle four' }] }] } })).toEqual(['Aisle', 'four']);
   });
 });

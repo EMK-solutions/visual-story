@@ -483,7 +483,7 @@ These rules come from a designer's notes on earlier stories. Each one was broken
 
 **The picture carries the words**
 - **Show what the words say, not the words.** Don't put a title on the screen that repeats what is spoken, or a label that repeats the title. A viewer listens and looks; give the eyes a picture.
-- **Few words on screen.** At most about 12 new words per picture. A viewer can't read more while listening.
+- **Words on screen.** As many as the picture needs; there is no count. Words meant to be read while the voice speaks should be few, come in one by one with their line, or stay long enough to be read. Words that only show what something looks like (a page of a report, a full board) may be many.
 - **One by one when the words go one by one.** If the line names three things in turn, bring them in in turn (interim snapshots, `timing`, or `draw` of a drawing), not all at once.
 - **Show the meaning.** "Six ideas, and only one made a difference" is six equal boxes, then one lit; not a card with the number 6. "Slow" should look slow, a "process" should look like a path that is walked.
 

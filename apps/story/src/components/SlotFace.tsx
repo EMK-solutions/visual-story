@@ -51,6 +51,7 @@ export function SlotFace({
   counted,
   countFrom,
   height,
+  width,
   marker,
   align = 'left',
   slide,
@@ -76,6 +77,8 @@ export function SlotFace({
   countFrom?: number;
   /** Height of the box, for a stat or a chip whose type follows it. */
   height?: number;
+  /** Width of the box, for a stat that fits it. */
+  width?: number;
   /** The marker before a list row: a bullet or its number. */
   marker?: string;
   /** How a card's title or body lines up. */
@@ -131,7 +134,7 @@ export function SlotFace({
     );
   }
   if (content.kind === 'stat') {
-    return <StatFace content={content} accent={accent} muted={muted} value={value} counted={counted} {...(countFrom != null ? { countFrom } : {})} height={height} />;
+    return <StatFace content={content} accent={accent} muted={muted} value={value} counted={counted} {...(countFrom != null ? { countFrom } : {})} height={height} {...(width !== undefined ? { width } : {})} />;
   }
   // A chip sits on its tone colour: `tone` says whether that colour is light.
   const chipInk = tone === 'light' ? '#0f172a' : '#f8fafc';

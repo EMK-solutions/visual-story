@@ -213,7 +213,7 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 
 **The picture carries the words**
 - **Show what the words say, not the words.** No title that repeats what is spoken. Give the eyes a picture.
-- **Few words on screen:** at most about 12 new words per picture.
+- **Words on screen:** as many as the picture needs; there is no count. Words meant to be read while the voice speaks should be few, come in one by one with their line, or stay long enough to be read. Words that only show what something looks like (a page of a report, a full board) may be many.
 - **Few things on screen:** at most about 6 per picture. If a picture needs more, it is two pictures, or a group placed by `arrange`.
 - **Only what the script says.** Show no number, name, date or result the script does not say: draw a chart without figures, a price tag without a price. A chart or trend shows only the values the words give: two months named are two points, not a line through invented months between them.
 - **One by one when the words go one by one** (`build`, `timing`, or `draw`).
