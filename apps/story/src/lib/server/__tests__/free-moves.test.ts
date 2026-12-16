@@ -83,29 +83,9 @@ describe('fill', () => {
 });
 
 describe('open', () => {
-  const ids = ['plan', 'build', 'test', 'front', 'back'];
-  const row = { arrange: [{ ids: ['plan', 'build', 'test'], layout: 'row', area: { x: 100, y: 360, width: 1720, height: 360 } }] };
-
-  it('puts the others in a dimmed rail, the opened one at the top, its parts in a row under it with lines, and times the move', () => {
-    const { scene: out, faults } = expandFreeScene(scene(ids.map(plate), [row, { open: { id: 'build', into: ['front', 'back'], others: ['plan', 'test'] } }]));
-    expect(faults).toEqual([]);
-    const states = statesOf(out, 1);
-    expect(states.plan?.opacity).toBe(0.45);
-    expect(states.plan?.x).toBeLessThan(states.build?.x ?? 0);
-    expect(states.build?.y).toBeLessThan(states.front?.y ?? 0);
-    expect(states.front?.y).toBeCloseTo(states.back?.y ?? 0, 3);
-    expect(states['build--to-front']).toMatchObject({ opacity: 1, draw: 1 });
-    expect((out.elements as Json[]).find((element) => element.id === 'build--to-back')?.content).toMatchObject({ kind: 'connector', fromId: 'build', toId: 'back' });
-    const timing = timingOf(out, 0);
-    expect(timing.build).toEqual({ start: 0, end: 0.35 });
-    expect(timing.front?.start).toBeGreaterThan(timing.plan?.start ?? 1);
-  });
-
-  it('lets the others leave with rail hide, and needs a camera or an area', () => {
-    const { scene: out } = expandFreeScene(scene(ids.map(plate), [row, { open: { id: 'build', into: ['front'], others: ['plan', 'test'], rail: 'hide', lines: false } }]));
-    expect(statesOf(out, 1).plan).toBeUndefined();
-    const { faults } = expandFreeScene({ ...scene(ids.map(plate), [{ open: { id: 'build', into: ['front'] } }]), snapshots: [{ id: 'p1', title: 'p1', kind: 'key', states: {}, open: { id: 'build', into: ['front'] } }] });
-    expect(faults).toContain('Snapshot "p1": open needs the snapshot\'s "camera" or an "area".');
+  it('is no helper any more: the model places the parts and times the move itself', () => {
+    const { faults } = expandFreeScene(scene([plate('build'), plate('front')], [{ open: { id: 'build', into: ['front'] } }]));
+    expect(faults).toContain('Snapshot "p1": there is no "open" helper. Place the opened element and its parts yourself or with "arrange", and time the move with "stagger".');
   });
 });
 

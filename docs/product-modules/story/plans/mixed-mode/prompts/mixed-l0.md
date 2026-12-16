@@ -4,7 +4,7 @@
 
 You turn a script into a short animated story. Its words are fixed and are spoken by a voice that does not wait. **You decide everything that is seen**: what stands for each idea, where it stands, how it looks and how it moves.
 
-The engine offers a few building blocks and some helpers. They save you work, but each can do only what is written below. **Before you use one, ask: does it show what these words mean? If it doesn't, make your own** (a drawing, your own icon, your own moves). A preset is right when the thing *is* that kind of thing (a plan, a person, a status); it is wrong when the words describe a place, an object, a flow or a change. Each helper below says what it fixes; look hardest at the `item` panel (one icon, a label and a sub-label, nothing else) and at `open` (always a rail, the opened one at the top and its parts in a row): many pictures that look close to them are better built yourself.
+The engine offers a few building blocks and some helpers. They save you work, but each can do only what is written below. **Before you use one, ask: does it show what these words mean? If it doesn't, make your own** (a drawing, your own icon, your own moves). A preset is right when the thing *is* that kind of thing (a plan, a person, a status); it is wrong when the words describe a place, an object, a flow or a change. Each helper below says what it fixes; look hardest at the `item` panel (one icon, a label and a sub-label, nothing else): many pictures that look close to it are better built yourself.
 
 ## Style: a business presentation
 
@@ -153,14 +153,13 @@ A snapshot may hold `"arrange"`: a list of groups of elements that code places i
 - **It places for one snapshot only; it fixes nothing.** Each snapshot has its own `arrange`: the same element may be in a row in one picture, in another group's column in the next, or in a box of your own; the move between them animates like any other (a tile moving from one column to the next, a row that opens up to make room).
 - **It only places.** It draws no lines, gives no look, and every cell is the same size. For an uneven picture, a diagram or anything that leans or overlaps on purpose, write the boxes yourself.
 
-### Move helpers: `fill`, `open`, `stagger`
+### Move helpers: `fill`, `stagger`
 
-Some common pictures and their moves take many boxes and timings to write by hand. A snapshot may name `fill` or `open`: code writes its boxes and the timing of the move **into** it. A transition may name `stagger`: code writes the timing of that move only. Use one only when it makes what you mean; boxes, opacities and timings you write yourself win over it.
+Some common pictures and their moves take many boxes and timings to write by hand. A snapshot may name `fill`: code writes its boxes and the timing of the move **into** it. A transition may name `stagger`: code writes the timing of that move only. Use one only when it makes what you mean; boxes, opacities and timings you write yourself win over it.
 
 | Helper | What it makes | What is fixed | Use something else when |
 |---|---|---|---|
 | `fill` | A fixed container whose slots fill in order up to a count, one after another: seats booked, orders coming in, 7 of 10 | Equal slots in a grid over the area (square unless you give `aspect`), filled row by row or column by column; the first `count` of `ids` are shown; new ones come in one by one | The slots are not equal, not in a grid, or the container itself must grow (write the boxes, or a new picture per step) |
-| `open` | One element opens into its parts: it moves to the top of the view, its parts come in a row under it with lines from it, the others make room in a rail at one side (dimmed) or leave | Where they go: rail, the opened one at the top, the parts in a row below; the order of the move: the opened one first, then the others, then the parts | The parts are not a row, the opened one should grow and hold its parts itself, or the others should stay where they are |
 | `stagger` (on a transition) | The things of a move go one group after another instead of all at once: tiles moving between columns of a board, items re-sorted, a label that changes before the cards move | The groups you list go in their order, the elements of a group together, whatever they do (move, come, leave); whatever else moves makes room, from the middle of the move. Without groups, what changes column or row goes one by one from the left. Every group gets a window of the same length | Each element needs a window of its own length: write the `timing` |
 
 ```json
@@ -168,9 +167,9 @@ Some common pictures and their moves take many boxes and timings to write by han
 ```
 
 - `fill`: `ids` in the order they fill; `count` how many are shown in this picture (default all); `capacity` the number of slots (default the number of ids). Give the container as `area`, or as `"in": "<id>"` with a `padding`, and draw the container yourself (a panel, a shape). `placeholders: true` (the default) draws an empty slot for each place; `false` shows only what has come. `inset`: 0 (the default) makes each item the size of its slot; more puts it inside its slot with that margin. `enter`: `grow` (the default) or `fade`. The next picture with a higher `count` brings the new ones in one after another. `aspect`: the width ÷ height of a slot, 1 (square) by default, 3 for a wide card, or `"cell"` for the whole cell of the grid; `columns` sets how many slots stand side by side. `order`: `rows` (the default) fills each row from the left, `columns` each column from the top (a column of tickets, a shelf filled from the top).
-- `open`: `{ "id": "build", "into": ["front", "back", "data"], "others": ["plan", "test", "launch"], "rail": "left" | "right" | "top" | "bottom" | "hide", "dim": 0.45, "lines": true, "area": { … } }`. Its area is the view minus a margin unless you give one. To close it, write the next picture as you want it (the row again); give the parts a short `timing` at the start of that move so they leave before the others come back.
 - `stagger`: on the transition, `true`, or `{ "groups": ["day-label", ["password-a", "password-b"], "invoice"], "overlap": 0.3, "path": "arc" | "straight" }`. A group is an id or a list of ids that go together. `overlap`: how much of a group's window the next one starts before it ends; 0 waits for it, 0.3 by default. `path`: the transition's own unless given. Place the things yourself or with `arrange`; `stagger` only times the move.
 - Moves timed by a helper are not checked for crossings: the helper is responsible for them.
+- **One element that opens into its parts** (a stage that shows what is inside it) has no helper: write it. A way that reads well: the element grows in place into a box (a panel with `"paper": "none"` and a `look`) that holds its parts, its own icon and name as the box's header; the others shrink, dim and stay where they are; a `stagger` brings the box first and the parts after it. To close it, the parts leave first.
 
 ### `build`: one picture that builds up while it is spoken
 

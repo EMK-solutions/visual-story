@@ -141,7 +141,10 @@ function plate(id: string, name: string, icon: string, tone = 'primary'): Json {
   };
 }
 
-/** 3. A row where one box opens into its parts while the others make room, then closes again (`open`). */
+/**
+ * 3. A row where one box opens: Build grows in place into a box that holds its parts, the others shrink,
+ * dim and make room in the row, then it closes again. Written by hand: boxes, `stagger` for the order.
+ */
 function open(): Json {
   const stages = [
     ['plan', 'Plan', 'lucide:map'],
@@ -154,17 +157,40 @@ function open(): Json {
     ['back', 'Back end', 'lucide:server'],
     ['data', 'Data', 'lucide:database'],
   ] as const;
-  const elements = [...stages.map(([id, name, icon]) => plate(id, name, icon)), ...parts.map(([id, name, icon]) => plate(id, name, icon, 'accent'))];
-  const row = { layout: 'row', area: { x: 100, y: 360, width: 1720, height: 360 }, gap: 40, ids: stages.map(([id]) => id) };
+  // The box Build opens into: a panel with no paper, an edge and a faint tint of its own.
+  const room = { id: 'build-room', tone: 'primary', content: { kind: 'panel', width: 880, height: 780, paper: 'none', children: [] }, look: { fill: { strength: 0.14 }, border: { width: 3 }, corners: 32 } };
+  const elements = [room, ...stages.map(([id, name, icon]) => plate(id, name, icon)), ...parts.map(([id, name, icon]) => plate(id, name, icon, 'accent'))];
+  const tile = (x: number, opacity = 1): Json => shown({ x, y: 360, width: 400, height: 360 }, opacity);
+  const small = (x: number): Json => shown({ x, y: 432, width: 240, height: 216 }, 0.45);
+  const partAt = (index: number, opacity: number): Json => shown({ x: 420 + index * 280, y: 582, width: 240, height: 216 }, opacity);
+  const row: Record<string, Json> = {
+    plan: tile(100),
+    build: tile(540),
+    test: tile(980),
+    launch: tile(1420),
+    'build-room': shown({ x: 540, y: 360, width: 400, height: 355 }, 0),
+    ...Object.fromEntries(parts.map(([id], index) => [id, partAt(index, 0)])),
+  };
+  const opened: Record<string, Json> = {
+    plan: small(100),
+    'build-room': shown({ x: 380, y: 150, width: 880, height: 780 }),
+    build: shown({ x: 670, y: 180, width: 300, height: 270 }),
+    test: small(1300),
+    launch: small(1580),
+    ...Object.fromEntries(parts.map(([id], index) => [id, partAt(index, 1)])),
+  };
   const snapshots = [
-    { id: 'p1', title: 'Four stages', kind: 'key', camera: CAMERA, arrange: [row], states: {} },
-    { id: 'p2', title: 'Build opens', kind: 'key', camera: CAMERA, open: { id: 'build', into: parts.map(([id]) => id), others: ['plan', 'test', 'launch'], rail: 'left' }, states: {} },
-    { id: 'p3', title: 'Back to the row', kind: 'key', camera: CAMERA, arrange: [row], states: {} },
+    { id: 'p1', title: 'Four stages', kind: 'key', camera: CAMERA, states: row },
+    { id: 'p2', title: 'Build opens', kind: 'key', camera: CAMERA, states: opened },
+    { id: 'p3', title: 'Back to the row', kind: 'key', camera: CAMERA, states: row },
   ];
+  const box = ['build-room', 'build', 'plan', 'test', 'launch'];
+  const inside = parts.map(([id]) => id);
   const transitions = [
-    { id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 2, ease: 'settle', path: 'straight', via: [] },
-    // Closing: the parts fade first, then the others come back into the row.
-    { id: 't2', fromSnapshotId: 'p2', toSnapshotId: 'p3', durationSeconds: 1.6, ease: 'settle', path: 'straight', via: [], stagger: true, timing: Object.fromEntries(parts.flatMap(([id]) => [[id, { start: 0, end: 0.25 }], [`build--to-${id}`, { start: 0, end: 0.2 }]])) },
+    // Opening: the box grows while the others make room, then the parts come in.
+    { id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 2, ease: 'settle', path: 'straight', via: [], stagger: { groups: [box, inside], overlap: 0.3 } },
+    // Closing: the parts leave first, then the row comes back.
+    { id: 't2', fromSnapshotId: 'p2', toSnapshotId: 'p3', durationSeconds: 1.6, ease: 'settle', path: 'straight', via: [], stagger: { groups: [inside, box], overlap: 0.3 } },
   ];
   return story('One box opens', elements, snapshots, transitions, 3);
 }

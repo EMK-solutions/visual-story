@@ -109,6 +109,15 @@ What the [storyboard spec](./plans/key-snapshot-layouts/vocabulary.md) can't say
 
 Open technical points of the KL plan: "Open, for KL6" in [P4-tier1.md](./plans/key-snapshot-layouts/P4-tier1.md) and [P3-via.md](./plans/key-snapshot-layouts/P3-via.md), without those marked as done.
 
+## Free-scene helpers, later
+
+The helpers of a free scene (`fill`, `stagger`; [mixed-mode plan](./plans/mixed-mode/business-set-plan.md)) write boxes and timings a model would otherwise write by hand. Candidates, when stories show they are needed often:
+
+| Helper | What it would make | Options it needs | Status |
+|---|---|---|---|
+| **Breakdown** | One element shows what is inside it | Parts hidden or already there at the start; where the opened element goes (stays, grows in place into a box that holds the parts, centre, one half); where the parts go (inside it, below, beside, around in a ring); the others (stay where they are, dimmed or not; make room; leave); lines (none, elbow, straight); several in one story, in their own part of the frame (two items, left one opens, then the right one); a ring with its own options (arrows around the circle, their heads, the circle drawn as a line). A first `open` helper with one form (the opened one at the top, its parts in a row below, the others in a side strip) was used by no model and taken out on 2026-12-17; the guide shows how to write the most common form by hand | `ToDo` |
+| **Dim the others** | Everything but the named elements fades back in one picture | A level, and which elements stay bright | `ToDo` |
+
 ## Maps
 
 Master plan: [story maps](./plans/story-maps/master-plan.md). Decisions: [ADR-004](../../technical-architecture/adr-004-story-maps.md). Product doc: [maps](./maps.md).

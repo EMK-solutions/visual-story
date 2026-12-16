@@ -2,7 +2,7 @@ import { expandCards, withChildren, type Element, type ElementState, type Script
 import { arranged, readArrange, type Area, type ArrangeSpec, type KnownSizes } from './free-arrange';
 import { expandPanels } from './free-panel';
 import { readBuild, splitBeats, stepId, waiting, type BuildSpec } from './free-build';
-import { helperElements, helperTiming, openPlan, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './free-moves';
+import { helperElements, helperTiming, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './free-moves';
 import { expandTemplates } from './free-templates';
 
 /**
@@ -72,12 +72,10 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const arrange = readArrange(snapshot.arrange, where, known);
   const build = readBuild(snapshot.build, where, known);
   const { helpers, faults: helperFaults } = readHelpers(snapshot, where, known);
-  const opening = helpers.open ? openPlan(helpers.open, isArea(snapshot.camera) ? snapshot.camera : undefined) : null;
-  if (helpers.open && !opening) helperFaults.push(`${where}: open needs the snapshot's "camera" or an "area".`);
   const faults = [...arrange.faults, ...build.faults, ...helperFaults];
-  const { arrange: _arrange, build: _build, fill: _fill, open: _open, ...rest } = snapshot;
+  const { arrange: _arrange, build: _build, fill: _fill, open: _open, move: _move, ...rest } = snapshot;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
-  const specs = [...arrange.specs, ...(opening?.specs ?? []).map((spec) => ({ ...spec, ids: spec.ids.filter((id) => typeof states[id]?.x !== 'number') }))];
+  const specs = arrange.specs;
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> =>
     withChildren(elements, placed(withHelpers(helpers, states, arranged(states, specs, elements, shown, sizes)), places, elements));
   const whole = picture();
@@ -85,9 +83,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   return { pictures: [...stepPictures(rest, build.build, arrange.specs, whole, picture), { ...rest, states: whole }], build: build.build, helpers, faults };
 }
 
-const isArea = (value: unknown): value is { x: number; y: number; width: number; height: number } =>
-  isRecord(value) && ['x', 'y', 'width', 'height'].every((key) => typeof value[key] === 'number');
-const hasHelpers = (helpers: Helpers): boolean => helpers.fill.length > 0 || helpers.open !== null;
+const hasHelpers = (helpers: Helpers): boolean => helpers.fill.length > 0;
 
 /**
  * The moves into pictures with the timing their helpers give, and the moves with a `stagger`, timed by it

@@ -9,6 +9,23 @@
     "id": "boxes-open-1",
     "elements": [
       {
+        "id": "build-room",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none",
+          "corners": 32,
+          "border": {
+            "width": 3
+          },
+          "fill": {
+            "strength": 0.14
+          }
+        }
+      },
+      {
         "id": "plan",
         "content": {
           "kind": "group"
@@ -196,39 +213,6 @@
           "align": "center"
         },
         "parentId": "data"
-      },
-      {
-        "id": "build--to-front",
-        "content": {
-          "kind": "connector",
-          "fromId": "build",
-          "toId": "front",
-          "arrow": "end",
-          "route": "elbow"
-        },
-        "tone": "neutral"
-      },
-      {
-        "id": "build--to-back",
-        "content": {
-          "kind": "connector",
-          "fromId": "build",
-          "toId": "back",
-          "arrow": "end",
-          "route": "elbow"
-        },
-        "tone": "neutral"
-      },
-      {
-        "id": "build--to-data",
-        "content": {
-          "kind": "connector",
-          "fromId": "build",
-          "toId": "data",
-          "arrow": "end",
-          "route": "elbow"
-        },
-        "tone": "neutral"
       }
     ],
     "snapshots": [
@@ -264,6 +248,34 @@
             "width": 400,
             "height": 360,
             "opacity": 1
+          },
+          "build-room": {
+            "x": 540,
+            "y": 360,
+            "width": 400,
+            "height": 355,
+            "opacity": 0
+          },
+          "front": {
+            "x": 420,
+            "y": 582,
+            "width": 240,
+            "height": 216,
+            "opacity": 0
+          },
+          "back": {
+            "x": 700,
+            "y": 582,
+            "width": 240,
+            "height": 216,
+            "opacity": 0
+          },
+          "data": {
+            "x": 980,
+            "y": 582,
+            "width": 240,
+            "height": 216,
+            "opacity": 0
           },
           "plan-icon": {
             "x": 0.3,
@@ -320,6 +332,48 @@
             "width": 0.9,
             "height": 0.3333333333333333,
             "opacity": 1
+          },
+          "front-icon": {
+            "x": 0.3,
+            "y": 0.1111111111111111,
+            "width": 0.4,
+            "height": 0.4444444444444444,
+            "opacity": 1
+          },
+          "front-name": {
+            "x": 0.05,
+            "y": 0.6111111111111112,
+            "width": 0.9,
+            "height": 0.3333333333333333,
+            "opacity": 1
+          },
+          "back-icon": {
+            "x": 0.3,
+            "y": 0.1111111111111111,
+            "width": 0.4,
+            "height": 0.4444444444444444,
+            "opacity": 1
+          },
+          "back-name": {
+            "x": 0.05,
+            "y": 0.6111111111111112,
+            "width": 0.9,
+            "height": 0.3333333333333333,
+            "opacity": 1
+          },
+          "data-icon": {
+            "x": 0.3,
+            "y": 0.1111111111111111,
+            "width": 0.4,
+            "height": 0.4444444444444444,
+            "opacity": 1
+          },
+          "data-name": {
+            "x": 0.05,
+            "y": 0.6111111111111112,
+            "width": 0.9,
+            "height": 0.3333333333333333,
+            "opacity": 1
           }
         },
         "camera": {
@@ -335,77 +389,60 @@
         "kind": "key",
         "states": {
           "plan": {
-            "x": 80,
-            "y": 80.77333333333334,
-            "width": 316.8,
-            "height": 285.12,
+            "x": 100,
+            "y": 432,
+            "width": 240,
+            "height": 216,
             "opacity": 0.45
           },
+          "build-room": {
+            "x": 380,
+            "y": 150,
+            "width": 880,
+            "height": 780,
+            "opacity": 1
+          },
+          "build": {
+            "x": 670,
+            "y": 180,
+            "width": 300,
+            "height": 270,
+            "opacity": 1
+          },
           "test": {
-            "x": 80,
-            "y": 397.44000000000005,
-            "width": 316.8,
-            "height": 285.12,
+            "x": 1300,
+            "y": 432,
+            "width": 240,
+            "height": 216,
             "opacity": 0.45
           },
           "launch": {
-            "x": 80,
-            "y": 714.1066666666667,
-            "width": 316.8,
-            "height": 285.12,
+            "x": 1580,
+            "y": 432,
+            "width": 240,
+            "height": 216,
             "opacity": 0.45
           },
-          "build": {
-            "x": 964.4000000000001,
-            "y": 80,
-            "width": 368,
-            "height": 331.2,
-            "opacity": 1
-          },
           "front": {
-            "x": 456.79999999999995,
-            "y": 543.12,
-            "width": 427.7333333333334,
-            "height": 384.96000000000004,
+            "x": 420,
+            "y": 582,
+            "width": 240,
+            "height": 216,
             "opacity": 1
           },
           "back": {
-            "x": 934.5333333333333,
-            "y": 543.12,
-            "width": 427.7333333333334,
-            "height": 384.96000000000004,
+            "x": 700,
+            "y": 582,
+            "width": 240,
+            "height": 216,
             "opacity": 1
           },
           "data": {
-            "x": 1412.2666666666667,
-            "y": 543.12,
-            "width": 427.7333333333334,
-            "height": 384.96000000000004,
+            "x": 980,
+            "y": 582,
+            "width": 240,
+            "height": 216,
             "opacity": 1
-          },
-          "build--to-front": {
-            "x": 0,
-            "y": 0,
-            "width": 1,
-            "height": 1,
-            "opacity": 1,
-            "draw": 1
-          },
-          "build--to-back": {
-            "x": 0,
-            "y": 0,
-            "width": 1,
-            "height": 1,
-            "opacity": 1,
-            "draw": 1
-          },
-          "build--to-data": {
-            "x": 0,
-            "y": 0,
-            "width": 1,
-            "height": 1,
-            "opacity": 1,
-            "draw": 1
           },
           "plan-icon": {
             "x": 0.3,
@@ -546,6 +583,34 @@
             "height": 360,
             "opacity": 1
           },
+          "build-room": {
+            "x": 540,
+            "y": 360,
+            "width": 400,
+            "height": 355,
+            "opacity": 0
+          },
+          "front": {
+            "x": 420,
+            "y": 582,
+            "width": 240,
+            "height": 216,
+            "opacity": 0
+          },
+          "back": {
+            "x": 700,
+            "y": 582,
+            "width": 240,
+            "height": 216,
+            "opacity": 0
+          },
+          "data": {
+            "x": 980,
+            "y": 582,
+            "width": 240,
+            "height": 216,
+            "opacity": 0
+          },
           "plan-icon": {
             "x": 0.3,
             "y": 0.1111111111111111,
@@ -601,6 +666,48 @@
             "width": 0.9,
             "height": 0.3333333333333333,
             "opacity": 1
+          },
+          "front-icon": {
+            "x": 0.3,
+            "y": 0.1111111111111111,
+            "width": 0.4,
+            "height": 0.4444444444444444,
+            "opacity": 1
+          },
+          "front-name": {
+            "x": 0.05,
+            "y": 0.6111111111111112,
+            "width": 0.9,
+            "height": 0.3333333333333333,
+            "opacity": 1
+          },
+          "back-icon": {
+            "x": 0.3,
+            "y": 0.1111111111111111,
+            "width": 0.4,
+            "height": 0.4444444444444444,
+            "opacity": 1
+          },
+          "back-name": {
+            "x": 0.05,
+            "y": 0.6111111111111112,
+            "width": 0.9,
+            "height": 0.3333333333333333,
+            "opacity": 1
+          },
+          "data-icon": {
+            "x": 0.3,
+            "y": 0.1111111111111111,
+            "width": 0.4,
+            "height": 0.4444444444444444,
+            "opacity": 1
+          },
+          "data-name": {
+            "x": 0.05,
+            "y": 0.6111111111111112,
+            "width": 0.9,
+            "height": 0.3333333333333333,
+            "opacity": 1
           }
         },
         "camera": {
@@ -647,44 +754,36 @@
         "path": "straight",
         "via": [],
         "timing": {
+          "build-room": {
+            "start": 0,
+            "end": 0.588
+          },
           "build": {
             "start": 0,
-            "end": 0.35
+            "end": 0.588
           },
           "plan": {
-            "start": 0.3,
-            "end": 0.593
+            "start": 0,
+            "end": 0.588
           },
           "test": {
-            "start": 0.428,
-            "end": 0.722
+            "start": 0,
+            "end": 0.588
           },
           "launch": {
-            "start": 0.557,
-            "end": 0.85
+            "start": 0,
+            "end": 0.588
           },
           "front": {
-            "start": 0.55,
-            "end": 0.8
+            "start": 0.412,
+            "end": 1
           },
           "back": {
-            "start": 0.65,
-            "end": 0.9
+            "start": 0.412,
+            "end": 1
           },
           "data": {
-            "start": 0.75,
-            "end": 1
-          },
-          "build--to-front": {
-            "start": 0.8,
-            "end": 1
-          },
-          "build--to-back": {
-            "start": 0.8,
-            "end": 1
-          },
-          "build--to-data": {
-            "start": 0.8,
+            "start": 0.412,
             "end": 1
           }
         }
@@ -698,45 +797,37 @@
         "path": "straight",
         "via": [],
         "timing": {
-          "build": {
-            "start": 0,
-            "end": 0.313
-          },
-          "test": {
-            "start": 0.219,
-            "end": 0.531
-          },
-          "launch": {
-            "start": 0.438,
-            "end": 0.75
-          },
-          "plan": {
-            "start": 0.45,
-            "end": 1
-          },
           "front": {
             "start": 0,
-            "end": 0.25
-          },
-          "build--to-front": {
-            "start": 0,
-            "end": 0.2
+            "end": 0.588
           },
           "back": {
             "start": 0,
-            "end": 0.25
-          },
-          "build--to-back": {
-            "start": 0,
-            "end": 0.2
+            "end": 0.588
           },
           "data": {
             "start": 0,
-            "end": 0.25
+            "end": 0.588
           },
-          "build--to-data": {
-            "start": 0,
-            "end": 0.2
+          "build-room": {
+            "start": 0.412,
+            "end": 1
+          },
+          "build": {
+            "start": 0.412,
+            "end": 1
+          },
+          "plan": {
+            "start": 0.412,
+            "end": 1
+          },
+          "test": {
+            "start": 0.412,
+            "end": 1
+          },
+          "launch": {
+            "start": 0.412,
+            "end": 1
           }
         }
       }

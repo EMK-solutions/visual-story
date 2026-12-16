@@ -5,9 +5,8 @@ import { cells, type Area, type ArrangeSpec } from './free-arrange';
  * Move helpers of a free scene, so the model does not write every box and window by hand. What they
  * write is an ordinary snapshot and transition: the model's own boxes, opacities and timings win.
  *
- * Fields of a snapshot, a common picture and the timing of the move into it:
+ * A field of a snapshot, a common picture and the timing of the move into it:
  * - `fill`: a fixed container whose slots fill in order, up to `count`, with or without placeholders.
- * - `open`: one element opens into its parts; the others make room in a rail or leave.
  * A field of a transition, the timing of the move alone:
  * - `stagger`: groups move one after another, each group together; what changes place and is in no
  *   group follows, then what only makes room.
@@ -22,11 +21,7 @@ const ids = (value: unknown): string[] => (Array.isArray(value) ? value.filter((
 const num = (value: unknown, fallback: number, min: number, max: number): number => (typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback);
 
 export const FILL_ENTRANCES = ['grow', 'fade'] as const;
-export const OPEN_RAILS = ['left', 'right', 'top', 'bottom', 'hide'] as const;
 export const STAGGER_PATHS = ['arc', 'straight'] as const;
-const MARGIN = 80;
-/** Share of the open area's height for the element that opens; its parts take the rest. */
-const HEAD_SHARE = 0.36;
 
 const FILL_ORDERS = ['rows', 'columns'] as const;
 
@@ -51,16 +46,6 @@ export interface FillSpec {
   name: string;
 }
 
-export interface OpenSpec {
-  id: string;
-  into: string[];
-  others: string[];
-  rail: (typeof OPEN_RAILS)[number];
-  dim: number;
-  lines: boolean;
-  area?: Area;
-}
-
 export interface StaggerSpec {
   /** Elements that move together, group after group. */
   groups: string[][];
@@ -72,11 +57,9 @@ export interface StaggerSpec {
 
 export interface Helpers {
   fill: FillSpec[];
-  open: OpenSpec | null;
 }
 
 export const placeholderId = (fill: Pick<FillSpec, 'name'>, slot: number): string => `${fill.name}--slot-${slot}`;
-export const lineId = (open: Pick<OpenSpec, 'id'>, part: string): string => `${open.id}--to-${part}`;
 
 function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): FillSpec | null {
   if (!isRecord(entry)) return faults.push(`${at} must be an object.`), null;
@@ -115,24 +98,6 @@ function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults
   };
 }
 
-function readOpen(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): OpenSpec | null {
-  if (entry === undefined) return null;
-  if (!isRecord(entry)) return faults.push(`${at} must be an object.`), null;
-  const before = faults.length;
-  const id = typeof entry.id === 'string' ? entry.id : '';
-  const into = ids(entry.into);
-  const others = ids(entry.others);
-  if (!known.has(id)) faults.push(`${at}: "id" must name the element that opens.`);
-  if (into.length === 0) faults.push(`${at}: "into" lists the parts it opens into.`);
-  const unknown = [...into, ...others].filter((item) => !known.has(item));
-  if (unknown.length > 0) faults.push(`${at} names elements that do not exist: ${unknown.join(', ')}.`);
-  const rail = entry.rail ?? 'left';
-  if (!OPEN_RAILS.includes(rail as OpenSpec['rail'])) faults.push(`${at}: "rail" must be one of ${OPEN_RAILS.join(', ')}.`);
-  if (entry.area !== undefined && !isArea(entry.area)) faults.push(`${at}: "area" must be { "x", "y", "width", "height" }.`);
-  if (faults.length > before) return null;
-  return { id, into, others, rail: rail as OpenSpec['rail'], dim: num(entry.dim, 0.45, 0, 1), lines: entry.lines !== false, ...(isArea(entry.area) ? { area: entry.area } : {}) };
-}
-
 /** The `stagger` of a transition (`true` for the defaults), or null with faults. A group is an id or a list of ids. */
 export function readStagger(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): StaggerSpec | null {
   if (entry === undefined) return null;
@@ -158,12 +123,12 @@ export function readHelpers(snapshot: Json, where: string, known: ReadonlySet<st
   const faults: string[] = [];
   const fills = snapshot.fill === undefined ? [] : Array.isArray(snapshot.fill) ? snapshot.fill : [snapshot.fill];
   const fill = fills.map((entry, index) => readFill(entry, `${where}: fill${fills.length > 1 ? ` ${index + 1}` : ''}`, known, faults)).filter((spec): spec is FillSpec => spec !== null);
-  const open = readOpen(snapshot.open, `${where}: open`, known, faults);
+  if (snapshot.open !== undefined) faults.push(`${where}: there is no "open" helper. Place the opened element and its parts yourself or with "arrange", and time the move with "stagger".`);
   if (snapshot.move !== undefined) faults.push(`${where}: "move" is now "stagger", a field of the transition into this snapshot.`);
-  return { helpers: { fill, open }, faults };
+  return { helpers: { fill }, faults };
 }
 
-/** Elements the helpers draw themselves: the placeholders of a fill, the lines of an open. One each, however many snapshots use them. */
+/** Elements the helpers draw themselves: the placeholders of a fill. One each, however many snapshots use them. */
 export function helperElements(snapshots: readonly Json[], known: ReadonlySet<string>): Json[] {
   const out = new Map<string, Json>();
   for (const snapshot of snapshots) {
@@ -173,12 +138,6 @@ export function helperElements(snapshots: readonly Json[], known: ReadonlySet<st
       for (let slot = 1; slot <= fill.capacity; slot += 1) {
         const id = placeholderId(fill, slot);
         out.set(id, { id, tone: fill.placeholderTone, content: { kind: 'shape', shape: 'rounded' } });
-      }
-    }
-    if (helpers.open?.lines) {
-      for (const part of helpers.open.into) {
-        const id = lineId(helpers.open, part);
-        out.set(id, { id, tone: 'neutral', content: { kind: 'connector', fromId: helpers.open.id, toId: part, arrow: 'end', route: 'elbow' } });
       }
     }
   }
@@ -227,62 +186,10 @@ function applyFill(fill: FillSpec, model: States, next: States): void {
   });
 }
 
-/** Where the rail, the opened element and its parts go in the area. */
-function openAreas(open: OpenSpec, area: Area): { rail: ArrangeSpec | null; head: Area; parts: Area } {
-  const gap = 60;
-  const across = open.rail === 'left' || open.rail === 'right';
-  const railSize = across ? area.width * 0.18 : area.height * 0.2;
-  const main =
-    open.rail === 'hide' || open.others.length === 0
-      ? area
-      : open.rail === 'left'
-        ? { ...area, x: area.x + railSize + gap, width: area.width - railSize - gap }
-        : open.rail === 'right'
-          ? { ...area, width: area.width - railSize - gap }
-          : open.rail === 'top'
-            ? { ...area, y: area.y + railSize + gap, height: area.height - railSize - gap }
-            : { ...area, height: area.height - railSize - gap };
-  const railArea =
-    open.rail === 'left'
-      ? { ...area, width: railSize }
-      : open.rail === 'right'
-        ? { ...area, x: area.x + area.width - railSize, width: railSize }
-        : open.rail === 'top'
-          ? { ...area, height: railSize }
-          : { ...area, y: area.y + area.height - railSize, height: railSize };
-  const rail = open.rail === 'hide' || open.others.length === 0 ? null : { ids: open.others, layout: across ? 'column' : 'row', area: railArea, gap: 30 } as ArrangeSpec;
-  const head = { ...main, height: main.height * HEAD_SHARE };
-  const parts = { ...main, y: main.y + main.height * HEAD_SHARE + gap, height: main.height * (1 - HEAD_SHARE) - gap };
-  return { rail, head, parts };
-}
-
-/** The arrange entries an open needs (what code places for it), and the opacities and lines it sets. */
-export function openPlan(open: OpenSpec, camera: Area | undefined): { specs: ArrangeSpec[]; area: Area } | null {
-  const area = open.area ?? (camera ? { x: camera.x + MARGIN, y: camera.y + MARGIN, width: camera.width - MARGIN * 2, height: camera.height - MARGIN * 2 } : undefined);
-  if (!area) return null;
-  const { rail, head, parts } = openAreas(open, area);
-  return {
-    area,
-    specs: [...(rail ? [rail] : []), { ids: [open.id], layout: 'center', area: head }, { ids: open.into, layout: 'row', area: parts, gap: 50 }],
-  };
-}
-
-/** The opacities an open sets, beside the boxes its arrange entries give. */
-function applyOpen(open: OpenSpec, model: States, next: States): void {
-  for (const id of open.others) {
-    if (open.rail === 'hide') delete next[id];
-    else if (next[id]) next[id] = { ...next[id], opacity: model[id]?.opacity ?? open.dim };
-  }
-  if (!open.lines) return;
-  const line: ElementState = { x: 0, y: 0, width: 1, height: 1, opacity: 1, draw: 1 };
-  for (const part of open.into) next[lineId(open, part)] = { ...line, ...model[lineId(open, part)] };
-}
-
-/** The states of a picture with its fill and open applied, on top of what arrange placed. */
+/** The states of a picture with its fills applied, on top of what arrange placed. */
 export function withHelpers(helpers: Helpers, model: States, arrangedStates: States): States {
   const next = { ...arrangedStates };
   for (const fill of helpers.fill) applyFill(fill, model, next);
-  if (helpers.open) applyOpen(helpers.open, model, next);
   return next;
 }
 
@@ -311,11 +218,6 @@ export function helperTiming(helpers: Helpers, before: States, after: States): T
     const arriving = fill.ids.filter((id) => seen(after[id]) && !seen(before[id]));
     const slotsArriving = Array.from({ length: fill.capacity }, (_, index) => placeholderId(fill, index + 1)).filter((id) => seen(after[id]) && !seen(before[id]));
     timing = { ...timing, ...Object.fromEntries(slotsArriving.map((id) => [id, { start: 0, end: 0.3 }])), ...stagger(arriving, slotsArriving.length > 0 ? 0.25 : 0.05, 1) };
-  }
-  if (helpers.open) {
-    const open = helpers.open;
-    // The one that opens leaves the row first, so the others pass where it stood; its parts come last.
-    timing = { ...timing, [open.id]: { start: 0, end: 0.35 }, ...stagger(open.others, 0.3, 0.85), ...stagger(open.into, 0.55, 1), ...Object.fromEntries(open.into.map((part) => [lineId(open, part), { start: 0.8, end: 1 }])) };
   }
   return timing;
 }
