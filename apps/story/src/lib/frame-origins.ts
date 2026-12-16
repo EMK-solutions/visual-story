@@ -90,12 +90,20 @@ function mixedOrigins(project: Project, answer: unknown): Map<string, FrameOrigi
       const ownId = id.replace(MIXED_PREFIX, '');
       const snapshot = snapshots.find((each) => isRecord(each) && each.id === ownId);
       if (!isRecord(snapshot)) continue;
-      const shown = isRecord(snapshot.states) ? new Set(Object.keys(snapshot.states)) : new Set<string>();
+      // Shown: in its states, placed by its arrange, or brought in by its build.
+      const shown = new Set([...(isRecord(snapshot.states) ? Object.keys(snapshot.states) : []), ...writtenIds(snapshot.arrange), ...(isRecord(snapshot.build) ? writtenIds(snapshot.build.steps) : [])]);
       const used = elements.filter((element) => isRecord(element) && typeof element.id === 'string' && shown.has(element.id));
       origins.set(id, { mode: 'free', scene: number, sceneTitle, source: { snapshot, elements: used } });
     }
   });
   return origins;
+}
+
+/** Every id in a written `arrange` (its groups' `ids`) or `build` steps, however deep. */
+function writtenIds(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(writtenIds);
+  return isRecord(value) ? writtenIds(value.ids) : [];
 }
 
 /** One element: the engine's kind, or the model's own drawing or icon. */

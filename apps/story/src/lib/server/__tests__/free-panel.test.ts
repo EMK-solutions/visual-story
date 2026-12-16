@@ -104,3 +104,13 @@ describe('panels in a free scene', () => {
     expect(assembled.faults).toEqual([]);
   });
 });
+
+describe('chips of a free scene', () => {
+  it('follow their box unless the model says otherwise', () => {
+    const out = expandPanels([
+      { id: 'state', content: { kind: 'chip', text: 'On track', icon: 'lucide:circle-check' } },
+      { id: 'fixed', content: { kind: 'chip', text: 'Late', sizedBy: 'content' } },
+    ]);
+    expect(out.elements.map((element) => (element.content as { sizedBy?: string }).sizedBy)).toEqual(['box', 'content']);
+  });
+});

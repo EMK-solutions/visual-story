@@ -1,0 +1,26 @@
+{
+  "id": "GAL-BIZ-16",
+  "title": "Monthly review and planning board",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Kanban board for a monthly team review: last month planned against done, then this month planned. Items are tiles that move between columns and between the two months; one tile opens to show its parts, some done and some carried over, so it spans both months; the dropped item visibly leaves the board. Businesslike, with clear purposeful movement.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0",
+      "label": "Mixed, l0",
+      "style": "cinematic",
+      "file": "l0-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/monthly-planning-board-l0-gpt-6.2-sol-2026-12-16T12-15-47.872Z.json"
+    },
+    {
+      "id": "l0-by-content",
+      "label": "Mixed, l0-by-content",
+      "style": "cinematic",
+      "file": "l0-by-content-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content, test-runs/mixed/monthly-planning-board-l0-by-content-gpt-6.2-sol-2026-12-16T12-28-38.734Z.json"
+    }
+  ]
+}

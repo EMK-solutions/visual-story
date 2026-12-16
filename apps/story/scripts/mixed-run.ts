@@ -4,7 +4,7 @@
  *
  *   pnpm --filter @visual-flow/story mixed-run <demo id> [--variant open|layouts-first|free-first|l0]
  *     [--model <id>] [--provider <id>] [--host <url>] [--save] [--keep-faults]
- *     [--gallery] [--group <gallery group>] [--set <name>] [--revise <run file> --notes <judge.json>]
+ *     [--pace calm|lively|by-content] [--gallery] [--group <gallery group>] [--set <name>] [--revise <run file> --notes <judge.json>]
  *
  * The words are the spoken lines of the demo as it is today (its v1), so v1 and v2 say the same.
  * The whole answer goes to a new file `test-runs/mixed/<demo>-<variant>-<model>-<time>.json`. With
@@ -14,7 +14,8 @@
  * With `--group <name>`, the words are those of `gallery/<name>/<demo>/words.narration.md` (new words for
  * the same use case) and `--gallery` adds the version there; `--save` is refused, as v2 keeps the old words.
  * With `--group <name> --set <set>`, every id of that set in `scripts/briefs/<group>.json` is run in turn
- * (`{ "sets": { "<set>": ["<id>", …] } }`), one after another.
+ * (`{ "sets": { "<set>": ["<id>", …] } }`), one after another. `--pace` picks the pace part of the `l0`
+ * guide (default calm); a gallery version made with another pace is named after it (`l0-lively`).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -30,6 +31,7 @@ const V2_DIR = join(STORY_DIR, 'use-cases', 'v2');
 const GALLERY_ROOT = join(STORY_DIR, 'gallery');
 const GROUP = /^[a-z0-9-]+$/;
 const VARIANTS = ['open', 'layouts-first', 'free-first', 'l0'];
+const PACES = ['calm', 'lively', 'by-content'];
 const PROVIDERS = ['anthropic', 'openai', 'google', 'ollama'];
 
 interface MixedAnswer {
@@ -78,6 +80,10 @@ async function runOne(id: string, { values, on }: Flags): Promise<number> {
   if (!(group === 'use-cases' ? isDemo(id) : GROUP.test(id))) throw new Error(`Usage: mixed-run <demo id> [--variant ${VARIANTS.join('|')}] … Unknown demo "${id}"`);
   const variant = values.get('variant') ?? 'open';
   if (!VARIANTS.includes(variant)) throw new Error(`Unknown variant "${variant}"`);
+  const pace = values.get('pace');
+  if (pace !== undefined && !PACES.includes(pace)) throw new Error(`Unknown pace "${pace}": ${PACES.join(', ')}`);
+  // The name of the run and of its gallery version: the variant, and the pace when it is not the default.
+  const label = pace && pace !== 'calm' ? `${variant}-${pace}` : variant;
   const provider = values.get('provider') ?? null;
   if (provider !== null && !PROVIDERS.includes(provider)) throw new Error(`Unknown provider "${provider}"`);
   const modelId = values.get('model') ?? null;
@@ -89,21 +95,21 @@ async function runOne(id: string, { values, on }: Flags): Promise<number> {
   const segments = group === 'use-cases' && isDemo(id) ? demoSegments(id) : await groupSegments(group, id);
   const style = group === 'use-cases' ? undefined : await groupStyle(group, id);
   const host = new URL(values.get('host') ?? 'http://localhost:3001');
-  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(style ? { style } : {}), ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
+  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(pace ? { guide: { pace } } : {}), ...(style ? { style } : {}), ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
   }
   const time = new Date().toISOString().replace(/:/g, '-');
   await mkdir(RUNS_DIR, { recursive: true });
-  const kept = join(RUNS_DIR, `${id}-${variant}-${slugOf(data.model ?? modelId ?? 'default')}-${time}.json`);
+  const kept = join(RUNS_DIR, `${id}-${label}-${slugOf(data.model ?? modelId ?? 'default')}-${time}.json`);
   await writeFile(kept, JSON.stringify({ demo: id, segments, ...data }, null, 2), { encoding: 'utf8', flag: 'wx' });
-  console.log(`${id} ${variant}: ${summary(data)}`);
+  console.log(`${id} ${label}: ${summary(data)}`);
   console.log(`Answer kept in ${kept}`);
   // A voice demo's v2 plays on the time of the demo's recording, as its v1 does.
   if (data.project != null) data.project = withDemoVoice(id, data.project as Project);
   const keep = data.project != null && (data.ok === true || on.has('keep-faults'));
-  if (on.has('gallery')) console.log(keep ? await toGallery(group, id, variant, data, kept) : 'Not in the gallery: the final answer has faults.');
+  if (on.has('gallery')) console.log(keep ? await toGallery(group, id, label, data, kept) : 'Not in the gallery: the final answer has faults.');
   if (!on.has('save')) return 0;
   if (data.project == null || (!data.ok && !on.has('keep-faults'))) {
     console.log('Not saved: the final answer has faults.');

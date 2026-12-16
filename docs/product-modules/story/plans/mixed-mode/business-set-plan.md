@@ -99,7 +99,7 @@ The idea (advice only, not to build now): a first pass that the author approves 
 
 - **The set:** `apps/story/gallery/business/` (group *Business*, `GAL-BIZ-01` to `15`), each with `words.narration.md` and `pattern.json` with its `style`. 11 has the words of *How we hire* (`use-cases-l0`), 12 is the onboarding use case (`c03`) in new words. A pattern may have no version yet (the gallery says so). Sub-sets in `apps/story/scripts/briefs/business.json` (`round-1`, `recurring`, `flows`, `history`); `mixed-run --group business --set <name>` runs one in turn.
 - **The panel:** `apps/story/src/lib/server/free-panel.ts` expands `{ kind: "panel" }` before cards: light paper becomes a `plate` (which may now hold children, `kinds.ts`), dark or no paper a `group`. Children have boxes in the panel's units or are placed by the panel's own `arrange`; they are kept as fractions of the panel, so they go wherever it goes, in every picture, keeping the opacity, value or draw a snapshot gives them. Words on light paper are dark; a number on a panel has no paper of its own. Presets `item`, `stat`, `person`, `plan`, `status` write children named `<panel>--<part>`. An arranged panel keeps its own proportions.
-- **The guide** (`mixed/l0-guide.md`, copied to `prompts/mixed-l0.md`): the Card row is replaced by the Panel row and a section *Panels* (paper, children, arrange inside, presets by name with one line each, panels in panels).
+- **The guide** (`mixed/l0-guide.md`, now `mixed/l0/core.md` with parts; the default composed guide copied to `prompts/mixed-l0.md`): the Card row is replaced by the Panel row and a section *Panels* (paper, children, arrange inside, presets by name with one line each, panels in panels).
 - **Fixes:** a number without paper on the dark stage or a dark panel takes the stage's ink (it was dark on dark: the low-contrast labels of *Support week*); a plain icon on a panel (a tick, a bullet) is not flagged as a too-small picture.
 
 ## Round 1 (BZ.4), 2026-12-16
@@ -122,3 +122,17 @@ What it shows:
 - **The new weak spot is accuracy of trends (3 in three stories):** charts draw a point for every month or week although the words give only the start, the end or a direction. Next fix for the guide: draw only the figures the words give; a direction without figures is a labelled arrow or a band, not made-up points.
 - Smaller: the support review used purple beside its two meaning colours; an opening dashboard held four empty panels for a while; callouts stood far from the tiles they explain.
 
+
+## After round 1 (2026-12-16): inspector, fixes, a modular guide, a planning board
+
+- **Inspector of a key frame** (player and gallery *Play*): *Frame layout* (a built-in layout, or `arrange` groups and own boxes by band: title band, body, footer; then each panel with its paper, preset and inner layout, nested panels indented) and *Motion into this frame* (the move: seconds, ease, path, interim pictures, staggered elements; a `build`; the camera; what enters, leaves, moves, grows or shrinks, counts, is drawn, typed or counts up). `lib/frame-layout.ts`, `lib/frame-motion.ts`. *As written* now also lists the elements a frame places by `arrange` or brings in by `build`.
+- **Engine fixes:** a panel with `paper: none` drew a box anyway (the bare `group` still got a group's tint and edge, with square corners: the boxes under the icons of *Order to cash*); now it draws nothing. A chip of a free scene follows its box (`sizedBy: box`): with a fixed size its icon was tiny (*ERP status*). The shape fault now names panels and says why (what lies on a panel would be stretched).
+- **The guide in parts:** `apps/story/mixed/l0/core.md` never changes and has slots filled from `parts/`: `style/business`, `pace/calm` (default), `pace/lively`, `pace/by-content`, `colours/default`, plus the author's own notes (section *From the author*, from the request's `guide.author`). `mixed-agent` takes `guide: { style, pace, colours, author }`; `mixed-run --pace <name>` names the version after it (`l0-by-content`). The default composed guide is in `prompts/mixed-l0.md`. One new line in the core: `arrange` places for one snapshot only and fixes nothing.
+- **GAL-BIZ-16, monthly review and planning board** (Kanban: October planned against done, the portal that opens into four parts of which two carry over, November planned, dark mode dropped). Two versions:
+
+| Version | Meaning | Clarity | Style | Layout | Flow | Accuracy | Moves | Resizes | Camera moves | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `l0` (pace calm) | 4 | 4 | 5 | 3 | 3 | 5 | 5 | 0 | 0 | $0.20 |
+| `l0-by-content` | 4 | 4 | 4 | 3 | 3 | 4 | 18 | 4 | 3 | $0.36 (+ $0.47 for a first run that kept 3 faults) |
+
+  Moves, resizes and camera moves are counted between neighbouring key frames. The pace part works: the same words give more than three times as much motion, at about the same scores. Both still miss the drop of dark mode as a visible exit, and neither follows the carried-over parts from October into November.

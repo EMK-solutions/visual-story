@@ -6,7 +6,7 @@ import { loadScriptSpecGuide } from './guide';
 /**
  * The system prompt of mixed mode: the frame (`mixed/mixed-guide.md`) with the advice of one
  * variant on choosing, then the spec guide for a given script (Part A) and the free guide without
- * its own answer format (Part B). The variant `l0` is a guide of its own (`mixed/l0-guide.md`):
+ * its own answer format (Part B). The variant `l0` is a guide of its own (`mixed/l0/core.md` with parts chosen per run, `GUIDE_PARTS`):
  * free scenes only, with the building blocks, their limits and two helpers (`arrange`, `build`).
  */
 
@@ -42,8 +42,47 @@ export function composeMixedGuide(frame: string, choice: string, specGuide: stri
     .replace('{{FREE_GUIDE}}', `${PART_B_NOTE}\n\n${freeScenePart(freeGuide).trim()}`);
 }
 
-export async function loadMixedGuide(variant: MixedVariant): Promise<string> {
-  if (variant === 'l0') return readFile(path.join(MIXED_DIR, 'l0-guide.md'), 'utf8');
+/**
+ * The parts of the `l0` guide that are chosen per run. The core (`mixed/l0/core.md`) never changes;
+ * each part is a file in `mixed/l0/parts/<slot>/<name>.md` that fills its slot, and the author's own
+ * notes, when given, go in a section of their own before the checks.
+ */
+export const GUIDE_PARTS = {
+  style: ['business'],
+  pace: ['calm', 'lively', 'by-content'],
+  colours: ['default'],
+} as const;
+
+export interface GuideSettings {
+  style: (typeof GUIDE_PARTS.style)[number];
+  pace: (typeof GUIDE_PARTS.pace)[number];
+  colours: (typeof GUIDE_PARTS.colours)[number];
+  /** Notes of the author (a user or a team) that apply to every story they make. */
+  author?: string;
+}
+
+export const DEFAULT_GUIDE_SETTINGS: GuideSettings = { style: 'business', pace: 'calm', colours: 'default' };
+
+const L0_DIR = path.join(MIXED_DIR, 'l0');
+
+/** The core with its slots filled. Pure, so tests can check that every slot is filled once. */
+export function composeL0Guide(core: string, parts: { style: string; pace: string; colours: string }, author?: string): string {
+  const notes = author?.trim() ? `## From the author\n\nThe author's own instructions for every story they make. Where they differ from the rest of this guide, they win; the checks still apply.\n\n${author.trim()}\n\n` : '';
+  return core
+    .replace('{{STYLE}}', parts.style.trim())
+    .replace('{{PACE}}', parts.pace.trim())
+    .replace('{{COLOURS}}', parts.colours.trim())
+    .replace('{{AUTHOR}}', notes);
+}
+
+async function loadL0Guide(settings: GuideSettings): Promise<string> {
+  const part = (slot: keyof typeof GUIDE_PARTS, name: string) => readFile(path.join(L0_DIR, 'parts', slot, `${name}.md`), 'utf8');
+  const [core, style, pace, colours] = await Promise.all([readFile(path.join(L0_DIR, 'core.md'), 'utf8'), part('style', settings.style), part('pace', settings.pace), part('colours', settings.colours)]);
+  return composeL0Guide(core, { style, pace, colours }, settings.author);
+}
+
+export async function loadMixedGuide(variant: MixedVariant, settings: GuideSettings = DEFAULT_GUIDE_SETTINGS): Promise<string> {
+  if (variant === 'l0') return loadL0Guide(settings);
   const [frame, choice, specGuide, freeGuide] = await Promise.all([
     readFile(path.join(MIXED_DIR, 'mixed-guide.md'), 'utf8'),
     readFile(path.join(MIXED_DIR, `choice-${variant}.md`), 'utf8'),

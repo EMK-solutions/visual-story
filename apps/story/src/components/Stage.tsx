@@ -188,7 +188,8 @@ function StageView({
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
-          const group = kind === 'group';
+          // A group without paper (a panel with `paper: none`) draws no box: only its children show.
+          const group = kind === 'group' && !isSurfaceless(element);
           const chip = kind === 'chip';
           const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
           const isRegionLabel = parent?.content.kind === 'region';

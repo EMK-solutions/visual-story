@@ -54,7 +54,8 @@ export function expandPanels(written: readonly Json[]): Panels {
 
 function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, out: Panels): void {
   const content = isRecord(element.content) ? element.content : {};
-  const fitted = parent ? onPaper(element, content, parent.paper) : element;
+  const sized = sizedChip(element, content);
+  const fitted = parent ? onPaper(sized, isRecord(sized.content) ? sized.content : content, parent.paper) : sized;
   if (content.kind !== 'panel') {
     out.elements.push(parent ? { ...fitted, parentId: parent.id } : fitted);
     return;
@@ -84,6 +85,11 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
     const { box: _box, ...plain } = child.element;
     addElement(plain, { id, paper }, out);
   }
+}
+
+/** A chip of a free scene follows its box: its words and icon grow with the box the model gives it (a fixed size left the icon tiny). */
+function sizedChip(element: Json, content: Json): Json {
+  return content.kind === 'chip' && content.sizedBy === undefined ? { ...element, content: { ...content, sizedBy: 'box' } } : element;
 }
 
 /** Words on light paper are dark, and a number on a panel needs no paper of its own, unless the model said otherwise. */

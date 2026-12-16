@@ -145,7 +145,7 @@ function shapeFaults(name: string, before: Seen[], now: Seen[]): string[] {
     if (!was || !kindSpec(element.content.kind).isCard || was.height <= 0 || box.height <= 0) return [];
     const change = box.width / box.height / (was.width / was.height);
     if (change <= DESIGN_LIMITS.shapeChange && change >= 1 / DESIGN_LIMITS.shapeChange) return [];
-    return [`${name}: the card "${element.id}" changes its shape from the picture before (width to height ${(was.width / was.height).toFixed(2)} → ${(box.width / box.height).toFixed(2)}). Keep a card's shape between neighbouring pictures unless the change means something.`];
+    return [`${name}: the card "${element.id}" changes its shape from the picture before (width to height ${(was.width / was.height).toFixed(2)} → ${(box.width / box.height).toFixed(2)}). Keep the shape of a panel or card between neighbouring pictures: what lies on it would be stretched. To show more of it, make it larger in the same shape, or bring in a second, larger panel.`];
   });
 }
 

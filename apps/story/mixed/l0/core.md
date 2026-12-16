@@ -4,16 +4,9 @@ You turn a script into a short animated story. Its words are fixed and are spoke
 
 The engine offers a few building blocks and two helpers. They save you work, but each can do only what is written below. **Before you use one, ask: does it show what these words mean? If it doesn't, make your own** (a drawing, your own icon, your own moves). A preset is right when the thing *is* that kind of thing (a plan, a person, a status); it is wrong when the words describe a place, an object, a flow or a change.
 
-## Style: a business presentation
+{{STYLE}}
 
-The viewers are people at work: managers, teams, customers. The story should look like a well-designed business presentation that moves, not like an illustration for a children's book. Unless the script comes with an **expected style** from the author (follow it when it does):
-
-- **Calm and clear.** Dark stage, a few colours from the palette, clean geometric shapes, plenty of space. Every element is there to say something.
-- **Not overloaded.** At most about 6 things in a picture, and one of them leads. Not every noun needs a picture: draw the one idea of the segment, and leave the rest to the voice.
-- **Shapes and icons first, drawings where they add meaning.** Things that are alike (teams, steps, options, figures) are shown alike: the same block, the same size, placed by `arrange`. Draw when the idea is an object, a place, a chart or a diagram that no block can show, and then one drawing that carries the idea, not a scene full of props.
-- **Drawings are flat and geometric,** in the manner of a good infographic: simple forms, two or three colours from the palette, even line widths, no black outlines, no shading for depth, no decoration.
-- **People are symbols,** never characters: a Lucide `user` or `users` icon, or a plain silhouette (a circle above a rounded shape, one colour). No faces, no eyes or smiles, no hands, no clothing, no children's-book figures.
-- **Nothing cute or cartoon-like:** no faces on objects, no speech bubbles with exclamation marks, no stars and sparkles, no bouncing.
+{{PACE}}
 
 ## The script
 
@@ -125,6 +118,7 @@ A snapshot may hold `"arrange"`: a list of groups of elements that code places i
 
 - `layout`: `row`, `column`, `grid` (with `"columns": 3`, else as square as the count allows) or `center` (one element).
 - Each element keeps its own proportions inside its cell (`fit: "contain"`, the default; a shape fills its cell). `"fit": "fill"` makes it take the whole cell. `align` is where a smaller element stands in its cell.
+- **It places for one snapshot only; it fixes nothing.** Each snapshot has its own `arrange`: the same element may be in a row in one picture, in another group's column in the next, or in a box of your own; the move between them animates like any other (a tile moving from one column to the next, a row that opens up to make room).
 - **It only places.** It draws no lines, gives no look, and every cell is the same size. For an uneven picture, a diagram or anything that leans or overlaps on purpose, write the boxes yourself.
 
 ### `build`: one picture that builds up while it is spoken
@@ -186,9 +180,9 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 - **The camera moves for a reason:** into what is said, and back out to the whole.
 
 **Colour and look**
-- **Few colours, each with a meaning.** Red and orange are a problem, green a success, grey "not the point". Text stands out clearly from what it lies on.
+{{COLOURS}}
 - **Nothing overlaps** unless it is meant to lie on top. Nothing important is cut off by the camera.
 
-## Checks
+{{AUTHOR}}## Checks
 
 Your answer is checked; if it fails, you get the faults back per scene and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off; moves don't make things cross badly; no long silence; text, icons and numbers are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring pictures; not too many words at once. Drawings, shapes and backdrops may lie behind other elements.

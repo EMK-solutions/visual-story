@@ -1,6 +1,8 @@
 'use client';
 
 import type { Project } from '@visual-flow/story-core';
+import { frameLayout, type FrameLayout } from '@/lib/frame-layout';
+import { frameMotion, type FrameMotion } from '@/lib/frame-motion';
 import { shownElements, type FrameOrigin } from '@/lib/frame-origins';
 import { JsonTree } from './JsonTree';
 
@@ -21,6 +23,7 @@ export function FrameInspector({ project, snapshotId, origin }: { project: Proje
       </summary>
       <div className="mt-2 flex flex-col gap-2">
         <p className="text-slate-700">{originText(known)}</p>
+        <LayoutPart layout={frameLayout(known)} />
         <p className="text-slate-700">
           <span className="font-medium">Engine kinds:</span> {kinds.length > 0 ? kinds.join(', ') : 'none'}
         </p>
@@ -28,6 +31,7 @@ export function FrameInspector({ project, snapshotId, origin }: { project: Proje
           <span className="font-medium">Made by the model:</span>{' '}
           {custom.length > 0 ? custom.map((element) => `${element.id} (${element.note ?? element.kind})`).join(', ') : 'nothing'}
         </p>
+        <MotionPart motion={frameMotion(project, snapshotId, known)} />
         {known.mode === 'unknown' ? null : (
           <section>
             <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">As written</h3>
@@ -41,6 +45,71 @@ export function FrameInspector({ project, snapshotId, origin }: { project: Proje
       </div>
     </details>
   );
+}
+
+/** How the frame was placed: its main layout, then the layouts inside its panels. */
+function LayoutPart({ layout }: { layout: FrameLayout | null }) {
+  if (layout === null) return null;
+  return (
+    <section data-testid="frame-layout" className="text-slate-700">
+      <p>
+        <span className="font-medium">Frame layout:</span> {layout.placedBy}
+      </p>
+      <ul className="ml-4 list-disc">
+        {layout.main.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      {layout.panels.length > 0 ? (
+        <>
+          <p className="font-medium">Panels (layouts inside):</p>
+          <ul className="ml-4 list-disc">
+            {layout.panels.map((line) => (
+              <li key={line} className="whitespace-pre">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+/** What moves on the way into the frame. */
+function MotionPart({ motion }: { motion: FrameMotion | null }) {
+  if (motion === null) return null;
+  const parts = motionLines(motion);
+  return (
+    <section data-testid="frame-motion" className="text-slate-700">
+      <p>
+        <span className="font-medium">Motion into this frame:</span> {motion.fromId === null ? 'the first frame' : `from ${motion.fromId}`}
+      </p>
+      <ul className="ml-4 list-disc">
+        {parts.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function motionLines(motion: FrameMotion): string[] {
+  const named = (label: string, ids: readonly string[]) => (ids.length > 0 ? [`${label} (${ids.length}): ${ids.join(', ')}`] : []);
+  const move = motion.move;
+  return [
+    ...(move ? [`move: ${move.seconds} s, ease ${move.ease}, path ${move.path}${move.via > 0 ? `, through ${move.via} interim` : ''}${move.staggered > 0 ? `, ${move.staggered} elements staggered` : ''}`] : []),
+    ...(motion.build ? [`build: ${motion.build.steps} steps, each enters by ${motion.build.enter}`] : []),
+    `camera: ${motion.camera}`,
+    ...named('enter', motion.enters),
+    ...named('leave', motion.exits),
+    ...named('move', motion.moves),
+    ...named('grow or shrink', motion.resizes),
+    ...named('number changes', motion.counts),
+    ...named('drawn', motion.draws),
+    ...named('typed', motion.typed),
+    ...named('count up', motion.counting),
+  ];
 }
 
 function OriginBadge({ origin }: { origin: FrameOrigin }) {

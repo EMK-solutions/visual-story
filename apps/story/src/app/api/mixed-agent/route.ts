@@ -5,7 +5,7 @@ import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/
 import { devOnly } from '@/lib/server/dev-only';
 import { isKnownIcon } from '@/lib/server/icons';
 import { guideVersion } from '@/lib/server/guide';
-import { loadMixedGuide, MIXED_VARIANTS, scriptRequest } from '@/lib/server/mixed-guide';
+import { DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, MIXED_VARIANTS, scriptRequest } from '@/lib/server/mixed-guide';
 import { assembleMixedProject, type MixedMode } from '@/lib/server/mixed-story';
 import { parseAnswer, type FreeSegment } from '@/lib/server/free-story';
 import { createChat } from '@/lib/server/models';
@@ -21,6 +21,16 @@ const body = z
     model: modelField,
     /** The author's expected style, in a few words. */
     style: z.string().trim().min(1).max(400).optional(),
+    /** Parts of the `l0` guide chosen for this run; omitted ones are the defaults. */
+    guide: z
+      .object({
+        style: z.enum(GUIDE_PARTS.style).optional(),
+        pace: z.enum(GUIDE_PARTS.pace).optional(),
+        colours: z.enum(GUIDE_PARTS.colours).optional(),
+        author: z.string().trim().min(1).max(2000).optional(),
+      })
+      .strict()
+      .optional(),
     /** Notes on an earlier answer: the model revises that answer. */
     revise: z.object({ answer: z.string().min(2).max(400000), notes: z.string().trim().min(1).max(12000) }).strict().optional(),
   })
@@ -66,7 +76,7 @@ export async function POST(request: NextRequest) {
   const started = Date.now();
   const segments: FreeSegment[] = parsed.data.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
   try {
-    const guide = await loadMixedGuide(parsed.data.variant);
+    const guide = await loadMixedGuide(parsed.data.variant, { ...DEFAULT_GUIDE_SETTINGS, ...parsed.data.guide });
     const { chat, usage } = createChat(choice, MIXED_SCHEMA);
     const messages: ChatMessage[] = [
       { role: 'system', content: guide },
