@@ -1,0 +1,597 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "boxes-share-1",
+    "elements": [
+      {
+        "id": "empty-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-5",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-6",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-7",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-8",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-9",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "empty-10",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "yes-1",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-2",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-3",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-4",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-5",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-6",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-7",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-8",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-9",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "yes-10",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:thumbs-up",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "share",
+        "content": {
+          "kind": "stat",
+          "value": 70,
+          "label": "recommend us",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "tone": "positive"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Ten customers",
+        "kind": "key",
+        "states": {
+          "yes-1": {
+            "x": 120,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-2": {
+            "x": 326,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-3": {
+            "x": 532,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-4": {
+            "x": 738,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-5": {
+            "x": 944,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-6": {
+            "x": 120,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-7": {
+            "x": 326,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-8": {
+            "x": 532,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-9": {
+            "x": 738,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-10": {
+            "x": 944,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "share": {
+            "x": 1220,
+            "y": 290,
+            "width": 600,
+            "height": 420,
+            "opacity": 0,
+            "value": 0
+          },
+          "empty-1": {
+            "x": 120,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-2": {
+            "x": 326,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-3": {
+            "x": 532,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-4": {
+            "x": 738,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-5": {
+            "x": 944,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-6": {
+            "x": 120,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-7": {
+            "x": 326,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-8": {
+            "x": 532,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-9": {
+            "x": 738,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-10": {
+            "x": 944,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Seven of ten",
+        "kind": "key",
+        "states": {
+          "yes-1": {
+            "x": 120,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 1
+          },
+          "yes-2": {
+            "x": 326,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 1
+          },
+          "yes-3": {
+            "x": 532,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 1
+          },
+          "yes-4": {
+            "x": 738,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 1
+          },
+          "yes-5": {
+            "x": 944,
+            "y": 304.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 1
+          },
+          "yes-6": {
+            "x": 120,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 1
+          },
+          "yes-7": {
+            "x": 326,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 1
+          },
+          "yes-8": {
+            "x": 532,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-9": {
+            "x": 738,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "yes-10": {
+            "x": 944,
+            "y": 519.5,
+            "width": 176,
+            "height": 176,
+            "opacity": 0
+          },
+          "share": {
+            "x": 1220,
+            "y": 290,
+            "width": 600,
+            "height": 420,
+            "opacity": 1,
+            "value": 70,
+            "counting": true
+          },
+          "empty-1": {
+            "x": 120,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-2": {
+            "x": 326,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-3": {
+            "x": 532,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-4": {
+            "x": 738,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-5": {
+            "x": 944,
+            "y": 300,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-6": {
+            "x": 120,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-7": {
+            "x": 326,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-8": {
+            "x": 532,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-9": {
+            "x": 738,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          },
+          "empty-10": {
+            "x": 944,
+            "y": 515,
+            "width": 176,
+            "height": 185,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Seven of ten",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "yes-1": {
+            "start": 0,
+            "end": 0.45
+          },
+          "yes-2": {
+            "start": 0.0875,
+            "end": 0.5375
+          },
+          "yes-3": {
+            "start": 0.175,
+            "end": 0.625
+          },
+          "yes-4": {
+            "start": 0.26249999999999996,
+            "end": 0.7124999999999999
+          },
+          "yes-5": {
+            "start": 0.35,
+            "end": 0.8
+          },
+          "yes-6": {
+            "start": 0.4375,
+            "end": 0.8875
+          },
+          "yes-7": {
+            "start": 0.5249999999999999,
+            "end": 0.9749999999999999
+          },
+          "share": {
+            "start": 0.6124999999999999,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "We asked ten customers."
+      },
+      {
+        "id": "s2",
+        "text": "Seven of them would recommend us."
+      }
+    ]
+  }
+}

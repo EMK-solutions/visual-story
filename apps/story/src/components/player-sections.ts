@@ -24,6 +24,10 @@ export const PLAYER_SECTIONS: Array<{ title: string; groups: PlayerGroup[] }> = 
     ],
   },
   {
+    title: 'Growing boxes',
+    groups: [{ items: ['boxes-fill', 'boxes-grow', 'boxes-open', 'boxes-kanban', 'boxes-share'] }],
+  },
+  {
     title: 'Camera',
     groups: [{ items: ['pan-strip', 'zoom-view', 'follow-route'] }],
   },

@@ -29,6 +29,7 @@ import {
   type UseCaseDemoId,
 } from '@visual-flow/story-core';
 import { voiceDemo } from './voice-demos';
+import { boxDemoStory, type BoxDemoFixtureId } from './box-demos';
 
 /** The demo stories of the Player panel, by id. No React: scripts read them too. */
 export type FixtureId =
@@ -63,6 +64,7 @@ export type FixtureId =
   | 'uc-voice-005'
   | 'uc-voice-006'
   | 'uc-voice-007'
+  | BoxDemoFixtureId
   | UseCaseDemoId;
 
 /** A story is built when it is opened, so the panel stays quick with many of them. */
@@ -116,4 +118,9 @@ export const DEMO_STORIES: Record<FixtureId, { label: string; build: () => Proje
   'uc-voice-005': { label: 'Picture stays, speech goes on', build: () => voiceDemo('voice-still-picture', 'uc-voice-005') },
   'uc-voice-006': { label: 'Grows in steps', build: () => voiceDemo('voice-still-picture', 'uc-voice-006') },
   'uc-voice-007': { label: 'Sentence across scenes', build: () => voiceDemo('voice-across-scenes') },
+  'boxes-fill': { label: 'Fill a container one by one', build: () => boxDemoStory('boxes-fill') },
+  'boxes-grow': { label: 'A container that grows as it fills', build: () => boxDemoStory('boxes-grow') },
+  'boxes-open': { label: 'One box opens, the others make room', build: () => boxDemoStory('boxes-open') },
+  'boxes-kanban': { label: 'Items move between containers', build: () => boxDemoStory('boxes-kanban') },
+  'boxes-share': { label: 'A share that fills (7 of 10)', build: () => boxDemoStory('boxes-share') },
 };
