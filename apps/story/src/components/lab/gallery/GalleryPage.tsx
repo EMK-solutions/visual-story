@@ -1,18 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { GalleryList } from '@/lib/gallery-types';
+import type { GalleryList, MarksFile } from '@/lib/gallery-types';
+import { PanelSection } from '../PanelSection';
 import { fetchGallery } from './gallery-api';
 import { VERDICT_COLOUR, chosenPattern, groupPatterns, summarizeMarks } from './gallery-view';
 import { PatternView } from './PatternView';
 
 type Loaded = GalleryList & { problems?: string[] };
 
-/** The pattern gallery: patterns on the left, grouped, and the chosen one with its versions on the right. */
+/** The pattern gallery: patterns on the left in collapsible groups (closed at first), and the chosen one with its versions on the right. */
 export function GalleryPage({ patternId }: { patternId: string | null }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(patternId);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     fetchGallery()
@@ -24,6 +26,12 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
   if (!data) return <main className="p-8 text-sm text-slate-600">Loading…</main>;
 
   const chosen = chosenPattern(data.patterns, chosenId);
+  const afterDelete = (marks: MarksFile) => {
+    setData({ ...data, marks });
+    fetchGallery()
+      .then(setData)
+      .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : String(caught)));
+  };
   const choose = (id: string) => {
     setChosenId(id);
     window.history.pushState(null, '', `?pattern=${encodeURIComponent(id)}`);
@@ -40,9 +48,17 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
             ))}
           </ul>
         ) : null}
-        {groupPatterns(data.patterns).map((entry) => (
-          <section key={entry.group} className="flex flex-col gap-1">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{entry.group}</h2>
+        {groupPatterns(data.patterns).map((entry) => {
+          const isOpen = openGroups[entry.group] ?? false;
+          const holdsChosen = entry.patterns.find((pattern) => pattern.id === chosen?.id);
+          return (
+          <PanelSection
+            key={entry.group}
+            title={entry.group}
+            meta={!isOpen && holdsChosen ? holdsChosen.title : `${entry.patterns.length}`}
+            open={isOpen}
+            onOpenChange={(next) => setOpenGroups((current) => ({ ...current, [entry.group]: next }))}
+          >
             {entry.patterns.map((pattern) => {
               const summary = summarizeMarks(pattern, data.marks);
               return (
@@ -64,12 +80,13 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
                 </button>
               );
             })}
-          </section>
-        ))}
+          </PanelSection>
+          );
+        })}
       </nav>
       <div className="min-w-0 flex-1">
         {chosen ? (
-          <PatternView key={chosen.id} pattern={chosen} marks={data.marks} onMarks={(marks) => setData({ ...data, marks })} />
+          <PatternView key={chosen.id} pattern={chosen} marks={data.marks} onMarks={(marks) => setData({ ...data, marks })} onDeleted={afterDelete} />
         ) : (
           <p className="text-sm text-slate-600">No pattern in the gallery yet.</p>
         )}

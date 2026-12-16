@@ -1,0 +1,96 @@
+# Business set, a panel instead of the card, and key frames first
+
+Status: `ToDo` (plan, waiting for the author's go). Date 2026-12-16. Follows round 2 of L0 (`minimal-guide-proposal.md`).
+
+Three parts:
+1. **A business set of use cases**: 10 recurring presentations and 5 process flows, a gallery group of their own that can be run as a set or a sub-set.
+2. **The card**: what to replace it with, so that the model is not pushed into one or two card shapes.
+3. **Key frames first, then animation**, with a first pass for visual assets and variants: the approach, not to build yet.
+
+## 1. The business set
+
+A new gallery group **Business** (`apps/story/gallery/business/`, ids `GAL-BIZ-01` to `15`), written as a presenter would say it, each with an *expected style*. `mixed-run --group business` runs one; a list file (`scripts/briefs/business.json`) names sub-sets: `recurring` (01–10), `flows` (11–15), `history` (the ones that turn from now to the past: 01, 02, 03, 06, 08, 09, 10).
+
+What the set tests, beyond round 2:
+- **Progressive exposure:** a picture that fills in as it is spoken (a grid of figures, a list of risks), the `build` helper.
+- **Now, then the past:** the current week, month or quarter first, then a turn to the last *X* weeks or months (a trend, a row of periods), with what stays (the current figure) moving into its place in the history.
+- **Mostly static "slides"** that hold for several segments, next to real movement.
+- **Real figures,** all said in the words, so that accuracy can be checked.
+
+### Recurring presentations (01–10)
+
+| # | Title | What is said (in short) | Tests | Expected style |
+|---|---|---|---|---|
+| 01 | Monthly support review | November: 4,180 tickets (+6 %), first reply 2.1 h (from 3.4), satisfaction 4.5 of 5; then the last six months: tickets flat, reply time falling since the new triage in August; one problem: billing questions doubled | Grid of four figures built up, then the reply time becomes a six-month line | Dashboard, figures in a grid, one colour for better and one for worse |
+| 02 | Quarterly sales review | Q3 bookings 2.4 M against a target of 2.2 M; Europe ahead, North America behind; then the last eight quarters with Q3 the best since 2024; two large deals moved to Q4 | One headline figure, a split by region, then eight quarters with this one lit | Sales review: bars and figures, target as a line |
+| 03 | Weekly warehouse status | Week 48: 9,600 orders shipped, 97 % on time; Tuesday the conveyor stopped for three hours; the last twelve weeks: on time above 95 % except the peak week | This week's figures, one event marked on a day, then twelve weeks with the dip explained | Operations board: simple, factual, a timeline of days |
+| 04 | Project status: ERP migration | Four workstreams: finance green, purchasing green, warehouse amber (interfaces late), reporting red (no data owner); go-live still 1 March if reporting gets an owner by Friday; burn-up: 62 % of tasks done after ten of sixteen weeks | Status per workstream built up, then the burn-up against the plan, then the one decision | Project report: status colours with a meaning, a timeline |
+| 05 | Product roadmap update | Now: export to PDF and SSO, both shipping in December; Next: offline mode and a mobile view; Later: an API for partners; since last quarter, mobile moved up, the partner API moved down | Three columns, then items move between them to show what changed | Roadmap board: columns and items, movement shows change |
+| 06 | Monthly marketing funnel | October: 52,000 visitors, 2,100 leads, 380 trials, 61 new customers; trial to customer rose from 12 to 16 %; the last six months of that rate | A funnel filled step by step, then one rate becomes a six-month trend | Marketing review: a funnel, one highlighted rate |
+| 07 | Year in review | 2026: revenue 18 M (+22 %), customers from 410 to 560, team from 64 to 81; the four quarters each with one highlight: a new office, the mobile app, the largest customer, ISO certification | A few big figures, then a year as four quarters, one highlight each | Annual review: calm, large figures, a year as a line |
+| 08 | Budget against actual | November spend 1.31 M against a budget of 1.25 M; marketing over by 80 k (an event paid early), IT under by 25 k; year to date 0.5 % under budget | Departments as pairs of bars, one over marked, then the year so far as a running line | Finance: bars of budget and actual, over and under in two colours |
+| 09 | Sprint review | Sprint 24: 34 of 40 points done; the new search and the invoice fix shipped; two stories carried over; the last six sprints: velocity between 30 and 36, steady | Done against committed, shipped items, then six sprints as bars with this one lit | Engineering review: plain bars and a list |
+| 10 | Customer review for a client | Acme used the product on 4,200 projects this quarter, 30 % more; three of five teams use it every day, two not yet; over four quarters, use grew every quarter; next: training for the two teams | Usage figure, adoption by team as five units, four quarters, then next steps | Customer QBR: friendly but business, the client's teams as units |
+
+### Process flows (11–15)
+
+| # | Title | What is said (in short) | Tests | Reuses |
+|---|---|---|---|---|
+| 11 | How we hire | Five steps from the manager's note to the offer, about four weeks | Steps on a line, one by one, the time span at the end | `use-cases-l0/new-hiring-steps` (same words) |
+| 12 | A new customer's first two weeks | Contract signed, kickoff call, data import, training, first report; who does what | Steps with owners, the handover between teams | `c03` Onboarding, new words |
+| 13 | From order to cash | Order, credit check, picking, shipping, invoice, payment after 30 days; where it waits longest (the credit check, two days) | A flow with one slow step marked | New |
+| 14 | When a system goes down | Alert, on-call engineer, status page, fix, review within five days; the last incident took 42 minutes | A flow with a loop back (the review changes the alerts) | New |
+| 15 | Approving a purchase | Under 5,000 the team lead approves; up to 50,000 the department head; above that the CFO; most requests are under 5,000 and take one day | A branching flow by amount, one branch carrying most | New |
+
+Run the set in two rounds of at most 8, as before: first 01, 03, 04, 05, 11, 13 (one of each kind), then the rest once the guide is adjusted. Score with the judge (six criteria) and compare sub-sets.
+
+## 2. The card: a panel the model fills, with optional presets
+
+**What is wrong today.** A card is a fixed layout: one icon, one title, one second line, placed by code. The model uses it when the thing looks like an item (plans, people), and then every such picture looks the same (Pricing plans, Org chart round 2). A pricing plan needs a price, three features and a badge; a person needs a name, a role and maybe a figure. The card cannot hold them, so the model either draws everything (round 1) or settles for the card (round 2).
+
+**Recommendation: replace the card in the guide by a panel, keep the card shapes as presets.**
+
+- **Panel** (`content.kind: "panel"`): a piece of paper and nothing else: surface (`raised`, `flat`, `outline`, `glow`, `none`), tone, corner radius, optional header band. The model puts **any elements inside it**: texts, numbers, icons, chips, lines, drawings, even other panels. The engine already has nested elements (`parentId`, boxes as fractions of the parent, opacity and moves following the parent): a panel is that, with a look.
+- **Inside a panel the model places children** either with their own boxes (in the panel's units, 0 to 1 or in pixels of the panel) or with `arrange` inside the panel (`"area": "inside"` with padding), so a column of three features is one line.
+- **Presets** are named fillings of a panel that code expands: `item` (icon, title, caption: today's card), `stat` (figure and label), `person` (symbol, name, role), `plan` (name, price, features, badge), `status` (title, colour, one line). The guide lists them **by name with one line each**; the model uses one only if it fits, and may still add its own children to a preset panel. A preset is a shortcut, not a shape the story has to fit.
+- **The panel moves as one:** build-up, `arrange` and moves treat it as one element, its children follow. A child can still be addressed on its own (lit, counted, replaced) as today.
+
+What this needs in the engine: a `panel` kind (surface without content, children laid out by their own boxes), `arrange` inside a parent, the presets as expansions (like `expandCards` today), and the design checks applied to children as seen (already done for cards). About one phase of work.
+
+**Presets the model looks up by a tool call.** It suits the direction but not yet the way we call the model: today a story is one JSON answer, without tools. When the agent works in turns (it will for revise-by-notes and key frames first, section 3), add `list_presets` (names and one line) and `describe_preset(name)` (fields, an example, what it cannot do), and keep only the names in the guide. Until then, the names and one line each cost about 300 characters: cheap enough to list.
+
+**Why not simply remove the card.** Without presets the model draws a pricing plan from scratch every time; that cost round 1 its business look. With a panel it can build exactly the plan it needs from blocks, and a preset saves it the work when the plan is an ordinary one.
+
+## 3. Key frames first, then animation: with assets and variants
+
+The idea (advice only, not to build now): a first pass that the author approves before any motion is made, perhaps with several variants to choose a direction.
+
+**Recommended approach: three passes, each approved before the next.**
+
+1. **Direction (look board).** For the whole story, the model proposes **two or three visual directions**. Each direction is small: a palette, the visual vocabulary (which blocks, which drawn assets, how people and numbers look), and **one hero key frame**: the picture that carries the story's main idea. The author picks one, or mixes ("direction A, but the icons of B"), with a short note.
+2. **Assets and key frames.** For the chosen direction, the model writes the **asset sheet**: every drawing, own icon and preset panel the story will use, each with an id and its role ("the warehouse", "a parcel", "the price tag"), and then **all key frames** built only from those assets and blocks, each with a **motion hint** in plain words ("the parcel travels from the warehouse to the house; the figure counts up"). The author approves or marks frames, the same way as on the key-frame page today.
+3. **Animation.** A second call gets the approved asset sheet and key frames as fixed input and only adds interim pictures, moves, timing, build-ups and the camera. It may not change a key frame. The engine can make default motion where the hint is plain (what stays moves, what is new comes in), so this pass can be small.
+
+**Why assets in the first pass help.**
+- **Consistency:** a drawing made once and reused keeps its look in every frame; today each picture can redraw "the warehouse" slightly differently.
+- **Cheap variants:** a direction with one hero frame costs about a fifth of a full draft, so three directions cost less than one more draft round, and the author steers before the expensive work.
+- **Reuse beyond one story:** an approved asset sheet can become a company's library (its products, offices, people symbols), handed to every later story: a step towards brand styles.
+
+**Does the model lose context?** Not if each pass gets what the last one fixed: the words, the chosen direction with the author's note, the asset sheet and the key frames as JSON. The risk is the opposite: a pass that may only *add* may want to change something, so the animation pass must be told that key frames are fixed and its faults checked against them (same ids, same boxes in key pictures).
+
+**What it costs.** Three calls instead of one, and the author's attention twice. For a quick draft the one-pass mode stays: **support both**, one pass (today) and *direction → key frames → animation* when the author wants to steer.
+
+**Alternatives worth keeping in mind.**
+- **Rough animation first:** code animates the approved key frames with default moves, the author reviews that as a draft, and only frames that need special motion go back to the model.
+- **Scene by scene:** approve and animate one scene at a time; good for long stories, worse for consistency across scenes (the asset sheet fixes that).
+- **Revise by notes on a full draft** (today's revise): cheapest when the first draft is close; weakest when the direction itself is wrong.
+
+## Steps
+
+| Step | What | Status |
+|---|---|---|
+| BZ.1 | The author agrees on the 15 use cases (titles, figures, styles) | ToDo |
+| BZ.2 | Words and patterns for the 15 in `gallery/business/`, sub-set list file | ToDo |
+| BZ.3 | Panel with children, `arrange` inside a parent, presets as expansions; guide changed; tests | ToDo |
+| BZ.4 | First round on 6 of the set, judged; second round on the rest | ToDo |
+| BZ.5 | Key frames first: a plan of its own, after BZ.4 | ToDo |

@@ -18,11 +18,13 @@ afterEach(() => {
 });
 
 describe('GalleryPage', () => {
-  it('lists patterns grouped and shows the first by default', async () => {
+  it('lists patterns in groups that are closed at first, and shows the first pattern by default', async () => {
     render(createElement(GalleryPage, { patternId: null }));
     await screen.findByText('Title GAL-BBB-01');
-    expect(screen.getByRole('heading', { name: 'Counting' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Maps' })).toBeTruthy();
+    const groups = [...document.querySelectorAll('nav details')];
+    expect(groups.map((group) => group.querySelector('summary')?.textContent)).toEqual([expect.stringContaining('Counting'), expect.stringContaining('Maps')]);
+    expect(groups.every((group) => !(group as HTMLDetailsElement).open)).toBe(true);
+    expect(groups[0]?.querySelector('summary')?.textContent).toContain('Title GAL-AAA-01');
     expect(screen.getAllByTestId('version').map((node) => node.textContent)).toEqual(['GAL-AAA-01/a', 'GAL-AAA-01/b']);
     expect(screen.getByTestId('gallery-words').textContent).toContain('Line two.');
   });

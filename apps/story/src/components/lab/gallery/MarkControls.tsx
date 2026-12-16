@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { VERDICTS, type Mark, type MarksFile, type Verdict } from '@/lib/gallery-types';
-import { postMarkChange } from './gallery-api';
+import { deleteGalleryVersion, postMarkChange } from './gallery-api';
 import { VERDICT_COLOUR, VERDICT_LABEL } from './gallery-view';
 
 interface MarkControlsProps {
@@ -11,10 +11,12 @@ interface MarkControlsProps {
   mark: Mark | undefined;
   isBest: boolean;
   onMarks: (marks: MarksFile) => void;
+  /** After the version is deleted, with the marks without it. */
+  onDeleted: (marks: MarksFile) => void;
 }
 
-/** Good / fix / bad with a note, Save and Clear, and the Best toggle of one version. */
-export function MarkControls({ patternId, versionId, mark, isBest, onMarks }: MarkControlsProps) {
+/** Good / fix / bad with a note, Save and Clear, the Best toggle and Delete of one version. */
+export function MarkControls({ patternId, versionId, mark, isBest, onMarks, onDeleted }: MarkControlsProps) {
   const [verdict, setVerdict] = useState<Verdict | null>(mark?.verdict ?? null);
   const [note, setNote] = useState(mark?.note ?? '');
   const [status, setStatus] = useState<{ kind: 'saved' | 'error'; text: string } | null>(null);
@@ -37,6 +39,17 @@ export function MarkControls({ patternId, versionId, mark, isBest, onMarks }: Ma
     await send({ patternId, versionId, verdict: null, note: '' }, 'Cleared');
     setVerdict(null);
     setNote('');
+  };
+
+  const remove = async () => {
+    if (!window.confirm(`Delete version "${versionId}" of ${patternId}? It leaves the gallery and its marks; its file is kept in test-runs/gallery-deleted/.`)) return;
+    setIsBusy(true);
+    try {
+      onDeleted(await deleteGalleryVersion(patternId, versionId));
+    } catch (error) {
+      setStatus({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
+      setIsBusy(false);
+    }
   };
 
   return (
@@ -81,6 +94,9 @@ export function MarkControls({ patternId, versionId, mark, isBest, onMarks }: Ma
         className={`rounded-md border px-3 py-1 text-sm ${isBest ? 'border-amber-500 bg-amber-100 text-amber-900' : 'border-slate-300 bg-white text-slate-700'}`}
       >
         {isBest ? '★ Best' : '☆ Best'}
+      </button>
+      <button type="button" disabled={isBusy} onClick={() => void remove()} className="rounded-md border border-red-200 bg-white px-3 py-1 text-sm text-red-700 disabled:opacity-40">
+        Delete
       </button>
       {status ? (
         <span role="status" className={`self-center text-sm ${status.kind === 'error' ? 'text-red-700' : 'text-emerald-700'}`}>

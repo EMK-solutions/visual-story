@@ -6,7 +6,7 @@ import { markOf } from './gallery-view';
 import { VersionBlock } from './VersionBlock';
 
 /** One pattern: what it is, its words, and its versions stacked. Only one version plays at a time. */
-export function PatternView({ pattern, marks, onMarks }: { pattern: GalleryPatternSummary; marks: MarksFile; onMarks: (marks: MarksFile) => void }) {
+export function PatternView({ pattern, marks, onMarks, onDeleted }: { pattern: GalleryPatternSummary; marks: MarksFile; onMarks: (marks: MarksFile) => void; onDeleted: (marks: MarksFile) => void }) {
   const [playing, setPlaying] = useState<string | null>(null);
   return (
     <article className="flex min-w-0 flex-col gap-4">
@@ -28,6 +28,7 @@ export function PatternView({ pattern, marks, onMarks }: { pattern: GalleryPatte
           mark={markOf(marks, pattern.id, version.id)}
           isBest={marks.best[pattern.id] === version.id}
           onMarks={onMarks}
+          onDeleted={onDeleted}
           isPlaying={playing === version.id}
           onPlay={() => setPlaying(version.id)}
           onClose={() => setPlaying(null)}

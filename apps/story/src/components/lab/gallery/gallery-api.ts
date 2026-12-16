@@ -26,6 +26,12 @@ export async function fetchVersion(patternId: string, versionId: string): Promis
   return read(await fetch(`/api/gallery/version?${query.toString()}`, { cache: 'no-store' }));
 }
 
+/** Takes a version out of the gallery (its file is kept in `test-runs/gallery-deleted/`); answers the marks without it. */
+export async function deleteGalleryVersion(patternId: string, versionId: string): Promise<MarksFile> {
+  const query = new URLSearchParams({ pattern: patternId, version: versionId });
+  return (await read<{ marks: MarksFile }>(await fetch(`/api/gallery/version?${query.toString()}`, { method: 'DELETE' }))).marks;
+}
+
 export async function postMarkChange(change: MarkChange): Promise<MarksFile> {
   const answer = await read<{ marks: MarksFile }>(
     await fetch('/api/gallery/marks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) }),

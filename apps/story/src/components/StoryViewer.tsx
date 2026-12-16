@@ -57,7 +57,7 @@ export function StoryViewer({
   const [isSoundOn, setSoundOn] = useSoundChoice();
   const [playAll, setPlayAll] = useState(true);
   // The pictures come first; a voice is easier to follow with its words.
-  const [captions, setCaptions] = useState(project.voice !== undefined);
+  const [captions, setCaptions] = useState(true);
   const [menuChoiceByStory, setMenuChoiceByStory] = useState<Record<string, string>>({});
   const [pose, setPose] = useState<{ fromSnapshotId: string; toSnapshotId: string; progress: number } | null>(null);
   const sound = project.voice ? soundUrl : null;

@@ -19,6 +19,7 @@ import {
   type GalleryPatternSummary,
   type GalleryVersionFile,
 } from '@/lib/gallery-types';
+import type { FrameSourceInput } from '@/lib/frame-origins';
 import { galleryRoot } from './gallery-marks';
 
 export type Compiled = { ok: true; project: Project } | { ok: false; issues: string[] };
@@ -166,3 +167,26 @@ export async function findVersion(patternId: string, versionId: string, root: st
 }
 
 export const wordsOf = readWords;
+
+/** The run file a mixed-mode version names in its `source` (`… test-runs/mixed/<file>.json`). */
+const MIXED_RUN = /test-runs\/mixed\/([\w.-]+\.json)/;
+
+/**
+ * What a version was made from, for "How this frame was made": the parsed spec of a `.spec.md`, or
+ * the model's answer from the run file a mixed version names. Null when neither is there or readable.
+ */
+export async function versionSource(entry: PatternEntry, version: GalleryVersionFile): Promise<FrameSourceInput | null> {
+  try {
+    if (version.file?.endsWith('.spec.md')) {
+      const parsed = parseStoryboardSpec(await readFile(path.join(entry.dir, version.file), 'utf8'));
+      return parsed.ok ? { kind: 'spec', spec: parsed.spec } : null;
+    }
+    const run = MIXED_RUN.exec(version.source ?? '')?.[1];
+    if (!run) return null;
+    const kept = JSON.parse(await readFile(path.join(process.cwd(), 'test-runs', 'mixed', run), 'utf8')) as { answer?: unknown };
+    const answer: unknown = typeof kept.answer === 'string' ? JSON.parse(kept.answer) : kept.answer;
+    return answer === undefined ? null : { kind: 'mixed', answer };
+  } catch {
+    return null;
+  }
+}

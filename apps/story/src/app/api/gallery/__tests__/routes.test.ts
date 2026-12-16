@@ -5,7 +5,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET as getList } from '../route';
 import { POST as postMarks } from '../marks/route';
-import { GET as getVersion } from '../version/route';
+import { DELETE as deleteVersion, GET as getVersion } from '../version/route';
 
 const SPEC = `# Parcels
 Length: 8 s
@@ -50,6 +50,7 @@ beforeEach(async () => {
   vi.stubEnv('NODE_ENV', 'development');
   vi.stubEnv('GALLERY_ROOT', root);
   vi.stubEnv('GALLERY_BACKUP_DIR', backups);
+  vi.stubEnv('GALLERY_DELETED_DIR', path.join(backups, 'deleted'));
 });
 
 afterEach(async () => {
@@ -119,5 +120,33 @@ describe('POST /api/gallery/marks', () => {
     const response = await post({ patternId: 'GAL-TST-01', versionId: 'a', verdict: 'good' });
     expect(response.status).toBe(500);
     expect(typeof (await response.json()).error).toBe('string');
+  });
+});
+
+describe('DELETE /api/gallery/version', () => {
+  const remove = (query: string) => deleteVersion(new NextRequest(url(`/version${query}`), { method: 'DELETE' }));
+  const dir = () => path.join(root, 'test', 'one');
+
+  it('takes the version out of pattern.json and the marks, and keeps its file and entry aside', async () => {
+    await post({ patternId: 'GAL-TST-01', versionId: 'b', verdict: 'bad', note: 'old' });
+    await post({ patternId: 'GAL-TST-01', best: 'b' });
+    const response = await remove('?pattern=GAL-TST-01&version=b');
+    expect(response.status).toBe(200);
+    const { marks } = (await response.json()) as { marks: { marks: unknown[]; best: Record<string, string> } };
+    expect(marks).toEqual({ marks: [], best: {} });
+    const pattern = JSON.parse(await readFile(path.join(dir(), 'pattern.json'), 'utf8')) as { versions: Array<{ id: string }> };
+    expect(pattern.versions.map((each) => each.id)).toEqual(['a']);
+    expect(await readdir(dir())).not.toContain('b.spec.md');
+    const [stamp] = await readdir(path.join(backups, 'deleted'));
+    const kept = path.join(backups, 'deleted', stamp ?? '', 'test', 'one');
+    expect((await readdir(kept)).sort()).toEqual(['b.spec.md', 'version.json']);
+  });
+
+  it('keeps the last version of a pattern, and answers 404 for an unknown one', async () => {
+    expect((await remove('?pattern=GAL-TST-01&version=a')).status).toBe(200);
+    const last = await remove('?pattern=GAL-TST-01&version=b');
+    expect(last.status).toBe(409);
+    expect(await readdir(dir())).toContain('b.spec.md');
+    expect((await remove('?pattern=GAL-TST-01&version=a')).status).toBe(404);
   });
 });

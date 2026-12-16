@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Project } from '@visual-flow/story-core';
+import type { FrameSourceInput } from './frame-origins';
 
 /**
  * The pattern gallery (`apps/story/gallery/`, plan in
@@ -123,6 +124,8 @@ export interface GalleryVersionAnswer {
   counts: GalleryCounts;
   /** The judge model's latest notes; absent when none exist. */
   judgement?: GalleryJudgement;
+  /** What it was made from (a spec, or a model's mixed answer), for the player's frame inspector; absent when unknown. */
+  source?: FrameSourceInput;
 }
 
 /** The judge model's latest notes on a version (`test-runs/gallery-judge/`). */
