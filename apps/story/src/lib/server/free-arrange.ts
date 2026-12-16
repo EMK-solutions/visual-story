@@ -74,7 +74,12 @@ export function cells(spec: Pick<ArrangeSpec, 'layout' | 'area' | 'gap' | 'colum
 }
 
 /** The proportions an element looks right in: a drawing's own, a square icon, else its natural size. */
-function proportions(element: Element, elements: readonly Element[]): { width: number; height: number } {
+/** Units of elements whose proportions code knows better than their kind (a panel's own `width` × `height`). */
+export type KnownSizes = ReadonlyMap<string, { width: number; height: number }>;
+
+function proportions(element: Element, elements: readonly Element[], sizes: KnownSizes): { width: number; height: number } {
+  const known = sizes.get(element.id);
+  if (known) return known;
   const { content } = element;
   if (content.kind === 'drawing') return { width: content.width, height: content.height };
   if (content.kind === 'icon') return { width: 1, height: 1 };
@@ -99,6 +104,7 @@ export function arranged(
   specs: readonly ArrangeSpec[],
   elements: readonly Element[],
   shown?: ReadonlySet<string>,
+  sizes: KnownSizes = new Map(),
 ): Record<string, ElementState> {
   const next: Record<string, ElementState> = { ...states };
   const byId = new Map(elements.map((element) => [element.id, element]));
@@ -109,7 +115,7 @@ export function arranged(
       const element = byId.get(id);
       if (!element) return;
       const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
-      const box = fill ? boxes[index] : fitted(boxes[index], proportions(element, elements), spec.align);
+      const box = fill ? boxes[index] : fitted(boxes[index], proportions(element, elements, sizes), spec.align);
       next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };
     });
   }

@@ -95,8 +95,10 @@ function sizeFaults(name: string, seen: Seen[]): string[] {
     if (kind === 'text' && element.parentId === undefined && box.height < DESIGN_LIMITS.textHeight) small.text.push([element.id, box.height]);
     if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) {
       const size = Math.min(box.width, box.height);
+      // A plain icon on a panel or card is a mark beside its words (a bullet, a tick), not a picture.
+      const isMark = element.parentId !== undefined && element.content.kind === 'icon' && element.content.shape === 'plain';
       if (element.parentId === undefined) small.icon.push([element.id, size]);
-      else small.cardIcon.push([element.parentId, size]);
+      else if (!isMark) small.cardIcon.push([element.parentId, size]);
     }
     if (element.content.kind === 'text' && element.content.lines !== 2 && element.content.style !== 'body') {
       const needed = textWidth(element.content.text, box.height);
@@ -113,7 +115,7 @@ function sizeFaults(name: string, seen: Seen[]): string[] {
   return [
     ...(small.text.length ? [`${name}: text too small to read: ${list(small.text)}. A text box must be at least ${DESIGN_LIMITS.textHeight} high as seen, camera included; its letters are about half of it.`] : []),
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
-    ...(small.cardIcon.length ? [`${name}: cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). A card's icon grows with the card: make each card larger, or the area that arranges it, so its icon is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
+    ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: make each larger, or the area that arranges it, so its icon is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
     ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.`] : []),
     ...(small.stat.length ? [`${name}: numbers too small: ${list(small.stat)}. Make each at least ${DESIGN_LIMITS.statHeight} high as seen.`] : []),
   ];

@@ -1,0 +1,19 @@
+{
+  "id": "GAL-BIZ-04",
+  "title": "Project status: ERP migration",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Project status report for a steering committee: four workstreams with status colours that mean something, then progress against the plan over time, then the one decision.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0",
+      "label": "Mixed, l0",
+      "style": "cinematic",
+      "file": "l0-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/project-status-erp-l0-gpt-6.2-sol-2026-12-16T09-39-42.870Z.json"
+    }
+  ]
+}

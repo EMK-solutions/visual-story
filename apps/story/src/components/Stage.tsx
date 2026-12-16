@@ -350,7 +350,9 @@ function StageView({
                       : 'dark'
                     : kind === 'text' && element.content.kind === 'text' && (element.content.tone !== 'dark' || !onPaper(project, drawn, element))
                       ? stageTone
-                      : 'dark'
+                      : kind === 'stat' && isSurfaceless(element) && !onLightPaper(project, drawn, element)
+                        ? stageTone
+                        : 'dark'
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
                 {...(box.value != null ? { value: box.value } : {})}
@@ -427,6 +429,12 @@ const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { le
 const NEST_LAYER = 200000;
 
 /** Card paper (`Element.look.surface`): light paper with depth by default, plain when flat. */
+/** A child on the light paper of its parent (a plate or a card that is seen), where dark ink reads; not on a group's tinted box or the stage. */
+function onLightPaper(project: Project, drawn: Parameters<typeof onPaper>[1], element: Element): boolean {
+  const parent = element.parentId == null ? undefined : project.story.elements.find((item) => item.id === element.parentId);
+  return parent !== undefined && parent.content.kind !== 'group' && !isSurfaceless(parent) && onPaper(project, drawn, element);
+}
+
 function paperOf(surface: ElementLook['surface']): string {
   return surface === 'flat' || surface === 'outline' || surface === 'glow' ? '#f8fafc' : 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)';
 }

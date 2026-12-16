@@ -85,7 +85,7 @@ describe('faults of a card made by code', () => {
     const row = { ids: people.map((person) => person.id), layout: 'row', area: { x: 100, y: 460, width: 1720, height: 156 }, gap: 32, fit: 'fill' };
     const answer = { scenes: [{ title: 'Team', mode: 'free', elements: people, snapshots: [{ id: 'p1', title: 'One team', kind: 'key', camera: { x: 0, y: 0, width: 1920, height: 1080 }, states: {}, arrange: [row] }], beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }], transitions: [] }] };
     const faults = assembleMixedProject(answer, one, 'cards').faults.join(' ');
-    expect(faults).toContain('cards too small for their icons: "leo"');
+    expect(faults).toContain('panels or cards too small for their icons: "leo"');
     expect(faults).not.toContain('"leo-icon"');
   });
 });

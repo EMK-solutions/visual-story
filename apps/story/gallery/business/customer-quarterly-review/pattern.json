@@ -1,0 +1,11 @@
+{
+  "id": "GAL-BIZ-10",
+  "title": "Quarterly review with a customer",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Quarterly business review with a client: friendly but businesslike. Usage figures, the client's five teams as units, four quarters as a trend, then next steps.",
+  "words": "words.narration.md",
+  "versions": []
+}

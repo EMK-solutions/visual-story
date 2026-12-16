@@ -1,0 +1,175 @@
+import { cells, readArrange, type Area } from './free-arrange';
+
+/**
+ * Panels of a free scene: a piece of paper the model fills with any elements. A panel element
+ * (`{ "kind": "panel", "width", "height", "paper", "preset"?, "children"?, "arrange"? }`) becomes a
+ * `plate` (light paper) or a `group` (dark paper, or none) with attached children, each placed in the
+ * panel's own units (`0 0 width height`) and stored as fractions of the panel's box, so the panel
+ * moves, grows and fades as one. A preset adds ready-made children (an item, a figure, a person, a
+ * plan, a status); the model may add its own beside them. Panels may hold panels.
+ */
+
+type Json = Record<string, unknown>;
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isRecord) : []);
+const text = (value: unknown): string | undefined => (typeof value === 'string' && value.trim() !== '' ? value : undefined);
+const positive = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined);
+
+export const PANEL_PAPERS = ['light', 'dark', 'none'] as const;
+export type PanelPaper = (typeof PANEL_PAPERS)[number];
+export const PANEL_PRESETS = ['item', 'stat', 'person', 'plan', 'status'] as const;
+type Preset = (typeof PANEL_PRESETS)[number];
+
+/** Size of a panel's units when the model gives none. */
+const PRESET_SIZE: Record<Preset | 'none', { width: number; height: number }> = {
+  none: { width: 600, height: 400 },
+  item: { width: 640, height: 200 },
+  stat: { width: 440, height: 280 },
+  person: { width: 360, height: 420 },
+  plan: { width: 520, height: 720 },
+  status: { width: 640, height: 260 },
+};
+
+export interface Panels {
+  /** Elements as the engine knows them: panels turned into a plate or group, children with `parentId`. */
+  elements: Json[];
+  /** Each panel child's box as fractions of its panel. */
+  places: Map<string, Area>;
+  /** Each panel's units, for its proportions when it is arranged. */
+  sizes: Map<string, { width: number; height: number }>;
+  faults: string[];
+}
+
+interface Child {
+  element: Json;
+  box: Area | undefined;
+}
+
+/** Every panel of a scene's elements expanded; other elements pass as they are. */
+export function expandPanels(written: readonly Json[]): Panels {
+  const out: Panels = { elements: [], places: new Map(), sizes: new Map(), faults: [] };
+  for (const element of written) addElement(element, undefined, out);
+  return out;
+}
+
+function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, out: Panels): void {
+  const content = isRecord(element.content) ? element.content : {};
+  const fitted = parent ? onPaper(element, content, parent.paper) : element;
+  if (content.kind !== 'panel') {
+    out.elements.push(parent ? { ...fitted, parentId: parent.id } : fitted);
+    return;
+  }
+  const id = String(element.id);
+  const preset = PANEL_PRESETS.find((name) => name === content.preset);
+  if (content.preset !== undefined && !preset) out.faults.push(`Panel "${id}": unknown preset "${String(content.preset)}"; the presets are ${PANEL_PRESETS.join(', ')}.`);
+  const paper = PANEL_PAPERS.find((name) => name === content.paper) ?? 'light';
+  const size = { width: positive(content.width) ?? PRESET_SIZE[preset ?? 'none'].width, height: positive(content.height) ?? PRESET_SIZE[preset ?? 'none'].height };
+  out.sizes.set(id, size);
+  const { children: _children, arrange: _arrange, ...own } = element;
+  const look = paper === 'none' ? { ...(isRecord(element.look) ? element.look : {}), surface: 'none' } : element.look;
+  out.elements.push({ ...own, ...(parent ? { parentId: parent.id } : {}), content: paper === 'light' ? { kind: 'plate' } : { kind: 'group' }, ...(look ? { look } : {}) });
+  const children: Child[] = [
+    ...(preset ? presetChildren(id, preset, content, size, element.tone) : []),
+    ...list(content.children).map((child) => ({ element: child, box: areaOf(child.box) })),
+  ];
+  const arranged = innerArrange(id, content.arrange, children, out);
+  for (const child of children) {
+    const childId = String(child.element.id);
+    const box = arranged.get(childId) ?? child.box;
+    if (!box) {
+      out.faults.push(`Panel "${id}": its child "${childId}" has no "box" and is not in its "arrange".`);
+      continue;
+    }
+    out.places.set(childId, { x: box.x / size.width, y: box.y / size.height, width: box.width / size.width, height: box.height / size.height });
+    const { box: _box, ...plain } = child.element;
+    addElement(plain, { id, paper }, out);
+  }
+}
+
+/** Words on light paper are dark, and a number on a panel needs no paper of its own, unless the model said otherwise. */
+function onPaper(element: Json, content: Json, paper: PanelPaper): Json {
+  if (content.kind === 'text' && paper === 'light' && content.tone === undefined) return { ...element, content: { ...content, tone: 'dark' } };
+  if (content.kind === 'stat' && !isRecord(element.look)) return { ...element, look: { surface: 'none' } };
+  return element;
+}
+
+function areaOf(value: unknown): Area | undefined {
+  if (!isRecord(value)) return undefined;
+  const { x, y, width, height } = value;
+  return typeof x === 'number' && typeof y === 'number' && positive(width) !== undefined && positive(height) !== undefined ? { x, y, width: width as number, height: height as number } : undefined;
+}
+
+/** Boxes of the children a panel's own `arrange` places, in its units. */
+function innerArrange(id: string, value: unknown, children: readonly Child[], out: Panels): Map<string, Area> {
+  const boxes = new Map<string, Area>();
+  if (value === undefined) return boxes;
+  const known = new Set(children.map((child) => String(child.element.id)));
+  const { specs, faults } = readArrange(value, `Panel "${id}"`, known);
+  out.faults.push(...faults);
+  for (const spec of specs) cells(spec, spec.ids.length).forEach((cell, index) => boxes.set(spec.ids[index] ?? '', cell));
+  return boxes;
+}
+
+const textChild = (id: string, words: string, style: 'title' | 'caption', box: Area, align: 'left' | 'center' = 'left'): Child => ({ element: { id, content: { kind: 'text', text: words, style, align } }, box });
+
+/** The ready-made children of a preset, laid out in the panel's units. */
+function presetChildren(id: string, preset: Preset, content: Json, size: { width: number; height: number }, tone: unknown): Child[] {
+  const { width: w, height: h } = size;
+  const pad = Math.min(w, h) * 0.1;
+  const title = text(content.title) ?? text(content.name) ?? '';
+  if (preset === 'item') {
+    const side = h - pad * 2;
+    const left = pad * 2 + side;
+    const caption = text(content.caption);
+    return [
+      { element: { id: `${id}--icon`, content: { kind: 'icon', icon: text(content.icon) ?? 'lucide:circle', shape: 'circle' } }, box: { x: pad, y: pad, width: side, height: side } },
+      textChild(`${id}--title`, title, 'title', caption ? { x: left, y: pad, width: w - left - pad, height: side * 0.55 } : { x: left, y: pad + side * 0.2, width: w - left - pad, height: side * 0.6 }),
+      ...(caption ? [textChild(`${id}--caption`, caption, 'caption', { x: left, y: pad + side * 0.55, width: w - left - pad, height: side * 0.45 })] : []),
+    ];
+  }
+  if (preset === 'stat') {
+    const value = typeof content.value === 'number' ? content.value : 0;
+    const stat = { kind: 'stat', value, label: text(content.label) ?? '', ...pick(content, ['prefix', 'suffix', 'decimals']), sizedBy: 'box' };
+    return [{ element: { id: `${id}--figure`, ...(tone ? { tone } : {}), content: stat }, box: { x: pad, y: pad, width: w - pad * 2, height: h - pad * 2 } }];
+  }
+  if (preset === 'person') {
+    const side = Math.min(w - pad * 2, h * 0.45);
+    const role = text(content.role);
+    return [
+      { element: { id: `${id}--icon`, content: { kind: 'icon', icon: text(content.icon) ?? 'lucide:user', shape: 'circle' } }, box: { x: (w - side) / 2, y: pad, width: side, height: side } },
+      textChild(`${id}--name`, title, 'title', { x: pad, y: pad * 1.5 + side, width: w - pad * 2, height: h * 0.2 }, 'center'),
+      ...(role ? [textChild(`${id}--role`, role, 'caption', { x: pad, y: pad * 1.5 + side + h * 0.2, width: w - pad * 2, height: h * 0.17 }, 'center')] : []),
+    ];
+  }
+  if (preset === 'plan') return planChildren(id, content, w, h, pad, title);
+  const state = text(content.state) ?? '';
+  const note = text(content.note);
+  const stateTone = ['positive', 'warning', 'negative', 'neutral', 'primary'].includes(String(content.stateTone)) ? content.stateTone : 'neutral';
+  return [
+    { element: { id: `${id}--state`, tone: stateTone, content: { kind: 'chip', text: state } }, box: { x: pad, y: pad, width: Math.min(w - pad * 2, 60 + state.length * 26), height: h * 0.27 } },
+    textChild(`${id}--title`, title, 'title', { x: pad, y: pad + h * 0.3, width: w - pad * 2, height: h * 0.32 }),
+    ...(note ? [textChild(`${id}--note`, note, 'caption', { x: pad, y: pad + h * 0.62, width: w - pad * 2, height: h * 0.27 })] : []),
+  ];
+}
+
+function planChildren(id: string, content: Json, w: number, h: number, pad: number, name: string): Child[] {
+  const features = (Array.isArray(content.features) ? content.features : []).map(text).filter((item): item is string => item !== undefined).slice(0, 5);
+  const badge = text(content.badge);
+  const per = text(content.per);
+  const row = h * 0.105;
+  const top = pad + row * 3.4;
+  return [
+    textChild(`${id}--name`, name, 'title', { x: pad, y: pad, width: w - pad * 2, height: row }),
+    textChild(`${id}--price`, text(content.price) ?? '', 'title', { x: pad, y: pad + row * 1.1, width: w - pad * 2, height: row * 1.5 }),
+    ...(per ? [textChild(`${id}--per`, per, 'caption', { x: pad, y: pad + row * 2.55, width: w - pad * 2, height: row * 0.8 })] : []),
+    ...features.flatMap((feature, index): Child[] => [
+      { element: { id: `${id}--check-${index + 1}`, tone: 'positive', content: { kind: 'icon', icon: 'lucide:check', shape: 'plain' } }, box: { x: pad, y: top + index * row, width: row * 0.8, height: row * 0.8 } },
+      textChild(`${id}--feature-${index + 1}`, feature, 'caption', { x: pad + row, y: top + index * row, width: w - pad * 2 - row, height: row * 0.8 }),
+    ]),
+    ...(badge ? [{ element: { id: `${id}--badge`, tone: 'accent', content: { kind: 'chip', text: badge } }, box: { x: w - pad - Math.min(w * 0.5, 60 + badge.length * 22), y: pad, width: Math.min(w * 0.5, 60 + badge.length * 22), height: row * 0.75 } }] : []),
+  ];
+}
+
+function pick(content: Json, keys: readonly string[]): Json {
+  return Object.fromEntries(keys.filter((key) => content[key] !== undefined).map((key) => [key, content[key]]));
+}

@@ -20,6 +20,7 @@ export function PatternView({ pattern, marks, onMarks, onDeleted }: { pattern: G
       <blockquote data-testid="gallery-words" className="whitespace-pre-line rounded-md border-l-4 border-slate-300 bg-white p-3 text-sm text-slate-800">
         {pattern.words}
       </blockquote>
+      {pattern.versions.length === 0 ? <p data-testid="gallery-no-versions" className="text-sm text-slate-500">No version yet: run one with <code>mixed-run</code>.</p> : null}
       {pattern.versions.map((version) => (
         <VersionBlock
           key={`${pattern.id}-${version.id}`}

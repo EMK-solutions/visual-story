@@ -40,7 +40,8 @@ export const galleryPatternSchema = z.object({
   /** The style the author expects, in a few words: given to the model that writes the story and to the judge. */
   style: z.string().max(400).optional(),
   words: z.string().regex(/^[a-z0-9-]+\.narration\.md$/),
-  versions: z.array(galleryVersionSchema).min(1),
+  /** Empty for a use case written before any version of it is made. */
+  versions: z.array(galleryVersionSchema),
 });
 
 export type GalleryVersionFile = z.infer<typeof galleryVersionSchema>;

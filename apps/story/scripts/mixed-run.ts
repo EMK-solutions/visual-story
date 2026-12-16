@@ -4,7 +4,7 @@
  *
  *   pnpm --filter @visual-flow/story mixed-run <demo id> [--variant open|layouts-first|free-first|l0]
  *     [--model <id>] [--provider <id>] [--host <url>] [--save] [--keep-faults]
- *     [--gallery] [--group <gallery group>] [--revise <run file> --notes <judge.json>]
+ *     [--gallery] [--group <gallery group>] [--set <name>] [--revise <run file> --notes <judge.json>]
  *
  * The words are the spoken lines of the demo as it is today (its v1), so v1 and v2 say the same.
  * The whole answer goes to a new file `test-runs/mixed/<demo>-<variant>-<model>-<time>.json`. With
@@ -13,6 +13,8 @@
  * becomes a version of the demo's pattern in `gallery/use-cases/<demo>/` (`mixed-gallery.ts` made it).
  * With `--group <name>`, the words are those of `gallery/<name>/<demo>/words.narration.md` (new words for
  * the same use case) and `--gallery` adds the version there; `--save` is refused, as v2 keeps the old words.
+ * With `--group <name> --set <set>`, every id of that set in `scripts/briefs/<group>.json` is run in turn
+ * (`{ "sets": { "<set>": ["<id>", …] } }`), one after another.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -49,9 +51,28 @@ function summary(data: MixedAnswer): string {
   return `${data.ok ? 'ok' : 'FAULTS'} · attempts ${attempts.length} · faults per attempt ${faults} · scenes ${modes} · ${data.seconds ?? '?'} s · cost ${data.costUsd ?? 'unknown'} USD`;
 }
 
+type Flags = ReturnType<typeof parseFlags>;
+
+/** The ids of a named set of a gallery group (`scripts/briefs/<group>.json`). */
+async function setIds(group: string, set: string): Promise<string[]> {
+  const file = join(STORY_DIR, 'scripts', 'briefs', `${group}.json`);
+  const sets = (JSON.parse(await readFile(file, 'utf8')) as { sets?: Record<string, unknown> }).sets ?? {};
+  const ids = sets[set];
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) throw new Error(`No set "${set}" in ${file}: the sets are ${Object.keys(sets).join(', ')}`);
+  return ids as string[];
+}
+
 async function main(): Promise<number> {
-  const { values, on, positional } = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery']);
-  const id = positional[0] ?? '';
+  const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery']);
+  const set = flags.values.get('set');
+  if (set === undefined) return runOne(flags.positional[0] ?? '', flags);
+  if (flags.on.has('save') || flags.values.has('revise')) throw new Error('--set runs new stories only: not with --save or --revise');
+  let worst = 0;
+  for (const id of await setIds(flags.values.get('group') ?? 'use-cases', set)) worst = Math.max(worst, await runOne(id, flags));
+  return worst;
+}
+
+async function runOne(id: string, { values, on }: Flags): Promise<number> {
   const group = values.get('group') ?? 'use-cases';
   if (!GROUP.test(group)) throw new Error(`Unknown gallery group "${group}"`);
   if (!(group === 'use-cases' ? isDemo(id) : GROUP.test(id))) throw new Error(`Usage: mixed-run <demo id> [--variant ${VARIANTS.join('|')}] … Unknown demo "${id}"`);

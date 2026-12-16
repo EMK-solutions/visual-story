@@ -1,5 +1,6 @@
 import { expandCards, withChildren, type Element, type ElementState, type ScriptElement } from '@visual-flow/story-core';
-import { arranged, readArrange, type ArrangeSpec } from './free-arrange';
+import { arranged, readArrange, type Area, type ArrangeSpec, type KnownSizes } from './free-arrange';
+import { expandPanels } from './free-panel';
 import { readBuild, splitBeats, stepId, waiting, type BuildSpec } from './free-build';
 
 /**
@@ -18,23 +19,45 @@ export interface ExpandedScene {
   faults: string[];
 }
 
-function expandedElements(scene: Json): { elements: Element[]; faults: string[] } {
+interface Expanded {
+  elements: Element[];
+  /** Panel children: their boxes as fractions of their panel. */
+  places: ReadonlyMap<string, Area>;
+  sizes: KnownSizes;
+  faults: string[];
+}
+
+function expandedElements(scene: Json): Expanded {
+  const panels = expandPanels(list(scene.elements));
+  if (panels.faults.length > 0) return { elements: [], places: panels.places, sizes: panels.sizes, faults: panels.faults };
   try {
-    return { elements: expandCards(list(scene.elements) as unknown as ScriptElement[]), faults: [] };
+    return { elements: expandCards(panels.elements as unknown as ScriptElement[]), places: panels.places, sizes: panels.sizes, faults: [] };
   } catch (error) {
-    return { elements: [], faults: [`A card could not be read: ${error instanceof Error ? error.message : String(error)}`] };
+    return { elements: [], places: panels.places, sizes: panels.sizes, faults: [`A card could not be read: ${error instanceof Error ? error.message : String(error)}`] };
   }
 }
 
+/** Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay. */
+function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Area>, elements: readonly Element[]): Record<string, ElementState> {
+  const next = { ...states };
+  for (const element of elements) {
+    const place = places.get(element.id);
+    if (!place || element.parentId === undefined || !next[element.parentId]) continue;
+    next[element.id] = { ...next[element.id], ...place, opacity: next[element.id]?.opacity ?? 1 };
+  }
+  return next;
+}
+
 /** One snapshot with its helpers applied: its own picture, and the pictures of its build steps before it. */
-function expandSnapshot(snapshot: Json, elements: readonly Element[], known: ReadonlySet<string>): { pictures: Json[]; build: BuildSpec | null; faults: string[] } {
+function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>): { pictures: Json[]; build: BuildSpec | null; faults: string[] } {
+  const { elements, places, sizes } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
   const arrange = readArrange(snapshot.arrange, where, known);
   const build = readBuild(snapshot.build, where, known);
   const faults = [...arrange.faults, ...build.faults];
   const { arrange: _arrange, build: _build, ...rest } = snapshot;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
-  const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => withChildren(elements, arranged(states, arrange.specs, elements, shown));
+  const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => withChildren(elements, placed(arranged(states, arrange.specs, elements, shown, sizes), places, elements));
   const whole = picture();
   if (faults.length > 0 || build.build === null) return { pictures: [{ ...rest, states: whole }], build: null, faults };
   return { pictures: [...stepPictures(rest, build.build, arrange.specs, whole, picture), { ...rest, states: whole }], build: build.build, faults };
@@ -85,14 +108,15 @@ export function withStatDecimals(elements: readonly Element[], snapshots: readon
 }
 
 export function expandFreeScene(scene: Json): ExpandedScene {
-  const { elements, faults } = expandedElements(scene);
+  const expanded = expandedElements(scene);
+  const { elements, faults } = expanded;
   if (faults.length > 0) return { scene, faults };
   const known = new Set(elements.map((element) => element.id));
   let beats = list(scene.beats);
   let transitions = list(scene.transitions);
   const snapshots: Json[] = [];
   for (const snapshot of list(scene.snapshots)) {
-    const done = expandSnapshot(snapshot, elements, known);
+    const done = expandSnapshot(snapshot, expanded, known);
     faults.push(...done.faults);
     snapshots.push(...done.pictures);
     if (done.build === null) continue;

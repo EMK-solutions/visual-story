@@ -1,6 +1,6 @@
 # Business set, a panel instead of the card, and key frames first
 
-Status: `ToDo` (plan, waiting for the author's go). Date 2026-12-16. Follows round 2 of L0 (`minimal-guide-proposal.md`).
+Status: `InProgress` (BZ.1 to BZ.3 done, BZ.4 round 1 done). Date 2026-12-16. Follows round 2 of L0 (`minimal-guide-proposal.md`).
 
 Three parts:
 1. **A business set of use cases**: 10 recurring presentations and 5 process flows, a gallery group of their own that can be run as a set or a sub-set.
@@ -89,8 +89,36 @@ The idea (advice only, not to build now): a first pass that the author approves 
 
 | Step | What | Status |
 |---|---|---|
-| BZ.1 | The author agrees on the 15 use cases (titles, figures, styles) | ToDo |
-| BZ.2 | Words and patterns for the 15 in `gallery/business/`, sub-set list file | ToDo |
-| BZ.3 | Panel with children, `arrange` inside a parent, presets as expansions; guide changed; tests | ToDo |
-| BZ.4 | First round on 6 of the set, judged; second round on the rest | ToDo |
+| BZ.1 | The author agrees on the 15 use cases (titles, figures, styles) | Done |
+| BZ.2 | Words and patterns for the 15 in `gallery/business/`, sub-set list file | Done |
+| BZ.3 | Panel with children, `arrange` inside a parent, presets as expansions; guide changed; tests | Done |
+| BZ.4 | First round on 6 of the set, judged; second round on the rest | InProgress |
 | BZ.5 | Key frames first: a plan of its own, after BZ.4 | ToDo |
+
+## What was built (BZ.2, BZ.3)
+
+- **The set:** `apps/story/gallery/business/` (group *Business*, `GAL-BIZ-01` to `15`), each with `words.narration.md` and `pattern.json` with its `style`. 11 has the words of *How we hire* (`use-cases-l0`), 12 is the onboarding use case (`c03`) in new words. A pattern may have no version yet (the gallery says so). Sub-sets in `apps/story/scripts/briefs/business.json` (`round-1`, `recurring`, `flows`, `history`); `mixed-run --group business --set <name>` runs one in turn.
+- **The panel:** `apps/story/src/lib/server/free-panel.ts` expands `{ kind: "panel" }` before cards: light paper becomes a `plate` (which may now hold children, `kinds.ts`), dark or no paper a `group`. Children have boxes in the panel's units or are placed by the panel's own `arrange`; they are kept as fractions of the panel, so they go wherever it goes, in every picture, keeping the opacity, value or draw a snapshot gives them. Words on light paper are dark; a number on a panel has no paper of its own. Presets `item`, `stat`, `person`, `plan`, `status` write children named `<panel>--<part>`. An arranged panel keeps its own proportions.
+- **The guide** (`mixed/l0-guide.md`, copied to `prompts/mixed-l0.md`): the Card row is replaced by the Panel row and a section *Panels* (paper, children, arrange inside, presets by name with one line each, panels in panels).
+- **Fixes:** a number without paper on the dark stage or a dark panel takes the stage's ink (it was dark on dark: the low-contrast labels of *Support week*); a plain icon on a panel (a tick, a bullet) is not flagged as a too-small picture.
+
+## Round 1 (BZ.4), 2026-12-16
+
+Six stories, GPT-6.2 Sol, variant `l0`: all passed the checks (three on the first or second try, the roadmap on the third), $0.87 for drafts, $0.26 for the judge.
+
+| Story | Meaning | Clarity | Style | Layout | Flow | Accuracy | Panels / presets |
+|---|---|---|---|---|---|---|---|
+| 01 Monthly support review | 4 | 3 | 3 | 3 | 4 | 3 | 5 / none |
+| 03 Weekly warehouse status | 4 | 4 | 5 | 4 | 4 | 3 | 4 / 2 `stat` |
+| 04 Project status: ERP | 3 | 4 | 5 | 4 | 4 | 3 | 6 / none |
+| 05 Roadmap update | 4 | 4 | 5 | 3 | 4 | 4 | 7 / none |
+| 11 How we hire | 3 | 4 | 5 | 4 | 4 | 5 | 5 / none |
+| 13 From order to cash | 4 | 4 | 4 | 3 | 4 | 5 | 5 / none |
+
+What it shows:
+
+- **The panel is used everywhere, and freely:** every story uses panels, filled with the model's own icons, texts, chips, numbers and drawings (a roadmap board of three columns, a status grid, a dashboard). Presets were chosen only twice: the model builds its own children when the preset does not fit, which is what was asked.
+- **Style is steady:** 5 in four stories; the business look holds. No score below 3, but none is judged *good* yet.
+- **The new weak spot is accuracy of trends (3 in three stories):** charts draw a point for every month or week although the words give only the start, the end or a direction. Next fix for the guide: draw only the figures the words give; a direction without figures is a labelled arrow or a band, not made-up points.
+- Smaller: the support review used purple beside its two meaning colours; an opening dashboard held four empty panels for a while; callouts stood far from the tiles they explain.
+

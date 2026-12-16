@@ -1,0 +1,11 @@
+{
+  "id": "GAL-BIZ-07",
+  "title": "Year in review",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Annual review for the whole company: a few large figures, then the year as four quarters, each with one highlight. Calm and confident.",
+  "words": "words.narration.md",
+  "versions": []
+}

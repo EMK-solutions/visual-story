@@ -1,0 +1,11 @@
+{
+  "id": "GAL-BIZ-08",
+  "title": "Budget against actual",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Finance review: budget and actual as pairs of bars per department, over and under budget in two colours, then the year so far as a running line.",
+  "words": "words.narration.md",
+  "versions": []
+}
