@@ -9,13 +9,6 @@
     },
     {
       "patternId": "GAL-CIN-01",
-      "versionId": "b",
-      "verdict": "bad",
-      "note": "The worst of the three: key pictures 3 and 4, and the interim pictures before 4, are mostly empty. Arrows from a centre item (ring with main) look poor. Picture 5 is good, except the arrow ends. A counting number shows its zero too long.",
-      "at": "2026-12-15T00:00:00.000Z"
-    },
-    {
-      "patternId": "GAL-CIN-01",
       "versionId": "c",
       "verdict": "good",
       "note": "Looks great.",
@@ -149,13 +142,6 @@
     },
     {
       "patternId": "GAL-LIST-01",
-      "versionId": "a",
-      "verdict": "bad",
-      "note": "It looks like the AI model was forced to produce content limited to very few UI elements like card",
-      "at": "2026-12-15T12:50:37.862Z"
-    },
-    {
-      "patternId": "GAL-LIST-01",
       "versionId": "b",
       "verdict": "fix",
       "note": "1st snapshot does not reflect the meaning of \"3 things slow...\". It shows one and no visual of \"slow down\"\nSnapshot 2: Good, but using multiple colours should have a meaning. Also, Icon in the title + icons as main content is probably pattern to avoid - double check what UX experts say.\nAlso, this story would better match \"process flow\" visuals where it is more clear that these come in sequence and could show time in segment. Maybe change the story to fit category of \"3 points\" better.",
@@ -192,7 +178,7 @@
   ],
   "best": {
     "GAL-CIN-01": "c",
-    "GAL-DATA-02": "d-sol",
+    "GAL-DATA-02": "c",
     "GAL-EMPH-01": "c",
     "GAL-FLOW-01": "c",
     "GAL-STRUCT-01": "d-sol",
