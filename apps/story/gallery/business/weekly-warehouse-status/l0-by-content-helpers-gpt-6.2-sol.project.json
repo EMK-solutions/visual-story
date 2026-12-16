@@ -1,0 +1,1098 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-site",
+        "content": {
+          "kind": "text",
+          "text": "Basel warehouse",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-week",
+        "content": {
+          "kind": "text",
+          "text": "Week 48",
+          "style": "title",
+          "align": "right"
+        }
+      },
+      {
+        "id": "m1-warehouse",
+        "content": {
+          "kind": "drawing",
+          "width": 1000,
+          "height": 450,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M134 151L410 57H826L904 151V388H134Z",
+                "fill": "#152842",
+                "stroke": "tone:primary",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M134 151H904M410 57V151M95 388H942",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 210,
+                "y": 201,
+                "width": 560,
+                "height": 187,
+                "rx": 8,
+                "fill": "#0d192b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M232 291H743M232 329H743",
+                "stroke": "#54759d",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M286 329V363M432 329V363M574 329V363M716 329V363",
+                "stroke": "#54759d",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M312 232H382V291H312ZM409 249H466V291H409ZM541 222H618V291H541Z",
+                "fill": "tone:primary"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 810,
+                "y": 236,
+                "width": 45,
+                "height": 152,
+                "rx": 5,
+                "fill": "#54759d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-orders",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-orders--figure",
+        "content": {
+          "kind": "stat",
+          "value": 9600,
+          "label": "Orders shipped",
+          "suffix": "",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-orders"
+      },
+      {
+        "id": "m1-ontime",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-ontime--figure",
+        "content": {
+          "kind": "stat",
+          "value": 97,
+          "label": "Left on time",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-ontime"
+      },
+      {
+        "id": "m1-tuesday",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m1-tuesday--name",
+        "content": {
+          "kind": "text",
+          "text": "Tuesday",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m1-tuesday"
+      },
+      {
+        "id": "m1-tuesday--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:conveyor-stop",
+          "shape": "plain"
+        },
+        "tone": "warning",
+        "parentId": "m1-tuesday"
+      },
+      {
+        "id": "m1-tuesday--event",
+        "content": {
+          "kind": "text",
+          "text": "Conveyor stop",
+          "style": "title"
+        },
+        "parentId": "m1-tuesday"
+      },
+      {
+        "id": "m1-tuesday--detail",
+        "content": {
+          "kind": "text",
+          "text": "3 hours",
+          "style": "caption"
+        },
+        "parentId": "m1-tuesday"
+      },
+      {
+        "id": "m1-wednesday",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-wednesday--name",
+        "content": {
+          "kind": "text",
+          "text": "Wednesday",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m1-wednesday"
+      },
+      {
+        "id": "m1-wednesday--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:circle-check",
+          "shape": "plain"
+        },
+        "tone": "positive",
+        "parentId": "m1-wednesday"
+      },
+      {
+        "id": "m1-wednesday--event",
+        "content": {
+          "kind": "text",
+          "text": "Caught up",
+          "style": "title"
+        },
+        "parentId": "m1-wednesday"
+      },
+      {
+        "id": "m1-wednesday--detail",
+        "content": {
+          "kind": "text",
+          "text": "By evening",
+          "style": "caption"
+        },
+        "parentId": "m1-wednesday"
+      },
+      {
+        "id": "m1-handoff",
+        "content": {
+          "kind": "drawing",
+          "width": 84,
+          "height": 56,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M10 28H71M52 11L71 28L52 45",
+                "fill": "none",
+                "stroke": "tone:neutral",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m2-heading",
+        "content": {
+          "kind": "text",
+          "text": "On-time delivery",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-period",
+        "content": {
+          "kind": "text",
+          "text": "12 weeks",
+          "style": "title",
+          "align": "right"
+        }
+      },
+      {
+        "id": "m2-plot",
+        "content": {
+          "kind": "drawing",
+          "width": 1708,
+          "height": 680,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 1704,
+                "height": 676,
+                "rx": 32,
+                "fill": "#111f35",
+                "stroke": "#2b4160",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 58,
+                "y": 57,
+                "width": 1592,
+                "height": 266,
+                "rx": 16,
+                "fill": "#152e38"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M58 323H1650",
+                "fill": "none",
+                "stroke": "#64748b",
+                "strokeWidth": 3,
+                "strokeDasharray": "10 12"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 90,
+                "y": 142,
+                "fill": "#e2e8f0",
+                "fontSize": 44,
+                "fontWeight": 700
+              },
+              "text": "Above 95%"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M90 224H1010M1360 224H1618",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 10,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 90,
+                "y": 608,
+                "fill": "#b7c6d9",
+                "fontSize": 36
+              },
+              "text": "Threshold view"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-exception",
+        "content": {
+          "kind": "drawing",
+          "width": 370,
+          "height": 410,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M10 14L185 215L360 14",
+                "fill": "none",
+                "stroke": "tone:warning",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round",
+                "strokeDasharray": "12 14"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 185,
+                "cy": 215,
+                "r": 13,
+                "fill": "tone:warning"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 185,
+                "y": 310,
+                "fill": "#f8fafc",
+                "fontSize": 76,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "91%"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 185,
+                "y": 366,
+                "fill": "#dbe5f2",
+                "fontSize": 36,
+                "textAnchor": "middle"
+              },
+              "text": "Early November"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-heading",
+        "content": {
+          "kind": "text",
+          "text": "Next week",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m3-roster",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m3-monday",
+        "content": {
+          "kind": "text",
+          "text": "Monday",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m3-roster"
+      },
+      {
+        "id": "m3-first",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m3-first--crew",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "neutral",
+        "parentId": "m3-first"
+      },
+      {
+        "id": "m3-first--label",
+        "content": {
+          "kind": "text",
+          "text": "First shift",
+          "style": "title"
+        },
+        "parentId": "m3-first"
+      },
+      {
+        "id": "m3-second",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m3-second--crew",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "positive",
+        "parentId": "m3-second"
+      },
+      {
+        "id": "m3-second--label",
+        "content": {
+          "kind": "text",
+          "text": "+ Second shift",
+          "style": "title"
+        },
+        "parentId": "m3-second"
+      },
+      {
+        "id": "m3-parcels",
+        "content": {
+          "kind": "drawing",
+          "width": 490,
+          "height": 340,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M174 47H316V167H174Z",
+                "fill": "#265794"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M92 183H234V303H92ZM256 183H398V303H256Z",
+                "fill": "#265794"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M225 47H265V92H225ZM143 183H183V228H143ZM307 183H347V228H307Z",
+                "fill": "tone:primary"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M59 304H431",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-demand",
+        "content": {
+          "kind": "text",
+          "text": "Holiday orders",
+          "style": "title",
+          "align": "center"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-site-view",
+        "title": "Warehouse profile",
+        "kind": "key",
+        "states": {
+          "m1-site": {
+            "x": 106,
+            "y": 82,
+            "width": 1090,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-week": {
+            "x": 1430,
+            "y": 82,
+            "width": 384,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 210,
+            "y": 258,
+            "width": 1500,
+            "height": 675,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-figures",
+        "title": "Shipping results",
+        "kind": "key",
+        "states": {
+          "m1-site": {
+            "x": 106,
+            "y": 82,
+            "width": 1090,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-week": {
+            "x": 1430,
+            "y": 82,
+            "width": 384,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-orders": {
+            "x": 106,
+            "y": 322.8355263157895,
+            "width": 821,
+            "height": 529.328947368421,
+            "opacity": 1
+          },
+          "m1-ontime": {
+            "x": 993,
+            "y": 322.8355263157895,
+            "width": 821,
+            "height": 529.328947368421,
+            "opacity": 1
+          },
+          "m1-orders--figure": {
+            "x": 0.06447368421052632,
+            "y": 0.1,
+            "width": 0.8710526315789474,
+            "height": 0.8,
+            "opacity": 1,
+            "value": 9600,
+            "counting": true
+          },
+          "m1-ontime--figure": {
+            "x": 0.06447368421052632,
+            "y": 0.1,
+            "width": 0.8710526315789474,
+            "height": 0.8,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-incident",
+        "title": "Interruption and recovery",
+        "kind": "key",
+        "states": {
+          "m1-site": {
+            "x": 106,
+            "y": 82,
+            "width": 1090,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-week": {
+            "x": 1430,
+            "y": 82,
+            "width": 384,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-tuesday": {
+            "x": 106,
+            "y": 331.5394736842105,
+            "width": 794,
+            "height": 511.92105263157896,
+            "opacity": 1
+          },
+          "m1-wednesday": {
+            "x": 1020,
+            "y": 331.5394736842105,
+            "width": 794,
+            "height": 511.92105263157896,
+            "opacity": 1
+          },
+          "m1-handoff": {
+            "x": 918,
+            "y": 560,
+            "width": 84,
+            "height": 56,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-tuesday--name": {
+            "x": 0.06842105263157895,
+            "y": 0.05510204081632653,
+            "width": 0.8552631578947368,
+            "height": 0.2857142857142857,
+            "opacity": 1
+          },
+          "m1-tuesday--symbol": {
+            "x": 0.06842105263157895,
+            "y": 0.4204081632653061,
+            "width": 0.24473684210526317,
+            "height": 0.3795918367346939,
+            "opacity": 1
+          },
+          "m1-tuesday--event": {
+            "x": 0.3473684210526316,
+            "y": 0.42244897959183675,
+            "width": 0.5855263157894737,
+            "height": 0.20816326530612245,
+            "opacity": 1
+          },
+          "m1-tuesday--detail": {
+            "x": 0.3473684210526316,
+            "y": 0.6571428571428571,
+            "width": 0.5723684210526315,
+            "height": 0.18775510204081633,
+            "opacity": 1
+          },
+          "m1-wednesday--name": {
+            "x": 0.06842105263157895,
+            "y": 0.05510204081632653,
+            "width": 0.8552631578947368,
+            "height": 0.2857142857142857,
+            "opacity": 1
+          },
+          "m1-wednesday--symbol": {
+            "x": 0.06842105263157895,
+            "y": 0.4204081632653061,
+            "width": 0.24473684210526317,
+            "height": 0.3795918367346939,
+            "opacity": 1
+          },
+          "m1-wednesday--event": {
+            "x": 0.3473684210526316,
+            "y": 0.42244897959183675,
+            "width": 0.5855263157894737,
+            "height": 0.20816326530612245,
+            "opacity": 1
+          },
+          "m1-wednesday--detail": {
+            "x": 0.3473684210526316,
+            "y": 0.6571428571428571,
+            "width": 0.5723684210526315,
+            "height": 0.18775510204081633,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-baseline",
+        "title": "Above the threshold",
+        "kind": "key",
+        "states": {
+          "m2-heading": {
+            "x": 3226,
+            "y": 82,
+            "width": 1120,
+            "height": 150,
+            "opacity": 1
+          },
+          "m2-period": {
+            "x": 4540,
+            "y": 82,
+            "width": 394,
+            "height": 150,
+            "opacity": 1
+          },
+          "m2-plot": {
+            "x": 3226,
+            "y": 270,
+            "width": 1708,
+            "height": 680,
+            "opacity": 1
+          },
+          "m2-exception": {
+            "x": 4226,
+            "y": 480,
+            "width": 370,
+            "height": 410,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-dip",
+        "title": "Peak-week exception",
+        "kind": "key",
+        "states": {
+          "m2-heading": {
+            "x": 3226,
+            "y": 82,
+            "width": 1120,
+            "height": 150,
+            "opacity": 1
+          },
+          "m2-period": {
+            "x": 4540,
+            "y": 82,
+            "width": 394,
+            "height": 150,
+            "opacity": 1
+          },
+          "m2-plot": {
+            "x": 3226,
+            "y": 270,
+            "width": 1708,
+            "height": 680,
+            "opacity": 1
+          },
+          "m2-exception": {
+            "x": 4226,
+            "y": 480,
+            "width": 370,
+            "height": 410,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-monday-plan",
+        "title": "Extra capacity",
+        "kind": "key",
+        "states": {
+          "m3-heading": {
+            "x": 6346,
+            "y": 82,
+            "width": 1100,
+            "height": 150,
+            "opacity": 1
+          },
+          "m3-roster": {
+            "x": 6346,
+            "y": 294,
+            "width": 1040,
+            "height": 652,
+            "opacity": 1
+          },
+          "m3-first": {
+            "x": 6416,
+            "y": 477,
+            "width": 900,
+            "height": 198,
+            "opacity": 1
+          },
+          "m3-second": {
+            "x": 6416,
+            "y": 703,
+            "width": 900,
+            "height": 198,
+            "opacity": 1
+          },
+          "m3-parcels": {
+            "x": 7510,
+            "y": 382,
+            "width": 490,
+            "height": 340,
+            "opacity": 1
+          },
+          "m3-demand": {
+            "x": 7458,
+            "y": 742,
+            "width": 594,
+            "height": 142,
+            "opacity": 1
+          },
+          "m3-monday": {
+            "x": 0.0673076923076923,
+            "y": 0.03374233128834356,
+            "width": 0.8653846153846154,
+            "height": 0.22085889570552147,
+            "opacity": 1
+          },
+          "m3-first--crew": {
+            "x": 0.04,
+            "y": 0.15656565656565657,
+            "width": 0.1511111111111111,
+            "height": 0.6868686868686869,
+            "opacity": 1
+          },
+          "m3-first--label": {
+            "x": 0.24222222222222223,
+            "y": 0.13636363636363635,
+            "width": 0.7055555555555556,
+            "height": 0.7272727272727273,
+            "opacity": 1
+          },
+          "m3-second--crew": {
+            "x": 0.04,
+            "y": 0.15656565656565657,
+            "width": 0.1511111111111111,
+            "height": 0.6868686868686869,
+            "opacity": 1
+          },
+          "m3-second--label": {
+            "x": 0.24222222222222223,
+            "y": 0.13636363636363635,
+            "width": 0.7055555555555556,
+            "height": 0.7272727272727273,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "This week’s board",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-site-view",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-figures",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-incident",
+            "speechSegmentId": "m1-s3"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Twelve-week delivery view",
+        "beats": [
+          {
+            "id": "m2-b4",
+            "snapshotId": "m2-baseline",
+            "speechSegmentId": "m2-s4"
+          },
+          {
+            "id": "m2-b5",
+            "snapshotId": "m2-dip",
+            "speechSegmentId": "m2-s5"
+          }
+        ]
+      },
+      "m3-main": {
+        "id": "m3-main",
+        "title": "Monday staffing",
+        "beats": [
+          {
+            "id": "m3-b6",
+            "snapshotId": "m3-monday-plan",
+            "speechSegmentId": "m3-s6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-to-figures",
+        "fromSnapshotId": "m1-site-view",
+        "toSnapshotId": "m1-figures",
+        "durationSeconds": 1.5,
+        "timing": {
+          "m1-warehouse": {
+            "start": 0,
+            "end": 0.29
+          },
+          "m1-orders": {
+            "start": 0.29,
+            "end": 0.68
+          },
+          "m1-ontime": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-to-incident",
+        "fromSnapshotId": "m1-figures",
+        "toSnapshotId": "m1-incident",
+        "durationSeconds": 2.5,
+        "timing": {
+          "m1-orders": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-ontime": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-tuesday": {
+            "start": 0.22,
+            "end": 0.49
+          },
+          "m1-handoff": {
+            "start": 0.63,
+            "end": 0.87
+          },
+          "m1-wednesday": {
+            "start": 0.76,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-reveal-dip",
+        "fromSnapshotId": "m2-baseline",
+        "toSnapshotId": "m2-dip",
+        "durationSeconds": 1.65,
+        "ease": "linear"
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-incident",
+        "toSnapshotId": "m2-baseline",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-dip",
+        "toSnapshotId": "m3-monday-plan",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "This is week forty-eight at the Basel warehouse."
+      },
+      {
+        "id": "m1-s2",
+        "text": "We shipped nine thousand six hundred orders, and ninety-seven percent left on time."
+      },
+      {
+        "id": "m1-s3",
+        "text": "On Tuesday the main conveyor stopped for three hours, and we caught up by Wednesday evening."
+      },
+      {
+        "id": "m2-s4",
+        "text": "Over the last twelve weeks, on-time delivery stayed above ninety-five percent."
+      },
+      {
+        "id": "m2-s5",
+        "text": "The one exception was the peak week in early November, at ninety-one percent."
+      },
+      {
+        "id": "m3-s6",
+        "text": "For next week we have added a second shift on Monday to be ready for the holiday orders."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#4389ed"
+    }
+  },
+  "assets": {
+    "icons": {
+      "conveyor-stop": {
+        "viewBox": "0 0 24 24",
+        "paths": [
+          "M5 7h6v6H5z",
+          "M5 13h14a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6z",
+          "M6 16h.01M10 16h.01M14 16h.01M18 16h.01",
+          "M16 4v5M20 4v5"
+        ],
+        "strokeWidth": 1.7
+      }
+    }
+  }
+}

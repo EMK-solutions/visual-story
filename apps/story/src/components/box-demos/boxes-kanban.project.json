@@ -22,7 +22,13 @@
           "kind": "shape",
           "shape": "rounded"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "fill": {
+            "strength": 0.3
+          }
+        }
       },
       {
         "id": "doing-head",
@@ -38,7 +44,13 @@
           "kind": "shape",
           "shape": "rounded"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "fill": {
+            "strength": 0.3
+          }
+        }
       },
       {
         "id": "done-head",
@@ -54,7 +66,13 @@
           "kind": "shape",
           "shape": "rounded"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "look": {
+          "corners": 24,
+          "fill": {
+            "strength": 0.3
+          }
+        }
       },
       {
         "id": "login",
@@ -64,7 +82,7 @@
         "tone": "primary"
       },
       {
-        "id": "login-name",
+        "id": "login--name",
         "content": {
           "kind": "text",
           "text": "Login",
@@ -81,7 +99,7 @@
         "tone": "primary"
       },
       {
-        "id": "search-name",
+        "id": "search--name",
         "content": {
           "kind": "text",
           "text": "Search",
@@ -98,7 +116,7 @@
         "tone": "primary"
       },
       {
-        "id": "export-name",
+        "id": "export--name",
         "content": {
           "kind": "text",
           "text": "Export",
@@ -115,7 +133,7 @@
         "tone": "primary"
       },
       {
-        "id": "invoices-name",
+        "id": "invoices--name",
         "content": {
           "kind": "text",
           "text": "Invoices",
@@ -132,7 +150,7 @@
         "tone": "primary"
       },
       {
-        "id": "reports-name",
+        "id": "reports--name",
         "content": {
           "kind": "text",
           "text": "Reports",
@@ -160,7 +178,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "doing-head": {
             "x": 720,
@@ -174,7 +192,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "done-head": {
             "x": 1320,
@@ -188,7 +206,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "login": {
             "x": 120,
@@ -225,35 +243,35 @@
             "height": 130,
             "opacity": 1
           },
-          "login-name": {
+          "login--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "search-name": {
+          "search--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "export-name": {
+          "export--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "invoices-name": {
+          "invoices--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "reports-name": {
+          "reports--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
@@ -285,7 +303,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "doing-head": {
             "x": 720,
@@ -299,7 +317,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "done-head": {
             "x": 1320,
@@ -313,7 +331,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "export": {
             "x": 120,
@@ -350,35 +368,35 @@
             "height": 130,
             "opacity": 1
           },
-          "login-name": {
+          "login--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "search-name": {
+          "search--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "export-name": {
+          "export--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "invoices-name": {
+          "invoices--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "reports-name": {
+          "reports--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
@@ -410,7 +428,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "doing-head": {
             "x": 720,
@@ -424,7 +442,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "done-head": {
             "x": 1320,
@@ -438,7 +456,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "invoices": {
             "x": 120,
@@ -475,35 +493,35 @@
             "height": 130,
             "opacity": 1
           },
-          "login-name": {
+          "login--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "search-name": {
+          "search--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "export-name": {
+          "export--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "invoices-name": {
+          "invoices--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "reports-name": {
+          "reports--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
@@ -535,7 +553,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "doing-head": {
             "x": 720,
@@ -549,7 +567,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "done-head": {
             "x": 1320,
@@ -563,7 +581,7 @@
             "y": 230,
             "width": 520,
             "height": 780,
-            "opacity": 0.3
+            "opacity": 1
           },
           "reports": {
             "x": 120,
@@ -600,35 +618,35 @@
             "height": 130,
             "opacity": 1
           },
-          "login-name": {
+          "login--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "search-name": {
+          "search--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "export-name": {
+          "export--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "invoices-name": {
+          "invoices--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
             "height": 0.6923076923076923,
             "opacity": 1
           },
-          "reports-name": {
+          "reports--name": {
             "x": 0.075,
             "y": 0.15384615384615385,
             "width": 0.875,
@@ -685,13 +703,25 @@
         "path": "arc",
         "via": [],
         "timing": {
-          "login": {
+          "export": {
             "start": 0,
-            "end": 0.45
+            "end": 0.32
+          },
+          "invoices": {
+            "start": 0.17,
+            "end": 0.49
+          },
+          "reports": {
+            "start": 0.34,
+            "end": 0.66
+          },
+          "login": {
+            "start": 0.51,
+            "end": 0.83
           },
           "search": {
-            "start": 0.35,
-            "end": 0.8
+            "start": 0.68,
+            "end": 1
           }
         }
       },
@@ -704,13 +734,25 @@
         "path": "arc",
         "via": [],
         "timing": {
-          "login": {
-            "start": 0,
-            "end": 0.45
-          },
           "export": {
-            "start": 0.35,
-            "end": 0.8
+            "start": 0,
+            "end": 0.6
+          },
+          "login": {
+            "start": 0.15,
+            "end": 0.75
+          },
+          "invoices": {
+            "start": 0.45,
+            "end": 0.743
+          },
+          "reports": {
+            "start": 0.578,
+            "end": 0.872
+          },
+          "search": {
+            "start": 0.707,
+            "end": 1
           }
         }
       },
@@ -723,13 +765,21 @@
         "path": "arc",
         "via": [],
         "timing": {
-          "search": {
-            "start": 0,
-            "end": 0.45
-          },
           "invoices": {
-            "start": 0.35,
-            "end": 0.8
+            "start": 0,
+            "end": 0.6
+          },
+          "search": {
+            "start": 0.15,
+            "end": 0.75
+          },
+          "reports": {
+            "start": 0.45,
+            "end": 0.89
+          },
+          "export": {
+            "start": 0.56,
+            "end": 1
           }
         }
       }

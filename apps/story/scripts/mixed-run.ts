@@ -4,7 +4,7 @@
  *
  *   pnpm --filter @visual-flow/story mixed-run <demo id> [--variant open|layouts-first|free-first|l0]
  *     [--model <id>] [--provider <id>] [--host <url>] [--save] [--keep-faults]
- *     [--pace calm|lively|by-content] [--gallery] [--group <gallery group>] [--set <name>] [--revise <run file> --notes <judge.json>]
+ *     [--pace calm|lively|by-content] [--tag <word>] [--gallery] [--group <gallery group>] [--set <name>] [--revise <run file> --notes <judge.json>]
  *
  * The words are the spoken lines of the demo as it is today (its v1), so v1 and v2 say the same.
  * The whole answer goes to a new file `test-runs/mixed/<demo>-<variant>-<model>-<time>.json`. With
@@ -18,6 +18,7 @@
  * guide (default calm); a gallery version made with another pace is named after it (`l0-lively`).
  * A use case of a group with `words.scenes.md` beside its words (the same words with scene lines,
  * `# title` and `> what it shows`) is run with those scenes, and its version ends in `-scenes`.
+ * `--tag <word>` ends the name of the run and its version with that word (`l0-by-content-helpers`), to tell rounds apart.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -95,7 +96,9 @@ async function runOne(id: string, { values, on }: Flags): Promise<number> {
   const { segments, scenes } = group === 'use-cases' && isDemo(id) ? { segments: demoSegments(id), scenes: [] } : await groupWords(group, id);
   const style = group === 'use-cases' ? undefined : await groupStyle(group, id);
   // The name of the run and of its gallery version: the variant, the pace when it is not the default, and "scenes" when the author gave some.
-  const label = [variant, ...(pace && pace !== 'calm' ? [pace] : []), ...(scenes.length > 0 ? ['scenes'] : [])].join('-');
+  const tag = values.get('tag');
+  if (tag !== undefined && !/^[a-z0-9]+$/.test(tag)) throw new Error('--tag is one word of lowercase letters and digits');
+  const label = [variant, ...(pace && pace !== 'calm' ? [pace] : []), ...(scenes.length > 0 ? ['scenes'] : []), ...(tag ? [tag] : [])].join('-');
   const host = new URL(values.get('host') ?? 'http://localhost:3001');
   const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(scenes.length > 0 ? { scenes } : {}), ...(pace ? { guide: { pace } } : {}), ...(style ? { style } : {}), ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
   if (status !== 200) {

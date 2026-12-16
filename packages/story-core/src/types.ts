@@ -338,6 +338,14 @@ export interface ElementLook {
   weight?: 'regular' | 'bold';
   /** Width of a connector's or path's line in design pixels. Omitted: 10. Its colour is its tone. */
   lineWidth?: number;
+  /** Corner radius of its paper or shape in design pixels; 0 is square. Omitted: by its kind (about 28). */
+  corners?: number;
+  /** Depth under its paper. Omitted: by its surface. */
+  shadow?: 'none' | 'soft' | 'strong';
+  /** An edge around its paper: width in design pixels (0 for none) and its tone (omitted: its own tone). */
+  border?: { width: number; tone?: ToneRole };
+  /** The colour of its paper: a tone and how strongly it shows (0 to 1; omitted: 1). Omitted: by its kind. */
+  fill?: { tone?: ToneRole; strength?: number };
 }
 
 /**

@@ -7,5 +7,13 @@
   "about": "A business process, written as a presenter would say it.",
   "style": "Incident process for engineering and support: a flow with a loop back from the review to the alerts. Calm, technical, no illustrations.",
   "words": "words.narration.md",
-  "versions": []
+  "versions": [
+    {
+      "id": "l0-by-content-helpers",
+      "label": "Mixed, l0-by-content-helpers",
+      "style": "cinematic",
+      "file": "l0-by-content-helpers-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helpers, test-runs/mixed/incident-handling-l0-by-content-helpers-gpt-6.2-sol-2026-12-16T20-43-41.713Z.json"
+    }
+  ]
 }

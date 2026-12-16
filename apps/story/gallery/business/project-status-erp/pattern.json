@@ -21,6 +21,13 @@
       "style": "cinematic",
       "file": "l0-by-content-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run l0-by-content, test-runs/mixed/project-status-erp-l0-by-content-gpt-6.2-sol-2026-12-16T15-30-07.968Z.json"
+    },
+    {
+      "id": "l0-by-content-helpers",
+      "label": "Mixed, l0-by-content-helpers",
+      "style": "cinematic",
+      "file": "l0-by-content-helpers-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helpers, test-runs/mixed/project-status-erp-l0-by-content-helpers-gpt-6.2-sol-2026-12-16T20-50-11.919Z.json"
     }
   ]
 }

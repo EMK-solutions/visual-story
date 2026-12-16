@@ -107,7 +107,9 @@ function layoutsPart(scene: Json, first: number, texts: readonly string[], optio
 
 /** A free scene as a free project of its own, with the script's segment ids. Its helpers (cards, `arrange`, `build`) are applied first. */
 function freePart(written: Json, answer: Json, segments: readonly FreeSegment[], id: string): Pick<MixedPart, 'project' | 'faults'> {
-  const { scene, faults } = expandFreeScene(written);
+  // Templates written for the whole answer are known in every scene; a scene's own win.
+  const templates = { ...(isRecord(answer.templates) ? answer.templates : {}), ...(isRecord(written.templates) ? written.templates : {}) };
+  const { scene, faults, choreographed = [] } = expandFreeScene({ ...written, templates });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
@@ -119,7 +121,7 @@ function freePart(written: Json, answer: Json, segments: readonly FreeSegment[],
   };
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments) };
+  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed)) };
 }
 
 const header = (part: Pick<MixedPart, 'index' | 'mode' | 'title' | 'first'>): string => {

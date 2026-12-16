@@ -134,16 +134,7 @@ function presetChildren(id: string, preset: Preset, content: Json, size: { width
   const { width: w, height: h } = size;
   const pad = Math.min(w, h) * 0.1;
   const title = text(content.title) ?? text(content.name) ?? '';
-  if (preset === 'item') {
-    const side = h - pad * 2;
-    const left = pad * 2 + side;
-    const caption = text(content.caption);
-    return [
-      { element: { id: `${id}--icon`, content: { kind: 'icon', icon: text(content.icon) ?? 'lucide:circle', shape: 'circle' } }, box: { x: pad, y: pad, width: side, height: side } },
-      textChild(`${id}--title`, title, 'title', caption ? { x: left, y: pad, width: w - left - pad, height: side * 0.55 } : { x: left, y: pad + side * 0.2, width: w - left - pad, height: side * 0.6 }),
-      ...(caption ? [textChild(`${id}--caption`, caption, 'caption', { x: left, y: pad + side * 0.55, width: w - left - pad, height: side * 0.45 })] : []),
-    ];
-  }
+  if (preset === 'item') return itemChildren(id, content, size, pad, title);
   if (preset === 'figure') {
     const value = typeof content.value === 'number' ? content.value : 0;
     const stat = { kind: 'stat', value, label: text(content.label) ?? '', ...pick(content, ['prefix', 'suffix', 'decimals']), sizedBy: 'box' };
@@ -166,6 +157,46 @@ function presetChildren(id: string, preset: Preset, content: Json, size: { width
     { element: { id: `${id}--state`, tone: stateTone, content: { kind: 'chip', text: state } }, box: { x: pad, y: pad, width: Math.min(w - pad * 2, 60 + state.length * 26), height: h * 0.27 } },
     textChild(`${id}--title`, title, 'title', { x: pad, y: pad + h * 0.3, width: w - pad * 2, height: h * 0.32 }),
     ...(note ? [textChild(`${id}--note`, note, 'caption', { x: pad, y: pad + h * 0.62, width: w - pad * 2, height: h * 0.27 })] : []),
+  ];
+}
+
+export const LABEL_SIDES = ['right', 'left', 'top', 'bottom'] as const;
+type LabelSide = (typeof LABEL_SIDES)[number];
+const ICON_SHAPES = ['circle', 'rounded', 'square', 'outline', 'plain'] as const;
+
+/**
+ * An icon with its label (and an optional sub-label) on any side of it. Code sets the sizes from the
+ * panel: the icon is `iconSize` of the panel's height across (0.3 to 0.9; omitted: 0.8 beside the
+ * label, 0.5 above or below it), the words take the rest, with one gap between.
+ */
+function itemChildren(id: string, content: Json, size: { width: number; height: number }, pad: number, title: string): Child[] {
+  const { width: w, height: h } = size;
+  const side: LabelSide = LABEL_SIDES.find((name) => name === content.labelSide) ?? 'right';
+  const across = side === 'left' || side === 'right';
+  const share = typeof content.iconSize === 'number' && Number.isFinite(content.iconSize) ? Math.min(0.9, Math.max(0.3, content.iconSize)) : across ? 0.8 : 0.5;
+  const shape = ICON_SHAPES.find((name) => name === content.iconShape) ?? 'circle';
+  const caption = text(content.caption) ?? text(content.sublabel);
+  // Beside the label the icon takes at most 45% of the width left, so a square panel keeps room for words.
+  const iconSide = across ? Math.min(h - pad * 2, h * share, (w - pad * 3) * 0.45) : Math.min(w - pad * 2, h * share);
+  const icon = (box: Area): Child => ({ element: { id: `${id}--icon`, content: { kind: 'icon', icon: text(content.icon) ?? 'lucide:circle', shape } }, box });
+  if (across) {
+    const iconBox = { x: side === 'right' ? pad : w - pad - iconSide, y: (h - iconSide) / 2, width: iconSide, height: iconSide };
+    const words = { x: side === 'right' ? pad * 2 + iconSide : pad, y: pad, width: w - iconSide - pad * 3, height: h - pad * 2 };
+    const align = side === 'right' ? 'left' : 'right';
+    return [icon(iconBox), ...labelChildren(id, title, caption, words, align)];
+  }
+  const iconBox = { x: (w - iconSide) / 2, y: side === 'bottom' ? pad : h - pad - iconSide, width: iconSide, height: iconSide };
+  const words = { x: pad, y: side === 'bottom' ? pad * 1.5 + iconSide : pad, width: w - pad * 2, height: h - iconSide - pad * 2.5 };
+  return [icon(iconBox), ...labelChildren(id, title, caption, words, 'center')];
+}
+
+/** A label alone in the middle of its area, or a label over its sub-label. */
+function labelChildren(id: string, title: string, caption: string | undefined, area: Area, align: 'left' | 'center' | 'right'): Child[] {
+  const child = (part: string, words: string, style: 'title' | 'caption', box: Area): Child => ({ element: { id: `${id}--${part}`, content: { kind: 'text', text: words, style, align } }, box });
+  if (!caption) return [child('title', title, 'title', { ...area, y: area.y + area.height * 0.2, height: area.height * 0.6 })];
+  return [
+    child('title', title, 'title', { ...area, height: area.height * 0.55 }),
+    child('caption', caption, 'caption', { ...area, y: area.y + area.height * 0.55, height: area.height * 0.45 }),
   ];
 }
 

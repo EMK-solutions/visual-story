@@ -119,6 +119,7 @@ export const DEMO_STORIES: Record<FixtureId, { label: string; build: () => Proje
   'uc-voice-006': { label: 'Grows in steps', build: () => voiceDemo('voice-still-picture', 'uc-voice-006') },
   'uc-voice-007': { label: 'Sentence across scenes', build: () => voiceDemo('voice-across-scenes') },
   'boxes-fill': { label: 'Fill a container one by one', build: () => boxDemoStory('boxes-fill') },
+  'boxes-fill-bare': { label: 'Fill without placeholders', build: () => boxDemoStory('boxes-fill-bare') },
   'boxes-grow': { label: 'A container that grows as it fills', build: () => boxDemoStory('boxes-grow') },
   'boxes-open': { label: 'One box opens, the others make room', build: () => boxDemoStory('boxes-open') },
   'boxes-kanban': { label: 'Items move between containers', build: () => boxDemoStory('boxes-kanban') },

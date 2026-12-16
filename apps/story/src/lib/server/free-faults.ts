@@ -63,10 +63,14 @@ function pictureFaults(project: Project): string[] {
 const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
 /** Crossings grouped by the kinds of the two elements, and the empty views counted. */
-function motionFaults(project: Project): string[] {
+/**
+ * `choreographed`: pictures whose move in a helper (`open`, `move`, `fill`) timed; their crossings are
+ * the helper's and are not sent back to the model, which cannot change them.
+ */
+function motionFaults(project: Project, choreographed: ReadonlySet<string>): string[] {
   let issues: ReturnType<typeof motionIssues>;
   try {
-    issues = motionIssues(project);
+    issues = motionIssues(project).filter((issue) => !choreographed.has(issue.toSnapshotId.replace(/--step-\d+$/, '')));
   } catch {
     return [];
   }
@@ -96,7 +100,7 @@ function silenceFaults(project: Project): string[] {
 }
 
 /** Plain-English faults of an assembled project, one line each, most important first, at most `MAX_FAULTS`. */
-export function freeFaults(project: Project, segments: readonly FreeSegment[]): string[] {
-  const found = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project), ...motionFaults(project), ...silenceFaults(project)];
+export function freeFaults(project: Project, segments: readonly FreeSegment[], choreographed: ReadonlySet<string> = new Set()): string[] {
+  const found = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project), ...motionFaults(project, choreographed), ...silenceFaults(project)];
   return found.length <= MAX_FAULTS ? found : [...found.slice(0, MAX_FAULTS - 1), `... and ${found.length - MAX_FAULTS + 1} more faults.`];
 }

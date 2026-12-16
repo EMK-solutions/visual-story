@@ -167,3 +167,35 @@ What it shows:
   - *Templates:* the model defines a panel once with slots (`{{title}}`, `{{icon}}`, `{{tone}}`, `{{value}}`) and makes elements from it with their own values. Presets are templates the engine ships; this lets the model make its own. Variants fill slots only; another structure is another template.
   - *Fit to children:* `fit: "children"` with `grow: "down" | "right"`; one `arrange` group gets the size of its largest member (`same: true`, the default), so columns side by side stay level unless the model says otherwise.
   - *Move helpers* (the old verbs as snapshot fields, like `arrange`): `open` (one element opens into its parts, the others to a rail), `fill` (a grid fills by a count, staggered), `move` (staggered moves between containers on an arc). Each writes an ordinary snapshot and timing the model can see; what the model writes itself wins.
+
+## Move helpers, templates, looks, the icon-and-label item (2026-12-16)
+
+Built from the proposals above; all in the L0 guide (`apps/story/mixed/l0/core.md`), each with what it fixes and when to build your own instead.
+
+- **Move helpers** (`apps/story/src/lib/server/free-moves.ts`), fields of a snapshot like `arrange`; code writes the boxes and the timing of the move into that snapshot, and what the model writes itself wins:
+  - `fill`: a fixed container whose square slots fill in reading order up to `count`; placeholders drawn by code or none (`placeholders: false`); items the size of their slot (`inset: 0`) or a box inside it (`inset` > 0); the new ones come in one after another (`grow` or `fade`). The container is an `area` or `"in": <id>` with a `padding`.
+  - `open`: one element goes to the top of the view, its parts in a row under it with lines from it, the others to a dimmed rail (`left`, `right`, `top`, `bottom`) or away (`hide`); the opened one moves first, then the others, then the parts.
+  - `move`: what changes place moves first, one by one, on an arc; what makes room follows.
+  - Moves a helper timed are not checked for crossings (`freeFaults`, `choreographed`): the model cannot change them.
+- **Templates** (`free-templates.ts`): `"templates"` beside the scenes or in a scene, slots `{{name}}`, elements `{ "id", "use", "with" }`; ids inside a copy are prefixed with its id; copies may sit in panels.
+- **Looks** (`ElementLook`): `corners`, `shadow` (`none`, `soft`, `strong`), `border` (width and tone), `fill` (tone and strength) on panels, figures and shapes (`components/paper-look.ts`); a panel without paper may still have an edge or a fill. One typeface: the model cannot change it.
+- **`item` preset:** `labelSide` (right, left, top, bottom), a sub-label (`caption`), `iconSize`, `iconShape`; code sets sizes, gaps and alignment from the panel.
+- **Overlap check:** an element wholly on a group at least three times its size lies in its container and is not an overlap (`pictureIssues`).
+- **Demos** in the player's *Growing boxes* use them: fill with slots and a box inside each, fill without placeholders in a frame with an edge, `open`, a Kanban board of `task` copies with `move`.
+
+**Run on ten business stories** (set `helpers` in `scripts/briefs/business.json`, `mixed-run --set helpers --pace by-content --tag helpers`, no judge; $1.87). Seven ended without faults and are in the gallery as `l0-by-content-helpers`; the planning board (two scenes), the roadmap and the funnel kept faults that have nothing to do with the new parts (text cut off, too many words at once, a panel that changes shape).
+
+| Story | Answers | Templates (copies) | Looks | `fill` / `open` / `move` | `item` |
+|---|---|---|---|---|---|
+| Monthly planning board, scenes | 3, faults | 3 (33) | – | – | – |
+| Sprint review | 1 | 3 (8) | border, fill | – | – |
+| Roadmap update | 3, faults | 2 (10) | – | – (wrote its own staggered timing) | – |
+| Weekly warehouse status | 3 | 3 (6) | – | – | – |
+| Order to cash | 2 | 2 (7) | – | – | – |
+| Hiring steps | 1 | 2 (9) | corners, shadow, border, fill | – | – |
+| Incident handling | 2 | 1 (5) | corners, shadow | – | – |
+| Marketing funnel | 3, faults | 3 (12) | – | – | – |
+| Customer quarterly review | 3 | 1 (7) | corners, shadow | – | – |
+| Project status ERP | 1 | 1 (4) | corners, shadow, border | – | – |
+
+Templates were taken up at once, in every story (from 4 to 33 copies), and replaced the `item` preset entirely. Looks were used in six. The three move helpers were used in none: the model wrote its own boxes and timings, also where `move` fits (the roadmap's items moving from Later to Next). Possible reasons: the guide asks the model to doubt them, and these words seldom describe a container that fills. A test with words made for them (seats filling, one step opening into its parts) would tell whether they are understood.

@@ -40,6 +40,18 @@
     ],
     "planning": [
       "monthly-planning-board"
+    ],
+    "helpers": [
+      "monthly-planning-board",
+      "sprint-review",
+      "roadmap-update",
+      "weekly-warehouse-status",
+      "order-to-cash",
+      "hiring-steps",
+      "incident-handling",
+      "marketing-funnel",
+      "customer-quarterly-review",
+      "project-status-erp"
     ]
   }
 }

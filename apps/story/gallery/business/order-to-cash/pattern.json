@@ -14,6 +14,13 @@
       "style": "cinematic",
       "file": "l0-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/order-to-cash-l0-gpt-6.2-sol-2026-12-16T09-48-09.627Z.json"
+    },
+    {
+      "id": "l0-by-content-helpers",
+      "label": "Mixed, l0-by-content-helpers",
+      "style": "cinematic",
+      "file": "l0-by-content-helpers-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helpers, test-runs/mixed/order-to-cash-l0-by-content-helpers-gpt-6.2-sol-2026-12-16T20-40-52.511Z.json"
     }
   ]
 }

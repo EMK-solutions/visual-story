@@ -22,7 +22,13 @@
           "kind": "shape",
           "shape": "rounded"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "fill": {
+            "strength": 0.35
+          }
+        }
       },
       {
         "id": "done-count",
@@ -204,7 +210,7 @@
             "y": 200,
             "width": 640,
             "height": 255,
-            "opacity": 0.35
+            "opacity": 1
           },
           "done-count": {
             "x": 240,
@@ -351,7 +357,7 @@
             "y": 200,
             "width": 640,
             "height": 454,
-            "opacity": 0.35
+            "opacity": 1
           },
           "done-count": {
             "x": 240,
@@ -498,7 +504,7 @@
             "y": 200,
             "width": 640,
             "height": 653,
-            "opacity": 0.35
+            "opacity": 1
           },
           "done-count": {
             "x": 240,
@@ -645,7 +651,7 @@
             "y": 200,
             "width": 640,
             "height": 852,
-            "opacity": 0.35
+            "opacity": 1
           },
           "done-count": {
             "x": 240,

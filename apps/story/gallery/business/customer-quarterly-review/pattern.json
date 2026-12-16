@@ -7,5 +7,13 @@
   "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
   "style": "Quarterly business review with a client: friendly but businesslike. Usage figures, the client's five teams as units, four quarters as a trend, then next steps.",
   "words": "words.narration.md",
-  "versions": []
+  "versions": [
+    {
+      "id": "l0-by-content-helpers",
+      "label": "Mixed, l0-by-content-helpers",
+      "style": "cinematic",
+      "file": "l0-by-content-helpers-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helpers, test-runs/mixed/customer-quarterly-review-l0-by-content-helpers-gpt-6.2-sol-2026-12-16T20-48-59.787Z.json"
+    }
+  ]
 }

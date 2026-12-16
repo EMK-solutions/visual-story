@@ -1,0 +1,1292 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-outage",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning",
+        "look": {
+          "corners": 24,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-outage--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:server-off",
+          "shape": "plain"
+        },
+        "tone": "warning",
+        "parentId": "m1-outage"
+      },
+      {
+        "id": "m1-outage--label",
+        "content": {
+          "kind": "text",
+          "text": "System",
+          "style": "caption",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m1-outage"
+      },
+      {
+        "id": "m1-outage--detail",
+        "content": {
+          "kind": "text",
+          "text": "Unavailable",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-outage"
+      },
+      {
+        "id": "m1-alert",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 24,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-alert--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:bell-ring",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-alert"
+      },
+      {
+        "id": "m1-alert--label",
+        "content": {
+          "kind": "text",
+          "text": "On-call alert",
+          "style": "caption",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m1-alert"
+      },
+      {
+        "id": "m1-alert--detail",
+        "content": {
+          "kind": "text",
+          "text": "≤ 1 minute",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-alert"
+      },
+      {
+        "id": "m1-notice",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 24,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-notice--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:clipboard-list",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-notice"
+      },
+      {
+        "id": "m1-notice--label",
+        "content": {
+          "kind": "text",
+          "text": "Status page",
+          "style": "caption",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m1-notice"
+      },
+      {
+        "id": "m1-notice--detail",
+        "content": {
+          "kind": "text",
+          "text": "Notice live",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-notice"
+      },
+      {
+        "id": "m1-restore",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive",
+        "look": {
+          "corners": 24,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-restore--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:circle-check",
+          "shape": "plain"
+        },
+        "tone": "positive",
+        "parentId": "m1-restore"
+      },
+      {
+        "id": "m1-restore--label",
+        "content": {
+          "kind": "text",
+          "text": "Restore",
+          "style": "caption",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m1-restore"
+      },
+      {
+        "id": "m1-restore--detail",
+        "content": {
+          "kind": "text",
+          "text": "Fix or revert",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-restore"
+      },
+      {
+        "id": "m1-review",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent",
+        "look": {
+          "corners": 24,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-review--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:clipboard-check",
+          "shape": "plain"
+        },
+        "tone": "accent",
+        "parentId": "m1-review"
+      },
+      {
+        "id": "m1-review--label",
+        "content": {
+          "kind": "text",
+          "text": "Team review",
+          "style": "caption",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m1-review"
+      },
+      {
+        "id": "m1-review--detail",
+        "content": {
+          "kind": "text",
+          "text": "≤ 5 days",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-review"
+      },
+      {
+        "id": "m1-to-alert",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-outage",
+          "toId": "m1-alert",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 6
+        }
+      },
+      {
+        "id": "m1-to-notice",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-alert",
+          "toId": "m1-notice",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 6
+        }
+      },
+      {
+        "id": "m1-to-restore",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-notice",
+          "toId": "m1-restore",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 6
+        }
+      },
+      {
+        "id": "m1-to-review",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-restore",
+          "toId": "m1-review",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 6
+        }
+      },
+      {
+        "id": "m1-feedback",
+        "content": {
+          "kind": "drawing",
+          "width": 275,
+          "height": 157,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M24 153 V9 M13 21 L24 9 L35 21",
+                "fill": "none",
+                "stroke": "tone:accent",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 52,
+                "y": 91,
+                "fill": "#e2e8f0",
+                "fontSize": 36,
+                "fontWeight": 600
+              },
+              "text": "Tune alerts"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-resolution",
+        "content": {
+          "kind": "stat",
+          "value": 42,
+          "label": "Last incident · Time to resolution",
+          "suffix": " min",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "flat",
+          "corners": 30,
+          "shadow": "none"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Service interruption",
+        "kind": "key",
+        "states": {
+          "m1-outage": {
+            "x": 460,
+            "y": 220,
+            "width": 1000,
+            "height": 640,
+            "opacity": 1
+          },
+          "m1-alert": {
+            "x": 995,
+            "y": 293.6,
+            "width": 770,
+            "height": 492.8,
+            "opacity": 0
+          },
+          "m1-to-alert": {
+            "x": 925,
+            "y": 530,
+            "width": 70,
+            "height": 20,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-outage--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-outage--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-outage--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-alert--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "On-call notification",
+        "kind": "key",
+        "states": {
+          "m1-outage": {
+            "x": 155,
+            "y": 293.6,
+            "width": 770,
+            "height": 492.8,
+            "opacity": 0.7
+          },
+          "m1-alert": {
+            "x": 995,
+            "y": 293.6,
+            "width": 770,
+            "height": 492.8,
+            "opacity": 1
+          },
+          "m1-notice": {
+            "x": 1310,
+            "y": 380,
+            "width": 500,
+            "height": 320,
+            "opacity": 0
+          },
+          "m1-to-alert": {
+            "x": 925,
+            "y": 530,
+            "width": 70,
+            "height": 20,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-to-notice": {
+            "x": 1210,
+            "y": 530,
+            "width": 100,
+            "height": 20,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-outage--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-outage--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-outage--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-alert--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-notice--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Customer notice",
+        "kind": "key",
+        "states": {
+          "m1-outage": {
+            "x": 110,
+            "y": 380,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.65
+          },
+          "m1-alert": {
+            "x": 710,
+            "y": 380,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.75
+          },
+          "m1-notice": {
+            "x": 1310,
+            "y": 380,
+            "width": 500,
+            "height": 320,
+            "opacity": 1
+          },
+          "m1-restore": {
+            "x": 1310,
+            "y": 635,
+            "width": 500,
+            "height": 320,
+            "opacity": 0
+          },
+          "m1-to-alert": {
+            "x": 610,
+            "y": 530,
+            "width": 100,
+            "height": 20,
+            "opacity": 0.75,
+            "draw": 1
+          },
+          "m1-to-notice": {
+            "x": 1210,
+            "y": 530,
+            "width": 100,
+            "height": 20,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-to-restore": {
+            "x": 1550,
+            "y": 470,
+            "width": 20,
+            "height": 165,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-outage--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-outage--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-outage--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-alert--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-notice--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-restore--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-restore--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-restore--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Service restoration",
+        "kind": "key",
+        "states": {
+          "m1-outage": {
+            "x": 110,
+            "y": 150,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.65
+          },
+          "m1-alert": {
+            "x": 710,
+            "y": 150,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.75
+          },
+          "m1-notice": {
+            "x": 1310,
+            "y": 150,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.75
+          },
+          "m1-restore": {
+            "x": 1310,
+            "y": 635,
+            "width": 500,
+            "height": 320,
+            "opacity": 1
+          },
+          "m1-review": {
+            "x": 710,
+            "y": 635,
+            "width": 500,
+            "height": 320,
+            "opacity": 0
+          },
+          "m1-to-alert": {
+            "x": 610,
+            "y": 300,
+            "width": 100,
+            "height": 20,
+            "opacity": 0.75,
+            "draw": 1
+          },
+          "m1-to-notice": {
+            "x": 1210,
+            "y": 300,
+            "width": 100,
+            "height": 20,
+            "opacity": 0.75,
+            "draw": 1
+          },
+          "m1-to-restore": {
+            "x": 1550,
+            "y": 470,
+            "width": 20,
+            "height": 165,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-to-review": {
+            "x": 1210,
+            "y": 785,
+            "width": 100,
+            "height": 20,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-feedback": {
+            "x": 936,
+            "y": 474,
+            "width": 275,
+            "height": 157,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-outage--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-outage--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-outage--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-alert--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-notice--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-restore--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-restore--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-restore--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-review--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-review--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-review--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "The feedback loop closes",
+        "kind": "key",
+        "states": {
+          "m1-outage": {
+            "x": 110,
+            "y": 150,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.65
+          },
+          "m1-alert": {
+            "x": 710,
+            "y": 150,
+            "width": 500,
+            "height": 320,
+            "opacity": 1
+          },
+          "m1-notice": {
+            "x": 1310,
+            "y": 150,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.7
+          },
+          "m1-restore": {
+            "x": 1310,
+            "y": 635,
+            "width": 500,
+            "height": 320,
+            "opacity": 0.75
+          },
+          "m1-review": {
+            "x": 710,
+            "y": 635,
+            "width": 500,
+            "height": 320,
+            "opacity": 1
+          },
+          "m1-to-alert": {
+            "x": 610,
+            "y": 300,
+            "width": 100,
+            "height": 20,
+            "opacity": 0.7,
+            "draw": 1
+          },
+          "m1-to-notice": {
+            "x": 1210,
+            "y": 300,
+            "width": 100,
+            "height": 20,
+            "opacity": 0.7,
+            "draw": 1
+          },
+          "m1-to-restore": {
+            "x": 1550,
+            "y": 470,
+            "width": 20,
+            "height": 165,
+            "opacity": 0.7,
+            "draw": 1
+          },
+          "m1-to-review": {
+            "x": 1210,
+            "y": 785,
+            "width": 100,
+            "height": 20,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-feedback": {
+            "x": 936,
+            "y": 474,
+            "width": 275,
+            "height": 157,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-outage--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-outage--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-outage--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-alert--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-alert--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-notice--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-notice--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-restore--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-restore--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-restore--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-review--symbol": {
+            "x": 0.06,
+            "y": 0.3125,
+            "width": 0.24,
+            "height": 0.375,
+            "opacity": 1
+          },
+          "m1-review--label": {
+            "x": 0.336,
+            "y": 0.21875,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "m1-review--detail": {
+            "x": 0.336,
+            "y": 0.50625,
+            "width": 0.612,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p1",
+        "title": "Time to resolution",
+        "kind": "key",
+        "states": {
+          "m2-resolution": {
+            "x": 3460,
+            "y": 245,
+            "width": 1240,
+            "height": 590,
+            "opacity": 1,
+            "value": 42
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Response and feedback",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Last incident",
+        "beats": [
+          {
+            "id": "m2-b1",
+            "snapshotId": "m2-p1",
+            "speechSegmentId": "m2-s6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-outage": {
+            "start": 0,
+            "end": 0.67
+          },
+          "m1-to-alert": {
+            "start": 0.56,
+            "end": 0.9
+          },
+          "m1-alert": {
+            "start": 0.7,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-outage": {
+            "start": 0,
+            "end": 0.68
+          },
+          "m1-alert": {
+            "start": 0,
+            "end": 0.68
+          },
+          "m1-to-alert": {
+            "start": 0,
+            "end": 0.68
+          },
+          "m1-to-notice": {
+            "start": 0.68,
+            "end": 0.93
+          },
+          "m1-notice": {
+            "start": 0.73,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1.15,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-outage": {
+            "start": 0,
+            "end": 0.7
+          },
+          "m1-alert": {
+            "start": 0,
+            "end": 0.7
+          },
+          "m1-notice": {
+            "start": 0,
+            "end": 0.7
+          },
+          "m1-to-alert": {
+            "start": 0,
+            "end": 0.7
+          },
+          "m1-to-notice": {
+            "start": 0,
+            "end": 0.7
+          },
+          "m1-to-restore": {
+            "start": 0.7,
+            "end": 0.94
+          },
+          "m1-restore": {
+            "start": 0.74,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 2.1,
+        "ease": "linear",
+        "path": "straight",
+        "timing": {
+          "m1-to-review": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-review": {
+            "start": 0.18,
+            "end": 0.42
+          },
+          "m1-feedback": {
+            "start": 0.54,
+            "end": 0.96
+          },
+          "m1-alert": {
+            "start": 0.82,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-p5",
+        "toSnapshotId": "m2-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is what happens when one of our systems goes down."
+      },
+      {
+        "id": "m1-s2",
+        "text": "An alert reaches the engineer on call within a minute."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Support posts a notice on the status page, so customers know we are on it."
+      },
+      {
+        "id": "m1-s4",
+        "text": "The engineer fixes the problem, or rolls back the last change."
+      },
+      {
+        "id": "m1-s5",
+        "text": "Within five days, the team reviews what happened and improves the alerts."
+      },
+      {
+        "id": "m2-s6",
+        "text": "Our last incident was solved in forty-two minutes."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#3b82f6"
+    }
+  }
+}

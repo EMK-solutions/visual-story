@@ -57,6 +57,7 @@ import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
 import { RegionFace, type ShownFlag } from './RegionFace';
 import { DESCENDERS, SlotFace, type Plate } from './SlotFace';
+import { paperLook } from './paper-look';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
 import { TiltedRegionFace } from './tilt/TiltedRegionFace';
@@ -288,6 +289,8 @@ function StageView({
                   : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0, element.look?.surface, color),
+                // A panel without paper may still have an edge or a fill of its own.
+                ...((bare && kind !== 'group' && kind !== 'plate') || lane || chip ? {} : paperLook(project, element.look, color)),
                 ...(isTiltedMap || isLeavingTilted ? overFrame(project.frame, frame.camera) : {}),
                 ...(kind === 'map' || hasLeft || isOnTiltedMap ? {} : halfMask(box, frame.camera, half)),
                 overflow: under?.label || kind === 'region' || isMapLabel ? 'visible' : 'hidden',

@@ -1,0 +1,713 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "boxes-fill-bare-1",
+    "elements": [
+      {
+        "id": "tray",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none",
+          "corners": 12,
+          "shadow": "none",
+          "border": {
+            "width": 6
+          }
+        }
+      },
+      {
+        "id": "tray-name",
+        "content": {
+          "kind": "text",
+          "text": "Orders today",
+          "style": "title"
+        }
+      },
+      {
+        "id": "order-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-5",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-6",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-7",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-8",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-9",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-10",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-11",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-12",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-13",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-14",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      },
+      {
+        "id": "order-15",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 10
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "3 orders",
+        "kind": "key",
+        "states": {
+          "tray": {
+            "x": 360,
+            "y": 220,
+            "width": 1200,
+            "height": 760,
+            "opacity": 1
+          },
+          "tray-name": {
+            "x": 360,
+            "y": 80,
+            "width": 800,
+            "height": 120,
+            "opacity": 1
+          },
+          "order-1": {
+            "x": 420,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-2": {
+            "x": 641.6,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-3": {
+            "x": 863.2,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-4": {
+            "x": 1142.8799999999999,
+            "y": 338.6133333333333,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-5": {
+            "x": 1364.48,
+            "y": 338.6133333333333,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-6": {
+            "x": 478.08,
+            "y": 561.28,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-7": {
+            "x": 699.6800000000001,
+            "y": 561.28,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-8": {
+            "x": 921.2800000000001,
+            "y": 561.28,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-9": {
+            "x": 1142.8799999999999,
+            "y": 561.28,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-10": {
+            "x": 1364.48,
+            "y": 561.28,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-11": {
+            "x": 478.08,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-12": {
+            "x": 699.6800000000001,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-13": {
+            "x": 921.2800000000001,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-14": {
+            "x": 1142.8799999999999,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-15": {
+            "x": 1364.48,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "8 orders",
+        "kind": "key",
+        "states": {
+          "tray": {
+            "x": 360,
+            "y": 220,
+            "width": 1200,
+            "height": 760,
+            "opacity": 1
+          },
+          "tray-name": {
+            "x": 360,
+            "y": 80,
+            "width": 800,
+            "height": 120,
+            "opacity": 1
+          },
+          "order-1": {
+            "x": 420,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-2": {
+            "x": 641.6,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-3": {
+            "x": 863.2,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-4": {
+            "x": 1084.8,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-5": {
+            "x": 1306.4,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-6": {
+            "x": 420,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-7": {
+            "x": 641.6,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-8": {
+            "x": 863.2,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-9": {
+            "x": 1142.8799999999999,
+            "y": 561.28,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-10": {
+            "x": 1364.48,
+            "y": 561.28,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-11": {
+            "x": 478.08,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-12": {
+            "x": 699.6800000000001,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-13": {
+            "x": 921.2800000000001,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-14": {
+            "x": 1142.8799999999999,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          },
+          "order-15": {
+            "x": 1364.48,
+            "y": 783.9466666666666,
+            "width": 77.44,
+            "height": 77.44,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "15 orders",
+        "kind": "key",
+        "states": {
+          "tray": {
+            "x": 360,
+            "y": 220,
+            "width": 1200,
+            "height": 760,
+            "opacity": 1
+          },
+          "tray-name": {
+            "x": 360,
+            "y": 80,
+            "width": 800,
+            "height": 120,
+            "opacity": 1
+          },
+          "order-1": {
+            "x": 420,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-2": {
+            "x": 641.6,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-3": {
+            "x": 863.2,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-4": {
+            "x": 1084.8,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-5": {
+            "x": 1306.4,
+            "y": 280.5333333333333,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-6": {
+            "x": 420,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-7": {
+            "x": 641.6,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-8": {
+            "x": 863.2,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-9": {
+            "x": 1084.8,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-10": {
+            "x": 1306.4,
+            "y": 503.19999999999993,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-11": {
+            "x": 420,
+            "y": 725.8666666666666,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-12": {
+            "x": 641.6,
+            "y": 725.8666666666666,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-13": {
+            "x": 863.2,
+            "y": 725.8666666666666,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-14": {
+            "x": 1084.8,
+            "y": 725.8666666666666,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          },
+          "order-15": {
+            "x": 1306.4,
+            "y": 725.8666666666666,
+            "width": 193.6,
+            "height": 193.6,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Boxes appear in a frame",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "order-4": {
+            "start": 0.05,
+            "end": 0.354
+          },
+          "order-5": {
+            "start": 0.211,
+            "end": 0.516
+          },
+          "order-6": {
+            "start": 0.373,
+            "end": 0.677
+          },
+          "order-7": {
+            "start": 0.535,
+            "end": 0.839
+          },
+          "order-8": {
+            "start": 0.696,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "order-9": {
+            "start": 0.05,
+            "end": 0.3
+          },
+          "order-10": {
+            "start": 0.167,
+            "end": 0.417
+          },
+          "order-11": {
+            "start": 0.283,
+            "end": 0.533
+          },
+          "order-12": {
+            "start": 0.4,
+            "end": 0.65
+          },
+          "order-13": {
+            "start": 0.517,
+            "end": 0.767
+          },
+          "order-14": {
+            "start": 0.633,
+            "end": 0.883
+          },
+          "order-15": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Orders come in through the day."
+      },
+      {
+        "id": "s2",
+        "text": "By noon there are eight."
+      },
+      {
+        "id": "s3",
+        "text": "And fifteen by the evening."
+      }
+    ]
+  }
+}

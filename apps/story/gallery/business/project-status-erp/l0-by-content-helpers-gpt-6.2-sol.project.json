@@ -1,0 +1,1872 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-heading",
+        "content": {
+          "kind": "text",
+          "text": "Steering review",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-finance",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          }
+        }
+      },
+      {
+        "id": "m1-finance--name",
+        "content": {
+          "kind": "text",
+          "text": "Finance",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-finance"
+      },
+      {
+        "id": "m1-finance--dot",
+        "content": {
+          "kind": "shape",
+          "shape": "circle"
+        },
+        "tone": "positive",
+        "parentId": "m1-finance"
+      },
+      {
+        "id": "m1-finance--status",
+        "content": {
+          "kind": "text",
+          "text": "On track",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-finance"
+      },
+      {
+        "id": "m1-finance--diagram",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 200,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M44 51V30H134V143H114",
+                "fill": "none",
+                "stroke": "#64748b",
+                "strokeWidth": 5,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 24,
+                "y": 51,
+                "width": 90,
+                "height": 113,
+                "rx": 8,
+                "fill": "#172a40",
+                "stroke": "#cbd5e1",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M44 81H94 M44 107H94 M44 133H94 M66 81V133",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M163 100H228 M214 86L228 100L214 114",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 292,
+                "cy": 100,
+                "r": 41,
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M273 100L286 113L311 87",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-finance"
+      },
+      {
+        "id": "m1-purchasing",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          }
+        }
+      },
+      {
+        "id": "m1-purchasing--name",
+        "content": {
+          "kind": "text",
+          "text": "Purchasing",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-purchasing"
+      },
+      {
+        "id": "m1-purchasing--dot",
+        "content": {
+          "kind": "shape",
+          "shape": "circle"
+        },
+        "tone": "positive",
+        "parentId": "m1-purchasing"
+      },
+      {
+        "id": "m1-purchasing--status",
+        "content": {
+          "kind": "text",
+          "text": "On track",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-purchasing"
+      },
+      {
+        "id": "m1-purchasing--diagram",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 200,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M34 64V135C34 164 133 164 133 135V64",
+                "fill": "#172a40",
+                "stroke": "#cbd5e1",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 49.5,
+                "ry": 19,
+                "cx": 83.5,
+                "cy": 64,
+                "fill": "#172a40",
+                "stroke": "#cbd5e1",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M34 99C34 124 133 124 133 99",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M155 100H222 M208 86L222 100L208 114 M246 108V142Q246 151 255 151H325Q334 151 334 142V108",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 273,
+                "y": 72,
+                "width": 34,
+                "height": 56,
+                "rx": 5,
+                "fill": "tone:positive"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-purchasing"
+      },
+      {
+        "id": "m1-warehouse",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          }
+        }
+      },
+      {
+        "id": "m1-warehouse--name",
+        "content": {
+          "kind": "text",
+          "text": "Warehouse",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-warehouse"
+      },
+      {
+        "id": "m1-warehouse--dot",
+        "content": {
+          "kind": "shape",
+          "shape": "circle"
+        },
+        "tone": "warning",
+        "parentId": "m1-warehouse"
+      },
+      {
+        "id": "m1-warehouse--status",
+        "content": {
+          "kind": "text",
+          "text": "At risk",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-warehouse"
+      },
+      {
+        "id": "m1-warehouse--diagram",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 200,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 42,
+                "width": 85,
+                "height": 116,
+                "rx": 10,
+                "fill": "#172a40",
+                "stroke": "#cbd5e1",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M42 75H80 M42 125H80",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M108 75H154 M202 75H247 M108 125H154 M202 125H247",
+                "fill": "none",
+                "stroke": "tone:warning",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M172 64V86 M184 64V86 M172 114V136 M184 114V136",
+                "fill": "none",
+                "stroke": "tone:warning",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 250,
+                "y": 37,
+                "width": 83,
+                "height": 126,
+                "rx": 12,
+                "fill": "#172a40",
+                "stroke": "#cbd5e1",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M270 63H313V102H270Z M279 73V92 M287 73V92 M296 73V92 M305 73V92 M281 129H302",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-warehouse"
+      },
+      {
+        "id": "m1-reporting",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          }
+        }
+      },
+      {
+        "id": "m1-reporting--name",
+        "content": {
+          "kind": "text",
+          "text": "Reporting",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-reporting"
+      },
+      {
+        "id": "m1-reporting--dot",
+        "content": {
+          "kind": "shape",
+          "shape": "circle"
+        },
+        "tone": "negative",
+        "parentId": "m1-reporting"
+      },
+      {
+        "id": "m1-reporting--status",
+        "content": {
+          "kind": "text",
+          "text": "Behind",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-reporting"
+      },
+      {
+        "id": "m1-reporting--diagram",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 200,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 38H92L120 66V160H32Z M92 38V66H120 M52 91H99 M52 113H99 M52 135H83",
+                "fill": "none",
+                "stroke": "#cbd5e1",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "line",
+              "attrs": {
+                "x1": 139,
+                "y1": 100,
+                "x2": 215,
+                "y2": 100,
+                "stroke": "#64748b",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 277,
+                "cy": 100,
+                "r": 54,
+                "fill": "none",
+                "stroke": "tone:negative",
+                "strokeWidth": 5,
+                "strokeDasharray": "8 8"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 277,
+                "cy": 83,
+                "r": 12,
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M252 126V121C252 101 302 101 302 121V126",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-reporting"
+      },
+      {
+        "id": "m2-heading",
+        "content": {
+          "kind": "text",
+          "text": "Delivery progress",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m2-schedule",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          }
+        }
+      },
+      {
+        "id": "m2-schedule-label",
+        "content": {
+          "kind": "text",
+          "text": "Schedule",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m2-schedule"
+      },
+      {
+        "id": "m2-ruler",
+        "content": {
+          "kind": "drawing",
+          "width": 944,
+          "height": 330,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 24,
+                "y": 144,
+                "width": 896,
+                "height": 44,
+                "rx": 8,
+                "fill": "#334155"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 144H584V188H32Q24 188 24 180V152Q24 144 32 144Z",
+                "fill": "tone:primary"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M80 144V188 M136 144V188 M192 144V188 M248 144V188 M304 144V188 M360 144V188 M416 144V188 M472 144V188 M528 144V188 M640 144V188 M696 144V188 M752 144V188 M808 144V188 M864 144V188",
+                "fill": "none",
+                "stroke": "#0f172a",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M584 93V209 M920 144V209",
+                "fill": "none",
+                "stroke": "#e2e8f0",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 584,
+                "cy": 93,
+                "r": 8,
+                "fill": "#e2e8f0"
+              }
+            }
+          ]
+        },
+        "parentId": "m2-schedule"
+      },
+      {
+        "id": "m2-week-now",
+        "content": {
+          "kind": "text",
+          "text": "Week 10",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m2-schedule"
+      },
+      {
+        "id": "m2-week-end",
+        "content": {
+          "kind": "text",
+          "text": "Week 16",
+          "style": "caption",
+          "align": "right"
+        },
+        "parentId": "m2-schedule"
+      },
+      {
+        "id": "m2-actual",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 24,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "primary"
+          }
+        }
+      },
+      {
+        "id": "m2-completion",
+        "content": {
+          "kind": "stat",
+          "value": 62,
+          "label": "of tasks complete",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m2-actual"
+      },
+      {
+        "id": "m2-assessment",
+        "content": {
+          "kind": "text",
+          "text": "Close to plan",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m2-actual"
+      },
+      {
+        "id": "m3-heading",
+        "content": {
+          "kind": "text",
+          "text": "Decision required",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m3-owner-action",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning",
+        "look": {
+          "corners": 28,
+          "shadow": "none",
+          "border": {
+            "width": 3,
+            "tone": "warning"
+          }
+        }
+      },
+      {
+        "id": "m3-vacancy",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user-round-plus",
+          "shape": "outline"
+        },
+        "tone": "warning",
+        "parentId": "m3-owner-action"
+      },
+      {
+        "id": "m3-action-label",
+        "content": {
+          "kind": "text",
+          "text": "Assign reporting owner",
+          "style": "title",
+          "align": "left",
+          "lines": 2
+        },
+        "parentId": "m3-owner-action"
+      },
+      {
+        "id": "m3-deadline",
+        "content": {
+          "kind": "text",
+          "text": "By Friday",
+          "style": "body",
+          "align": "left"
+        },
+        "parentId": "m3-owner-action"
+      },
+      {
+        "id": "m3-condition",
+        "content": {
+          "kind": "drawing",
+          "width": 204,
+          "height": 100,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M10 50H171",
+                "fill": "none",
+                "stroke": "tone:warning",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "11 12"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M163 32L184 50L163 68",
+                "fill": "none",
+                "stroke": "tone:warning",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-milestone",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 24,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "primary"
+          }
+        }
+      },
+      {
+        "id": "m3-calendar",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:calendar",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m3-milestone"
+      },
+      {
+        "id": "m3-date",
+        "content": {
+          "kind": "text",
+          "text": "March 1",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "m3-milestone"
+      },
+      {
+        "id": "m3-milestone-label",
+        "content": {
+          "kind": "text",
+          "text": "Go-live",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m3-milestone"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-board--step-1",
+        "title": "Four workstreams (1/5)",
+        "kind": "interim",
+        "states": {
+          "m1-heading": {
+            "x": 112,
+            "y": 66,
+            "width": 1280,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-finance": {
+            "x": 112,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-purchasing": {
+            "x": 976,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 112,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-reporting": {
+            "x": 976,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-finance--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-finance--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-finance--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-finance--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          },
+          "m1-purchasing--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-purchasing--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-purchasing--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-purchasing--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          },
+          "m1-warehouse--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-warehouse--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-warehouse--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-warehouse--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          },
+          "m1-reporting--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-reporting--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-reporting--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-reporting--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-board--step-2",
+        "title": "Four workstreams (2/5)",
+        "kind": "interim",
+        "states": {
+          "m1-heading": {
+            "x": 112,
+            "y": 66,
+            "width": 1280,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-finance": {
+            "x": 112,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-purchasing": {
+            "x": 976,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 112,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-reporting": {
+            "x": 976,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-finance--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-finance--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-finance--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-finance--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-purchasing--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-purchasing--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-purchasing--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-purchasing--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          },
+          "m1-warehouse--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-warehouse--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-warehouse--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-warehouse--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          },
+          "m1-reporting--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-reporting--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-reporting--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-reporting--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-board--step-3",
+        "title": "Four workstreams (3/5)",
+        "kind": "interim",
+        "states": {
+          "m1-heading": {
+            "x": 112,
+            "y": 66,
+            "width": 1280,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-finance": {
+            "x": 112,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-purchasing": {
+            "x": 976,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 112,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-reporting": {
+            "x": 976,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-finance--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-finance--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-finance--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-finance--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-purchasing--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-purchasing--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-purchasing--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-purchasing--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-warehouse--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-warehouse--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-warehouse--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-warehouse--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          },
+          "m1-reporting--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-reporting--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-reporting--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-reporting--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-board--step-4",
+        "title": "Four workstreams (4/5)",
+        "kind": "interim",
+        "states": {
+          "m1-heading": {
+            "x": 112,
+            "y": 66,
+            "width": 1280,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-finance": {
+            "x": 112,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-purchasing": {
+            "x": 976,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 112,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-reporting": {
+            "x": 976,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-finance--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-finance--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-finance--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-finance--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-purchasing--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-purchasing--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-purchasing--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-purchasing--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-warehouse--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-warehouse--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-warehouse--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-warehouse--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-reporting--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-reporting--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 0
+          },
+          "m1-reporting--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 0
+          },
+          "m1-reporting--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-board",
+        "title": "Four workstreams",
+        "kind": "key",
+        "states": {
+          "m1-heading": {
+            "x": 112,
+            "y": 66,
+            "width": 1280,
+            "height": 150,
+            "opacity": 1
+          },
+          "m1-finance": {
+            "x": 112,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-purchasing": {
+            "x": 976,
+            "y": 260,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 112,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-reporting": {
+            "x": 976,
+            "y": 628,
+            "width": 832,
+            "height": 336,
+            "opacity": 1
+          },
+          "m1-finance--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-finance--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-finance--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-finance--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-purchasing--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-purchasing--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-purchasing--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-purchasing--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-warehouse--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-warehouse--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-warehouse--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-warehouse--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          },
+          "m1-reporting--name": {
+            "x": 0.04807692307692308,
+            "y": 0.16071428571428573,
+            "width": 0.4387019230769231,
+            "height": 0.2976190476190476,
+            "opacity": 1
+          },
+          "m1-reporting--dot": {
+            "x": 0.05048076923076923,
+            "y": 0.5744047619047619,
+            "width": 0.028846153846153848,
+            "height": 0.07142857142857142,
+            "opacity": 1
+          },
+          "m1-reporting--status": {
+            "x": 0.09975961538461539,
+            "y": 0.47619047619047616,
+            "width": 0.36658653846153844,
+            "height": 0.26785714285714285,
+            "opacity": 1
+          },
+          "m1-reporting--diagram": {
+            "x": 0.5048076923076923,
+            "y": 0.20238095238095238,
+            "width": 0.4326923076923077,
+            "height": 0.5952380952380952,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-checkpoint",
+        "title": "Week ten checkpoint",
+        "kind": "key",
+        "states": {
+          "m2-heading": {
+            "x": 3232,
+            "y": 94,
+            "width": 1300,
+            "height": 150,
+            "opacity": 1
+          },
+          "m2-schedule": {
+            "x": 3232,
+            "y": 314,
+            "width": 1072,
+            "height": 570,
+            "opacity": 1
+          },
+          "m2-actual": {
+            "x": 4360,
+            "y": 314,
+            "width": 568,
+            "height": 570,
+            "opacity": 1
+          },
+          "m2-completion": {
+            "x": 0.08450704225352113,
+            "y": 0.09649122807017543,
+            "width": 0.8309859154929577,
+            "height": 0.6035087719298246,
+            "opacity": 1,
+            "value": 62,
+            "counting": true
+          },
+          "m2-schedule-label": {
+            "x": 0.05970149253731343,
+            "y": 0.0912280701754386,
+            "width": 0.8582089552238806,
+            "height": 0.24561403508771928,
+            "opacity": 1
+          },
+          "m2-ruler": {
+            "x": 0.05970149253731343,
+            "y": 0.3105263157894737,
+            "width": 0.8805970149253731,
+            "height": 0.5789473684210527,
+            "opacity": 1
+          },
+          "m2-week-now": {
+            "x": 0.478544776119403,
+            "y": 0.30526315789473685,
+            "width": 0.251865671641791,
+            "height": 0.15789473684210525,
+            "opacity": 1
+          },
+          "m2-week-end": {
+            "x": 0.6660447761194029,
+            "y": 0.7017543859649122,
+            "width": 0.251865671641791,
+            "height": 0.15789473684210525,
+            "opacity": 1
+          },
+          "m2-assessment": {
+            "x": 0.11619718309859155,
+            "y": 0.7368421052631579,
+            "width": 0.7676056338028169,
+            "height": 0.16666666666666666,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-decision",
+        "title": "Owner needed to hold the date",
+        "kind": "key",
+        "states": {
+          "m3-heading": {
+            "x": 6352,
+            "y": 94,
+            "width": 1430,
+            "height": 150,
+            "opacity": 1
+          },
+          "m3-owner-action": {
+            "x": 6352,
+            "y": 322,
+            "width": 912,
+            "height": 560,
+            "opacity": 1
+          },
+          "m3-condition": {
+            "x": 7274,
+            "y": 552,
+            "width": 204,
+            "height": 100,
+            "opacity": 1
+          },
+          "m3-milestone": {
+            "x": 7488,
+            "y": 406,
+            "width": 560,
+            "height": 392,
+            "opacity": 1
+          },
+          "m3-vacancy": {
+            "x": 0.07894736842105263,
+            "y": 0.10714285714285714,
+            "width": 0.17324561403508773,
+            "height": 0.28214285714285714,
+            "opacity": 1
+          },
+          "m3-action-label": {
+            "x": 0.07894736842105263,
+            "y": 0.43214285714285716,
+            "width": 0.8377192982456141,
+            "height": 0.2785714285714286,
+            "opacity": 1
+          },
+          "m3-deadline": {
+            "x": 0.07894736842105263,
+            "y": 0.7392857142857143,
+            "width": 0.6578947368421053,
+            "height": 0.16785714285714284,
+            "opacity": 1
+          },
+          "m3-calendar": {
+            "x": 0.38571428571428573,
+            "y": 0.07142857142857142,
+            "width": 0.22857142857142856,
+            "height": 0.32653061224489793,
+            "opacity": 1
+          },
+          "m3-date": {
+            "x": 0.08571428571428572,
+            "y": 0.40561224489795916,
+            "width": 0.8285714285714286,
+            "height": 0.35714285714285715,
+            "opacity": 1
+          },
+          "m3-milestone-label": {
+            "x": 0.08571428571428572,
+            "y": 0.7219387755102041,
+            "width": 0.8285714285714286,
+            "height": 0.22959183673469388,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Workstream review",
+        "beats": [
+          {
+            "id": "m1-b1--step-1",
+            "snapshotId": "m1-board--step-1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b1--step-2",
+            "snapshotId": "m1-board--step-2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b1--step-3",
+            "snapshotId": "m1-board--step-3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b1--step-4",
+            "snapshotId": "m1-board--step-4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b1--step-5",
+            "snapshotId": "m1-board",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Progress against plan",
+        "beats": [
+          {
+            "id": "m2-b6",
+            "snapshotId": "m2-checkpoint",
+            "speechSegmentId": "m2-s6"
+          }
+        ]
+      },
+      "m3-main": {
+        "id": "m3-main",
+        "title": "Decision for go-live",
+        "beats": [
+          {
+            "id": "m3-b7",
+            "snapshotId": "m3-decision",
+            "speechSegmentId": "m3-s7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-board--build-1",
+        "fromSnapshotId": "m1-board--step-1",
+        "toSnapshotId": "m1-board--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "m1-board--build-2",
+        "fromSnapshotId": "m1-board--step-2",
+        "toSnapshotId": "m1-board--step-3",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "m1-board--build-3",
+        "fromSnapshotId": "m1-board--step-3",
+        "toSnapshotId": "m1-board--step-4",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "m1-board--build-4",
+        "fromSnapshotId": "m1-board--step-4",
+        "toSnapshotId": "m1-board",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-board",
+        "toSnapshotId": "m2-checkpoint",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-checkpoint",
+        "toSnapshotId": "m3-decision",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is where the ERP migration stands."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Finance is on track: all ledgers are moved and tested."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Purchasing is on track as well, with the last supplier data loaded this week."
+      },
+      {
+        "id": "m1-s4",
+        "text": "The warehouse stream is at risk, because two interfaces to the scanners are late."
+      },
+      {
+        "id": "m1-s5",
+        "text": "Reporting is behind: nobody owns the data for the monthly reports yet."
+      },
+      {
+        "id": "m2-s6",
+        "text": "After ten of sixteen weeks, sixty-two percent of all tasks are done, close to the plan."
+      },
+      {
+        "id": "m3-s7",
+        "text": "Go-live stays on the first of March, if reporting has an owner by Friday."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa",
+      "positive": "#34d399",
+      "warning": "#fbbf24",
+      "negative": "#fb7185"
+    }
+  }
+}

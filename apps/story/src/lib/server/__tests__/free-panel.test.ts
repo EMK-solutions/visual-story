@@ -128,3 +128,25 @@ describe('figures of a free scene', () => {
     expect(elements.map((element) => element.id)).toEqual(expect.arrayContaining(['tile--figure', 'old--figure']));
   });
 });
+
+describe('the item preset', () => {
+  const item = (more: Record<string, unknown>) => expandPanels([{ id: 'it', content: { kind: 'panel', preset: 'item', width: 400, height: 400, icon: 'lucide:box', title: 'Box', ...more } }]);
+
+  it('puts the label on the side it is asked, with a sub-label under it', () => {
+    const top = item({ labelSide: 'top', caption: 'A sub-label' });
+    expect(top.faults).toEqual([]);
+    const icon = top.places.get('it--icon');
+    const title = top.places.get('it--title');
+    expect(title?.y).toBeLessThan(icon?.y ?? 0);
+    expect(top.places.get('it--caption')?.y).toBeGreaterThan(title?.y ?? 1);
+    expect(top.elements.find((element) => element.id === 'it--title')?.content).toMatchObject({ align: 'center' });
+    const left = item({ labelSide: 'left' });
+    expect(left.places.get('it--title')?.x).toBeLessThan(left.places.get('it--icon')?.x ?? 0);
+  });
+
+  it('sizes the icon by iconSize, within its limits, and takes the icon shape', () => {
+    const small = item({ labelSide: 'bottom', iconSize: 0.1, iconShape: 'rounded' });
+    expect(small.places.get('it--icon')?.height).toBeCloseTo(0.3);
+    expect(small.elements.find((element) => element.id === 'it--icon')?.content).toMatchObject({ shape: 'rounded' });
+  });
+});

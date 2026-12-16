@@ -156,6 +156,10 @@ export const elementSchema = z.object({
       surface: z.enum(['raised', 'flat', 'glow', 'outline', 'none']).optional(),
       weight: z.enum(['regular', 'bold']).optional(),
       lineWidth: z.number().min(1).max(80).optional(),
+      corners: z.number().min(0).max(400).optional(),
+      shadow: z.enum(['none', 'soft', 'strong']).optional(),
+      border: z.object({ width: z.number().min(0).max(40), tone: tone.optional() }).strict().optional(),
+      fill: z.object({ tone: tone.optional(), strength: z.number().min(0).max(1).optional() }).strict().optional(),
     })
     .strict()
     .optional(),

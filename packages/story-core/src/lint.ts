@@ -54,13 +54,16 @@ export interface PictureIssue {
 /** Sharing up to this much of a box is not an issue. */
 const TOLERATED_SHARE = 0.05;
 const VISIBLE = 0.01;
+/** A group at least this many times larger than an element wholly on it is its container. */
+const CONTAINER_RATIO = 3;
 /** Kinds made to lie behind others. */
 export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape', 'map', 'drawing']);
 
 /**
  * Elements of a still that overlap or are cut off by the view, judged by their boxes.
  * Lines and backdrops are fine anywhere, and so are an element and its own parts,
- * and one that covers the whole view (the camera zoomed into it). The boxes of a map's
+ * an element that lies wholly on a much larger group (the group is its container, like a
+ * column of a board), and one that covers the whole view (the camera zoomed into it). The boxes of a map's
  * regions overlap by nature and do not count, but their labels do, and so do markers and
  * theirs, at their places on a tilted map. Of a label on a map only the letters count: names of neighbours may share air.
  * `only`: report an issue only when it involves one of these ids.
@@ -74,7 +77,13 @@ export function pictureIssues(
   const camera = cameraOrFrame(frame, still.camera);
   const placed = placedBoxes(elements, still.states, camera, frame);
   const ancestors = new Map(placed.map(({ id }) => [id, ancestorsOf(elements, id)]));
-  const isRelated = (a: string, b: string): boolean => Boolean(ancestors.get(a)?.has(b) || ancestors.get(b)?.has(a)) || isOneLabel(elements, a, b);
+  const kinds = new Map(elements.map((element) => [element.id, element.content.kind]));
+  const boxes = new Map(placed.map(({ id, box }) => [id, box]));
+  const holds = (outer: string, inner: string): boolean => {
+    const [a, b] = [boxes.get(outer), boxes.get(inner)];
+    return kinds.get(outer) === 'group' && a !== undefined && b !== undefined && areaOf(a) >= areaOf(b) * CONTAINER_RATIO && sharedArea(a, b, camera) >= areaOf(b) * 0.95;
+  };
+  const isRelated = (a: string, b: string): boolean => Boolean(ancestors.get(a)?.has(b) || ancestors.get(b)?.has(a)) || isOneLabel(elements, a, b) || holds(a, b) || holds(b, a);
   const overlaps = placed.flatMap((first, index) =>
     placed.slice(index + 1).flatMap((second): PictureIssue[] => {
       const share = sharedArea(first.box, second.box, camera) / Math.min(areaOf(first.box), areaOf(second.box));

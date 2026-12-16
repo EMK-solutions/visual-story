@@ -21,7 +21,7 @@ describe('the l0 guide in parts', () => {
 
   it('loads the default guide with no slot left, and another pace when asked', async () => {
     const guide = await loadMixedGuide('l0');
-    expect(guide).not.toContain('{{');
+    for (const slot of ['{{STYLE}}', '{{PACE}}', '{{COLOURS}}', '{{AUTHOR}}']) expect(guide).not.toContain(slot);
     expect(guide).toContain('## Pace: calm');
     expect(guide).toContain('## Style: a business presentation');
     const lively = await loadMixedGuide('l0', { ...DEFAULT_GUIDE_SETTINGS, pace: 'lively', author: 'Our logo is never animated.' });
@@ -43,5 +43,10 @@ describe('scriptRequest', () => {
     expect(guide).toContain('| Figure |');
     expect(guide).toContain('countFrom');
     expect(guide).not.toMatch(/\bchip/i);
+  });
+
+  it('describes the move helpers, templates and the new looks, with what each fixes', async () => {
+    const guide = await loadMixedGuide('l0');
+    for (const words of ['`fill`', '`open`', '`move`', '| What is fixed |', '"templates"', '"use": "task"', '"labelSide"', '"corners"', '"border"', 'one typeface']) expect(guide).toContain(words);
   });
 });

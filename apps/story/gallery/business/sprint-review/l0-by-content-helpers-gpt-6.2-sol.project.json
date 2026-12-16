@@ -1,0 +1,1164 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-closed",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-closed--state",
+        "content": {
+          "kind": "chip",
+          "text": "Done",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "parentId": "m1-closed"
+      },
+      {
+        "id": "m1-closed--title",
+        "content": {
+          "kind": "text",
+          "text": "Sprint 24",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-closed"
+      },
+      {
+        "id": "m1-committed",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-committed--figure",
+        "content": {
+          "kind": "stat",
+          "value": 40,
+          "label": "Points committed",
+          "sizedBy": "box"
+        },
+        "tone": "neutral",
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-committed"
+      },
+      {
+        "id": "m1-finished",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary",
+        "look": {
+          "border": {
+            "width": 5,
+            "tone": "primary"
+          },
+          "fill": {
+            "tone": "primary",
+            "strength": 0.18
+          }
+        }
+      },
+      {
+        "id": "m1-finished--figure",
+        "content": {
+          "kind": "stat",
+          "value": 34,
+          "label": "Points finished",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-finished"
+      },
+      {
+        "id": "m2-heading",
+        "content": {
+          "kind": "text",
+          "text": "Shipped",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m2-search",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m2-search--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:search",
+          "shape": "plain"
+        },
+        "parentId": "m2-search"
+      },
+      {
+        "id": "m2-search--title",
+        "content": {
+          "kind": "text",
+          "text": "New search",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m2-search"
+      },
+      {
+        "id": "m2-invoice",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m2-invoice--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:files",
+          "shape": "plain"
+        },
+        "parentId": "m2-invoice"
+      },
+      {
+        "id": "m2-invoice--title",
+        "content": {
+          "kind": "text",
+          "text": "Duplicate invoice fix",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m2-invoice"
+      },
+      {
+        "id": "m3-heading",
+        "content": {
+          "kind": "text",
+          "text": "Carryover",
+          "style": "title"
+        }
+      },
+      {
+        "id": "m3-from",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m3-from-name",
+        "content": {
+          "kind": "text",
+          "text": "Sprint 24",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "m3-from"
+      },
+      {
+        "id": "m3-slot-one",
+        "content": {
+          "kind": "drawing",
+          "width": 420,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "g",
+              "attrs": {
+                "opacity": 0.35
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 3,
+                    "y": 3,
+                    "width": 414,
+                    "height": 88,
+                    "rx": 14,
+                    "fill": "none",
+                    "stroke": "#94a3b8",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M36 30h28v35l-14-8-14 8z M96 36h163 M96 57h112",
+                    "fill": "none",
+                    "stroke": "#94a3b8",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "parentId": "m3-from"
+      },
+      {
+        "id": "m3-slot-two",
+        "content": {
+          "kind": "drawing",
+          "width": 420,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "g",
+              "attrs": {
+                "opacity": 0.35
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 3,
+                    "y": 3,
+                    "width": 414,
+                    "height": 88,
+                    "rx": 14,
+                    "fill": "none",
+                    "stroke": "#94a3b8",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M36 30h28v35l-14-8-14 8z M96 36h163 M96 57h112",
+                    "fill": "none",
+                    "stroke": "#94a3b8",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "parentId": "m3-from"
+      },
+      {
+        "id": "m3-to",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m3-to-name",
+        "content": {
+          "kind": "text",
+          "text": "Next sprint",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "m3-to"
+      },
+      {
+        "id": "m3-story-one",
+        "content": {
+          "kind": "drawing",
+          "width": 420,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "g",
+              "attrs": {
+                "opacity": 1
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 3,
+                    "y": 3,
+                    "width": 414,
+                    "height": 88,
+                    "rx": 14,
+                    "fill": "#1e3a5f",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M36 30h28v35l-14-8-14 8z M96 36h163 M96 57h112",
+                    "fill": "none",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "parentId": "m3-to"
+      },
+      {
+        "id": "m3-story-two",
+        "content": {
+          "kind": "drawing",
+          "width": 420,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "g",
+              "attrs": {
+                "opacity": 1
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 3,
+                    "y": 3,
+                    "width": 414,
+                    "height": 88,
+                    "rx": 14,
+                    "fill": "#1e3a5f",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M36 30h28v35l-14-8-14 8z M96 36h163 M96 57h112",
+                    "fill": "none",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 5,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "parentId": "m3-to"
+      },
+      {
+        "id": "m3-review-rule",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "warning",
+        "parentId": "m3-to"
+      },
+      {
+        "id": "m3-review",
+        "content": {
+          "kind": "text",
+          "text": "Awaiting design review",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m3-to"
+      },
+      {
+        "id": "m3-transfer",
+        "content": {
+          "kind": "connector",
+          "fromId": "m3-from",
+          "toId": "m3-to",
+          "arrow": "end",
+          "flow": "forward",
+          "route": "straight"
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 8
+        }
+      },
+      {
+        "id": "m4-heading",
+        "content": {
+          "kind": "text",
+          "text": "Points finished",
+          "style": "title"
+        }
+      },
+      {
+        "id": "m4-band",
+        "content": {
+          "kind": "drawing",
+          "width": 1600,
+          "height": 740,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 134,
+                "y": 120,
+                "width": 1390,
+                "height": 444,
+                "fill": "#60a5fa",
+                "fillOpacity": 0.12
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-chart",
+        "content": {
+          "kind": "drawing",
+          "width": 1600,
+          "height": 740,
+          "parts": [
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M134 120H1524 M134 564H1524",
+                    "fill": "none",
+                    "stroke": "#64748b",
+                    "strokeWidth": 3,
+                    "strokeDasharray": "10 12"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 103,
+                    "y": 135,
+                    "fill": "#cbd5e1",
+                    "fontSize": 46,
+                    "fontWeight": 600,
+                    "textAnchor": "end"
+                  },
+                  "text": "36"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 103,
+                    "y": 579,
+                    "fill": "#cbd5e1",
+                    "fontSize": 46,
+                    "fontWeight": 600,
+                    "textAnchor": "end"
+                  },
+                  "text": "30"
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 196,
+                    "y": 120,
+                    "width": 118,
+                    "height": 444,
+                    "rx": 10,
+                    "fill": "#94a3b8",
+                    "stroke": "#94a3b8",
+                    "fillOpacity": 0.12,
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 415,
+                    "y": 120,
+                    "width": 118,
+                    "height": 444,
+                    "rx": 10,
+                    "fill": "#94a3b8",
+                    "stroke": "#94a3b8",
+                    "fillOpacity": 0.12,
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 634,
+                    "y": 120,
+                    "width": 118,
+                    "height": 444,
+                    "rx": 10,
+                    "fill": "#94a3b8",
+                    "stroke": "#94a3b8",
+                    "fillOpacity": 0.12,
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 853,
+                    "y": 120,
+                    "width": 118,
+                    "height": 444,
+                    "rx": 10,
+                    "fill": "#94a3b8",
+                    "stroke": "#94a3b8",
+                    "fillOpacity": 0.12,
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 1072,
+                    "y": 120,
+                    "width": 118,
+                    "height": 444,
+                    "rx": 10,
+                    "fill": "#94a3b8",
+                    "stroke": "#94a3b8",
+                    "fillOpacity": 0.12,
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M196 598v12h994v-12",
+                    "fill": "none",
+                    "stroke": "#64748b",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 693,
+                    "y": 679,
+                    "fill": "#e2e8f0",
+                    "fontSize": 46,
+                    "textAnchor": "middle"
+                  },
+                  "text": "Previous five · range only"
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 1291,
+                    "y": 268,
+                    "width": 118,
+                    "height": 296,
+                    "rx": 10,
+                    "fill": "tone:primary"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 1350,
+                    "y": 239,
+                    "fill": "tone:primary",
+                    "fontSize": 64,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "34"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 1350,
+                    "y": 679,
+                    "fill": "#e2e8f0",
+                    "fontSize": 46,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "Sprint 24"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-in-range",
+        "content": {
+          "kind": "shape",
+          "shape": "pill",
+          "label": "Within range"
+        },
+        "tone": "primary",
+        "look": {
+          "border": {
+            "width": 3,
+            "tone": "primary"
+          },
+          "fill": {
+            "tone": "primary",
+            "strength": 0.25
+          }
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-close",
+        "title": "Sprint closed",
+        "kind": "key",
+        "states": {
+          "m1-closed": {
+            "x": 352,
+            "y": 293,
+            "width": 1216,
+            "height": 494,
+            "opacity": 1
+          },
+          "m1-committed": {
+            "x": 242,
+            "y": 401,
+            "width": 682,
+            "height": 434,
+            "opacity": 0
+          },
+          "m1-finished": {
+            "x": 996,
+            "y": 401,
+            "width": 682,
+            "height": 434,
+            "opacity": 0
+          },
+          "m1-closed--state": {
+            "x": 0.040625,
+            "y": 0.1,
+            "width": 0.25625,
+            "height": 0.27,
+            "opacity": 1
+          },
+          "m1-closed--title": {
+            "x": 0.040625,
+            "y": 0.4,
+            "width": 0.91875,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-committed--figure": {
+            "x": 0.06363636363636363,
+            "y": 0.1,
+            "width": 0.8727272727272727,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "m1-finished--figure": {
+            "x": 0.06363636363636363,
+            "y": 0.1,
+            "width": 0.8727272727272727,
+            "height": 0.8,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-scores",
+        "title": "Commitment versus delivery",
+        "kind": "key",
+        "states": {
+          "m1-closed": {
+            "x": 672,
+            "y": 98,
+            "width": 576,
+            "height": 234,
+            "opacity": 1
+          },
+          "m1-committed": {
+            "x": 242,
+            "y": 401,
+            "width": 682,
+            "height": 434,
+            "opacity": 1
+          },
+          "m1-finished": {
+            "x": 996,
+            "y": 401,
+            "width": 682,
+            "height": 434,
+            "opacity": 1
+          },
+          "m1-closed--state": {
+            "x": 0.040625,
+            "y": 0.1,
+            "width": 0.25625,
+            "height": 0.27,
+            "opacity": 1
+          },
+          "m1-closed--title": {
+            "x": 0.040625,
+            "y": 0.4,
+            "width": 0.91875,
+            "height": 0.32,
+            "opacity": 1
+          },
+          "m1-committed--figure": {
+            "x": 0.06363636363636363,
+            "y": 0.1,
+            "width": 0.8727272727272727,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "m1-finished--figure": {
+            "x": 0.06363636363636363,
+            "y": 0.1,
+            "width": 0.8727272727272727,
+            "height": 0.8,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-list",
+        "title": "Release list",
+        "kind": "key",
+        "states": {
+          "m2-heading": {
+            "x": 3440,
+            "y": 114,
+            "width": 1280,
+            "height": 160,
+            "opacity": 1
+          },
+          "m2-search": {
+            "x": 3440,
+            "y": 326,
+            "width": 1280,
+            "height": 280,
+            "opacity": 1
+          },
+          "m2-invoice": {
+            "x": 3440,
+            "y": 656,
+            "width": 1280,
+            "height": 280,
+            "opacity": 1
+          },
+          "m2-search--icon": {
+            "x": 0.021875,
+            "y": 0.15999999999999998,
+            "width": 0.14875000000000002,
+            "height": 0.68,
+            "opacity": 1
+          },
+          "m2-search--title": {
+            "x": 0.1925,
+            "y": 0.26,
+            "width": 0.785625,
+            "height": 0.48,
+            "opacity": 1
+          },
+          "m2-invoice--icon": {
+            "x": 0.021875,
+            "y": 0.15999999999999998,
+            "width": 0.14875000000000002,
+            "height": 0.68,
+            "opacity": 1
+          },
+          "m2-invoice--title": {
+            "x": 0.1925,
+            "y": 0.26,
+            "width": 0.785625,
+            "height": 0.48,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-queue",
+        "title": "Two stories carry forward",
+        "kind": "key",
+        "states": {
+          "m3-heading": {
+            "x": 6456,
+            "y": 108,
+            "width": 1488,
+            "height": 150,
+            "opacity": 1
+          },
+          "m3-transfer": {
+            "x": 6240,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m3-from": {
+            "x": 6456,
+            "y": 303,
+            "width": 620,
+            "height": 560,
+            "opacity": 1
+          },
+          "m3-to": {
+            "x": 7324,
+            "y": 303,
+            "width": 620,
+            "height": 560,
+            "opacity": 1
+          },
+          "m3-from-name": {
+            "x": 0.06774193548387097,
+            "y": 0.06428571428571428,
+            "width": 0.864516129032258,
+            "height": 0.2357142857142857,
+            "opacity": 1
+          },
+          "m3-slot-one": {
+            "x": 0.16129032258064516,
+            "y": 0.3392857142857143,
+            "width": 0.6774193548387096,
+            "height": 0.16785714285714284,
+            "opacity": 1
+          },
+          "m3-slot-two": {
+            "x": 0.16129032258064516,
+            "y": 0.5571428571428572,
+            "width": 0.6774193548387096,
+            "height": 0.16785714285714284,
+            "opacity": 1
+          },
+          "m3-to-name": {
+            "x": 0.06774193548387097,
+            "y": 0.06428571428571428,
+            "width": 0.864516129032258,
+            "height": 0.2357142857142857,
+            "opacity": 1
+          },
+          "m3-story-one": {
+            "x": 0.16129032258064516,
+            "y": 0.3392857142857143,
+            "width": 0.6774193548387096,
+            "height": 0.16785714285714284,
+            "opacity": 1
+          },
+          "m3-story-two": {
+            "x": 0.16129032258064516,
+            "y": 0.5571428571428572,
+            "width": 0.6774193548387096,
+            "height": 0.16785714285714284,
+            "opacity": 1
+          },
+          "m3-review-rule": {
+            "x": 0.16129032258064516,
+            "y": 0.7714285714285715,
+            "width": 0.6774193548387096,
+            "height": 0.008928571428571428,
+            "opacity": 1
+          },
+          "m3-review": {
+            "x": 0.08064516129032258,
+            "y": 0.7946428571428571,
+            "width": 0.8387096774193549,
+            "height": 0.16071428571428573,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-history",
+        "title": "Reported six-sprint range",
+        "kind": "key",
+        "states": {
+          "m4-heading": {
+            "x": 9520,
+            "y": 75,
+            "width": 1040,
+            "height": 145,
+            "opacity": 1
+          },
+          "m4-chart": {
+            "x": 9520,
+            "y": 222,
+            "width": 1600,
+            "height": 740,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m4-band": {
+            "x": 9520,
+            "y": 222,
+            "width": 1600,
+            "height": 740,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m4-in-range": {
+            "x": 10660,
+            "y": 99,
+            "width": 384,
+            "height": 96,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-pace",
+        "title": "Current result sits inside the range",
+        "kind": "key",
+        "states": {
+          "m4-heading": {
+            "x": 9520,
+            "y": 75,
+            "width": 1040,
+            "height": 145,
+            "opacity": 1
+          },
+          "m4-chart": {
+            "x": 9520,
+            "y": 222,
+            "width": 1600,
+            "height": 740,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m4-band": {
+            "x": 9520,
+            "y": 222,
+            "width": 1600,
+            "height": 740,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m4-in-range": {
+            "x": 10660,
+            "y": 99,
+            "width": 384,
+            "height": 96,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-main",
+      "m4-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Closeout and delivery",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-close",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-scores",
+            "speechSegmentId": "m1-s2"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "What shipped",
+        "beats": [
+          {
+            "id": "m2-b3",
+            "snapshotId": "m2-list",
+            "speechSegmentId": "m2-s3"
+          }
+        ]
+      },
+      "m3-main": {
+        "id": "m3-main",
+        "title": "Carryover",
+        "beats": [
+          {
+            "id": "m3-b4",
+            "snapshotId": "m3-queue",
+            "speechSegmentId": "m3-s4"
+          }
+        ]
+      },
+      "m4-main": {
+        "id": "m4-main",
+        "title": "Six-sprint context",
+        "beats": [
+          {
+            "id": "m4-b5",
+            "snapshotId": "m4-history",
+            "speechSegmentId": "m4-s5"
+          },
+          {
+            "id": "m4-b6",
+            "snapshotId": "m4-pace",
+            "speechSegmentId": "m4-s6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-compare",
+        "fromSnapshotId": "m1-close",
+        "toSnapshotId": "m1-scores",
+        "durationSeconds": 1.05,
+        "ease": "settle",
+        "timing": {
+          "m1-closed": {
+            "start": 0,
+            "end": 0.56
+          },
+          "m1-committed": {
+            "start": 0.45,
+            "end": 0.8
+          },
+          "m1-finished": {
+            "start": 0.62,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m4-highlight-range",
+        "fromSnapshotId": "m4-history",
+        "toSnapshotId": "m4-pace",
+        "durationSeconds": 1.15,
+        "ease": "settle",
+        "timing": {
+          "m4-band": {
+            "start": 0,
+            "end": 0.72
+          },
+          "m4-in-range": {
+            "start": 0.42,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-scores",
+        "toSnapshotId": "m2-list",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-list",
+        "toSnapshotId": "m3-queue",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-3",
+        "fromSnapshotId": "m3-queue",
+        "toSnapshotId": "m4-history",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Sprint twenty-four is done."
+      },
+      {
+        "id": "m1-s2",
+        "text": "We committed to forty points and finished thirty-four."
+      },
+      {
+        "id": "m2-s3",
+        "text": "We shipped the new search and the fix for duplicate invoices."
+      },
+      {
+        "id": "m3-s4",
+        "text": "Two stories move to the next sprint, both waiting for the design review."
+      },
+      {
+        "id": "m4-s5",
+        "text": "Over the last six sprints, we finished between thirty and thirty-six points each time."
+      },
+      {
+        "id": "m4-s6",
+        "text": "So this sprint was in line with our usual pace."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa"
+    }
+  }
+}
