@@ -159,17 +159,17 @@ function open(): Json {
   const snapshots = [
     { id: 'p1', title: 'Four stages', kind: 'key', camera: CAMERA, arrange: [row], states: {} },
     { id: 'p2', title: 'Build opens', kind: 'key', camera: CAMERA, open: { id: 'build', into: parts.map(([id]) => id), others: ['plan', 'test', 'launch'], rail: 'left' }, states: {} },
-    { id: 'p3', title: 'Back to the row', kind: 'key', camera: CAMERA, arrange: [row], move: { path: 'straight' }, states: {} },
+    { id: 'p3', title: 'Back to the row', kind: 'key', camera: CAMERA, arrange: [row], states: {} },
   ];
   const transitions = [
     { id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 2, ease: 'settle', path: 'straight', via: [] },
     // Closing: the parts fade first, then the others come back into the row.
-    { id: 't2', fromSnapshotId: 'p2', toSnapshotId: 'p3', durationSeconds: 1.6, ease: 'settle', path: 'straight', via: [], timing: Object.fromEntries(parts.flatMap(([id]) => [[id, { start: 0, end: 0.25 }], [`build--to-${id}`, { start: 0, end: 0.2 }]])) },
+    { id: 't2', fromSnapshotId: 'p2', toSnapshotId: 'p3', durationSeconds: 1.6, ease: 'settle', path: 'straight', via: [], stagger: true, timing: Object.fromEntries(parts.flatMap(([id]) => [[id, { start: 0, end: 0.25 }], [`build--to-${id}`, { start: 0, end: 0.2 }]])) },
   ];
   return story('One box opens', elements, snapshots, transitions, 3);
 }
 
-/** 4. Items move from one container to the next: a Kanban board over a week (a `task` template, `move`). */
+/** 4. Items move from one container to the next: a Kanban board over a week (a `task` template, `stagger` with groups). */
 function kanban(): Json {
   const columns = [
     ['todo', 'To do', 100],
@@ -204,10 +204,11 @@ function kanban(): Json {
     arrange: columns
       .filter(([id]) => board[id].length > 0)
       .map(([id, , x]) => ({ ids: board[id].map(taskId), layout: 'column', gap: tile.gap, fit: 'fill', area: { x: x + 20, y: 250, width: 480, height: board[id].length * tile.height + (board[id].length - 1) * tile.gap } })),
-    ...(index > 0 ? { move: true } : {}),
     states: fixed,
   }));
-  const transitions = range(3).map((n) => ({ id: `t${n}`, fromSnapshotId: `p${n}`, toSnapshotId: `p${n + 1}`, durationSeconds: 1.8, ease: 'settle', path: 'straight', via: [] }));
+  // Monday: the two tasks move together. Wednesday: Login is done before Export starts. Friday: both move together.
+  const groups = [[['login', 'search']], ['login', 'export'], [['search', 'invoices']]];
+  const transitions = range(3).map((n) => ({ id: `t${n}`, fromSnapshotId: `p${n}`, toSnapshotId: `p${n + 1}`, durationSeconds: 1.8, ease: 'settle', path: 'straight', via: [], stagger: { groups: groups[n - 1], overlap: 0 } }));
   const answer = story('Tasks move across the board', elements, snapshots, transitions, 4);
   return { ...answer, templates };
 }

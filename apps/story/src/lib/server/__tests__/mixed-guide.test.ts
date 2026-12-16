@@ -47,6 +47,6 @@ describe('scriptRequest', () => {
 
   it('describes the move helpers, templates and the new looks, with what each fixes', async () => {
     const guide = await loadMixedGuide('l0');
-    for (const words of ['`fill`', '`open`', '`move`', '| What is fixed |', '"templates"', '"use": "task"', '"labelSide"', '"corners"', '"border"', 'one typeface']) expect(guide).toContain(words);
+    for (const words of ['`fill`', '`open`', '`stagger`', '"groups"', '| What is fixed |', '"templates"', '"use": "task"', '"labelSide"', '"corners"', '"border"', 'one typeface']) expect(guide).toContain(words);
   });
 });

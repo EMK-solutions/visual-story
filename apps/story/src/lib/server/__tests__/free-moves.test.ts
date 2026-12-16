@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ElementState } from '@visual-flow/story-core';
 import { expandFreeScene } from '../free-helpers';
-import { helperTiming, readHelpers } from '../free-moves';
+import { readHelpers, readStagger, staggerTiming, type StaggerSpec } from '../free-moves';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 type Json = Record<string, unknown>;
@@ -109,25 +109,79 @@ describe('open', () => {
   });
 });
 
-describe('move', () => {
+describe('stagger', () => {
   const box = (x: number, y: number): ElementState => ({ x, y, width: 400, height: 120, opacity: 1 });
+  const tile = (id: string): Json => ({ id, content: { kind: 'shape', shape: 'rounded' } });
+  const known = new Set(['a', 'b', 'c', 'd']);
+  const read = (entry: unknown): StaggerSpec => {
+    const faults: string[] = [];
+    const spec = readStagger(entry, 'Transition "t1": stagger', known, faults);
+    if (!spec) throw new Error(faults.join(' '));
+    return spec;
+  };
 
-  it('moves what changes column first, one by one, then what makes room, on an arc unless told', () => {
+  it('moves what changes place one by one from the left, then what makes room', () => {
     const before = { a: box(100, 200), b: box(100, 350), c: box(100, 500) };
     const after = { a: box(700, 200), b: box(100, 200), c: box(100, 350) };
-    const { timing, path } = helperTiming({ fill: [], open: null, move: { order: [], path: 'arc' } }, before, after);
-    expect(path).toBe('arc');
-    expect(timing.a?.start).toBe(0);
+    const timing = staggerTiming(read(true), before, after);
+    expect(timing.a).toEqual({ start: 0, end: 0.75 });
     expect(timing.b?.start).toBeGreaterThan(0);
     expect(timing.c?.start).toBeGreaterThanOrEqual(timing.b?.start ?? 0);
   });
 
-  it('keeps the timing the model wrote for an element', () => {
-    const tile = (id: string): Json => ({ id, content: { kind: 'shape', shape: 'rounded' } });
-    const written = scene([tile('a'), tile('b')], [{ states: { a: box(100, 200), b: box(100, 400) } }, { move: true, states: { a: box(800, 200), b: box(800, 400) } }]);
-    (written.transitions as Json[])[0] = { ...(written.transitions as Json[])[0], timing: { a: { start: 0.5, end: 1 } } };
-    const { scene: out } = expandFreeScene(written);
+  it('moves a group together, and with overlap 0 the next group waits for it', () => {
+    const before = { a: box(100, 200), b: box(100, 350), c: box(100, 500), d: box(1200, 200) };
+    const after = { a: box(700, 200), b: box(700, 350), c: box(700, 500), d: { ...box(1200, 200), opacity: 0 } };
+    const timing = staggerTiming(read({ groups: ['d', ['a', 'b'], 'c'], overlap: 0 }), before, after);
+    expect(timing.d).toEqual({ start: 0, end: 0.333 });
+    expect(timing.a).toEqual(timing.b);
+    expect(timing.a?.start).toBeCloseTo(0.333, 2);
+    expect(timing.c?.start).toBeCloseTo(timing.a?.end ?? 0, 2);
+    expect(timing.c?.end).toBeCloseTo(1, 2);
+  });
+
+  it('lets what is in no group make room after the groups, also when it moves far in its column', () => {
+    const before = { a: box(100, 200), b: box(100, 350), c: box(100, 500) };
+    const after = { a: box(700, 200), b: box(100, 200), c: box(100, 350) };
+    const timing = staggerTiming(read({ groups: ['a'] }), before, after);
+    expect(timing.a).toEqual({ start: 0, end: 0.75 });
+    expect(timing.b?.start).toBe(0.45);
+    expect(timing.c?.end).toBe(1);
+  });
+
+  it('starts the next group before the one before ends with an overlap', () => {
+    const before = { a: box(100, 200), b: box(100, 350) };
+    const after = { a: box(700, 200), b: box(700, 350) };
+    const timing = staggerTiming(read({ groups: ['a', 'b'], overlap: 0.5 }), before, after);
+    expect(timing.b?.start).toBeCloseTo((timing.a?.end ?? 0) / 2, 2);
+  });
+
+  it('names what is wrong', () => {
+    const faults: string[] = [];
+    readStagger({ groups: ['a', ['a', 'x']], path: 'zigzag', overlap: 2 }, 'Transition "t1": stagger', known, faults);
+    expect(faults).toEqual([
+      'Transition "t1": stagger names elements that do not exist: x.',
+      'Transition "t1": stagger puts elements in two groups: a.',
+      'Transition "t1": stagger: "path" must be arc or straight.',
+      'Transition "t1": stagger: "overlap" must be a number from 0 (wait for the group before) to 0.9.',
+    ]);
+  });
+
+  it('is a field of the transition: its timing and path go on it, the timing the model wrote wins, and the move is not checked for crossings', () => {
+    const written = scene([tile('a'), tile('b')], [{ states: { a: box(100, 200), b: box(100, 400) } }, { states: { a: box(800, 200), b: box(800, 400) } }]);
+    (written.transitions as Json[])[0] = { ...(written.transitions as Json[])[0], path: 'straight', stagger: { groups: ['b', 'a'] }, timing: { a: { start: 0.5, end: 1 } } };
+    const { scene: out, faults, choreographed } = expandFreeScene(written);
+    expect(faults).toEqual([]);
+    const transition = (out.transitions as Json[])[0] ?? {};
+    expect(transition.stagger).toBeUndefined();
+    expect(transition.path).toBe('straight');
     expect(timingOf(out, 0).a).toEqual({ start: 0.5, end: 1 });
-    expect((out.transitions as Json[])[0]?.path).toBe('arc');
+    expect(timingOf(out, 0).b?.start).toBe(0);
+    expect(choreographed).toEqual(['p2']);
+  });
+
+  it('tells a model that still writes move on a snapshot where it went', () => {
+    const { faults } = expandFreeScene(scene([tile('a')], [{ states: { a: box(100, 200) } }, { move: true, states: { a: box(800, 200) } }]));
+    expect(faults).toContain('Snapshot "p2": "move" is now "stagger", a field of the transition into this snapshot.');
   });
 });

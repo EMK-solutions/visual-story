@@ -2,7 +2,7 @@ import { expandCards, withChildren, type Element, type ElementState, type Script
 import { arranged, readArrange, type Area, type ArrangeSpec, type KnownSizes } from './free-arrange';
 import { expandPanels } from './free-panel';
 import { readBuild, splitBeats, stepId, waiting, type BuildSpec } from './free-build';
-import { helperElements, helperTiming, openPlan, readHelpers, withHelpers, type Helpers } from './free-moves';
+import { helperElements, helperTiming, openPlan, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './free-moves';
 import { expandTemplates } from './free-templates';
 
 /**
@@ -19,7 +19,7 @@ const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(is
 export interface ExpandedScene {
   scene: Json;
   faults: string[];
-  /** Snapshots whose move in a move helper timed. */
+  /** Snapshots whose move into them a move helper timed (`fill`, `open` or the `stagger` of the transition). */
   choreographed?: string[];
 }
 
@@ -75,7 +75,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const opening = helpers.open ? openPlan(helpers.open, isArea(snapshot.camera) ? snapshot.camera : undefined) : null;
   if (helpers.open && !opening) helperFaults.push(`${where}: open needs the snapshot's "camera" or an "area".`);
   const faults = [...arrange.faults, ...build.faults, ...helperFaults];
-  const { arrange: _arrange, build: _build, fill: _fill, open: _open, move: _move, ...rest } = snapshot;
+  const { arrange: _arrange, build: _build, fill: _fill, open: _open, ...rest } = snapshot;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = [...arrange.specs, ...(opening?.specs ?? []).map((spec) => ({ ...spec, ids: spec.ids.filter((id) => typeof states[id]?.x !== 'number') }))];
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> =>
@@ -87,19 +87,34 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
 
 const isArea = (value: unknown): value is { x: number; y: number; width: number; height: number } =>
   isRecord(value) && ['x', 'y', 'width', 'height'].every((key) => typeof value[key] === 'number');
-const hasHelpers = (helpers: Helpers): boolean => helpers.fill.length > 0 || helpers.open !== null || helpers.move !== null;
+const hasHelpers = (helpers: Helpers): boolean => helpers.fill.length > 0 || helpers.open !== null;
 
-/** The moves into pictures that use helpers, with the timing (and path) the helpers give; what the model wrote wins. */
-function timedTransitions(transitions: Json[], done: ReadonlyMap<string, ExpandedSnapshot>, pictures: ReadonlyMap<string, Record<string, ElementState>>): Json[] {
-  return transitions.map((transition) => {
+/**
+ * The moves into pictures with the timing their helpers give, and the moves with a `stagger`, timed by it
+ * (its path too); what the model wrote for an element wins. Also the snapshots whose move a helper timed.
+ */
+function timedTransitions(
+  transitions: Json[],
+  done: ReadonlyMap<string, ExpandedSnapshot>,
+  pictures: ReadonlyMap<string, Record<string, ElementState>>,
+  known: ReadonlySet<string>,
+): { transitions: Json[]; staggered: string[]; faults: string[] } {
+  const faults: string[] = [];
+  const staggered: string[] = [];
+  const timed = transitions.map((entry) => {
+    const { stagger: staggerField, ...transition } = entry;
+    const spec = readStagger(staggerField, `Transition "${String(entry.id)}": stagger`, known, faults);
     const into = done.get(String(transition.toSnapshotId));
     const before = pictures.get(String(transition.fromSnapshotId));
     const after = pictures.get(String(transition.toSnapshotId));
-    if (!into || !hasHelpers(into.helpers) || !before || !after) return transition;
-    const { timing, path } = helperTiming(into.helpers, before, after);
+    if (!before || !after || ((!into || !hasHelpers(into.helpers)) && !spec)) return transition;
+    if (spec) staggered.push(String(transition.toSnapshotId));
     const own = isRecord(transition.timing) ? transition.timing : {};
-    return { ...transition, timing: { ...timing, ...own }, ...(path ? { path } : {}) };
+    const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
+    const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
+    return { ...transition, timing: { ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own }, ...(path !== undefined ? { path } : {}) };
   });
+  return { transitions: timed, staggered, faults };
 }
 
 /** The pictures of steps 1 to n−1: what has arrived stands (made room for, with `reflow`), the rest waits unseen. */
@@ -161,7 +176,9 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     done.set(String(snapshot.id), one);
   }
   const pictures = new Map(snapshots.map((snapshot) => [String(snapshot.id), (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>]));
-  let transitions = timedTransitions(list(scene.transitions), done, pictures);
+  const timed = timedTransitions(list(scene.transitions), done, pictures, known);
+  faults.push(...timed.faults);
+  let { transitions } = timed;
   for (const [id, one] of done) {
     if (one.build === null) continue;
     const split = splitBeats(id, one.build.steps.length, beats, transitions);
@@ -169,6 +186,6 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     beats = split.beats;
     transitions = split.transitions;
   }
-  const choreographed = [...done].filter(([, one]) => hasHelpers(one.helpers)).map(([id]) => id);
+  const choreographed = [...new Set([...[...done].filter(([, one]) => hasHelpers(one.helpers)).map(([id]) => id), ...timed.staggered])];
   return { scene: { ...scene, elements: withStatDecimals(elements, snapshots), snapshots, beats, transitions }, faults, choreographed };
 }

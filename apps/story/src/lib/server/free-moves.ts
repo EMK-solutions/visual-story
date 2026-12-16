@@ -2,13 +2,15 @@ import type { ElementState } from '@visual-flow/story-core';
 import { cells, type Area, type ArrangeSpec } from './free-arrange';
 
 /**
- * Move helpers of a free scene: fields of a snapshot that write a common picture and the timing of
- * the move into it, so the model does not write every box and window by hand. What they write is an
- * ordinary snapshot and transition: the model's own boxes, opacities and timings win.
+ * Move helpers of a free scene, so the model does not write every box and window by hand. What they
+ * write is an ordinary snapshot and transition: the model's own boxes, opacities and timings win.
  *
+ * Fields of a snapshot, a common picture and the timing of the move into it:
  * - `fill`: a fixed container whose slots fill in order, up to `count`, with or without placeholders.
  * - `open`: one element opens into its parts; the others make room in a rail or leave.
- * - `move`: things change place one after another (on an arc), and what makes room follows.
+ * A field of a transition, the timing of the move alone:
+ * - `stagger`: groups move one after another, each group together; what changes place and is in no
+ *   group follows, then what only makes room.
  */
 
 type Json = Record<string, unknown>;
@@ -21,7 +23,7 @@ const num = (value: unknown, fallback: number, min: number, max: number): number
 
 export const FILL_ENTRANCES = ['grow', 'fade'] as const;
 export const OPEN_RAILS = ['left', 'right', 'top', 'bottom', 'hide'] as const;
-export const MOVE_PATHS = ['arc', 'straight'] as const;
+export const STAGGER_PATHS = ['arc', 'straight'] as const;
 const MARGIN = 80;
 /** Share of the open area's height for the element that opens; its parts take the rest. */
 const HEAD_SHARE = 0.36;
@@ -59,15 +61,18 @@ export interface OpenSpec {
   area?: Area;
 }
 
-export interface MoveSpec {
-  order: string[];
-  path: (typeof MOVE_PATHS)[number];
+export interface StaggerSpec {
+  /** Elements that move together, group after group. */
+  groups: string[][];
+  /** Share of a group's window the next one starts before it ends: 0 waits for it. */
+  overlap: number;
+  /** Omitted: the transition's own `path`, else an arc. */
+  path?: (typeof STAGGER_PATHS)[number];
 }
 
 export interface Helpers {
   fill: FillSpec[];
   open: OpenSpec | null;
-  move: MoveSpec | null;
 }
 
 export const placeholderId = (fill: Pick<FillSpec, 'name'>, slot: number): string => `${fill.name}--slot-${slot}`;
@@ -128,16 +133,24 @@ function readOpen(entry: unknown, at: string, known: ReadonlySet<string>, faults
   return { id, into, others, rail: rail as OpenSpec['rail'], dim: num(entry.dim, 0.45, 0, 1), lines: entry.lines !== false, ...(isArea(entry.area) ? { area: entry.area } : {}) };
 }
 
-function readMove(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): MoveSpec | null {
+/** The `stagger` of a transition (`true` for the defaults), or null with faults. A group is an id or a list of ids. */
+export function readStagger(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): StaggerSpec | null {
   if (entry === undefined) return null;
   const value = entry === true ? {} : entry;
   if (!isRecord(value)) return faults.push(`${at} must be an object or true.`), null;
-  const order = ids(value.order);
-  const unknown = order.filter((id) => !known.has(id));
+  const before = faults.length;
+  if (value.groups !== undefined && !Array.isArray(value.groups)) faults.push(`${at}: "groups" is a list; each group is an id or a list of ids.`);
+  const groups = (Array.isArray(value.groups) ? value.groups : []).map((group) => (typeof group === 'string' ? [group] : ids(group))).filter((group) => group.length > 0);
+  const named = groups.flat();
+  const unknown = named.filter((id) => !known.has(id));
   if (unknown.length > 0) faults.push(`${at} names elements that do not exist: ${unknown.join(', ')}.`);
-  const path = value.path ?? 'arc';
-  if (!MOVE_PATHS.includes(path as MoveSpec['path'])) faults.push(`${at}: "path" must be arc or straight.`);
-  return unknown.length > 0 || !MOVE_PATHS.includes(path as MoveSpec['path']) ? null : { order, path: path as MoveSpec['path'] };
+  const twice = named.filter((id, index) => named.indexOf(id) !== index);
+  if (twice.length > 0) faults.push(`${at} puts elements in two groups: ${[...new Set(twice)].join(', ')}.`);
+  const path = value.path;
+  if (path !== undefined && !STAGGER_PATHS.includes(path as NonNullable<StaggerSpec['path']>)) faults.push(`${at}: "path" must be arc or straight.`);
+  if (value.overlap !== undefined && !(typeof value.overlap === 'number' && value.overlap >= 0 && value.overlap <= 0.9)) faults.push(`${at}: "overlap" must be a number from 0 (wait for the group before) to 0.9.`);
+  if (faults.length > before) return null;
+  return { groups, overlap: num(value.overlap, 0.3, 0, 0.9), ...(path !== undefined ? { path: path as NonNullable<StaggerSpec['path']> } : {}) };
 }
 
 /** The move helpers of a snapshot, or the faults that make them unusable. */
@@ -146,8 +159,8 @@ export function readHelpers(snapshot: Json, where: string, known: ReadonlySet<st
   const fills = snapshot.fill === undefined ? [] : Array.isArray(snapshot.fill) ? snapshot.fill : [snapshot.fill];
   const fill = fills.map((entry, index) => readFill(entry, `${where}: fill${fills.length > 1 ? ` ${index + 1}` : ''}`, known, faults)).filter((spec): spec is FillSpec => spec !== null);
   const open = readOpen(snapshot.open, `${where}: open`, known, faults);
-  const move = readMove(snapshot.move, `${where}: move`, known, faults);
-  return { helpers: { fill, open, move }, faults };
+  if (snapshot.move !== undefined) faults.push(`${where}: "move" is now "stagger", a field of the transition into this snapshot.`);
+  return { helpers: { fill, open }, faults };
 }
 
 /** Elements the helpers draw themselves: the placeholders of a fill, the lines of an open. One each, however many snapshots use them. */
@@ -291,8 +304,8 @@ function moved(before: ElementState | undefined, after: ElementState | undefined
   return Math.abs(after.x + after.width / 2 - (before.x + before.width / 2)) > before.width / 2 || Math.abs(after.y + after.height / 2 - (before.y + before.height / 2)) > before.height * 1.5 ? 'place' : 'room';
 }
 
-/** The timing the helpers give the move into a picture, from the picture before it. */
-export function helperTiming(helpers: Helpers, before: States, after: States): { timing: Timing; path?: MoveSpec['path'] } {
+/** The timing the helpers of a picture give the move into it, from the picture before it. */
+export function helperTiming(helpers: Helpers, before: States, after: States): Timing {
   let timing: Timing = {};
   for (const fill of helpers.fill) {
     const arriving = fill.ids.filter((id) => seen(after[id]) && !seen(before[id]));
@@ -304,12 +317,25 @@ export function helperTiming(helpers: Helpers, before: States, after: States): {
     // The one that opens leaves the row first, so the others pass where it stood; its parts come last.
     timing = { ...timing, [open.id]: { start: 0, end: 0.35 }, ...stagger(open.others, 0.3, 0.85), ...stagger(open.into, 0.55, 1), ...Object.fromEntries(open.into.map((part) => [lineId(open, part), { start: 0.8, end: 1 }])) };
   }
-  if (!helpers.move) return { timing };
-  const all = [...new Set([...helpers.move.order, ...Object.keys(after)])];
-  const places = all.filter((id) => moved(before[id], after[id]) === 'place');
-  const room = all.filter((id) => moved(before[id], after[id]) === 'room');
-  const ordered = [...helpers.move.order.filter((id) => places.includes(id)), ...places.filter((id) => !helpers.move?.order.includes(id)).sort((a, b) => (after[a]?.x ?? 0) - (after[b]?.x ?? 0) || (after[a]?.y ?? 0) - (after[b]?.y ?? 0))];
-  return { timing: { ...timing, ...stagger(ordered, 0, room.length > 0 ? 0.75 : 1), ...stagger(room, places.length > 0 ? 0.45 : 0, 1) }, path: helpers.move.path };
+  return timing;
+}
+
+/**
+ * The timing of a `stagger`: its groups one after another, each group's elements together, whatever
+ * they do (move, come, leave); last, from the middle of the move, what else moves, making room. Without
+ * groups, what changes place (to another column or row) goes one by one from the left and the top.
+ */
+export function staggerTiming(spec: StaggerSpec, before: States, after: States): Timing {
+  const named = new Set(spec.groups.flat());
+  const rest = Object.keys(after).filter((id) => !named.has(id));
+  const places = (spec.groups.length > 0 ? [] : rest.filter((id) => moved(before[id], after[id]) === 'place')).sort((a, b) => (after[a]?.x ?? 0) - (after[b]?.x ?? 0) || (after[a]?.y ?? 0) - (after[b]?.y ?? 0));
+  const room = rest.filter((id) => !places.includes(id) && moved(before[id], after[id]) !== null);
+  const groups = [...spec.groups, ...places.map((id) => [id])];
+  const end = room.length > 0 ? 0.75 : 1;
+  // n windows of one length, each starting when the one before is (1 − overlap) done, fill [0, end].
+  const length = groups.length > 0 ? end / (1 + (1 - spec.overlap) * (groups.length - 1)) : 0;
+  const windows = groups.flatMap((group, index) => group.map((id) => [id, { start: round(index * length * (1 - spec.overlap)), end: round(index * length * (1 - spec.overlap) + length) }] as const));
+  return { ...Object.fromEntries(windows), ...stagger(room, groups.length > 0 ? 0.45 : 0, 1) };
 }
 
 /** Where a slot's element waits before it grows into its place. */

@@ -30,7 +30,7 @@ export const PLAYER_SECTIONS: Array<{ title: string; groups: PlayerGroup[] }> = 
       { title: 'Change the picture', items: ['verb-explain', 'verb-focus', 'verb-decompose', 'verb-regroup'] },
       { title: 'Camera', items: ['verb-zoom', 'verb-travel', 'kl3-10-back-saas-whole'] },
       { title: 'Maps', items: ['verb-highlight', 'verb-mark', 'verb-zoom-region', 'verb-open', 'verb-swap', 'verb-raise', 'verb-corner'] },
-      { title: 'Free scenes: fill, open, move', items: ['boxes-fill', 'boxes-open', 'boxes-kanban'] },
+      { title: 'Free scenes: fill, open, stagger', items: ['boxes-fill', 'boxes-open', 'boxes-kanban'] },
     ],
   },
   {

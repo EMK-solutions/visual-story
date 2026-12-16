@@ -700,27 +700,27 @@
         "toSnapshotId": "p2",
         "durationSeconds": 1.8,
         "ease": "settle",
-        "path": "arc",
+        "path": "straight",
         "via": [],
         "timing": {
-          "export": {
-            "start": 0,
-            "end": 0.32
-          },
-          "invoices": {
-            "start": 0.17,
-            "end": 0.49
-          },
-          "reports": {
-            "start": 0.34,
-            "end": 0.66
-          },
           "login": {
-            "start": 0.51,
-            "end": 0.83
+            "start": 0,
+            "end": 0.75
           },
           "search": {
-            "start": 0.68,
+            "start": 0,
+            "end": 0.75
+          },
+          "export": {
+            "start": 0.45,
+            "end": 0.743
+          },
+          "invoices": {
+            "start": 0.578,
+            "end": 0.872
+          },
+          "reports": {
+            "start": 0.707,
             "end": 1
           }
         }
@@ -731,15 +731,15 @@
         "toSnapshotId": "p3",
         "durationSeconds": 1.8,
         "ease": "settle",
-        "path": "arc",
+        "path": "straight",
         "via": [],
         "timing": {
-          "export": {
-            "start": 0,
-            "end": 0.6
-          },
           "login": {
-            "start": 0.15,
+            "start": 0,
+            "end": 0.375
+          },
+          "export": {
+            "start": 0.375,
             "end": 0.75
           },
           "invoices": {
@@ -762,15 +762,15 @@
         "toSnapshotId": "p4",
         "durationSeconds": 1.8,
         "ease": "settle",
-        "path": "arc",
+        "path": "straight",
         "via": [],
         "timing": {
+          "search": {
+            "start": 0,
+            "end": 0.75
+          },
           "invoices": {
             "start": 0,
-            "end": 0.6
-          },
-          "search": {
-            "start": 0.15,
             "end": 0.75
           },
           "reports": {
