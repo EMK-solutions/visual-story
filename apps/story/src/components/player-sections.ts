@@ -24,6 +24,16 @@ export const PLAYER_SECTIONS: Array<{ title: string; groups: PlayerGroup[] }> = 
     ],
   },
   {
+    title: 'Motion verbs',
+    groups: [
+      { title: 'Build up', items: ['verb-grow', 'verb-count', 'verb-connect', 'verb-boxes', 'verb-place'] },
+      { title: 'Change the picture', items: ['verb-explain', 'verb-focus', 'verb-decompose', 'verb-regroup'] },
+      { title: 'Camera', items: ['verb-zoom', 'verb-travel', 'kl3-10-back-saas-whole'] },
+      { title: 'Maps', items: ['verb-highlight', 'verb-mark', 'verb-zoom-region', 'verb-open', 'verb-swap', 'verb-raise', 'verb-corner'] },
+      { title: 'Free scenes: fill, open, move', items: ['boxes-fill', 'boxes-open', 'boxes-kanban'] },
+    ],
+  },
+  {
     title: 'Growing boxes',
     groups: [{ items: ['boxes-fill', 'boxes-fill-bare', 'boxes-grow', 'boxes-open', 'boxes-kanban', 'boxes-share'] }],
   },

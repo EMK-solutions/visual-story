@@ -26,6 +26,8 @@ const MARGIN = 80;
 /** Share of the open area's height for the element that opens; its parts take the rest. */
 const HEAD_SHARE = 0.36;
 
+const FILL_ORDERS = ['rows', 'columns'] as const;
+
 export interface FillSpec {
   ids: string[];
   /** The area of the container, or the element whose box is the container. */
@@ -35,6 +37,10 @@ export interface FillSpec {
   capacity: number;
   count: number;
   columns?: number;
+  /** Width ÷ height of a slot (1, the default, is square), or `cell`: the whole cell of the grid. */
+  aspect: number | 'cell';
+  /** `rows` (the default) fills each row from the left; `columns` fills each column from the top. */
+  order: (typeof FILL_ORDERS)[number];
   gap: number;
   placeholders: boolean;
   placeholderTone: string;
@@ -79,6 +85,10 @@ function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults
   if (!isArea(entry.area) && inside === undefined) faults.push(`${at} needs an "area" { "x", "y", "width", "height" } or "in": the id of its container.`);
   const enter = entry.enter ?? 'grow';
   if (!FILL_ENTRANCES.includes(enter as FillSpec['enter'])) faults.push(`${at}: "enter" must be ${FILL_ENTRANCES.join(' or ')}.`);
+  const aspect = entry.aspect ?? 1;
+  if (aspect !== 'cell' && !(typeof aspect === 'number' && aspect >= 0.1 && aspect <= 20)) faults.push(`${at}: "aspect" must be a number from 0.1 to 20 (width ÷ height of a slot) or "cell".`);
+  const order = entry.order ?? 'rows';
+  if (!FILL_ORDERS.includes(order as FillSpec['order'])) faults.push(`${at}: "order" must be ${FILL_ORDERS.join(' or ')}.`);
   if (faults.length > before) return null;
   const capacity = Math.max(items.length, Math.round(num(entry.capacity, items.length, 1, 200)));
   return {
@@ -89,6 +99,8 @@ function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults
     capacity,
     count: Math.round(num(entry.count, items.length, 0, items.length)),
     ...(typeof entry.columns === 'number' ? { columns: Math.round(num(entry.columns, 1, 1, 50)) } : {}),
+    aspect: aspect as FillSpec['aspect'],
+    order: order as FillSpec['order'],
     gap: num(entry.gap, 24, 0, 400),
     placeholders: entry.placeholders !== false,
     placeholderTone: typeof entry.placeholderTone === 'string' ? entry.placeholderTone : 'neutral',
@@ -160,12 +172,23 @@ export function helperElements(snapshots: readonly Json[], known: ReadonlySet<st
   return [...out.values()];
 }
 
-/** Square slots in a grid over the area, centred, in reading order. */
-function slots(area: Area, count: number, gap: number, columns?: number): Area[] {
-  return cells({ layout: 'grid', area, gap, ...(columns ? { columns } : {}) }, count).map((cell) => {
-    const side = Math.min(cell.width, cell.height);
-    return { x: cell.x + (cell.width - side) / 2, y: cell.y + (cell.height - side) / 2, width: side, height: side };
-  });
+/** Slots of one shape in a grid over the area, each centred in its cell, in the order they fill. */
+function slots(area: Area, fill: Pick<FillSpec, 'capacity' | 'gap' | 'columns' | 'aspect' | 'order'>): Area[] {
+  const count = fill.capacity;
+  const columns = Math.max(1, Math.min(count, fill.columns ?? Math.ceil(Math.sqrt(count))));
+  const rows = Math.ceil(count / columns);
+  // The whole grid, so that a column filled from the top finds its cells when the last row is short.
+  const grid = cells({ layout: 'grid', area, gap: fill.gap, columns }, rows * columns);
+  const at = (index: number): Area => (fill.order === 'columns' ? grid[(index % rows) * columns + Math.floor(index / rows)] : grid[index]) as Area;
+  return Array.from({ length: count }, (_, index) => shaped(at(index), fill.aspect));
+}
+
+/** The largest box of that width ÷ height in the cell, centred; the cell itself for `cell`. */
+function shaped(cell: Area, aspect: FillSpec['aspect']): Area {
+  if (aspect === 'cell') return cell;
+  const width = Math.min(cell.width, cell.height * aspect);
+  const height = width / aspect;
+  return { x: cell.x + (cell.width - width) / 2, y: cell.y + (cell.height - height) / 2, width, height };
 }
 
 const inset = (box: Area, by: number): Area => {
@@ -179,7 +202,7 @@ function applyFill(fill: FillSpec, model: States, next: States): void {
   const container = fill.in ? boxOf(next[fill.in]) : undefined;
   const area = fill.area ?? (container ? inset(container, fill.padding) : undefined);
   if (!area) return;
-  const boxes = slots(area, fill.capacity, fill.gap, fill.columns);
+  const boxes = slots(area, fill);
   boxes.forEach((box, index) => {
     if (fill.placeholders) next[placeholderId(fill, index + 1)] = { ...box, opacity: 1 };
     const id = fill.ids[index];

@@ -54,7 +54,29 @@ describe('fill', () => {
     expect(statesOf(out, 0).a).toMatchObject({ x: 5, y: 6, width: 70 });
   });
 
+  it('makes slots of the shape asked for: wide cards, or the whole cell', () => {
+    const cards = ['a', 'b', 'c', 'd', 'e', 'f'];
+    const column = { x: 100, y: 100, width: 400, height: 800 };
+    const { scene: out, faults } = expandFreeScene(scene(cards.map(plate), [{ fill: { ids: cards, area: column, columns: 1, aspect: 3, gap: 20 } }]));
+    expect(faults).toEqual([]);
+    const a = statesOf(out, 0)['a--slot-1'];
+    // Six cells of 400 × 116.7 in one column: a card three times as wide as high takes the width, 400 × 133 would be too high, so 350 × 116.7.
+    expect(a?.width).toBeCloseTo(350, 0);
+    expect(a?.height).toBeCloseTo(116.7, 0);
+    const whole = expandFreeScene(scene(cards.map(plate), [{ fill: { ids: cards, area: column, columns: 1, aspect: 'cell', gap: 20 } }])).scene;
+    expect(statesOf(whole, 0)['a--slot-1']).toMatchObject({ x: 100, width: 400 });
+  });
+
+  it('fills column by column from the top, also when the last column is short', () => {
+    const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    const { scene: out } = expandFreeScene(scene(seven.map(icon), [{ fill: { ids: seven, area: { x: 0, y: 0, width: 900, height: 900 }, columns: 3, order: 'columns', gap: 0 } }]));
+    const at = (id: string): [number, number] => [Math.round(statesOf(out, 0)[id]?.x ?? -1), Math.round(statesOf(out, 0)[id]?.y ?? -1)];
+    expect(['a', 'b', 'c', 'd', 'g'].map(at)).toEqual([[0, 0], [0, 300], [0, 600], [300, 0], [600, 0]]);
+  });
+
   it('names what is wrong', () => {
+    const shapes = readHelpers({ fill: { ids: ['a'], area, aspect: 0, order: 'diagonal' } }, 'Snapshot "p1"', new Set(['a']));
+    expect(shapes.faults).toEqual(['Snapshot "p1": fill: "aspect" must be a number from 0.1 to 20 (width ÷ height of a slot) or "cell".', 'Snapshot "p1": fill: "order" must be rows or columns.']);
     const { faults } = readHelpers({ fill: { ids: ['x'] } }, 'Snapshot "p1"', new Set(['a']));
     expect(faults).toEqual(['Snapshot "p1": fill names elements that do not exist: x.', 'Snapshot "p1": fill needs an "area" { "x", "y", "width", "height" } or "in": the id of its container.']);
   });

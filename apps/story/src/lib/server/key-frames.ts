@@ -18,9 +18,10 @@ export interface SourceEntry {
   build: () => Promise<Project>;
 }
 
-/** Where each demo sits in the player: "Use cases / Arrange". */
+/** Where each demo sits in the player: "Use cases / Arrange". A demo listed twice (as an example of a verb too) keeps its first place. */
 function playerGroups(): Map<FixtureId, string> {
-  return new Map(PLAYER_SECTIONS.flatMap((section) => section.groups.flatMap((group) => group.items.map((id) => [id, group.title ? `${section.title} / ${group.title}` : section.title] as const))));
+  const places = PLAYER_SECTIONS.flatMap((section) => section.groups.flatMap((group) => group.items.map((id) => [id, group.title ? `${section.title} / ${group.title}` : section.title] as const)));
+  return new Map([...places].reverse());
 }
 
 function demoSources(groups: Map<FixtureId, string>): SourceEntry[] {

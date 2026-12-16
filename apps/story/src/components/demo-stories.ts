@@ -30,6 +30,7 @@ import {
 } from '@visual-flow/story-core';
 import { voiceDemo } from './voice-demos';
 import { boxDemoStory, type BoxDemoFixtureId } from './box-demos';
+import { VERB_DEMOS, verbDemoStory, type VerbDemoFixtureId } from './verb-demos';
 
 /** The demo stories of the Player panel, by id. No React: scripts read them too. */
 export type FixtureId =
@@ -65,6 +66,7 @@ export type FixtureId =
   | 'uc-voice-006'
   | 'uc-voice-007'
   | BoxDemoFixtureId
+  | VerbDemoFixtureId
   | UseCaseDemoId;
 
 /** A story is built when it is opened, so the panel stays quick with many of them. */
@@ -72,7 +74,7 @@ export const DEMO_STORIES: Record<FixtureId, { label: string; build: () => Proje
   'beyond-slides': { label: 'Beyond slides', build: beyondSlidesStory },
   'gold-warehouse': { label: 'Warehouse (gold, hand-made)', build: goldWarehouseStory },
   'quarterly-review': { label: 'Quarterly review (script)', build: quarterlyReviewStory },
-  'verbs-demo': { label: 'Motion verbs', build: verbsDemoStory },
+  'verbs-demo': { label: 'Motion verbs in one story', build: verbsDemoStory },
   'camera-moves': { label: 'Camera moves', build: cameraMovesStory },
   'pan-strip': { label: 'Pan the strip', build: panStripStory },
   'zoom-view': { label: 'Zoom the view', build: zoomViewStory },
@@ -124,4 +126,7 @@ export const DEMO_STORIES: Record<FixtureId, { label: string; build: () => Proje
   'boxes-open': { label: 'One box opens, the others make room', build: () => boxDemoStory('boxes-open') },
   'boxes-kanban': { label: 'Items move between containers', build: () => boxDemoStory('boxes-kanban') },
   'boxes-share': { label: 'A share that fills (7 of 10)', build: () => boxDemoStory('boxes-share') },
+  ...(Object.fromEntries(
+    Object.entries(VERB_DEMOS).map(([id, { label }]) => [id, { label, build: () => verbDemoStory(id as VerbDemoFixtureId) }]),
+  ) as Record<VerbDemoFixtureId, { label: string; build: () => Project }>),
 };

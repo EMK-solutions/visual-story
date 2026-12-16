@@ -229,3 +229,10 @@ It fired on 12 pictures in 10 of 122 attempts of 76 mixed runs, from 15 to 28 wo
 ## A stat cut at the sides (BIZ-17, frame 1.4), 2026-12-16
 
 A stat that follows its box (`sizedBy: "box"`) took its type from the height of the box only, and drew its label on one line. In a tall, narrow box (570 × 420, "+7 / Week two sign-ups") the label came out 584 px wide in a box with 467 px inside its margins, and the box cut it at both sides. Now `statFit` (story-core `verbs/stat-size.ts`) fits the box both ways: the scale is the smaller of height and width, and a label goes on two lines when that lets it be larger by more than 8%. `StatFace` draws with it; the boxes the model set are unchanged. Test: `stat-fit.test.ts`.
+
+## Fill of any shape, the verbs in the player, words (2026-12-17)
+
+- **`fill`** takes `aspect` (width ÷ height of a slot: 1 square by default, 3 a wide card, `"cell"` the whole cell) and `order` (`rows`, the default, or `columns`: each column from the top, also when the last one is short). In the guide's table and its `fill` bullet.
+- **Motion verbs in the player:** a section with one demo per verb of the story script, in groups *Build up*, *Change the picture*, *Camera*, *Maps* and *Free scenes: fill, open, move*. Most are scripts of the Script lab; `boxes` and `regroup` had none and got `scripts/verb-boxes.script.json` and `verb-regroup.script.json`. A test keeps every verb shown. A demo listed twice keeps its first group in the key-frame gallery.
+- **Words in the guides:** "Don't overload a picture with text, unless the picture needs it: words meant to be read while the voice speaks are few, come in one by one with their line, or stay long enough to be read." No count.
+- **Proposed, not done:** rename the free-scene helpers to what they fix (`move` → `stagger`, `open` → `open-out` with options for where the opened element and the others go and whether lines are drawn); words of the speech on labels as an author part of the guide (`{{AUTHOR}}`), not the core.
