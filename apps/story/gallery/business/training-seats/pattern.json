@@ -1,0 +1,19 @@
+{
+  "id": "GAL-BIZ-17",
+  "title": "Seats in the safety training",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "Words written for one of the move helpers (fill, open, move), to see whether the model takes it.",
+  "style": "Internal update for team leads: a clean room plan, seats as simple tiles that fill week by week, one number beside it. No illustrations.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0-by-content-helperwords",
+      "label": "Mixed, l0-by-content-helperwords",
+      "style": "cinematic",
+      "file": "l0-by-content-helperwords-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helperwords, test-runs/mixed/training-seats-l0-by-content-helperwords-gpt-6.2-sol-2026-12-16T21-05-09.468Z.json"
+    }
+  ]
+}

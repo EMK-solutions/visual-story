@@ -187,15 +187,39 @@ Built from the proposals above; all in the L0 guide (`apps/story/mixed/l0/core.m
 
 | Story | Answers | Templates (copies) | Looks | `fill` / `open` / `move` | `item` |
 |---|---|---|---|---|---|
-| Monthly planning board, scenes | 3, faults | 3 (33) | – | – | – |
-| Sprint review | 1 | 3 (8) | border, fill | – | – |
-| Roadmap update | 3, faults | 2 (10) | – | – (wrote its own staggered timing) | – |
+| Monthly planning board, scenes | 3, faults | 3 (33) | corners, shadow | – | – |
+| Sprint review | 1 | 3 (8) | border, fill | – | yes, in a template |
+| Roadmap update | 3, faults | 2 (10) | corners, border, fill | – (wrote its own staggered timing) | – |
 | Weekly warehouse status | 3 | 3 (6) | – | – | – |
-| Order to cash | 2 | 2 (7) | – | – | – |
+| Order to cash | 2 | 2 (7) | corners, shadow | – | yes, in a template |
 | Hiring steps | 1 | 2 (9) | corners, shadow, border, fill | – | – |
 | Incident handling | 2 | 1 (5) | corners, shadow | – | – |
 | Marketing funnel | 3, faults | 3 (12) | – | – | – |
 | Customer quarterly review | 3 | 1 (7) | corners, shadow | – | – |
 | Project status ERP | 1 | 1 (4) | corners, shadow, border | – | – |
 
-Templates were taken up at once, in every story (from 4 to 33 copies), and replaced the `item` preset entirely. Looks were used in six. The three move helpers were used in none: the model wrote its own boxes and timings, also where `move` fits (the roadmap's items moving from Later to Next). Possible reasons: the guide asks the model to doubt them, and these words seldom describe a container that fills. A test with words made for them (seats filling, one step opening into its parts) would tell whether they are understood.
+Templates were taken up at once, in every story (from 4 to 33 copies). The `item` preset was used twice, inside a template (the first count missed presets and looks written in templates; the table is corrected). Looks were used in eight. The three move helpers were used in none: the model wrote its own boxes and timings, also where `move` fits (the roadmap's items moving from Later to Next). Possible reasons: the guide asks the model to doubt them, and these words seldom describe a container that fills. A test with words made for them (seats filling, one step opening into its parts) would tell whether they are understood.
+
+## Words made for the helpers, and the model asked why (2026-12-16)
+
+Three new business stories, written so that one helper fits each (set `helper-words`): **training seats** (GAL-BIZ-17, twenty seats that fill week by week: `fill`), **release stages** (GAL-BIZ-18, the build stage opens into three parts and closes: `open`), **support board** (GAL-BIZ-19, tickets move between Waiting, In progress and Done: `move`). After its last answer, in the same chat, the model was asked which helpers, presets and looks it used and why not the others (`mixed-run --ask-helpers`; `--ask-helpers --about <run file>` asks about an earlier run without writing a story; the route takes `ask`). $0.44 for the three stories, about $0.19 for seven questions.
+
+| Story | Helper it was written for | Used? | The model's reason |
+|---|---|---|---|
+| Training seats | `fill` | yes: 20 slots from a template, filled 8, then 7, then the trainer's seat | – |
+| Release stages | `open` | no | its fixed layout moves the opened stage to the top and the others to a rail or away; the model wanted all four stages to stay in their row, the parts branching below Build |
+| Support board | `move` | no | it wanted its own order and overlap: both password tickets finish before the invoice ticket starts, the Friday moves overlap |
+
+Asked about four earlier runs, the model gave the same kind of reasons: `fill` is a grid of equal square slots in reading order (did not fit wide cards or columns); `open` rearranges everything else; `move` puts what changes place first and one at a time, while it wanted another order; the `item` preset was skipped where it wanted a highlight behind the icon or fixed proportions across stages and parts. No reply said the guide was unclear, and no reply said it missed a helper.
+
+**What it says.** The model reads the helpers and weighs them; `fill` is taken where the words call for it. `open` and `move` are refused for what they fix, not because they are unknown. Possible changes, not made: `open` with `others: "stay"` (the others keep their places, the parts come below or beside the opened element); `move` with an explicit order of groups (`order: [["a","b"],["c"]]`, a group moves together, the next waits for it) and `overlap`; `fill` with slots of the item's shape (not only squares) and a column-first order.
+
+**Seen in passing.** Two first answers wrote `via` as a list of strings, the shape of the storyboard spec, where a free scene wants objects; the retry fixed it.
+
+## The rule "too many new words at once" (2026-12-16)
+
+`design-faults.ts`, `wordFaults`: a picture fails when more than **14** words (`DESIGN_LIMITS.newWords`) appear on elements that were not on the picture before. It counts the words of texts, chips, a stat's label, a shape's label and a drawing's texts; numbers that stand alone count as words. The guide tells the model "at most about 12 new words per picture".
+
+It fired on 12 pictures in 10 of 122 attempts of 76 mixed runs, from 15 to 28 words. The largest is the planning board's first picture, "The starting position", 28 words at once: the three column headers (*Planned*, *In progress*, *Done*), the month (*October*), *5 done*, *November 5 planned*, *Not started*, and eight task labels (*Invoice layout*, *Reminder emails*, *Excel export*, *Login fix*, *Price page*, *Customer portal*, *Dark mode*, *Partner reports*). There it is right: a board appears whole while one line is spoken.
+
+**Two flaws, fixed.** (1) The rule compared key pictures only, so a picture whose lines arrive one by one in the steps of a `build` (an interim picture per step) was counted as if all came at once: four lines of five words, built one per segment, failed with "20 new words". It now counts against the picture just before, interim steps included. (2) A text that a new scene brings back with a new id (the same board, rebuilt) counted as new; words that were on the picture before are no longer counted. Not changed: the limit itself (14) and the counting of short labels. A board of eight two-word tasks is read at a glance, unlike 16 words of a sentence; a softer limit for short labels (e.g. counting each label of one or two words as one) would be the next step, if the author agrees.

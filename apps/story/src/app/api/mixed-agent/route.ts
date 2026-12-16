@@ -8,7 +8,7 @@ import { guideVersion } from '@/lib/server/guide';
 import { DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, MIXED_VARIANTS, scriptRequest } from '@/lib/server/mixed-guide';
 import { assembleMixedProject, type MixedMode } from '@/lib/server/mixed-story';
 import { parseAnswer, type FreeSegment } from '@/lib/server/free-story';
-import { createChat } from '@/lib/server/models';
+import { costOf, createChat, type ModelChoice } from '@/lib/server/models';
 
 const MAX_ATTEMPTS = 3;
 const MAX_SEGMENTS = 80;
@@ -38,6 +38,11 @@ const body = z
       .optional(),
     /** Notes on an earlier answer: the model revises that answer. */
     revise: z.object({ answer: z.string().min(2).max(400000), notes: z.string().trim().min(1).max(12000) }).strict().optional(),
+    /**
+     * A question about the answer, asked in the same chat after the last attempt (a test of the guide:
+     * why did you not use this helper?). With `previous`, no story is written: the question is about that earlier answer.
+     */
+    ask: z.object({ question: z.string().trim().min(1).max(4000), previous: z.string().min(2).max(400000).optional() }).strict().optional(),
   })
   .strict();
 
@@ -54,6 +59,18 @@ interface AttemptReport {
   answerChars: number;
   modes: MixedMode[];
   faults: string[];
+}
+
+/** The reply to a question about an answer: words, not a story. */
+const ASK_SCHEMA: Record<string, unknown> = { type: 'object', properties: { answer: { type: 'string' } }, required: ['answer'], additionalProperties: false };
+
+/** Asks the question after the answer, in the same chat; the reply and what it cost. */
+async function askAbout(choice: ModelChoice, messages: ChatMessage[], answer: string, question: string): Promise<{ question: string; reply: string; costUsd: number | null }> {
+  const { chat, usage } = createChat(choice, ASK_SCHEMA);
+  const raw = await chat([...messages, { role: 'assistant', content: answer }, { role: 'user', content: `${question}\n\nAnswer as JSON: { "answer": "<your answer>" }.` }]);
+  const value = parseAnswer(raw);
+  const reply = value !== null && typeof value === 'object' && 'answer' in value && typeof value.answer === 'string' ? value.answer : raw;
+  return { question, reply, costUsd: costOf(choice, usage) };
 }
 
 const retryNote = (faults: readonly string[]): string => `## Faults of your last answer\n\n${faults.join('\n')}\n\nFix them and answer with the whole corrected JSON object, nothing else.`;
@@ -91,7 +108,8 @@ export async function POST(request: NextRequest) {
       { role: 'system', content: guide },
       { role: 'user', content: scriptRequest(parsed.data.segments, parsed.data.style, scenes) },
     ];
-    const { revise } = parsed.data;
+    const { revise, ask } = parsed.data;
+    if (ask?.previous) return NextResponse.json({ ok: true, asked: await askAbout(choice, messages, ask.previous, ask.question) });
     if (revise) messages.push({ role: 'assistant', content: revise.answer }, { role: 'user', content: reviseNote(revise.notes) });
     const attempts: AttemptReport[] = [];
     let project: Project | null = null;
@@ -108,7 +126,10 @@ export async function POST(request: NextRequest) {
       messages.push({ role: 'assistant', content: answer }, { role: 'user', content: retryNote(faults) });
     }
     const last = attempts[attempts.length - 1];
-    return NextResponse.json({ ok: last?.faults.length === 0, variant: parsed.data.variant, guideVersion: guideVersion(guide), attempts, project, answer, ...modelReport(choice, usage, started) });
+    // A last answer with faults is already in the chat, with the note on them: ask about it as the model left it.
+    const history = last && last.faults.length > 0 ? messages.slice(0, -2) : messages;
+    const asked = ask ? await askAbout(choice, history, answer, ask.question) : undefined;
+    return NextResponse.json({ ok: last?.faults.length === 0, variant: parsed.data.variant, guideVersion: guideVersion(guide), attempts, project, answer, ...modelReport(choice, usage, started), ...(asked ? { asked } : {}) });
   } catch (error) {
     return modelErrorResponse(error, choice);
   }

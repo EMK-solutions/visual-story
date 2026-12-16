@@ -149,22 +149,32 @@ function shapeFaults(name: string, before: Seen[], now: Seen[]): string[] {
   });
 }
 
+/**
+ * Words that are new in a picture: on an element not seen in the picture just before (an in-between
+ * step of a build counts as a picture), unless the same words were seen there, as when a new scene
+ * brings back the board of the one before.
+ */
 function wordFaults(name: string, before: Seen[], now: Seen[]): string[] {
   const shown = new Set(before.map(({ element }) => element.id));
-  const fresh = now.filter(({ element }) => !shown.has(element.id)).flatMap(({ element }) => shownWords(element));
+  const read = new Set(before.map(({ element }) => shownWords(element).join(' ')).filter((words) => words !== ''));
+  const fresh = now.filter(({ element }) => !shown.has(element.id) && !read.has(shownWords(element).join(' '))).flatMap(({ element }) => shownWords(element));
   return fresh.length > DESIGN_LIMITS.newWords ? [`${name}: ${fresh.length} new words appear at once; a viewer can't read that many while listening. Show fewer words, or bring them in one by one with their line.`] : [];
 }
 
 /** The design faults of the key pictures, in story order of the snapshots. */
 export function designFaults(project: Project): string[] {
   const { frame } = project;
-  const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
   let before: Seen[] = [];
-  return keys.flatMap((snapshot) => {
+  let lastKey: Seen[] = [];
+  // Every picture counts for the words (the steps of a build bring them in one by one); the rest is judged on key pictures.
+  return project.story.snapshots.flatMap((snapshot) => {
     const name = `Picture "${snapshot.title || snapshot.id}"`;
     const seen = seenElements(project, snapshot);
-    const faults = [...sizeFaults(name, seen), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen), ...wordFaults(name, before, seen)];
+    const words = wordFaults(name, before, seen);
     before = seen;
+    if ((snapshot.kind ?? 'key') !== 'key') return words;
+    const faults = [...sizeFaults(name, seen), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, lastKey, seen), ...words];
+    lastKey = seen;
     return faults;
   });
 }

@@ -1,0 +1,1247 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-board",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 820,
+          "parts": [
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 1,
+                    "y": 1,
+                    "width": 548,
+                    "height": 818,
+                    "rx": 24,
+                    "fill": "#152039",
+                    "stroke": "#35445d",
+                    "strokeWidth": 2
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 586,
+                    "y": 1,
+                    "width": 548,
+                    "height": 818,
+                    "rx": 24,
+                    "fill": "#152039",
+                    "stroke": "#35445d",
+                    "strokeWidth": 2
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 1171,
+                    "y": 1,
+                    "width": 548,
+                    "height": 818,
+                    "rx": 24,
+                    "fill": "#152039",
+                    "stroke": "#35445d",
+                    "strokeWidth": 2
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 25,
+                    "y": 38,
+                    "width": 8,
+                    "height": 42,
+                    "rx": 4,
+                    "fill": "#94a3b8"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 610,
+                    "y": 38,
+                    "width": 8,
+                    "height": 42,
+                    "rx": 4,
+                    "fill": "tone:primary"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 1195,
+                    "y": 38,
+                    "width": 8,
+                    "height": 42,
+                    "rx": 4,
+                    "fill": "tone:positive"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 52,
+                    "y": 75,
+                    "fill": "#f1f5f9",
+                    "fontSize": 48,
+                    "fontWeight": 700
+                  },
+                  "text": "Waiting"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 637,
+                    "y": 75,
+                    "fill": "#f1f5f9",
+                    "fontSize": 48,
+                    "fontWeight": 700
+                  },
+                  "text": "In progress"
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 1222,
+                    "y": 75,
+                    "fill": "#f1f5f9",
+                    "fontSize": 48,
+                    "fontWeight": 700
+                  },
+                  "text": "Done"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-monday",
+        "content": {
+          "kind": "text",
+          "text": "Monday",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-tuesday",
+        "content": {
+          "kind": "text",
+          "text": "Tuesday",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-wednesday",
+        "content": {
+          "kind": "text",
+          "text": "Wednesday",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-friday",
+        "content": {
+          "kind": "text",
+          "text": "Friday",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "m1-password-a",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 16,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          },
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.18
+          }
+        }
+      },
+      {
+        "id": "m1-password-a--mark",
+        "content": {
+          "kind": "drawing",
+          "width": 50,
+          "height": 40,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 6 H45 V14 A6 6 0 0 0 45 26 V34 H5 V26 A6 6 0 0 0 5 14 Z M31 10 V14 M31 18 V22 M31 26 V30",
+                "fill": "none",
+                "stroke": "#aabbd1",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-password-a"
+      },
+      {
+        "id": "m1-password-a--label",
+        "content": {
+          "kind": "text",
+          "text": "Password",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-password-a"
+      },
+      {
+        "id": "m1-password-b",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 16,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          },
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.18
+          }
+        }
+      },
+      {
+        "id": "m1-password-b--mark",
+        "content": {
+          "kind": "drawing",
+          "width": 50,
+          "height": 40,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 6 H45 V14 A6 6 0 0 0 45 26 V34 H5 V26 A6 6 0 0 0 5 14 Z M31 10 V14 M31 18 V22 M31 26 V30",
+                "fill": "none",
+                "stroke": "#aabbd1",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-password-b"
+      },
+      {
+        "id": "m1-password-b--label",
+        "content": {
+          "kind": "text",
+          "text": "Password",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-password-b"
+      },
+      {
+        "id": "m1-export",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 16,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          },
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.18
+          }
+        }
+      },
+      {
+        "id": "m1-export--mark",
+        "content": {
+          "kind": "drawing",
+          "width": 50,
+          "height": 40,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 6 H45 V14 A6 6 0 0 0 45 26 V34 H5 V26 A6 6 0 0 0 5 14 Z M31 10 V14 M31 18 V22 M31 26 V30",
+                "fill": "none",
+                "stroke": "#aabbd1",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-export"
+      },
+      {
+        "id": "m1-export--label",
+        "content": {
+          "kind": "text",
+          "text": "Data export",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-export"
+      },
+      {
+        "id": "m1-invoice",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 16,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          },
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.18
+          }
+        }
+      },
+      {
+        "id": "m1-invoice--mark",
+        "content": {
+          "kind": "drawing",
+          "width": 50,
+          "height": 40,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 6 H45 V14 A6 6 0 0 0 45 26 V34 H5 V26 A6 6 0 0 0 5 14 Z M31 10 V14 M31 18 V22 M31 26 V30",
+                "fill": "none",
+                "stroke": "#aabbd1",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-invoice"
+      },
+      {
+        "id": "m1-invoice--label",
+        "content": {
+          "kind": "text",
+          "text": "Invoice question",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-invoice"
+      },
+      {
+        "id": "m1-other-a",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 16,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          },
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.18
+          }
+        }
+      },
+      {
+        "id": "m1-other-a--mark",
+        "content": {
+          "kind": "drawing",
+          "width": 50,
+          "height": 40,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 6 H45 V14 A6 6 0 0 0 45 26 V34 H5 V26 A6 6 0 0 0 5 14 Z M31 10 V14 M31 18 V22 M31 26 V30",
+                "fill": "none",
+                "stroke": "#aabbd1",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-other-a"
+      },
+      {
+        "id": "m1-other-a--label",
+        "content": {
+          "kind": "text",
+          "text": "Ticket",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-other-a"
+      },
+      {
+        "id": "m1-other-b",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 16,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          },
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.18
+          }
+        }
+      },
+      {
+        "id": "m1-other-b--mark",
+        "content": {
+          "kind": "drawing",
+          "width": 50,
+          "height": 40,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 6 H45 V14 A6 6 0 0 0 45 26 V34 H5 V26 A6 6 0 0 0 5 14 Z M31 10 V14 M31 18 V22 M31 26 V30",
+                "fill": "none",
+                "stroke": "#aabbd1",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-other-b"
+      },
+      {
+        "id": "m1-other-b--label",
+        "content": {
+          "kind": "text",
+          "text": "Ticket",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "m1-other-b"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Monday intake",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 100,
+            "y": 180,
+            "width": 1720,
+            "height": 820,
+            "opacity": 1
+          },
+          "m1-monday": {
+            "x": 125,
+            "y": 24,
+            "width": 720,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-password-a": {
+            "x": 125,
+            "y": 302,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-b": {
+            "x": 125,
+            "y": 414,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-export": {
+            "x": 125,
+            "y": 526,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-invoice": {
+            "x": 125,
+            "y": 638,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-other-a": {
+            "x": 125,
+            "y": 750,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-other-b": {
+            "x": 125,
+            "y": 862,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-password-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-export--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-export--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-invoice--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-invoice--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "Tuesday work starts",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 100,
+            "y": 180,
+            "width": 1720,
+            "height": 820,
+            "opacity": 1
+          },
+          "m1-tuesday": {
+            "x": 125,
+            "y": 24,
+            "width": 720,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-invoice": {
+            "x": 125,
+            "y": 638,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-other-a": {
+            "x": 125,
+            "y": 750,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-other-b": {
+            "x": 125,
+            "y": 862,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-a": {
+            "x": 710,
+            "y": 302,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-b": {
+            "x": 710,
+            "y": 414,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-export": {
+            "x": 710,
+            "y": 526,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-password-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-export--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-export--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-invoice--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-invoice--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Wednesday handoff",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 100,
+            "y": 180,
+            "width": 1720,
+            "height": 820,
+            "opacity": 1
+          },
+          "m1-wednesday": {
+            "x": 125,
+            "y": 24,
+            "width": 720,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-other-a": {
+            "x": 125,
+            "y": 750,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-other-b": {
+            "x": 125,
+            "y": 862,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-export": {
+            "x": 710,
+            "y": 526,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-invoice": {
+            "x": 710,
+            "y": 638,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-a": {
+            "x": 1295,
+            "y": 302,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-b": {
+            "x": 1295,
+            "y": 414,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-password-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-export--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-export--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-invoice--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-invoice--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Friday wrap-up",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 100,
+            "y": 180,
+            "width": 1720,
+            "height": 820,
+            "opacity": 1
+          },
+          "m1-friday": {
+            "x": 125,
+            "y": 24,
+            "width": 720,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-export": {
+            "x": 710,
+            "y": 302,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-a": {
+            "x": 1295,
+            "y": 302,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-b": {
+            "x": 1295,
+            "y": 414,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-invoice": {
+            "x": 1295,
+            "y": 526,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-other-a": {
+            "x": 1295,
+            "y": 638,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-other-b": {
+            "x": 1295,
+            "y": 750,
+            "width": 500,
+            "height": 102,
+            "opacity": 1
+          },
+          "m1-password-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-password-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-password-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-export--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-export--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-invoice--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-invoice--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-a--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-a--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          },
+          "m1-other-b--mark": {
+            "x": 0.046,
+            "y": 0.30392156862745096,
+            "width": 0.1,
+            "height": 0.39215686274509803,
+            "opacity": 1
+          },
+          "m1-other-b--label": {
+            "x": 0.192,
+            "y": 0.058823529411764705,
+            "width": 0.76,
+            "height": 0.8823529411764706,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Weekly Support Update",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 1.35,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-monday": {
+            "start": 0,
+            "end": 0.14
+          },
+          "m1-tuesday": {
+            "start": 0.15,
+            "end": 0.36
+          },
+          "m1-password-a": {
+            "start": 0.12,
+            "end": 0.55
+          },
+          "m1-password-b": {
+            "start": 0.32,
+            "end": 0.75
+          },
+          "m1-export": {
+            "start": 0.52,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-tuesday": {
+            "start": 0,
+            "end": 0.12
+          },
+          "m1-wednesday": {
+            "start": 0.13,
+            "end": 0.32
+          },
+          "m1-password-a": {
+            "start": 0.16,
+            "end": 0.5
+          },
+          "m1-password-b": {
+            "start": 0.25,
+            "end": 0.61
+          },
+          "m1-invoice": {
+            "start": 0.62,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 2.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-wednesday": {
+            "start": 0,
+            "end": 0.12
+          },
+          "m1-friday": {
+            "start": 0.13,
+            "end": 0.33
+          },
+          "m1-export": {
+            "start": 0.08,
+            "end": 0.4
+          },
+          "m1-invoice": {
+            "start": 0.4,
+            "end": 0.77
+          },
+          "m1-other-a": {
+            "start": 0.49,
+            "end": 0.88
+          },
+          "m1-other-b": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "This is our support board on Monday morning: six tickets are waiting."
+      },
+      {
+        "id": "m1-s2",
+        "text": "By Tuesday, three of them are in progress."
+      },
+      {
+        "id": "m1-s3",
+        "text": "On Wednesday, the two password tickets are solved, and the invoice question starts."
+      },
+      {
+        "id": "m1-s4",
+        "text": "By Friday, five tickets are done, and only the data export is still in progress."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa",
+      "positive": "#34d399"
+    }
+  }
+}

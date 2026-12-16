@@ -52,6 +52,11 @@
       "marketing-funnel",
       "customer-quarterly-review",
       "project-status-erp"
+    ],
+    "helper-words": [
+      "training-seats",
+      "release-stages",
+      "support-board"
     ]
   }
 }

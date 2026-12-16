@@ -69,6 +69,20 @@ describe('designFaults', () => {
     expect(faults.some((fault) => fault.includes('15 new words'))).toBe(true);
   });
 
+  it('counts words against the picture just before, so lines that come one by one in between pictures pass', () => {
+    const lines = ['alpha beta gamma delta epsilon', 'zeta eta theta iota kappa', 'lambda mu nu xi omicron', 'pi rho sigma tau upsilon'].map((words, index) => text(`l${index + 1}`, words));
+    const shown = (count: number): States => Object.fromEntries(lines.slice(0, count).map((line, index) => [line.id, box(160, 100 + index * 220, 1600, 200)]));
+    const pictures = [1, 2, 3, 4].map((count) => ({ states: shown(count) }));
+    expect(designFaults(story(lines, pictures)).join(' ')).not.toContain('new words');
+    expect(designFaults(story(lines, [pictures[3] as { states: States }])).join(' ')).toContain('20 new words');
+  });
+
+  it('does not count words that were on the picture before on another element, as a board brought back by a new scene', () => {
+    const words = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen';
+    const faults = designFaults(story([text('old', words), text('again', words)], [{ states: { old: box(60, 400, 1800, 200) } }, { states: { again: box(60, 400, 1800, 200) } }]));
+    expect(faults.filter((fault) => fault.includes('new words'))).toHaveLength(1);
+  });
+
   it('names words in a drawing that are too small as seen', () => {
     const drawing = { id: 'scene', content: { kind: 'drawing', width: 1000, height: 500, parts: [{ tag: 'text', attrs: { x: 10, y: 400, fontSize: 40 }, text: 'Dock' }] } };
     const faults = designFaults(story([drawing], [{ states: { scene: box(160, 140, 800, 400) } }]));

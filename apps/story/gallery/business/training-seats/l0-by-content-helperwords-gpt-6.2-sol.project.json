@@ -1,0 +1,2506 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-seat01--slot-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-5",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-6",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-7",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-8",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-9",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-10",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-11",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-12",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-13",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-14",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-15",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-16",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-17",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-18",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-19",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-seat01--slot-20",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-room",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 28,
+          "shadow": "none",
+          "border": {
+            "width": 2,
+            "tone": "neutral"
+          },
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.12
+          }
+        }
+      },
+      {
+        "id": "m1-seat01",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat02",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat03",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat04",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat05",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat06",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat07",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat08",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat09",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat10",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat11",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat12",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat13",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat14",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat15",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-trainer",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat17",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat18",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat19",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-seat20",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 12,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-trainer-key",
+        "content": {
+          "kind": "group"
+        },
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-trainer-swatch",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "accent",
+        "look": {
+          "corners": 8
+        },
+        "parentId": "m1-trainer-key"
+      },
+      {
+        "id": "m1-trainer-label",
+        "content": {
+          "kind": "text",
+          "text": "Trainer seat",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "m1-trainer-key"
+      },
+      {
+        "id": "m1-event",
+        "content": {
+          "kind": "text",
+          "text": "Safety training",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-date",
+        "content": {
+          "kind": "text",
+          "text": "14 March",
+          "style": "title",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-capacity",
+        "content": {
+          "kind": "stat",
+          "value": 20,
+          "label": "Seats in the room",
+          "sizedBy": "box"
+        },
+        "tone": "neutral",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-first",
+        "content": {
+          "kind": "stat",
+          "value": 8,
+          "label": "Week one sign-ups",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-second",
+        "content": {
+          "kind": "stat",
+          "value": 7,
+          "label": "Week two sign-ups",
+          "prefix": "+",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-remaining",
+        "content": {
+          "kind": "stat",
+          "value": 4,
+          "label": "Seats open",
+          "sizedBy": "box"
+        },
+        "tone": "neutral",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-deadline",
+        "content": {
+          "kind": "text",
+          "text": "Sign up by Friday",
+          "style": "body",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Event date",
+        "kind": "key",
+        "states": {
+          "m1-room": {
+            "x": 100,
+            "y": 100,
+            "width": 1100,
+            "height": 880,
+            "opacity": 1
+          },
+          "m1-event": {
+            "x": 1250,
+            "y": 346,
+            "width": 570,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-date": {
+            "x": 1250,
+            "y": 470,
+            "width": 570,
+            "height": 164,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "Room capacity",
+        "kind": "key",
+        "states": {
+          "m1-room": {
+            "x": 100,
+            "y": 100,
+            "width": 1100,
+            "height": 880,
+            "opacity": 1
+          },
+          "m1-capacity": {
+            "x": 1250,
+            "y": 321,
+            "width": 570,
+            "height": 420,
+            "opacity": 1
+          },
+          "m1-seat01--slot-1": {
+            "x": 170.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat01": {
+            "x": 178.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-2": {
+            "x": 366.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat02": {
+            "x": 374.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-3": {
+            "x": 562.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat03": {
+            "x": 570.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-4": {
+            "x": 758.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat04": {
+            "x": 766.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-5": {
+            "x": 954.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat05": {
+            "x": 962.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-6": {
+            "x": 170.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat06": {
+            "x": 178.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-7": {
+            "x": 366.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat07": {
+            "x": 374.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-8": {
+            "x": 562.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat08": {
+            "x": 570.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-9": {
+            "x": 758.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat09": {
+            "x": 766.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-10": {
+            "x": 954.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat10": {
+            "x": 962.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-11": {
+            "x": 170.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat11": {
+            "x": 178.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-12": {
+            "x": 366.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat12": {
+            "x": 374.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-13": {
+            "x": 562.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat13": {
+            "x": 570.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-14": {
+            "x": 758.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat14": {
+            "x": 766.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-15": {
+            "x": 954.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat15": {
+            "x": 962.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-16": {
+            "x": 170.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-trainer": {
+            "x": 178.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-17": {
+            "x": 366.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat17": {
+            "x": 374.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-18": {
+            "x": 562.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat18": {
+            "x": 570.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-19": {
+            "x": 758.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat19": {
+            "x": 766.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-20": {
+            "x": 954.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat20": {
+            "x": 962.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "First week",
+        "kind": "key",
+        "states": {
+          "m1-room": {
+            "x": 100,
+            "y": 100,
+            "width": 1100,
+            "height": 880,
+            "opacity": 1
+          },
+          "m1-first": {
+            "x": 1250,
+            "y": 321,
+            "width": 570,
+            "height": 420,
+            "opacity": 1
+          },
+          "m1-seat01--slot-1": {
+            "x": 170.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat01": {
+            "x": 178.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-2": {
+            "x": 366.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat02": {
+            "x": 374.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-3": {
+            "x": 562.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat03": {
+            "x": 570.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-4": {
+            "x": 758.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat04": {
+            "x": 766.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-5": {
+            "x": 954.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat05": {
+            "x": 962.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-6": {
+            "x": 170.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat06": {
+            "x": 178.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-7": {
+            "x": 366.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat07": {
+            "x": 374.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-8": {
+            "x": 562.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat08": {
+            "x": 570.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-9": {
+            "x": 758.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat09": {
+            "x": 766.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-10": {
+            "x": 954.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat10": {
+            "x": 962.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-11": {
+            "x": 170.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat11": {
+            "x": 178.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-12": {
+            "x": 366.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat12": {
+            "x": 374.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-13": {
+            "x": 562.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat13": {
+            "x": 570.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-14": {
+            "x": 758.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat14": {
+            "x": 766.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-15": {
+            "x": 954.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat15": {
+            "x": 962.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-16": {
+            "x": 170.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-trainer": {
+            "x": 178.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-17": {
+            "x": 366.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat17": {
+            "x": 374.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-18": {
+            "x": 562.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat18": {
+            "x": 570.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-19": {
+            "x": 758.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat19": {
+            "x": 766.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-20": {
+            "x": 954.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat20": {
+            "x": 962.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Second week",
+        "kind": "key",
+        "states": {
+          "m1-room": {
+            "x": 100,
+            "y": 100,
+            "width": 1100,
+            "height": 880,
+            "opacity": 1
+          },
+          "m1-second": {
+            "x": 1250,
+            "y": 321,
+            "width": 570,
+            "height": 420,
+            "opacity": 1
+          },
+          "m1-trainer-key": {
+            "x": 1320,
+            "y": 150,
+            "width": 460,
+            "height": 100,
+            "opacity": 0
+          },
+          "m1-seat01--slot-1": {
+            "x": 170.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat01": {
+            "x": 178.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-2": {
+            "x": 366.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat02": {
+            "x": 374.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-3": {
+            "x": 562.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat03": {
+            "x": 570.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-4": {
+            "x": 758.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat04": {
+            "x": 766.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-5": {
+            "x": 954.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat05": {
+            "x": 962.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-6": {
+            "x": 170.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat06": {
+            "x": 178.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-7": {
+            "x": 366.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat07": {
+            "x": 374.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-8": {
+            "x": 562.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat08": {
+            "x": 570.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-9": {
+            "x": 758.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat09": {
+            "x": 766.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-10": {
+            "x": 954.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat10": {
+            "x": 962.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-11": {
+            "x": 170.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat11": {
+            "x": 178.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-12": {
+            "x": 366.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat12": {
+            "x": 374.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-13": {
+            "x": 562.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat13": {
+            "x": 570.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-14": {
+            "x": 758.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat14": {
+            "x": 766.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-15": {
+            "x": 954.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat15": {
+            "x": 962.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-16": {
+            "x": 170.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-trainer": {
+            "x": 178.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-17": {
+            "x": 366.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat17": {
+            "x": 374.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-18": {
+            "x": 562.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat18": {
+            "x": 570.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-19": {
+            "x": 758.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat19": {
+            "x": 766.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-20": {
+            "x": 954.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat20": {
+            "x": 962.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-trainer-swatch": {
+            "x": 0,
+            "y": 0.32,
+            "width": 0.0782608695652174,
+            "height": 0.36,
+            "opacity": 1
+          },
+          "m1-trainer-label": {
+            "x": 0.12608695652173912,
+            "y": 0,
+            "width": 0.8739130434782608,
+            "height": 1,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "Open and reserved",
+        "kind": "key",
+        "states": {
+          "m1-room": {
+            "x": 100,
+            "y": 100,
+            "width": 1100,
+            "height": 880,
+            "opacity": 1
+          },
+          "m1-trainer-key": {
+            "x": 1320,
+            "y": 150,
+            "width": 460,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-remaining": {
+            "x": 1250,
+            "y": 321,
+            "width": 570,
+            "height": 420,
+            "opacity": 1
+          },
+          "m1-deadline": {
+            "x": 1250,
+            "y": 754,
+            "width": 570,
+            "height": 100,
+            "opacity": 0
+          },
+          "m1-seat01--slot-1": {
+            "x": 170.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat01": {
+            "x": 178.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-2": {
+            "x": 366.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat02": {
+            "x": 374.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-3": {
+            "x": 562.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat03": {
+            "x": 570.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-4": {
+            "x": 758.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat04": {
+            "x": 766.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-5": {
+            "x": 954.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat05": {
+            "x": 962.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-6": {
+            "x": 170.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat06": {
+            "x": 178.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-7": {
+            "x": 366.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat07": {
+            "x": 374.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-8": {
+            "x": 562.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat08": {
+            "x": 570.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-9": {
+            "x": 758.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat09": {
+            "x": 766.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-10": {
+            "x": 954.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat10": {
+            "x": 962.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-11": {
+            "x": 170.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat11": {
+            "x": 178.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-12": {
+            "x": 366.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat12": {
+            "x": 374.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-13": {
+            "x": 562.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat13": {
+            "x": 570.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-14": {
+            "x": 758.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat14": {
+            "x": 766.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-15": {
+            "x": 954.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat15": {
+            "x": 962.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-16": {
+            "x": 170.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-trainer": {
+            "x": 178.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-17": {
+            "x": 366.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat17": {
+            "x": 374.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-18": {
+            "x": 562.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat18": {
+            "x": 570.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-19": {
+            "x": 758.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat19": {
+            "x": 766.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-20": {
+            "x": 954.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat20": {
+            "x": 962.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-trainer-swatch": {
+            "x": 0,
+            "y": 0.32,
+            "width": 0.0782608695652174,
+            "height": 0.36,
+            "opacity": 1
+          },
+          "m1-trainer-label": {
+            "x": 0.12608695652173912,
+            "y": 0,
+            "width": 0.8739130434782608,
+            "height": 1,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p6",
+        "title": "Registration deadline",
+        "kind": "key",
+        "states": {
+          "m1-room": {
+            "x": 100,
+            "y": 100,
+            "width": 1100,
+            "height": 880,
+            "opacity": 1
+          },
+          "m1-trainer-key": {
+            "x": 1320,
+            "y": 150,
+            "width": 460,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-remaining": {
+            "x": 1250,
+            "y": 268,
+            "width": 570,
+            "height": 420,
+            "opacity": 1
+          },
+          "m1-deadline": {
+            "x": 1250,
+            "y": 754,
+            "width": 570,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-seat01--slot-1": {
+            "x": 170.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat01": {
+            "x": 178.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-2": {
+            "x": 366.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat02": {
+            "x": 374.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-3": {
+            "x": 562.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat03": {
+            "x": 570.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-4": {
+            "x": 758.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat04": {
+            "x": 766.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-5": {
+            "x": 954.5,
+            "y": 160,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat05": {
+            "x": 962.5,
+            "y": 168,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-6": {
+            "x": 170.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat06": {
+            "x": 178.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-7": {
+            "x": 366.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat07": {
+            "x": 374.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-8": {
+            "x": 562.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat08": {
+            "x": 570.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-9": {
+            "x": 758.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat09": {
+            "x": 766.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-10": {
+            "x": 954.5,
+            "y": 355,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat10": {
+            "x": 962.5,
+            "y": 363,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-11": {
+            "x": 170.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat11": {
+            "x": 178.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-12": {
+            "x": 366.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat12": {
+            "x": 374.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-13": {
+            "x": 562.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat13": {
+            "x": 570.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-14": {
+            "x": 758.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat14": {
+            "x": 766.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-15": {
+            "x": 954.5,
+            "y": 550,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat15": {
+            "x": 962.5,
+            "y": 558,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-16": {
+            "x": 170.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-trainer": {
+            "x": 178.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 1
+          },
+          "m1-seat01--slot-17": {
+            "x": 366.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat17": {
+            "x": 374.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-18": {
+            "x": 562.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat18": {
+            "x": 570.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-19": {
+            "x": 758.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat19": {
+            "x": 766.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-seat01--slot-20": {
+            "x": 954.5,
+            "y": 745,
+            "width": 175,
+            "height": 175,
+            "opacity": 1
+          },
+          "m1-seat20": {
+            "x": 962.5,
+            "y": 753,
+            "width": 159,
+            "height": 159,
+            "opacity": 0
+          },
+          "m1-trainer-swatch": {
+            "x": 0,
+            "y": 0.32,
+            "width": 0.0782608695652174,
+            "height": 0.36,
+            "opacity": 1
+          },
+          "m1-trainer-label": {
+            "x": 0.12608695652173912,
+            "y": 0,
+            "width": 0.8739130434782608,
+            "height": 1,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Training room",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          },
+          {
+            "id": "m1-b6",
+            "snapshotId": "m1-p6",
+            "speechSegmentId": "m1-s6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t12",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.8,
+        "timing": {
+          "m1-seat01--slot-1": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-2": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-3": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-4": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-5": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-6": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-7": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-8": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-9": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-10": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-11": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-12": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-13": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-14": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-15": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-16": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-17": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-18": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-19": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-seat01--slot-20": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-event": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-date": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-capacity": {
+            "start": 0.4,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t23",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 1.55,
+        "timing": {
+          "m1-seat01": {
+            "start": 0.05,
+            "end": 0.3
+          },
+          "m1-seat02": {
+            "start": 0.15,
+            "end": 0.4
+          },
+          "m1-seat03": {
+            "start": 0.25,
+            "end": 0.5
+          },
+          "m1-seat04": {
+            "start": 0.35,
+            "end": 0.6
+          },
+          "m1-seat05": {
+            "start": 0.45,
+            "end": 0.7
+          },
+          "m1-seat06": {
+            "start": 0.55,
+            "end": 0.8
+          },
+          "m1-seat07": {
+            "start": 0.65,
+            "end": 0.9
+          },
+          "m1-seat08": {
+            "start": 0.75,
+            "end": 1
+          },
+          "m1-capacity": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-first": {
+            "start": 0.45,
+            "end": 0.92
+          }
+        }
+      },
+      {
+        "id": "m1-t34",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1.35,
+        "timing": {
+          "m1-seat09": {
+            "start": 0.05,
+            "end": 0.3
+          },
+          "m1-seat10": {
+            "start": 0.167,
+            "end": 0.417
+          },
+          "m1-seat11": {
+            "start": 0.283,
+            "end": 0.533
+          },
+          "m1-seat12": {
+            "start": 0.4,
+            "end": 0.65
+          },
+          "m1-seat13": {
+            "start": 0.517,
+            "end": 0.767
+          },
+          "m1-seat14": {
+            "start": 0.633,
+            "end": 0.883
+          },
+          "m1-seat15": {
+            "start": 0.75,
+            "end": 1
+          },
+          "m1-first": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-second": {
+            "start": 0.45,
+            "end": 0.92
+          }
+        }
+      },
+      {
+        "id": "m1-t45",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.8,
+        "timing": {
+          "m1-trainer": {
+            "start": 0.65,
+            "end": 1
+          },
+          "m1-second": {
+            "start": 0,
+            "end": 0.2
+          },
+          "m1-remaining": {
+            "start": 0.24,
+            "end": 0.46
+          },
+          "m1-trainer-key": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t56",
+        "fromSnapshotId": "m1-p5",
+        "toSnapshotId": "m1-p6",
+        "durationSeconds": 0.9,
+        "timing": {
+          "m1-remaining": {
+            "start": 0,
+            "end": 0.75
+          },
+          "m1-deadline": {
+            "start": 0.42,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is the safety training on the fourteenth of March."
+      },
+      {
+        "id": "m1-s2",
+        "text": "The room has twenty seats."
+      },
+      {
+        "id": "m1-s3",
+        "text": "In the first week, eight people signed up."
+      },
+      {
+        "id": "m1-s4",
+        "text": "In the second week, seven more."
+      },
+      {
+        "id": "m1-s5",
+        "text": "Now four seats are left, and one is kept for the trainer."
+      },
+      {
+        "id": "m1-s6",
+        "text": "Please sign up by Friday, before the last seats go."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#448AF2",
+      "accent": "#A78BFA"
+    }
+  }
+}

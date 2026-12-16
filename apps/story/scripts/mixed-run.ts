@@ -19,6 +19,10 @@
  * A use case of a group with `words.scenes.md` beside its words (the same words with scene lines,
  * `# title` and `> what it shows`) is run with those scenes, and its version ends in `-scenes`.
  * `--tag <word>` ends the name of the run and its version with that word (`l0-by-content-helpers`), to tell rounds apart.
+ * `--ask-helpers` asks the model, after its last answer and in the same chat, which helpers it used and why
+ * not the others (`HELPER_QUESTION`); the reply is printed and kept in the run file under `asked`.
+ * `--ask-helpers --about <run file>` asks the same about the answer of an earlier run, with the words,
+ * scenes, style and pace of the demo now; no story is written, and the reply goes to a new file beside the run.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -37,6 +41,16 @@ const VARIANTS = ['open', 'layouts-first', 'free-first', 'l0'];
 const PACES = ['calm', 'lively', 'by-content'];
 const PROVIDERS = ['anthropic', 'openai', 'google', 'ollama'];
 
+/** The question of `--ask-helpers`: which helpers were used, and why not the others. */
+const HELPER_QUESTION = [
+  'A question about the story you just wrote; do not change it.',
+  'For each of these parts of the guide, say in one or two sentences whether you used it, and if not, why not:',
+  'the move helpers `fill`, `open` and `move`; the `item` preset of a panel; templates; the looks `corners`, `shadow`, `border`, `fill`.',
+  'When you did not use one, say which it was: the words did not call for it; you did not notice it; its fixed parts did not fit what you wanted (name the part);',
+  'you preferred your own elements and timing (say what they give that the helper does not); or the guide was unclear (quote the unclear words).',
+  'Be honest and specific.',
+].join(' ');
+
 interface MixedAnswer {
   ok?: boolean;
   error?: string;
@@ -47,6 +61,7 @@ interface MixedAnswer {
   model?: string;
   seconds?: number;
   costUsd?: number | null;
+  asked?: { question: string; reply: string; costUsd: number | null };
 }
 
 function summary(data: MixedAnswer): string {
@@ -68,10 +83,10 @@ async function setIds(group: string, set: string): Promise<string[]> {
 }
 
 async function main(): Promise<number> {
-  const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery']);
+  const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery', 'ask-helpers']);
   const set = flags.values.get('set');
   if (set === undefined) return runOne(flags.positional[0] ?? '', flags);
-  if (flags.on.has('save') || flags.values.has('revise')) throw new Error('--set runs new stories only: not with --save or --revise');
+  if (flags.on.has('save') || flags.values.has('revise') || flags.values.has('about')) throw new Error('--set runs new stories only: not with --save, --revise or --about');
   let worst = 0;
   for (const id of await setIds(flags.values.get('group') ?? 'use-cases', set)) worst = Math.max(worst, await runOne(id, flags));
   return worst;
@@ -100,7 +115,12 @@ async function runOne(id: string, { values, on }: Flags): Promise<number> {
   if (tag !== undefined && !/^[a-z0-9]+$/.test(tag)) throw new Error('--tag is one word of lowercase letters and digits');
   const label = [variant, ...(pace && pace !== 'calm' ? [pace] : []), ...(scenes.length > 0 ? ['scenes'] : []), ...(tag ? [tag] : [])].join('-');
   const host = new URL(values.get('host') ?? 'http://localhost:3001');
-  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { segments, variant, ...(scenes.length > 0 ? { scenes } : {}), ...(pace ? { guide: { pace } } : {}), ...(style ? { style } : {}), ...(model ? { model } : {}), ...(revise ? { revise } : {}) });
+  const about = values.get('about');
+  const ask = on.has('ask-helpers') ? { question: HELPER_QUESTION, ...(about ? { previous: await answerOf(about) } : {}) } : undefined;
+  if (about && !ask) throw new Error('--about goes with --ask-helpers');
+  const request = { segments, variant, ...(scenes.length > 0 ? { scenes } : {}), ...(pace ? { guide: { pace } } : {}), ...(style ? { style } : {}), ...(model ? { model } : {}), ...(ask ? { ask } : {}) };
+  if (about) return askAbout(host, request, about);
+  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', { ...request, ...(revise ? { revise } : {}) });
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
@@ -111,6 +131,7 @@ async function runOne(id: string, { values, on }: Flags): Promise<number> {
   await writeFile(kept, JSON.stringify({ demo: id, segments, ...data }, null, 2), { encoding: 'utf8', flag: 'wx' });
   console.log(`${id} ${label}: ${summary(data)}`);
   console.log(`Answer kept in ${kept}`);
+  if (data.asked) console.log(`Asked why (${data.asked.costUsd ?? '?'} USD):\n${data.asked.reply}`);
   // A voice demo's v2 plays on the time of the demo's recording, as its v1 does.
   if (data.project != null) data.project = withDemoVoice(id, data.project as Project);
   const keep = data.project != null && (data.ok === true || on.has('keep-faults'));
@@ -147,6 +168,25 @@ const paragraphs = (text: string): string[] => text.split(/\r?\n\s*\r?\n/).map((
  * has some, are those of `words.scenes.md` beside it: the same words with scene lines (`# title`,
  * `> what it shows`), which must say exactly what the words say.
  */
+async function answerOf(runFile: string): Promise<string> {
+  const run = JSON.parse(await readFile(runFile, 'utf8')) as { answer?: unknown };
+  if (typeof run.answer !== 'string') throw new Error(`${runFile} has no answer`);
+  return run.answer;
+}
+
+/** Asks the helper question about an earlier run's answer; the reply goes to a new file beside the run. */
+async function askAbout(host: URL, request: Record<string, unknown>, runFile: string): Promise<number> {
+  const { status, data } = await postJson<MixedAnswer>(host, '/api/mixed-agent', request);
+  if (status !== 200 || !data.asked) {
+    console.log(`The server answered ${status}: ${data.error ?? 'no reply'}`);
+    return 1;
+  }
+  const target = runFile.replace(/\.json$/, '.asked.json');
+  if (!(await writeNew(target, `${JSON.stringify({ run: basename(runFile), ...data.asked }, null, 2)}\n`))) console.log(`Not kept: ${target} exists.`);
+  console.log(`${basename(runFile)} (${data.asked.costUsd ?? '?'} USD):\n${data.asked.reply}`);
+  return 0;
+}
+
 async function groupWords(group: string, id: string): Promise<{ segments: string[]; scenes: SceneNote[] }> {
   const dir = join(GALLERY_ROOT, group, id);
   const words = paragraphs(await readFile(join(dir, 'words.narration.md'), 'utf8'));
