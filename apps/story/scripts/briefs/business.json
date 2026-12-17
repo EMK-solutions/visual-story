@@ -57,6 +57,16 @@
       "training-seats",
       "release-stages",
       "support-board"
+    ],
+    "local-qwen": [
+      "training-seats",
+      "release-stages",
+      "support-board",
+      "hiring-steps",
+      "order-to-cash",
+      "incident-handling",
+      "sprint-review",
+      "weekly-warehouse-status"
     ]
   }
 }
