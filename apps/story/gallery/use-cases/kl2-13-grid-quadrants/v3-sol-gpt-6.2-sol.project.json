@@ -1,0 +1,897 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "v3-story",
+    "elements": [
+      {
+        "id": "heading",
+        "content": {
+          "kind": "text",
+          "text": "SWOT at a glance",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "internal-label",
+        "content": {
+          "kind": "text",
+          "text": "Internal factors",
+          "style": "caption",
+          "align": "left"
+        }
+      },
+      {
+        "id": "donors",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "donors--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:heart-handshake",
+          "shape": "plain"
+        },
+        "tone": "positive",
+        "parentId": "donors"
+      },
+      {
+        "id": "donors--category",
+        "content": {
+          "kind": "text",
+          "text": "STRENGTH",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "donors"
+      },
+      {
+        "id": "donors--label",
+        "content": {
+          "kind": "text",
+          "text": "Loyal donors",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "donors"
+      },
+      {
+        "id": "staff",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "staff--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "warning",
+        "parentId": "staff"
+      },
+      {
+        "id": "staff--category",
+        "content": {
+          "kind": "text",
+          "text": "WEAKNESS",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "staff"
+      },
+      {
+        "id": "staff--label",
+        "content": {
+          "kind": "text",
+          "text": "Small staff",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "staff"
+      },
+      {
+        "id": "grants",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "grants--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:landmark",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "grants"
+      },
+      {
+        "id": "grants--category",
+        "content": {
+          "kind": "text",
+          "text": "OPPORTUNITY",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "grants"
+      },
+      {
+        "id": "grants--label",
+        "content": {
+          "kind": "text",
+          "text": "New city grants",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "grants"
+      },
+      {
+        "id": "costs",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "negative"
+      },
+      {
+        "id": "costs--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:trending-up",
+          "shape": "plain"
+        },
+        "tone": "negative",
+        "parentId": "costs"
+      },
+      {
+        "id": "costs--category",
+        "content": {
+          "kind": "text",
+          "text": "THREAT",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "costs"
+      },
+      {
+        "id": "costs--label",
+        "content": {
+          "kind": "text",
+          "text": "Rising costs",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "costs"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Donor loyalty",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 300,
+            "y": 334.5,
+            "width": 1320,
+            "height": 561,
+            "opacity": 1
+          },
+          "donors--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "donors--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "donors--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "donors"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Internal factors",
+        "kind": "key",
+        "states": {
+          "donors": {
+            "x": 80,
+            "y": 573.9166666666667,
+            "width": 860,
+            "height": 365.5,
+            "opacity": 0.78
+          },
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "internal-label": {
+            "x": 80,
+            "y": 349.23333333333335,
+            "width": 880,
+            "height": 116.80000000000001,
+            "opacity": 1
+          },
+          "staff": {
+            "x": 980,
+            "y": 573.9166666666667,
+            "width": 860,
+            "height": 365.5,
+            "opacity": 1
+          },
+          "donors--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "donors--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "donors--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          },
+          "staff--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "staff--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "staff--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "context",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 243.33333333333337
+            },
+            "ids": [
+              "internal-label"
+            ]
+          },
+          {
+            "name": "strength",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 513.3333333333334,
+              "width": 860,
+              "height": 486.66666666666663
+            },
+            "ids": [
+              "donors"
+            ]
+          },
+          {
+            "name": "weakness",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 513.3333333333334,
+              "width": 860,
+              "height": 486.66666666666663
+            },
+            "ids": [
+              "staff"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "An external opening",
+        "kind": "key",
+        "states": {
+          "donors": {
+            "x": 80,
+            "y": 254.68,
+            "width": 756.8,
+            "height": 321.64,
+            "opacity": 0.78
+          },
+          "staff": {
+            "x": 80,
+            "y": 653.6800000000001,
+            "width": 756.8,
+            "height": 321.64,
+            "opacity": 0.78
+          },
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "grants": {
+            "x": 876.8,
+            "y": 410.32,
+            "width": 963.1999999999999,
+            "height": 409.36,
+            "opacity": 1
+          },
+          "donors--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "donors--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "donors--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          },
+          "staff--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "staff--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "staff--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          },
+          "grants--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "grants--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "grants--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "internal",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 756.8,
+              "height": 770
+            },
+            "ids": [
+              "donors",
+              "staff"
+            ]
+          },
+          {
+            "name": "external",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 876.8,
+              "y": 230,
+              "width": 963.2,
+              "height": 770
+            },
+            "ids": [
+              "grants"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "The full SWOT",
+        "kind": "key",
+        "states": {
+          "donors": {
+            "x": 80.58823529411768,
+            "y": 230,
+            "width": 858.8235294117646,
+            "height": 365,
+            "opacity": 0.85
+          },
+          "staff": {
+            "x": 80.58823529411768,
+            "y": 635,
+            "width": 858.8235294117646,
+            "height": 365,
+            "opacity": 0.85
+          },
+          "grants": {
+            "x": 980.5882352941177,
+            "y": 230,
+            "width": 858.8235294117646,
+            "height": 365,
+            "opacity": 0.85
+          },
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "costs": {
+            "x": 980.5882352941177,
+            "y": 635,
+            "width": 858.8235294117646,
+            "height": 365,
+            "opacity": 1
+          },
+          "donors--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "donors--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "donors--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          },
+          "staff--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "staff--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "staff--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          },
+          "grants--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "grants--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "grants--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          },
+          "costs--symbol": {
+            "x": 0.065,
+            "y": 0.25,
+            "width": 0.2125,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "costs--category": {
+            "x": 0.3275,
+            "y": 0.17941176470588235,
+            "width": 0.6125,
+            "height": 0.28823529411764703,
+            "opacity": 1
+          },
+          "costs--label": {
+            "x": 0.3275,
+            "y": 0.47941176470588237,
+            "width": 0.6125,
+            "height": 0.3235294117647059,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "strength",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            },
+            "ids": [
+              "donors"
+            ]
+          },
+          {
+            "name": "opportunity",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            },
+            "ids": [
+              "grants"
+            ]
+          },
+          {
+            "name": "weakness",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            },
+            "ids": [
+              "staff"
+            ]
+          },
+          {
+            "name": "threat",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            },
+            "ids": [
+              "costs"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "swot"
+    ],
+    "scenes": {
+      "swot": {
+        "id": "swot",
+        "title": "Internal and external factors",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "timing": {
+          "donors": {
+            "start": 0,
+            "end": 0.8
+          },
+          "internal-label": {
+            "start": 0.5,
+            "end": 1
+          },
+          "staff": {
+            "start": 0.48,
+            "end": 1
+          },
+          "staff--symbol": {
+            "start": 0.5,
+            "end": 1
+          },
+          "staff--category": {
+            "start": 0.5,
+            "end": 1
+          },
+          "staff--label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.95,
+        "ease": "settle",
+        "timing": {
+          "donors": {
+            "start": 0.16,
+            "end": 0.64
+          },
+          "internal-label": {
+            "start": 0,
+            "end": 0.16
+          },
+          "staff": {
+            "start": 0.38,
+            "end": 0.83
+          },
+          "grants": {
+            "start": 0.75,
+            "end": 1
+          },
+          "grants--symbol": {
+            "start": 0.5,
+            "end": 1
+          },
+          "grants--category": {
+            "start": 0.5,
+            "end": 1
+          },
+          "grants--label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "timing": {
+          "donors": {
+            "start": 0.2,
+            "end": 1
+          },
+          "staff": {
+            "start": 0.2,
+            "end": 1
+          },
+          "grants": {
+            "start": 0,
+            "end": 0.78
+          },
+          "costs": {
+            "start": 0.63,
+            "end": 1
+          },
+          "costs--symbol": {
+            "start": 0.5,
+            "end": 1
+          },
+          "costs--category": {
+            "start": 0.5,
+            "end": 1
+          },
+          "costs--label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Our strengths are loyal donors."
+      },
+      {
+        "id": "s2",
+        "text": "Our weakness is a small staff."
+      },
+      {
+        "id": "s3",
+        "text": "Our opportunity is new city grants."
+      },
+      {
+        "id": "s4",
+        "text": "Our threat is rising costs."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa",
+      "positive": "#34d399",
+      "warning": "#fbbf24",
+      "negative": "#fb7185"
+    }
+  }
+}

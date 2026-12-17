@@ -1,0 +1,325 @@
+{
+  "title": "Performance Recap",
+  "templates": {
+    "metric": {
+      "tone": "positive",
+      "content": {
+        "kind": "panel",
+        "width": 480,
+        "height": 270,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "figure",
+            "look": {
+              "surface": "none"
+            },
+            "content": {
+              "kind": "figure",
+              "value": "{{value}}",
+              "prefix": "{{prefix}}",
+              "suffix": "{{suffix}}",
+              "label": "{{label}}"
+            },
+            "box": {
+              "x": 24,
+              "y": 15,
+              "width": 432,
+              "height": 240
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "heading",
+      "content": {
+        "kind": "text",
+        "text": "Performance recap",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "revenue",
+      "use": "metric",
+      "with": {
+        "value": 24,
+        "prefix": "+",
+        "suffix": "%",
+        "label": "Revenue growth"
+      }
+    },
+    {
+      "id": "customers",
+      "use": "metric",
+      "with": {
+        "value": 1200,
+        "prefix": "",
+        "suffix": "",
+        "label": "New customers"
+      }
+    },
+    {
+      "id": "churn",
+      "use": "metric",
+      "with": {
+        "value": 3,
+        "prefix": "",
+        "suffix": "%",
+        "label": "Churn ↓"
+      }
+    },
+    {
+      "id": "team",
+      "tone": "primary",
+      "content": {
+        "kind": "icon",
+        "icon": "lucide:users",
+        "shape": "circle"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Revenue growth",
+      "kind": "key",
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "heading"
+          ]
+        },
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "revenue"
+          ],
+          "size": 0.76
+        }
+      },
+      "states": {
+        "revenue--figure": {
+          "counting": true
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "title": "Customer gains",
+      "kind": "key",
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "main": {
+          "arrange": "row",
+          "ids": [
+            "revenue",
+            "customers"
+          ],
+          "gap": 48
+        }
+      },
+      "states": {
+        "revenue": {
+          "opacity": 0.65
+        }
+      }
+    },
+    {
+      "id": "p3",
+      "title": "Lower churn",
+      "kind": "key",
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "main": {
+          "free": {
+            "revenue": {
+              "x": 0,
+              "y": 0.44,
+              "width": 0.3152,
+              "height": 0.4053
+            },
+            "customers": {
+              "x": 0.3424,
+              "y": 0.44,
+              "width": 0.3152,
+              "height": 0.4053
+            },
+            "churn": {
+              "x": 0.6848,
+              "y": 0.44,
+              "width": 0.3152,
+              "height": 0.4053
+            }
+          }
+        }
+      },
+      "states": {
+        "revenue": {
+          "opacity": 0.65
+        },
+        "customers": {
+          "opacity": 0.65
+        }
+      }
+    },
+    {
+      "id": "p4",
+      "title": "Team recognition",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header",
+          "main",
+          "results"
+        ],
+        "rows": [
+          "auto",
+          "1.48fr",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "team"
+          ],
+          "size": 0.85
+        },
+        "results": {
+          "arrange": "row",
+          "ids": [
+            "revenue",
+            "customers",
+            "churn"
+          ],
+          "gap": 48
+        }
+      },
+      "texts": {
+        "heading": "Behind the results"
+      },
+      "states": {
+        "revenue": {
+          "opacity": 0.78
+        },
+        "customers": {
+          "opacity": 0.78
+        },
+        "churn": {
+          "opacity": 0.78
+        }
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 0.65,
+      "ease": "settle",
+      "timing": {
+        "revenue": {
+          "start": 0,
+          "end": 0.75
+        },
+        "customers": {
+          "start": 0.53,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t2",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 0.65,
+      "ease": "settle",
+      "timing": {
+        "revenue": {
+          "start": 0,
+          "end": 0.8
+        },
+        "customers": {
+          "start": 0,
+          "end": 0.8
+        },
+        "churn": {
+          "start": 0.67,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t3",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 0.65,
+      "ease": "settle",
+      "timing": {
+        "revenue": {
+          "start": 0,
+          "end": 0.85
+        },
+        "customers": {
+          "start": 0,
+          "end": 0.85
+        },
+        "churn": {
+          "start": 0,
+          "end": 0.85
+        },
+        "team": {
+          "start": 0.6,
+          "end": 1
+        }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "results-scene",
+      "title": "Results",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1"
+        },
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s2"
+        },
+        {
+          "id": "b3",
+          "snapshotId": "p3",
+          "speechSegmentId": "s3"
+        }
+      ]
+    },
+    {
+      "id": "recognition-scene",
+      "title": "Team recognition",
+      "beats": [
+        {
+          "id": "b4",
+          "snapshotId": "p4",
+          "speechSegmentId": "s4"
+        }
+      ]
+    }
+  ]
+}

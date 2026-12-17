@@ -1,0 +1,456 @@
+{
+  "title": "Operations Team",
+  "palette": {
+    "primary": "#60a5fa"
+  },
+  "templates": {
+    "team-member": {
+      "tone": "neutral",
+      "content": {
+        "kind": "panel",
+        "width": 520,
+        "height": 290,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "profile",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user",
+              "shape": "circle"
+            },
+            "box": {
+              "x": 24,
+              "y": 80,
+              "width": 130,
+              "height": 130
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{name}}",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 180,
+              "y": 49,
+              "width": 316,
+              "height": 100
+            }
+          },
+          {
+            "id": "role",
+            "content": {
+              "kind": "text",
+              "text": "{{role}}",
+              "style": "caption",
+              "align": "left"
+            },
+            "box": {
+              "x": 180,
+              "y": 149,
+              "width": 316,
+              "height": 92
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "team-heading",
+      "content": {
+        "kind": "text",
+        "text": "Operations Team",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "dana",
+      "tone": "primary",
+      "content": {
+        "kind": "panel",
+        "width": 520,
+        "height": 580,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "dana-profile",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user",
+              "shape": "circle"
+            },
+            "box": {
+              "x": 150,
+              "y": 68,
+              "width": 220,
+              "height": 220
+            }
+          },
+          {
+            "id": "dana-name",
+            "content": {
+              "kind": "text",
+              "text": "Dana Kim",
+              "style": "title",
+              "align": "center"
+            },
+            "box": {
+              "x": 40,
+              "y": 310,
+              "width": 440,
+              "height": 114
+            }
+          },
+          {
+            "id": "dana-role",
+            "content": {
+              "kind": "text",
+              "text": "Head of Operations",
+              "style": "caption",
+              "align": "center"
+            },
+            "box": {
+              "x": 32,
+              "y": 432,
+              "width": 456,
+              "height": 94
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "leo",
+      "use": "team-member",
+      "with": {
+        "name": "Leo",
+        "role": "Logistics"
+      }
+    },
+    {
+      "id": "priya",
+      "use": "team-member",
+      "with": {
+        "name": "Priya",
+        "role": "Procurement"
+      }
+    },
+    {
+      "id": "sam",
+      "use": "team-member",
+      "with": {
+        "name": "Sam",
+        "role": "Facilities"
+      }
+    },
+    {
+      "id": "nina",
+      "use": "team-member",
+      "with": {
+        "name": "Nina",
+        "role": "IT Support"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Operations leadership",
+      "kind": "key",
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "team-heading"
+          ]
+        },
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "dana"
+          ],
+          "size": 0.94
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "title": "Logistics joins",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "lead roster"
+        ],
+        "columns": [
+          "34%",
+          "66%"
+        ],
+        "divider": true
+      },
+      "contents": {
+        "lead": {
+          "arrange": "center",
+          "ids": [
+            "dana"
+          ],
+          "size": 0.94
+        },
+        "roster": {
+          "free": {
+            "leo": {
+              "x": 0.02,
+              "y": 0.1,
+              "width": 0.46,
+              "height": 0.38
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "p3",
+      "title": "Procurement joins",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "lead roster"
+        ],
+        "columns": [
+          "34%",
+          "66%"
+        ],
+        "divider": true
+      },
+      "contents": {
+        "lead": {
+          "arrange": "center",
+          "ids": [
+            "dana"
+          ],
+          "size": 0.94
+        },
+        "roster": {
+          "free": {
+            "leo": {
+              "x": 0.02,
+              "y": 0.1,
+              "width": 0.46,
+              "height": 0.38
+            },
+            "priya": {
+              "x": 0.52,
+              "y": 0.1,
+              "width": 0.46,
+              "height": 0.38
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "p4",
+      "title": "Facilities joins",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "lead roster"
+        ],
+        "columns": [
+          "34%",
+          "66%"
+        ],
+        "divider": true
+      },
+      "contents": {
+        "lead": {
+          "arrange": "center",
+          "ids": [
+            "dana"
+          ],
+          "size": 0.94
+        },
+        "roster": {
+          "free": {
+            "leo": {
+              "x": 0.02,
+              "y": 0.1,
+              "width": 0.46,
+              "height": 0.38
+            },
+            "priya": {
+              "x": 0.52,
+              "y": 0.1,
+              "width": 0.46,
+              "height": 0.38
+            },
+            "sam": {
+              "x": 0.02,
+              "y": 0.52,
+              "width": 0.46,
+              "height": 0.38
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "p5",
+      "title": "IT support completes the roster",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "lead roster"
+        ],
+        "columns": [
+          "34%",
+          "66%"
+        ],
+        "divider": true
+      },
+      "contents": {
+        "lead": {
+          "arrange": "center",
+          "ids": [
+            "dana"
+          ],
+          "size": 0.94
+        },
+        "roster": {
+          "free": {
+            "leo": {
+              "x": 0.02,
+              "y": 0.1,
+              "width": 0.46,
+              "height": 0.38
+            },
+            "priya": {
+              "x": 0.52,
+              "y": 0.1,
+              "width": 0.46,
+              "height": 0.38
+            },
+            "sam": {
+              "x": 0.02,
+              "y": 0.52,
+              "width": 0.46,
+              "height": 0.38
+            },
+            "nina": {
+              "x": 0.52,
+              "y": 0.52,
+              "width": 0.46,
+              "height": 0.38
+            }
+          }
+        }
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 0.9,
+      "ease": "settle",
+      "path": "straight",
+      "timing": {
+        "dana": {
+          "start": 0,
+          "end": 0.72
+        },
+        "leo": {
+          "start": 0.68,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t2",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 0.6,
+      "ease": "settle",
+      "timing": {
+        "priya": {
+          "start": 0,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t3",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 0.6,
+      "ease": "settle",
+      "timing": {
+        "sam": {
+          "start": 0,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t4",
+      "fromSnapshotId": "p4",
+      "toSnapshotId": "p5",
+      "durationSeconds": 0.6,
+      "ease": "settle",
+      "timing": {
+        "nina": {
+          "start": 0,
+          "end": 1
+        }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "introductions",
+      "title": "Meet the Operations Team",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1"
+        },
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s2"
+        },
+        {
+          "id": "b3",
+          "snapshotId": "p3",
+          "speechSegmentId": "s3"
+        },
+        {
+          "id": "b4",
+          "snapshotId": "p4",
+          "speechSegmentId": "s4"
+        },
+        {
+          "id": "b5",
+          "snapshotId": "p5",
+          "speechSegmentId": "s5"
+        }
+      ]
+    }
+  ]
+}

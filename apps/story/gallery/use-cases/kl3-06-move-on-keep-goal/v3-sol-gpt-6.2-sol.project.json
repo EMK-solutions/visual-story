@@ -1,0 +1,997 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "v3-story",
+    "elements": [
+      {
+        "id": "heading",
+        "content": {
+          "kind": "text",
+          "text": "Reforestation",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "heading--text-2",
+        "content": {
+          "kind": "text",
+          "text": "Reforestation funding",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "goal",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "grove",
+        "content": {
+          "kind": "drawing",
+          "width": 570,
+          "height": 330,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M33 296H537",
+                "fill": "none",
+                "stroke": "#3e6a61",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M124 179V293 M285 129V293 M446 179V293",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 13,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M124 79L44 228H204Z M446 79L366 228H526Z",
+                "fill": "#2e966c",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M285 18L177 218H393Z",
+                "fill": "tone:positive",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "goal"
+      },
+      {
+        "id": "tree-target",
+        "content": {
+          "kind": "stat",
+          "value": 10000,
+          "label": "Trees to plant",
+          "sizedBy": "box"
+        },
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "goal"
+      },
+      {
+        "id": "slot-schools",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 330,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 514,
+                "height": 324,
+                "rx": 24,
+                "fill": "#142139",
+                "stroke": "#47617e",
+                "strokeWidth": 3,
+                "strokeDasharray": "12 9"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "slot-companies",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 330,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 514,
+                "height": 324,
+                "rx": 24,
+                "fill": "#142139",
+                "stroke": "#47617e",
+                "strokeWidth": 3,
+                "strokeDasharray": "12 9"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "slot-donors",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 330,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 514,
+                "height": 324,
+                "rx": 24,
+                "fill": "#142139",
+                "stroke": "#47617e",
+                "strokeWidth": 3,
+                "strokeDasharray": "12 9"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "schools",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "schools--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:school",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "schools"
+      },
+      {
+        "id": "schools--label",
+        "content": {
+          "kind": "text",
+          "text": "Schools",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "schools"
+      },
+      {
+        "id": "companies",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "companies--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "companies"
+      },
+      {
+        "id": "companies--label",
+        "content": {
+          "kind": "text",
+          "text": "Local companies",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "companies"
+      },
+      {
+        "id": "donors",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "donors--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:calendar-days",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "donors"
+      },
+      {
+        "id": "donors--label",
+        "content": {
+          "kind": "text",
+          "text": "Monthly donors",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "donors"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "The planting target",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 132.79999999999993,
+            "y": 366.84000000000003,
+            "width": 1654.4,
+            "height": 496.32,
+            "opacity": 1
+          },
+          "grove": {
+            "x": 0.04642857142857143,
+            "y": 0.10714285714285714,
+            "width": 0.40714285714285714,
+            "height": 0.7857142857142857,
+            "opacity": 1
+          },
+          "tree-target": {
+            "x": 0.4857142857142857,
+            "y": 0.09523809523809523,
+            "width": 0.4714285714285714,
+            "height": 0.8095238095238095,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "goal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Room for three sources",
+        "kind": "key",
+        "states": {
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 372,
+            "y": 230,
+            "width": 1176,
+            "height": 352.8,
+            "opacity": 1
+          },
+          "slot-schools": {
+            "x": 80,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "slot-companies": {
+            "x": 682.6666666666666,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "slot-donors": {
+            "x": 1285.3333333333333,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "grove": {
+            "x": 0.04642857142857143,
+            "y": 0.10714285714285714,
+            "width": 0.40714285714285714,
+            "height": 0.7857142857142857,
+            "opacity": 1
+          },
+          "tree-target": {
+            "x": 0.4857142857142857,
+            "y": 0.09523809523809523,
+            "width": 0.4714285714285714,
+            "height": 0.8095238095238095,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "target",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 352.8
+            },
+            "ids": [
+              "goal"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 622.8,
+              "width": 1760,
+              "height": 377.20000000000005
+            },
+            "ids": [
+              "slot-schools",
+              "slot-companies",
+              "slot-donors"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "Schools fill the first slot",
+        "kind": "key",
+        "states": {
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 372,
+            "y": 230,
+            "width": 1176,
+            "height": 352.8,
+            "opacity": 1
+          },
+          "schools": {
+            "x": 80,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "slot-companies": {
+            "x": 682.6666666666666,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "slot-donors": {
+            "x": 1285.3333333333333,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "grove": {
+            "x": 0.04642857142857143,
+            "y": 0.10714285714285714,
+            "width": 0.40714285714285714,
+            "height": 0.7857142857142857,
+            "opacity": 1
+          },
+          "tree-target": {
+            "x": 0.4857142857142857,
+            "y": 0.09523809523809523,
+            "width": 0.4714285714285714,
+            "height": 0.8095238095238095,
+            "opacity": 1
+          },
+          "schools--symbol": {
+            "x": 0.34615384615384615,
+            "y": 0.11515151515151516,
+            "width": 0.3076923076923077,
+            "height": 0.48484848484848486,
+            "opacity": 1
+          },
+          "schools--label": {
+            "x": 0.038461538461538464,
+            "y": 0.6484848484848484,
+            "width": 0.9230769230769231,
+            "height": 0.2909090909090909,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "target",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 352.8
+            },
+            "ids": [
+              "goal"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 622.8,
+              "width": 1760,
+              "height": 377.20000000000005
+            },
+            "ids": [
+              "schools",
+              "slot-companies",
+              "slot-donors"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Local companies fill the second slot",
+        "kind": "key",
+        "states": {
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 372,
+            "y": 230,
+            "width": 1176,
+            "height": 352.8,
+            "opacity": 1
+          },
+          "schools": {
+            "x": 80,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "companies": {
+            "x": 682.6666666666666,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "slot-donors": {
+            "x": 1285.3333333333333,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "grove": {
+            "x": 0.04642857142857143,
+            "y": 0.10714285714285714,
+            "width": 0.40714285714285714,
+            "height": 0.7857142857142857,
+            "opacity": 1
+          },
+          "tree-target": {
+            "x": 0.4857142857142857,
+            "y": 0.09523809523809523,
+            "width": 0.4714285714285714,
+            "height": 0.8095238095238095,
+            "opacity": 1
+          },
+          "schools--symbol": {
+            "x": 0.34615384615384615,
+            "y": 0.11515151515151516,
+            "width": 0.3076923076923077,
+            "height": 0.48484848484848486,
+            "opacity": 1
+          },
+          "schools--label": {
+            "x": 0.038461538461538464,
+            "y": 0.6484848484848484,
+            "width": 0.9230769230769231,
+            "height": 0.2909090909090909,
+            "opacity": 1
+          },
+          "companies--symbol": {
+            "x": 0.34615384615384615,
+            "y": 0.11515151515151516,
+            "width": 0.3076923076923077,
+            "height": 0.48484848484848486,
+            "opacity": 1
+          },
+          "companies--label": {
+            "x": 0.038461538461538464,
+            "y": 0.6484848484848484,
+            "width": 0.9230769230769231,
+            "height": 0.2909090909090909,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "target",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 352.8
+            },
+            "ids": [
+              "goal"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 622.8,
+              "width": 1760,
+              "height": 377.20000000000005
+            },
+            "ids": [
+              "schools",
+              "companies",
+              "slot-donors"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p5",
+        "title": "Monthly donors complete the row",
+        "kind": "key",
+        "states": {
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 372,
+            "y": 230,
+            "width": 1176,
+            "height": 352.8,
+            "opacity": 1
+          },
+          "schools": {
+            "x": 80,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "companies": {
+            "x": 682.6666666666666,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 1285.3333333333333,
+            "y": 635.4,
+            "width": 554.6666666666666,
+            "height": 352,
+            "opacity": 1
+          },
+          "grove": {
+            "x": 0.04642857142857143,
+            "y": 0.10714285714285714,
+            "width": 0.40714285714285714,
+            "height": 0.7857142857142857,
+            "opacity": 1
+          },
+          "tree-target": {
+            "x": 0.4857142857142857,
+            "y": 0.09523809523809523,
+            "width": 0.4714285714285714,
+            "height": 0.8095238095238095,
+            "opacity": 1
+          },
+          "schools--symbol": {
+            "x": 0.34615384615384615,
+            "y": 0.11515151515151516,
+            "width": 0.3076923076923077,
+            "height": 0.48484848484848486,
+            "opacity": 1
+          },
+          "schools--label": {
+            "x": 0.038461538461538464,
+            "y": 0.6484848484848484,
+            "width": 0.9230769230769231,
+            "height": 0.2909090909090909,
+            "opacity": 1
+          },
+          "companies--symbol": {
+            "x": 0.34615384615384615,
+            "y": 0.11515151515151516,
+            "width": 0.3076923076923077,
+            "height": 0.48484848484848486,
+            "opacity": 1
+          },
+          "companies--label": {
+            "x": 0.038461538461538464,
+            "y": 0.6484848484848484,
+            "width": 0.9230769230769231,
+            "height": 0.2909090909090909,
+            "opacity": 1
+          },
+          "donors--symbol": {
+            "x": 0.34615384615384615,
+            "y": 0.11515151515151516,
+            "width": 0.3076923076923077,
+            "height": 0.48484848484848486,
+            "opacity": 1
+          },
+          "donors--label": {
+            "x": 0.038461538461538464,
+            "y": 0.6484848484848484,
+            "width": 0.9230769230769231,
+            "height": 0.2909090909090909,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "target",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 352.8
+            },
+            "ids": [
+              "goal"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 622.8,
+              "width": 1760,
+              "height": 377.20000000000005
+            },
+            "ids": [
+              "schools",
+              "companies",
+              "donors"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "planting-goal",
+      "funding-sources"
+    ],
+    "scenes": {
+      "planting-goal": {
+        "id": "planting-goal",
+        "title": "The planting goal",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          }
+        ]
+      },
+      "funding-sources": {
+        "id": "funding-sources",
+        "title": "The funding sources",
+        "beats": [
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.05,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "heading": {
+            "start": 0,
+            "end": 0.5
+          },
+          "goal": {
+            "start": 0,
+            "end": 0.78
+          },
+          "heading--text-2": {
+            "start": 0.3,
+            "end": 0.8
+          },
+          "slot-schools": {
+            "start": 0.53,
+            "end": 0.78
+          },
+          "slot-companies": {
+            "start": 0.64,
+            "end": 0.89
+          },
+          "slot-donors": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.6,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "slot-schools": {
+            "start": 0,
+            "end": 0.4
+          },
+          "schools": {
+            "start": 0.5,
+            "end": 1
+          },
+          "schools--symbol": {
+            "start": 0.5,
+            "end": 1
+          },
+          "schools--label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 0.6,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "slot-companies": {
+            "start": 0,
+            "end": 0.4
+          },
+          "companies": {
+            "start": 0.5,
+            "end": 1
+          },
+          "companies--symbol": {
+            "start": 0.5,
+            "end": 1
+          },
+          "companies--label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 0.6,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "slot-donors": {
+            "start": 0,
+            "end": 0.4
+          },
+          "donors": {
+            "start": 0.5,
+            "end": 1
+          },
+          "donors--symbol": {
+            "start": 0.5,
+            "end": 1
+          },
+          "donors--label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Our goal: plant ten thousand trees!"
+      },
+      {
+        "id": "s2",
+        "text": "Now, here are the three funding sources!"
+      },
+      {
+        "id": "s3",
+        "text": "Schools are one source."
+      },
+      {
+        "id": "s4",
+        "text": "Local companies are another."
+      },
+      {
+        "id": "s5",
+        "text": "And monthly donors make up the third."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa",
+      "positive": "#4ade80"
+    }
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "title": "Funding the Tree-Planting Goal",
+  "palette": {
+    "primary": "#60a5fa",
+    "positive": "#4ade80"
+  },
+  "templates": {
+    "funding-card": {
+      "tone": "primary",
+      "content": {
+        "kind": "panel",
+        "width": 520,
+        "height": 330,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "symbol",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "plain"
+            },
+            "box": {
+              "x": 180,
+              "y": 38,
+              "width": 160,
+              "height": 160
+            }
+          },
+          {
+            "id": "label",
+            "content": {
+              "kind": "text",
+              "style": "title",
+              "align": "center",
+              "text": "{{label}}"
+            },
+            "box": {
+              "x": 20,
+              "y": 214,
+              "width": 480,
+              "height": 96
+            }
+          }
+        ]
+      }
+    },
+    "funding-slot": {
+      "content": {
+        "kind": "drawing",
+        "width": 520,
+        "height": 330,
+        "parts": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 3,
+              "y": 3,
+              "width": 514,
+              "height": 324,
+              "rx": 24,
+              "fill": "#142139",
+              "stroke": "#47617e",
+              "strokeWidth": 3,
+              "strokeDasharray": "12 9"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "heading",
+      "content": {
+        "kind": "text",
+        "style": "title",
+        "align": "left",
+        "text": "Reforestation"
+      }
+    },
+    {
+      "id": "goal",
+      "tone": "positive",
+      "content": {
+        "kind": "panel",
+        "width": 1400,
+        "height": 420,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "grove",
+            "box": {
+              "x": 65,
+              "y": 45,
+              "width": 570,
+              "height": 330
+            },
+            "content": {
+              "kind": "drawing",
+              "width": 570,
+              "height": 330,
+              "parts": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M33 296H537",
+                    "fill": "none",
+                    "stroke": "#3e6a61",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M124 179V293 M285 129V293 M446 179V293",
+                    "fill": "none",
+                    "stroke": "tone:positive",
+                    "strokeWidth": 13,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M124 79L44 228H204Z M446 79L366 228H526Z",
+                    "fill": "#2e966c",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M285 18L177 218H393Z",
+                    "fill": "tone:positive",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "tree-target",
+            "look": {
+              "surface": "none"
+            },
+            "content": {
+              "kind": "figure",
+              "value": 10000,
+              "label": "Trees to plant"
+            },
+            "box": {
+              "x": 680,
+              "y": 40,
+              "width": 660,
+              "height": 340
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-schools",
+      "use": "funding-slot"
+    },
+    {
+      "id": "slot-companies",
+      "use": "funding-slot"
+    },
+    {
+      "id": "slot-donors",
+      "use": "funding-slot"
+    },
+    {
+      "id": "schools",
+      "use": "funding-card",
+      "with": {
+        "icon": "lucide:school",
+        "label": "Schools"
+      }
+    },
+    {
+      "id": "companies",
+      "use": "funding-card",
+      "with": {
+        "icon": "lucide:building-2",
+        "label": "Local companies"
+      }
+    },
+    {
+      "id": "donors",
+      "use": "funding-card",
+      "with": {
+        "icon": "lucide:calendar-days",
+        "label": "Monthly donors"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "The planting target",
+      "kind": "key",
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "heading"
+          ]
+        },
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "goal"
+          ],
+          "size": 0.94
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "title": "Room for three sources",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header",
+          "target",
+          "main"
+        ],
+        "rows": [
+          "auto",
+          "42%",
+          "1fr"
+        ]
+      },
+      "texts": {
+        "heading": "Reforestation funding"
+      },
+      "contents": {
+        "target": {
+          "ids": [
+            "goal"
+          ]
+        },
+        "main": {
+          "arrange": "row",
+          "gap": 48,
+          "ids": [
+            "slot-schools",
+            "slot-companies",
+            "slot-donors"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p3",
+      "title": "Schools fill the first slot",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header",
+          "target",
+          "main"
+        ],
+        "rows": [
+          "auto",
+          "42%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "target": {
+          "ids": [
+            "goal"
+          ]
+        },
+        "main": {
+          "arrange": "row",
+          "gap": 48,
+          "ids": [
+            "schools",
+            "slot-companies",
+            "slot-donors"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p4",
+      "title": "Local companies fill the second slot",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header",
+          "target",
+          "main"
+        ],
+        "rows": [
+          "auto",
+          "42%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "target": {
+          "ids": [
+            "goal"
+          ]
+        },
+        "main": {
+          "arrange": "row",
+          "gap": 48,
+          "ids": [
+            "schools",
+            "companies",
+            "slot-donors"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p5",
+      "title": "Monthly donors complete the row",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header",
+          "target",
+          "main"
+        ],
+        "rows": [
+          "auto",
+          "42%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "target": {
+          "ids": [
+            "goal"
+          ]
+        },
+        "main": {
+          "arrange": "row",
+          "gap": 48,
+          "ids": [
+            "schools",
+            "companies",
+            "donors"
+          ]
+        }
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 1.05,
+      "ease": "settle",
+      "path": "straight",
+      "timing": {
+        "goal": {
+          "start": 0,
+          "end": 0.78
+        },
+        "slot-schools": {
+          "start": 0.53,
+          "end": 0.78
+        },
+        "slot-companies": {
+          "start": 0.64,
+          "end": 0.89
+        },
+        "slot-donors": {
+          "start": 0.75,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t2",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 0.6,
+      "ease": "arrive",
+      "path": "straight"
+    },
+    {
+      "id": "t3",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 0.6,
+      "ease": "arrive",
+      "path": "straight"
+    },
+    {
+      "id": "t4",
+      "fromSnapshotId": "p4",
+      "toSnapshotId": "p5",
+      "durationSeconds": 0.6,
+      "ease": "arrive",
+      "path": "straight"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "planting-goal",
+      "title": "The planting goal",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1"
+        }
+      ]
+    },
+    {
+      "id": "funding-sources",
+      "title": "The funding sources",
+      "beats": [
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s2"
+        },
+        {
+          "id": "b3",
+          "snapshotId": "p3",
+          "speechSegmentId": "s3"
+        },
+        {
+          "id": "b4",
+          "snapshotId": "p4",
+          "speechSegmentId": "s4"
+        },
+        {
+          "id": "b5",
+          "snapshotId": "p5",
+          "speechSegmentId": "s5"
+        }
+      ]
+    }
+  ]
+}

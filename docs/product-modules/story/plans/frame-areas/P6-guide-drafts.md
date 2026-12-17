@@ -373,7 +373,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: `pnpm --filter @visual-flow/story typecheck test` pass. Commit: `feat(story): v3 draft report helper (FA P6.2d)`.
 - Parallel: yes (with P6.2b; it shares no file with it).
 
-### [ ] P6.3a Drafts by GPT-6.2 Sol
+### [x] P6.3a Drafts by GPT-6.2 Sol
 
 - Needs the lead: model runs (cost), looking by eye.
 - Before: the server of the plan worktree runs on 3021 with P6.1 to P6.2d in it; `GET /api/models` shows OpenAI with a key. The guide is not changed from here to the end of P6.3b (one `guideVersion` for all ten drafts; the report names it).
