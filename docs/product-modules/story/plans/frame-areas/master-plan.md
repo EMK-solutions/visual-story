@@ -2,7 +2,7 @@
 
 Plan folder: `docs/product-modules/story/plans/frame-areas/` (this file is `master-plan.md`)
 Status: in progress
-Auto-merge: no. Each pull request opens, then execution stops and asks the product owner before the merge (answer of 2026-12-17)
+Auto-merge: yes from P3 on (product owner, 2026-12-17): merge after green CI on a branch synced with `dev`. P0 to P2 were confirmed one by one
 
 ## Goal
 
@@ -31,7 +31,7 @@ Build [frame areas](../../frame-areas/README.md) ([ADR-008](../../../../technica
 - Check: `pnpm check` (lint, typecheck, test across the workspace)
 - Commits: Conventional Commits, `type(story): <what> (FA P<n>.<step>)`, body says why. Attribution lines as the session requires
 - Pull requests: title from the phase name; body: summary, changes, test plan; `gh pr create --base dev`
-- Merge: squash, after green CI on a branch synced with the latest `origin/dev` and the product owner's confirmation. Delete the branch, sync `dev`
+- Merge: squash, after green CI on a branch synced with the latest `origin/dev` and (from P3 on) no confirmation; stop only for blocking questions. Delete the branch, sync `dev`
 - Checkpoints: blocking findings, and every merge
 - Release: `dev` to `main` is a separate request
 
