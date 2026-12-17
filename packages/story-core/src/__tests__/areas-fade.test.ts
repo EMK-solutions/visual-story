@@ -93,6 +93,12 @@ describe('dim (F6)', () => {
     expect(opacities('p1', ['a', 'b'])).toEqual([1, FADED_OPACITY]);
   });
 
+  it('fades a full state written without its opacity as if it were 1, never to NaN', () => {
+    const { x, y, width, height } = box(300);
+    const { opacities } = expanded([{ id: 'p1', states: { a: box(0), b: { x, y, width, height } }, dim: { ids: ['b'] } }]);
+    expect(opacities('p1', ['b'])).toEqual([FADED_OPACITY]);
+  });
+
   it('holds in every step picture of a reveal, and a waiting element stays at 0', () => {
     const { faults, opacities } = expanded([headerMain('p1', { ids: ['a', 'b', 'c'] }, { dim: { ids: ['a', 'c'] }, reveal: 'one by one' })], segments.slice(0, 3));
     expect(faults).toEqual([]);

@@ -149,6 +149,22 @@ function isReplaced(project: Project, move: TransitionSegment, [first, second]: 
   return isOneBox && from.opacity > SEEN_OPACITY !== other.opacity > SEEN_OPACITY && to.opacity > SEEN_OPACITY !== next.opacity > SEEN_OPACITY && from.opacity > SEEN_OPACITY !== to.opacity > SEEN_OPACITY;
 }
 
+/**
+ * Whether the pair is an element anchored to the view and a world element whose world box stays the same through the
+ * move (or that only fades where it is): the world element moves on screen only because the camera moves, so it passes
+ * under the anchored one, as content scrolls under a header that stays.
+ */
+function isUnderView(project: Project, move: TransitionSegment, ids: readonly string[]): boolean {
+  const anchored = new Set(project.story.elements.filter((element) => element.anchor === 'view').map((element) => element.id));
+  const [first, second] = ids;
+  if (first === undefined || second === undefined || anchored.has(first) === anchored.has(second)) return false;
+  const world = anchored.has(first) ? second : first;
+  const ends = [move.startSeconds, move.startSeconds + move.durationSeconds].map((seconds) => stateAt(project, seconds).elements.find((state) => state.elementId === world));
+  const [from, to] = ends;
+  if (from === undefined || to === undefined) return from !== undefined || to !== undefined;
+  return (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(from[side] - to[side]) < 1);
+}
+
 function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
   const base = { fromSnapshotId: move.fromSnapshotId, toSnapshotId: move.toSnapshotId };
   const standing = new Set([...crossingsAt(project, move.startSeconds, SEEN_OPACITY), ...crossingsAt(project, move.startSeconds + move.durationSeconds, SEEN_OPACITY)].map(({ ids }) => pairKey(ids)));
@@ -162,7 +178,7 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
     const seconds = move.startSeconds + (move.durationSeconds * index) / (SAMPLES + 1);
     for (const { ids, share } of crossingsAt(project, seconds, SEEN_OPACITY)) {
       const key = pairKey(ids);
-      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share || isReplaced(project, move, ids)) continue;
+      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share || isReplaced(project, move, ids) || isUnderView(project, move, ids)) continue;
       worst.set(key, { kind: 'crossing', ...base, seconds, elements: [...ids], overlap: share });
     }
     const frame = seenAt(project, seconds);
@@ -176,7 +192,8 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
  * What looks wrong while the story moves between stills: two seen elements that pass
  * through each other (they do not overlap in the still before or after), and a view with
  * nothing in it in the middle of a move. Strokes, backdrops, a part and its own parent,
- * an item that pops out of its hub and thin overlaps do not count. A move that carries the camera far away may be empty.
+ * an item that pops out of its hub, a world element that passes under one anchored to the view only because the
+ * camera moves, and thin overlaps do not count. A move that carries the camera far away may be empty.
  * Chronological. Never throws on what it finds.
  * A check for the story as written: for a project with a voice, pass `withoutVoice(project)`.
  */

@@ -714,6 +714,15 @@ Decided by the lead in P5.8: in D6 (default tracks by role, view's grid only), a
 - Acceptance: the script prints `ok` for all eleven; by hand: the camera moves from source to source, the header and the goal in the footer never move, the sources that leave slide out with the camera.
 - Parallel: no.
 
+### [x] P5.10a Content under a view-anchored element; `dim` of a state without opacity
+
+Decided by the lead in P5.10 (fault C of story 12, and a nit): in the hall tour, world elements pass under the anchored header while the camera moves, which the motion check counted as crossings.
+
+- `motion-lint.ts` (`isUnderView`): a crossing between an element anchored to the view and a world element whose world box does not change in that move (or that only fades where it is) is not counted: the world element moves on screen only because the camera moves. A world element that itself moves through the anchored one still counts.
+- `areas/fade.ts`: a full state written without `opacity` fades as if its opacity were 1 (it gave NaN).
+- Tests: `motion-lint.test.ts` (ignored when only the camera moves; counted when the element on top is not anchored; counted when the world element itself moves), `areas-fade.test.ts` (no NaN).
+- Acceptance: as P5.1; no stored project and no other story's faults change.
+
 ### [ ] P5.10 Story 12 (free pictures, then a header that stays)
 
 - Implementer: opus.
@@ -782,6 +791,16 @@ Decided by the lead in P5.8: in D6 (default tracks by role, view's grid only), a
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Notes: lead decisions for story 12 (P5.10)
+
+The answer as the table writes it compiled with motion faults the knobs could not clear. The lead decided:
+
+- **A, B (the morning slides; morning into the hall).** With the default timing a text slid over one fading in or out, and `door` faded in over the fading "Packing" (the morning pictures have no camera, so they share the hall's world space). The answer writes its own `timing` on t1, t2 and t3: what leaves goes first, what moves in the middle, what enters last. Allowed for this story; moves without areas get no derived windows from the engine (stored answers stay byte-identical).
+- **C (the tour under the header).** The screws and their label pass under the anchored header while the camera moves: the motion check no longer counts that (P5.10a), and the answer gives the header a backdrop (`show: { header: {} }`), so the world passes under a plate.
+- **D (the person's straight walk)** cut across the cable and lamp labels: the person follows the route through interim pictures at the route's corners, as the gold warehouse does.
+- **Camera `END`** is (1240, 600, 1200 × 675) instead of y 560: at 560 the bottom of the `upper` lane showed as a band under the header (8.8% of it inside the header area).
+- `dim` on a full state without `opacity` treats the opacity as 1 (P5.10a).
 
 ### Notes: deviations of P5.3 to P5.6 accepted by the lead
 

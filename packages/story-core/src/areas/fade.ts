@@ -87,7 +87,9 @@ export function fadedStates(
   for (const id of faded) {
     const state = next[id];
     if (state === undefined || isOverride(written[id])) continue;
-    next[id] = { ...state, opacity: Math.min(state.opacity, FADED_OPACITY) };
+    // A state written without its opacity is fully seen (it would fade to NaN otherwise).
+    const opacity = typeof state.opacity === 'number' ? state.opacity : 1;
+    next[id] = { ...state, opacity: Math.min(opacity, FADED_OPACITY) };
   }
   return { states: next, faults: [...dimmed.faults, ...unlit.faults] };
 }
