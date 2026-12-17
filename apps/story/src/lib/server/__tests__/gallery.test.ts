@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { MarksFile } from '@/lib/gallery-types';
+import { galleryVersionSchema, type MarksFile } from '@/lib/gallery-types';
 import { compileVersion, findVersion, listPatterns, versionCounts } from '../gallery';
 import { applyMarkChange, readMarks, writeMarks } from '../gallery-marks';
 
@@ -157,5 +157,15 @@ describe('marks', () => {
 
   it('refuses to write a file that is not valid', async () => {
     await expect(writeMarks({ marks: [{ patternId: 'bad' }] } as unknown as MarksFile, root, backups)).rejects.toThrow();
+  });
+});
+
+describe('a gallery version', () => {
+  const version = { id: 'v3-sol', label: 'v3, GPT-6.2 Sol', style: 'guided', file: 'v3-sol-gpt-6.2-sol.project.json' };
+
+  it('may say how many faults a kept model draft has', () => {
+    expect(galleryVersionSchema.safeParse({ ...version, faults: 2 }).success).toBe(true);
+    expect(galleryVersionSchema.safeParse({ ...version, faults: 0 }).success).toBe(false);
+    expect(galleryVersionSchema.safeParse({ ...version, faults: 1.5 }).success).toBe(false);
   });
 });

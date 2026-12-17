@@ -23,6 +23,11 @@
  * not the others (`HELPER_QUESTION`); the reply is printed and kept in the run file under `asked`.
  * `--ask-helpers --about <run file>` asks the same about the answer of an earlier run, with the words,
  * scenes, style and pace of the demo now; no story is written, and the reply goes to a new file beside the run.
+ *
+ * Spec v3 (FA P6, `v3-run.ts`): `mixed-run <fa id> --format v3 …` or `mixed-run --format v3 --set <sol|opus> …`
+ * (sets in `scripts/briefs/frame-areas.json`) asks `/api/v3-agent` for a story with the words of a frame-area story;
+ * `--pace` defaults to by-content; `--gallery` and `--keep-faults` as above. `--prompt <dir>` writes the prompt
+ * files for an agent; `--answers <dir> --model <id>` checks the agent's `answer-<n>.txt` files instead of calling a model.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
@@ -31,6 +36,7 @@ import { scenePlan, type Project, type SceneNote } from '@visual-flow/story-core
 import { withDemoVoice } from '../src/components/voice-demos';
 import { demoSegments, isDemo } from './mixed-words';
 import { parseFlags, postJson, reviseFrom, slugOf, writeNew } from './run-http';
+import { runV3 } from './v3-run';
 
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUNS_DIR = join(STORY_DIR, 'test-runs', 'mixed');
@@ -85,10 +91,21 @@ async function setIds(group: string, set: string): Promise<string[]> {
 async function main(): Promise<number> {
   const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery', 'ask-helpers']);
   const set = flags.values.get('set');
+  const format = flags.values.get('format');
+  if (format !== undefined) return runFormat(format, set, flags);
   if (set === undefined) return runOne(flags.positional[0] ?? '', flags);
   if (flags.on.has('save') || flags.values.has('revise') || flags.values.has('about')) throw new Error('--set runs new stories only: not with --save, --revise or --about');
   let worst = 0;
   for (const id of await setIds(flags.values.get('group') ?? 'use-cases', set)) worst = Math.max(worst, await runOne(id, flags));
+  return worst;
+}
+
+/** `--format v3`: a frame-area story, or each of a set of `scripts/briefs/frame-areas.json`, through the v3 route (`v3-run.ts`). */
+async function runFormat(format: string, set: string | undefined, flags: Flags): Promise<number> {
+  if (format !== 'v3') throw new Error(`Unknown format "${format}": the only one is v3`);
+  if (set === undefined) return runV3(flags.positional[0] ?? '', flags);
+  let worst = 0;
+  for (const id of await setIds('frame-areas', set)) worst = Math.max(worst, await runV3(id, flags));
   return worst;
 }
 

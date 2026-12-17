@@ -26,6 +26,8 @@ export const galleryVersionSchema = z
     file: z.string().regex(/^[a-z0-9][a-z0-9.-]*\.(spec\.md|script\.json|project\.json)$/).optional(),
     fixture: z.string().min(1).optional(),
     source: z.string().optional(),
+    /** A model draft kept with this many faults of its checks (FA P6.2c). */
+    faults: z.number().int().min(1).optional(),
   })
   .refine((version) => (version.file === undefined) !== (version.fixture === undefined), { message: 'A version has a file or a fixture, not both' });
 

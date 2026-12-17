@@ -23,7 +23,7 @@ describe('the real gallery', () => {
         if (!compiled.ok) continue;
         const counts = versionCounts(compiled.project, words);
         expect(counts.wordsMatch, `${label} words`).toBe(true);
-        if (version.fixture === undefined) expect(counts.pictureFaults, `${label} picture faults`).toBe(0);
+        if (version.fixture === undefined && version.faults === undefined) expect(counts.pictureFaults, `${label} picture faults`).toBe(0);
       }
     }
   }, 30_000);

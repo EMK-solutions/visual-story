@@ -318,7 +318,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: `pnpm --filter @visual-flow/story typecheck test` pass. Commit: `feat(story): the v3 agent route (FA P6.2b)`.
 - Parallel: no (needs P6.1's `loadV3Guide`).
 
-### [ ] P6.2c The v3 runner and gallery versions
+### [x] P6.2c The v3 runner and gallery versions
 
 - Implementer: sonnet.
 - Files:
