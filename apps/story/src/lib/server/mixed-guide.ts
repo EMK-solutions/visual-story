@@ -75,10 +75,16 @@ export function composeL0Guide(core: string, parts: { style: string; pace: strin
     .replace('{{AUTHOR}}', notes);
 }
 
-async function loadL0Guide(settings: GuideSettings): Promise<string> {
+/** The part files of `mixed/l0/parts/` that a run chose; the l0 and the v3 guides fill their slots with them. */
+export async function readGuideParts(settings: GuideSettings): Promise<{ style: string; pace: string; colours: string }> {
   const part = (slot: keyof typeof GUIDE_PARTS, name: string) => readFile(path.join(L0_DIR, 'parts', slot, `${name}.md`), 'utf8');
-  const [core, style, pace, colours] = await Promise.all([readFile(path.join(L0_DIR, 'core.md'), 'utf8'), part('style', settings.style), part('pace', settings.pace), part('colours', settings.colours)]);
-  return composeL0Guide(core, { style, pace, colours }, settings.author);
+  const [style, pace, colours] = await Promise.all([part('style', settings.style), part('pace', settings.pace), part('colours', settings.colours)]);
+  return { style, pace, colours };
+}
+
+async function loadL0Guide(settings: GuideSettings): Promise<string> {
+  const [core, parts] = await Promise.all([readFile(path.join(L0_DIR, 'core.md'), 'utf8'), readGuideParts(settings)]);
+  return composeL0Guide(core, parts, settings.author);
 }
 
 export async function loadMixedGuide(variant: MixedVariant, settings: GuideSettings = DEFAULT_GUIDE_SETTINGS): Promise<string> {

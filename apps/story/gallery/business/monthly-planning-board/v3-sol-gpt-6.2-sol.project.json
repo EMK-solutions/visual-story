@@ -1,0 +1,3330 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "v3-story",
+    "elements": [
+      {
+        "id": "heading",
+        "content": {
+          "kind": "text",
+          "text": "October  /  Board review",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "heading--text-2",
+        "content": {
+          "kind": "text",
+          "text": "November  /  Planning",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "board",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 770,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 560,
+                "height": 650,
+                "rx": 20,
+                "fill": "#141f33"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 600,
+                "y": 0,
+                "width": 560,
+                "height": 650,
+                "rx": 20,
+                "fill": "#192439"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1200,
+                "y": 0,
+                "width": 560,
+                "height": 650,
+                "rx": 20,
+                "fill": "#142823"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M22 81H538 M622 81H1138 M1222 81H1738",
+                "fill": "none",
+                "stroke": "#536580",
+                "strokeOpacity": 0.65,
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 37,
+                "cy": 43,
+                "r": 7,
+                "fill": "#83a8fa"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 637,
+                "cy": 43,
+                "r": 7,
+                "fill": "#f6ca83"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1237,
+                "cy": 43,
+                "r": 7,
+                "fill": "#75d6ab"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 59,
+                "y": 58,
+                "fill": "#edf3ff",
+                "fontSize": 42,
+                "fontWeight": 700
+              },
+              "text": "Planned"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 659,
+                "y": 58,
+                "fill": "#edf3ff",
+                "fontSize": 42,
+                "fontWeight": 700
+              },
+              "text": "In progress"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1259,
+                "y": 58,
+                "fill": "#edf3ff",
+                "fontSize": 42,
+                "fontWeight": 700
+              },
+              "text": "Done"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal-open",
+        "content": {
+          "kind": "drawing",
+          "width": 516,
+          "height": 354,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 514,
+                "height": 352,
+                "rx": 16,
+                "fill": "#202c41",
+                "stroke": "#667998",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M22 177H494",
+                "fill": "none",
+                "stroke": "#667998",
+                "strokeOpacity": 0.6,
+                "strokeWidth": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal-results",
+        "content": {
+          "kind": "drawing",
+          "width": 516,
+          "height": 354,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 22,
+                "y": 52,
+                "fill": "#75d6ab",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Live"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 22,
+                "y": 226,
+                "fill": "#f6ca83",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Not built yet"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal-november",
+        "content": {
+          "kind": "drawing",
+          "width": 516,
+          "height": 184,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 514,
+                "height": 182,
+                "rx": 16,
+                "fill": "#202c41",
+                "stroke": "#667998",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 22,
+                "y": 54,
+                "fill": "#f6ca83",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Still to build"
+            }
+          ]
+        }
+      },
+      {
+        "id": "october-archive",
+        "content": {
+          "kind": "drawing",
+          "width": 516,
+          "height": 184,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 514,
+                "height": 182,
+                "rx": 16,
+                "fill": "#19382f",
+                "stroke": "#52796c",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 22,
+                "y": 54,
+                "fill": "#75d6ab",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "October archive"
+            }
+          ]
+        }
+      },
+      {
+        "id": "invoice-layout",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Invoice"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "layout"
+            }
+          ]
+        }
+      },
+      {
+        "id": "reminders",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Reminder"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "emails"
+            }
+          ]
+        }
+      },
+      {
+        "id": "excel",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Export to"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Excel"
+            }
+          ]
+        }
+      },
+      {
+        "id": "login-fix",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Login"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "fix"
+            }
+          ]
+        }
+      },
+      {
+        "id": "price-page",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Price"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "page"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Customer"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "portal"
+            }
+          ]
+        }
+      },
+      {
+        "id": "dark-mode",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Dark"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "mode"
+            }
+          ]
+        }
+      },
+      {
+        "id": "partner",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Partner"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "reports"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal-login",
+        "content": {
+          "kind": "drawing",
+          "width": 228,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 226,
+                "height": 92,
+                "rx": 12,
+                "fill": "#223b38",
+                "stroke": "#679888",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 114,
+                "y": 61,
+                "fill": "#edf3ff",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Login"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal-orders",
+        "content": {
+          "kind": "drawing",
+          "width": 228,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 226,
+                "height": 92,
+                "rx": 12,
+                "fill": "#223b38",
+                "stroke": "#679888",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 114,
+                "y": 61,
+                "fill": "#edf3ff",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Order list"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal-payments",
+        "content": {
+          "kind": "drawing",
+          "width": 228,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 226,
+                "height": 92,
+                "rx": 12,
+                "fill": "#242f44",
+                "stroke": "#8a795f",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 114,
+                "y": 61,
+                "fill": "#edf3ff",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Payments"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portal-invoices",
+        "content": {
+          "kind": "drawing",
+          "width": 228,
+          "height": 94,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 226,
+                "height": 92,
+                "rx": 12,
+                "fill": "#242f44",
+                "stroke": "#8a795f",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 114,
+                "y": 61,
+                "fill": "#edf3ff",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Invoices"
+            }
+          ]
+        }
+      },
+      {
+        "id": "mobile",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Mobile"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "checkout"
+            }
+          ]
+        }
+      },
+      {
+        "id": "usage",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Usage"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "dashboard"
+            }
+          ]
+        }
+      },
+      {
+        "id": "privacy",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 112,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 250,
+                "height": 110,
+                "rx": 14,
+                "fill": "#21334f",
+                "stroke": "#4c6180",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 46,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "Privacy"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 14,
+                "y": 92,
+                "fill": "#f1f5ff",
+                "fontSize": 41,
+                "fontWeight": 700
+              },
+              "text": "data export"
+            }
+          ]
+        }
+      },
+      {
+        "id": "carry-label",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 84,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 126,
+                "y": 55,
+                "fill": "#c2b7ff",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Carryover"
+            }
+          ]
+        }
+      },
+      {
+        "id": "carry-portal",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 84,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 126,
+                "y": 55,
+                "fill": "#c2b7ff",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Carryover"
+            }
+          ]
+        }
+      },
+      {
+        "id": "half-done",
+        "content": {
+          "kind": "drawing",
+          "width": 252,
+          "height": 84,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 126,
+                "y": 55,
+                "fill": "#f6ca83",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Half done"
+            }
+          ]
+        }
+      },
+      {
+        "id": "not-started",
+        "content": {
+          "kind": "drawing",
+          "width": 516,
+          "height": 92,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 8v9h492V8",
+                "fill": "none",
+                "stroke": "#91a1bc",
+                "strokeWidth": 3,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 258,
+                "y": 71,
+                "fill": "#c6d1e6",
+                "fontSize": 41,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Not started"
+            }
+          ]
+        }
+      },
+      {
+        "id": "team-markers",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 770,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M243 119a7 7 0 1 0 0 14a7 7 0 1 0 0 -14 M230 153v-4c0-12 26-12 26 0v4z M507 119a7 7 0 1 0 0 14a7 7 0 1 0 0 -14 M494 153v-4c0-12 26-12 26 0v4z M243 249a7 7 0 1 0 0 14a7 7 0 1 0 0 -14 M230 283v-4c0-12 26-12 26 0v4z M507 249a7 7 0 1 0 0 14a7 7 0 1 0 0 -14 M494 283v-4c0-12 26-12 26 0v4z M975 119a7 7 0 1 0 0 14a7 7 0 1 0 0 -14 M962 153v-4c0-12 26-12 26 0v4z",
+                "fill": "#75d6ab"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "october-total",
+        "content": {
+          "kind": "text",
+          "text": "8 planned",
+          "style": "body",
+          "align": "left"
+        }
+      },
+      {
+        "id": "done-total",
+        "content": {
+          "kind": "text",
+          "text": "5 completed",
+          "style": "body",
+          "align": "left"
+        }
+      },
+      {
+        "id": "november-total",
+        "content": {
+          "kind": "text",
+          "text": "5 planned",
+          "style": "body",
+          "align": "left"
+        }
+      },
+      {
+        "id": "drop-reason",
+        "content": {
+          "kind": "text",
+          "text": "Dropped  ·  Only 3 customers asked",
+          "style": "body",
+          "align": "left"
+        }
+      },
+      {
+        "id": "final-total",
+        "content": {
+          "kind": "text",
+          "text": "5 items  /  5 people",
+          "style": "title",
+          "align": "left"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "October board opens",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "invoice-layout": {
+            "x": 366,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 102,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 366,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 102,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 366,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 102,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "October baseline",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "invoice-layout": {
+            "x": 366,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 102,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 366,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 102,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 366,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 102,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "october-total": {
+            "x": 102,
+            "y": 892.2,
+            "width": 536.8,
+            "height": 100.10000000000001,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner",
+              "october-total"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "Completion tally",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "invoice-layout": {
+            "x": 366,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 102,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 366,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 102,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 366,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 102,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "done-total": {
+            "x": 1302.0032,
+            "y": 892.2,
+            "width": 536.8,
+            "height": 100.10000000000001,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner",
+              "done-total"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Five tiles move to Done",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "invoice-layout": {
+            "x": 1566.0031999999999,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1302.0032,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1566.0031999999999,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1302.0032,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1566.0031999999999,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 102,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "done-total": {
+            "x": 1302.0032,
+            "y": 892.2,
+            "width": 536.8,
+            "height": 100.10000000000001,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner",
+              "done-total"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p5",
+        "title": "Portal in progress",
+        "kind": "key",
+        "states": {
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "invoice-layout": {
+            "x": 1566.0031999999999,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1302.0032,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1566.0031999999999,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1302.0032,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1566.0031999999999,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "half-done": {
+            "x": 834.0016,
+            "y": 450.99,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "half-done",
+              "dark-mode",
+              "partner"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p6",
+        "title": "Portal opens into four parts",
+        "kind": "key",
+        "states": {
+          "invoice-layout": {
+            "x": 1566.0031999999999,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "reminders": {
+            "x": 1302.0032,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "excel": {
+            "x": 1566.0031999999999,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "login-fix": {
+            "x": 1302.0032,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "price-page": {
+            "x": 1566.0031999999999,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "portal-open": {
+            "x": 702.0016,
+            "y": 455.0017,
+            "width": 515.9968,
+            "height": 353.9998,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal-login": {
+            "x": 724.0016,
+            "y": 526.9966999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-orders": {
+            "x": 973.9920000000001,
+            "y": 526.9966999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 701.0012999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 701.0012999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "portal-open",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner",
+              "portal-login",
+              "portal-orders",
+              "portal-payments",
+              "portal-invoices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7",
+        "title": "Live versus still to build",
+        "kind": "key",
+        "states": {
+          "invoice-layout": {
+            "x": 1566.0031999999999,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "reminders": {
+            "x": 1302.0032,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "excel": {
+            "x": 1566.0031999999999,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "login-fix": {
+            "x": 1302.0032,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "price-page": {
+            "x": 1566.0031999999999,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.55
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 701.0012999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 0.72
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 701.0012999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 0.72
+          },
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "portal-open": {
+            "x": 702.0016,
+            "y": 455.0017,
+            "width": 515.9968,
+            "height": 353.9998,
+            "opacity": 1
+          },
+          "portal-results": {
+            "x": 702.0016,
+            "y": 455.0017,
+            "width": 515.9968,
+            "height": 353.9998,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal-login": {
+            "x": 724.0016,
+            "y": 526.9966999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-orders": {
+            "x": 973.9920000000001,
+            "y": 526.9966999999999,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "portal-open",
+              "portal-results",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner",
+              "portal-login",
+              "portal-orders",
+              "portal-payments",
+              "portal-invoices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p8",
+        "title": "October closes",
+        "kind": "key",
+        "states": {
+          "portal-login": {
+            "x": 724.0016,
+            "y": 539.54,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 0
+          },
+          "portal-orders": {
+            "x": 973.9920000000001,
+            "y": 539.54,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 0
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 656.58,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 0
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 656.58,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 0
+          },
+          "heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "invoice-layout": {
+            "x": 1566.0031999999999,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1302.0032,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1566.0031999999999,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1302.0032,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1566.0031999999999,
+            "y": 594.9954,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "half-done": {
+            "x": 834.0016,
+            "y": 450.99,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "not-started": {
+            "x": 102,
+            "y": 841.38,
+            "width": 515.9968,
+            "height": 91.9996,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "invoice-layout",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "half-done",
+              "dark-mode",
+              "partner",
+              "not-started",
+              "portal-login",
+              "portal-orders",
+              "portal-payments",
+              "portal-invoices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p9",
+        "title": "November opens with the portal split",
+        "kind": "key",
+        "states": {
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "portal-november": {
+            "x": 702.0016,
+            "y": 541.9963,
+            "width": 515.9968,
+            "height": 183.9992,
+            "opacity": 1
+          },
+          "october-archive": {
+            "x": 1302.0032,
+            "y": 541.9963,
+            "width": 515.9968,
+            "height": 183.9992,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal-login": {
+            "x": 1324.0032,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-orders": {
+            "x": 1573.9936,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "november-total": {
+            "x": 102,
+            "y": 892.2,
+            "width": 536.8,
+            "height": 100.10000000000001,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "portal-november",
+              "october-archive",
+              "portal",
+              "dark-mode",
+              "partner",
+              "portal-login",
+              "portal-orders",
+              "portal-payments",
+              "portal-invoices",
+              "november-total"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p10",
+        "title": "Three new cards enter Planned",
+        "kind": "key",
+        "states": {
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.62
+          },
+          "partner": {
+            "x": 366,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.72
+          },
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "portal-november": {
+            "x": 702.0016,
+            "y": 541.9963,
+            "width": 515.9968,
+            "height": 183.9992,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "mobile": {
+            "x": 102,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "usage": {
+            "x": 366,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 102,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "portal-november",
+              "portal",
+              "dark-mode",
+              "partner",
+              "portal-payments",
+              "portal-invoices",
+              "mobile",
+              "usage",
+              "privacy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p11",
+        "title": "Two carryovers join the November plan",
+        "kind": "key",
+        "states": {
+          "dark-mode": {
+            "x": 102,
+            "y": 724.9945,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.62
+          },
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "portal-november": {
+            "x": 702.0016,
+            "y": 541.9963,
+            "width": 515.9968,
+            "height": 183.9992,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "mobile": {
+            "x": 102,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "usage": {
+            "x": 366,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 102,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "carry-label": {
+            "x": 366,
+            "y": 581.12,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          },
+          "carry-portal": {
+            "x": 834.0016,
+            "y": 450.99,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "portal-november",
+              "portal",
+              "dark-mode",
+              "partner",
+              "portal-payments",
+              "portal-invoices",
+              "mobile",
+              "usage",
+              "privacy",
+              "carry-label",
+              "carry-portal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p12",
+        "title": "Dark mode leaves the board",
+        "kind": "key",
+        "states": {
+          "dark-mode": {
+            "x": 102,
+            "y": 885.27,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 0.62
+          },
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "portal-november": {
+            "x": 702.0016,
+            "y": 541.9963,
+            "width": 515.9968,
+            "height": 183.9992,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "mobile": {
+            "x": 102,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "usage": {
+            "x": 366,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 102,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "carry-label": {
+            "x": 366,
+            "y": 581.12,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          },
+          "carry-portal": {
+            "x": 834.0016,
+            "y": 450.99,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          },
+          "drop-reason": {
+            "x": 396.8,
+            "y": 885.27,
+            "width": 1267.2,
+            "height": 111.9965,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "portal-november",
+              "portal",
+              "dark-mode",
+              "partner",
+              "portal-payments",
+              "portal-invoices",
+              "mobile",
+              "usage",
+              "privacy",
+              "carry-label",
+              "carry-portal",
+              "drop-reason"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p13",
+        "title": "One item per person",
+        "kind": "key",
+        "states": {
+          "heading--text-2": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "board": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "portal-november": {
+            "x": 702.0016,
+            "y": 541.9963,
+            "width": 515.9968,
+            "height": 183.9992,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 834.0016,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "partner": {
+            "x": 366,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "portal-payments": {
+            "x": 724.0016,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "portal-invoices": {
+            "x": 973.9920000000001,
+            "y": 621.9993,
+            "width": 227.99039999999997,
+            "height": 94.0016,
+            "opacity": 1
+          },
+          "mobile": {
+            "x": 102,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "usage": {
+            "x": 366,
+            "y": 334.9972,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 102,
+            "y": 464.9963,
+            "width": 251.9968,
+            "height": 111.9965,
+            "opacity": 1
+          },
+          "carry-label": {
+            "x": 366,
+            "y": 581.12,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          },
+          "carry-portal": {
+            "x": 834.0016,
+            "y": 450.99,
+            "width": 251.9968,
+            "height": 84.007,
+            "opacity": 1
+          },
+          "team-markers": {
+            "x": 80,
+            "y": 230,
+            "width": 1760,
+            "height": 770,
+            "opacity": 1
+          },
+          "final-total": {
+            "x": 102,
+            "y": 882.1899999999999,
+            "width": 1091.2,
+            "height": 115.5,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "heading--text-2"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "board",
+              "portal-november",
+              "portal",
+              "partner",
+              "portal-payments",
+              "portal-invoices",
+              "mobile",
+              "usage",
+              "privacy",
+              "carry-label",
+              "carry-portal",
+              "team-markers",
+              "final-total"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "october",
+      "november"
+    ],
+    "scenes": {
+      "october": {
+        "id": "october",
+        "title": "October: planned against done",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b6",
+            "snapshotId": "p6",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b7",
+            "snapshotId": "p7",
+            "speechSegmentId": "s7"
+          },
+          {
+            "id": "b8",
+            "snapshotId": "p8",
+            "speechSegmentId": "s8"
+          }
+        ]
+      },
+      "november": {
+        "id": "november",
+        "title": "November: the plan",
+        "beats": [
+          {
+            "id": "b9",
+            "snapshotId": "p9",
+            "speechSegmentId": "s9"
+          },
+          {
+            "id": "b10",
+            "snapshotId": "p10",
+            "speechSegmentId": "s10"
+          },
+          {
+            "id": "b11",
+            "snapshotId": "p11",
+            "speechSegmentId": "s11"
+          },
+          {
+            "id": "b12",
+            "snapshotId": "p12",
+            "speechSegmentId": "s12"
+          },
+          {
+            "id": "b13",
+            "snapshotId": "p13",
+            "speechSegmentId": "s13"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 0.65,
+        "ease": "settle",
+        "timing": {
+          "october-total": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.65,
+        "ease": "settle",
+        "timing": {
+          "october-total": {
+            "start": 0,
+            "end": 0.4
+          },
+          "done-total": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 2.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "invoice-layout": {
+            "start": 0,
+            "end": 0.234
+          },
+          "reminders": {
+            "start": 0.192,
+            "end": 0.425
+          },
+          "excel": {
+            "start": 0.383,
+            "end": 0.617
+          },
+          "login-fix": {
+            "start": 0.575,
+            "end": 0.808
+          },
+          "price-page": {
+            "start": 0.766,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 1.15,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "portal": {
+            "start": 0.2,
+            "end": 1
+          },
+          "done-total": {
+            "start": 0,
+            "end": 0.4
+          },
+          "half-done": {
+            "start": 0.76,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t5",
+        "fromSnapshotId": "p5",
+        "toSnapshotId": "p6",
+        "durationSeconds": 2.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "half-done": {
+            "start": 0,
+            "end": 0.222
+          },
+          "portal-open": {
+            "start": 0.156,
+            "end": 0.378
+          },
+          "portal-login": {
+            "start": 0.311,
+            "end": 0.533
+          },
+          "portal-orders": {
+            "start": 0.467,
+            "end": 0.689
+          },
+          "portal-payments": {
+            "start": 0.622,
+            "end": 0.844
+          },
+          "portal-invoices": {
+            "start": 0.778,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t6",
+        "fromSnapshotId": "p6",
+        "toSnapshotId": "p7",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "timing": {
+          "portal-results": {
+            "start": 0.08,
+            "end": 0.65
+          },
+          "portal-payments": {
+            "start": 0.44,
+            "end": 0.9
+          },
+          "portal-invoices": {
+            "start": 0.44,
+            "end": 0.9
+          }
+        }
+      },
+      {
+        "id": "t7",
+        "fromSnapshotId": "p7",
+        "toSnapshotId": "p8",
+        "durationSeconds": 1.55,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "portal-results": {
+            "start": 0,
+            "end": 0.255
+          },
+          "portal-payments": {
+            "start": 0,
+            "end": 0.255
+          },
+          "portal-invoices": {
+            "start": 0,
+            "end": 0.255
+          },
+          "portal-login": {
+            "start": 0.186,
+            "end": 0.441
+          },
+          "portal-orders": {
+            "start": 0.186,
+            "end": 0.441
+          },
+          "portal-open": {
+            "start": 0.372,
+            "end": 0.628
+          },
+          "half-done": {
+            "start": 0.559,
+            "end": 0.814
+          },
+          "not-started": {
+            "start": 0.745,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t8",
+        "fromSnapshotId": "p8",
+        "toSnapshotId": "p9",
+        "durationSeconds": 2.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "portal-login": {
+            "start": 0.42,
+            "end": 0.91
+          },
+          "portal-orders": {
+            "start": 0.38,
+            "end": 0.87
+          },
+          "portal-payments": {
+            "start": 0.38,
+            "end": 0.82
+          },
+          "portal-invoices": {
+            "start": 0.38,
+            "end": 0.82
+          },
+          "heading": {
+            "start": 0,
+            "end": 0.5
+          },
+          "invoice-layout": {
+            "start": 0,
+            "end": 0.4
+          },
+          "reminders": {
+            "start": 0,
+            "end": 0.4
+          },
+          "excel": {
+            "start": 0,
+            "end": 0.4
+          },
+          "login-fix": {
+            "start": 0,
+            "end": 0.4
+          },
+          "price-page": {
+            "start": 0,
+            "end": 0.4
+          },
+          "half-done": {
+            "start": 0,
+            "end": 0.4
+          },
+          "not-started": {
+            "start": 0,
+            "end": 0.4
+          },
+          "heading--text-2": {
+            "start": 0.3,
+            "end": 0.8
+          },
+          "portal-november": {
+            "start": 0.42,
+            "end": 0.82
+          },
+          "october-archive": {
+            "start": 0.63,
+            "end": 1
+          },
+          "november-total": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t9",
+        "fromSnapshotId": "p9",
+        "toSnapshotId": "p10",
+        "durationSeconds": 2.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "mobile": {
+            "start": 0,
+            "end": 0.365
+          },
+          "usage": {
+            "start": 0.318,
+            "end": 0.682
+          },
+          "privacy": {
+            "start": 0.635,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t10",
+        "fromSnapshotId": "p10",
+        "toSnapshotId": "p11",
+        "durationSeconds": 2.2,
+        "ease": "settle",
+        "timing": {
+          "partner": {
+            "start": 0.42,
+            "end": 0.83
+          },
+          "carry-label": {
+            "start": 0.83,
+            "end": 1
+          },
+          "carry-portal": {
+            "start": 0.08,
+            "end": 0.38
+          }
+        }
+      },
+      {
+        "id": "t11",
+        "fromSnapshotId": "p11",
+        "toSnapshotId": "p12",
+        "durationSeconds": 1.35,
+        "ease": "depart",
+        "path": "straight",
+        "timing": {
+          "dark-mode": {
+            "start": 0.06,
+            "end": 0.75
+          },
+          "drop-reason": {
+            "start": 0.67,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t12",
+        "fromSnapshotId": "p12",
+        "toSnapshotId": "p13",
+        "durationSeconds": 1.15,
+        "ease": "settle",
+        "timing": {
+          "dark-mode": {
+            "start": 0,
+            "end": 0.4
+          },
+          "drop-reason": {
+            "start": 0,
+            "end": 0.4
+          },
+          "team-markers": {
+            "start": 0.44,
+            "end": 0.91
+          },
+          "final-total": {
+            "start": 0.52,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Here is our team's board for the November planning."
+      },
+      {
+        "id": "s2",
+        "text": "In October we planned eight items."
+      },
+      {
+        "id": "s3",
+        "text": "Five are done:"
+      },
+      {
+        "id": "s4",
+        "text": "the new invoice layout, the reminder emails, the export to Excel, the login fix and the price page."
+      },
+      {
+        "id": "s5",
+        "text": "The customer portal is only half done."
+      },
+      {
+        "id": "s6",
+        "text": "It has four parts: login, order list, payments and invoices."
+      },
+      {
+        "id": "s7",
+        "text": "Login and the order list are live, but payments and invoices are not built yet."
+      },
+      {
+        "id": "s8",
+        "text": "Two items did not start at all: dark mode and the partner reports."
+      },
+      {
+        "id": "s9",
+        "text": "For November, we plan five items."
+      },
+      {
+        "id": "s10",
+        "text": "Three are new: the mobile checkout, the usage dashboard and the data export for privacy requests."
+      },
+      {
+        "id": "s11",
+        "text": "Two are left over from October: the rest of the customer portal, and the partner reports."
+      },
+      {
+        "id": "s12",
+        "text": "And we decided to drop dark mode: only three customers asked for it."
+      },
+      {
+        "id": "s13",
+        "text": "That makes a full but realistic month: five items for a team of five."
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sets": {
+    "sol": ["fa-quarterly-results", "fa-four-corners", "fa-planning-board", "fa-org-chart", "fa-keep-goal"],
+    "opus": ["fa-now-next-later", "fa-old-new", "fa-food-bank-history", "fa-genetics", "fa-place-route"]
+  }
+}

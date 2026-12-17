@@ -1,0 +1,1699 @@
+{
+  "title": "One order through the warehouse",
+  "icons": {
+    "screw": {
+      "viewBox": "0 0 24 24",
+      "paths": [
+        "M7 3h10v4H7z",
+        "M10 7v11l2 3 2-3V7",
+        "M10 10l4 1.5",
+        "M10 13.5l4 1.5"
+      ],
+      "strokeWidth": 2
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "Warehouse Basel",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "parcels",
+      "tone": "primary",
+      "content": {
+        "kind": "figure",
+        "value": 900,
+        "prefix": "≈",
+        "label": "parcels every morning"
+      }
+    },
+    {
+      "id": "packing",
+      "tone": "neutral",
+      "content": {
+        "kind": "figure",
+        "value": 2,
+        "suffix": " h",
+        "label": "packing"
+      }
+    },
+    {
+      "id": "finding",
+      "tone": "warning",
+      "look": {
+        "surface": "glow"
+      },
+      "content": {
+        "kind": "figure",
+        "value": 5,
+        "suffix": " h",
+        "label": "finding the items"
+      }
+    },
+    {
+      "id": "hall",
+      "content": {
+        "kind": "drawing",
+        "width": 1290,
+        "height": 770,
+        "parts": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 2,
+              "y": 100,
+              "width": 896,
+              "height": 668,
+              "rx": 20,
+              "fill": "#1e293b",
+              "stroke": "#475569",
+              "strokeWidth": 4
+            }
+          },
+          {
+            "tag": "g",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 200,
+                  "y": 170,
+                  "width": 60,
+                  "height": 370,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 340,
+                  "y": 170,
+                  "width": 60,
+                  "height": 370,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 480,
+                  "y": 170,
+                  "width": 60,
+                  "height": 370,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 620,
+                  "y": 170,
+                  "width": 60,
+                  "height": 370,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 760,
+                  "y": 170,
+                  "width": 60,
+                  "height": 370,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "g",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 800,
+                  "y": 600,
+                  "width": 80,
+                  "height": 14,
+                  "rx": 3,
+                  "fill": "#475569"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 800,
+                  "y": 624,
+                  "width": 80,
+                  "height": 14,
+                  "rx": 3,
+                  "fill": "#475569"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 800,
+                  "y": 648,
+                  "width": 80,
+                  "height": 14,
+                  "rx": 3,
+                  "fill": "#475569"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 800,
+                  "y": 672,
+                  "width": 80,
+                  "height": 14,
+                  "rx": 3,
+                  "fill": "#475569"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 800,
+                  "y": 696,
+                  "width": 80,
+                  "height": 14,
+                  "rx": 3,
+                  "fill": "#475569"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 800,
+                  "y": 720,
+                  "width": 80,
+                  "height": 14,
+                  "rx": 3,
+                  "fill": "#475569"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 620,
+              "width": 14,
+              "height": 110,
+              "fill": "tone:primary"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 600,
+              "fontSize": 44,
+              "fontWeight": 700,
+              "fill": "#94a3b8"
+            },
+            "text": "Door"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 960,
+              "y": 2,
+              "width": 326,
+              "height": 396,
+              "rx": 20,
+              "fill": "#1e293b",
+              "stroke": "#475569",
+              "strokeWidth": 4
+            }
+          },
+          {
+            "tag": "g",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 1010,
+                  "y": 60,
+                  "width": 45,
+                  "height": 280,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 1105,
+                  "y": 60,
+                  "width": 45,
+                  "height": 280,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 1200,
+                  "y": 60,
+                  "width": 45,
+                  "height": 280,
+                  "rx": 6,
+                  "fill": "#334155"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 1125,
+              "y": 462,
+              "fontSize": 44,
+              "fontWeight": 700,
+              "textAnchor": "middle",
+              "fill": "#94a3b8"
+            },
+            "text": "Upstairs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "leg1",
+      "content": {
+        "kind": "drawing",
+        "width": 1290,
+        "height": 770,
+        "parts": [
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M100 675 H360",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M360 675 V560",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "leg2",
+      "content": {
+        "kind": "drawing",
+        "width": 1290,
+        "height": 770,
+        "parts": [
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M360 560 V600 H720",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M720 600 V340",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "leg3",
+      "content": {
+        "kind": "drawing",
+        "width": 1290,
+        "height": 770,
+        "parts": [
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M720 340 V600 H840 V700",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M840 700 H930 V340 H1060",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "strokeDasharray": "18 14"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "leg4",
+      "content": {
+        "kind": "drawing",
+        "width": 1290,
+        "height": 770,
+        "parts": [
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M1060 380 H945 V740",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "strokeDasharray": "18 14"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M945 740 H100 V700",
+              "fill": "none",
+              "stroke": "tone:warning",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "leg5",
+      "content": {
+        "kind": "drawing",
+        "width": 1290,
+        "height": 770,
+        "parts": [
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M100 675 H370 V440",
+              "fill": "none",
+              "stroke": "tone:positive",
+              "strokeWidth": 10,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shelf",
+      "content": {
+        "kind": "drawing",
+        "width": 1200,
+        "height": 480,
+        "parts": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 30,
+              "y": 0,
+              "width": 1140,
+              "height": 480,
+              "fill": "#1e293b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 30,
+              "height": 480,
+              "rx": 4,
+              "fill": "#475569"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 1170,
+              "y": 0,
+              "width": 30,
+              "height": 480,
+              "rx": 4,
+              "fill": "#475569"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 170,
+              "width": 1200,
+              "height": 24,
+              "rx": 6,
+              "fill": "tone:positive"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 400,
+              "width": 1200,
+              "height": 24,
+              "rx": 6,
+              "fill": "#64748b"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lamp",
+      "tone": "accent",
+      "content": {
+        "kind": "icon",
+        "icon": "lucide:lamp",
+        "shape": "rounded"
+      }
+    },
+    {
+      "id": "cable",
+      "tone": "accent",
+      "content": {
+        "kind": "icon",
+        "icon": "lucide:cable",
+        "shape": "rounded"
+      }
+    },
+    {
+      "id": "screws",
+      "tone": "accent",
+      "content": {
+        "kind": "icon",
+        "icon": "custom:screw",
+        "shape": "rounded"
+      }
+    },
+    {
+      "id": "picker",
+      "tone": "primary",
+      "content": {
+        "kind": "icon",
+        "icon": "lucide:user",
+        "shape": "circle"
+      }
+    },
+    {
+      "id": "order",
+      "tone": "primary",
+      "content": {
+        "kind": "panel",
+        "width": 400,
+        "height": 700,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "order-title",
+            "content": {
+              "kind": "text",
+              "text": "One order",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 30,
+              "y": 40,
+              "width": 340,
+              "height": 100
+            }
+          },
+          {
+            "id": "order-lamp-icon",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:lamp",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 30,
+              "y": 200,
+              "width": 120,
+              "height": 120
+            }
+          },
+          {
+            "id": "order-lamp",
+            "content": {
+              "kind": "text",
+              "text": "Lamp",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 170,
+              "y": 215,
+              "width": 200,
+              "height": 90
+            }
+          },
+          {
+            "id": "order-cable-icon",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:cable",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 30,
+              "y": 360,
+              "width": 120,
+              "height": 120
+            }
+          },
+          {
+            "id": "order-cable",
+            "content": {
+              "kind": "text",
+              "text": "Cable",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 170,
+              "y": 375,
+              "width": 200,
+              "height": 90
+            }
+          },
+          {
+            "id": "order-screws-icon",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "custom:screw",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 30,
+              "y": 520,
+              "width": 120,
+              "height": 120
+            }
+          },
+          {
+            "id": "order-screws",
+            "content": {
+              "kind": "text",
+              "text": "Screws",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 170,
+              "y": 535,
+              "width": 200,
+              "height": 90
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "walk-now",
+      "tone": "warning",
+      "content": {
+        "kind": "figure",
+        "value": 400,
+        "suffix": " m",
+        "label": "walked for one parcel"
+      }
+    },
+    {
+      "id": "walk-side",
+      "tone": "positive",
+      "look": {
+        "surface": "glow"
+      },
+      "content": {
+        "kind": "figure",
+        "value": 40,
+        "suffix": " m",
+        "label": "items side by side"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "900 parcels",
+      "kind": "key",
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "title"
+          ]
+        },
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "parcels"
+          ],
+          "size": 0.8
+        }
+      },
+      "states": {
+        "parcels": {
+          "counting": true
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "title": "Packing and finding",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "left right"
+        ],
+        "columns": [
+          "1fr",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "left": {
+          "ids": [
+            "parcels"
+          ]
+        },
+        "right": {
+          "arrange": "column",
+          "ids": [
+            "packing",
+            "finding"
+          ],
+          "gap": 40
+        }
+      },
+      "reveal": "one by one",
+      "states": {}
+    },
+    {
+      "id": "p3",
+      "title": "The shelves",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "aside": {
+          "ids": [
+            "finding"
+          ]
+        },
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          }
+        }
+      },
+      "states": {}
+    },
+    {
+      "id": "p4",
+      "title": "One order",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "aside": {
+          "ids": [
+            "order"
+          ]
+        },
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "picker": {
+              "x": 0.031,
+              "y": 0.7987,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "states": {
+        "order-lamp-icon": {
+          "opacity": 0
+        },
+        "order-lamp": {
+          "opacity": 0
+        },
+        "order-cable-icon": {
+          "opacity": 0
+        },
+        "order-cable": {
+          "opacity": 0
+        },
+        "order-screws-icon": {
+          "opacity": 0
+        },
+        "order-screws": {
+          "opacity": 0
+        }
+      }
+    },
+    {
+      "id": "p5",
+      "title": "Three items",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg1": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "picker": {
+              "x": 0.031,
+              "y": 0.7987,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "states": {
+        "leg1": {
+          "draw": 0
+        },
+        "order-lamp-icon": {
+          "opacity": 1
+        },
+        "order-lamp": {
+          "opacity": 1
+        },
+        "order-cable-icon": {
+          "opacity": 1
+        },
+        "order-cable": {
+          "opacity": 1
+        },
+        "order-screws-icon": {
+          "opacity": 1
+        },
+        "order-screws": {
+          "opacity": 1
+        }
+      }
+    },
+    {
+      "id": "p6",
+      "title": "The lamp",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg1": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg2": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "lamp": {
+              "x": 0.1318,
+              "y": 0.3896,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "picker": {
+              "x": 0.2326,
+              "y": 0.5714,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "states": {
+        "leg1": {
+          "draw": 1
+        },
+        "leg2": {
+          "draw": 0
+        }
+      }
+    },
+    {
+      "id": "p7",
+      "title": "The cable",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg1": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg2": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg3": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "lamp": {
+              "x": 0.1318,
+              "y": 0.3896,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "cable": {
+              "x": 0.5659,
+              "y": 0.1948,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "picker": {
+              "x": 0.5659,
+              "y": 0.3636,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "states": {
+        "leg1": {
+          "draw": 1
+        },
+        "leg2": {
+          "draw": 1
+        },
+        "leg3": {
+          "draw": 0
+        }
+      }
+    },
+    {
+      "id": "p8",
+      "title": "The screws",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg1": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg2": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg3": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg4": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "lamp": {
+              "x": 0.1318,
+              "y": 0.3896,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "cable": {
+              "x": 0.5659,
+              "y": 0.1948,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "screws": {
+              "x": 0.8256,
+              "y": 0.1818,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "picker": {
+              "x": 0.8256,
+              "y": 0.3636,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "states": {
+        "leg1": {
+          "draw": 1
+        },
+        "leg2": {
+          "draw": 1
+        },
+        "leg3": {
+          "draw": 1
+        },
+        "leg4": {
+          "draw": 0
+        }
+      }
+    },
+    {
+      "id": "p9",
+      "title": "400 metres",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "aside": {
+          "ids": [
+            "walk-now"
+          ]
+        },
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg1": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg2": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg3": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg4": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg5": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "lamp": {
+              "x": 0.1318,
+              "y": 0.3896,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "cable": {
+              "x": 0.5659,
+              "y": 0.1948,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "screws": {
+              "x": 0.8256,
+              "y": 0.1818,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "picker": {
+              "x": 0.031,
+              "y": 0.7987,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "states": {
+        "leg1": {
+          "draw": 1
+        },
+        "leg2": {
+          "draw": 1
+        },
+        "leg3": {
+          "draw": 1
+        },
+        "leg4": {
+          "draw": 1
+        },
+        "leg5": {
+          "draw": 0
+        },
+        "walk-now": {
+          "counting": true
+        }
+      }
+    },
+    {
+      "id": "p10",
+      "title": "40 metres",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "aside": {
+          "arrange": "column",
+          "ids": [
+            "walk-now",
+            "walk-side"
+          ],
+          "gap": 40
+        },
+        "main": {
+          "free": {
+            "hall": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "leg5": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "lamp": {
+              "x": 0.1318,
+              "y": 0.3896,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "cable": {
+              "x": 0.2403,
+              "y": 0.3896,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "screws": {
+              "x": 0.3488,
+              "y": 0.3896,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "picker": {
+              "x": 0.031,
+              "y": 0.7987,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "dim": {
+        "ids": [
+          "walk-now"
+        ]
+      },
+      "states": {
+        "leg5": {
+          "draw": 1
+        },
+        "walk-side": {
+          "counting": true
+        }
+      }
+    },
+    {
+      "id": "p11",
+      "title": "What we change",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "aside": {
+          "ids": [
+            "walk-side"
+          ]
+        },
+        "main": {
+          "free": {
+            "shelf": {
+              "x": 0.05,
+              "y": 0.35,
+              "width": 0.9,
+              "height": 0.6
+            },
+            "lamp": {
+              "x": 0.314,
+              "y": 0.06,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "cable": {
+              "x": 0.4535,
+              "y": 0.06,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "screws": {
+              "x": 0.593,
+              "y": 0.06,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "texts": {
+        "title": "Ordered together, stored together"
+      },
+      "states": {}
+    },
+    {
+      "id": "p12",
+      "title": "One shelf",
+      "kind": "key",
+      "areas": {
+        "template": [
+          "header header",
+          "aside main"
+        ],
+        "columns": [
+          "25%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "main": {
+          "free": {
+            "shelf": {
+              "x": 0.05,
+              "y": 0.35,
+              "width": 0.9,
+              "height": 0.6
+            },
+            "lamp": {
+              "x": 0.314,
+              "y": 0.4065,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "cable": {
+              "x": 0.4535,
+              "y": 0.4065,
+              "width": 0.093,
+              "height": 0.1558
+            },
+            "screws": {
+              "x": 0.593,
+              "y": 0.4065,
+              "width": 0.093,
+              "height": 0.1558
+            }
+          }
+        }
+      },
+      "states": {}
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t2",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 1.2,
+      "ease": "settle",
+      "path": "straight",
+      "via": []
+    },
+    {
+      "id": "t3",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 1.4,
+      "ease": "settle",
+      "path": "straight",
+      "via": []
+    },
+    {
+      "id": "t4",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 1,
+      "ease": "settle",
+      "path": "straight",
+      "via": []
+    },
+    {
+      "id": "t5",
+      "fromSnapshotId": "p4",
+      "toSnapshotId": "p5",
+      "durationSeconds": 1.8,
+      "ease": "settle",
+      "path": "straight",
+      "via": [],
+      "timing": {
+        "order-lamp-icon": {
+          "start": 0,
+          "end": 0.4
+        },
+        "order-lamp": {
+          "start": 0,
+          "end": 0.4
+        },
+        "order-cable-icon": {
+          "start": 0.3,
+          "end": 0.7
+        },
+        "order-cable": {
+          "start": 0.3,
+          "end": 0.7
+        },
+        "order-screws-icon": {
+          "start": 0.6,
+          "end": 1
+        },
+        "order-screws": {
+          "start": 0.6,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t6",
+      "fromSnapshotId": "p5",
+      "toSnapshotId": "p6",
+      "durationSeconds": 1.6,
+      "ease": "linear",
+      "path": "straight",
+      "via": [],
+      "timing": {
+        "picker": {
+          "start": 0,
+          "end": 1
+        },
+        "leg1": {
+          "start": 0,
+          "end": 1
+        },
+        "lamp": {
+          "start": 0.6,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t7",
+      "fromSnapshotId": "p6",
+      "toSnapshotId": "p7",
+      "durationSeconds": 2,
+      "ease": "linear",
+      "path": "straight",
+      "via": [],
+      "timing": {
+        "picker": {
+          "start": 0,
+          "end": 1
+        },
+        "leg2": {
+          "start": 0,
+          "end": 1
+        },
+        "cable": {
+          "start": 0.7,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t8",
+      "fromSnapshotId": "p7",
+      "toSnapshotId": "p8",
+      "durationSeconds": 1.6,
+      "ease": "linear",
+      "path": "straight",
+      "via": [],
+      "timing": {
+        "picker": {
+          "start": 0,
+          "end": 1
+        },
+        "leg3": {
+          "start": 0,
+          "end": 1
+        },
+        "screws": {
+          "start": 0.6,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t9",
+      "fromSnapshotId": "p8",
+      "toSnapshotId": "p9",
+      "durationSeconds": 2,
+      "ease": "linear",
+      "path": "straight",
+      "via": [],
+      "timing": {
+        "picker": {
+          "start": 0,
+          "end": 1
+        },
+        "leg4": {
+          "start": 0,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t10",
+      "fromSnapshotId": "p9",
+      "toSnapshotId": "p10",
+      "durationSeconds": 1.8,
+      "ease": "settle",
+      "path": "straight",
+      "via": [],
+      "timing": {
+        "leg5": {
+          "start": 0.5,
+          "end": 1
+        }
+      }
+    },
+    {
+      "id": "t11",
+      "fromSnapshotId": "p10",
+      "toSnapshotId": "p11",
+      "durationSeconds": 1.4,
+      "ease": "settle",
+      "path": "straight",
+      "via": []
+    },
+    {
+      "id": "t12",
+      "fromSnapshotId": "p11",
+      "toSnapshotId": "p12",
+      "durationSeconds": 1.8,
+      "ease": "settle",
+      "path": "straight",
+      "via": [],
+      "stagger": {
+        "groups": [
+          "lamp",
+          "cable",
+          "screws"
+        ],
+        "overlap": 0.3
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "mornings",
+      "title": "Mornings in Basel",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1"
+        },
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s2",
+          "moreSegmentIds": [
+            "s3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shelves",
+      "title": "The shelves",
+      "beats": [
+        {
+          "id": "b3",
+          "snapshotId": "p3",
+          "speechSegmentId": "s4",
+          "moreSegmentIds": [
+            "s5"
+          ]
+        },
+        {
+          "id": "b4",
+          "snapshotId": "p4",
+          "speechSegmentId": "s6"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "title": "One order",
+      "beats": [
+        {
+          "id": "b5",
+          "snapshotId": "p5",
+          "speechSegmentId": "s7"
+        },
+        {
+          "id": "b6",
+          "snapshotId": "p6",
+          "speechSegmentId": "s8"
+        },
+        {
+          "id": "b7",
+          "snapshotId": "p7",
+          "speechSegmentId": "s9"
+        },
+        {
+          "id": "b8",
+          "snapshotId": "p8",
+          "speechSegmentId": "s10"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "400 or 40 metres",
+      "beats": [
+        {
+          "id": "b9",
+          "snapshotId": "p9",
+          "speechSegmentId": "s11"
+        },
+        {
+          "id": "b10",
+          "snapshotId": "p10",
+          "speechSegmentId": "s12"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "title": "What we change",
+      "beats": [
+        {
+          "id": "b11",
+          "snapshotId": "p11",
+          "speechSegmentId": "s13"
+        },
+        {
+          "id": "b12",
+          "snapshotId": "p12",
+          "speechSegmentId": "s14"
+        }
+      ]
+    }
+  ]
+}

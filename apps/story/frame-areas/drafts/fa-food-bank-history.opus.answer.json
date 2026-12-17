@@ -1,0 +1,501 @@
+{
+  "title": "From a basement to a million meals",
+  "palette": {
+    "primary": "#2563eb"
+  },
+  "templates": {
+    "year": {
+      "tone": "primary",
+      "content": {
+        "kind": "panel",
+        "width": 300,
+        "height": 120,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "label",
+            "content": {
+              "kind": "text",
+              "text": "{{year}}",
+              "style": "title",
+              "align": "center"
+            },
+            "box": {
+              "x": 20,
+              "y": 10,
+              "width": 260,
+              "height": 100
+            }
+          }
+        ]
+      }
+    },
+    "milestone": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "width": 1000,
+        "height": 560,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 380,
+              "y": 40,
+              "width": 240,
+              "height": 240
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{words}}",
+              "style": "title",
+              "align": "center"
+            },
+            "box": {
+              "x": 50,
+              "y": 330,
+              "width": 900,
+              "height": 160
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "Basement to a million meals",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "y1999",
+      "use": "year",
+      "with": {
+        "year": "1999"
+      }
+    },
+    {
+      "id": "y2006",
+      "use": "year",
+      "with": {
+        "year": "2006"
+      }
+    },
+    {
+      "id": "y2014",
+      "use": "year",
+      "with": {
+        "year": "2014"
+      }
+    },
+    {
+      "id": "y2020",
+      "use": "year",
+      "with": {
+        "year": "2020"
+      }
+    },
+    {
+      "id": "y2024",
+      "use": "year",
+      "with": {
+        "year": "2024"
+      }
+    },
+    {
+      "id": "basement",
+      "use": "milestone",
+      "with": {
+        "tone": "accent",
+        "icon": "lucide:church",
+        "words": "Church basement"
+      }
+    },
+    {
+      "id": "warehouse",
+      "use": "milestone",
+      "with": {
+        "tone": "primary",
+        "icon": "lucide:warehouse",
+        "words": "First warehouse"
+      }
+    },
+    {
+      "id": "van",
+      "use": "milestone",
+      "with": {
+        "tone": "primary",
+        "icon": "lucide:truck",
+        "words": "Mobile pantry van"
+      }
+    },
+    {
+      "id": "families",
+      "tone": "primary",
+      "content": {
+        "kind": "figure",
+        "value": 3,
+        "suffix": "×",
+        "label": "families served"
+      }
+    },
+    {
+      "id": "meals",
+      "tone": "positive",
+      "look": {
+        "surface": "glow"
+      },
+      "content": {
+        "kind": "figure",
+        "value": 1000000,
+        "label": "meals served"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Our story",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "main"
+      },
+      "contents": {
+        "main": {
+          "ids": [
+            "title"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "title": "1999 basement",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": [
+          "header",
+          "years",
+          "now"
+        ],
+        "rows": [
+          "auto",
+          "14%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "title"
+          ]
+        },
+        "years": {
+          "arrange": "row",
+          "ids": [
+            "y1999"
+          ],
+          "align": "start",
+          "gap": 40
+        },
+        "now": {
+          "arrange": "center",
+          "ids": [
+            "basement"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p3",
+      "title": "2006 warehouse",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": [
+          "header",
+          "years",
+          "now"
+        ],
+        "rows": [
+          "auto",
+          "14%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "years": {
+          "arrange": "row",
+          "ids": [
+            "y1999",
+            "y2006"
+          ],
+          "align": "start",
+          "gap": 40
+        },
+        "now": {
+          "arrange": "center",
+          "ids": [
+            "warehouse"
+          ]
+        }
+      },
+      "dim": {
+        "ids": [
+          "y1999"
+        ]
+      }
+    },
+    {
+      "id": "p4",
+      "title": "2014 van",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": [
+          "header",
+          "years",
+          "now"
+        ],
+        "rows": [
+          "auto",
+          "14%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "years": {
+          "arrange": "row",
+          "ids": [
+            "y1999",
+            "y2006",
+            "y2014"
+          ],
+          "align": "start",
+          "gap": 40
+        },
+        "now": {
+          "arrange": "center",
+          "ids": [
+            "van"
+          ]
+        }
+      },
+      "dim": {
+        "ids": [
+          "y1999",
+          "y2006"
+        ]
+      }
+    },
+    {
+      "id": "p5",
+      "title": "2020 three times",
+      "kind": "key",
+      "states": {
+        "families": {
+          "value": 3,
+          "counting": true,
+          "countFrom": 1
+        }
+      },
+      "areas": {
+        "template": [
+          "header",
+          "years",
+          "now"
+        ],
+        "rows": [
+          "auto",
+          "14%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "years": {
+          "arrange": "row",
+          "ids": [
+            "y1999",
+            "y2006",
+            "y2014",
+            "y2020"
+          ],
+          "align": "start",
+          "gap": 40
+        },
+        "now": {
+          "arrange": "center",
+          "ids": [
+            "families"
+          ]
+        }
+      },
+      "dim": {
+        "ids": [
+          "y1999",
+          "y2006",
+          "y2014"
+        ]
+      }
+    },
+    {
+      "id": "p6",
+      "title": "2024 one million",
+      "kind": "key",
+      "states": {
+        "meals": {
+          "value": 1000000,
+          "counting": true
+        }
+      },
+      "areas": {
+        "template": [
+          "header",
+          "years",
+          "now"
+        ],
+        "rows": [
+          "auto",
+          "14%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "years": {
+          "arrange": "row",
+          "ids": [
+            "y1999",
+            "y2006",
+            "y2014",
+            "y2020",
+            "y2024"
+          ],
+          "align": "start",
+          "gap": 40
+        },
+        "now": {
+          "arrange": "center",
+          "ids": [
+            "meals"
+          ]
+        }
+      },
+      "dim": {
+        "ids": [
+          "y1999",
+          "y2006",
+          "y2014",
+          "y2020"
+        ]
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 1.2,
+      "ease": "settle",
+      "path": "straight"
+    },
+    {
+      "id": "t2",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 1,
+      "ease": "settle",
+      "path": "straight"
+    },
+    {
+      "id": "t3",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 1,
+      "ease": "settle",
+      "path": "straight"
+    },
+    {
+      "id": "t4",
+      "fromSnapshotId": "p4",
+      "toSnapshotId": "p5",
+      "durationSeconds": 1,
+      "ease": "settle",
+      "path": "straight"
+    },
+    {
+      "id": "t5",
+      "fromSnapshotId": "p5",
+      "toSnapshotId": "p6",
+      "durationSeconds": 1,
+      "ease": "settle",
+      "path": "straight"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "intro",
+      "title": "Our story",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1"
+        }
+      ]
+    },
+    {
+      "id": "beginnings",
+      "title": "Building up",
+      "beats": [
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s2"
+        },
+        {
+          "id": "b3",
+          "snapshotId": "p3",
+          "speechSegmentId": "s3"
+        },
+        {
+          "id": "b4",
+          "snapshotId": "p4",
+          "speechSegmentId": "s4"
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "title": "Growing reach",
+      "beats": [
+        {
+          "id": "b5",
+          "snapshotId": "p5",
+          "speechSegmentId": "s5"
+        },
+        {
+          "id": "b6",
+          "snapshotId": "p6",
+          "speechSegmentId": "s6"
+        }
+      ]
+    }
+  ]
+}

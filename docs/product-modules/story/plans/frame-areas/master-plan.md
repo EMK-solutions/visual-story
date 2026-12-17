@@ -123,15 +123,22 @@ Steps:
 
 ### P6 — Spec v3 guide and model drafts
 
-- Status: todo
+- Status: done
 - Delivery: branch `feat/frame-areas-p6`
-- Detail: needed · Review: opus · Implementer: opus
-- Blocking questions: model and budget for the draft runs (asked when the phase starts)
+- Phase file: `P6-guide-drafts.md`
+- Detail: ready, [P6-guide-drafts.md](./P6-guide-drafts.md) · Review: opus · Implementer: opus
+- Blocking questions: none. Model and budget answered (product owner, 2026-12-17): ten stories, five per model (GPT-6.2 Sol and Opus 5.5); while there is no Anthropic key, the Opus drafts are written by an agent ([P6-guide-drafts.md](./P6-guide-drafts.md#context), decisions 1, 3 and 5)
 
-Steps:
+Steps (refined by the planner):
 - P6.1 The spec v3 guide, from the L0 guide and the concept
-- P6.2 Route and runner (`mixed-run --format v3`), gallery versions
-- P6.3 Model drafts of the twelve reference stories; judge; a report beside the hand-made versions
+- P6.2a Keys from the main checkout (a worktree's server reads the main checkout's `apps/story/.env.local`)
+- P6.2b The v3 route (`/api/v3-agent`: model, prompt and answers modes)
+- P6.2c The v3 runner (`mixed-run --format v3`, answers from files), v3 gallery versions
+- P6.2d The report helper
+- P6.3a Drafts by GPT-6.2 Sol (five stories)
+- P6.3b Drafts by Opus 5.5 (five stories; by the API with a key, else by an agent)
+- P6.3c Judge and report beside the hand-made versions
+- P6.4 Docs and status
 
 ### P7 — Retire
 
@@ -151,3 +158,4 @@ None.
 - 2026-12-17 · P4 · done · six reference stories in spec v3, player section *Frame areas*; review round 1 fixed
 - 2026-12-17 · P5 · in review · diagrams with their lines, the view anchor in the timeline, `dim` and `lit`, the compact look, `walkthrough`, `pin`, the title morph, gaps G2, G6, G7, G9 to G12 (G5 left to the guide), the title card, role tracks that ignore spanning cells, content under an anchored header in the motion check; the other six reference stories (rows 5, 6, 8, 9, 10, 12)
 - 2026-12-17 · P5 · done · diagrams, view anchor, move presets, gaps, six more reference stories; review round 1 fixed
+- 2026-12-17 · P6 · done · spec v3 guide, v3 route and runner, ten drafts (five by GPT-6.2 Sol, five by Opus 5.5 as an agent), judged against the hand versions; report in test-plans/frame-areas-v3-drafts.md

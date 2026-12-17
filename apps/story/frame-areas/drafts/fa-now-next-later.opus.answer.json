@@ -1,0 +1,308 @@
+{
+  "title": "Now, next, later",
+  "templates": {
+    "event": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "width": 520,
+        "height": 170,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 24,
+              "y": 25,
+              "width": 120,
+              "height": 120
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{name}}",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 168,
+              "y": 43,
+              "width": 330,
+              "height": 84
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "Our calendar",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "label-now",
+      "tone": "positive",
+      "content": {
+        "kind": "text",
+        "text": "Now",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "label-next",
+      "tone": "primary",
+      "content": {
+        "kind": "text",
+        "text": "Next",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "label-later",
+      "tone": "accent",
+      "content": {
+        "kind": "text",
+        "text": "Later",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "food",
+      "use": "event",
+      "with": {
+        "name": "Food drive",
+        "icon": "lucide:shopping-basket",
+        "tone": "positive"
+      }
+    },
+    {
+      "id": "cleanup",
+      "use": "event",
+      "with": {
+        "name": "Cleanup",
+        "icon": "lucide:trash-2",
+        "tone": "positive"
+      }
+    },
+    {
+      "id": "coats",
+      "use": "event",
+      "with": {
+        "name": "Winter coats",
+        "icon": "lucide:shirt",
+        "tone": "primary"
+      }
+    },
+    {
+      "id": "camp",
+      "use": "event",
+      "with": {
+        "name": "Summer camp",
+        "icon": "lucide:tent",
+        "tone": "accent"
+      }
+    },
+    {
+      "id": "supplies",
+      "use": "event",
+      "with": {
+        "name": "Supplies",
+        "icon": "lucide:pencil",
+        "tone": "accent"
+      }
+    },
+    {
+      "id": "gala",
+      "use": "event",
+      "with": {
+        "name": "Annual gala",
+        "icon": "lucide:ticket",
+        "tone": "accent"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "The calendar fills",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": [
+          "header header header",
+          "now-label next-label later-label",
+          "now next later"
+        ],
+        "rows": [
+          "auto",
+          "auto",
+          "1fr"
+        ],
+        "roles": {
+          "now-label": "header",
+          "next-label": "header",
+          "later-label": "header"
+        },
+        "divider": true
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "title"
+          ]
+        },
+        "now-label": {
+          "ids": [
+            "label-now"
+          ]
+        },
+        "next-label": {
+          "ids": [
+            "label-next"
+          ]
+        },
+        "later-label": {
+          "ids": [
+            "label-later"
+          ]
+        },
+        "now": {
+          "arrange": "column",
+          "ids": [
+            "food",
+            "cleanup"
+          ],
+          "align": "start",
+          "gap": 24
+        },
+        "next": {
+          "arrange": "column",
+          "ids": [
+            "coats"
+          ],
+          "align": "start",
+          "gap": 24
+        },
+        "later": {
+          "arrange": "column",
+          "ids": [
+            "camp",
+            "supplies"
+          ],
+          "align": "start",
+          "gap": 24
+        }
+      },
+      "reveal": "one by one"
+    },
+    {
+      "id": "p2",
+      "title": "The gala",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": [
+          "header header header",
+          "now-label next-label later-label",
+          "now next later"
+        ],
+        "rows": [
+          "auto",
+          "auto",
+          "1fr"
+        ],
+        "roles": {
+          "now-label": "header",
+          "next-label": "header",
+          "later-label": "header"
+        },
+        "divider": true
+      },
+      "contents": {
+        "now": {
+          "arrange": "column",
+          "ids": [
+            "food",
+            "cleanup"
+          ],
+          "align": "start",
+          "gap": 24
+        },
+        "next": {
+          "arrange": "column",
+          "ids": [
+            "coats"
+          ],
+          "align": "start",
+          "gap": 24
+        },
+        "later": {
+          "arrange": "column",
+          "ids": [
+            "camp",
+            "supplies",
+            "gala"
+          ],
+          "align": "start",
+          "gap": 24
+        }
+      },
+      "dim": {
+        "keep": [
+          "gala"
+        ]
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 1,
+      "ease": "settle",
+      "path": "straight",
+      "via": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "calendar",
+      "title": "What we are doing",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1",
+          "moreSegmentIds": [
+            "s2",
+            "s3",
+            "s4",
+            "s5"
+          ]
+        },
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s6"
+        }
+      ]
+    }
+  ]
+}

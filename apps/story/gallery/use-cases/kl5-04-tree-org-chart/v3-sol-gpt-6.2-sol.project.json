@@ -1,0 +1,1123 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "v3-story",
+    "elements": [
+      {
+        "id": "view--divider-1",
+        "content": {
+          "kind": "shape",
+          "shape": "line"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "team-heading",
+        "content": {
+          "kind": "text",
+          "text": "Operations Team",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "dana",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "dana-profile",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "circle"
+        },
+        "tone": "primary",
+        "parentId": "dana"
+      },
+      {
+        "id": "dana-name",
+        "content": {
+          "kind": "text",
+          "text": "Dana Kim",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "dana"
+      },
+      {
+        "id": "dana-role",
+        "content": {
+          "kind": "text",
+          "text": "Head of Operations",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "dana"
+      },
+      {
+        "id": "leo",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "leo--profile",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "circle"
+        },
+        "tone": "primary",
+        "parentId": "leo"
+      },
+      {
+        "id": "leo--name",
+        "content": {
+          "kind": "text",
+          "text": "Leo",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "leo"
+      },
+      {
+        "id": "leo--role",
+        "content": {
+          "kind": "text",
+          "text": "Logistics",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "leo"
+      },
+      {
+        "id": "priya",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "priya--profile",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "circle"
+        },
+        "tone": "primary",
+        "parentId": "priya"
+      },
+      {
+        "id": "priya--name",
+        "content": {
+          "kind": "text",
+          "text": "Priya",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "priya"
+      },
+      {
+        "id": "priya--role",
+        "content": {
+          "kind": "text",
+          "text": "Procurement",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "priya"
+      },
+      {
+        "id": "sam",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "sam--profile",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "circle"
+        },
+        "tone": "primary",
+        "parentId": "sam"
+      },
+      {
+        "id": "sam--name",
+        "content": {
+          "kind": "text",
+          "text": "Sam",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "sam"
+      },
+      {
+        "id": "sam--role",
+        "content": {
+          "kind": "text",
+          "text": "Facilities",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "sam"
+      },
+      {
+        "id": "nina",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "nina--profile",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "circle"
+        },
+        "tone": "primary",
+        "parentId": "nina"
+      },
+      {
+        "id": "nina--name",
+        "content": {
+          "kind": "text",
+          "text": "Nina",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "nina"
+      },
+      {
+        "id": "nina--role",
+        "content": {
+          "kind": "text",
+          "text": "IT Support",
+          "style": "caption",
+          "align": "left"
+        },
+        "parentId": "nina"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Operations leadership",
+        "kind": "key",
+        "states": {
+          "team-heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "dana": {
+            "x": 635.5379310344828,
+            "y": 253.10000000000002,
+            "width": 648.9241379310345,
+            "height": 723.8,
+            "opacity": 1
+          },
+          "dana-profile": {
+            "x": 0.28846153846153844,
+            "y": 0.11724137931034483,
+            "width": 0.4230769230769231,
+            "height": 0.3793103448275862,
+            "opacity": 1
+          },
+          "dana-name": {
+            "x": 0.07692307692307693,
+            "y": 0.5344827586206896,
+            "width": 0.8461538461538461,
+            "height": 0.19655172413793104,
+            "opacity": 1
+          },
+          "dana-role": {
+            "x": 0.06153846153846154,
+            "y": 0.7448275862068966,
+            "width": 0.8769230769230769,
+            "height": 0.16206896551724137,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "team-heading"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "dana"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Logistics joins",
+        "kind": "key",
+        "states": {
+          "team-heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "dana": {
+            "x": 97.54400000000001,
+            "y": 308.4298461538462,
+            "width": 549.7119999999999,
+            "height": 613.1403076923076,
+            "opacity": 1
+          },
+          "leo": {
+            "x": 727.5039999999999,
+            "y": 307,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "dana-profile": {
+            "x": 0.28846153846153844,
+            "y": 0.11724137931034483,
+            "width": 0.4230769230769231,
+            "height": 0.3793103448275862,
+            "opacity": 1
+          },
+          "dana-name": {
+            "x": 0.07692307692307693,
+            "y": 0.5344827586206896,
+            "width": 0.8461538461538461,
+            "height": 0.19655172413793104,
+            "opacity": 1
+          },
+          "dana-role": {
+            "x": 0.06153846153846154,
+            "y": 0.7448275862068966,
+            "width": 0.8769230769230769,
+            "height": 0.16206896551724137,
+            "opacity": 1
+          },
+          "leo--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "leo--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "leo--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "view--divider-1": {
+            "x": 682.8,
+            "y": 230,
+            "width": 4,
+            "height": 770,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "team-heading"
+            ]
+          },
+          {
+            "name": "lead",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 584.8,
+              "height": 770
+            },
+            "ids": [
+              "dana"
+            ]
+          },
+          {
+            "name": "roster",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 704.8,
+              "y": 230,
+              "width": 1135.2,
+              "height": 770
+            },
+            "ids": [
+              "leo"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "Procurement joins",
+        "kind": "key",
+        "states": {
+          "team-heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "dana": {
+            "x": 97.54400000000001,
+            "y": 308.4298461538462,
+            "width": 549.7119999999999,
+            "height": 613.1403076923076,
+            "opacity": 1
+          },
+          "leo": {
+            "x": 727.5039999999999,
+            "y": 307,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "priya": {
+            "x": 1295.104,
+            "y": 307,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "dana-profile": {
+            "x": 0.28846153846153844,
+            "y": 0.11724137931034483,
+            "width": 0.4230769230769231,
+            "height": 0.3793103448275862,
+            "opacity": 1
+          },
+          "dana-name": {
+            "x": 0.07692307692307693,
+            "y": 0.5344827586206896,
+            "width": 0.8461538461538461,
+            "height": 0.19655172413793104,
+            "opacity": 1
+          },
+          "dana-role": {
+            "x": 0.06153846153846154,
+            "y": 0.7448275862068966,
+            "width": 0.8769230769230769,
+            "height": 0.16206896551724137,
+            "opacity": 1
+          },
+          "leo--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "leo--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "leo--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "priya--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "priya--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "priya--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "view--divider-1": {
+            "x": 682.8,
+            "y": 230,
+            "width": 4,
+            "height": 770,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "team-heading"
+            ]
+          },
+          {
+            "name": "lead",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 584.8,
+              "height": 770
+            },
+            "ids": [
+              "dana"
+            ]
+          },
+          {
+            "name": "roster",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 704.8,
+              "y": 230,
+              "width": 1135.2,
+              "height": 770
+            },
+            "ids": [
+              "leo",
+              "priya"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Facilities joins",
+        "kind": "key",
+        "states": {
+          "team-heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "dana": {
+            "x": 97.54400000000001,
+            "y": 308.4298461538462,
+            "width": 549.7119999999999,
+            "height": 613.1403076923076,
+            "opacity": 1
+          },
+          "leo": {
+            "x": 727.5039999999999,
+            "y": 307,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "priya": {
+            "x": 1295.104,
+            "y": 307,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "sam": {
+            "x": 727.5039999999999,
+            "y": 630.4000000000001,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "dana-profile": {
+            "x": 0.28846153846153844,
+            "y": 0.11724137931034483,
+            "width": 0.4230769230769231,
+            "height": 0.3793103448275862,
+            "opacity": 1
+          },
+          "dana-name": {
+            "x": 0.07692307692307693,
+            "y": 0.5344827586206896,
+            "width": 0.8461538461538461,
+            "height": 0.19655172413793104,
+            "opacity": 1
+          },
+          "dana-role": {
+            "x": 0.06153846153846154,
+            "y": 0.7448275862068966,
+            "width": 0.8769230769230769,
+            "height": 0.16206896551724137,
+            "opacity": 1
+          },
+          "leo--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "leo--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "leo--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "priya--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "priya--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "priya--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "sam--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "sam--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "sam--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "view--divider-1": {
+            "x": 682.8,
+            "y": 230,
+            "width": 4,
+            "height": 770,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "team-heading"
+            ]
+          },
+          {
+            "name": "lead",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 584.8,
+              "height": 770
+            },
+            "ids": [
+              "dana"
+            ]
+          },
+          {
+            "name": "roster",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 704.8,
+              "y": 230,
+              "width": 1135.2,
+              "height": 770
+            },
+            "ids": [
+              "leo",
+              "priya",
+              "sam"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p5",
+        "title": "IT support completes the roster",
+        "kind": "key",
+        "states": {
+          "team-heading": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "dana": {
+            "x": 97.54400000000001,
+            "y": 308.4298461538462,
+            "width": 549.7119999999999,
+            "height": 613.1403076923076,
+            "opacity": 1
+          },
+          "leo": {
+            "x": 727.5039999999999,
+            "y": 307,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "priya": {
+            "x": 1295.104,
+            "y": 307,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "sam": {
+            "x": 727.5039999999999,
+            "y": 630.4000000000001,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "nina": {
+            "x": 1295.104,
+            "y": 630.4000000000001,
+            "width": 522.192,
+            "height": 292.6,
+            "opacity": 1
+          },
+          "dana-profile": {
+            "x": 0.28846153846153844,
+            "y": 0.11724137931034483,
+            "width": 0.4230769230769231,
+            "height": 0.3793103448275862,
+            "opacity": 1
+          },
+          "dana-name": {
+            "x": 0.07692307692307693,
+            "y": 0.5344827586206896,
+            "width": 0.8461538461538461,
+            "height": 0.19655172413793104,
+            "opacity": 1
+          },
+          "dana-role": {
+            "x": 0.06153846153846154,
+            "y": 0.7448275862068966,
+            "width": 0.8769230769230769,
+            "height": 0.16206896551724137,
+            "opacity": 1
+          },
+          "leo--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "leo--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "leo--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "priya--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "priya--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "priya--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "sam--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "sam--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "sam--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "nina--profile": {
+            "x": 0.046153846153846156,
+            "y": 0.27586206896551724,
+            "width": 0.25,
+            "height": 0.4482758620689655,
+            "opacity": 1
+          },
+          "nina--name": {
+            "x": 0.34615384615384615,
+            "y": 0.16896551724137931,
+            "width": 0.6076923076923076,
+            "height": 0.3448275862068966,
+            "opacity": 1
+          },
+          "nina--role": {
+            "x": 0.34615384615384615,
+            "y": 0.5137931034482759,
+            "width": 0.6076923076923076,
+            "height": 0.31724137931034485,
+            "opacity": 1
+          },
+          "view--divider-1": {
+            "x": 682.8,
+            "y": 230,
+            "width": 4,
+            "height": 770,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "team-heading"
+            ]
+          },
+          {
+            "name": "lead",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 584.8,
+              "height": 770
+            },
+            "ids": [
+              "dana"
+            ]
+          },
+          {
+            "name": "roster",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 704.8,
+              "y": 230,
+              "width": 1135.2,
+              "height": 770
+            },
+            "ids": [
+              "leo",
+              "priya",
+              "sam",
+              "nina"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "introductions"
+    ],
+    "scenes": {
+      "introductions": {
+        "id": "introductions",
+        "title": "Meet the Operations Team",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 0.9,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "dana": {
+            "start": 0,
+            "end": 0.72
+          },
+          "leo": {
+            "start": 0.68,
+            "end": 1
+          },
+          "leo--profile": {
+            "start": 0.5,
+            "end": 1
+          },
+          "leo--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "leo--role": {
+            "start": 0.5,
+            "end": 1
+          },
+          "view--divider-1": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.6,
+        "ease": "settle",
+        "timing": {
+          "priya": {
+            "start": 0,
+            "end": 1
+          },
+          "priya--profile": {
+            "start": 0.5,
+            "end": 1
+          },
+          "priya--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "priya--role": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 0.6,
+        "ease": "settle",
+        "timing": {
+          "sam": {
+            "start": 0,
+            "end": 1
+          },
+          "sam--profile": {
+            "start": 0.5,
+            "end": 1
+          },
+          "sam--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "sam--role": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 0.6,
+        "ease": "settle",
+        "timing": {
+          "nina": {
+            "start": 0,
+            "end": 1
+          },
+          "nina--profile": {
+            "start": 0.5,
+            "end": 1
+          },
+          "nina--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "nina--role": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Meet Dana Kim, Head of Operations."
+      },
+      {
+        "id": "s2",
+        "text": "Meet Leo, who handles logistics."
+      },
+      {
+        "id": "s3",
+        "text": "Priya takes care of procurement."
+      },
+      {
+        "id": "s4",
+        "text": "And Sam looks after facilities."
+      },
+      {
+        "id": "s5",
+        "text": "Nina runs IT support."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa"
+    }
+  }
+}
