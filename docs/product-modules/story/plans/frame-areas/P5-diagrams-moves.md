@@ -606,6 +606,16 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 - Acceptance: as P5.1 (the six projects unchanged).
 - Parallel: no.
 
+### [x] P5.4b The compact look in the design checks; walkthrough timing of items that enter
+
+Two open points of P5.4, decided by the lead after P5.6:
+
+- **a) Compact panels and the design checks.** A panel in the compact look (the ids of `compactIds` in that picture) is exempt from the check "changes its shape" (going compact, and back, is an intended change of shape), and its icon is checked against `DESIGN_LIMITS.compactIcon = 64` instead of 96 (the compact icon is 78 design pixels). `expandFreeScene` returns `compact` (per picture id, step pictures included), `assembleFreeScene` and `assembleFreeStory` pass it to `freeFaults` and on to `designFaults(project, compact?)`; without it the checks are as before.
+- **b) `walkthrough` staggers all its ids**, in order, whether an item moves (its box changes) or enters (not seen in the picture before): entering items take the same staggered windows as moving ones instead of the 0.6 to 1 fade. The parts of an item (its children, at any depth) take its window, so a panel never arrives empty. What else enters still comes from 0.6 to 1.
+- Files: `free/design-faults.ts`, `free/faults.ts`, `free/assemble.ts`, `free/story.ts`, `free/helpers.ts`, `free/timing.ts`, `areas/walkthrough.ts`.
+- Tests: `areas-compact.test.ts` (no shape or icon fault for a panel that goes compact and back; without the compact panels both faults show; a compact icon seen at 39 gives the compact fault); `areas-walkthrough.test.ts` (the Genetics shape: only `genetics` is seen before, `cells`, `ecology`, `evolution` enter; all four start one after another, their parts with them, the detail from 0.6).
+- Acceptance: as P5.1 (the stored projects unchanged).
+
 ### [x] P5.5 The title morph (`texts`); story 11 drops its second title (G7)
 
 - Implementer: opus.
@@ -756,3 +766,12 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Notes: deviations of P5.3 to P5.6 accepted by the lead
+
+- **Dim versus a written opacity (P5.3).** An `opacity` written as a field of its own (a state that writes only it, over a computed box) wins over the fade; a state written in full (a picture without areas, a box written by hand, D3) is the element's own state and fades to `min(opacity, 0.55)`, so `dim` with `ids` works in pictures without areas too.
+- **Compact panels never grow (P5.4).** In a wide cell a compact panel stays at its compact size, so a column of them in an aside stays one row each.
+- **`compactIds` (P5.4)** has a third clause besides F7's two: a panel that was compact stays compact while it stays in a leaf of the role it was compact in (a pin to a footer, kept there by D8).
+- **Title morph with a stagger (P5.5).** The text-swap windows apply also when the transition has a `stagger`, which does not name the versions.
+- **G11 (P5.6)** applies to texts only: icons and logos in a nested header keep the role's line, so they stay above the icon minimum of 96.
+- **G12 (P5.6)**: a number keeps the decimals it is written with (4.6 shows as 4.6), in its content or in any picture, unless it sets its own `decimals`.

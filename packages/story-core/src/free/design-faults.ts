@@ -20,6 +20,8 @@ export const DESIGN_LIMITS = {
   panelTextHeight: 56,
   /** Smallest icon as seen. */
   iconSize: 96,
+  /** Smallest icon of a panel in its compact look (F7) as seen: a mark beside its label, one row high. */
+  compactIcon: 64,
   /** Smallest letters of a text inside a drawing as seen (its font size). */
   drawingFont: 36,
   /** Smallest number card as seen. */
@@ -82,12 +84,17 @@ const isPanelText = (element: Element, groupIds: ReadonlySet<string>): boolean =
 const smallTextIds = (snapshot: Snapshot): ReadonlySet<string> =>
   new Set((snapshot.areas ?? []).filter((area) => ROLE_FACTS[area.role].smallText).flatMap((area) => area.ids ?? []));
 
-function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> = new Set()): string[] {
+/** The panels of each picture (by snapshot id) that take the compact look (F7). */
+export type CompactPanels = ReadonlyMap<string, ReadonlySet<string>>;
+
+const NONE: ReadonlySet<string> = new Set();
+
+function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> = NONE, compact: ReadonlySet<string> = NONE): string[] {
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
   const isUnit = (element: Element): boolean => element.content.kind === 'icon' && (kinds.get(kindOf(element.id)) ?? 0) >= DESIGN_LIMITS.units;
   const groupIds = new Set(seen.filter(({ element }) => element.content.kind === 'group').map(({ element }) => element.id));
-  const small = { text: [] as Array<[string, number]>, footer: [] as Array<[string, number]>, panel: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, cardIcon: [] as Array<[string, number]>, cut: [] as Array<[string, number]>, stat: [] as Array<[string, number]> };
+  const small = { text: [] as Array<[string, number]>, footer: [] as Array<[string, number]>, panel: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, cardIcon: [] as Array<[string, number]>, cut: [] as Array<[string, number]>, stat: [] as Array<[string, number]>, compactIcon: [] as Array<[string, number]> };
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
@@ -96,7 +103,11 @@ function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> =
       if (box.height < (isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
     }
     if (kind === 'text' && isPanelText(element, groupIds) && box.height < DESIGN_LIMITS.panelTextHeight) small.panel.push([element.id, box.height]);
-    if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) {
+    const isCompactIcon = element.parentId !== undefined && compact.has(element.parentId);
+    if (kind === 'icon' && isCompactIcon) {
+      const size = Math.min(box.width, box.height);
+      if (size < DESIGN_LIMITS.compactIcon) small.compactIcon.push([element.parentId as string, size]);
+    } else if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) {
       const size = Math.min(box.width, box.height);
       // A plain icon on a panel or card is a mark beside its words (a bullet, a tick), not a picture.
       const isMark = element.parentId !== undefined && element.content.kind === 'icon' && element.content.shape === 'plain';
@@ -121,6 +132,7 @@ function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> =
     ...(small.panel.length ? [`${name}: labels in panels too small to read: ${list(small.panel)}. A text in a panel must be at least ${DESIGN_LIMITS.panelTextHeight} high as seen: make the panel or the area that arranges it larger.`] : []),
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
     ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: make each larger, or the area that arranges it, so its icon is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
+    ...(small.compactIcon.length ? [`${name}: compact panels too small for their icons: ${list(small.compactIcon)} (the icon's size as seen). Make the area that holds them larger, so each icon is at least ${DESIGN_LIMITS.compactIcon} across.`] : []),
     ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.`] : []),
     ...(small.stat.length ? [`${name}: numbers too small: ${list(small.stat)}. Make each at least ${DESIGN_LIMITS.statHeight} high as seen.`] : []),
   ];
@@ -147,27 +159,35 @@ function spaceFaults(name: string, seen: Seen[], width: number, height: number):
 const AREA_BACKDROP = /--area(-\d+)?$/;
 const isAreaBackdrop = (element: Element): boolean => element.content.kind === 'plate' && AREA_BACKDROP.test(element.id);
 
-function shapeFaults(name: string, before: Seen[], now: Seen[]): string[] {
+/** `compact`: panels compact in either picture, whose change of shape is the compact look's (F7). */
+function shapeFaults(name: string, before: Seen[], now: Seen[], compact: ReadonlySet<string>): string[] {
   const earlier = new Map(before.map((item) => [item.element.id, item.box]));
   return now.flatMap(({ element, box }) => {
     const was = earlier.get(element.id);
-    if (!was || !kindSpec(element.content.kind).isCard || isAreaBackdrop(element) || was.height <= 0 || box.height <= 0) return [];
+    if (!was || !kindSpec(element.content.kind).isCard || isAreaBackdrop(element) || compact.has(element.id) || was.height <= 0 || box.height <= 0) return [];
     const change = box.width / box.height / (was.width / was.height);
     if (change <= DESIGN_LIMITS.shapeChange && change >= 1 / DESIGN_LIMITS.shapeChange) return [];
     return [`${name}: the card "${element.id}" changes its shape from the picture before (width to height ${(was.width / was.height).toFixed(2)} → ${(box.width / box.height).toFixed(2)}). Keep the shape of a panel or card between neighbouring pictures: what lies on it would be stretched. To show more of it, make it larger in the same shape, or bring in a second, larger panel.`];
   });
 }
 
-/** The design faults of the key pictures, in story order of the snapshots. */
-export function designFaults(project: Project): string[] {
+/**
+ * The design faults of the key pictures, in story order of the snapshots. `compact`: the panels each picture draws
+ * in the compact look (F7); their icons have a limit of their own, and going compact or back is no change of shape.
+ */
+export function designFaults(project: Project, compact: CompactPanels = new Map()): string[] {
   const { frame } = project;
   const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
   let before: Seen[] = [];
+  let compactBefore: ReadonlySet<string> = NONE;
   return keys.flatMap((snapshot) => {
     const name = `Picture "${snapshot.title || snapshot.id}"`;
     const seen = seenElements(project, snapshot);
-    const faults = [...sizeFaults(name, seen, smallTextIds(snapshot)), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen)];
+    const compactNow = compact.get(snapshot.id) ?? NONE;
+    const shapeExempt = new Set([...compactBefore, ...compactNow]);
+    const faults = [...sizeFaults(name, seen, smallTextIds(snapshot), compactNow), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen, shapeExempt)];
     before = seen;
+    compactBefore = compactNow;
     return faults;
   });
 }

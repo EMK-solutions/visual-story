@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COMPACT_HEIGHT, compactSize } from '../areas/compact';
 import { assembleFreeScene } from '../free/assemble';
-import { expandFreeScene } from '../free/helpers';
-import { designFaults } from '../free/design-faults';
+import { compactPanels, expandFreeScene } from '../free/helpers';
+import { DESIGN_LIMITS, designFaults } from '../free/design-faults';
 import type { Element } from '../types';
 import { textFont } from '../verbs/children';
 import { lineEms } from '../verbs/letters';
@@ -145,5 +145,25 @@ describe('the compact look in a picture (F7)', () => {
     expect(designFaults(project).filter((fault) => fault.includes('cells--name'))).toEqual([]);
     const name = project.story.snapshots.find((snapshot) => snapshot.id === 'p2')?.states['cells--name'];
     expect(name).toBeDefined();
+  });
+
+  it('exempts compact panels from the shape check and checks their icons at 64 (P5.4b)', () => {
+    const written = scene([mainOnly('p1', ['cells', 'genes']), asideMain('p2', { aside: { ids: ['cells', 'ecology'] }, main: { ids: ['genes'] } }), mainOnly('p3', ['cells', 'genes'])]);
+    const { project, faults } = assembleFreeScene(written, segments, 'compact');
+    const { compact = {} } = expandFreeScene(written);
+    expect(compact.p2).toEqual(['cells']); // ecology is first placed in the aside: its own look
+    expect(compact.p1).toBeUndefined();
+    expect(faults.filter((fault) => fault.includes('"cells'))).toEqual([]);
+    if (!project) throw new Error('no project');
+    // Without the compact panels, going compact and back reads as a change of shape, and the 78 icon as too small.
+    const unaware = designFaults(project).join('\n');
+    expect(unaware).toContain('the card "cells" changes its shape');
+    expect(unaware).toContain('panels or cards too small for their icons: "cells" (78)');
+    expect(designFaults(project, compactPanels(compact)).filter((fault) => fault.includes('"cells'))).toEqual([]);
+    expect(DESIGN_LIMITS.compactIcon).toBe(64);
+    // Seen from twice as far, the compact icon is 39 across: below its own limit.
+    const far = { x: 0, y: 0, width: 3840, height: 2160 };
+    const zoomed = { ...project, story: { ...project.story, snapshots: project.story.snapshots.map((snapshot) => (snapshot.id === 'p2' ? { ...snapshot, camera: far } : snapshot)) } };
+    expect(designFaults(zoomed, compactPanels(compact)).join('\n')).toContain('compact panels too small for their icons: "cells" (39)');
   });
 });

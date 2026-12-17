@@ -104,6 +104,25 @@ describe('walkthrough (F8)', () => {
     expect(timing('t1').dna).toEqual({ start: 0.6, end: 1 });
   });
 
+  it('staggers the items that enter as it does the ones that move (P5.4b, the Genetics shape)', () => {
+    const zoomed = { id: 'p1', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { arrange: 'center', ids: ['genetics'], size: 0.6 } } };
+    const { faults, timing, states } = expanded([zoomed, p2]);
+    expect(faults).toEqual([]);
+    expect(states('p1').cells).toBeUndefined();
+    const windows = TOPICS.map((id) => timing('t1')[id] as Window);
+    windows.forEach((window, index) => {
+      const before = windows[index - 1];
+      if (before) expect(window.start, TOPICS[index]).toBeGreaterThan(before.start);
+      expect(window.end - window.start).toBeCloseTo((windows[0]?.end ?? 0) - (windows[0]?.start ?? 0), 2);
+    });
+    expect(windows[0]?.start).toBe(0);
+    expect(windows[3]?.end).toBeCloseTo(0.6, 2);
+    // The parts of an item go with it, so a panel never arrives empty.
+    expect(timing('t1')['cells--name']).toEqual(windows[0]);
+    expect(timing('t1')['evolution--icon']).toEqual(windows[3]);
+    expect(timing('t1').dna).toEqual({ start: 0.6, end: 1 });
+  });
+
   it('keeps the stagger of a transition that has one', () => {
     const { faults, timing } = expanded([p1, p2], { stagger: { groups: [['evolution', 'ecology', 'genetics', 'cells']] } });
     expect(faults).toEqual([]);

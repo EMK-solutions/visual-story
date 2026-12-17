@@ -31,6 +31,7 @@ export function timedTransitions(
   pictures: ReadonlyMap<string, Record<string, ElementState>>,
   known: ReadonlySet<string>,
   baseOf: (id: string) => string | undefined = () => undefined,
+  parentOf: (id: string) => string | undefined = () => undefined,
 ): { transitions: Json[]; staggered: string[]; faults: string[] } {
   const faults: string[] = [];
   const staggered: string[] = [];
@@ -55,7 +56,7 @@ export function timedTransitions(
     const lined = derived ? lineTiming(before, after, lineIds) : {};
     // F10: the title morph crossfades in place between two pictures with areas, with or without a stagger.
     const texts = hasAreas(from) && hasAreas(into) ? textSwapTiming(before, after, baseOf) : {};
-    const walked = walkthrough.length > 0 ? walkthroughTiming(walkthrough, before, after) : {};
+    const walked = walkthrough.length > 0 ? walkthroughTiming(walkthrough, before, after, parentOf) : {};
     const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...texts, ...helped, ...walked, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });

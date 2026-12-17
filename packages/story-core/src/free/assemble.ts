@@ -2,7 +2,7 @@ import { ProjectValidationError, parseProject } from '../load';
 import type { Project } from '../types';
 import { splitSegments } from '../voice/narration';
 import { freeFaults, type FreeSegment } from './faults';
-import { expandFreeScene } from './helpers';
+import { compactPanels, expandFreeScene } from './helpers';
 
 type Json = Record<string, unknown>;
 
@@ -81,7 +81,7 @@ export interface FreeSceneAssembly {
 export function assembleFreeScene(written: Json, segments: readonly FreeSegment[], id: string, options: FreeSceneOptions = {}): FreeSceneAssembly {
   // Templates written for the whole answer are known in every scene; a scene's own win.
   const templates = { ...(options.templates ?? {}), ...(isRecord(written.templates) ? written.templates : {}) };
-  const { scene, faults, choreographed = [] } = expandFreeScene({ ...written, templates });
+  const { scene, faults, choreographed = [], compact = {} } = expandFreeScene({ ...written, templates });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
@@ -93,5 +93,5 @@ export function assembleFreeScene(written: Json, segments: readonly FreeSegment[
   };
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed)) };
+  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact)) };
 }

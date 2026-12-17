@@ -35,7 +35,14 @@ export interface ExpandedScene {
   faults: string[];
   /** Snapshots whose move into them a move helper timed (`slots` or the `stagger` of the transition). */
   choreographed?: string[];
+  /** The panels each picture (step pictures included, by snapshot id) draws in the compact look (F7). */
+  compact?: Record<string, string[]>;
 }
+
+/** The compact panels of an expanded scene as the design checks read them. */
+export const compactPanels = (compact: Readonly<Record<string, readonly string[]>>): ReadonlyMap<string, ReadonlySet<string>> =>
+  new Map(Object.entries(compact).map(([id, ids]) => [id, new Set(ids)]));
+
 
 interface Expanded {
   elements: Element[];
@@ -197,7 +204,8 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     return [[version.id, base], [base, base]] as const;
   }));
   const baseOf = (id: string): string | undefined => bases.get(id);
-  const timed = timedTransitions(list(scene.transitions), done, pictures, known, baseOf);
+  const parents = new Map(elements.flatMap((element) => (element.parentId === undefined ? [] : [[element.id, element.parentId] as const])));
+  const timed = timedTransitions(list(scene.transitions), done, pictures, known, baseOf, (id) => parents.get(id));
   faults.push(...timed.faults);
   let { transitions } = timed;
   for (const [id, one] of done) {
@@ -210,7 +218,8 @@ export function expandFreeScene(scene: Json): ExpandedScene {
   const choreographed = [...new Set([...[...done].filter(([, one]) => hasHelpers(one.helpers)).map(([id]) => id), ...timed.staggered])];
   const all = withStatDecimals([...drawn.values(), ...elements], snapshots);
   const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(done) });
-  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed };
+  const compact = Object.fromEntries([...done.values()].flatMap((one) => (one.picture && one.picture.compact.size > 0 ? one.pictures.map((picture) => [String(picture.id), [...(one.picture?.compact ?? [])]]) : [])));
+  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}) };
 }
 
 /** F5: whether a picture (or a step of it) holds an id where it stands still on screen: in a leaf whose role is anchored to the view, pinned to a corner, or as the backdrop of such a leaf. */
