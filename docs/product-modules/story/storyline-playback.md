@@ -18,7 +18,7 @@ Space does the same as the Play button: it plays (one step, or everything) or pa
 
 A story with a voice opens, and restarts, before its first word instead ([Playing with a voice](#playing-with-a-voice)).
 
-**Elements anchored to the view.** An element with `anchor: "view"` (a header, nav or footer of a picture with [frame areas](./frame-areas/README.md#5-what-the-engine-does-today), or a corner pin) stands still on screen while the camera moves: in every move, whatever its ease, path or timing window, the timeline places it through the camera of that moment (`stateAt`, `blendSnapshots`), so Play, step mode and the checks all show it at the same place. When its place on screen changes between two pictures, it moves straight on screen, not in the world.
+**Elements anchored to the view.** An element with `anchor: "view"` (a header, nav or footer of a picture with [frame areas](./frame-areas/README.md#5-what-the-engine-does-today), or a corner pin) stands still on screen while the camera moves: in every move, whatever its ease, path or timing window, the timeline places it through the camera of that moment (`stateAt`, `blendSnapshots`), so Play, step mode and the checks all show it at the same place. When its place on screen changes between two pictures, it moves straight on screen, not in the world. The player draws it and its parts above every element of the world (`view-layer.ts`), so the world passes under it.
 
 ## Stories with a map
 
