@@ -91,4 +91,10 @@ describe('gridOf', () => {
     expect(gridOf({ template: ['agenda main'] }, { agenda: 'nav' }, where).columns).toEqual(['22%', '1fr']);
     expect(gridOf({ template: ['header', 'main'] }, { header: 'section' }, where).rowTracks).toEqual(['1fr', '1fr']);
   });
+
+  it('gives no tracks by role inside a split: every track without a size is 1fr', () => {
+    expect(gridOf({ template: ['aside-top', 'aside-bottom'] }, undefined, where, false)).toMatchObject({ columns: ['1fr'], rowTracks: ['1fr', '1fr'] });
+    expect(gridOf({ template: ['header-title header-logo'], columns: ['3fr', '1fr'] }, undefined, where, false)).toMatchObject({ columns: ['3fr', '1fr'], rowTracks: ['1fr'] });
+    expect(gridOf({ template: 'compare' }, undefined, where, false)).toMatchObject({ rowTracks: ['auto', '1fr'] });
+  });
 });

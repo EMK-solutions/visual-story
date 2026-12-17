@@ -1,6 +1,7 @@
 import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
+import { readRenamedField } from '../free/aliases';
 import { placeContents } from './contents';
 import { withKept } from './continuity';
 import { drawnParts, type DrawnParts } from './drawn';
@@ -23,6 +24,8 @@ export interface PictureContext {
   frame: Frame;
   /** The previous picture with areas in the chain (D9). */
   before?: ResolvedPicture;
+  /** What the engine drew for the scene's earlier pictures, by id: a backdrop with another look takes a new id (D12). */
+  drawn?: ReadonlyMap<string, Element>;
 }
 
 export interface ResolvedPicture {
@@ -44,6 +47,8 @@ export interface ResolvedPicture {
 }
 
 type Json = Readonly<Record<string, unknown>>;
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+const entries = (value: unknown): unknown[] => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
 const isBox = (value: unknown): value is Box =>
   typeof value === 'object' && value !== null && ['x', 'y', 'width', 'height'].every((key) => typeof (value as Json)[key] === 'number');
 
@@ -71,9 +76,16 @@ const storedArea = (area: ResolvedArea, idsByLeaf: Readonly<Record<string, strin
   ...(area.isLeaf ? { ids: idsByLeaf[area.name] ?? [] } : {}),
 });
 
-/** A snapshot's areas and contents measured; null when it has no `areas`. With faults, everything but `faults` is empty. */
+/** Ids the snapshot places with its own `arrange` and `slots`: a kept area leaves them to those. */
+function placedOutside(snapshot: Json, where: string): Set<string> {
+  const slots = readRenamedField(snapshot, 'slots', where).value;
+  const ids = [...entries(snapshot.arrange), ...entries(slots)].flatMap((entry) => (isRecord(entry) && Array.isArray(entry.ids) ? entry.ids : []));
+  return new Set(ids.filter((id): id is string => typeof id === 'string'));
+}
+
+/** A snapshot's areas and contents measured; null when it has no `areas` (`null` counts as none). With faults, everything but `faults` is empty. */
 export function resolvePicture(snapshot: Json, context: PictureContext): ResolvedPicture | null {
-  if (snapshot.areas === undefined) return null;
+  if (snapshot.areas === undefined || snapshot.areas === null) return null;
   const id = String(snapshot.id);
   const where = `Snapshot "${id}"`;
   const read = readAreasSpec(snapshot.areas, where);
@@ -85,12 +97,12 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   const { frame, elements, sizes } = context;
   const view = isBox(snapshot.camera) ? snapshot.camera : { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
   const unit = view.width / frame.designWidth;
-  const kept = withKept(tree, written.contents, context.before);
+  const kept = withKept(tree, written.contents, context.before, placedOutside(snapshot, where));
   const needs = contentNeeds({ contents: kept.contents, roles: new Map(Object.entries(tree.roles)), elements, sizes, unit });
   const layout = resolveAreas(tree, view, unit, needs, where);
   const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents: kept.contents, elements, sizes, unit, where, ...(shown ? { shown } : {}) });
   const placement = place();
-  const drawn = drawnParts(tree, layout, kept.show, unit);
+  const drawn = drawnParts(tree, layout, kept.show, unit, context.drawn);
   const names = new Set(elements.map((element) => element.id));
   const reserved = drawn.elements.filter((element) => names.has(element.id)).map((element) => `${where}: "${element.id}" is a name the engine uses for areas; rename the element.`);
   const faults = [...layout.faults, ...placement.faults, ...reserved];

@@ -113,6 +113,35 @@ describe('resolveAreas: auto tracks', () => {
       ['b', 'height', 1290],
     ]);
   });
+
+  it('measures an auto row whose cell is a split area from what its grid needs', () => {
+    const spec: AreasSpec = { template: 'header-main', split: { header: { template: ['header-title header-logo'], columns: ['3fr', '1fr'] } } };
+    const needs: AreaNeed = (leaf, axis, across) => (axis === 'height' && leaf === 'header-title' ? Math.min(110, across ?? 110) : axis === 'height' && leaf === 'header-logo' ? 96 : undefined);
+    const layout = resolveAreas(treeOf(spec), VIEW, 1, needs, where);
+    expect(layout.faults).toEqual([]);
+    expectBox(layout, 'header', [80, 80, 1760, 110]);
+    expectBox(layout, 'header-title', [80, 80, 1290, 110]);
+    expectBox(layout, 'header-logo', [1410, 80, 430, 110]);
+    expectBox(layout, 'main', [80, 230, 1760, 770]);
+  });
+});
+
+describe('resolveAreas: gaps', () => {
+  it('names the grid whose gaps are longer than its length', () => {
+    const layout = resolveAreas(treeOf({ template: ['a', 'b', 'c'], gap: 400, margin: 400 }), VIEW, 1, needsOf({}), where);
+    expect(layout.faults).toEqual(['Snapshot "p2": areas: the gaps between the tracks (800) are longer than the area (280); use a smaller "gap" or "margin".']);
+    const split = resolveAreas(treeOf({ template: ['plan main'], split: { plan: { template: ['a', 'b', 'c', 'd'], gap: 400 } } }), VIEW, 1, needsOf({}), where);
+    expect(split.faults).toEqual(['Snapshot "p2": areas.split.plan: the gaps between the tracks (1200) are longer than the area (920); use a smaller "gap" or "margin".']);
+  });
+});
+
+describe('resolveAreas: tracks inside a split', () => {
+  it('gives tracks without sizes 1fr inside a split: an aside split into two rows fills the aside', () => {
+    const layout = resolveAreas(treeOf({ template: ['aside main'], split: { aside: { template: ['aside-top', 'aside-bottom'] } } }), VIEW, 1, needsOf({}), where);
+    expectBox(layout, 'aside', [80, 80, 430, 920]);
+    expectBox(layout, 'aside-top', [80, 80, 430, 440]);
+    expectBox(layout, 'aside-bottom', [80, 560, 430, 440]);
+  });
 });
 
 describe('resolveAreas: grids', () => {

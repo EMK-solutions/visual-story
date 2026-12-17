@@ -5,7 +5,8 @@ import type { SnapshotArea } from './types';
 
 /**
  * Checks of the key pictures with areas, from what the project stores (`Snapshot.areas`): a leaf area
- * with nothing seen in it, and an element that reaches out of its area.
+ * with nothing seen in it, and an element that reaches out of its area. The placeholders of a `slots` leaf
+ * count as its content: slots shown before anything fills them are not an empty area.
  */
 
 export const AREA_CHECK_LIMITS = {
@@ -16,6 +17,8 @@ export const AREA_CHECK_LIMITS = {
 } as const;
 
 const PERCENT = 100;
+/** The ids the slots helper gives its placeholders (`placeholderId` of `free/moves.ts`: `<name>--slot-<n>`). */
+const PLACEHOLDER_ID = /--slot-\d+$/;
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -30,9 +33,21 @@ function outsideShare(inner: Box, outer: Box): number {
 
 const isSeen = (state: ElementState | undefined): state is ElementState => state !== undefined && state.opacity >= AREA_CHECK_LIMITS.seenOpacity;
 
+/** Whether a seen placeholder of the slots helper stands in the leaf (its centre inside the leaf's box). */
+function holdsPlaceholders(area: SnapshotArea, world: Readonly<Record<string, ElementState>>): boolean {
+  const { box } = area;
+  return Object.entries(world).some(([id, state]) => {
+    if (!PLACEHOLDER_ID.test(id) || !isSeen(state)) return false;
+    const x = state.x + state.width / 2;
+    const y = state.y + state.height / 2;
+    return x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
+  });
+}
+
 /** The faults of one leaf: empty, or elements that reach outside it. */
 function leafFaults(name: string, area: SnapshotArea, world: Readonly<Record<string, ElementState>>): string[] {
   const seen = (area.ids ?? []).filter((id) => isSeen(world[id]));
+  if (seen.length === 0 && holdsPlaceholders(area, world)) return [];
   if (seen.length === 0) {
     const replaces = !ROLE_FACTS[area.role].keeps;
     return [

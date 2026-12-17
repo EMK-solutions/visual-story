@@ -126,9 +126,58 @@ describe('free scenes with areas: reveal one by one', () => {
     expect(faults).toContain('Snapshot "p2": write "reveal" only; "build" is its old name.');
   });
 
-  it('faults it in a picture without areas', () => {
-    const { faults } = expanded(scene([{ id: 'p1', states: { a: { x: 0, y: 0, width: 100, height: 100, opacity: 1 } }, reveal: 'one by one' }]));
-    expect(faults).toEqual(['Snapshot "p1": reveal "one by one" needs areas; write { "steps": [ … ] }.']);
+  it('accepts "one-by-one" too, and faults another word', () => {
+    const steps = (reveal: string) => {
+      const written = scene([lead, { ...p2, reveal }]);
+      written.beats = [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }, { id: 'b2', snapshotId: 'p2', speechSegmentId: 's2', moreSegmentIds: ['s3', 's4'] }];
+      return expanded(written);
+    };
+    const hyphen = steps('one-by-one');
+    expect(hyphen.faults).toEqual([]);
+    expect(hyphen.states('p2--step-1').c?.opacity).toBe(0);
+    expect(steps('all at once').faults).toEqual(['Snapshot "p2": reveal "all at once" is not known; write "one by one" or { "steps": [ … ] }.']);
+  });
+
+  it('is ignored without areas; build beside it still reveals', () => {
+    const states = { a: { x: 0, y: 0, width: 100, height: 100, opacity: 1 }, b: { x: 0, y: 200, width: 100, height: 100, opacity: 1 } };
+    const alone = expanded(scene([{ id: 'p1', states, reveal: 'one by one' }]));
+    expect(alone.faults).toEqual([]);
+    expect(alone.snapshots).toHaveLength(1);
+    const written = scene([{ id: 'p1', states, reveal: 'one by one', build: { steps: ['a', 'b'] } }]);
+    written.beats = [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1', moreSegmentIds: ['s2'] }];
+    const built = expanded(written);
+    expect(built.faults).toEqual([]);
+    expect(built.snapshots.map((snapshot) => snapshot.id)).toEqual(['p1--step-1', 'p1']);
+  });
+});
+
+describe('free scenes with areas: a kept area and the snapshot\'s own arrange', () => {
+  it('does not keep an element the next picture arranges itself (no placed-twice fault)', () => {
+    const lead = { id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } } };
+    const area = { x: 100, y: 800, width: 600, height: 200 };
+    const next = { id: 'p2', areas: HEADER_MAIN, contents: { main: { ids: ['b'] } }, arrange: { ids: ['title'], layout: 'center', area } };
+    const { faults, states, snapshots } = expanded(scene([lead, next]));
+    expect(faults).toEqual([]);
+    const title = states('p2').title;
+    expect(title?.y).toBeGreaterThanOrEqual(area.y);
+    const header = (snapshots[1]?.areas as Json[]).find((each) => each.name === 'header');
+    expect(header?.ids).toEqual([]);
+  });
+});
+
+describe('free scenes with areas: null fields', () => {
+  it('treats "areas": null and "contents": null as absent', () => {
+    const states = { a: { x: 0, y: 0, width: 100, height: 100, opacity: 1 } };
+    for (const fields of [{ areas: null }, { contents: null }, { areas: null, contents: null }]) {
+      const { faults, snapshots } = expanded(scene([{ id: 'p1', states, ...fields }]));
+      expect(faults).toEqual([]);
+      expect(snapshots[0]?.areas).toBeUndefined();
+    }
+  });
+
+  it('reads "contents": null in a picture with areas as no contents', () => {
+    const { faults } = expanded(scene([{ id: 'p1', areas: { template: 'main' }, contents: null, states: { a: { x: 100, y: 100, width: 400, height: 400, opacity: 1 } } }]));
+    expect(faults).toEqual([]);
   });
 });
 
@@ -189,6 +238,22 @@ describe('free scenes with areas: drawn parts, chain, faults', () => {
     expect(states('p3')['view--divider-1']).toBeDefined();
   });
 
+  it('gives a backdrop shown later with another look a new id, and keeps the id of the same look', () => {
+    const compare = (id: string, fill: string) => ({ id, areas: { template: 'compare', show: { before: { fill } } }, contents: { header: { ids: ['title'] }, before: { ids: ['a'] }, after: { ids: ['b'] } } });
+    const plain = { id: 'p2', areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['c'] } } };
+    const { faults, states, scene: out } = expanded(scene([compare('p1', 'accent'), plain, compare('p3', 'positive'), compare('p4', 'accent')]));
+    expect(faults).toEqual([]);
+    const backdrops = (out.elements as Json[]).filter((element) => String(element.id).startsWith('before--area'));
+    expect(backdrops.map((element) => [element.id, element.tone])).toEqual([
+      ['before--area', 'accent'],
+      ['before--area-2', 'positive'],
+    ]);
+    expect(states('p3')['before--area-2']?.opacity).toBe(1);
+    expect(states('p3')['before--area']).toBeUndefined();
+    expect(states('p4')['before--area']?.opacity).toBe(1);
+    expect(states('p4')['before--area-2']).toBeUndefined();
+  });
+
   it('breaks the chain at a picture without areas', () => {
     const free = { id: 'p2', states: { d: { x: 800, y: 400, width: 200, height: 200, opacity: 1 } } };
     const third = { id: 'p3', areas: HEADER_MAIN, contents: { main: { ids: ['b'] } } };
@@ -210,5 +275,18 @@ describe('free scenes with areas: checks per area', () => {
     const written = scene([{ id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title'] } }, states: { a: { x: 600, y: 300, width: 600, height: 600, opacity: 1 } } }]);
     const { faults } = assembleFreeScene(written, segments, 'areas');
     expect(faults).toContain('Picture "p1": the area "main" is empty. A main replaces what it held: place elements in it, or leave the area out.');
+  });
+
+  it('gives a header split into a title and a logo room enough: no size faults', () => {
+    const areas = { template: 'header-main', split: { header: { template: ['header-title header-logo'], columns: ['3fr', '1fr'] } } };
+    const written = scene([{ id: 'p1', areas, contents: { 'header-title': { ids: ['title'] }, 'header-logo': { ids: ['a'] }, main: { ids: ['b', 'c'] } } }]);
+    const { faults } = assembleFreeScene(written, segments, 'areas');
+    expect(faults).toEqual([]);
+  });
+
+  it('counts the placeholders of a slots leaf as its content, before any slot is filled', () => {
+    const written = scene([{ id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { arrange: 'slots', ids: ['a', 'b', 'c', 'd'], capacity: 6, count: 0, name: 'seats' } } }]);
+    const { faults } = assembleFreeScene(written, segments, 'areas');
+    expect(faults.filter((fault) => fault.includes('is empty'))).toEqual([]);
   });
 });

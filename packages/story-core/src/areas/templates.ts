@@ -95,12 +95,15 @@ function templateOf(spec: AreaGridSpec, where: string): { rows: string[][]; temp
   return { rows: [], fault: `${where}: "${value}" is not an area template (${AREA_TEMPLATE_NAMES.join(', ')}). For a grid of one area write ["${value}"].` };
 }
 
-/** A grid spec with its template expanded: rows of names and the tracks (given, from the template, or by role, D6). */
-export function gridOf(spec: AreaGridSpec, roles: Readonly<Record<string, AreaRole>> | undefined, where: string): ExpandedGrid {
+/**
+ * A grid spec with its template expanded: rows of names and the tracks (given, from the template, or by role, D6).
+ * Tracks by role apply to the view's grid only (`isTop`); inside a split, a track without a size is `1fr`.
+ */
+export function gridOf(spec: AreaGridSpec, roles: Readonly<Record<string, AreaRole>> | undefined, where: string, isTop = true): ExpandedGrid {
   const { rows, template, fault, count } = templateOf(spec, where);
   if (fault !== undefined) return { ...EMPTY, faults: [fault] };
   const known = template === undefined ? undefined : AREA_TEMPLATES[template];
-  const byRole = defaultTracks(rows, roles);
+  const byRole = isTop ? defaultTracks(rows, roles) : { columns: (rows[0] ?? []).map((): AreaTrack => '1fr'), rows: rows.map((): AreaTrack => '1fr') };
   const templateColumns = known === undefined ? undefined : typeof known.columns === 'function' ? known.columns(count ?? known.columnCount) : known.columns;
   const columns = spec.columns ?? templateColumns ?? byRole.columns;
   const rowTracks = spec.rows ?? known?.rows ?? byRole.rows;

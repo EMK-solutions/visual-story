@@ -90,3 +90,18 @@ describe('withKept: show', () => {
     expect(withKept(treeOf(own), { main: { ids: ['c'] } }, shown).show).toEqual({ header: { fill: 'accent' }, main: {} });
   });
 });
+
+describe('withKept: ids placed outside contents', () => {
+  it('leaves out the ids B places with its own arrange or slots', () => {
+    const kept = withKept(treeOf(HEADER_MAIN), { main: { ids: ['c'] } }, first, new Set(['title']));
+    expect(kept.kept).toEqual([]);
+    expect(kept.contents.header).toBeUndefined();
+  });
+
+  it('reads them from the snapshot: no header is kept when B arranges the title itself', () => {
+    const written = { id: 'b', areas: HEADER_MAIN, contents: { main: { ids: ['c'] } }, arrange: { ids: ['title'], layout: 'center', area: { x: 100, y: 800, width: 600, height: 200 } } };
+    const resolved = resolvePicture(written, { elements, sizes: new Map(), frame: DEMO_FRAME, before: first });
+    expect(resolved?.faults).toEqual([]);
+    expect(resolved?.leafOf.has('title')).toBe(false);
+  });
+});

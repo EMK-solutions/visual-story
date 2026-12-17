@@ -1,5 +1,5 @@
 import { DEMO_FRAME, type Element, type ElementState } from '../types';
-import { REVEAL_ONE_BY_ONE, oneByOneSteps, withAreaFields } from '../areas/free-fields';
+import { REVEAL_ONE_BY_ONE, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
 import { areaMoveTiming } from '../areas/move-timing';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
 import type { Box } from '../verbs/arrange';
@@ -75,22 +75,33 @@ interface ExpandedSnapshot {
   faults: string[];
 }
 
-/** The picture of a snapshot with areas, and the fields that meet them (D2, D10), as the P2 readers read them. */
-function withAreas(snapshot: Json, expanded: Expanded, before: ResolvedPicture | undefined, where: string): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
-  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, ...(before ? { before } : {}) });
-  const missing = picture === null && snapshot.contents !== undefined ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
+/** Where a snapshot stands among the pictures with areas: the one before it (D9) and what the engine drew so far (D12). */
+interface Chain {
+  before: ResolvedPicture | undefined;
+  drawn: ReadonlyMap<string, Element>;
+}
+
+/**
+ * The picture of a snapshot with areas, and the fields that meet them (D2, D10), as the P2 readers read them.
+ * Without areas a string `reveal` is left as it is: the readers ignore it, as before (a `build` beside it still reveals).
+ */
+function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: string): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
+  const { before, drawn } = chain;
+  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, ...(before ? { before } : {}) });
+  const hasContents = snapshot.contents !== undefined && snapshot.contents !== null;
+  const missing = picture === null && hasContents ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
   const fields = withAreaFields(snapshot, picture, where);
   const faults = [...(picture?.faults ?? []), ...missing, ...fields.faults];
-  if (fields.snapshot.reveal !== REVEAL_ONE_BY_ONE) return { source: fields.snapshot, picture, faults };
-  const { reveal: _reveal, ...source } = fields.snapshot;
-  if (picture === null) return { source, picture, faults: [...faults, `${where}: reveal "${REVEAL_ONE_BY_ONE}" needs areas; write { "steps": [ … ] }.`] };
+  const { reveal, ...source } = fields.snapshot;
+  if (picture === null || typeof reveal !== 'string') return { source: fields.snapshot, picture, faults };
+  if (!isOneByOne(reveal)) return { source, picture, faults: [...faults, `${where}: reveal "${reveal}" is not known; write "${REVEAL_ONE_BY_ONE}" or { "steps": [ … ] }.`] };
   return { source: picture.faults.length > 0 ? source : { ...source, reveal: { steps: oneByOneSteps(picture, before) } }, picture, faults };
 }
 
-function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, before?: ResolvedPicture): ExpandedSnapshot {
+function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain): ExpandedSnapshot {
   const { elements, places, sizes } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
-  const areas = withAreas(snapshot, expanded, before, where);
+  const areas = withAreas(snapshot, expanded, chain, where);
   const { source, picture: area } = areas;
   const arrange = readArrange(source.arrange, where, known);
   const read = readRenamedField(source, 'reveal', where);
@@ -202,7 +213,7 @@ export function expandFreeScene(scene: Json): ExpandedScene {
   // D9: the chain of pictures with areas follows the written order; a picture without areas breaks it.
   let before: ResolvedPicture | undefined;
   for (const snapshot of list(scene.snapshots)) {
-    const one = expandSnapshot(snapshot, expanded, known, before);
+    const one = expandSnapshot(snapshot, expanded, known, { before, drawn });
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);

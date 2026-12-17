@@ -51,18 +51,39 @@ const runLength = (spans: readonly TrackSpan[], first: number, count: number): n
   return start === undefined || end === undefined ? 0 : end.start + end.size - start.start;
 };
 
-/** The column and row spans of a grid in a box (relative to the box), `auto` tracks from the leaves' needs. */
+/** The areas that fill exactly one track of a line: column `index` or row `index`. */
+const inLine = (node: GridNode, line: 'column' | 'row', index: number): AreaNode[] =>
+  node.areas.filter((area) => (line === 'column' ? area.cell.column === index && area.cell.columnSpan === 1 : area.cell.row === index && area.cell.rowSpan === 1));
+
+/** The lines of a grid, one after the other with their gaps; undefined when no line needs anything. */
+function lineSum(needs: readonly (number | undefined)[], gap: number): number | undefined {
+  if (needs.every((need) => need === undefined)) return undefined;
+  return needs.reduce((sum: number, need) => sum + (need ?? 0), 0) + gap * Math.max(0, needs.length - 1);
+}
+
+/** What an area needs along one axis: a leaf what its contents need, a split area what its grid needs. */
+function needOf(area: AreaNode, axis: 'width' | 'height', across: number | undefined, context: Context): number | undefined {
+  if (area.split === undefined) return context.needs(area.name, axis, across);
+  const node = area.split;
+  const gap = node.gap * context.unit;
+  if (axis === 'width') return lineSum(node.columns.map((_, c) => largestNeed(inLine(node, 'column', c).map((each) => needOf(each, 'width', undefined, context)))), gap);
+  const columns = across === undefined ? undefined : columnSpans(node, across, gap, context, '').spans;
+  const widthOf = (each: AreaNode) => (columns === undefined ? undefined : runLength(columns, each.cell.column, each.cell.columnSpan));
+  return lineSum(node.rows.map((_, r) => largestNeed(inLine(node, 'row', r).map((each) => needOf(each, 'height', widthOf(each), context)))), gap);
+}
+
+/** The column spans of a grid `width` long, `auto` columns from what their areas need. */
+function columnSpans(node: GridNode, width: number, gap: number, context: Context, label: string): { spans: TrackSpan[]; faults: string[] } {
+  const autoWidths = node.columns.map((track, c) => (track === 'auto' ? largestNeed(inLine(node, 'column', c).map((area) => needOf(area, 'width', undefined, context))) : undefined));
+  return trackSpans(node.columns, width, gap, autoWidths, label);
+}
+
+/** The column and row spans of a grid in a box (relative to the box), `auto` tracks from what their areas need (a split area: its grid's need). */
 function gridSpans(node: GridNode, box: WorldBox, gap: number, context: Context): { columns: TrackSpan[]; rows: TrackSpan[]; faults: string[] } {
   const label = `${context.where}: ${node.owner === null ? 'areas' : `areas.split.${node.owner}`}`;
-  const leaves = node.areas.filter((area) => area.split === undefined);
-  const autoWidths = node.columns.map((track, c) =>
-    track === 'auto' ? largestNeed(leaves.filter((leaf) => leaf.cell.column === c && leaf.cell.columnSpan === 1).map((leaf) => context.needs(leaf.name, 'width'))) : undefined,
-  );
-  const columns = trackSpans(node.columns, box.width, gap, autoWidths, label);
-  const widthOf = (leaf: AreaNode) => runLength(columns.spans, leaf.cell.column, leaf.cell.columnSpan);
-  const autoHeights = node.rows.map((track, r) =>
-    track === 'auto' ? largestNeed(leaves.filter((leaf) => leaf.cell.row === r && leaf.cell.rowSpan === 1).map((leaf) => context.needs(leaf.name, 'height', widthOf(leaf)))) : undefined,
-  );
+  const columns = columnSpans(node, box.width, gap, context, label);
+  const widthOf = (area: AreaNode) => runLength(columns.spans, area.cell.column, area.cell.columnSpan);
+  const autoHeights = node.rows.map((track, r) => (track === 'auto' ? largestNeed(inLine(node, 'row', r).map((area) => needOf(area, 'height', widthOf(area), context))) : undefined));
   const rows = trackSpans(node.rows, box.height, gap, autoHeights, label);
   return { columns: columns.spans, rows: rows.spans, faults: [...columns.faults, ...rows.faults] };
 }

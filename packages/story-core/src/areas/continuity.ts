@@ -26,13 +26,17 @@ function carried(name: string, role: string, before: ResolvedPicture): AreaConte
   return before.contents[name];
 }
 
-/** D8: contents and show of the leaves B leaves without contents, carried from the picture before when their role keeps. */
+/**
+ * D8: contents and show of the leaves B leaves without contents, carried from the picture before when their role keeps.
+ * `elsewhere`: ids B places outside its `contents` (its own `arrange` and `slots`); a carried entry drops them too.
+ */
 export function withKept(
   tree: AreaTree,
   contents: Readonly<Record<string, AreaContents>>,
   before: ResolvedPicture | undefined,
+  elsewhere: ReadonlySet<string> = new Set(),
 ): { contents: Record<string, AreaContents>; show: Record<string, AreaShow>; kept: string[] } {
-  const placed = new Set(Object.values(contents).flatMap((entry) => (isFreeContents(entry) ? Object.keys(entry.free) : entry.ids)));
+  const placed = new Set([...elsewhere, ...Object.values(contents).flatMap((entry) => (isFreeContents(entry) ? Object.keys(entry.free) : entry.ids))]);
   const next: Record<string, AreaContents> = { ...contents };
   const kept: string[] = [];
   for (const leaf of before === undefined ? [] : tree.leaves) {

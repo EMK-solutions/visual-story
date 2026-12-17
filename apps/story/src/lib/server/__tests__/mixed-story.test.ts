@@ -95,6 +95,36 @@ describe('assembleMixedProject', () => {
     expect(() => stateAt(project, 1)).not.toThrow();
   });
 
+  it('joins a free scene whose picture has areas: area ids get the prefix, area boxes move with the scene', () => {
+    const icon = (id: string, name: string) => ({ id, content: { kind: 'icon', icon: `lucide:${name}`, shape: 'circle' } });
+    const areaScene = {
+      title: 'Plan',
+      mode: 'free',
+      elements: [{ id: 'title', content: { kind: 'text', text: 'The plan for spring' } }, icon('a', 'star'), icon('b', 'users'), icon('c', 'rocket')],
+      snapshots: [{ id: 'p1', title: 'p1', kind: 'key', states: {}, areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['a', 'b', 'c'] } } }],
+      beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: `s${last}` }],
+      transitions: [],
+    };
+    const assembled = assembleMixedProject({ scenes: [{ ...layoutScene, mode: 'layouts' }, areaScene] }, segments, 'mixed-areas');
+    expect(assembled.faults).toEqual([]);
+    const project = assembled.project;
+    if (!project) throw new Error('no project');
+    const picture = project.story.snapshots.find((each) => each.id === 'm2-p1');
+    const areas = picture?.areas ?? [];
+    expect(areas.find((area) => area.name === 'header')?.ids).toEqual(['m2-title']);
+    expect(areas.find((area) => area.name === 'main')?.ids).toEqual(['m2-a', 'm2-b', 'm2-c']);
+    const dx = picture?.camera?.x ?? 0;
+    expect(dx).toBeGreaterThan(0);
+    for (const area of areas) {
+      for (const id of area.ids ?? []) {
+        const box = picture?.states[id];
+        expect(box?.x).toBeGreaterThanOrEqual(area.box.x - 1);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(area.box.x + area.box.width + 1);
+      }
+    }
+    expect(areas.find((area) => area.name === 'header')?.box.x).toBeCloseTo(dx + 80, 6);
+  });
+
   it('asks for the segments in order when a scene skips some', () => {
     const skipping = { scenes: [{ ...layoutScene, mode: 'layouts' }, { ...freeScene, beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: `s${last + 1}` }] }] };
     const { faults, project } = assembleMixedProject(skipping, segments, 'x');

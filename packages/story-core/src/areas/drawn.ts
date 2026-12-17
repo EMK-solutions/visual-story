@@ -7,6 +7,8 @@ import type { AreaShow } from './types';
  * Elements the engine adds for a picture's areas (D12): a backdrop (`plate`) behind each area its `show`
  * names, and a thin line in each column gap of a grid with `divider`, where the areas on its two sides
  * differ. Their ids end in `--area` and `--divider-<n>`, like the engine's other ids (`--step-`, `--slot-`).
+ * A backdrop that a later picture shows with another look gets the next id (`<area>--area-2`, …), so the old
+ * one leaves and the new one enters; the same look keeps its id.
  */
 
 export interface DrawnParts {
@@ -20,13 +22,25 @@ export const DIVIDER_WIDTH = 4;
 /** The grid of the view, in the ids of its dividers. */
 const VIEW_OWNER = 'view';
 
-export const backdropId = (area: string): string => `${area}--area`;
+/** The id of an area's backdrop; `version` counts the looks the area's backdrop had in the scene, from 1. */
+export const backdropId = (area: string, version = 1): string => (version === 1 ? `${area}--area` : `${area}--area-${version}`);
 export const dividerId = (owner: string | null, index: number): string => `${owner ?? VIEW_OWNER}--divider-${index}`;
 
-function backdrop(name: string, entry: Exclude<AreaShow, false>): Element {
+const lookOf = (element: Element): string => JSON.stringify([element.tone, element.look]);
+
+/** The first id of the area's backdrop that is free or already has this look in `earlier`. */
+function versioned(name: string, element: Element, earlier: ReadonlyMap<string, Element>): Element {
+  for (let version = 1; ; version += 1) {
+    const id = backdropId(name, version);
+    const known = earlier.get(id);
+    if (known === undefined || lookOf(known) === lookOf(element)) return { ...element, id };
+  }
+}
+
+function backdrop(name: string, entry: Exclude<AreaShow, false>, earlier: ReadonlyMap<string, Element>): Element {
   const fill: ToneRole = entry.fill ?? BACKDROP_DEFAULTS.fill;
   const look = { surface: 'flat', shadow: 'none', corners: entry.corners ?? BACKDROP_DEFAULTS.corners, fill: { tone: fill, strength: entry.strength ?? BACKDROP_DEFAULTS.strength } } as const;
-  return { id: backdropId(name), tone: fill, content: { kind: 'plate' }, look };
+  return versioned(name, { id: backdropId(name), tone: fill, content: { kind: 'plate' }, look }, earlier);
 }
 
 /** Runs of consecutive rows where the cells on the two sides of the gap after column `column` are named and differ. */
@@ -67,14 +81,20 @@ function dividers(grid: ResolvedGrid, unit: number): DrawnParts {
   return parts;
 }
 
-/** The backdrops of the shown areas and the dividers of the grids, with their states in this picture. */
-export function drawnParts(tree: AreaTree, layout: AreaLayout, show: Readonly<Record<string, AreaShow>>, unit: number): DrawnParts {
+/** The backdrops of the shown areas and the dividers of the grids, with their states in this picture. `earlier`: what the engine drew for the scene's pictures before, by id. */
+export function drawnParts(
+  tree: AreaTree,
+  layout: AreaLayout,
+  show: Readonly<Record<string, AreaShow>>,
+  unit: number,
+  earlier: ReadonlyMap<string, Element> = new Map(),
+): DrawnParts {
   const elements: Element[] = [];
   const states: Record<string, ElementState> = {};
   for (const area of layout.areas) {
     const entry = show[area.name];
     if (entry === undefined || entry === false || !tree.byName.has(area.name)) continue;
-    const element = backdrop(area.name, entry);
+    const element = backdrop(area.name, entry, earlier);
     elements.push(element);
     states[element.id] = { ...area.box, opacity: 1 };
   }

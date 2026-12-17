@@ -48,6 +48,11 @@ describe('trackSpans', () => {
     expect(result.spans[2]?.size).toBe(0);
   });
 
+  it('turns gaps longer than the length into a fault', () => {
+    expect(spans(['1fr', '1fr', '1fr'], 280, 400).faults).toEqual(['Snapshot "p2": areas: the gaps between the tracks (800) are longer than the area (280); use a smaller "gap" or "margin".']);
+    expect(spans(['1fr', '1fr', '1fr'], 80, 40).faults).toEqual([]);
+  });
+
   it('turns a 0fr track into a fault', () => {
     expect(spans(['0fr', '1fr'], 1000, 0).faults).toEqual([`${where}: a "fr" track must be above 0; "0fr" is not.`]);
   });

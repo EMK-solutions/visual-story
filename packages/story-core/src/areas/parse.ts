@@ -112,7 +112,7 @@ const nextLevel = (level: 1 | 2 | 3): 2 | 3 | null => (level === 1 ? 2 : level =
 /** The grid of the view (owner `null`) or of a split area, with the areas in it and their splits. */
 function gridNode(gridSpec: AreaGridSpec, owner: string | null, level: 1 | 2 | 3, walk: Walk): GridNode | null {
   const label = `${walk.where}: ${owner === null ? 'areas' : `areas.split.${owner}`}`;
-  const expanded = gridOf(gridSpec, walk.spec.roles, label);
+  const expanded = gridOf(gridSpec, walk.spec.roles, label, owner === null);
   walk.faults.push(...expanded.faults);
   if (expanded.faults.length > 0) return null;
   if (owner === null && expanded.template !== undefined) walk.template = expanded.template;

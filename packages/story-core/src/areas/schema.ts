@@ -131,9 +131,9 @@ function entrySchema(entry: unknown, at: string): z.ZodType | string {
   return ARRANGEMENT_SCHEMAS[name as ArrangementName];
 }
 
-/** The `contents` of a picture by area name; entries with faults are left out. */
+/** The `contents` of a picture by area name; entries with faults are left out. `null` counts as none. */
 export function readContents(value: unknown, where: string): { contents: Record<string, AreaContents>; faults: string[] } {
-  if (value === undefined) return { contents: {}, faults: [] };
+  if (value === undefined || value === null) return { contents: {}, faults: [] };
   if (!isRecord(value)) return { contents: {}, faults: [`${where}: "contents" is an object of area names.`] };
   const contents: Record<string, AreaContents> = {};
   const faults: string[] = [];

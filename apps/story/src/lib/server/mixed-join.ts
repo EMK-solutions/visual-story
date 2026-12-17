@@ -55,7 +55,14 @@ function extent(project: Project): [number, number] {
 function shifted(snapshot: Snapshot, dx: number, tops: ReadonlySet<string>, frame: Project['frame']): Snapshot {
   const camera = snapshot.camera ?? { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
   const states = Object.fromEntries(Object.entries(snapshot.states).map(([elementId, box]) => [elementId, tops.has(elementId) ? { ...box, x: box.x + dx } : box]));
-  return { ...snapshot, camera: { ...camera, x: camera.x + dx }, states };
+  const areas = snapshot.areas?.map((area) => ({ ...area, box: { ...area.box, x: area.box.x + dx } }));
+  return { ...snapshot, camera: { ...camera, x: camera.x + dx }, states, ...(areas ? { areas } : {}) };
+}
+
+/** The element ids the stored areas of a snapshot list, renamed: `renamed` leaves the `ids` of an area alone. */
+function withAreaIds(snapshot: Snapshot, rename: (id: string) => string): Snapshot {
+  if (!snapshot.areas) return snapshot;
+  return { ...snapshot, areas: snapshot.areas.map((area) => (area.ids ? { ...area, ids: area.ids.map(rename) } : area)) };
 }
 
 /** The snapshots of a project's beats, in story order. */
@@ -70,7 +77,9 @@ function placed(project: Project, prefix: string, dx: number): Project {
     ...project,
     story: { ...project.story, snapshots: project.story.snapshots.map((snapshot) => shifted(snapshot, dx, new Set(project.story.elements.filter((each) => each.parentId == null).map((each) => each.id)), project.frame)) },
   };
-  return renamed(moved, (id) => (ids.has(id) ? `${prefix}${id}` : id)) as Project;
+  const rename = (id: string): string => (ids.has(id) ? `${prefix}${id}` : id);
+  const renamedProject = renamed(moved, rename) as Project;
+  return { ...renamedProject, story: { ...renamedProject.story, snapshots: renamedProject.story.snapshots.map((snapshot) => withAreaIds(snapshot, rename)) } };
 }
 
 /** The move from the last picture of one scene to the first of the next. */

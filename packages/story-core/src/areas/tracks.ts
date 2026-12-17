@@ -41,12 +41,14 @@ function writtenFaults(tracks: readonly AreaTrack[], parsed: readonly ParsedTrac
 /**
  * World spans of the tracks along one axis. `free = total − gap × (n − 1)`; `%` is a share of `free`;
  * `auto` is `autoSizes[i]` (world units), or `free × AUTO_FALLBACK` when undefined, at most `free × AUTO_MOST`;
- * `fr` shares what is left. Space no track takes stays empty at the end.
+ * `fr` shares what is left. Space no track takes stays empty at the end. Gaps longer than `total` are a fault.
  */
 export function trackSpans(tracks: readonly AreaTrack[], total: number, gap: number, autoSizes: readonly (number | undefined)[], where: string): { spans: TrackSpan[]; faults: string[] } {
   const parsed = tracks.map(parseTrack);
   const faults = writtenFaults(tracks, parsed, where);
-  const free = Math.max(0, total - gap * Math.max(0, tracks.length - 1));
+  const gaps = gap * Math.max(0, tracks.length - 1);
+  if (total + ROOM_SLACK < gaps) faults.push(`${where}: the gaps between the tracks (${Math.round(gaps)}) are longer than the area (${Math.round(total)}); use a smaller "gap" or "margin".`);
+  const free = Math.max(0, total - gaps);
   const fixed = parsed.map((track, i) => {
     if (track.kind === 'percent') return (free * track.value) / PERCENT;
     if (track.kind === 'auto') return Math.min(autoSizes[i] ?? free * AUTO_FALLBACK, free * AUTO_MOST);
