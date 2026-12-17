@@ -273,7 +273,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: `pnpm --filter @visual-flow/story typecheck test` and `pnpm --filter @visual-flow/story-core typecheck test` pass. By hand (lead): read the guide end to end; every rule is one the engine has (README section 5); no example comes from a drafted story. Commit: `feat(story): the spec v3 guide (FA P6.1)`.
 - Parallel: yes (with P6.2a: disjoint files).
 
-### [ ] P6.2a Keys from the main checkout
+### [x] P6.2a Keys from the main checkout
 
 - Implementer: sonnet.
 - Files:

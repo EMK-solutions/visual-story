@@ -9,12 +9,16 @@ import path from 'node:path';
  * has no such app: the app's own `scripts/`.
  */
 export function sharedVoiceDir(appDir: string): string {
-  const own = path.join(appDir, 'scripts');
+  return path.join(mainAppDir(appDir) ?? appDir, 'scripts');
+}
+
+/** The same app folder in the main checkout, or null (no git, already the main checkout's, or no such folder there). */
+export function mainAppDir(appDir: string): string | null {
   const root = checkoutRoot(appDir);
   const main = root && mainCheckout(root);
-  if (!root || !main) return own;
+  if (!root || !main || main === root) return null;
   const mainApp = path.join(main, path.relative(root, appDir));
-  return existsSync(mainApp) ? path.join(mainApp, 'scripts') : own;
+  return existsSync(mainApp) ? mainApp : null;
 }
 
 /** The nearest folder, upwards, that holds `.git`. */
