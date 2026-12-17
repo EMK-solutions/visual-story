@@ -62,6 +62,12 @@ Option C.
 - Areas could bring back the stiffness of spec v2. Mitigation: free placement in any area, free pictures, and each preset kept only if it beats the model's own version (the L0 rule of the [minimal guide proposal](../product-modules/story/plans/mixed-mode/minimal-guide-proposal.md#the-levels)).
 - A larger format for the model to learn. Mitigation: names from CSS and HTML, area templates as shorthand, and checks that name the area at fault.
 
+## Addendum: the anchor in the timeline (FA P5)
+
+`Element.anchor: "view"` is resolved in the timeline, not when a free answer is compiled. During a move, an anchored top-level element blends its two ends as shares of their cameras (where it is seen), and the blend is placed back into the world through the camera of that moment (`anchor.ts`: `toView`, `fromView`; `nesting.ts`, `timeline.ts`). A box computed at compile time could follow the camera only for the `glide` ease on a straight path: `settle` and `arrive` let the element lag the camera's resize, and a timing window on the element breaks it as well. In the timeline it stands still for every ease, path and window, and the player, step mode, `apps/web` and the motion check (which reads `stateAt`) all see what is drawn. `apps/story` needed no change.
+
+The engine sets the field (`areas/anchor-fields.ts`): on a top-level element of a free answer that, in every move that changes the camera and in which it is seen, is in a `header`, `nav` or `footer` leaf, in a corner pin, or is the backdrop of such a leaf. Moves where the camera does not change look the same in both spaces and do not count, so an element may move from `main` into the footer and then stand still while the camera moves. An answer's own `anchor` wins, and projects without camera moves are unchanged. The motion check does not count a world element that passes under an anchored one only because the camera moves (its world box stays the same in that move).
+
 ## Out of scope
 
 - Areas that scroll, or areas larger than the view.

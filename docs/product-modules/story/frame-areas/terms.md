@@ -109,14 +109,16 @@ A text alone in a leaf (`center`, or no `arrange`, and no `fit`) gets the leaf's
 
 An arrangement with lines and a meaning. Lines are an option with a default, never forced. Each diagram lists what it can't do; for anything else the model writes free boxes and its own lines.
 
-| Name | Shape | Lines default | Was |
-|---|---|---|---|
-| `flow` | steps across or down | arrows | layout `sequence` |
-| `timeline` | stops on one line, caption above, label below | the line | layout `timeline` |
-| `tree` | one at the top, the rest in a row below | elbow | layout `tree` |
-| `hub` | one in the middle, the rest around it | none | layout `ring` |
-| `cycle` | around a circle, last back to first | arrows | layout `cycle` |
-| `in-out` | inputs, one in the middle, outputs | arrows | layout `sides` |
+| Name | Shape | Contents | Lines default | Counts | Was |
+|---|---|---|---|---|---|
+| `flow` | steps across or down (`direction: "down"`) | `ids` in order | `arrows`, each item to the next | at least 2 | layout `sequence` |
+| `timeline` | stops on one line | `ids` in order | `line`, each stop to the next | 2 to 7 | layout `timeline` |
+| `tree` | `main` at the top, the rest in a row below | `main`, `ids` | `elbow`, `main` to each item | 2 to 6 below `main` | layout `tree` |
+| `hub` | `main` in the middle, the rest around it | `main`, `ids` | `none` (`main` to each item when drawn) | at least 2 | layout `ring` |
+| `cycle` | around a circle | `ids` in order | `arrows`, each to the next and the last back to the first | 3 to 8 | layout `cycle` |
+| `in-out` | inputs, `main`, outputs | `main`, `inputs`, `outputs` | `arrows`, each input to `main`, `main` to each output | 1 to 5 a side | layout `sides` |
+
+A diagram is one entry of `contents`: `{ "diagram": "timeline", "ids": [ … ] }`, with `lines` (`arrows`: straight with a head at the end; `line`: straight, no head; `elbow`: an elbow route, no head; `none`) and `size` (`small`, `normal`, `large`, as in spec v2). The geometry is spec v2's (`placeBody`), placed in the leaf's box; a count it refuses is a fault of the leaf (eight stops: `… at most 7 stops`). The engine draws each line as a `connector` with spec v2's id (`a--b`, `a--b--line`, `a--b--elbow--line`), seen only when both its ends are seen, so a `reveal` brings a line with the second of its items. A diagram is kept whole or not at all: when the next picture places one of its ids elsewhere, its leaf keeps nothing of it.
 
 ## Move presets
 
@@ -124,10 +126,27 @@ An arrangement with lines and a meaning. Lines are an option with a default, nev
 |---|---|---|
 | `reveal` | a leaf's elements come one by one, one per speech segment | `reveal: one by one` (spec v2), free helper `build` |
 | `stagger` | groups of elements move one after another | free helper `stagger` |
-| `walkthrough` | items go from `main` to an `aside` one by one; `main` shows each one's detail | `zoom into X` + `sidebar` (KS `rail-detail`), the *Topics* demos (`shrink-rail`) |
+| `walkthrough` | items go from `main` to an `aside` (or a `nav`) one by one | `zoom into X` + `sidebar` (KS `rail-detail`), the *Topics* demos (`shrink-rail`) |
 | `pin` | an element goes to a `footer`, a corner or an `aside` and stays there | `others: keep`, the corner rule of `grid … at` |
-| `dim` | everything but the named elements fades back | `others: dim` |
-| `zoom`, `travel`, `back` | camera moves; `zoom` may name an element or an area | `via` |
+| `dim` | the named elements fade back, or everything but the named ones | `others: dim` |
+| `zoom`, `travel`, `back` | camera moves; `zoom` may name an element or an area (not built: the stories write their camera) | `via` |
+
+As built (FA P5), a picture writes these fields beside `areas` and `contents`:
+
+- **`walkthrough: { "ids": [ … ], "to"?: "<area>" }`** writes the target leaf as a column packed at the top (gap 16): `to`, else the first `aside`, else the first `nav`. The target must be an `aside` or `nav` the picture does not fill itself. In the move into the picture all its ids start one after another, in order, over the first 60%, whether they move or enter, each with its parts; what else enters comes from 60%. The next pictures keep the target (keep by role).
+- **`pin: { "ids": [ … ], "to"?: … }`**: `to` is a `footer` or `aside` leaf, or a corner (`top-left`, `top-right`, `bottom-left`, `bottom-right`); omitted, the first footer, else the first aside, else `bottom-right`. A pin to a leaf adds the ids to the leaf, and keep by role holds them there. A corner pin stands 32 from the view's edges (several in one corner in a row, gap 16), stays in the next pictures until one places the id, and must not cover a placed element. Pinned panels take the compact look.
+- **`dim: { "ids": [ … ] }`** fades those ids; **`dim: { "keep": [ … ] }`** fades every element of the `main` and section leaves but those (it needs areas). A diagram line whose two ends are faded fades too.
+- **`lit: "<id>"`** fades the other entries of the `nav` or `aside` that holds the id: the current entry stands out.
+
+Faded is opacity 0.55 at most (`FADED_OPACITY`), above the 0.5 at which a check counts an element as seen. `dim` and `lit` hold for one picture and its reveal steps, never for the next picture; an `opacity` written in `states` as a field of its own wins.
+
+## Looks, words and sizes
+
+- **Compact look.** A panel (an element with a size of its own) that moves into an `aside` or `nav` from an area of another role, or that is pinned, is drawn as its first icon and its first text in a row, 110 high and as wide as its words need; its other parts are hidden. It stays compact while it stays in that role's area, and never grows in a wide cell. A panel first placed in an aside keeps its own look. The design checks know it: going compact and back is no change of shape, and its icon may be 64 high as seen instead of 96.
+- **Title morph: `texts: { "<id>": "<words>" }`** on a picture changes the words of a text in a `header`. The engine makes a version of the element (`<id>--text-2`, `--text-3`, …; the same words reuse their version), places it where the text was and crossfades the two in place (old 0 to 50%, new 30% to 80% of the move).
+- **Anchor.** The engine sets `anchor: "view"` on an element that, in every camera move it is seen in, is in a `header`, `nav` or `footer`, pinned to a corner, or the backdrop of such an area. It then stands still on screen while the camera moves. An answer's own `anchor` wins; only top-level elements take it.
+- **Text heights.** A text alone in a leaf is one line, at most 110 high (64 in a footer, 88 in a `header` at level 2 or 3, so a section label stays smaller than the title above it). A **title card**, a text alone in a `main` that is the whole view, may be 200.
+- **One size for one kind.** Items of one template packed at one end of a `row` or `column` take one size in a picture, the smallest any of them gets; numbers (`stat`) that one `contents` entry places together take the width of the widest, so they have one type size.
 
 ## Names reviewed
 

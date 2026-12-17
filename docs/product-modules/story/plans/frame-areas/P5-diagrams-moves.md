@@ -1,6 +1,6 @@
 # P5 — Diagrams, move presets, view anchor; reference set, part 2
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -737,7 +737,7 @@ Decided by the lead in P5.10 (fault C of story 12, and a nit): in the hall tour,
 - Acceptance: the script prints `ok` for all twelve; by hand: the morning numbers slide, the hall comes in under a header that then stays put through every camera move (door, other end, upstairs, back), the route draws on.
 - Parallel: no.
 
-### [ ] P5.11 Docs
+### [x] P5.11 Docs
 
 - Implementer: sonnet.
 - Files: docs only.
