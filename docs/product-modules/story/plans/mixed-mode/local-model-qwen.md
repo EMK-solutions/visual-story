@@ -2,6 +2,8 @@
 
 # Qwen 3.5 9B on 8 business stories: what it gave
 
+**Status:** `Parked` (2026-12-17). The local model pipeline (Ollama, Qwen 3.5 9B) stays runnable but gets no work: we focus on capable cloud APIs. No repairs from section 4 are made for it. This report is the data to start from if it is picked up again.
+
 Data: 8 files `*qwen32k-qwen3.5-9b*` (32k window), 3 attempts each. All 8 ended `ok: false`. The cloud model (gpt-6.2-sol) passed all 8 stories, 7 in one attempt and incident-handling in two (see section 3). Counts below exclude the scene heading lines (`Scene 1 "..." (free):`) that the checker prints before its faults.
 
 ## 1. Per story
