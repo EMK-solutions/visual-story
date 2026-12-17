@@ -1,0 +1,2087 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "fa-genetics",
+    "elements": [
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Biology this term",
+          "style": "title",
+          "align": "left"
+        },
+        "anchor": "view"
+      },
+      {
+        "id": "cells",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "cells--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:microscope",
+          "shape": "rounded"
+        },
+        "parentId": "cells"
+      },
+      {
+        "id": "cells--name",
+        "content": {
+          "kind": "text",
+          "text": "Cells",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "cells"
+      },
+      {
+        "id": "genetics",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "genetics--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:dna",
+          "shape": "rounded"
+        },
+        "parentId": "genetics"
+      },
+      {
+        "id": "genetics--name",
+        "content": {
+          "kind": "text",
+          "text": "Genetics",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "genetics"
+      },
+      {
+        "id": "ecology",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "ecology--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:leaf",
+          "shape": "rounded"
+        },
+        "parentId": "ecology"
+      },
+      {
+        "id": "ecology--name",
+        "content": {
+          "kind": "text",
+          "text": "Ecology",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "ecology"
+      },
+      {
+        "id": "evolution",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "evolution--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:git-branch",
+          "shape": "rounded"
+        },
+        "parentId": "evolution"
+      },
+      {
+        "id": "evolution--name",
+        "content": {
+          "kind": "text",
+          "text": "Evolution",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "evolution"
+      },
+      {
+        "id": "dna",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "dna--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:dna",
+          "shape": "rounded"
+        },
+        "parentId": "dna"
+      },
+      {
+        "id": "dna--name",
+        "content": {
+          "kind": "text",
+          "text": "DNA and genes",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "dna"
+      },
+      {
+        "id": "inheritance",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "inheritance--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:git-fork",
+          "shape": "rounded"
+        },
+        "parentId": "inheritance"
+      },
+      {
+        "id": "inheritance--name",
+        "content": {
+          "kind": "text",
+          "text": "How inheritance works",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "inheritance"
+      },
+      {
+        "id": "mutations",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "mutations--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:shuffle",
+          "shape": "rounded"
+        },
+        "parentId": "mutations"
+      },
+      {
+        "id": "mutations--name",
+        "content": {
+          "kind": "text",
+          "text": "Mutations",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "mutations"
+      },
+      {
+        "id": "lab",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "lab--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:flask-conical",
+          "shape": "rounded"
+        },
+        "parentId": "lab"
+      },
+      {
+        "id": "lab--name",
+        "content": {
+          "kind": "text",
+          "text": "A small lab on traits",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "lab"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1--step-1",
+        "title": "Four topics (1/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 80,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "genetics": {
+            "x": 532,
+            "y": 551.37,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 0
+          },
+          "ecology": {
+            "x": 984,
+            "y": 551.37,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 0
+          },
+          "evolution": {
+            "x": 1436,
+            "y": 551.37,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 0
+          },
+          "cells--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1--step-2",
+        "title": "Four topics (2/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 80,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "genetics": {
+            "x": 532,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "ecology": {
+            "x": 984,
+            "y": 551.37,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 0
+          },
+          "evolution": {
+            "x": 1436,
+            "y": 551.37,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 0
+          },
+          "cells--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1--step-3",
+        "title": "Four topics (3/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 80,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "genetics": {
+            "x": 532,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "ecology": {
+            "x": 984,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "evolution": {
+            "x": 1436,
+            "y": 551.37,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 0
+          },
+          "cells--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1",
+        "title": "Four topics",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 80,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "genetics": {
+            "x": 532,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "ecology": {
+            "x": 984,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "evolution": {
+            "x": 1436,
+            "y": 402.9,
+            "width": 404,
+            "height": 424.2,
+            "opacity": 1
+          },
+          "cells--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Genetics",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 294,
+            "y": 385,
+            "width": 880,
+            "height": 55,
+            "opacity": 1
+          },
+          "genetics": {
+            "x": 624,
+            "y": 537,
+            "width": 220.00000000000003,
+            "height": 231.00000000000003,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.3,
+            "y": 0.14285714285714285,
+            "width": 0.4,
+            "height": 0.38095238095238093,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.05,
+            "y": 0.6428571428571429,
+            "width": 0.9,
+            "height": 0.21428571428571427,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 254,
+          "y": 345,
+          "width": 960,
+          "height": 540
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 385,
+              "width": 880,
+              "height": 55
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 460,
+              "width": 880,
+              "height": 385
+            },
+            "ids": [
+              "genetics"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-1",
+        "title": "A closer look (1/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 294,
+            "y": 385,
+            "width": 880,
+            "height": 55,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 294,
+            "y": 460,
+            "width": 108.961344,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "genetics": {
+            "x": 294,
+            "y": 523,
+            "width": 143.988336,
+            "height": 55,
+            "opacity": 1
+          },
+          "ecology": {
+            "x": 294,
+            "y": 586,
+            "width": 136.20456,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "evolution": {
+            "x": 294,
+            "y": 649,
+            "width": 149.54817599999998,
+            "height": 55,
+            "opacity": 0.55
+          },
+          "dna": {
+            "x": 529,
+            "y": 460,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "inheritance": {
+            "x": 529,
+            "y": 589.7875,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 0
+          },
+          "mutations": {
+            "x": 529,
+            "y": 689.0375,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 0
+          },
+          "lab": {
+            "x": 529,
+            "y": 788.2875,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 0
+          },
+          "cells--icon": {
+            "x": 0.07342053343248042,
+            "y": 0.14545454545454545,
+            "width": 0.3579251004833421,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.5047661673483029,
+            "y": 0.2,
+            "width": 0.42181329921921673,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.05556005592008508,
+            "y": 0.14545454545454545,
+            "width": 0.27085527261041475,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.38197538445058493,
+            "y": 0.2,
+            "width": 0.5624645596293298,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.058735184783828095,
+            "y": 0.14545454545454545,
+            "width": 0.28633402582116196,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.4038043953888181,
+            "y": 0.2,
+            "width": 0.5374604198273537,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.05349446722773804,
+            "y": 0.14545454545454545,
+            "width": 0.26078552773522296,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.36777446219069904,
+            "y": 0.2,
+            "width": 0.5787310705815629,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "dna--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "dna--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "inheritance--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "inheritance--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "mutations--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "mutations--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "lab--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "lab--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 254,
+          "y": 345,
+          "width": 960,
+          "height": 540
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 385,
+              "width": 880,
+              "height": 55
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "aside",
+            "role": "aside",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 460,
+              "width": 215,
+              "height": 385
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 529,
+              "y": 460,
+              "width": 645,
+              "height": 385
+            },
+            "ids": [
+              "dna",
+              "inheritance",
+              "mutations",
+              "lab"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-2",
+        "title": "A closer look (2/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 294,
+            "y": 385,
+            "width": 880,
+            "height": 55,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 294,
+            "y": 460,
+            "width": 108.961344,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "genetics": {
+            "x": 294,
+            "y": 523,
+            "width": 143.988336,
+            "height": 55,
+            "opacity": 1
+          },
+          "ecology": {
+            "x": 294,
+            "y": 586,
+            "width": 136.20456,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "evolution": {
+            "x": 294,
+            "y": 649,
+            "width": 149.54817599999998,
+            "height": 55,
+            "opacity": 0.55
+          },
+          "dna": {
+            "x": 529,
+            "y": 460,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "inheritance": {
+            "x": 529,
+            "y": 559.25,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "mutations": {
+            "x": 529,
+            "y": 689.0375,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 0
+          },
+          "lab": {
+            "x": 529,
+            "y": 788.2875,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 0
+          },
+          "cells--icon": {
+            "x": 0.07342053343248042,
+            "y": 0.14545454545454545,
+            "width": 0.3579251004833421,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.5047661673483029,
+            "y": 0.2,
+            "width": 0.42181329921921673,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.05556005592008508,
+            "y": 0.14545454545454545,
+            "width": 0.27085527261041475,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.38197538445058493,
+            "y": 0.2,
+            "width": 0.5624645596293298,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.058735184783828095,
+            "y": 0.14545454545454545,
+            "width": 0.28633402582116196,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.4038043953888181,
+            "y": 0.2,
+            "width": 0.5374604198273537,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.05349446722773804,
+            "y": 0.14545454545454545,
+            "width": 0.26078552773522296,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.36777446219069904,
+            "y": 0.2,
+            "width": 0.5787310705815629,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "dna--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "dna--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "inheritance--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "inheritance--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "mutations--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "mutations--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "lab--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "lab--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 254,
+          "y": 345,
+          "width": 960,
+          "height": 540
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 385,
+              "width": 880,
+              "height": 55
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "aside",
+            "role": "aside",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 460,
+              "width": 215,
+              "height": 385
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 529,
+              "y": 460,
+              "width": 645,
+              "height": 385
+            },
+            "ids": [
+              "dna",
+              "inheritance",
+              "mutations",
+              "lab"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3--step-3",
+        "title": "A closer look (3/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 294,
+            "y": 385,
+            "width": 880,
+            "height": 55,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 294,
+            "y": 460,
+            "width": 108.961344,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "genetics": {
+            "x": 294,
+            "y": 523,
+            "width": 143.988336,
+            "height": 55,
+            "opacity": 1
+          },
+          "ecology": {
+            "x": 294,
+            "y": 586,
+            "width": 136.20456,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "evolution": {
+            "x": 294,
+            "y": 649,
+            "width": 149.54817599999998,
+            "height": 55,
+            "opacity": 0.55
+          },
+          "dna": {
+            "x": 529,
+            "y": 460,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "inheritance": {
+            "x": 529,
+            "y": 559.25,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "mutations": {
+            "x": 529,
+            "y": 658.5,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "lab": {
+            "x": 529,
+            "y": 788.2875,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 0
+          },
+          "cells--icon": {
+            "x": 0.07342053343248042,
+            "y": 0.14545454545454545,
+            "width": 0.3579251004833421,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.5047661673483029,
+            "y": 0.2,
+            "width": 0.42181329921921673,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.05556005592008508,
+            "y": 0.14545454545454545,
+            "width": 0.27085527261041475,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.38197538445058493,
+            "y": 0.2,
+            "width": 0.5624645596293298,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.058735184783828095,
+            "y": 0.14545454545454545,
+            "width": 0.28633402582116196,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.4038043953888181,
+            "y": 0.2,
+            "width": 0.5374604198273537,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.05349446722773804,
+            "y": 0.14545454545454545,
+            "width": 0.26078552773522296,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.36777446219069904,
+            "y": 0.2,
+            "width": 0.5787310705815629,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "dna--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "dna--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "inheritance--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "inheritance--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "mutations--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "mutations--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "lab--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "lab--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 254,
+          "y": 345,
+          "width": 960,
+          "height": 540
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 385,
+              "width": 880,
+              "height": 55
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "aside",
+            "role": "aside",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 460,
+              "width": 215,
+              "height": 385
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 529,
+              "y": 460,
+              "width": 645,
+              "height": 385
+            },
+            "ids": [
+              "dna",
+              "inheritance",
+              "mutations",
+              "lab"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "A closer look",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 294,
+            "y": 385,
+            "width": 880,
+            "height": 55,
+            "opacity": 1
+          },
+          "cells": {
+            "x": 294,
+            "y": 460,
+            "width": 108.961344,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "genetics": {
+            "x": 294,
+            "y": 523,
+            "width": 143.988336,
+            "height": 55,
+            "opacity": 1
+          },
+          "ecology": {
+            "x": 294,
+            "y": 586,
+            "width": 136.20456,
+            "height": 55.00000000000001,
+            "opacity": 0.55
+          },
+          "evolution": {
+            "x": 294,
+            "y": 649,
+            "width": 149.54817599999998,
+            "height": 55,
+            "opacity": 0.55
+          },
+          "dna": {
+            "x": 529,
+            "y": 460,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "inheritance": {
+            "x": 529,
+            "y": 559.25,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "mutations": {
+            "x": 529,
+            "y": 658.5,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "lab": {
+            "x": 529,
+            "y": 757.75,
+            "width": 639.8333333333334,
+            "height": 87.25,
+            "opacity": 1
+          },
+          "cells--icon": {
+            "x": 0.07342053343248042,
+            "y": 0.14545454545454545,
+            "width": 0.3579251004833421,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "cells--name": {
+            "x": 0.5047661673483029,
+            "y": 0.2,
+            "width": 0.42181329921921673,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "genetics--icon": {
+            "x": 0.05556005592008508,
+            "y": 0.14545454545454545,
+            "width": 0.27085527261041475,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "genetics--name": {
+            "x": 0.38197538445058493,
+            "y": 0.2,
+            "width": 0.5624645596293298,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "ecology--icon": {
+            "x": 0.058735184783828095,
+            "y": 0.14545454545454545,
+            "width": 0.28633402582116196,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "ecology--name": {
+            "x": 0.4038043953888181,
+            "y": 0.2,
+            "width": 0.5374604198273537,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "evolution--icon": {
+            "x": 0.05349446722773804,
+            "y": 0.14545454545454545,
+            "width": 0.26078552773522296,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "evolution--name": {
+            "x": 0.36777446219069904,
+            "y": 0.2,
+            "width": 0.5787310705815629,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "dna--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "dna--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "inheritance--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "inheritance--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "mutations--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "mutations--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          },
+          "lab--icon": {
+            "x": 0.01818181818181818,
+            "y": 0.1,
+            "width": 0.10909090909090909,
+            "height": 0.8,
+            "opacity": 1
+          },
+          "lab--name": {
+            "x": 0.15454545454545454,
+            "y": 0.23333333333333334,
+            "width": 0.8181818181818182,
+            "height": 0.5333333333333333,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 254,
+          "y": 345,
+          "width": 960,
+          "height": 540
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 385,
+              "width": 880,
+              "height": 55
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "aside",
+            "role": "aside",
+            "level": 1,
+            "box": {
+              "x": 294,
+              "y": 460,
+              "width": 215,
+              "height": 385
+            },
+            "ids": [
+              "cells",
+              "genetics",
+              "ecology",
+              "evolution"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 529,
+              "y": 460,
+              "width": 645,
+              "height": 385
+            },
+            "ids": [
+              "dna",
+              "inheritance",
+              "mutations",
+              "lab"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "topics",
+      "genetics"
+    ],
+    "scenes": {
+      "topics": {
+        "id": "topics",
+        "title": "Four topics",
+        "beats": [
+          {
+            "id": "b1--step-1",
+            "snapshotId": "p1--step-1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b1--step-2",
+            "snapshotId": "p1--step-2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b1--step-3",
+            "snapshotId": "p1--step-3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b1--step-4",
+            "snapshotId": "p1",
+            "speechSegmentId": "s4"
+          }
+        ]
+      },
+      "genetics": {
+        "id": "genetics",
+        "title": "A closer look: Genetics",
+        "beats": [
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b3--step-1",
+            "snapshotId": "p3--step-1",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b3--step-2",
+            "snapshotId": "p3--step-2",
+            "speechSegmentId": "s7"
+          },
+          {
+            "id": "b3--step-3",
+            "snapshotId": "p3--step-3",
+            "speechSegmentId": "s8"
+          },
+          {
+            "id": "b3--step-4",
+            "snapshotId": "p3",
+            "speechSegmentId": "s9"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "cells": {
+            "start": 0,
+            "end": 0.4
+          },
+          "genetics": {
+            "start": 0.2,
+            "end": 1
+          },
+          "ecology": {
+            "start": 0,
+            "end": 0.4
+          },
+          "evolution": {
+            "start": 0,
+            "end": 0.4
+          },
+          "cells--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "cells--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "ecology--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "ecology--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "evolution--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "evolution--name": {
+            "start": 0,
+            "end": 0.4
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3--step-1",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "genetics": {
+            "start": 0.12,
+            "end": 0.36
+          },
+          "cells": {
+            "start": 0,
+            "end": 0.24
+          },
+          "ecology": {
+            "start": 0.24,
+            "end": 0.48
+          },
+          "evolution": {
+            "start": 0.36,
+            "end": 0.6
+          },
+          "dna": {
+            "start": 0.6,
+            "end": 1
+          },
+          "inheritance": {
+            "start": 0.6,
+            "end": 1
+          },
+          "mutations": {
+            "start": 0.6,
+            "end": 1
+          },
+          "lab": {
+            "start": 0.6,
+            "end": 1
+          },
+          "cells--icon": {
+            "start": 0,
+            "end": 0.24
+          },
+          "cells--name": {
+            "start": 0,
+            "end": 0.24
+          },
+          "ecology--icon": {
+            "start": 0.24,
+            "end": 0.48
+          },
+          "ecology--name": {
+            "start": 0.24,
+            "end": 0.48
+          },
+          "evolution--icon": {
+            "start": 0.36,
+            "end": 0.6
+          },
+          "evolution--name": {
+            "start": 0.36,
+            "end": 0.6
+          },
+          "dna--icon": {
+            "start": 0.6,
+            "end": 1
+          },
+          "dna--name": {
+            "start": 0.6,
+            "end": 1
+          },
+          "inheritance--icon": {
+            "start": 0.6,
+            "end": 1
+          },
+          "inheritance--name": {
+            "start": 0.6,
+            "end": 1
+          },
+          "mutations--icon": {
+            "start": 0.6,
+            "end": 1
+          },
+          "mutations--name": {
+            "start": 0.6,
+            "end": 1
+          },
+          "lab--icon": {
+            "start": 0.6,
+            "end": 1
+          },
+          "lab--name": {
+            "start": 0.6,
+            "end": 1
+          },
+          "genetics--icon": {
+            "start": 0.12,
+            "end": 0.36
+          },
+          "genetics--name": {
+            "start": 0.12,
+            "end": 0.36
+          }
+        }
+      },
+      {
+        "id": "p1--build-1",
+        "fromSnapshotId": "p1--step-1",
+        "toSnapshotId": "p1--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p1--build-2",
+        "fromSnapshotId": "p1--step-2",
+        "toSnapshotId": "p1--step-3",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p1--build-3",
+        "fromSnapshotId": "p1--step-3",
+        "toSnapshotId": "p1",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p3--build-1",
+        "fromSnapshotId": "p3--step-1",
+        "toSnapshotId": "p3--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p3--build-2",
+        "fromSnapshotId": "p3--step-2",
+        "toSnapshotId": "p3--step-3",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p3--build-3",
+        "fromSnapshotId": "p3--step-3",
+        "toSnapshotId": "p3",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "First up, Cells."
+      },
+      {
+        "id": "s2",
+        "text": "Next up, Genetics."
+      },
+      {
+        "id": "s3",
+        "text": "Then, Ecology."
+      },
+      {
+        "id": "s4",
+        "text": "And we’ll finish with Evolution."
+      },
+      {
+        "id": "s5",
+        "text": "Let’s take a closer look at Genetics."
+      },
+      {
+        "id": "s6",
+        "text": "We’ll explore DNA and genes."
+      },
+      {
+        "id": "s7",
+        "text": "We’ll see how inheritance works."
+      },
+      {
+        "id": "s8",
+        "text": "We’ll look at mutations."
+      },
+      {
+        "id": "s9",
+        "text": "And we’ll do a small lab on traits."
+      }
+    ]
+  }
+}

@@ -422,6 +422,8 @@ Words (`use-cases/kl3-04-zoom-sidebar-biology`): s1 "First up, Cells." · s2 "Ne
 
 Transitions: `t1` p1→p2 1.6 s; `t2` p2→p3 1.6 s (its walkthrough timing comes from the engine).
 
+**As built (P5.8):** template `topic` became 400 × 420 (icon (120, 60, 160, 160), name (20, 270, 360, 90)) to clear "the bottom 29% is empty" in p1; camera `C` = (254, 345, 960, 540), centred on `genetics`' box (532, 403, 404 × 424) in `p1`. The aside takes its 25% by D6 since P5.8a.
+
 ### Story 10: Launch review (`fa-launch-review`, row 10)
 
 Words (new file `apps/story/frame-areas/fa-launch-review.narration.md`, one segment per line, F13):
@@ -451,6 +453,9 @@ Exercises: `nav-main` with a header, `walkthrough` into a `nav`, the compact loo
 | `p4` "Ask" | `b4`: s6, more s7 | as above | `lit`: `"ask"`; `main`: `{ ids: [ask-note] }` |
 
 Transitions: `t1` p1→p2 1.6 s; `t2` p2→p3 1.0 s; `t3` p3→p4 1.0 s.
+
+**Content change decided by the lead (P5.8):** a lone two-line note in `main` left the bottom 35% of p2 to p4 empty (its height is capped by the width its words need), and no knob could clear it. Each chapter page's `main` therefore shows a note panel instead: template `note`, `{ "tone": "primary", "content": { "kind": "panel", "width": 1200, "height": 500, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (500, 40, 200, 200); text `words` "{{words}}" title, center, `lines: 2`, box (60, 280, 1080, 180) ] } }`; `audience-note`, `message-note`, `ask-note` use it with the same words and their chapter's icon. Template `chapter` became 480 × 360 (icon (160, 40, 160, 160), name (20, 230, 440, 90)) to clear "the bottom 27% is empty" in p1. The areas of p2 to p4 write no `columns`: the nav takes its 22% by D6 since P5.8a.
+
 
 ### Story 6: Goal stays visible (`fa-keep-goal`, row 6)
 
@@ -679,7 +684,7 @@ Decided by the lead in P5.8: in D6 (default tracks by role, view's grid only), a
 - Tests: `area-templates.test.ts` (header over aside or nav, with a footer, a nav that spans every row beside a header, a cell that spans only part of the width still counts).
 - Acceptance: as P5.1; no stored project changes (the P4 stories and stories 8 and 9 compile to the same files).
 
-### [ ] P5.8 Stories 5 and 10 (walkthrough, compact look, `lit`, a camera zoom)
+### [x] P5.8 Stories 5 and 10 (walkthrough, compact look, `lit`, a camera zoom)
 
 - Implementer: opus.
 - Files:

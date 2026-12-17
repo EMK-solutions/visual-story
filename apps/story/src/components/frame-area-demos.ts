@@ -7,6 +7,8 @@ import oldNew from '../../frame-areas/fa-old-new.project.json';
 import planningBoard from '../../frame-areas/fa-planning-board.project.json';
 import foodBankHistory from '../../frame-areas/fa-food-bank-history.project.json';
 import orgChart from '../../frame-areas/fa-org-chart.project.json';
+import genetics from '../../frame-areas/fa-genetics.project.json';
+import launchReview from '../../frame-areas/fa-launch-review.project.json';
 
 /**
  * The reference set of spec v3 (FA P4, P5): stories written by hand with frame areas, compiled by
@@ -22,6 +24,8 @@ export const FRAME_AREA_IDS = [
   'fa-planning-board',
   'fa-food-bank-history',
   'fa-org-chart',
+  'fa-genetics',
+  'fa-launch-review',
 ] as const;
 export type FrameAreaId = (typeof FRAME_AREA_IDS)[number];
 
@@ -52,6 +56,8 @@ export const FRAME_AREA_STORIES: Readonly<Record<FrameAreaId, FrameAreaStory>> =
   'fa-planning-board': { label: 'Monthly planning board', row: 11, gallery: 'business/monthly-planning-board' },
   'fa-food-bank-history': { label: 'Food bank history', row: 8, gallery: 'use-cases/kl5-02-timeline-history', old: ['kl5-02-timeline-history'] },
   'fa-org-chart': { label: 'Org chart', row: 9, gallery: 'use-cases/kl5-04-tree-org-chart', old: ['kl5-04-tree-org-chart'] },
+  'fa-genetics': { label: 'Zoom into Genetics', row: 5, gallery: 'use-cases/kl3-04-zoom-sidebar-biology', old: ['kl3-04-zoom-sidebar-biology'] },
+  'fa-launch-review': { label: 'Launch review', row: 10, words: 'frame-areas/fa-launch-review.narration.md', old: ['chapters-rail'] },
 };
 
 export const FRAME_AREA_PROJECTS: Readonly<Record<FrameAreaId, unknown>> = {
@@ -63,6 +69,8 @@ export const FRAME_AREA_PROJECTS: Readonly<Record<FrameAreaId, unknown>> = {
   'fa-planning-board': planningBoard,
   'fa-food-bank-history': foodBankHistory,
   'fa-org-chart': orgChart,
+  'fa-genetics': genetics,
+  'fa-launch-review': launchReview,
 };
 
 /** A v3 story of the reference set, as the player shows it. */

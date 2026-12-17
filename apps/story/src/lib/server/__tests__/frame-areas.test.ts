@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ROLE_FACTS, cameraOrFrame, resolveTimeline, stateAt, storyLines, toView, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
+import { ROLE_FACTS, cameraOrFrame, resolveWorldStates, resolveTimeline, stateAt, storyLines, toView, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 import { DEMO_STORIES } from '@/components/demo-stories';
 import { FRAME_AREA_IDS, FRAME_AREA_PROJECTS, FRAME_AREA_STORIES, frameAreaStory, type FrameAreaId } from '@/components/frame-area-demos';
 import { PLAYER_SECTIONS } from '@/components/player-sections';
@@ -88,6 +88,35 @@ const EXPECTED: Record<FrameAreaId, Expected> = {
     kept: [{ id: 'title', from: 'p1', to: 'p2' }],
     drawn: ['dana--leo--elbow--line', 'dana--priya--elbow--line', 'dana--sam--elbow--line', 'dana--nina--elbow--line'],
     levels: 1,
+  },
+  'fa-genetics': {
+    keys: ['p1', 'p2', 'p3'],
+    scenes: [
+      ['topics', 1, 4],
+      ['genetics', 5, 9],
+    ],
+    kept: [{ id: 'title', from: 'p1', to: 'p3' }],
+    drawn: [],
+    levels: 1,
+    anchored: ['title'],
+  },
+  'fa-launch-review': {
+    keys: ['p1', 'p2', 'p3', 'p4'],
+    scenes: [
+      ['overview', 1, 1],
+      ['audience', 2, 3],
+      ['message', 4, 5],
+      ['ask', 6, 7],
+    ],
+    kept: [
+      { id: 'title', from: 'p1', to: 'p4' },
+      { id: 'audience', from: 'p2', to: 'p4' },
+      { id: 'message', from: 'p2', to: 'p4' },
+      { id: 'ask', from: 'p2', to: 'p4' },
+    ],
+    drawn: [],
+    levels: 1,
+    anchored: [],
   },
 };
 
@@ -484,5 +513,70 @@ describe('Org chart (fa-org-chart)', () => {
         expect(isSeen(project, picture, `dana--${report}--elbow--line`), `line to ${report} in ${picture}`).toBe(at <= index);
       });
     });
+  });
+});
+
+describe('Zoom into Genetics (fa-genetics)', () => {
+  const project = frameAreaStory('fa-genetics');
+  const TOPICS = ['cells', 'genetics', 'ecology', 'evolution'];
+
+  it('zooms the camera into Genetics in p2 and p3 only', () => {
+    expect(snapshotOf(project, 'p1').camera).toBeUndefined();
+    const camera = snapshotOf(project, 'p2').camera;
+    expect(camera).toEqual({ x: 254, y: 345, width: 960, height: 540 });
+    expect(snapshotOf(project, 'p3').camera).toEqual(camera);
+    const genetics = stateOf(project, 'p1', 'genetics');
+    expect((genetics?.x ?? 0) + (genetics?.width ?? 0) / 2).toBeCloseTo((camera?.x ?? 0) + (camera?.width ?? 0) / 2, 0);
+    expect((genetics?.y ?? 0) + (genetics?.height ?? 0) / 2).toBeCloseTo((camera?.y ?? 0) + (camera?.height ?? 0) / 2, 0);
+  });
+
+  it('walks the four topics into the aside, compact, with Genetics lit', () => {
+    const aside = snapshotOf(project, 'p3').areas?.find((area) => area.name === 'aside');
+    expect(aside?.ids).toEqual(TOPICS);
+    for (const id of TOPICS) {
+      expect(seenIn(project, 'p3', id)?.height ?? 0, id).toBeCloseTo(110, 0);
+      expect(stateOf(project, 'p3', id)?.opacity, id).toBe(id === 'genetics' ? 1 : 0.55);
+    }
+  });
+
+  it('brings dna, inheritance, mutations and lab one per segment', () => {
+    const beats = sceneBeats(project, 'genetics').filter((beat) => beat.id.startsWith('b3'));
+    expect(beats.map((beat) => beat.speechSegmentId)).toEqual(['s6', 's7', 's8', 's9']);
+    const pictures = beats.map((beat) => beat.snapshotId);
+    const arrivals = pictures.map((picture, index) => ['dna', 'inheritance', 'mutations', 'lab'].filter((id) => isSeen(project, picture, id) && (index === 0 || !isSeen(project, pictures[index - 1] ?? '', id))));
+    expect(arrivals).toEqual([['dna'], ['inheritance'], ['mutations'], ['lab']]);
+  });
+
+  it('starts the windows of the four topics one after another in the move into p3', () => {
+    const starts = TOPICS.map((id) => timingOf(project, 'p3--step-1')[id]?.start ?? -1);
+    starts.slice(1).forEach((start, index) => expect(start).toBeGreaterThan(starts[index] ?? 0));
+  });
+});
+
+describe('Launch review (fa-launch-review)', () => {
+  const project = frameAreaStory('fa-launch-review');
+  const CHAPTERS = ['audience', 'message', 'ask'];
+
+  it('lights the chapter of each scene and fades the other two', () => {
+    for (const [key, lit] of [['p2', 'audience'], ['p3', 'message'], ['p4', 'ask']] as const) {
+      for (const id of CHAPTERS) expect(stateOf(project, key, id)?.opacity, `${id} in ${key}`).toBe(id === lit ? 1 : 0.55);
+    }
+  });
+
+  it('draws the chapters compact in the rail, their names at least 56 high as seen', () => {
+    for (const key of ['p2', 'p3', 'p4']) {
+      for (const id of CHAPTERS) {
+        expect(seenIn(project, key, id)?.height ?? 0, `${id} in ${key}`).toBeCloseTo(110, 0);
+        const snapshot = snapshotOf(project, key);
+        const name = asSeen(project, resolveWorldStates(project.story.elements, snapshot.states)[`${id}--name`], snapshot.camera);
+        expect(name?.height ?? 0, `${id}--name in ${key}`).toBeGreaterThanOrEqual(56);
+      }
+    }
+  });
+
+  it('speaks words of its own and has no gallery version', () => {
+    const story = FRAME_AREA_STORIES['fa-launch-review'];
+    expect(story.gallery).toBeUndefined();
+    expect(story.words).toBe('frame-areas/fa-launch-review.narration.md');
   });
 });
