@@ -1,6 +1,6 @@
 # P5 — Diagrams, move presets, view anchor; reference set, part 2
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
