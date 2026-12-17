@@ -392,7 +392,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: as P6.3a. Commit: `test(story): spec v3 drafts by Opus 5.5 (FA P6.3b)`, the body says API or agent, and per story attempts, faults left and (API) cost.
 - Parallel: no (the lead runs P6.3a and P6.3b one after another, so the server's cost lines stay apart; with the agent path the agents of P6.3b may run while P6.3a's model calls run).
 
-### [ ] P6.3c Judge and report
+### [x] P6.3c Judge and report
 
 - Needs the lead: judge runs (cost), looking by eye, writing the notes.
 - Judge: `pnpm --filter @visual-flow/story judge-run all --version v3-sol --max-cost 1 --host http://localhost:3021`, the same with `--version v3-opus`, and with `--version v3-hand` (this judges the Agenda's `v3-hand` too: one extra call, about 0.05 USD; it is not in the table).
