@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { toView } from '../anchor';
 import { assembleFreeScene } from '../free/assemble';
+import { resolveTimeline, stateAt } from '../timeline';
 import type { Project } from '../types';
 
 type Json = Record<string, unknown>;
@@ -92,5 +94,46 @@ describe('the engine anchors elements to the view (F5)', () => {
     const project = assembled(scene([p1, revealed], elements, spoken), spoken);
     expect(project.story.snapshots.some((snapshot) => snapshot.id === 'p2--step-1')).toBe(true);
     expect(anchors(project)).toEqual({ title: 'view' });
+  });
+});
+
+describe('frame parts stand still on screen while the camera moves (review of P5, nit 3)', () => {
+  const SIDE_MAIN = { template: ['header header', 'aside main'], divider: true };
+  const first = { id: 'p1', areas: SIDE_MAIN, contents: { header: { ids: ['title'] }, aside: { ids: ['note'] }, main: { ids: ['a', 'b'] } } };
+  const second = { id: 'p2', areas: SIDE_MAIN, camera: { x: 700, y: 300, width: 960, height: 540 }, contents: { main: { ids: ['b'] } } };
+
+  /** The box of an element as seen, in design pixels, at shares of the camera move. */
+  function seenDuringMove(project: Project, id: string): Array<{ x: number; y: number; width: number; height: number }> {
+    const move = resolveTimeline(project).segments.find((segment) => segment.kind === 'transition');
+    if (!move) throw new Error('no move');
+    return [0, 0.25, 0.5, 0.75, 1].map((share) => {
+      const frame = stateAt(project, move.startSeconds + share * move.durationSeconds);
+      const state = frame.elements.find((each) => each.elementId === id);
+      if (!state) throw new Error(`no ${id}`);
+      const seen = toView(state, frame.camera);
+      return { x: seen.x * 1920, y: seen.y * 1080, width: seen.width * 1920, height: seen.height * 1080 };
+    });
+  }
+
+  const expectStill = (boxes: ReturnType<typeof seenDuringMove>) => {
+    const [start] = boxes;
+    for (const box of boxes) for (const side of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(box[side] - (start?.[side] ?? 0))).toBeLessThanOrEqual(1);
+  };
+
+  it('anchors a divider of the grid and it stands still', () => {
+    const project = assembled(scene([first, second]));
+    expect(anchors(project)['view--divider-1']).toBe('view');
+    expectStill(seenDuringMove(project, 'view--divider-1'));
+  });
+
+  it('anchors the elements of an aside the next picture keeps and they stand still', () => {
+    const project = assembled(scene([first, second]));
+    expect(anchors(project).note).toBe('view');
+    expectStill(seenDuringMove(project, 'note'));
+  });
+
+  it('does not anchor an aside element that the next picture places in main', () => {
+    const moved = { ...second, contents: { aside: { ids: ['c'] }, main: { ids: ['note'] } } };
+    expect(anchors(assembled(scene([first, moved]))).note).toBeUndefined();
   });
 });

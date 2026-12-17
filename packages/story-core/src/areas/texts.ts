@@ -68,6 +68,9 @@ export function textVersions(snapshots: readonly Json[], elements: readonly Elem
     const { content } = element;
     return words.slice(1).map((text, index): Element => ({ ...element, id: textVersionId(id, index + 2), content: { ...content, text } }));
   });
+  // As D12: an id the engine gives a version must not be the answer's own.
+  const reserved = added.filter((version) => byId.has(version.id)).map((version) => `"${version.id}" is a name the engine uses for the new words of "${version.id.slice(0, version.id.lastIndexOf(TEXT_VERSION_MARK))}" (texts); rename the element.`);
+  if (reserved.length > 0) return { elements: [], bySnapshot: new Map(), faults: [...faults, ...reserved] };
   return { elements: added, bySnapshot, faults };
 }
 

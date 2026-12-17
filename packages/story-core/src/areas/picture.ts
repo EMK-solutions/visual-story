@@ -58,6 +58,8 @@ export interface ResolvedPicture {
   pins: Readonly<Record<string, PinCorner>>;
   /** The ids of the picture's `walkthrough`, in order; empty without one (F8). */
   walkthrough: readonly string[];
+  /** The leaves whose contents the picture keeps from the picture before (D8). */
+  kept: readonly string[];
   faults: string[];
 }
 
@@ -83,6 +85,7 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   history: new Map(),
   pins: {},
   walkthrough: [],
+  kept: [],
   faults,
 });
 
@@ -128,10 +131,11 @@ function withoutMovedAway(contents: Readonly<Record<string, AreaContents>>, kept
 }
 
 /** The presets that write contents (F8, F9), applied in the order of *Design, P5.4*, with D8 between them. */
-function presetContents(snapshot: Json, tree: AreaTree, written: Readonly<Record<string, AreaContents>>, before: ResolvedPicture | undefined, where: string) {
+function presetContents(snapshot: Json, tree: AreaTree, written: Readonly<Record<string, AreaContents>>, context: PictureContext, where: string) {
+  const { before } = context;
   const walk = readWalkthrough(snapshot.walkthrough, where);
   const walked = walk.walkthrough === null ? { contents: { ...written }, faults: [] } : withWalkthrough(tree, written, walk.walkthrough, where);
-  const read = readPin(snapshot.pin, where);
+  const read = readPin(snapshot.pin, where, context.elements);
   const pin: PinSpec | null = read.pin;
   const target = pin === null ? { faults: [] } : pinTarget(tree, pin, where);
   const pinned = pin?.ids ?? [];
@@ -177,27 +181,24 @@ function pinSize(id: string, sizes: KnownSizes, elements: readonly Element[]): {
   const own = sizes.get(id) ?? (element === undefined ? { width: PIN_HEIGHT, height: PIN_HEIGHT } : naturalSize(element, elements));
   return own.height > 0 ? { width: (own.width * PIN_HEIGHT) / own.height, height: PIN_HEIGHT } : { width: PIN_HEIGHT, height: PIN_HEIGHT };
 }
-/** A snapshot's areas and contents measured; null when it has no `areas` (`null` counts as none). With faults, everything but `faults` is empty. */
-export function resolvePicture(snapshot: Json, context: PictureContext): ResolvedPicture | null {
-  if (snapshot.areas === undefined || snapshot.areas === null) return null;
-  const id = String(snapshot.id);
-  const where = `Snapshot "${id}"`;
-  const read = readAreasSpec(snapshot.areas, where);
-  const written = readContents(snapshot.contents, where);
-  const built = read.spec === null ? { tree: null, faults: [] } : areaTree(read.spec, where);
-  const early = [...read.faults, ...written.faults, ...built.faults];
-  if (built.tree === null || early.length > 0) return faulty(id, early);
-  const { tree } = built;
+/** The contents of a picture before they are measured: presets, D8 and the title morph applied. */
+function contentsInEffect(snapshot: Json, tree: AreaTree, written: Readonly<Record<string, AreaContents>>, context: PictureContext, where: string) {
+  const preset = presetContents(snapshot, tree, written, context, where);
+  const texted = context.texts === undefined ? { contents: preset.contents, faults: [] } : withTextVersions(preset.contents, tree, context.texts, where);
+  return { ...preset, contents: texted.contents, faults: [...preset.faults, ...texted.faults] };
+}
+
+type InEffect = ReturnType<typeof contentsInEffect>;
+
+/** The areas measured and the contents placed in them, the corner pins, and what the engine draws. */
+function measuredPicture(snapshot: Json, tree: AreaTree, kept: InEffect, context: PictureContext, where: string) {
   const { frame, elements } = context;
   const view = isBox(snapshot.camera) ? snapshot.camera : { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
   const unit = view.width / frame.designWidth;
-  const preset = presetContents(snapshot, tree, written.contents, context.before, where);
-  const texted = context.texts === undefined ? { contents: preset.contents, faults: [] } : withTextVersions(preset.contents, tree, context.texts, where);
-  const kept = { ...preset, contents: texted.contents };
-  if (preset.faults.length > 0 || texted.faults.length > 0) return faulty(id, [...preset.faults, ...texted.faults]);
   const pinned = new Set([...kept.leafPins, ...Object.keys(kept.pins)]);
   const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context);
-  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels: new Map([...tree.byName].map(([name, node]) => [name, node.level])), elements, sizes, unit, compact }), where);
+  const levels = new Map([...tree.byName].map(([name, node]) => [name, node.level]));
+  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels, elements, sizes, unit, compact }), where);
   const measured = measure(kept.contents);
   const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
   const layout = contents === kept.contents ? measured : measure(contents);
@@ -208,6 +209,22 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   const names = new Set(elements.map((element) => element.id));
   const reserved = drawn.elements.filter((element) => names.has(element.id)).map((element) => `${where}: "${element.id}" is a name the engine uses for areas; rename the element.`);
   const faults = [...layout.faults, ...placement.faults, ...reserved, ...cornerFaults(corner, placement.boxes, where)];
+  return { contents, layout, place, placement, corner, drawn, compact, faults };
+}
+
+/** A snapshot's areas and contents measured; null when it has no `areas` (`null` counts as none). With faults, everything but `faults` is empty. */
+export function resolvePicture(snapshot: Json, context: PictureContext): ResolvedPicture | null {
+  if (snapshot.areas === undefined || snapshot.areas === null) return null;
+  const id = String(snapshot.id);
+  const where = `Snapshot "${id}"`;
+  const read = readAreasSpec(snapshot.areas, where);
+  const written = readContents(snapshot.contents, where);
+  const built = read.spec === null ? { tree: null, faults: [] } : areaTree(read.spec, where);
+  const early = [...read.faults, ...written.faults, ...built.faults];
+  if (built.tree === null || early.length > 0) return faulty(id, early);
+  const kept = contentsInEffect(snapshot, built.tree, written.contents, context, where);
+  if (kept.faults.length > 0) return faulty(id, kept.faults);
+  const { contents, layout, place, placement, corner, drawn, compact, faults } = measuredPicture(snapshot, built.tree, kept, context, where);
   if (faults.length > 0) return faulty(id, faults);
   const leafOf = new Map(Object.entries(placement.idsByLeaf).flatMap(([leaf, ids]) => ids.map((each) => [each, leaf] as const)));
   const roleOf = (leaf: string): AreaRole => layout.areas.find((area) => area.name === leaf)?.role ?? 'section';
@@ -228,6 +245,7 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
     history,
     pins: kept.pins,
     walkthrough: kept.walkthrough,
+    kept: kept.kept,
     faults: [],
   };
 }

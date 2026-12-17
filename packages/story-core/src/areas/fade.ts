@@ -46,7 +46,7 @@ export function readLit(value: unknown, where: string, known: ReadonlySet<string
  * written in full (a picture without areas, or a box written by hand, D3) is the element's own state: it fades to
  * `min(opacity, FADED_OPACITY)` like a computed one.
  */
-const isOverride = (state: Partial<ElementState> | undefined): boolean =>
+const isOverride = (state: Partial<ElementState> | null | undefined): boolean =>
   state?.opacity !== undefined && !['x', 'y', 'width', 'height'].every((key) => typeof state[key as keyof ElementState] === 'number');
 
 const roleOfLeaf = (picture: ResolvedPicture, leaf: string | undefined): AreaRole | undefined =>
@@ -86,7 +86,8 @@ export function fadedStates(
   const next: Record<string, ElementState> = { ...states };
   for (const id of faded) {
     const state = next[id];
-    if (state === undefined || isOverride(written[id])) continue;
+    // A state that is not an object is left as written: the project's validation reports it.
+    if (!isRecord(state) || isOverride(written[id])) continue;
     // A state written without its opacity is fully seen (it would fade to NaN otherwise).
     const opacity = typeof state.opacity === 'number' ? state.opacity : 1;
     next[id] = { ...state, opacity: Math.min(opacity, FADED_OPACITY) };

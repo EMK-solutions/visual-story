@@ -1,5 +1,5 @@
 import type { ElementState } from '../types';
-import { areaMoveTiming, backdropSwapTiming, lineTiming, textSwapTiming } from '../areas/move-timing';
+import { areaMoveTiming, backdropSwapTiming, lineTiming, staggeredLineTiming, textSwapTiming } from '../areas/move-timing';
 import type { ResolvedPicture } from '../areas/picture';
 import { walkthroughTiming } from '../areas/walkthrough';
 import type { RevealSpec } from './reveal';
@@ -52,13 +52,35 @@ export function timedTransitions(
     const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
     const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
     const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
-    const lineIds = [...Object.keys(from?.picture?.drawn.lines ?? {}), ...Object.keys(into?.picture?.drawn.lines ?? {})];
-    const lined = derived ? lineTiming(before, after, lineIds) : {};
+    const lines = { ...(from?.picture?.drawn.lines ?? {}), ...(into?.picture?.drawn.lines ?? {}) };
+    const lined = derived ? lineTiming(before, after, Object.keys(lines)) : {};
     // F10: the title morph crossfades in place between two pictures with areas, with or without a stagger.
     const texts = hasAreas(from) && hasAreas(into) ? textSwapTiming(before, after, baseOf) : {};
     const walked = walkthrough.length > 0 ? walkthroughTiming(walkthrough, before, after, parentOf) : {};
-    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...texts, ...helped, ...walked, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
+    const staggerWindows = spec ? staggerTiming(spec, before, after) : {};
+    // Nit 2 of the P5 review: a stagger does not name the lines; each draws with the later of its two ends.
+    const staggeredLines = spec ? staggeredLineTiming(before, after, lines, staggerWindows) : {};
+    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...texts, ...helped, ...walked, ...staggerWindows, ...staggeredLines, ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });
   return { transitions: timed, staggered, faults };
+}
+
+/**
+ * The moves between the steps of a reveal (`splitBeats` writes them untimed): a diagram line that a step brings draws
+ * once its newer end has arrived (`LINE_WINDOWS`). Moves without such a line are left as they are.
+ */
+export function timedStepMoves(transitions: readonly Json[], done: ReadonlyMap<string, ExpandedSnapshot>, pictures: ReadonlyMap<string, Record<string, ElementState>>): Json[] {
+  const linesOf = new Map([...done.values()].flatMap((one) => one.pictures.map((picture) => [String(picture.id), one.picture?.drawn.lines ?? {}] as const)));
+  return transitions.map((transition) => {
+    if (!/--build-\d+$/.test(String(transition.id))) return transition;
+    const before = pictures.get(String(transition.fromSnapshotId));
+    const after = pictures.get(String(transition.toSnapshotId));
+    const lines = linesOf.get(String(transition.toSnapshotId)) ?? {};
+    if (!before || !after || Object.keys(lines).length === 0) return transition;
+    const lined = lineTiming(before, after, Object.keys(lines));
+    if (Object.keys(lined).length === 0) return transition;
+    const own = isRecord(transition.timing) ? transition.timing : {};
+    return { ...transition, timing: { ...lined, ...own } };
+  });
 }

@@ -24,12 +24,15 @@ const TEXT_ROOM = 1.08;
 
 const childrenOf = (panel: Element, elements: readonly Element[]): Element[] => elements.filter((element) => element.parentId === panel.id);
 
-/** The size of a panel in its compact look, design pixels, and its children's boxes as shares of it; null when it has no text child. */
+/**
+ * The size of a panel in its compact look, design pixels, and its children's boxes as shares of it; null when it has no
+ * text child, or when its first text is written in two lines (one row cannot hold it: the panel keeps its own look).
+ */
 export function compactSize(panel: Element, elements: readonly Element[]): { size: Size; places: Map<string, Box>; hidden: string[] } | null {
   const children = childrenOf(panel, elements);
   const icon = children.find((child) => child.content.kind === 'icon');
   const text = children.find((child) => child.content.kind === 'text');
-  if (text === undefined || text.content.kind !== 'text') return null;
+  if (text === undefined || text.content.kind !== 'text' || text.content.lines === 2) return null;
   const textX = icon === undefined ? PAD : TEXT.afterIcon;
   const textWidth = lineEms(text.content.text) * textFont(TEXT.height) * TEXT_ROOM;
   const size = { width: textX + textWidth + PAD, height: COMPACT_HEIGHT };

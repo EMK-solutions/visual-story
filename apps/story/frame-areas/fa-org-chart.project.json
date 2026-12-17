@@ -1332,21 +1332,39 @@
         "fromSnapshotId": "p2--step-1",
         "toSnapshotId": "p2--step-2",
         "durationSeconds": 0.8,
-        "ease": "settle"
+        "ease": "settle",
+        "timing": {
+          "dana--priya--elbow--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
       },
       {
         "id": "p2--build-2",
         "fromSnapshotId": "p2--step-2",
         "toSnapshotId": "p2--step-3",
         "durationSeconds": 0.8,
-        "ease": "settle"
+        "ease": "settle",
+        "timing": {
+          "dana--sam--elbow--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
       },
       {
         "id": "p2--build-3",
         "fromSnapshotId": "p2--step-3",
         "toSnapshotId": "p2",
         "durationSeconds": 0.8,
-        "ease": "settle"
+        "ease": "settle",
+        "timing": {
+          "dana--nina--elbow--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
       }
     ]
   },

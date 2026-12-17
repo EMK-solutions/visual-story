@@ -84,6 +84,7 @@ The rule of P3 for imports into `areas/` grows by these files, and only these (t
 - `../verbs/letters` (`lineEms`), `../verbs/children` (`textFont`, already allowed): the compact look (P5.4);
 - `../verbs/stat-size` (`measureStat`): G12 (P5.6);
 - `../anchor`: never (the timeline reads `anchor.ts`; `areas/anchor-fields.ts` only sets the field).
+- `../camera` (`cameraOrFrame`): `areas/anchor-fields.ts` compares the two cameras of a move (P5.2).
 
 `free/helpers.ts` stays under 300 lines: each new field is read and applied in its own module and called from `expandSnapshot` or `expandFreeScene` with a line or two.
 
@@ -764,7 +765,7 @@ Decided by the lead in P5.10 (fault C of story 12, and a nit): in the hall tour,
 - **Corner pins and overlaps.** The engine checks that a corner pin covers nothing placed by areas; elements written in `states` are the writer's.
 - **Text versions in kept headers.** A version is placed where D8 keeps the header; a picture that writes the header's contents names the base id or a version, and `withTextVersions` maps either to the picture's version.
 - **G10 and G11 change P4 stories.** Smaller section labels and shared tile sizes may bring back size or space faults in stories 3, 4, 7 and 11. P5.6 stops and reports a fault the P4 knobs cannot clear.
-- **Byte-identity.** Every new field is read only when written, and every gap fix applies only to contents (areas). The equality tests of the box demos, the v2 answers, the replay specs and the frame-area projects catch a leak in the step that causes it.
+- **Byte-identity.** Every new field is read only when written, and every gap fix but G9 applies only to contents (areas). G9 applies to every reveal, also a `build` in a picture without areas: a stat that counts in a revealed picture counts only in the first step where it is seen. No stored answer reveals a counting stat, so the stored projects do not change. The equality tests of the box demos, the v2 answers, the replay specs and the frame-area projects catch a leak in the step that causes it.
 - **Concurrent edits.** Other sessions merge into `dev`: sync with `origin/dev` before the pull request, especially `AGENTS.md`, `roadmap.md`, `demo-stories.ts`, `player-sections.ts` and the gallery's `pattern.json` files.
 
 ## Gaps of P4: what became of each

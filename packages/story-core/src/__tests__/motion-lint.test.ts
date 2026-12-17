@@ -151,6 +151,21 @@ describe('motionIssues with an element anchored to the view', () => {
     const project = twoStills([header, icon('w')], { header: wide(100, 100), w: box(100, 700) }, { header: wide(100, 100), w: box(100, -500) });
     expect(crossings(project)).toEqual([['header', 'w']]);
   });
+
+  it('counts an anchored element that moves on screen through a still world element, without a camera move', () => {
+    const goal: Element = { ...header, id: 'goal' };
+    const project = twoStills([goal, icon('w')], { goal: wide(100, 100), w: box(400, 450) }, { goal: wide(100, 800), w: box(400, 450) });
+    expect(crossings(project)).toEqual([['goal', 'w']]);
+  });
+
+  it('counts an anchored element that moves on screen through a still world element while the camera moves', () => {
+    const goal: Element = { ...header, id: 'goal' };
+    // The camera pans right by 200; the goal goes from the top to the bottom of the screen through `w`, which stays in the world.
+    const project = twoStills([goal, icon('w')], { goal: wide(100, 100), w: box(400, 450) }, { goal: wide(300, 800), w: box(400, 450) });
+    const [first, second] = project.story.snapshots;
+    const panned: Project = { ...project, story: { ...project.story, snapshots: [first!, { ...second!, camera: { x: 200, y: 0, width: 1920, height: 1080 } }] } };
+    expect(crossings(panned)).toEqual([['goal', 'w']]);
+  });
 });
 
 describe('silences', () => {

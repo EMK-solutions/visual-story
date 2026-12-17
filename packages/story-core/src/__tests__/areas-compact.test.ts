@@ -91,6 +91,13 @@ describe('compactSize (F7)', () => {
     const icons = panel('q', [iconChild('q-icon')]);
     expect(compactSize(icons[0] as Element, icons)).toBeNull();
   });
+
+  it('is null when the first text is written in two lines (review of P5, nit 4)', () => {
+    const two = panel('r', [iconChild('r-icon'), textChild('r-name', 'Team leads who present every week')]).map((element) =>
+      element.id === 'r-name' && element.content.kind === 'text' ? { ...element, content: { ...element.content, lines: 2 as const } } : element,
+    );
+    expect(compactSize(two[0] as Element, two)).toBeNull();
+  });
 });
 
 describe('the compact look in a picture (F7)', () => {

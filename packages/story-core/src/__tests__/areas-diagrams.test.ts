@@ -256,6 +256,29 @@ describe('diagrams: reveal, moves, keep', () => {
     expect(timing('t2')['a--b']).toEqual({ start: 0, end: 0.35 });
   });
 
+  it('draws a line between reveal steps after its newer end arrives (review of P5, nit 2)', () => {
+    const written = scene([title, ...cards(['a', 'b', 'c'])], [picture('p1', { diagram: 'flow', ids: ['a', 'b', 'c'] }, { reveal: 'one by one' })]);
+    const beat = (written.beats as Json[])[0] as Json;
+    beat.moreSegmentIds = ['s2', 's3'];
+    const { faults, transitions } = expanded(written);
+    expect(faults).toEqual([]);
+    const timing = (id: string) => (transitions.find((entry) => entry.id === id)?.timing ?? {}) as Record<string, unknown>;
+    expect(timing('p1--build-1')).toEqual({ 'a--b': { start: 0.6, end: 1 } });
+    expect(timing('p1--build-2')).toEqual({ 'b--c': { start: 0.6, end: 1 } });
+  });
+
+  it('gives each line of a move with a stagger the later window of its two ends (review of P5, nit 2)', () => {
+    const elements = [title, ...cards(['a', 'b', 'c'])];
+    const written = scene(elements, [picture('p1', { ids: ['a'] }), picture('p2', { diagram: 'flow', ids: ['a', 'b', 'c'] })]);
+    (written.transitions as Json[])[0]!.stagger = { groups: ['a', 'b', 'c'] };
+    const { faults, transitions } = expanded(written);
+    expect(faults).toEqual([]);
+    const timing = (transitions[0]?.timing ?? {}) as Record<string, { start: number; end: number }>;
+    expect(timing['a--b']).toEqual(timing.b);
+    expect(timing['b--c']).toEqual(timing.c);
+    expect(timing.c!.start).toBeGreaterThan(timing.b!.start);
+  });
+
   it('keeps a diagram in a footer whole, or not at all', () => {
     const elements = [title, ...cards(['a', 'b', 'x'])];
     const areas = { template: 'header-main-footer' };

@@ -1,3 +1,4 @@
+import type { Element } from '../types';
 import type { Box, Size } from '../verbs/arrange';
 import { idsOf } from './contents';
 import type { AreaTree } from './parse';
@@ -30,12 +31,25 @@ const CORNER_GAP = 16;
 /** A corner pin may cover this share of its own area of another placed element. */
 const CORNER_COVER = 0.02;
 
-/** A picture's `pin`: `{ ids, to? }`, the ids a non-empty list of distinct strings. Undefined reads as none. */
-export function readPin(value: unknown, where: string): { pin: PinSpec | null; faults: string[] } {
+/** Faults of pinned ids that are no element, or a part of a panel (a child follows its parent; pin the parent). */
+function pinnedIdFaults(ids: readonly string[], elements: readonly Element[], where: string): string[] {
+  const byId = new Map(elements.map((element) => [element.id, element]));
+  const unknown = ids.filter((id) => !byId.has(id));
+  if (unknown.length > 0) return [`${where}: pin names elements that do not exist: ${unknown.join(', ')}.`];
+  return ids.flatMap((id) => {
+    const parent = byId.get(id)?.parentId;
+    return parent == null ? [] : [`${where}: pin the panel "${parent}", not its part "${id}".`];
+  });
+}
+
+/** A picture's `pin`: `{ ids, to? }`, the ids a non-empty list of distinct ids of top-level elements. Undefined reads as none. */
+export function readPin(value: unknown, where: string, elements: readonly Element[]): { pin: PinSpec | null; faults: string[] } {
   if (value === undefined) return { pin: null, faults: [] };
   const fault = [`${where}: "pin" is { "ids": [ … ], "to"?: "<area or corner>" }.`];
   if (!isRecord(value) || Object.keys(value).some((key) => key !== 'ids' && key !== 'to') || !isIdList(value.ids)) return { pin: null, faults: fault };
   if (value.to !== undefined && (typeof value.to !== 'string' || value.to.length === 0)) return { pin: null, faults: fault };
+  const idFaults = pinnedIdFaults(value.ids, elements, where);
+  if (idFaults.length > 0) return { pin: null, faults: idFaults };
   return { pin: { ids: value.ids, ...(typeof value.to === 'string' ? { to: value.to } : {}) }, faults: [] };
 }
 

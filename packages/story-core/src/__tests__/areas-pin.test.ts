@@ -95,6 +95,14 @@ describe('pin to an area (F9)', () => {
     expect(expanded([p1, { id: 'p2', states: {}, pin: { ids: ['goal'] } }]).faults).toEqual([`${at}: pin needs areas.`]);
     expect(expanded([p1, headerMainFooter('p2', ['schools'], { pin: { ids: 'goal' } })]).faults).toEqual([`${at}: "pin" is { "ids": [ … ], "to"?: "<area or corner>" }.`]);
   });
+
+  it('faults on an id that is no element, and on a part of a panel (review of P5, nit 5)', () => {
+    const at = 'Snapshot "p2"';
+    expect(expanded([p1, headerMainFooter('p2', ['schools'], { pin: { ids: ['gaol'] } })]).faults).toEqual([`${at}: pin names elements that do not exist: gaol.`]);
+    const part = (expandFreeScene(scene([p1])).scene.elements as Json[]).find((element) => element.parentId === 'goal' && (element.content as Json).kind === 'text');
+    const partId = String(part?.id);
+    expect(expanded([p1, headerMainFooter('p2', ['schools'], { pin: { ids: [partId] } })]).faults).toEqual([`${at}: pin the panel "goal", not its part "${partId}".`]);
+  });
 });
 
 describe('pin to a corner (F9)', () => {

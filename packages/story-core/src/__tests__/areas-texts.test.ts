@@ -81,6 +81,13 @@ describe('texts: the title morph (F10)', () => {
     expect(expanded([p1, next('p2', 'b', { texts: { title: 3 } })]).faults).toEqual([`${at}: "texts" is { "<text id>": "<words>" }.`]);
   });
 
+  it('gives the reserved-name fault when an element of the answer has the id of a version (review of P5, nit 6)', () => {
+    const own = { id: 'title--text-2', content: { kind: 'text', text: 'Something else', style: 'title' } };
+    const written = scene([p1, next('p2', 'b', NOVEMBER)]);
+    const { faults } = expandFreeScene({ ...written, elements: [...elements, own] });
+    expect(faults).toEqual(['"title--text-2" is a name the engine uses for the new words of "title" (texts); rename the element.']);
+  });
+
   it('changes nothing in pictures without texts', () => {
     const plain = expanded([p1, next('p2', 'b')]);
     expect(plain.faults).toEqual([]);

@@ -82,6 +82,32 @@ export function lineTiming(before: Readonly<Record<string, ElementState>>, after
   );
 }
 
+/**
+ * The windows of the diagram lines in a move with a `stagger` (whose groups do not name the lines): a line that enters
+ * takes the later window of its two ends, so it draws with the end that arrives last; a line that leaves takes the
+ * earlier one, so it is gone with the first end that goes. A line whose ends have no window keeps `LINE_WINDOWS`.
+ */
+export function staggeredLineTiming(
+  before: Readonly<Record<string, ElementState>>,
+  after: Readonly<Record<string, ElementState>>,
+  lines: Readonly<Record<string, { fromId: string; toId: string }>>,
+  ends: Readonly<Record<string, Window>>,
+): Record<string, Window> {
+  const plain = lineTiming(before, after, Object.keys(lines));
+  return Object.fromEntries(
+    Object.entries(plain).map(([id, window]): [string, Window] => {
+      const line = lines[id];
+      const own = [line && ends[line.fromId], line && ends[line.toId]].filter((each): each is Window => each !== undefined);
+      if (own.length === 0) return [id, window];
+      const isEntering = seen(after[id]);
+      const later = (a: Window, b: Window): Window => (b.start > a.start || (b.start === a.start && b.end > a.end) ? b : a);
+      const earlier = (a: Window, b: Window): Window => (later(a, b) === a ? b : a);
+      const chosen = own.reduce(isEntering ? later : earlier);
+      return [id, { start: chosen.start, end: chosen.end }];
+    }),
+  );
+}
+
 /** The title morph (P5.5): the old words fade out while the new ones fade in, in place. */
 export const TEXT_SWAP_WINDOWS = {
   leaving: { start: 0, end: 0.5 },

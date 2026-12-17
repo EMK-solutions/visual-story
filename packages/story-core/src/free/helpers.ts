@@ -1,9 +1,8 @@
 import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transition } from '../types';
-import { viewAnchors } from '../areas/anchor-fields';
+import { anchoredIn, keptAcross, viewAnchors, type PictureIndex } from '../areas/anchor-fields';
 import { withSharedStatWidths } from '../areas/stat-widths';
 import { compactChildren } from '../areas/compact';
 import { fadedStates, readDim, readLit } from '../areas/fade';
-import { ROLE_FACTS } from '../areas/roles';
 import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
 import type { Box } from '../verbs/arrange';
@@ -15,7 +14,7 @@ import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
 import { helperElements, readHelpers, withHelpers } from './moves';
 import { countOnce, stepPictures } from './steps';
-import { hasHelpers, timedTransitions, type ExpandedSnapshot } from './timing';
+import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
 
@@ -188,6 +187,7 @@ export function expandFreeScene(scene: Json): ExpandedScene {
   const snapshots: Json[] = [];
   const done = new Map<string, ExpandedSnapshot>();
   const drawn = new Map<string, Element>();
+  const beforeOf = new Map<ResolvedPicture, ResolvedPicture | undefined>();
   // D9: the chain of pictures with areas follows the written order; a picture without areas breaks it.
   let before: ResolvedPicture | undefined;
   for (const snapshot of list(scene.snapshots)) {
@@ -195,6 +195,7 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);
+    if (one.picture) beforeOf.set(one.picture, before);
     before = one.picture ?? undefined;
     for (const element of one.picture?.drawn.elements ?? []) if (!drawn.has(element.id)) drawn.set(element.id, element);
   }
@@ -215,23 +216,11 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     beats = split.beats;
     transitions = split.transitions;
   }
+  transitions = timedStepMoves(transitions, done, pictures);
   const choreographed = [...new Set([...[...done].filter(([, one]) => hasHelpers(one.helpers)).map(([id]) => id), ...timed.staggered])];
   const all = withStatDecimals([...drawn.values(), ...elements], snapshots);
-  const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(done) });
+  const index: PictureIndex = { pictureOf: new Map([...done.values()].flatMap((one) => one.pictures.map((picture) => [String(picture.id), one.picture] as const))), beforeOf };
+  const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(index), keptAcross: keptAcross(index) });
   const compact = Object.fromEntries([...done.values()].flatMap((one) => (one.picture && one.picture.compact.size > 0 ? one.pictures.map((picture) => [String(picture.id), [...(one.picture?.compact ?? [])]]) : [])));
   return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}) };
-}
-
-/** F5: whether a picture (or a step of it) holds an id where it stands still on screen: in a leaf whose role is anchored to the view, pinned to a corner, or as the backdrop of such a leaf. */
-function anchoredIn(done: ReadonlyMap<string, ExpandedSnapshot>): (snapshotId: string, id: string) => boolean {
-  const pictureOf = new Map([...done].flatMap(([, one]) => one.pictures.map((picture) => [String(picture.id), one.picture] as const)));
-  return (snapshotId, id) => {
-    const picture = pictureOf.get(snapshotId);
-    if (!picture) return false;
-    const isAnchoredArea = (name: string | undefined): boolean => {
-      const role = picture.areas.find((area) => area.name === name)?.role;
-      return role !== undefined && ROLE_FACTS[role].anchoredToView;
-    };
-    return isAnchoredArea(picture.leafOf.get(id)) || picture.pins[id] !== undefined || Object.entries(picture.drawn.backdrops).some(([area, backdrop]) => backdrop === id && isAnchoredArea(area));
-  };
 }

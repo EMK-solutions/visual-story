@@ -3,6 +3,7 @@ import { LINE_STATE } from '../areas/drawn';
 import { stepId, waiting, type RevealSpec } from './reveal';
 
 type Json = Record<string, unknown>;
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * The pictures of steps 1 to n−1: what has arrived stands (made room for, with `reflow`), the rest waits unseen.
@@ -45,10 +46,11 @@ const SEEN_OPACITY = 0.5;
 export function countOnce(pictures: readonly Json[]): Json[] {
   const counted = new Set<string>();
   return pictures.map((picture) => {
-    const states = (picture.states ?? {}) as Record<string, ElementState>;
+    const states = (isRecord(picture.states) ? picture.states : {}) as Record<string, ElementState>;
     let next: Record<string, ElementState> | null = null;
     for (const [id, state] of Object.entries(states)) {
-      if (state.counting !== true) continue;
+      // A state that is not an object is left as written: the project's validation reports it.
+      if (!isRecord(state) || state.counting !== true) continue;
       if (!counted.has(id) && state.opacity >= SEEN_OPACITY) {
         counted.add(id);
         continue;

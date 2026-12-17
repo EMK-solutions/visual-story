@@ -1527,28 +1527,52 @@
         "fromSnapshotId": "p2--step-1",
         "toSnapshotId": "p2--step-2",
         "durationSeconds": 0.8,
-        "ease": "settle"
+        "ease": "settle",
+        "timing": {
+          "y1999--y2006--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
       },
       {
         "id": "p2--build-2",
         "fromSnapshotId": "p2--step-2",
         "toSnapshotId": "p2--step-3",
         "durationSeconds": 0.8,
-        "ease": "settle"
+        "ease": "settle",
+        "timing": {
+          "y2006--y2014--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
       },
       {
         "id": "p2--build-3",
         "fromSnapshotId": "p2--step-3",
         "toSnapshotId": "p2--step-4",
         "durationSeconds": 0.8,
-        "ease": "settle"
+        "ease": "settle",
+        "timing": {
+          "y2014--y2020--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
       },
       {
         "id": "p2--build-4",
         "fromSnapshotId": "p2--step-4",
         "toSnapshotId": "p2",
         "durationSeconds": 0.8,
-        "ease": "settle"
+        "ease": "settle",
+        "timing": {
+          "y2020--y2024--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
       }
     ]
   },
