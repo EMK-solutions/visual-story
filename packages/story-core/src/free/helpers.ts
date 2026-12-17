@@ -16,6 +16,7 @@ import { helperElements, readHelpers, withHelpers } from './moves';
 import { countOnce, stepPictures } from './steps';
 import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
+import { unknownFieldFaults } from './fields';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
 
 /**
@@ -174,8 +175,10 @@ function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; ve
 }
 
 export function expandFreeScene(scene: Json): ExpandedScene {
+  // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
+  const fields = unknownFieldFaults(scene);
   const read = expandedElements(scene);
-  if (read.faults.length > 0) return { scene, faults: read.faults };
+  if (fields.length > 0 || read.faults.length > 0) return { scene, faults: [...fields, ...read.faults] };
   const versioned = withVersions(read, scene);
   const { versions } = versioned;
   // G12: numbers one entry sets side by side take one natural width, so they have one type size.
