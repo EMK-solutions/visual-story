@@ -315,6 +315,7 @@ export { countBucket, frameLabels, type Arrangement as FrameArrangement, type El
 // Free scenes: helpers of a free answer, its assembly into a project, its checks (free/)
 export { assembleFreeProject, assembleFreeScene, freeSegments, parseAnswer } from './free/assemble';
 export type { FreeAssembly, FreeSceneAssembly, FreeSceneOptions } from './free/assemble';
+export { assembleFreeStory } from './free/story';
 export { expandFreeScene } from './free/helpers';
 export { readRenamedField } from './free/aliases';
 export type { FieldRead, RenamedField } from './free/aliases';

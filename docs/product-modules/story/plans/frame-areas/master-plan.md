@@ -91,7 +91,8 @@ Steps (refined by the planner):
 
 ### P4 — Reference set, part 1
 
-- Status: todo
+- Status: in progress
+- Phase file: `P4-reference-set.md`
 - Delivery: branch `feat/frame-areas-p4`
 - Detail: needed · Review: opus · Implementer: sonnet (authoring), opus review
 - Blocking questions: none
