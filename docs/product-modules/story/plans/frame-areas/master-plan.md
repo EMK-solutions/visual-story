@@ -125,7 +125,8 @@ Steps:
 
 - Status: todo
 - Delivery: branch `feat/frame-areas-p6`
-- Detail: needed · Review: opus · Implementer: opus
+- Phase file: `P6-guide-drafts.md`
+- Detail: ready, [P6-guide-drafts.md](./P6-guide-drafts.md) · Review: opus · Implementer: opus
 - Blocking questions: model and budget for the draft runs (asked when the phase starts)
 
 Steps:
