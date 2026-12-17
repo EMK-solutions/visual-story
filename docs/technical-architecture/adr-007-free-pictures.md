@@ -1,7 +1,7 @@
 # ADR-007: Free pictures: a model writes the whole picture, including its own drawings
 
 **Date:** 2026-12-15
-**Status:** Proposed
+**Status:** Proposed. [ADR-008](./adr-008-frame-areas.md) (Proposed) would make a free picture a picture of spec v3 without areas
 **Deciders:** Product Owner
 
 ## Context
