@@ -713,7 +713,7 @@ None of these names is exported today (checked: `index.ts` exports the unrelated
 - Acceptance: story-core `test` and `typecheck` pass; the worked example numbers hold to 1e-6 (`toBeCloseTo(value, 6)`).
 - Parallel: yes after P3.3 (needs its tree types), with P3.2 and P3.5.
 
-### [ ] P3.5 Contents per leaf and what they need
+### [x] P3.5 Contents per leaf and what they need
 - Files:
   - `packages/story-core/src/areas/contents.ts` (create): `Placement`, `placeContents` (the placement table, the faults).
   - `packages/story-core/src/areas/needs.ts` (create): `contentNeeds` (the needs table).

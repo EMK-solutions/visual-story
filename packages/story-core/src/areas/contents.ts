@@ -1,0 +1,173 @@
+import type { Element } from '../types';
+import type { Box } from '../verbs/arrange';
+import { arranged, type ArrangeLayout, type KnownSizes } from '../free/arrange';
+import { isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
+
+/**
+ * The contents of the leaf areas of a picture turned into world boxes: an arrangement of `free/arrange.ts`
+ * in the leaf's box, a stack, free boxes as shares of the leaf, or a `slots` entry for the slots helper (P2).
+ * Lengths the contents name are design pixels scaled by `unit` (D4).
+ */
+
+export interface Placement {
+  /** Computed world boxes of placed elements (D3 is applied later, by `withExplicitBoxes`). */
+  boxes: Record<string, Box>;
+  /** `slots` entries in the rectangle form, one per leaf that holds `slots`: the slots helper places them (P2). */
+  slots: Array<Record<string, unknown>>;
+  /** The ids each leaf holds, in its `ids` order (for `free`: key order). */
+  idsByLeaf: Record<string, string[]>;
+  faults: string[];
+}
+
+/** Space between the cells of an arrangement, design pixels. */
+export const CONTENTS_GAP = 40;
+/** Space between slots, design pixels (the slots helper's own default). */
+export const SLOTS_GAP = 24;
+/** How far each element of a stack lies from the one before, design pixels. */
+export const STACK_OFFSET = 24;
+
+export interface PlaceInput {
+  /** The leaf areas of the picture; split areas (`isLeaf: false`) may be given too, so that a key naming one gets its own fault. */
+  leaves: readonly ResolvedArea[];
+  contents: Readonly<Record<string, AreaContents>>;
+  elements: readonly Element[];
+  sizes: KnownSizes;
+  unit: number;
+  where: string;
+  /** Only these take a cell in center, row, column, grid (the steps of a reveal with `reflow`). */
+  shown?: ReadonlySet<string>;
+}
+
+/** The ids an entry places: an arrangement's `ids`, the keys of `free`. */
+export const idsOf = (contents: AreaContents): string[] => (isFreeContents(contents) ? Object.keys(contents.free) : contents.ids);
+
+/** The arrangement an entry without `arrange` gets: `center` for one element; for more, a row in a wide area, else a column. */
+export function implicitLayout(count: number, box: Box): ArrangeLayout {
+  if (count <= 1) return 'center';
+  return box.width >= box.height ? 'row' : 'column';
+}
+
+/** A box shrunk to `size` of its width and height about its centre. */
+const shrunk = (box: Box, size: number): Box => ({
+  x: box.x + (box.width * (1 - size)) / 2,
+  y: box.y + (box.height * (1 - size)) / 2,
+  width: box.width * size,
+  height: box.height * size,
+});
+
+const boxesOf = (states: Readonly<Record<string, Box>>, ids: readonly string[]): Record<string, Box> =>
+  Object.fromEntries(ids.flatMap((id) => {
+    const state = states[id];
+    return state === undefined ? [] : [[id, { x: state.x, y: state.y, width: state.width, height: state.height }]];
+  }));
+
+interface LeafInput {
+  leaf: ResolvedArea;
+  entry: ArrangedContents;
+  input: PlaceInput;
+}
+
+/** center, row, column, grid and an entry without `arrange`: the cells of `free/arrange.ts` in the leaf's box. */
+function arrangedBoxes({ leaf, entry, input }: LeafInput): Record<string, Box> {
+  const layout: ArrangeLayout = entry.arrange === undefined ? implicitLayout(entry.ids.length, leaf.box) : (entry.arrange as ArrangeLayout);
+  const area = layout === 'center' && entry.size !== undefined ? shrunk(leaf.box, entry.size) : leaf.box;
+  const spec = {
+    ids: entry.ids,
+    layout,
+    area,
+    gap: (entry.gap ?? CONTENTS_GAP) * input.unit,
+    ...(entry.columns === undefined ? {} : { columns: entry.columns }),
+    ...(entry.align === undefined ? {} : { align: entry.align }),
+    ...(entry.fit === undefined ? {} : { fit: entry.fit }),
+  };
+  return boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids);
+}
+
+/** A stack: each element centred in one cell, the cell moved down and to the right by `offset` per element. */
+function stackBoxes({ leaf, entry, input }: LeafInput): { boxes: Record<string, Box>; fault?: string } {
+  const offset = (entry.offset ?? STACK_OFFSET) * input.unit;
+  const count = entry.ids.length;
+  const width = leaf.box.width - offset * (count - 1);
+  const height = leaf.box.height - offset * (count - 1);
+  if (width <= 0 || height <= 0) {
+    return { boxes: {}, fault: `${input.where}: contents.${leaf.name}: ${count} elements do not fit in a stack in this area; use fewer or a smaller "offset".` };
+  }
+  const boxes = entry.ids.map((id, index) => {
+    const cell = { x: leaf.box.x + index * offset, y: leaf.box.y + index * offset, width, height };
+    const spec = { ids: [id], layout: 'center' as const, area: cell, ...(entry.align === undefined ? {} : { align: entry.align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }) };
+    return boxesOf(arranged({}, [spec], input.elements, undefined, input.sizes), [id]);
+  });
+  return { boxes: Object.assign({}, ...boxes) as Record<string, Box> };
+}
+
+/** A `slots` entry in the rectangle form of the slots helper: the leaf's box, its lengths scaled. */
+function slotsEntry({ leaf, entry, input }: LeafInput): Record<string, unknown> {
+  const { arrange: _arrange, gap, inset, ...rest } = entry;
+  return { ...rest, area: leaf.box, gap: (gap ?? SLOTS_GAP) * input.unit, inset: (inset ?? 0) * input.unit };
+}
+
+/** Free boxes: shares of the leaf's box to world boxes. */
+function freeBoxes(leaf: ResolvedArea, entry: FreeContents): Record<string, Box> {
+  const { box } = leaf;
+  return Object.fromEntries(
+    Object.entries(entry.free).map(([id, share]) => [id, { x: box.x + share.x * box.width, y: box.y + share.y * box.height, width: share.width * box.width, height: share.height * box.height }]),
+  );
+}
+
+/** Faults of the ids of one entry: unknown ids, children of a composite. */
+function idFaults(name: string, ids: readonly string[], byId: ReadonlyMap<string, Element>, where: string): string[] {
+  const unknown = ids.filter((id) => !byId.has(id));
+  const faults = unknown.length > 0 ? [`${where}: contents.${name} names elements that do not exist: ${unknown.join(', ')}.`] : [];
+  for (const id of ids) {
+    const parentId = byId.get(id)?.parentId;
+    if (parentId !== undefined) faults.push(`${where}: contents.${name}: "${id}" lies on "${parentId}"; place "${parentId}" instead.`);
+  }
+  return faults;
+}
+
+/** Faults of the keys of `contents`: no area, or a split area. */
+function keyFaults(contents: Readonly<Record<string, AreaContents>>, leaves: readonly ResolvedArea[], where: string): string[] {
+  const leafNames = new Set(leaves.filter((area) => area.isLeaf).map((area) => area.name));
+  const splitNames = new Set([...leaves.filter((area) => !area.isLeaf).map((area) => area.name), ...leaves.flatMap((area) => (area.parent === undefined ? [] : [area.parent]))]);
+  return Object.keys(contents).flatMap((key) => {
+    if (leafNames.has(key)) return [];
+    if (splitNames.has(key)) return [`${where}: contents.${key}: the area "${key}" is split into areas; place elements in its areas.`];
+    return [`${where}: contents.${key} names no area of the picture.`];
+  });
+}
+
+/** The boxes of one leaf's entry, or the fault that stops it. */
+function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; slots?: Record<string, unknown>; fault?: string } {
+  if (isFreeContents(entry)) return { boxes: freeBoxes(leaf, entry) };
+  const one: LeafInput = { leaf, entry, input };
+  if (entry.arrange === 'slots') return { boxes: {}, slots: slotsEntry(one) };
+  if (entry.arrange === 'stack') return stackBoxes(one);
+  return { boxes: arrangedBoxes(one) };
+}
+
+/** The boxes of every element the contents place. `shown`: only these take a cell in center, row, column, grid (the steps of a reveal with `reflow`). */
+export function placeContents(input: PlaceInput): Placement {
+  const { contents, where } = input;
+  const byId = new Map(input.elements.map((element) => [element.id, element]));
+  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, faults: keyFaults(contents, input.leaves, where) };
+  const placedIn = new Map<string, string>();
+  for (const leaf of input.leaves.filter((area) => area.isLeaf)) {
+    const entry = contents[leaf.name];
+    if (entry === undefined) continue;
+    const ids = idsOf(entry);
+    const twice = ids.flatMap((id) => {
+      const other = placedIn.get(id);
+      return other === undefined ? [] : [`${where}: "${id}" is placed in the areas "${other}" and "${leaf.name}"; place it once.`];
+    });
+    const faults = [...idFaults(leaf.name, ids, byId, where), ...twice];
+    const placed = faults.length > 0 ? null : leafBoxes(leaf, entry, input);
+    if (placed?.fault !== undefined) faults.push(placed.fault);
+    placement.faults.push(...faults);
+    if (placed === null || faults.length > 0) continue;
+    ids.forEach((id) => placedIn.set(id, leaf.name));
+    placement.idsByLeaf[leaf.name] = ids;
+    Object.assign(placement.boxes, placed.boxes);
+    if (placed.slots !== undefined) placement.slots.push(placed.slots);
+  }
+  return placement;
+}
