@@ -54,8 +54,8 @@ function story(title: string, elements: Json[], snapshots: Json[], transitions: 
   };
 }
 
-/** 1. A fixed container that fills one by one: twelve seats, booked week by week (`fill`, slots shown, a box inside each slot). */
-function fill(): Json {
+/** 1. A fixed container that fills one by one: twelve seats, booked week by week (`slots`, slots shown, a box inside each slot). */
+function slots(): Json {
   const booked = range(11).map((n) => `booked-${n}`);
   const room = { id: 'room', tone: 'neutral', content: { kind: 'panel', width: 1100, height: 600, paper: 'dark', children: [{ ...text('room-name', 'Workshop room'), box: { x: 60, y: 30, width: 700, height: 100 } }] } };
   const elements = [room, { id: 'booked', content: { kind: 'figure', value: 0, label: 'seats booked' } }, ...booked.map((id) => ({ id, tone: 'primary', content: { kind: 'icon', icon: 'lucide:armchair', shape: 'rounded' } }))];
@@ -65,15 +65,15 @@ function fill(): Json {
     title: count === 0 ? 'Twelve free seats' : `${count} booked`,
     kind: 'key',
     camera: CAMERA,
-    fill: { ids: booked, capacity: 12, count, columns: 6, gap: 24, inset: 14, area: { x: 150, y: 400, width: 1000, height: 380 } },
+    slots: { ids: booked, capacity: 12, count, columns: 6, gap: 24, inset: 14, area: { x: 150, y: 400, width: 1000, height: 380 } },
     states: { room: shown({ x: 100, y: 240, width: 1100, height: 600 }), booked: { ...shown({ x: 1300, y: 330, width: 520, height: 420 }), value: count } },
   }));
   const transitions = range(3).map((n) => ({ id: `t${n}`, fromSnapshotId: `p${n}`, toSnapshotId: `p${n + 1}`, durationSeconds: 1.8, ease: 'settle', path: 'straight', via: [] }));
   return story('Seats fill one by one', elements, snapshots, transitions, 4);
 }
 
-/** 1b. The same container without placeholders: boxes appear one by one in a fixed frame with an edge (`fill` with "placeholders": false; a panel look). */
-function fillBare(): Json {
+/** 1b. The same container without placeholders: boxes appear one by one in a fixed frame with an edge (`slots` with "placeholders": false; a panel look). */
+function slotsBare(): Json {
   const orders = range(15).map((n) => `order-${n}`);
   const tray = { id: 'tray', tone: 'primary', look: { corners: 12, shadow: 'none', border: { width: 6 } }, content: { kind: 'panel', width: 1200, height: 760, paper: 'none' } };
   const elements = [tray, text('tray-name', 'Orders today', 'title'), ...orders.map((id) => ({ id, tone: 'primary', look: { corners: 10 }, content: { kind: 'shape', shape: 'rect' } }))];
@@ -83,7 +83,7 @@ function fillBare(): Json {
     title: `${count} orders`,
     kind: 'key',
     camera: CAMERA,
-    fill: { ids: orders, count, columns: 5, gap: 28, placeholders: false, in: 'tray', padding: 60 },
+    slots: { ids: orders, count, columns: 5, gap: 28, placeholders: false, in: 'tray', padding: 60 },
     states: { tray: shown({ x: 360, y: 220, width: 1200, height: 760 }), 'tray-name': shown({ x: 360, y: 80, width: 800, height: 120 }) },
   }));
   const transitions = range(2).map((n) => ({ id: `t${n}`, fromSnapshotId: `p${n}`, toSnapshotId: `p${n + 1}`, durationSeconds: 2, ease: 'settle', path: 'straight', via: [] }));
@@ -276,8 +276,8 @@ const WORDS: Record<BoxDemoId, string[]> = {
 };
 
 const BUILDERS: Record<BoxDemoId, { label: string; build: () => Json }> = {
-  'boxes-fill': { label: 'Fill a container one by one', build: fill },
-  'boxes-fill-bare': { label: 'Fill without placeholders', build: fillBare },
+  'boxes-fill': { label: 'Fill a container one by one', build: slots },
+  'boxes-fill-bare': { label: 'Fill without placeholders', build: slotsBare },
   'boxes-grow': { label: 'A container that grows as it fills', build: grow },
   'boxes-open': { label: 'One box opens, the others make room', build: open },
   'boxes-kanban': { label: 'Items move between containers', build: kanban },

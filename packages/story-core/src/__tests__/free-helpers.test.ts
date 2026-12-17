@@ -46,7 +46,7 @@ describe('expandFreeScene', () => {
   });
 
   it('builds a key snapshot up in one step per segment, as interim pictures with their own beats', () => {
-    const result = assembleFreeScene(scene({ arrange, build: { steps: ['plan', 'team', 'launch'], reflow: true } }), segments, 'build');
+    const result = assembleFreeScene(scene({ arrange, reveal: { steps: ['plan', 'team', 'launch'], reflow: true } }), segments, 'build');
     expect(result.faults).toEqual([]);
     const story = result.project?.story;
     expect(story?.snapshots.map((snapshot) => snapshot.kind ?? 'key')).toEqual(['interim', 'interim', 'key']);
@@ -61,7 +61,7 @@ describe('expandFreeScene', () => {
   });
 
   it('says so when the steps do not match the segments of the beat', () => {
-    const { faults } = expandFreeScene(scene({ build: { steps: ['plan', 'team'] } }));
+    const { faults } = expandFreeScene(scene({ reveal: { steps: ['plan', 'team'] } }));
     expect(faults.join(' ')).toMatch(/2 steps, but its beat speaks 3 segment/);
   });
 

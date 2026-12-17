@@ -229,7 +229,7 @@ Out of scope: a `reveal` written as spec v2's string (`"one by one"`), the arran
   - Commit: `refactor(story): free-scene helpers in story-core (FA P2.1)`.
 - Parallel: no
 
-### [ ] P2.2 v3 names `reveal` and `slots`, the old names accepted
+### [x] P2.2 v3 names `reveal` and `slots`, the old names accepted
 - Files:
   - `packages/story-core/src/free/aliases.ts` (create): `OLD_FIELD_NAMES`, `RenamedField`, `WrittenName`, `FieldRead`, `readRenamedField` as in *Design*.
   - `packages/story-core/src/free/reveal.ts` (`git mv` from `free/build.ts`, change): the type renames of *Design*; `readReveal(value, where, known, written = 'reveal')` returns `{ reveal: RevealSpec | null; faults: string[] }` and starts its faults with `${where}: ${written}`; the two `splitBeats` messages as in *Design*; the move ids stay `${snapshotId}--build-${n}` with a one-line comment that ids are kept so the same answer compiles to the same project; doc comments say `reveal` (was `build`).

@@ -1,5 +1,6 @@
 import type { ElementState } from '../types';
 import type { Box } from '../verbs/arrange';
+import { readRenamedField } from './aliases';
 import { cells, type ArrangeSpec } from './arrange';
 
 /**
@@ -7,7 +8,7 @@ import { cells, type ArrangeSpec } from './arrange';
  * write is an ordinary snapshot and transition: the model's own boxes, opacities and timings win.
  *
  * A field of a snapshot, a common picture and the timing of the move into it:
- * - `fill`: a fixed container whose slots fill in order, up to `count`, with or without placeholders.
+ * - `slots`: a fixed container whose slots fill in order, up to `count`, with or without placeholders.
  * A field of a transition, the timing of the move alone:
  * - `stagger`: groups move one after another, each group together; what changes place and is in no
  *   group follows, then what only makes room.
@@ -21,12 +22,12 @@ const isBox = (value: unknown): value is Box => isRecord(value) && ['x', 'y', 'w
 const ids = (value: unknown): string[] => (Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []);
 const num = (value: unknown, fallback: number, min: number, max: number): number => (typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback);
 
-export const FILL_ENTRANCES = ['grow', 'fade'] as const;
+export const SLOT_ENTRANCES = ['grow', 'fade'] as const;
 export const STAGGER_PATHS = ['arc', 'straight'] as const;
 
-const FILL_ORDERS = ['rows', 'columns'] as const;
+const SLOT_ORDERS = ['rows', 'columns'] as const;
 
-export interface FillSpec {
+export interface SlotsSpec {
   ids: string[];
   /** The area of the container, or the element whose box is the container. */
   area?: Box;
@@ -38,12 +39,12 @@ export interface FillSpec {
   /** Width ÷ height of a slot (1, the default, is square), or `cell`: the whole cell of the grid. */
   aspect: number | 'cell';
   /** `rows` (the default) fills each row from the left; `columns` fills each column from the top. */
-  order: (typeof FILL_ORDERS)[number];
+  order: (typeof SLOT_ORDERS)[number];
   gap: number;
   placeholders: boolean;
   placeholderTone: string;
   inset: number;
-  enter: (typeof FILL_ENTRANCES)[number];
+  enter: (typeof SLOT_ENTRANCES)[number];
   name: string;
 }
 
@@ -57,12 +58,12 @@ export interface StaggerSpec {
 }
 
 export interface Helpers {
-  fill: FillSpec[];
+  slots: SlotsSpec[];
 }
 
-export const placeholderId = (fill: Pick<FillSpec, 'name'>, slot: number): string => `${fill.name}--slot-${slot}`;
+export const placeholderId = (fill: Pick<SlotsSpec, 'name'>, slot: number): string => `${fill.name}--slot-${slot}`;
 
-function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): FillSpec | null {
+function readSlots(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): SlotsSpec | null {
   if (!isRecord(entry)) return faults.push(`${at} must be an object.`), null;
   const items = ids(entry.ids);
   const before = faults.length;
@@ -73,11 +74,11 @@ function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults
   if (inside !== undefined && !known.has(inside)) faults.push(`${at}: "in" names "${inside}", which does not exist.`);
   if (!isBox(entry.area) && inside === undefined) faults.push(`${at} needs an "area" { "x", "y", "width", "height" } or "in": the id of its container.`);
   const enter = entry.enter ?? 'grow';
-  if (!FILL_ENTRANCES.includes(enter as FillSpec['enter'])) faults.push(`${at}: "enter" must be ${FILL_ENTRANCES.join(' or ')}.`);
+  if (!SLOT_ENTRANCES.includes(enter as SlotsSpec['enter'])) faults.push(`${at}: "enter" must be ${SLOT_ENTRANCES.join(' or ')}.`);
   const aspect = entry.aspect ?? 1;
   if (aspect !== 'cell' && !(typeof aspect === 'number' && aspect >= 0.1 && aspect <= 20)) faults.push(`${at}: "aspect" must be a number from 0.1 to 20 (width ÷ height of a slot) or "cell".`);
   const order = entry.order ?? 'rows';
-  if (!FILL_ORDERS.includes(order as FillSpec['order'])) faults.push(`${at}: "order" must be ${FILL_ORDERS.join(' or ')}.`);
+  if (!SLOT_ORDERS.includes(order as SlotsSpec['order'])) faults.push(`${at}: "order" must be ${SLOT_ORDERS.join(' or ')}.`);
   if (faults.length > before) return null;
   const capacity = Math.max(items.length, Math.round(num(entry.capacity, items.length, 1, 200)));
   return {
@@ -88,14 +89,14 @@ function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults
     capacity,
     count: Math.round(num(entry.count, items.length, 0, items.length)),
     ...(typeof entry.columns === 'number' ? { columns: Math.round(num(entry.columns, 1, 1, 50)) } : {}),
-    aspect: aspect as FillSpec['aspect'],
-    order: order as FillSpec['order'],
+    aspect: aspect as SlotsSpec['aspect'],
+    order: order as SlotsSpec['order'],
     gap: num(entry.gap, 24, 0, 400),
     placeholders: entry.placeholders !== false,
     placeholderTone: typeof entry.placeholderTone === 'string' ? entry.placeholderTone : 'neutral',
     inset: num(entry.inset, 0, 0, 200),
-    enter: enter as FillSpec['enter'],
-    name: typeof entry.name === 'string' && entry.name.trim() !== '' ? entry.name : (items[0] ?? 'fill'),
+    enter: enter as SlotsSpec['enter'],
+    name: typeof entry.name === 'string' && entry.name.trim() !== '' ? entry.name : (items[0] ?? 'slots'),
   };
 }
 
@@ -122,19 +123,21 @@ export function readStagger(entry: unknown, at: string, known: ReadonlySet<strin
 /** The move helpers of a snapshot, or the faults that make them unusable. */
 export function readHelpers(snapshot: Json, where: string, known: ReadonlySet<string>): { helpers: Helpers; faults: string[] } {
   const faults: string[] = [];
-  const fills = snapshot.fill === undefined ? [] : Array.isArray(snapshot.fill) ? snapshot.fill : [snapshot.fill];
-  const fill = fills.map((entry, index) => readFill(entry, `${where}: fill${fills.length > 1 ? ` ${index + 1}` : ''}`, known, faults)).filter((spec): spec is FillSpec => spec !== null);
+  const read = readRenamedField(snapshot, 'slots', where);
+  faults.push(...read.faults);
+  const list = read.value === undefined ? [] : Array.isArray(read.value) ? read.value : [read.value];
+  const slots = list.map((entry, index) => readSlots(entry, `${where}: ${read.written}${list.length > 1 ? ` ${index + 1}` : ''}`, known, faults)).filter((spec): spec is SlotsSpec => spec !== null);
   if (snapshot.open !== undefined) faults.push(`${where}: there is no "open" helper. Place the opened element and its parts yourself or with "arrange", and time the move with "stagger".`);
   if (snapshot.move !== undefined) faults.push(`${where}: "move" is now "stagger", a field of the transition into this snapshot.`);
-  return { helpers: { fill }, faults };
+  return { helpers: { slots }, faults };
 }
 
-/** Elements the helpers draw themselves: the placeholders of a fill. One each, however many snapshots use them. */
+/** Elements the helpers draw themselves: the placeholders of `slots`. One each, however many snapshots use them. */
 export function helperElements(snapshots: readonly Json[], known: ReadonlySet<string>): Json[] {
   const out = new Map<string, Json>();
   for (const snapshot of snapshots) {
     const { helpers } = readHelpers(snapshot, '', known);
-    for (const fill of helpers.fill) {
+    for (const fill of helpers.slots) {
       if (!fill.placeholders) continue;
       for (let slot = 1; slot <= fill.capacity; slot += 1) {
         const id = placeholderId(fill, slot);
@@ -146,7 +149,7 @@ export function helperElements(snapshots: readonly Json[], known: ReadonlySet<st
 }
 
 /** Slots of one shape in a grid over the area, each centred in its cell, in the order they fill. */
-function slots(area: Box, fill: Pick<FillSpec, 'capacity' | 'gap' | 'columns' | 'aspect' | 'order'>): Box[] {
+function slotBoxes(area: Box, fill: Pick<SlotsSpec, 'capacity' | 'gap' | 'columns' | 'aspect' | 'order'>): Box[] {
   const count = fill.capacity;
   const columns = Math.max(1, Math.min(count, fill.columns ?? Math.ceil(Math.sqrt(count))));
   const rows = Math.ceil(count / columns);
@@ -157,7 +160,7 @@ function slots(area: Box, fill: Pick<FillSpec, 'capacity' | 'gap' | 'columns' | 
 }
 
 /** The largest box of that width ÷ height in the cell, centred; the cell itself for `cell`. */
-function shaped(cell: Box, aspect: FillSpec['aspect']): Box {
+function shaped(cell: Box, aspect: SlotsSpec['aspect']): Box {
   if (aspect === 'cell') return cell;
   const width = Math.min(cell.width, cell.height * aspect);
   const height = width / aspect;
@@ -171,11 +174,11 @@ const inset = (box: Box, by: number): Box => {
 const written = (states: States, id: string): boolean => typeof states[id]?.x === 'number';
 const boxOf = (state: ElementState | undefined): Box | undefined => (state ? { x: state.x, y: state.y, width: state.width, height: state.height } : undefined);
 
-function applyFill(fill: FillSpec, model: States, next: States): void {
+function applySlots(fill: SlotsSpec, model: States, next: States): void {
   const container = fill.in ? boxOf(next[fill.in]) : undefined;
   const area = fill.area ?? (container ? inset(container, fill.padding) : undefined);
   if (!area) return;
-  const boxes = slots(area, fill);
+  const boxes = slotBoxes(area, fill);
   boxes.forEach((box, index) => {
     if (fill.placeholders) next[placeholderId(fill, index + 1)] = { ...box, opacity: 1 };
     const id = fill.ids[index];
@@ -187,10 +190,10 @@ function applyFill(fill: FillSpec, model: States, next: States): void {
   });
 }
 
-/** The states of a picture with its fills applied, on top of what arrange placed. */
+/** The states of a picture with its slots applied, on top of what arrange placed. */
 export function withHelpers(helpers: Helpers, model: States, arrangedStates: States): States {
   const next = { ...arrangedStates };
-  for (const fill of helpers.fill) applyFill(fill, model, next);
+  for (const fill of helpers.slots) applySlots(fill, model, next);
   return next;
 }
 
@@ -215,7 +218,7 @@ function moved(before: ElementState | undefined, after: ElementState | undefined
 /** The timing the helpers of a picture give the move into it, from the picture before it. */
 export function helperTiming(helpers: Helpers, before: States, after: States): Timing {
   let timing: Timing = {};
-  for (const fill of helpers.fill) {
+  for (const fill of helpers.slots) {
     const arriving = fill.ids.filter((id) => seen(after[id]) && !seen(before[id]));
     const slotsArriving = Array.from({ length: fill.capacity }, (_, index) => placeholderId(fill, index + 1)).filter((id) => seen(after[id]) && !seen(before[id]));
     timing = { ...timing, ...Object.fromEntries(slotsArriving.map((id) => [id, { start: 0, end: 0.3 }])), ...stagger(arriving, slotsArriving.length > 0 ? 0.25 : 0.05, 1) };

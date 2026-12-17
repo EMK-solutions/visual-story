@@ -102,7 +102,7 @@ function layoutsPart(scene: Json, first: number, texts: readonly string[], optio
   return compiled.ok ? { project: compiled.project, faults: [] } : { project: null, faults: compiled.issues };
 }
 
-/** A free scene as a free project of its own, with the script's segment ids. Its helpers (cards, `arrange`, `build`) are applied first. */
+/** A free scene as a free project of its own, with the script's segment ids. Its helpers (cards, `arrange`, `reveal`) are applied first. */
 function freePart(written: Json, answer: Json, segments: readonly FreeSegment[], id: string): Pick<MixedPart, 'project' | 'faults'> {
   return assembleFreeScene(written, segments, id, {
     ...(isRecord(answer.templates) ? { templates: answer.templates } : {}),

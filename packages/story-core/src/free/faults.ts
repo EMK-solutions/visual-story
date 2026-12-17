@@ -59,7 +59,7 @@ const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
 /** Crossings grouped by the kinds of the two elements, and the empty views counted. */
 /**
- * `choreographed`: pictures whose move in a helper (`fill`, `stagger`) timed; their crossings are
+ * `choreographed`: pictures whose move in a helper (`slots`, `stagger`) timed; their crossings are
  * the helper's and are not sent back to the model, which cannot change them.
  */
 function motionFaults(project: Project, choreographed: ReadonlySet<string>): string[] {
