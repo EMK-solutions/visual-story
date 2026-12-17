@@ -123,16 +123,22 @@ Steps:
 
 ### P6 — Spec v3 guide and model drafts
 
-- Status: todo
+- Status: in progress
 - Delivery: branch `feat/frame-areas-p6`
 - Phase file: `P6-guide-drafts.md`
 - Detail: ready, [P6-guide-drafts.md](./P6-guide-drafts.md) · Review: opus · Implementer: opus
-- Blocking questions: model and budget for the draft runs (asked when the phase starts)
+- Blocking questions: none. Model and budget answered (product owner, 2026-12-17): ten stories, five per model (GPT-6.2 Sol and Opus 5.5); while there is no Anthropic key, the Opus drafts are written by an agent ([P6-guide-drafts.md](./P6-guide-drafts.md#context), decisions 1, 3 and 5)
 
-Steps:
+Steps (refined by the planner):
 - P6.1 The spec v3 guide, from the L0 guide and the concept
-- P6.2 Route and runner (`mixed-run --format v3`), gallery versions
-- P6.3 Model drafts of the twelve reference stories; judge; a report beside the hand-made versions
+- P6.2a Keys from the main checkout (a worktree's server reads the main checkout's `apps/story/.env.local`)
+- P6.2b The v3 route (`/api/v3-agent`: model, prompt and answers modes)
+- P6.2c The v3 runner (`mixed-run --format v3`, answers from files), v3 gallery versions
+- P6.2d The report helper
+- P6.3a Drafts by GPT-6.2 Sol (five stories)
+- P6.3b Drafts by Opus 5.5 (five stories; by the API with a key, else by an agent)
+- P6.3c Judge and report beside the hand-made versions
+- P6.4 Docs and status
 
 ### P7 — Retire
 

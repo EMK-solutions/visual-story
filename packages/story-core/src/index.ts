@@ -322,11 +322,12 @@ export { readRenamedField } from './free/aliases';
 export type { FieldRead, RenamedField } from './free/aliases';
 export type { ExpandedScene } from './free/helpers';
 export { freeFaults } from './free/faults';
+export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/fields';
 export type { FreeSegment } from './free/faults';
 export { DESIGN_LIMITS, designFaults } from './free/design-faults';
 
 // Frame areas (spec v3): a picture's areas, their roles and templates, checks (areas/)
-export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS } from './areas/types';
+export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS, DIAGRAMS, DIAGRAM_LINES } from './areas/types';
 export type { AreaContents, AreaGridSpec, AreaRole, AreaShow, AreasSpec, AreaTrack, ArrangedContents, ArrangementName, FreeContents, ResolvedArea, ShareBox, SnapshotArea } from './areas/types';
 export { ROLE_FACTS, areaRoleOf, readingOrder } from './areas/roles';
 export type { RoleFacts } from './areas/roles';

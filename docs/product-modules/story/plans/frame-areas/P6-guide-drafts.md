@@ -252,7 +252,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 
 ## Steps
 
-### [ ] P6.1 The spec v3 guide
+### [x] P6.1 The spec v3 guide
 
 - Implementer: opus.
 - Files:
