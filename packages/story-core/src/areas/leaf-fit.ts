@@ -55,3 +55,9 @@ export function packedBoxes(boxes: Readonly<Record<string, Box>>, ids: readonly 
   }
   return next;
 }
+
+/** A leaf's box shrunk by `by` on every side, at most a third of its width and height (as the slots helper's `inset`). */
+export function insetBox(box: Box, by: number): Box {
+  const step = Math.max(0, Math.min(by, box.width / 3, box.height / 3));
+  return { x: box.x + step, y: box.y + step, width: box.width - step * 2, height: box.height - step * 2 };
+}

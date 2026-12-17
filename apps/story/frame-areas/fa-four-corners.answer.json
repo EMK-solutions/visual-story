@@ -1,0 +1,287 @@
+{
+  "title": "Strengths and weaknesses",
+  "templates": {
+    "point": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "width": 640,
+        "height": 200,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "circle"
+            },
+            "box": {
+              "x": 24,
+              "y": 30,
+              "width": 140,
+              "height": 140
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{label}}",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 190,
+              "y": 50,
+              "width": 430,
+              "height": 100
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "Assessment",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "label-strengths",
+      "content": {
+        "kind": "text",
+        "text": "Strengths",
+        "style": "title",
+        "align": "center"
+      }
+    },
+    {
+      "id": "label-weaknesses",
+      "content": {
+        "kind": "text",
+        "text": "Weaknesses",
+        "style": "title",
+        "align": "center"
+      }
+    },
+    {
+      "id": "label-opportunities",
+      "content": {
+        "kind": "text",
+        "text": "Opportunities",
+        "style": "title",
+        "align": "center"
+      }
+    },
+    {
+      "id": "label-threats",
+      "content": {
+        "kind": "text",
+        "text": "Threats",
+        "style": "title",
+        "align": "center"
+      }
+    },
+    {
+      "id": "donors",
+      "use": "point",
+      "with": {
+        "label": "Loyal donors",
+        "icon": "lucide:heart-handshake",
+        "tone": "positive"
+      }
+    },
+    {
+      "id": "staff",
+      "use": "point",
+      "with": {
+        "label": "Small staff",
+        "icon": "lucide:users",
+        "tone": "negative"
+      }
+    },
+    {
+      "id": "grants",
+      "use": "point",
+      "with": {
+        "label": "New city grants",
+        "icon": "lucide:building-2",
+        "tone": "accent"
+      }
+    },
+    {
+      "id": "costs",
+      "use": "point",
+      "with": {
+        "label": "Rising costs",
+        "icon": "lucide:trending-up",
+        "tone": "warning"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Four corners",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": [
+          "header header",
+          "strengths weaknesses",
+          "opportunities threats"
+        ],
+        "rows": [
+          "auto",
+          "1fr",
+          "1fr"
+        ],
+        "show": {
+          "strengths": {
+            "fill": "positive",
+            "strength": 0.15
+          },
+          "weaknesses": {
+            "fill": "negative",
+            "strength": 0.15
+          },
+          "opportunities": {
+            "fill": "accent",
+            "strength": 0.15
+          },
+          "threats": {
+            "fill": "warning",
+            "strength": 0.15
+          }
+        },
+        "split": {
+          "strengths": {
+            "template": [
+              "header-strengths",
+              "strengths-item"
+            ],
+            "rows": [
+              "auto",
+              "1fr"
+            ],
+            "gap": 16
+          },
+          "weaknesses": {
+            "template": [
+              "header-weaknesses",
+              "weaknesses-item"
+            ],
+            "rows": [
+              "auto",
+              "1fr"
+            ],
+            "gap": 16
+          },
+          "opportunities": {
+            "template": [
+              "header-opportunities",
+              "opportunities-item"
+            ],
+            "rows": [
+              "auto",
+              "1fr"
+            ],
+            "gap": 16
+          },
+          "threats": {
+            "template": [
+              "header-threats",
+              "threats-item"
+            ],
+            "rows": [
+              "auto",
+              "1fr"
+            ],
+            "gap": 16
+          }
+        }
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "title"
+          ]
+        },
+        "header-strengths": {
+          "ids": [
+            "label-strengths"
+          ]
+        },
+        "strengths-item": {
+          "arrange": "center",
+          "ids": [
+            "donors"
+          ],
+          "size": 0.8
+        },
+        "header-weaknesses": {
+          "ids": [
+            "label-weaknesses"
+          ]
+        },
+        "weaknesses-item": {
+          "arrange": "center",
+          "ids": [
+            "staff"
+          ],
+          "size": 0.8
+        },
+        "header-opportunities": {
+          "ids": [
+            "label-opportunities"
+          ]
+        },
+        "opportunities-item": {
+          "arrange": "center",
+          "ids": [
+            "grants"
+          ],
+          "size": 0.8
+        },
+        "header-threats": {
+          "ids": [
+            "label-threats"
+          ]
+        },
+        "threats-item": {
+          "arrange": "center",
+          "ids": [
+            "costs"
+          ],
+          "size": 0.8
+        }
+      },
+      "reveal": "one by one"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "assessment",
+      "title": "Assessment",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1",
+          "moreSegmentIds": [
+            "s2",
+            "s3",
+            "s4"
+          ]
+        }
+      ]
+    }
+  ],
+  "transitions": []
+}

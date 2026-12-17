@@ -125,6 +125,9 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
     });
     if (sizes.length === 0) return undefined;
     const gap = (entry.gap ?? CONTENTS_GAP) * input.unit;
-    return arrangedNeed(entry, arrangement, { sizes, gap, axis, ...(across === undefined ? {} : { across }) }, input.unit);
+    // P4.3: a row or column with `inset` needs that space on both sides, along and across.
+    const edges = (arrangement === 'row' || arrangement === 'column' ? (entry.inset ?? 0) : 0) * input.unit * 2;
+    const room = across === undefined ? {} : { across: Math.max(0, across - edges) };
+    return arrangedNeed(entry, arrangement, { sizes, gap, axis, ...room }, input.unit) + edges;
   };
 }

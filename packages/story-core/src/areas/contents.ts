@@ -1,7 +1,7 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { arranged, type ArrangeLayout, type KnownSizes } from '../free/arrange';
-import { loneTextBox, packedBoxes, type LineAlign } from './leaf-fit';
+import { insetBox, loneTextBox, packedBoxes, type LineAlign } from './leaf-fit';
 import { isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
 
 /**
@@ -85,7 +85,8 @@ function loneText({ leaf, entry, input }: LeafInput, layout: ArrangeLayout, area
 function arrangedBoxes(one: LeafInput): Record<string, Box> {
   const { leaf, entry, input } = one;
   const layout: ArrangeLayout = entry.arrange === undefined ? implicitLayout(entry.ids.length, leaf.box) : (entry.arrange as ArrangeLayout);
-  const area = layout === 'center' && entry.size !== undefined ? shrunk(leaf.box, entry.size) : leaf.box;
+  const isLine = layout === 'row' || layout === 'column';
+  const area = layout === 'center' && entry.size !== undefined ? shrunk(leaf.box, entry.size) : isLine && entry.inset !== undefined ? insetBox(leaf.box, entry.inset * input.unit) : leaf.box;
   const lone = loneText(one, layout, area);
   if (lone !== null) return lone;
   const align = cellAlign(entry.align);
@@ -100,7 +101,7 @@ function arrangedBoxes(one: LeafInput): Record<string, Box> {
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
   };
   const boxes = boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids);
-  const packs = (layout === 'row' || layout === 'column') && align !== undefined;
+  const packs = isLine && align !== undefined;
   return packs ? packedBoxes(boxes, entry.ids, area, layout, align, gap) : boxes;
 }
 

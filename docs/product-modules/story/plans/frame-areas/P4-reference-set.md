@@ -14,7 +14,7 @@ What earlier phases left:
 
 - **P2**: the free helpers in `packages/story-core/src/free/` (`arrange`, `reveal`, `slots`, `stagger`, templates, panels).
 - **P3**: the areas engine in `packages/story-core/src/areas/`; a free scene (`expandFreeScene`, `assembleFreeScene`) takes pictures with areas. Its notes for P4: `assembleFreeScene` assembles **one** story scene, so a story with several scenes needs a story-level assembly (P4.1 here); `grid … at` is not built, so row 4 places its four cells as named areas (which is the v3 way of "cells by name").
-- **Not built until P5**: diagrams, `walkthrough`, `pin`, `dim`, `Element.anchor`, the compact look, the title morph in a header. The stories below use only what exists; every gap they meet is listed in *Gaps for P5*. Three gaps (G1, G4, G8) were fixed in this phase, in P4.1b, before the stories were written, so the stories use the plain forms.
+- **Not built until P5**: diagrams, `walkthrough`, `pin`, `dim`, `Element.anchor`, the compact look, the title morph in a header. The stories below use only what exists; every gap they meet is listed in *Gaps for P5*. Three gaps (G1, G4, G8) were fixed in this phase, in P4.1b, before the stories were written, and a fourth (G3) in P4.3, before story 3, so the stories use the plain forms.
 
 Stories 2, 3 and 7 and the first three pictures of story 11 were tried against the engine at `9d08cdd` with throw-away scripts (not committed): the grids, splits, `.` cells, kept headers inside splits, backdrops, the divider, `slots` in `contents`, `reveal` (both forms) and `stagger` all compile. What remained were size and space faults that the numbers below already correct, and the gaps listed at the end. Stories 1 and 4 use only parts that were tried in the others. After P4.1b, stories 1, 3, 4 and 7 (all pictures), story 2 and story 11 (all twelve pictures) were tried again in their plain forms with a throw-away script: see the notes of P4.1b.
 
@@ -180,7 +180,7 @@ Words (`use-cases/kl2-06-columns-now-next-later`): s1 "The food drive is happeni
 - Template `plan`: `{ "tone": "primary", "content": { "kind": "panel", "width": 600, "height": 150, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (20, 15, 120, 120); text `name` "{{label}}" title, left, box (160, 25, 420, 100) ] } }`.
 - Elements: `title` "Volunteer update" (left); `label-now` "Now", `label-next` "Next", `label-later` "Later" (all center); `food-drive` (`plan`: "Food drive", `lucide:shopping-basket`), `cleanup` ("Weekend cleanup", `lucide:leaf`), `coats` ("Winter coats", `lucide:shirt`), `camp` ("Summer camp", `lucide:tent`), `supplies` ("School supplies", `lucide:backpack`), `gala` ("Annual gala", `lucide:sparkles`).
 - The grid of every picture: `template: ["header header header", "now next later"]`, `show: { "now": {}, "next": {}, "later": {} }` (the three backdrops keep one shape: gap G2), and `split` per column `{ "template": ["header-<col>", "<col>-list" or "."], "rows": ["auto", "1fr"], "gap": 24 }`.
-- A list is `{ arrange: column, ids, align: start, gap: 16 }` (items from the top, P4.1b; the panels are as wide as the column, so they are equal in all columns).
+- A list is `{ arrange: column, ids, align: start, gap: 16, inset: 16 }` (items from the top, P4.1b; `inset` keeps them off the backdrop's edges, P4.3; the panels are as wide as the column less the inset, so they are equal in all columns).
 
 | Picture | Beat | Splits (list cell) | Contents | Reveal |
 |---|---|---|---|---|
@@ -355,9 +355,10 @@ Added by the lead after P4.1: three of the gaps below are fixed before the stori
 - Acceptance: the script prints `ok` for both and exits 0; `pnpm --filter @visual-flow/story test` and `typecheck` pass (`gallery-entries.test.ts` compiles the new `v3-hand` versions and finds their words); by hand: `pnpm dev:story`, http://localhost:3001, section *Frame areas*: both stories play, each beside its old use case; look at every key picture (screenshot each; the run-app skill opens the page).
 - Parallel: no.
 
-### [ ] P4.3 Now, next, later and Four-corner assessment
+### [x] P4.3 Now, next, later and Four-corner assessment
 
 - Implementer: sonnet.
+- Added by the lead: gap G3 first. `row` and `column` take `inset` in `packages/story-core/src/areas/` (`schema.ts`, `types.ts`, `leaf-fit.ts`: `insetBox`, `contents.ts`, `needs.ts`: an `auto` track counts it); tests in `packages/story-core/src/__tests__/areas-inset.test.ts`; `frame-areas/terms.md` (and the rule line in `README.md` section 5). Default 0: no stored output changes.
 - Files:
   - `apps/story/frame-areas/fa-now-next-later.answer.json`, `fa-four-corners.answer.json` (create): stories 3 and 4 of *Design*; their `.project.json` (create, by the script).
   - `apps/story/src/components/frame-area-demos.ts` (change): the two ids, registry entries and imports.
@@ -405,7 +406,7 @@ Added by the lead after P4.1: three of the gaps below are fixed before the stori
 - Implementer: sonnet.
 - Files: docs only.
   - `docs/product-modules/story/frame-areas/migration.md`: the first-wave table gets a column *v3 by hand* (rows 1, 2, 3, 4, 7, 11: the player id and "P4"; the others: "P5"); the row 3 and row 4 notes of deviations 3 and 4; *Order of work* FA2 says part 1 is built.
-  - `docs/product-modules/story/frame-areas/README.md`: in section 5, a paragraph *Stories with several scenes* (`assembleFreeStory`: one element set, one chain of pictures, beats grouped back into scenes) and a paragraph *The reference set* (where the answers and projects are, the script, the player section, the gallery versions); *Waiting for P5* gets the open gaps of this file (G2, G3, G5, G6, G7, G9), one line each (G1, G4, G8 are in section 5 since P4.1b).
+  - `docs/product-modules/story/frame-areas/README.md`: in section 5, a paragraph *Stories with several scenes* (`assembleFreeStory`: one element set, one chain of pictures, beats grouped back into scenes) and a paragraph *The reference set* (where the answers and projects are, the script, the player section, the gallery versions); *Waiting for P5* gets the open gaps of this file (G2, G5, G6, G7, G9), one line each (G1, G4, G8 are in section 5 since P4.1b, G3 since P4.3).
   - `docs/product-modules/story/roadmap.md`: FA2 row: part 1 (six stories) built in P4, part 2 with P5.
   - `packages/story-core/AGENTS.md`: the `free/` row names `story.ts`: `assembleFreeStory`.
   - Root `AGENTS.md`, feature map row *Story frame areas*: the status text says P4 built six reference stories; code entry points add `packages/story-core/src/free/story.ts`, `apps/story/frame-areas/` (hand-written v3 answers and their projects), `apps/story/scripts/frame-areas.ts`, `apps/story/src/components/frame-area-demos.ts`, `apps/story/src/lib/server/frame-areas.ts`; tests add `packages/story-core/src/__tests__/free-story.test.ts`, `apps/story/src/lib/server/__tests__/frame-areas.test.ts`.
@@ -430,20 +431,20 @@ Found while designing and trying the stories; each story uses what exists.
 | # | Gap | What the stories do | Proposal for P5 |
 |---|---|---|---|
 | G2 | A backdrop (`show`) is a card for the check "a panel keeps its shape between neighbouring pictures": an area whose shape changes cannot keep its backdrop | Story 3 keeps its three columns fixed; story 11 has no backdrops | Exempt `<area>--area` backdrops from the shape check; they follow their area by design |
-| G3 | No padding inside a split or a shown area: a leaf's content touches its area's edge, and so its backdrop's | Labels are centred; single items use `size`; story 3's lists (a `column` since P4.1b, which has no `inset`) touch the sides of their backdrops | A `padding` on a split (design pixels, scaled like `gap`) |
 | G5 | `header-columns` names its columns `a`, `b`, `c`; a story whose columns keep their names across pictures writes the grid itself | Story 3 writes `["header header header", "now next later"]` | Named columns for `columns` and `header-columns` (`"names": ["now", "next", "later"]`), or the guide (P6) says to write the grid |
 | G6 | `dim` is not built | Stories 7 and 11 write `opacity` by hand | `dim` (already P5.3) |
 | G7 | The title morph in a header is not built | Story 11 swaps two title elements | Already in the role facts; P5.3 |
 | G9 | `counting` together with `reveal` steps was not tried (a step picture copies the state, so a figure might count again) | Story 2 counts in separate pictures, without `reveal` | A test in P5 that a figure counts once across reveal steps |
 
-### Fixed in P4.1b
+### Fixed
 
-The lead chose to fix these three before the stories were written, so the stories are written as v3 is meant to be written.
+The lead chose to fix G1, G4 and G8 in P4.1b, before the stories were written, and G3 in P4.3, before story 3, so the stories are written as v3 is meant to be written.
 
-| # | Gap | Fixed in P4.1b |
+| # | Gap | Fixed |
 |---|---|---|
 | G1 | `reveal: "one by one"` made a step of every element new in the picture, so in a first picture the header's title and the column labels became steps too | `"one by one"` reveals only the new elements of `main` and section leaves, in reading order; a header, nav, aside or footer is there at once. Stories 1, 3, 4 and 7 write `"one by one"` |
 | G4 | A text alone in a leaf took its natural box scaled to the leaf's width (a column label in a 560-wide leaf was 64 high) | A text alone in a `center` (or implicit) leaf without `fit` gets the leaf's width and one line as high as the leaf allows, at most the role's text height, low enough to fit across. No `fit: "fill"` by hand |
+| G3 | No padding inside a split or a shown area: a leaf's content touched its area's edge, and so its backdrop's (fixed in P4.3, before story 3, by the lead's decision) | `row` and `column` take `inset` (design pixels scaled like `gap`, 0 when omitted, at most 200): the items are placed in the leaf shrunk by it on every side, and an `auto` track counts it. Story 3's lists use `inset: 16`. No stored output changes (v2 answers, box demos) |
 | G8 | `column` spread its items over the whole leaf (equal cells, each item centred), so a list did not start at the top | `row` and `column` take `align`: `spread` (the default, as before), `start`, `center`, `end` (packed at that end, `gap` apart). Lists of stories 3 and 11 are `column` with `align: "start"` instead of `slots` with `placeholders: false` |
 
 ## Deviations from the master plan

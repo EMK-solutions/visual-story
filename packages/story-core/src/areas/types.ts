@@ -76,6 +76,10 @@ export interface ArrangedContents {
   order?: 'rows' | 'columns';
   placeholders?: boolean;
   placeholderTone?: ToneRole;
+  /**
+   * `row`, `column`: space kept free inside the leaf on every side, design pixels scaled like `gap` (P4.3);
+   * omitted: 0. `slots`: space between each slot and the element in it.
+   */
   inset?: number;
   enter?: 'grow' | 'fade';
   name?: string;
