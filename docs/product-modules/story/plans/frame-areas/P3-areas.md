@@ -691,7 +691,7 @@ None of these names is exported today (checked: `index.ts` exports the unrelated
 - Acceptance: story-core `test` and `typecheck` pass; every existing fixture and replay test passes unchanged (no project gains or loses fields).
 - Parallel: yes (after P3.1, with P3.3 to P3.5; touches only `stored.ts`, `types.ts`, `validate.ts`).
 
-### [ ] P3.3 Area templates and the grid parser
+### [x] P3.3 Area templates and the grid parser
 - Files:
   - `packages/story-core/src/areas/templates.ts` (create): `AREA_TEMPLATE_NAMES`, `AreaTemplateName`, `AreaTemplate`, `AREA_TEMPLATES` (the table, `use` texts from terms.md), `gridOf`.
   - `packages/story-core/src/areas/parse.ts` (create): `GridCell`, `ParsedGrid`, `parseGrid`, `AreaNode`, `GridNode`, `AreaTree`, `areaTree`.
