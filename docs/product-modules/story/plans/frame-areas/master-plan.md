@@ -91,7 +91,7 @@ Steps (refined by the planner):
 
 ### P4 — Reference set, part 1
 
-- Status: in review
+- Status: done
 - Phase file: `P4-reference-set.md`
 - Delivery: branch `feat/frame-areas-p4`
 - Detail: needed · Review: opus · Implementer: sonnet (authoring), opus review
@@ -147,4 +147,4 @@ None.
 - 2026-12-17 · P2 · done · free helpers in `story-core/src/free/`, `reveal` and `slots` with old names read (#58)
 - 2026-12-17 · P3 · done · areas engine in `story-core/src/areas/`, two review rounds
 - 2026-12-17 · P3 · in review · areas engine in `story-core/src/areas/` (grid, roles, tracks with `auto`, contents, keep or replace, backdrops, dividers, `Snapshot.areas`, checks); free scenes take pictures with areas; box demos unchanged
-- 2026-12-17 · P4 · in review · six reference stories; review round 1 fixed
+- 2026-12-17 · P4 · done · six reference stories in spec v3, player section *Frame areas*; review round 1 fixed
