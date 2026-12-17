@@ -1,0 +1,116 @@
+# Frame areas: versions and migration
+
+> **Status:** `ToDo`. The marks below are proposals, for the product owner to confirm or change per row.
+> **Concept:** [README.md](./README.md) · **Decision:** [ADR-008](../../../technical-architecture/adr-008-frame-areas.md)
+
+## Versions
+
+![Versions](./diagrams/06-versions.svg)
+
+| Version | What | From now on |
+|---|---|---|
+| **Spec v2** | Title and body regions, 13 layouts, `via`, `others`; compiled by `place` (`verbs/place*.ts`, `layouts/`) | Frozen: no new fields. Stored specs keep compiling; `replay.test.ts` and the spec tests keep running. The code stays where it is until v3 has replaced it in the lab and the runners; it may then move to `src/legacy/` in one commit of its own |
+| **Free answer v1** | Free scenes: boxes in world units, `arrange`, `build`, `fill`, `stagger`, templates, looks, drawings (`apps/story/src/lib/server/free-*.ts`) | Valid spec v3 (a picture without areas). The helpers move into story-core; their answers keep working |
+| **Mixed answer** | Scenes in `layouts` or `free` mode, joined in code (`mixed-story.ts`) | Kept for old runs. New drafts use spec v3, where one picture can be both |
+| **Spec v3** | Areas, roles, placement, move presets ([README](./README.md)) | The format for all new work |
+| **Project** (what plays) | Snapshots with boxes, transitions, speech | Unchanged, plus two optional fields: `Snapshot.areas`, `Element.anchor` |
+
+Nothing that is compiled breaks: the player reads boxes. Migration means writing a story's **source** in spec v3: by hand (a gold version) or by a model from the same words. The first stories to migrate are the tests of v3.
+
+## Marks
+
+| Mark | Meaning |
+|---|---|
+| **Keep** | Stays as it is. It plays, and it tests the engine, not an authoring format |
+| **Valid v3** | Already a v3 picture without areas (a free answer). Nothing to do; it is regression data for v3 |
+| **Migrate 1** | First wave: written in v3 as a reference, by hand and by a model. Each one exercises a role, a template, a diagram or a move preset |
+| **Migrate 2** | Later wave, once the first passes |
+| **Regenerate** | The words stay; v3 drafts replace the old versions |
+| **Retire** | Leaves the player and the gallery. A spec that a test replays stays in `fixtures/` |
+| **?** | Needs the product owner's call |
+
+## First wave: the v3 reference set (proposed)
+
+Twelve stories that together cover every role, the common templates, the main diagrams and the move presets. Each gets a hand-made v3 source (the "ideal") and a model's v3 draft from the same words, compared in the gallery.
+
+| # | Story | Exercises | Today |
+|---|---|---|---|
+| 1 | Agenda (`kl5-14-bullets-agenda`) | `header-main`, `column`, `reveal` | spec v2 |
+| 2 | Quarterly results (`c05-quarterly-kpis`) | `header-main`, `row` of numbers, counting | spec v2, mixed v2 |
+| 3 | Now, next, later (`kl2-06-columns-now-next-later`) | `header-columns`, sections, `stagger` between columns | mixed v2 |
+| 4 | Four-corner assessment (`kl2-13-grid-quadrants`) | `grid` with cells by name | spec v2, mixed v2 |
+| 5 | Zoom into Genetics (`kl3-04-zoom-sidebar-biology`) | `aside-main`, `walkthrough`, camera `zoom` | spec v2, mixed v2 |
+| 6 | Goal stays visible (`kl3-06-move-on-keep-goal`) and Logo in the corner (`kl2-17-leftovers-logo-corner`), as one | `pin`, `footer`, view anchor while the camera moves | mixed v2 |
+| 7 | Old and new (`kl5-08-compare-old-new`) | `compare` template, divider | spec v2, mixed v2 |
+| 8 | Food bank history (`kl5-02-timeline-history`, v1 marked Best) | diagram `timeline` in `main` | spec v2 (Best), mixed v2 |
+| 9 | Org chart (`kl5-04-tree-org-chart`) | diagram `tree`, nesting (a team opens into a 2 × 2 grid) | spec v2, mixed v2 |
+| 10 | Chapters with a rail (`chapters-rail`, *Stories* section) | `nav-main`, lit current entry | hand-written preset |
+| 11 | Monthly planning board (gallery *Business*) | `header-columns`, `slots`, items moving between columns, 3 levels | free (mixed) |
+| 12 | Place with a route (gallery *Cinematic*) | a free picture without areas; then the same with a `header` that stays | spec drafts only |
+
+## Inventory
+
+### Player: *Storylines*
+
+| Story | Mark | Note |
+|---|---|---|
+| Beyond slides (`beyond-slides`) | Keep | Hand-made project. The base of the [product story](../roadmap.md#product-story) |
+| Warehouse, gold (`gold-warehouse`) | Keep | Hand-made reference for the visual appeal work |
+| Quarterly review, script (`quarterly-review`) | ? | A story script; keep only if it still teaches something |
+| Motion verbs in one story (`verbs-demo`) | Keep | Engine verbs |
+| Camera moves (`camera-moves`) | Keep | Engine camera |
+
+### Player: *Use cases*
+
+| Group | Stories | Mark | Note |
+|---|---|---|---|
+| Whole stories | `c01-media-library`, `c02-departments-org` | Regenerate | v1 already left the player; v3 drafts replace the mixed v2 |
+| Arrange | `kl2-06`, `kl2-13`, `kl2-17` | Migrate 1 | Rows 3, 4 and 6 above |
+| Move | `kl3-04`, `kl3-06` | Migrate 1 | Rows 5 and 6 |
+| Move | `kl3-10-back-saas-whole` | Migrate 2 | Zoom into one part and back |
+| Numbers and emphasis | `c05` | Migrate 1 | Row 2 |
+| Numbers and emphasis | `kl4-05-workstream-status-risk`, `kl4-11-keep-pro-bright` | Migrate 2 | Status and `dim` |
+| Steps and time | `kl5-02` | Migrate 1 | Row 8 |
+| Steps and time | `c03-onboarding-steps`, `kl5-16-cycle-feedback` | Migrate 2 | Diagrams `flow` and `cycle` |
+| Structure | `kl5-04`, `kl5-08`, `kl5-14` | Migrate 1 | Rows 9, 7 and 1 |
+| Structure | `kl5-10-sides-pricing-engine` | Migrate 2 | Diagram `in-out` |
+| Voice | `uc-voice-001` to `-007` | Keep | Their v1 sources play on their recordings. Regenerate in v3 when the voice work needs it |
+| All spec v2 versions (v1) | — | Retire from the player once the v3 version exists | Specs stay for `replay.test.ts` |
+
+### Player: engine demos
+
+| Section | Mark | Note |
+|---|---|---|
+| *Motion verbs* (build up, change the picture, camera, maps) | Keep | They test verbs, not formats |
+| *Motion verbs: free scenes* and *Growing boxes* (`boxes-*`) | Valid v3 | Free answers. `boxes-open` shows the hand-written opening that replaced the `open` helper |
+| *Camera*, *Paths*, *Growth* | Keep | Engine demos |
+| *Stories: Cards* (`four-cards`, `slide-on`, `gather`, `two-scenes`) | Retire? | Early card demos from before the element library |
+| *Stories: Topics* (`shrink-rail`, `shrink-rail-next`, `shrink-rail-swap`, `shrink-rail-swap-next`) | Keep one, retire three? | Keep one as the hand-made model for `walkthrough` |
+| *Stories: Chapters* (`chapters`, `chapters-rail`, `points`) | `chapters-rail`: Migrate 1; the others: ? | Row 10 |
+
+### Gallery (`apps/story/gallery/`)
+
+| Group | Mark | Note |
+|---|---|---|
+| Patterns (`comparison`, `emphasis`, `lists`, `numbers-and-data`, `overview-and-details`, `process-and-flow`, `structure`): spec versions `a.spec.md`, `b.spec.md` | Retire? | Spec v2 route; the author's marks stay in `marks.json` |
+| Patterns: free versions `c`, `d`, `e` | Valid v3 | Comparison base for v3 drafts |
+| `cinematic/place-with-route` | Migrate 1 | Row 12 |
+| `business/*` (19 stories, words and scenes) | Regenerate | The words are the business test set. Run v3 on them; keep the free versions for comparison |
+| `use-cases/*` (mixed v2 versions) | Regenerate | v3 drafts from the same words |
+| `use-cases-l0/*` (new words) | Regenerate | Same |
+
+### Engine fixtures and tests
+
+| What | Mark | Note |
+|---|---|---|
+| `fixtures/replay-specs/` (KS6 and KL rounds), `fixtures/specs.ts`, spec tests | Keep, frozen | Regression for spec v2 |
+| `fixtures/use-case-demos.ts` (18 player demos from replay specs) | Retire one by one | As each gets a v3 version |
+| Map, voice and verb fixtures | Keep | Engine level |
+
+## Order of work (proposal)
+
+1. **FA1, engine areas.** Types, template parser, resolver, roles, `Element.anchor`; arrangements moved into story-core. Tests on hand-written pictures.
+2. **FA2, first wave by hand.** The twelve reference stories in v3, written by hand. They are the acceptance tests of FA1.
+3. **FA3, diagrams and move presets.** `timeline`, `tree`, `flow`, `walkthrough`, `pin`, `dim`. Each kept only if a reference story needs it.
+4. **FA4, guide and runs.** The spec v3 guide; model drafts of the twelve; then the business set. Gallery and judge compare them with the free versions.
+5. **FA5, retire.** Spec v2 versions leave the player and the gallery; the mixed route closes for new work.

@@ -1,0 +1,222 @@
+# Frame areas: how a picture divides its space
+
+> **Module:** Story playback
+> **Status:** `ToDo` (concept for review)
+> **Decision:** [ADR-008](../../../technical-architecture/adr-008-frame-areas.md) (Proposed)
+> **Terms:** [terms.md](./terms.md) · **Versions and migration:** [migration.md](./migration.md)
+
+This is the concept we will build next. It replaces the two regions of spec v2 (`title` and `body`) and its 13 layouts with four families:
+
+- **areas**, a grid of named parts of the frame that may nest;
+- **arrangements** and **diagrams**, how elements sit in one area;
+- **moves**, how one picture becomes the next.
+
+It also folds free scenes ([ADR-007](../../../technical-architecture/adr-007-free-pictures.md)) into the same format, so the model writes one kind of picture.
+
+## 1. The picture in four layers
+
+![A picture in four layers: areas, placement, elements, moves](./diagrams/01-picture-layers.svg)
+
+| Layer | Says | Written by |
+|---|---|---|
+| 1. **Areas** | How the frame is split, and what each part is for (its **role**) | The model, as a grid of names, like CSS `grid-template-areas` |
+| 2. **Placement** | How elements sit in one leaf area: an **arrangement** (row, column, grid…), a **diagram** (timeline, tree…), or **free** boxes | The model picks one per leaf area |
+| 3. **Elements** | What is seen: text, icon, card, number, drawing, map | The model, as today |
+| 4. **Moves** | How the picture becomes the next | The engine derives them, as in ADR-003; the model may name a **move preset** or write timing itself |
+
+The engine measures layers 1 to 3 into one box per element (`Snapshot.states`), as `place` and the free helpers do today. The player is unchanged: it reads boxes.
+
+## 2. Principles
+
+The principles as the product owner set them, each with a comment. Where the comment proposes something else, it says so.
+
+### P1. Areas by default, free where areas get in the way
+
+The model places elements in one of two ways:
+
+- **with areas** (preferred): the picture names its areas, and elements are arranged in them;
+- **free**: the model writes every box in world units and moves the camera as it likes. This is for cinematic scenes: a journey over a large canvas, a map, a drawing that is the whole picture.
+
+> **Decided: one format, not two modes.** A free picture is a picture without areas, not a separate mode with its own answer format. And a leaf area can hold free boxes, given as shares of the area. So the choice is per area, not per scene: a header that stays, and a cinematic drawing in `main` below it.
+>
+> **Why.** Mixed mode today joins two formats scene by scene (`mixed-story.ts`), and an element can't move from a free scene into a layouts scene. With one format the two are one story, and the most common hybrid, a fixed frame around a free picture, can be written at all.
+>
+> **Caution, from the gallery.** Free scenes beat the spec route because the spec forced a few plain parts ([ADR-007](../../../technical-architecture/adr-007-free-pictures.md)). Areas must not bring that back. They only split space: what goes in an area stays the model's choice, and so do free boxes and drawings.
+
+### P2. The top-level split: any grid, with named areas
+
+1. **Any grid.** The frame is split by a grid of names, as in CSS. Common cases:
+
+   ![Common top-level area templates](./diagrams/02-area-templates.svg)
+
+   The templates in the picture are examples, not a closed list. Two narrow columns around a wide one is `"aside-l main aside-r"` with `columns: ["20%", "60%", "20%"]`. The model is not limited to a catalogue of grids.
+
+2. **Names carry a role.** The area's name gives its role when the name is one of the role words: `header`, `main`, `aside`, `nav`, `footer`. Any other name (`now`, `before`, `inputs`) is a `section`. `aside-l` and `aside-r` are both `aside`: the role is the word before the first `-`. A `roles` map can override the role of a name. Roles and how the engine uses them are defined in [terms.md](./terms.md#roles).
+
+> **Decided: "areas", not "regions".** CSS calls these parts *grid areas*, and models and people know `grid-template-areas`. The map element kind `region` (a country or canton, ADR-004) is renamed `map-region`, so the plain word is not reserved for maps.
+>
+> **Decided: the role is `header`, not `title`.** The area holds the title, and often more: a subtitle, a logo, a date, "Step 2 of 4". `title` stays the name of the text style (`style: "title"`). This follows HTML: `<header>` holds the `<h1>`.
+
+### P3. Areas nest, up to 3 levels
+
+An area may hold its own grid of areas instead of elements. The frame's split is level 1, a split inside one of its areas is level 2, and one inside that is level 3.
+
+![Nesting up to three levels](./diagrams/03-nesting.svg)
+
+Your example, two rows with their own insides, is the picture above:
+
+- the top row (`plan`) is a header over three columns;
+- the third column (`later`) is a 2 × 2 grid;
+- the bottom row (`story`) holds free boxes.
+
+> **Comment: 3 levels is right.** At 1920 × 1080, with the smallest text (20 px, `MIN_TEXT`) and icon (48 px) the checks allow, a fourth level would hold almost nothing readable. Cards and groups that hold their own parts are elements, not areas: their insides don't count as a level.
+
+### P4. Arrangements, diagrams and moves: the old layouts, sorted
+
+You are right that the 13 layouts mix three things. Sorted:
+
+![Four families](./diagrams/04-families.svg)
+
+| Old layout | Is really | New name | Why |
+|---|---|---|---|
+| `center`, `row`, `column`, `grid` | how elements sit in one area | arrangements `center`, `row`, `column`, `grid` | Pure placement, no lines. Already the free helper `arrange` |
+| `columns` | a split of space | area template `"a b c"` | Each column is an area, with its own arrangement |
+| `sidebar` | a split of space | area template `"aside main"` | The rail is an `aside` area |
+| `compare` | a split of space, plus a divider and headers | area template `"before after"` with a `divider` | Two sections side by side. Each side may hold anything |
+| `sequence` | elements in a row, with arrows | diagram `flow` | Lines and order are part of it |
+| `timeline`, `tree`, `cycle` | elements on a shape, with lines | diagrams `timeline`, `tree`, `cycle` | Same |
+| `ring` | items around a hub, with lines | diagram `hub` | "Ring" said the shape, not the meaning |
+| `sides` | inputs, a system, outputs, with arrows | diagram `in-out` | Its parts are not areas: the arrows join them |
+| `zoom into X` + `sidebar` (old `rail-detail`) | a move | move preset `walkthrough` | It is about how pictures follow each other |
+| `others: keep` and the corner rule | a move | move preset `pin` | Same |
+| `others: dim` | a move | move preset `dim` | Same |
+
+Rules for diagrams, from the [minimal guide proposal](../plans/mixed-mode/minimal-guide-proposal.md#the-presets-that-bake-in-too-much):
+
+- lines and arrows are options with defaults, never forced (`lines: none | straight | elbow | arrows`);
+- each diagram says what it can't do, and "write it free" is always the way out.
+
+**Do the presets need a title baked in? No.** No arrangement, diagram or move holds a title. A title is a text element in a `header` area, and any area can have a header row (the `plan` area above has one). The old `title` region and `title-layout` become the `header` role and an arrangement in that area.
+
+> **Proposed: area templates as presets too.** The common grids get names a model may use instead of writing the grid: `header-main`, `columns`, `aside-main`, `compare`, `holy-grail`… Each name is shorthand for a grid the model could write out, so the two always agree. Its track sizes are defaults: `columns` and `rows` given with the template name override them.
+
+### P5. A new version beside the old one
+
+Less breaks than it seems, because the player reads boxes, not authoring formats:
+
+![Versions](./diagrams/06-versions.svg)
+
+- **Spec v2** (title and body, 13 layouts, the `place` verb) is frozen: it gets no new fields. Its stored specs keep compiling, and its tests keep running.
+- **The free answer v1** (L0 guide, `arrange`, `build`, `fill`, `stagger`, templates; in v3 `build` is called `reveal` and `fill` is called `slots`, and the old names stay accepted) becomes part of **spec v3**: a v1 picture is a v3 picture without areas. Its helper code moves from `apps/story/src/lib/server/` into story-core.
+- **Spec v3** is this concept.
+- **Every compiled project plays as before.** Migration is only for sources we want to edit or regenerate in v3, and they become the test set. The proposed marks per story are in [migration.md](./migration.md).
+
+## 3. What the model writes
+
+The names of this section were reviewed against today's names; the reasons are in [terms.md](./terms.md#names-reviewed).
+
+A sketch, to be fixed in the plan. It extends the free answer, so a v1 free picture is still valid.
+
+**One picture with areas:**
+
+```jsonc
+{
+  "id": "p2", "kind": "key",
+  "areas": {
+    "template": ["header header", "aside main"],
+    "columns": ["24%", "1fr"],
+    "rows": ["auto", "1fr"],
+    "gap": 40
+  },
+  "contents": {
+    "header": { "arrange": "row", "ids": ["title"] },
+    "aside":  { "arrange": "column", "ids": ["genetics", "ecology", "evolution"] },
+    "main":   { "diagram": "timeline", "ids": ["y1998", "y2007", "y2021"], "lines": "straight" }
+  }
+}
+```
+
+**Nested areas.** Area names are unique in a picture, and `split` gives the grid of an area that is split into areas. The `contents` keys stay flat.
+
+```jsonc
+"areas": {
+  "template": ["plan", "story"], "rows": ["3fr", "2fr"],
+  "split": {
+    "plan":  { "template": ["header header header", "now next later"], "rows": ["auto", "1fr"] },
+    "later": { "template": ["a b", "c d"] }
+  }
+},
+"contents": {
+  "header": { "arrange": "row", "ids": ["title"] },
+  "now":    { "arrange": "column", "ids": ["invoice", "reminders"] },
+  "a": { "ids": ["export"] }, "b": { "ids": ["login"] },
+  "story":  { "free": { "route": { "x": 0.05, "y": 0.1, "width": 0.9, "height": 0.8 } } }
+}
+```
+
+**Rules:**
+
+| Rule | Detail |
+|---|---|
+| Tracks | `%`, `fr`, or `auto` (the size of what is placed, e.g. a header as high as its title). Each `%` at least 10 |
+| Grid | `template` rows of names; a name spans the cells it fills, as a rectangle (as in CSS) |
+| Depth | at most 3 levels; at most 16 leaf areas in a picture |
+| Leaf | holds elements through `contents`: one arrangement, one diagram, or `free` (boxes as shares 0 to 1 of the area) |
+| Explicit boxes win | a box in `states` overrides what placement computed, as with `arrange` today |
+| No areas | the picture is free: boxes in world units, any camera (today's free scene) |
+| The view | areas are laid out in the picture's camera window, the view, minus a margin (80 units at full size) |
+| Visible areas | areas are invisible by default; `show: { "aside": { "fill": "neutral" } }` gives one a backdrop (a panel the engine adds) |
+
+**Moves.** The engine derives them between any two pictures, as `place` does today: what stays moves, what is new enters, what is not listed leaves. Roles add two things:
+
+- **Defaults per role:** `header`, `nav`, `footer` and `aside` keep what they hold until a picture gives them other content or drops the area. `main` and sections replace.
+- **Area moves:** when the grid changes (an aside appears), areas with the same name change their boxes, and what is in them moves with them.
+
+Move presets are named on the picture or the transition, and each one expands to snapshots and timing the model could write itself:
+
+| Move preset | What it does |
+|---|---|
+| `reveal` | the leaf's elements come one by one, one per speech segment (spec v2's `reveal`, the free helper `build`) |
+| `stagger` | groups move one after another (today's `stagger`) |
+| `walkthrough` | items leave `main` for an `aside` one by one, while `main` shows the detail of each |
+| `pin` | an element goes to a `footer`, a corner or an `aside`, and stays there across pictures |
+| `dim` | everything but the named elements fades back |
+| camera | `zoom` into an element or an area, `travel`, `back` (today's `via`) |
+
+## 4. How roles drive the engine
+
+![Roles in motion](./diagrams/05-roles-in-motion.svg)
+
+The full table is in [terms.md](./terms.md#roles). In short, the engine uses roles for:
+
+| Use | Example |
+|---|---|
+| **Continuity** | An area with the same name and role in the next picture is the same place: what it holds doesn't move |
+| **Keep or replace** | `header`, `nav`, `footer` and `aside` keep their content by default; `main` and sections replace theirs |
+| **Looks** | An element that moves into an `aside` or `nav` takes the compact look (icon and short label); one in a `footer` takes small type |
+| **Size rules** | The title in a `header` is never smaller than the largest label below it; a `footer` may use smaller type than the usual minimum |
+| **Camera** | `header`, `nav` and `footer` are anchored to the view (`Element.anchor: "view"`, new): they stand still on screen while the camera travels or zooms |
+| **Move presets** | `walkthrough` needs a `main` and an `aside`; `pin` looks for a `footer` or a corner |
+| **Nav** | The `nav` entry of the current scene is lit by itself (new). Today the *Chapters* demos park each chapter's icon in a rail by hand |
+| **Checks** | Elements stay inside their area; an empty leaf area is a fault; `main` has one element that leads |
+| **Reading order** | Header, nav, main, aside, footer: the order for reveal steps, captions and screen readers |
+| **Labels** | The key-frame gallery groups frames by their top-level template (`frame-labels.ts`) |
+
+## 5. What it gives over spec v2 and free scenes
+
+| Need | Spec v2 | Free scenes | Areas (v3) |
+|---|---|---|---|
+| Any grid: 3 columns under a header, two narrow and one wide, rows | Partly, fixed bands | Yes, box by box | Yes, by name |
+| Footer, right aside, nav | No (roadmap KL7) | By hand | Yes |
+| A layout inside a layout | No | By hand | Yes, 3 levels |
+| A drawing beside a list | No | Yes | Yes: `free` in one area, `column` in another |
+| Things that stay on screen across pictures | `others: keep` | By hand | By role |
+| A review note can name a part | Yes (fields) | Hard (boxes) | Yes (areas and roles) |
+| Cinematic journeys over a large canvas | No | Yes | Yes: a picture without areas |
+
+## 6. Open questions
+
+1. **Auto tracks.** `measureLayout` takes lengths and `fr` today. `auto` needs the size of what is placed (text measured from its box rule, as `spec-fit.ts` does).
+2. **Area moves on a camera move.** When the camera zooms and the new picture has a new grid, should the old areas fade or follow the camera? Proposal: what is anchored to the view stays, the rest follows the world.
+3. **How many presets.** Start with the arrangements and `reveal`, `stagger`, `pin`, then add diagrams and `walkthrough` only where the models' own versions are worse, as in the [L0 levels](../plans/mixed-mode/minimal-guide-proposal.md#the-levels).
+4. **Maps.** A map is an element in a leaf area. The map verbs (`zoom`, `open`, `raise`) keep working inside it, and a country or canton on it is a `map-region`.

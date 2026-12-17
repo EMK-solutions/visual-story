@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350" font-family="Inter, Segoe UI, Arial, sans-serif">
+<style>
+.th{font-size:14px;font-weight:600;fill:#2C2C2C}.ts{font-size:12px;fill:#5E5E5E}
+.m{font-size:12px;font-family:Consolas, Menlo, monospace;fill:#2C2C2C}.mg{font-size:12px;font-family:Consolas, Menlo, monospace;fill:#5E5E5E}
+.hd{fill:#E1F5EE;stroke:#0F6E56}.mn{fill:#EEEDFE;stroke:#534AB7}.sc{fill:#E6F1FB;stroke:#185FA5}
+.lhd{font-size:11px;fill:#085041}.lmn{font-size:11px;fill:#3C3489}.lsc{font-size:11px;fill:#0C447C}
+.el{fill:#FFFFFF;stroke:#888780}
+</style>
+<rect width="720" height="350" fill="#FFFFFF"/>
+<text class="th" x="30" y="32">Nesting: up to 3 levels of areas</text>
+<rect x="30" y="56" width="400" height="225" rx="6" fill="#F7F7F5" stroke="#2C2C2C"/>
+
+<rect x="40" y="66" width="380" height="128" rx="4" fill="none" stroke="#185FA5" stroke-width="2"/>
+<rect class="hd" x="46" y="72" width="368" height="20" rx="3"/>
+<text class="lhd" x="230" y="86" text-anchor="middle">header</text>
+<rect class="sc" x="46" y="98" width="120" height="90" rx="3"/><text class="lsc" x="54" y="111">now</text>
+<rect class="el" x="56" y="118" width="100" height="16" rx="3"/><rect class="el" x="56" y="140" width="100" height="16" rx="3"/>
+<rect class="sc" x="170" y="98" width="120" height="90" rx="3"/><text class="lsc" x="178" y="111">next</text>
+<rect class="el" x="180" y="118" width="100" height="16" rx="3"/>
+<rect class="sc" x="294" y="98" width="120" height="90" rx="3"/><text class="lsc" x="302" y="111">later</text>
+<rect x="298" y="115" width="54" height="33" rx="2" fill="#FFFFFF" stroke="#185FA5" stroke-dasharray="3 2"/>
+<rect x="356" y="115" width="54" height="33" rx="2" fill="#FFFFFF" stroke="#185FA5" stroke-dasharray="3 2"/>
+<rect x="298" y="151" width="54" height="33" rx="2" fill="#FFFFFF" stroke="#185FA5" stroke-dasharray="3 2"/>
+<rect x="356" y="151" width="54" height="33" rx="2" fill="#FFFFFF" stroke="#185FA5" stroke-dasharray="3 2"/>
+
+<rect class="mn" x="40" y="200" width="380" height="71" rx="4" stroke-width="2"/>
+<path d="M60 255 C110 205 170 265 230 230 S330 210 400 240" fill="none" stroke="#534AB7" stroke-width="3" stroke-linecap="round"/>
+<circle cx="230" cy="230" r="9" fill="#FFFFFF" stroke="#534AB7" stroke-width="2"/>
+<text class="lmn" x="412" y="264" text-anchor="end">story · main · free boxes</text>
+
+<text class="mg" x="460" y="62">area tree</text>
+<text class="m" x="460" y="86">frame</text><text class="mg" x="572" y="86">rows 3fr 2fr</text>
+<text class="m" x="460" y="108">├ plan</text><text class="mg" x="572" y="108">section</text>
+<text class="m" x="460" y="130">│ ├ header</text><text class="mg" x="572" y="130">header</text>
+<text class="m" x="460" y="152">│ ├ now</text><text class="mg" x="572" y="152">column</text>
+<text class="m" x="460" y="174">│ ├ next</text><text class="mg" x="572" y="174">column</text>
+<text class="m" x="460" y="196">│ └ later</text><text class="mg" x="572" y="196">grid 2×2</text>
+<text class="m" x="460" y="218">│   └ 4 cells</text><text class="mg" x="572" y="218">one item each</text>
+<text class="m" x="460" y="240">└ story</text><text class="mg" x="572" y="240">main, free</text>
+
+<line x1="30" y1="300" x2="54" y2="300" stroke="#185FA5" stroke-width="2"/><text class="ts" x="60" y="304">level 1: the frame split in two rows</text>
+<line x1="270" y1="300" x2="294" y2="300" stroke="#185FA5"/><text class="ts" x="300" y="304">level 2: inside plan</text>
+<line x1="440" y1="300" x2="464" y2="300" stroke="#185FA5" stroke-dasharray="3 2"/><text class="ts" x="470" y="304">level 3: inside later</text>
+<text class="ts" x="30" y="330">Right column: area name, then its role or what is placed in it. A leaf area holds elements; any other area holds areas.</text>
+</svg>
