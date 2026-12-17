@@ -53,7 +53,7 @@ const COUNTING_SECONDS = 1.6;
 
 interface Region {
   id: string;
-  content: ContentOf<'region'>;
+  content: ContentOf<'map-region'>;
 }
 
 export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
@@ -99,7 +99,7 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
   );
 }
 
-const isRegion = (element: Element): element is Element & Region => element.content.kind === 'region';
+const isRegion = (element: Element): element is Element & Region => element.content.kind === 'map-region';
 const regionsOf = (draft: StoryDraft, mapId: string): Region[] => childrenOf(draft.elements, mapId).filter(isRegion);
 
 /** The map a step is about, and the regions and markers it names, each once. */

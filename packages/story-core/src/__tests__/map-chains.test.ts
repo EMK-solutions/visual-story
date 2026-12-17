@@ -328,7 +328,7 @@ describe('a country in a corner, in several steps', () => {
     eachMoment(project, ({ elements, label, ends }) => {
       const onTheirOwn = ends.some((states) => project.story.elements.some(({ id }) => states[id]?.detached));
       for (const { id, parentId, content } of project.story.elements) {
-        if (content.kind !== 'region' || ends.some((states) => states[id]?.detached)) continue;
+        if (content.kind !== 'map-region' || ends.some((states) => states[id]?.detached)) continue;
         expect(elements[id]!.opacity, `${id}, ${label}`).toBeCloseTo(elements[parentId!]!.opacity, 2);
       }
       // A map that comes or goes keeps its look meanwhile: no land that flashes, no colour that runs.
@@ -339,7 +339,7 @@ describe('a country in a corner, in several steps', () => {
         const from = snapshots.findIndex(({ states }) => states === ends[0]);
         if (seen.length !== 1 || (seen[0] !== ends[0] && hasLeft.has(`${map} ${from}`))) continue;
         expect(elements[map]!.dim ?? 0, `${map}, ${label}`).toBeCloseTo(seen[0]![map]!.dim ?? 0);
-        for (const { id, parentId, content } of project.story.elements) if (content.kind === 'region' && parentId === map && !ends.some((states) => states[id]?.detached)) expect(elements[id]!.highlight ?? 0, `${id}, ${label}`).toBeCloseTo(seen[0]![id]!.highlight ?? 0);
+        for (const { id, parentId, content } of project.story.elements) if (content.kind === 'map-region' && parentId === map && !ends.some((states) => states[id]?.detached)) expect(elements[id]!.highlight ?? 0, `${id}, ${label}`).toBeCloseTo(seen[0]![id]!.highlight ?? 0);
       }
     });
   });
@@ -348,7 +348,7 @@ describe('a country in a corner, in several steps', () => {
     const { project } = story(steps);
     eachMoment(project, ({ elements, label, ends }) => {
       for (const { id, parentId, content } of project.story.elements) {
-        if (content.kind !== 'region' || !ends.some((states) => states[id]?.detached)) continue;
+        if (content.kind !== 'map-region' || !ends.some((states) => states[id]?.detached)) continue;
         const { width, height, opacity } = elements[id]!;
         const natural = getRegion(content.region)!.box;
         expect((width * natural.height) / (height * natural.width), `${id}, ${label}`).toBeCloseTo(1, 5);
@@ -371,7 +371,7 @@ describe('a tilted map, in several steps', () => {
       const now = maps.filter((id) => elements[id]!.opacity > 0.001).map((id) => elements[id]!.tilt ?? 0);
       expect(new Set(now).size, label).toBeLessThanOrEqual(1);
       for (const each of now) expect(each, label).toBeGreaterThanOrEqual(range[0] - 1e-6);
-      const leaving = all.filter(({ content }) => content.kind === 'region').map(({ id }) => elements[id]!.tilt ?? 0);
+      const leaving = all.filter(({ content }) => content.kind === 'map-region').map(({ id }) => elements[id]!.tilt ?? 0);
       expect(Math.min(0, ...leaving), label).toBe(0);
       expect(Math.max(0, ...now, ...leaving), label).toBeLessThanOrEqual(range[1] + 1e-6);
     });
@@ -400,7 +400,7 @@ describe('a tilted map, in several steps', () => {
 
   it.each(TILTED.filter(([, steps]) => steps.some((step) => step.verb === 'highlight' && step.raise !== undefined)))('keeps every height between those of the two pictures, without a jump: %s', (_, steps) => {
     const { project } = story(steps);
-    const regions = project.story.elements.filter(({ content }) => content.kind === 'region');
+    const regions = project.story.elements.filter(({ content }) => content.kind === 'map-region');
     const heightOf = (states: Readonly<Record<string, ElementState>>, id: string): number => states[id]?.raise ?? 0;
     let before: Record<string, ElementState> | undefined;
     let raised = 0;
@@ -438,7 +438,7 @@ describe('a country with a photo, in several steps', () => {
 
   it.each(Object.entries(CHAINS))('moves and looks in every state as without it: %s', (_, steps) => {
     const [one, other] = [plain, withPhoto].map((elements) => story(steps, startOf(steps), elements).project) as [Project, Project];
-    expect(other.story.elements.filter(({ content }) => content.kind === 'region' && content.photo === 'alps.jpg')).toHaveLength(2);
+    expect(other.story.elements.filter(({ content }) => content.kind === 'map-region' && content.photo === 'alps.jpg')).toHaveLength(2);
     expect(other.story.snapshots).toEqual(one.story.snapshots);
     expect(other.story.transitions).toEqual(one.story.transitions);
     for (const { startSeconds, durationSeconds } of resolveTimeline(one).segments) {
@@ -457,7 +457,7 @@ describe('a map that comes back', () => {
   const after = (name: string, count: number) => stillOf(chain(name, count), -1);
   /** The regions of a map that are not in their place and at full strength on a still. */
   const holes = ({ project, snapshots }: Compiled, map: string, index = -1): string[] =>
-    project.story.elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId === map && (snapshots.at(index)!.states[id]?.detached || snapshots.at(index)!.states[id]?.opacity !== 1)).map(({ id }) => id);
+    project.story.elements.filter(({ id, parentId, content }) => content.kind === 'map-region' && parentId === map && (snapshots.at(index)!.states[id]?.detached || snapshots.at(index)!.states[id]?.opacity !== 1)).map(({ id }) => id);
 
   it('leaves the colour of the country in the corner as it was beside the numbers', () => {
     const name = 'numbers beside a country that was never lit, then the map';
@@ -517,7 +517,7 @@ describe('a map that comes back', () => {
     const { project } = chain(name, count);
     const last = project.story.transitions.at(-1)!.id;
     const { parentId, content } = project.story.elements.find((each) => each.id === id)!;
-    const { mapId, box } = { mapId: parentId!, box: getRegion(content.kind === 'region' ? content.region : '')!.box };
+    const { mapId, box } = { mapId: parentId!, box: getRegion(content.kind === 'map-region' ? content.region : '')!.box };
     const index = getMap(mapId === 'cantons' ? 'ch/cantons' : 'western-europe')!;
     eachMoment(project, ({ elements, label }) => {
       if (!label.startsWith(`${last} `) || elements[mapId]!.opacity < 0.001) return;

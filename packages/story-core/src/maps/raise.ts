@@ -28,7 +28,7 @@ export function raiseHeight(elements: readonly Element[], mapId: string): number
 
 /** Ids of the countries of a map that stand raised in their place. */
 export const raisedOn = (elements: readonly Element[], states: States, mapId: string): string[] =>
-  elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId === mapId && (states[id]?.raise ?? 0) > 0 && states[id]?.detached !== true).map(({ id }) => id);
+  elements.filter(({ id, parentId, content }) => content.kind === 'map-region' && parentId === mapId && (states[id]?.raise ?? 0) > 0 && states[id]?.detached !== true).map(({ id }) => id);
 
 /** Whether every raised country of a map is as high as the map says. */
 export const isRaisedEvenly = (elements: readonly Element[], states: States, mapId: string): boolean =>

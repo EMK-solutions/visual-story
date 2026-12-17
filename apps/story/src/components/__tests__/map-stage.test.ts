@@ -491,7 +491,7 @@ describe('borderWidth', () => {
 
 describe('a region without data', () => {
   const region = (key: string, highlight: number) =>
-    createElement(RegionFace, { key, content: { kind: 'region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: NO_DATA, isNoData: true }, colors: mapColors({}), detail: 'coarse', highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
+    createElement(RegionFace, { key, content: { kind: 'map-region', region: 'western-europe/IE' } satisfies Element['content'], paint: { color: NO_DATA, isNoData: true }, colors: mapColors({}), detail: 'coarse', highlight, dim: 0, drawnWidth: 122.6, cameraScale: 1 });
 
   it('has lines over it once it is lit, with a pattern of its own in every stage', () => {
     const html = renderToStaticMarkup(createElement(Fragment, null, region('one', 1), region('two', 1)));

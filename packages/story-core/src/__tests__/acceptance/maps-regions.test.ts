@@ -67,7 +67,7 @@ describe('UC-MAP-007: a country opens into its regions', () => {
 
   it('AC-MAP-007-1 after "canton by canton" all 26 cantons are visible and quiet, without a name or a figure', () => {
     expect(ids).toHaveLength(26);
-    expect(project.story.elements.filter(({ parentId, content }) => parentId === 'cantons' && content.kind === 'region').map(({ id }) => id).sort()).toEqual([...ids].sort());
+    expect(project.story.elements.filter(({ parentId, content }) => parentId === 'cantons' && content.kind === 'map-region').map(({ id }) => id).sort()).toEqual([...ids].sort());
     for (const id of ids) {
       expect([id, opacityOf(still, id), isQuiet(still, id)]).toEqual([id, 1, true]);
       expect([id, opacityOf(still, `${id}-name`), opacityOf(still, `${id}-figure`)]).toEqual([id, 0, 0]);
@@ -197,7 +197,7 @@ describe('UC-MAP-007, variant: Germany opens into its 16 states', () => {
     const [before, still] = [stillAfter(project, 'our largest market'), stillAfter(project, OPENED)];
     expect(before.camera).toEqual(stillAfter(project, 'our markets').camera);
     expect(ids).toHaveLength(16);
-    expect(project.story.elements.filter(({ parentId, content }) => parentId === 'states' && content.kind === 'region').map(({ id }) => id).sort()).toEqual([...ids].sort());
+    expect(project.story.elements.filter(({ parentId, content }) => parentId === 'states' && content.kind === 'map-region').map(({ id }) => id).sort()).toEqual([...ids].sort());
     for (const id of ids) expect([id, opacityOf(still, id), isQuiet(still, id)]).toEqual([id, 1, true]);
     expect(shareOfView(still, DE)).toBeGreaterThanOrEqual(0.8);
     expect(shareOfView(still, DE)).toBeLessThanOrEqual(0.95);
@@ -231,7 +231,7 @@ describe('UC-MAP-007, variant: Germany opens into its 16 states', () => {
     const paintOf = (code: string) => regionPaint(project, idOf(code));
     const known = sales.filter((each): each is { code: string; revenue: number } => each.revenue !== null);
     // The demo shows the figures of the data set.
-    expect(project.story.elements.flatMap(({ content }) => (content.kind === 'region' && content.region.startsWith('de/laender/') ? [{ code: content.region.split('/').at(-1), revenue: content.value }] : []))).toEqual(sales);
+    expect(project.story.elements.flatMap(({ content }) => (content.kind === 'map-region' && content.region.startsWith('de/laender/') ? [{ code: content.region.split('/').at(-1), revenue: content.value }] : []))).toEqual(sales);
     for (const one of known) {
       for (const other of known.filter(({ revenue }) => revenue > one.revenue)) expect(paintOf(other.code).step, `${other.code} against ${one.code}`).toBeGreaterThanOrEqual(paintOf(one.code).step!);
     }

@@ -134,7 +134,7 @@ describe('a legend that appears', () => {
   });
 
   it('refuses what is not a legend of this map, one that shows already, and a corner without a legend', () => {
-    expect(() => story(undefined, undefined, { legend: 'europe-fr' })).toThrow('"europe-fr" is a region, not a legend');
+    expect(() => story(undefined, undefined, { legend: 'europe-fr' })).toThrow('"europe-fr" is a map-region, not a legend');
     expect(() => story(legendOf({ mapId: 'other' }))).toThrow('explains the map "other", not "europe"');
     expect(() => story(undefined, undefined, { legend: undefined, legendAt: 'top-left' })).toThrow('"legendAt" needs a "legend"');
     expect(() => compile([europe(VALUES), legendOf()], [light('europe', { legend: 'legend' }), light('europe-fr', { legend: 'legend' })], { show: ['europe'], line: 'Here is Europe.' })).toThrow('is on screen already');

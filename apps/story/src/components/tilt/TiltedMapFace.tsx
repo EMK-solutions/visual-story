@@ -69,7 +69,7 @@ function regionsOn(project: Project, mapId: string, boxes: Readonly<Record<strin
   const whole = boxes[mapId]?.opacity ?? 0;
   return project.story.elements.flatMap((element: Element): DrawnRegion[] => {
     const { id, parentId, content } = element;
-    const code = parentId === mapId && content.kind === 'region' ? splitRegionRef(content.region)?.code : undefined;
+    const code = parentId === mapId && content.kind === 'map-region' ? splitRegionRef(content.region)?.code : undefined;
     const box = boxes[id];
     if (code === undefined || !box) return [];
     const flag = flagOf(element);

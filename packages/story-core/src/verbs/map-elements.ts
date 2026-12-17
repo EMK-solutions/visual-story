@@ -221,7 +221,7 @@ function markerElements({ id, content }: InlineMapElement, index: MapIndex, othe
 function withSides(parts: readonly Element[], others: readonly Element[], map: MapIndex): Element[] {
   const all = [...others, ...parts];
   const names = others.flatMap((element) => {
-    if (element.content.kind !== 'region') return [];
+    if (element.content.kind !== 'map-region') return [];
     const box = regionBox(element.content);
     return Object.entries(regionLayout(element, all).boxes).map(([id, label]) => {
       const content = all.find((each) => each.id === id)?.content;
@@ -303,7 +303,7 @@ function regionElements(parentId: string, mapId: string, { code, name, figure, v
   const nameId = `${id}-name`;
   const figureId = figure === undefined ? undefined : `${id}-figure`;
   return [
-    { id, parentId, content: { kind: 'region', region: `${mapId}/${code}`, ...(value !== undefined ? { value } : {}), ...(photo === undefined ? {} : { photo }), ...(flag === undefined ? {} : { flag }), nameId, ...(figureId ? { figureId } : {}), ...sizeOther(nameSize) }, ...(tone ? { tone } : {}) },
+    { id, parentId, content: { kind: 'map-region', region: `${mapId}/${code}`, ...(value !== undefined ? { value } : {}), ...(photo === undefined ? {} : { photo }), ...(flag === undefined ? {} : { flag }), nameId, ...(figureId ? { figureId } : {}), ...sizeOther(nameSize) }, ...(tone ? { tone } : {}) },
     label(nameId, id, name, { lines: regionNameFit(name, region, nameSize).lines }),
     ...(figureId && figure !== undefined ? [label(figureId, id, figure)] : []),
   ];
@@ -318,7 +318,7 @@ const label = (id: string, parentId: string, words: string, { lines }: { lines?:
 /** The labels of every region, and every marker with its labels. They wait hidden until a step shows them. `withQuietLabels` does the same for a map that comes back, but sees only maps that stand on their own, not one inside a group. */
 export function mapLabels(elements: readonly Element[]): string[] {
   return elements.flatMap(({ id, content }) => {
-    if (content.kind !== 'region' && content.kind !== 'marker') return [];
+    if (content.kind !== 'map-region' && content.kind !== 'marker') return [];
     return [content.kind === 'marker' ? id : undefined, content.nameId, content.figureId].filter((each) => each !== undefined);
   });
 }

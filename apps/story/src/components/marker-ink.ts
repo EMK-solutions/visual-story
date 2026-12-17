@@ -46,7 +46,7 @@ function findRegion(project: Project, label: Element, map: Element, still: SeenS
   const [across, down] = [index.width / whole.width, index.height / whole.height];
   const points = ACROSS.flatMap((x) => DOWN.map((y) => ({ x: (letters.x + x * letters.width - whole.x) * across, y: (letters.y + y * letters.height - whole.y) * down })));
   return elements.find(({ parentId, content }) => {
-    const code = parentId === map.id && content.kind === 'region' ? splitRegionRef(content.region)?.code : undefined;
+    const code = parentId === map.id && content.kind === 'map-region' ? splitRegionRef(content.region)?.code : undefined;
     return code !== undefined && points.every((point) => isOnRegion(outlines, code, point));
   })?.id;
 }

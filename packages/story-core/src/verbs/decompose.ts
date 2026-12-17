@@ -127,7 +127,7 @@ function toCorner(draft: StoryDraft, step: DecomposeStep, keep: readonly string[
   const [regionId] = keep;
   if (regionId === undefined || keep.length !== 1) throw new Error(`"decompose": "into": "corner" takes one region of a map, and "keep" names ${keep.length}`);
   const { content } = requireElement(draft, regionId);
-  if (content.kind !== 'region') throw new Error(`"decompose": "${regionId}" is a ${content.kind}; only a region of a map can stand in a corner`);
+  if (content.kind !== 'map-region') throw new Error(`"decompose": "${regionId}" is a ${content.kind}; only a region of a map can stand in a corner`);
   const { region, labels } = regionInCorner(draft, regionId, step.at ?? 'top-left');
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   const leaving = Object.entries(still.states)

@@ -6,7 +6,7 @@ import { RAISE } from './maps/raise';
 import { TILT } from './maps/tilt';
 import { segmentIdsOf } from './speech';
 import { resolveTimeline } from './timeline';
-import { canHaveChildren, isStrokeContent } from './kinds';
+import { canHaveChildren, isStrokeContent, withCurrentKind } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
 import { NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Beat, type Element, type Project, type SlotContent, type Snapshot } from './types';
@@ -49,7 +49,7 @@ const iconShape = z.enum(['circle', 'rounded', 'square', 'outline', 'plain']);
 /** `mapIssues` checks the order of the limits. */
 const colorScale = z.strictObject({ min: finite, max: finite, breaks: z.array(finite).min(2).max(4), tone: tone.optional() });
 
-const slotContent = z.discriminatedUnion('kind', [
+const slotContent = z.preprocess(withCurrentKind, z.discriminatedUnion('kind', [
   drawingContentSchema,
   z.object({ kind: z.literal('icon'), icon: id, shape: iconShape.optional() }),
   z.object({
@@ -122,7 +122,7 @@ const slotContent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('chip'), text: z.string(), icon: id.optional(), sizedBy: z.literal('box').optional() }),
   // Strict: a mistake in the `regions` of a script's inline map must not turn it into a map without them.
   z.strictObject({ kind: z.literal('map'), map: id, scale: colorScale.optional(), raiseHeight: finite.min(RAISE.least).max(RAISE.most).optional() }),
-  z.strictObject({ kind: z.literal('region'), region: id, value: finite.nullable().optional(), photo: z.string().regex(PHOTO_FILE, PHOTO_FILE_ISSUE).optional(), flag: z.union([z.literal(true), z.literal('close')]).optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
+  z.strictObject({ kind: z.literal('map-region'), region: id, value: finite.nullable().optional(), photo: z.string().regex(PHOTO_FILE, PHOTO_FILE_ISSUE).optional(), flag: z.union([z.literal(true), z.literal('close')]).optional(), nameId: id.optional(), figureId: id.optional(), nameSize: z.enum(NAME_SIZES).optional() }),
   z.strictObject({
     kind: z.literal('marker'),
     lon: finite,
@@ -143,7 +143,7 @@ const slotContent = z.discriminatedUnion('kind', [
     decimals: z.number().int().min(0).max(6).optional(),
     noData: z.string().min(1).optional(),
   }),
-]);
+]));
 
 export const elementSchema = z.object({
   id,

@@ -21,7 +21,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP1` |
 | Gaps | Variants not built: a smooth scale; filled from lowest to highest |
 | Verbs | `start`, `highlight` |
-| Elements | `map`, `region`, `legend`, `text` |
+| Elements | `map`, `map-region`, `legend`, `text` |
 | Demo | `script:uc-map-011` |
 
 **Audience sees:** A quiet map of Western Europe. "This is our revenue by country": the countries fill with one of three to five colour steps, from light to dark, and a small stepped legend appears. "The strongest are Germany and France": those two get their names and figures.
@@ -47,7 +47,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP1` |
 | Gaps | — |
 | Verbs | `start`, `highlight` |
-| Elements | `map`, `region`, `text` |
+| Elements | `map`, `map-region`, `text` |
 | Demo | `script:uc-map-001` |
 
 **Audience sees:** A quiet map of Western Europe. "We started in France", France fills with colour and its name appears. "Then Germany", "and this year Spain": each joins and the earlier ones stay lit.
@@ -73,7 +73,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP1` |
 | Gaps | Variant not built: an outline around the focused country |
 | Verbs | `start`, `highlight` |
-| Elements | `map`, `region`, `text` |
+| Elements | `map`, `map-region`, `text` |
 | Demo | `script:uc-map-002` |
 
 **Audience sees:** Three lit countries. "Let's talk about Germany": Germany stays bright, the other countries and the backdrop dim. "Now Spain": the focus passes over without a flash of the full map.
@@ -125,7 +125,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Complexity | `S` |
 | Milestone | `MP2` |
 | Verbs | `start`, `zoom`, `back` |
-| Elements | `map`, `region`, `stat`, `text` |
+| Elements | `map`, `map-region`, `stat`, `text` |
 | Demo | `script:uc-map-003` |
 
 **Audience sees:** Western Europe. "Switzerland is one of our smaller markets, but the most profitable": the camera moves in until Switzerland fills about half the view, its neighbours fade, and two numbers count up beside it. "Back to the whole picture": the camera returns.
@@ -153,7 +153,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP3` |
 | Gaps | — |
 | Verbs | `start`, `zoom`, `open`, `highlight` |
-| Elements | `map`, `region`, `text` |
+| Elements | `map`, `map-region`, `text` |
 | Demo | `script:uc-map-007` |
 
 **Audience sees:** Western Europe. "Let's look at Switzerland": the camera moves in, the other countries fade. "We count our customers canton by canton": the camera comes a little closer, borders appear inside Switzerland, and its blue gives way to 26 quiet cantons. The outline stays where it is. "Most of them are in Zurich", "then Bern", "and Vaud": each of the three lights up with its name, and the earlier ones stay lit.
@@ -181,7 +181,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP3` |
 | Gaps | — |
 | Verbs | `start`, `highlight`, `decompose`, `place` |
-| Elements | `map`, `region`, `stat`, `text` |
+| Elements | `map`, `map-region`, `stat`, `text` |
 | Demo | `script:uc-map-004` |
 
 **Audience sees:** Western Europe. France has the colours of its flag from the first picture on, the other countries are grey. "France is one of our largest markets": its name appears on it, on a small plate that keeps it readable. "Let's look at it in detail": the map and the other countries fade, France shrinks and glides to the top-left corner, and its name comes to stand beside it. Then the space below is free for the data. "We made 368 million euros there", "with a margin of 19.6 per cent", "and we grew by 3.2 per cent": three large numbers appear one by one and count up. France stays in its corner and says what the numbers are about.
@@ -209,7 +209,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP3` |
 | Gaps | — |
 | Verbs | `start`, `highlight`, `decompose`, `place`, `swap` |
-| Elements | `map`, `region`, `stat`, `text` |
+| Elements | `map`, `map-region`, `stat`, `text` |
 | Demo | `script:uc-map-005` |
 
 **Audience sees:** France in the top-left corner with its flag, its three figures below. "Germany is larger, but less profitable": Germany takes the place of France with its own flag, its name takes the place of the other name, and the figures count from the French values to the German ones. Nothing else moves, so the eye can compare. "And France once more": the same way back.
@@ -237,7 +237,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP3` |
 | Gaps | — |
 | Verbs | `start`, `highlight`, `open` |
-| Elements | `map`, `region`, `text` |
+| Elements | `map`, `map-region`, `text` |
 | Demo | `script:uc-map-006` |
 
 **Audience sees:** A quiet map of the world with six continents. "We sell on three continents": nothing moves yet. "Most of our business is in Europe": Europe lights up with its name. "And there, in these 13 countries": the camera flies into Europe in one movement, the colour and the name go, the borders of the countries appear on the way, and Western Europe fills the view. "We started in France", "then Germany": the countries light up as in UC-MAP-001.
@@ -267,7 +267,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP5` |
 | Gaps | — |
 | Verbs | `start`, `highlight`, `place` |
-| Elements | `map`, `region`, `legend`, `list`, `text` |
+| Elements | `map`, `map-region`, `legend`, `list`, `text` |
 | Demo | `script:uc-map-014` |
 
 **Audience sees:** Western Europe. "The stronger the colour, the more a country brings in": all countries get their colour, with a legend. "Here are the five largest": the map moves to the left half, the legend goes, and the right half shows a list with five countries and their revenue, the top three marked in blue. "The top three alone bring in more than half of our revenue": on the map, Germany, France and Spain keep their full colour and get their names; the others step back.
@@ -295,7 +295,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP5` |
 | Gaps | — |
 | Verbs | `start`, `highlight`, `place` |
-| Elements | `map`, `region`, `stat`, `text` |
+| Elements | `map`, `map-region`, `stat`, `text` |
 | Demo | `script:uc-map-015` |
 
 **Audience sees:** Western Europe. "We start with France": France lights up. "368 million euros, a margin of 19.6 per cent, and growth of 3.2": the map moves to the left half, and three large figures count up in the right one. "Germany is larger, but less profitable": Germany lights up, France steps back, and the figures count to the German values. "Switzerland is small, and has the best margin of all": the same again. The figures keep their places, so the eye can compare.
@@ -323,7 +323,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP5` |
 | Gaps | — |
 | Verbs | `start`, `highlight`, `zoom`, `place` |
-| Elements | `map`, `region`, `list` |
+| Elements | `map`, `map-region`, `list` |
 | Demo | `script:uc-map-016` |
 
 **Audience sees:** Europe on the right, a card with the revenue of three countries on the left. "Three markets stand for its west, its east and its north": France, Poland and Finland light up. "In the west, France brings in the most": inside its half the map moves closer to France, whose colour turns into its flag, and the card of France takes the place of the first. "In the east, Poland grows four times as fast": the map glides over to Poland, and the card changes. The same for Finland in the north. At the end all of Europe is back, with the three lit.
@@ -372,7 +372,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP4` |
 | Gaps | — |
 | Verbs | `start`, `highlight`, `tilt`, `zoom`, `back` |
-| Elements | `map`, `region`, `text` |
+| Elements | `map`, `map-region`, `text` |
 | Demo | `script:uc-map-009` |
 
 **Audience sees:** A flat map of Western Europe. "Our three largest markets are Germany, France and Spain": the three light up with their names. "Let's take a closer look": the map tips back, as if it lay on a table in front of the viewer. The far north gets narrower, the south comes closer, and the names stay upright and as large as they were. "Germany comes first": in one calm movement the camera goes over the tilted map to Germany, the rest steps back, and Germany stands in the middle with its name. "And that is the whole picture": the camera goes back, and the map is still tilted.
@@ -400,7 +400,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP4` |
 | Gaps | — |
 | Verbs | `start`, `tilt`, `highlight` |
-| Elements | `map`, `region`, `text` |
+| Elements | `map`, `map-region`, `text` |
 | Demo | `script:uc-map-010` |
 
 **Audience sees:** A map of Western Europe. "Where did the money come from?": the map tips back. "Germany brought in 412 million euros": Germany lights up and rises out of the map like a piece of a puzzle, with sides and a shadow, its name and 412 on top. "France 368": France rises beside it. "And Spain 214": Spain rises. Then the three stand equally high over the grey map, each with its number.
@@ -430,7 +430,7 @@ Business talks are often about places: where we sell, where we have offices, whi
 | Milestone | `MP5` |
 | Gaps | Not built: a photo for a country that is first shown in its colour |
 | Verbs | `start`, `tilt`, `highlight`, `zoom`, `back` |
-| Elements | `map`, `region`, `text` |
+| Elements | `map`, `map-region`, `text` |
 | Demo | `script:uc-map-008` |
 
 **Audience sees:** A quiet map of Western Europe. "One of them is special to us": the map tips back. "It lies right in the middle": Switzerland rises out of the map, and a landscape appears inside its outline, with snowy peaks over green slopes; its sides show the same picture, darker. "Let me take you to Switzerland: mountains, lakes, and one of our most loyal markets": the camera moves in and the neighbours fade. No name is written on it, as the speaker says it. Then nothing moves but the landscape, which drifts very slowly while the speaker goes on. "And back to all our markets": the camera returns to the tilted map with raised Switzerland.

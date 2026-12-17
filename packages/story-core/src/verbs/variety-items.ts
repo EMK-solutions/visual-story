@@ -105,7 +105,7 @@ function expand(read: Reader, element: Element): string[] {
 /** The regions and markers of a map that are lit (highlight above 0) and seen. */
 function lit(read: Reader, mapId: string): string[] {
   return childrenOf(read.all, mapId)
-    .filter(({ id, content }) => (content.kind === 'region' || content.kind === 'marker') && (read.states.get(id)?.highlight ?? 0) > 0 && seenIn(read, id))
+    .filter(({ id, content }) => (content.kind === 'map-region' || content.kind === 'marker') && (read.states.get(id)?.highlight ?? 0) > 0 && seenIn(read, id))
     .map(({ id }) => id);
 }
 

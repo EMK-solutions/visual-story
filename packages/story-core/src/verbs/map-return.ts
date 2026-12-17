@@ -38,12 +38,12 @@ const isAway = (state: ElementState | undefined): boolean => state?.detached ===
  * step takes off a map on screen is gone on purpose.
  */
 export function withWholeMaps(elements: readonly Element[], states: Record<string, ElementState>, before: States): Record<string, ElementState> {
-  const away = elements.filter(({ id, parentId, content }) => content.kind === 'region' && isAway(states[id]) && shows(states, parentId) && (!shows(before, parentId) || (shows(before, id) && before[id]?.detached === true)));
+  const away = elements.filter(({ id, parentId, content }) => content.kind === 'map-region' && isAway(states[id]) && shows(states, parentId) && (!shows(before, parentId) || (shows(before, id) && before[id]?.detached === true)));
   return away.length === 0 ? states : without(states, withParts(elements, away.map(({ id }) => id)));
 }
 
 /** Regions that show off their map on a still, such as in a corner. */
-export const regionsAlone = (elements: readonly Element[], states: States): string[] => elements.filter(({ id, content }) => content.kind === 'region' && states[id]?.detached === true && shows(states, id)).map(({ id }) => id);
+export const regionsAlone = (elements: readonly Element[], states: States): string[] => elements.filter(({ id, content }) => content.kind === 'map-region' && states[id]?.detached === true && shows(states, id)).map(({ id }) => id);
 
 export const isSamePlace = (one: ElementState, other: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(one[side] - other[side]) < VISIBLE);
 
@@ -61,7 +61,7 @@ export interface MapsComing {
 /** What comes back with the maps of a new still. Undefined when nothing of it is away. `alone`: the regions that this still shows off their map. */
 export function mapsComing(elements: readonly Element[], before: States, next: States, alone: readonly string[] = []): MapsComing | undefined {
   const maps = mapsShown(elements, next).filter((id) => !shows(before, id));
-  const regions = elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId !== undefined && maps.includes(parentId) && (before[id] ? before[id].detached === true : before[parentId] !== undefined));
+  const regions = elements.filter(({ id, parentId, content }) => content.kind === 'map-region' && parentId !== undefined && maps.includes(parentId) && (before[id] ? before[id].detached === true : before[parentId] !== undefined));
   const world = alone.length === 0 ? {} : resolveWorldStates(elements, before);
   const returning = alone.filter((id) => {
     const [was, is] = [before[id], next[id]];
@@ -83,7 +83,7 @@ export function mapsComing(elements: readonly Element[], before: States, next: S
 export function asOneWithMaps(elements: readonly Element[], states: Record<string, ElementState>, other: States): Record<string, ElementState> {
   const faded = elements.filter(({ id, parentId, content }) => {
     const state = states[id];
-    return content.kind === 'region' && parentId !== undefined && state !== undefined && !state.detached && state.opacity < 1 && states[parentId] !== undefined && !shows(states, parentId) && shows(other, parentId);
+    return content.kind === 'map-region' && parentId !== undefined && state !== undefined && !state.detached && state.opacity < 1 && states[parentId] !== undefined && !shows(states, parentId) && shows(other, parentId);
   });
   return faded.length === 0 ? states : { ...states, ...Object.fromEntries(faded.map(({ id }) => [id, { ...(states[id] as ElementState), opacity: 1 }])) };
 }
@@ -108,7 +108,7 @@ export function withComingLooks(elements: readonly Element[], states: Record<str
  * their map goes. The still itself when there are none.
  */
 export function withRegionsBack(elements: readonly Element[], still: Snapshot, from: States): Snapshot {
-  const regions = elements.filter(({ id, parentId, content }) => content.kind === 'region' && isAway(still.states[id]) && !shows(still.states, parentId) && shows(from, parentId) && from[id]?.detached !== true);
+  const regions = elements.filter(({ id, parentId, content }) => content.kind === 'map-region' && isAway(still.states[id]) && !shows(still.states, parentId) && shows(from, parentId) && from[id]?.detached !== true);
   if (regions.length === 0) return still;
   const parts = withParts(elements, regions.map(({ id }) => id));
   const onMap = regions.flatMap(({ id, parentId }): Array<[string, ElementState]> => {

@@ -127,7 +127,7 @@ export function crowdedSnapshots(project: Project): string[] {
 /** The region an element is a label of. */
 function labelledRegion(elements: readonly Element[], element: Element | undefined): string | undefined {
   const parent = element?.parentId == null ? undefined : elements.find(({ id }) => id === element.parentId);
-  return parent?.content.kind === 'region' ? parent.id : undefined;
+  return parent?.content.kind === 'map-region' ? parent.id : undefined;
 }
 
 /** The name and the figure of one region or one marker: they share a little by design. */

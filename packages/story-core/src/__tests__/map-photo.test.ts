@@ -74,7 +74,7 @@ describe('the name of a photo', () => {
   it.each(BAD)('is nothing else, in a script and in a project: %j', (photo) => {
     expect(() => compileScript(script(photo) as Parameters<typeof compileScript>[0])).toThrow(/photo.*must be the name of a file in the photos folder, such as "alps\.jpg"/);
     const good = mapStory([], ['CH']).project;
-    const project: Project = { ...good, story: { ...good.story, elements: good.story.elements.map((element) => (element.content.kind === 'region' ? { ...element, content: { ...element.content, photo } } : element)) } };
+    const project: Project = { ...good, story: { ...good.story, elements: good.story.elements.map((element) => (element.content.kind === 'map-region' ? { ...element, content: { ...element.content, photo } } : element)) } };
     const result = validateProject(project);
     expect(result.ok ? [] : result.issues).toEqual([expect.stringMatching(/story\.elements\.1\.content\.photo.*must be the name of a file in the photos folder/)]);
   });

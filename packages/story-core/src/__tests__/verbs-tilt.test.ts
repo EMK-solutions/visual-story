@@ -71,7 +71,7 @@ describe('`tilt`', () => {
   });
 
   it('refuses a map that is a part of something, and one that does not fill the view', () => {
-    const inGroup = [{ id: 'group', content: { kind: 'group' } }, { id: 'europe', parentId: 'group', content: { kind: 'map', map: 'western-europe' } }, { id: 'fr', parentId: 'europe', content: { kind: 'region', region: 'western-europe/FR' } }] as ScriptElement[];
+    const inGroup = [{ id: 'group', content: { kind: 'group' } }, { id: 'europe', parentId: 'group', content: { kind: 'map', map: 'western-europe' } }, { id: 'fr', parentId: 'europe', content: { kind: 'map-region', region: 'western-europe/FR' } }] as ScriptElement[];
     expect(() => compile(inGroup, [tilt()], { show: ['group'], line: 'A group.' })).toThrow('"tilt": the map "europe" is part of "group"; only a map on its own can be tipped back');
     expect(() => compile(inGroup, [into('fr', { tilt: 30 })], { show: ['group'], line: 'A group.' })).toThrow('"zoom": the map "europe" is part of "group"');
     const small = { verb: 'place', picture: { body: { layout: 'center', items: ['world'] } }, reveal: 'together', lines: ['The world.'] } as VerbStep;

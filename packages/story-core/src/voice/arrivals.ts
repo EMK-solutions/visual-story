@@ -13,7 +13,7 @@ export interface PictureMove {
 
 const CAMERA_TOLERANCE = 1e-6;
 const LEAST_OPACITY = 0.01;
-const MAP_KINDS: ReadonlySet<ContentKind> = new Set(['map', 'region', 'marker', 'legend']);
+const MAP_KINDS: ReadonlySet<ContentKind> = new Set(['map', 'map-region', 'marker', 'legend']);
 
 /**
  * The items that are new at the end of `move`, in story order. Empty when the
@@ -58,7 +58,7 @@ const isSeen = ({ x, y, width, height, opacity }: ElementState, camera: Camera):
 /** Whether a country rises or goes down, on a map that shows in both pictures. */
 const isRaising = (elements: readonly Element[], from: Snapshot, to: Snapshot): boolean => {
   const shows = ({ states }: Snapshot, id: string | undefined): boolean => id !== undefined && (states[id]?.opacity ?? 0) > LEAST_OPACITY;
-  return elements.some(({ id, parentId, content }) => content.kind === 'region' && (from.states[id]?.raise ?? 0) !== (to.states[id]?.raise ?? 0) && shows(from, parentId) && shows(to, parentId));
+  return elements.some(({ id, parentId, content }) => content.kind === 'map-region' && (from.states[id]?.raise ?? 0) !== (to.states[id]?.raise ?? 0) && shows(from, parentId) && shows(to, parentId));
 };
 
 function canWait(project: Project, { timing }: PictureMove, from: Snapshot, to: Snapshot): boolean {

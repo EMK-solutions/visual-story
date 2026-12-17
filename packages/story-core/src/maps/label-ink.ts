@@ -59,8 +59,8 @@ export function regionInk(project: Pick<Project, 'story' | 'theme'>, regionId: s
 export function regionLabelsFit({ story: { elements } }: Pick<Project, 'story'>, regionId: string, zoom = 1, isCloseUp = false, room = 1): boolean {
   const region = elements.find(({ id }) => id === regionId);
   const content = region?.content;
-  const place = content?.kind === 'region' ? getRegion(content.region) : undefined;
-  if (content?.kind !== 'region' || !place) throw new Error(`"${regionId}" is not a region`);
+  const place = content?.kind === 'map-region' ? getRegion(content.region) : undefined;
+  if (content?.kind !== 'map-region' || !place) throw new Error(`"${regionId}" is not a region`);
   if (region && isCloseUp && isMovedAside(region, elements, zoom)) return true;
   const labels = childrenOf(elements, regionId);
   return labelsFitLand(place, wordsOf(labels, content.nameId), wordsOf(labels, content.figureId), content.nameSize, zoom, isCloseUp, room);

@@ -17,7 +17,7 @@ import { PATH_UNITS, lyingAt, pathViewBox, photoPlace, tiltedPath, type Box } fr
  * as by `RegionFace` for a region that lies elsewhere, perhaps over other things.
  */
 export function TiltedRegionFace({ content, box, paint, colors, detail, dim, camera, frame, half, stage, flag }: {
-  content: ContentOf<'region'>;
+  content: ContentOf<'map-region'>;
   /** Its box as if its map lay flat, in the world, with its own tilt. */
   box: ElementState;
   paint: RegionPaint;

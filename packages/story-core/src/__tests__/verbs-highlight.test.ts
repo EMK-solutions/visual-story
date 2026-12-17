@@ -114,7 +114,7 @@ describe('highlight refuses', () => {
 describe('highlight in a script', () => {
   it('works on a map written as elements, and gives a region without a name no label', () => {
     const [map, region, name] = mapElements({ id: 'm', content: { kind: 'map', map: 'western-europe', regions: ['CH'] } });
-    const bare = { ...region!, content: { kind: 'region' as const, region: 'western-europe/CH' } };
+    const bare = { ...region!, content: { kind: 'map-region' as const, region: 'western-europe/CH' } };
     expect(name?.id).toBe('m-ch-name');
     const { snapshots } = compile([map!, bare], [light('m-ch')], { show: ['m'], line: 'Here.' });
     expect(snapshots.at(-1)?.states['m-ch']?.highlight).toBe(1);

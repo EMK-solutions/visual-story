@@ -420,7 +420,7 @@ function placeBeside<Placed>(draft: StoryDraft, area: Box, camera: Camera, stayi
       const { kind } = requireElement(draft, id).content;
       // A map in one half of the view is no backdrop: the other half is what is free.
       if (kind === 'map' && state.half) return [[id, { ...state, ...shownPart(state, camera) }]];
-      return BACKDROPS.has(kind) ? [] : [[id, kind === 'region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state]];
+      return BACKDROPS.has(kind) ? [] : [[id, kind === 'map-region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state]];
     }),
   );
   const inTheWay = Object.keys(solid).filter((id) => overlaps(solid[id] as ElementState, area));

@@ -117,7 +117,7 @@ function withEachOther(draft: StoryDraft, from: Snapshot, to: Snapshot): { from:
   const fromStates = { ...from.states, ...hiddenLike(to.states, (id) => (from.states[id] ? isWaiting(id) : !comesElsewhere(draft, from.id, id, to.states[id]))) };
   const toStates = { ...to.states, ...hiddenLike(from.states, (id) => !to.states[id] && !comesElsewhere(draft, to.id, id, from.states[id])) };
   // The name of a region goes to where it waits, a little below its place. A marker would leave its city.
-  const regionLabels = new Set(draft.elements.flatMap(({ content }) => (content.kind === 'region' ? [content.nameId, content.figureId] : [])));
+  const regionLabels = new Set(draft.elements.flatMap(({ content }) => (content.kind === 'map-region' ? [content.nameId, content.figureId] : [])));
   const moved = (id: string): boolean => !to.states[id] || !regionLabels.has(id);
   const fromSized = { ...fromStates, ...sizedHere(draft, from, fromStates, to.states) };
   return {
@@ -188,7 +188,7 @@ function backTiming(elements: readonly Element[], from: Readonly<Record<string, 
   const isResized = (id: string): boolean => Math.abs((from[id]?.height ?? 0) - (to[id]?.height ?? 0)) > VISIBLE * (to[id]?.height ?? 0);
   const onMap = new Map(
     elements.flatMap(({ id, content }): Array<[string, 'marker' | 'name']> => {
-      if (content.kind !== 'marker' && content.kind !== 'region') return [];
+      if (content.kind !== 'marker' && content.kind !== 'map-region') return [];
       const labels = [content.nameId, content.figureId].filter((each) => each !== undefined);
       return content.kind === 'marker' ? [id, ...labels].map((each) => [each, 'marker']) : labels.filter(isResized).map((each) => [each, 'name']);
     }),

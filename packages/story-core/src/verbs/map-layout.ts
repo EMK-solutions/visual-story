@@ -33,14 +33,14 @@ export function mapSize({ map }: ContentOf<'map'>): Size {
   return { width: index.width, height: index.height };
 }
 
-const indexOf = ({ region }: ContentOf<'region'>) => {
+const indexOf = ({ region }: ContentOf<'map-region'>) => {
   const found = getRegion(region);
   if (!found) throw new Error(`Unknown region "${region}"`);
   return found;
 };
 
 /** A region's box on its map, in map units. */
-export function regionBox(content: ContentOf<'region'>): Box {
+export function regionBox(content: ContentOf<'map-region'>): Box {
   return indexOf(content).box;
 }
 
@@ -83,7 +83,7 @@ export function markerBoxes(marker: Element, elements: readonly Element[]): { at
 export function mapLayout(map: Element, elements: readonly Element[]): CompositeLayout {
   if (map.content.kind !== 'map') throw new Error(`"${map.id}" is not a map`);
   const boxes = childrenOf(elements, map.id).flatMap((child): Array<[string, Box]> => {
-    if (child.content.kind === 'region') return [[child.id, regionBox(child.content)]];
+    if (child.content.kind === 'map-region') return [[child.id, regionBox(child.content)]];
     if (child.content.kind !== 'marker') return [];
     const { at, dot, labels } = markerBoxes(child, elements);
     return Object.entries({ [child.id]: dot, ...labels }).map(([id, box]) => [id, { ...box, x: at.x + box.x, y: at.y + box.y }]);
@@ -104,7 +104,7 @@ export function mapLayout(map: Element, elements: readonly Element[]): Composite
  */
 export function regionLayout(region: Element, elements: readonly Element[], zoom = 1, isCloseUp = false): CompositeLayout {
   const { content } = region;
-  if (content.kind !== 'region') throw new Error(`"${region.id}" is not a region`);
+  if (content.kind !== 'map-region') throw new Error(`"${region.id}" is not a region`);
   const place = indexOf(content);
   const { box, anchor } = place;
   const name = nameOf(region, elements);
@@ -123,7 +123,7 @@ export function regionLayout(region: Element, elements: readonly Element[], zoom
 /** The words of a region's name. */
 const nameOf = (region: Element, elements: readonly Element[]): ContentOf<'text'> | undefined => {
   const { content } = region;
-  const name = content.kind === 'region' ? childrenOf(elements, region.id).find(({ id }) => id === content.nameId)?.content : undefined;
+  const name = content.kind === 'map-region' ? childrenOf(elements, region.id).find(({ id }) => id === content.nameId)?.content : undefined;
   return name?.kind === 'text' ? name : undefined;
 };
 
@@ -138,7 +138,7 @@ interface LabelBlock {
 /** The name and the figure under it. `scale`: their size over the largest (`NAME_HEIGHT`, `FIGURE_HEIGHT`), in map units. */
 function labelBlock(region: Element, elements: readonly Element[], scale: number): LabelBlock {
   const { content } = region;
-  const { nameId, figureId } = content.kind === 'region' ? content : { nameId: undefined, figureId: undefined };
+  const { nameId, figureId } = content.kind === 'map-region' ? content : { nameId: undefined, figureId: undefined };
   const overlap = LABEL_OVERLAP * scale;
   const children = childrenOf(elements, region.id);
   const labels = [
@@ -180,7 +180,7 @@ function linesOf(block: LabelBlock): LabelLine[] {
 
 /** The markers that stand in a country, at their largest, and the letters of their labels, as large as they are at this zoom, in map units. Those that wait count too, so the name does not move when they appear. */
 function markersIn(region: Element, elements: readonly Element[], zoom: number): Box[] {
-  const ref = region.content.kind === 'region' ? splitRegionRef(region.content.region) : undefined;
+  const ref = region.content.kind === 'map-region' ? splitRegionRef(region.content.region) : undefined;
   const map = ref && getMap(ref.mapId);
   if (!map || region.parentId === undefined) return [];
   return childrenOf(elements, region.parentId).flatMap((marker) => {
@@ -212,7 +212,7 @@ interface UsualLabels {
  * no place is free: the labels then stay, and the lint reports the overlap.
  */
 function clearedLabels(region: Element, elements: readonly Element[], { from, font, zoom }: UsualLabels): { block: LabelBlock; at: { x: number; y: number } } | undefined {
-  if (region.content.kind !== 'region') return undefined;
+  if (region.content.kind !== 'map-region') return undefined;
   const { box, land } = indexOf(region.content);
   const taken = markersIn(region, elements, zoom);
   const blockOf = (size: number): LabelBlock => labelBlock(region, elements, size / NAME_FONTS[0] / zoom);
@@ -227,7 +227,7 @@ function clearedLabels(region: Element, elements: readonly Element[], { from, fo
 
 /** Whether the labels of a country the camera went into made room for a marker. They then lie on the land with every letter. */
 export function isMovedAside(region: Element, elements: readonly Element[], zoom: number): boolean {
-  if (region.content.kind !== 'region') return false;
+  if (region.content.kind !== 'map-region') return false;
   const place = indexOf(region.content);
   const name = nameOf(region, elements);
   if (isLabelBelow(place, name, zoom)) return false;

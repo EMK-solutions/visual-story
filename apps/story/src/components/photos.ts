@@ -17,7 +17,7 @@ const named = new WeakMap<Project, readonly string[]>();
 
 /** The photos of a story, each once. */
 export function projectPhotos(project: Project): readonly string[] {
-  const found = named.get(project) ?? [...new Set(project.story.elements.flatMap(({ content }) => (content.kind === 'region' && content.photo !== undefined ? [content.photo] : [])))];
+  const found = named.get(project) ?? [...new Set(project.story.elements.flatMap(({ content }) => (content.kind === 'map-region' && content.photo !== undefined ? [content.photo] : [])))];
   named.set(project, found);
   return found;
 }

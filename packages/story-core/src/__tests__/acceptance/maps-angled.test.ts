@@ -51,7 +51,7 @@ function topOver(foot: Point, degrees: number, rise: number): Point {
 /** Where a label belongs: as far from the anchor of its country, on its top when it is raised, as on the flat map. */
 function placeOfLabel(project: Project, flat: FrameState, regionId: string, labelId: string): Point {
   const content = project.story.elements.find(({ id }) => id === regionId)!.content;
-  const { anchor, box } = getRegion(content.kind === 'region' ? content.region : '')!;
+  const { anchor, box } = getRegion(content.kind === 'map-region' ? content.region : '')!;
   const own = onFrame(flat, regionId);
   const foot = { x: own.x + ((anchor.x - box.x) / box.width) * own.width, y: own.y + ((anchor.y - box.y) / box.height) * own.height };
   const label = center(onFrame(flat, labelId));

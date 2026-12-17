@@ -84,7 +84,7 @@ export const country = (code: string): { id: string; name: string; figure: strin
 };
 
 export const regionsOf = (project: Project): Array<{ id: string; code: string; element: Element }> =>
-  project.story.elements.flatMap((element) => (element.content.kind === 'region' ? [{ id: element.id, code: element.content.region.split('/')[1]!, element }] : []));
+  project.story.elements.flatMap((element) => (element.content.kind === 'map-region' ? [{ id: element.id, code: element.content.region.split('/')[1]!, element }] : []));
 
 const TOLERANCE = 0.01;
 export const isLit = (frame: FrameState, id: string): boolean => Math.abs(highlightOf(frame, id) - 1) <= TOLERANCE;
@@ -109,7 +109,7 @@ export function textOf(project: Project, id: string): string {
  */
 export function isOnCountry(project: Project, frame: FrameState, id: string): boolean {
   const content = project.story.elements.find((element) => element.id === id)?.content;
-  if (content?.kind !== 'region') throw new Error(`"${id}" is not a region`);
+  if (content?.kind !== 'map-region') throw new Error(`"${id}" is not a region`);
   const [box, label] = [stateOf(frame, id), stateOf(frame, `${id}-name`)];
   const middle = { x: label.x + label.width / 2, y: label.y + label.height / 2 };
   if (getRegion(content.region)?.labelSide === 'below') {

@@ -112,7 +112,7 @@ export function SlotFace({
     content.kind === 'connector' ||
     content.kind === 'path' ||
     content.kind === 'map' ||
-    content.kind === 'region' ||
+    content.kind === 'map-region' ||
     content.kind === 'marker' ||
     content.kind === 'legend'
   ) {

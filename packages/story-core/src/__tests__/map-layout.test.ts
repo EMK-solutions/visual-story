@@ -37,14 +37,14 @@ describe('regions on a map', () => {
 
   it('have the natural size of their box, with and without labels', () => {
     const { width, height } = getRegion('western-europe/CH')!.box;
-    const plain: Element = { id: 'a', content: { kind: 'region', region: 'western-europe/CH' } };
+    const plain: Element = { id: 'a', content: { kind: 'map-region', region: 'western-europe/CH' } };
     const elements = europe(['CH']);
     expect(naturalSize(plain, [plain])).toEqual({ width, height });
     expect(naturalSize(byId(elements, 'europe-ch'), elements)).toEqual({ width, height });
   });
 
   it('say which region or map is unknown', () => {
-    const lost: Element = { id: 'a', content: { kind: 'region', region: 'western-europe/XX' } };
+    const lost: Element = { id: 'a', content: { kind: 'map-region', region: 'western-europe/XX' } };
     expect(() => naturalSize(lost, [lost])).toThrow('Unknown region "western-europe/XX"');
     const map: Element = { id: 'a', content: { kind: 'map', map: 'atlantis' } };
     expect(() => naturalSize(map, [map])).toThrow('Unknown map "atlantis"');

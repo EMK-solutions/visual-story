@@ -29,7 +29,7 @@ export interface DrawnStill {
  * lies in its place there. It has left the map when it lies elsewhere at one end of the move.
  */
 function hasLeftMap({ id, parentId, content }: Element, stills: readonly DrawnStill[]): boolean {
-  if (content.kind !== 'region') return false;
+  if (content.kind !== 'map-region') return false;
   const { mapId = '', code } = splitRegionRef(content.region) ?? {};
   const index = getMap(mapId);
   const place = index?.regions.find((region) => region.code === code)?.box;
@@ -55,7 +55,7 @@ export function mapLayer(elements: readonly Element[], element: Element, boxes: 
   const parent = element.parentId == null ? undefined : elements.find(({ id }) => id === element.parentId);
   if (content.kind === 'map') return parent ? undefined : baseOf(elements, content.map);
   const box = boxes[element.id];
-  if (kind === 'region') {
+  if (kind === 'map-region') {
     if (parent?.content.kind !== 'map' || parent.parentId != null) return undefined;
     return hasLeftMap(element, stills) ? LEFT.region + Math.min(LEFT.mostWidth, Math.round(box?.width ?? 0)) : baseOf(elements, parent.content.map) + REGION.quiet + Math.round(REGION.lit * (box?.highlight ?? 0));
   }
@@ -64,7 +64,7 @@ export function mapLayer(elements: readonly Element[], element: Element, boxes: 
     if (kind === 'marker') return base + MARKER.dot + Math.max(0, MARKER.mostWidth - Math.round((box?.width ?? 0) * frameScale));
     if (kind === 'text') return base + MARKER.label;
   }
-  if (parent?.content.kind !== 'region' || stills.some(({ states }) => states[element.id]?.detached === true)) return undefined;
+  if (parent?.content.kind !== 'map-region' || stills.some(({ states }) => states[element.id]?.detached === true)) return undefined;
   if (mapLayer(elements, parent, boxes, stills) === undefined) return undefined;
   if (hasLeftMap(parent, stills)) return LEFT.label;
   const map = elements.find(({ id }) => id === parent.parentId)?.content;

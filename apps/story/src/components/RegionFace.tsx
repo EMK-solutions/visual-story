@@ -35,7 +35,7 @@ export interface ShownFlag {
 }
 
 interface RegionFaceProps {
-  content: ContentOf<'region'>;
+  content: ContentOf<'map-region'>;
   paint: RegionPaint;
   colors: MapColors;
   /** The level of the outlines, the same for the whole story. */

@@ -87,7 +87,7 @@ describe('the look of a map in other steps', () => {
       elements: [
         { id: 'box', content: { kind: 'group' } },
         { id: 'europe', parentId: 'box', content: { kind: 'map', map: 'western-europe' } },
-        { id: 'europe-fr', parentId: 'europe', content: { kind: 'region', region: 'western-europe/FR', nameId: 'europe-fr-name' } },
+        { id: 'europe-fr', parentId: 'europe', content: { kind: 'map-region', region: 'western-europe/FR', nameId: 'europe-fr-name' } },
         { id: 'europe-fr-name', parentId: 'europe-fr', content: { kind: 'text', text: 'France', style: 'title' } },
       ],
       start: { show: ['box'], line: 'Here is Europe.' },
