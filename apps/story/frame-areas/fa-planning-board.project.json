@@ -2110,20 +2110,6 @@
         "title": "Two live",
         "kind": "key",
         "states": {
-          "part-payments": {
-            "x": 540,
-            "y": 826.3070175438597,
-            "width": 370,
-            "height": 146.05263157894737,
-            "opacity": 0.55
-          },
-          "part-invoices": {
-            "x": 926,
-            "y": 826.3070175438597,
-            "width": 370,
-            "height": 146.05263157894737,
-            "opacity": 0.55
-          },
           "title-oct": {
             "x": 80,
             "y": 80,
@@ -2179,6 +2165,20 @@
             "width": 370,
             "height": 146.05263157894737,
             "opacity": 1
+          },
+          "part-payments": {
+            "x": 540,
+            "y": 826.3070175438597,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 0.55
+          },
+          "part-invoices": {
+            "x": 926,
+            "y": 826.3070175438597,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 0.55
           },
           "label-done": {
             "x": 1336,
@@ -2557,20 +2557,6 @@
         "title": "Not started",
         "kind": "key",
         "states": {
-          "dark-mode": {
-            "x": 80,
-            "y": 356,
-            "width": 560,
-            "height": 171.11111111111111,
-            "opacity": 0.55
-          },
-          "partner-reports": {
-            "x": 80,
-            "y": 539.1111111111111,
-            "width": 560,
-            "height": 171.11111111111111,
-            "opacity": 0.55
-          },
           "title-oct": {
             "x": 80,
             "y": 80,
@@ -2584,6 +2570,20 @@
             "width": 560,
             "height": 110,
             "opacity": 1
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 356,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 0.55
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 539.1111111111111,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 0.55
           },
           "label-progress": {
             "x": 680,
@@ -2848,20 +2848,6 @@
         "title": "November",
         "kind": "key",
         "states": {
-          "dark-mode": {
-            "x": 80,
-            "y": 882,
-            "width": 386.1818181818182,
-            "height": 118,
-            "opacity": 0.55
-          },
-          "partner-reports": {
-            "x": 80,
-            "y": 752,
-            "width": 386.1818181818182,
-            "height": 118,
-            "opacity": 0.55
-          },
           "title-nov": {
             "x": 80,
             "y": 80,
@@ -2875,6 +2861,20 @@
             "width": 840,
             "height": 110,
             "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 752,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 882,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
           },
           "label-progress": {
             "x": 960,
@@ -3142,20 +3142,6 @@
         "title": "Three new",
         "kind": "key",
         "states": {
-          "dark-mode": {
-            "x": 80,
-            "y": 882,
-            "width": 386.1818181818182,
-            "height": 118,
-            "opacity": 0.55
-          },
-          "partner-reports": {
-            "x": 80,
-            "y": 752,
-            "width": 386.1818181818182,
-            "height": 118,
-            "opacity": 0.55
-          },
           "title-nov": {
             "x": 80,
             "y": 80,
@@ -3169,6 +3155,20 @@
             "width": 840,
             "height": 110,
             "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 752,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 882,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
           },
           "label-progress": {
             "x": 960,
@@ -3436,13 +3436,6 @@
         "title": "Left over",
         "kind": "key",
         "states": {
-          "dark-mode": {
-            "x": 80,
-            "y": 905.6,
-            "width": 308.9454545454546,
-            "height": 94.4,
-            "opacity": 0.55
-          },
           "title-nov": {
             "x": 80,
             "y": 80,
@@ -3470,6 +3463,13 @@
             "width": 308.9454545454546,
             "height": 94.4,
             "opacity": 1
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 905.6,
+            "width": 308.9454545454546,
+            "height": 94.4,
+            "opacity": 0.55
           },
           "label-progress": {
             "x": 960,
@@ -4678,15 +4678,15 @@
             "start": 0.309,
             "end": 0.75
           },
-          "dark-mode": {
+          "label-planned": {
             "start": 0.45,
             "end": 0.7
           },
-          "partner-reports": {
+          "dark-mode": {
             "start": 0.483,
             "end": 0.733
           },
-          "label-planned": {
+          "partner-reports": {
             "start": 0.517,
             "end": 0.767
           },
@@ -4816,11 +4816,11 @@
         "ease": "settle",
         "path": "straight",
         "timing": {
-          "dark-mode": {
+          "partner-reports": {
             "start": 0.2,
             "end": 1
           },
-          "partner-reports": {
+          "dark-mode": {
             "start": 0.2,
             "end": 1
           },
@@ -4862,13 +4862,13 @@
         "ease": "settle",
         "path": "straight",
         "timing": {
-          "dark-mode": {
-            "start": 0,
-            "end": 0.6
-          },
           "partner-reports": {
             "start": 0.2,
             "end": 1
+          },
+          "dark-mode": {
+            "start": 0,
+            "end": 0.6
           },
           "dark-mode--name": {
             "start": 0,

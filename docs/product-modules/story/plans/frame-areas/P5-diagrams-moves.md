@@ -572,7 +572,7 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 - Acceptance: `pnpm --filter @visual-flow/story-core lint typecheck test`, `pnpm --filter @visual-flow/story typecheck test`, `pnpm --filter @visual-flow/web typecheck test` pass (apps/web calls `blendSnapshots`); the stored projects (box demos, v2, replay, the six frame-area projects) do not change. `apps/story` gets no change: Stage.tsx draws `stateAt` and `blendSnapshots`. By hand: none yet (P5.8 shows it).
 - Parallel: no.
 
-### [ ] P5.3 `dim` and `lit`; stories 7 and 11 drop their hand-written opacity (G6)
+### [x] P5.3 `dim` and `lit`; stories 7 and 11 drop their hand-written opacity (G6)
 
 - Implementer: opus.
 - Files:

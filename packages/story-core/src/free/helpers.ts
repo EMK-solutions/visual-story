@@ -1,5 +1,6 @@
 import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transition } from '../types';
 import { viewAnchors } from '../areas/anchor-fields';
+import { fadedStates, readDim, readLit } from '../areas/fade';
 import { ROLE_FACTS } from '../areas/roles';
 import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
@@ -101,8 +102,10 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const read = readRenamedField(source, 'reveal', where);
   const reveal = readReveal(read.value, where, known, read.written);
   const { helpers, faults: helperFaults } = readHelpers(source, where, known);
-  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults];
-  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, ...own } = snapshot;
+  const dim = readDim(snapshot.dim, where, known);
+  const lit = readLit(snapshot.lit, where, known);
+  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults];
+  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, ...own } = snapshot;
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
@@ -112,9 +115,14 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
     ...area?.drawn.states,
   });
   const whole = picture();
-  if (faults.length > 0 || reveal.reveal === null) return { pictures: [{ ...rest, states: whole }], reveal: null, helpers, picture: area, faults };
+  // F6: dim and lit fade the whole picture and every step of it.
+  const fadeWith = (each: Record<string, ElementState>) => fadedStates(each, { dim: dim.dim, lit: lit.lit, written: states, picture: area, where });
+  if (area === null || area.faults.length === 0) faults.push(...fadeWith(whole).faults);
+  const fade = (each: Json): Json => ({ ...each, states: fadeWith(each.states as Record<string, ElementState>).states });
+  if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
-  return { pictures: [...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }], reveal: reveal.reveal, helpers, picture: area, faults };
+  const pictures = [...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }].map(fade);
+  return { pictures, reveal: reveal.reveal, helpers, picture: area, faults };
 }
 
 /** A free scene with its helpers turned into plain project parts. */

@@ -320,7 +320,7 @@ describe('Old way and new way (fa-old-new)', () => {
 
   it('dims the old way in p2 and keeps it in place', () => {
     for (const id of OLD) {
-      expect(stateOf(project, 'p2', id)?.opacity, id).toBeCloseTo(0.6);
+      expect(stateOf(project, 'p2', id)?.opacity, id).toBe(0.55);
       expect(near(stateOf(project, 'p2', id), stateOf(project, 'p1', id)), id).toBe(true);
     }
   });

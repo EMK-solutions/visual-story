@@ -696,13 +696,11 @@
       "id": "p6",
       "title": "Two live",
       "kind": "key",
-      "states": {
-        "part-payments": {
-          "opacity": 0.55
-        },
-        "part-invoices": {
-          "opacity": 0.55
-        }
+      "dim": {
+        "ids": [
+          "part-payments",
+          "part-invoices"
+        ]
       },
       "areas": {
         "template": [
@@ -814,13 +812,11 @@
       "id": "p7",
       "title": "Not started",
       "kind": "key",
-      "states": {
-        "dark-mode": {
-          "opacity": 0.55
-        },
-        "partner-reports": {
-          "opacity": 0.55
-        }
+      "dim": {
+        "ids": [
+          "dark-mode",
+          "partner-reports"
+        ]
       },
       "areas": {
         "template": [
@@ -904,13 +900,11 @@
       "id": "p8",
       "title": "November",
       "kind": "key",
-      "states": {
-        "dark-mode": {
-          "opacity": 0.55
-        },
-        "partner-reports": {
-          "opacity": 0.55
-        }
+      "dim": {
+        "ids": [
+          "dark-mode",
+          "partner-reports"
+        ]
       },
       "areas": {
         "template": [
@@ -1011,13 +1005,11 @@
       "id": "p9",
       "title": "Three new",
       "kind": "key",
-      "states": {
-        "dark-mode": {
-          "opacity": 0.55
-        },
-        "partner-reports": {
-          "opacity": 0.55
-        }
+      "dim": {
+        "ids": [
+          "dark-mode",
+          "partner-reports"
+        ]
       },
       "areas": {
         "template": [
@@ -1113,10 +1105,10 @@
       "id": "p10",
       "title": "Left over",
       "kind": "key",
-      "states": {
-        "dark-mode": {
-          "opacity": 0.55
-        }
+      "dim": {
+        "ids": [
+          "dark-mode"
+        ]
       },
       "areas": {
         "template": [
