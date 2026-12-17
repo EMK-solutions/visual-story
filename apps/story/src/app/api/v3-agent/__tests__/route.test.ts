@@ -3,7 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '@visual-flow/story-core';
 import { GET, POST } from '../route';
 
-const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
+const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), guideFails: false }));
+vi.mock('@/lib/server/v3-guide', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/server/v3-guide')>();
+  return {
+    ...actual,
+    loadV3Guide: (...args: Parameters<typeof actual.loadV3Guide>) =>
+      mocks.guideFails ? Promise.reject(new Error('ENOENT: C:/secret/path/core.md')) : actual.loadV3Guide(...args),
+  };
+});
 vi.mock('@/lib/server/models', async () => ({
   ModelError: (await import('@/lib/server/models/types')).ModelError,
   costOf: () => 0.01,
@@ -36,6 +44,7 @@ const json = async (body: unknown) => {
 
 beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'development');
+  mocks.guideFails = false;
   mocks.chat.mockReset();
   mocks.createChat.mockReset().mockReturnValue({ chat: mocks.chat, usage });
 });
@@ -109,6 +118,33 @@ describe('POST /api/v3-agent, mode answers', () => {
 
   it('takes at most three answers', async () => {
     expect((await answers([GOOD, GOOD, GOOD, GOOD])).status).toBe(400);
+  });
+});
+
+describe('POST /api/v3-agent, the project of the last round that built one', () => {
+  it('names the round and its answer when a later round is invalid', async () => {
+    mocks.chat.mockResolvedValueOnce(NO_SCENES).mockResolvedValueOnce(UNKNOWN_ICON).mockResolvedValueOnce('not json');
+    const { data } = await json({ segments: SEGMENTS });
+    expect(data.projectAttempt).toBe(2);
+    expect(data.projectAnswer).toBe(UNKNOWN_ICON);
+    expect(data.project).not.toBeNull();
+    expect((data.attempts as Array<{ faults: string[] }>)[1]?.faults.length).toBeGreaterThan(0);
+  });
+
+  it('is null in mode answers when no round built a project', async () => {
+    const { data } = await json({ segments: SEGMENTS, mode: 'answers', answers: [NO_SCENES], source: 'x' });
+    expect(data.project).toBeNull();
+    expect(data.projectAttempt).toBeNull();
+  });
+});
+
+describe('POST /api/v3-agent, the guide fails to load', () => {
+  it.each([{ mode: 'prompt' }, { mode: 'model' }, { mode: 'answers', answers: [GOOD], source: 'x' }])('answers 500 without details in mode $mode', async (extra) => {
+    mocks.guideFails = true;
+    const { status, data } = await json({ segments: SEGMENTS, ...extra });
+    expect(status).toBe(500);
+    expect(data).toEqual({ error: 'The guide could not be loaded.' });
+    expect(mocks.createChat).not.toHaveBeenCalled();
   });
 });
 

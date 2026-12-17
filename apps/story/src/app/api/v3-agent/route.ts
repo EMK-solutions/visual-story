@@ -54,6 +54,9 @@ interface AttemptReport {
 type Body = z.infer<typeof body>;
 
 const badRequest = (error: string) => NextResponse.json({ error }, { status: 400 });
+const GUIDE_ERROR = 'The guide could not be loaded.';
+/** The guide failed to load: no details, they stay in the server. */
+const guideFailed = () => NextResponse.json({ error: GUIDE_ERROR }, { status: 500 });
 
 /** GET: no model call; says only that the route is there. */
 export async function GET() {
@@ -67,6 +70,11 @@ async function prompt(data: Body): Promise<{ system: string; user: string; versi
   return { system, user: v3ScriptRequest(data.segments, data.style, data.scenes ?? []), version: guideVersion(system) };
 }
 
+/** The prompt of a run, or null when the guide or a part of it could not be loaded. */
+async function promptOrNull(data: Body): Promise<Awaited<ReturnType<typeof prompt>> | null> {
+  return prompt(data).catch(() => null);
+}
+
 /** One answer checked as a v3 story, with its report. */
 function check(answer: string, data: Body, segments: readonly FreeSegment[], seconds: number): { report: AttemptReport; project: Project | null } {
   const { project, faults } = checkV3Answer(answer, segments, STORY_ID, { scenes: data.scenes ?? [], isKnownIcon });
@@ -75,13 +83,17 @@ function check(answer: string, data: Body, segments: readonly FreeSegment[], sec
 
 /** Mode `answers`: no model call; each answer in order, and the note for the next round when not done. */
 async function checkAnswers(data: Body, answers: readonly string[], source: string, segments: readonly FreeSegment[]) {
-  const { version } = await prompt(data);
+  const loaded = await promptOrNull(data);
+  if (loaded === null) return guideFailed();
+  const { version } = loaded;
   const attempts: AttemptReport[] = [];
   let project: Project | null = null;
+  let projectAttempt: number | null = null;
+  let projectAnswer = '';
   for (const answer of answers) {
     const checked = check(answer, data, segments, 0);
     attempts.push(checked.report);
-    project = checked.project ?? project;
+    if (checked.project !== null) [project, projectAttempt, projectAnswer] = [checked.project, attempts.length, answer];
   }
   const faults = attempts.at(-1)?.faults ?? [];
   const done = faults.length === 0 || attempts.length >= MAX_ATTEMPTS;
@@ -91,6 +103,8 @@ async function checkAnswers(data: Body, answers: readonly string[], source: stri
     guideVersion: version,
     attempts,
     project,
+    projectAttempt,
+    projectAnswer,
     answer: answers.at(-1) ?? '',
     provider: 'agent',
     model: source,
@@ -106,8 +120,10 @@ async function askModel(data: Body, segments: readonly FreeSegment[]) {
   const choice = chooseModel(data.model);
   if (choice instanceof NextResponse) return choice;
   const started = Date.now();
+  const loaded = await promptOrNull(data);
+  if (loaded === null) return guideFailed();
+  const { system, user, version } = loaded;
   try {
-    const { system, user, version } = await prompt(data);
     const { chat, usage } = createChat(choice, V3_SCHEMA);
     const messages: ChatMessage[] = [
       { role: 'system', content: system },
@@ -115,18 +131,20 @@ async function askModel(data: Body, segments: readonly FreeSegment[]) {
     ];
     const attempts: AttemptReport[] = [];
     let project: Project | null = null;
+    let projectAttempt: number | null = null;
+    let projectAnswer = '';
     let answer = '';
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
       const attemptStarted = Date.now();
       answer = await chat(messages);
       const checked = check(answer, data, segments, Math.round((Date.now() - attemptStarted) / 100) / 10);
       attempts.push(checked.report);
-      project = checked.project ?? project;
+      if (checked.project !== null) [project, projectAttempt, projectAnswer] = [checked.project, attempt, answer];
       if (checked.report.faults.length === 0) break;
       if (attempt < MAX_ATTEMPTS) messages.push({ role: 'assistant', content: answer }, { role: 'user', content: retryNote(checked.report.faults) });
     }
     const ok = attempts.at(-1)?.faults.length === 0;
-    return NextResponse.json({ ok, done: true, guideVersion: version, attempts, project, answer, ...modelReport(choice, usage, started) });
+    return NextResponse.json({ ok, done: true, guideVersion: version, attempts, project, projectAttempt, projectAnswer, answer, ...modelReport(choice, usage, started) });
   } catch (error) {
     return modelErrorResponse(error, choice);
   }
@@ -146,7 +164,9 @@ export async function POST(request: NextRequest) {
   }
   const segments: FreeSegment[] = data.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
   if (data.mode === 'prompt') {
-    const { system, user, version } = await prompt(data);
+    const loaded = await promptOrNull(data);
+    if (loaded === null) return guideFailed();
+    const { system, user, version } = loaded;
     return NextResponse.json({ ok: true, system, user, guideVersion: version });
   }
   if (data.mode === 'answers' && data.answers !== undefined && data.source !== undefined) return checkAnswers(data, data.answers, data.source, segments);

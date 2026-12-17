@@ -9,15 +9,15 @@
  * `--prompt` writes `<dir>/<id>/prompt.system.md`, `prompt.user.md`, `prompt.json` and `agent-prompt.md`, never over
  * an existing file. `--answers` checks `<dir>/<id>/answer-1.txt`, `answer-2.txt`, …; when the last one has faults and
  * a round is left, it writes `retry-<n>.md`, the note to send the agent, and exits with 2. A finished run writes
- * `test-runs/v3/<id>-<pace>-<model>[-agent]-<time>.json`, the final answer to `frame-areas/drafts/<id>.<model>.answer.json`
- * and, with `--gallery`, a version of the story's gallery pattern (`--keep-faults`: also with faults left).
+ * `test-runs/v3/<id>-<pace>-<model>[-agent]-<time>.json`, the answer of the round that built the project to `frame-areas/drafts/<id>.<model>.answer.json`
+ * and, with `--gallery`, a version of the story's gallery pattern (`--keep-faults`: also with faults left); both come from the round that built the project, and when no round did, neither is written.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAnswer } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS, type FrameAreaId } from '../src/components/frame-area-demos';
-import { agentAnswerFiles, agentPrompt, draftAnswerName, v3ModelName, v3Version, v3Words, type V3Words } from '../src/lib/server/v3-run';
+import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, sameWords, v3ModelName, v3Version, v3Words, type StoredWords, type V3Words } from '../src/lib/server/v3-run';
 import { parseFlags, postJson, slugOf, writeNew } from './run-http';
 
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,6 +42,9 @@ interface V3Answer {
   guideVersion?: string;
   attempts?: Attempt[];
   project?: unknown;
+  /** The round (from 1) that built `project`, and its answer; null when no round built one. */
+  projectAttempt?: number | null;
+  projectAnswer?: string;
   answer?: unknown;
   provider?: string;
   model?: string;
@@ -120,7 +123,11 @@ async function checkAgentAnswers(context: RunContext, dir: string): Promise<numb
   const folder = join(dir, context.id);
   const names = agentAnswerFiles(await readdir(folder));
   if (names.length === 0) throw new Error(`No answer-1.txt in ${folder}`);
-  const meta = JSON.parse(await readFile(join(folder, 'prompt.json'), 'utf8')) as { guideVersion?: string; pace?: string };
+  const meta = JSON.parse(await readFile(join(folder, 'prompt.json'), 'utf8')) as { guideVersion?: string; pace?: string } & StoredWords;
+  if (!sameWords(meta, context.words)) {
+    console.log(`Stopped: the words of ${context.id} are not the words in ${join(folder, 'prompt.json')}. The answers were written for the old words. Start this story again from --prompt.`);
+    return 1;
+  }
   const answers = await Promise.all(names.map((name) => readFile(join(folder, name), 'utf8')));
   const pace = meta.pace ?? context.pace;
   const { status, data } = await postJson<V3Answer>(context.host, '/api/v3-agent', { ...baseRequest({ ...context, pace }), mode: 'answers', answers, source: `${model} (agent)` });
@@ -163,7 +170,8 @@ async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Pr
   await mkdir(RUNS_DIR, { recursive: true });
   const runFile = join(RUNS_DIR, `${context.id}-${context.pace}-${slugOf(model)}${isAgent ? '-agent' : ''}-${time}.json`);
   console.log(`${context.id} v3 ${model}${isAgent ? ' (agent)' : ''}: ${summary(data)}`);
-  const gallery = context.flags.on.has('gallery') ? await toGallery(context, data, isAgent, runFile) : undefined;
+  const built = builtRound(data);
+  const gallery = context.flags.on.has('gallery') ? await toGallery(context, data, built, isAgent, runFile) : undefined;
   const { words } = context;
   const run = {
     story: context.id,
@@ -176,6 +184,7 @@ async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Pr
     guideVersion: data.guideVersion ?? '',
     attempts: data.attempts ?? [],
     project: data.project ?? null,
+    projectAttempt: data.projectAttempt ?? null,
     answer: typeof data.answer === 'string' ? data.answer : '',
     provider: data.provider ?? '',
     model,
@@ -187,15 +196,19 @@ async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Pr
   };
   await writeFile(runFile, `${JSON.stringify(run, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
   console.log(`Run kept in ${runFile}`);
-  await keepDraft(context.id, model, run.answer);
+  await keepDraft(context.id, model, built?.answer ?? null);
   return 0;
 }
 
-/** H11: the final answer, parsed and pretty-printed, beside the hand answers; never over an existing file. */
-async function keepDraft(id: FrameAreaId, model: string, answer: string): Promise<void> {
+/** H11: the answer of the round that built the project, parsed and pretty-printed, beside the hand answers; never over an existing file. */
+async function keepDraft(id: FrameAreaId, model: string, answer: string | null): Promise<void> {
+  if (answer === null) {
+    console.log('No draft answer kept: no round built a project.');
+    return;
+  }
   const value = parseAnswer(answer);
   if (value === null) {
-    console.log('No draft answer kept: the final answer is not JSON.');
+    console.log('No draft answer kept: the answer is not JSON.');
     return;
   }
   const target = join(DRAFTS_DIR, draftAnswerName(id, v3ModelName(model).key));
@@ -204,11 +217,11 @@ async function keepDraft(id: FrameAreaId, model: string, answer: string): Promis
 }
 
 /** H10: the project as a version of the story's gallery pattern. */
-async function toGallery(context: RunContext, data: V3Answer, isAgent: boolean, runFile: string): Promise<{ patternId: string; versionId: string } | undefined> {
+async function toGallery(context: RunContext, data: V3Answer, built: { faults: number } | null, isAgent: boolean, runFile: string): Promise<{ patternId: string; versionId: string } | undefined> {
   const { galleryDir } = context.words;
-  const faults = data.attempts?.at(-1)?.faults.length ?? 0;
   if (galleryDir === undefined) return report('Not in the gallery: the story has no gallery pattern.');
-  if (data.project == null) return report('Not in the gallery: no project.');
+  if (built === null) return report('Not in the gallery: no round built a project.');
+  const { faults } = built;
   if (faults > 0 && !context.flags.on.has('keep-faults')) return report('Not in the gallery: the final answer has faults.');
   const dir = join(STORY_DIR, galleryDir);
   const patternFile = join(dir, 'pattern.json');

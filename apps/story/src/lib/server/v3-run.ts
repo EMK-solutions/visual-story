@@ -82,7 +82,7 @@ export function v3Version(input: { taken: ReadonlySet<string>; model: string; is
   const faults = input.faults > 0 ? input.faults : undefined;
   return {
     id,
-    label: `v3, ${label}${agent}${faults === undefined ? '' : `, ${faults} faults`}`,
+    label: `v3, ${label}${agent}${faults === undefined ? '' : `, ${faults} ${faults === 1 ? 'fault' : 'faults'}`}`,
     style: 'guided',
     file: `${id}-${fileSlug(input.model)}.project.json`,
     source: `${input.model}${agent}, /api/v3-agent, test-runs/v3/${path.basename(input.runFile)}`,
@@ -125,3 +125,29 @@ export function agentPrompt(system: string, user: string): string {
 
 /** H11: `<id>.<key>.answer.json`. */
 export const draftAnswerName = (id: FrameAreaId, key: string): string => `${id}.${key}.answer.json`;
+
+/** N10: what `prompt.json` keeps of the words. */
+export interface StoredWords {
+  segments?: unknown;
+  scenes?: unknown;
+  style?: unknown;
+}
+
+/** N10: do the words stored with a prompt still say what the story's words say now (segments, the author's scenes, style)? */
+export function sameWords(stored: StoredWords, current: V3Words): boolean {
+  const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+  return same(stored.segments, current.segments) && same(stored.scenes ?? [], current.scenes) && same(stored.style ?? null, current.style ?? null);
+}
+
+/** B1: the round that built the project of a run, with its faults and answer; null when no round built one. */
+export function builtRound(data: {
+  project?: unknown;
+  projectAttempt?: number | null;
+  projectAnswer?: string;
+  attempts?: ReadonlyArray<{ faults: readonly string[] }>;
+}): { round: number; faults: number; answer: string } | null {
+  const round = data.projectAttempt;
+  if (data.project == null || typeof round !== 'number' || typeof data.projectAnswer !== 'string') return null;
+  const attempt = data.attempts?.[round - 1];
+  return attempt === undefined ? null : { round, faults: attempt.faults.length, answer: data.projectAnswer };
+}

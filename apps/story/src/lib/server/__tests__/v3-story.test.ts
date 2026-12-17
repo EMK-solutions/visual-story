@@ -1,10 +1,11 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { freeSegments, scenePlan, splitSegments, type FreeSegment } from '@visual-flow/story-core';
-import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from '@/components/frame-area-demos';
+import { FRAME_AREA_IDS, FRAME_AREA_STORIES, type FrameAreaId } from '@/components/frame-area-demos';
 import { frameAreasDir, frameAreaWordsPath } from '../frame-areas';
 import { isKnownIcon } from '../icons';
+import { v3Words } from '../v3-run';
 import { checkV3Answer } from '../v3-story';
 
 const segmentsOf = (texts: readonly string[]): FreeSegment[] => texts.map((text, index) => ({ id: `s${index + 1}`, text }));
@@ -43,6 +44,41 @@ describe('checkV3Answer with the hand answers', () => {
     const { project, faults } = checkV3Answer(text, segmentsOf(plan.segments), id, { scenes: plan.scenes, isKnownIcon });
     expect(faults).toEqual([]);
     expect(project).not.toBeNull();
+  });
+});
+
+/** N9: the drafts of P6 (`frame-areas/drafts/<id>.<key>.answer.json`) compile with no faults to their gallery versions. */
+const DRAFT_FILE = /^(fa-[a-z-]+)\.(sol|opus)\.answer\.json$/;
+const DRAFT_VERSIONS = { sol: 'gpt-6.2-sol', opus: 'claude-opus-5-5' } as const;
+
+describe('checkV3Answer with the drafts', () => {
+  it('finds the ten drafts', async () => {
+    const names = (await readdir(path.join(frameAreasDir(), 'drafts'))).filter((name) => DRAFT_FILE.test(name));
+    expect(names).toHaveLength(10);
+  });
+
+  const drafts: Array<readonly [FrameAreaId, 'sol' | 'opus']> = [
+    ['fa-four-corners', 'sol'],
+    ['fa-keep-goal', 'sol'],
+    ['fa-org-chart', 'sol'],
+    ['fa-planning-board', 'sol'],
+    ['fa-quarterly-results', 'sol'],
+    ['fa-food-bank-history', 'opus'],
+    ['fa-genetics', 'opus'],
+    ['fa-now-next-later', 'opus'],
+    ['fa-old-new', 'opus'],
+    ['fa-place-route', 'opus'],
+  ];
+  it.each(drafts)('%s by %s gives no faults and the stored gallery project', async (id, key) => {
+    const words = await v3Words(id);
+    const text = await readFile(path.join(frameAreasDir(), 'drafts', `${id}.${key}.answer.json`), 'utf8');
+    const galleryDir = path.join(process.cwd(), words.galleryDir ?? '');
+    const file = (await readdir(galleryDir)).find((name) => name.startsWith(`v3-${key}-`) && name.endsWith(`${DRAFT_VERSIONS[key]}.project.json`));
+    expect(file).toBeDefined();
+    const stored: unknown = JSON.parse(await readFile(path.join(galleryDir, file ?? ''), 'utf8'));
+    const { project, faults } = checkV3Answer(text, segmentsOf(words.segments), 'v3-story', { scenes: words.scenes, isKnownIcon });
+    expect(faults).toEqual([]);
+    expect(project).toEqual(stored);
   });
 });
 

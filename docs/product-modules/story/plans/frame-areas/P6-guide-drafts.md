@@ -436,7 +436,28 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 4. **Opus drafts may come from a subagent** instead of the API (decision 3, H12), recorded as `claude-opus-5-5 (agent)`.
 5. **Small changes outside the guide and runner:** `packages/story-core/src/index.ts` exports five lists for the guide's test (P6.1); the gallery version gets an optional `faults` field and the gallery test skips its picture-fault check for such versions (P6.2c); a v3 answer's unknown Lucide icons are faults (H8).
 6. **No camera `zoom` preset and no `leads` check** (H15): the guide teaches cameras with areas instead.
+7. **The Opus agents had file tools** (review P2). Decision 3 and H12 step 5 asked for no tools. By their reports the agents used only Read on their own prompt or retry file and Write on their answer file, but this cannot be proven from what was kept. The drafts stay, labelled `opus-5.5 (agent)`; a clean rerun needs the prompt inline or an Anthropic key.
 
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Review round 1
+
+| Finding | Handling |
+|---|---|
+| B1: the runner took the faults and answer of the last round, though the project came from an earlier one | The route returns `projectAttempt` and `projectAnswer`; the runner takes the gallery version's fault count and the draft answer from that round (`builtRound`), and writes neither when no round built a project. Tests: route (round 2 builds, round 3 invalid), `builtRound` |
+| N2: `instrumentation.ts` ran in every mode | Returns early unless `NODE_ENV` is `development`; test added |
+| N3: a guide that fails to load gave an unhandled error | `prompt`, `answers` and `model` answer `{ error: "The guide could not be loaded." }` with 500, no details; test added |
+| N4: attempts per story in the drafts report | Opus attempts corrected to 2, 1, 1, 2, 2 |
+| N5: "1 faults" | The version label says "1 fault" and "n faults"; test added |
+| N6: made-up examples near drafted stories | Named in the report; renaming is for the next round of the guide (the guide is not changed, so it stays version `38c366e2`) |
+| N8: the Frame areas row of the story README | `InProgress` |
+| N9: the ten drafts were not tested | `v3-story.test.ts`: each draft compiles with 0 faults to its gallery `*.project.json` |
+| N10: `--answers` sent the segments of `prompt.json`, not the current words | Stops with a clear message when the current words differ (`sameWords`); test added |
+| P1: the guide shows the hand grid of now-next-later | Named under *Leaks and limits of this round*; fix in the next round of the guide |
+| P2: the Opus agents had file tools | Deviation 7; named in the drafts report |
+| Plan findings: parts line, Sol planning board text, genetics note, bottom-band check, next round | Corrected in `test-plans/frame-areas-v3-drafts.md` |
+
+Status stays in review.
+

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { freeSegments } from '@visual-flow/story-core';
-import { agentAnswerFiles, agentPrompt, draftAnswerName, v3ModelName, v3Version, v3Words } from '../v3-run';
+import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, sameWords, v3ModelName, v3Version, v3Words } from '../v3-run';
 
 const BOARD = path.join('gallery', 'business', 'monthly-planning-board');
 
@@ -82,6 +82,7 @@ describe('v3Version', () => {
     const faulty = v3Version({ ...base, faults: 3, taken: new Set() });
     expect(faulty?.faults).toBe(3);
     expect(faulty?.label).toBe('v3, GPT-6.2 Sol, 3 faults');
+    expect(v3Version({ ...base, faults: 1, taken: new Set() })?.label).toBe('v3, GPT-6.2 Sol, 1 fault');
     expect(v3Version({ ...base, taken: new Set() })).not.toHaveProperty('faults');
   });
 });
@@ -118,5 +119,36 @@ describe('agentPrompt', () => {
 describe('draftAnswerName', () => {
   it('names the draft by story and model', () => {
     expect(draftAnswerName('fa-genetics', 'opus')).toBe('fa-genetics.opus.answer.json');
+  });
+});
+
+describe('builtRound', () => {
+  const attempts = [{ faults: ['a', 'b'] }, { faults: ['c'] }, { faults: ['The answer is not valid JSON.'] }];
+
+  it('takes the faults and the answer of round 2 when round 3 built nothing', () => {
+    const round = builtRound({ project: { id: 'p' }, projectAttempt: 2, projectAnswer: 'ANSWER-2', attempts });
+    expect(round).toEqual({ round: 2, faults: 1, answer: 'ANSWER-2' });
+  });
+
+  it('is null when no round built a project', () => {
+    expect(builtRound({ project: null, projectAttempt: null, attempts })).toBeNull();
+    expect(builtRound({ attempts })).toBeNull();
+    expect(builtRound({ project: { id: 'p' }, projectAttempt: 9, projectAnswer: 'x', attempts })).toBeNull();
+  });
+});
+
+describe('sameWords', () => {
+  const current = { segments: ['One.', 'Two.'], scenes: [], style: 'calm' };
+
+  it('is true for the words as stored, with scenes and style optional', () => {
+    expect(sameWords({ segments: ['One.', 'Two.'], scenes: [], style: 'calm' }, current)).toBe(true);
+    expect(sameWords({ segments: ['One.', 'Two.'], style: 'calm' }, current)).toBe(true);
+    expect(sameWords({ segments: ['One.'] }, { segments: ['One.'], scenes: [] })).toBe(true);
+  });
+
+  it('is false when a segment, the scenes or the style differ', () => {
+    expect(sameWords({ segments: ['One.', 'Three.'], style: 'calm' }, current)).toBe(false);
+    expect(sameWords({ segments: ['One.', 'Two.'] }, current)).toBe(false);
+    expect(sameWords({ segments: ['One.', 'Two.'], scenes: [{ title: 'A' }], style: 'calm' }, current)).toBe(false);
   });
 });
