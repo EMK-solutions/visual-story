@@ -88,6 +88,16 @@ interface StageProps {
 }
 
 /** The picture at a time. A story with a map waits for its outlines: the picture is never shown without its map. */
+/**
+ * Kinds whose face has an icon or words at a fixed shape: a box of a new shape lays the face out anew
+ * at that shape and scales it evenly, so a card that grows from tall to square does not stretch its icon.
+ */
+const EVEN_SCALE_KINDS: ReadonlySet<string> = new Set(['icon', 'icon-label', 'detail', 'chapter', 'stat', 'chip', 'card']);
+
+export function keepsItsShape(kind: string): boolean {
+  return EVEN_SCALE_KINDS.has(kind);
+}
+
 export function Stage(props: StageProps) {
   const { status, retry } = useMapOutlines(props.project);
   return status === 'ready' ? <StageView {...props} /> : <WaitingStage project={props.project} hasFailed={status === 'failed'} onRetry={retry} />;
@@ -234,7 +244,7 @@ function StageView({
             : panelOpacity(menu, menuChoiceId, menuBlendFromChoiceId, menuBlend, menuEase, element.id, authored);
           const isLabel = kind === 'text' && textStyle !== 'body';
           // A box that gets room for its items changes shape: its frame is laid out anew, its title only scaled.
-          const laid = placeElement({ ...box, opacity }, isLabel ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
+          const laid = placeElement({ ...box, opacity }, isLabel || keepsItsShape(kind) ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
           const placed = isCloseStory && (onMap || isMapLabel) ? exactlyPlaced(laid) : laid;
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
           const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, ends, { regionId: parent.id, mapId: parent.parentId, zoom: (boxes[parent.parentId]?.width ?? 0) / frame.camera.width, tilt: boxes[parent.parentId]?.tilt ?? 0, box: flatBoxes[parent.id], labelId: element.id, label: flatBoxes[element.id] }) : undefined) : undefined;
