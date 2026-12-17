@@ -1,8 +1,9 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { textSize } from '../verbs/children';
-import { ROLE_FACTS } from './roles';
-import type { AreaRole, ArrangedContents } from './types';
+import { textHeightOf } from './roles';
+import type { KnownSizes } from '../free/arrange';
+import type { AreaRole, ArrangedContents, ResolvedArea } from './types';
 
 /**
  * Two placements of a leaf's contents that equal cells get wrong (P4.1b): a text alone in a leaf, which
@@ -18,17 +19,17 @@ const MEASURE = 1000;
 
 /**
  * The box of a text that stands alone in a leaf: the leaf's width, and one line as high as the leaf allows,
- * at most the role's text height (`autoTextHeight`) and low enough that the words fit across. Centred
+ * at most the role's text height at the leaf's level (`textHeightOf`) and low enough that the words fit across. Centred
  * from top to bottom; the text's own `align` places the words in the box.
  */
-export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number): Box | null {
+export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1): Box | null {
   const { content } = element;
   if (content.kind !== 'text') return null;
   const lines = content.lines === 2 ? 2 : 1;
   const measured = textSize(content.text, MEASURE, lines);
   const boxPerLine = measured.height / MEASURE;
   const widthPerLine = measured.width / MEASURE;
-  const line = Math.min(ROLE_FACTS[role].autoTextHeight * unit, area.height / boxPerLine, widthPerLine > 0 ? area.width / widthPerLine : Infinity);
+  const line = Math.min(textHeightOf(role, level) * unit, area.height / boxPerLine, widthPerLine > 0 ? area.width / widthPerLine : Infinity);
   const height = line * boxPerLine;
   return { x: area.x, y: area.y + (area.height - height) / 2, width: area.width, height };
 }
@@ -60,4 +61,57 @@ export function packedBoxes(boxes: Readonly<Record<string, Box>>, ids: readonly 
 export function insetBox(box: Box, by: number): Box {
   const step = Math.max(0, Math.min(by, box.width / 3, box.height / 3));
   return { x: box.x + step, y: box.y + step, width: box.width - step * 2, height: box.height - step * 2 };
+}
+
+/** A `row` or `column` entry packed at one end, as placed: its leaf, the box it was packed in, and its gap (world units). */
+export interface PackedEntry {
+  leaf: ResolvedArea;
+  entry: ArrangedContents;
+  layout: 'row' | 'column';
+  area: Box;
+  gap: number;
+}
+
+/** Shrunk to `share` of its width and height about its centre. */
+const shrunkBy = (box: Box, share: number): Box => ({
+  x: box.x + (box.width * (1 - share)) / 2,
+  y: box.y + (box.height * (1 - share)) / 2,
+  width: box.width * share,
+  height: box.height * share,
+});
+
+/** The key of a known size: items with equal ones come from one template (or are drawn alike). */
+const sizeKey = (size: { width: number; height: number }): string => `${size.width}x${size.height}`;
+
+/**
+ * G10: the items of packed `row` and `column` entries that have equal `KnownSizes` entries take the smallest scale among
+ * them (`box.width / size.width`), so the tiles of one template have one size in every leaf; each such box shrinks about
+ * its centre, and its leaf is packed again.
+ */
+export function sharedPackedSizes(boxes: Readonly<Record<string, Box>>, packed: readonly PackedEntry[], sizes: KnownSizes): Record<string, Box> {
+  const scales = new Map<string, number>();
+  const placedIds = packed.flatMap(({ entry }) => entry.ids.filter((id) => boxes[id] !== undefined && sizes.has(id)));
+  for (const id of placedIds) {
+    const size = sizes.get(id) as { width: number; height: number };
+    const scale = (boxes[id] as Box).width / size.width;
+    const key = sizeKey(size);
+    scales.set(key, Math.min(scales.get(key) ?? Infinity, scale));
+  }
+  const next: Record<string, Box> = { ...boxes };
+  for (const { entry, layout, area, gap } of packed) {
+    let isChanged = false;
+    for (const id of entry.ids) {
+      const size = sizes.get(id);
+      const box = next[id];
+      if (size === undefined || box === undefined) continue;
+      const share = (scales.get(sizeKey(size)) ?? Infinity) / (box.width / size.width);
+      if (share >= 1 - 1e-9) continue;
+      next[id] = shrunkBy(box, share);
+      isChanged = true;
+    }
+    const align = entry.align;
+    if (!isChanged || align === undefined || align === 'spread') continue;
+    Object.assign(next, packedBoxes(next, entry.ids, area, layout, align, gap));
+  }
+  return next;
 }

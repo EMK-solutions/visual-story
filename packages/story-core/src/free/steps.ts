@@ -34,3 +34,28 @@ export function stepPictures(
     return { ...snapshot, id: stepId(String(snapshot.id), index + 1), title: `${String(snapshot.title ?? snapshot.id)} (${index + 1}/${reveal.steps.length})`, kind: 'interim', states };
   });
 }
+
+/** A counting stat is seen from this opacity on. */
+const SEEN_OPACITY = 0.5;
+
+/**
+ * G9: in the pictures of one reveal (its steps, then the whole picture), a stat with `counting` counts only in the
+ * first of them where it is seen; the others lose `counting` and `countFrom`, so a later step's hold shows its value.
+ */
+export function countOnce(pictures: readonly Json[]): Json[] {
+  const counted = new Set<string>();
+  return pictures.map((picture) => {
+    const states = (picture.states ?? {}) as Record<string, ElementState>;
+    let next: Record<string, ElementState> | null = null;
+    for (const [id, state] of Object.entries(states)) {
+      if (state.counting !== true) continue;
+      if (!counted.has(id) && state.opacity >= SEEN_OPACITY) {
+        counted.add(id);
+        continue;
+      }
+      const { counting: _counting, countFrom: _countFrom, ...rest } = state;
+      next = { ...(next ?? states), [id]: rest };
+    }
+    return next === null ? picture : { ...picture, states: next };
+  });
+}

@@ -622,7 +622,7 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 - Acceptance: as P5.1; only `fa-planning-board` changes. By hand: in the player, October turns into November in place, without a jump.
 - Parallel: no.
 
-### [ ] P5.6 Gaps G2, G9, G10, G11, G12; the P4 projects again
+### [x] P5.6 Gaps G2, G9, G10, G11, G12; the P4 projects again
 
 - Implementer: opus.
 - Files:

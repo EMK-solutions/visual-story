@@ -25,7 +25,8 @@
           "label": "Revenue",
           "prefix": "+",
           "suffix": "%",
-          "sizedBy": "box"
+          "sizedBy": "box",
+          "width": 575
         },
         "tone": "positive"
       },
@@ -35,7 +36,8 @@
           "kind": "stat",
           "value": 1200,
           "label": "New customers",
-          "sizedBy": "box"
+          "sizedBy": "box",
+          "width": 575
         },
         "tone": "primary"
       },
@@ -46,7 +48,8 @@
           "value": 3,
           "label": "Churn",
           "suffix": "%",
-          "sizedBy": "box"
+          "sizedBy": "box",
+          "width": 575
         },
         "tone": "warning"
       },

@@ -197,7 +197,7 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   if (preset.faults.length > 0 || texted.faults.length > 0) return faulty(id, [...preset.faults, ...texted.faults]);
   const pinned = new Set([...kept.leafPins, ...Object.keys(kept.pins)]);
   const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context);
-  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), elements, sizes, unit, compact }), where);
+  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels: new Map([...tree.byName].map(([name, node]) => [name, node.level])), elements, sizes, unit, compact }), where);
   const measured = measure(kept.contents);
   const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
   const layout = contents === kept.contents ? measured : measure(contents);

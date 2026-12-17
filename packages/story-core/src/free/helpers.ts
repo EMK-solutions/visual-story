@@ -1,5 +1,6 @@
 import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transition } from '../types';
 import { viewAnchors } from '../areas/anchor-fields';
+import { withSharedStatWidths } from '../areas/stat-widths';
 import { compactChildren } from '../areas/compact';
 import { fadedStates, readDim, readLit } from '../areas/fade';
 import { ROLE_FACTS } from '../areas/roles';
@@ -13,7 +14,7 @@ import { expandPanels } from './panel';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
 import { helperElements, readHelpers, withHelpers } from './moves';
-import { stepPictures } from './steps';
+import { countOnce, stepPictures } from './steps';
 import { hasHelpers, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
@@ -133,7 +134,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const fade = (each: Json): Json => ({ ...each, states: fadeWith(each.states as Record<string, ElementState>).states });
   if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
-  const pictures = [...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }].map(fade);
+  const pictures = countOnce([...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }].map(fade));
   return { pictures, reveal: reveal.reveal, helpers, picture: area, faults };
 }
 
@@ -169,7 +170,10 @@ function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; ve
 export function expandFreeScene(scene: Json): ExpandedScene {
   const read = expandedElements(scene);
   if (read.faults.length > 0) return { scene, faults: read.faults };
-  const { expanded, versions } = withVersions(read, scene);
+  const versioned = withVersions(read, scene);
+  const { versions } = versioned;
+  // G12: numbers one entry sets side by side take one natural width, so they have one type size.
+  const expanded = { ...versioned.expanded, elements: withSharedStatWidths(versioned.expanded.elements, list(scene.snapshots)) };
   const { elements } = expanded;
   const faults = [...versions.faults];
   const known = new Set(elements.map((element) => element.id));

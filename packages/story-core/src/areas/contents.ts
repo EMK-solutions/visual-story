@@ -1,7 +1,7 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { arranged, type ArrangeLayout, type KnownSizes } from '../free/arrange';
-import { insetBox, loneTextBox, packedBoxes, type LineAlign } from './leaf-fit';
+import { insetBox, loneTextBox, packedBoxes, sharedPackedSizes, type LineAlign, type PackedEntry } from './leaf-fit';
 import { diagramBoxes, diagramIds, type DiagramLine } from './diagram';
 import { isDiagramContents, isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
 
@@ -20,6 +20,8 @@ export interface Placement {
   idsByLeaf: Record<string, string[]>;
   /** The lines of the diagrams, all leaves, in leaf order (P5.1). */
   lines: DiagramLine[];
+  /** The `row` and `column` entries packed at one end, as placed (G10: packed again when their items shrink). */
+  packed: PackedEntry[];
   faults: string[];
 }
 
@@ -97,18 +99,18 @@ function loneText({ leaf, entry, input }: LeafInput, layout: ArrangeLayout, area
   if (layout !== 'center' || entry.fit !== undefined || entry.ids.length !== 1 || id === undefined) return null;
   if (input.shown !== undefined && !input.shown.has(id)) return null;
   const element = input.elements.find((each) => each.id === id);
-  const box = element === undefined ? null : loneTextBox(element, area, leaf.role, input.unit);
+  const box = element === undefined ? null : loneTextBox(element, area, leaf.role, input.unit, leaf.level);
   return box === null ? null : { [id]: box };
 }
 
-/** center, row, column, grid and an entry without `arrange`: the cells of `free/arrange.ts` in the leaf's box. */
-function arrangedBoxes(one: LeafInput): Record<string, Box> {
+/** center, row, column, grid and an entry without `arrange`: the cells of `free/arrange.ts` in the leaf's box, and the entry when it is packed. */
+function arrangedBoxes(one: LeafInput): { boxes: Record<string, Box>; packed?: PackedEntry } {
   const { leaf, entry, input } = one;
   const layout: ArrangeLayout = entry.arrange === undefined ? implicitLayout(entry.ids.length, leaf.box) : (entry.arrange as ArrangeLayout);
   const isLine = layout === 'row' || layout === 'column';
   const area = layout === 'center' && entry.size !== undefined ? shrunk(leaf.box, entry.size) : isLine && entry.inset !== undefined ? insetBox(leaf.box, entry.inset * input.unit) : leaf.box;
   const lone = loneText(one, layout, area);
-  if (lone !== null) return lone;
+  if (lone !== null) return { boxes: lone };
   const align = cellAlign(entry.align);
   const gap = (entry.gap ?? CONTENTS_GAP) * input.unit;
   const spec = {
@@ -121,8 +123,8 @@ function arrangedBoxes(one: LeafInput): Record<string, Box> {
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
   };
   const boxes = cappedBoxes(boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids), input);
-  const packs = isLine && align !== undefined;
-  return packs ? packedBoxes(boxes, entry.ids, area, layout, align, gap) : boxes;
+  if (!isLine || align === undefined) return { boxes };
+  return { boxes: packedBoxes(boxes, entry.ids, area, layout, align, gap), packed: { leaf, entry, layout, area, gap } };
 }
 
 /** A stack: each element centred in one cell, the cell moved down and to the right by `offset` per element. */
@@ -180,20 +182,20 @@ function keyFaults(contents: Readonly<Record<string, AreaContents>>, leaves: rea
 }
 
 /** The boxes of one leaf's entry, or the fault that stops it. */
-function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; slots?: Record<string, unknown>; lines?: DiagramLine[]; fault?: string } {
+function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; slots?: Record<string, unknown>; lines?: DiagramLine[]; packed?: PackedEntry; fault?: string } {
   if (isFreeContents(entry)) return { boxes: freeBoxes(leaf, entry) };
   if (isDiagramContents(entry)) return diagramBoxes(entry, leaf.box, { elements: input.elements, sizes: input.sizes, unit: input.unit, where: input.where, leafName: leaf.name });
   const one: LeafInput = { leaf, entry, input };
   if (entry.arrange === 'slots') return { boxes: {}, slots: slotsEntry(one) };
   if (entry.arrange === 'stack') return stackBoxes(one);
-  return { boxes: arrangedBoxes(one) };
+  return arrangedBoxes(one);
 }
 
 /** The boxes of every element the contents place. `shown`: only these take a cell in center, row, column, grid (the steps of a reveal with `reflow`). */
 export function placeContents(input: PlaceInput): Placement {
   const { contents, where } = input;
   const byId = new Map(input.elements.map((element) => [element.id, element]));
-  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, lines: [], faults: keyFaults(contents, input.leaves, where) };
+  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, lines: [], packed: [], faults: keyFaults(contents, input.leaves, where) };
   const placedIn = new Map<string, string>();
   for (const leaf of input.leaves.filter((area) => area.isLeaf)) {
     const entry = contents[leaf.name];
@@ -213,6 +215,7 @@ export function placeContents(input: PlaceInput): Placement {
     Object.assign(placement.boxes, placed.boxes);
     if (placed.slots !== undefined) placement.slots.push(placed.slots);
     if (placed.lines !== undefined) placement.lines.push(...placed.lines);
+    if (placed.packed !== undefined) placement.packed.push(placed.packed);
   }
-  return placement;
+  return placement.packed.length === 0 ? placement : { ...placement, boxes: sharedPackedSizes(placement.boxes, placement.packed, input.sizes) };
 }

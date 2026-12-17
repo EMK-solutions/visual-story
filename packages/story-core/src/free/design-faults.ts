@@ -143,11 +143,15 @@ function spaceFaults(name: string, seen: Seen[], width: number, height: number):
   return faults;
 }
 
+/** G2: the backdrop of an area (D12), a plate that takes the area's shape, which may change between pictures. */
+const AREA_BACKDROP = /--area(-\d+)?$/;
+const isAreaBackdrop = (element: Element): boolean => element.content.kind === 'plate' && AREA_BACKDROP.test(element.id);
+
 function shapeFaults(name: string, before: Seen[], now: Seen[]): string[] {
   const earlier = new Map(before.map((item) => [item.element.id, item.box]));
   return now.flatMap(({ element, box }) => {
     const was = earlier.get(element.id);
-    if (!was || !kindSpec(element.content.kind).isCard || was.height <= 0 || box.height <= 0) return [];
+    if (!was || !kindSpec(element.content.kind).isCard || isAreaBackdrop(element) || was.height <= 0 || box.height <= 0) return [];
     const change = box.width / box.height / (was.width / was.height);
     if (change <= DESIGN_LIMITS.shapeChange && change >= 1 / DESIGN_LIMITS.shapeChange) return [];
     return [`${name}: the card "${element.id}" changes its shape from the picture before (width to height ${(was.width / was.height).toFixed(2)} → ${(box.width / box.height).toFixed(2)}). Keep the shape of a panel or card between neighbouring pictures: what lies on it would be stretched. To show more of it, make it larger in the same shape, or bring in a second, larger panel.`];
