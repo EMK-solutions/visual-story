@@ -20,6 +20,13 @@
       "style": "cinematic",
       "file": "free-first-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/kl5-02-timeline-history-free-first-gpt-6.2-sol-2026-12-15T17-31-10.078Z.json"
+    },
+    {
+      "id": "v3-hand",
+      "label": "v3, by hand (frame areas)",
+      "style": "guided",
+      "fixture": "fa-food-bank-history",
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-food-bank-history.answer.json (FA P5)"
     }
   ]
 }

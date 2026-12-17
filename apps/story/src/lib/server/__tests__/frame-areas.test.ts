@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ROLE_FACTS, storyLines, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
+import { ROLE_FACTS, cameraOrFrame, resolveTimeline, stateAt, storyLines, toView, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 import { DEMO_STORIES } from '@/components/demo-stories';
 import { FRAME_AREA_IDS, FRAME_AREA_PROJECTS, FRAME_AREA_STORIES, frameAreaStory, type FrameAreaId } from '@/components/frame-area-demos';
 import { PLAYER_SECTIONS } from '@/components/player-sections';
@@ -22,6 +22,10 @@ interface Expected {
   drawn: string[];
   /** The deepest area level of the story. */
   levels: 1 | 2 | 3;
+  /** Key snapshots without areas (free pictures). */
+  free?: string[];
+  /** Elements that must have `anchor: "view"`; every other element must not. */
+  anchored?: string[];
 }
 
 const EXPECTED: Record<FrameAreaId, Expected> = {
@@ -71,6 +75,20 @@ const EXPECTED: Record<FrameAreaId, Expected> = {
     drawn: ['october--slot-1', 'november--slot-1'],
     levels: 3,
   },
+  'fa-food-bank-history': {
+    keys: ['p1', 'p2'],
+    scenes: [['history', 1, 6]],
+    kept: [],
+    drawn: ['y1999--y2006--line', 'y2006--y2014--line', 'y2014--y2020--line', 'y2020--y2024--line'],
+    levels: 1,
+  },
+  'fa-org-chart': {
+    keys: ['p1', 'p2'],
+    scenes: [['team', 1, 5]],
+    kept: [{ id: 'title', from: 'p1', to: 'p2' }],
+    drawn: ['dana--leo--elbow--line', 'dana--priya--elbow--line', 'dana--sam--elbow--line', 'dana--nina--elbow--line'],
+    levels: 1,
+  },
 };
 
 const compiled = new Map<FrameAreaId, Promise<Awaited<ReturnType<typeof compileFrameAreaStory>>>>();
@@ -91,6 +109,14 @@ const snapshotOf = (project: Project, id: string): Snapshot => {
   return snapshot;
 };
 const stateOf = (project: Project, snapshot: string, id: string): ElementState | undefined => snapshotOf(project, snapshot).states[id];
+/** A box as seen through a camera, in design pixels of the 1920 × 1080 frame. Without a camera it is the world box. */
+const asSeen = (project: Project, box: ElementState | undefined, camera: Snapshot['camera']): Box | undefined => {
+  if (box === undefined) return undefined;
+  const { frame } = project;
+  const shares = toView(box, cameraOrFrame(frame, camera));
+  return { x: shares.x * frame.designWidth, y: shares.y * frame.designHeight, width: shares.width * frame.designWidth, height: shares.height * frame.designHeight };
+};
+const seenIn = (project: Project, snapshot: string, id: string): Box | undefined => asSeen(project, stateOf(project, snapshot, id), snapshotOf(project, snapshot).camera);
 const isSeen = (project: Project, snapshot: string, id: string): boolean => (stateOf(project, snapshot, id)?.opacity ?? 0) > 0.5;
 const beatsOf = (project: Project) => project.story.sceneIds.flatMap((scene) => project.story.scenes[scene]?.beats ?? []);
 const segmentNumber = (id: string): number => Number(id.replace(/^s/, ''));
@@ -100,6 +126,28 @@ const timingOf = (project: Project, to: string) => project.story.transitions.fin
 const answerSnapshots = (answer: unknown): Json[] => ((answer as { snapshots?: Json[] }).snapshots ?? []);
 const contentIds = (snapshot: Json): string[] =>
   Object.values((snapshot.contents ?? {}) as Record<string, { ids?: string[]; free?: Json }>).flatMap((entry) => entry.ids ?? Object.keys(entry.free ?? {}));
+
+/**
+ * Case 9: during each move, every element anchored to the view whose box as seen is the same at both ends stays
+ * at that box as seen (25%, 50% and 75% of the move), within 1 design pixel.
+ */
+function anchorDrifts(project: Project): string[] {
+  const anchored = project.story.elements.filter((element) => element.anchor === 'view').map((element) => element.id);
+  const drifts: string[] = [];
+  for (const segment of resolveTimeline(project).segments) {
+    if (segment.kind !== 'transition') continue;
+    for (const id of anchored) {
+      const from = seenIn(project, segment.fromSnapshotId, id);
+      if (!near(from, seenIn(project, segment.toSnapshotId, id))) continue;
+      for (const share of [0.25, 0.5, 0.75]) {
+        const frame = stateAt(project, segment.startSeconds + segment.durationSeconds * share);
+        const now = asSeen(project, frame.elements.find((element) => element.elementId === id), frame.camera);
+        if (!near(now, from)) drifts.push(`${segment.fromSnapshotId} → ${segment.toSnapshotId} at ${share}: "${id}" moved on screen`);
+      }
+    }
+  }
+  return drifts;
+}
 
 /** Ids that moved inside a keeping area whose box stayed, between consecutive beat pictures. */
 function continuityBreaks(project: Project): string[] {
@@ -112,7 +160,7 @@ function continuityBreaks(project: Project): string[] {
       const other = b.areas.find((area) => area.name === leaf.name && area.role === leaf.role);
       if (!other || !ROLE_FACTS[leaf.role].keeps || !near(leaf.box, other.box)) continue;
       for (const id of (leaf.ids ?? []).filter((one) => other.ids?.includes(one))) {
-        if (!near(a.states[id], b.states[id])) breaks.push(`${a.id} → ${b.id}: "${id}" moved in the kept area "${leaf.name}"`);
+        if (!near(asSeen(project, a.states[id], a.camera), asSeen(project, b.states[id], b.camera))) breaks.push(`${a.id} → ${b.id}: "${id}" moved in the kept area "${leaf.name}"`);
       }
     }
   });
@@ -129,15 +177,17 @@ describe.each(FRAME_AREA_IDS)('frame-area story %s', (id) => {
     expect(JSON.parse(JSON.stringify(project))).toEqual(FRAME_AREA_PROJECTS[id]);
   });
 
-  it('speaks the words of its gallery pattern, in order', async () => {
+  it('speaks its words (its own file or its gallery pattern\'s), in order', async () => {
     const { segments } = await compile(id);
     expect(storyLines(frameAreaStory(id)).map((line) => line.text)).toEqual(segments.map((segment) => segment.text));
   });
 
-  it('has areas in every key picture, known icons and no moves inside a kept area', async () => {
+  it('has areas in every key picture but its free ones, known icons and no moves inside a kept area', async () => {
     const { answer } = await compile(id);
     const project = frameAreaStory(id);
-    for (const snapshot of project.story.snapshots.filter((one) => one.kind !== 'interim')) expect(snapshot.areas, snapshot.id).toBeDefined();
+    const free = expected.free ?? [];
+    for (const snapshot of project.story.snapshots.filter((one) => one.kind !== 'interim' && !free.includes(one.id.replace(/--step-\d+$/, '')))) expect(snapshot.areas, snapshot.id).toBeDefined();
+    for (const key of free) expect(snapshotOf(project, key).areas, key).toBeUndefined();
     const icons = [...JSON.stringify(answer).matchAll(/"lucide:([a-z0-9-]+)"/g)].map((match) => `lucide:${match[1]}`);
     expect(icons.filter((icon) => !isKnownIcon(icon))).toEqual([]);
     expect(continuityBreaks(project)).toEqual([]);
@@ -146,8 +196,9 @@ describe.each(FRAME_AREA_IDS)('frame-area story %s', (id) => {
   it('is listed in the player and in the gallery', async () => {
     const { label, old, gallery } = FRAME_AREA_STORIES[id];
     const section = PLAYER_SECTIONS.find((one) => one.title === 'Frame areas');
-    expect(section?.groups.find((group) => group.title === label)?.items).toEqual([id, ...(old ? [old] : [])]);
+    expect(section?.groups.find((group) => group.title === label)?.items).toEqual([id, ...(old ?? [])]);
     expect(DEMO_STORIES[id]).toBeDefined();
+    if (gallery === undefined) return;
     const pattern = JSON.parse(await readFile(path.join(process.cwd(), 'gallery', gallery, 'pattern.json'), 'utf8')) as { versions: Json[] };
     expect(pattern.versions).toContainEqual(expect.objectContaining({ id: 'v3-hand', fixture: id }));
   });
@@ -164,13 +215,21 @@ describe.each(FRAME_AREA_IDS)('frame-area story %s', (id) => {
     expect(scenes).toEqual(expected.scenes);
     for (const { id: element, from, to } of expected.kept) {
       const span = expected.keys.slice(expected.keys.indexOf(from), expected.keys.indexOf(to) + 1);
-      for (const key of span) expect(near(stateOf(project, key, element), stateOf(project, from, element)), `${element} in ${key}`).toBe(true);
+      for (const key of span) expect(near(seenIn(project, key, element), seenIn(project, from, element)), `${element} in ${key}`).toBe(true);
       const later = answerSnapshots(answer).filter((snapshot) => span.slice(1).includes(String(snapshot.id)));
       for (const snapshot of later) expect(contentIds(snapshot), `${String(snapshot.id)} names ${element}`).not.toContain(element);
     }
     const elementIds = new Set(project.story.elements.map((element) => element.id));
     expect(expected.drawn.filter((drawn) => !elementIds.has(drawn))).toEqual([]);
     expect(Math.max(...project.story.snapshots.flatMap((snapshot) => (snapshot.areas ?? []).map((area) => area.level)))).toBe(expected.levels);
+    const anchored = project.story.elements.filter((element) => element.anchor === 'view').map((element) => element.id);
+    expect(anchored.sort()).toEqual([...(expected.anchored ?? [])].sort());
+  });
+
+  it('keeps its elements anchored to the view still on screen during camera moves', () => {
+    const project = frameAreaStory(id);
+    if (!project.story.snapshots.some((snapshot) => snapshot.camera !== undefined)) return;
+    expect(anchorDrifts(project)).toEqual([]);
   });
 });
 
@@ -371,5 +430,59 @@ describe('Monthly planning board (fa-planning-board)', () => {
     expect(note?.y ?? 0).toBeGreaterThanOrEqual(footer?.y ?? 0);
     expect((note?.x ?? 0) + (note?.width ?? 0)).toBeLessThanOrEqual((footer?.x ?? 0) + (footer?.width ?? 0));
     expect((note?.y ?? 0) + (note?.height ?? 0)).toBeLessThanOrEqual((footer?.y ?? 0) + (footer?.height ?? 0));
+  });
+});
+
+describe('Food bank history (fa-food-bank-history)', () => {
+  const project = frameAreaStory('fa-food-bank-history');
+  const STOPS = ['y1999', 'y2006', 'y2014', 'y2020', 'y2024'];
+
+  it('stands the five stops on one line, left to right in year order', () => {
+    const boxes = STOPS.map((id) => stateOf(project, 'p2', id));
+    for (const box of boxes) expect(box?.y).toBeCloseTo(boxes[0]?.y ?? 0);
+    boxes.slice(1).forEach((box, index) => expect(box?.x ?? 0).toBeGreaterThan(boxes[index]?.x ?? 0));
+  });
+
+  it('brings one stop per segment, each line once both its stops are there', () => {
+    const beats = sceneBeats(project, 'history').filter((beat) => beat.id.startsWith('b2'));
+    expect(beats.map((beat) => beat.id)).toEqual(['b2--step-1', 'b2--step-2', 'b2--step-3', 'b2--step-4', 'b2--step-5']);
+    expect(beats.map((beat) => beat.snapshotId)).toEqual(['p2--step-1', 'p2--step-2', 'p2--step-3', 'p2--step-4', 'p2']);
+    expect(beats.map((beat) => beat.speechSegmentId)).toEqual(['s2', 's3', 's4', 's5', 's6']);
+    expect(isSeen(project, 'p2--step-1', 'y1999')).toBe(true);
+    expect(stateOf(project, 'p2--step-1', 'y2006')?.opacity).toBe(0);
+    expect(stateOf(project, 'p2--step-1', 'y1999--y2006--line')?.opacity).toBe(0);
+    expect(isSeen(project, 'p2--step-2', 'y1999--y2006--line')).toBe(true);
+  });
+
+  it('moves the title from the middle of the picture into the header', () => {
+    expect(stateOf(project, 'p1', 'title')?.y ?? 0).toBeGreaterThan(stateOf(project, 'p2', 'title')?.y ?? 0);
+    expect(areaOf(project, 'p2', 'header')).toBeDefined();
+    expect(snapshotOf(project, 'p2').areas?.find((area) => area.name === 'header')?.ids).toEqual(['title']);
+  });
+});
+
+describe('Org chart (fa-org-chart)', () => {
+  const project = frameAreaStory('fa-org-chart');
+  const REPORTS = ['leo', 'priya', 'sam', 'nina'];
+
+  it('stands Dana above her four reports, who share one line', () => {
+    const dana = stateOf(project, 'p2', 'dana');
+    const reports = REPORTS.map((id) => stateOf(project, 'p2', id));
+    for (const report of reports) {
+      expect((dana?.y ?? 0) + (dana?.height ?? 0)).toBeLessThan(report?.y ?? 0);
+      expect(report?.y).toBeCloseTo(reports[0]?.y ?? 0);
+    }
+  });
+
+  it('brings one report per segment, each with its line', () => {
+    const beats = sceneBeats(project, 'team').filter((beat) => beat.id.startsWith('b2'));
+    expect(beats.map((beat) => beat.speechSegmentId)).toEqual(['s2', 's3', 's4', 's5']);
+    const pictures = beats.map((beat) => beat.snapshotId);
+    pictures.forEach((picture, index) => {
+      REPORTS.forEach((report, at) => {
+        expect(isSeen(project, picture, report), `${report} in ${picture}`).toBe(at <= index);
+        expect(isSeen(project, picture, `dana--${report}--elbow--line`), `line to ${report} in ${picture}`).toBe(at <= index);
+      });
+    });
   });
 });

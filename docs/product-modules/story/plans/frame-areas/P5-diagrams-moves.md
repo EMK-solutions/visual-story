@@ -655,7 +655,7 @@ Two open points of P5.4, decided by the lead after P5.6:
 - Acceptance: as P5.1, except that P4 projects change: the script prints `ok` for all six (a fault the P4 knobs cannot clear: stop and report). By hand: every key picture of the six P4 stories in the player (screenshot each); section labels of stories 3, 4, 7 and 11 are smaller than the header title; the three numbers of Quarterly results p3 have one type size; the planning board's tiles have one size in all columns.
 - Parallel: no.
 
-### [ ] P5.7 Stories 8 and 9 (timeline, tree); the harness for words and cameras
+### [x] P5.7 Stories 8 and 9 (timeline, tree); the harness for words and cameras
 
 - Implementer: sonnet.
 - Files:

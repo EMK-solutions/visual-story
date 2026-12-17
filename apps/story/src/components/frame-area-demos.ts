@@ -5,33 +5,53 @@ import nowNextLater from '../../frame-areas/fa-now-next-later.project.json';
 import fourCorners from '../../frame-areas/fa-four-corners.project.json';
 import oldNew from '../../frame-areas/fa-old-new.project.json';
 import planningBoard from '../../frame-areas/fa-planning-board.project.json';
+import foodBankHistory from '../../frame-areas/fa-food-bank-history.project.json';
+import orgChart from '../../frame-areas/fa-org-chart.project.json';
 
 /**
- * The reference set of spec v3 (FA P4): stories written by hand with frame areas, compiled by
+ * The reference set of spec v3 (FA P4, P5): stories written by hand with frame areas, compiled by
  * `scripts/frame-areas.ts` into the project files imported here. No React, no Node: the player and
  * the server read it.
  */
-export const FRAME_AREA_IDS = ['fa-agenda', 'fa-quarterly-results', 'fa-now-next-later', 'fa-four-corners', 'fa-old-new', 'fa-planning-board'] as const;
+export const FRAME_AREA_IDS = [
+  'fa-agenda',
+  'fa-quarterly-results',
+  'fa-now-next-later',
+  'fa-four-corners',
+  'fa-old-new',
+  'fa-planning-board',
+  'fa-food-bank-history',
+  'fa-org-chart',
+] as const;
 export type FrameAreaId = (typeof FRAME_AREA_IDS)[number];
 
-export interface FrameAreaStory {
+/** A story that is not a use case: a fixture of the player, shown as a plain button. */
+export type OldStoryId = UseCaseDemoId | 'chapters-rail';
+
+interface FrameAreaStoryBase {
   /** The story's name in the player and the gallery. */
   label: string;
   /** Its row in the reference set of migration.md. */
   row: number;
-  /** Its gallery pattern, relative to `apps/story/gallery/`: the words it speaks and where its `v3-hand` version is listed. */
-  gallery: string;
-  /** The player's use case with the same words, when there is one. */
-  old?: UseCaseDemoId;
+  /** The player's stories with the same content, shown beside it. */
+  old?: readonly OldStoryId[];
 }
 
+/**
+ * Words from a gallery pattern (relative to `apps/story/gallery/`; the pattern also lists the story as its `v3-hand`
+ * version), or from a words file of its own, relative to `apps/story/`.
+ */
+export type FrameAreaStory = FrameAreaStoryBase & ({ gallery: string; words?: never } | { words: string; gallery?: never });
+
 export const FRAME_AREA_STORIES: Readonly<Record<FrameAreaId, FrameAreaStory>> = {
-  'fa-agenda': { label: 'Agenda', row: 1, gallery: 'use-cases/kl5-14-bullets-agenda', old: 'kl5-14-bullets-agenda' },
-  'fa-quarterly-results': { label: 'Quarterly results', row: 2, gallery: 'use-cases/c05-quarterly-kpis', old: 'c05-quarterly-kpis' },
-  'fa-now-next-later': { label: 'Now, next, later', row: 3, gallery: 'use-cases/kl2-06-columns-now-next-later', old: 'kl2-06-columns-now-next-later' },
-  'fa-four-corners': { label: 'Four-corner assessment', row: 4, gallery: 'use-cases/kl2-13-grid-quadrants', old: 'kl2-13-grid-quadrants' },
-  'fa-old-new': { label: 'Old way and new way', row: 7, gallery: 'use-cases/kl5-08-compare-old-new', old: 'kl5-08-compare-old-new' },
+  'fa-agenda': { label: 'Agenda', row: 1, gallery: 'use-cases/kl5-14-bullets-agenda', old: ['kl5-14-bullets-agenda'] },
+  'fa-quarterly-results': { label: 'Quarterly results', row: 2, gallery: 'use-cases/c05-quarterly-kpis', old: ['c05-quarterly-kpis'] },
+  'fa-now-next-later': { label: 'Now, next, later', row: 3, gallery: 'use-cases/kl2-06-columns-now-next-later', old: ['kl2-06-columns-now-next-later'] },
+  'fa-four-corners': { label: 'Four-corner assessment', row: 4, gallery: 'use-cases/kl2-13-grid-quadrants', old: ['kl2-13-grid-quadrants'] },
+  'fa-old-new': { label: 'Old way and new way', row: 7, gallery: 'use-cases/kl5-08-compare-old-new', old: ['kl5-08-compare-old-new'] },
   'fa-planning-board': { label: 'Monthly planning board', row: 11, gallery: 'business/monthly-planning-board' },
+  'fa-food-bank-history': { label: 'Food bank history', row: 8, gallery: 'use-cases/kl5-02-timeline-history', old: ['kl5-02-timeline-history'] },
+  'fa-org-chart': { label: 'Org chart', row: 9, gallery: 'use-cases/kl5-04-tree-org-chart', old: ['kl5-04-tree-org-chart'] },
 };
 
 export const FRAME_AREA_PROJECTS: Readonly<Record<FrameAreaId, unknown>> = {
@@ -41,6 +61,8 @@ export const FRAME_AREA_PROJECTS: Readonly<Record<FrameAreaId, unknown>> = {
   'fa-four-corners': fourCorners,
   'fa-old-new': oldNew,
   'fa-planning-board': planningBoard,
+  'fa-food-bank-history': foodBankHistory,
+  'fa-org-chart': orgChart,
 };
 
 /** A v3 story of the reference set, as the player shows it. */
