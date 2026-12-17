@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MAP_IDS, getMap } from '../maps';
-import type { RegionFlag } from '../types';
+import type { MapRegionFlag } from '../types';
 import type { MapIndex, MapRegion } from '../maps/types';
 import { lettersBox, regionNameFit } from '../maps/label-size';
 import { flagIssue } from '../maps/flags';
@@ -42,7 +42,7 @@ export interface InlineMapRegion {
   /** A picture that fills the country when it is highlighted, such as `alps.jpg`: a file in the player's folder `photos`. Not together with `value`. */
   photo?: string;
   /** It is filled with its flag: `true` from the start on, `close` only in a zoom into it and in a corner. Not together with `photo`, and `true` not with a `value`. */
-  flag?: RegionFlag;
+  flag?: MapRegionFlag;
 }
 
 /** A place on the map, such as an office. */

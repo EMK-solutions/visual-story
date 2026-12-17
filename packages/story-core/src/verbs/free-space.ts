@@ -32,11 +32,11 @@ export function freeStage(draft: StoryDraft, still: Still, exclude: readonly str
   const full = stageIn(still.camera);
   const occupied = bounds(othersInView(draft, still, exclude));
   if (!occupied) return { stage: full, side: null };
-  return largestBand(full, occupied, still.camera.height * BAND_GAP, hasCornerRegion(draft, exclude)) ?? { stage: full, side: null };
+  return largestBand(full, occupied, still.camera.height * BAND_GAP, hasCornerMapRegion(draft, exclude)) ?? { stage: full, side: null };
 }
 
 /** Whether a region stands in a corner, other than those in `exclude`. */
-export function hasCornerRegion(draft: StoryDraft, exclude: readonly string[] = []): boolean {
+export function hasCornerMapRegion(draft: StoryDraft, exclude: readonly string[] = []): boolean {
   const states = fullStates(draft);
   return draft.elements.some(({ id, content }) => content.kind === 'map-region' && !exclude.includes(id) && isVisible(draft.current, id) && isInCorner(draft.elements, states, id));
 }

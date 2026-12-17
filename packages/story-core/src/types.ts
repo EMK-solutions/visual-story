@@ -205,7 +205,7 @@ export type SlotContent =
       /** File name of a picture that fills it when it is highlighted, instead of its colour: one in the player's folder `photos`. Not together with `value`. */
       photo?: string;
       /** It is filled with its flag: `true` wherever it shows, also while it is quiet; `close` only when a zoom goes into it or it stands off its map, as in a corner. Until then it has its colour, which turns into the flag on the way. Not together with `photo`, and `true` not with a `value`. */
-      flag?: RegionFlag;
+      flag?: MapRegionFlag;
       /** The child that shows its name. */
       nameId?: string;
       /** The child that shows its figure, below the name. */
@@ -269,7 +269,7 @@ export const NAME_SIZES = ['small', 'normal', 'large'] as const;
 export type NameSize = (typeof NAME_SIZES)[number];
 
 /** When a region shows its flag. */
-export type RegionFlag = true | 'close';
+export type MapRegionFlag = true | 'close';
 
 export type TextAlign = 'left' | 'center' | 'right';
 /**

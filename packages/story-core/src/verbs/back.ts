@@ -1,7 +1,7 @@
 import { cameraOrFrame } from '../camera';
 import { parentOrder, resolveWorldStates } from '../nesting';
 import type { Element, ElementState, Snapshot, TimingWindow } from '../types';
-import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, withRegionsReadyFor, withStates, type StoryDraft, type View } from './builder';
+import { DRAW_WINDOW, RETRACT_WINDOW, goTo, requireStill, spoken, withMapRegionsReadyFor, withStates, type StoryDraft, type View } from './builder';
 import { FADE_WHILE_LEAVING, LEAVING } from './common';
 import { asOneWithMaps, withRegionsBack } from './map-return';
 import { partsInPlace } from './map-sizes';
@@ -35,7 +35,7 @@ export function back(before: StoryDraft, step: BackStep): StoryDraft {
   requireStill(before, 'back');
   const view = before.views.at(-1);
   if (!view) throw new Error('"back" needs an earlier "zoom" or "travel" to come back from');
-  const draft = withRegionsReadyFor(before, requireSnapshot(before, view.snapshotId));
+  const draft = withMapRegionsReadyFor(before, requireSnapshot(before, view.snapshotId));
   const restored = restoredDraft(draft, view);
   const from = requireSnapshot(restored, requireStill(draft, 'back').snapshotId);
   const earlier = requireSnapshot(restored, view.snapshotId);

@@ -99,7 +99,7 @@ const slotContent = z.preprocess(withCurrentKind, z.discriminatedUnion('kind', [
 - Acceptance: `pnpm check` passes (story-core `lint` = use-case check, typecheck in story-core, story and web, all tests). `git grep -nE "['\"]region['\"]" -- packages apps` lists only `verbs/spec-cast-types.ts` (`Spot['region']`), `kinds.ts` (`RENAMED_KINDS`), `map-region-kind.test.ts` and `tilted-stage.test.ts`. By hand: `pnpm dev:story`, open `http://localhost:3001/lab?script=uc-map-001` and `uc-map-009`: countries light up and a tilted map shows as before.
 - Parallel: no
 
-### [ ] P1.2 Code names: `MapRegionFace`, `TiltedMapRegionFace`, `MapRegionFlag` and the kind-bound helpers
+### [x] P1.2 Code names: `MapRegionFace`, `TiltedMapRegionFace`, `MapRegionFlag` and the kind-bound helpers
 
 - Files:
   - `apps/story/src/components/RegionFace.tsx` → `apps/story/src/components/MapRegionFace.tsx` (`git mv`, then change): `RegionFace` → `MapRegionFace`, `RegionFaceProps` → `MapRegionFaceProps`, `CloseRegion` → `CloseMapRegion` (and the comment that names it). `FLAG_EDGE` and `ShownFlag` keep their names.

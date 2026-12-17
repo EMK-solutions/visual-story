@@ -3,7 +3,7 @@ import { resolveWorldStates } from '../nesting';
 import { cameraOrFrame } from '../camera';
 import type { Camera, ElementState, TimingWindow, TransitionEase } from '../types';
 import { bounds, center, type Box } from './arrange';
-import { commitStill, fullStates, isVisible, requireElement, requireStill, withRegionsReady, type StoryDraft } from './builder';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, withMapRegionsReady, type StoryDraft } from './builder';
 import { partId, verbStates } from './children';
 import { assertDistinct, exitStates, resolveExit, stillTitle, type ExitFields } from './common';
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
@@ -195,7 +195,7 @@ export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
   const isFromCorner = [...parts].some((id) => isInCorner(draft.elements, fullStates(draft), id));
   const before = mapsAsBefore(draft.elements, maps, target, draft, draft.waiting[target.id] ?? draft);
   const picture = { title: step.title ?? target.title, states: { ...gone, ...restored }, inside: before.inside, looks: before.looks, park: before.park };
-  const ready = withRegionsReady({ ...draft, held: before.held, faint: before.faint }, picture, [...alone]);
+  const ready = withMapRegionsReady({ ...draft, held: before.held, faint: before.faint }, picture, [...alone]);
   return commitStill(ready, {
     ...picture,
     line: step.line,

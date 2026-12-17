@@ -55,12 +55,12 @@ import { markerInk } from './marker-ink';
 import { MarkerFace } from './MarkerFace';
 import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
-import { RegionFace, type ShownFlag } from './RegionFace';
+import { MapRegionFace, type ShownFlag } from './MapRegionFace';
 import { DESCENDERS, SlotFace, type Plate } from './SlotFace';
 import { paperLook } from './paper-look';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
-import { TiltedRegionFace } from './tilt/TiltedRegionFace';
+import { TiltedMapRegionFace } from './tilt/TiltedMapRegionFace';
 import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
 import { outlineDetail, useMapOutlines } from './use-map-outlines';
 
@@ -324,9 +324,9 @@ function StageView({
                 <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera, opensAlone(project.story.elements, element.content.map))} {...cutOf(box)} isLight={isLightMap} />
               ) : null}
               {element.content.kind === 'map-region' && isLeavingTilted ? (
-                <TiltedRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} stage={stageLook(project)} half={pictureHalf(project.story.elements, boxes)} {...(flag ? { flag } : {})} />
+                <TiltedMapRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} stage={stageLook(project)} half={pictureHalf(project.story.elements, boxes)} {...(flag ? { flag } : {})} />
               ) : element.content.kind === 'map-region' && !isOnTiltedMap ? (
-                <RegionFace
+                <MapRegionFace
                   content={element.content}
                   paint={regionPaint(project, element.id)}
                   colors={colors}

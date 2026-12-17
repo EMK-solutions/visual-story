@@ -1,6 +1,6 @@
 import { halfMask } from '../map-view';
 import { getMap, mixColors, regionPaint, splitRegionRef, stageLook, type Camera, type ContentOf, type Element, type ElementState, type MapColors, type OutlineDetail, type Project } from '@visual-flow/story-core';
-import type { ShownFlag } from '../RegionFace';
+import type { ShownFlag } from '../MapRegionFace';
 import { RaisedRegions } from './RaisedRegions';
 import { tiltedEdgeMask } from './tilted-edges';
 import { pathViewBox } from './tilted-path';
@@ -12,7 +12,7 @@ const LAYER = { position: 'absolute', inset: 0, display: 'block', width: '100%',
 /**
  * A map that is tipped back, in a box as large as the frame: its outlines are projected for every
  * picture, as a browser's own perspective blurs them close up. Painted as `MapFace` and
- * `RegionFace` paint a story that goes close to its map, so nothing jumps when the tilt starts.
+ * `MapRegionFace` paint a story that goes close to its map, so nothing jumps when the tilt starts.
  * The land lies in a layer of its own, which fades at the edges; the regions of the story do not.
  */
 export function TiltedMapFace({ project, mapId, content, boxes, left, flagOf, colors, detail, camera, isOpening }: {
