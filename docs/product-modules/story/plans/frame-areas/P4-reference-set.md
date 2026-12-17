@@ -1,6 +1,6 @@
 # P4 — Reference set, part 1
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -401,7 +401,7 @@ Added by the lead after P4.1: three of the gaps below are fixed before the stori
 - Acceptance: as P4.2, for this story; by hand also: the October picture flows into November without a jump (the scene boundary is a move, not a cut).
 - Parallel: no.
 
-### [ ] P4.6 Docs
+### [x] P4.6 Docs
 
 - Implementer: sonnet.
 - Files: docs only.

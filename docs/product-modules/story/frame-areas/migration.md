@@ -33,20 +33,27 @@ Nothing that is compiled breaks: the player reads boxes. Migration means writing
 
 Twelve stories that together cover every role, the common templates, the main diagrams and the move presets. Each gets a hand-made v3 source (the "ideal") and a model's v3 draft from the same words, compared in the gallery.
 
-| # | Story | Exercises | Today |
-|---|---|---|---|
-| 1 | Agenda (`kl5-14-bullets-agenda`) | `header-main`, `column`, `reveal` | spec v2 |
-| 2 | Quarterly results (`c05-quarterly-kpis`) | `header-main`, `row` of numbers, counting | spec v2, mixed v2 |
-| 3 | Now, next, later (`kl2-06-columns-now-next-later`) | `header-columns`, sections, `stagger` between columns | mixed v2 |
-| 4 | Four-corner assessment (`kl2-13-grid-quadrants`) | `grid` with cells by name | spec v2, mixed v2 |
-| 5 | Zoom into Genetics (`kl3-04-zoom-sidebar-biology`) | `aside-main`, `walkthrough`, camera `zoom` | spec v2, mixed v2 |
-| 6 | Goal stays visible (`kl3-06-move-on-keep-goal`) and Logo in the corner (`kl2-17-leftovers-logo-corner`), as one | `pin`, `footer`, view anchor while the camera moves | mixed v2 |
-| 7 | Old and new (`kl5-08-compare-old-new`) | `compare` template, divider | spec v2, mixed v2 |
-| 8 | Food bank history (`kl5-02-timeline-history`, v1 marked Best) | diagram `timeline` in `main` | spec v2 (Best), mixed v2 |
-| 9 | Org chart (`kl5-04-tree-org-chart`) | diagram `tree`, nesting (a team opens into a 2 × 2 grid) | spec v2, mixed v2 |
-| 10 | Chapters with a rail (`chapters-rail`, *Stories* section) | `nav-main`, lit current entry | hand-written preset |
-| 11 | Monthly planning board (gallery *Business*) | `header-columns`, `slots`, items moving between columns, 3 levels | free (mixed) |
-| 12 | Place with a route (gallery *Cinematic*) | a free picture without areas; then the same with a `header` that stays | spec drafts only |
+| # | Story | Exercises | Today | v3 by hand |
+|---|---|---|---|---|
+| 1 | Agenda (`kl5-14-bullets-agenda`) | `header-main`, `column`, `reveal` | spec v2 | `fa-agenda`, P4 |
+| 2 | Quarterly results (`c05-quarterly-kpis`) | `header-main`, `row` of numbers, counting | spec v2, mixed v2 | `fa-quarterly-results`, P4 |
+| 3 | Now, next, later (`kl2-06-columns-now-next-later`) | `header-columns`, sections, `stagger` between columns | mixed v2 | `fa-now-next-later`, P4 |
+| 4 | Four-corner assessment (`kl2-13-grid-quadrants`) | `grid` with cells by name | spec v2, mixed v2 | `fa-four-corners`, P4 |
+| 5 | Zoom into Genetics (`kl3-04-zoom-sidebar-biology`) | `aside-main`, `walkthrough`, camera `zoom` | spec v2, mixed v2 | P5 |
+| 6 | Goal stays visible (`kl3-06-move-on-keep-goal`) and Logo in the corner (`kl2-17-leftovers-logo-corner`), as one | `pin`, `footer`, view anchor while the camera moves | mixed v2 | P5 |
+| 7 | Old and new (`kl5-08-compare-old-new`) | `compare` template, divider | spec v2, mixed v2 | `fa-old-new`, P4 |
+| 8 | Food bank history (`kl5-02-timeline-history`, v1 marked Best) | diagram `timeline` in `main` | spec v2 (Best), mixed v2 | P5 |
+| 9 | Org chart (`kl5-04-tree-org-chart`) | diagram `tree`, nesting (a team opens into a 2 × 2 grid) | spec v2, mixed v2 | P5 |
+| 10 | Chapters with a rail (`chapters-rail`, *Stories* section) | `nav-main`, lit current entry | hand-written preset | P5 |
+| 11 | Monthly planning board (gallery *Business*) | `header-columns`, `slots`, items moving between columns, 3 levels | free (mixed) | `fa-planning-board`, P4 |
+| 12 | Place with a route (gallery *Cinematic*) | a free picture without areas; then the same with a `header` that stays | spec drafts only | P5 |
+
+The *Exercises* column is the proposal. Two rows were written differently in P4 ([P4-reference-set.md](../plans/frame-areas/P4-reference-set.md#deviations-from-the-master-plan)):
+
+- **Row 3** has no `stagger`: its words bring one item per segment, so no move has several groups. `stagger` is exercised by rows 2 and 11 instead. Its grid is written by hand (`header header header` over `now next later`), as `header-columns` names its columns `a`, `b`, `c` (gap G5).
+- **Row 4** has no `grid … at`: its four cells are named areas of the grid (`strengths`, `weaknesses`, `opportunities`, `threats`), which is how v3 names cells. Whether `at` is needed at all is for P5.
+
+The six stories of P4 are in the player's section *Frame areas* (beside its old use case where there is one) and in the gallery as version `v3-hand` of their pattern.
 
 ## Inventory
 
@@ -63,7 +70,7 @@ Twelve stories that together cover every role, the common templates, the main di
 ### Player: *Use cases*
 
 | Group | Stories | Mark | Note |
-|---|---|---|---|
+|---|---|---|---|---|
 | Whole stories | `c01-media-library`, `c02-departments-org` | Regenerate | v1 already left the player; v3 drafts replace the mixed v2 |
 | Arrange | `kl2-06`, `kl2-13`, `kl2-17` | Migrate 1 | Rows 3, 4 and 6 above |
 | Move | `kl3-04`, `kl3-06` | Migrate 1 | Rows 5 and 6 |
@@ -110,7 +117,7 @@ Twelve stories that together cover every role, the common templates, the main di
 ## Order of work (proposal)
 
 1. **FA1, engine areas.** Types, template parser, resolver, roles, `Element.anchor`; arrangements moved into story-core. Tests on hand-written pictures.
-2. **FA2, first wave by hand.** The twelve reference stories in v3, written by hand. They are the acceptance tests of FA1.
+2. **FA2, first wave by hand.** The twelve reference stories in v3, written by hand. They are the acceptance tests of FA1. Part 1 (rows 1, 2, 3, 4, 7, 11) is built (P4); part 2 (rows 5, 6, 8, 9, 10, 12) comes with P5.
 3. **FA3, diagrams and move presets.** `timeline`, `tree`, `flow`, `walkthrough`, `pin`, `dim`. Each kept only if a reference story needs it.
 4. **FA4, guide and runs.** The spec v3 guide; model drafts of the twelve; then the business set. Gallery and judge compare them with the free versions.
 5. **FA5, retire.** Spec v2 versions leave the player and the gallery; the mixed route closes for new work.

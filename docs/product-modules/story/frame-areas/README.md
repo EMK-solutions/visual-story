@@ -231,7 +231,17 @@ Phase P3 of the [plan](../plans/frame-areas/master-plan.md) built the engine in 
 - **Moves between two pictures with areas** without a `stagger`: what leaves fades in the first 40%, what moves goes from 20% to the end, what enters comes in the second half. The helpers' timing and the model's own `timing` win.
 - **Checks**: a key picture's leaf with nothing seen in it is a fault (the placeholders of `slots` count as something); so is an element reaching more than 2% (of its own area) outside its leaf. A text in a `footer` may be 56 high as seen instead of 80.
 
-**Waiting for P5:** diagrams in a leaf, the move presets `walkthrough`, `pin` and `dim`, `Element.anchor: "view"` for `header`, `nav` and `footer`, the compact look in `aside` and `nav`, the lit `nav` entry, and the check that one element leads in `main`. The facts these need are already in the role table (`ROLE_FACTS`).
+**Stories with several scenes** (P4): `assembleFreeStory` (`packages/story-core/src/free/story.ts`) builds a free answer with several story scenes as one project. All its pictures are expanded as one free scene: one element set, one chain of pictures in written order, so a header stays and an element moves across a scene boundary (the October scene of the planning board flows into November by a move, not a cut). The beats are then grouped back into their scenes, the steps of a `reveal` with the beat they come from.
+
+**The reference set** (P4): six stories written by hand in spec v3, rows 1, 2, 3, 4, 7 and 11 of the [first wave](./migration.md#first-wave-the-v3-reference-set-proposed). Each answer is `apps/story/frame-areas/<id>.answer.json`, beside the project it compiles to (`<id>.project.json`, written only by `apps/story/scripts/frame-areas.ts`). Each speaks the words of its gallery pattern. The player shows them in the section *Frame areas*, each beside its old use case where there is one; the gallery lists each as version `v3-hand` of its pattern. A test (`apps/story/src/lib/server/__tests__/frame-areas.test.ts`) checks that each compiles without faults to the committed project, keeps what its kept areas hold, and has the pictures, scenes and levels of the plan.
+
+**Waiting for P5:** diagrams in a leaf, the move presets `walkthrough`, `pin` and `dim`, `Element.anchor: "view"` for `header`, `nav` and `footer`, the compact look in `aside` and `nav`, the lit `nav` entry, and the check that one element leads in `main`. The facts these need are already in the role table (`ROLE_FACTS`). The open gaps the reference set found ([P4-reference-set.md](../plans/frame-areas/P4-reference-set.md#gaps-for-p5)):
+
+- G2: a backdrop counts as a panel for the shape check, so an area whose shape changes cannot keep its backdrop.
+- G5: `header-columns` names its columns `a`, `b`, `c`; a story whose columns keep their names writes the grid itself.
+- G6: `dim` is not built; stories 7 and 11 write `opacity` by hand.
+- G7: the title morph in a header is not built; story 11 swaps two title elements.
+- G9: `counting` together with `reveal` steps is not tried.
 
 ## 6. What it gives over spec v2 and free scenes
 
